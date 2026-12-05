@@ -11,10 +11,18 @@ config_version=5
 [application]
 
 config/name="ProjectWar"
+config/version="0.1.1"
+run/main_scene="res://scenes/main_menu/menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/handheld/orientation=6
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
@@ -25,9 +33,23 @@ project/assembly_name="ProjectWar"
 
 [physics]
 
+common/physics_interpolation=true
+
 3d/physics_engine="Jolt Physics"
 
 [rendering]
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[autoload]
+MapCache="*res://scripts/ui/map_cache.gd"
+
+Catalog="*res://scripts/core/catalog.gd"
+
+Session="*res://scripts/session.gd"
+GameAudio="*res://scripts/core/game_audio.gd"

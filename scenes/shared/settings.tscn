@@ -1,0 +1,260 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="1"]
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.12
+anchor_top = 0.1
+anchor_right = 0.88
+anchor_bottom = 0.9
+
+[node name="Column" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Heading" type="HBoxContainer" parent="Panel/Column"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Column/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "设置"
+theme_override_font_sizes/font_size = 24
+
+[node name="Close" type="Button" parent="Panel/Column/Heading"]
+layout_mode = 2
+text = "关闭"
+custom_minimum_size = Vector2(80, 44)
+
+[node name="Tabs" type="TabContainer" parent="Panel/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Visual" type="VBoxContainer" parent="Panel/Column/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Sound" type="VBoxContainer" parent="Panel/Column/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Controls" type="VBoxContainer" parent="Panel/Column/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Language" type="VBoxContainer" parent="Panel/Column/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Debug" type="VBoxContainer" parent="Panel/Column/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="QualityLabel" type="Label" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+text = "画面等级"
+
+[node name="Quality" type="OptionButton" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+
+[node name="FPSLabel" type="Label" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+text = "帧率上限"
+
+[node name="FPS" type="OptionButton" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+
+[node name="shadows" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+text = "动态阴影"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="particles" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+text = "粒子特效"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="limitWorldPixels" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+text = "降低高分屏战场分辨率"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Fullscreen" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+text = "全屏"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="masterRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/masterRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+text = "主音量"
+
+[node name="master" type="HSlider" parent="Panel/Column/Tabs/Sound/masterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+custom_minimum_size = Vector2(200, 36)
+
+[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/masterRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
+text = "100%"
+
+[node name="musicRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/musicRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+text = "音乐"
+
+[node name="music" type="HSlider" parent="Panel/Column/Tabs/Sound/musicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+custom_minimum_size = Vector2(200, 36)
+
+[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/musicRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
+text = "100%"
+
+[node name="sfxRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/sfxRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+text = "战斗音效"
+
+[node name="sfx" type="HSlider" parent="Panel/Column/Tabs/Sound/sfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+custom_minimum_size = Vector2(200, 36)
+
+[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/sfxRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
+text = "100%"
+
+[node name="footstepsRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/footstepsRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+text = "脚步与着陆"
+
+[node name="footsteps" type="HSlider" parent="Panel/Column/Tabs/Sound/footstepsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+custom_minimum_size = Vector2(200, 36)
+
+[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/footstepsRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
+text = "100%"
+
+[node name="propulsionRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/propulsionRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+text = "推进器"
+
+[node name="propulsion" type="HSlider" parent="Panel/Column/Tabs/Sound/propulsionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+custom_minimum_size = Vector2(200, 36)
+
+[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/propulsionRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
+text = "100%"
+
+[node name="Track" type="OptionButton" parent="Panel/Column/Tabs/Sound"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Keys" type="Label" parent="Panel/Column/Tabs/Controls"]
+layout_mode = 2
+text = "WASD 移动 · Shift 推进 · 空格防御\n鼠标左键攻击 · 右键锁定 / 瞄准镜\n1–5 主武器 · Q 副武器 · R 换弹 · M 战术地图\n长按 F 系统 · 长按 H 推进系统 · G 飞行 · Esc 设置"
+autowrap_mode = 3
+
+[node name="Touch" type="OptionButton" parent="Panel/Column/Tabs/Controls"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+
+[node name="rotationLock" type="CheckButton" parent="Panel/Column/Tabs/Controls"]
+layout_mode = 2
+text = "锁定横屏方向"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Export" type="Button" parent="Panel/Column/Tabs/Controls"]
+layout_mode = 2
+text = "导出存档"
+custom_minimum_size = Vector2(0, 42)
+
+[node name="Import" type="Button" parent="Panel/Column/Tabs/Controls"]
+layout_mode = 2
+text = "导入存档"
+custom_minimum_size = Vector2(0, 42)
+
+[node name="StorageStatus" type="Label" parent="Panel/Column/Tabs/Controls"]
+layout_mode = 2
+text = "编组、装备与设置保存在本机"
+autowrap_mode = 3
+
+[node name="Locale" type="OptionButton" parent="Panel/Column/Tabs/Language"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+
+[node name="performanceStats" type="CheckButton" parent="Panel/Column/Tabs/Debug"]
+layout_mode = 2
+text = "性能统计"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="debug" type="CheckButton" parent="Panel/Column/Tabs/Debug"]
+layout_mode = 2
+text = "显示碰撞判定"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Info" type="Label" parent="Panel/Column/Tabs/Debug"]
+layout_mode = 2
+text = "Godot · 离线战斗\n167 单位 / 0079T1"
+
+[node name="Files" type="FileDialog" parent="."]
+access = 2
+filters = PackedStringArray("*.json ; ProjectWar 存档")

@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/ui/room_chat.gd" id="1"]
+
+[node name="RoomChat" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+text = "房间通讯"
+theme_override_font_sizes/font_size = 18
+
+[node name="History" type="RichTextLabel" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+scroll_following = true
+bbcode_enabled = false
+custom_minimum_size = Vector2(0, 50)
+
+[node name="Compose" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Input" type="LineEdit" parent="Compose"]
+layout_mode = 2
+placeholder_text = "输入房间消息…"
+size_flags_horizontal = 3
+max_length = 500
+custom_minimum_size = Vector2(0, 36)
+
+[node name="Send" type="Button" parent="Compose"]
+layout_mode = 2
+text = "发送"
+custom_minimum_size = Vector2(64, 36)

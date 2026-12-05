@@ -1,0 +1,129 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1"]
+
+[node name="Menu" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.075, 0.102, 1)
+mouse_filter = 2
+
+[node name="Outer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Outer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Outer/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 72)
+
+[node name="Brand" type="Label" parent="Outer/Column/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+text = "PROJECT WAR\n战术作战"
+theme_override_font_sizes/font_size = 22
+
+[node name="Primary_lobby" type="Button" parent="Outer/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 60)
+toggle_mode = true
+text = "大厅\nBATTLE LOBBY"
+
+[node name="Primary_base" type="Button" parent="Outer/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 60)
+toggle_mode = true
+text = "基地\nBASE FACILITIES"
+
+[node name="Primary_contact" type="Button" parent="Outer/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 60)
+toggle_mode = true
+text = "联络\nCONTACT CENTER"
+disabled = true
+
+[node name="Primary_catalog" type="Button" parent="Outer/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 60)
+toggle_mode = true
+text = "图鉴\nUNIT CATALOG"
+
+[node name="Profile" type="VBoxContainer" parent="Outer/Column/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+
+[node name="Resources" type="Label" parent="Outer/Column/Header/Profile"]
+layout_mode = 2
+text = "资金  0    物资  0"
+theme_override_font_sizes/font_size = 12
+
+[node name="PilotName" type="LineEdit" parent="Outer/Column/Header/Profile"]
+layout_mode = 2
+text = "驾驶员"
+max_length = 24
+custom_minimum_size = Vector2(0, 32)
+
+[node name="SettingsButton" type="Button" parent="Outer/Column/Header"]
+layout_mode = 2
+text = "设置"
+custom_minimum_size = Vector2(60, 44)
+size_flags_vertical = 4
+
+[node name="Body" type="BoxContainer" parent="Outer/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Sidebar" type="PanelContainer" parent="Outer/Column/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 0)
+
+[node name="Nav" type="VBoxContainer" parent="Outer/Column/Body/Sidebar"]
+layout_mode = 2
+
+[node name="Content" type="PanelContainer" parent="Outer/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ContentColumn" type="VBoxContainer" parent="Outer/Column/Body/Content"]
+layout_mode = 2
+
+[node name="Breadcrumb" type="Label" parent="Outer/Column/Body/Content/ContentColumn"]
+layout_mode = 2
+visible = false
+
+[node name="ContentTitle" type="Label" parent="Outer/Column/Body/Content/ContentColumn"]
+layout_mode = 2
+visible = false
+
+[node name="ContentHint" type="Label" parent="Outer/Column/Body/Content/ContentColumn"]
+layout_mode = 2
+visible = false
+
+[node name="PageContent" type="VBoxContainer" parent="Outer/Column/Body/Content/ContentColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_horizontal = 3

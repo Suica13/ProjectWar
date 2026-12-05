@@ -1,0 +1,17 @@
+from pathlib import Path
+p=Path('scripts/components/unit_health.gd');s=p.read_text(encoding='utf-8').replace('var burn_owner','var protection := 0.0\nvar knocked_down := false\nvar burn_owner')
+s=s.replace('\tactor.stun_remaining = maxf', '\tvar was_stunned: bool = actor.stun_remaining > 0\n\tprotection = maxf(0, protection - delta)\n\tactor.stun_remaining = maxf',1)
+s=s.replace('\tactor.burn_remaining = maxf','\tif was_stunned and actor.stun_remaining == 0 and knocked_down:\n\t\tprotection = float(actor.model.unit.get("duel", {}).get("staggerRecoveryProtectionDuration", 3)); knocked_down = false; actor.dp = 0\n\tactor.burn_remaining = maxf',1)
+s=s.replace('var shielded: bool = actor.shield_hp > 0 and (shield_hit or actor.guarding and Vector2.from_angle(actor.facing).dot(towards) > 0.35)','''var melee_contact: bool = weapon.get("type", "") == "melee" and attacker != null and actor.get_parent().projectile_system.shield_ray(actor, source, actor.position) <= 1
+	var shielded: bool = actor.shield_hp > 0 and (shield_hit or melee_contact) and not weapon.has("trueDamage")
+	var critical := 1.25 if not shielded and not weapon.get("areaDamage", false) and attacker != null and Vector2.from_angle(actor.facing).dot(towards) < 0 else 1.0''')
+s=s.replace('var group := "melee" if kind in ["melee", "meleeBeam", "cqb", "cqbBeam"] else ("beam" if kind == "beam" else "shell")','var group: String = {"meleeBeam": "beam", "meleeShell": "shell"}.get(kind, kind)')
+s=s.replace('float(bonuses.get("melee" if group == "melee" else "shooting", 0)) + float(bonuses.get(group, 0))','float(bonuses.get("melee" if weapon.get("type", "") == "melee" else "shooting", 0))').replace('attacker.abilities.attack_bonus("melee" if group == "melee" else "shooting")','attacker.abilities.attack_bonus("melee" if weapon.get("type", "") == "melee" else "shooting")')
+s=s.replace('\tif actor.guarding and not shielded: amount *= 0.75\n\tamount += float(weapon.get("trueDamage", 0))','\tamount = float(weapon.get("trueDamage", roundf(amount * critical * (0.75 if actor.guarding else 1.0))))')
+s=s.replace('\t\tactor.shield_hp = maxf(0, actor.shield_hp - amount)','\t\tvar spill := maxf(0, amount - actor.shield_hp)\n\t\tactor.shield_hp = maxf(0, actor.shield_hp - amount)\n\t\tactor.hp = maxf(0, actor.hp - spill)')
+s=s.replace('\t\tvar dp_defense:', '\t\tdp_damage *= critical * (0.75 if actor.guarding else 1.0)\n\t\tif knocked_down or protection > 0: dp_damage = 0\n\t\tvar dp_defense:')
+s=s.replace('\t\t\tactor.dp = 0','\t\t\tknocked_down = true\n\t\t\tactor.dp = maximum',1)
+s=s.replace('\t\tactor.feedback.emit(actor, "hit", {"damage": amount, "source": source})','\t\tactor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})')
+p.write_text(s,encoding='utf-8')
+p=Path('scripts/components/projectile_system.gd');s=p.read_text(encoding='utf-8').replace('\t\tvar splash := weapon.duplicate()','\t\tvar splash := weapon.duplicate()\n\t\tsplash["areaDamage"] = true');p.write_text(s,encoding='utf-8')
+p=Path('scripts/combat_actor.gd');s=p.read_text(encoding='utf-8').replace('\tabilities.reset()','\tabilities.reset()\n\thealth.protection = 0; health.knocked_down = false; health.dp_delay = 0; health.burn_tick = 0',1);p.write_text(s,encoding='utf-8')

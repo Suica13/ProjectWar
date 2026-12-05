@@ -1,0 +1,397 @@
+extends Node2D
+
+signal match_finished(result)
+signal score_changed
+signal combat_event(actor, event, details)
+const Actor = preload("res://scripts/combat_actor.gd")
+const City = preload("res://scripts/city_map.gd")
+const Spatial = preload("res://scripts/spatial_index.gd")
+const AI_PER_TICK := 34
+const PATHS_PER_TICK := 4
+const MAX_PROJECTILES := 2400
+var actors: Array = []
+var player
+var city
+var spatial = Spatial.new()
+var projectiles: Array = []
+var projectile_pool: Array = []
+var effects: Array = []
+var score := [0, 0]
+var gauge := [0, 0]
+var remaining := 300.0
+var elapsed := 0.0
+var ended := false
+var suspended := false
+var ai_cursor := 0
+var ai_enabled := true
+var path_budget := PATHS_PER_TICK
+var commands: Dictionary = {}
+var transport
+var spawn_origins: Array[Vector2] = []
+var reserved_spawns: Dictionary = {}
+var spawn_points: Dictionary = {}
+var profile_totals := {"ai": 0, "actors": 0, "projectiles": 0}
+var audio_enabled := DisplayServer.get_name() != "headless"
+var camera: Camera2D
+var audio_pool: Array = []
+var audio_cursor := 0
+var physics_usec := 0
+var peak_physics_usec := 0
+var ai_updates := 0
+var paths_computed := 0
+var kills := 0
+var textures: Dictionary = {}
+var projectile_system
+var ai
+var melee_system
+var system_ground_fx
+var combat_fx
+var environment_fx
+var propulsion_fx
+var blade_trails
+var control_points: Array = []
+var objective_clock := 0.0
+var supply_idle: Dictionary = {}
+var ai_formations: Dictionary = {}
+
+func _ready() -> void:
+	city = City.new()
+	add_child(city)
+	city.headquarters_hit.connect(func(team, damage, _attacker):
+		gauge[team] = maxf(0, float(gauge[team]) - float(damage)); score_changed.emit()
+		combat_event.emit(_attacker, "baseScore", {"score": damage})
+		if gauge[team] <= 0: finish_match())
+	city.building_destroyed.connect(func(point): asset_effect("Explosion_Ground_1", point))
+	control_points = Session.city.points.duplicate(true)
+	for point in control_points:
+		point["owner"] = -1
+		point["capturing"] = -1
+		point["progress"] = 0.0
+		point["radius"] = float(point.get("radius", 180.0))
+	city.control_points = control_points
+	projectile_system = load("res://scripts/components/projectile_system.gd").new()
+	projectile_system.world = self
+	add_child(projectile_system)
+	projectiles = projectile_system.active
+	melee_system = load("res://scripts/components/melee_interactions.gd").new(); melee_system.world = self; add_child(melee_system)
+	ai = load("res://scripts/components/battle_ai.gd").new()
+	ai.world = self
+	add_child(ai)
+	blade_trails = load("res://scripts/components/blade_trails.gd").new(); blade_trails.world = self; add_child(blade_trails)
+	propulsion_fx = load("res://scripts/components/propulsion_effects.gd").new(); propulsion_fx.world = self; add_child(propulsion_fx)
+	system_ground_fx = load("res://scripts/components/combat_effects.gd").new(); system_ground_fx.world = self; system_ground_fx.ground_pass = true; add_child(system_ground_fx)
+	combat_fx = load("res://scripts/components/combat_effects.gd").new(); combat_fx.world = self; add_child(combat_fx)
+	remaining = float(Session.room.get("duration", 300))
+	spawn_origins.clear()
+	for team in range(2):
+		var base: Dictionary = Session.city.bases.filter(func(item): return int(item.owner) == team)[0]
+		spawn_origins.append(Vector2(base.x,base.y))
+	var counts := [int(Session.room.get("team_size", 50)), int(Session.room.get("enemies", 50))]
+	gauge = [2000 * maxi(counts[0], counts[1]), 2000 * maxi(counts[0], counts[1])]
+	for team in range(2):
+		for index in range(clampi(counts[team], 0, 50)):
+			var actor = Actor.new()
+			actor.team = team
+			actor.actor_id = actors.size()
+			actor.spawn_index = index
+			actor.is_player = team == int(Session.room.get("player_team", 0)) and index == 0
+			var config: Dictionary
+			if actor.is_player:
+				config = Session.formation.filter(func(item): return item.enabled)[0].duplicate(true)
+			else:
+				var roster: Array = ai.make_formation(team, index)
+				ai_formations[actor.actor_id] = {"slots": roster, "ready": [0.0, 0.0, 0.0, 0.0], "active": 0}
+				config = roster[0]
+			actor.config = config
+			actor.position = spawn_position(team, index)
+			actor.facing = 0 if team == 0 else PI
+			actor.path_refresh = float(index % 10) * 0.11
+			add_child(actor)
+			actor.fired.connect(_fire)
+			actor.destroyed.connect(_destroyed)
+			actor.feedback.connect(_feedback)
+			actors.append(actor)
+			if actor.is_player:
+				player = actor
+	camera = Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.zoom = Vector2.ONE * 0.8
+	camera.position = player.position
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(Session.city.width)
+	camera.limit_bottom = int(Session.city.height)
+	add_child(camera)
+	var listener := AudioListener2D.new()
+	camera.add_child(listener)
+	listener.make_current()
+	spatial.rebuild(actors)
+	environment_fx = load("res://scripts/components/environment_effects.gd").new(); environment_fx.world = self; add_child(environment_fx)
+	MapCache.world = self; MapCache.refresh()
+	transport = load("res://scripts/network/local_battle_transport.gd").new(); transport.name = "LocalAuthorityTransport"; transport.authority = self; add_child(transport)
+	transport.command_received.connect(_accept_command)
+
+func spawn_position(team: int, index: int) -> Vector2:
+	var key := team * 50 + index
+	if spawn_points.has(key):
+		return spawn_points[key]
+	var bases: Array = Session.city.bases.filter(func(base): return int(base.owner) == team)
+	var ordinal := maxi(0, index - (1 if team == int(Session.room.get("player_team", 0)) else 0))
+	var base: Dictionary = bases[ordinal % bases.size()]
+	var rank := ordinal / bases.size()
+	var offset := Vector2(280 if team == 0 else -280, (rank % 7) * 90 - 270)
+	offset.x += (rank / 7) * (90 if team == 0 else -90)
+	var cell: Vector2i = city.open_cell(Vector2(base.x, base.y) + offset)
+	if reserved_spawns.has(cell):
+		var found := false
+		for radius in range(1, 20):
+			for x in range(-radius, radius + 1):
+				for y in range(-radius, radius + 1):
+					var candidate := cell + Vector2i(x, y)
+					if city.grid.is_in_boundsv(candidate) and not city.grid.is_point_solid(candidate) and not reserved_spawns.has(candidate):
+						cell = candidate
+						found = true
+						break
+				if found:
+					break
+			if found:
+				break
+	reserved_spawns[cell] = true
+	spawn_points[key] = city.grid.get_point_position(cell)
+	return spawn_points[key]
+
+func submit_command(actor_id: int, command: Dictionary) -> void:
+	transport.submit_command(actor_id, command)
+
+func _accept_command(actor_id: int, _sequence: int, command: Dictionary) -> void:
+	if actor_id < 0 or actor_id >= actors.size() or ended:
+		return
+	# All human/AI controllers submit intentions. Only this world changes combat state.
+	commands[actor_id] = command.duplicate()
+
+func _apply_command(actor, command: Dictionary) -> void:
+	if actor.arsenal.action_locked():
+		actor.order_move = Vector2.ZERO; actor.order_boost = false; actor.order_guard = false
+		actor.order_secondary = false; actor.order_system = false; actor.order_boost_system = false; actor.order_flight = false; actor.order_transform = false
+		actor.order_fire = command.get("fire", false) if not actor.clash.is_empty() else false
+		return
+	var movement: Vector2 = command.get("move", Vector2.ZERO)
+	var aim: Vector2 = command.get("aim", Vector2.from_angle(actor.facing))
+	actor.order_move = movement.limit_length() if movement.is_finite() else Vector2.ZERO
+	actor.order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
+	actor.order_target = command.get("target", actor.position + actor.order_aim * 1000)
+	actor.order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
+	actor.order_fire = command.get("fire", false) == true
+	actor.order_secondary = command.get("secondary", false) == true
+	actor.order_system = command.get("system", false) == true
+	actor.order_boost_system = command.get("boost_system",false) == true
+	actor.order_flight = command.get("flight", false) == true
+	actor.order_transform = command.get("transform", false) == true
+	actor.order_guard = command.get("guard", false) == true
+	actor.order_boost = command.get("boost", false) == true
+	if command.has("slot"):
+		actor.switch_weapon(clampi(int(command.slot), 0, actor.weapon_ids.size() - 1))
+	if command.has("artillery_slot"): actor.arsenal.request_artillery(int(command.artillery_slot), actor.order_target)
+	if command.get("cycle_secondary", false): actor.arsenal.cycle_secondary()
+	if command.get("reload", false):
+		actor.reload_weapon()
+
+func _physics_process(delta: float) -> void:
+	if suspended or ended:
+		return
+	var started := Time.get_ticks_usec()
+	elapsed += delta
+	remaining = maxf(0, remaining - delta)
+	spatial.rebuild(actors)
+	path_budget = PATHS_PER_TICK
+	if ai_enabled: ai.prepare()
+	for unused in range(mini(AI_PER_TICK, actors.size())):
+		var actor = actors[ai_cursor % actors.size()]
+		ai_cursor += 1
+		if ai_enabled and not actor.is_player and actor.hp > 0:
+			_think(actor)
+	profile_totals.ai += Time.get_ticks_usec() - started
+	var actor_started := Time.get_ticks_usec()
+	var visible_rect := Rect2(camera.position - get_viewport_rect().size / camera.zoom / 2, get_viewport_rect().size / camera.zoom).grow(150)
+	for actor in actors:
+		actor.path_refresh = maxf(0, actor.path_refresh - delta)
+		actor.presentation_active = visible_rect.has_point(actor.position)
+		actor.visible = actor.presentation_active
+		if commands.has(actor.actor_id):
+			_apply_command(actor, commands[actor.actor_id])
+			commands.erase(actor.actor_id)
+		actor.tick(delta)
+		if not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0:
+			var formation: Dictionary = ai_formations[actor.actor_id]
+			for offset in range(1, 5):
+				var next := (int(formation.active) + offset) % 4
+				if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
+				formation.active = next
+				actor.position = spawn_position(actor.team, actor.spawn_index)
+				actor.configure(formation.slots[next])
+				actor.reset_physics_interpolation()
+				actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
+				actor.path = PackedVector2Array(); actor.path_refresh = 0
+				ai.memory.erase(actor.actor_id)
+				break
+	camera.position = player.position
+	profile_totals.actors += Time.get_ticks_usec() - actor_started
+	var projectile_started := Time.get_ticks_usec()
+	melee_system.step(delta)
+	projectile_system.step(delta)
+	blade_trails.step(delta)
+	propulsion_fx.step(delta)
+	environment_fx.step(delta)
+	for actor in actors:
+		actor.silhouette = actor.UnitEnvironment.silhouette(actor,player)
+		actor.visual.modulate = Color.BLACK if actor.silhouette else Color.WHITE
+	objective_clock += delta
+	if objective_clock >= 0.1:
+		_step_objectives(objective_clock)
+		GameAudio.update_engines(actors, player.position)
+		objective_clock = 0
+	profile_totals.projectiles += Time.get_ticks_usec() - projectile_started
+	for index in range(effects.size() - 1, -1, -1):
+		effects[index].life -= delta
+		if effects[index].life <= 0:
+			effects.remove_at(index)
+	combat_fx.queue_redraw()
+	system_ground_fx.queue_redraw()
+	if remaining <= 0:
+		finish_match()
+	physics_usec = Time.get_ticks_usec() - started
+	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
+
+func _think(actor) -> void:
+	ai.think(actor)
+
+func line_clear(from: Vector2, to: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(from, to, 1)
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
+	if ended or actor.hp <= 0: return
+	projectile_system.fire(actor, origin, direction, weapon_data)
+
+func _effect(point: Vector2, color: Color, radius: float) -> void:
+	if effects.size() < 128:
+		effects.append({"position": point, "color": color, "radius": radius, "life": 0.3})
+
+func _destroyed(actor, _attacker) -> void:
+	if ended:
+		return
+	if ai_formations.has(actor.actor_id):
+		var formation: Dictionary = ai_formations[actor.actor_id]
+		formation.ready[int(formation.active)] = elapsed + Session.loadout_cost(actor.config) / 5.0
+	score[1 - actor.team] += 1
+	gauge[actor.team] = maxi(0, gauge[actor.team] - Session.loadout_cost(actor.config))
+	kills += 1
+	combat_event.emit(_attacker, "killScore", {"score": Session.loadout_cost(actor.config), "name": actor.model.unit.name})
+	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position)
+	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position)
+	score_changed.emit()
+	if gauge[actor.team] <= 0:
+		finish_match()
+
+func finish_match() -> void:
+	if ended:
+		return
+	ended = true
+	var result := {"score": score.duplicate(), "elapsed": elapsed,
+		"gauge": gauge.duplicate(), "winner": -1 if gauge[0] == gauge[1] else (0 if gauge[0] > gauge[1] else 1),
+		"participants": actors.size()}
+	Session.last_result = result
+	Session.room.ready = false
+	match_finished.emit(result)
+
+func texture(path: String) -> Texture2D:
+	if not textures.has(path):
+		textures[path] = load(path)
+	return textures[path]
+
+func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
+	if not Catalog.effects.has(id): return
+	var data: Dictionary = Catalog.effects[id]
+	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position)
+	if not Session.settings.particles or effects.size() >= 256: return
+	if point.distance_squared_to(camera.position) > 4000000: return
+	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
+	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration})
+
+func _feedback(actor, event: String, details: Dictionary) -> void:
+	combat_event.emit(actor, event, details)
+	if event == "waterTransition" and environment_fx != null:
+		environment_fx.splash(actor.position)
+		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position)
+	if event == "landing" and (actor.over_water or actor.in_space): return
+	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event)
+	if event == "explode": asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
+	if event in ["ability", "systemStart"]:
+		GameAudio.play_at(details.get("sound"), actor.position, player.position)
+		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position)
+	elif event == "selfDestruct":
+		asset_effect("Explosion_Hit_1",actor.position)
+		for target in spatial.nearby(actor.position, float(details.get("radius", 150))):
+			if target.team != actor.team: target.apply_weapon_hit({"damageComponents": {"shell": details.get("shellDamage", 6000)}, "nativePayload": {"DpDamage": details.get("dp", 500)}}, actor.position, actor)
+	var key := event
+	var bus := "Sfx"
+	if event == "footstep":
+		key = "tankMovement" if details.get("tank", false) else ("zakuFootstep" if "ZEON" in actor.model.unit.tags else "footstep")
+		bus = "Footsteps"
+	elif event in ["boost", "boostStart"]: bus = "Propulsion"
+	var sound = actor.model.audio.get(key, Catalog.audio.get(key))
+	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus)
+	var effects_by_event := {"boostStart": "Boost_Start",  "stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
+	if effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing)
+	if event == "meleeSwing":
+		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})
+		if float(components.get("meleeBeam",0)) <= 0 and float(components.get("beam",0)) <= 0:
+			for effect in details.get("effects", []): asset_effect(effect, actor.position + Vector2.from_angle(actor.facing) * 80, actor.facing)
+		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position)
+
+func _step_objectives(delta: float) -> void:
+	for point in control_points:
+		var owner := -1
+		var contested := false
+		for actor in spatial.nearby(Vector2(point.x, point.y), float(point.radius)):
+			if owner >= 0 and owner != actor.team: contested = true; break
+			owner = actor.team
+		if contested: continue
+		if owner < 0:
+			point.progress = maxf(0, point.progress - delta / 24) if int(point.owner) < 0 else minf(1, point.progress + delta / 24)
+		elif int(point.owner) == owner:
+			point.progress = minf(1, point.progress + delta / 8)
+		elif int(point.owner) >= 0:
+			point.progress = maxf(0, point.progress - delta / 8)
+			if point.progress == 0: point.owner = -1; point.capturing = owner
+		elif int(point.capturing) != owner:
+			point.progress = maxf(0, point.progress - delta / 8)
+			if point.progress == 0: point.capturing = owner
+		else:
+			point.progress = minf(1, point.progress + delta / 8)
+			if point.progress == 1: point.owner = owner
+	for actor in actors:
+		var in_base := false
+		for base in Session.city.bases:
+			if actor.team == int(base.owner) and actor.position.distance_squared_to(Vector2(base.x, base.y)) < pow(base_radius(base), 2): in_base = true; break
+		var idle: bool = in_base and actor.hp > 0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
+		var previous := float(supply_idle.get(actor.actor_id, 0))
+		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
+		var active := maxf(0, float(supply_idle[actor.actor_id]) - 3) - maxf(0, previous - 3) if idle else 0.0
+		if active > 0:
+			actor.hp = minf(actor.attributes.hp, actor.hp + actor.attributes.hp * 0.05 * active)
+			actor.energy = minf(actor.attributes.en, actor.energy + actor.attributes.en * 0.1 * active)
+	city.queue_redraw()
+
+func base_radius(base: Dictionary) -> float:
+	return float(base.get("radius", Session.city.get("baseRadius", Session.city.points[0].get("radius", 200)))) * 2.5
+
+func repair_destination(actor) -> Vector2:
+	var result: Vector2 = spawn_origins[actor.team]
+	var distance := INF
+	for base in Session.city.bases:
+		if int(base.owner) != actor.team: continue
+		var point := Vector2(base.x, base.y)
+		var cost: float = actor.position.distance_squared_to(point)
+		if cost < distance: distance = cost; result = point
+	return result

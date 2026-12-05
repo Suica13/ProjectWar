@@ -1,0 +1,368 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="res://scripts/deployment_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/shared/room_chat.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="3"]
+
+[node name="Deployment" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+text = "选择出击地点"
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 23
+
+[node name="Countdown" type="Label" parent="Column"]
+layout_mode = 2
+visible = false
+
+[node name="Top" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.56
+theme_override_constants/separation = 14
+
+[node name="MapPanel" type="PanelContainer" parent="Column/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="Column/Top/MapPanel"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="Column/Top/MapPanel/Column"]
+layout_mode = 2
+text = "战场地图"
+theme_override_font_sizes/font_size = 18
+
+[node name="Map" type="Control" parent="Column/Top/MapPanel/Column"]
+layout_mode = 2
+script = ExtResource("1")
+briefing = true
+size_flags_vertical = 3
+custom_minimum_size = Vector2(200, 160)
+
+[node name="Legend" type="Label" parent="Column/Top/MapPanel/Column"]
+layout_mode = 2
+text = "⌖ 绿色准星：当前出击位置    ▣ 主基地    ○ 据点"
+theme_override_font_sizes/font_size = 12
+
+[node name="Spawn" type="OptionButton" parent="Column/Top/MapPanel/Column"]
+layout_mode = 2
+visible = false
+
+[node name="Choices" type="PanelContainer" parent="Column/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="Column/Top/Choices"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="Column/Top/Choices/Column"]
+layout_mode = 2
+text = "可选单位（4）"
+theme_override_font_sizes/font_size = 18
+
+[node name="Cards" type="GridContainer" parent="Column/Top/Choices/Column"]
+layout_mode = 2
+columns = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Slot0" type="Button" parent="Column/Top/Choices/Column/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+toggle_mode = true
+custom_minimum_size = Vector2(0, 104)
+
+[node name="Margin" type="MarginContainer" parent="Column/Top/Choices/Column/Cards/Slot0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot0/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(58, 58)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 14
+mouse_filter = 2
+
+[node name="Cost" type="Label" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
+layout_mode = 2
+text = "⬡ COST  ◷ 冷却"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 11
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
+layout_mode = 2
+text = "状态良好"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Slot1" type="Button" parent="Column/Top/Choices/Column/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+toggle_mode = true
+custom_minimum_size = Vector2(0, 104)
+
+[node name="Margin" type="MarginContainer" parent="Column/Top/Choices/Column/Cards/Slot1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot1/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(58, 58)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 14
+mouse_filter = 2
+
+[node name="Cost" type="Label" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
+layout_mode = 2
+text = "⬡ COST  ◷ 冷却"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 11
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
+layout_mode = 2
+text = "状态良好"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Slot2" type="Button" parent="Column/Top/Choices/Column/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+toggle_mode = true
+custom_minimum_size = Vector2(0, 104)
+
+[node name="Margin" type="MarginContainer" parent="Column/Top/Choices/Column/Cards/Slot2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot2/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(58, 58)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 14
+mouse_filter = 2
+
+[node name="Cost" type="Label" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
+layout_mode = 2
+text = "⬡ COST  ◷ 冷却"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 11
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
+layout_mode = 2
+text = "状态良好"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Slot3" type="Button" parent="Column/Top/Choices/Column/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+toggle_mode = true
+custom_minimum_size = Vector2(0, 104)
+
+[node name="Margin" type="MarginContainer" parent="Column/Top/Choices/Column/Cards/Slot3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot3/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(58, 58)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 14
+mouse_filter = 2
+
+[node name="Cost" type="Label" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]
+layout_mode = 2
+text = "⬡ COST  ◷ 冷却"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]
+layout_mode = 2
+script = ExtResource("3")
+font_size = 11
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]
+layout_mode = 2
+text = "状态良好"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+
+[node name="Bottom" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.44
+theme_override_constants/separation = 14
+
+[node name="Future" type="PanelContainer" parent="Column/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Placeholder" type="Label" parent="Column/Bottom/Future"]
+layout_mode = 2
+text = "开 发 中"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.35, 0.57, 0.65, 1)
+
+[node name="ChatPanel" type="PanelContainer" parent="Column/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RoomChat" parent="Column/Bottom/ChatPanel" instance=ExtResource("2")]
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Left" type="HBoxContainer" parent="Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Back" type="Button" parent="Column/Actions/Left"]
+layout_mode = 2
+text = "返回离线房间"
+custom_minimum_size = Vector2(120, 42)
+
+[node name="Spacer" type="Control" parent="Column/Actions/Left"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Confirm" type="Button" parent="Column/Actions"]
+layout_mode = 2
+text = "开始前 10 秒"
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20

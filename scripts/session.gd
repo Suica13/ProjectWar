@@ -1,0 +1,184 @@
+extends Node
+signal settings_changed
+signal room_chat_changed
+const Factions = preload("res://scripts/core/faction_rules.gd")
+var room_messages: Array[String] = []
+const SAVE_PATH := "user://offline_profile_v2.json"
+const PRIMARY_IDS := ["EF_BeamSprayGun", "EF_90mmMG", "EF_HypeBazooka"]
+const MODULE_NAMES := ["原版配置"]
+var save_path := SAVE_PATH
+var gm: Dictionary
+var map_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
+var city: Dictionary
+var formation: Array = []
+var formation_presets: Array = []
+var active_formation := "default"
+var room: Dictionary = {}
+var last_result: Dictionary = {}
+var save_error := ""
+var pilot_name := "驾驶员"
+var settings := {"master": 1.0, "music": 0.25, "sfx": 1.0, "footsteps": 1.0, "propulsion": 1.0,
+	"graphicsQuality": "auto", "shadows": true, "particles": true, "rotationLock": false,
+	"performanceStats": false, "debug": false, "limitWorldPixels": false, "language": "zh", "touch": "auto", "fps": 60}
+
+func _ready() -> void:
+	gm = JSON.parse_string(FileAccess.get_file_as_string("res://data/gm.json"))
+	city = JSON.parse_string(FileAccess.get_file_as_string("res://data/new_city.json"))
+	var terms: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/translations.json"))
+	for language in ["zh", "en", "ja"]:
+		var translation := Translation.new(); translation.locale = language
+		var column: int = ["zh", "en", "ja"].find(language)
+		for row in terms:
+			if row is Array and row.size() > column: translation.add_message(str(row[0]), str(row[column]))
+		TranslationServer.add_translation(translation)
+	reset_formation()
+	load_profile()
+	if FileAccess.file_exists("user://settings.json"):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
+		if saved is Dictionary:
+			for key in settings:
+				if saved.has(key): settings[key] = saved[key]
+
+	TranslationServer.set_locale(str(settings.language))
+
+func default_config(unit: String = "RGM_79", kit: String = "") -> Dictionary:
+	if not Catalog.index.has(unit): unit = "RGM_79"
+	if kit.is_empty(): kit = Catalog.index[unit].kits[0].id
+	return {"enabled": true, "unit": unit, "kit": kit, "shield": true, "primary": 0, "module": 0}
+
+func reset_formation() -> void:
+	formation = [default_config("RGM_79"), default_config("MS_06F"), default_config("RGM_79_G"), default_config("MS_09")]
+
+func load_profile() -> void:
+	if not FileAccess.file_exists(save_path): return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if not parsed is Dictionary or not parsed.get("formation") is Array: return
+	pilot_name = str(parsed.get("pilot_name", "驾驶员")).left(24)
+	for index in range(mini(4, parsed.formation.size())):
+		var item = parsed.formation[index]
+		if item is Dictionary:
+			var config := default_config(str(item.get("unit", "RGM_79")), str(item.get("kit", "")))
+			config.enabled = item.get("enabled", true) == true
+			config.shield = item.get("shield", true) == true
+			if item.has("shield_id"): config.shield_id = str(item.shield_id)
+			for key in ["main_slots", "secondary_slots"]:
+				if item.get(key) is Array: config[key] = item[key].map(func(value): return int(value))
+			formation[index] = config
+
+	formation_presets.clear()
+	for preset in parsed.get("formation_presets", []):
+		if not preset is Dictionary or not preset.get("slots") is Array or preset.slots.size() != 4: continue
+		if not preset.slots.all(func(slot): return slot is Dictionary and Catalog.index.has(str(slot.get("unit", "")))): continue
+		formation_presets.append({"id": str(preset.get("id", "")), "name": str(preset.get("name", "编组")).left(40), "slots": preset.slots.duplicate(true)})
+	active_formation = str(parsed.get("active_formation", "default"))
+	if not formation_presets.any(func(preset): return preset.id == active_formation): formation_presets.clear(); active_formation = "default"
+
+func remember_formation() -> void:
+	if formation_presets.is_empty(): formation_presets.append({"id": "default", "name": "编组 1", "slots": formation.duplicate(true)})
+	for preset in formation_presets:
+		if preset.id == active_formation: preset.slots = formation.duplicate(true)
+
+func select_formation(id: String) -> bool:
+	remember_formation()
+	for preset in formation_presets:
+		if preset.id != id: continue
+		active_formation = id; formation = preset.slots.duplicate(true)
+		if not room.is_empty(): room.ready = false
+		save_profile(); return true
+	return false
+
+func add_formation(title: String) -> String:
+	remember_formation()
+	var id := "formation_" + str(Time.get_ticks_usec())
+	var slots: Array = []
+	for i in range(4):
+		var config := default_config(); config.enabled = false; slots.append(config)
+	formation_presets.append({"id": id, "name": title.strip_edges().left(40), "slots": slots})
+	select_formation(id); return id
+
+func save_profile() -> bool:
+	remember_formation()
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		save_error = "保存失败：" + error_string(FileAccess.get_open_error())
+		return false
+	file.store_string(JSON.stringify({"version": 2, "pilot_name": pilot_name, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
+	save_error = "" if file.get_error() == OK else "保存失败，请检查存储空间"
+	return save_error.is_empty()
+
+func set_setting(key: String, value) -> void:
+	if not settings.has(key): return
+	settings[key] = value
+	var file := FileAccess.open("user://settings.json", FileAccess.WRITE)
+	if file: file.store_string(JSON.stringify(settings, "\t"))
+	settings_changed.emit()
+
+func weapon(id: String) -> Dictionary:
+	for item in gm.weapons:
+		if item.id == id: return item
+	return {}
+
+func model(config: Dictionary) -> Dictionary:
+	return Catalog.model(config)
+
+func stats(config: Dictionary) -> Dictionary:
+	var data: Dictionary = model(config)
+	var unit: Dictionary = data.unit
+	var source: Dictionary = unit.get("sourceStats", {})
+	var mobility: Dictionary = unit.get("mobility", {})
+	return {"hp": float(unit.stats.hp), "en": float(unit.stats.en),
+		"speed": float(mobility.get("moveSpeed", source.get("walkSpeed", 0.65))) * 240,
+		"boost": float(mobility.get("boostSpeed", source.get("boostSpeed", 1.4))) * 240,
+		"shield": float(unit.get("shield", {}).get("hp", 0)) if config.get("shield", true) else 0.0}
+
+func create_room() -> void:
+	room_messages.clear()
+	post_room_message(pilot_name + " 加入了房间", true)
+	room = {"name": "离线演习室", "map": "NEWCITY_01", "enemies": 50, "team_size": 50,
+		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": false, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 50, "player_team": 0, "submode": "order"}
+	select_map("NEWCITY_01")
+
+func room_count(team: int) -> int:
+	return int(room.get("team_size" if team == 0 else "enemies", 0))
+func set_room_count(team: int, count: int) -> void:
+	room["team_size" if team == 0 else "enemies"] = clampi(count, 1 if team == int(room.get("player_team", 0)) else 0, int(room.get("capacity", 50)))
+	room.ready = false
+func initial_strength() -> int:
+	return 2000 * maxi(1, maxi(room_count(0), room_count(1)))
+func post_room_message(message: String, system: bool = false) -> void:
+	var content := message.strip_edges().left(500)
+	if content.is_empty(): return
+	room_messages.append(("系统: " if system else pilot_name + ": ") + content)
+	if room_messages.size() > 200: room_messages.pop_front()
+	room_chat_changed.emit()
+
+func can_start() -> bool:
+	return not room.is_empty() and room.get("ready", false) and formation_issues().is_empty()
+
+func team_count() -> int:
+	return formation.filter(func(slot): return slot.enabled).size()
+
+func loadout_cost(config: Dictionary) -> int:
+	var data: Dictionary = model(config)
+	return int(data.cost)
+
+func formation_issues() -> Array:
+	var issues: Array = []
+	if team_count() == 0: issues.append("至少编入一台机体")
+	var total := 0
+	for index in range(formation.size()):
+		var config: Dictionary = formation[index]
+		if not config.enabled: continue
+		var cost := loadout_cost(config); total += cost
+		if int(room.get("unit_cost_limit", 0)) > 0 and cost > int(room.unit_cost_limit): issues.append("槽 %d 超出单位 COST 上限" % (index + 1))
+		if room.get("faction", false) and not Factions.matches(Catalog.index[config.unit].tags, Factions.team_key(room, int(room.get("player_team", 0)))): issues.append("槽 %d 不符合%s阵营限制" % [index + 1, Factions.title(Factions.team_key(room, int(room.get("player_team", 0))))])
+	if int(room.get("formation_cost_limit", 0)) > 0 and total > int(room.formation_cost_limit): issues.append("编组总 COST %d 超出房间上限" % total)
+	return issues
+
+func select_map(id: String) -> void:
+	var path := "res://data/maps/" + id + ".json"
+	if not FileAccess.file_exists(path): return
+	city = JSON.parse_string(FileAccess.get_file_as_string(path))
+	room["map"] = id
+	room["spawn"] = 1
+	MapCache.set_map(city)

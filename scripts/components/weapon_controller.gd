@@ -1,0 +1,312 @@
+extends Node
+var actor
+var lock_targets: Array = []
+var lock_progress: Array = []
+var switch_remaining := 0.0
+var heat_specs: Array = []
+var weapon_ready: Array = []
+var reloads: Array = []
+var heats: Array = []
+var locked: Array = []
+var barrels: Array = []
+var jobs: Array = []
+var primary_held := false
+var secondary_held := false
+var secondary_charge := 0.0
+var secondary_charge_slot := -1
+var charge := 0.0
+var charge_slot := -1
+var combo := -1
+var combo_slot := -1
+var combo_age := 0.0
+var combo_buffered := false
+var melee_payload: Dictionary = {}
+var serial := 0
+var special_stage: Dictionary = {}
+var counter_stance := false
+var channel_remaining := 0.0
+var channel_target := Vector2.ZERO
+
+func reset() -> void:
+	var count: int = actor.model.weapons.size()
+	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; heat_specs = []
+	for index in range(count):
+		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
+		actor.ammo.append(capacity(index))
+		heat_specs.append(weapon(index).get("heat"))
+	switch_remaining = 0; channel_remaining = 0
+	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
+	secondary_charge = 0; secondary_charge_slot = -1
+	jobs.clear(); special_stage = {}; counter_stance = false; combo = -1; charge = 0; charge_slot = -1; primary_held = false; secondary_held = false
+
+func weapon(index: int) -> Dictionary:
+	return actor.model.weapons[clampi(index, 0, actor.model.weapons.size() - 1)]
+func capacity(index: int) -> int:
+	return int(weapon(index).get("tuning", {}).get("magazine", 0))
+func melee_active() -> bool:
+	return combo >= 0
+func attacking() -> bool:
+	return melee_active() or not jobs.is_empty() or charge_slot >= 0 or secondary_charge_slot >= 0
+func channeling() -> bool:
+	return channel_remaining > 0 or jobs.any(func(job): return job.payload.has("mortar") or job.payload.get("volley",{}).has("schedule"))
+func action_locked() -> bool:
+	return channeling() or not special_stage.is_empty() or not actor.clash.is_empty()
+func switch_to(index: int) -> void:
+	if action_locked() or actor.stun_remaining > 0: return
+	if index == actor.slot or index < 0 or index >= weapon_ready.size() or melee_active(): return
+	if weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
+	counter_stance = false
+	actor.slot = index
+	switch_remaining = float(weapon(index).get("tuning", {}).get("switchTime", 0.2))
+	weapon_ready[index] = maxf(weapon_ready[index], switch_remaining)
+	charge = 0; charge_slot = -1
+	lock_targets[index] = null; lock_progress[index] = 0.0
+	actor.feedback.emit(actor, "switchMelee" if weapon(index).get("type", "") == "melee" else "switchRanged", {})
+
+func reload_weapon(index: int = -1) -> void:
+	if action_locked(): return
+	if index < 0: index = actor.slot
+	var w := weapon(index)
+	if capacity(index) <= 0 or actor.ammo[index] >= capacity(index) or reloads[index] > 0: return
+	var energy := float(w.get("reloadEnergy", 0))
+	if actor.energy < energy:
+		actor.feedback.emit(actor, "empty", {})
+		return
+	actor.energy -= energy
+	reloads[index] = maxf(0.1, float(w.tuning.get("reload", 2)))
+	actor.feedback.emit(actor, "reloadStart", {})
+
+func step(delta: float) -> void:
+	switch_remaining = maxf(0, switch_remaining - delta)
+	channel_remaining = maxf(0, channel_remaining - delta)
+	_update_lock(actor.slot, delta)
+	if actor.secondary_slot >= 0: _update_lock(actor.secondary_slot, delta)
+	for index in range(weapon_ready.size()):
+		weapon_ready[index] = maxf(0, weapon_ready[index] - delta)
+		if reloads[index] > 0:
+			reloads[index] = maxf(0, reloads[index] - delta)
+			if reloads[index] == 0:
+				actor.ammo[index] = capacity(index)
+				actor.feedback.emit(actor, "reloadEnd", {})
+		var heat = heat_specs[index]
+		if heat is Dictionary:
+			heats[index] = maxf(0, heats[index] - float(heat.get("overheatRecovery" if locked[index] else "recovery", 7.5)) * delta)
+			if heats[index] == 0: locked[index] = false
+	if actor.stun_remaining > 0:
+		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; special_stage = {}; counter_stance = false
+	else:
+		_step_melee(delta)
+		for index in range(jobs.size() - 1, -1, -1):
+			jobs[index].remaining -= delta
+			if jobs[index].remaining <= 0:
+				_emit(jobs[index].slot, jobs[index].payload)
+				jobs.remove_at(index)
+		var w := weapon(actor.slot)
+		var charge_time := float(w.get("chargeSeconds", 0))
+		if charge_time > 0:
+			if actor.order_fire and weapon_ready[actor.slot] <= 0 and not actor.guarding:
+				if charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {})
+				charge_slot = actor.slot; charge += delta
+				if charge >= charge_time and charge - delta < charge_time: actor.feedback.emit(actor, "chargeReady", {})
+			elif primary_held and charge_slot >= 0:
+				trigger(charge_slot, charge >= charge_time)
+				charge_slot = -1; charge = 0
+		elif actor.order_fire and (w.get("fireMode", "auto") == "auto" or not primary_held):
+			if melee_active(): combo_buffered = true
+			else: trigger(actor.slot)
+		if actor.secondary_slot >= 0:
+			var secondary := weapon(actor.secondary_slot)
+			var seconds := float(secondary.get("chargeSeconds", 0))
+			if seconds > 0:
+				if actor.order_secondary and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding:
+					if secondary_charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {})
+					secondary_charge_slot = actor.secondary_slot; secondary_charge += delta
+					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {})
+				elif secondary_held and secondary_charge_slot >= 0:
+					trigger(secondary_charge_slot, secondary_charge >= seconds); secondary_charge_slot = -1; secondary_charge = 0
+			elif actor.order_secondary and not secondary_held: trigger(actor.secondary_slot)
+	primary_held = actor.order_fire
+	secondary_held = actor.order_secondary
+	actor.cooldown = weapon_ready[actor.slot]
+	actor.reload_remaining = reloads[actor.slot]
+	actor.heat = heats[actor.slot]
+	actor.overheated = locked[actor.slot]
+	actor.burst_left = jobs.size()
+	actor.visual.weapon_slot = combo_slot if melee_active() else actor.slot
+
+func trigger(index: int, charged: bool = false) -> bool:
+	if action_locked(): return false
+	var w := weapon(index)
+	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
+	if w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
+	if capacity(index) > 0 and actor.ammo[index] <= 0:
+		reload_weapon(index); return false
+	if float(w.get("energyCost", 0)) > actor.energy and w.get("energyMode", "") not in ["heat", "magazine", "none"]: return false
+	if w.get("counter", {}).get("enabled", false) and w.get("counter", {}).get("active", false):
+		counter_stance = true; actor.visual.state_clip = "Common_Guard_A_L"; return true
+	if not w.get("combos", []).is_empty():
+		_begin_melee(index, 0); return true
+	for part in w.get("requiredParts", []):
+		if actor.broken_parts.has(part): return false
+	var shot := w.duplicate(true)
+	shot["guidance_target"] = guided_target(index)
+	if w.has("mortar"):
+		channel_remaining = float(w.mortar.get("channel", 3)); channel_target = actor.order_target
+		shot["runtime_ground_target"] = channel_target
+	if charged:
+		var parameters: Dictionary = w.get("parameters", {})
+		shot.damage = float(parameters.get("damage2", w.damage * 1.5))
+		shot.damageComponents = {"beam" if w.get("type", "") == "beam" else "shell": shot.damage}
+		shot.tuning.speed = float(parameters.get("speed2", w.tuning.speed))
+		var full: Dictionary = w.get("fullCharge", {})
+		shot.damage = float(full.get("damage", shot.damage))
+		shot.damageComponents = full.get("damageComponents", shot.damageComponents)
+		shot.tuning.speed = float(full.get("speed", shot.tuning.speed))
+		shot.tuning.lifetime = float(full.get("lifetime", shot.tuning.get("lifetime", 2)))
+		shot.projectile.spreadAngle = float(full.get("spread", shot.projectile.get("spreadAngle", 0)))
+		if shot.get("heat") is Dictionary: shot.heat.perShot = float(parameters.get("heat2", shot.heat.perShot))
+		if full.has("dpDamage"): shot["damageProfile"] = {"direct": {"dp": full.dpDamage}}
+		shot["charged"] = true
+	var burst: Dictionary = w.get("mortar", w.get("volley", w.get("burst", {"count": 1, "interval": 0})))
+	var count := maxi(1, int(burst.get("count", 1)))
+	var interval := float(burst.get("interval", 0.1))
+	var windup := float(w.get("tuning", {}).get("windup", 0))
+	for number in range(count):
+		var offset := number * interval
+		if burst.has("schedule") and number < burst.schedule.size(): offset = float(burst.schedule[number].get("time", offset))
+		jobs.append({"remaining": windup + offset, "slot": index, "payload": shot})
+	weapon_ready[index] = maxf(float(w.get("tuning", {}).get("interval", 0.5)), windup + (count - 1) * interval + float(w.get("burstRecovery", 0.05)))
+	weapon_ready[index] = maxf(weapon_ready[index], channel_remaining)
+	var clip = w.get("clip")
+	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
+	return true
+
+func _emit(index: int, payload: Dictionary) -> void:
+	if actor.hp <= 0 or actor.guarding: return
+	actor.invulnerable = 0
+	if capacity(index) > 0:
+		if actor.ammo[index] <= 0: return
+		actor.ammo[index] -= 1
+	var heat = payload.get("heat")
+	if heat is Dictionary:
+		if locked[index]: return
+		heats[index] += float(heat.get("perShot", 30))
+		if heats[index] >= 100: heats[index] = 100; locked[index] = true
+	elif payload.get("energyMode", "") not in ["none", "magazine"]:
+		var cost := float(payload.get("energyCost", 0))
+		if actor.energy < cost: return
+		actor.energy -= cost
+	actor.visual.update_pose(0, false)
+	var origin: Vector2 = actor.visual.muzzle_position(index, barrels[index])
+	var angle: float = actor.facing
+	var muzzle: Dictionary = payload.get("muzzle", {})
+	if muzzle.has("mounts") and not muzzle.mounts.is_empty(): muzzle = muzzle.mounts[barrels[index] % muzzle.mounts.size()]
+	angle += float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
+	barrels[index] += 1
+	payload["runtime_slot"] = index
+	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
+
+func _begin_melee(index: int, number: int) -> void:
+	actor.invulnerable = 0
+	var w := weapon(index)
+	special_stage = {}
+	combo = number; combo_slot = index; combo_age = 0; combo_buffered = false; serial += 1
+	var stage: Dictionary = w.combos[number]
+	melee_payload = w.duplicate(true)
+	melee_payload["melee_stage"] = stage
+	melee_payload["hit_ids"] = {}
+	melee_payload["attack_id"] = serial
+	actor.visual.attack_rate = float(stage.get("playbackRate", 1))
+	actor.visual.play_attack(stage.get("clip", w.get("clip", "Common_Melee_A")))
+	actor.feedback.emit(actor, "meleeSwing", {"effects": stage.get("swingEffects", []), "weapon": w})
+
+func _step_melee(delta: float) -> void:
+	if not melee_active(): return
+	combo_age += delta
+	var w := weapon(combo_slot)
+	var stage: Dictionary = special_stage if not special_stage.is_empty() else w.combos[combo]
+	if combo_age >= float(stage.get("hitStart", 0.24)) and combo_age <= float(stage.get("hitEnd", 0.44)):
+		actor.fired.emit(actor, actor.position, Vector2.from_angle(actor.facing), melee_payload)
+	var duration := float(stage.get("animationDuration", 1.2))
+	if special_stage.is_empty() and combo_buffered and combo + 1 < w.combos.size() and combo_age >= float(stage.get("hitEnd", 0.4)) + 0.08:
+		_begin_melee(combo_slot, combo + 1)
+	elif combo_age >= duration:
+		weapon_ready[combo_slot] = float(w.get("recovery", w.get("tuning", {}).get("interval", 0.75)))
+		combo = -1
+		special_stage = {}
+		actor.visual.attack_rate = 1
+
+func begin_special(index: int, stage: Dictionary, target, damage_multiplier: float, dp_multiplier: float) -> void:
+	combo = 0; combo_slot = index; combo_age = 0; combo_buffered = false; serial += 1
+	special_stage = stage; counter_stance = false
+	var source: Dictionary = weapon(index)
+	for raw in actor.model.main_slots:
+		if weapon(int(raw)).get("type", "") == "melee": source = weapon(int(raw)); break
+	melee_payload = weapon(index).duplicate(true)
+	melee_payload["melee_stage"] = stage; melee_payload["hit_ids"] = {}; melee_payload["special_finisher"] = true
+	var components := {}
+	for key in source.get("damageComponents", {}): components[key] = float(source.damageComponents[key]) * damage_multiplier
+	melee_payload.damageComponents = components
+	melee_payload["damageProfile"] = {"direct": {"dp": float(source.get("nativePayload", {}).get("DpDamage", 0)) * dp_multiplier}}
+	actor.visual.attack_rate = float(stage.get("playbackRate", 1)); actor.visual.play_attack(str(stage.get("clip", "Common_Melee_F")))
+	actor.feedback.emit(actor, "meleeSwing", {"effects": stage.get("swingEffects", []), "weapon": source})
+
+func lunge_velocity() -> Vector2:
+	if not melee_active(): return Vector2.ZERO
+	var stage: Dictionary = special_stage if not special_stage.is_empty() else weapon(combo_slot).combos[combo]
+	var start := float(stage.get("additionalMovementStart", 0))
+	var end := float(stage.get("additionalMovementEnd", 0))
+	if combo_age < start or combo_age >= end or end <= start: return Vector2.ZERO
+	var distance := float(stage.get("additionalMovementBaseDistance", 0)) * 26
+	return Vector2.from_angle(actor.facing + deg_to_rad(float(stage.get("additionalMovementDirection", 0)))) * distance / (end - start)
+
+func current_stage() -> Dictionary:
+	return special_stage if not special_stage.is_empty() else (weapon(combo_slot).combos[combo] if melee_active() else {})
+
+func _update_lock(index: int, delta: float) -> void:
+	var w := weapon(index)
+	var duration := float(w.get("lockSeconds", 0))
+	if duration <= 0: return
+	if actor.guarding or actor.stun_remaining > 0 or reloads[index] > 0 or index == actor.slot and switch_remaining > 0:
+		lock_targets[index] = null; lock_progress[index] = 0.0; return
+	var world = actor.get_parent()
+	if not "spatial" in world: return
+	var point: Vector2 = actor.order_target
+	var radius := 110.0 / maxf(0.1, actor.order_zoom)
+	var best := INF
+	var target = null
+	for other in world.spatial.nearby(point, radius):
+		if other.team == actor.team: continue
+		if not actor.is_player and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)): continue
+		if not world.line_clear(actor.position, other.position): continue
+		var distance: float = point.distance_squared_to(other.position)
+		if distance < best: target = other; best = distance
+	if target != lock_targets[index]: lock_progress[index] = 0.0
+	lock_targets[index] = target
+	if target == null: lock_progress[index] = 0.0; return
+	var previous := float(lock_progress[index])
+	lock_progress[index] = minf(1, previous + delta / duration)
+	if previous < 1 and lock_progress[index] >= 1: actor.feedback.emit(actor, "missileLockReady", {})
+
+func guided_target(index: int):
+	if index < 0 or index >= lock_progress.size() or lock_progress[index] < 1: return null
+	return lock_targets[index]
+
+func cycle_secondary() -> void:
+	if action_locked() or actor.stun_remaining > 0: return
+	var choices: Array = actor.model.secondary_slots
+	if choices.size() < 2: return
+	var next := (choices.find(actor.secondary_slot) + 1) % choices.size()
+	actor.secondary_slot = int(choices[next]); secondary_charge = 0; secondary_charge_slot = -1
+	jobs = jobs.filter(func(job): return int(job.slot) == actor.slot)
+	weapon_ready[actor.secondary_slot] = maxf(0.1, weapon_ready[actor.secondary_slot])
+	lock_targets[actor.secondary_slot] = null; lock_progress[actor.secondary_slot] = 0.0
+	actor.feedback.emit(actor, "switchRanged", {})
+
+func request_artillery(index: int, target: Vector2) -> bool:
+	if index < 0 or index >= actor.weapon_ids.size(): return false
+	var w := weapon(index)
+	if not w.has("mortar") or not (index in actor.model.main_slots or index in actor.model.secondary_slots): return false
+	if not target.is_finite() or target.x < 0 or target.y < 0 or target.x > Session.city.width or target.y > Session.city.height or actor.position.distance_to(target) > float(w.mortar.range): return false
+	actor.order_target = target
+	return trigger(index)

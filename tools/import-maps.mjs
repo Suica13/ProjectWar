@@ -1,0 +1,11 @@
+﻿import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+import {PVP_MAPS} from 'file:///F:/ProjectWar/public/pvp-map-catalog.js';
+const root=process.cwd(),src='F:/ProjectWar/public/assets',manifest=JSON.parse(fs.readFileSync('data/import-manifest.json')),files=new Map(manifest.files.map(f=>[f.file,f]));
+function copy(file){if(!file||!fs.existsSync(path.join(src,file)))return;const bytes=fs.readFileSync(path.join(src,file));fs.mkdirSync(path.dirname(path.join(root,'assets',file)),{recursive:true});fs.writeFileSync(path.join(root,'assets',file),bytes);files.set(file,{file,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}
+fs.mkdirSync('data/maps',{recursive:true});
+for(const original of PVP_MAPS){const m=structuredClone(original);m.terrainChunks??=[]; // Headquarters are instantiated once by the native map scene.
+m.obstacles=m.obstacles.filter(o=>!o.headquarters);m.sprites=m.sprites.filter(s=>!String(s.buildingId??'').startsWith('hq-'));
+for(const item of [...m.terrainChunks,...m.sprites]){copy(item.file);copy(item.destroyedFile);}copy(m.preview);
+fs.writeFileSync('data/maps/'+m.id+'.json',JSON.stringify(m));}
+for(const f of ['effects/water/EnterWater_1.png','effects/water/EnterWater_1.ogg'])copy(f);
+fs.writeFileSync('data/maps/catalog.json',JSON.stringify(PVP_MAPS.map(m=>({id:m.id,name:m.name,environment:m.environment??'ground',width:m.width,height:m.height}))));manifest.files=[...files.values()];fs.writeFileSync('data/import-manifest.json',JSON.stringify(manifest));console.log('Imported '+PVP_MAPS.length+' maps; '+files.size+' source assets');

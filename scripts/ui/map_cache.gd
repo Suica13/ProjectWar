@@ -1,0 +1,64 @@
+extends Node
+var map: Dictionary
+var atlas: SubViewport
+var world
+var snapshot: Array = []
+var points: Array = []
+var revision := 0
+var age := 1.0
+var painter: Node2D
+var destroyed: Dictionary = {}
+func _ready():
+ map = JSON.parse_string(FileAccess.get_file_as_string("res://data/new_city.json"))
+ atlas = SubViewport.new(); atlas.size = Vector2i(1920, 1200); atlas.disable_3d = true; atlas.use_hdr_2d = false
+ atlas.transparent_bg = false; atlas.render_target_update_mode = SubViewport.UPDATE_ONCE
+ add_child(atlas)
+ painter = Node2D.new(); atlas.add_child(painter)
+ painter.draw.connect(func():
+  var factor := 1920.0 / float(map.width)
+  if map.get("environment", "") == "space": preload("res://scripts/maps/orbital_terrain.gd").paint(painter,map,factor)
+  for chunk in map.terrainChunks:
+   var tex = load("res://assets/" + chunk.file)
+   painter.draw_texture_rect_region(tex, Rect2(Vector2(chunk.x, chunk.y) * factor, Vector2(chunk.width, chunk.height) * factor), Rect2(Vector2.ONE * float(chunk.get("padding", 0)), tex.get_size()-Vector2.ONE*float(chunk.get("padding",0))*2))
+  for item in map.sprites:
+   painter.draw_set_transform(Vector2(item.x, item.y) * factor, float(item.get("angle", 0)))
+   var dead: bool = destroyed.has(item.get("buildingId",""))
+   if dead and not item.has("destroyedFile"): continue
+   var tex = load("res://assets/" + (item.destroyedFile if dead else item.file))
+   var dest := Rect2(-Vector2(item.width,item.height)*Vector2(item.get("pivotX",0.5),item.get("pivotY",0.5))*factor,Vector2(item.width,item.height)*factor)
+   if item.has("atlasCell"):
+    var cell: Vector2 = tex.get_size()/4; var index := int(item.atlasCell)
+    painter.draw_texture_rect_region(tex,dest,Rect2(Vector2(index%4,index/4)*cell,cell))
+   else: painter.draw_texture_rect(tex,dest,false)
+  painter.draw_set_transform(Vector2.ZERO)
+  var hq = load("res://assets/maps/pvp/hq.png")
+  for base in map.bases:
+   painter.draw_texture_rect(hq,Rect2((Vector2(base.x,base.y)-Vector2.ONE*270)*factor,Vector2.ONE*540*factor),false)
+ )
+ painter.queue_redraw()
+ points = map.points.duplicate(true)
+func _process(delta):
+ age += delta
+ if age < 1.0: return
+ age = fmod(age, 1.0); refresh()
+func refresh():
+ snapshot.clear()
+ if is_instance_valid(world):
+  points = world.control_points.duplicate(true)
+  var next := {}
+  for id in world.city.buildings:
+   if world.city.buildings[id].hp <= 0: next[id] = true
+  if next != destroyed:
+   destroyed = next; painter.queue_redraw(); atlas.render_target_update_mode = SubViewport.UPDATE_ONCE
+  for actor in world.actors:
+   if actor.hp > 0: snapshot.append({"position":actor.position, "team":actor.team,"player":actor.is_player,"facing":actor.facing})
+ else: points = map.points.duplicate(true)
+ revision += 1
+func texture() -> Texture2D: return atlas.get_texture()
+
+func set_map(value: Dictionary) -> void:
+ map = value
+ world = null; snapshot.clear(); destroyed.clear(); points = map.points.duplicate(true)
+ atlas.size = Vector2i(1920, int(1920.0 * float(map.height) / float(map.width)))
+ painter.queue_redraw(); atlas.render_target_update_mode = SubViewport.UPDATE_ONCE
+ revision += 1

@@ -1,0 +1,32 @@
+{
+  "groups": [
+    {
+      "id": "order",
+      "name": "守序",
+      "members": [
+        {
+          "id": "EFSF",
+          "name": "地球联邦军"
+        },
+        {
+          "id": "OMNI",
+          "name": "地球联合军"
+        }
+      ]
+    },
+    {
+      "id": "rebellion",
+      "name": "反抗",
+      "members": [
+        {
+          "id": "ZEON",
+          "name": "吉翁公国军"
+        },
+        {
+          "id": "ZAFT",
+          "name": "扎夫特"
+        }
+      ]
+    }
+  ]
+}

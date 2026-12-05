@@ -1,0 +1,41 @@
+from pathlib import Path
+import json
+r=Path('.')
+def q(v):return json.dumps(v,ensure_ascii=False)
+def node(name,typ,parent=None,props=''):
+ return f'\n[node name="{name}" type="{typ}"'+(f' parent="{parent}"' if parent is not None else '')+']\n'+props+'\n'
+full='layout_mode = 1\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\ngrow_horizontal = 2\ngrow_vertical = 2'
+s='[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://scripts/menu.gd" id="1"]\n'+node('Menu','Control',props=full+'\nscript = ExtResource("1")')
+s+=node('Background','ColorRect','.',full+'\ncolor = Color(0.043, 0.075, 0.102, 1)\nmouse_filter = 2')
+s+=node('Outer','MarginContainer','.',full)+node('Column','VBoxContainer','Outer','layout_mode = 2\ntheme_override_constants/separation = 8')
+s+=node('Header','HBoxContainer','Outer/Column','layout_mode = 2\ncustom_minimum_size = Vector2(0, 72)')
+s+=node('Brand','Label','Outer/Column/Header','layout_mode = 2\ncustom_minimum_size = Vector2(170, 0)\ntext = "PROJECT WAR\\n战术作战"\ntheme_override_font_sizes/font_size = 22')
+for key,title in [('lobby','大厅\nBATTLE LOBBY'),('base','基地\nBASE FACILITIES'),('contact','联络\nCONTACT CENTER'),('catalog','图鉴\nUNIT CATALOG')]:
+ s+=node('Primary_'+key,'Button','Outer/Column/Header','layout_mode = 2\nsize_flags_horizontal = 3\ncustom_minimum_size = Vector2(130, 60)\ntoggle_mode = true\ntext = '+q(title)+ ('\ndisabled = true' if key=='contact' else ''))
+s+=node('Profile','VBoxContainer','Outer/Column/Header','layout_mode = 2\ncustom_minimum_size = Vector2(140, 0)')
+s+=node('Resources','Label','Outer/Column/Header/Profile','layout_mode = 2\ntext = "资金  0    物资  0"\ntheme_override_font_sizes/font_size = 12')
+s+=node('PilotName','LineEdit','Outer/Column/Header/Profile','layout_mode = 2\ntext = "驾驶员"\nmax_length = 24\ncustom_minimum_size = Vector2(0, 32)')
+s+=node('SettingsButton','Button','Outer/Column/Header','layout_mode = 2\ntext = "设置"\ncustom_minimum_size = Vector2(60, 44)\nsize_flags_vertical = 4')
+s+=node('Body','BoxContainer','Outer/Column','layout_mode = 2\nsize_flags_vertical = 3')
+s+=node('Sidebar','PanelContainer','Outer/Column/Body','layout_mode = 2\ncustom_minimum_size = Vector2(140, 0)')
+s+=node('Nav','VBoxContainer','Outer/Column/Body/Sidebar','layout_mode = 2')
+s+=node('Content','PanelContainer','Outer/Column/Body','layout_mode = 2\nsize_flags_horizontal = 3\nsize_flags_vertical = 3')
+s+=node('ContentColumn','VBoxContainer','Outer/Column/Body/Content','layout_mode = 2')
+for name in ['Breadcrumb','ContentTitle','ContentHint']:s+=node(name,'Label','Outer/Column/Body/Content/ContentColumn','layout_mode = 2\nvisible = false')
+s+=node('PageContent','VBoxContainer','Outer/Column/Body/Content/ContentColumn','layout_mode = 2\nsize_flags_vertical = 3\nsize_flags_horizontal = 3')
+(r/'scenes/main_menu/menu.tscn').write_text(s,encoding='utf8')
+# A reusable unit row, kept as actual editor-visible nodes.
+s='[gd_scene format=3]\n'+node('UnitRow','PanelContainer',props='custom_minimum_size = Vector2(0, 90)\nsize_flags_horizontal = 3')
+s+=node('Row','HBoxContainer','.','layout_mode = 2')+node('Icon','TextureRect','Row','layout_mode = 2\ncustom_minimum_size = Vector2(64, 64)\nexpand_mode = 1\nstretch_mode = 5')
+s+=node('Info','VBoxContainer','Row','layout_mode = 2\nsize_flags_horizontal = 3')
+for name,text,size in [('Title','单位名称',16),('Tags','0079T1',12),('Cost','COST / 再出击',12)]:s+=node(name,'Label','Row/Info',f'layout_mode = 2\ntext = {q(text)}\ntheme_override_font_sizes/font_size = {size}\nautowrap_mode = 3')
+s+=node('Actions','VBoxContainer','Row','layout_mode = 2')
+for name,text in [('Assign','配属'),('Customize','整备')]:s+=node(name,'Button','Row/Actions','layout_mode = 2\ntext = '+q(text)+'\ncustom_minimum_size = Vector2(64, 32)')
+(r/'scenes/main_menu/components/unit_row.tscn').write_text(s,encoding='utf8')
+s='[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://scripts/ui/unit_browser.gd" id="1"]\n'+node('UnitBrowser','VBoxContainer',props='size_flags_horizontal = 3\nsize_flags_vertical = 3\nscript = ExtResource("1")')
+s+=node('Title','Label','.','layout_mode = 2\ntext = "单位列表 · 0079T1"\ntheme_override_font_sizes/font_size = 20')
+s+=node('Search','LineEdit','.','layout_mode = 2\nplaceholder_text = "搜索单位名称 / 编号"\ncustom_minimum_size = Vector2(0, 40)')
+s+=node('Filters','HBoxContainer','.','layout_mode = 2')
+for name in ['Faction','Kind','Sort']:s+=node(name,'OptionButton','Filters','layout_mode = 2\nsize_flags_horizontal = 3\ncustom_minimum_size = Vector2(0, 40)')
+s+=node('Scroll','ScrollContainer','.','layout_mode = 2\nsize_flags_vertical = 3\nhorizontal_scroll_mode = 0')+node('Rows','VBoxContainer','Scroll','layout_mode = 2\nsize_flags_horizontal = 3')
+(r/'scenes/main_menu/pages/catalog/unit_browser.tscn').write_text(s,encoding='utf8')

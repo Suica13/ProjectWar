@@ -1,0 +1,53 @@
+extends Node
+
+const Definition = preload("res://scripts/core/unit_definition.gd")
+const Loadouts = preload("res://scripts/core/loadout_builder.gd")
+var model_cache: Dictionary = {}
+var index: Dictionary = {}
+var entries: Array = []
+var definitions: Dictionary = {}
+var effects: Dictionary = {}
+var audio: Dictionary = {}
+var music: Dictionary = {}
+var ui: Dictionary = {}
+
+func _ready() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
+	entries = data.units
+	effects = data.effects
+	audio = data.audio
+	music = data.music
+	ui = data.ui
+	for entry in entries:
+		index[entry.id] = entry
+
+func definition(id: String) -> Resource:
+	if not index.has(id):
+		id = "RGM_79"
+	if not definitions.has(id):
+		var resource = load("res://resources/units/" + id + ".tres")
+		resource.unit_id = id
+		resource.source_path = index[id].file
+		resource.ensure_loaded()
+		definitions[id] = resource
+	return definitions[id]
+
+func model(config: Dictionary) -> Dictionary:
+	var key := JSON.stringify(config)
+	if model_cache.has(key): return model_cache[key]
+	var resource = definition(str(config.get("unit", "RGM_79")))
+	var variant: Dictionary = resource.variant(str(config.get("kit", "")))
+	var result: Dictionary = Loadouts.build(variant, config)
+	if not result.has("animations"): result.animations = resource.data.animations
+	result["runtimeAnimations"] = resource.data.runtimeAnimations
+	result["audio"] = resource.data.audio; result["presentation"] = resource.data.presentation
+	model_cache[key] = result
+	return result
+
+func list_units(faction: String = "", query: String = "") -> Array:
+	var result: Array = []
+	for item in entries:
+		if not faction.is_empty() and not preload("res://scripts/core/faction_rules.gd").matches(item.tags, faction): continue
+		if not query.is_empty() and not query.to_lower() in (str(item.id) + str(item.name)).to_lower(): continue
+		result.append(item)
+	return result

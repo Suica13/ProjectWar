@@ -1,0 +1,4 @@
+from pathlib import Path
+p=Path('tools/import-catalog.mjs');s=p.read_text(encoding='utf8').replace("const unit=media(m.unit,'units/'+id+'/');", "const unit=structuredClone(m.unit);\n  unit.materials.textures=Object.fromEntries(Object.entries(unit.materials.textures).map(([key,value])=>[key,asset(value,'units/'+id+'/')]));")
+s=s.replace('missing:[...missing]', 'missing:missing.size,missingExamples:[...missing].slice(0,12)');p.write_text(s,encoding='utf8')
+p=Path('tools/capture-reference.mjs');s=p.read_text(encoding='utf8').replace("console.log((await page.locator('body').innerText()).slice(0,3000));", "if(await page.locator('#playerIdentity').isVisible()){await page.locator('#identityInput').fill('离线测试');await page.locator('#identityForm button').click();}\nconsole.log((await page.locator('body').innerText()).slice(0,1000));");p.write_text(s,encoding='utf8')

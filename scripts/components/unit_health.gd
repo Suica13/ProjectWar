@@ -1,0 +1,87 @@
+extends Node
+var actor
+var dp_delay := 0.0
+var burn_tick := 0.0
+var protection := 0.0
+var knocked_down := false
+var burn_owner
+
+func step(delta: float) -> void:
+	var was_stunned: bool = actor.stun_remaining > 0
+	protection = maxf(0, protection - delta)
+	actor.stun_remaining = maxf(0, actor.stun_remaining - delta)
+	if was_stunned and actor.stun_remaining == 0 and knocked_down:
+		protection = float(actor.model.unit.get("duel", {}).get("staggerRecoveryProtectionDuration", 3)); knocked_down = false; actor.dp = 0
+	actor.burn_remaining = maxf(0, actor.burn_remaining - delta)
+	dp_delay = maxf(0, dp_delay - delta)
+	var duel: Dictionary = actor.model.unit.get("duel", {})
+	if dp_delay == 0 and actor.stun_remaining <= 0: actor.dp = maxf(0, actor.dp - float(duel.get("dpRecoverySpeed", 500)) * delta)
+	if was_stunned and actor.stun_remaining == 0:
+		actor.dp = 0; dp_delay = 0; knocked_down = false
+		actor.visual.state_clip = ""
+	if actor.burn_remaining > 0:
+		burn_tick += delta
+		if burn_tick >= 0.25:
+			actor.hp = maxf(0, actor.hp - actor.attributes.hp * 0.015 * burn_tick)
+			burn_tick = 0
+			actor.feedback.emit(actor, "burn", {})
+			if actor.hp == 0: actor.die(burn_owner)
+
+func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = false) -> void:
+	if actor.hp <= 0 or actor.invulnerable > 0: return
+	var unit: Dictionary = actor.model.unit
+	var components: Dictionary = weapon.get("damageComponents", {})
+	if components.is_empty(): components = {weapon.get("type", "shell"): float(weapon.get("damage", 0))}
+	var bonuses: Dictionary = attacker.model.unit.get("attackBonuses", {}) if attacker != null else {}
+	var towards: Vector2 = actor.position.direction_to(source)
+	var melee_contact: bool = weapon.get("type", "") == "melee" and attacker != null and actor.get_parent().projectile_system.shield_ray(actor, source, actor.position) <= 1
+	var shielded: bool = actor.shield_hp > 0 and (shield_hit or melee_contact) and not weapon.has("trueDamage")
+	var critical := 1.25 if not shielded and not weapon.get("areaDamage", false) and attacker != null and Vector2.from_angle(actor.facing).dot(towards) < 0 else 1.0
+	var defenses: Dictionary = unit.get("shield", {}).get("defenses", {}) if shielded else unit.get("defenses", {})
+	var amount := 0.0
+	for kind in components:
+		var group: String = {"meleeBeam": "beam", "meleeShell": "shell"}.get(kind, kind)
+		var defense: Dictionary = defenses.get(group, {})
+		var attack := float(bonuses.get("melee" if weapon.get("type", "") == "melee" else "shooting", 0))
+		if attacker != null: attack += attacker.abilities.attack_bonus("melee" if weapon.get("type", "") == "melee" else "shooting")
+		var value := float(components[kind]) * (1.0 + attack / 100.0)
+		amount += maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
+	amount = float(weapon.get("trueDamage", roundf(amount * critical * (0.75 if actor.guarding else 1.0))))
+	if shielded:
+		var spill := maxf(0, amount - actor.shield_hp)
+		actor.shield_hp = maxf(0, actor.shield_hp - amount)
+		actor.hp = maxf(0, actor.hp - spill)
+		actor.feedback.emit(actor, "shieldHit", {"damage": amount})
+		if actor.shield_hp == 0: actor.feedback.emit(actor, "shieldBreak", {})
+	else:
+		actor.hp = maxf(0, actor.hp - amount)
+		var dp_damage := float(weapon.get("damageProfile", {}).get("direct", {}).get("dp", weapon.get("nativePayload", {}).get("DpDamage", 0)))
+		dp_damage *= critical * (0.75 if actor.guarding else 1.0)
+		if knocked_down or protection > 0: dp_damage = 0
+		var dp_defense: Dictionary = unit.get("defenses", {}).get("dp", {})
+		if actor.boosting and actor.abilities.has_passive("assault_armor"): dp_damage *= 0.75
+		if actor.arsenal.melee_active() and actor.abilities.has_passive("melee_combo_control"): dp_damage *= 0.75
+		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) / 100) - float(dp_defense.get("flat", 0)))
+		dp_delay = float(unit.get("duel", {}).get("dpRecoveryDelay", 3))
+		var duel: Dictionary = unit.get("duel", {})
+		var maximum := float(duel.get("dpMax", 1000))
+		if actor.dp >= maximum and not knocked_down and protection <= 0:
+			actor.stun_remaining = float(duel.get("staggerDuration", 2))
+			knocked_down = true
+			actor.dp = maximum
+			actor.visual.state_clip = "Common_Stagger"
+			actor.feedback.emit(actor, "stagger", {})
+		elif actor.dp >= maximum * float(duel.get("dazeThresholdRate", 0.75)) and actor.stun_remaining <= 0:
+			actor.stun_remaining = float(duel.get("dazeDuration", 1))
+			actor.visual.state_clip = "Common_Daze"
+			actor.feedback.emit(actor, "daze", {})
+		if float(weapon.get("statusStun", 0)) > 0 and actor.stun_remaining <= 0 and protection <= 0:
+			actor.stun_remaining = maxf(actor.stun_remaining, float(weapon.statusStun))
+			actor.visual.state_clip = "Common_Stun"
+			actor.feedback.emit(actor, "stun", {})
+		if float(weapon.get("statusBurn", 0)) > 0:
+			actor.burn_remaining = minf(10, actor.burn_remaining + float(weapon.statusBurn))
+			burn_owner = attacker
+		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
+	actor.flash = 0.12
+	if actor.hp <= 0: actor.die(attacker)

@@ -1,0 +1,7 @@
+from pathlib import Path
+p=Path('tests/menu_revision.gd');s=p.read_text('utf-8').replace(' var session = root.get_node("Session")',' root.size = Vector2i(1280, 720)\n var session = root.get_node("Session")');start=s.index('print("CLICK target=');end=s.index('var point: Vector2',start);s=s[:start]+s[end:];p.write_text(s,encoding='utf-8')
+p=Path('scripts/ui/menu_widgets.gd');s=p.read_text('utf-8').replace('static func clear(node):','static func number(value) -> String:\n if value is float and is_equal_approx(value, round(value)): return str(int(value))\n return str(value)\nstatic func clear(node):').replace('label(str(value), 16)','label(number(value), 16)');p.write_text(s,encoding='utf-8')
+p=Path('scripts/ui/customization_page.gd');s=p.read_text('utf-8').replace('str(values[1]) + values[3]','W.number(values[1]) + values[3]')
+s=s.replace('[d.get("damage", 0), d.get("nativePayload", {}).get("DpDamage", 0), d.get("costIncrement", 0)]','[W.number(d.get("damage", 0)), W.number(d.get("nativePayload", {}).get("DpDamage", 0)), W.number(d.get("costIncrement", 0))]')
+s=s.replace('% w.get("costIncrement", 0)', '% W.number(w.get("costIncrement", 0))').replace('% shield.get("costIncrement", 0)', '% W.number(shield.get("costIncrement", 0))')
+p.write_text(s,encoding='utf-8')

@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('scripts/gm_visual.gd');s=p.read_text(encoding='utf8').replace('for bone in clip.curves:', 'for bone in clip.get("curves", {}):').replace('if actual == expected.get("not"): return false','var excluded = expected.get("not")\n\t\t\tif excluded is Array:\n\t\t\t\tif actual in excluded: return false\n\t\t\telif typeof(actual) == typeof(excluded) and actual == excluded: return false');p.write_text(s,encoding='utf8')

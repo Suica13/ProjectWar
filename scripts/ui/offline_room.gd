@@ -1,0 +1,108 @@
+extends VBoxContainer
+signal start_requested
+signal formation_requested
+signal leave_requested
+const W = preload("res://scripts/ui/menu_widgets.gd")
+const Factions = preload("res://scripts/core/faction_rules.gd")
+var pages := [0, 0]
+@onready var settings: VBoxContainer = $Body/SettingsPanel/SettingsScroll/Settings
+func _ready():
+ if Session.room.is_empty(): Session.create_room()
+ var maps := OptionButton.new(); maps.name = "MapSelector"
+ settings.add_child(maps); settings.move_child(maps,settings.get_node("MapName").get_index())
+ for item in Session.map_catalog: maps.add_item(item.name)
+ for index in range(Session.map_catalog.size()):
+  if Session.map_catalog[index].id == Session.room.get("map", "NEWCITY_01"): maps.select(index)
+ maps.item_selected.connect(func(index):
+  Session.select_map(Session.map_catalog[index].id)
+  settings.get_node("MapName").text = Session.city.name
+  refresh())
+ Session.select_map(Session.room.get("map", "NEWCITY_01"))
+ settings.get_node("MapName").text = Session.city.name
+ _bind("DurationRow/Duration", [180, 300, 600, 1200], "duration", ["3 分钟", "5 分钟", "10 分钟", "20 分钟"])
+ _bind("UnitCostRow/UnitCost", [0, 300, 400, 500, 600, 800, 1000, 1500, 2000], "unit_cost_limit")
+ _bind("FormationCostRow/FormationCost", [0, 1000, 1500, 2000, 3000, 4000], "formation_cost_limit")
+ _bind("Submode", ["order", "UC0079"], "submode", ["守序 vs 反抗", "UC0079 联邦 vs 吉翁"])
+ _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
+ var capacity: OptionButton = settings.get_node("Capacity")
+ for value in [6, 18, 25, 50]: capacity.add_item("每队 %d 席" % value)
+ capacity.select([6, 18, 25, 50].find(int(Session.room.get("capacity", 50))))
+ capacity.item_selected.connect(func(index):
+  Session.room.capacity = [6, 18, 25, 50][index]
+  for team in range(2): Session.set_room_count(team, Session.room_count(team))
+  pages = [0, 0]; refresh())
+ settings.get_node("Details").pressed.connect(func(): capacity.visible = not capacity.visible)
+ for team in range(2):
+  var column = team_column(team)
+  column.get_parent().add_theme_stylebox_override("panel", W.style("0e303e" if team == 0 else "36242e", "346779" if team == 0 else "79505f"))
+  column.get_node("Head/Join").pressed.connect(func(): join_team(team))
+  column.get_node("Head/Add").pressed.connect(func(): add_ai(team))
+  column.get_node("Head/Fill").pressed.connect(func(): Session.set_room_count(team, int(Session.room.get("capacity", 50))); refresh())
+  column.get_node("Pagination/Previous").pressed.connect(func(): pages[team] -= 1; refresh())
+  column.get_node("Pagination/Next").pressed.connect(func(): pages[team] += 1; refresh())
+  for i in range(6):
+   column.get_node("Seats/Seat%d" % i).pressed.connect(func():
+    if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
+   column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
+ $Actions/Start.pressed.connect(func(): if Session.can_start(): start_requested.emit())
+ $Actions/Formation.pressed.connect(func():
+  if not Session.formation_issues().is_empty() or Session.room.ready: formation_requested.emit()
+  else: Session.room.ready = true; refresh())
+ $Actions/Leave.pressed.connect(func(): leave_requested.emit())
+ $Actions/RemoveAI.pressed.connect(remove_all_ai)
+ refresh()
+func team_column(team: int): return get_node("Body/Left/Teams/Team%s/Column" % ("A" if team == 0 else "B"))
+func _bind(path: String, values: Array, key: String, titles: Array = []):
+ var option: OptionButton = settings.get_node(path)
+ for i in range(values.size()): option.add_item(str(titles[i]) if not titles.is_empty() else "不限" if values[i] == 0 else str(values[i]))
+ option.select(maxi(0, values.find(Session.room.get(key, values[0]))))
+ option.item_selected.connect(func(i): Session.room[key] = values[i]; Session.room.ready = false; refresh())
+func add_ai(team: int):
+ Session.set_room_count(team, Session.room_count(team) + 1); refresh()
+func remove_ai(team: int, index: int):
+ if team == int(Session.room.get("player_team", 0)) and index == 0 or index >= Session.room_count(team): return
+ Session.set_room_count(team, Session.room_count(team) - 1); refresh()
+func remove_all_ai():
+ for team in range(2): Session.set_room_count(team, 1 if team == int(Session.room.get("player_team", 0)) else 0)
+ pages = [0, 0]; refresh()
+func join_team(team: int):
+ var old := int(Session.room.get("player_team", 0))
+ if old == team or Session.room_count(team) >= int(Session.room.get("capacity", 50)): return
+ var previous := Session.room_count(old); var next := Session.room_count(team)
+ Session.room.player_team = team; Session.set_room_count(old, previous - 1); Session.set_room_count(team, next + 1)
+ Session.post_room_message(Session.pilot_name + " 加入队伍 " + ("A" if team == 0 else "B"), true)
+ pages[team] = 0; refresh()
+func refresh():
+ $Actions/Summary.text = "阵营战 / " + str(Session.city.name)
+ var capacity := int(Session.room.get("capacity", 50)); var player_team := int(Session.room.get("player_team", 0))
+ $Header/Title.text = "离线房间 / " + Session.pilot_name + "的房间"
+ $Header/Population.text = "房间人数 %d / %d" % [Session.room_count(0) + Session.room_count(1), capacity * 2]
+ $Actions/Start.disabled = not Session.can_start()
+ $Actions/Formation.text = "调整编组" if Session.room.ready else "确认编组"
+ var issues: Array = Session.formation_issues()
+ $Validation.text = " · ".join(issues) if not issues.is_empty() else ""
+ $Validation.visible = not issues.is_empty()
+ settings.get_node("StrengthRow/Strength").text = str(Session.initial_strength())
+ settings.get_node("FactionSummary").text = "◇ A队：%s   ▣ B队：%s\n%s" % [Factions.title(Factions.team_key(Session.room, 0)), Factions.title(Factions.team_key(Session.room, 1)), "仅可使用所属阵营单位" if Session.room.get("faction", false) else "阵营限制关闭"]
+ for team in range(2):
+  var count := Session.room_count(team); var column = team_column(team)
+  var page_count := int(ceil(capacity / 6.0)); pages[team] = clampi(pages[team], 0, page_count - 1)
+  column.get_node("Head/Title").text = "队伍 %s %d / %d  %s" % ["A" if team == 0 else "B", count, capacity, Factions.title(Factions.team_key(Session.room, team))]
+  column.get_node("Head/Title").tint = Color("78d7fb") if team == 0 else Color("ff9da9")
+  column.get_node("Head/Join").disabled = player_team == team or count >= capacity
+  for key in ["Add", "Fill"]: column.get_node("Head/" + key).disabled = count >= capacity
+  column.get_node("Pagination/Page").text = "%d / %d" % [pages[team] + 1, page_count]
+  column.get_node("Pagination/Previous").disabled = pages[team] == 0
+  column.get_node("Pagination/Next").disabled = pages[team] == page_count - 1
+  for i in range(6):
+   var seat = column.get_node("Seats/Seat%d" % i); var index: int = pages[team] * 6 + i
+   seat.visible = index < capacity
+   var occupied := index < count; var local := occupied and team == player_team and index == 0
+   seat.add_theme_stylebox_override("normal", W.style(("154052" if team == 0 else "51333f") if occupied else ("0e303e" if team == 0 else "36242e"), "427081" if team == 0 else "805764"))
+   var row = seat.get_node("Margin/Row")
+   row.get_node("Avatar").visible = occupied
+   if occupied: row.get_node("Avatar").texture = load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")
+   row.get_node("Info/Name").text = (Session.pilot_name + " · 房主" if local else "AI-Normal[%s%02d]" % ["A" if team == 0 else "B", index]) if occupied else ""
+   row.get_node("Info/Status").text = ("★ 房主" if local else "✓ 已准备") if occupied else "+ 空席位"
+   row.get_node("Info/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
+   row.get_node("Remove").visible = occupied and not local

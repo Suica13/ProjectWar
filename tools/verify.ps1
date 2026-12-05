@@ -1,0 +1,21 @@
+param(
+    [string]$Godot = 'F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe',
+    [switch]$Stress
+)
+$ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+Push-Location $projectRoot
+try {
+    New-Item -ItemType Directory -Force artifacts/verification | Out-Null
+    node tools/verify-assets.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Asset validation failed' }
+    $cases = @('menu_smoke', 'menu_revision', 'room_revision', 'combat_revision', 'environment_revision', 'system_revision', 'combat_smoke', 'port_flow', 'special_combat', 'artillery_smoke', 'integration_contracts', 'abilities_smoke', 'catalog_smoke', 'weapon_smoke')
+    if ($Stress) { $cases += 'stress_100' }
+    foreach ($case in $cases) {
+        $log = "artifacts/verification/$case.log"
+        & $Godot --headless --path . --script "tests/$case.gd" --fixed-fps 60 --quit-after 10000 --log-file $log
+        if ($LASTEXITCODE -ne 0) { throw "Failed: $case" }
+        if (Select-String -Path $log -Pattern 'SCRIPT ERROR:|ERROR:|FAIL:|STRESS FAIL|COST MISMATCH' -Quiet) { throw "Runtime errors: $case" }
+    }
+    Write-Output "PASS: all requested verification cases"
+} finally { Pop-Location }

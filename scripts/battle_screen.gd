@@ -1,0 +1,630 @@
+extends Control
+
+signal returned
+const Aim = preload("res://scripts/ui/battle_aim.gd")
+const World = preload("res://scripts/battle_world.gd")
+var world
+var view_shrink := 1
+var zoom_level := 0.5
+var altitude_zoom := 1.0
+var water_material: ShaderMaterial
+var weapon_picker := false
+var score_age := 0.0
+var score_total := 0.0
+var hud: Control
+var status: Label
+var weapons: Array[Button] = []
+var message_panel: PanelContainer
+var message_text: Label
+var resume_button: Button
+var touch_mode := OS.has_feature("android")
+var touches: Dictionary = {}
+var touch_zones: Dictionary = {}
+var move_input := Vector2.ZERO
+var aim_input := Vector2.ZERO
+var fire_input := false
+var boost_input := false
+var guard_input := false
+var requested_slot := -1
+var requested_reload := false
+var lock_target = null
+var scoped := false
+var scope_pan := Vector2.ZERO
+var minimap_rect := Rect2()
+var pause_button: Button
+var weapon_bar: VBoxContainer
+var ui_clock := 0.0
+var deployment: Control
+var selected_formation := 0
+var selected_base := 0
+var selection_remaining := 0.0
+var deploying := false
+var secondary_input := false
+var system_input := false
+var boost_system_input := false
+var flight_input := false
+var transform_input := false
+var artillery_slot := -1
+var pending_artillery: Dictionary = {}
+var tactical: Control
+var spawn_choices: Array = []
+var feed: Array = []
+var impact := 0.0
+var notice_age := 0.0
+var intro_remaining := 0.0
+var first_deployment := true
+var entry_landed := false
+var deployed_slot := 0
+var ready_at := [0.0, 0.0, 0.0, 0.0]
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	world = $WorldView/WorldViewport/World
+	GameAudio.attach_world(world)
+	water_material = ShaderMaterial.new(); water_material.shader = preload("res://shaders/underwater.gdshader"); $WorldView.material = water_material
+	world.match_finished.connect(_show_result)
+	world.combat_event.connect(_combat_event)
+	for actor in world.actors: actor.destroyed.connect(_kill_feed)
+	hud = $Layer/HUD
+	hud.theme = theme
+	hud.get_node("SystemStatus").actor = world.player; hud.get_node("SystemStatus").screen = self
+	hud.get_node("ScreenEffects").world = world; hud.get_node("ScreenEffects").screen = self
+	hud.draw.connect(_draw_overlay)
+	status = hud.find_child("Status", true, false)
+	message_panel = hud.find_child("MessagePanel", true, false)
+	message_text = hud.find_child("MessageText", true, false)
+	resume_button = hud.find_child("ResumeButton", true, false)
+	pause_button = hud.find_child("PauseButton", true, false)
+	weapon_bar = hud.find_child("WeaponBar", true, false)
+	pause_button.pressed.connect(toggle_pause)
+	resume_button.pressed.connect(toggle_pause)
+	hud.find_child("LeaveButton", true, false).pressed.connect(_return_to_room)
+	for index in range(5):
+		var button = hud.find_child("Weapon%d" % index, true, false)
+		button.pressed.connect(func():
+			if index < world.player.model.main_slots.size():
+				var slot: int = world.player.model.main_slots[index]
+				if slot == world.player.slot: weapon_picker = not weapon_picker
+				else: requested_slot = slot; weapon_picker = false)
+		weapons.append(button)
+	hud.get_node("WeaponBar/Secondary").button_down.connect(func(): secondary_input = true)
+	hud.get_node("WeaponBar/Secondary").button_up.connect(func(): secondary_input = false)
+	hud.get_node("MapButton").pressed.connect(_toggle_map)
+	for pair in [["System", "system"], ["BoostSystem", "boost_system"], ["Flight", "flight"], ["Transform", "transform"]]:
+		var button: Button = hud.get_node("Abilities/" + str(pair[0]))
+		button.button_down.connect(func(): set(str(pair[1]) + "_input", true))
+		button.button_up.connect(func(): set(str(pair[1]) + "_input", false))
+	hud.get_node("Abilities/Lock").pressed.connect(_toggle_lock)
+	hud.get_node("Abilities/CycleSecondary").pressed.connect(func(): world.player.arsenal.cycle_secondary())
+	hud.get_node("Clash/Column/Tap").button_down.connect(func(): fire_input = true)
+	hud.get_node("Clash/Column/Tap").button_up.connect(func(): fire_input = false)
+	Session.settings_changed.connect(_apply_settings)
+	_apply_settings()
+	hud.find_child("SettingsButton", true, false).pressed.connect(func():
+		var settings = load("res://scenes/shared/settings.tscn").instantiate()
+		settings.theme = theme; hud.add_child(settings)
+		set_process_input(false); settings.closed.connect(func(): set_process_input(true)))
+	tactical = $Layer/HUD/TacticalMap
+	tactical.find_child("Map", true, false).world = world
+	tactical.find_child("Map", true, false).target_selected.connect(_artillery_target)
+	tactical.find_child("Map", true, false).target_cancelled.connect(_toggle_map)
+	tactical.find_child("Close", true, false).pressed.connect(_toggle_map)
+	tactical.hide()
+	message_panel.hide()
+	deployment = $Layer/HUD/Deployment
+	var widgets = preload("res://scripts/ui/menu_widgets.gd")
+	hud.get_node("Clash/Column/Progress").add_theme_stylebox_override("background",widgets.style("a34c58","a34c58"))
+	hud.get_node("Clash/Column/Progress").add_theme_stylebox_override("fill",widgets.style("45b3c4","45b3c4"))
+	for key in ["HP","EN","Shield","DP"]:
+		var bar: ProgressBar = hud.get_node("Vitals/"+key)
+		bar.add_theme_stylebox_override("background",widgets.style("13252d","315563"))
+		bar.add_theme_stylebox_override("fill",widgets.style({"HP":"45b3c4","EN":"dfc264","Shield":"5c9cac","DP":"c09a42"}[key],"426879"))
+		bar.custom_minimum_size.y = 36 if key == "HP" else 18 if key == "EN" else 12
+		bar.get_child(0).add_theme_font_size_override("font_size",14 if key == "HP" else 10)
+	for pair in [["TeamA","277e9a"],["TeamB","a34c58"],["Thruster","39b5b1"]]:
+		var bar: ProgressBar = hud.get_node(pair[0]); bar.self_modulate = Color.WHITE
+		bar.add_theme_stylebox_override("background",widgets.style("142730","315563"));bar.add_theme_stylebox_override("fill",widgets.style(pair[1],pair[1]))
+	for i in range(4):
+		var card = deployment.find_child("Slot%d" % i, true, false)
+		card.add_theme_stylebox_override("normal", widgets.style("102d39", "416472"))
+		card.add_theme_stylebox_override("pressed", widgets.style("174855", "63dadd"))
+		card.add_theme_stylebox_override("disabled", widgets.style("12232c", "35414a"))
+	for label in ["Title", "Caption"]:
+		for node in deployment.find_children(label, "Label", true, false): node.add_theme_stylebox_override("normal", widgets.style("173d4b", "386575"))
+	for index in range(4):
+		deployment.find_child("Slot%d" % index, true, false).pressed.connect(func():
+			selected_formation = index
+			_update_deployment())
+	var spawn = deployment.find_child("Spawn", true, false)
+	deployment.find_child("Map", true, false).world = world
+	_refresh_spawns()
+	spawn.item_selected.connect(func(index):
+		selected_base = index
+		deployment.find_child("Map", true, false).selected_base = index
+		deployment.find_child("Map", true, false).queue_redraw())
+	deployment.find_child("Map", true, false).base_selected.connect(func(index):
+		selected_base = index
+		spawn.select(index))
+	deployment.find_child("Confirm", true, false).pressed.connect(_deploy)
+	deployment.find_child("Back", true, false).pressed.connect(_return_to_room)
+	world.player.destroyed.connect(func(_actor, _attacker): _open_deployment(false))
+	_open_deployment(true)
+	resized.connect(_layout)
+	_layout()
+
+func _layout() -> void:
+	var width := get_viewport_rect().size.x
+	var height := get_viewport_rect().size.y
+	var left := 0.0
+	var right := 0.0
+	var top := 0.0
+	var bottom := 0.0
+	if OS.has_feature("android"):
+		var safe := DisplayServer.get_display_safe_area()
+		var screen := Vector2(DisplayServer.screen_get_size())
+		var factor := get_viewport_rect().size / screen
+		left = safe.position.x * factor.x
+		top = safe.position.y * factor.y
+		right = (screen.x - safe.end.x) * factor.x
+		bottom = (screen.y - safe.end.y) * factor.y
+	status.position = Vector2(width - right - 235, top + 100)
+	status.size = Vector2(220,80)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pause_button.position = Vector2(width-right-100, top+16)
+	hud.get_node("MapButton").position = Vector2(width-right-100,top+60)
+	weapon_bar.size = Vector2(300,0)
+	weapon_bar.position = Vector2(width - right - weapon_bar.size.x - 20, height - weapon_bar.size.y - 20 - bottom)
+	hud.get_node("Vitals").position = Vector2(left + 56, height - (300 if touch_mode else 132) - bottom)
+	height -= bottom
+	width -= right
+	touch_zones = {"move": Vector2(left + 105, height - 135), "aim": Vector2(width - 265, height - 135),
+		"fire": Vector2(width - 85, height - 125), "boost": Vector2(left + 235, height - 140),
+		"guard": Vector2(width - 85, height - 245), "reload": Vector2(width - 200, height - 250), "secondary": Vector2(width - 320, height - 250)}
+	minimap_rect = Rect2(left+24,top+16,184,184)
+	hud.get_node("Radar").position = minimap_rect.position; hud.get_node("Radar").size = minimap_rect.size
+	hud.get_node("Radar").visible = not deploying
+	hud.get_node("Thruster").visible = not deploying
+
+func _physics_process(_delta: float) -> void:
+	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible:
+		return
+	var movement := move_input
+	if not touch_mode:
+		movement = Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	var aim := aim_input
+	if not touch_mode:
+		aim = _aim_world_position() - world.player.position
+	if is_instance_valid(lock_target):
+		if lock_target.hp <= 0 or world.player.position.distance_to(lock_target.position) > 1800:
+			lock_target = null
+		else:
+			aim = Aim.lead(world.player, lock_target) - world.player.position
+	var over_button := get_viewport().gui_get_hovered_control() is BaseButton
+	var command := {"move": movement, "aim": aim, "target": Aim.lead(world.player, lock_target) if is_instance_valid(lock_target) else (_aim_world_position() if not touch_mode else world.player.position + aim * 1200), "aim_zoom": zoom_level,
+		"fire": fire_input or (not touch_mode and not over_button and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)),
+		"boost": boost_input or Input.is_physical_key_pressed(KEY_SHIFT),
+		"guard": guard_input or Input.is_physical_key_pressed(KEY_SPACE),
+		"secondary": secondary_input or Input.is_physical_key_pressed(KEY_Q),
+		"system": system_input or Input.is_physical_key_pressed(KEY_F), "boost_system": boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": flight_input or Input.is_physical_key_pressed(KEY_G), "transform": transform_input or Input.is_physical_key_pressed(KEY_T)}
+	if not pending_artillery.is_empty(): command.merge(pending_artillery, true); pending_artillery = {}
+	var mortar_slot: int = world.player.slot if command.fire else (world.player.secondary_slot if command.secondary else -1)
+	if not command.has("artillery_slot") and mortar_slot >= 0 and world.player.weapon_data(mortar_slot).has("mortar"):
+		command.fire = false; command.secondary = false
+		if world.player.arsenal.weapon_ready[mortar_slot] <= 0 and world.player.arsenal.channel_remaining <= 0:
+			_open_artillery(mortar_slot); return
+	if requested_slot >= 0:
+		command.slot = requested_slot
+		requested_slot = -1
+	if requested_reload:
+		command.reload = true
+		requested_reload = false
+	world.submit_command(world.player.actor_id, command)
+
+func _process(delta: float) -> void:
+	water_material.set_shader_parameter("wet",1.0 if world.player.submerged else 0.0)
+	GameAudio.set_underwater(world.player.submerged)
+	var target_zoom := 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
+	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
+	world.camera.zoom = Vector2.ONE*zoom_level*altitude_zoom/view_shrink
+	world.player.visual.scale = Vector2.ONE*2.6/altitude_zoom
+
+	impact = maxf(0, impact - delta * 1.7)
+	var weapon: Dictionary = world.player.weapon_data()
+	if weapon.get("category", "") != "sniper" and not str(weapon.get("template", "")).begins_with("sniper_"): scoped = false
+	var aim_offset: Vector2 = (get_viewport().get_mouse_position() - get_viewport_rect().size / 2) / (world.camera.zoom * view_shrink)
+	scope_pan = scope_pan.lerp(aim_offset * 0.8 if scoped else Vector2.ZERO, minf(1, delta * 7))
+	if impact > 0 and not world.suspended and world.player.stun_remaining <= 0:
+		world.camera.offset = Vector2(randf_range(-5, 5), randf_range(-5, 5)) * impact
+	else: world.camera.offset = Vector2.ZERO
+	world.camera.offset += scope_pan
+	notice_age = maxf(0, notice_age - delta)
+	if intro_remaining > 0:
+		intro_remaining = maxf(0, intro_remaining - delta)
+		hud.get_node("Notice").text = "作战开始" if intro_remaining < 2.5 else "降下准备"
+		var age := 6.5 - intro_remaining - 1.0
+		for actor in world.actors: actor.Entry.present(actor, age, 90)
+		if not entry_landed and age >= world.player.Entry.DROP:
+			entry_landed = true
+			for actor in world.actors: actor.feedback.emit(actor, "landing", {})
+		if intro_remaining == 0:
+			world.suspended = false
+			world.player.invulnerable = 3.0
+			for actor in world.actors: actor.Entry.reset(actor)
+	elif notice_age == 0: hud.get_node("Notice").text = ""
+	hud.get_node("ScreenEffects").queue_redraw()
+	if deploying:
+		deployment.visible = world.player.hp > 0 or world.player.death_age >= 6.24
+		selection_remaining = maxf(0, selection_remaining - delta)
+		_update_deployment()
+	score_age = maxf(0, score_age-delta)
+	hud.get_node("ScorePopup").visible = score_age > 0 and not deploying
+	hud.get_node("ScorePopup").modulate.a = minf(1,score_age*3)
+	hud.get_node("ScorePopup").scale = Vector2.ONE * (1+0.12*maxf(0,(score_age-2.2)/0.3))
+	hud.queue_redraw()
+	ui_clock += delta
+	if ui_clock < 0.1: return
+	ui_clock = 0
+	for node in [status, weapon_bar, hud.get_node("Vitals"), hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
+		node.visible = not deploying
+	var player = world.player
+	for pair in [["System",false,"F"],["BoostSystem",true,"H"]]:
+		var button: Button = hud.get_node("Abilities/"+str(pair[0]))
+		var spec: Dictionary = player.abilities.system_spec(pair[1])
+		button.visible = not spec.is_empty()
+		if spec.is_empty(): continue
+		button.text = str(pair[2])+" "+str(spec.name)
+		if player.abilities.active.is_empty() and player.abilities.cooldown > 0: button.text += " %ds" % ceili(player.abilities.cooldown)
+		button.tooltip_text = "长按 1 秒启动\n"+str(spec.get("description",""))
+	hud.get_node("Abilities/Flight").visible = not player.abilities.find_type(["flight"]).is_empty()
+	hud.get_node("Abilities/Transform").visible = not player.abilities.find_type(["transform"]).is_empty()
+	hud.get_node("Abilities/CycleSecondary").visible = player.model.secondary_slots.size() > 1
+	hud.get_node("Abilities").visible = not deploying
+	hud.get_node("Abilities/Lock").visible = touch_mode
+	status.text = "%s  |  %s" % [player.model.unit.name, "防御" if player.guarding else ("推进过热" if player.boost_exhausted else "")]
+	if not player.abilities.active.is_empty(): status.text += "  %s %.1fs" % [player.abilities.active.name, player.abilities.remaining]
+	if player.abilities.charge > 0: status.text += "  系统启动 %d%%" % int(player.abilities.charge * 100)
+	if Session.settings.performanceStats: status.text += "  %d FPS  CPU %.1fms  弹丸 %d" % [Engine.get_frames_per_second(), world.physics_usec / 1000.0, world.projectiles.size()]
+	var clash_panel: Control = hud.get_node("Clash")
+	clash_panel.visible = not player.clash.is_empty() and not deploying
+	if clash_panel.visible:
+		var record: Dictionary = player.clash.record
+		var opponent = record.b if record.a == player else record.a
+		clash_panel.get_node("OwnPortrait").texture = load(Catalog.index[player.model.unit.id].icon)
+		clash_panel.get_node("EnemyPortrait").texture = load(Catalog.index[opponent.model.unit.id].icon)
+		clash_panel.get_node("Column/Title").text = "格斗压制 · %.1fs" % maxf(0, 3 - float(record.elapsed))
+		clash_panel.get_node("Column/Progress").value = 50 + 50 * float(record.progress) * int(player.clash.side)
+	var mains: Array = player.model.main_slots
+	for index in range(weapons.size()):
+		weapons[index].visible = index < mains.size() and (weapon_picker or int(mains[index]) == player.slot)
+		if index >= mains.size(): continue
+		var slot := int(mains[index])
+		_update_weapon_button(weapons[index], slot, str(index + 1))
+		weapons[index].set_pressed_no_signal(player.slot == slot)
+	var secondary: Button = hud.get_node("WeaponBar/Secondary")
+	secondary.visible = player.secondary_slot >= 0
+	if secondary.visible: _update_weapon_button(secondary, player.secondary_slot, "Q")
+	for pair in [["HP", player.hp, player.attributes.hp], ["EN", player.energy, player.attributes.en], ["Shield", player.shield_hp, player.attributes.shield], ["DP", player.dp, player.model.unit.get("duel", {}).get("dpMax", 1000)], ["Boost", player.boost_heat, player.model.unit.get("boostCapacity", 100)]]:
+		var bar: ProgressBar = hud.get_node("Thruster" if pair[0] == "Boost" else "Vitals/" + str(pair[0]))
+		bar.max_value = maxf(1, float(pair[2])); bar.value = float(pair[2])-float(pair[1]) if pair[0] == "Boost" else float(pair[1])
+		bar.get_child(0).text = ("推进器过热" if player.boost_exhausted else "推进器  %d / %d" % [bar.value,pair[2]]) if pair[0] == "Boost" else "%s  %d / %d" % [pair[0], pair[1], pair[2]]
+		bar.self_modulate = Color("ff795c") if pair[0] == "Boost" and player.boost_exhausted else Color.WHITE
+	hud.get_node("Gauge").text = "%02d:%02d" % [int(world.remaining) / 60, int(world.remaining) % 60]
+	for index in range(2):
+		var bar: ProgressBar = hud.get_node("TeamA" if index == 0 else "TeamB")
+		bar.max_value = 2000 * maxi(int(Session.room.team_size), int(Session.room.enemies)); bar.value = world.gauge[index]
+		bar.get_child(0).text = "%s  %d / %d" % ["队伍 A" if index == 0 else "队伍 B", world.gauge[index], bar.max_value]
+
+	hud.queue_redraw()
+	_layout()
+
+func _update_weapon_button(button: Button, slot: int, key: String) -> void:
+	var player = world.player
+	var data: Dictionary = player.weapon_data(slot)
+	var resource := "近接格斗" if data.get("type", "") == "melee" else "EN %d" % player.energy
+	if player.capacity(slot) > 0: resource = "%d / %d" % [player.ammo[slot], player.capacity(slot)]
+	if data.get("heat") is Dictionary: resource = "热量 %d%%" % player.arsenal.heats[slot]
+	if player.arsenal.locked[slot]: resource = "过热 · " + resource
+	if player.arsenal.reloads[slot] > 0: resource = "装填 %.1fs" % player.arsenal.reloads[slot]
+	if player.arsenal.charge_slot == slot: resource = "蓄力 %d%%" % mini(100, int(player.arsenal.charge / maxf(0.1, float(data.get("chargeSeconds", 1))) * 100))
+	if player.arsenal.secondary_charge_slot == slot: resource = "蓄力 %d%%" % mini(100, int(player.arsenal.secondary_charge / maxf(0.1, float(data.get("chargeSeconds", 1))) * 100))
+	button.text = "[%s] %s\n%s" % [key, data.name, resource]
+	var icon_path := str(data.get("icon", ""))
+	if not icon_path.is_empty(): button.icon = load(icon_path)
+	button.expand_icon = true; button.add_theme_constant_override("icon_max_width", 24)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_ESCAPE:
+				toggle_pause()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+				var index: int = event.physical_keycode - KEY_1
+				if index < world.player.model.main_slots.size(): requested_slot = int(world.player.model.main_slots[index])
+			KEY_M:
+				_toggle_map()
+			KEY_TAB:
+				world.player.arsenal.cycle_secondary()
+			KEY_R:
+				requested_reload = true
+			KEY_F9:
+				touch_mode = not touch_mode
+				_clear_inputs()
+		get_viewport().set_input_as_handled()
+	if world.ended or world.suspended or deploying or tactical.visible:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_toggle_lock()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			zoom_level = clampf(zoom_level * 1.1, 0.4, 1.5)
+			world.camera.zoom = Vector2.ONE * zoom_level / view_shrink
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_level = clampf(zoom_level / 1.1, 0.4, 1.5)
+			world.camera.zoom = Vector2.ONE * zoom_level / view_shrink
+	if event is InputEventScreenTouch:
+		touch_mode = true
+		if event.pressed and not event.canceled:
+			for key in touch_zones:
+				var radius := 72.0 if key in ["move", "aim"] else 44.0
+				if event.position.distance_to(touch_zones[key]) <= radius:
+					touches[event.index] = {"zone": key, "position": event.position}
+					if key == "reload":
+						requested_reload = true
+					get_viewport().set_input_as_handled()
+					break
+			for index in range(weapons.size()):
+				if weapons[index].get_global_rect().has_point(event.position):
+					requested_slot = int(world.player.model.main_slots[index]) if index < world.player.model.main_slots.size() else -1
+		else:
+			touches.erase(event.index)
+		_update_touch()
+	elif event is InputEventScreenDrag and touches.has(event.index):
+		touches[event.index].position = event.position
+		_update_touch()
+		get_viewport().set_input_as_handled()
+
+func _update_touch() -> void:
+	move_input = Vector2.ZERO
+	fire_input = false
+	boost_input = false
+	guard_input = false
+	secondary_input = false
+	for touch in touches.values():
+		var vector: Vector2 = (touch.position - touch_zones[touch.zone]) / 60.0
+		match touch.zone:
+			"move":
+				move_input = vector.limit_length() if vector.length() > 0.12 else Vector2.ZERO
+			"aim":
+				if vector.length() > 0.15:
+					aim_input = vector.normalized()
+			"fire":
+				fire_input = true
+			"boost":
+				boost_input = true
+			"guard":
+				guard_input = true
+			"secondary":
+				secondary_input = true
+
+func _clear_inputs() -> void:
+	system_input = false; boost_system_input = false; flight_input = false; transform_input = false
+	secondary_input = false
+	touches.clear()
+	move_input = Vector2.ZERO
+	aim_input = Vector2.RIGHT
+	fire_input = false
+	boost_input = false
+	guard_input = false
+	requested_reload = false
+	requested_slot = -1
+	if world != null:
+		world.submit_command(world.player.actor_id, {"move": Vector2.ZERO, "fire": false, "boost": false, "guard": false, "secondary": false})
+
+func _toggle_lock() -> void:
+	var weapon: Dictionary = world.player.weapon_data()
+	if weapon.get("category", "") == "sniper" or str(weapon.get("template", "")).begins_with("sniper_"):
+		scoped = not scoped; return
+	if lock_target != null:
+		lock_target = null
+		return
+	var best := pow(90.0 / maxf(0.1, zoom_level),2)
+	for candidate in world.spatial.nearby(world.player.position, 1800):
+		if candidate.team == world.player.team or not world.line_clear(world.player.position, candidate.position):
+			continue
+		var distance: float = _aim_world_position().distance_squared_to(candidate.position)
+		if distance < best:
+			best = distance
+			lock_target = candidate
+	if lock_target != null: GameAudio.play_at(Catalog.audio.get("lock"), world.player.position, world.player.position)
+
+func toggle_pause() -> void:
+	if tactical.visible:
+		_toggle_map(); return
+	if world.ended or deploying:
+		return
+	world.suspended = not world.suspended
+	_clear_inputs()
+	message_panel.visible = world.suspended
+	message_panel.position = (get_viewport_rect().size - message_panel.size) / 2
+	message_text.text = "战斗已暂停\nWASD 移动 · Shift 推进 · 空格防御\n左键攻击 · 右键锁定 · R 装填\n1—5 切换武器 · Q 副武器 · Tab 切换副武器 · M 战术地图 · 滚轮缩放\n长按 F 系统 · 长按 H 推进系统 · G 飞行 · T 变形 · F9 触屏操作"
+	resume_button.show()
+
+func _show_result(result: Dictionary) -> void:
+	_clear_inputs()
+	deploying = false
+	deployment.hide()
+	message_panel.show()
+	message_panel.position = (get_viewport_rect().size - message_panel.size) / 2
+	resume_button.hide()
+	var outcome := "平局" if result.winner == -1 else ("演习胜利" if result.winner == 0 else "演习失利")
+	message_text.text = "%s\n友军 %d : %d 敌军\n参战 %d 台 · 用时 %.0f 秒" % [outcome, result.score[0], result.score[1], result.participants, result.elapsed]
+
+func _return_to_room() -> void:
+	_clear_inputs()
+	world.suspended = true
+	Session.room.ready = false
+	returned.emit()
+	queue_free()
+
+func _notification(what: int) -> void:
+	if world == null:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not world.suspended and not world.ended:
+		toggle_pause()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		toggle_pause()
+
+func _draw_overlay() -> void:
+	if world == null or deploying:
+		return
+	var font := get_theme_default_font()
+	var vitals: Control = hud.get_node("Vitals")
+	var panel := vitals.get_global_rect().grow(16)
+	hud.draw_colored_polygon(PackedVector2Array([panel.position,Vector2(panel.end.x-18,panel.position.y),Vector2(panel.end.x,panel.position.y+22),Vector2(panel.end.x,panel.end.y-22),Vector2(panel.end.x-18,panel.end.y),Vector2(panel.position.x,panel.end.y)]),Color(0.04,0.12,0.16,0.88))
+	hud.draw_line(panel.position,Vector2(panel.position.x,panel.end.y),Color("6ed1d9"),2)
+	hud.draw_rect(Rect2(size.x/2-195,16,390,58),Color(0.04,0.12,0.16,0.9))
+	hud.draw_rect(weapon_bar.get_global_rect().grow(10),Color(0.04,0.12,0.16,0.88))
+	if scoped:
+		var center_scope := get_viewport().get_mouse_position()
+		var radius := get_viewport_rect().size.y * 0.213
+		for segment in range(64):
+			var first := TAU * segment / 64; var second := TAU * (segment + 1) / 64
+			var a := Vector2.from_angle(first); var b := Vector2.from_angle(second)
+			hud.draw_colored_polygon(PackedVector2Array([center_scope + a * radius, center_scope + a * 4000, center_scope + b * 4000, center_scope + b * radius]), Color(0, 0, 0, 0.81))
+		hud.draw_arc(center_scope, radius, 0, TAU, 64, Color("b5caca"), 2)
+	if impact > 0 and world.player.stun_remaining <= 0: hud.draw_rect(get_viewport_rect(), Color(0.8, 0.05, 0.02, impact * 0.16))
+	if score_age > 0:
+		var bounds: Rect2 = hud.get_node("ScorePopup").get_global_rect()
+		hud.draw_rect(bounds,Color(0.04,0.12,0.16,minf(0.8,score_age*2)))
+		hud.draw_line(bounds.position,Vector2(bounds.end.x,bounds.position.y),Color("eac765"),2)
+	Aim.draw(self)
+	if not touch_mode:
+		return
+	var labels := {"move": "移动", "aim": "瞄准", "fire": "开火", "boost": "推进", "guard": "防御", "reload": "装填", "secondary": "副武器"}
+	for key in touch_zones:
+		var point: Vector2 = touch_zones[key]
+		var radius := 70.0 if key in ["move", "aim"] else 42.0
+		hud.draw_circle(point, radius, Color(0.05, 0.13, 0.19, 0.65))
+		hud.draw_arc(point, radius, 0, TAU, 32, Color(0.5, 0.8, 0.95, 0.8), 2)
+		hud.draw_string(font, point + Vector2(-18, 6), labels[key], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	hud.draw_circle(touch_zones.move + move_input * 50, 19, Color(0.5, 0.85, 1, 0.6))
+	hud.draw_circle(touch_zones.aim + aim_input * 42, 14, Color(1, 0.75, 0.5, 0.6))
+
+func _open_deployment(first: bool) -> void:
+	deploying = true
+	selection_remaining = 10.0
+	first_deployment = first
+	_refresh_spawns()
+	if not first:
+		ready_at[deployed_slot] = world.elapsed + Session.loadout_cost(world.player.config) * 0.2
+	if first:
+		world.suspended = true
+	_clear_inputs()
+	deployment.show()
+	for index in range(4):
+		if Session.formation[index].enabled:
+			selected_formation = index
+			break
+	_update_deployment()
+
+func _update_deployment() -> void:
+	deployment.find_child("Countdown", true, false).text = "选择准备 %.1f 秒" % selection_remaining if selection_remaining > 0 else "选择机体及己方基地，确认后出击"
+	for index in range(4):
+		var button = deployment.find_child("Slot%d" % index, true, false)
+		var config: Dictionary = Session.formation[index]
+		button.disabled = not config.enabled or float(ready_at[index]) > world.elapsed
+		button.set_pressed_no_signal(index == selected_formation)
+		var data: Dictionary = Session.model(config)
+		button.text = ""
+		var info = button.get_node("Margin/Row/Info")
+		info.get_node("Name").text = data.unit.name if config.enabled else "未编入"
+		info.get_node("Cost").text = "⬡ %d  ◷ %d秒" % [Session.loadout_cost(config), Session.loadout_cost(config) / 5]
+		var equipment: Array = []
+		for slot in data.main_slots: equipment.append(str(data.weapons[int(slot)].name))
+		info.get_node("Equipment").text = " / ".join(equipment)
+		info.get_node("Status").text = "未配属" if not config.enabled else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
+		button.get_node("Margin/Row/Icon").texture = load(str(data.unit.materials.icon))
+		button.get_node("Margin").modulate.a = 0.45 if button.disabled else 1.0
+	deployment.find_child("Confirm", true, false).text = "开始前 %d 秒" % ceili(selection_remaining) if selection_remaining > 0 else "确认出击"
+	deployment.find_child("Confirm", true, false).disabled = selection_remaining > 0 or not Session.formation[selected_formation].enabled or float(ready_at[selected_formation]) > world.elapsed
+
+func _deploy() -> void:
+	if not deploying or selection_remaining > 0 or not Session.formation[selected_formation].enabled or float(ready_at[selected_formation]) > world.elapsed:
+		return
+	var base: Dictionary = spawn_choices[clampi(selected_base, 0, spawn_choices.size() - 1)]
+	deployed_slot = selected_formation
+	world.player.configure(Session.formation[selected_formation])
+	world.player.position = Vector2(base.x, base.y)
+	world.player.reset_physics_interpolation()
+	world.city.allow_roof_exit(world.player)
+	world.player.path = PackedVector2Array()
+	world.player.order_fire = false
+	world.player.order_move = Vector2.ZERO
+	world.camera.position = world.player.position
+	world.suspended = first_deployment
+	intro_remaining = 6.5 if first_deployment else 0.0
+	entry_landed = false
+	if not first_deployment: world.player.entry_remaining = world.player.Entry.DROP + world.player.Entry.SETTLE
+	deploying = false
+	deployment.hide()
+	_clear_inputs()
+
+func _refresh_spawns() -> void:
+	spawn_choices = Session.city.bases.filter(func(base): return int(base.owner) == world.player.team).duplicate()
+	for point in world.control_points:
+		if int(point.owner) == world.player.team: spawn_choices.append(point)
+	var select: OptionButton = deployment.find_child("Spawn", true, false)
+	select.clear()
+	for point in spawn_choices: select.add_item("出击地点 " + str(point.get("name", point.get("id", "据点"))))
+	selected_base = clampi(selected_base, 0, spawn_choices.size() - 1); select.select(selected_base)
+	deployment.find_child("Map", true, false).spawn_choices = spawn_choices
+
+func _toggle_map() -> void:
+	if deploying or world.ended: return
+	tactical.visible = not tactical.visible
+	artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
+	tactical.find_child("Title", true, false).text = "战术地图 · " + str(Session.city.name)
+	_clear_inputs()
+
+func _combat_event(actor, event: String, details: Dictionary) -> void:
+	if actor != world.player: return
+	if event in ["killScore", "baseScore"]:
+		score_total = score_total + float(details.score) if score_age > 0 else float(details.score)
+		score_age = 2.5
+		hud.get_node("ScorePopup").text = ("敌机击破" if event == "killScore" else "主基地攻击") + "  +%d" % int(score_total)
+	if event in ["hit", "shieldHit", "stagger", "daze", "stun"]:
+		impact = 1.0 if event == "hit" else (0.45 if event == "shieldHit" else 0.0)
+	if event == "clashWin": hud.get_node("Notice").text = "格斗压制成功"; notice_age = 1.2
+	if event in ["stagger", "daze", "stun", "shieldBreak", "empty"]:
+		hud.get_node("Notice").text = {"stagger": "失衡", "daze": "硬直", "stun": "电击", "shieldBreak": "盾牌破坏", "empty": "能量不足"}[event]
+		notice_age = 1.2
+
+func _kill_feed(actor, attacker) -> void:
+	var killer: String = attacker.model.unit.name if is_instance_valid(attacker) else "战场"
+	feed.push_front("%s  →  %s" % [killer, actor.model.unit.name])
+	if feed.size() > 5: feed.pop_back()
+	hud.get_node("Feed").text = "\n".join(feed)
+
+func _apply_settings() -> void:
+	view_shrink = 2 if Session.settings.limitWorldPixels else 1
+	$WorldView.stretch_shrink = view_shrink
+	world.camera.zoom = Vector2.ONE * zoom_level / view_shrink
+	touch_mode = Session.settings.touch == "on" or Session.settings.touch == "auto" and OS.has_feature("android")
+	_layout()
+
+func _aim_world_position() -> Vector2:
+	return world.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_mouse_position() / view_shrink)
+
+
+func _open_artillery(slot: int) -> void:
+	artillery_slot = slot; tactical.show(); _clear_inputs()
+	tactical.find_child("Map", true, false).artillery_spec = world.player.weapon_data(slot).mortar
+	tactical.find_child("Title", true, false).text = "选择炮击地点 · 左键确认 / 右键取消"
+	tactical.find_child("Map", true, false).queue_redraw()
+func _artillery_target(point: Vector2) -> void:
+	if artillery_slot < 0: return
+	var spec: Dictionary = world.player.weapon_data(artillery_slot).mortar
+	if point.x < 0 or point.y < 0 or point.x > Session.city.width or point.y > Session.city.height or world.player.position.distance_to(point) > float(spec.range): return
+	pending_artillery = {"target": point, "artillery_slot": artillery_slot, "move": Vector2.ZERO, "fire": false, "secondary": false}
+	tactical.hide(); artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}

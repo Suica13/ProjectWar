@@ -1,0 +1,435 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screen_effects.gd" id="fx_screen"]
+
+[ext_resource type="Script" path="res://scripts/deployment_map.gd" id="radar"]
+
+[ext_resource type="Script" path="res://scripts/ui/system_status.gd" id="system_status"]
+
+[node name="HUD" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PauseButton" type="Button" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 104.0
+offset_bottom = 56.0
+text = "设置"
+
+[node name="MapButton" type="Button" parent="."]
+offset_left = 112.0
+offset_top = 16.0
+offset_right = 204.0
+offset_bottom = 56.0
+text = "地图 [M]"
+
+[node name="Status" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 62.0
+offset_right = 370.0
+offset_bottom = 90.0
+text = "新都市"
+theme_override_font_sizes/font_size = 13
+mouse_filter = 2
+
+[node name="Gauge" type="Label" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -185.0
+offset_top = 20.0
+offset_right = -95.0
+offset_bottom = 65.0
+horizontal_alignment = 1
+text = "10:00"
+theme_override_font_sizes/font_size = 24
+mouse_filter = 2
+
+[node name="TeamA" type="ProgressBar" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_right = 185.0
+offset_top = 22.0
+offset_bottom = 42.0
+value = 100.0
+show_percentage = false
+self_modulate = Color(0.1, 0.65, 0.95, 1)
+mouse_filter = 2
+
+[node name="TeamAText" type="Label" parent="TeamA"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "队伍"
+theme_override_font_sizes/font_size = 12
+
+[node name="TeamB" type="ProgressBar" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_right = 185.0
+offset_top = 46.0
+offset_bottom = 66.0
+value = 100.0
+show_percentage = false
+self_modulate = Color(0.85, 0.24, 0.22, 1)
+mouse_filter = 2
+
+[node name="TeamBText" type="Label" parent="TeamB"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "队伍"
+theme_override_font_sizes/font_size = 12
+
+[node name="Vitals" type="VBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -148.0
+offset_right = 300.0
+offset_bottom = -18.0
+mouse_filter = 2
+
+[node name="HP" type="ProgressBar" parent="Vitals"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 18)
+value = 100.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="HPText" type="Label" parent="Vitals/HP"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "HP"
+theme_override_font_sizes/font_size = 12
+
+[node name="EN" type="ProgressBar" parent="Vitals"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 18)
+value = 100.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="ENText" type="Label" parent="Vitals/EN"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "EN"
+theme_override_font_sizes/font_size = 12
+
+[node name="Shield" type="ProgressBar" parent="Vitals"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 18)
+value = 100.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="ShieldText" type="Label" parent="Vitals/Shield"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "Shield"
+theme_override_font_sizes/font_size = 12
+
+[node name="DP" type="ProgressBar" parent="Vitals"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 18)
+value = 100.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="DPText" type="Label" parent="Vitals/DP"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "DP"
+theme_override_font_sizes/font_size = 12
+
+[node name="Thruster" type="ProgressBar" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -145.0
+offset_right = 145.0
+offset_top = -34.0
+offset_bottom = -12.0
+custom_minimum_size = Vector2(0, 18)
+value = 100.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="BoostText" type="Label" parent="Thruster"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "Boost"
+theme_override_font_sizes/font_size = 12
+
+[node name="WeaponBar" type="VBoxContainer" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -126.0
+offset_right = -20.0
+offset_bottom = -18.0
+theme_override_constants/separation = 6
+
+[node name="Weapon0" type="Button" parent="WeaponBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 44)
+toggle_mode = true
+text = "1 武器"
+theme_override_font_sizes/font_size = 13
+
+[node name="Weapon1" type="Button" parent="WeaponBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 44)
+toggle_mode = true
+text = "2 武器"
+theme_override_font_sizes/font_size = 13
+
+[node name="Weapon2" type="Button" parent="WeaponBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 44)
+toggle_mode = true
+text = "3 武器"
+theme_override_font_sizes/font_size = 13
+
+[node name="Weapon3" type="Button" parent="WeaponBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 44)
+toggle_mode = true
+text = "4 武器"
+theme_override_font_sizes/font_size = 13
+
+[node name="Weapon4" type="Button" parent="WeaponBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 44)
+toggle_mode = true
+text = "5 武器"
+theme_override_font_sizes/font_size = 13
+
+[node name="Secondary" type="Button" parent="WeaponBar"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 44)
+text = "Q 副武器"
+theme_override_font_sizes/font_size = 13
+
+[node name="Feed" type="Label" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 210.0
+offset_right = -20.0
+offset_bottom = 330.0
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 13
+mouse_filter = 2
+
+[node name="Notice" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -110.0
+offset_right = 300.0
+offset_bottom = -60.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 32
+mouse_filter = 2
+
+[node name="MessagePanel" type="PanelContainer" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -180.0
+offset_right = 240.0
+offset_bottom = 180.0
+
+[node name="Column" type="VBoxContainer" parent="MessagePanel"]
+layout_mode = 2
+
+[node name="MessageText" type="Label" parent="MessagePanel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(440, 160)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ResumeButton" type="Button" parent="MessagePanel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "继续战斗"
+
+[node name="SettingsButton" type="Button" parent="MessagePanel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "画面 / 声音 / 操作设置"
+
+[node name="LeaveButton" type="Button" parent="MessagePanel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "返回离线房间"
+
+[node name="Abilities" type="HBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 212.0
+offset_right = 400.0
+offset_bottom = 252.0
+
+[node name="System" type="Button" parent="Abilities"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 40)
+text = "F 系统"
+
+[node name="Flight" type="Button" parent="Abilities"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 40)
+text = "G 飞行"
+
+[node name="Transform" type="Button" parent="Abilities"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 40)
+text = "T 变形"
+
+[node name="Lock" type="Button" parent="Abilities"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 40)
+text = "锁定"
+
+[node name="Clash" type="Panel" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 130.0
+offset_right = 240.0
+offset_bottom = 250.0
+[node name="OwnPortrait" type="TextureRect" parent="Clash"]
+offset_left = 8.0
+offset_top = 22.0
+offset_right = 72.0
+offset_bottom = 86.0
+custom_minimum_size = Vector2(64,64)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="EnemyPortrait" type="TextureRect" parent="Clash"]
+offset_left = 408.0
+offset_top = 22.0
+offset_right = 472.0
+offset_bottom = 86.0
+custom_minimum_size = Vector2(64,64)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Clash"]
+offset_left = 80.0
+offset_right = 400.0
+offset_top = 8.0
+offset_bottom = 112.0
+[node name="Title" type="Label" parent="Clash/Column"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "格斗压制"
+[node name="Progress" type="ProgressBar" parent="Clash/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 24)
+value = 50.0
+show_percentage = false
+[node name="Tap" type="Button" parent="Clash/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "连续按下开火键"
+
+[node name="ScreenEffects" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+z_index = 100
+script = ExtResource("fx_screen")
+
+[node name="CycleSecondary" type="Button" parent="Abilities"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 40)
+text = "切副武器 [Tab]"
+
+[node name="Radar" type="Control" parent="."]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 208.0
+offset_bottom = 200.0
+mouse_filter = 2
+script = ExtResource("radar")
+radar = true
+
+[node name="ScorePopup" type="Label" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_right = 220.0
+offset_top = -120.0
+offset_bottom = -70.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.87, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+mouse_filter = 2
+
+[node name="BoostSystem" type="Button" parent="Abilities"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 40)
+text = "H 推进系统"
+
+[node name="SystemStatus" type="VBoxContainer" parent="."]
+z_index = 110
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -135.0
+offset_right = 190.0
+offset_bottom = -92.0
+mouse_filter = 2
+visible = false
+script = ExtResource("system_status")
+[node name="Name" type="Label" parent="SystemStatus"]
+layout_mode = 2
+text = "EXAM系统 START"
+horizontal_alignment = 1
+[node name="Progress" type="ProgressBar" parent="SystemStatus"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,10)
+show_percentage = false
+mouse_filter = 2

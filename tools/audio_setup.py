@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('project.godot');s=p.read_text(encoding='utf8').replace('Session="*res://scripts/session.gd"','Session="*res://scripts/session.gd"\nGameAudio="*res://scripts/core/game_audio.gd"');p.write_text(s,encoding='utf8')

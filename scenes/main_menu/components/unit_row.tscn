@@ -1,0 +1,57 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="1"]
+
+[node name="UnitRow" type="PanelContainer"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 100)
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+
+[node name="Info" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Control" parent="Row/Info"]
+layout_mode = 2
+script = ExtResource("1")
+font_size = 15
+text = "单位名称"
+
+[node name="Tags" type="Label" parent="Row/Info"]
+layout_mode = 2
+text = "单位标签"
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="Cost" type="Label" parent="Row/Info"]
+layout_mode = 2
+text = "COST / 再出击"
+theme_override_font_sizes/font_size = 11
+
+[node name="Equipment" type="Control" parent="Row/Info"]
+layout_mode = 2
+script = ExtResource("1")
+font_size = 11
+text = "装备"
+
+[node name="Actions" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+
+[node name="Assign" type="Button" parent="Row/Actions"]
+layout_mode = 2
+text = "配属"
+custom_minimum_size = Vector2(65, 32)
+
+[node name="Customize" type="Button" parent="Row/Actions"]
+layout_mode = 2
+text = "整备"
+custom_minimum_size = Vector2(65, 32)

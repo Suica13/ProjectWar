@@ -1,0 +1,9 @@
+from pathlib import Path
+p=Path('scripts/battle_screen.gd');s=p.read_text(encoding='utf8').replace('Vector2(-right - 160, top + 16)','Vector2(width - right - 160, top + 16)').replace('Vector2(-210 + (left - right) / 2, -62 - bottom)','Vector2((width - weapon_bar.size.x + left - right) / 2, height - 62 - bottom)');s=s.replace('message_panel.show()\n\tresume_button.hide()', 'message_panel.show()\n\tmessage_panel.position = (get_viewport_rect().size - message_panel.size) / 2\n\tresume_button.hide()');s=s.replace('message_panel.visible = world.suspended','message_panel.visible = world.suspended\n\tmessage_panel.position = (get_viewport_rect().size - message_panel.size) / 2');p.write_text(s,encoding='utf8')
+p=Path('scenes/battle/pages/deployment.tscn');s=p.read_text(encoding='utf8');s=s.replace('[node name="Column" type="VBoxContainer" parent="."]\nlayout_mode = 2','[node name="Column" type="VBoxContainer" parent="."]\nlayout_mode = 2\ntheme_override_constants/separation = 6')
+s=s.replace('[node name="Caption"', '[node name="Cards" type="GridContainer" parent="Column/Body/Choices"]\nlayout_mode = 2\ncolumns = 2\nsize_flags_horizontal = 3\n\n[node name="Caption"',1)
+# Put caption before cards in scene order.
+a=s.index('[node name="Cards"');b=s.index('[node name="Slot0"');segment=s[a:b];k=segment.index('[node name="Caption"');s=s[:a]+segment[k:]+segment[:k]+s[b:]
+for i in range(4):s=s.replace(f'name="Slot{i}" type="Button" parent="Column/Body/Choices"',f'name="Slot{i}" type="Button" parent="Column/Body/Choices/Cards"')
+s=s.replace('[node name="Confirm" type="Button" parent="Column"]','[node name="Actions" type="HBoxContainer" parent="Column"]\nlayout_mode = 2\n\n[node name="Confirm" type="Button" parent="Column/Actions"]\nsize_flags_horizontal = 3').replace('[node name="Back" type="Button" parent="Column"]','[node name="Back" type="Button" parent="Column/Actions"]\nsize_flags_horizontal = 3')
+p.write_text(s,encoding='utf8')

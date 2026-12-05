@@ -1,0 +1,133 @@
+extends Node
+var actor
+var by_type: Dictionary = {}
+var by_id: Dictionary = {}
+var active: Dictionary = {}
+var age := 0.0
+var charging_id := ""
+var detonation_remaining := -1.0
+var detonation: Dictionary = {}
+var remaining := 0.0
+var cooldown := 0.0
+var charge := 0.0
+var held := false
+var flight_held := false
+var transform_held := false
+var flying := false
+var transformed := false
+var evasion := 0.0
+var evade_direction := Vector2.RIGHT
+var last_boost_tap := -10.0
+var boost_held := false
+var form_cooldown := 0.0
+func has_passive(id: String) -> bool: return by_id.has(id)
+func find_type(types: Array) -> Dictionary:
+	for type in types:
+		if by_type.has(type): return by_type[type]
+	return {}
+func reset() -> void:
+	by_type.clear(); by_id.clear()
+	for ability in actor.model.unit.get("abilities", []):
+		by_id[ability.id] = ability
+		if not by_type.has(ability.type): by_type[ability.type] = ability
+	active = {}; age = 0; charging_id = ""; detonation_remaining = -1; detonation = {}; remaining = 0; cooldown = 0; charge = 0; held = false
+	flying = false; transformed = false; evasion = 0; boost_held = false; last_boost_tap = -10; flight_held = false; transform_held = false; form_cooldown = 0
+func step(delta: float) -> void:
+	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
+	evasion = maxf(0, evasion - delta)
+	if actor.order_boost and not boost_held and not actor.arsenal.action_locked() and actor.stun_remaining <= 0:
+		if actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
+			evasion = 0.35; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
+			actor.boost_heat = float(actor.model.unit.get("boostCapacity", 100)); actor.boost_exhausted = true
+			actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1
+			actor.invulnerable = maxf(actor.invulnerable, 0.35)
+			actor.feedback.emit(actor, "boostStart", {})
+		last_boost_tap = actor.sim_time
+	boost_held = actor.order_boost
+	update_system(delta)
+	if actor.hp <= 0: return
+	if actor.stun_remaining > 0: charge = 0; flying = false; return
+	if actor.arsenal.action_locked(): charge = 0; return
+	var flight := find_type(["flight"])
+	if actor.order_flight and not flight_held and not flight.is_empty() and form_cooldown == 0 and not actor.boost_exhausted:
+		flying = not flying; form_cooldown = float(flight.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", flight)
+	flight_held = actor.order_flight
+	if flying:
+		actor.boost_heat += float(flight.get("heatPerSecond", 12)) * delta
+		if actor.boost_exhausted: flying = false
+	var transform := find_type(["transform"])
+	if actor.order_transform and not transform_held and not transform.is_empty() and form_cooldown == 0 and not actor.arsenal.attacking():
+		transformed = not transformed
+		actor.change_form(transformed)
+		form_cooldown = float(transform.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", transform)
+	transform_held = actor.order_transform
+func _system_visual(spec: Dictionary) -> void:
+	var base: Dictionary = Session.model(actor.config)
+	actor.model = base.duplicate(true)
+	var form: Dictionary = spec.get("form", {})
+	for key in form.get("textures", {}): actor.model.unit.materials.textures[key] = form.textures[key]
+	for override in form.get("layers", []):
+		for layer in actor.model.unit.layers:
+			if layer.name == override.name: layer.merge(override, true)
+	actor.visual.model = actor.model; actor.visual.build_model()
+func speed_multiplier() -> float: return float(active.get("speedMultiplier", 1))
+func attack_bonus(kind: String) -> float: return float(active.get("attackBonus", {}).get(kind, 0))
+func system_spec(boost_only: bool = false) -> Dictionary:
+	if boost_only: return find_type(["fullboost", "overboost"])
+	for spec in actor.model.unit.get("abilities", []):
+		if spec.type in ["overdrive", "overboost", "fullboost"]: return spec
+	return {}
+func can_start(spec: Dictionary) -> bool:
+	return not spec.is_empty() and actor.hp > actor.attributes.hp*float(spec.get("minHp",0)) and active.is_empty() and cooldown <= 0 and actor.stun_remaining <= 0 and actor.entry_remaining <= 0 and not actor.arsenal.action_locked() and not actor.arsenal.melee_active() and actor.arsenal.jobs.is_empty() and actor.energy >= float(spec.get("enCost",0))
+func update_system(delta: float, input_allowed: bool = true) -> void:
+	if actor.hp <= 0: cancel_on_death(); return
+	if detonation_remaining >= 0:
+		detonation_remaining = maxf(0,detonation_remaining-delta)
+		if detonation_remaining == 0:
+			var payload := detonation.duplicate(true)
+			detonation_remaining = -1; detonation.clear()
+			actor.invulnerable = 0
+			actor.feedback.emit(actor,"selfDestruct",payload)
+			actor.die(actor); return
+	if not active.is_empty():
+		age += delta; remaining = maxf(0,remaining-delta)
+		var drain := float(active.get("hpDrain",0))
+		if drain > 0:
+			actor.hp = maxf(0 if active.type == "overboost" else actor.attributes.hp*float(active.get("stopHp",0.1)),actor.hp-actor.attributes.hp*drain*delta)
+			if actor.hp <= 0: actor.die(null); return
+		if remaining <= 0 or active.type == "overdrive" and actor.hp <= actor.attributes.hp*0.1: finish_system()
+	var holding: bool = actor.order_system or actor.order_boost_system
+	if not holding: charge = 0; held = false; charging_id = ""; return
+	var spec := system_spec(actor.order_boost_system)
+	if not input_allowed or held or not can_start(spec): charge = 0; charging_id = ""; return
+	if charging_id != str(spec.id): charge = 0; charging_id = str(spec.id)
+	charge = minf(1,charge+delta)
+	if charge < 1-0.000001: return
+	active = spec; age = 0; remaining = float(spec.get("duration",60)); cooldown = remaining+float(spec.get("cooldown",30))
+	actor.energy -= float(spec.get("enCost",0))
+	if float(spec.get("heal",0)) > 0: actor.hp = minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(spec.heal))
+	if spec.type in ["overboost","fullboost"]: actor.boost_heat = 0; actor.boost_exhausted = false
+	if spec.has("selfDestruct"):
+		detonation_remaining = remaining; detonation = spec.selfDestruct.duplicate(true)
+	actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1; actor.arsenal.secondary_charge = 0; actor.arsenal.secondary_charge_slot = -1
+	actor.guarding = false; held = true; charge = 0; charging_id = ""
+	if spec.has("form"): _system_visual(spec)
+	actor.feedback.emit(actor,"systemStart",spec)
+func finish_system() -> void:
+	var expired := active
+	active = {}; remaining = 0; charge = 0; charging_id = ""
+	if expired.has("form"): _system_visual({})
+	if expired.get("type","") == "overdrive":
+		actor.velocity = Vector2.ZERO; actor.boosting = false; actor.guarding = false
+		actor.arsenal.jobs.clear(); actor.arsenal.combo = -1; actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
+		actor.arsenal.secondary_charge = 0; actor.arsenal.secondary_charge_slot = -1; actor.arsenal.switch_remaining = 0
+		actor.arsenal.reloads.fill(0); actor.reload_remaining = 0
+		actor.visual.attack_clip = ""
+		if not actor.health.knocked_down:
+			actor.stun_remaining = maxf(actor.stun_remaining,1); actor.visual.state_clip = "Common_Stun"
+		actor.feedback.emit(actor,"stun",{})
+	actor.feedback.emit(actor,"systemEnd",expired)
+func cancel_on_death() -> void:
+	var restore_form := active.has("form")
+	active = {}; remaining = 0; charge = 0; charging_id = ""; detonation_remaining = -1; detonation.clear(); flying = false
+	if restore_form: _system_visual({})
