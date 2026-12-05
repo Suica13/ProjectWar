@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/battle/components/mobile_controls.tscn" id="mobile_controls"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="1_5bhg2"]
 [ext_resource type="Script" path="res://scripts/ui/vital_bar.gd" id="2_ktwod"]
 [ext_resource type="Script" path="res://scripts/ui/battle_chat.gd" id="13_m4rum"]
@@ -573,7 +574,7 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
 toggle_mode = true
 
-[node name="Feed" type="Label" parent="." unique_id=1640972661]
+[node name="Feed" type="VBoxContainer" parent="." unique_id=1640972661]
 layout_mode = 0
 offset_left = 24.0
 offset_top = 208.0
@@ -898,9 +899,9 @@ script = ExtResource("supply")
 [node name="ChatToggle" type="Button" parent="." unique_id=950708155]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 280.0
+offset_top = 388.0
 offset_right = 130.0
-offset_bottom = 312.0
+offset_bottom = 420.0
 text = "聊天 [Enter]"
 
 [node name="BattleChat" type="PanelContainer" parent="." unique_id=710492166 instance=ExtResource("battle_chat")]
@@ -912,3 +913,7 @@ offset_right = 360.0
 offset_bottom = 510.0
 theme = ExtResource("1_5bhg2")
 script = ExtResource("13_m4rum")
+
+[node name="MobileControls" parent="." instance=ExtResource("mobile_controls")]
+visible = false
+layout_mode = 1

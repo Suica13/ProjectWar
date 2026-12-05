@@ -9,7 +9,7 @@ signal changed
 signal room_changed
 signal server_status_changed
 signal problem(message:String)
-const PROTOCOL:=2
+const PROTOCOL:=3
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
 var resume_token := ""
@@ -129,6 +129,7 @@ func receive(p:Dictionary) -> void:
   "rooms":rooms=p.get("rooms",[]);players=int(p.get("players",0));changed.emit()
   "room":room=p.get("room",{});last_error="";room_changed.emit()
   "left":room={};room_changed.emit()
+  "ping_probe":send({"type":"ping_reply","stamp":p.stamp})
   "pong":
    var stamp=int(p.get("stamp",last_received));latency_ms=maxi(0,last_received-stamp);players=int(p.get("players",players));changed.emit()
   "error":
@@ -166,6 +167,7 @@ func valid_packet(p:Dictionary) -> bool:
   "battle_begin","battle_resume":return p.get("battle") is Dictionary and p.battle.get("members") is Array and p.battle.get("room") is Dictionary and numeric(p.battle.get("authority")) and numeric(p.battle.get("id"))
   "battle_closed","server_shutdown":return p.get("reason") is String
   "battle_go":return numeric(p.get("battle_id"))
+  "ping_probe":return numeric(p.get("stamp"))
   "battle_input","battle_deploy","battle_snapshot":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
   "welcome":return p.get("protocol")==PROTOCOL and numeric(p.get("peer_id")) and float(p.peer_id)>0 and p.get("name") is String
   "pong":return numeric(p.get("stamp")) and numeric(p.get("players"))

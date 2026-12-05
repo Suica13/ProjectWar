@@ -4,6 +4,11 @@ var last_draw_clock := -INF
 var last_particles_enabled := true
 var world: WarBattleWorld
 var textures: Dictionary = {}
+var ignitions: Dictionary = {}
+func ignite(actor) -> void:
+	if actor.motor.tank or actor.motor.vehicle_type in ["aircraft", "ship"] or actor.hp <= 0: return
+	ignitions[actor.actor_id] = {"actor":actor,"birth":world.elapsed}
+	queue_redraw()
 func _ready() -> void: z_index = 0 if ground_pass else 400
 func duration(id: String) -> float:
 	var data: Dictionary = Catalog.effects.get(id, {})
@@ -38,6 +43,10 @@ func _draw() -> void:
 		render(id,actor.position+actor.visual.position,actor.facing,fmod(actor.abilities.age,duration(id)),0.64 if actor.submerged else 1.0)
 	if ground_pass:
 		draw_set_transform(Vector2.ZERO); return
+	for ignition in ignitions.values():
+		var actor = ignition.actor
+		if is_instance_valid(actor) and actor.hp > 0 and actor.presentation_active and not actor.silhouette:
+			render("Boost_Start", actor.position + actor.visual.position, actor.facing, world.elapsed - ignition.birth, 0.64 if actor.submerged else 1.0)
 	for effect in world.effects:
 		if effect.has("asset"): render(effect.asset, effect.position, effect.angle, effect.duration - effect.life)
 	for actor in world.actors:
@@ -67,6 +76,8 @@ func _draw() -> void:
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.owner.facing, fmod(float(flame.age), duration(id)))
 	draw_set_transform(Vector2.ZERO)
 func _process(_delta: float) -> void:
+	for id in ignitions.keys():
+		if world.elapsed - ignitions[id].birth >= duration("Boost_Start") or not is_instance_valid(ignitions[id].actor): ignitions.erase(id)
 	if last_draw_clock != world.elapsed or last_particles_enabled != bool(Session.settings.particles):
 		last_draw_clock = world.elapsed
 		last_particles_enabled = bool(Session.settings.particles)

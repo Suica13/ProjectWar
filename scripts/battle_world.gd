@@ -247,6 +247,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_transform = command.get("transform", false) == true
 	actor.order_guard = command.get("guard", false) == true
 	actor.order_boost = command.get("boost", false) == true
+	if command.get("evade",false) == true: actor.abilities.try_evade()
 	if actor.order_move.length_squared() > 0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost:
 		supply_idle[actor.actor_id] = 0.0; actor.supplying = false; actor.arsenal.supply_elapsed = 0.0
 	if command.has("slot"):
@@ -264,7 +265,12 @@ func _process(delta:float) -> void:
 	if network!=null and not is_authority:network.present(minf(delta,0.1))
 
 func _physics_process(delta: float) -> void:
-	if not is_authority:return
+	if not is_authority:
+		if network!=null and network.owners.initialized and network.phase=="playing" and not suspended and not ended and player.hp>0:
+			if commands.has(player.actor_id):
+				_apply_command(player,commands[player.actor_id]);commands.erase(player.actor_id)
+			player.tick(delta)
+		return
 	if suspended or ended:
 		return
 	var started := Time.get_ticks_usec()
@@ -293,7 +299,9 @@ func _physics_process(delta: float) -> void:
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
 			commands.erase(actor.actor_id)
-		actor.tick(delta)
+		if network!=null and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0:
+			network.owners.step_remote(actor,delta)
+		else:actor.tick(delta)
 		if not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0:
 			var formation: Dictionary = ai_formations[actor.actor_id]
 			for offset in range(1, 5):
@@ -343,6 +351,9 @@ func line_clear(from: Vector2, to: Vector2) -> bool:
 
 func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
 	if ended or actor.hp <= 0: return
+	if network!=null and not is_authority:
+		if network.owners.local(actor):network.owners.shot(actor,origin,direction,weapon_data)
+		return
 	projectile_system.fire(actor, origin, direction, weapon_data)
 	if network!=null:combat_event.emit(actor,"networkShot",{"sound":weapon_data.get("sound","")})
 
@@ -405,6 +416,7 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
 func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event in ["stagger", "daze", "stun"]: actor.arsenal.interrupt_artillery()
 	combat_event.emit(actor, event, details)
+	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
 	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position)
 	if event == "waterTransition" and environment_fx != null:
 		environment_fx.splash(actor.position)
@@ -472,7 +484,12 @@ func _step_objectives(delta: float) -> void:
 		if not idle: actor.arsenal.supply_elapsed = 0.0
 		if active > 0:
 			actor.hp = minf(actor.attributes.hp, actor.hp + actor.attributes.hp * 0.05 * active)
+			var before_supply:Array=actor.arsenal.reserves.duplicate()
 			actor.arsenal.resupply(active)
+			if network!=null and network.owners.remote(actor) and before_supply!=actor.arsenal.reserves:
+				var grants:Array=[]
+				for i in range(before_supply.size()):grants.append(actor.arsenal.reserves[i]-before_supply[i])
+				network.events.append(["supply",actor.actor_id,grants])
 	city.coverage.queue_redraw()
 
 func base_radius(base: Dictionary) -> float:

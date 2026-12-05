@@ -55,8 +55,11 @@ func run():
 	check(screen.boost_input and screen.move_input.x>0.7,"mobile boost and movement work together")
 	action.pressed=false;screen._input(action);finger.pressed=false;screen._input(finger)
 	check(not screen.boost_input and screen.move_input==Vector2.ZERO,"mobile release clears held controls")
-	action.position=screen.touch_zones.weapon;action.pressed=true;screen._input(action)
-	check(screen.requested_slot>=0,"mobile weapon cycling has a dedicated button")
+	await process_frame
+	for button in screen.weapons:
+		if button.visible: action.position=button.get_global_rect().get_center(); break
+	action.pressed=true;screen._input(action)
+	check(screen.requested_slot>=0,"mobile main weapon card cycles weapon")
 	action.pressed=false;screen._input(action)
 	var role=screen.hud.get_node("UnitIdentity/Info/Stats/RoleCenter/Role")
 	var name_label=screen.hud.get_node("UnitIdentity/Info/UnitName")

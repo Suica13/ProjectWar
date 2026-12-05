@@ -47,19 +47,23 @@ func reset() -> void:
 	runtime_mechanics = not primary_system.is_empty() or not boost_system.is_empty() or not flight_spec.is_empty() or not transform_spec.is_empty() or has_passive("emergency_evasion")
 	active = {}; age = 0; charging_id = ""; detonation_remaining = -1; detonation = {}; remaining = 0; cooldown = 0; charge = 0; held = false
 	flying = false; transformed = false; evasion = 0; boost_held = false; last_boost_tap = -10; flight_held = false; transform_held = false; form_cooldown = 0
+func try_evade() -> bool:
+	if actor.hp <= 0 or actor.entry_remaining > 0 or evasion > 0 or actor.boost_exhausted or not has_passive("emergency_evasion") or actor.arsenal.action_locked(): return false
+	evasion = EVASION_DURATION; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
+	actor.boost_heat = float(actor.model.unit.get("boostCapacity", 100)); actor.boost_exhausted = true
+	actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1
+	actor.health.dp_delay = 0; actor.health.knocked_down = false
+	actor.visual.state_clip = ""; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
+	actor.invulnerable = maxf(actor.invulnerable, 0.35)
+	actor.feedback.emit(actor, "evasion", {})
+	return true
 func step(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
 	evasion = maxf(0, evasion - delta)
 	if not runtime_mechanics and active.is_empty() and detonation_remaining < 0 and not flying and not transformed: return
 	if actor.order_boost and not boost_held and not actor.arsenal.action_locked():
 		if (actor.is_player or actor.owner_peer > 0) and actor.hp > 0 and evasion <= 0 and actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
-			evasion = EVASION_DURATION; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
-			actor.boost_heat = float(actor.model.unit.get("boostCapacity", 100)); actor.boost_exhausted = true
-			actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1
-			actor.health.dp_delay = 0; actor.health.knocked_down = false
-			actor.visual.state_clip = ""; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
-			actor.invulnerable = maxf(actor.invulnerable, 0.35)
-			actor.feedback.emit(actor, "evasion", {})
+			try_evade()
 		last_boost_tap = actor.sim_time
 	boost_held = actor.order_boost
 	update_system(delta)
@@ -98,7 +102,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	if actor.hp <= 0: cancel_on_death(); return
 	if detonation_remaining >= 0:
 		detonation_remaining = maxf(0,detonation_remaining-delta)
-		if detonation_remaining == 0:
+		if detonation_remaining == 0 and actor.get_parent().is_authority:
 			var payload := detonation.duplicate(true)
 			detonation_remaining = -1; detonation.clear()
 			actor.invulnerable = 0
@@ -107,7 +111,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	if not active.is_empty():
 		age += delta; remaining = maxf(0,remaining-delta)
 		var drain := float(active.get("hpDrain",0))
-		if drain > 0:
+		if drain > 0 and actor.get_parent().is_authority:
 			actor.hp = maxf(0 if active.type == "overboost" else actor.attributes.hp*float(active.get("stopHp",0.1)),actor.hp-actor.attributes.hp*drain*delta)
 			if actor.hp <= 0: actor.die(null); return
 		if remaining <= 0 or active.type == "overdrive" and actor.hp <= actor.attributes.hp*0.1: finish_system()
@@ -120,7 +124,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	if charge < 1-0.000001: return
 	active = spec; age = 0; remaining = float(spec.get("duration",60)); cooldown = remaining+float(spec.get("cooldown",30))
 
-	if float(spec.get("heal",0)) > 0: actor.hp = minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(spec.heal))
+	if float(spec.get("heal",0)) > 0 and actor.get_parent().is_authority: actor.hp = minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(spec.heal))
 	if spec.type in ["overboost","fullboost"]: actor.boost_heat = 0; actor.boost_exhausted = false
 	if spec.has("selfDestruct"):
 		detonation_remaining = remaining; detonation = spec.selfDestruct.duplicate(true)

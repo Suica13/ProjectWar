@@ -125,10 +125,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat0/Margin/Row/Info" unique_id=1351494554]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamA/Column/Seats/Seat0/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat0/Margin/Row/Info/StatusRow" unique_id=1351494554]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat0/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamA/Column/Seats/Seat0/Margin/Row" unique_id=878449296]
 custom_minimum_size = Vector2(20, 22)
@@ -178,10 +189,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat1/Margin/Row/Info" unique_id=582506146]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamA/Column/Seats/Seat1/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat1/Margin/Row/Info/StatusRow" unique_id=582506146]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat1/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamA/Column/Seats/Seat1/Margin/Row" unique_id=85823214]
 custom_minimum_size = Vector2(20, 22)
@@ -231,10 +253,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat2/Margin/Row/Info" unique_id=1774119867]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamA/Column/Seats/Seat2/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat2/Margin/Row/Info/StatusRow" unique_id=1774119867]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat2/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamA/Column/Seats/Seat2/Margin/Row" unique_id=394986284]
 custom_minimum_size = Vector2(20, 22)
@@ -284,10 +317,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat3/Margin/Row/Info" unique_id=2007574239]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamA/Column/Seats/Seat3/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat3/Margin/Row/Info/StatusRow" unique_id=2007574239]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat3/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamA/Column/Seats/Seat3/Margin/Row" unique_id=1117264023]
 custom_minimum_size = Vector2(20, 22)
@@ -337,10 +381,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat4/Margin/Row/Info" unique_id=1022376024]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamA/Column/Seats/Seat4/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat4/Margin/Row/Info/StatusRow" unique_id=1022376024]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat4/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamA/Column/Seats/Seat4/Margin/Row" unique_id=71610285]
 custom_minimum_size = Vector2(20, 22)
@@ -390,10 +445,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat5/Margin/Row/Info" unique_id=1673350035]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamA/Column/Seats/Seat5/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat5/Margin/Row/Info/StatusRow" unique_id=1673350035]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamA/Column/Seats/Seat5/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamA/Column/Seats/Seat5/Margin/Row" unique_id=1950286070]
 custom_minimum_size = Vector2(20, 22)
@@ -501,10 +567,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat0/Margin/Row/Info" unique_id=1112423010]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamB/Column/Seats/Seat0/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat0/Margin/Row/Info/StatusRow" unique_id=1112423010]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat0/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamB/Column/Seats/Seat0/Margin/Row" unique_id=683760274]
 custom_minimum_size = Vector2(20, 22)
@@ -554,10 +631,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat1/Margin/Row/Info" unique_id=789056796]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamB/Column/Seats/Seat1/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat1/Margin/Row/Info/StatusRow" unique_id=789056796]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat1/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamB/Column/Seats/Seat1/Margin/Row" unique_id=420077426]
 custom_minimum_size = Vector2(20, 22)
@@ -607,10 +695,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat2/Margin/Row/Info" unique_id=1431323381]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamB/Column/Seats/Seat2/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat2/Margin/Row/Info/StatusRow" unique_id=1431323381]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat2/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamB/Column/Seats/Seat2/Margin/Row" unique_id=2106970294]
 custom_minimum_size = Vector2(20, 22)
@@ -660,10 +759,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat3/Margin/Row/Info" unique_id=693326547]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamB/Column/Seats/Seat3/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat3/Margin/Row/Info/StatusRow" unique_id=693326547]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat3/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamB/Column/Seats/Seat3/Margin/Row" unique_id=719023068]
 custom_minimum_size = Vector2(20, 22)
@@ -713,10 +823,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat4/Margin/Row/Info" unique_id=1045845612]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamB/Column/Seats/Seat4/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat4/Margin/Row/Info/StatusRow" unique_id=1045845612]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat4/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamB/Column/Seats/Seat4/Margin/Row" unique_id=2018523811]
 custom_minimum_size = Vector2(20, 22)
@@ -766,10 +887,21 @@ mouse_filter = 2
 script = ExtResource("4")
 font_size = 12
 
-[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat5/Margin/Row/Info" unique_id=1275211388]
+[node name="StatusRow" type="HBoxContainer" parent="Body/Left/Teams/TeamB/Column/Seats/Seat5/Margin/Row/Info"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat5/Margin/Row/Info/StatusRow" unique_id=1275211388]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "+ 空席位"
+
+[node name="Ping" type="Label" parent="Body/Left/Teams/TeamB/Column/Seats/Seat5/Margin/Row/Info/StatusRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
 
 [node name="Remove" type="Button" parent="Body/Left/Teams/TeamB/Column/Seats/Seat5/Margin/Row" unique_id=48763514]
 custom_minimum_size = Vector2(20, 22)

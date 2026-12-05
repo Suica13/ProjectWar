@@ -77,7 +77,9 @@ var foot_clock := 0.0
 
 func step(delta: float) -> void:
 	if actor.order_boost and not boost_held: boost_initial_speed = 0.0 if startup_from_rest else actor.velocity.length()
-	if native_kernel != null and use_native:
+	# The shared script path handles directionless boost for both platforms; the
+	# existing native kernel otherwise retains its fast movement path.
+	if native_kernel != null and use_native and not (actor.order_boost and actor.order_move.is_zero_approx()):
 		native_kernel.step_motor(self, delta)
 	else:
 		step_script(delta)
@@ -114,6 +116,7 @@ func step_script(delta: float) -> void:
 	actor.guarding = actor.order_guard and actor.stun_remaining <= 0 and not actor.arsenal.attacking()
 	var turn := turns[1 if actor.boosting else 0] * (1.25 if actor.in_space else 1.0)
 	var direction: Vector2 = actor.order_move.limit_length()
+	if actor.boosting and direction.is_zero_approx(): direction = Vector2.from_angle(actor.facing)
 	if actor.arsenal.channeling():
 		direction = Vector2.ZERO; actor.boosting = false; actor.guarding = false; actor.facing = actor.position.angle_to_point(actor.arsenal.channel_target)
 	var aim: float = actor.order_aim.angle() if actor.order_aim.length_squared() > 0.001 and actor.arsenal.special_stage.is_empty() else actor.facing

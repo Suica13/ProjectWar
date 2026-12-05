@@ -24,6 +24,11 @@ var touch_mode := OS.has_feature("android")
 var touches: Dictionary = {}
 var battle_chat: PanelContainer
 var touch_zones: Dictionary = {}
+var mobile_controls: Control
+var mobile_home: Dictionary = {}
+var requested_evade := false
+const STICK_OUTER_ENTER := 0.72
+const STICK_OUTER_EXIT := 0.64
 var move_input := Vector2.ZERO
 var aim_input := Vector2.ZERO
 var fire_input := false
@@ -80,6 +85,9 @@ func _ready() -> void:
 	world.combat_event.connect(_combat_event)
 	for actor in world.actors: actor.destroyed.connect(_kill_feed)
 	hud = $Layer/HUD
+	mobile_controls = hud.get_node("MobileControls")
+	for pad in mobile_controls.get_children():
+		if pad is Control and pad.name != "Skills": mobile_home[str(pad.name)] = Vector4(pad.offset_left,pad.offset_top,pad.offset_right,pad.offset_bottom)
 	battle_chat = hud.get_node("BattleChat")
 	hud.theme = theme
 	hud.get_node("SystemStatus").actor = world.player; hud.get_node("SystemStatus").screen = self
@@ -96,14 +104,11 @@ func _ready() -> void:
 	hud.find_child("LeaveButton", true, false).pressed.connect(_return_to_room)
 	for index in range(5):
 		var button = hud.find_child("Weapon%d" % index, true, false)
-		button.pressed.connect(func():
-			if index < world.player.model.main_slots.size():
-				var slot: int = world.player.model.main_slots[index]
-				if slot == world.player.slot: requested_slot = int(world.player.model.main_slots[(index + 1) % world.player.model.main_slots.size()])
-				else: requested_slot = slot; weapon_picker = false)
+		button.pressed.connect(func(): _select_main_card(index))
 		weapons.append(button)
-	hud.get_node("WeaponBar/Secondary").button_down.connect(func(): secondary_input = true)
-	hud.get_node("WeaponBar/Secondary").button_up.connect(func(): secondary_input = false)
+	hud.get_node("WeaponBar/Secondary").button_down.connect(func(): if not touch_mode: secondary_input = true)
+	hud.get_node("WeaponBar/Secondary").button_up.connect(func(): if not touch_mode: secondary_input = false)
+	hud.get_node("WeaponBar/Secondary").pressed.connect(func(): if touch_mode: requested_cycle_secondary = true)
 	hud.get_node("MapButton").pressed.connect(_toggle_map)
 	for pair in [["System", "system"], ["BoostSystem", "boost_system"], ["Flight", "flight"], ["Transform", "transform"]]:
 		var button: Button = hud.get_node("Abilities/" + str(pair[0]))
@@ -173,14 +178,15 @@ func _layout() -> void:
 	hud.offset_right = -right; hud.offset_bottom = -bottom
 	height -= bottom
 	width -= right
-	touch_zones = {"move": Vector2(left+135,height-175), "aim": Vector2(width-235,height-175),
-		"fire": Vector2(width-75,height-165), "boost": Vector2(left+255,height-265),
-		"guard": Vector2(left+105,height-305), "reload": Vector2(width-210,height-310),
-		"secondary": Vector2(width-85,height-285), "weapon": Vector2(width-340,height-285),
-		"lock": Vector2(width-355,height-165)}
-	# A held stick keeps its original touch center even when HUD layout refreshes.
+	for key in mobile_home:
+		var pad: Control = mobile_controls.get_node(key)
+		var saved: Vector4 = mobile_home[key]
+		pad.offset_left=saved.x; pad.offset_top=saved.y; pad.offset_right=saved.z; pad.offset_bottom=saved.w
+		touch_zones[key] = pad.get_global_rect().get_center()
 	for touch in touches.values():
-		if touch.zone in ["move","aim"]: touch_zones[touch.zone]=touch.origin
+		if touch.zone in ["move","aim"]:
+			touch_zones[touch.zone]=touch.origin
+			mobile_controls.get_node(touch.zone).global_position=touch.origin-mobile_controls.get_node(touch.zone).size/2
 	minimap_rect = hud.get_node("Radar").get_global_rect()
 	hud.get_node("Radar").visible = not deploying or spectating
 	hud.get_node("Thruster").visible = not deploying or spectating
@@ -215,6 +221,7 @@ func _physics_process(_delta: float) -> void:
 		"secondary": Gamepad.held(JOY_BUTTON_RIGHT_SHOULDER) or secondary_input or Input.is_physical_key_pressed(KEY_Q),
 		"system": Gamepad.held(JOY_BUTTON_DPAD_UP) or system_input or Input.is_physical_key_pressed(KEY_F), "boost_system": Gamepad.held(JOY_BUTTON_DPAD_DOWN) or boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": Gamepad.held(JOY_BUTTON_DPAD_LEFT) or flight_input or Input.is_physical_key_pressed(KEY_G), "transform": Gamepad.held(JOY_BUTTON_DPAD_RIGHT) or transform_input or Input.is_physical_key_pressed(KEY_T)}
 	if requested_cycle_secondary:command.cycle_secondary=true;requested_cycle_secondary=false
+	if requested_evade: command.evade=true; requested_evade=false
 	if not pending_artillery.is_empty(): command.merge(pending_artillery, true); pending_artillery = {}
 	var mortar_slot: int = world.player.slot if command.fire else (world.player.secondary_slot if command.secondary else -1)
 	if not command.has("artillery_slot") and mortar_slot >= 0 and world.player.weapon_data(mortar_slot).has("mortar"):
@@ -232,6 +239,7 @@ func _physics_process(_delta: float) -> void:
 	world.submit_command(world.player.actor_id, command)
 
 func _process(delta: float) -> void:
+	_update_mobile_controls()
 	_update_cursor()
 	_update_gamepad_map(delta)
 	_update_boost(delta)
@@ -354,7 +362,7 @@ func _process(delta: float) -> void:
 	hud.get_node("Abilities/Flight").visible = not player.abilities.find_type(["flight"]).is_empty()
 	hud.get_node("Abilities/Transform").visible = not player.abilities.find_type(["transform"]).is_empty()
 	hud.get_node("Abilities/CycleSecondary").visible = touch_mode and player.model.secondary_slots.size() > 1
-	hud.get_node("Abilities").visible = not deploying or spectating
+	hud.get_node("Abilities").visible = not touch_mode and (not deploying or spectating)
 	hud.get_node("Abilities/Lock").hide() # Mobile lock is in the right-hand action cluster.
 	status.text = ""
 	if not player.abilities.active.is_empty(): status.text += "  %s %.1fs" % [player.abilities.active.name, player.abilities.remaining]
@@ -491,37 +499,83 @@ func _input(event: InputEvent) -> void:
 			zoom_level = clampf(zoom_level * 1.1, 0.4, 1.5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_level = clampf(zoom_level / 1.1, 0.4, 1.5)
+	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION and touch_mode:
+		if weapon_bar.get_global_rect().has_point(event.position) or mobile_controls.get_node("Skills").get_global_rect().has_point(event.position):
+			get_viewport().set_input_as_handled(); return
 	if event is InputEventScreenTouch:
 		touch_mode = true
 		if event.pressed and not event.canceled:
-			for key in touch_zones:
-				if key in ["move", "aim"]: continue
-				var radius := _touch_radius(key)
-				if event.position.distance_to(touch_zones[key]) <= radius:
-					touches[event.index] = {"zone": key, "position": event.position}
-					if key == "reload": requested_reload = true
-					elif key == "lock": _toggle_lock()
-					elif key == "weapon":
-						var slots: Array = world.player.model.main_slots
-						requested_slot=int(slots[(slots.find(world.player.slot)+1)%slots.size()])
-					get_viewport().set_input_as_handled()
-					break
-			if not touches.has(event.index) and not _touch_over_button(hud,event.position):
-				var zone := "move" if event.position.x < get_viewport_rect().size.x * 0.5 else "aim"
-				if not touches.values().any(func(t): return t.zone == zone):
-					touch_zones[zone] = event.position
-					touches[event.index] = {"zone":zone,"position":event.position,"origin":event.position}
-					get_viewport().set_input_as_handled()
-		else:
-			touches.erase(event.index)
-		_update_touch()
+			# Cards and skill buttons accept independent fingers while either stick is held.
+			if _mobile_card_touch(event.position): get_viewport().set_input_as_handled(); return
+			var captured := false
+			for pair in [["System","system"],["BoostSystem","boost_system"],["Flight","flight"],["Transform","transform"]]:
+				var button: Button = mobile_controls.get_node("Skills/"+pair[0])
+				if button.is_visible_in_tree() and not button.disabled and button.get_global_rect().has_point(event.position):
+					touches[event.index]={"zone":"skill:"+pair[1],"position":event.position}; captured=true; break
+			if not captured and _touch_over_button(hud,event.position): return
+			if not captured:
+				for key in touch_zones:
+					if key in ["move","aim"] or not mobile_controls.get_node(key).visible: continue
+					if event.position.distance_to(touch_zones[key]) <= _touch_radius(key):
+						touches[event.index] = {"zone":key,"position":event.position}
+						if key=="reload": requested_reload=true
+						elif key=="lock": _toggle_lock()
+						elif key=="evade": requested_evade=true
+						break
+			if not touches.has(event.index):
+				var zone := "move" if event.position.x < get_viewport_rect().size.x*0.5 else "aim"
+				if not touches.values().any(func(t):return t.zone==zone):
+					touch_zones[zone]=event.position
+					touches[event.index]={"zone":zone,"position":event.position,"origin":event.position,"outer":false}
+			get_viewport().set_input_as_handled()
+		else: touches.erase(event.index)
+		_update_touch(); _layout(); _update_mobile_controls()
 	elif event is InputEventScreenDrag and touches.has(event.index):
-		touches[event.index].position = event.position
-		_update_touch()
-		get_viewport().set_input_as_handled()
+		touches[event.index].position=event.position
+		_update_touch(); _update_mobile_controls(); get_viewport().set_input_as_handled()
 
 func _touch_radius(key: String) -> float:
-	return 62.0 if key in ["move","aim"] else (44.0 if key=="fire" else 34.0)
+	var pad: Control = mobile_controls.get_node(key)
+	return minf(pad.size.x,pad.size.y)/2
+
+func _select_main_card(index: int) -> void:
+	var slots: Array = world.player.model.main_slots
+	if index >= slots.size(): return
+	var slot := int(slots[index])
+	requested_slot = int(slots[(index+1)%slots.size()]) if slot == world.player.slot else slot
+	weapon_picker = false
+
+func _mobile_card_touch(point: Vector2) -> bool:
+	for index in range(weapons.size()):
+		if weapons[index].is_visible_in_tree() and not weapons[index].disabled and weapons[index].get_global_rect().has_point(point):
+			_select_main_card(index); return true
+	var secondary: Button = weapon_bar.get_node("Secondary")
+	if secondary.is_visible_in_tree() and not secondary.disabled and secondary.get_global_rect().has_point(point):
+		requested_cycle_secondary=true; return true
+	return false
+
+func _update_mobile_controls() -> void:
+	if mobile_controls == null: return
+	mobile_controls.visible=touch_mode and not deploying and not world.ended and not tactical.visible and not is_instance_valid(settings_overlay) and not battle_chat.visible
+	if not touch_mode: return
+	var player=world.player
+	mobile_controls.get_node("evade").visible=player.abilities.has_passive("emergency_evasion")
+	mobile_controls.get_node("boost").visible=not player.motor.tank
+	for pair in [["System","system",false],["BoostSystem","boost_system",true]]:
+		var button: Button = mobile_controls.get_node("Skills/"+pair[0])
+		button.visible=player.abilities.can_start(player.abilities.system_spec(pair[2]))
+		if not button.visible: set(pair[1]+"_input",false)
+	mobile_controls.get_node("Skills/Flight").visible=not player.abilities.flight_spec.is_empty() and player.stun_remaining<=0 and (player.abilities.flying or not player.boost_exhausted) and player.abilities.form_cooldown<=0
+	mobile_controls.get_node("Skills/Transform").visible=not player.abilities.transform_spec.is_empty() and player.stun_remaining<=0 and player.abilities.form_cooldown<=0
+	for key in mobile_home:
+		var pad=mobile_controls.get_node(key)
+		pad.pressed=false; pad.stage_two=false; pad.knob=Vector2.ZERO
+		for touch in touches.values():
+			if touch.zone!=key: continue
+			pad.pressed=true
+			if key in ["move","aim"]:
+				pad.knob=(touch.position-touch.origin)/_touch_radius(key); pad.stage_two=touch.get("outer",false)
+		pad.queue_redraw()
 
 func _touch_over_button(node: Node, point: Vector2) -> bool:
 	for child in node.get_children():
@@ -531,29 +585,28 @@ func _touch_over_button(node: Node, point: Vector2) -> bool:
 	return false
 
 func _update_touch() -> void:
-	move_input = Vector2.ZERO
-	fire_input = false
-	boost_input = false
-	guard_input = false
-	secondary_input = false
+	move_input=Vector2.ZERO; fire_input=false; boost_input=false; guard_input=false; secondary_input=false
+	system_input=false; boost_system_input=false; flight_input=false; transform_input=false
 	for touch in touches.values():
-		var vector: Vector2 = (touch.position - touch.get("origin", touch_zones[touch.zone])) / 60.0
+		if str(touch.zone).begins_with("skill:"):
+			set(str(touch.zone).trim_prefix("skill:")+"_input",true); continue
+		var vector: Vector2=(touch.position-touch.get("origin",touch_zones[touch.zone]))/_touch_radius(touch.zone)
+		if touch.zone in ["move","aim"]:
+			touch.outer=vector.length() >= (STICK_OUTER_EXIT if touch.get("outer",false) else STICK_OUTER_ENTER)
 		match touch.zone:
 			"move":
-				move_input = vector.limit_length() if vector.length() > 0.12 else Vector2.ZERO
+				move_input=(vector/STICK_OUTER_ENTER).limit_length() if vector.length()>0.12 else Vector2.ZERO
+				boost_input=boost_input or touch.outer
 			"aim":
-				if vector.length() > 0.15:
-					aim_input = vector.normalized()
-			"fire":
-				fire_input = true
-			"boost":
-				boost_input = true
-			"guard":
-				guard_input = true
-			"secondary":
-				secondary_input = true
+				if vector.length()>0.15: aim_input=vector.normalized()
+				fire_input=fire_input or touch.outer
+			"fire": fire_input=true
+			"boost": boost_input=true
+			"guard": guard_input=true
+			"secondary": secondary_input=true
 
 func _clear_inputs() -> void:
+	requested_evade=false; requested_cycle_secondary=false
 	system_input = false; boost_system_input = false; flight_input = false; transform_input = false
 	secondary_input = false
 	touches.clear()
@@ -662,22 +715,6 @@ func _draw_overlay() -> void:
 		hud.draw_rect(bounds,Color(0.04,0.12,0.16,minf(0.8,score_age*2)))
 		hud.draw_line(bounds.position,Vector2(bounds.end.x,bounds.position.y),Color("eac765"),2)
 	Aim.draw(self)
-	if not touch_mode:
-		return
-	var labels := {"move":"移动", "aim":"瞄准", "fire":"开火", "boost":"推进", "guard":"防御", "reload":"装填", "secondary":"副武器", "weapon":"切武器", "lock":"锁定"}
-	for key in touch_zones:
-		var point: Vector2 = touch_zones[key]
-		var radius := _touch_radius(key)
-		var pressed: bool = touches.values().any(func(t):return t.zone==key)
-		var tint := Color("80e4ed") if pressed else Color("83aebd")
-		hud.draw_circle(point,radius,Color(0.04,0.13,0.18,0.52 if pressed else 0.25))
-		hud.draw_arc(point,radius,0,TAU,48,tint,2 if pressed else 1,true)
-		var caption: String=labels[key]
-		var extent := font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,14)
-		hud.draw_string(font,point+Vector2(-extent.x/2,5),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,14,tint)
-		if key in ["move","aim"] and pressed:
-			var direction: Vector2=move_input if key=="move" else aim_input
-			hud.draw_circle(point+direction*42,15,Color(0.5,0.85,1,0.65))
 
 func _open_deployment(first: bool) -> void:
 	_close_tactical()
@@ -820,9 +857,22 @@ func _show_warning(message: String, danger: bool = false) -> void:
 func _kill_feed(actor, attacker) -> void:
 	if actor == world.player: _show_warning("机体损毁", true)
 	var killer: String = attacker.pilot_label() if is_instance_valid(attacker) else "战场"
-	feed.push_front("%s  →  %s" % [killer, actor.pilot_label()])
-	if feed.size() > 5: feed.pop_back()
-	hud.get_node("Feed").text = "\n".join(feed)
+	var row = preload("res://scenes/battle/components/kill_feed_row.tscn").instantiate()
+	row.get_node("Attacker").text=killer; row.get_node("Victim").text=actor.pilot_label()
+	row.get_node("Attacker").add_theme_color_override("font_color",team_color(attacker.team) if is_instance_valid(attacker) else Color("aab8bd"))
+	row.get_node("Victim").add_theme_color_override("font_color",team_color(actor.team))
+	var weapon: Dictionary=actor.defeat_weapon
+	var icon := str(weapon.get("icon",""))
+	if icon.begins_with("res://assets/") and icon.get_extension().to_lower() in ["png","webp","svg"] and ResourceLoader.exists(icon):
+		row.get_node("Weapon").texture=load(icon)
+	row.tooltip_text=str(weapon.get("name",""))+" · "+str(weapon.get("id",""))
+	var list: VBoxContainer=hud.get_node("Feed")
+	list.add_child(row); list.move_child(row,0)
+	while list.get_child_count()>5:
+		var old=list.get_child(list.get_child_count()-1); list.remove_child(old); old.queue_free()
+
+static func team_color(team: int) -> Color:
+	return Color("69d9fa") if team==0 else Color("ff858d")
 
 func _apply_settings() -> void:
 	view_shrink = 2 if Session.settings.limitWorldPixels else 1

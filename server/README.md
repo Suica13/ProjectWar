@@ -1,6 +1,6 @@
 # ProjectWar 联网大厅与战斗服务端
 
-创建多人房间时可选择 **房主权威（默认）** 或 **服务端权威**。两种模式使用同一份 `WarBattleWorld` 战斗逻辑，AI、移动碰撞、武器、命中、据点和胜负只由选定的权威端计算；其他客户端呈现同步结果。对战开始后不能切换权威模式。
+创建多人房间时可选择 **房主权威（默认）** 或 **服务端权威**。两种模式使用同一份 `WarBattleWorld` 战斗逻辑。真人客户端即时模拟自己的移动、推进、闪避、武器动作及弹药，并提交角色状态和开火事件；选定的战斗权威负责 AI、命中、伤害、硬直、死亡、据点和胜负。对战开始后不能切换权威模式。
 
 | 模式 | 战斗与 AI | 大厅服务端职责 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File tools/build_windows_server.ps1
 
 ## 客户端流程
 
-开始战斗 → 多人房间 → 自定义服务器/预设服务器 → 房间列表 → 创建房间。主要/测试服务器地址尚未确定，保持 `data/servers.json` 中的空地址，不伪造在线人数或延迟。
+开始战斗 → 多人房间 → 自定义服务器/预设服务器 → 房间列表 → 创建房间。预设地址来自 `data/servers.json`，也支持自定义服务器。在线状态、人数和延迟通过实际连接获得。
 
 多人房间继续复用 `scenes/main_menu/pages/lobby/room.tscn`。房主可管理 AI、地图、时限、阵营、COST 限制与容量。非房主提交编组并准备；房主点击开始作战上传自己的当前编组并发起启动。服务器检查玩家准备状态和编组限制。所有玩家完成加载后，权威端统一倒计时并自动部署。
 
@@ -43,9 +43,9 @@ powershell -ExecutionPolicy Bypass -File tools/build_windows_server.ps1
 
 ## 协议与同步
 
-- 协议 **2**：旧的纯大厅协议 1 客户端/服务端会拒绝握手，请一同更新。
+- 协议 **3**：客户端角色所有权同步与 Ping 探测；协议 1/2 客户端或服务端不兼容，请一同更新。
 - TCP 换行 JSON 控制通道；战斗数据使用无对象的 Godot Variant 编码、DEFLATE 压缩与 Base64。解压最多 2 MiB，禁止对象反序列化。
-- 输入采样 20 Hz、状态快照 10 Hz，模拟仍按物理步执行；客户端对位置插值，不重复运行 AI、碰撞伤害或据点判定。
+- 角色状态及有序动作事件上传 20 Hz、战局快照 10 Hz。本机角色按物理步即时执行，不等待返回快照；其余角色插值显示，缺包时最多外推 150 ms。客户端不运行 AI、碰撞伤害或据点判定。
 - 快照包括机体状态、动画/武器/技能状态、子弹与牵引武器、据点、建筑破坏、比分，以及死亡、效果和结算事件。小地图继续使用已有缓存。
 - 最多 128 条连接、64 个大厅房间；每队最多 50 席。原有 128 KiB 消息上限、512 KiB 发送队列、40 请求/秒约束保留。
 - 普通客户端不能发送权威快照。输入序列拒绝重复/过期输入；超过 350 ms 未收到输入会清除持续操作。
@@ -53,18 +53,20 @@ powershell -ExecutionPolicy Bypass -File tools/build_windows_server.ps1
 
 ## 已知边界
 
-这是可运行的联网战斗原型。当前使用可靠 TCP 转发，尚未实现 UDP/ENet 战斗通道、客户端移动预测与回滚、分兴趣区网络裁剪、断线续战、观战中途加入、账号认证或公网运维。
+仍使用可靠 TCP 转发，尚未加入 UDP/ENet、命中时间回溯或网络兴趣区裁剪。客户端射击立即播放动作、声音与视觉弹体，实际碰撞和伤害在权威端收到事件后执行；因此远端命中反馈仍受网络延迟影响。这里只对数据结构、有限数值、发送者归属、事件顺序、部署编号与战斗状态版本做校验，不提供反作弊承诺。
 
-任一参战真人断开会结束该局并返回房间；房主退出后移交的是大厅房主，尚不迁移正在运行的战斗。房主权威不能保证房主不作弊。现有验证为本机独立进程，尚未证明高延迟/丢包公网或 Android 真机表现。
+主机和服务端权威均经过本机独立进程联机与断线重连测试。短时缺快照不会停止本机移动及镜头；真正断线时进入重连状态，收到新快照基线后恢复。尚未测量公网高延迟、丢包与 Android 实机表现。房主权威断线期间其他角色的本地操作不能代替暂停的全局战斗裁定；不支持进行中的权威迁移。
 
 ## 验证
 
+- `tests/owner_replication_revision.gd`：本机即时响应、缺快照继续移动、所有权快照保护、去重、部署隔离、硬直／回避与重连基线。
+- `tests/room_ping_revision.gd`：真实服务器 RTT 往返探测、卡片位置和准备状态保持。
 - `tests/lobby_revision.gd`：真实 TCP 大厅、多客户端、设置与 UI。
 - `tests/network_authority_rules.gd`：默认权威模式、AI 权限、伪造身份/快照拒绝、权威断开。
 - `tests/network_battle_state.gd`：伤害/盾牌、推进器/DP、弹药、死亡、换机复活、结算与副本不运行模拟。
-- `tests/network_battle_client.gd`：两独立客户端实际菜单启动，支持 `--role=host/guest --mode=host/server --capacity=100 --endpoint=127.0.0.1:7777`；两端应连接同一独立服务端。附加 `--capture=res://artifacts/verification/network-battle.png` 可截图。
+- `tests/network_battle_client.gd`：两独立客户端实际菜单启动，支持 `--role=host/guest --mode=host/server --capacity=18 --endpoint=127.0.0.1:7777`；两端应连接同一独立服务端。附加 `--capture=res://Tester/network-battle.png` 可截图。
 
-所有测试使用 `--mute-audio`。50v50 本机测试使用两名真人客户端与 98 台 AI，不代表 100 条真实玩家连接的公网负载或 144 FPS 保证。
+所有测试使用 `--mute-audio`。本轮独立进程测试为 18 席位（两名真人客户端与 16 台 AI），不代表公网高延迟表现或 144 FPS 保证。
 
 实现参考：[Godot 专用服务端导出](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html)、[PackedByteArray 压缩与有限解压](https://docs.godotengine.org/en/stable/classes/class_packedbytearray.html)。
 

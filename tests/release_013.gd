@@ -71,9 +71,9 @@ func run():
  check(session.room_messages[-1].contains("013 chat check"),"battle chat shares real room message pipeline")
  screen.battle_chat.close()
  # Two fingers can establish independent floating centers anywhere in their half.
- for pair in [[3,Vector2(220,420)],[4,Vector2(880,420)]]:
+ for pair in [[3,Vector2(350,400)],[4,Vector2(800,400)]]:
   var event:=InputEventScreenTouch.new();event.index=pair[0];event.position=pair[1];event.pressed=true;screen._input(event)
- check(screen.touches.has(3) and screen.touches.has(4) and screen.touch_zones.move==Vector2(220,420) and screen.touch_zones.aim==Vector2(880,420),"independent dual floating stick origins")
+ check(screen.touches.has(3) and screen.touches.has(4) and screen.touch_zones.move==Vector2(350,400) and screen.touch_zones.aim==Vector2(800,400),"independent dual floating stick origins")
  screen._clear_inputs()
  a.configure(session.default_config("MS_09"));a.submerged=true;a.elevation=-15
  check(not a.visual.visibility_state().onLand,"submerged hover unit has no land cushion layer")

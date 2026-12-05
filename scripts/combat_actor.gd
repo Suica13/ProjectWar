@@ -57,6 +57,7 @@ var motor: Motor
 var arsenal: Arsenal
 var health: Health
 var abilities: Abilities
+var defeat_weapon: Dictionary = {}
 var order_system := false
 var order_boost_system := false
 var order_flight := false
@@ -139,6 +140,7 @@ func weapon_data(index: int = -1) -> Dictionary:
 func capacity(index: int) -> int:
 	return arsenal.capacity(index)
 func restore() -> void:
+	defeat_weapon.clear()
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
 	supplying = false

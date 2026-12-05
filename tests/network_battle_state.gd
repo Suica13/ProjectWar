@@ -42,7 +42,7 @@ func run():
  check(not guest.projectiles.is_empty() and guest.projectiles[0].weapon.projectile.scale==3.7,"projectile appearance survives owner loadout change")
  check(guest.actors[2].hp==target.hp and guest.actors[2].shield_hp==0,"damage and shield state replicate")
  check(guest.actors[2].boost_heat==38 and guest.actors[2].dp==200,"thruster and stagger state replicate")
- check(guest.actors[2].arsenal.lock_targets[0]==guest.actors[0] and guest.actors[2].arsenal.weapon_ready[0]==0.25 and guest.actors[2].arsenal.channeling(),"weapon lock target, cooldown and channeling replicate")
+ check(guest.actors[2].arsenal.lock_targets[0]==guest.actors[0] and guest.actors[2].arsenal.weapon_ready[0]==0.25 and guest.actors[2].arsenal.jobs.is_empty(),"weapon lock and cooldown replicate; incomplete remote jobs never execute locally")
  check(guest.actors[2].arsenal.reserves[0]==7 and guest.actors[2].supplying,"reserve ammunition and active supply tag replicate")
  check(guest.actors[2].clash.record.a==guest.actors[0] and guest.actors[2].clash.record.b==guest.actors[2],"clash opponent references resolve to replica actors")
  target.clash={}
@@ -52,10 +52,11 @@ func run():
  check(guest.actors[2].hp==old_hp and guest.ai_updates==0,"replica cannot advance authoritative simulation")
  check(not host.transport.submit_command(0,{"slot":{}}),"reject malformed weapon input")
  check(not host.transport.submit_command(0,{"aim":Vector2(INF,0)}),"reject nonfinite aim")
- target.hp=0;target.die(host.player)
+ target.hp=0;target.defeat_weapon={"id":"test_lethal","icon":"res://assets/test.png"};target.die(host.player)
  await physics_frame
  snapshot=host.network.make_snapshot();guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
  check(guest.actors[2].hp<=0 and guest.actors[2].respawn_remaining>0,"death and respawn timers replicate")
+ check(guest.actors[2].defeat_weapon.get("id")=="test_lethal","lethal weapon identity replicates with death event")
  check(host.network.slot_ready[2][0]>host.elapsed,"authority enforces dead-slot cooldown")
  target.respawn_remaining=0;target.death_age=60
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})

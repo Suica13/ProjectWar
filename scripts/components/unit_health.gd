@@ -4,6 +4,7 @@ var dp_delay := 0.0
 var burn_tick := 0.0
 var protection := 0.0
 var knocked_down := false
+var burn_weapon: Dictionary = {}
 var burn_owner
 
 func step(delta: float) -> void:
@@ -20,13 +21,13 @@ func step(delta: float) -> void:
 	if was_stunned and actor.stun_remaining == 0:
 		actor.dp = 0; dp_delay = 0; knocked_down = false
 		actor.visual.state_clip = ""
-	if actor.burn_remaining > 0:
+	if actor.burn_remaining > 0 and actor.get_parent().is_authority:
 		burn_tick += delta
 		if burn_tick >= 0.25:
 			actor.hp = maxf(0, actor.hp - actor.attributes.hp * 0.015 * burn_tick)
 			burn_tick = 0
 			actor.feedback.emit(actor, "burn", {})
-			if actor.hp == 0: actor.die(burn_owner)
+			if actor.hp == 0: actor.defeat_weapon = burn_weapon.duplicate(); actor.die(burn_owner)
 
 func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = false) -> void:
 	if actor.exploded or (actor.hp > 0 and actor.invulnerable > 0): return
@@ -91,7 +92,13 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		if float(weapon.get("statusBurn", 0)) > 0:
 			actor.burn_remaining = minf(10, actor.burn_remaining + float(weapon.statusBurn))
 			burn_owner = attacker
+			burn_weapon = weapon_identity(weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
 	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker)
 	actor.flash = 0.12
-	if actor.hp <= 0: actor.die(attacker)
+	if actor.hp <= 0:
+		actor.defeat_weapon = weapon_identity(weapon)
+		actor.die(attacker)
+
+static func weapon_identity(weapon: Dictionary) -> Dictionary:
+	return {"id":str(weapon.get("id","")),"name":str(weapon.get("name","")),"icon":str(weapon.get("icon",""))}

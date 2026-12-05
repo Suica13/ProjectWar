@@ -1,11 +1,13 @@
 extends Node
 const Wire=preload("res://scripts/network/lobby_wire.gd")
-const PROTOCOL:=2
+const PROTOCOL:=3
 var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
 var clients:Dictionary={}
 var rooms:Dictionary={}
 const RECONNECT_GRACE_MS := 60000
+var ping_dirty:Dictionary={}
+var ping_publish_clock:=0.0
 var next_peer:=1
 var next_room:=1
 var server_name:="ProjectWar 主要服务器"
@@ -16,6 +18,12 @@ func listen() -> Error:
  return listener.listen(port,bind_address)
 func _process(_delta:float) -> void:
  battles.tick()
+ ping_publish_clock+=_delta
+ if ping_publish_clock>=1.0:
+  ping_publish_clock=0.0
+  for rid in ping_dirty:
+   if rooms.has(rid) and rooms[rid].state=="waiting":publish_room(rid)
+  ping_dirty.clear()
  while listener.is_connection_available():
   var socket=listener.take_connection()
   if clients.size()>=128:socket.disconnect_from_host();continue
@@ -66,7 +74,16 @@ func handle(id:int,p:Dictionary) -> void:
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
  if kind=="bye":drop(id);return
  match kind:
-  "ping":send(id,{"type":"pong","stamp":p.get("stamp",0),"players":player_count()})
+  "ping":
+   send(id,{"type":"pong","stamp":p.get("stamp",0),"players":player_count()})
+   c.ping_stamp=Time.get_ticks_msec();send(id,{"type":"ping_probe","stamp":c.ping_stamp})
+  "ping_reply":
+   if not (p.get("stamp") is int or p.get("stamp") is float) or int(p.stamp)!=int(c.get("ping_stamp",-1)):return
+   var latency:=clampi(Time.get_ticks_msec()-int(p.stamp),0,30000)
+   if rooms.has(int(c.room)):
+    for member in rooms[int(c.room)].members:
+     if int(member.id)==id:member.ping=latency
+    ping_dirty[int(c.room)]=true
   "list":send_list(id)
   "create":
    if int(c.room)!=0:fail(id,"请先离开当前房间");return

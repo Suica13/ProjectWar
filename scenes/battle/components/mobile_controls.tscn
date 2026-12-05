@@ -1,0 +1,189 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ui/mobile_touch_pad.gd" id="pad"]
+[ext_resource type="Script" path="res://scripts/ui/editor_canvas.gd" id="canvas"]
+[node name="MobileControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("canvas")
+
+[node name="move" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 62.0
+offset_right = 218.0
+offset_top = -248.0
+offset_bottom = -92.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "移动 / 推进"
+joystick = true
+
+[node name="aim" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -253.0
+offset_right = -97.0
+offset_top = -268.0
+offset_bottom = -112.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "瞄准 / 开火"
+joystick = true
+
+[node name="boost" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 237.0
+offset_right = 303.0
+offset_top = -268.0
+offset_bottom = -202.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "推进"
+joystick = false
+
+[node name="evade" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 166.0
+offset_right = 234.0
+offset_top = -344.0
+offset_bottom = -276.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "闪避"
+joystick = false
+
+[node name="fire" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -89.0
+offset_right = -21.0
+offset_top = -224.0
+offset_bottom = -156.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "主武器"
+joystick = false
+
+[node name="guard" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -349.0
+offset_right = -281.0
+offset_top = -219.0
+offset_bottom = -151.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "防御"
+joystick = false
+
+[node name="secondary" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -336.0
+offset_right = -264.0
+offset_top = -326.0
+offset_bottom = -254.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "副武器"
+joystick = false
+
+[node name="reload" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -229.0
+offset_right = -161.0
+offset_top = -384.0
+offset_bottom = -316.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "装填"
+joystick = false
+
+[node name="lock" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -111.0
+offset_right = -39.0
+offset_top = -371.0
+offset_bottom = -299.0
+mouse_filter = 2
+script = ExtResource("pad")
+caption = "锁定"
+joystick = false
+
+[node name="Skills" type="HBoxContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_right = 110.0
+offset_top = -104.0
+offset_bottom = -62.0
+theme_override_constants/separation = 4
+alignment = 1
+mouse_filter = 2
+
+[node name="Transform" type="Button" parent="Skills"]
+layout_mode = 2
+custom_minimum_size = Vector2(51,42)
+size_flags_horizontal = 0
+text = "变形"
+theme_override_font_sizes/font_size = 12
+
+[node name="Flight" type="Button" parent="Skills"]
+layout_mode = 2
+custom_minimum_size = Vector2(51,42)
+size_flags_horizontal = 0
+text = "飞行"
+theme_override_font_sizes/font_size = 12
+
+[node name="System" type="Button" parent="Skills"]
+layout_mode = 2
+custom_minimum_size = Vector2(51,42)
+size_flags_horizontal = 0
+text = "系统"
+theme_override_font_sizes/font_size = 12
+
+[node name="BoostSystem" type="Button" parent="Skills"]
+layout_mode = 2
+custom_minimum_size = Vector2(51,42)
+size_flags_horizontal = 0
+text = "推进系"
+theme_override_font_sizes/font_size = 12

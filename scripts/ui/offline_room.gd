@@ -127,8 +127,8 @@ func refresh():
    row.get_node("Avatar").visible = occupied
    if occupied: row.get_node("Avatar").texture = load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")
    row.get_node("Info/Name").text = (Session.pilot_name + " · 房主" if local else "AI-Normal[%s%02d]" % ["A" if team == 0 else "B", index]) if occupied else ""
-   row.get_node("Info/Status").text = ("★ 房主" if local else "✓ 已准备") if occupied else "+ 空席位"
-   row.get_node("Info/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
+   row.get_node("Info/StatusRow/Status").text = ("★ 房主" if local else "✓ 已准备") if occupied else "+ 空席位"
+   row.get_node("Info/StatusRow/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
    row.get_node("Remove").visible = occupied and not local
  if online_mode: refresh_online_controls()
 
@@ -189,9 +189,15 @@ func refresh_online_controls():
    var index: int = pages[team]*6+i
    var row = column.get_node("Seats/Seat%d/Margin/Row" % i)
    row.get_node("Remove").visible = false
+   row.get_node("Info/StatusRow/Ping").text = ""
    if index >= members.size(): continue
    var member: Dictionary = members[index]
    row.get_node("Remove").visible = host and member.get("bot",false) and room.state=="waiting"
    var owner: bool = int(member.id)==int(room.host)
    row.get_node("Info/Name").text = str(member.name) + (" · 房主" if owner else "")
-   row.get_node("Info/Status").text = "★ 房主" if owner else ("✓ 已准备" if member.ready else "未准备")
+   row.get_node("Info/StatusRow/Status").text = "★ 房主" if owner else ("✓ 已准备" if member.ready else "未准备")
+
+   var latency:int=int(member.get("ping",-1))
+   var ping_label:Label=row.get_node("Info/StatusRow/Ping")
+   ping_label.text = "AI" if member.get("bot",false) else ("%d ms" % latency if latency>=0 else "-- ms")
+   ping_label.modulate=Color("9aeecc") if latency<100 else (Color("ffd477") if latency<200 else Color("ff858d"))
