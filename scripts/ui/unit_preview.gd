@@ -1,5 +1,8 @@
+@tool
 extends SubViewportContainer
-const Visual = preload("res://scripts/gm_visual.gd")
+
+@export var editor_portrait: Texture2D:
+	set(value): editor_portrait = value; queue_redraw()
 var visual
 @export_enum("Formation", "Customization") var context := 0
 var config: Dictionary = {}
@@ -8,6 +11,8 @@ var hangar: Sprite2D
 var viewport: SubViewport
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		resized.connect(queue_redraw); queue_redraw(); return
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	viewport = SubViewport.new()
@@ -18,7 +23,7 @@ func _ready() -> void:
 	queue_redraw()
 	add_child(viewport)
 	hangar = Sprite2D.new(); viewport.add_child(hangar)
-	visual = Visual.new()
+	visual = load("res://scripts/gm_visual.gd").new()
 	visual.model = Session.model(config if not config.is_empty() else Session.default_config())
 	background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
 	viewport.add_child(visual)
@@ -67,6 +72,14 @@ func fit() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if Engine.is_editor_hint():
+		draw_rect(Rect2(Vector2.ZERO, size), Color("183340"))
+		draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("527687"), false)
+		if editor_portrait != null:
+			var fitted := editor_portrait.get_size() * minf(size.x/editor_portrait.get_width(),size.y/editor_portrait.get_height()) * 0.8
+			draw_texture_rect(editor_portrait, Rect2((size-fitted)/2,fitted), false)
+		else: draw_string(get_theme_default_font(),Vector2(12,size.y/2),"单位预览 · 运行时绑定",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("a6d9e7"))
+		return
 	if background == null or visual == null: return
 
 	var font := ThemeDB.fallback_font

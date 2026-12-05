@@ -1,5 +1,28 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
 [node name="Lobby" type="VBoxContainer"]
+offset_right = 1100.0
+offset_bottom = 580.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme = ExtResource("theme")
+[node name="TopSpace" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+[node name="StartPanel" type="PanelContainer" parent="."]
+layout_mode = 2
+[node name="Start" type="Button" parent="StartPanel"]
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(390, 72)
+text = "开始战斗"
+theme_override_font_sizes/font_size = 28
+[node name="BottomSpace" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+[node name="Training" type="Button" parent="."]
+layout_mode = 2
+size_flags_horizontal = 8
+custom_minimum_size = Vector2(180, 52)
+text = "训练场"

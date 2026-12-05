@@ -78,7 +78,9 @@ func run():
  check(a.hp==0,"cleared display state cannot cancel armed detonation")
  a.configure(session.default_config("RX_80PR_GroundType"));world.submit_command(a.actor_id,{"boost_system":true});world._apply_command(a,world.commands[a.actor_id])
  check(a.order_boost_system,"secondary system input passes authoritative transport")
- screen._process(0.11)
+ screen.touch_mode=false;screen._process(0.11)
+ check(not screen.hud.get_node("Abilities/BoostSystem").visible,"desktop boost-system hint is hidden")
+ screen.touch_mode=true;screen._process(0.11)
  check(screen.hud.get_node("Abilities/BoostSystem").visible and "全力推进" in screen.hud.get_node("Abilities/BoostSystem").text,"secondary system button exposes actual skill")
  a.configure(session.default_config("RX_79_BD_1"));a.hp=a.attributes.hp*0.5;a.order_system=false;a.order_boost_system=false;a.order_boost=false;enemy.restore();a.position=Vector2(1900,3400);enemy.position=Vector2(2700,3400);world.spatial.rebuild(world.actors);world.ai.memory.clear()
  for i in range(70):

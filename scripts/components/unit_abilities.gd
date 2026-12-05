@@ -52,7 +52,7 @@ func step(delta: float) -> void:
 	evasion = maxf(0, evasion - delta)
 	if not runtime_mechanics and active.is_empty() and detonation_remaining < 0 and not flying and not transformed: return
 	if actor.order_boost and not boost_held and not actor.arsenal.action_locked():
-		if actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
+		if (actor.is_player or actor.owner_peer > 0) and actor.hp > 0 and evasion <= 0 and actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
 			evasion = EVASION_DURATION; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
 			actor.boost_heat = float(actor.model.unit.get("boostCapacity", 100)); actor.boost_exhausted = true
 			actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1

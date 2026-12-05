@@ -18,13 +18,7 @@ func _ready():
  for i in range(3):
   $Body/Model/Info/Tabs.get_child(i).pressed.connect(func(): select_info(i))
   $Body/Equipment/Tabs.get_child(i).pressed.connect(func(): armament_tab = i; chosen = 0; refresh_list())
- _decorate()
  refresh()
-func _decorate():
- for path in ["Body/Model/Title", "Body/Model/Info/Title", "Body/Equipment/Title"]:
-  get_node(path).add_theme_stylebox_override("normal", W.style("254b5c", "426779"))
- for path in ["Body/Model/Info", "Body/Equipment"]:
-  get_node(path).add_theme_constant_override("separation", 10)
 func refresh():
  config = Session.formation[slot]; model = Session.model(config)
  $Header/Title.text = "客制化  单位 %02d / %s" % [slot + 1, model.unit.name]

@@ -80,7 +80,7 @@ func _ready() -> void:
 	world.combat_event.connect(_combat_event)
 	for actor in world.actors: actor.destroyed.connect(_kill_feed)
 	hud = $Layer/HUD
-	battle_chat = preload("res://scripts/ui/battle_chat.gd").new(); hud.add_child(battle_chat)
+	battle_chat = hud.get_node("BattleChat")
 	hud.theme = theme
 	hud.get_node("SystemStatus").actor = world.player; hud.get_node("SystemStatus").screen = self
 	hud.get_node("ScreenEffects").world = world; hud.get_node("ScreenEffects").screen = self
@@ -119,29 +119,12 @@ func _ready() -> void:
 	tactical = $Layer/HUD/TacticalMap
 	tactical.find_child("Map", true, false).world = world
 	tactical.find_child("Map", true, false).target_selected.connect(_artillery_target)
-	tactical.find_child("Map", true, false).target_cancelled.connect(_toggle_map)
+	tactical.find_child("Map", true, false).target_cancelled.connect(_close_tactical)
 	tactical.find_child("Close", true, false).pressed.connect(_toggle_map)
 	tactical.hide()
 	message_panel.hide()
 	deployment = $Layer/HUD/Deployment
 	var widgets = preload("res://scripts/ui/menu_widgets.gd")
-	var portrait_frame = widgets.style("173b49", "64bdcf");portrait_frame.set_content_margin_all(2)
-	hud.get_node("UnitIdentity/PortraitFrame").add_theme_stylebox_override("panel",portrait_frame)
-	hud.get_node("SupplyStatus").add_theme_stylebox_override("normal",widgets.style("b59125","ffe07a"))
-	hud.get_node("SupplyStatus").add_theme_color_override("font_color",Color("1b1b10"))
-	hud.get_node("Clash/Column/Progress").add_theme_stylebox_override("background",widgets.style("a34c58","a34c58"))
-	hud.get_node("Clash/Column/Progress").add_theme_stylebox_override("fill",widgets.style("45b3c4","45b3c4"))
-	for key in ["HP","EN","Shield","DP"]:
-		var bar: ProgressBar = hud.get_node("Vitals/"+key)
-		bar.add_theme_stylebox_override("background",widgets.style("13252d","315563"))
-		bar.add_theme_stylebox_override("fill",widgets.style({"HP":"45b3c4","EN":"dfc264","Shield":"5c9cac","DP":"a66bd8"}[key],"426879"))
-		bar.custom_minimum_size.y = 36 if key == "HP" else 18 if key == "EN" else 12
-		bar.get_child(0).add_theme_font_size_override("font_size",14 if key == "HP" else 10)
-	for key in ["HP", "DP"]:
-		var vital = hud.get_node("Vitals/"+key); vital.set_script(preload("res://scripts/ui/vital_bar.gd")); vital._ready()
-	for pair in [["TeamA","277e9a"],["TeamB","a34c58"],["Thruster","39b5b1"]]:
-		var bar: ProgressBar = hud.get_node(pair[0]); bar.self_modulate = Color.WHITE
-		bar.add_theme_stylebox_override("background",widgets.style("142730","315563"));bar.add_theme_stylebox_override("fill",widgets.style(pair[1],pair[1]))
 	for i in range(4):
 		var card = deployment.find_child("Slot%d" % i, true, false)
 		card.add_theme_stylebox_override("normal", widgets.style("102d39", "416472"))
@@ -183,51 +166,11 @@ func _layout() -> void:
 	var top := safe.y
 	var right := safe.z
 	var bottom := safe.w
-	for key in ["EN", "Shield"]: hud.get_node("Vitals/"+key).hide()
-	hud.get_node("Feed").set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	hud.get_node("Feed").position = Vector2(left+24,top+208)
-	hud.get_node("Feed").size = Vector2(340,110)
-	hud.get_node("Feed").horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	status.position = Vector2(width - right - 235, top + 100)
-	status.size = Vector2(220,80)
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pause_button.position = Vector2(width-right-100, top+16)
-	hud.get_node("MapButton").position = Vector2(width-right-100,top+60)
-	# Equal 440-unit wings with the thruster centered between them.
-	var strip_width := 1140.0
-	var origin := Vector2((width-left-right-strip_width)/2+left, height-bottom-53.25)
-	var identity: Control = hud.get_node("UnitIdentity")
-	identity.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	identity.position = origin; identity.size = Vector2(209,41.25)
-	identity.get_node("PortraitFrame").custom_minimum_size = Vector2(32,32)
-	identity.get_node("Info/Stats/RoleCenter/Role").custom_minimum_size = Vector2(18,18)
-	identity.get_node("Info/UnitName").font_size = 11
-	identity.get_node("Info/UnitName").size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var vitals: Control = hud.get_node("Vitals")
-	vitals.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	vitals.position = origin + Vector2(217.8,0); vitals.size = Vector2(222.2,41.25)
-	vitals.add_theme_constant_override("separation",2)
-	for key in ["HP","DP"]:
-		var bar: ProgressBar = hud.get_node("Vitals/"+key)
-		bar.show(); bar.custom_minimum_size.y=19.625; bar.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		var text: Label = bar.get_child(0)
-		text.add_theme_font_size_override("font_size",11); text.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	var thruster: Control = hud.get_node("Thruster")
-	thruster.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	thruster.custom_minimum_size.y=16.5
-	thruster.position=origin+Vector2(460,12.375);thruster.size=Vector2(220,16.5)
-	weapon_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	weapon_bar.position=origin+Vector2(700,0);weapon_bar.size=Vector2(440,41.25)
-	for button in weapon_bar.get_children():
-		button.custom_minimum_size=Vector2(157,41.25);button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size",11)
-		button.add_theme_constant_override("icon_max_width",28)
-		_weapon_card(button)
-		if not button.has_meta("compact_style"):
-			_compact_weapon_style(button, false)
-	var supply: Control = hud.get_node("SupplyStatus")
-	supply.position=origin+Vector2(285,-22);supply.size=Vector2(65,20)
-	hud.get_node("Abilities").position = Vector2(left+24,top+340)
+	# Static geometry and styles live in battle_hud.tscn. Only device insets
+	# and touch hit regions are computed here.
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.offset_left = left; hud.offset_top = top
+	hud.offset_right = -right; hud.offset_bottom = -bottom
 	height -= bottom
 	width -= right
 	touch_zones = {"move": Vector2(left+135,height-175), "aim": Vector2(width-235,height-175),
@@ -238,11 +181,12 @@ func _layout() -> void:
 	# A held stick keeps its original touch center even when HUD layout refreshes.
 	for touch in touches.values():
 		if touch.zone in ["move","aim"]: touch_zones[touch.zone]=touch.origin
-	if touch_mode: hud.get_node("Abilities").position=Vector2(left+24,top+215)
-	minimap_rect = Rect2(left+24,top+16,184,184)
-	hud.get_node("Radar").position = minimap_rect.position; hud.get_node("Radar").size = minimap_rect.size
+	minimap_rect = hud.get_node("Radar").get_global_rect()
 	hud.get_node("Radar").visible = not deploying or spectating
 	hud.get_node("Thruster").visible = not deploying or spectating
+
+static func scope_capable(weapon: Dictionary) -> bool:
+	return weapon.get("category", "") == "sniper" or str(weapon.get("template", "")).begins_with("sniper_")
 
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(settings_overlay) or battle_chat.visible or get_viewport().gui_get_focus_owner() is LineEdit:
@@ -257,6 +201,7 @@ func _physics_process(_delta: float) -> void:
 	var aim := aim_input
 	if not touch_mode or Gamepad.active:
 		aim = _aim_world_position() - world.player.position
+	if scope_capable(world.player.weapon_data(requested_slot if requested_slot >= 0 else world.player.slot)): lock_target = null
 	if is_instance_valid(lock_target):
 		if lock_target.hp <= 0 or world.player.position.distance_to(lock_target.position) > 1800:
 			lock_target = null
@@ -360,7 +305,7 @@ func _process(delta: float) -> void:
 		if not first_deployment:
 			death_elapsed += delta
 			var transition := death_transition_duration()
-			if death_elapsed >= transition and not spectating:
+			if death_elapsed >= death_black_time() and not spectating:
 				spectating = true
 				_cycle_spectator(0)
 			if spectating and (not is_instance_valid(world.camera_target) or world.camera_target.hp <= 0): _cycle_spectator(0)
@@ -401,14 +346,14 @@ func _process(delta: float) -> void:
 	for pair in [["System",false,"F"],["BoostSystem",true,"H"]]:
 		var button: Button = hud.get_node("Abilities/"+str(pair[0]))
 		var spec: Dictionary = player.abilities.system_spec(pair[1])
-		button.visible = not spec.is_empty()
+		button.visible = touch_mode and not spec.is_empty()
 		if spec.is_empty(): continue
 		button.text = str(pair[2])+" "+str(spec.name)
 		if player.abilities.active.is_empty() and player.abilities.cooldown > 0: button.text += " %ds" % ceili(player.abilities.cooldown)
 		button.tooltip_text = "长按 1 秒启动\n"+str(spec.get("description",""))
 	hud.get_node("Abilities/Flight").visible = not player.abilities.find_type(["flight"]).is_empty()
 	hud.get_node("Abilities/Transform").visible = not player.abilities.find_type(["transform"]).is_empty()
-	hud.get_node("Abilities/CycleSecondary").visible = player.model.secondary_slots.size() > 1
+	hud.get_node("Abilities/CycleSecondary").visible = touch_mode and player.model.secondary_slots.size() > 1
 	hud.get_node("Abilities").visible = not deploying or spectating
 	hud.get_node("Abilities/Lock").hide() # Mobile lock is in the right-hand action cluster.
 	status.text = ""
@@ -488,16 +433,7 @@ func _update_weapon_button(button: Button, slot: int, key: String) -> void:
 	button.expand_icon = true; button.add_theme_constant_override("icon_max_width", 28)
 
 func _weapon_card(button: Button) -> void:
-	if button.has_node("Card"): return
-	var fill := ColorRect.new(); fill.name="HeatFill"; fill.mouse_filter=Control.MOUSE_FILTER_IGNORE; button.add_child(fill); fill.anchor_bottom=1; fill.visible=false
-	var card := VBoxContainer.new();card.name="Card";button.add_child(card)
-	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	card.offset_left=5;card.offset_right=-5;card.offset_top=2;card.offset_bottom=-2
-	card.add_theme_constant_override("separation",1);card.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var top := HBoxContainer.new();top.name="Top";top.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(top)
-	var icon := TextureRect.new();icon.name="Icon";icon.custom_minimum_size=Vector2(32,17);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;top.add_child(icon)
-	var id = preload("res://scripts/ui/scrolling_label.gd").new();id.name="ID";id.font_size=10;id.size_flags_horizontal=Control.SIZE_EXPAND_FILL;top.add_child(id);id.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var ammo := Label.new();ammo.name="Ammo";ammo.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;ammo.add_theme_font_size_override("font_size",11);ammo.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(ammo)
+	assert(button.has_node("Card/Top/ID"), "Weapon card must be authored in battle_hud.tscn")
 
 func _compact_weapon_style(button: Button, empty: bool) -> void:
 	button.set_meta("compact_style",true);button.set_meta("empty_card",empty)
@@ -521,6 +457,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ENTER and not deploying:
 		battle_chat.open(); _clear_inputs(); get_viewport().set_input_as_handled(); return
+	if tactical.visible and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		_close_tactical(); get_viewport().set_input_as_handled(); return
 	if deploying and not first_deployment:
 		if spectating and not deployment.visible and event is InputEventMouseButton and event.pressed:
 			if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -670,7 +608,7 @@ func _show_result(result: Dictionary) -> void:
 	message_panel.hide(); resume_button.hide()
 	battle_chat.close()
 	$WorldView/WorldViewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	var result_ui = preload("res://scripts/ui/battle_result.gd").new()
+	var result_ui = preload("res://scenes/battle/pages/result.tscn").instantiate()
 	result_ui.name = "BattleResult"; result_ui.result = result; result_ui.player_team = world.player.team; result_ui.player_id = world.player.actor_id
 	hud.add_child(result_ui); result_ui.returned.connect(_return_to_room)
 
@@ -742,6 +680,7 @@ func _draw_overlay() -> void:
 			hud.draw_circle(point+direction*42,15,Color(0.5,0.85,1,0.65))
 
 func _open_deployment(first: bool) -> void:
+	_close_tactical()
 	if world.ended: return
 	death_elapsed = 0
 	scoped = false
@@ -766,6 +705,7 @@ func _open_deployment(first: bool) -> void:
 	_update_deployment()
 
 func _update_deployment() -> void:
+	_refresh_spawns()
 	deployment.find_child("Countdown", true, false).text = "选择准备 %.1f 秒" % selection_remaining if selection_remaining > 0 else "选择机体及己方基地，确认后出击"
 	for index in range(4):
 		var button = deployment.find_child("Slot%d" % index, true, false)
@@ -790,8 +730,10 @@ func _update_deployment() -> void:
 	deployment.find_child("Confirm", true, false).disabled = selection_remaining > 0 or not Session.formation[selected_formation].enabled or float(ready_at[selected_formation]) > world.elapsed
 
 func _deploy() -> void:
+	_refresh_spawns()
+	if spawn_choices.is_empty(): return
 	if world.network!=null:
-		if deploying and selection_remaining<=0:world.network.deploy(selected_formation,selected_base)
+		if deploying and selection_remaining<=0:world.network.deploy(selected_formation,selected_base,str(spawn_choices[selected_base].id))
 		return
 	if not deploying or selection_remaining > 0 or not Session.formation[selected_formation].enabled or float(ready_at[selected_formation]) > world.elapsed:
 		return
@@ -803,7 +745,7 @@ func _deploy() -> void:
 		world.player.restore()
 	else:
 		world.player.configure(Session.formation[selected_formation])
-	world.player.position = world.spawn_position(world.player.team, world.player.spawn_index, selected_base) if selected_base < Session.city.bases.filter(func(b): return int(b.owner) == world.player.team).size() else world.city.grid.get_point_position(world.city.open_cell(Vector2(base.x, base.y)))
+	world.player.position = world.deployment_position(world.player.team, world.player.spawn_index, base)
 	world.player.reset_physics_interpolation()
 	world.city.allow_roof_exit(world.player)
 	world.player.path = PackedVector2Array()
@@ -825,16 +767,26 @@ func _deploy() -> void:
 	_clear_inputs()
 
 func _refresh_spawns() -> void:
-	spawn_choices = Session.city.bases.filter(func(base): return int(base.owner) == world.player.team).duplicate()
-	for point in world.control_points:
-		if int(point.owner) == world.player.team: spawn_choices.append(point)
+	var previous_id := str(spawn_choices[selected_base].id) if selected_base >= 0 and selected_base < spawn_choices.size() else ""
+	var choices: Array = world.deployment_choices(world.player.team)
+	var ids := choices.map(func(point): return str(point.id))
+	if ids == spawn_choices.map(func(point): return str(point.id)): return
+	spawn_choices = choices
 	var select: OptionButton = deployment.find_child("Spawn", true, false)
 	select.clear()
-	for point in spawn_choices: select.add_item("出击地点 " + str(point.get("name", point.get("id", "据点"))))
-	selected_base = clampi(selected_base, 0, spawn_choices.size() - 1); select.select(selected_base)
-	deployment.find_child("Map", true, false).spawn_choices = spawn_choices
+	for point in spawn_choices: select.add_item("\u51fa\u51fb\u5730\u70b9 " + str(point.get("name", point.id)))
+	selected_base = maxi(0, ids.find(previous_id))
+	select.select(selected_base)
+	var map = deployment.find_child("Map", true, false)
+	map.spawn_choices = spawn_choices; map.selected_base = selected_base; map.queue_redraw()
+
+func _close_tactical() -> void:
+	tactical.hide(); artillery_slot = -1; pending_artillery.clear()
+	tactical.find_child("Map", true, false).artillery_spec = {}
+	_clear_inputs()
 
 func _toggle_map() -> void:
+	if tactical.visible: _close_tactical(); return
 	if deploying or world.ended: return
 	tactical.visible = not tactical.visible
 	artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
@@ -847,6 +799,7 @@ func _combat_event(actor, event: String, details: Dictionary) -> void:
 		score_total = score_total + float(details.score) if score_age > 0 else float(details.score)
 		score_age = 2.5
 		hud.get_node("ScorePopup").text = ("敌机击破" if event == "killScore" else "主基地攻击") + "  +%d" % int(score_total)
+	if event in ["stagger", "daze", "stun"]: _close_tactical()
 	if event in ["stagger", "daze", "stun", "shieldBreak"]:
 		impact = 1.0 if event == "stagger" else 0.6
 	if event == "clashWin": hud.get_node("Notice").text = "格斗压制成功"; notice_age = 1.2
@@ -890,11 +843,16 @@ func _open_artillery(slot: int) -> void:
 	tactical.find_child("Title", true, false).text = "选择炮击地点 · 左键确认 / 右键取消"
 	tactical.find_child("Map", true, false).queue_redraw()
 func _artillery_target(point: Vector2) -> void:
+	if world.player.hp <= 0 or world.player.stun_remaining > 0: _close_tactical(); return
 	if artillery_slot < 0: return
 	var spec: Dictionary = world.player.weapon_data(artillery_slot).mortar
 	if point.x < 0 or point.y < 0 or point.x > Session.city.width or point.y > Session.city.height or world.player.position.distance_to(point) > float(spec.range): return
 	pending_artillery = {"target": point, "artillery_slot": artillery_slot, "move": Vector2.ZERO, "fire": false, "secondary": false}
 	tactical.hide(); artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
+
+func death_black_time() -> float:
+	var config: Dictionary = world.player.model.presentation.get("deathTransition", {})
+	return float(world.player.model.presentation.get("deathDelay", 2)) + float(config.get("duration", 0)) / 1.25
 
 func death_transition_duration() -> float:
 	var config: Dictionary = world.player.model.presentation.get("deathTransition", {})

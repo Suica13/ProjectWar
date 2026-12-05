@@ -13,14 +13,14 @@ func run():
  var world=screen.world;world.set_physics_process(false)
  var a=world.player;a.configure(s.default_config("RGM_79"));a.entry_remaining=0
  var controller=load("res://scripts/components/weapon_controller.gd")
- for spec in [["beam_gun_single",30],["beam_shotgun",15],["beam_rifle_single",20]]:
+ for spec in [["beam_gun_single",40],["beam_shotgun",15],["beam_rifle_single",25]]:
   check(controller.magazine_capacity({"template":spec[0],"type":"beam","tuning":{"magazine":0}})==spec[1],"beam magazine capacity "+spec[0])
  var gun:=1
  for slot in range(a.weapon_ids.size()):
   if a.weapon_data(slot).get("template")=="beam_gun_single":gun=slot;break
- check(a.capacity(gun)==30 and a.arsenal.reserve_capacity(gun)==150,"spray gun loads 30 rounds and 150 reserve")
+ check(a.ammo[gun]==0 and a.arsenal.reserve_capacity(gun)==40,"spray gun uses heat and forty total reserve shots")
  a.arsenal.reserves[gun]=0;a.arsenal.resupply(5)
- check(a.arsenal.reserves[gun]==30,"supply pulse adds one fifth of maximum reserve")
+ check(a.arsenal.reserves[gun]==8,"supply pulse adds one fifth of maximum reserve")
  a.configure(s.default_config("RX_75"))
  for slot in range(a.weapon_ids.size()):
   if not a.weapon_data(slot).has("mortar"):continue
@@ -51,7 +51,7 @@ func run():
  a.boost_heat=0;screen.boost_display=-1;screen._update_boost(0.016)
  a.boost_heat=50;screen._update_boost(0.016)
  var bar=screen.hud.get_node("Thruster")
- check(bar.value>bar.max_value-50 and bar.value<bar.max_value and bar.step==0,"thruster interpolates between values each frame")
+ check(is_equal_approx(bar.value,bar.max_value-50) and bar.step==0,"thruster consumption immediately reflects actual fuel without false remainder")
  check(bar.get_child(0).text=="","thruster has no numeric label")
  screen._combat_event(a,"empty",{})
  check(screen.hud.get_node("WarningCutin").text=="弹药不足","empty magazine cutin says ammunition insufficient")

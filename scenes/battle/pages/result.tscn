@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/room_chat.gd" id="5_yhjb3"]
+[ext_resource type="PackedScene" path="res://scenes/shared/room_chat.tscn" id="chat"]
+[ext_resource type="PackedScene" path="res://scenes/battle/components/result_row.tscn" id="row"]
+[ext_resource type="Script" path="res://scripts/ui/battle_result.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+
+[node name="BattleResult" type="Control" unique_id=1189733242]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="." unique_id=756367920]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0.025, 0.035, 1)
+
+[node name="Cutin" type="Label" parent="." unique_id=1614477845]
+visible = false
+layout_mode = 0
+anchor_top = 0.41
+anchor_right = 1.0
+anchor_bottom = 0.6
+theme_type_variation = &"ResultCutin"
+theme_override_font_sizes/font_size = 64
+text = "胜 利"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=228644693]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_type_variation = &"ResultPanel"
+
+[node name="Column" type="VBoxContainer" parent="Panel" unique_id=1875298877]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Caption" type="Label" parent="Panel/Column" unique_id=935841420]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "B A T T L E   R E S U L T"
+horizontal_alignment = 1
+
+[node name="Heading" type="HBoxContainer" parent="Panel/Column" unique_id=1428965495]
+layout_mode = 2
+
+[node name="TeamA" type="Label" parent="Panel/Column/Heading" unique_id=394975454]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "A · 守序    2000 / 2000"
+horizontal_alignment = 1
+
+[node name="Outcome" type="Label" parent="Panel/Column/Heading" unique_id=1596688248]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8784314, 0.5882353, 1)
+theme_override_font_sizes/font_size = 42
+text = "胜 利"
+horizontal_alignment = 1
+
+[node name="TeamB" type="Label" parent="Panel/Column/Heading" unique_id=1551471451]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "B · 反抗    0 / 2000"
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Panel/Column" unique_id=1617484148]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="TeamA" type="PanelContainer" parent="Panel/Column/Body" unique_id=1163294956]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_type_variation = &"RoomTeamA"
+
+[node name="Column" type="VBoxContainer" parent="Panel/Column/Body/TeamA" unique_id=804771131]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Column/Body/TeamA/Column" unique_id=761976060]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "A · 守序"
+
+[node name="Header" type="PanelContainer" parent="Panel/Column/Body/TeamA/Column" unique_id=31748310 instance=ExtResource("row")]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("theme")
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Column/Body/TeamA/Column" unique_id=1409147227]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Column/Body/TeamA/Column/Scroll" unique_id=1463979367]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TeamB" type="PanelContainer" parent="Panel/Column/Body" unique_id=1049619324]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_type_variation = &"RoomTeamB"
+
+[node name="Column" type="VBoxContainer" parent="Panel/Column/Body/TeamB" unique_id=920130462]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Column/Body/TeamB/Column" unique_id=127275020]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "B · 反抗"
+
+[node name="Header" type="PanelContainer" parent="Panel/Column/Body/TeamB/Column" unique_id=1980200754 instance=ExtResource("row")]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("theme")
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Column/Body/TeamB/Column" unique_id=1478947120]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Column/Body/TeamB/Column/Scroll" unique_id=542827378]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChatPanel" type="PanelContainer" parent="Panel/Column/Body" unique_id=1722853687]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Chat" type="VBoxContainer" parent="Panel/Column/Body/ChatPanel" unique_id=364121635 instance=ExtResource("chat")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("theme")
+script = ExtResource("5_yhjb3")
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Column" unique_id=1230407691]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Panel/Column/Footer" unique_id=1193148406]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BATTLE RESULT"
+
+[node name="Return" type="Button" parent="Panel/Column/Footer" unique_id=767924066]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+theme_type_variation = &"ResultReturn"
+text = "回到房间"

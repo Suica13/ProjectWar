@@ -71,7 +71,7 @@ func run():
  a.guarding=false;a.order_guard=false;a.order_move=Vector2.ZERO;a.supplying=true;screen._process(0.2)
  check(screen.hud.get_node("SupplyStatus").visible,"supply status displayed beside unit name")
  check(screen.hud.get_node("UnitIdentity/PortraitFrame/Portrait").texture!=null,"identity row includes framed unit portrait")
- check(screen.hud.get_node("UnitIdentity").size.x==225,"identity occupies seventy five percent width")
+ check(screen.hud.get_node("UnitIdentity").get_rect().end.x < screen.hud.get_node("Vitals").position.x,"identity and vitals occupy separate columns without overlap")
  screen._show_warning("受阻");var warning=screen.hud.get_node("WarningCutin");warning.visible=true;warning._process(0.3)
  check(warning.modulate.a<1 and warning.ICON!=null and warning.text=="受阻","warning uses generated icon and breathing opacity")
  if DisplayServer.get_name()!="headless":

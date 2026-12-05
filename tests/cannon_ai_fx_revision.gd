@@ -11,7 +11,7 @@ func run():
  var a=world.player;var b=world.actors[1];a.is_player=false
  a.configure(session.default_config("RGM_79"));a.model=a.model.duplicate(true)
  var gun:Dictionary=a.weapon_data(1).duplicate(true)
- gun.id="test_gun_a";gun.damage=1000;gun.fireMode="auto";gun.chargeSeconds=0;gun.lockSeconds=0;gun.heat=null;gun.combos=[];gun.tuning={"magazine":100,"range":1200,"speed":1000,"interval":0.5,"switchTime":0.35,"reload":1.0}
+ gun.template="test_autocannon";gun.type="shell";gun.parameters={"kind":"cannon"};gun.id="test_gun_a";gun.damage=1000;gun.fireMode="auto";gun.chargeSeconds=0;gun.lockSeconds=0;gun.heat=null;gun.combos=[];gun.tuning={"magazine":100,"range":1200,"speed":1000,"interval":0.5,"switchTime":0.35,"reload":1.0}
  a.model.weapons=[gun,gun.duplicate(true)];a.model.weapons[1].id="test_gun_b";a.model.weapons[1].damage=1300
  a.model.main_slots=[0,1];a.model.secondary_slots=[];a.weapon_ids=["test_gun_a","test_gun_b"];a.slot=0;a.secondary_slot=-1;a.arsenal.reset()
  # Off-map isolated fixture avoids city collision; no movement simulation in this test.

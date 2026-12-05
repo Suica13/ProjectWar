@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="marquee"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+
+[node name="ResultRow" type="PanelContainer" unique_id=1428142734]
+offset_right = 400.0
+offset_bottom = 40.0
+size_flags_horizontal = 3
+theme = ExtResource("theme")
+theme_type_variation = &"ResultRow"
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=2126924465]
+layout_mode = 2
+
+[node name="Rank" type="Label" parent="Row" unique_id=1517554573]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 1
+
+[node name="Player" type="Control" parent="Row" unique_id=208643877]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.8
+tooltip_text = "玩家名称"
+script = ExtResource("marquee")
+text = "玩家名称"
+font_size = 15
+
+[node name="Kills" type="Label" parent="Row" unique_id=1398819827]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 1
+
+[node name="Deaths" type="Label" parent="Row" unique_id=1543213425]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 1
+
+[node name="Assists" type="Label" parent="Row" unique_id=671205947]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 1
+
+[node name="Points" type="Label" parent="Row" unique_id=1015284350]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 1

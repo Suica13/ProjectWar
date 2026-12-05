@@ -90,18 +90,11 @@ func _signature(id: String) -> String:
 	return ""
 
 func lobby(parent: Control) -> void:
-	var root := Registry.create("lobby"); parent.add_child(root); parent = root
-	var spacer := Control.new(); spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(spacer)
-	var column := card(parent, "")
-	var start := button("开始战斗", func():
-		menu.show_page("create_battle"))
-	start.custom_minimum_size = Vector2(390, 72); start.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	start.add_theme_font_size_override("font_size", 28); column.add_child(start)
-	var bottom := Control.new(); bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(bottom)
-	var training := button("训练场", func():
+	var page := Registry.create("lobby"); parent.add_child(page)
+	page.get_node("StartPanel/Start").pressed.connect(func(): menu.show_page("create_battle"))
+	page.get_node("Training").pressed.connect(func():
 		LobbyClient.disconnect_server(); Session.create_room(); Session.room.team_size = 1; Session.room.enemies = 5; Session.room.ready = true
 		menu.start_battle())
-	training.size_flags_horizontal = Control.SIZE_SHRINK_END; training.custom_minimum_size.x = 180; parent.add_child(training)
 
 func online_page(parent:Control,id:String) -> void:
 	if id=="multiplayer_room":
@@ -130,18 +123,8 @@ func formation(parent: Control) -> void:
 	for index in range(4):
 		var column = panel.get_node("Body/Cards/Slot%d/Column" % index)
 		var slot_panel = column.get_parent()
-		var widgets = preload("res://scripts/ui/menu_widgets.gd")
-		var style = widgets.style("142b36", "527687"); style.set_content_margin_all(8)
-		slot_panel.add_theme_stylebox_override("panel", style)
-		column.add_theme_constant_override("separation", 7)
-		column.get_node("Heading/Remove").add_theme_stylebox_override("normal", widgets.style("512d37", "b8626b"))
-		column.get_node("Stats/Cost").add_theme_color_override("font_color", Color("ffe09a"))
-		column.get_node("Stats/Cost").add_theme_stylebox_override("normal", widgets.style("10232c", "819ba7"))
-		slot_panel.set_script(preload("res://scripts/ui/formation_drop.gd"))
 		slot_panel.unit_dropped.connect(func(id):
 			Session.formation[index] = Session.default_config(id).duplicate(true); custom_slot = index; _save(); _refresh_formation(panel))
-		column.get_node("Actions/Select").disabled = true
-		column.get_node("Actions/Select").tooltip_text = "驾驶员配属尚未开放"
 		column.get_node("Actions/Customize").pressed.connect(func(): custom_slot = index; menu.show_page("customize"))
 		column.get_node("Heading/Remove").pressed.connect(func(): Session.formation[index].enabled = false; _save(); _refresh_formation(panel))
 	var browser = panel.get_node("Body/UnitBrowser")
@@ -197,9 +180,12 @@ func unit_detail(parent: Control, id: String) -> void:
 	active_nodes = parent.get_children().filter(func(child): return child not in previous)
 	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 func weapon_catalog(parent: Control) -> void:
-	var root := Registry.create("weapons"); parent.add_child(root); parent = root
-	var column := scroll(parent)
-	select(column, "单位", Catalog.entries.map(func(item): return item.name), Catalog.entries.find(Catalog.index[inspected_unit]), func(index): inspected_unit = Catalog.entries[index].id; show_page("weapons"))
+	var root := Registry.create("weapons"); parent.add_child(root)
+	var selector: OptionButton = root.get_node("Scroll/Column/Unit")
+	for item in Catalog.entries: selector.add_item(item.name)
+	selector.select(Catalog.entries.find(Catalog.index[inspected_unit]))
+	selector.item_selected.connect(func(index): inspected_unit = Catalog.entries[index].id; show_page("weapons"))
+	var column: VBoxContainer = root.get_node("Scroll/Column/Items")
 	var data: Dictionary = Session.model(Session.default_config(inspected_unit))
 	for w in data.weapons:
 		if w.get("disabled", false) or w.id == "none": continue
@@ -208,16 +194,12 @@ func weapon_catalog(parent: Control) -> void:
 func facilities(parent: Control) -> void:
 	parent.add_child(Registry.create("facilities"))
 func inventory(parent: Control) -> void:
-	var root := Registry.create("warehouse"); parent.add_child(root); parent = root
-	var tabs := TabContainer.new(); tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(tabs)
-	for title in ["零件", "道具", "材料"]:
-		var panel := VBoxContainer.new(); panel.name = title; tabs.add_child(panel)
-		panel.add_child(label("种类 0 · 持有 0")); panel.add_child(label("库存为空"))
+	parent.add_child(Registry.create("warehouse"))
 func dorm(parent: Control) -> void:
-	var root := Registry.create("dorm"); parent.add_child(root); parent = root
-	var column := card(parent, "宿舍 · 驾驶员")
-	column.add_child(label(Session.pilot_name, 22)); column.add_child(label("出击编组中的驾驶员由本机玩家控制。"))
-	column.add_child(button("出击编组", func(): menu.show_page("formation")))
+	var page := Registry.create("dorm"); parent.add_child(page)
+	page.get_node("Panel/Column/Pilot").text = Session.pilot_name
+	page.get_node("Panel/Column/Formation").pressed.connect(func(): menu.show_page("formation"))
+
 func _save() -> void:
 	Session.save_profile()
 	if not Session.room.is_empty(): Session.room.ready = false

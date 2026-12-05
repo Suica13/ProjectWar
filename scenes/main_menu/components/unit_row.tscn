@@ -1,9 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
+
 [ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
+
 
 [node name="UnitRow" type="PanelContainer"]
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 94)
+theme = ExtResource("editor_theme")
+offset_right = 550.0
+offset_bottom = 100.0
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2

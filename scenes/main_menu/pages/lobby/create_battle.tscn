@@ -1,5 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
+
 [ext_resource type="Script" path="res://scripts/ui/multiplayer_pages.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
+
 
 [node name="Page" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -7,6 +10,9 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 script = ExtResource("1")
 page = "create_battle"
+theme = ExtResource("editor_theme")
+offset_right = 1100.0
+offset_bottom = 580.0
 
 [node name="Top" type="Control" parent="."]
 layout_mode = 2

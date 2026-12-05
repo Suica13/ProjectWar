@@ -9,6 +9,7 @@ func run():
  var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
  var a=world.player;a.configure(session.default_config("RGM_79"));a.abilities.by_id.emergency_evasion={};a.abilities.runtime_mechanics=true
  for knocked in [false,true]:
+  a.abilities.evasion=0 # Each case starts a fresh dodge, not an already-active one.
   a.stun_remaining=2;a.health.knocked_down=knocked;a.dp=1000;a.visual.state_clip="Common_Dead";a.boost_exhausted=false;a.boost_heat=0
   a.abilities.boost_held=false;a.abilities.last_boost_tap=a.sim_time-0.1;a.order_boost=true;a.order_move=Vector2.RIGHT
   a.abilities.step(0.01)

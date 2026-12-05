@@ -70,7 +70,7 @@ func think(actor: WarCombatActor) -> void:
 			if not available and (melee or actor.ammo[index] + actor.arsenal.reserves[index] <= 0): continue
 			var value := float(w.get("damage", 0)) / maxf(0.2, float(w.get("tuning", {}).get("interval", 1)))
 			if not available: value *= 0.001
-			if melee: value *= 3 if distance <= melee_engage_range(w) else 0.01
+			if melee: value *= 3.3 if distance <= melee_engage_range(w) else 0.01
 			elif distance > reach: value *= 0.1
 			if index == actor.slot: value *= 1.2
 			if value > best: best = value; selected = index
@@ -112,6 +112,11 @@ func think(actor: WarCombatActor) -> void:
 		if not actor.path.is_empty(): move = actor.position.direction_to(actor.path[0])
 		if target == null: aim = move
 	var danger := avoid_projectiles(actor)
+	# Commit to one avoidance side briefly instead of flipping with every projectile.
+	if danger.length_squared() > 0.01:
+		if world.elapsed >= float(state.get("avoid_until", 0)):
+			state.avoid_direction = danger.normalized(); state.avoid_until = world.elapsed + 0.7
+		danger = Vector2(state.get("avoid_direction", danger)) * danger.length()
 	if danger.length_squared() > 0.01 and not retreat:
 		move = (move + danger * 1.5).limit_length()
 		if actor.shield_hp > 0 and move.length_squared() < 0.1: guard = true
@@ -130,7 +135,7 @@ func think(actor: WarCombatActor) -> void:
 	var fuel := float(actor.model.unit.get("boostCapacity", 100))
 	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
 	var needs_boost: bool = not repairing and move.length_squared() > 0.04 and (retreat or distance > 700 or melee_chase or danger.length_squared() > 0.1)
-	var boosting := update_boost(state, world.elapsed, needs_boost, actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or repairing or move.length_squared() <= 0.04, actor.boost_heat <= fuel * 0.3)
+	var boosting := update_boost(state, world.elapsed, needs_boost, actor.stun_remaining > 0 or actor.arsenal.action_locked() or actor.entry_remaining > 0 or actor.abilities.evasion > 0 or actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or repairing or move.length_squared() <= 0.04, actor.boost_heat <= fuel * 0.3)
 	# Do not reverse a boost burst every decision when avoidance vectors fluctuate.
 	if boosting:
 		var previous: Vector2 = state.get("boost_direction", move)
@@ -230,7 +235,7 @@ static func terrain_eligible(unit: Dictionary) -> bool:
 static func melee_engage_range(weapon: Dictionary) -> float:
 	var combos: Array = weapon.get("combos", [])
 	var travel := 0.0 if combos.is_empty() else float(combos[0].get("additionalMovementBaseDistance", 0)) * 26.0
-	return float(weapon.get("tuning", {}).get("range", 150)) + travel
+	return float(weapon.get("tuning", {}).get("range", 150)) + travel + 80.0
 
 static func has_ranged_ammo(actor: WarCombatActor) -> bool:
 	for index in actor.arsenal.simulated_slots:

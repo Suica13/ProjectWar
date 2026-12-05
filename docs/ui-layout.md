@@ -25,3 +25,30 @@
 - 测试客户端：`python tools/build_clients.py --test`
 - 测试服务端：`powershell -File tools/build_windows_server.ps1 -TestBuild`
 - 正式发布：使用上述脚本但不加测试参数。
+
+## 在 Godot 编辑器中修改 UI
+
+场景是布局的来源。不要再通过 `battle_screen._layout()` 修改血条、武器槽的位置；该函数仅处理设备安全区和触控输入区域。
+
+1. 打开 `scenes/main_menu/menu.tscn`，选择根节点 Menu，在 Inspector 的 **Editor Page** 切换分页预览。**Editor Canvas Size** 默认 1280×720，对应现有 1.5 倍密度下的 1920×1080。预览不会连接服务器、初始化战斗或改写存档。
+2. 修改分页本体时，打开 `scenes/main_menu/pages` 下对应 `.tscn`。每页已有 1100×580 的独立设计矩形和共享 Theme；放入主菜单后尺寸仍由父容器分配。
+3. 战斗 HUD 打开 `scenes/battle/pages/battle_hud.tscn`。底部各组通过水平居中、底部锚点定位，可直接修改 Layout 的 Offset 和尺寸。子控件受 Container 管理时，改最小尺寸、伸缩比例、间距；不要用拖动坐标对抗容器布局。
+4. 武器槽共用 `scenes/battle/components/weapon_card.tscn`；修改一次会应用到主武器和副武器。`Card/Top/Icon` 是图标、`ID` 是武器名称、`Card/Ammo` 是弹药文本。`HeatFill` 为运行时更新的热量层。
+5. 设置页直接编辑 `scenes/shared/settings.tscn`。行列、开关区、说明滚动区和页脚均为真实节点。十格音量条在 `scenes/shared/volume_steps.tscn`，`Setting` 指定音量类别。
+6. 全局颜色、字体与按钮样式编辑 `assets/ui/themes/project_war.tres`；编组卡、费用标签、阵营面板等使用命名 Theme Type Variation。单个控件可用 Theme Overrides 覆盖。
+7. 血条支持编辑器绘制，选中 HP / DP 可以直接调 **Fill Color / Outline Color**。单位预览显示编辑器专用占位，可在 **Editor Portrait** 指定参考贴图；运行时依然使用实际机体模型。
+
+主菜单预览中的分页是未保存的只读组合预览。实际结构修改应在对应分页场景中完成，类似打开嵌套 Prefab 编辑。运行时列表、房间成员、武器属性和结算数据仍由数据填充；数据数量不固定的部分不保存玩家快照到场景。编辑器中不需要启动游戏来调整其父容器。
+
+`tests/editor_layout_revision.gd` 验证未运行场景已有布局与组件，并验证手工修改的 HUD 偏移不会被运行时代码覆盖。测试与截图均放在 `Tester/`。
+
+### 其他可复用组件
+
+- `scenes/main_menu/components/equipment_card.tscn`：客制化武器、技能和替换项卡片。
+- `scenes/shared/stat_card.tscn`：属性标题与数值卡片。
+- `scenes/main_menu/components/navigation_button.tscn`：侧边分页按钮。
+- `scenes/battle/components/battle_chat.tscn`：战斗聊天面板；开关按钮在 HUD 场景中。
+- `scenes/battle/pages/result.tscn`：胜负 CUTIN 与结算面板，编辑时默认显示结算面板；在场景树切换 Cutin/Panel 的可见性来编辑演出层。
+- `scenes/battle/components/result_row.tscn`：结算列表中的玩家行。
+
+这些组件的静态节点不会在 `_ready()` 中被重建。结算时只填充队伍数据和玩家行，动画只修改透明度与显示状态。

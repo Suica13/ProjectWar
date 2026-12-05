@@ -1,11 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
+
 [ext_resource type="Script" path="res://scripts/ui/facilities_page.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/facility_art.gd" id="2"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
+
 [node name="Facilities" type="ScrollContainer"]
 size_flags_vertical = 3
 size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 script = ExtResource("1")
+theme = ExtResource("editor_theme")
+offset_right = 1100.0
+offset_bottom = 580.0
+
 [node name="Cards" type="GridContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3

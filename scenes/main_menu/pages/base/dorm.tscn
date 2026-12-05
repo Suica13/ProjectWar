@@ -1,5 +1,27 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
 [node name="Dorm" type="VBoxContainer"]
+offset_right = 1100.0
+offset_bottom = 580.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme = ExtResource("theme")
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 2
+[node name="Column" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+[node name="Title" type="Label" parent="Panel/Column"]
+layout_mode = 2
+text = "宿舍 · 驾驶员"
+[node name="Pilot" type="Label" parent="Panel/Column"]
+layout_mode = 2
+text = "驾驶员名称"
+theme_override_font_sizes/font_size = 22
+[node name="Description" type="Label" parent="Panel/Column"]
+layout_mode = 2
+text = "出击编组中的驾驶员由本机玩家控制。"
+[node name="Formation" type="Button" parent="Panel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+text = "出击编组"

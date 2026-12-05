@@ -60,6 +60,7 @@ var environment_fx
 var propulsion_fx
 var blade_trails
 var control_points: Array = []
+var base_threat_until: Dictionary = {}
 var objective_clock := 0.0
 var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
@@ -72,6 +73,7 @@ func _ready() -> void:
 	city.z_index = -100
 	add_child(city)
 	city.headquarters_hit.connect(func(team, damage, _attacker):
+		base_threat_until[int(team)] = elapsed + 15.0
 		gauge[team] = maxf(0, float(gauge[team]) - float(damage)); score_changed.emit()
 		if is_instance_valid(_attacker): stats_for(_attacker).points += roundi(damage)
 		combat_event.emit(_attacker, "baseScore", {"score": damage})
@@ -160,6 +162,27 @@ func _ready() -> void:
 	transport.command_received.connect(_accept_command)
 	if not LobbyClient.battle.is_empty():
 		network=preload("res://scripts/network/online_battle.gd").new();network.world=self;add_child(network)
+
+func deployment_choices(team: int) -> Array:
+	var choices: Array = Session.city.bases.filter(func(base): return int(base.owner) == team).duplicate()
+	for point in control_points:
+		if int(point.owner) == team: choices.append(point)
+	return choices
+
+func deployment_position(team: int, serial: int, point: Dictionary) -> Vector2:
+	var bases: Array = Session.city.bases.filter(func(base): return int(base.owner) == team)
+	for index in range(bases.size()):
+		if str(bases[index].id) == str(point.id): return spawn_position(team, serial, index)
+	var origin := Vector2(point.x, point.y)
+	var offset := Vector2.from_angle(serial * 2.399963) * (55.0 + (serial % 3) * 35.0)
+	return city.grid.get_point_position(city.open_cell(origin + offset))
+
+func ai_respawn_position(actor: WarCombatActor) -> Vector2:
+	var choices: Array = control_points.filter(func(point): return int(point.owner) == actor.team)
+	if choices.is_empty() or elapsed < float(base_threat_until.get(actor.team, -1)):
+		choices = Session.city.bases.filter(func(base): return int(base.owner) == actor.team)
+	if choices.is_empty(): return actor.position
+	return deployment_position(actor.team, actor.spawn_index, choices[randi_range(0, choices.size()-1)])
 
 func spawn_position(team: int, index: int, selected_base: int = -1) -> Vector2:
 	var key := team * 10000 + (selected_base + 1) * 100 + index
@@ -277,7 +300,7 @@ func _physics_process(delta: float) -> void:
 				var next := (int(formation.active) + offset) % 4
 				if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
 				formation.active = next
-				actor.position = spawn_position(actor.team, actor.spawn_index)
+				actor.position = ai_respawn_position(actor)
 				actor.configure(formation.slots[next])
 				actor.reset_physics_interpolation()
 				actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
@@ -380,6 +403,7 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
 	if combat_fx != null: combat_fx.queue_redraw()
 
 func _feedback(actor, event: String, details: Dictionary) -> void:
+	if event in ["stagger", "daze", "stun"]: actor.arsenal.interrupt_artillery()
 	combat_event.emit(actor, event, details)
 	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position)
 	if event == "waterTransition" and environment_fx != null:

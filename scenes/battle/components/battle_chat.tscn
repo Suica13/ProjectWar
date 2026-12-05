@@ -1,0 +1,14 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ui/battle_chat.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/shared/room_chat.tscn" id="chat"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+[node name="BattleChat" type="PanelContainer"]
+visible = false
+offset_left = 20.0
+offset_top = 320.0
+offset_right = 360.0
+offset_bottom = 510.0
+theme = ExtResource("theme")
+script = ExtResource("script")
+[node name="Chat" parent="." instance=ExtResource("chat")]
+layout_mode = 2

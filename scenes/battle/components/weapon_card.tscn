@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="1_f4shi"]
+[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="2_xxirm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clnqq"]
+content_margin_left = 9.0
+content_margin_top = 0.0
+content_margin_right = 9.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xcxws"]
+content_margin_left = 9.0
+content_margin_top = 0.0
+content_margin_right = 9.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hml2s"]
+content_margin_left = 9.0
+content_margin_top = 0.0
+content_margin_right = 9.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dw5p"]
+content_margin_left = 9.0
+content_margin_top = 0.0
+content_margin_right = 9.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h6lbh"]
+content_margin_left = 9.0
+content_margin_top = 0.0
+content_margin_right = 9.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+
+[node name="WeaponCard" type="Button" unique_id=894834906]
+custom_minimum_size = Vector2(157, 41.25)
+size_flags_horizontal = 3
+theme = ExtResource("1_f4shi")
+theme_override_constants/icon_max_width = 28
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
+toggle_mode = true
+
+[node name="HeatFill" type="ColorRect" parent="." unique_id=507142683]
+visible = false
+layout_mode = 0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="VBoxContainer" parent="." unique_id=2006485840]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = -5.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Top" type="HBoxContainer" parent="Card" unique_id=653119617]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Card/Top" unique_id=1918022297]
+custom_minimum_size = Vector2(32, 17)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ID" type="Control" parent="Card/Top" unique_id=699191543]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Weapon"
+mouse_filter = 2
+script = ExtResource("2_xxirm")
+text = "Weapon"
+font_size = 10
+
+[node name="Ammo" type="Label" parent="Card" unique_id=1326979645]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "30 / 150"
+horizontal_alignment = 1

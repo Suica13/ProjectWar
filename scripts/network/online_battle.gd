@@ -76,8 +76,8 @@ func command(value:Dictionary):
  for key in ["fire","secondary","reload","cycle_secondary"]:
   if pending.get(key,false):value[key]=true
  pending.merge(value,true)
-func deploy(slot:int,base:int):
- LobbyClient.battle_send("battle_deploy",{"slot":slot,"base":base})
+func deploy(slot:int,base:int,spawn_id:String=""):
+ LobbyClient.battle_send("battle_deploy",{"slot":slot,"base":base,"spawn_id":spawn_id})
 func receive(packet:Dictionary):
  var kind=packet.type
  if kind=="battle_go" and authority:
@@ -106,12 +106,14 @@ func receive(packet:Dictionary):
   spawn(actor,data)
 func spawn(actor,selection:Dictionary):
  var member=member_for(actor.owner_peer);var slot=int(selection.slot)
- var choices:Array=Session.city.bases.filter(func(base):return int(base.owner)==actor.team)
- for point in world.control_points:
-  if int(point.owner)==actor.team:choices.append(point)
+ var choices:Array=world.deployment_choices(actor.team)
+ if choices.is_empty():return
  var index=clampi(int(selection.base),0,choices.size()-1)
+ if not str(selection.get("spawn_id", "")).is_empty():
+  index=choices.find_custom(func(point):return str(point.id)==str(selection.spawn_id))
+  if index<0:return
  actor.configure(member.formation[slot]);active_slots[actor.owner_peer]=slot
- actor.position=world.spawn_position(actor.team,actor.spawn_index,index) if index<Session.city.bases.filter(func(b):return int(b.owner)==actor.team).size() else world.city.grid.get_point_position(world.city.open_cell(Vector2(choices[index].x,choices[index].y)))
+ actor.position=world.deployment_position(actor.team,actor.spawn_index,choices[index])
  world.city.allow_roof_exit(actor);actor.path=PackedVector2Array();actor.order_move=Vector2.ZERO;actor.order_fire=false
  actor.entry_remaining=actor.Entry.DROP+actor.Entry.SETTLE;actor.reset_physics_interpolation()
 func record_death(actor,attacker):
@@ -250,7 +252,7 @@ func apply_snapshot(data:Dictionary):
   if row.size()!=12 or int(row[0])<0 or int(row[0])>=world.actors.size():continue
   var owner=world.actors[int(row[0])];var weapon:Dictionary=data.get("render_weapons",{}).get(row[11],{})
   if weapon.is_empty() or not weapon.has("projectile"):continue
-  world.projectiles.append({"owner":owner,"id":row[1],"weapon":weapon,"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10]})
+  world.projectiles.append({"owner":owner,"id":row[1],"weapon":weapon,"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"in_space":Session.city.get("environment", "")=="space"})
  world.projectile_system.flames.clear()
  for row in data.get("flames",[]):
   if row.size()!=5 or int(row[0])<0 or int(row[0])>=world.actors.size():continue
@@ -297,7 +299,8 @@ func present(delta:float):
  for p in world.projectiles:
   if target_age<=0.15:
    var previous:Vector2=world.projectile_system.visual_position(p)
-   p.position+=p.direction*p.speed*delta;p.age+=delta;p.life=maxf(0,p.life-delta)
+   var drift := 0.25 if p.get("in_space",false) and p.weapon.get("parameters",{}).get("kind","")=="grenade" else 1.0
+   p.position+=p.direction*p.speed*delta*drift;p.age+=delta;p.life=maxf(0,p.life-delta)
    var spec:Dictionary=p.weapon.projectile
    if p.ground and p.weapon.get("parameters",{}).get("kind","")=="grenade":
     if Session.settings.particles and world.projectile_system.trails.size()<1600 and world.presentation_contains(p.position):

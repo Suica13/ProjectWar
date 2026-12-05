@@ -1,260 +1,328 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="1"]
+[gd_scene format=3]
 
-[node name="Settings" type="Control"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/volume_steps.gd" id="4_i0ts6"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
+[ext_resource type="PackedScene" path="res://scenes/shared/volume_steps.tscn" id="volume_steps"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_51dox"]
+content_margin_left = 9.0
+content_margin_top = 7.0
+content_margin_right = 9.0
+content_margin_bottom = 7.0
+bg_color = Color(0.08627451, 0.18431373, 0.23529412, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.21176471, 0.33333334, 0.39607844, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slpjt"]
+content_margin_left = 9.0
+content_margin_top = 7.0
+content_margin_right = 9.0
+content_margin_bottom = 7.0
+bg_color = Color(0.078431375, 0.3372549, 0.41960785, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.84313726, 0.90588236, 1)
+
+[node name="Settings" type="Control" unique_id=1401397026]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("editor_theme")
 script = ExtResource("1")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1432523455]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0, 0, 0, 0.65)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=1705695402]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.12
 anchor_top = 0.1
 anchor_right = 0.88
 anchor_bottom = 0.9
+theme_type_variation = &"SettingsPanel"
 
-[node name="Column" type="VBoxContainer" parent="Panel"]
+[node name="Column" type="VBoxContainer" parent="Panel" unique_id=2058582289]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="HBoxContainer" parent="Panel/Column" unique_id=1998230935]
 layout_mode = 2
 
-[node name="Heading" type="HBoxContainer" parent="Panel/Column"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Panel/Column/Heading"]
+[node name="Title" type="Label" parent="Panel/Column/Heading" unique_id=522099095]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "设置"
 theme_override_font_sizes/font_size = 24
+text = "设置"
 
-[node name="Close" type="Button" parent="Panel/Column/Heading"]
+[node name="Close" type="Button" parent="Panel/Column/Heading" unique_id=351489017]
+custom_minimum_size = Vector2(80, 44)
 layout_mode = 2
 text = "关闭"
-custom_minimum_size = Vector2(80, 44)
 
-[node name="Tabs" type="TabContainer" parent="Panel/Column"]
+[node name="Tabs" type="TabContainer" parent="Panel/Column" unique_id=1528852521]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_51dox")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_slpjt")
+current_tab = 0
 
-[node name="Visual" type="VBoxContainer" parent="Panel/Column/Tabs"]
+[node name="Visual" type="VBoxContainer" parent="Panel/Column/Tabs" unique_id=188274856]
+visible = false
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
+metadata/_tab_index = 0
 
-[node name="Sound" type="VBoxContainer" parent="Panel/Column/Tabs"]
+[node name="QualityRow" type="HBoxContainer" parent="Panel/Column/Tabs/Visual" unique_id=1453802656]
 layout_mode = 2
-theme_override_constants/separation = 12
 
-[node name="Controls" type="VBoxContainer" parent="Panel/Column/Tabs"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Language" type="VBoxContainer" parent="Panel/Column/Tabs"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Debug" type="VBoxContainer" parent="Panel/Column/Tabs"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="QualityLabel" type="Label" parent="Panel/Column/Tabs/Visual"]
+[node name="QualityLabel" type="Label" parent="Panel/Column/Tabs/Visual/QualityRow" unique_id=1207624392]
+custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 text = "画面等级"
 
-[node name="Quality" type="OptionButton" parent="Panel/Column/Tabs/Visual"]
-layout_mode = 2
+[node name="Quality" type="OptionButton" parent="Panel/Column/Tabs/Visual/QualityRow" unique_id=528889276]
 custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="FPSLabel" type="Label" parent="Panel/Column/Tabs/Visual"]
+[node name="FPSRow" type="HBoxContainer" parent="Panel/Column/Tabs/Visual" unique_id=1685618126]
+layout_mode = 2
+
+[node name="FPSLabel" type="Label" parent="Panel/Column/Tabs/Visual/FPSRow" unique_id=799682975]
+custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 text = "帧率上限"
 
-[node name="FPS" type="OptionButton" parent="Panel/Column/Tabs/Visual"]
-layout_mode = 2
+[node name="FPS" type="OptionButton" parent="Panel/Column/Tabs/Visual/FPSRow" unique_id=1067659733]
 custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="shadows" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+[node name="Switches" type="GridContainer" parent="Panel/Column/Tabs/Visual" unique_id=1572117703]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="shadows" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=863261336]
+custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "动态阴影"
-custom_minimum_size = Vector2(0, 40)
 
-[node name="particles" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+[node name="particles" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=207307673]
+custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "粒子特效"
-custom_minimum_size = Vector2(0, 40)
 
-[node name="limitWorldPixels" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+[node name="limitWorldPixels" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=558905031]
+custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "降低高分屏战场分辨率"
-custom_minimum_size = Vector2(0, 40)
 
-[node name="Fullscreen" type="CheckButton" parent="Panel/Column/Tabs/Visual"]
+[node name="Fullscreen" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=1818815497]
+custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "全屏"
-custom_minimum_size = Vector2(0, 40)
 
-[node name="masterRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+[node name="Sound" type="VBoxContainer" parent="Panel/Column/Tabs" unique_id=1483905050]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 1
+
+[node name="masterRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound" unique_id=289339289]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/masterRow"]
-layout_mode = 2
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/masterRow" unique_id=922504405]
 custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
 text = "主音量"
 
-[node name="master" type="HSlider" parent="Panel/Column/Tabs/Sound/masterRow"]
+[node name="master" type="HBoxContainer" parent="Panel/Column/Tabs/Sound/masterRow" unique_id=337552050 instance=ExtResource("volume_steps")]
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 1.0
-step = 0.01
-value = 1.0
-custom_minimum_size = Vector2(200, 36)
+theme = ExtResource("editor_theme")
+theme_override_constants/separation = 4
+script = ExtResource("4_i0ts6")
 
-[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/masterRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(60, 0)
-text = "100%"
-
-[node name="musicRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+[node name="musicRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound" unique_id=1025802684]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/musicRow"]
-layout_mode = 2
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/musicRow" unique_id=341315386]
 custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
 text = "音乐"
 
-[node name="music" type="HSlider" parent="Panel/Column/Tabs/Sound/musicRow"]
+[node name="music" type="HBoxContainer" parent="Panel/Column/Tabs/Sound/musicRow" unique_id=1973481962 instance=ExtResource("volume_steps")]
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 1.0
-step = 0.01
-value = 1.0
-custom_minimum_size = Vector2(200, 36)
+theme = ExtResource("editor_theme")
+theme_override_constants/separation = 4
+script = ExtResource("4_i0ts6")
+setting = "music"
 
-[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/musicRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(60, 0)
-text = "100%"
-
-[node name="sfxRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+[node name="sfxRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound" unique_id=1255543421]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/sfxRow"]
-layout_mode = 2
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/sfxRow" unique_id=1476097088]
 custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
 text = "战斗音效"
 
-[node name="sfx" type="HSlider" parent="Panel/Column/Tabs/Sound/sfxRow"]
+[node name="sfx" type="HBoxContainer" parent="Panel/Column/Tabs/Sound/sfxRow" unique_id=2091761134 instance=ExtResource("volume_steps")]
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 1.0
-step = 0.01
-value = 1.0
-custom_minimum_size = Vector2(200, 36)
+theme = ExtResource("editor_theme")
+theme_override_constants/separation = 4
+script = ExtResource("4_i0ts6")
+setting = "sfx"
 
-[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/sfxRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(60, 0)
-text = "100%"
-
-[node name="footstepsRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+[node name="footstepsRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound" unique_id=282908174]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/footstepsRow"]
-layout_mode = 2
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/footstepsRow" unique_id=956862608]
 custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
 text = "脚步与着陆"
 
-[node name="footsteps" type="HSlider" parent="Panel/Column/Tabs/Sound/footstepsRow"]
+[node name="footsteps" type="HBoxContainer" parent="Panel/Column/Tabs/Sound/footstepsRow" unique_id=470676456 instance=ExtResource("volume_steps")]
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 1.0
-step = 0.01
-value = 1.0
-custom_minimum_size = Vector2(200, 36)
+theme = ExtResource("editor_theme")
+theme_override_constants/separation = 4
+script = ExtResource("4_i0ts6")
+setting = "footsteps"
 
-[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/footstepsRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(60, 0)
-text = "100%"
-
-[node name="propulsionRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound"]
+[node name="propulsionRow" type="HBoxContainer" parent="Panel/Column/Tabs/Sound" unique_id=1768584946]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/propulsionRow"]
-layout_mode = 2
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Sound/propulsionRow" unique_id=258695623]
 custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
 text = "推进器"
 
-[node name="propulsion" type="HSlider" parent="Panel/Column/Tabs/Sound/propulsionRow"]
+[node name="propulsion" type="HBoxContainer" parent="Panel/Column/Tabs/Sound/propulsionRow" unique_id=443737769 instance=ExtResource("volume_steps")]
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 1.0
-step = 0.01
-value = 1.0
-custom_minimum_size = Vector2(200, 36)
+theme = ExtResource("editor_theme")
+theme_override_constants/separation = 4
+script = ExtResource("4_i0ts6")
+setting = "propulsion"
 
-[node name="Value" type="Label" parent="Panel/Column/Tabs/Sound/propulsionRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(60, 0)
-text = "100%"
-
-[node name="Track" type="OptionButton" parent="Panel/Column/Tabs/Sound"]
-layout_mode = 2
+[node name="Track" type="OptionButton" parent="Panel/Column/Tabs/Sound" unique_id=243731704]
 custom_minimum_size = Vector2(0, 40)
-
-[node name="Keys" type="Label" parent="Panel/Column/Tabs/Controls"]
 layout_mode = 2
-text = "WASD 移动 · Shift 推进 · 空格防御\n鼠标左键攻击 · 右键锁定 / 瞄准镜\n1–5 主武器 · Q 副武器 · R 主武器装填 · 空格+R 副武器装填 · M 战术地图\n长按 F 系统 · 长按 H 推进系统 · G 飞行 · Esc 设置\n手柄：左摇杆移动 · 右摇杆瞄准 · RT攻击 · LT防御 · LB推进（双击回避） · RB副武器\nX装填（LT+X副武器装填） · Y切换主武器 · R3锁定 · L3切换副武器\n十字键↑系统 ↓推进系统 ←飞行 →变形 · View战术地图 · Menu设置\n界面：方向键/左摇杆导航 · A确认 · B返回 · 部署LB/RB选择基地"
+
+[node name="Controls" type="VBoxContainer" parent="Panel/Column/Tabs" unique_id=701630579]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 2
+
+[node name="HelpScroll" type="ScrollContainer" parent="Panel/Column/Tabs/Controls" unique_id=1526019846]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Keys" type="Label" parent="Panel/Column/Tabs/Controls/HelpScroll" unique_id=1270700899]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "WASD 移动 · Shift 推进 · 空格防御
+鼠标左键攻击 · 右键锁定 / 瞄准镜
+1–5 主武器 · Q 副武器 · R 主武器装填 · 空格+R 副武器装填 · M 战术地图
+长按 F 系统 · 长按 H 推进系统 · G 飞行 · Esc 设置
+手柄：左摇杆移动 · 右摇杆瞄准 · RT攻击 · LT防御 · LB推进（双击回避） · RB副武器
+X装填（LT+X副武器装填） · Y切换主武器 · R3锁定 · L3切换副武器
+十字键↑系统 ↓推进系统 ←飞行 →变形 · View战术地图 · Menu设置
+界面：方向键/左摇杆导航 · A确认 · B返回 · 部署LB/RB选择基地"
 autowrap_mode = 3
 
-[node name="Touch" type="OptionButton" parent="Panel/Column/Tabs/Controls"]
-layout_mode = 2
+[node name="Touch" type="OptionButton" parent="Panel/Column/Tabs/Controls" unique_id=599859465]
 custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
 
-[node name="rotationLock" type="CheckButton" parent="Panel/Column/Tabs/Controls"]
+[node name="rotationLock" type="CheckButton" parent="Panel/Column/Tabs/Controls" unique_id=557033976]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "锁定横屏方向"
-custom_minimum_size = Vector2(0, 40)
 
-[node name="Export" type="Button" parent="Panel/Column/Tabs/Controls"]
+[node name="Export" type="Button" parent="Panel/Column/Tabs/Controls" unique_id=841020322]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "导出存档"
-custom_minimum_size = Vector2(0, 42)
 
-[node name="Import" type="Button" parent="Panel/Column/Tabs/Controls"]
+[node name="Import" type="Button" parent="Panel/Column/Tabs/Controls" unique_id=2112166994]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "导入存档"
-custom_minimum_size = Vector2(0, 42)
 
-[node name="StorageStatus" type="Label" parent="Panel/Column/Tabs/Controls"]
+[node name="StorageStatus" type="Label" parent="Panel/Column/Tabs/Controls" unique_id=314342151]
 layout_mode = 2
 text = "编组、装备与设置保存在本机"
 autowrap_mode = 3
 
-[node name="Locale" type="OptionButton" parent="Panel/Column/Tabs/Language"]
+[node name="Language" type="VBoxContainer" parent="Panel/Column/Tabs" unique_id=1930152788]
+visible = false
 layout_mode = 2
-custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 10
+metadata/_tab_index = 3
 
-[node name="performanceStats" type="CheckButton" parent="Panel/Column/Tabs/Debug"]
+[node name="Locale" type="OptionButton" parent="Panel/Column/Tabs/Language" unique_id=1238701905]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="Debug" type="VBoxContainer" parent="Panel/Column/Tabs" unique_id=1218896452]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 4
+
+[node name="performanceStats" type="CheckButton" parent="Panel/Column/Tabs/Debug" unique_id=1599543625]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "性能统计"
-custom_minimum_size = Vector2(0, 44)
 
-[node name="debug" type="CheckButton" parent="Panel/Column/Tabs/Debug"]
+[node name="debug" type="CheckButton" parent="Panel/Column/Tabs/Debug" unique_id=872518034]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "显示碰撞判定"
-custom_minimum_size = Vector2(0, 44)
 
-[node name="Info" type="Label" parent="Panel/Column/Tabs/Debug"]
+[node name="Info" type="Label" parent="Panel/Column/Tabs/Debug" unique_id=1242167023]
 layout_mode = 2
-text = "Godot · 离线战斗\n167 单位 / 0079T1"
+text = "Godot · 离线战斗
+167 单位 / 0079T1"
 
-[node name="Files" type="FileDialog" parent="."]
+[node name="Footer" type="HBoxContainer" parent="Panel/Column" unique_id=1568963218]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Panel/Column/Footer" unique_id=1468694748]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "设置即时生效 · 自动保存"
+
+[node name="MainMenu" type="Button" parent="Panel/Column/Footer" unique_id=62744897]
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+text = "返回主菜单"
+
+[node name="Files" type="FileDialog" parent="." unique_id=1542877240]
 access = 2
 filters = PackedStringArray("*.json ; ProjectWar 存档")

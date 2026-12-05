@@ -160,7 +160,7 @@ func restore() -> void:
 	visual.dead = false; visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
 	queue_redraw()
 	set_deferred("collision_layer", 2)
-	set_deferred("collision_mask", 3)
+	set_deferred("collision_mask", 1 if in_space else 3)
 
 func switch_weapon(index: int) -> void:
 	arsenal.switch_to(index)
@@ -216,6 +216,7 @@ func die(attacker) -> void:
 	hp = minf(hp, 0)
 	invulnerable = 0
 	abilities.cancel_on_death()
+	arsenal.interrupt_artillery()
 	arsenal.jobs.clear(); arsenal.combo = -1
 	visual.dead = true; visual.clock = 0; visual.boosting = false
 	if role_badge != null: role_badge.hide()

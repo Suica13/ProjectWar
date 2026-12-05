@@ -107,8 +107,13 @@ func reload_weapon(index: int = -1) -> void:
 	if w.get("heat") is Dictionary: return
 	if capacity(index) <= 0 or actor.ammo[index] >= capacity(index) or reloads[index] > 0: return
 	if reserves[index] <= 0: return
-	reloads[index] = maxf(0.1, float(w.tuning.get("reload", 2)))
+	reloads[index] = 1.0 if w.get("parameters", {}).get("kind", "") == "head_vulcan" else maxf(0.1, float(w.tuning.get("reload", 2)))
 	actor.feedback.emit(actor, "reloadStart", {})
+
+func interrupt_artillery() -> void:
+	if artillery_slot < 0: return
+	artillery_slot = -1; artillery_age = 0; channel_remaining = 0; jobs.clear()
+	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 
 func step(delta: float) -> void:
 	if not actor.clash.is_empty():
@@ -242,6 +247,7 @@ func _emit(index: int, payload: Dictionary) -> void:
 	barrels[index] += 1
 	payload["runtime_slot"] = index
 	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
+	if actor.ammo[index] == 0 and payload.get("parameters", {}).get("kind", "") == "head_vulcan": reload_weapon(index)
 
 func _begin_melee(index: int, number: int) -> void:
 	actor.invulnerable = 0

@@ -45,10 +45,10 @@ func run():
  check(a.ammo[1]<cap,"projectile emission consumes magazine")
  arsenal.jobs.clear();arsenal.weapon_ready[1]=0;a.ammo[1]=0
  arsenal.trigger(1);arsenal.trigger(1)
- check(empty_events==1 and arsenal.reloads[1]==0,"empty attempts warn once without automatic reload")
+ check(empty_events==1 and arsenal.reloads[1]>0,"empty attempts warn once and automatically reload")
  screen._update_weapon_button(screen.weapons[1],1,"2")
  check(screen.weapons[1].self_modulate.r>screen.weapons[1].self_modulate.g,"empty weapon card turns red")
- check(screen.weapons[1].text.contains("0 / %d"%arsenal.reserves[1]),"weapon card shows current and reserve without magazine maximum")
+ check(screen.weapons[1].get_node("Card/Ammo").text.contains("%.1fs"%arsenal.reloads[1]),"weapon card shows automatic reload countdown")
  arsenal.reload_weapon(1);arsenal.step(30)
  check(a.ammo[1]==cap and arsenal.reserves[1]==cap*4,"reload transfers finite reserve ammo with zero EN")
  a.ammo[1]=0;arsenal.reserves[1]=2;arsenal.reload_weapon(1);arsenal.step(30)
@@ -80,8 +80,8 @@ func run():
   a.secondary_slot=-1;screen.deploying=false;screen._process(0.2)
  check(screen.hud.get_node("WeaponBar/Secondary").visible and screen.hud.get_node("WeaponBar/Secondary").disabled,"empty secondary slot remains visible")
  screen._layout()
- check(is_equal_approx(screen.hud.get_node("Vitals").size.x,screen.weapon_bar.size.x),"vitals width matches weapon panel")
- check(screen.hud.get_node("Vitals").position.y>screen.weapon_bar.position.y,"vitals shifted down to leave identity row")
+ check(is_equal_approx(screen.hud.get_node("Vitals").get_rect().end.x-screen.hud.get_node("UnitIdentity").position.x,screen.weapon_bar.size.x),"combined identity and vitals width matches weapon panel")
+ check(is_equal_approx(screen.hud.get_node("Vitals").position.y,screen.weapon_bar.position.y),"vitals and weapon panel share bottom row")
  screen.queue_free();await process_frame
  print("BATTLE FEEDBACK ",checks," checks, ",failures," failures")
  quit(failures)

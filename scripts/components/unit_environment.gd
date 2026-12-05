@@ -41,7 +41,7 @@ static func step(actor: WarCombatActor, delta: float) -> void:
   actor.environment_visual_height = actor.elevation
   actor.visual.position.y = -actor.elevation
   actor.visual.scale = Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
- var mask := 2 if flying or actor.in_space else 3
+ var mask := 1 if actor.in_space else (2 if flying else 3)
  if actor.collision_mask != mask: actor.collision_mask = mask
 static func silhouette(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
  return actor != viewer and (actor.submerged != viewer.submerged or (not actor.in_space and actor.elevation >= 30 and viewer.elevation < 30))

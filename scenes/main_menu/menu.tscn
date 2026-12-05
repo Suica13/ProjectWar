@@ -1,5 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
+
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
+
 
 [node name="Menu" type="Control"]
 layout_mode = 1
@@ -9,6 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+theme = ExtResource("editor_theme")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -27,6 +31,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
 [node name="Column" type="VBoxContainer" parent="Outer"]
 layout_mode = 2
@@ -85,6 +94,15 @@ layout_mode = 2
 text = "驾驶员"
 max_length = 24
 custom_minimum_size = Vector2(0, 32)
+
+[node name="PilotAvatar" type="Button" parent="Outer/Column/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 4
+expand_icon = true
+theme_override_constants/icon_max_width = 36
+text = "头像"
+tooltip_text = "选择玩家头像"
 
 [node name="SettingsButton" type="Button" parent="Outer/Column/Header"]
 layout_mode = 2

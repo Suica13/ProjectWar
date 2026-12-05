@@ -1,4 +1,15 @@
+@tool
 extends Control
+
+@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "facilities", "catalog", "weapons", "dorm", "warehouse") var editor_page := "formation":
+	set(value):
+		editor_page = value
+		if Engine.is_editor_hint() and is_inside_tree(): call_deferred("_preview_page")
+@export var editor_canvas_size := Vector2(1280, 720):
+	set(value):
+		editor_canvas_size = value
+		if Engine.is_editor_hint() and is_inside_tree(): size = value
+var editor_preview: Control
 
 const SECTIONS = {
 	"lobby": {"title": "大厅", "en": "BATTLE LOBBY", "pages": [["lobby", "作战大厅"], ["room", "当前房间"]]},
@@ -22,11 +33,20 @@ var outer: MarginContainer
 var settings_button: Button
 var page_content: VBoxContainer
 var pages
+var authored_margins := Vector4(8,8,8,8)
+var authored_sidebar_minimum := Vector2(140,0)
+var authored_brand_font := 22
+@export var compact_breakpoint := 700.0
 var battle_screen
 const Pages = preload("res://scripts/menu_pages.gd")
 const Battle = preload("res://scenes/battle/battle_screen.tscn")
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		set_deferred("size", editor_canvas_size)
+		call_deferred("_preview_page")
+		return
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if "--release-smoke" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/debug/release_smoke.gd").new()); return
 	LobbyClient.battle_started.connect(start_online_battle)
@@ -57,30 +77,7 @@ func _style(background: String, border: String) -> StyleBoxFlat:
 	return style
 
 func _build_theme() -> void:
-	var ui_theme := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "sans-serif"])
-	ui_theme.default_font = font
-	ui_theme.default_font_size = 14
-	ui_theme.set_color("font_color", "Label", Color("e6f2fa"))
-	ui_theme.set_color("font_color", "Button", Color("e6f2fa"))
-	ui_theme.set_color("font_disabled_color", "Button", Color("718694"))
-	ui_theme.set_stylebox("normal", "Button", _style("203945", "4c7183"))
-	ui_theme.set_stylebox("hover", "Button", _style("29495b", "66c8e9"))
-	ui_theme.set_stylebox("pressed", "Button", _style("104e68", "66c8e9"))
-	ui_theme.set_stylebox("hover_pressed", "Button", _style("155d78", "8bdfff"))
-	ui_theme.set_stylebox("disabled", "Button", _style("18222c", "30404d"))
-	var focus := _style("00000000", "b5eaff")
-	focus.set_border_width_all(2)
-	ui_theme.set_stylebox("focus", "Button", focus)
-	ui_theme.set_stylebox("panel", "PanelContainer", _style("102733", "426779"))
-	ui_theme.set_constant("separation", "VBoxContainer", 6)
-	ui_theme.set_constant("separation", "HBoxContainer", 8)
-	var track := StyleBoxFlat.new(); track.bg_color = Color(0.02, 0.04, 0.06, 0.85)
-	var fill := StyleBoxFlat.new(); fill.bg_color = Color.WHITE
-	ui_theme.set_stylebox("background", "ProgressBar", track)
-	ui_theme.set_stylebox("fill", "ProgressBar", fill)
-	theme = ui_theme
+	if theme == null: theme = preload("res://assets/ui/themes/project_war.tres")
 
 func _label(value: String, font_size: int = 18) -> Label:
 	var label := Label.new()
@@ -89,10 +86,8 @@ func _label(value: String, font_size: int = 18) -> Label:
 	return label
 
 func _button(value: String, action: Callable) -> Button:
-	var button := Button.new()
+	var button: Button = preload("res://scenes/main_menu/components/navigation_button.tscn").instantiate()
 	button.text = value
-	button.custom_minimum_size.y = 52
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(action)
 	return button
 
@@ -107,13 +102,14 @@ func _build_shell() -> void:
 	outer = find_child("Outer", true, false)
 	settings_button = find_child("SettingsButton", true, false)
 	page_content = find_child("PageContent", true, false)
+	authored_sidebar_minimum = sidebar.custom_minimum_size
+	authored_brand_font = brand.get_theme_font_size("font_size")
+	for i in range(4): authored_margins[i] = outer.get_theme_constant("margin_" + ["left","top","right","bottom"][i])
 	settings_button.pressed.connect(open_settings)
 	var identity = find_child("PilotName", true, false)
-	var avatar := Button.new(); avatar.name = "PilotAvatar"; avatar.custom_minimum_size = Vector2(48,48); avatar.expand_icon = true; avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; avatar.add_theme_constant_override("icon_max_width", 36)
-	avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait(); avatar.tooltip_text = "选择玩家头像"
-	var identity_group = identity
-	while identity_group.get_parent() is VBoxContainer: identity_group = identity_group.get_parent()
-	identity_group.get_parent().add_child(avatar); identity_group.get_parent().move_child(avatar, identity_group.get_index()+1)
+	var avatar: Button = find_child("PilotAvatar", true, false)
+	avatar.text = ""
+	avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait()
 	avatar.pressed.connect(func():
 		var picker = preload("res://scripts/ui/avatar_picker.gd").new(); add_child(picker)
 		picker.selected.connect(func(_path): avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait())
@@ -160,18 +156,17 @@ func show_page(id: String) -> void:
 		pages.show_page(id)
 
 func _adapt_layout() -> void:
-	var narrow := size.x < 700
+	var narrow := size.x < compact_breakpoint
 	body.vertical = narrow
-	sidebar.custom_minimum_size = Vector2(0, 144) if narrow else Vector2(140, 0)
+	sidebar.custom_minimum_size = Vector2(0, 144) if narrow else authored_sidebar_minimum
 	sidebar.size_flags_vertical = Control.SIZE_FILL if narrow else Control.SIZE_EXPAND_FILL
-	brand.add_theme_font_size_override("font_size", 18 if narrow else 22)
-	for edge in ["left", "right", "top", "bottom"]:
-		outer.add_theme_constant_override("margin_" + edge, 6 if narrow else 8)
+	brand.add_theme_font_size_override("font_size", 18 if narrow else authored_brand_font)
 	var safe := preload("res://scripts/ui/ui_layout.gd").safe_insets(size)
 	for index in range(4):
-		outer.add_theme_constant_override("margin_" + ["left", "top", "right", "bottom"][index], maxi(8, ceili(safe[index])))
+		outer.add_theme_constant_override("margin_" + ["left", "top", "right", "bottom"][index], maxi(int(authored_margins[index]), ceili(safe[index])))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint(): return
 	if is_instance_valid(battle_screen):
 		return
 	if event.is_action_pressed("ui_cancel"):
@@ -179,6 +174,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
+	if Engine.is_editor_hint(): return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(battle_screen):
 		back_from_page()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -245,3 +241,27 @@ func _ask_player_id() -> void:
 		Session.pilot_name=input.text.strip_edges();Session.save_profile();find_child("PilotName",true,false).text=Session.pilot_name;dialog.queue_free();show_page(current_page))
 	dialog.canceled.connect(func():dialog.call_deferred("popup_centered"))
 	dialog.popup_centered(Vector2i(420,170));input.grab_focus()
+
+# Preview instances are editor-only and deliberately unowned: they are never
+# serialized into the shell or connected to Session/network/battle logic.
+func _preview_page() -> void:
+	if not Engine.is_editor_hint(): return
+	if is_instance_valid(editor_preview):
+		editor_preview.get_parent().remove_child(editor_preview); editor_preview.queue_free()
+	var host = find_child("PageContent", true, false)
+	if host == null: return
+	var registry = load("res://scripts/ui/menu_page_registry.gd")
+	editor_preview = registry.create(editor_page)
+	editor_preview.name = "EditorPreview"
+	host.add_child(editor_preview)
+	find_child("ContentTitle",true,false).text = editor_page
+	var navigation = find_child("Nav", true, false)
+	for child in navigation.get_children(): navigation.remove_child(child); child.queue_free()
+	var section := "lobby"
+	for key in SECTIONS:
+		for item in SECTIONS[key].pages:
+			if item[0] == editor_page: section = key
+	for item in SECTIONS[section].pages:
+		var button = load("res://scenes/main_menu/components/navigation_button.tscn").instantiate()
+		button.text = item[1]; button.button_pressed = item[0] == editor_page
+		navigation.add_child(button)

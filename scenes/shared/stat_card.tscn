@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+
+[node name="StatCard" type="PanelContainer" unique_id=2010765412]
+offset_right = 200.0
+offset_bottom = 72.0
+size_flags_horizontal = 3
+theme = ExtResource("theme")
+theme_type_variation = &"StatCard"
+
+[node name="Column" type="VBoxContainer" parent="." unique_id=1682471149]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Column" unique_id=1005235135]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "属性"
+
+[node name="Value" type="Label" parent="Column" unique_id=298494686]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "100"

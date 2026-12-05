@@ -60,6 +60,14 @@ func run():
  target.respawn_remaining=0;target.death_age=60
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
  check(target.hp>0 and target.entry_remaining>0,"authority redeploys eligible alternative slot")
+ var point=host.control_points[0];point.owner=target.team
+ target.hp=0;target.respawn_remaining=0;target.death_age=60
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0,"spawn_id":str(point.id)})})
+ check(target.hp>0 and target.position==host.deployment_position(target.team,target.spawn_index,point),"authority resolves owned point ID rather than stale list index")
+ target.hp=0;target.respawn_remaining=0;target.death_age=60;point.owner=1-target.team
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0,"spawn_id":str(point.id)})})
+ check(target.hp==0,"authority rejects deployment after selected point is lost")
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
  await physics_frame
  guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
  check(guest.actors[2].hp==target.hp and guest.actors[2].entry_remaining>0,"redeployment and drop state replicate")

@@ -40,7 +40,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.assign({"position": origin, "direction": Vector2.from_angle(angle), "owner": actor,
 			"speed": speed, "remaining": distance, "life": lifetime, "age": 0.0,
 			"weapon": weapon, "id": weapon.id, "target": weapon.get("guidance_target", actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))) if float(data.get("trackingSeconds", 0)) > 0 else null,
-			"elevation": actor.elevation, "initial_elevation": actor.elevation, "trail_clock": 0.0, "hp": float(data.get("hp", 0))})
+			"in_space": actor.in_space, "elevation": actor.elevation, "initial_elevation": actor.elevation, "trail_clock": 0.0, "hp": float(data.get("hp", 0))})
 		var ground: bool = data.get("groundTarget", false) or weapon.has("mortar") or weapon.has("airBomb")
 		p["ground"] = ground
 		p["start"] = origin
@@ -82,9 +82,9 @@ func find_target(actor, origin: Vector2, direction: Vector2):
 func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	var stage: Dictionary = weapon.get("melee_stage", {})
 	var hit_ids: Dictionary = weapon.get("hit_ids", {})
-	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9
+	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.95
 	for victim in world.spatial.nearby_damage(actor.position, reach + 40):
-		if victim.team == actor.team or hit_ids.has(victim.actor_id): continue
+		if victim.team == actor.team or hit_ids.has(victim.actor_id) or actor.position.distance_to(victim.position) > reach + 40 * 0.95: continue
 		if actor.position.distance_to(victim.position) > 81 and direction.dot(actor.position.direction_to(victim.position)) < cos(1.2): continue
 		if not world.line_clear(actor.position, victim.position): continue
 		if hit_ids.size() >= int(stage.get("maxTargets", 2)): break
@@ -139,7 +139,10 @@ func step(delta: float) -> void:
 		p.age += delta; p.life -= delta
 		if p.ground:
 			var previous_visual := visual_position(p)
-			p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
+			if p.get("in_space", false) and weapon.get("parameters", {}).get("kind", "") == "grenade":
+				p.position += p.direction * p.speed * 0.25 * delta
+			else:
+				p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
 			if weapon.get("parameters", {}).get("kind", "") == "grenade":
 				if Session.settings.particles and world.presentation_contains(p.position) and trails.size() < 1600:
 					trails.append({"from":previous_visual,"to":visual_position(p),"data":{"lifetime":0.35,"alpha":0.5},"life":0.35})
@@ -372,7 +375,7 @@ func visual_position(p: Dictionary) -> Vector2:
 	var elevation := float(p.elevation)
 	if p.weapon.has("mortar"):
 		return p.destination - Vector2(0, maxf(0, float(p.life)) * 700.0)
-	if p.ground and p.weapon.get("parameters", {}).get("kind", "") == "grenade" and not p.weapon.has("airBomb"):
+	if p.ground and not p.get("in_space", false) and p.weapon.get("parameters", {}).get("kind", "") == "grenade" and not p.weapon.has("airBomb"):
 		elevation += sin(clampf(float(p.age)/maxf(0.01,float(p.get("flight",1))),0,1)*PI)*100
 		var landed_age := float(p.age) - float(p.get("flight", 1))
 		if landed_age > 0 and landed_age < 0.8:

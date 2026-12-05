@@ -41,7 +41,6 @@ func _ready():
  settings.get_node("Details").pressed.connect(func(): capacity.visible = not capacity.visible)
  for team in range(2):
   var column = team_column(team)
-  column.get_parent().add_theme_stylebox_override("panel", W.style("0e303e" if team == 0 else "36242e", "346779" if team == 0 else "79505f"))
   column.get_node("Head/Join").pressed.connect(func(): join_team(team))
   column.get_node("Head/Add").pressed.connect(func(): add_ai(team))
   column.get_node("Head/Fill").pressed.connect(func():

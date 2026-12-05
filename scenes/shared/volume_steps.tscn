@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/volume_steps.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+[node name="VolumeSteps" type="HBoxContainer"]
+offset_right = 480.0
+offset_bottom = 32.0
+size_flags_horizontal = 3
+theme = ExtResource("theme")
+theme_override_constants/separation = 4
+script = ExtResource("1")
+[node name="Step1" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "10%"
+[node name="Step2" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "20%"
+[node name="Step3" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "30%"
+[node name="Step4" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "40%"
+[node name="Step5" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "50%"
+[node name="Step6" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "60%"
+[node name="Step7" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "70%"
+[node name="Step8" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "80%"
+[node name="Step9" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "90%"
+[node name="Step10" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 32)
+size_flags_horizontal = 3
+tooltip_text = "100%"
+[node name="Mute" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 32)
+text = "禁用"

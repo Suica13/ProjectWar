@@ -4,7 +4,7 @@ extends Control
  set(value): role = value; queue_redraw()
 var symbol_font := SystemFont.new()
 func _ready():
- custom_minimum_size = Vector2(26, 26)
+ if custom_minimum_size == Vector2.ZERO: custom_minimum_size = Vector2(26, 26)
  symbol_font.font_names = PackedStringArray(["Segoe UI Symbol", "Noto Sans Symbols 2"])
 func _draw():
  var factor := minf(size.x,size.y)/26.0
