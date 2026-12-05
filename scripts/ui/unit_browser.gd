@@ -25,7 +25,11 @@ func _ready() -> void:
 	$Filters/Faction.item_selected.connect(func(index): faction = str($Filters/Faction.get_item_metadata(index)); refresh())
 	$Filters/Kind.item_selected.connect(func(index): kind = ["", "general", "raid", "support", "mech", "tank", "aircraft", "ship"][index]; refresh())
 	$Filters/Sort.item_selected.connect(func(index): sorting = index; refresh())
+	resized.connect(_layout_rows)
 	refresh()
+
+func _layout_rows() -> void:
+	$Scroll/Rows.columns = 2 if size.x >= 620 else 1
 
 func refresh() -> void:
 	for child in $Scroll/Rows.get_children():
@@ -36,20 +40,40 @@ func refresh() -> void:
 	elif sorting == 2: entries.sort_custom(func(a, b): return a.cost > b.cost)
 	elif sorting == 3: entries.sort_custom(func(a, b): return str(a.name) < str(b.name))
 	$Title.text = "单位列表 · 0079T1     %d / %d" % [entries.size(), Catalog.entries.size()]
+	_layout_rows()
 	for entry in entries:
 		var row = row_scene.instantiate()
 		$Scroll/Rows.add_child(row)
 		row.get_node("Row/Info/Title").text = str(entry.name) + ("  [原作 WIP]" if entry.get("wip", false) else "")
 		var meta: Dictionary = Stats.menu_data().units[entry.id]
 		var role_name: String = {"general":"泛用", "raid":"突击", "support":"支援"}.get(meta.role, "一般")
-		row.get_node("Row/Info/Tags").text = " · ".join(meta.labels) + " · " + role_name
-		row.get_node("Row/Info/Cost").text = "COST %d · 再出击 %ds" % [entry.kits[0].cost, int(entry.kits[0].cost) / 5]
+		var tags = row.get_node("Row/Info/Tags")
+		tags.set_script(preload("res://scripts/ui/tag_strip.gd")); tags.labels = meta.labels + [role_name]; tags.custom_minimum_size.y = 18; tags.queue_redraw()
+		row.get_node("Row/Info/Cost").text = "⬡ %d  ◷ %ds" % [entry.kits[0].cost, int(entry.kits[0].cost) / 5]
 		row.get_node("Row/Info/Equipment").text = str(meta.equipment)
 		var terrain: Dictionary = meta.adaptability
-		row.get_node("Row/Info/Cost").text += " · " + ("地面 " if float(terrain.get("ground", 0)) >= 90 else "") + ("宇宙" if float(terrain.get("space", 0)) >= 90 else "")
+		_style_row(row, meta.role, terrain)
 		if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = load(entry.icon)
 		row.get_node("Row/Actions/Assign").visible = not formation_mode
 		var icon: TextureRect = row.get_node("Row/Icon")
 		icon.set_script(preload("res://scripts/ui/unit_drag.gd")); icon.unit_id = entry.id; icon.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.get_node("Row/Actions/Assign").pressed.connect(func(): unit_selected.emit(entry.id))
 		row.get_node("Row/Actions/Customize").pressed.connect(func(): customize_requested.emit(entry.id))
+
+func _style_row(row, role:String, terrain:Dictionary) -> void:
+	var widgets=preload("res://scripts/ui/menu_widgets.gd")
+	var style=widgets.style("112b36","456c7b");style.set_content_margin_all(6);row.add_theme_stylebox_override("panel",style)
+	var info=row.get_node("Row/Info");info.add_theme_constant_override("separation",3)
+	var title=info.get_node("Title");var cost=info.get_node("Cost")
+	var heading:=HBoxContainer.new();info.add_child(heading);info.move_child(heading,0)
+	var badge=preload("res://scripts/ui/role_badge.gd").new();badge.role=role;badge.custom_minimum_size=Vector2(19,19);heading.add_child(badge)
+	title.reparent(heading);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.font_size=13
+	cost.reparent(heading);cost.add_theme_font_size_override("font_size",10);cost.add_theme_color_override("font_color",Color("ffe09a"));cost.add_theme_stylebox_override("normal",widgets.style("10232c","8ca0a0"))
+	var equipment=info.get_node("Equipment");equipment.font_size=11
+	var footer:=HBoxContainer.new();info.add_child(footer)
+	var badges=preload("res://scripts/ui/tag_strip.gd").new();badges.terrain=true;badges.custom_minimum_size=Vector2(54,18)
+	badges.labels=[]
+	if float(terrain.get("ground",0))>=90:badges.labels.append("地面")
+	if float(terrain.get("space",0))>=90:badges.labels.append("宇宙")
+	footer.add_child(badges);equipment.reparent(footer);equipment.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.get_node("Row/Icon").custom_minimum_size=Vector2(58,58)

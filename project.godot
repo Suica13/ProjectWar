@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ProjectWar"
-config/version="0.1.3"
+config/version="0.1.5"
 run/main_scene="res://scenes/main_menu/menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
@@ -51,6 +51,7 @@ textures/vram_compression/import_etc2_astc=true
 pointing/emulate_mouse_from_touch=true
 
 [autoload]
+Gamepad="*res://scripts/core/gamepad_input.gd"
 MapCache="*res://scripts/ui/map_cache.gd"
 
 Catalog="*res://scripts/core/catalog.gd"

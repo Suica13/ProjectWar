@@ -46,6 +46,8 @@ var physics_usec := 0
 var peak_physics_usec := 0
 var ai_updates := 0
 var paths_computed := 0
+var match_stats: Dictionary = {}
+var damage_contributors: Dictionary = {}
 var kills := 0
 var textures: Dictionary = {}
 var projectile_system
@@ -70,6 +72,7 @@ func _ready() -> void:
 	add_child(city)
 	city.headquarters_hit.connect(func(team, damage, _attacker):
 		gauge[team] = maxf(0, float(gauge[team]) - float(damage)); score_changed.emit()
+		if is_instance_valid(_attacker): stats_for(_attacker).points += roundi(damage)
 		combat_event.emit(_attacker, "baseScore", {"score": damage})
 		if gauge[team] <= 0: finish_match())
 	city.building_destroyed.connect(func(point): asset_effect("Explosion_Ground_1", point))
@@ -232,6 +235,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 		else: actor.arsenal.reload_weapon(actor.slot)
 
 func _process(delta:float) -> void:
+	if ended: return
 	if network!=null and not is_authority:network.present(minf(delta,0.1))
 
 func _physics_process(delta: float) -> void:
@@ -325,6 +329,14 @@ func _destroyed(actor, _attacker) -> void:
 	if ai_formations.has(actor.actor_id):
 		var formation: Dictionary = ai_formations[actor.actor_id]
 		formation.ready[int(formation.active)] = elapsed + Session.loadout_cost(actor.config) / 5.0
+	var victim_stats := stats_for(actor)
+	victim_stats.deaths += 1
+	if is_instance_valid(_attacker) and _attacker.team != actor.team:
+		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += Session.loadout_cost(actor.config)
+	for id in damage_contributors.get(actor.actor_id, {}):
+		if id < 0 or id >= actors.size() or actors[id] == _attacker or elapsed - float(damage_contributors[actor.actor_id][id]) > 10: continue
+		var assist_stats := stats_for(actors[id]); assist_stats.assists += 1; assist_stats.points += roundi(Session.loadout_cost(actor.config) * 0.25)
+	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
 	gauge[actor.team] = maxi(0, gauge[actor.team] - Session.loadout_cost(actor.config))
 	kills += 1
@@ -341,7 +353,7 @@ func finish_match() -> void:
 	ended = true
 	var result := {"score": score.duplicate(), "elapsed": elapsed,
 		"gauge": gauge.duplicate(), "winner": -1 if gauge[0] == gauge[1] else (0 if gauge[0] > gauge[1] else 1),
-		"participants": actors.size()}
+		"participants": actors.size(), "initial_gauge": 2000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": actors.map(func(a): return stats_for(a).duplicate(true))}
 	Session.last_result = result
 	Session.room.ready = false
 	match_finished.emit(result)
@@ -356,7 +368,7 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
 	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position)
-	if not Session.settings.particles or effects.size() >= 256: return
+	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
 	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration})
@@ -369,7 +381,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		environment_fx.splash(actor.position)
 		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position)
 	if event == "landing" and (actor.over_water or actor.in_space): return
-	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event)
+	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event,float(details.get("height",4.0)))
 	if event == "explode" and is_authority: asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
 	if event in ["ability", "systemStart"]:
 		GameAudio.play_at(details.get("sound"), actor.position, player.position)
@@ -386,7 +398,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"
 	var sound = actor.model.audio.get(key, Catalog.audio.get(key))
 	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus)
-	var effects_by_event := {"boostStart": "Boost_Start",  "stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
+	var effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
 	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing)
 	if event == "meleeSwing":
 		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})
@@ -458,3 +470,11 @@ func deployment_counts(local_base: int) -> Dictionary:
 		var id := str(bases[index].id)
 		counts[id] = int(counts.get(id,0)) + 1
 	return counts
+
+func stats_for(actor) -> Dictionary:
+	if not match_stats.has(actor.actor_id):match_stats[actor.actor_id] = {"id":actor.actor_id,"name":actor.pilot_label(),"team":actor.team,"kills":0,"deaths":0,"assists":0,"points":0}
+	return match_stats[actor.actor_id]
+func record_damage(victim, attacker) -> void:
+	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==victim.team:return
+	if not damage_contributors.has(victim.actor_id):damage_contributors[victim.actor_id]={}
+	damage_contributors[victim.actor_id][attacker.actor_id]=elapsed

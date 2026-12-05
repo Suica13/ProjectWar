@@ -89,6 +89,13 @@ func formation(parent: Control) -> void:
 	for index in range(4):
 		var column = panel.get_node("Body/Cards/Slot%d/Column" % index)
 		var slot_panel = column.get_parent()
+		var widgets = preload("res://scripts/ui/menu_widgets.gd")
+		var style = widgets.style("142b36", "527687"); style.set_content_margin_all(8)
+		slot_panel.add_theme_stylebox_override("panel", style)
+		column.add_theme_constant_override("separation", 7)
+		column.get_node("Heading/Remove").add_theme_stylebox_override("normal", widgets.style("512d37", "b8626b"))
+		column.get_node("Stats/Cost").add_theme_color_override("font_color", Color("ffe09a"))
+		column.get_node("Stats/Cost").add_theme_stylebox_override("normal", widgets.style("10232c", "819ba7"))
 		slot_panel.set_script(preload("res://scripts/ui/formation_drop.gd"))
 		slot_panel.unit_dropped.connect(func(id):
 			Session.formation[index] = Session.default_config(id).duplicate(true); custom_slot = index; _save(); _refresh_formation(panel))
@@ -113,18 +120,18 @@ func _refresh_formation(panel: Control) -> void:
 		var data: Dictionary = Session.model(config)
 		var cost: int = Session.loadout_cost(config)
 		if config.enabled: total += cost
-		column.get_node("Heading/Name").text = ("▶ " if custom_slot == index else "") + (data.unit.name if config.enabled else "未配属")
+		column.get_node("Heading/Name").text = (data.unit.name if config.enabled else "未配属")
 		column.get_node("Preview").configure(config)
 		column.get_node("Preview").modulate.a = 1.0
-		column.get_node("Cost").text = "⬡ %d COST   ◷ %d 秒" % [cost, cost / 5]
+		column.get_node("Stats/Cost").text = "⬡ %d  ◷ %d秒" % [cost, cost / 5]
 		var names: Array = []
 		for raw in data.main_slots: names.append(str(data.weapons[int(raw)].name))
-		column.get_node("Equipment").text = " / ".join(names)
+		column.get_node("Stats/Equipment").text = " / ".join(names)
 		column.get_node("Actions/Customize").disabled = not config.enabled
-		if not config.enabled: column.get_node("Cost").text = ""; column.get_node("Equipment").text = "请选择单位配属到此槽位"
+		if not config.enabled: column.get_node("Stats/Cost").text = ""; column.get_node("Stats/Equipment").text = "请选择单位配属到此槽位"
 		column.get_node("Heading/Role").role = data.unit.get("combatRole", "general")
 		column.get_node("Heading/Role").tooltip_text = {"general":"泛用", "raid":"突击", "support":"支援"}.get(data.unit.get("combatRole", "general"), "一般")
-	panel.get_node("Header/Summary").text = "编组总费用  %d    |    当前整备槽 %d" % [total, custom_slot + 1]
+	panel.get_node("Header/Summary").text = "编组总费用  %d" % total
 
 func customize(parent: Control) -> void:
 	var panel = load("res://scenes/main_menu/pages/base/customization.tscn").instantiate()

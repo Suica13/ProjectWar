@@ -33,7 +33,7 @@ func run() -> void:
 	check(screen.deploying, "same loadout remains on cooldown")
 	screen.selected_formation = 2; screen._deploy()
 	check(not screen.deploying and world.player.model.unit.id == "RGM_79_G", "another ready formation slot can sortie")
-	world.finish_match(); check(screen.message_panel.visible and not screen.deployment.visible, "results replace deployment UI")
+	world.finish_match(); check(screen.hud.has_node("BattleResult") and not screen.deployment.visible, "results replace deployment UI")
 	screen._return_to_room(); await process_frame
 	check(menu.current_page == "room" and menu.outer.visible, "results return to room")
 	menu.queue_free(); await process_frame; await process_frame

@@ -32,7 +32,6 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 		color.a *= 1 - blend
 	draw_texture_rect_region(tex, Rect2(-dimensions / 2, dimensions), Rect2(Vector2(frame * cell.x, 0), cell), color)
 func _draw() -> void:
-	if not Session.settings.particles: return
 	for actor in world.actors:
 		if not actor.presentation_active or actor.hp <= 0 or actor.silhouette or actor.abilities.active.get("type", "") != "overdrive": continue
 		var id := "System_Red_Bot" if ground_pass else "System_Red_Top"

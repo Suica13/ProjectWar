@@ -7,6 +7,7 @@ var lock_seconds := PackedFloat32Array()
 var lock_candidates: Array[WarCombatActor] = []
 var active_weapons: Array[Dictionary] = []
 var supply_elapsed := 0.0
+var supply_remainders: Dictionary = {}
 var empty_notified: Array = []
 var lock_targets: Array = []
 var lock_progress: Array = []
@@ -32,12 +33,14 @@ var melee_payload: Dictionary = {}
 var serial := 0
 var special_stage: Dictionary = {}
 var counter_stance := false
+var artillery_slot := -1
+var artillery_age := 0.0
 var channel_remaining := 0.0
 var channel_target := Vector2.ZERO
 
 func reset() -> void:
 	var count: int = actor.model.weapons.size()
-	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; heat_specs = []; reserves = []; empty_notified = []; supply_elapsed = 0.0
+	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; heat_specs = []; reserves = []; empty_notified = []; supply_elapsed = 0.0; supply_remainders.clear()
 	capacities.resize(count); lock_seconds.resize(count)
 	active_weapons.assign(actor.model.weapons)
 	simulated_slots.clear()
@@ -50,7 +53,7 @@ func reset() -> void:
 		actor.ammo.append(capacity(index)); reserves.append(reserve_capacity(index)); empty_notified.append(false)
 		weapon(index)["locksActions"] = bool(weapon(index).get("locksActions", weapon(index).has("mortar")))
 		heat_specs.append(weapon(index).get("heat"))
-	switch_remaining = 0; channel_remaining = 0
+	switch_remaining = 0; channel_remaining = 0; artillery_slot = -1; artillery_age = 0
 	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
 	secondary_charge = 0; secondary_charge_slot = -1
 	jobs.clear(); special_stage = {}; counter_stance = false; combo = -1; charge = 0; charge_slot = -1; primary_held = false; secondary_held = false
@@ -61,6 +64,8 @@ func capacity(index: int) -> int:
 	return capacities[clampi(index, 0, capacities.size() - 1)] if not capacities.is_empty() else magazine_capacity(weapon(index))
 static func magazine_capacity(w: Dictionary) -> int:
 	if w.get("type", "") == "melee" or w.get("id", "") == "none": return 0
+	var beam_magazines := {"beam_gun_single":30,"beam_spray":30,"beam_spray_gun":30,"beam_shotgun":15,"beam_rifle_single":20}
+	if beam_magazines.has(w.get("template", "")): return beam_magazines[w.template]
 	return maxi(1, int(w.get("ammoCapacity", w.get("tuning", {}).get("magazine", 0))) if int(w.get("tuning", {}).get("magazine", 0)) > 0 or w.has("ammoCapacity") else maxi(10, int(w.get("mortar", w.get("volley", w.get("burst", {}))).get("count", 1))))
 func melee_active() -> bool:
 	return combo >= 0
@@ -79,6 +84,8 @@ func switch_to(index: int) -> void:
 	if weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
 	counter_stance = false
 	actor.slot = index
+	actor.visual.attack_clip = ""; actor.visual.attack_time = 0; actor.visual.attack_rate = 1
+	actor.visual.pose_valid = false
 	activate_slot(index)
 	switch_remaining = float(weapon(index).get("tuning", {}).get("switchTime", 0.2))
 	weapon_ready[index] = maxf(weapon_ready[index], switch_remaining)
@@ -101,6 +108,10 @@ func step(delta: float) -> void:
 		primary_held = actor.order_fire; secondary_held = actor.order_secondary
 		return
 	switch_remaining = maxf(0, switch_remaining - delta)
+	if artillery_slot >= 0:
+		artillery_age += delta
+		if artillery_age >= float(weapon(artillery_slot).mortar.channel) or actor.hp <= 0 or actor.stun_remaining > 0:
+			artillery_slot = -1; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 	channel_remaining = maxf(0, channel_remaining - delta)
 	if lock_seconds[actor.slot] > 0: _update_lock(actor.slot, delta)
 	if actor.secondary_slot >= 0 and lock_seconds[actor.secondary_slot] > 0: _update_lock(actor.secondary_slot, delta)
@@ -167,6 +178,9 @@ func trigger(index: int, charged: bool = false) -> bool:
 	var shot := w.duplicate(true)
 	shot["guidance_target"] = guided_target(index)
 	if w.has("mortar"):
+		artillery_slot = index; artillery_age = 0
+		actor.facing = actor.position.direction_to(actor.order_target).angle()
+		actor.order_aim = Vector2.from_angle(actor.facing)
 		channel_remaining = float(w.mortar.get("channel", 3)) if w.get("locksActions", false) else 0.0; channel_target = actor.order_target
 		shot["runtime_ground_target"] = channel_target
 	if charged:
@@ -344,7 +358,10 @@ func resupply(delta: float) -> void:
 	if rounds <= 0: return
 	supply_elapsed = maxf(0, supply_elapsed - rounds * 5.0)
 	for index in range(reserves.size()):
-		reserves[index] = mini(reserve_capacity(index), int(reserves[index]) + capacity(index) * rounds)
+		var amount: float = float(supply_remainders.get(index,0.0)) + reserve_capacity(index) * rounds / 5.0
+		var whole := floori(amount + 0.000001)
+		reserves[index] = mini(reserve_capacity(index), int(reserves[index]) + whole)
+		supply_remainders[index] = 0.0 if reserves[index] == reserve_capacity(index) else amount - whole
 
 func activate_slot(index: int) -> void:
 	if not simulated_slots.has(index): simulated_slots.append(index)

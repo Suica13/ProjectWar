@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Godot = 'F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe',
     [switch]$Stress
 )
@@ -9,11 +9,12 @@ try {
     New-Item -ItemType Directory -Force artifacts/verification | Out-Null
     node tools/verify-assets.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Asset validation failed' }
-    $cases = @('release_013', 'supply_hud_revision', 'server_console', 'network_authority_rules', 'network_battle_state', 'lobby_revision', 'menu_smoke', 'menu_revision', 'room_revision', 'combat_revision', 'battle_feedback_revision', 'cannon_ai_fx_revision', 'unit_presentation_revision', 'death_flow_revision', 'environment_revision', 'system_revision', 'combat_smoke', 'port_flow', 'special_combat', 'artillery_smoke', 'integration_contracts', 'abilities_smoke', 'catalog_smoke', 'weapon_smoke')
+    $cases = @('gamepad_revision', 'release_015', 'release_014', 'release_013', 'supply_hud_revision', 'server_console', 'network_authority_rules', 'network_battle_state', 'lobby_revision', 'menu_smoke', 'menu_revision', 'room_revision', 'combat_revision', 'battle_feedback_revision', 'cannon_ai_fx_revision', 'unit_presentation_revision', 'death_flow_revision', 'environment_revision', 'system_revision', 'combat_smoke', 'port_flow', 'special_combat', 'artillery_smoke', 'integration_contracts', 'abilities_smoke', 'catalog_smoke', 'weapon_smoke')
     if ($Stress) { $cases += 'stress_100' }
     foreach ($case in $cases) {
         $log = "artifacts/verification/$case.log"
-        & $Godot --headless --path . --script "tests/$case.gd" --fixed-fps 60 --quit-after 10000 --log-file $log -- --mute-audio
+        $timingArgs = if ($case -eq 'lobby_revision') { @() } else { @('--fixed-fps', '60') }
+        & $Godot --headless --path . --script "tests/$case.gd" @timingArgs --quit-after 10000 --log-file $log -- --mute-audio
         if ($LASTEXITCODE -ne 0) { throw "Failed: $case" }
         if (Select-String -Path $log -Pattern 'SCRIPT ERROR:|ERROR:|FAIL:|STRESS FAIL|COST MISMATCH' -Quiet) { throw "Runtime errors: $case" }
     }

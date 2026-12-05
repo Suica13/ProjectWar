@@ -7,7 +7,7 @@ func run():
  var screen=load("res://scenes/battle/battle_screen.tscn").instantiate();root.add_child(screen);screen.set_process(false);screen.set_physics_process(false)
  var w=screen.world;w.set_physics_process(false);w.suspended=false;w.city.hide();w.combat_fx.hide();w.environment_fx.hide()
  var a=w.player;a.position=Vector2(300,300);a.presentation_active=true;a.submerged=false;a.over_water=false;a.in_space=false;a.hp=a.attributes.hp;a.hide();w.camera.position=a.position
- var fx=w.propulsion_fx;fx.set_process(false);fx.jet_drawer.hide();fx.burst(a,"landing");fx.effect_clock=0.18;fx.particle_material.set_shader_parameter("simulation_time",fx.effect_clock);fx.queue_redraw()
+ var fx=w.propulsion_fx;fx.set_process(false);fx.jet_drawer.hide();fx.burst(a,"landing",89.0);fx.effect_clock=0.18;fx.particle_material.set_shader_parameter("simulation_time",fx.effect_clock);fx.queue_redraw()
  for i in range(6):screen.message_panel.hide();await process_frame
  await RenderingServer.frame_post_draw
  var image=screen.get_node("WorldView/WorldViewport").get_texture().get_image()

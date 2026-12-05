@@ -11,9 +11,13 @@ foreach ($folder in @('scripts','resources','data','assets','shaders','scenes'))
  Copy-Item "$repo/$folder" $stage -Recurse -Force
 }
 # The client native motor is optional; the worker uses the same GDScript fallback.
+$ErrorActionPreference='Continue'
 & $Godot --headless --path $stage --editor --import
+$ErrorActionPreference='Stop'
 if ($LASTEXITCODE -ne 0) { throw 'Server import failed' }
+$ErrorActionPreference='Continue'
 & $Godot --headless --path $stage --export-release 'Windows Server' "$out/ProjectWarServer.exe"
+$ErrorActionPreference='Stop'
 if ($LASTEXITCODE -ne 0) { throw 'Server export failed' }
 if (-not (Test-Path "$out/ProjectWarServer.console.exe")) { throw "Missing console launcher" }
 Copy-Item "$repo/server/windows/server.cfg","$repo/server/windows/StartServer.cmd","$repo/server/windows/README.txt" $out

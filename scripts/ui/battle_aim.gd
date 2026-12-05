@@ -23,7 +23,7 @@ static func corners(canvas, center: Vector2, radius: float, color: Color):
    canvas.draw_line(p,p-Vector2(x*12,0),color,2,true); canvas.draw_line(p,p-Vector2(0,y*12),color,2,true)
 static func draw(screen):
  var actor = screen.world.player; var hud = screen.hud; var w: Dictionary = actor.weapon_data()
- var cursor: Vector2 = screen.get_viewport().get_mouse_position() if not screen.touch_mode else screen.size / 2
+ var cursor: Vector2 = screen.aim_screen_position()
  var target = screen.lock_target
  if is_instance_valid(target):
   var center: Vector2 = screen.world.get_global_transform_with_canvas() * target.position * screen.view_shrink

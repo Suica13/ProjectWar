@@ -44,17 +44,24 @@ func mounts(actor: WarCombatActor) -> Array:
  var result: Array = vehicle.get("exhausts", defaults.get(actor.model.unit.id,[{"x":-5,"y":-7,"size":1},{"x":5,"y":-7,"size":1}]))
  cached_mounts[actor.model.unit.id] = result
  return result
-func burst(actor,event):
+static func landing_intensity(height: float) -> float:
+ return clampf(sqrt(maxf(height,0.0)/89.0),0.0,1.0)
+static func landing_count(height: float) -> int:
+ return 8 + 4 * roundi(4.0 * landing_intensity(height))
+func burst(actor,event,height: float = 4.0):
  if actor.over_water or actor.in_space: return
  if not actor.presentation_active or not Session.settings.particles or actor.motor.tank: return
  if bursts.size() >= 64: bursts.pop_front()
- bursts.append({"point":actor.position,"age":0.0,"ignition":event=="boostStart","angle":actor.facing})
+ var ignition: bool = event == "boostStart"
+ var intensity := landing_intensity(height)
+ var count := 36 if ignition else landing_count(height)
+ bursts.append({"point":actor.position,"age":0.0,"ignition":ignition,"angle":actor.facing,"height":height,"count":count})
  var base := LIMIT+burst_cursor*48
  burst_cursor = (burst_cursor+1)%64
  for i in range(48):
   batch.set_instance_transform_2d(base+i,Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position))
-  batch.set_instance_custom_data(base+i,Color(effect_clock,-1 if event=="boostStart" else -2,i,0))
-  batch.set_instance_color(base+i,Color.WHITE)
+  batch.set_instance_custom_data(base+i,Color(effect_clock,-1 if ignition else -2,i,intensity))
+  batch.set_instance_color(base+i,Color.WHITE if i < count else Color(0,0,0,0))
  batch.visible_instance_count = INSTANCE_LIMIT
 func step(delta):
  effect_clock += delta
@@ -62,7 +69,7 @@ func step(delta):
   if particles_enabled:
    for i in range(INSTANCE_LIMIT): batch.set_instance_color(i,Color(0,0,0,0))
   particles_enabled = false
-  trails.clear(); bursts.clear(); last.clear(); batch.visible_instance_count=0; jet_batch.visible_instance_count=0; return
+  trails.clear(); bursts.clear(); last.clear(); batch.visible_instance_count=0; return
  particles_enabled = true
  for i in range(bursts.size()-1,-1,-1):
   bursts[i].age += delta
@@ -108,8 +115,7 @@ func submit_trail(p: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
  particle_material.set_shader_parameter("simulation_time",effect_clock)
- if not Session.settings.particles:
-  jet_batch.visible_instance_count = 0; batch.visible_instance_count = 0; return
+ if not Session.settings.particles: batch.visible_instance_count = 0
  if not trails.is_empty() or not bursts.is_empty(): batch.visible_instance_count = INSTANCE_LIMIT
  queue_redraw()
  var count := 0

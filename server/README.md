@@ -67,3 +67,9 @@ powershell -ExecutionPolicy Bypass -File tools/build_windows_server.ps1
 所有测试使用 `--mute-audio`。50v50 本机测试使用两名真人客户端与 98 台 AI，不代表 100 条真实玩家连接的公网负载或 144 FPS 保证。
 
 实现参考：[Godot 专用服务端导出](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html)、[PackedByteArray 压缩与有限解压](https://docs.godotengine.org/en/stable/classes/class_packedbytearray.html)。
+
+## 短时断线重连（0.1.5）
+
+网络意外中断时，客户端自动重试最多 45 秒，服务器保留原玩家身份与席位 60 秒；重连通过随机会话令牌校验，恢复房间、准备状态和原战斗，不重新部署或生成重复玩家。房主权威端断线时本地模拟暂停，恢复后继续；普通客户端重连后接收最新权威快照。管理员主动停止服务器会通知客户端退出，不触发重试。
+
+目前恢复限于同一客户端进程、同一仍在运行的服务器会话；客户端退出、服务器重启、权威模拟进程终止或超过保留期会结束恢复，尚不提供跨进程持久化战斗存档。

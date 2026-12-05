@@ -16,6 +16,7 @@ var active_formation := "default"
 var room: Dictionary = {}
 var last_result: Dictionary = {}
 var save_error := ""
+var pilot_avatar := "res://assets/pilots/Pilot_EFSF_0079_Common_1.png"
 var pilot_name := "驾驶员"
 var settings := {"master": 1.0, "music": 0.25, "sfx": 1.0, "footsteps": 1.0, "propulsion": 1.0,
 	"graphicsQuality": "auto", "shadows": true, "particles": true, "rotationLock": false,
@@ -53,6 +54,7 @@ func load_profile() -> void:
 	if not FileAccess.file_exists(save_path): return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not parsed is Dictionary or not parsed.get("formation") is Array: return
+	pilot_avatar = str(parsed.get("pilot_avatar", pilot_avatar))
 	pilot_name = str(parsed.get("pilot_name", "驾驶员")).left(24)
 	for index in range(mini(4, parsed.formation.size())):
 		var item = parsed.formation[index]
@@ -102,7 +104,7 @@ func save_profile() -> bool:
 	if file == null:
 		save_error = "保存失败：" + error_string(FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify({"version": 2, "pilot_name": pilot_name, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
+	file.store_string(JSON.stringify({"version": 2, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
 	save_error = "" if file.get_error() == OK else "保存失败，请检查存储空间"
 	return save_error.is_empty()
 

@@ -63,6 +63,14 @@ func run():
  await physics_frame
  guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
  check(guest.actors[2].hp==target.hp and guest.actors[2].entry_remaining>0,"redeployment and drop state replicate")
+ host.actors[0].configure(session.default_config("RX_75R"))
+ var artillery:int=host.actors[0].model.weapons.find_custom(func(w):return w.has("mortar"))
+ host.actors[0].arsenal.artillery_slot=artillery;host.actors[0].arsenal.artillery_age=2.4
+ await physics_frame
+ guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
+ check(guest.actors[0].arsenal.artillery_slot==artillery and is_equal_approx(guest.actors[0].arsenal.artillery_age,2.4),"mortar slot and animation schedule replicate in additive metadata")
+ guest.actors[0].visual.update_pose(0)
+ check(guest.actors[0].visual.sprites.Mortar_Body.visible,"replica renders deployed mortar body")
  host.gauge=[0,1000];host.finish_match()
  await physics_frame
  guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))

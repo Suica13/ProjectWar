@@ -42,6 +42,7 @@ func _ready():
  authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
  world.is_authority=authority;world.suspended=true
  LobbyClient.battle_packet.connect(receive)
+ LobbyClient.changed.connect(_connection_changed)
  for actor in world.actors:
   if actor.owner_peer>0:
    slot_ready[actor.owner_peer]=[0.0,0.0,0.0,0.0]
@@ -122,6 +123,7 @@ func record_event(actor,event:String,details:Dictionary):
  var detail=details.duplicate();detail.erase("weapon")
  events.append(["event",actor.actor_id,event,Codec.clean(detail)])
 func _physics_process(delta:float):
+ if LobbyClient.state=="reconnecting":return
  if LobbyClient.battle.is_empty():return
  input_clock+=delta
  if input_clock>=0.05:
@@ -151,7 +153,7 @@ func _physics_process(delta:float):
    actor.Entry.present(actor,intro_age,90,delta)
   if not entry_landed and intro_age>=world.player.Entry.DROP:
    entry_landed=true
-   for actor in world.actors:actor.feedback.emit(actor,"landing",{})
+   for actor in world.actors:actor.feedback.emit(actor,"landing",{"height":89.0})
   if intro_age>=world.player.Entry.INTRO:
    for actor in world.actors:actor.Entry.reset(actor);actor.entry_remaining=0;actor.invulnerable=0
    phase="playing";world.suspended=false
@@ -184,6 +186,9 @@ func make_snapshot() -> Dictionary:
  var actors:Array=[]
  for a in world.actors:
   actors.append([a.actor_id,a.position,a.config,values(a,ACTOR_FIELDS),values(a.arsenal,ARSENAL_FIELDS),values(a.visual,VISUAL_FIELDS),values(a.abilities,ABILITY_FIELDS),a.abilities.active.get("id",""),a.health.knocked_down,a.motor.boost_age])
+ var artillery:Dictionary={}
+ for a in world.actors:
+  if a.arsenal.artillery_slot>=0:artillery[a.actor_id]=[a.arsenal.artillery_slot,a.arsenal.artillery_age]
  var shots:Array=[]
  var render_weapons:Dictionary={}
  for p in world.projectiles:
@@ -201,7 +206,7 @@ func make_snapshot() -> Dictionary:
  var dead_buildings:Array=[]
  for key in world.city.buildings:
   if world.city.buildings[key].hp<=0:dead_buildings.append(key)
- return {"selections":selections,"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":Engine.get_physics_frames(),"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score,"gauge":world.gauge,"points":world.control_points,"actors":actors,"shots":shots,"events":events,"buildings":dead_buildings,"ready":slot_ready,"active":active_slots,"result":Session.last_result if world.ended else {}}
+ return {"artillery":artillery,"selections":selections,"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":Engine.get_physics_frames(),"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score,"gauge":world.gauge,"points":world.control_points,"actors":actors,"shots":shots,"events":events,"buildings":dead_buildings,"ready":slot_ready,"active":active_slots,"result":Session.last_result if world.ended else {}}
 func apply_snapshot(data:Dictionary):
  if not data.get("actors") is Array or data.actors.size()!=world.actors.size() or not data.get("seq") is int:return
  if int(data.seq)<=received_sequence:return
@@ -223,6 +228,11 @@ func apply_snapshot(data:Dictionary):
   var was_dead:bool=a.hp<=0
   if a.config!=row[2]:a.configure(row[2])
   assign_values(a,ACTOR_FIELDS,row[3]);assign_values(a.arsenal,ARSENAL_FIELDS,row[4]);assign_values(a.visual,VISUAL_FIELDS,row[5]);assign_values(a.abilities,ABILITY_FIELDS,row[6])
+  a.arsenal.artillery_slot=-1;a.arsenal.artillery_age=0
+  var mortar=data.get("artillery",{}).get(id,[])
+  if mortar is Array and mortar.size()==2 and (mortar[0] is int) and (mortar[1] is float or mortar[1] is int):
+   if mortar[0]>=0 and mortar[0]<a.model.weapons.size() and a.weapon_data(mortar[0]).has("mortar") and is_finite(float(mortar[1])):
+    a.arsenal.artillery_slot=mortar[0];a.arsenal.artillery_age=maxf(0,float(mortar[1]))
   a.arsenal.lock_targets=a.arsenal.lock_targets.map(func(id):return world.actors[int(id)] if int(id)>=0 and int(id)<world.actors.size() else null)
   if not a.clash.is_empty():
    var record:Dictionary=a.clash.record
@@ -265,6 +275,7 @@ func apply_snapshot(data:Dictionary):
   world.ended=true;Session.last_result=data.result;world.match_finished.emit(data.result)
  world.score_changed.emit()
 func present(delta:float):
+ if LobbyClient.state=="reconnecting" or target_age>0.5:return
  target_age+=delta
  if phase=="deployment":intro_age=minf(world.player.Entry.INTRO,intro_age+delta)
  var blend=clampf(target_age/0.1,0,1)
@@ -272,8 +283,9 @@ func present(delta:float):
  for a in world.actors:
   if targets.has(a.actor_id):a.position=targets[a.actor_id].from.lerp(targets[a.actor_id].to,blend)
   a.presentation_active=world.render_rect.grow(150).has_point(a.position);a.visible=a.presentation_active
-  a.visual.rotation=a.facing
+  a.visual.rotation=a.facing+a.abilities.evasion_rotation(target_age)
   a.visual.weapon_slot=a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding;a.visual.moving=a.velocity.length_squared()>4
+  if a.arsenal.artillery_slot >= 0:a.arsenal.artillery_age += delta
   a.visual.advance_animation(delta)
   a.visual.position=Vector2(0,-a.elevation)
   a.visual.scale=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
@@ -303,3 +315,11 @@ func present(delta:float):
  for i in range(world.effects.size()-1,-1,-1):
   world.effects[i].life-=delta
   if world.effects[i].life<=0:world.effects.remove_at(i)
+
+func _connection_changed() -> void:
+ if LobbyClient.state=="reconnecting":
+  world.suspended=true;pending.clear()
+  for actor in world.actors:
+   if actor.owner_peer>0:world._apply_command(actor,{})
+ elif LobbyClient.state=="connected" and authority:
+  world.suspended=phase!="playing"

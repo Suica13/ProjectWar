@@ -5,6 +5,7 @@ var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
 var clients:Dictionary={}
 var rooms:Dictionary={}
+const RECONNECT_GRACE_MS := 60000
 var next_peer:=1
 var next_room:=1
 var server_name:="ProjectWar 主要服务器"
@@ -25,20 +26,24 @@ func _process(_delta:float) -> void:
  for id in clients.keys():
   if not clients.has(id):continue
   var c:Dictionary=clients[id];var wire=c.wire
+  if c.get("detached",false):
+   if Time.get_ticks_msec()-int(c.seen)>RECONNECT_GRACE_MS:drop(id)
+   continue
   for packet in wire.poll():
    if not clients.has(id):break
    if Time.get_ticks_msec()-int(c.window)>1000:c.window=Time.get_ticks_msec();c.requests=0
    c.requests+=1
    if c.requests>40:wire.failed=true;break
    c.seen=Time.get_ticks_msec();handle(id,packet)
-  if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()-int(c.seen)>30000 or (str(c.name).is_empty() and Time.get_ticks_msec()-int(c.joined)>5000):drop(id)
+  if not clients.has(id):continue
+  if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()-int(c.seen)>30000 or (str(c.name).is_empty() and Time.get_ticks_msec()-int(c.joined)>5000):detach(id)
 func send(id:int,message:Dictionary) -> void:
- if clients.has(id):clients[id].wire.send(message)
+ if clients.has(id) and not clients[id].get("detached",false):clients[id].wire.send(message)
 func fail(id:int,text:String) -> void:send(id,{"type":"error","message":text})
 func player_count() -> int:
  var count:=0
  for c in clients.values():
-  if not str(c.name).is_empty() and not c.get("worker",false):count+=1
+  if not str(c.name).is_empty() and not c.get("worker",false) and not c.get("detached",false):count+=1
  return count
 func clean_name(value,limit:int) -> String:
  if not value is String:return ""
@@ -50,12 +55,16 @@ func handle(id:int,p:Dictionary) -> void:
  if kind=="hello":
   if not str(c.name).is_empty():fail(id,"已经连接");return
   if p.get("protocol")!=PROTOCOL:fail(id,"协议版本不兼容");return
+  if p.get("resume", "") != "":
+   resume_session(id,p);return
   var name:=clean_name(p.get("name"),24)
   if name.is_empty():fail(id,"玩家名称不能为空");return
-  c.name=name;send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL});broadcast_list();return
+  c.name=name;c.token=Crypto.new().generate_random_bytes(32).hex_encode()
+  send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL,"token":c.token});broadcast_list();return
  if str(c.name).is_empty():fail(id,"请先连接服务器");return
  if battles.handle(id,p):return
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
+ if kind=="bye":drop(id);return
  match kind:
   "ping":send(id,{"type":"pong","stamp":p.get("stamp",0),"players":player_count()})
   "list":send_list(id)
@@ -124,8 +133,13 @@ func handle(id:int,p:Dictionary) -> void:
    var changed:=false
    if p.settings.has("map"):
     var capacity=preload("res://scripts/core/map_rules.gd").team_capacity(p.settings.map)*2
+    var humans=r.members.filter(func(m):return not m.get("bot",false))
+    if humans.size()>capacity:fail(id,"目标地图只支持%d人" % capacity);return
+    # Keep human seats, remove excess AI, then balance humans only if a team exceeds its new limit.
     for team in [0,1]:
-     if r.members.filter(func(m):return not m.get("bot",false) and int(m.team)==team).size()>capacity/2:fail(id,"新地图席位不足，请先调整队伍");return
+     var team_humans=humans.filter(func(m):return int(m.team)==team)
+     while team_humans.size()>capacity/2:
+      var member=team_humans.pop_back();member.team=1-team
     for team in [0,1]:
      var excess=r.members.filter(func(m):return int(m.team)==team).size()-capacity/2
      for index in range(r.members.size()-1,-1,-1):
@@ -178,6 +192,37 @@ func drop(id:int) -> void:
  else:leave_room(id)
  clients[id].wire.close();clients.erase(id);broadcast_list()
 func _exit_tree() -> void:
+ shutdown()
+func shutdown() -> void:
  battles.shutdown()
- for c in clients.values():c.wire.close()
+ for c in clients.values():
+  if not c.get("detached",false):c.wire.send({"type":"server_shutdown","reason":"服务器已关闭"});c.wire.poll()
+  c.wire.close()
  listener.stop()
+
+func detach(id:int) -> void:
+ if not clients.has(id):return
+ var c:Dictionary=clients[id]
+ if str(c.name).is_empty() or c.get("worker",false) or not c.has("token"):drop(id);return
+ c.wire.close();c.detached=true;c.seen=Time.get_ticks_msec()
+ broadcast_list()
+
+func resume_session(new_id:int,p:Dictionary) -> void:
+ var token=p.get("resume")
+ if not token is String or token.length()!=64:fail(new_id,"重连凭证无效");return
+ for old_id in clients.keys():
+  if old_id==new_id:continue
+  var old:Dictionary=clients[old_id]
+  if old.get("token","")!=token:continue
+  # Token possession restores the same peer identity; never duplicate a player or restart a battle.
+  old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
+  clients.erase(new_id)
+  send(old_id,{"type":"welcome","peer_id":old_id,"name":server_name,"protocol":PROTOCOL,"token":token,"resumed":true})
+  var rid=int(old.room)
+  if rooms.has(rid):
+   publish_room(rid)
+   if rooms[rid].has("battle"):send(old_id,{"type":"battle_resume","battle":rooms[rid].battle})
+   else:send(old_id,{"type":"battle_closed","reason":""})
+  else:send(old_id,{"type":"left"})
+  broadcast_list();return
+ fail(new_id,"重连会话已过期，请重新连接服务器")

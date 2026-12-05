@@ -35,8 +35,6 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 	return result
 func step(delta: float) -> void:
 	clock += delta
-	if not Session.settings.particles:
-		records.clear(); queue_redraw(); return
 	for actor in world.actors:
 		if not actor.presentation_active or actor.hp <= 0 or not actor.arsenal.melee_active(): continue
 		var weapon: Dictionary = actor.weapon_data(actor.arsenal.combo_slot)
@@ -64,7 +62,6 @@ func step(delta: float) -> void:
 		while not samples.is_empty() and clock - float(samples[0].time) > 0.34: samples.pop_front()
 		if samples.size() < 1: records.erase(key)
 func _draw() -> void:
-	if not Session.settings.particles: return
 	var vertices := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()

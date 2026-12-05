@@ -76,18 +76,22 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			knocked_down = true
 			actor.dp = maximum
 			actor.visual.state_clip = "Common_Stagger"
+			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "stagger", {})
 		elif actor.dp >= maximum * float(duel.get("dazeThresholdRate", 0.75)) and actor.stun_remaining <= 0:
 			actor.stun_remaining = float(duel.get("dazeDuration", 1))
 			actor.visual.state_clip = "Common_Daze"
+			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "daze", {})
 		if float(weapon.get("statusStun", 0)) > 0 and actor.stun_remaining <= 0 and protection <= 0:
 			actor.stun_remaining = maxf(actor.stun_remaining, float(weapon.statusStun))
 			actor.visual.state_clip = "Common_Stun"
+			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "stun", {})
 		if float(weapon.get("statusBurn", 0)) > 0:
 			actor.burn_remaining = minf(10, actor.burn_remaining + float(weapon.statusBurn))
 			burn_owner = attacker
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
+	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker)
 	actor.flash = 0.12
 	if actor.hp <= 0: actor.die(attacker)

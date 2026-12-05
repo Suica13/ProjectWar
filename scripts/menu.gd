@@ -27,6 +27,8 @@ const Pages = preload("res://scripts/menu_pages.gd")
 const Battle = preload("res://scenes/battle/battle_screen.tscn")
 
 func _ready() -> void:
+	if "--release-smoke" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/debug/release_smoke.gd").new()); return
 	LobbyClient.battle_started.connect(start_online_battle)
 	get_tree().auto_accept_quit = false
 	get_window().size_changed.connect(_update_scale)
@@ -107,6 +109,15 @@ func _build_shell() -> void:
 	page_content = find_child("PageContent", true, false)
 	settings_button.pressed.connect(open_settings)
 	var identity = find_child("PilotName", true, false)
+	var avatar := Button.new(); avatar.name = "PilotAvatar"; avatar.custom_minimum_size = Vector2(48,48); avatar.expand_icon = true; avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; avatar.add_theme_constant_override("icon_max_width", 36)
+	avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait(); avatar.tooltip_text = "选择玩家头像"
+	var identity_group = identity
+	while identity_group.get_parent() is VBoxContainer: identity_group = identity_group.get_parent()
+	identity_group.get_parent().add_child(avatar); identity_group.get_parent().move_child(avatar, identity_group.get_index()+1)
+	avatar.pressed.connect(func():
+		var picker = preload("res://scripts/ui/avatar_picker.gd").new(); add_child(picker)
+		picker.selected.connect(func(_path): avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait())
+		picker.popup_centered())
 	identity.text = Session.pilot_name
 	identity.text_changed.connect(func(value): Session.pilot_name = value; Session.save_profile())
 	for id in ["lobby", "base", "contact", "catalog"]:
@@ -166,7 +177,7 @@ func _adapt_layout() -> void:
 		outer.add_theme_constant_override("margin_right", maxi(12, int((screen.x - safe.end.x) * scale_factor.x)))
 		outer.add_theme_constant_override("margin_bottom", maxi(12, int((screen.y - safe.end.y) * scale_factor.y)))
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(battle_screen):
 		return
 	if event.is_action_pressed("ui_cancel"):

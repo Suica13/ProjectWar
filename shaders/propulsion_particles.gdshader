@@ -17,7 +17,7 @@ void vertex() {
  } else {
   bool ignition=life>-1.5;
   float i=INSTANCE_CUSTOM.z;
-  float count=ignition?36.0:48.0;
+  float count=ignition?36.0:8.0+4.0*floor(4.0*INSTANCE_CUSTOM.w+0.5);
   bool rear=mod(i,2.0)>0.5;
   float index=floor(i/2.0);
   age-=mod(index,2.0)*0.055;
@@ -26,7 +26,8 @@ void vertex() {
   float angle=(rear?3.14159265:0.0)+spread;
   vec2 direction=vec2(cos(angle),sin(angle));
   float speed=(ignition?(rear?240.0:155.0):210.0)+fract(sin(i*13.7)*43758.5453)*45.0;
-  vec2 start=vec2(rear?-8.0:8.0,spread<0.0?-13.0:13.0);
+  if (!ignition) speed*=0.5*mix(0.35,0.85,INSTANCE_CUSTOM.w);
+  vec2 start=vec2(0.0);
   vec2 head=path(max(age,0.0),direction,start,speed);
   vec2 tail=path(max(age-0.03,0.0),direction,start,speed);
   vec2 d=head-tail;

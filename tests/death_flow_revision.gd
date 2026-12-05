@@ -42,7 +42,7 @@ func run():
  a.restore(); a.invulnerable = 0; screen.deploying = false; w.gauge[a.team] = 1
  a.apply_weapon_hit({"trueDamage":a.attributes.hp+1,"damage":1}, a.position, null)
  screen._process(1)
- check(w.ended and not screen.deploying and screen.message_panel.visible, "zero gauge death shows result without reopening deployment")
+ check(w.ended and not screen.deploying and screen.hud.has_node("BattleResult"), "zero gauge death shows result without reopening deployment")
  check(not screen.resume_button.visible, "result cannot resume finished battle")
  print("CHECKS ",checks," FAILURES ",failures)
  quit(1 if failures else 0)

@@ -8,6 +8,8 @@ var view_shrink := 1
 var zoom_level := 0.5
 var altitude_zoom := 1.0
 var water_material: ShaderMaterial
+var map_pad_cursor := Vector2(0.5,0.5)
+var map_pad_marker: ColorRect
 var weapon_picker := false
 var score_age := 0.0
 var score_total := 0.0
@@ -24,6 +26,9 @@ var touch_zones: Dictionary = {}
 var move_input := Vector2.ZERO
 var aim_input := Vector2.ZERO
 var fire_input := false
+var settings_overlay: Control
+var settings_was_suspended := false
+var boost_display := -1.0
 var boost_input := false
 var guard_input := false
 var requested_slot := -1
@@ -108,10 +113,7 @@ func _ready() -> void:
 	hud.get_node("Clash/Column/Tap").button_up.connect(func(): fire_input = false)
 	Session.settings_changed.connect(_apply_settings)
 	_apply_settings()
-	hud.find_child("SettingsButton", true, false).pressed.connect(func():
-		var settings = load("res://scenes/shared/settings.tscn").instantiate()
-		settings.theme = theme; hud.add_child(settings)
-		set_process_input(false); settings.closed.connect(func(): set_process_input(true)))
+	hud.find_child("SettingsButton", true, false).pressed.connect(_open_settings)
 	tactical = $Layer/HUD/TacticalMap
 	tactical.find_child("Map", true, false).world = world
 	tactical.find_child("Map", true, false).target_selected.connect(_artillery_target)
@@ -133,6 +135,8 @@ func _ready() -> void:
 		bar.add_theme_stylebox_override("fill",widgets.style({"HP":"45b3c4","EN":"dfc264","Shield":"5c9cac","DP":"a66bd8"}[key],"426879"))
 		bar.custom_minimum_size.y = 36 if key == "HP" else 18 if key == "EN" else 12
 		bar.get_child(0).add_theme_font_size_override("font_size",14 if key == "HP" else 10)
+	for key in ["HP", "DP"]:
+		var vital = hud.get_node("Vitals/"+key); vital.set_script(preload("res://scripts/ui/vital_bar.gd")); vital._ready()
 	for pair in [["TeamA","277e9a"],["TeamB","a34c58"],["Thruster","39b5b1"]]:
 		var bar: ProgressBar = hud.get_node(pair[0]); bar.self_modulate = Color.WHITE
 		bar.add_theme_stylebox_override("background",widgets.style("142730","315563"));bar.add_theme_stylebox_override("fill",widgets.style(pair[1],pair[1]))
@@ -159,12 +163,13 @@ func _ready() -> void:
 		spawn.select(index))
 	deployment.find_child("Confirm", true, false).pressed.connect(_deploy)
 	deployment.find_child("Back", true, false).pressed.connect(_return_to_room)
+	deployment.find_child("Back", true, false).visible = world.network == null
 	world.player.destroyed.connect(func(_actor, _attacker): _open_deployment(false))
 	_open_deployment(true)
 	if world.network!=null:
 		LobbyClient.battle_closed.connect(_online_closed)
 		LobbyClient.changed.connect(func():
-			if LobbyClient.state!="connected":_online_closed("与服务器连接中断"))
+			if LobbyClient.state=="disconnected":_online_closed("与服务器连接中断"))
 	resized.connect(_layout)
 	_layout()
 
@@ -223,7 +228,7 @@ func _layout() -> void:
 	hud.get_node("Thruster").visible = not deploying
 
 func _physics_process(_delta: float) -> void:
-	if battle_chat.visible or get_viewport().gui_get_focus_owner() is LineEdit:
+	if is_instance_valid(settings_overlay) or battle_chat.visible or get_viewport().gui_get_focus_owner() is LineEdit:
 		_clear_inputs(); world.submit_command(world.player.actor_id, {}); return
 	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible or message_panel.visible:
 		return
@@ -231,8 +236,9 @@ func _physics_process(_delta: float) -> void:
 	if not touch_mode:
 		movement = Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	if Gamepad.active: movement = Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	var aim := aim_input
-	if not touch_mode:
+	if not touch_mode or Gamepad.active:
 		aim = _aim_world_position() - world.player.position
 	if is_instance_valid(lock_target):
 		if lock_target.hp <= 0 or world.player.position.distance_to(lock_target.position) > 1800:
@@ -240,12 +246,12 @@ func _physics_process(_delta: float) -> void:
 		else:
 			aim = Aim.lead(world.player, lock_target) - world.player.position
 	var over_button := get_viewport().gui_get_hovered_control() is BaseButton
-	var command := {"move": movement, "aim": aim, "target": Aim.lead(world.player, lock_target) if is_instance_valid(lock_target) else (_aim_world_position() if not touch_mode else world.player.position + aim * 1200), "aim_zoom": zoom_level,
-		"fire": fire_input or (not touch_mode and not over_button and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)),
-		"boost": boost_input or Input.is_physical_key_pressed(KEY_SHIFT),
-		"guard": guard_input or Input.is_physical_key_pressed(KEY_SPACE),
-		"secondary": secondary_input or Input.is_physical_key_pressed(KEY_Q),
-		"system": system_input or Input.is_physical_key_pressed(KEY_F), "boost_system": boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": flight_input or Input.is_physical_key_pressed(KEY_G), "transform": transform_input or Input.is_physical_key_pressed(KEY_T)}
+	var command := {"move": movement, "aim": aim, "target": Aim.lead(world.player, lock_target) if is_instance_valid(lock_target) else (_aim_world_position() if not touch_mode or Gamepad.active else world.player.position + aim * 1200), "aim_zoom": zoom_level,
+		"fire": Gamepad.trigger(JOY_AXIS_TRIGGER_RIGHT) or fire_input or (not touch_mode and not over_button and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)),
+		"boost": Gamepad.held(JOY_BUTTON_LEFT_SHOULDER) or boost_input or Input.is_physical_key_pressed(KEY_SHIFT),
+		"guard": Gamepad.trigger(JOY_AXIS_TRIGGER_LEFT) or guard_input or Input.is_physical_key_pressed(KEY_SPACE),
+		"secondary": Gamepad.held(JOY_BUTTON_RIGHT_SHOULDER) or secondary_input or Input.is_physical_key_pressed(KEY_Q),
+		"system": Gamepad.held(JOY_BUTTON_DPAD_UP) or system_input or Input.is_physical_key_pressed(KEY_F), "boost_system": Gamepad.held(JOY_BUTTON_DPAD_DOWN) or boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": Gamepad.held(JOY_BUTTON_DPAD_LEFT) or flight_input or Input.is_physical_key_pressed(KEY_G), "transform": Gamepad.held(JOY_BUTTON_DPAD_RIGHT) or transform_input or Input.is_physical_key_pressed(KEY_T)}
 	if requested_cycle_secondary:command.cycle_secondary=true;requested_cycle_secondary=false
 	if not pending_artillery.is_empty(): command.merge(pending_artillery, true); pending_artillery = {}
 	var mortar_slot: int = world.player.slot if command.fire else (world.player.secondary_slot if command.secondary else -1)
@@ -264,6 +270,12 @@ func _physics_process(_delta: float) -> void:
 	world.submit_command(world.player.actor_id, command)
 
 func _process(delta: float) -> void:
+	_update_cursor()
+	_update_gamepad_map(delta)
+	_update_boost(delta)
+	if world.network != null and LobbyClient.state == "reconnecting":
+		hud.get_node("Notice").text = "连接中断，正在自动重连…"; hud.get_node("Notice").modulate.a = 1.0
+		return
 	battle_chat.toggle.visible = not deploying and not world.ended
 	if deploying and battle_chat.visible: battle_chat.close()
 	if world.network!=null:
@@ -290,7 +302,7 @@ func _process(delta: float) -> void:
 	impact = maxf(0, impact - delta * 1.7)
 	var weapon: Dictionary = world.player.weapon_data()
 	if weapon.get("category", "") != "sniper" and not str(weapon.get("template", "")).begins_with("sniper_"): scoped = false
-	var aim_offset: Vector2 = (get_viewport().get_mouse_position() - get_viewport_rect().size / 2) / (world.camera.zoom * view_shrink)
+	var aim_offset: Vector2 = (aim_screen_position() - get_viewport_rect().size / 2) / (world.camera.zoom * view_shrink)
 	scope_pan = scope_pan.lerp(aim_offset * 0.8 if scoped else Vector2.ZERO, minf(1, delta * 7))
 	if impact > 0 and not world.suspended:
 		world.camera.offset = Vector2(randf_range(-5, 5), randf_range(-5, 5)) * impact
@@ -310,7 +322,7 @@ func _process(delta: float) -> void:
 			actor.Entry.present(actor, age, 90, delta)
 		if not entry_landed and age >= world.player.Entry.DROP:
 			entry_landed = true
-			for actor in world.actors: actor.feedback.emit(actor, "landing", {})
+			for actor in world.actors: actor.feedback.emit(actor, "landing", {"height":89.0})
 		if intro_remaining == 0:
 			world.suspended = false
 			world.player.invulnerable = 0.0
@@ -346,7 +358,7 @@ func _process(delta: float) -> void:
 	var warning: Control = hud.get_node("WarningCutin")
 	warning.visible = warning_age > 0 and (not deploying or death_elapsed < death_transition_duration())
 	warning.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var aim_position: Vector2 = get_viewport_rect().size / 2 if touch_mode else get_viewport().get_mouse_position()
+	var aim_position: Vector2 = aim_screen_position()
 	if is_instance_valid(lock_target) and lock_target.hp > 0:
 		aim_position = world.get_global_transform_with_canvas() * Aim.lead(world.player, lock_target) * view_shrink
 	warning.position = Vector2(clampf(aim_position.x - warning.size.x / 2, 0, maxf(0, size.x - warning.size.x)), clampf(aim_position.y + 75, 0, maxf(0, size.y - warning.size.y)))
@@ -406,7 +418,7 @@ func _process(delta: float) -> void:
 		secondary.text = "[Q] 未装备副武器"; secondary.icon = null; secondary.self_modulate = Color.WHITE
 		secondary.set_meta("empty_card", false)
 		for state in ["normal", "pressed", "hover", "hover_pressed"]: secondary.remove_theme_stylebox_override(state)
-	for pair in [["HP", player.hp, player.attributes.hp], ["EN", player.energy, player.attributes.en], ["Shield", player.shield_hp, player.attributes.shield], ["DP", maxf(0, float(player.model.unit.get("duel", {}).get("dpMax", 1000)) - player.dp), player.model.unit.get("duel", {}).get("dpMax", 1000)], ["Boost", player.boost_heat, player.model.unit.get("boostCapacity", 100)]]:
+	for pair in [["HP", player.hp, player.attributes.hp], ["EN", player.energy, player.attributes.en], ["Shield", player.shield_hp, player.attributes.shield], ["DP", maxf(0, float(player.model.unit.get("duel", {}).get("dpMax", 1000)) - player.dp), player.model.unit.get("duel", {}).get("dpMax", 1000)]]:
 		var bar: ProgressBar = hud.get_node("Thruster" if pair[0] == "Boost" else "Vitals/" + str(pair[0]))
 		bar.max_value = maxf(1, float(pair[2])); bar.value = float(pair[2])-float(pair[1]) if pair[0] == "Boost" else float(pair[1])
 		bar.get_child(0).text = ("推进器过热" if player.boost_exhausted else "推进器  %d / %d" % [bar.value,pair[2]]) if pair[0] == "Boost" else "%s  %d / %d" % [pair[0], pair[1], pair[2]]
@@ -443,6 +455,13 @@ func _update_weapon_button(button: Button, slot: int, key: String) -> void:
 	button.expand_icon = true; button.add_theme_constant_override("icon_max_width", 64)
 
 func _input(event: InputEvent) -> void:
+	if _gamepad_event(event): return
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+		if is_instance_valid(settings_overlay): settings_overlay.close()
+		else: _open_settings()
+		get_viewport().set_input_as_handled(); return
+	if is_instance_valid(settings_overlay): return
+	if world != null and world.ended: return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			battle_chat.close(); get_viewport().set_input_as_handled()
@@ -590,11 +609,12 @@ func _show_result(result: Dictionary) -> void:
 	tactical.hide()
 	hud.get_node("ScreenEffects").queue_redraw()
 	deployment.hide()
-	message_panel.show()
-	message_panel.position = (get_viewport_rect().size - message_panel.size) / 2
-	resume_button.hide()
-	var outcome := "平局" if result.winner == -1 else ("作战胜利" if result.winner == world.player.team else "作战失利")
-	message_text.text = "%s\n友军 %d : %d 敌军\n参战 %d 台 · 用时 %.0f 秒" % [outcome, result.score[0], result.score[1], result.participants, result.elapsed]
+	message_panel.hide(); resume_button.hide()
+	battle_chat.close()
+	$WorldView/WorldViewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var result_ui = preload("res://scripts/ui/battle_result.gd").new()
+	result_ui.name = "BattleResult"; result_ui.result = result; result_ui.player_team = world.player.team; result_ui.player_id = world.player.actor_id
+	hud.add_child(result_ui); result_ui.returned.connect(_return_to_room)
 
 func _online_closed(reason:String) -> void:
 	if closing_online:return
@@ -632,7 +652,7 @@ func _draw_overlay() -> void:
 	hud.draw_rect(Rect2(size.x/2-195,16,390,58),Color(0.04,0.12,0.16,0.9))
 	hud.draw_rect(weapon_bar.get_global_rect().grow(10),Color(0.04,0.12,0.16,0.88))
 	if scoped:
-		var center_scope := get_viewport().get_mouse_position()
+		var center_scope := aim_screen_position()
 		var radius := get_viewport_rect().size.y * 0.213
 		for segment in range(64):
 			var first := TAU * segment / 64; var second := TAU * (segment + 1) / 64
@@ -673,6 +693,7 @@ func _open_deployment(first: bool) -> void:
 		world.suspended = true
 	_clear_inputs()
 	deployment.visible = first
+	if Gamepad.active and first:Gamepad.focus_first(deployment)
 	for index in range(4):
 		if Session.formation[index].enabled:
 			selected_formation = index
@@ -765,7 +786,7 @@ func _combat_event(actor, event: String, details: Dictionary) -> void:
 		impact = 1.0 if event == "stagger" else 0.6
 	if event == "clashWin": hud.get_node("Notice").text = "格斗压制成功"; notice_age = 1.2
 	if event in ["stagger", "daze", "stun", "shieldBreak", "empty"]:
-		_show_warning({"stagger":"失去平衡", "daze":"受阻", "stun":"受阻", "shieldBreak":"盾牌损毁", "empty":"补给不足"}[event], event == "stagger")
+		_show_warning({"stagger":"失去平衡", "daze":"受阻", "stun":"受阻", "shieldBreak":"盾牌损毁", "empty":"弹药不足"}[event], event == "stagger")
 
 func _show_warning(message: String, danger: bool = false) -> void:
 	var label: Label = hud.get_node("WarningCutin")
@@ -793,6 +814,7 @@ func _apply_settings() -> void:
 	_layout()
 
 func _aim_world_position() -> Vector2:
+	if Gamepad.active: return world.player.position + Gamepad.aim * minf(650.0,float(world.player.weapon_data().get("tuning",{}).get("range",650)))
 	return world.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_mouse_position() / view_shrink)
 
 
@@ -822,3 +844,82 @@ func _cycle_spectator(direction: int) -> void:
 	var index := teammates.find(world.camera_target)
 	world.camera_target = teammates[posmod(index + direction, teammates.size())] if index >= 0 and direction != 0 else teammates[0]
 	world.camera.position = world.camera_target.position
+
+func _open_settings() -> void:
+	if is_instance_valid(settings_overlay): return
+	_clear_inputs()
+	settings_was_suspended = world.suspended
+	if world.network == null: world.suspended = true
+	settings_overlay = load("res://scenes/shared/settings.tscn").instantiate()
+	settings_overlay.theme = theme
+	hud.add_child(settings_overlay)
+	settings_overlay.closed.connect(func():
+		settings_overlay = null
+		if world.network == null and not world.ended: world.suspended = settings_was_suspended)
+	_update_cursor()
+
+func _update_cursor() -> void:
+	var ui_open: bool = is_instance_valid(settings_overlay) or deployment.visible or tactical.visible or message_panel.visible or battle_chat.visible or world.ended
+	Gamepad.ui_enabled = ui_open
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if ui_open else Input.MOUSE_MODE_HIDDEN
+
+func _update_boost(delta: float) -> void:
+	var bar: ProgressBar = hud.get_node("Thruster")
+	var maximum := maxf(1, float(world.player.model.unit.get("boostCapacity", 100)))
+	var target := clampf(maximum - world.player.boost_heat, 0, maximum)
+	if boost_display < 0: boost_display = target
+	boost_display = lerpf(boost_display, target, 1.0 - exp(-delta / 0.07))
+	bar.step = 0.0; bar.max_value = maximum; bar.value = boost_display
+	bar.get_child(0).text = "推进器过热" if world.player.boost_exhausted else ""
+	bar.self_modulate = Color("ff795c") if world.player.boost_exhausted else Color.WHITE
+
+func _exit_tree() -> void:
+	Gamepad.ui_enabled = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func aim_screen_position() -> Vector2:
+	if Gamepad.active:return world.get_global_transform_with_canvas() * _aim_world_position() * view_shrink
+	return size / 2 if touch_mode else get_viewport().get_mouse_position()
+
+func _gamepad_event(event: InputEvent) -> bool:
+	if not event is InputEventJoypadButton or not event.pressed:return false
+	if event.button_index == JOY_BUTTON_START:
+		if is_instance_valid(settings_overlay):settings_overlay.close()
+		else:_open_settings()
+	elif is_instance_valid(settings_overlay):
+		if event.button_index!=JOY_BUTTON_B:return false
+		settings_overlay.close()
+	elif tactical.visible:
+		if event.button_index in [JOY_BUTTON_B,JOY_BUTTON_BACK]:_toggle_map()
+		elif event.button_index==JOY_BUTTON_A and artillery_slot>=0:
+			_artillery_target(map_pad_cursor*Vector2(Session.city.width,Session.city.height))
+		else:return false
+	elif deploying:
+		if spectating and not deployment.visible and event.button_index in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+			_cycle_spectator(-1 if event.button_index==JOY_BUTTON_LEFT_SHOULDER else 1)
+		elif deployment.visible and event.button_index in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+			selected_base=posmod(selected_base+(-1 if event.button_index==JOY_BUTTON_LEFT_SHOULDER else 1),spawn_choices.size());deployment.find_child("Spawn",true,false).select(selected_base)
+		else:return false
+	elif world.ended or battle_chat.visible:return false
+	else:
+		match event.button_index:
+			JOY_BUTTON_X:requested_reload=true
+			JOY_BUTTON_Y:
+				var slots:Array=world.player.model.main_slots
+				requested_slot=int(slots[(slots.find(world.player.slot)+1)%slots.size()])
+			JOY_BUTTON_RIGHT_STICK:_toggle_lock()
+			JOY_BUTTON_LEFT_STICK:requested_cycle_secondary=true
+			JOY_BUTTON_BACK:_toggle_map()
+			_:return false
+	get_viewport().set_input_as_handled();return true
+
+func _update_gamepad_map(delta:float) -> void:
+	if not is_instance_valid(map_pad_marker):
+		map_pad_marker=ColorRect.new();map_pad_marker.size=Vector2(10,10);map_pad_marker.color=Color("7de4d4");map_pad_marker.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		tactical.add_child(map_pad_marker)
+	map_pad_marker.visible=Gamepad.active and tactical.visible and artillery_slot>=0
+	if not map_pad_marker.visible:return
+	map_pad_cursor=(map_pad_cursor+Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)*delta*0.45).clamp(Vector2.ZERO,Vector2.ONE)
+	var map_view= tactical.find_child("Map",true,false)
+	var rect:Rect2=map_view.map_rect()
+	map_pad_marker.global_position=map_view.global_position+rect.position+rect.size*map_pad_cursor-Vector2(5,5)

@@ -30,8 +30,19 @@ func run():
  check(await until(func():return b.rooms.size()==1),"room discovery broadcasts to second client")
  b.join_room(rid)
  check(await until(func():return not b.room.is_empty() and a.room.members.size()==2),"join synchronizes both clients")
+ var old_peer:int=b.peer_id
+ b.wire.close()
+ check(await until(func():return b.state=="reconnecting"),"socket loss enters automatic reconnect")
+ check(await until(func():return b.state=="connected" and not b.room.is_empty()),"automatic reconnect restores room")
+ check(b.peer_id==old_peer and a.room.members.size()==2,"reconnect preserves identity and creates no duplicate seat")
  b.set_ready(true)
  check(await until(func():return a.room.members[1].ready),"ready state authoritative synchronization")
+ # Reject guessed credentials without stealing or duplicating a live identity.
+ var impostor=load("res://scripts/network/lobby_client.gd").new();root.add_child(impostor)
+ impostor.connect_server(endpoint,"Impostor");impostor.resume_token="0".repeat(64)
+ check(await until(func():return impostor.state=="disconnected"),"invalid resume token rejected")
+ check(a.state=="connected" and b.state=="connected","invalid token cannot take over existing players")
+ impostor.queue_free()
  a.send({"type":"ai","action":"fill","team":0});await until(func():return a.room.members.filter(func(m):return int(m.team)==0).size()==18)
  check(a.room.members.filter(func(m):return int(m.id)==b.peer_id)[0].ready,"AI fill preserves player ready state")
  b.set_team(0)
@@ -43,6 +54,19 @@ func run():
  observer.leave_room();await until(func():return observer.room.is_empty())
  check(a.room.members.filter(func(m):return int(m.id)==b.peer_id)[0].ready,"departing player preserves other ready flags")
  observer.disconnect_server();observer.queue_free()
+ var map_test_members:Array=server.rooms[rid].members.duplicate(true)
+ a.send({"type":"configure","settings":{"map":"DENSE_FOREST"}})
+ check(await until(func():return a.room.settings.map=="DENSE_FOREST" and a.room.capacity==18),"map switch applies actual smaller capacity")
+ check(a.room.members.filter(func(m):return int(m.team)==0).size()==9 and a.room.members.any(func(m):return int(m.id)==b.peer_id),"smaller map removes AI first and preserves human seats")
+ # Build an oversized human roster to verify rejection is atomic and informative.
+ var original_members:Array=server.rooms[rid].members.duplicate(true)
+ server.rooms[rid].settings.map="NEWCITY_01";server.rooms[rid].capacity=36
+ for i in range(19):server.rooms[rid].members.append({"id":1000+i,"name":"Reserved human","team":i%2,"ready":false})
+ a.send({"type":"configure","settings":{"map":"DENSE_FOREST"}})
+ check(await until(func():return a.last_error=="目标地图只支持18人"),"human overflow reports exact target map capacity")
+ check(server.rooms[rid].settings.map=="NEWCITY_01" and server.rooms[rid].capacity==36,"rejected map change keeps previous map and capacity")
+ server.rooms[rid].members=map_test_members;server.rooms[rid].settings.map="NEWCITY_01";server.rooms[rid].capacity=36;server.publish_room(rid)
+
  b.chat("中文聊天 / こんにちは")
  check(await until(func():return str(a.room.messages[-1].text)=="中文聊天 / こんにちは"),"unicode chat delivered")
  b.send({"type":"start"})
@@ -95,6 +119,7 @@ func run():
  check(menu.page_content.get_child(0).has_node("Body/Left/Teams/TeamA/Column/Seats/Seat0"),"shared room has paginated team cards")
  check(menu.page_content.get_child(0).get_node("Body/SettingsPanel/SettingsScroll/Settings/DurationRow/Duration").selected==2,"wire numeric settings select correct UI option")
  check(not root.get_node("Session").room.get("online",false) and not is_instance_valid(menu.battle_screen),"online lobby never launches local-only battle")
+ a.reconnect_timeout_ms=600
  server.queue_free();await process_frame
  check(await until(func():return a.state=="disconnected" and menu.current_page=="server_browser"),"server loss returns to connection page")
  check(a.room.is_empty() and a.rooms.is_empty(),"disconnect clears stale room data")

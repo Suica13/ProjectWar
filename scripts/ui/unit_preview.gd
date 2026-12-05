@@ -11,6 +11,7 @@ func _ready() -> void:
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	viewport = SubViewport.new()
+	viewport.world_2d = World2D.new()
 	viewport.transparent_bg = true
 	viewport.size = Vector2i(400, 200)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

@@ -7,15 +7,18 @@ func _ready() -> void:
 	$Panel/Column/Heading/Close.pressed.connect(close)
 	for index in range(5): tabs.set_tab_title(index, ["画面", "声音", "操作与存档", "语言", "调试"][index])
 	for key in ["master", "music", "sfx", "footsteps", "propulsion"]:
-		var slider = tabs.get_node("Sound/" + key + "Row/" + key)
-		var label = tabs.get_node("Sound/" + key + "Row/Value")
-		slider.value = Session.settings[key]
-		label.text = "%d%%" % int(slider.value * 100)
-		slider.value_changed.connect(func(value): Session.set_setting(key, value); label.text = "%d%%" % int(value * 100))
+		var row = tabs.get_node("Sound/" + key + "Row")
+		var slider = row.get_node(key)
+		row.remove_child(slider); slider.queue_free()
+		row.get_node("Value").hide()
+		var volume = preload("res://scripts/ui/volume_steps.gd").new()
+		volume.name = key; volume.setting = key
+		row.add_child(volume); row.move_child(volume, 1)
 	for key in ["shadows", "particles", "limitWorldPixels", "rotationLock", "performanceStats", "debug"]:
 		var button = find_child(key, true, false)
 		button.button_pressed = Session.settings[key]
 		button.toggled.connect(func(value): Session.set_setting(key, value))
+	find_child("particles", true, false).tooltip_text = "控制额外粒子和拖尾；推进器尾焰、爆炸、命中与格斗反馈始终显示"
 	var quality = tabs.get_node("Visual/Quality")
 	for title in ["自动", "高画质", "均衡", "性能优先"]: quality.add_item(title)
 	quality.select(["auto", "high", "balanced", "performance"].find(Session.settings.graphicsQuality))
@@ -45,6 +48,7 @@ func _ready() -> void:
 	tabs.get_node("Controls/Export").pressed.connect(func(): importing = false; $Files.file_mode = FileDialog.FILE_MODE_SAVE_FILE; $Files.current_file = "ProjectWar-profile.json"; $Files.popup_centered_ratio(0.8))
 	tabs.get_node("Controls/Import").pressed.connect(func(): importing = true; $Files.file_mode = FileDialog.FILE_MODE_OPEN_FILE; $Files.popup_centered_ratio(0.8))
 	$Files.file_selected.connect(_profile_file)
+	if Gamepad.active:$Panel/Column/Heading/Close.call_deferred("grab_focus")
 
 func _profile_file(path: String) -> void:
 	var status = tabs.get_node("Controls/StorageStatus")
@@ -70,7 +74,7 @@ func close() -> void:
 	closed.emit()
 	queue_free()
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()

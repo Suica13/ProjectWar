@@ -13,6 +13,7 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  update_terrain(actor)
  actor.over_water = actor.terrain_water
  var previous: float = actor.elevation
+ actor.landing_peak = maxf(actor.landing_peak, previous)
  var vehicle: Dictionary = actor.motor.vehicle
  var flying: bool = (actor.abilities.flying or vehicle.get("type", "") in ["aircraft","ship"]) and actor.stun_remaining <= 0
  var floor_height := -15.0 if actor.over_water else 1.0
@@ -33,7 +34,9 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  var wet: bool = actor.over_water and actor.elevation <= -15
  if wet != actor.submerged: actor.feedback.emit(actor,"waterTransition",{})
  actor.submerged = wet
- if previous > floor_height and actor.elevation == floor_height and not wet and not actor.in_space: actor.feedback.emit(actor,"landing",{})
+ if previous > floor_height and actor.elevation == floor_height and not wet and not actor.in_space:
+  actor.feedback.emit(actor,"landing",{"height":maxf(0,actor.landing_peak-floor_height)})
+ if actor.elevation <= floor_height: actor.landing_peak = floor_height
  if actor.environment_visual_height != actor.elevation:
   actor.environment_visual_height = actor.elevation
   actor.visual.position.y = -actor.elevation

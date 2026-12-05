@@ -125,7 +125,7 @@ func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
 # Advance authoritative animation time without submitting render transforms.
 func advance_animation(delta: float) -> void:
 	clock += delta
-	if not attack_clip.is_empty() and not dead:
+	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
 		attack_time += delta * attack_rate
 		if attack_time >= float(model.animations.get(attack_clip,{}).get("duration",0.5)) and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()): attack_clip = ""
 
@@ -133,7 +133,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	advance_animation(delta)
 	if actor != null and actor.arsenal != null:
 		var reload_time: float = actor.arsenal.reloads[actor.slot] if actor.slot < actor.arsenal.reloads.size() else 0.0
-		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles)])
+		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
 		if pose_valid and evaluated_pose_key == key:
 			if apply_sprites: apply_pose()
 			return
@@ -151,8 +151,8 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if not state_clip.is_empty(): clip = state_clip
 	if dead:
 		clip = "Common_Dead"
-	var pose := pose_for(clip, clock, not dead)
-	if not attack_clip.is_empty() and not dead:
+	var pose := pose_for(clip, clock, not dead and state_clip.is_empty())
+	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
 		if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
 			var stage: Dictionary = actor.arsenal.current_stage()
 			var age: float = actor.arsenal.combo_age
@@ -185,8 +185,15 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if actor != null and actor.abilities != null and not actor.abilities.active.is_empty() and not dead and actor.stun_remaining <= 0 and not actor.arsenal.attacking() and not guarding:
 		var system_clip: Dictionary = model.animations.get("Common_System_A",{})
 		if actor.abilities.age < float(system_clip.get("duration",0)): pose = pose_for("Common_System_A",actor.abilities.age,false)
+	if actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0 and not dead and actor.stun_remaining <= 0:
+		var mortar_weapon: Dictionary = actor.weapon_data(actor.arsenal.artillery_slot)
+		var age: float = actor.arsenal.artillery_age
+		var stage: Dictionary = {"time": 0.0, "clip": mortar_weapon.get("clip", "Common_Idle")}
+		for item in mortar_weapon.mortar.get("animations", []):
+			if float(item.time) <= age: stage = item
+		pose = pose_for(str(stage.clip), maxf(0, age - float(stage.time)), false)
 	current_pose = pose
-	if actor != null and not actor.turret_angles.is_empty():
+	if actor != null and not actor.turret_angles.is_empty() and actor.arsenal.artillery_slot < 0:
 		pose = pose.duplicate()
 		for bone in actor.turret_angles:
 			pose[bone] = {"dir": rad_to_deg(actor.turret_angles[bone]) - float(model.unit.skeleton.get(bone, {}).get("endDirOffset", 0))}
@@ -222,6 +229,8 @@ func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	var data: Dictionary = compiled[layer.name]
 	var p: Dictionary = current_pose.get(layer.bone,{})
 	var frame := int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame",0))
+	if layer.get("frameWhileMoving", layer.get("onlyAnimateWhenMoving", false)) and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying)):
+		frame = 0
 	if sprite.frame != frame: sprite.frame = frame
 	if last_layer_pose.has(layer.name) and last_layer_pose[layer.name] == p: return
 	last_layer_pose[layer.name] = p
@@ -280,7 +289,7 @@ func visibility_state() -> Dictionary:
 		"weaponDisplayIndex": int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0))),
 		"shieldVisible": shield_visible, "visorClosed": false, "moving": moving and not dead,
 		"thrustActive": boosting and not dead, "sustainedThrust": moving and not dead,
-		"onLand": actor == null or (actor.elevation <= 1.1 and not actor.submerged and not actor.in_space), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": false}
+		"onLand": actor == null or (actor.elevation <= 1.1 and not actor.submerged and not actor.in_space), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0}
 	if not attack_clip.is_empty(): vars.weaponDisplayIndex = int(weapon.get("displayIndex", vars.weaponDisplayIndex))
 	if actor != null and actor.arsenal != null and actor.arsenal.melee_active(): vars.weaponDisplayIndex = int(actor.arsenal.current_stage().get("displayIndex", vars.weaponDisplayIndex))
 	return vars

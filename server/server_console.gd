@@ -82,8 +82,7 @@ func start_server() -> void:
  update_controls();refresh_stats()
 func stop_server() -> void:
  if is_instance_valid(server):
-  server.set_process(false);server.battles.shutdown()
-  for client in server.clients.values():client.wire.close()
+  server.set_process(false);server.shutdown()
   server.listener.stop();server.queue_free();server=null
   append_log("服务器已停止，玩家连接和战斗进程已关闭。")
  status.text="已停止 · 可修改端口并重新启动";update_controls();refresh_stats()

@@ -3,7 +3,7 @@
 
 [node name="UnitRow" type="PanelContainer"]
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 94)
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -26,11 +26,9 @@ script = ExtResource("1")
 font_size = 15
 text = "单位名称"
 
-[node name="Tags" type="Label" parent="Row/Info"]
+[node name="Tags" type="Control" parent="Row/Info"]
 layout_mode = 2
-text = "单位标签"
-theme_override_font_sizes/font_size = 10
-autowrap_mode = 3
+custom_minimum_size = Vector2(0, 18)
 
 [node name="Cost" type="Label" parent="Row/Info"]
 layout_mode = 2

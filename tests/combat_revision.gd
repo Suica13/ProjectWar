@@ -62,6 +62,11 @@ func run():
  check(a.boosting and a.boost_heat>=20,"boost ignition consumes start fuel")
  world.propulsion_fx.step(0.04);check(not world.propulsion_fx.trails.is_empty(),"boost emits mounted exhaust trails")
  a.order_boost=false;a.motor.step(1.0/60);a.elevation=5;world.propulsion_fx.bursts.clear();a.UnitEnvironment.step(a,0.1);check(world.propulsion_fx.bursts.size()==1,"boost descent emits one landing effect")
+ check(world.propulsion_fx.bursts.back().height==4.0 and world.propulsion_fx.bursts.back().count==12,"low landing uses actual drop height and fewer sparks")
+ a.elevation=90;a.landing_peak=90
+ for i in range(12): a.UnitEnvironment.step(a,0.1)
+ check(world.propulsion_fx.bursts.back().height==89.0 and world.propulsion_fx.bursts.back().count==24,"high landing remembers peak height and caps sparks at half the old count")
+ check(world.propulsion_fx.landing_count(1000)==24,"extreme height cannot exceed landing particle budget")
  a.boost_heat=125;a.boosting=true;a.order_boost=true;a.motor.step(1.0/60)
  check(a.boost_exhausted and not a.boosting,"empty thruster enters overheat")
  a.order_boost=false;a.motor.step(10);check(not a.boost_exhausted,"overheat clears only after recovery")
@@ -84,5 +89,15 @@ func run():
  screen._process(0.1)
  check(screen.hud.get_node("Clash").visible and screen.hud.get_node("Clash/OwnPortrait").texture!=null and screen.hud.get_node("Clash/EnemyPortrait").texture!=null,"clash HUD binds both portraits and progress")
  check(not a.try_fire(),"clash disallows starting another weapon action")
+ a.clash.clear();b.clash.clear();a.stun_remaining=0;a.entry_remaining=0;a.order_fire=false;a.order_boost=false
+ a.abilities.evasion=a.abilities.EVASION_DURATION;a.abilities.evade_direction=Vector2.DOWN
+ var rotation_sum:=0.0
+ for i in range(7):
+  a.tick(0.05)
+  var angle:float=a.abilities.evasion_rotation()
+  check(is_equal_approx(angle,TAU*2.0*float(i+1)/7.0) or (i==6 and a.abilities.evasion==0),"evasion spin advances through two full turns: %d" % i)
+  if i<6:check(a.velocity.is_equal_approx(Vector2.DOWN*600) and is_equal_approx(a.visual.rotation,a.facing+angle),"spin keeps evade direction and applies after native motor")
+ a.abilities.evasion=0;a.tick(0.01)
+ check(is_equal_approx(a.visual.rotation,a.facing),"evasion restores normal facing on completion")
  screen.queue_free();await process_frame;await process_frame
  print("COMBAT REVISION ",checks," checks, ",failures," failures");quit(failures)

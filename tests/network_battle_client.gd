@@ -54,12 +54,20 @@ func run():
  check(true,"automatic synchronized deployment")
  # Prevent the UI input sampler from overwriting scripted player intentions.
  screen.set_physics_process(false)
+ var reconnected:=false
  var captured:=false
  var initial=world.player.position
  var frames_before=world.ai_updates
  var ammo_before=world.player.ammo.duplicate()
  var until_time=Time.get_ticks_msec()+(18000 if role=="host" else 15000)
  while Time.get_ticks_msec()<until_time and not world.ended:
+  if not reconnected and world.elapsed>(7 if role=="host" else 3):
+   reconnected=true
+   var original_peer:int=c.peer_id;var original_battle:int=c.battle.id
+   c.wire.close()
+   check(await until(func():return c.state=="reconnecting",3),"battle connection loss detected")
+   check(await until(func():return c.state=="connected",8),"battle connection automatically restored")
+   check(is_instance_valid(screen) and menu.battle_screen==screen and c.peer_id==original_peer and c.battle.id==original_battle,"reconnect preserves battle scene and player identity")
   world.submit_command(world.player.actor_id,{"move":Vector2(0,1),"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true,"slot":int(world.player.model.main_slots[1 if world.player.model.main_slots.size()>1 else 0])})
   max_shots=maxi(max_shots,world.projectiles.size())
   max_ai_updates=maxi(max_ai_updates,world.ai_updates)

@@ -23,6 +23,7 @@ var over_water := false
 var in_space := false
 var silhouette := false
 var supplying := false
+var landing_peak := 1.0
 var elevation := 1.0
 const RADIUS := 30.0
 var team := 0
@@ -142,6 +143,7 @@ func restore() -> void:
 	supplying = false
 	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
+	landing_peak = elevation
 	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.position = Vector2.ZERO
 	hp = attributes.hp; energy = attributes.en; shield_hp = attributes.shield
 	visual.shield_visible = shield_hp > 0
@@ -184,7 +186,7 @@ func tick(delta: float) -> void:
 		var previous := entry_remaining
 		entry_remaining = maxf(0, entry_remaining - delta)
 		Entry.present(self, Entry.DROP + Entry.SETTLE - entry_remaining, 60)
-		if previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE: feedback.emit(self, "landing", {})
+		if previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE: feedback.emit(self, "landing", {"height":59.0})
 		if entry_remaining == 0: Entry.reset(self); invulnerable = 3
 		return
 	health.step(delta)
@@ -198,6 +200,7 @@ func tick(delta: float) -> void:
 	motor.step(delta)
 	UnitEnvironment.step(self,delta)
 	arsenal.step(delta)
+	visual.rotation = facing + abilities.evasion_rotation()
 	visual.shield_visible = shield_hp > 0
 	visual.advance_animation(delta)
 
@@ -248,7 +251,6 @@ func _draw() -> void:
 	draw_rect(Rect2(-35, -65, 70, 4), Color("101c27"))
 	draw_rect(Rect2(-35, -65, 70 * hp / maxf(1, attributes.hp), 4), color)
 	if invulnerable > 0: draw_arc(Vector2.ZERO, 43, 0, TAU, 24, Color(0.6, 0.9, 1, 0.4), 2)
-	if flash > 0: draw_circle(Vector2.ZERO, 35, Color(1, 0.6, 0.4, flash * 3))
 	if Session.settings.debug: draw_circle(Vector2.ZERO, RADIUS, Color(0.2, 1, 0.2, 0.2))
 
 func change_form(value: bool) -> void:

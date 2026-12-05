@@ -14,6 +14,9 @@ func _ready():
   project_online_room()
   LobbyClient.room_changed.connect(online_refresh)
   LobbyClient.changed.connect(online_refresh)
+  LobbyClient.problem.connect(func(message):
+   if message.begins_with("目标地图"):
+    var dialog:=AcceptDialog.new();dialog.dialog_text=message;add_child(dialog);dialog.popup_centered();dialog.confirmed.connect(dialog.queue_free))
  if Session.room.is_empty(): Session.create_room()
  var maps := OptionButton.new(); maps.name = "MapSelector"
  settings.add_child(maps); settings.move_child(maps,settings.get_node("MapName").get_index())
@@ -148,6 +151,8 @@ func project_online_room():
  Session.select_map(Session.room.get("map", "NEWCITY_01"))
 func online_refresh():
  if not LobbyClient.battle.is_empty():return
+ if LobbyClient.state == "reconnecting":
+  $Validation.text="连接中断，正在自动重连…";$Validation.show();return
  if LobbyClient.room.is_empty() or LobbyClient.state != "connected":
   Session.room = {}
   navigate.emit("room_browser" if LobbyClient.state == "connected" else "server_browser")

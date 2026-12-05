@@ -12,6 +12,10 @@ signal problem(message:String)
 const PROTOCOL:=2
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
+var resume_token := ""
+var reconnect_started := 0
+var reconnect_next := 0
+var reconnect_timeout_ms := 45000
 var state:="disconnected"
 var peer_id:=0
 var server_name:=""
@@ -57,7 +61,10 @@ func connect_server(address:String,player_name:String) -> bool:
  if error!=OK:disconnect_server(false);report("无法连接服务器："+error_string(error));return false
  state="connecting";hello_sent=false;connection_started=Time.get_ticks_msec();last_received=connection_started;last_error="";changed.emit();return true
 func disconnect_server(notify:bool=true) -> void:
- if wire!=null:wire.close();wire=null
+ if wire!=null:
+  if state=="connected":wire.send({"type":"bye"});wire.poll()
+  wire.close();wire=null
+ resume_token="";reconnect_started=0
  battle={}
  state="disconnected";peer_id=0;players=0;latency_ms=-1;rooms.clear();room={};server_name=""
  if notify:changed.emit();room_changed.emit()
@@ -84,26 +91,40 @@ func set_team(value:int) -> void:send({"type":"team","team":value})
 func chat(text:String) -> void:send({"type":"chat","text":text})
 func _process(_delta:float) -> void:
  poll_probes()
+ if state=="reconnecting":
+  if Time.get_ticks_msec()-reconnect_started>reconnect_timeout_ms:
+   disconnect_server();report("重连超时，请重新连接服务器");return
+  if wire==null and Time.get_ticks_msec()>=reconnect_next:_retry_connection()
  if wire==null:return
  var active=wire
  for packet in active.poll():receive(packet)
  if wire!=active:return
  var status=wire.socket.get_status();var now:=Time.get_ticks_msec()
- if active.failed or status==StreamPeerTCP.STATUS_ERROR or status==StreamPeerTCP.STATUS_NONE or (state=="connecting" and now-connection_started>5000) or now-last_received>15000:
+ if active.failed or status==StreamPeerTCP.STATUS_ERROR or status==StreamPeerTCP.STATUS_NONE or (state in ["connecting","reconnecting"] and now-connection_started>5000) or now-last_received>15000:
+  if not resume_token.is_empty():
+   wire.close();wire=null;hello_sent=false
+   if state!="reconnecting":reconnect_started=now
+   state="reconnecting";reconnect_next=now+1000;last_error="连接中断，正在自动重连…";changed.emit();return
   var was_connecting:=state=="connecting";disconnect_server();report("连接失败或超时，请检查地址与服务端" if was_connecting else "与服务器的连接已断开，请重新连接");return
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
-  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name})
+  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token})
  if state=="connected" and now-last_ping>=3000:ping()
 func receive(p:Dictionary) -> void:
  if not valid_packet(p):
   disconnect_server();report("服务器返回了无效的协议数据");return
  last_received=Time.get_ticks_msec()
  match p.get("type",""):
+  "server_shutdown":disconnect_server();report(str(p.reason))
   "battle_begin":battle=p.battle;last_error="";battle_started.emit()
+  "battle_resume":
+   if battle.is_empty() or battle.get("id")!=p.battle.id:
+    battle=p.battle;battle_started.emit()
+   else:battle=p.battle
   "battle_go","battle_input","battle_deploy","battle_snapshot":
    if not battle.is_empty() and p.get("battle_id")==battle.id:battle_packet.emit(p)
   "battle_closed":battle={};battle_closed.emit(str(p.get("reason","")))
   "welcome":
+   resume_token=str(p.get("token",resume_token));reconnect_started=0
    peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";ping();changed.emit()
   "rooms":rooms=p.get("rooms",[]);players=int(p.get("players",0));changed.emit()
   "room":room=p.get("room",{});last_error="";room_changed.emit()
@@ -112,7 +133,7 @@ func receive(p:Dictionary) -> void:
    var stamp=int(p.get("stamp",last_received));latency_ms=maxi(0,last_received-stamp);players=int(p.get("players",players));changed.emit()
   "error":
    var text=str(p.get("message","服务器拒绝了请求"))
-   if state=="connecting":disconnect_server()
+   if state in ["connecting","reconnecting"]:disconnect_server()
    report(text)
 func refresh_servers() -> void:
  for probe in probes.values():probe.wire.close()
@@ -142,8 +163,8 @@ func _exit_tree() -> void:
 func numeric(value) -> bool:return value is int or value is float
 func valid_packet(p:Dictionary) -> bool:
  match p.get("type"):
-  "battle_begin":return p.get("battle") is Dictionary and p.battle.get("members") is Array and p.battle.get("room") is Dictionary and numeric(p.battle.get("authority")) and numeric(p.battle.get("id"))
-  "battle_closed":return p.get("reason") is String
+  "battle_begin","battle_resume":return p.get("battle") is Dictionary and p.battle.get("members") is Array and p.battle.get("room") is Dictionary and numeric(p.battle.get("authority")) and numeric(p.battle.get("id"))
+  "battle_closed","server_shutdown":return p.get("reason") is String
   "battle_go":return numeric(p.get("battle_id"))
   "battle_input","battle_deploy","battle_snapshot":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
   "welcome":return p.get("protocol")==PROTOCOL and numeric(p.get("peer_id")) and float(p.peer_id)>0 and p.get("name") is String
@@ -172,3 +193,10 @@ func valid_packet(p:Dictionary) -> bool:
  return false
 func valid_summary(r:Dictionary) -> bool:
  return r.get("name") is String and r.get("state") is String and numeric(r.get("id")) and numeric(r.get("players")) and numeric(r.get("capacity"))
+
+func _retry_connection() -> void:
+ var target:=parse_address(endpoint)
+ if target.is_empty():disconnect_server();return
+ wire=Wire.new();hello_sent=false;connection_started=Time.get_ticks_msec();last_received=connection_started
+ if wire.socket.connect_to_host(target.host,target.port)!=OK:
+  wire.close();wire=null;reconnect_next=Time.get_ticks_msec()+1000
