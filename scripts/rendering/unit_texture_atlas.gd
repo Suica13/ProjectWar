@@ -1,0 +1,50 @@
+﻿extends RefCounted
+# Shared nearest-filtered sprite pages. Missing or oversized textures retain the
+# original resource; a bounded atlas is an optimization, never an asset dependency.
+const PAGE_SIZE := 2048
+const MAX_PAGES := 4
+static var regions: Dictionary = {}
+static var pages: Array[ImageTexture] = []
+static func texture(file: String) -> Texture2D:
+ return regions[file] if regions.has(file) else load(file)
+static func prepare(actors: Array) -> void:
+ if "--no-unit-atlas" in OS.get_cmdline_user_args() or pages.size() >= MAX_PAGES: return
+ var requested := {}
+ for actor in actors:
+  for layer in actor.visual.render_layers:
+   var file: String = actor.model.unit.materials.textures.get(layer.texture, "")
+   if not file.is_empty() and not regions.has(file): requested[file] = true
+ var pending: Array = []
+ for file in requested:
+  var original: Texture2D = load(file)
+  var picture := original.get_image()
+  if picture == null: continue
+  if picture.is_compressed() and picture.decompress() != OK: continue
+  if picture.get_width()+4 > PAGE_SIZE or picture.get_height()+4 > PAGE_SIZE: continue
+  picture.convert(Image.FORMAT_RGBA8)
+  pending.append({"file":file,"image":picture})
+ pending.sort_custom(func(a,b): return a.image.get_height()>b.image.get_height())
+ while not pending.is_empty() and pages.size()<MAX_PAGES:
+  var image := Image.create(PAGE_SIZE,PAGE_SIZE,false,Image.FORMAT_RGBA8)
+  image.fill(Color.TRANSPARENT)
+  var occupied: Array = []
+  var x:=2;var y:=2;var row_height:=0
+  for entry in pending:
+   var picture: Image = entry.image
+   var size := picture.get_size()
+   if x+size.x+2>PAGE_SIZE: x=2;y+=row_height+4;row_height=0
+   if y+size.y+2>PAGE_SIZE: break
+   image.blit_rect(picture,Rect2i(Vector2i.ZERO,size),Vector2i(x,y))
+   occupied.append({"file":entry.file,"rect":Rect2(x,y,size.x,size.y)})
+   row_height=maxi(row_height,size.y);x+=size.x+4
+  if occupied.is_empty(): break
+  var page := ImageTexture.create_from_image(image)
+  pages.append(page)
+  for entry in occupied:
+   var region := AtlasTexture.new();region.atlas=page;region.region=entry.rect;region.filter_clip=true;region.set_meta("source_file",entry.file)
+   regions[entry.file]=region
+  pending=pending.slice(occupied.size())
+ for actor in actors:
+  for layer in actor.visual.render_layers:
+   var file: String = actor.model.unit.materials.textures.get(layer.texture, "")
+   if regions.has(file): actor.visual.sprites[layer.name].texture=regions[file]

@@ -1,7 +1,8 @@
 extends RefCounted
 const DROP := 2.0 / 1.5
-const SETTLE := 1.4
-static func present(actor, elapsed: float, height: float) -> void:
+const SETTLE := 0.0
+static func present(actor, elapsed: float, height: float, delta: float = 1.0 / 60.0) -> void:
+	actor.visual.shield_visible = actor.shield_hp > 0
 	var t := clampf(elapsed / DROP, 0, 1)
 	var elevation := 1 + (height - 1) * (1 - t) * (1 - 0.25 * t)
 	var offset := -Vector2.from_angle(actor.facing) * 240 * pow(1 - t, 2)
@@ -9,7 +10,8 @@ static func present(actor, elapsed: float, height: float) -> void:
 	actor.visual.scale = Vector2.ONE * 2.6 * clampf(1 + (elevation - 1) * 0.008, 0.85, 1.65)
 	actor.visual.boosting = elapsed >= 0 and t < 1; actor.visual.moving = actor.visual.boosting
 	actor.visual.rotation = actor.facing
-	actor.visual.update_pose(1.0 / 60.0)
+	actor.visual.advance_animation(delta)
+	# Visible actors submit their pose once in GMVisual._process, including during entry.
 static func reset(actor) -> void:
 	actor.visual.position = Vector2(0, -actor.elevation)
 	actor.visual.scale = Vector2.ONE * 2.6 * clampf(1 + (actor.elevation - 1) * 0.008, 0.85, 1.65)

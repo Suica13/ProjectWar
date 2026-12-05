@@ -1,5 +1,5 @@
 extends Node
-var actor
+var actor: WarCombatActor
 var dp_delay := 0.0
 var burn_tick := 0.0
 var protection := 0.0
@@ -7,6 +7,7 @@ var knocked_down := false
 var burn_owner
 
 func step(delta: float) -> void:
+	if actor.stun_remaining <= 0 and protection <= 0 and dp_delay <= 0 and actor.dp <= 0 and actor.burn_remaining <= 0: return
 	var was_stunned: bool = actor.stun_remaining > 0
 	protection = maxf(0, protection - delta)
 	actor.stun_remaining = maxf(0, actor.stun_remaining - delta)
@@ -28,14 +29,15 @@ func step(delta: float) -> void:
 			if actor.hp == 0: actor.die(burn_owner)
 
 func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = false) -> void:
-	if actor.hp <= 0 or actor.invulnerable > 0: return
+	if actor.exploded or (actor.hp > 0 and actor.invulnerable > 0): return
+	var wreck: bool = actor.hp <= 0
 	var unit: Dictionary = actor.model.unit
 	var components: Dictionary = weapon.get("damageComponents", {})
 	if components.is_empty(): components = {weapon.get("type", "shell"): float(weapon.get("damage", 0))}
 	var bonuses: Dictionary = attacker.model.unit.get("attackBonuses", {}) if attacker != null else {}
 	var towards: Vector2 = actor.position.direction_to(source)
 	var melee_contact: bool = weapon.get("type", "") == "melee" and attacker != null and actor.get_parent().projectile_system.shield_ray(actor, source, actor.position) <= 1
-	var shielded: bool = actor.shield_hp > 0 and (shield_hit or melee_contact) and not weapon.has("trueDamage")
+	var shielded: bool = not wreck and actor.shield_hp > 0 and (shield_hit or melee_contact) and not weapon.has("trueDamage")
 	var critical := 1.25 if not shielded and not weapon.get("areaDamage", false) and attacker != null and Vector2.from_angle(actor.facing).dot(towards) < 0 else 1.0
 	var defenses: Dictionary = unit.get("shield", {}).get("defenses", {}) if shielded else unit.get("defenses", {})
 	var amount := 0.0
@@ -47,14 +49,18 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var value := float(components[kind]) * (1.0 + attack / 100.0)
 		amount += maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
 	amount = float(weapon.get("trueDamage", roundf(amount * critical * (0.75 if actor.guarding else 1.0))))
+	if wreck:
+		actor.hp -= amount
+		if actor.hp <= -actor.attributes.hp * 0.25: actor.explode()
+		return
 	if shielded:
 		var spill := maxf(0, amount - actor.shield_hp)
 		actor.shield_hp = maxf(0, actor.shield_hp - amount)
-		actor.hp = maxf(0, actor.hp - spill)
+		actor.hp -= spill
 		actor.feedback.emit(actor, "shieldHit", {"damage": amount})
 		if actor.shield_hp == 0: actor.feedback.emit(actor, "shieldBreak", {})
 	else:
-		actor.hp = maxf(0, actor.hp - amount)
+		actor.hp -= amount
 		var dp_damage := float(weapon.get("damageProfile", {}).get("direct", {}).get("dp", weapon.get("nativePayload", {}).get("DpDamage", 0)))
 		dp_damage *= critical * (0.75 if actor.guarding else 1.0)
 		if knocked_down or protection > 0: dp_damage = 0

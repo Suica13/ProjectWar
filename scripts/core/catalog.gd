@@ -2,7 +2,10 @@ extends Node
 
 const Definition = preload("res://scripts/core/unit_definition.gd")
 const Loadouts = preload("res://scripts/core/loadout_builder.gd")
+const MODEL_CACHE_LIMIT := 512
 var model_cache: Dictionary = {}
+var model_keys: Array[String] = []
+var model_cursor := 0
 var index: Dictionary = {}
 var entries: Array = []
 var definitions: Dictionary = {}
@@ -41,6 +44,11 @@ func model(config: Dictionary) -> Dictionary:
 	if not result.has("animations"): result.animations = resource.data.animations
 	result["runtimeAnimations"] = resource.data.runtimeAnimations
 	result["audio"] = resource.data.audio; result["presentation"] = resource.data.presentation
+	if model_keys.size() < MODEL_CACHE_LIMIT:
+		model_keys.append(key)
+	else:
+		model_cache.erase(model_keys[model_cursor]); model_keys[model_cursor] = key
+		model_cursor = (model_cursor + 1) % MODEL_CACHE_LIMIT
 	model_cache[key] = result
 	return result
 

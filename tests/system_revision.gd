@@ -51,9 +51,9 @@ func run():
  check(is_equal_approx(a.abilities.cooldown,cd-1),"early shutdown retains original scheduled cooldown")
  a.dp=500;a.health.step(1.1);check(a.dp==0 and a.visual.state_clip=="","shutdown stun clears DP and animation on recovery")
  a.configure(session.default_config("RX_80PR_GroundType"));a.order_system=false;a.order_boost_system=false;a.energy=99
- start(a,true);check(a.abilities.active.is_empty(),"H full boost checks one hundred EN cost")
- a.order_boost_system=false;a.abilities.step(0.01);a.energy=500;start(a,true)
- check(a.abilities.active.get("type","")=="fullboost" and is_equal_approx(a.energy,400),"H selects full boost instead of HADES and deducts EN once")
+ start(a,true);check(a.abilities.active.get("type","")=="fullboost","H full boost has no EN requirement")
+ a.configure(session.default_config("RX_80PR_GroundType"));a.order_system=false;a.order_boost_system=false;a.energy=500;start(a,true)
+ check(a.abilities.active.get("type","")=="fullboost" and is_equal_approx(a.energy,500),"H selects full boost instead of HADES without EN consumption")
  check(a.abilities.attack_bonus("shooting")==0,"full boost does not inherit HADES damage bonus")
  a.hp=a.attributes.hp*0.05;a.abilities.step(0.1)
  check(is_equal_approx(a.hp,a.attributes.hp*0.05),"non draining system never heals low HP to ten percent")

@@ -8,3 +8,5 @@ func submit_command(_actor_id: int, _command: Dictionary) -> bool:
 	return false
 func request_snapshot() -> void:
 	pass
+func submit_ai_command(actor_id: int, command: Dictionary) -> bool:
+	return submit_command(actor_id, command)

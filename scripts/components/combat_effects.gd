@@ -1,6 +1,8 @@
 extends Node2D
 var ground_pass := false
-var world
+var last_draw_clock := -INF
+var last_particles_enabled := true
+var world: WarBattleWorld
 var textures: Dictionary = {}
 func _ready() -> void: z_index = 0 if ground_pass else 400
 func duration(id: String) -> float:
@@ -19,6 +21,7 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 	var forward := float(data.get("offset", {}).get("y", 0)) + float(data.get("drift", 0)) * age
 	var lateral := float(data.get("offset", {}).get("x", 0))
 	var offset := Vector2(forward, lateral).rotated(angle) * 2.6
+	if not world.presentation_contains(point + offset, dimensions.length() / 2): return
 	draw_set_transform(point + offset, angle + deg_to_rad(float(data.get("rotation", 0)) + 90), Vector2(-1 if data.get("mirrorX", false) else 1, 1))
 	var color := Color(1, 1, 1, float(data.get("alpha", 1))*opacity)
 	if data.has("hueRotate"): color = Color.from_hsv(fmod(float(data.hueRotate) / 360.0 + 1, 1), 0.35, 1, color.a)
@@ -63,3 +66,8 @@ func _draw() -> void:
 		var id := str(flame.weapon.flame.effect)
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.owner.facing, fmod(float(flame.age), duration(id)))
 	draw_set_transform(Vector2.ZERO)
+func _process(_delta: float) -> void:
+	if last_draw_clock != world.elapsed or last_particles_enabled != bool(Session.settings.particles):
+		last_draw_clock = world.elapsed
+		last_particles_enabled = bool(Session.settings.particles)
+		queue_redraw()

@@ -36,6 +36,9 @@ func _ready() -> void:
 	show_section("lobby")
 	resized.connect(_adapt_layout)
 	_adapt_layout()
+	if "--battle-benchmark" in OS.get_cmdline_user_args():
+		outer.hide()
+		add_child(load("res://scripts/debug/battle_benchmark.gd").new())
 
 func _style(background: String, border: String) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

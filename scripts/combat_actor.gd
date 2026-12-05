@@ -1,3 +1,4 @@
+class_name WarCombatActor
 extends CharacterBody2D
 signal fired(actor, origin, direction, weapon_data)
 signal destroyed(actor, attacker)
@@ -6,9 +7,16 @@ const Visual = preload("res://scripts/gm_visual.gd")
 const Motor = preload("res://scripts/components/unit_motor.gd")
 const Arsenal = preload("res://scripts/components/weapon_controller.gd")
 const Health = preload("res://scripts/components/unit_health.gd")
+const Abilities = preload("res://scripts/components/unit_abilities.gd")
 const Entry = preload("res://scripts/components/unit_entry.gd")
+var role_badge: Control
 var entry_remaining := 0.0
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
+var terrain_cell := Vector2i(-2147483648, -2147483648)
+var terrain_kind := "ground"
+var terrain_sample_position := Vector2.INF
+var environment_visual_height := NAN
+var terrain_water := false
 var vertical_speed := 0.0
 var submerged := false
 var over_water := false
@@ -40,11 +48,11 @@ var respawn_remaining := 0.0
 var death_age := 0.0
 var exploded := false
 var burst_left := 0
-var visual
-var motor
-var arsenal
-var health
-var abilities
+var visual: Visual
+var motor: Motor
+var arsenal: Arsenal
+var health: Health
+var abilities: Abilities
 var order_system := false
 var order_boost_system := false
 var order_flight := false
@@ -97,12 +105,16 @@ func _ready() -> void:
 	arsenal = Arsenal.new(); arsenal.name = "Arsenal"; arsenal.actor = self; add_child(arsenal)
 	health = Health.new(); health.name = "Durability"; health.actor = self; add_child(health)
 	abilities = load("res://scripts/components/unit_abilities.gd").new(); abilities.name = "Abilities"; abilities.actor = self; add_child(abilities)
+	role_badge = preload("res://scripts/ui/role_badge.gd").new(); role_badge.position = Vector2(-60,-82); role_badge.scale = Vector2.ONE * 0.75; add_child(role_badge)
 	configure(config)
 
 func configure(loadout: Dictionary) -> void:
+	terrain_cell = Vector2i(-2147483648, -2147483648)
+	terrain_sample_position = Vector2.INF
 	config = loadout.duplicate(true)
 	model = Session.model(config)
 	attributes = Session.stats(config)
+	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
 	motor.configure(model)
 	weapon_ids = model.weapons.map(func(item): return item.id)
 	var mains: Array = model.main_slots
@@ -122,10 +134,13 @@ func weapon_data(index: int = -1) -> Dictionary:
 func capacity(index: int) -> int:
 	return arsenal.capacity(index)
 func restore() -> void:
+	environment_visual_height = NAN
+	velocity = Vector2.ZERO
 	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
 	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.position = Vector2.ZERO
 	hp = attributes.hp; energy = attributes.en; shield_hp = attributes.shield
+	visual.shield_visible = shield_hp > 0
 	heat = 0; overheated = false; boost_heat = 0; boost_exhausted = false; cooldown = 0
 	reload_remaining = 0; reload_slot = -1; respawn_remaining = 0; dp = 0; stun_remaining = 0; burn_remaining = 0
 	invulnerable = 3.0
@@ -136,7 +151,9 @@ func restore() -> void:
 	motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0; motor.foot_clock = 0
 	health.protection = 0; health.knocked_down = false; health.dp_delay = 0; health.burn_tick = 0
 	visual.dead = false; visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
+	queue_redraw()
 	set_deferred("collision_layer", 2)
+	set_deferred("collision_mask", 3)
 
 func switch_weapon(index: int) -> void:
 	arsenal.switch_to(index)
@@ -147,14 +164,16 @@ func try_fire() -> bool:
 
 func tick(delta: float) -> void:
 	sim_time += delta
+	if role_badge != null: role_badge.visible = hp > 0 and not silhouette
 	flash = maxf(0, flash - delta)
 	invulnerable = maxf(0, invulnerable - delta)
 	if hp <= 0:
 		death_age += delta
+		motor.brake(delta)
 		if not exploded and death_age >= float(model.presentation.get("deathDelay", 2)):
-			exploded = true; visual.hide(); feedback.emit(self, "explode", {})
+			explode()
 		respawn_remaining = maxf(0, respawn_remaining - delta)
-		if presentation_active: visual.update_pose(delta)
+		if not exploded: visual.advance_animation(delta)
 		return
 	if entry_remaining > 0:
 		over_water = UnitEnvironment.water_at(Session.city,position)
@@ -170,20 +189,13 @@ func tick(delta: float) -> void:
 		abilities.cooldown = maxf(0,abilities.cooldown-delta); abilities.update_system(delta,false)
 		UnitEnvironment.step(self,delta); return
 	abilities.step(delta)
+	UnitEnvironment.update_terrain(self)
 	if hp <= 0: return
 	motor.step(delta)
 	UnitEnvironment.step(self,delta)
 	arsenal.step(delta)
 	visual.shield_visible = shield_hp > 0
-	render_accumulator += delta
-	if presentation_active and render_accumulator >= 1.0 / 60.0 - 0.00001:
-		visual.update_pose(render_accumulator)
-		render_accumulator = 0
-		queue_redraw()
-	elif not presentation_active:
-		visual.clock += delta
-		if not visual.attack_clip.is_empty(): visual.attack_time += delta * visual.attack_rate
-		render_accumulator = 0
+	visual.advance_animation(delta)
 
 func take_damage(amount: float, source_position: Vector2, attacker, kind: String = "shell") -> void:
 	health.apply({"damage": amount, "damageComponents": {kind: amount}}, source_position, attacker)
@@ -193,28 +205,41 @@ func apply_weapon_hit(weapon: Dictionary, source_position: Vector2, attacker, sh
 
 func die(attacker) -> void:
 	death_age = 0; exploded = false
-	hp = 0
+	hp = minf(hp, 0)
+	invulnerable = 0
 	abilities.cancel_on_death()
-	velocity = Vector2.ZERO
 	arsenal.jobs.clear(); arsenal.combo = -1
 	visual.dead = true; visual.clock = 0; visual.boosting = false
+	if role_badge != null: role_badge.hide()
+	queue_redraw()
 	guarding = false; boosting = false
 	respawn_remaining = 10
-	set_deferred("collision_layer", 0)
 	destroyed.emit(self, attacker)
+	if hp <= -attributes.hp * 0.25: explode()
+
+func explode() -> void:
+	if exploded: return
+	exploded = true
+	visual.hide()
+	if role_badge != null: role_badge.hide()
+	queue_redraw()
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
+	feedback.emit(self, "explode", {})
 
 func shot_origin(_weapon_id: String) -> Vector2:
 	visual.rotation = facing
-	visual.update_pose(0)
+	visual.update_pose(0, false)
 	return visual.muzzle_position(slot)
+
+func pilot_label() -> String:
+	return Session.pilot_name if is_player else "AI-%02d" % (actor_id + 1)
 
 func _draw() -> void:
 	if hp <= 0: return
-	if Session.settings.shadows and not submerged and not silhouette and not in_space:
-		draw_set_transform(Vector2(10, 12), 0, Vector2(1, 0.55)); draw_circle(Vector2.ZERO, 38, Color(0, 0, 0, 0.25)); draw_set_transform(Vector2.ZERO)
 	if silhouette: return
 	var color := Color("69d6ef") if team == 0 else Color("f97879")
-	draw_arc(Vector2.ZERO, 38, 0, TAU, 24, color, 1.5)
+	draw_string(ThemeDB.fallback_font, Vector2(-35,-73), pilot_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, color)
 	draw_rect(Rect2(-35, -65, 70, 4), Color("101c27"))
 	draw_rect(Rect2(-35, -65, 70 * hp / maxf(1, attributes.hp), 4), color)
 	if invulnerable > 0: draw_arc(Vector2.ZERO, 43, 0, TAU, 24, Color(0.6, 0.9, 1, 0.4), 2)
@@ -223,7 +248,8 @@ func _draw() -> void:
 
 func change_form(value: bool) -> void:
 	var saved_ammo := {}
-	for index in range(weapon_ids.size()): saved_ammo[weapon_ids[index]] = ammo[index]
+	var saved_reserves := {}
+	for index in range(weapon_ids.size()): saved_ammo[weapon_ids[index]] = ammo[index]; saved_reserves[weapon_ids[index]] = arsenal.reserves[index]
 	config["transformed"] = value
 	model = Session.model(config)
 	motor.configure(model)
@@ -232,5 +258,17 @@ func change_form(value: bool) -> void:
 	slot = int(mains[1] if mains.size() > 1 else mains[0]) if not mains.is_empty() else 0
 	secondary_slot = int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
 	arsenal.reset()
-	for index in range(weapon_ids.size()): ammo[index] = mini(capacity(index), int(saved_ammo.get(weapon_ids[index], capacity(index))))
+	for index in range(weapon_ids.size()): ammo[index] = mini(capacity(index), int(saved_ammo.get(weapon_ids[index], capacity(index)))); arsenal.reserves[index] = int(saved_reserves.get(weapon_ids[index], capacity(index)*5))
 	visual.model = model; visual.weapon_slot = slot; visual.build_model()
+
+var last_ui_hp := -INF
+var last_ui_flash := -INF
+var last_ui_invulnerable := false
+var last_ui_silhouette := false
+var last_ui_debug := false
+func _process(_delta: float) -> void:
+	if not presentation_active or hp <= 0: return
+	var shielded := invulnerable > 0
+	if hp != last_ui_hp or flash != last_ui_flash or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
+		last_ui_hp = hp; last_ui_flash = flash; last_ui_invulnerable = shielded; last_ui_silhouette = silhouette; last_ui_debug = Session.settings.debug
+		queue_redraw()

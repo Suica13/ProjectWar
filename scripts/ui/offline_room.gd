@@ -44,10 +44,10 @@ func _ready():
    column.get_node("Seats/Seat%d" % i).pressed.connect(func():
     if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
    column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
- $Actions/Start.pressed.connect(func(): if Session.can_start(): start_requested.emit())
- $Actions/Formation.pressed.connect(func():
-  if not Session.formation_issues().is_empty() or Session.room.ready: formation_requested.emit()
-  else: Session.room.ready = true; refresh())
+ $Actions/Start.pressed.connect(func():
+  if not Session.room.get("is_host", true): Session.room.ready = not Session.room.ready; refresh()
+  elif Session.can_start(): start_requested.emit())
+ $Actions/Formation.pressed.connect(func(): formation_requested.emit())
  $Actions/Leave.pressed.connect(func(): leave_requested.emit())
  $Actions/RemoveAI.pressed.connect(remove_all_ai)
  refresh()
@@ -77,8 +77,9 @@ func refresh():
  var capacity := int(Session.room.get("capacity", 50)); var player_team := int(Session.room.get("player_team", 0))
  $Header/Title.text = "离线房间 / " + Session.pilot_name + "的房间"
  $Header/Population.text = "房间人数 %d / %d" % [Session.room_count(0) + Session.room_count(1), capacity * 2]
- $Actions/Start.disabled = not Session.can_start()
- $Actions/Formation.text = "调整编组" if Session.room.ready else "确认编组"
+ $Actions/Start.text = "开始作战" if Session.room.get("is_host", true) else ("取消准备" if Session.room.ready else "准备")
+ $Actions/Start.disabled = not Session.can_start() if Session.room.get("is_host", true) else not Session.formation_issues().is_empty()
+ $Actions/Formation.text = "确认编组"
  var issues: Array = Session.formation_issues()
  $Validation.text = " · ".join(issues) if not issues.is_empty() else ""
  $Validation.visible = not issues.is_empty()

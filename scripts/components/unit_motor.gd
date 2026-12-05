@@ -1,5 +1,15 @@
 extends Node
-var actor
+var actor: WarCombatActor
+static var attempted_native_load := false
+var native_kernel: RefCounted
+var use_native := true
+func _ready() -> void:
+	if OS.get_name() == "Windows" and not "--script-motor" in OS.get_cmdline_user_args():
+		if not attempted_native_load and not ClassDB.class_exists("WarMotorKernel") and FileAccess.file_exists("res://native/war_kernel.gdextension"):
+			attempted_native_load = true
+			GDExtensionManager.load_extension("res://native/war_kernel.gdextension")
+		if ClassDB.class_exists("WarMotorKernel"): native_kernel = ClassDB.instantiate("WarMotorKernel")
+
 var unit: Dictionary = {}
 var mobility: Dictionary = {}
 var duel: Dictionary = {}
@@ -9,10 +19,30 @@ var turns := PackedFloat32Array()
 var bounds := Vector2.ZERO
 var tank := false
 var hover := false
+var boost_capacity := 100.0
+var boost_start_use := 20.0
+var boost_use := 10.0
+var boost_recover := 25.0
+var boost_overheat_recover := 35.0
+var vehicle_type := ""
+var vehicle_inertia := -1.0
+var adaptability: Dictionary = {}
+var turrets: Array = []
+var forced_injection := false
 var foot_cycle := 0.95
 var foot_contacts: Array = [0.25, 0.75]
 func configure(model: Dictionary) -> void:
 	unit = model.unit; mobility = unit.get("mobility", {}); duel = unit.get("duel", {}); vehicle = unit.get("vehicleController", {})
+	boost_capacity = float(unit.get("boostCapacity", 100))
+	boost_start_use = float(duel.get("boostFuelStartUse", 20))
+	boost_use = float(duel.get("boostFuelUsePerSecond", 10))
+	boost_recover = float(duel.get("boostRecoverSpeed", 25))
+	boost_overheat_recover = float(duel.get("boostOverHeatRecoverSpeed", 35))
+	vehicle_type = str(vehicle.get("type", ""))
+	vehicle_inertia = float(vehicle.get("inertia", -1))
+	turrets = vehicle.get("turrets", [])
+	adaptability = unit.get("stats", {}).get("adaptability", unit.get("sourceStats", {}).get("adaptability", {}))
+	forced_injection = unit.get("abilities", []).any(func(ability): return ability.id == "forced_injection")
 	tank = unit.get("presentation", {}).get("movement", "") == "tank" or vehicle.get("type", "") == "tank" or str(unit.id).begins_with("RX_75") or unit.id in ["RMV_1", "RTX_440", "Type61"]
 	hover = unit.get("abilities", []).any(func(ability): return ability.id == "hover_movement")
 	foot_cycle = 0.6 if tank else float(model.animations.get("OnMovingWalk", {}).get("duration", 0.95))
@@ -28,14 +58,21 @@ func configure(model: Dictionary) -> void:
 				var speed := base * float(mobility.get("worldScale", 240)) * float(mobility.get(prefix + bearing + "SpeedModifier", 1))
 				if prefix == "boost": speed = maxf(0, speed + float(unit.get("equipmentBoostSpeedPenalty", 0)))
 				speeds.append(speed)
+	if native_kernel != null: native_kernel.configure_motor(self)
 var boost_held := false
 var boost_age := 0.0
 var boost_cooldown := 0.0
 var foot_clock := 0.0
 
 func step(delta: float) -> void:
+	if native_kernel != null and use_native:
+		native_kernel.step_motor(self, delta)
+	else:
+		step_script(delta)
+
+func step_script(delta: float) -> void:
 	if unit.is_empty(): configure(actor.model)
-	var capacity := float(unit.get("boostCapacity", 100))
+	var capacity := boost_capacity
 	var previous: bool = actor.boosting
 	var unlimited: bool = actor.abilities.active.get("type", "") in ["overboost","fullboost"] and not actor.abilities.active.has("selfDestruct")
 	var consumption := float(actor.abilities.active.get("boostConsumptionMultiplier",1))
@@ -43,14 +80,14 @@ func step(delta: float) -> void:
 	if actor.order_boost and not boost_held and (not actor.boost_exhausted or unlimited) and boost_cooldown == 0 and capacity > 0 and not tank and actor.stun_remaining <= 0 and not actor.arsenal.action_locked():
 		actor.boosting = true
 		boost_age = 0
-		actor.boost_heat = minf(capacity, actor.boost_heat + float(duel.get("boostFuelStartUse", 20))*consumption*(0.75 if actor.in_space else 1.0))
+		actor.boost_heat = minf(capacity, actor.boost_heat + boost_start_use*consumption*(0.75 if actor.in_space else 1.0))
 		actor.feedback.emit(actor, "boostStart", {})
 	boost_held = actor.order_boost
 	if not actor.order_boost or actor.stun_remaining > 0 or actor.arsenal.action_locked():
 		actor.boosting = false
 		if previous: boost_cooldown = 0.1
 	boost_age += delta
-	var rate := float(duel.get("boostFuelUsePerSecond", 10)) if actor.boosting else -float(duel.get("boostOverHeatRecoverSpeed" if actor.boost_exhausted else "boostRecoverSpeed", 35 if actor.boost_exhausted else 25))
+	var rate := boost_use if actor.boosting else -(boost_overheat_recover if actor.boost_exhausted else boost_recover)
 	if rate > 0 and actor.in_space: rate *= 0.75
 	if rate > 0 and not actor.abilities.active.is_empty(): rate *= float(actor.abilities.active.get("boostConsumptionMultiplier", 1))
 	if actor.abilities.flying and not actor.boosting: rate = 0
@@ -70,7 +107,7 @@ func step(delta: float) -> void:
 	var aim: float = actor.order_aim.angle() if actor.order_aim.length_squared() > 0.001 and actor.arsenal.special_stage.is_empty() else actor.facing
 	if not vehicle.is_empty():
 		if direction.length_squared() > 0.001: actor.facing = rotate_toward(actor.facing, direction.angle(), turn * delta)
-		for turret in vehicle.get("turrets", []):
+		for turret in turrets:
 			var idle := deg_to_rad(float(turret.get("idleDir", 0)))
 			var arc := deg_to_rad(float(turret.get("arc", 180)))
 			var target := idle + clampf(wrapf(aim - actor.facing - idle, -PI, PI), -arc, arc)
@@ -81,34 +118,44 @@ func step(delta: float) -> void:
 	var bearing := 0 if absf(relative) < PI / 4 else (2 if absf(relative) > PI * 0.75 else 1)
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
 	if actor.guarding and not actor.boosting: speed *= 0.65
-	if actor.boosting and boost_age < 0.5: speed *= 1.65 if actor.abilities.has_passive("forced_injection") else 1.5
-	speed *= actor.UnitEnvironment.mobility(actor) * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
+	if actor.boosting and boost_age < 0.5: speed *= 1.65 if forced_injection else 1.5
+	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 	if actor.abilities.transformed and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
 	var target_velocity := direction * speed
 	if not vehicle.is_empty(): target_velocity = Vector2.from_angle(actor.facing) * direction.length() * speed
 	if actor.arsenal.melee_active(): target_velocity += actor.arsenal.lunge_velocity()
-	if actor.stun_remaining > 0: target_velocity = Vector2.ZERO
+	if actor.stun_remaining > 0: target_velocity = Vector2.ZERO; direction = Vector2.ZERO
 	var driving: bool = direction.length_squared() > 0.001 or actor.boosting
-	var tau := float(vehicle.get("inertia", (0.38 if driving else 0.65) if hover else (0.12 if driving else 0.18)))
-	if vehicle.get("type", "") == "aircraft": tau *= 1.5
-	elif actor.abilities.flying and vehicle.get("type", "") != "ship": tau *= 1.25
-	if actor.in_space: tau *= 2.0 * (1.25 if vehicle.get("type", "") == "aircraft" else (1.1 if vehicle.get("type", "") == "ship" else 1.0))
+	var tau := vehicle_inertia if vehicle_inertia >= 0 else ((0.38 if driving else 0.65) if hover else (0.12 if driving else 0.18))
+	if vehicle_type == "aircraft": tau *= 1.5
+	elif actor.abilities.flying and vehicle_type != "ship": tau *= 1.25
+	if actor.in_space: tau *= 2.0 * (1.25 if vehicle_type == "aircraft" else (1.1 if vehicle_type == "ship" else 1.0))
 	actor.velocity = actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
-	if actor.arsenal.channeling(): actor.velocity = Vector2.ZERO
+	if actor.arsenal.channeling(): actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
 	if not driving and actor.velocity.length() < 0.5: actor.velocity = Vector2.ZERO
 	if actor.abilities.evasion > 0: actor.velocity = actor.abilities.evade_direction * 600
 	if actor.knockback.length_squared() > 1:
 		actor.velocity = actor.knockback; actor.knockback = actor.knockback.move_toward(Vector2.ZERO, 525 * delta)
-	if "city" in actor.get_parent(): actor.get_parent().city.update_roof_exit(actor)
+	if actor.has_meta("roof_exit"): actor.get_parent().city.update_roof_exit(actor)
 	actor.move_and_slide()
 	actor.position = actor.position.clamp(Vector2(32, 32), bounds)
 	actor.visual.rotation = actor.facing
 	actor.visual.boosting = actor.boosting
 	actor.visual.guarding = actor.guarding or actor.arsenal.counter_stance
-	actor.visual.moving = actor.velocity.length_squared() > 25
-	if actor.visual.moving and not actor.boosting and not hover and actor.elevation <= 1.1 and vehicle.get("type", "") not in ["aircraft", "ship"]:
+	actor.visual.moving = actor.stun_remaining <= 0 and driving and actor.velocity.length_squared() > 25
+	if actor.visual.moving and not actor.boosting and not hover and actor.elevation <= 1.1 and vehicle_type not in ["aircraft", "ship"]:
 		var previous_step := foot_clock; foot_clock += delta
 		for contact in foot_contacts:
 			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {"tank": tank})
 	else:
 		foot_clock = 0
+
+func brake(delta: float) -> void:
+	actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
+	actor.move_and_slide()
+
+func terrain_mobility() -> float:
+	var key := "space" if actor.in_space else ("water" if actor.submerged else ("air" if actor.abilities.flying else "ground"))
+	if key == "ground":
+		key = actor.terrain_kind
+	return maxf(0, float(adaptability.get(key, 100))) * 0.01

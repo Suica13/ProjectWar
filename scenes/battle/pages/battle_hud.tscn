@@ -433,3 +433,18 @@ layout_mode = 2
 custom_minimum_size = Vector2(0,10)
 show_percentage = false
 mouse_filter = 2
+
+[node name="WarningCutin" type="Label" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_right = 64.0
+offset_top = -200.0
+offset_bottom = -172.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+mouse_filter = 2
+z_index = 115

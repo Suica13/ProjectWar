@@ -115,7 +115,7 @@ func unit_detail(parent: Control, id: String) -> void:
 	var column := scroll(parent); var config: Dictionary = Session.default_config(id); var data: Dictionary = Session.model(config)
 	column.add_child(label(data.unit.name + "  " + id, 24)); preview(column, config)
 	column.add_child(label(str(data.unit.get("description", ""))))
-	column.add_child(label("HP %d · EN %d · COST %d" % [data.unit.stats.hp, data.unit.stats.en, data.cost]))
+	column.add_child(label("HP %d · COST %d" % [data.unit.stats.hp, data.cost]))
 	column.add_child(label(" / ".join(data.unit.get("unitTags", []))))
 	column.add_child(button("返回单位列表", func(): show_page("catalog")))
 func weapon_catalog(parent: Control) -> void:

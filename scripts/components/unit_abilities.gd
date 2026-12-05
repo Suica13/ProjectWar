@@ -1,8 +1,13 @@
 extends Node
-var actor
+var actor: WarCombatActor
 var by_type: Dictionary = {}
 var by_id: Dictionary = {}
 var active: Dictionary = {}
+var flight_spec: Dictionary = {}
+var transform_spec: Dictionary = {}
+var primary_system: Dictionary = {}
+var boost_system: Dictionary = {}
+var runtime_mechanics := false
 var age := 0.0
 var charging_id := ""
 var detonation_remaining := -1.0
@@ -30,11 +35,17 @@ func reset() -> void:
 	for ability in actor.model.unit.get("abilities", []):
 		by_id[ability.id] = ability
 		if not by_type.has(ability.type): by_type[ability.type] = ability
+	flight_spec = find_type(["flight"]); transform_spec = find_type(["transform"])
+	primary_system = {}; boost_system = find_type(["fullboost", "overboost"])
+	for spec in actor.model.unit.get("abilities", []):
+		if spec.type in ["overdrive", "overboost", "fullboost"]: primary_system = spec; break
+	runtime_mechanics = not primary_system.is_empty() or not boost_system.is_empty() or not flight_spec.is_empty() or not transform_spec.is_empty() or has_passive("emergency_evasion")
 	active = {}; age = 0; charging_id = ""; detonation_remaining = -1; detonation = {}; remaining = 0; cooldown = 0; charge = 0; held = false
 	flying = false; transformed = false; evasion = 0; boost_held = false; last_boost_tap = -10; flight_held = false; transform_held = false; form_cooldown = 0
 func step(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
 	evasion = maxf(0, evasion - delta)
+	if not runtime_mechanics and active.is_empty() and detonation_remaining < 0 and not flying and not transformed: return
 	if actor.order_boost and not boost_held and not actor.arsenal.action_locked() and actor.stun_remaining <= 0:
 		if actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
 			evasion = 0.35; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
@@ -48,14 +59,14 @@ func step(delta: float) -> void:
 	if actor.hp <= 0: return
 	if actor.stun_remaining > 0: charge = 0; flying = false; return
 	if actor.arsenal.action_locked(): charge = 0; return
-	var flight := find_type(["flight"])
+	var flight := flight_spec
 	if actor.order_flight and not flight_held and not flight.is_empty() and form_cooldown == 0 and not actor.boost_exhausted:
 		flying = not flying; form_cooldown = float(flight.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", flight)
 	flight_held = actor.order_flight
 	if flying:
 		actor.boost_heat += float(flight.get("heatPerSecond", 12)) * delta
 		if actor.boost_exhausted: flying = false
-	var transform := find_type(["transform"])
+	var transform := transform_spec
 	if actor.order_transform and not transform_held and not transform.is_empty() and form_cooldown == 0 and not actor.arsenal.attacking():
 		transformed = not transformed
 		actor.change_form(transformed)
@@ -73,12 +84,9 @@ func _system_visual(spec: Dictionary) -> void:
 func speed_multiplier() -> float: return float(active.get("speedMultiplier", 1))
 func attack_bonus(kind: String) -> float: return float(active.get("attackBonus", {}).get(kind, 0))
 func system_spec(boost_only: bool = false) -> Dictionary:
-	if boost_only: return find_type(["fullboost", "overboost"])
-	for spec in actor.model.unit.get("abilities", []):
-		if spec.type in ["overdrive", "overboost", "fullboost"]: return spec
-	return {}
+	return boost_system if boost_only else primary_system
 func can_start(spec: Dictionary) -> bool:
-	return not spec.is_empty() and actor.hp > actor.attributes.hp*float(spec.get("minHp",0)) and active.is_empty() and cooldown <= 0 and actor.stun_remaining <= 0 and actor.entry_remaining <= 0 and not actor.arsenal.action_locked() and not actor.arsenal.melee_active() and actor.arsenal.jobs.is_empty() and actor.energy >= float(spec.get("enCost",0))
+	return not spec.is_empty() and actor.hp > actor.attributes.hp*float(spec.get("minHp",0)) and active.is_empty() and cooldown <= 0 and actor.stun_remaining <= 0 and actor.entry_remaining <= 0 and not actor.arsenal.action_locked() and not actor.arsenal.melee_active() and actor.arsenal.jobs.is_empty()
 func update_system(delta: float, input_allowed: bool = true) -> void:
 	if actor.hp <= 0: cancel_on_death(); return
 	if detonation_remaining >= 0:
@@ -104,7 +112,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	charge = minf(1,charge+delta)
 	if charge < 1-0.000001: return
 	active = spec; age = 0; remaining = float(spec.get("duration",60)); cooldown = remaining+float(spec.get("cooldown",30))
-	actor.energy -= float(spec.get("enCost",0))
+
 	if float(spec.get("heal",0)) > 0: actor.hp = minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(spec.heal))
 	if spec.type in ["overboost","fullboost"]: actor.boost_heat = 0; actor.boost_exhausted = false
 	if spec.has("selfDestruct"):

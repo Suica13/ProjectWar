@@ -20,6 +20,13 @@ func submit_command(actor_id: int, command: Dictionary) -> bool:
 	sequences[actor_id] = int(sequences.get(actor_id, 0)) + 1
 	command_received.emit(actor_id, int(sequences[actor_id]), accepted)
 	return true
+# Only the local authority's AI uses this path. Network/player input continues
+# through submit_command validation. _accept_command owns the queued copy.
+func submit_ai_command(actor_id: int, command: Dictionary) -> bool:
+	if not is_instance_valid(authority) or authority.ended or actor_id < 0 or actor_id >= authority.actors.size(): return false
+	sequences[actor_id] = int(sequences.get(actor_id, 0)) + 1
+	command_received.emit(actor_id, int(sequences[actor_id]), command)
+	return true
 func request_snapshot() -> void:
 	if not is_instance_valid(authority): return
 	var actors: Array = []
@@ -28,7 +35,7 @@ func request_snapshot() -> void:
 			"position": actor.position, "velocity": actor.velocity, "facing": actor.facing,
 			"hp": actor.hp, "en": actor.energy, "shield": actor.shield_hp, "dp": actor.dp,
 			"boost_heat": actor.boost_heat, "slot": actor.slot, "secondary_slot": actor.secondary_slot,
-			"ammo": actor.ammo.duplicate(), "weapon_heat": actor.arsenal.heats.duplicate(),
+			"ammo": actor.ammo.duplicate(), "reserves": actor.arsenal.reserves.duplicate(), "weapon_heat": actor.arsenal.heats.duplicate(),
 			"system": {"id": actor.abilities.active.get("id",""), "age":actor.abilities.age,"remaining":actor.abilities.remaining,"cooldown":actor.abilities.cooldown,"charge":actor.abilities.charge,"detonation":actor.abilities.detonation_remaining},
 			"reload": actor.arsenal.reloads.duplicate(), "respawn": actor.respawn_remaining})
 	snapshot_received.emit({"schema": 1, "time": authority.elapsed, "remaining": authority.remaining,

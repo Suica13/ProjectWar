@@ -40,7 +40,7 @@ func run() -> void:
 	check(mg >= 0, "GM machine gun available")
 	if mg >= 0:
 		a.ammo[mg] = 0; a.arsenal.reload_weapon(mg)
-		check(a.energy == 740 and a.arsenal.reloads[mg] > 0, "machine gun reload costs 60 EN")
+		check(a.energy == 800 and a.arsenal.reloads[mg] > 0, "machine gun reload consumes reserves instead of EN")
 		for frame in range(160): a.arsenal.step(1.0 / 60)
 		check(a.ammo[mg] == 30, "magazine refills after reload")
 	a.restore(); emitted[0] = 0
@@ -52,7 +52,7 @@ func run() -> void:
 	if vulcan >= 0:
 		a.arsenal.trigger(vulcan)
 		for frame in range(130): a.arsenal.step(1.0 / 60)
-		check(emitted[0] == 16 and a.capacity(vulcan) == 0, "vulcan sixteen-shot burst without fabricated magazine")
+		check(emitted[0] == 16 and a.capacity(vulcan) >= 16, "vulcan magazine supports full sixteen-shot burst")
 	b.restore(); b.invulnerable = 0; b.facing = PI
 	var shield: float = b.shield_hp
 	b.apply_weapon_hit({"damageComponents": {"shell": 1000}}, a.position, a, true)

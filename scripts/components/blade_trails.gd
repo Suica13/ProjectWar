@@ -1,15 +1,20 @@
 extends Node2D
-var world
+var world: WarBattleWorld
 var records: Dictionary = {}
-var blade_cache: Dictionary = {}
+static var blade_cache: Dictionary = {}
+var ribbon := ArrayMesh.new()
 var clock := 0.0
+var last_draw_clock := -INF
+var last_particles_enabled := true
 func _ready() -> void:
-	var additive := CanvasItemMaterial.new(); additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; material = additive
+	var shader := ShaderMaterial.new(); shader.shader = preload("res://shaders/blade_ribbon.gdshader"); material = shader
 	z_index = 350
 func bounds(sprite: Sprite2D) -> Dictionary:
-	var key := sprite.texture.resource_path + ":" + str(sprite.hframes) + ":" + str(sprite.frame)
+	var source_file: String = sprite.texture.get_meta("source_file",sprite.texture.resource_path)
+	var key := (source_file if not source_file.is_empty() else str(sprite.texture.get_instance_id())) + ":" + str(sprite.hframes) + ":" + str(sprite.frame)
 	if blade_cache.has(key): return blade_cache[key]
-	var source := sprite.texture.get_image()
+	var texture: Texture2D = load(source_file) if not source_file.is_empty() else sprite.texture
+	var source := texture.get_image()
 	if source.is_compressed(): source.decompress()
 	var width := source.get_width() / sprite.hframes
 	var height := source.get_height()
@@ -36,6 +41,8 @@ func step(delta: float) -> void:
 		if not actor.presentation_active or actor.hp <= 0 or not actor.arsenal.melee_active(): continue
 		var weapon: Dictionary = actor.weapon_data(actor.arsenal.combo_slot)
 		if float(weapon.get("damageComponents", {}).get("meleeBeam", 0)) <= 0 and float(weapon.get("damageComponents", {}).get("beam", 0)) <= 0: continue
+		actor.visual.update_pose(0)
+		actor.visual.last_submit_tick = Engine.get_physics_frames()
 		for layer in actor.visual.layers:
 			if not ("Weapon" in str(layer.bone) or "Arm" in str(layer.bone)): continue
 			var held = layer.get("visibleWhen", {}).get("heldWeapon")
@@ -54,21 +61,36 @@ func step(delta: float) -> void:
 				if samples.size() > 24: samples.pop_front()
 	for key in records.keys():
 		var samples: Array = records[key].samples
-		while not samples.is_empty() and clock - float(samples[0].time) > 0.28: samples.pop_front()
+		while not samples.is_empty() and clock - float(samples[0].time) > 0.34: samples.pop_front()
 		if samples.size() < 1: records.erase(key)
-	queue_redraw()
 func _draw() -> void:
+	if not Session.settings.particles: return
+	var vertices := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
 	for record in records.values():
 		var samples: Array = record.samples
-		for index in range(1, samples.size()):
-			var previous: Dictionary = samples[index - 1]; var current: Dictionary = samples[index]
-			var before := pow(maxf(0, 1 - (clock-float(previous.time))/0.28),2)*0.3
-			var after := pow(maxf(0, 1 - (clock-float(current.time))/0.28),2)*0.3
-			for band in range(12):
-				var u := band/12.0; var v := (band+1)/12.0
-				var points := PackedVector2Array([Vector2(previous.a).lerp(previous.b,u),Vector2(previous.a).lerp(previous.b,v),Vector2(current.a).lerp(current.b,v),Vector2(current.a).lerp(current.b,u)])
-				if absf((points[1]-points[0]).cross(points[3]-points[0])) < 0.001: continue
-				var tint: Color = record.color.lerp(Color.WHITE,0.3)
-				var colors := PackedColorArray([Color(tint,before*sin(PI*u)),Color(tint,before*sin(PI*v)),Color(tint,after*sin(PI*v)),Color(tint,after*sin(PI*u))])
-				draw_primitive(PackedVector2Array([points[0],points[1],points[2]]),PackedColorArray([colors[0],colors[1],colors[2]]),PackedVector2Array())
-				draw_primitive(PackedVector2Array([points[0],points[2],points[3]]),PackedColorArray([colors[0],colors[2],colors[3]]),PackedVector2Array())
+		if samples.size()<2: continue
+		var base := vertices.size()
+		var tint: Color = record.color.lerp(Color.WHITE,0.08)
+		for sample in samples:
+			var alpha := pow(maxf(0,1-(clock-float(sample.time))/0.34),2)*0.38
+			vertices.append(Vector3(sample.a.x,sample.a.y,0));vertices.append(Vector3(sample.b.x,sample.b.y,0))
+			colors.append(Color(tint,alpha));colors.append(Color(tint,alpha))
+			uvs.append(Vector2(0,0));uvs.append(Vector2(0,1))
+		for i in range(samples.size()-1):
+			var n := base+i*2
+			indices.append_array(PackedInt32Array([n,n+1,n+3,n,n+3,n+2]))
+	ribbon.clear_surfaces()
+	if vertices.is_empty(): return
+	var arrays := [];arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_COLOR]=colors;arrays[Mesh.ARRAY_TEX_UV]=uvs;arrays[Mesh.ARRAY_INDEX]=indices
+	ribbon.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	draw_mesh(ribbon,null)
+
+func _process(_delta: float) -> void:
+	if last_draw_clock != clock or last_particles_enabled != bool(Session.settings.particles):
+		last_draw_clock = clock
+		last_particles_enabled = bool(Session.settings.particles)
+		queue_redraw()

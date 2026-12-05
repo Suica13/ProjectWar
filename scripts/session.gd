@@ -153,7 +153,7 @@ func post_room_message(message: String, system: bool = false) -> void:
 	room_chat_changed.emit()
 
 func can_start() -> bool:
-	return not room.is_empty() and room.get("ready", false) and formation_issues().is_empty()
+	return not room.is_empty() and room.get("is_host", true) and formation_issues().is_empty()
 
 func team_count() -> int:
 	return formation.filter(func(slot): return slot.enabled).size()

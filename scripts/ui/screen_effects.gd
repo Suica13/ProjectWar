@@ -7,7 +7,7 @@ func texture(path: String) -> Texture2D:
 	if not textures.has(path): textures[path] = load(path)
 	return textures[path]
 func _draw() -> void:
-	if world == null or world.player == null: return
+	if world == null or world.player == null or world.ended: return
 	if screen != null and screen.intro_remaining > 5.5:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK); return
 	var actor = world.player
@@ -67,13 +67,13 @@ func _draw() -> void:
 		return
 	var config: Dictionary = actor.model.presentation.get("deathTransition", {})
 	if config.is_empty(): return
-	var age: float = actor.death_age - float(actor.model.presentation.get("deathDelay", 2))
+	var age: float = screen.death_elapsed - float(actor.model.presentation.get("deathDelay", 2))
 	var duration := float(config.duration) / 1.25
 	var fade_start := duration + float(config.hold)
 	if age >= fade_start + float(config.fade): return
 	var cracks: Array = config.get("crackTextures", [])
 	if not cracks.is_empty() and age < duration:
-		draw_texture_rect(texture(str(cracks[actor.actor_id % cracks.size()])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, minf(1, actor.death_age / float(config.get("crackFade", 0.35)))))
+		draw_texture_rect(texture(str(cracks[actor.actor_id % cracks.size()])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, minf(1, screen.death_elapsed / float(config.get("crackFade", 0.35)))))
 	if age < 0: return
 	var darkness := minf(1, age / duration) if age < duration else (1.0 if age < fade_start else maxf(0, 1 - (age - fade_start) / float(config.fade)))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, darkness))

@@ -31,5 +31,10 @@ func run():
 			var shell = world.projectile_system.active[0]
 			check(shell.weapon.runtime_ground_target == target, "salvo retains confirmed map target")
 			check(shell.ground and shell.life > 0 and shell.position == shell.destination, "shell uses delayed ground impact")
+			check(shell.direction == Vector2.DOWN and shell.speed == 0, "actual mortar shell has vertical orientation and no horizontal velocity")
+			var old_visual: Vector2 = world.projectile_system.visual_position(shell)
+			world.projectile_system.step(0.05)
+			var new_visual: Vector2 = world.projectile_system.visual_position(shell)
+			check(is_equal_approx(old_visual.x,new_visual.x) and new_visual.y > old_visual.y, "actual mortar descends vertically each simulation step")
 	world.queue_free(); await process_frame; await process_frame
 	print("ARTILLERY failures=", failures); quit(failures)

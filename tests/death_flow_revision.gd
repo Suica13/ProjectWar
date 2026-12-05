@@ -1,0 +1,48 @@
+﻿extends SceneTree
+var failures := 0
+var checks := 0
+func _initialize(): call_deferred("run")
+func check(value, title):
+ checks += 1
+ print("PASS: " if value else "FAIL: ", title)
+ if not value: failures += 1
+func run():
+ var session = root.get_node("Session")
+ session.reset_formation(); session.create_room(); session.room.team_size = 3; session.room.enemies = 1
+ var screen = load("res://scenes/battle/battle_screen.tscn").instantiate(); root.add_child(screen)
+ screen.set_process(false); screen.set_physics_process(false)
+ var w = screen.world; w.set_physics_process(false)
+ screen.selection_remaining = 0; screen._deploy(); screen.intro_remaining = 0; w.suspended = false
+ var a = w.player; a.invulnerable = 0
+ screen._combat_event(a, "hit", {}); check(screen.impact == 0, "ordinary damage does not shake camera")
+ screen._combat_event(a, "shieldBreak", {}); check(screen.impact > 0, "shield destruction shakes camera")
+ a.hp = 10
+ a.apply_weapon_hit({"trueDamage":20,"damage":20}, a.position, null)
+ check(a.hp == -10 and not a.exploded, "lethal overkill retained without instant explosion")
+ check(a.collision_layer == 2, "wreck keeps collision")
+ check(screen.deploying and not screen.deployment.visible, "death transition initially hides deployment")
+ w.spatial.rebuild(w.actors)
+ check(a in w.spatial.nearby_damage(a.position,100), "wreck included in damage queries")
+ check(a not in w.spatial.nearby(a.position,100), "wreck excluded from AI living queries")
+ var kills = w.kills
+ a.apply_weapon_hit({"trueDamage":a.attributes.hp*.25,"damage":1}, a.position, null)
+ check(a.exploded and not a.visual.visible, "negative quarter health immediately explodes")
+ check(w.kills == kills, "wreck damage never awards a second kill")
+ screen._process(screen.death_transition_duration()+.01)
+ check(screen.spectating and screen.selection_remaining > 4.9 and not screen.deployment.visible, "five second spectator gate starts after transition")
+ check(is_instance_valid(w.camera_target) and w.camera_target != a, "camera follows nearest living teammate")
+ var target = w.camera_target; screen._cycle_spectator(1)
+ check(w.camera_target != target, "next teammate selected")
+ screen._cycle_spectator(-1); check(w.camera_target == target, "previous teammate selected")
+ screen._process(4.8); check(not screen.deployment.visible, "deployment still hidden before five seconds")
+ screen._process(.3); check(screen.deployment.visible and screen.selection_remaining == 0, "deployment appears after five seconds")
+ for other in w.actors:
+  if other != a and other.team == a.team: other.hp = 0
+ screen._cycle_spectator(0); check(w.camera_target == null, "no teammates fallback is safe")
+ a.restore(); a.invulnerable = 0; screen.deploying = false; w.gauge[a.team] = 1
+ a.apply_weapon_hit({"trueDamage":a.attributes.hp+1,"damage":1}, a.position, null)
+ screen._process(1)
+ check(w.ended and not screen.deploying and screen.message_panel.visible, "zero gauge death shows result without reopening deployment")
+ check(not screen.resume_button.visible, "result cannot resume finished battle")
+ print("CHECKS ",checks," FAILURES ",failures)
+ quit(1 if failures else 0)

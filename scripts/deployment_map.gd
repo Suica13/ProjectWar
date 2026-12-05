@@ -15,6 +15,8 @@ var spawn_choices: Array = []
 var textures: Dictionary = {}
 var cached_revision := -1
 var backdrop: TextureRect
+var markers: Node2D
+var previous_rect := Rect2()
 var zoom := 1.0
 var pan := Vector2.ZERO
 func _ready() -> void:
@@ -28,33 +30,53 @@ func _ready() -> void:
 		var scan := ShaderMaterial.new(); scan.shader = load("res://scripts/ui/radar_scan.gdshader"); backdrop.material = scan
 		add_child(backdrop)
 	if spawn_choices.is_empty(): spawn_choices = map.bases.filter(func(base): return int(base.owner) == 0)
+	if radar and not Engine.is_editor_hint():
+		markers = Node2D.new(); add_child(markers); markers.draw.connect(func(): _paint_markers(markers))
 	clip_contents = true
-	resized.connect(queue_redraw)
+	resized.connect(func(): queue_redraw(); previous_rect = Rect2(); if_markers_redraw())
 	queue_redraw()
 func map_rect() -> Rect2:
 	if radar and not Engine.is_editor_hint():
 		var center := Vector2(map.width,map.height)/2
 		for actor in get_node("/root/MapCache").snapshot:
 			if actor.player: center = actor.position; break
+		var live_world = get_node("/root/MapCache").world
+		if is_instance_valid(live_world): center = live_world.player.position
 		var factor := size.x/2400.0
 		return Rect2(size/2-center*factor,Vector2(map.width,map.height)*factor)
 	var scale_factor := minf(size.x / float(map.width), size.y / float(map.height)) * zoom
 	var dimensions := Vector2(map.width, map.height) * scale_factor
 	return Rect2((size - dimensions) / 2 + pan, dimensions)
 func _draw() -> void:
+	if radar: draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("71a7b7"), false, 2)
+	_update_map_layout()
+	if markers == null: _paint_markers(self)
+
+func if_markers_redraw() -> void:
+	if markers != null: markers.queue_redraw()
+
+func _update_map_layout() -> void:
 	if map.is_empty(): return
 	var rect := map_rect()
-	var factor := rect.size / Vector2(map.width, map.height)
+	if rect == previous_rect: return
+	previous_rect = rect
+	if markers != null: markers.position = rect.position
 	if backdrop != null:
 		backdrop.position = rect.position; backdrop.size = rect.size
-		backdrop.material.set_shader_parameter("view_min",-rect.position.y/rect.size.y if radar else 0.0)
-		backdrop.material.set_shader_parameter("view_max",(size.y-rect.position.y)/rect.size.y if radar else 1.0)
+		backdrop.material.set_shader_parameter("view_min", -rect.position.y/rect.size.y if radar else 0.0)
+		backdrop.material.set_shader_parameter("view_max", (size.y-rect.position.y)/rect.size.y if radar else 1.0)
+
+func _paint_markers(canvas: CanvasItem) -> void:
+	if map.is_empty(): return
+	var rect := map_rect()
+	if markers != null: rect.position = Vector2.ZERO
+	var factor := rect.size / Vector2(map.width, map.height)
 	if thumbnail: return
 	if not artillery_spec.is_empty() and is_instance_valid(world):
 		var origin: Vector2 = rect.position + world.player.position * factor
-		draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
+		canvas.draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
 		var valid: bool = world.player.position.distance_to(target_cursor) <= float(artillery_spec.range)
-		draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
+		canvas.draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
 	var points: Array = map.points if Engine.is_editor_hint() else get_node("/root/MapCache").points
 	for point in map.bases + points:
 		var position_2d := rect.position + Vector2(point.x, point.y) * factor
@@ -66,14 +88,14 @@ func _draw() -> void:
 			if is_base:
 				var shape := PackedVector2Array([Vector2(-12,12),Vector2(12,12),Vector2(12,-5),Vector2(5,-5),Vector2(5,-14),Vector2(-5,-14),Vector2(-5,-5),Vector2(-12,-5)])
 				for n in range(shape.size()): shape[n] += position_2d
-				draw_colored_polygon(shape, color)
-			else: draw_circle(position_2d, radius, Color("29454f")); draw_arc(position_2d, radius, 0, TAU, 32, Color("b4c8ce"), 2)
+				canvas.draw_colored_polygon(shape, color)
+			else: canvas.draw_circle(position_2d, radius, Color("29454f")); canvas.draw_arc(position_2d, radius, 0, TAU, 32, Color("b4c8ce"), 2)
 			var number := str(int(point.get("number", 1))) if is_base else str(int(point.get("number", points.find(point) + 1)))
-			draw_string(get_theme_default_font(), position_2d + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
 		else:
-			draw_circle(position_2d, 7, color)
-			draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), str(point.get("name", point.get("id", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
-		if float(point.get("progress", 0)) > 0: draw_arc(position_2d, 12, -PI/2, -PI/2 + TAU * float(point.progress), 32, color, 3)
+			canvas.draw_circle(position_2d, 7, color)
+			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), str(point.get("name", point.get("id", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
+		if float(point.get("progress", 0)) > 0: canvas.draw_arc(position_2d, 12, -PI/2, -PI/2 + TAU * float(point.progress), 32, color, 3)
 	for index in range(spawn_choices.size()):
 		if index == selected_base and briefing:
 			var point: Dictionary = spawn_choices[index]
@@ -82,17 +104,18 @@ func _draw() -> void:
 				for x in [-1, 1]:
 					for y in [-1, 1]:
 						var corner := center + Vector2(x, y) * 19
-						draw_line(corner, corner - Vector2(x * 8, 0), Color("67e5ae"), 2); draw_line(corner, corner - Vector2(0, y * 8), Color("67e5ae"), 2)
-			else: draw_arc(center, 16, 0, TAU, 32, Color.WHITE, 2)
+						canvas.draw_line(corner, corner - Vector2(x * 8, 0), Color("67e5ae"), 2); canvas.draw_line(corner, corner - Vector2(0, y * 8), Color("67e5ae"), 2)
+			else: canvas.draw_arc(center, 16, 0, TAU, 32, Color.WHITE, 2)
 	if not Engine.is_editor_hint():
 		for actor in get_node("/root/MapCache").snapshot:
 			var location: Vector2 = rect.position + actor.position * factor
-			draw_circle(location, 4 if actor.player else 2.5, Color("66e5aa") if actor.player else (Color("66caff") if actor.team == 0 else Color("ff7668")))
+			canvas.draw_circle(location, 4 if actor.player else 2.5, Color("66e5aa") if actor.player else (Color("66caff") if actor.team == 0 else Color("ff7668")))
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return
 	var cache = get_node("/root/MapCache")
+	if radar: _update_map_layout()
 	if cached_revision != cache.revision:
-		cached_revision = cache.revision; map = cache.map; queue_redraw()
+		cached_revision = cache.revision; map = cache.map; queue_redraw(); if_markers_redraw()
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and not artillery_spec.is_empty():
 		var rect := map_rect(); target_cursor = (event.position - rect.position) / rect.size * Vector2(map.width, map.height); queue_redraw()

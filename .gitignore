@@ -5,3 +5,13 @@
 # Local builds and verification output
 /build/
 /artifacts/
+
+# Native extension intermediates (the runtime DLL is intentionally distributable)
+/native/.sconsign*
+/native/src/*.o
+/native/src/*.os
+/native/src/*.obj
+/native/bin/*.exp
+/native/bin/*.lib
+/native/bin/*.a
+/native/bin/*.TMP

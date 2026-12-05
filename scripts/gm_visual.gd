@@ -1,9 +1,24 @@
 extends Node2D
 
+const POSE_CACHE_LIMIT := 8192
 static var pose_cache: Dictionary = {}
+static var pose_keys: Array[Vector2i] = []
+static var pose_cursor := 0
+static var animation_ids: Dictionary = {}
+var local_animation_ids: Dictionary = {}
 var layers: Array = []
 var sprites: Dictionary = {}
 var layer_specs: Dictionary = {}
+var compiled: Dictionary = {}
+var render_layers: Array = []
+var active_layers: Array = []
+var last_visibility: Dictionary = {}
+var last_parts := 0
+var last_layer_pose: Dictionary = {}
+var last_texture_paths: Dictionary = {}
+var last_submit_tick := -1
+var evaluated_pose_key := 0
+var pose_valid := false
 var primary_id := "EF_BeamSprayGun"
 var weapon_slot := 0
 var shield_visible := true
@@ -15,27 +30,35 @@ var attack_clip := ""
 var attack_time := 0.0
 var clock := 0.0
 var model: Dictionary = {}
-var actor
+var actor: WarCombatActor
 var current_pose: Dictionary = {}
 var state_clip := ""
 var attack_rate := 1.0
 
 func _ready() -> void:
 	if model.is_empty(): model = Catalog.model({"unit": "RGM_79", "kit": "beam_spray"})
-	build_model()
+	if actor == null: build_model()
 
 func build_model() -> void:
+	pose_valid = false
+	local_animation_ids.clear()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
 	layers.clear()
-	sprites.clear(); layer_specs.clear()
+	sprites.clear(); layer_specs.clear(); compiled.clear(); render_layers.clear(); active_layers.clear(); last_visibility.clear(); last_layer_pose.clear(); last_texture_paths.clear(); last_submit_tick = -1
 	scale = Vector2.ONE * 2.6
 	for layer in model.unit.layers:
+		# Loadout-hidden equipment cannot become visible without build_model().
+		# Do not create dormant Sprite2D nodes for the entire armory per actor.
+		if layer.get("hidden", false): continue
+		# Flame is rendered procedurally by propulsion_effects, including system colors.
+		if str(layer.name).contains("Boost"): continue
 		var sprite := Sprite2D.new()
 		var file: String = model.unit.materials.textures.get(layer.texture, "")
 		if file.is_empty(): continue
-		sprite.texture = load(file)
+		sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(file)
+		last_texture_paths[layer.name] = file
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.name = str(layer.name).validate_node_name()
 		sprite.hframes = int(layer.get("frames", 1))
@@ -44,6 +67,11 @@ func build_model() -> void:
 		add_child(sprite)
 		sprites[layer.name] = sprite
 		layers.append(layer); layer_specs[layer.name] = layer
+		var base: Dictionary = model.unit.skeleton.get(layer.bone,{})
+		var offset: Dictionary = layer.get("offset",{})
+		compiled[layer.name] = {"origin":Vector2(float(base.get("y",0)),float(base.get("x",0))),"angle":deg_to_rad(float(base.get("endDirOffset",0))+float(base.get("drawDirOffset",0))),"offset":Vector2(float(offset.get("y",0)),float(offset.get("x",0))),"height":float(layer.get("height",0)),"rotation":PI/2+deg_to_rad(float(layer.get("rotation",0))),"scale":Vector2(float(layer.get("scaleX",1)),float(layer.get("scaleY",1)))*float(layer.get("scale",1))}
+		if not layer.get("hidden",false): render_layers.append(layer)
+		else: sprite.hide()
 	update_pose(0.0)
 
 func sample_curve(points: Array, time: float) -> float:
@@ -72,7 +100,12 @@ func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
 		return {}
 	var t := fmod(time, float(clip.duration)) if loop else minf(time, float(clip.duration))
 	var frame := roundi(t * 60.0)
-	var cache_key: String = model.unit.id + ":" + model.kit + (":transformed:" if actor != null and actor.abilities != null and actor.abilities.transformed else ":base:") + clip_name + ":" + str(frame)
+	# Curves are shared across many units/loadouts. Intern exact data once per model.
+	if not local_animation_ids.has(clip_name):
+		var signature := JSON.stringify(clip)
+		if not animation_ids.has(signature): animation_ids[signature] = animation_ids.size()
+		local_animation_ids[clip_name] = animation_ids[signature]
+	var cache_key := Vector2i(int(local_animation_ids[clip_name]), frame)
 	if pose_cache.has(cache_key):
 		return pose_cache[cache_key]
 	t = float(frame) / 60.0
@@ -81,13 +114,32 @@ func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
 		result[bone] = {}
 		for field in clip.curves[bone]:
 			result[bone][field] = sample_curve(clip.curves[bone][field], t)
+	if pose_keys.size() < POSE_CACHE_LIMIT:
+		pose_keys.append(cache_key)
+	else:
+		pose_cache.erase(pose_keys[pose_cursor]); pose_keys[pose_cursor] = cache_key
+		pose_cursor = (pose_cursor + 1) % POSE_CACHE_LIMIT
 	pose_cache[cache_key] = result
 	return result
 
-func update_pose(delta: float, apply_sprites: bool = true) -> void:
+# Advance authoritative animation time without submitting render transforms.
+func advance_animation(delta: float) -> void:
 	clock += delta
+	if not attack_clip.is_empty() and not dead:
+		attack_time += delta * attack_rate
+		if attack_time >= float(model.animations.get(attack_clip,{}).get("duration",0.5)) and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()): attack_clip = ""
+
+func update_pose(delta: float, apply_sprites: bool = true) -> void:
+	advance_animation(delta)
+	if actor != null and actor.arsenal != null:
+		var reload_time: float = actor.arsenal.reloads[actor.slot] if actor.slot < actor.arsenal.reloads.size() else 0.0
+		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles)])
+		if pose_valid and evaluated_pose_key == key:
+			if apply_sprites: apply_pose()
+			return
+		evaluated_pose_key = key; pose_valid = true
 	var clip := "Common_Idle"
-	var hover: bool = actor != null and actor.abilities != null and actor.abilities.has_passive("hover_movement")
+	var hover: bool = actor != null and actor.motor != null and actor.motor.hover
 	if boosting or moving and hover or actor != null and actor.elevation > 2:
 		clip = "OnMovingReversing" if actor != null and actor.velocity.dot(Vector2.from_angle(actor.facing)) < -1 and model.animations.has("OnMovingReversing") else "OnMoving"
 	elif guarding:
@@ -99,7 +151,6 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		clip = "Common_Dead"
 	var pose := pose_for(clip, clock, not dead)
 	if not attack_clip.is_empty() and not dead:
-		attack_time += delta * attack_rate
 		if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
 			var stage: Dictionary = actor.arsenal.current_stage()
 			var age: float = actor.arsenal.combo_age
@@ -126,10 +177,9 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			var total := float(actor.weapon_data().tuning.get("reload", 1))
 			var sample := native_sample(native.reload,1 - actor.arsenal.reloads[actor.slot] / maxf(0.01,total))
 			pose = blend_native(pose, sample, 1, false, true)
-		elif actor.arsenal.switch_remaining > 0 and actor.weapon_data().get("switchAnimation", true) and native.has("switch"):
+		elif actor.arsenal.switch_remaining > 0 and actor.weapon_data().get("switchAnimation", true) and attack_clip.is_empty():
 			var total := float(actor.weapon_data().tuning.get("switchTime", 0.2))
-			var sample := native_sample(native.switch,1 - actor.arsenal.switch_remaining / maxf(0.01,total))
-			pose = blend_native(pose, sample, 1, false, true)
+			pose = switch_pose(pose, 1 - actor.arsenal.switch_remaining / maxf(0.01, total))
 	if actor != null and actor.abilities != null and not actor.abilities.active.is_empty() and not dead and actor.stun_remaining <= 0 and not actor.arsenal.attacking() and not guarding:
 		var system_clip: Dictionary = model.animations.get("Common_System_A",{})
 		if actor.abilities.age < float(system_clip.get("duration",0)): pose = pose_for("Common_System_A",actor.abilities.age,false)
@@ -140,36 +190,50 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			pose[bone] = {"dir": rad_to_deg(actor.turret_angles[bone]) - float(model.unit.skeleton.get(bone, {}).get("endDirOffset", 0))}
 		current_pose = pose
 	if not apply_sprites: return
+	apply_pose()
+
+func _process(_delta: float) -> void:
+	if actor != null and actor.presentation_active and is_visible_in_tree() and last_submit_tick != Engine.get_physics_frames():
+		update_pose(0)
+		last_submit_tick = Engine.get_physics_frames()
+
+func apply_pose() -> void:
 	var visible_state := visibility_state()
 	var active_weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
-	for layer in layers:
+	var parts: int = hash(actor.broken_parts) if actor != null else 0
+	if visible_state != last_visibility or parts != last_parts:
+		last_visibility = visible_state; last_parts = parts; active_layers.clear()
+		for layer in render_layers:
+			var sprite: Sprite2D = sprites[layer.name]
+			sprite.visible = layer_visible(layer, visible_state)
+			if sprite.visible: active_layers.append(layer)
+	for layer in active_layers:
 		var sprite: Sprite2D = sprites[layer.name]
-		sprite.visible = layer_visible(layer, visible_state)
-		if not sprite.visible:
-			continue
 		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, layer.texture) if not attack_clip.is_empty() else str(layer.texture)
 		var texture_path: String = model.unit.materials.textures.get(texture_key, "")
-		if not texture_path.is_empty() and sprite.texture.resource_path != texture_path: sprite.texture = load(texture_path)
+		if not texture_path.is_empty() and last_texture_paths.get(layer.name, "") != texture_path:
+			sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(texture_path)
+			last_texture_paths[layer.name] = texture_path
 		apply_layer_transform(layer, sprite)
 
 func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
-	var base: Dictionary = model.unit.skeleton.get(layer.bone, {})
-	var p: Dictionary = current_pose.get(layer.bone, {})
-	var x := float(base.get("x", 0)) + float(p.get("x", 0))
-	var y := float(base.get("y", 0)) + float(p.get("y", 0))
-	var angle := deg_to_rad(float(base.get("endDirOffset", 0)) + float(base.get("drawDirOffset", 0)) + float(p.get("dir", 0)))
-	var offset: Dictionary = layer.get("offset", {})
-	sprite.position = Vector2(y, x) + Vector2(float(offset.get("y", 0)), float(offset.get("x", 0))).rotated(angle)
-	sprite.position.y -= float(layer.get("height", 0)) + float(p.get("height", 0))
-	sprite.rotation = angle + PI / 2 + deg_to_rad(float(layer.get("rotation", 0)))
-	sprite.scale = Vector2(float(layer.get("scaleX", 1)), float(layer.get("scaleY", 1))) * float(layer.get("scale", 1))
-	sprite.frame = int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame", 0))
+	var data: Dictionary = compiled[layer.name]
+	var p: Dictionary = current_pose.get(layer.bone,{})
+	var frame := int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame",0))
+	if sprite.frame != frame: sprite.frame = frame
+	if last_layer_pose.has(layer.name) and last_layer_pose[layer.name] == p: return
+	last_layer_pose[layer.name] = p
+	var angle: float = data.angle + deg_to_rad(float(p.get("dir",0)))
+	sprite.position = data.origin + Vector2(float(p.get("y",0)),float(p.get("x",0))-data.height-float(p.get("height",0))) + Vector2(data.offset).rotated(angle)
+	sprite.rotation = angle + data.rotation
+	sprite.scale = data.scale
 
 func play_attack(clip: String) -> void:
 	attack_clip = clip
 	attack_time = 0.0
 
 func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
+	update_pose(0, false)
 	if index < 0: index = weapon_slot
 	var weapon: Dictionary = model.weapons[clampi(index, 0, model.weapons.size() - 1)]
 	var muzzle: Dictionary = weapon.get("muzzle", {"bone": "Body", "offset": {"x": 0, "y": 0}})
@@ -204,7 +268,7 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 			var excluded = expected.get("not")
 			if excluded is Array:
 				if actual in excluded: return false
-			elif typeof(actual) == typeof(excluded) and actual == excluded: return false
+			elif (typeof(actual) == typeof(excluded) or (actual is int or actual is float) and (excluded is int or excluded is float)) and actual == excluded: return false
 		elif actual != expected: return false
 	return true
 
@@ -233,3 +297,36 @@ func native_sample(samples: Array, progress: float) -> Dictionary:
 	var frame := clampf(progress,0,1)*(samples.size()-1)
 	var index := int(frame)
 	return blend_native(samples[index],samples[mini(index+1,samples.size()-1)],frame-index)
+
+# Original draw gesture applied over the live pose, without baked idle motion.
+func switch_pose(base: Dictionary, progress: float) -> Dictionary:
+	var u := clampf(progress, 0, 1)
+	if u <= 0 or u >= 1: return base
+	var reach := minf(1, u / 0.22)
+	var draw := sample_curve([[0, 125], [0.16666667, -5], [0.2, 0]], maxf(0, (u - 0.22) / 0.78) * 0.2)
+	var degrees := draw * reach * reach * (3 - 2 * reach) * 0.35
+	var weight := pow(sin(PI * u), 2)
+	var weapon: Dictionary = actor.weapon_data()
+	var dual: bool = str(weapon.get("id", "")).contains("Double")
+	for step in weapon.get("attack", {}).get("steps", []):
+		if "leftArm" in step.get("requiredParts", []): dual = true
+	var result := base.duplicate()
+	var skeleton: Dictionary = model.unit.skeleton
+	for side in (["Right", "Left"] if dual else ["Right"]):
+		if not skeleton.has(side + "Arm"): continue
+		var sign_value := 1.0 if side == "Right" else -1.0
+		var turn := degrees * sign_value
+		var radians := deg_to_rad(turn)
+		var arm: Dictionary = skeleton[side + "Arm"]
+		var arm_pose: Dictionary = base.get(side + "Arm", {})
+		var pivot := Vector2(float(arm.get("x", 0)) + float(arm_pose.get("x", 0)), float(arm.get("y", 0)) + float(arm_pose.get("y", 0)))
+		for bone in [side + "Arm", side + "Weapon", side + "Shoulder"]:
+			if not skeleton.has(bone): continue
+			var rest: Dictionary = skeleton[bone]
+			var value: Dictionary = base.get(bone, {}).duplicate()
+			var origin := Vector2(float(rest.get("x", 0)), float(rest.get("y", 0)))
+			var local := origin + Vector2(float(value.get("x", 0)), float(value.get("y", 0))) - pivot
+			var offset := pivot + local.rotated(-radians) - origin - Vector2(sign_value * weight, 1.5 * weight)
+			value.x = offset.x; value.y = offset.y; value.dir = float(value.get("dir", 0)) + turn
+			result[bone] = value
+	return result

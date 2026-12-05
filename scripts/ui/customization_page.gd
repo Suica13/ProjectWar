@@ -95,7 +95,7 @@ func select_equipment(index: int):
  elif entry.kind == "skill":
   details.add_child(W.label(str(d.get("description", ""))))
   W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "双击推进" if d.get("id", "") == "emergency_evasion" else "被动" if d.get("type", "") == "passive" else "F / G / T")
-  for key in ["duration", "cooldown", "energyCost", "hpCost", "chargeTime"]:
+  for key in ["duration", "cooldown", "hpCost", "chargeTime"]:
    if d.has(key): W.stat(grid, {"duration":"持续时间", "cooldown":"冷却", "energyCost":"EN 消耗", "hpCost":"耐久消耗", "chargeTime":"准备时间"}[key], d[key])
  else: details.add_child(W.label(str(d.description)))
  $Body/Equipment/Content/Details/Replacement/Title.text = "可替换盾牌" if entry.kind == "shield" else "可替换武器" if entry.kind == "weapon" else "可用零件" if entry.kind == "part" else "技能说明"
@@ -112,9 +112,9 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
  if w.get("energyMode", "") == "heat":
   for pair in [["perShot", "单发过热"], ["recovery", "过热恢复 / 秒"], ["fullCharge", "满蓄力过热"]]:
    if w.get("heat", {}).has(pair[0]): W.stat(grid, pair[1], str(w.heat[pair[0]]) + "%")
- elif w.get("energyMode", "") == "magazine": W.stat(grid, "弹匣容量", tuning.get("magazine", 0)); W.stat(grid, "换弹 EN", w.get("reloadEnergy", 0))
- else: W.stat(grid, "弹量", "∞")
- W.stat(grid, "射击 EN", w.get("energyCost", 0))
+ var capacity := preload("res://scripts/components/weapon_controller.gd").magazine_capacity(w)
+ if capacity > 0:
+  W.stat(grid, "弹匣容量", capacity); W.stat(grid, "备用弹药", capacity * 5)
  var types := {"shell":"实弹", "beam":"光束", "melee":"格斗", "meleeShell":"格斗实弹", "meleeBeam":"格斗光束", "explosion":"爆炸"}
  for key in w.get("damageComponents", {}):
   if float(w.damageComponents[key]) > 0: W.stat(grid, "命中 · " + str(types.get(key, key)), w.damageComponents[key])

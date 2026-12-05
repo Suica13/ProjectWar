@@ -8,17 +8,18 @@ static func water_at(map: Dictionary, point: Vector2) -> bool:
  for region in map.get("waterRegions",[]):
   if Rect2(region.x,region.y,region.width,region.height).has_point(point): return true
  return false
-static func step(actor, delta: float) -> void:
+static func step(actor: WarCombatActor, delta: float) -> void:
  actor.in_space = Session.city.get("environment", "") == "space"
- actor.over_water = water_at(Session.city,actor.position)
+ update_terrain(actor)
+ actor.over_water = actor.terrain_water
  var previous: float = actor.elevation
- var vehicle: Dictionary = actor.model.unit.get("vehicleController",{})
+ var vehicle: Dictionary = actor.motor.vehicle
  var flying: bool = (actor.abilities.flying or vehicle.get("type", "") in ["aircraft","ship"]) and actor.stun_remaining <= 0
  var floor_height := -15.0 if actor.over_water else 1.0
  if actor.in_space:
   actor.vertical_speed = 0
  elif flying:
-  var target := float(actor.abilities.find_type(["flight"]).get("height",30)) if actor.abilities.flying else float(vehicle.get("flightHeight",30))
+  var target := float(actor.abilities.flight_spec.get("height",30)) if actor.abilities.flying else float(vehicle.get("flightHeight",30))
   actor.vertical_speed = 0
   actor.elevation += clampf(target-previous,-80*delta,45*delta)
  elif actor.over_water:
@@ -33,13 +34,16 @@ static func step(actor, delta: float) -> void:
  if wet != actor.submerged: actor.feedback.emit(actor,"waterTransition",{})
  actor.submerged = wet
  if previous > floor_height and actor.elevation == floor_height and not wet and not actor.in_space: actor.feedback.emit(actor,"landing",{})
- actor.visual.position.y = -actor.elevation
- actor.visual.scale = Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
- actor.collision_mask = 2 if flying or actor.in_space else 3
-static func silhouette(actor, viewer) -> bool:
+ if actor.environment_visual_height != actor.elevation:
+  actor.environment_visual_height = actor.elevation
+  actor.visual.position.y = -actor.elevation
+  actor.visual.scale = Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
+ var mask := 2 if flying or actor.in_space else 3
+ if actor.collision_mask != mask: actor.collision_mask = mask
+static func silhouette(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
  return actor != viewer and (actor.submerged != viewer.submerged or (not actor.in_space and actor.elevation >= 30 and viewer.elevation < 30))
 
-static func mobility(actor) -> float:
+static func mobility(actor: WarCombatActor) -> float:
  var key := "space" if actor.in_space else ("water" if actor.submerged else ("air" if actor.abilities.flying else "ground"))
  if key == "ground":
   var map: Dictionary = Session.city
@@ -50,3 +54,21 @@ static func mobility(actor) -> float:
     if not mask.is_empty() and mask[y*int(map.columns)+x] == "1": key = terrain; break
  var stats: Dictionary = actor.model.unit.get("stats",{}).get("adaptability",actor.model.unit.get("sourceStats",{}).get("adaptability",{}))
  return maxf(0,float(stats.get(key,100)))/100.0
+
+static func update_terrain(actor: WarCombatActor) -> void:
+ if actor.position == actor.terrain_sample_position: return
+ actor.terrain_sample_position = actor.position
+ var map: Dictionary = Session.city
+ var cell := Vector2i(floori(actor.position.x/float(map.tileWidth)), floori(actor.position.y/float(map.tileHeight)))
+ if cell == actor.terrain_cell:
+  if not map.has("waterTileMask"): actor.terrain_water = water_at(map, actor.position)
+  return
+ actor.terrain_cell = cell
+ actor.terrain_water = water_at(map, actor.position)
+ actor.terrain_kind = "ground"
+ if cell.x < 0 or cell.y < 0 or cell.x >= int(map.columns) or cell.y >= int(map.get("rows", 0)): return
+ var index := cell.y*int(map.columns)+cell.x
+ var mountain: String = map.get("mountainTileMask", "")
+ var forest: String = map.get("forestTileMask", "")
+ if not mountain.is_empty() and mountain[index] == "1": actor.terrain_kind = "mountain"
+ elif not forest.is_empty() and forest[index] == "1": actor.terrain_kind = "forest"

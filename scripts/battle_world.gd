@@ -1,3 +1,4 @@
+class_name WarBattleWorld
 extends Node2D
 
 signal match_finished(result)
@@ -9,10 +10,12 @@ const Spatial = preload("res://scripts/spatial_index.gd")
 const AI_PER_TICK := 34
 const PATHS_PER_TICK := 4
 const MAX_PROJECTILES := 2400
-var actors: Array = []
-var player
+var actors: Array[Actor] = []
+var player: Actor
+var camera_target
+var render_rect := Rect2()
 var city
-var spatial = Spatial.new()
+var spatial := Spatial.new()
 var projectiles: Array = []
 var projectile_pool: Array = []
 var effects: Array = []
@@ -26,6 +29,7 @@ var ai_cursor := 0
 var ai_enabled := true
 var path_budget := PATHS_PER_TICK
 var commands: Dictionary = {}
+var line_query := PhysicsRayQueryParameters2D.new()
 var transport
 var spawn_origins: Array[Vector2] = []
 var reserved_spawns: Dictionary = {}
@@ -56,6 +60,7 @@ var ai_formations: Dictionary = {}
 
 func _ready() -> void:
 	city = City.new()
+	city.z_index = -100
 	add_child(city)
 	city.headquarters_hit.connect(func(team, damage, _attacker):
 		gauge[team] = maxf(0, float(gauge[team]) - float(damage)); score_changed.emit()
@@ -113,6 +118,7 @@ func _ready() -> void:
 			actors.append(actor)
 			if actor.is_player:
 				player = actor
+	preload("res://scripts/rendering/unit_texture_atlas.gd").prepare(actors)
 	camera = Camera2D.new()
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.zoom = Vector2.ONE * 0.8
@@ -127,7 +133,9 @@ func _ready() -> void:
 	listener.make_current()
 	spatial.rebuild(actors)
 	environment_fx = load("res://scripts/components/environment_effects.gd").new(); environment_fx.world = self; add_child(environment_fx)
+	var shadows = preload("res://scripts/components/unit_shadows.gd").new(); shadows.world = self; add_child(shadows)
 	MapCache.world = self; MapCache.refresh()
+	city.building_destroyed.connect(func(_position): MapCache.refresh_terrain())
 	transport = load("res://scripts/network/local_battle_transport.gd").new(); transport.name = "LocalAuthorityTransport"; transport.authority = self; add_child(transport)
 	transport.command_received.connect(_accept_command)
 
@@ -163,13 +171,16 @@ func spawn_position(team: int, index: int) -> Vector2:
 func submit_command(actor_id: int, command: Dictionary) -> void:
 	transport.submit_command(actor_id, command)
 
+func submit_ai_command(actor_id: int, command: Dictionary) -> void:
+	transport.submit_ai_command(actor_id, command)
+
 func _accept_command(actor_id: int, _sequence: int, command: Dictionary) -> void:
 	if actor_id < 0 or actor_id >= actors.size() or ended:
 		return
 	# All human/AI controllers submit intentions. Only this world changes combat state.
 	commands[actor_id] = command.duplicate()
 
-func _apply_command(actor, command: Dictionary) -> void:
+func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	if actor.arsenal.action_locked():
 		actor.order_move = Vector2.ZERO; actor.order_boost = false; actor.order_guard = false
 		actor.order_secondary = false; actor.order_system = false; actor.order_boost_system = false; actor.order_flight = false; actor.order_transform = false
@@ -190,7 +201,8 @@ func _apply_command(actor, command: Dictionary) -> void:
 	actor.order_guard = command.get("guard", false) == true
 	actor.order_boost = command.get("boost", false) == true
 	if command.has("slot"):
-		actor.switch_weapon(clampi(int(command.slot), 0, actor.weapon_ids.size() - 1))
+		var selected := clampi(int(command.slot), 0, actor.weapon_ids.size() - 1)
+		if selected != actor.slot: actor.switch_weapon(selected)
 	if command.has("artillery_slot"): actor.arsenal.request_artillery(int(command.artillery_slot), actor.order_target)
 	if command.get("cycle_secondary", false): actor.arsenal.cycle_secondary()
 	if command.get("reload", false):
@@ -205,14 +217,16 @@ func _physics_process(delta: float) -> void:
 	spatial.rebuild(actors)
 	path_budget = PATHS_PER_TICK
 	if ai_enabled: ai.prepare()
-	for unused in range(mini(AI_PER_TICK, actors.size())):
+	# Decisions at roughly 20 Hz per actor; movement and weapons still run at 60 Hz.
+	for unused in range(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 3.0)))):
 		var actor = actors[ai_cursor % actors.size()]
 		ai_cursor += 1
 		if ai_enabled and not actor.is_player and actor.hp > 0:
 			_think(actor)
 	profile_totals.ai += Time.get_ticks_usec() - started
 	var actor_started := Time.get_ticks_usec()
-	var visible_rect := Rect2(camera.position - get_viewport_rect().size / camera.zoom / 2, get_viewport_rect().size / camera.zoom).grow(150)
+	render_rect = Rect2(camera.position + camera.offset - get_viewport_rect().size / camera.zoom / 2, get_viewport_rect().size / camera.zoom)
+	var visible_rect := render_rect.grow(150)
 	for actor in actors:
 		actor.path_refresh = maxf(0, actor.path_refresh - delta)
 		actor.presentation_active = visible_rect.has_point(actor.position)
@@ -234,7 +248,8 @@ func _physics_process(delta: float) -> void:
 				actor.path = PackedVector2Array(); actor.path_refresh = 0
 				ai.memory.erase(actor.actor_id)
 				break
-	camera.position = player.position
+		spatial.relocate(actor.actor_id)
+	camera.position = camera_target.position if is_instance_valid(camera_target) and camera_target.hp > 0 else player.position
 	profile_totals.actors += Time.get_ticks_usec() - actor_started
 	var projectile_started := Time.get_ticks_usec()
 	melee_system.step(delta)
@@ -255,8 +270,6 @@ func _physics_process(delta: float) -> void:
 		effects[index].life -= delta
 		if effects[index].life <= 0:
 			effects.remove_at(index)
-	combat_fx.queue_redraw()
-	system_ground_fx.queue_redraw()
 	if remaining <= 0:
 		finish_match()
 	physics_usec = Time.get_ticks_usec() - started
@@ -266,8 +279,8 @@ func _think(actor) -> void:
 	ai.think(actor)
 
 func line_clear(from: Vector2, to: Vector2) -> bool:
-	var query := PhysicsRayQueryParameters2D.create(from, to, 1)
-	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+	line_query.from = from; line_query.to = to; line_query.collision_mask = 1
+	return get_world_2d().direct_space_state.intersect_ray(line_query).is_empty()
 
 func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
 	if ended or actor.hp <= 0: return
@@ -317,6 +330,7 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
 	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration})
+	if combat_fx != null: combat_fx.queue_redraw()
 
 func _feedback(actor, event: String, details: Dictionary) -> void:
 	combat_event.emit(actor, event, details)
@@ -331,7 +345,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position)
 	elif event == "selfDestruct":
 		asset_effect("Explosion_Hit_1",actor.position)
-		for target in spatial.nearby(actor.position, float(details.get("radius", 150))):
+		for target in spatial.nearby_damage(actor.position, float(details.get("radius", 150))):
 			if target.team != actor.team: target.apply_weapon_hit({"damageComponents": {"shell": details.get("shellDamage", 6000)}, "nativePayload": {"DpDamage": details.get("dp", 500)}}, actor.position, actor)
 	var key := event
 	var bus := "Sfx"
@@ -380,7 +394,7 @@ func _step_objectives(delta: float) -> void:
 		var active := maxf(0, float(supply_idle[actor.actor_id]) - 3) - maxf(0, previous - 3) if idle else 0.0
 		if active > 0:
 			actor.hp = minf(actor.attributes.hp, actor.hp + actor.attributes.hp * 0.05 * active)
-			actor.energy = minf(actor.attributes.en, actor.energy + actor.attributes.en * 0.1 * active)
+			actor.arsenal.resupply(active)
 	city.queue_redraw()
 
 func base_radius(base: Dictionary) -> float:
@@ -395,3 +409,6 @@ func repair_destination(actor) -> Vector2:
 		var cost: float = actor.position.distance_squared_to(point)
 		if cost < distance: distance = cost; result = point
 	return result
+
+func presentation_contains(point: Vector2, margin: float = 200.0) -> bool:
+	return render_rect.grow(margin).has_point(point)

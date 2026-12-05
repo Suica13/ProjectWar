@@ -1,0 +1,6 @@
+#!/usr/bin/env python
+import os
+env = SConscript('../artifacts/godot-cpp/SConstruct')
+env.Append(CPPPATH=['src'])
+library = env.SharedLibrary('bin/war_kernel' + env['suffix'] + env['SHLIBSUFFIX'], source=Glob('src/*.cpp'))
+Default(library)

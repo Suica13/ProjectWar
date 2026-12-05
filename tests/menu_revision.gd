@@ -35,7 +35,7 @@ func run():
  session.select_formation("default"); session.room.ready = true
  menu.pages.custom_slot = 0; menu.show_page("customize"); await settle()
  var custom = menu.page_content.get_child(0)
- check(custom.get_node("Body/Model/Info/Body/Performance/Rows").get_child_count() >= 13, "performance includes propulsion and turn parameters")
+ check(custom.get_node("Body/Model/Info/Body/Performance/Rows").get_child_count() >= 12, "performance retains propulsion and turn parameters without EN")
  check(custom.get_node("Body/Model/Info/Body/Bonuses/Rows").get_child_count() >= 18, "bonuses include all damage defenses and terrain adaptability")
  check(Stats.ratings(custom.model.unit) == Stats.menu_data().units.RGM_79.radar, "native radar equals original JS baseline calculation")
  custom.select_info(2)

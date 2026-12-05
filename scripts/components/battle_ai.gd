@@ -1,19 +1,23 @@
 extends Node
-var world
+var world: WarBattleWorld
 var memory: Dictionary = {}
+# Think runs serially; targeting and separation reuse the same scratch buffer.
+var nearby_actors: Array[WarCombatActor] = []
 var formation_choices: Dictionary = {}
+var formation_costs: Dictionary = {}
 var projectile_cells: Dictionary = {}
 var target_pressure: Dictionary = {}
 
-func think(actor) -> void:
+func think(actor: WarCombatActor) -> void:
 	world.ai_updates += 1
 	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0}
 	var state: Dictionary = memory[actor.actor_id]
 	var target = state.target
-	if not is_instance_valid(target) or target.hp <= 0 or world.elapsed > state.rethink:
+	if (target != null and (not is_instance_valid(target) or target.hp <= 0)) or world.elapsed >= state.rethink:
 		var best := INF
 		target = null
-		for enemy in world.spatial.nearby(actor.position, 2200):
+		world.spatial.query_into(nearby_actors, actor.position, 2200)
+		for enemy in nearby_actors:
 			if enemy.team == actor.team: continue
 			var score: float = actor.position.distance_squared_to(enemy.position) * (0.7 + enemy.hp / maxf(1, enemy.attributes.hp)) * (1 + 0.12 * int(target_pressure.get(enemy.actor_id, 0)))
 			if score < best: best = score; target = enemy
@@ -26,8 +30,15 @@ func think(actor) -> void:
 			var point: Dictionary = choices[actor.actor_id % choices.size()]
 			destination = Vector2(point.x, point.y)
 	var retreat: bool = state.get("retreat", false)
-	if actor.hp < actor.attributes.hp * 0.25 or actor.energy < 40: retreat = true
-	if actor.hp >= actor.attributes.hp * 0.95 and actor.energy >= actor.attributes.en * 0.9: retreat = false
+	var ranged_empty := true
+	var has_ranged := false
+	for index in actor.arsenal.simulated_slots:
+		if actor.capacity(index) <= 0: continue
+		has_ranged = true
+		if actor.ammo[index] > 0 or actor.arsenal.reserves[index] > 0: ranged_empty = false
+		if actor.ammo[index] == 0 and actor.arsenal.reserves[index] > 0: actor.arsenal.reload_weapon(index)
+	if actor.hp < actor.attributes.hp * 0.25 or has_ranged and ranged_empty: retreat = true
+	if actor.hp >= actor.attributes.hp * 0.95 and not (has_ranged and ranged_empty): retreat = false
 	state.retreat = retreat
 	if retreat:
 		destination = world.repair_destination(actor)
@@ -50,19 +61,24 @@ func think(actor) -> void:
 			var melee: bool = not w.get("combos", []).is_empty()
 			var reach := float(w.get("tuning", {}).get("range", 150))
 			var available: bool = not actor.arsenal.locked[index] and actor.arsenal.reloads[index] <= 0 and (actor.capacity(index) == 0 or actor.ammo[index] > 0)
-			if not available or w.get("energyMode", "") not in ["heat", "magazine", "none"] and actor.energy < float(w.get("energyCost", 0)): continue
+			if not available: continue
 			var value := float(w.get("damage", 0)) / maxf(0.2, float(w.get("tuning", {}).get("interval", 1)))
 			if melee: value *= 3 if distance < reach + 40 else 0.01
 			elif distance > reach: value *= 0.1
-			if actor.arsenal.weapon_ready[index] > 0: value *= 0.25
+			if index == actor.slot: value *= 1.2
 			if value > best: best = value; selected = index
+		var usable: bool = not actor.arsenal.locked[actor.slot] and actor.arsenal.reloads[actor.slot] <= 0 and (actor.capacity(actor.slot) == 0 or actor.ammo[actor.slot] > 0)
+		if usable and (actor.arsenal.switch_remaining > 0 or actor.arsenal.attacking() or world.elapsed < float(state.get("weapon_until", 0))): selected = actor.slot
+		if selected != actor.slot:
+			var next: Dictionary = actor.weapon_data(selected)
+			state.weapon_until = world.elapsed + maxf(0.8, float(next.get("tuning",{}).get("switchTime",0.2)) + maxf(float(next.get("chargeSeconds",0)),float(next.get("lockSeconds",0))) + 0.25)
 		var weapon: Dictionary = actor.weapon_data(selected)
 		var speed := float(weapon.get("tuning", {}).get("speed", 0))
 		aim = offset + target.velocity * minf(0.6, distance / maxf(500, speed))
 		var reach := float(weapon.get("tuning", {}).get("range", 150))
 		var melee: bool = not weapon.get("combos", []).is_empty()
 		var desired := minf(900, reach * 0.65) if not melee else reach * 0.65
-		fire = clear and distance < reach + 20 and Vector2.from_angle(actor.facing).dot(offset.normalized()) > (0.5 if melee else 0.92)
+		fire = (not melee or not actor.order_fire) and clear and distance < reach + 20 and Vector2.from_angle(actor.facing).dot(offset.normalized()) > (0.5 if melee else 0.92)
 		if weapon.get("fireMode", "auto") != "auto" and float(weapon.get("chargeSeconds", 0)) == 0:
 			fire = fire and not actor.fire_held
 		if float(weapon.get("lockSeconds", 0)) > 0: fire = fire and actor.arsenal.lock_progress[selected] >= 1
@@ -90,7 +106,8 @@ func think(actor) -> void:
 		move = (move + danger * 1.5).limit_length()
 		if actor.shield_hp > 0 and move.length_squared() < 0.1: guard = true
 	var separation := Vector2.ZERO
-	for neighbor in world.spatial.nearby(actor.position, 110):
+	world.spatial.query_into(nearby_actors, actor.position, 110)
+	for neighbor in nearby_actors:
 		if neighbor == actor: continue
 		var offset: Vector2 = actor.position - neighbor.position
 		if offset.length_squared() > 1: separation += offset.normalized() * (1 - offset.length() / 110)
@@ -98,9 +115,9 @@ func think(actor) -> void:
 	var repairing: bool = retreat and actor.position.distance_to(destination) < 350
 	if repairing: move = Vector2.ZERO; fire = false; secondary = false; guard = false
 	var system: Dictionary = actor.abilities.system_spec()
-	var wants_system: bool = target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0)) and actor.energy >= float(system.get("enCost",0))
+	var wants_system: bool = target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
 	if wants_system: fire = false; secondary = false; guard = false
-	world.submit_command(actor.actor_id, {"move": move, "aim": aim, "target": target.position if target != null else destination, "fire": fire and not guard,
+	world.submit_ai_command(actor.actor_id, {"move": move, "aim": aim, "target": target.position if target != null else destination, "fire": fire and not guard,
 		"secondary": secondary and not guard, "slot": selected, "guard": guard,
 		"boost": not repairing and not guard and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity", 100)) * 0.8 and (retreat or distance > 700 or danger.length_squared() > 0.1),
 		"system": wants_system,
@@ -109,6 +126,7 @@ func think(actor) -> void:
 func make_formation(team: int, serial: int) -> Array:
 	if not formation_choices.has(team):
 		var choices: Array = []
+		var costs := PackedInt32Array()
 		var faction: String = Session.Factions.team_key(Session.room, team)
 		for entry in Catalog.entries:
 			if entry.get("wip", false) or Session.room.get("faction", false) and not Session.Factions.matches(entry.tags, faction): continue
@@ -118,18 +136,26 @@ func make_formation(team: int, serial: int) -> Array:
 				if Session.city.get("environment", "") == "space" and float(Session.model(config).unit.get("stats",{}).get("adaptability",{}).get("space",0)) < 90: continue
 				var cost := Session.loadout_cost(config)
 				var cap := int(Session.room.get("unit_cost_limit", 0))
-				if cap <= 0 or cost <= cap: choices.append(config)
-		formation_choices[team] = choices
+				if cap <= 0 or cost <= cap: choices.append(config); costs.append(cost)
+		formation_choices[team] = choices; formation_costs[team] = costs
 	var result: Array = []
 	var budget := int(Session.room.get("formation_cost_limit", 0))
 	if budget <= 0: budget = 2147483647
 	var random := RandomNumberGenerator.new()
 	random.seed = 79000 + serial * 101 + team * 7
+	var choices: Array = formation_choices[team]
+	var costs: PackedInt32Array = formation_costs[team]
 	for slot in range(4):
-		var eligible: Array = formation_choices[team].filter(func(config): return Session.loadout_cost(config) <= budget)
-		if eligible.is_empty(): result.append({}); continue
-		var config: Dictionary = eligible[random.randi_range(0, eligible.size() - 1)].duplicate(true)
-		budget -= Session.loadout_cost(config); result.append(config)
+		var selected := -1
+		if int(Session.room.get("formation_cost_limit",0)) <= 0:
+			if not choices.is_empty(): selected = random.randi_range(0,choices.size()-1)
+		else:
+			var eligible := PackedInt32Array()
+			for index in range(choices.size()):
+				if costs[index] <= budget: eligible.append(index)
+			if not eligible.is_empty(): selected = eligible[random.randi_range(0,eligible.size()-1)]
+		if selected < 0: result.append({}); continue
+		budget -= costs[selected]; result.append(choices[selected].duplicate(true))
 	if result[0].is_empty(): result[0] = Session.default_config("RGM_79" if team == 0 else "MS_06F")
 	return result
 
@@ -149,7 +175,7 @@ func prepare() -> void:
 				if not projectile_cells.has(cell): projectile_cells[cell] = []
 				projectile_cells[cell].append(projectile)
 
-func avoid_projectiles(actor) -> Vector2:
+func avoid_projectiles(actor: WarCombatActor) -> Vector2:
 	var result := Vector2.ZERO
 	for projectile in projectile_cells.get(Vector2i(actor.position / 320), []):
 		if projectile.owner.team == actor.team: continue

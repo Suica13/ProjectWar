@@ -1,0 +1,39 @@
+﻿50v50 battle rendering and simulation audit — 2026-12-05
+
+Changes
+- Invalidate CombatActor's retained drawing commands on death, explosion and restore; hide role badge immediately.
+- Camera-frustum culling already hides offscreen actor nodes and skips model/shadow presentation. Offscreen simulation continues at the original physics rate.
+- Add camera bounds checks to global projectile/trail/tether and combat-effect drawing; preserve damage/collision calculations offscreen.
+- Respect the existing AI target-search deadline when no target exists, rather than scanning every decision.
+- Cache magazine capacities on loadout initialization; rebuild on reconfiguration.
+- Cache identical evaluated poses within a simulation state and share sampled animation curves by exact curve data, across units and loadouts.
+- Add static Godot types to combat components and spatial-query results.
+- Skip inactive health/status processing. No changes to physics tick rate, AI decision scheduling or damage rules.
+
+Validation
+- Native render_culling_revision.gd: 9 checks passed. Confirms no offscreen animation submission, continued simulation, redraw after death/explosion and restored UI after respawn.
+- Native screenshot: artifacts/verification/wreck-ui-cleared.png.
+- Full regression: tools/verify.ps1; see artifacts/verification/battle-50-final-suite.log.
+
+Native performance test
+Windows, RTX 3060 Ti, Godot 4.7.2 Mobile / D3D12, 1280x720, VSync off, uncapped rendering, particles/shadows/audio enabled. Full battle UI and 100 actors (player + 99 AI), new city. Existing editor remained open in both runs.
+Command: Godot --path . --script tests/battle_50_profile.gd -- verified
+Two 15-second wall-clock phases; first two seconds of each excluded from frame statistics. First phase uses normal spawn distribution. Second relocates units into distinct nearby open navigation cells to force dense fighting. Combat remains live: deaths, player spectating and AI actions can diverge between runs. Results are observations, not a guaranteed FPS floor.
+
+                                Before             Final
+Normal spawn average frame      165.37 ms / 6.0 FPS 57.54 ms / 17.4 FPS
+Normal spawn P95 frame          187.75 ms          92.82 ms
+Normal simulation mean          16.45 ms           11.63 ms
+Normal visible peak             18                 18
+Dense contact average frame     359.48 ms / 2.8 FPS 266.64 ms / 3.8 FPS
+Dense contact P95 frame          580.41 ms          476.58 ms
+Dense simulation mean           26.85 ms           17.98 ms
+Dense visible peak              100                100
+Dense simulated seconds / 15s   5.47               7.20
+
+Remaining limitation
+50v50 performance is NOT solved. Dense contact exceeds the simulation budget and repeatedly catches up physics ticks, causing severe visual stalls and simulation slowdown. The major remaining costs are actor simulation, projectile/shield collision queries, and pose/draw submission for many simultaneously visible units. This is not simply offscreen actor rendering. No Android device FPS was measured.
+
+Raw data
+artifacts/verification/battle-50-baseline.json
+artifacts/verification/battle-50-verified.json

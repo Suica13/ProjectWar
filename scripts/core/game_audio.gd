@@ -12,6 +12,14 @@ var enabled := DisplayServer.get_name() != "headless"
 var sound_cache: Dictionary = {}
 var recent: Dictionary = {}
 var engines: Array[AudioStreamPlayer2D] = []
+var engine_owners := PackedInt32Array()
+var engine_streams: Dictionary = {}
+var engine_candidates: Array[WarCombatActor] = []
+var engine_distances := PackedFloat32Array()
+var engine_assignments := PackedInt32Array()
+var engine_play_starts := 0
+var sound_loads := 0
+
 
 func _ready() -> void:
 	audio_view = SubViewport.new(); audio_view.name = "AudioWorld"; audio_view.size = Vector2i(2, 2)
@@ -39,9 +47,12 @@ func _ready() -> void:
 		audio_root.add_child(player)
 	for index in range(12):
 		var voice := AudioStreamPlayer2D.new(); voice.bus = "Propulsion"; voice.max_distance = 1200; audio_root.add_child(voice); engines.append(voice)
+	engine_owners.resize(engines.size()); engine_owners.fill(-1)
+	engine_distances.resize(engines.size()); engine_assignments.resize(engines.size())
 	Session.settings_changed.connect(apply_settings)
 	apply_settings()
 	play_music("menu")
+	if "--mute-audio" in OS.get_cmdline_user_args(): AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 
 func apply_settings() -> void:
 	Engine.max_fps = int(Session.settings.fps)
@@ -51,6 +62,8 @@ func apply_settings() -> void:
 		var index := AudioServer.get_bus_index(pair[0])
 		AudioServer.set_bus_mute(index, value <= 0)
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(value, 0.0001)))
+
+	if "--mute-audio" in OS.get_cmdline_user_args(): AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 
 func play_music(next: String, force: bool = false) -> void:
 	if next == category and not force: return
@@ -63,6 +76,7 @@ func play_music(next: String, force: bool = false) -> void:
 
 func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volume: float = 1.0) -> void:
 	if not enabled or sound == null: return
+	if point.distance_squared_to(listener) > 2250000: return
 	listener_node.position = listener
 	var file: String = sound.get("file", "") if sound is Dictionary else str(sound)
 	if file.is_empty() or point.distance_squared_to(listener) > 2250000: return
@@ -71,7 +85,7 @@ func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volu
 	if now - int(recent.get(key, -1000)) < 40: return
 	recent[key] = now
 	if recent.size() > 512: recent.clear()
-	if not sound_cache.has(file): sound_cache[file] = load(file)
+	if not sound_cache.has(file): sound_cache[file] = load(file); sound_loads += 1
 	var voice := pool[cursor % pool.size()]
 	cursor += 1
 	voice.bus = bus
@@ -83,25 +97,67 @@ func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volu
 
 func stop_battle() -> void:
 	set_underwater(false)
-	for voice in pool + engines: voice.stop()
+	for voice in pool: voice.stop()
+	for voice in engines: voice.stop()
+	engine_owners.fill(-1)
+	engine_candidates.clear()
+	recent.clear()
 	audio_view.world_2d = World2D.new()
 	play_music("menu")
 
 func update_engines(actors: Array, listener: Vector2) -> void:
 	if not enabled: return
 	listener_node.position = listener
-	var active: Array = actors.filter(func(actor): return actor.hp > 0 and (actor.boosting or actor.motor.hover and actor.velocity.length_squared() > 25) and actor.position.distance_squared_to(listener) < 1440000)
-	active.sort_custom(func(a, b): return a.position.distance_squared_to(listener) < b.position.distance_squared_to(listener))
+	engine_candidates.clear()
+	# Bounded nearest-voice selection; no filter/sort allocations and no playback
+	# reassignment merely because two units swap their distance order.
+	for raw in actors:
+		var actor: WarCombatActor = raw
+		if actor.hp <= 0 or not (actor.boosting or actor.motor.hover and actor.velocity.length_squared() > 25): continue
+		var distance := actor.position.distance_squared_to(listener)
+		if distance >= 1440000: continue
+		var at := engine_candidates.size()
+		while at > 0 and distance < engine_distances[at-1]: at -= 1
+		if at >= engines.size(): continue
+		if engine_candidates.size() == engines.size(): engine_candidates.pop_back()
+		engine_candidates.insert(at, actor)
+		for i in range(engine_candidates.size()-1, at, -1): engine_distances[i] = engine_distances[i-1]
+		engine_distances[at] = distance
+	engine_assignments.fill(-1)
+	for i in range(engine_candidates.size()):
+		var old := engine_owners.find(engine_candidates[i].actor_id)
+		if old >= 0: engine_assignments[old] = i
+	for i in range(engine_candidates.size()):
+		if engine_assignments.has(i): continue
+		var free := engine_assignments.find(-1)
+		if free >= 0: engine_assignments[free] = i
 	for index in range(engines.size()):
-		var voice: AudioStreamPlayer2D = engines[index]
-		if index >= active.size(): voice.stop(); continue
-		var actor = active[index]
+		var voice := engines[index]
+		var selected := engine_assignments[index]
+		if selected < 0:
+			if voice.playing: voice.stop()
+			engine_owners[index] = -1
+			continue
+		var actor := engine_candidates[selected]
 		var sound = actor.model.audio.get("boost", Catalog.audio.get("boost"))
-		if sound == null: continue
+		if sound == null:
+			voice.stop(); engine_owners[index] = -1; continue
 		var file: String = sound.get("file", "")
-		voice.position = actor.position; voice.volume_db = linear_to_db(float(sound.get("volume", 0.3)) * 0.35)
-		if not voice.playing or voice.get_meta("file", "") != file:
-			voice.stream = load(file); voice.set_meta("file", file); voice.play()
+		if file.is_empty():
+			voice.stop(); engine_owners[index] = -1; continue
+		if not engine_streams.has(file):
+			if not sound_cache.has(file): sound_cache[file] = load(file); sound_loads += 1
+			var stream: AudioStream = sound_cache[file].duplicate()
+			if stream is AudioStreamOggVorbis or stream is AudioStreamMP3: stream.loop = true
+			elif stream is AudioStreamWAV:
+				stream.loop_end = int(stream.get_length()*stream.mix_rate); stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			engine_streams[file] = stream
+		voice.position = actor.position
+		voice.volume_db = linear_to_db(float(sound.get("volume", 0.3)) * 0.35)
+		if engine_owners[index] != actor.actor_id or voice.stream != engine_streams[file] or not voice.playing:
+			voice.stream = engine_streams[file]
+			voice.play(); engine_play_starts += 1
+		engine_owners[index] = actor.actor_id
 
 func attach_world(world: Node2D) -> void:
 	audio_view.world_2d = world.get_world_2d()
@@ -110,4 +166,7 @@ func attach_world(world: Node2D) -> void:
 func set_underwater(wet: bool) -> void:
 	underwater = wet
 func _process(delta: float) -> void:
-	water_filter.cutoff_hz = lerpf(water_filter.cutoff_hz,850.0 if underwater else 22000.0,1-exp(-delta/0.12))
+	var target := 850.0 if underwater else 22000.0
+	if absf(water_filter.cutoff_hz-target) > 0.5:
+		var next := lerpf(water_filter.cutoff_hz,target,1-exp(-delta/0.12))
+		water_filter.cutoff_hz = target if absf(next-target) <= 0.5 else next
