@@ -8,7 +8,7 @@ func check(value,title):
  if not value: failures += 1
 func run():
  root.size = Vector2i(1280,720)
- var session = root.get_node("Session"); session.reset_formation(); session.create_room(); session.room.team_size=7;session.room.enemies=6
+ var session = root.get_node("Session"); session.reset_formation(); session.create_room(); session.settings.particles=true; session.room.team_size=7;session.room.enemies=6
  var screen = load("res://scenes/battle/battle_screen.tscn").instantiate();root.add_child(screen)
  var world = screen.world; world.set_physics_process(false);screen.set_physics_process(false);screen.set_process(false)
  var a=world.player;var b=world.actors[7]
@@ -23,7 +23,7 @@ func run():
    if distance<best:best=distance;nearest=i
   spawn_counts[nearest]+=1
  check(spawn_counts == [2,2,2,2,2,2],"AI evenly distributed across three bases per team")
- var terrain: Sprite2D=world.city.get_child(0)
+ var terrain: Sprite2D=world.city.get_children().filter(func(node):return node is Sprite2D and node.region_enabled)[0]
  check(terrain.region_rect.end.x <= terrain.texture.get_width() and terrain.region_rect.end.y<=terrain.texture.get_height(),"terrain source rect never exceeds actual pixel dimensions")
  check(terrain.region_rect.size*terrain.scale == Vector2(1024,1024),"512 pixel terrain scales to 1024 world units")
  check(session.city.sprites.size()==115,"five capture structures and five lights included")

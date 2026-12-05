@@ -1,6 +1,13 @@
 extends RefCounted
 const DROP := 2.0 / 1.5
 const SETTLE := 0.0
+const LAND_WAIT := 1.0
+const FADE_IN := 0.5
+const FADE_OUT := 0.5
+const INTRO := DROP + LAND_WAIT + FADE_IN + FADE_OUT
+static func cutin_alpha(elapsed: float) -> float:
+	var age := elapsed - DROP - LAND_WAIT
+	return clampf(age / FADE_IN, 0, 1) if age < FADE_IN else clampf(1 - (age - FADE_IN) / FADE_OUT, 0, 1)
 static func present(actor, elapsed: float, height: float, delta: float = 1.0 / 60.0) -> void:
 	actor.visual.shield_visible = actor.shield_hp > 0
 	var t := clampf(elapsed / DROP, 0, 1)

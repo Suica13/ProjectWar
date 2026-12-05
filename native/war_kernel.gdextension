@@ -3,4 +3,4 @@ entry_symbol = "war_kernel_init"
 compatibility_minimum = "4.5"
 reloadable = false
 [libraries]
-windows.x86_64 = "res://native/bin/war_kernel.windows.template_release.x86_64.dll"
+windows.x86_64 = "res://native/bin/war_kernel_v013.windows.template_release.x86_64.dll"

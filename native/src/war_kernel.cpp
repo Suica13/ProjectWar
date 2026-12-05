@@ -147,7 +147,7 @@ public:
   if(tank){heat=0;boosting=false;is_exhausted=false;}
   bool guarding=b(a,key_order_guard)&&stun<=0&&!bool(ars->call(key_attacking));
   const PackedFloat32Array turns=cached_turns, speeds=cached_speeds;
-  const double turn=turns[boosting?1:0];
+  const double turn=turns[boosting?1:0]*(space?1.25:1.0);
   Vector2 direction=Vector2(a->get(key_order_move)).limit_length();
   double facing=f(a,key_facing);
   const Vector2 position=a->get_position(), order_aim=a->get(key_order_aim);
@@ -168,7 +168,7 @@ public:
   const int bearing=std::abs(relative)<PI/4?0:(std::abs(relative)>PI*.75?2:1);
   double speed=speeds[(boosting?6:0)+(f(a,key_shield_hp)>0?3:0)+bearing];
   if(guarding&&!boosting)speed*=.65;
-  if(boosting&&boost_age<.5)speed*=cached_injection?1.65:1.5;
+  if(boosting&&boost_age<.5)speed*=cached_injection?1.4:1.2;
   String terrain=space?String("space"):(b(a,key_submerged)?String("water"):(flying?String("air"):String(a->get(key_terrain_kind))));
   Dictionary adapt=cached_adapt;
   speed*=std::max(0.,double(adapt.get(terrain,100)))*.01*df(active,"speedMultiplier",1)*(space?1.25:1.);
@@ -177,11 +177,11 @@ public:
   Vector2 target_velocity=direction*speed;
   if(!vehicle.is_empty())target_velocity=Vector2::from_angle(facing)*direction.length()*speed;
   a->set(key_facing,facing);
-  if(melee)target_velocity+=Vector2(ars->call(key_lunge_velocity));
+  if(melee)target_velocity=(target_velocity+Vector2(ars->call(key_lunge_velocity)))*double(ars->call("boost_lunge_multiplier"));
   if(stun>0){target_velocity=Vector2();direction=Vector2();}
   const bool driving=direction.length_squared()>.001||boosting;
   double tau=cached_inertia;
-  if(tau<0)tau=hover?(driving?.38:.65):(driving?.12:.18);
+  if(tau<0)tau=hover?(driving?.38:.65):(driving?.24:.32);
   if(vehicle_type=="aircraft")tau*=1.5;
   else if(flying&&vehicle_type!="ship")tau*=1.25;
   if(space)tau*=2*(vehicle_type=="aircraft"?1.25:(vehicle_type=="ship"?1.1:1.));

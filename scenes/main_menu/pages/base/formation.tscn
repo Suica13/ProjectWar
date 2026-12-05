@@ -66,7 +66,7 @@ custom_minimum_size = Vector2(28, 28)
 
 [node name="Preview" type="SubViewportContainer" parent="Body/Cards/Slot0/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(140, 90)
+custom_minimum_size = Vector2(154, 99)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
@@ -88,7 +88,7 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Body/Cards/Slot0/Column/Pilot"]
 layout_mode = 2
-text = "＋ 未配属"
+text = "未配属驾驶员"
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
@@ -143,7 +143,7 @@ custom_minimum_size = Vector2(28, 28)
 
 [node name="Preview" type="SubViewportContainer" parent="Body/Cards/Slot1/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(140, 90)
+custom_minimum_size = Vector2(154, 99)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
@@ -165,7 +165,7 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Body/Cards/Slot1/Column/Pilot"]
 layout_mode = 2
-text = "＋ 未配属"
+text = "未配属驾驶员"
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
@@ -220,7 +220,7 @@ custom_minimum_size = Vector2(28, 28)
 
 [node name="Preview" type="SubViewportContainer" parent="Body/Cards/Slot2/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(140, 90)
+custom_minimum_size = Vector2(154, 99)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
@@ -242,7 +242,7 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Body/Cards/Slot2/Column/Pilot"]
 layout_mode = 2
-text = "＋ 未配属"
+text = "未配属驾驶员"
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
@@ -297,7 +297,7 @@ custom_minimum_size = Vector2(28, 28)
 
 [node name="Preview" type="SubViewportContainer" parent="Body/Cards/Slot3/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(140, 90)
+custom_minimum_size = Vector2(154, 99)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
@@ -319,7 +319,7 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Body/Cards/Slot3/Column/Pilot"]
 layout_mode = 2
-text = "＋ 未配属"
+text = "未配属驾驶员"
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 

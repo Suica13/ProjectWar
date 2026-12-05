@@ -49,6 +49,7 @@ func _draw() -> void:
 			if actor.invulnerable > 0: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
 			if actor.burn_remaining > 0 or actor.abilities.active.get("type", "") == "overboost": render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
 			if actor.stun_remaining > 0 and actor.visual.state_clip == "Common_Stun": render("Stun_1", point, 0, fmod(time, duration("Stun_1")))
+			if actor.boost_exhausted: render("Smoke_1", point, 0, fmod(time, duration("Smoke_1")), 0.64 if actor.submerged else 1.0)
 			var low: Dictionary = actor.model.presentation.get("lowHp", {})
 			if actor.hp < actor.attributes.hp * float(low.get("threshold", 0.3)):
 				var id := str(low.get("effect", "Smoke_1")); render(id, point, 0, fmod(time, duration(id)))

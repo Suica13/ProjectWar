@@ -36,7 +36,7 @@ func step(delta: float) -> void:
 		for actor in [a, b]:
 			var state: Dictionary = actor.clash
 			var taps := 0
-			if not actor.is_player:
+			if not actor.is_player and actor.owner_peer==0:
 				var desired := int(record.elapsed * 5.4)
 				taps = maxi(0, desired - int(state.used)); state.used = desired
 			elif actor.order_fire and not state.held: taps = 1
@@ -45,8 +45,7 @@ func step(delta: float) -> void:
 			state.accepted += taps
 			var power := maxf(0.1, 1 + (float(actor.model.unit.get("attackBonuses", {}).get("melee", 0)) + actor.abilities.attack_bonus("melee")) / 100)
 			record.progress = clampf(record.progress + taps * PRESS_GAIN * power * int(state.side), -1, 1)
-		if record.spark >= 0.15:
-			record.spark = 0; world.asset_effect("Cqb_Hit_1", (a.position + b.position) / 2)
+		# Clash feedback is emitted on contact, not continuously while locked.
 		if absf(record.progress) >= 1:
 			_resolve(record, a if record.progress > 0 else b); clashes.remove_at(index)
 		elif record.elapsed >= DURATION:

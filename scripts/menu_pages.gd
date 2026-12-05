@@ -38,6 +38,7 @@ func show_page(id: String) -> void:
 	menu.content_hint.hide()
 	match id:
 		"lobby": lobby(parent)
+		"create_battle", "server_browser", "room_browser", "multiplayer_room": online_page(parent,id)
 		"room": room(parent)
 		"formation": formation(parent)
 		"customize": customize(parent)
@@ -52,17 +53,31 @@ func lobby(parent: Control) -> void:
 	var spacer := Control.new(); spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(spacer)
 	var column := card(parent, "")
 	var start := button("开始战斗", func():
-		if Session.room.is_empty(): Session.create_room()
-		menu.show_page("room"))
+		menu.show_page("create_battle"))
 	start.custom_minimum_size = Vector2(390, 72); start.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	start.add_theme_font_size_override("font_size", 28); column.add_child(start)
 	var bottom := Control.new(); bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(bottom)
 	var training := button("训练场", func():
-		Session.create_room(); Session.room.team_size = 1; Session.room.enemies = 5; Session.room.ready = true
+		LobbyClient.disconnect_server(); Session.create_room(); Session.room.team_size = 1; Session.room.enemies = 5; Session.room.ready = true
 		menu.start_battle())
 	training.size_flags_horizontal = Control.SIZE_SHRINK_END; training.custom_minimum_size.x = 180; parent.add_child(training)
 
+func online_page(parent:Control,id:String) -> void:
+	if id=="multiplayer_room":
+		var shared=load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate()
+		shared.online_mode=true
+		shared.navigate.connect(func(target):menu.call_deferred("show_page",target))
+		shared.formation_requested.connect(func():menu.show_section("base");menu.show_page("formation"))
+		shared.leave_requested.connect(LobbyClient.leave_room)
+		parent.add_child(shared)
+		return
+	var panel=load("res://scenes/main_menu/pages/lobby/"+id+".tscn").instantiate()
+	panel.navigate.connect(func(target):menu.call_deferred("show_page",target))
+	parent.add_child(panel)
+
 func room(parent: Control) -> void:
+	if LobbyClient.state=="connected":
+		online_page(parent,"multiplayer_room" if not LobbyClient.room.is_empty() else "room_browser");return
 	var panel = load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate(); parent.add_child(panel)
 	panel.start_requested.connect(menu.start_battle)
 	panel.formation_requested.connect(func(): menu.show_section("base"); menu.show_page("formation"))
@@ -73,11 +88,21 @@ func formation(parent: Control) -> void:
 	panel.get_node("Header/Switch").pressed.connect(func(): _formation_dialog(panel))
 	for index in range(4):
 		var column = panel.get_node("Body/Cards/Slot%d/Column" % index)
-		column.get_node("Actions/Select").pressed.connect(func(): custom_slot = index; _refresh_formation(panel))
+		var slot_panel = column.get_parent()
+		slot_panel.set_script(preload("res://scripts/ui/formation_drop.gd"))
+		slot_panel.unit_dropped.connect(func(id):
+			Session.formation[index] = Session.default_config(id).duplicate(true); custom_slot = index; _save(); _refresh_formation(panel))
+		column.get_node("Actions/Select").disabled = true
+		column.get_node("Actions/Select").tooltip_text = "驾驶员配属尚未开放"
 		column.get_node("Actions/Customize").pressed.connect(func(): custom_slot = index; menu.show_page("customize"))
 		column.get_node("Heading/Remove").pressed.connect(func(): Session.formation[index].enabled = false; _save(); _refresh_formation(panel))
-	panel.get_node("Body/UnitBrowser").unit_selected.connect(func(id): Session.formation[custom_slot] = Session.default_config(id); _save(); _refresh_formation(panel))
-	panel.get_node("Body/UnitBrowser").customize_requested.connect(func(id): Session.formation[custom_slot] = Session.default_config(id); _save(); menu.show_page("customize"))
+	var browser = panel.get_node("Body/UnitBrowser")
+	browser.formation_mode = true
+	for row in browser.get_node("Scroll/Rows").get_children(): row.get_node("Row/Actions/Assign").hide()
+	browser.get_node("Search").tooltip_text = "拖动单位头像到左侧槽位；允许同名单位分别整备"
+	panel.get_node("Body/UnitBrowser").customize_requested.connect(func(id):
+		for index in range(4):
+			if Session.formation[index].unit == id: custom_slot = index; menu.show_page("customize"); return)
 	_refresh_formation(panel)
 
 func _refresh_formation(panel: Control) -> void:
@@ -99,7 +124,7 @@ func _refresh_formation(panel: Control) -> void:
 		if not config.enabled: column.get_node("Cost").text = ""; column.get_node("Equipment").text = "请选择单位配属到此槽位"
 		column.get_node("Heading/Role").role = data.unit.get("combatRole", "general")
 		column.get_node("Heading/Role").tooltip_text = {"general":"泛用", "raid":"突击", "support":"支援"}.get(data.unit.get("combatRole", "general"), "一般")
-	panel.get_node("Header/Summary").text = "编组总费用  %d    |    当前配属槽 %d" % [total, custom_slot + 1]
+	panel.get_node("Header/Summary").text = "编组总费用  %d    |    当前整备槽 %d" % [total, custom_slot + 1]
 
 func customize(parent: Control) -> void:
 	var panel = load("res://scenes/main_menu/pages/base/customization.tscn").instantiate()

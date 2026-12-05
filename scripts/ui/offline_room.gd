@@ -4,9 +4,16 @@ signal formation_requested
 signal leave_requested
 const W = preload("res://scripts/ui/menu_widgets.gd")
 const Factions = preload("res://scripts/core/faction_rules.gd")
+@export var online_mode := false
+signal navigate(page: String)
+var bindings := {}
 var pages := [0, 0]
 @onready var settings: VBoxContainer = $Body/SettingsPanel/SettingsScroll/Settings
 func _ready():
+ if online_mode:
+  project_online_room()
+  LobbyClient.room_changed.connect(online_refresh)
+  LobbyClient.changed.connect(online_refresh)
  if Session.room.is_empty(): Session.create_room()
  var maps := OptionButton.new(); maps.name = "MapSelector"
  settings.add_child(maps); settings.move_child(maps,settings.get_node("MapName").get_index())
@@ -14,6 +21,7 @@ func _ready():
  for index in range(Session.map_catalog.size()):
   if Session.map_catalog[index].id == Session.room.get("map", "NEWCITY_01"): maps.select(index)
  maps.item_selected.connect(func(index):
+  if online_mode: configure({"map":Session.map_catalog[index].id}); return
   Session.select_map(Session.map_catalog[index].id)
   settings.get_node("MapName").text = Session.city.name
   refresh())
@@ -25,19 +33,17 @@ func _ready():
  _bind("Submode", ["order", "UC0079"], "submode", ["守序 vs 反抗", "UC0079 联邦 vs 吉翁"])
  _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
  var capacity: OptionButton = settings.get_node("Capacity")
- for value in [6, 18, 25, 50]: capacity.add_item("每队 %d 席" % value)
- capacity.select([6, 18, 25, 50].find(int(Session.room.get("capacity", 50))))
- capacity.item_selected.connect(func(index):
-  Session.room.capacity = [6, 18, 25, 50][index]
-  for team in range(2): Session.set_room_count(team, Session.room_count(team))
-  pages = [0, 0]; refresh())
+ capacity.disabled = true
+ capacity.add_item("地图席位：每队 %d 人" % int(Session.room.capacity))
  settings.get_node("Details").pressed.connect(func(): capacity.visible = not capacity.visible)
  for team in range(2):
   var column = team_column(team)
   column.get_parent().add_theme_stylebox_override("panel", W.style("0e303e" if team == 0 else "36242e", "346779" if team == 0 else "79505f"))
   column.get_node("Head/Join").pressed.connect(func(): join_team(team))
   column.get_node("Head/Add").pressed.connect(func(): add_ai(team))
-  column.get_node("Head/Fill").pressed.connect(func(): Session.set_room_count(team, int(Session.room.get("capacity", 50))); refresh())
+  column.get_node("Head/Fill").pressed.connect(func():
+   if online_mode: LobbyClient.send({"type":"ai","action":"fill","team":team}); return
+   Session.set_room_count(team, int(Session.room.get("capacity", 50))); refresh())
   column.get_node("Pagination/Previous").pressed.connect(func(): pages[team] -= 1; refresh())
   column.get_node("Pagination/Next").pressed.connect(func(): pages[team] += 1; refresh())
   for i in range(6):
@@ -45,6 +51,10 @@ func _ready():
     if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
    column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
  $Actions/Start.pressed.connect(func():
+  if online_mode:
+   if Session.room.get("is_host", true): LobbyClient.start_battle()
+   else: LobbyClient.set_ready(not Session.room.ready)
+   return
   if not Session.room.get("is_host", true): Session.room.ready = not Session.room.ready; refresh()
   elif Session.can_start(): start_requested.emit())
  $Actions/Formation.pressed.connect(func(): formation_requested.emit())
@@ -56,16 +66,26 @@ func _bind(path: String, values: Array, key: String, titles: Array = []):
  var option: OptionButton = settings.get_node(path)
  for i in range(values.size()): option.add_item(str(titles[i]) if not titles.is_empty() else "不限" if values[i] == 0 else str(values[i]))
  option.select(maxi(0, values.find(Session.room.get(key, values[0]))))
- option.item_selected.connect(func(i): Session.room[key] = values[i]; Session.room.ready = false; refresh())
+ bindings[path] = {"key":key,"values":values}
+ option.item_selected.connect(func(i):
+  if online_mode: configure({key:values[i]}); return
+  Session.room[key] = values[i]; Session.room.ready = false; refresh())
 func add_ai(team: int):
+ if online_mode: LobbyClient.send({"type":"ai","action":"add","team":team}); return
  Session.set_room_count(team, Session.room_count(team) + 1); refresh()
 func remove_ai(team: int, index: int):
+ if online_mode:
+  var members: Array=LobbyClient.room.members.filter(func(m):return int(m.team)==team)
+  if index<members.size():LobbyClient.send({"type":"ai","action":"remove","id":members[index].id})
+  return
  if team == int(Session.room.get("player_team", 0)) and index == 0 or index >= Session.room_count(team): return
  Session.set_room_count(team, Session.room_count(team) - 1); refresh()
 func remove_all_ai():
+ if online_mode: LobbyClient.send({"type":"ai","action":"clear"}); return
  for team in range(2): Session.set_room_count(team, 1 if team == int(Session.room.get("player_team", 0)) else 0)
  pages = [0, 0]; refresh()
 func join_team(team: int):
+ if online_mode: LobbyClient.set_team(team); return
  var old := int(Session.room.get("player_team", 0))
  if old == team or Session.room_count(team) >= int(Session.room.get("capacity", 50)): return
  var previous := Session.room_count(old); var next := Session.room_count(team)
@@ -73,6 +93,7 @@ func join_team(team: int):
  Session.post_room_message(Session.pilot_name + " 加入队伍 " + ("A" if team == 0 else "B"), true)
  pages[team] = 0; refresh()
 func refresh():
+ settings.get_node("Capacity").set_item_text(0,"地图席位：每队 %d 人" % int(Session.room.capacity))
  $Actions/Summary.text = "阵营战 / " + str(Session.city.name)
  var capacity := int(Session.room.get("capacity", 50)); var player_team := int(Session.room.get("player_team", 0))
  $Header/Title.text = "离线房间 / " + Session.pilot_name + "的房间"
@@ -107,3 +128,66 @@ func refresh():
    row.get_node("Info/Status").text = ("★ 房主" if local else "✓ 已准备") if occupied else "+ 空席位"
    row.get_node("Info/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
    row.get_node("Remove").visible = occupied and not local
+ if online_mode: refresh_online_controls()
+
+func configure(changes: Dictionary):
+ LobbyClient.send({"type":"configure","settings":changes})
+func project_online_room():
+ var room: Dictionary = LobbyClient.room
+ if room.is_empty(): return
+ Session.room = room.get("settings", {}).duplicate(true)
+ Session.room.capacity = int(room.capacity) / 2
+ Session.room.is_host = int(room.host) == LobbyClient.peer_id
+ Session.room.team_size = 0; Session.room.enemies = 0
+ Session.room.player_team = 0; Session.room.ready = false
+ for member in room.members:
+  if int(member.team) == 0: Session.room.team_size += 1
+  else: Session.room.enemies += 1
+  if int(member.id) == LobbyClient.peer_id:
+   Session.room.player_team = int(member.team); Session.room.ready = member.ready
+ Session.select_map(Session.room.get("map", "NEWCITY_01"))
+func online_refresh():
+ if not LobbyClient.battle.is_empty():return
+ if LobbyClient.room.is_empty() or LobbyClient.state != "connected":
+  Session.room = {}
+  navigate.emit("room_browser" if LobbyClient.state == "connected" else "server_browser")
+  return
+ project_online_room(); refresh()
+func refresh_online_controls():
+ var room: Dictionary = LobbyClient.room
+ if room.is_empty(): return
+ var host: bool = int(room.host) == LobbyClient.peer_id
+ $Header/Title.text = "多人房间 / " + str(room.name)
+ $Actions/Start.disabled = room.state!="waiting"
+ $Actions/Start.tooltip_text = ""
+ $Actions/RemoveAI.disabled = not host or room.state!="waiting"
+ $Actions/Summary.text += " · " + ("房主权威" if room.get("authority_mode","host")=="host" else "服务端权威")
+ $Validation.text = LobbyClient.last_error
+ $Validation.visible = not LobbyClient.last_error.is_empty()
+ settings.get_node("MapName").text = Session.city.name
+ for path in bindings:
+  var binding: Dictionary = bindings[path]
+  var option: OptionButton = settings.get_node(path)
+  option.select(maxi(0,binding.values.find_custom(func(value):return value==Session.room.get(binding.key,binding.values[0]))))
+  option.disabled = not host
+ var maps: OptionButton = settings.get_node("MapSelector")
+ maps.disabled = not host
+ for index in range(Session.map_catalog.size()):
+  if Session.map_catalog[index].id == Session.room.get("map"): maps.select(index)
+ settings.get_node("Capacity").set_item_text(0,"地图席位：每队 %d 人" % int(Session.room.capacity))
+ settings.get_node("Capacity").disabled = true
+ for team in range(2):
+  var members: Array = room.members.filter(func(m):return int(m.team)==team)
+  var column = team_column(team)
+  for action in ["Add","Fill"]:
+   column.get_node("Head/"+action).disabled = not host or room.state!="waiting" or members.size()>=int(Session.room.capacity)
+  for i in range(6):
+   var index: int = pages[team]*6+i
+   var row = column.get_node("Seats/Seat%d/Margin/Row" % i)
+   row.get_node("Remove").visible = false
+   if index >= members.size(): continue
+   var member: Dictionary = members[index]
+   row.get_node("Remove").visible = host and member.get("bot",false) and room.state=="waiting"
+   var owner: bool = int(member.id)==int(room.host)
+   row.get_node("Info/Name").text = str(member.name) + (" · 房主" if owner else "")
+   row.get_node("Info/Status").text = "★ 房主" if owner else ("✓ 已准备" if member.ready else "未准备")

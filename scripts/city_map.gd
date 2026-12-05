@@ -1,5 +1,6 @@
 extends Node2D
 var control_points: Array = []
+var coverage := Node2D.new()
 var buildings: Dictionary = {}
 var building_sprites: Dictionary = {}
 signal building_destroyed(point)
@@ -10,6 +11,8 @@ var grid := AStarGrid2D.new()
 var walls: Array[Rect2] = []
 
 func _ready() -> void:
+	coverage.name = "ObjectiveCoverage"; coverage.z_index = 3; add_child(coverage)
+	coverage.draw.connect(_draw_coverage)
 	grid.region = Rect2i(0, 0, int(Session.city.width / CELL), int(Session.city.height / CELL))
 	grid.cell_size = Vector2.ONE * CELL
 	grid.offset = Vector2.ONE * CELL / 2
@@ -98,11 +101,24 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 func _draw() -> void:
 	if Session.city.get("environment", "") == "space": preload("res://scripts/maps/orbital_terrain.gd").paint(self,Session.city)
+
+func base_radius(base: Dictionary) -> float:
+	var points: Array = Session.city.get("points", [])
+	var fallback := float(points[0].get("radius", 200)) if not points.is_empty() else 200.0
+	return float(base.get("radius", Session.city.get("baseRadius", fallback))) * 3.0
+
+func _draw_coverage() -> void:
 	for base in Session.city.bases:
-		var color := Color("54b8e0") if int(base.owner) == 0 else Color("e07a69")
-		draw_arc(Vector2(base.x, base.y), float(base.get("radius", Session.city.points[0].get("radius", 200))) * 2.5, 0, TAU, 40, color, 5)
+		_draw_halo(Vector2(base.x, base.y), base_radius(base), int(base.owner))
 	for point in control_points:
-		draw_arc(Vector2(point.x, point.y), float(point.get("radius", 180)), 0, TAU, 32, Color("54b8e0") if int(point.owner) == 0 else (Color("e07a69") if int(point.owner) == 1 else Color("ddc679")), 3)
+		_draw_halo(Vector2(point.x, point.y), float(point.get("radius", 180)), int(point.owner))
+
+func _draw_halo(center: Vector2, radius: float, owner: int) -> void:
+	var color := Color("54b8e0") if owner == 0 else (Color("e07a69") if owner == 1 else Color("ddc679"))
+	coverage.draw_circle(center, radius, Color(color, 0.055))
+	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.12), 18, true)
+	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.26), 8, true)
+	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.85), 2.5, true)
 
 func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 	if not is_instance_valid(body) or not body.has_meta("building_id"): return

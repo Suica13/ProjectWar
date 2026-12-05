@@ -13,9 +13,22 @@ func run():
  var session = root.get_node("Session")
  session.save_path = "user://menu_revision_test.json"; session.formation_presets = []; session.active_formation = "default"; session.reset_formation(); session.create_room()
  var menu = load("res://scenes/main_menu/menu.tscn").instantiate(); root.add_child(menu)
+ menu._ask_player_id();await process_frame
+ var identity_dialog=menu.get_children().filter(func(node):return node is AcceptDialog)[0]
+ var identity_input=identity_dialog.get_children().filter(func(node):return node is LineEdit)[0]
+ identity_input.text="Pilot013";identity_input.text_changed.emit(identity_input.text);identity_dialog.confirmed.emit()
+ check(session.pilot_name=="Pilot013" and menu.find_child("PilotName",true,false).text=="Pilot013","first-launch ID confirmation persists and updates header")
  menu.show_section("base"); menu.show_page("formation"); await settle()
  var formation = menu.page_content.get_child(0)
  var view = formation.get_node("Body/Cards/Slot0/Column/Preview")
+ var target=formation.get_node("Body/Cards/Slot1")
+ check(target._can_drop_data(Vector2.ZERO,{"unit_id":"RGM_79"}),"formation card accepts portrait drag")
+ target._drop_data(Vector2.ZERO,{"unit_id":"RGM_79"})
+ check(session.formation[0].unit==session.formation[1].unit,"duplicate units may occupy separate slots")
+ session.formation[1].shield=false
+ check(session.formation[0].shield,"duplicate units have independent equipment dictionaries")
+ check(is_equal_approx(view.visual.rotation,PI/2),"formation unit preview faces down")
+ check(formation.get_node("Body/Cards/Slot0/Column/Actions/Select").disabled,"driver assignment remains unavailable")
  var scale_before: float = view.visual.scale.x
  var alternate: Dictionary = session.default_config("MS_06F"); view.configure(alternate); await settle()
  check(is_equal_approx(scale_before, view.visual.scale.x), "standard units share the same hangar camera scale")

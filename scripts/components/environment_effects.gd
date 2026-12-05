@@ -60,7 +60,7 @@ func step(delta: float):
   wake_clock = fmod(wake_clock,0.11)
   if Session.settings.particles:
    for actor in world.actors:
-    if actor.in_space or actor.hp <= 0 or not actor.presentation_active or not actor.boosting or actor.elevation > 8.01: continue
+    if actor.in_space or actor.hp <= 0 or not actor.presentation_active or not (actor.boosting or actor.motor.hover and not actor.submerged and actor.velocity.length_squared() > 25) or actor.elevation > 8.01: continue
     for side in [-1,1]:
      wakes.append({"p":actor.position+Vector2(-18,side*18).rotated(actor.facing),"angle":actor.facing,"age":0.0,"wet":actor.submerged,"water":actor.over_water})
  while wakes.size() > 750: wakes.pop_front()

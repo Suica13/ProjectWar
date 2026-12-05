@@ -47,7 +47,7 @@ func default_config(unit: String = "RGM_79", kit: String = "") -> Dictionary:
 	return {"enabled": true, "unit": unit, "kit": kit, "shield": true, "primary": 0, "module": 0}
 
 func reset_formation() -> void:
-	formation = [default_config("RGM_79"), default_config("MS_06F"), default_config("RGM_79_G"), default_config("MS_09")]
+	formation = [default_config("RGM_79"), default_config("RGM_79_G"), default_config("RGM_79"), default_config("RGM_79_G")]
 
 func load_profile() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -134,8 +134,8 @@ func stats(config: Dictionary) -> Dictionary:
 func create_room() -> void:
 	room_messages.clear()
 	post_room_message(pilot_name + " 加入了房间", true)
-	room = {"name": "离线演习室", "map": "NEWCITY_01", "enemies": 50, "team_size": 50,
-		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": false, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 50, "player_team": 0, "submode": "order"}
+	room = {"name": "离线演习室", "map": "NEWCITY_01", "enemies": 18, "team_size": 18,
+		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order"}
 	select_map("NEWCITY_01")
 
 func room_count(team: int) -> int:
@@ -180,5 +180,9 @@ func select_map(id: String) -> void:
 	if not FileAccess.file_exists(path): return
 	city = JSON.parse_string(FileAccess.get_file_as_string(path))
 	room["map"] = id
+	if not room.get("online", false):
+		room.capacity = preload("res://scripts/core/map_rules.gd").team_capacity(id)
+		for key in ["team_size", "enemies"]:
+			if room.has(key): room[key] = mini(int(room[key]), int(room.capacity))
 	room["spawn"] = 1
 	MapCache.set_map(city)

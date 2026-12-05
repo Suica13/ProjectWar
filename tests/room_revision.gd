@@ -25,9 +25,9 @@ func run():
  check(room.pages[1] == 1 and "B06" in room.team_column(1).get_node("Seats/Seat0/Margin/Row/Info/Name").text, "six seats per page")
  room.team_column(1).get_node("Seats/Seat0/Margin/Row/Remove").pressed.emit()
  check(session.room_count(1) == 17, "remove paged AI")
- session.room.capacity = 50; room.team_column(1).get_node("Head/Fill").pressed.emit()
- check(session.room_count(1) == 50 and room.team_column(1).get_node("Pagination/Page").text == "2 / 9", "50 seats paginated")
- room.remove_all_ai(); room.team_column(1).get_node("Head/Join").pressed.emit()
+ session.select_map("ORBITAL_FRONT_3BASE"); room.refresh(); room.team_column(1).get_node("Head/Fill").pressed.emit()
+ check(session.room_count(1) == 25 and room.team_column(1).get_node("Pagination/Page").text == "2 / 5", "L map has 25 seats paginated")
+ session.select_map("NEWCITY_01"); room.remove_all_ai(); room.team_column(1).get_node("Head/Join").pressed.emit()
  check(session.room_count(0) == 0 and session.room_count(1) == 1 and session.room.player_team == 1, "join B moves actual player")
  session.room.faction = true
  check(not session.formation_issues().is_empty(), "B rejects mixed faction formation")

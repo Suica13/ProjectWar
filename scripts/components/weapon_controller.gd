@@ -6,7 +6,7 @@ var simulated_slots := PackedInt32Array()
 var lock_seconds := PackedFloat32Array()
 var lock_candidates: Array[WarCombatActor] = []
 var active_weapons: Array[Dictionary] = []
-var supply_fraction: Array = []
+var supply_elapsed := 0.0
 var empty_notified: Array = []
 var lock_targets: Array = []
 var lock_progress: Array = []
@@ -37,7 +37,7 @@ var channel_target := Vector2.ZERO
 
 func reset() -> void:
 	var count: int = actor.model.weapons.size()
-	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; heat_specs = []; reserves = []; empty_notified = []; supply_fraction = []
+	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; heat_specs = []; reserves = []; empty_notified = []; supply_elapsed = 0.0
 	capacities.resize(count); lock_seconds.resize(count)
 	active_weapons.assign(actor.model.weapons)
 	simulated_slots.clear()
@@ -47,7 +47,7 @@ func reset() -> void:
 		capacities[index] = magazine_capacity(weapon(index))
 		lock_seconds[index] = float(weapon(index).get("lockSeconds", 0))
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
-		actor.ammo.append(capacity(index)); reserves.append(capacity(index) * 5); empty_notified.append(false); supply_fraction.append(0.0)
+		actor.ammo.append(capacity(index)); reserves.append(reserve_capacity(index)); empty_notified.append(false)
 		weapon(index)["locksActions"] = bool(weapon(index).get("locksActions", weapon(index).has("mortar")))
 		heat_specs.append(weapon(index).get("heat"))
 	switch_remaining = 0; channel_remaining = 0
@@ -226,6 +226,12 @@ func _begin_melee(index: int, number: int) -> void:
 	melee_payload["melee_stage"] = stage
 	melee_payload["hit_ids"] = {}
 	melee_payload["attack_id"] = serial
+	var lunge: bool = number == 0 and actor.boosting and not w.get("actionWeapon", false)
+	melee_payload["boost_lunge"] = lunge
+	if lunge:
+		actor.boost_heat = minf(actor.motor.boost_capacity, actor.boost_heat + float(w.get("boostLungeHeat", 10)))
+		if actor.boost_heat >= actor.motor.boost_capacity and not actor.abilities.active.get("type", "") in ["overboost", "fullboost"]:
+			actor.boost_exhausted = true; actor.boosting = false; actor.motor.boost_cooldown = 0.1
 	actor.visual.attack_rate = float(stage.get("playbackRate", 1))
 	actor.visual.play_attack(stage.get("clip", w.get("clip", "Common_Melee_A")))
 	actor.feedback.emit(actor, "meleeSwing", {"effects": stage.get("swingEffects", []), "weapon": w})
@@ -261,6 +267,13 @@ func begin_special(index: int, stage: Dictionary, target, damage_multiplier: flo
 	actor.visual.attack_rate = float(stage.get("playbackRate", 1)); actor.visual.play_attack(str(stage.get("clip", "Common_Melee_F")))
 	actor.feedback.emit(actor, "meleeSwing", {"effects": stage.get("swingEffects", []), "weapon": source})
 
+func boost_lunge_multiplier() -> float:
+	if not melee_active() or not special_stage.is_empty() or not melee_payload.get("boost_lunge", false): return 1.0
+	var w := weapon(combo_slot)
+	var stage := current_stage()
+	var end := float(w.get("meleeMotion", {}).get("lungeDuration", minf(float(stage.get("additionalMovementEnd", 0.24)), float(stage.get("hitStart", 0.24)))))
+	return 1.0 + float(w.get("boostLungeSpeedPercent", 50)) / 100.0 if combo_age < end else 1.0
+
 func lunge_velocity() -> Vector2:
 	if not melee_active(): return Vector2.ZERO
 	var stage: Dictionary = special_stage if not special_stage.is_empty() else weapon(combo_slot).combos[combo]
@@ -288,7 +301,7 @@ func _update_lock(index: int, delta: float) -> void:
 	world.spatial.query_into(lock_candidates, point, radius)
 	for other in lock_candidates:
 		if other.team == actor.team: continue
-		if not actor.is_player and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)): continue
+		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)): continue
 		if not world.line_clear(actor.position, other.position): continue
 		var distance: float = point.distance_squared_to(other.position)
 		if distance < best: target = other; best = distance
@@ -322,13 +335,16 @@ func request_artillery(index: int, target: Vector2) -> bool:
 	actor.order_target = target
 	return trigger(index)
 
+func reserve_capacity(index: int) -> int:
+	return capacity(index) * (3 if weapon(index).has("mortar") else 5)
+
 func resupply(delta: float) -> void:
+	supply_elapsed += delta
+	var rounds := int(floor((supply_elapsed + 0.000001) / 5.0))
+	if rounds <= 0: return
+	supply_elapsed = maxf(0, supply_elapsed - rounds * 5.0)
 	for index in range(reserves.size()):
-		var maximum := capacity(index) * 5
-		supply_fraction[index] += maximum * 0.1 * delta
-		var count := int(supply_fraction[index])
-		supply_fraction[index] -= count
-		reserves[index] = mini(maximum, int(reserves[index]) + count)
+		reserves[index] = mini(reserve_capacity(index), int(reserves[index]) + capacity(index) * rounds)
 
 func activate_slot(index: int) -> void:
 	if not simulated_slots.has(index): simulated_slots.append(index)

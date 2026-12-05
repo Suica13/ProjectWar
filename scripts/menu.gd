@@ -27,6 +27,7 @@ const Pages = preload("res://scripts/menu_pages.gd")
 const Battle = preload("res://scenes/battle/battle_screen.tscn")
 
 func _ready() -> void:
+	LobbyClient.battle_started.connect(start_online_battle)
 	get_tree().auto_accept_quit = false
 	get_window().size_changed.connect(_update_scale)
 	_update_scale()
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_build_shell()
 	pages = Pages.new(self)
 	show_section("lobby")
+	if not FileAccess.file_exists(Session.save_path) and DisplayServer.get_name() != "headless": call_deferred("_ask_player_id")
 	resized.connect(_adapt_layout)
 	_adapt_layout()
 	if "--battle-benchmark" in OS.get_cmdline_user_args():
@@ -133,13 +135,15 @@ func show_section(id: String) -> void:
 	show_page(remembered_pages.get(id, SECTIONS[id].pages[0][0]))
 
 func show_page(id: String) -> void:
-	if not page_buttons.has(id):
+	var online_titles={"create_battle":"创建对战","server_browser":"连接服务器","room_browser":"房间列表","multiplayer_room":"多人房间"}
+	if not page_buttons.has(id) and not online_titles.has(id):
 		return
 	current_page = id
 	remembered_pages[current_section] = id
 	for key in page_buttons:
 		page_buttons[key].set_pressed_no_signal(key == id)
-	content_title.text = page_buttons[id].text
+	content_title.text = online_titles[id] if online_titles.has(id) else page_buttons[id].text
+	sidebar.visible = not online_titles.has(id)
 	breadcrumb.text = SECTIONS[current_section].title + "  /  " + content_title.text
 	if pages != null:
 		pages.show_page(id)
@@ -166,12 +170,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if is_instance_valid(battle_screen):
 		return
 	if event.is_action_pressed("ui_cancel"):
-		show_section("lobby")
+		back_from_page()
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(battle_screen):
-		show_section("lobby")
+		back_from_page()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		get_tree().quit()
 
@@ -190,9 +194,18 @@ func _update_scale() -> void:
 	if get_window().content_scale_size != target:
 		get_window().content_scale_size = target
 
+func start_online_battle() -> void:
+	if is_instance_valid(battle_screen):return
+	preload("res://scripts/network/online_battle.gd").configure_session()
+	_launch_battle()
+
 func start_battle() -> void:
-	if not Session.can_start() or is_instance_valid(battle_screen):
+	if LobbyClient.state=="connected" or not Session.can_start() or is_instance_valid(battle_screen):
 		return
+	_launch_battle()
+
+func _launch_battle() -> void:
+	var online_match:=not LobbyClient.battle.is_empty()
 	outer.hide()
 	GameAudio.play_music("battle")
 	battle_screen = Battle.instantiate()
@@ -203,7 +216,9 @@ func start_battle() -> void:
 		GameAudio.stop_battle()
 		_update_scale()
 		show_section("lobby")
-		show_page("room"))
+		if online_match and LobbyClient.state!="connected":
+			Session.room={};show_page("server_browser")
+		else:show_page("room"))
 	get_window().content_scale_size = Vector2i(1280, 720)
 	add_child(battle_screen)
 
@@ -211,3 +226,23 @@ func open_settings() -> void:
 	var panel = load("res://scenes/shared/settings.tscn").instantiate()
 	panel.theme = theme
 	add_child(panel)
+
+func back_from_page() -> void:
+	match current_page:
+		"multiplayer_room": LobbyClient.leave_room()
+		"room_browser": LobbyClient.disconnect_server();show_page("server_browser")
+		"server_browser": LobbyClient.disconnect_server();show_page("create_battle")
+		"create_battle": show_page("lobby")
+		_: show_section("lobby")
+
+func _ask_player_id() -> void:
+	var dialog := AcceptDialog.new();dialog.title="欢迎加入 PROJECT WAR";dialog.dialog_text="请输入玩家 ID";dialog.exclusive=true;dialog.unresizable=true
+	var input := LineEdit.new();input.max_length=24;input.placeholder_text="玩家 ID（1–24 字）";input.custom_minimum_size=Vector2(360,42)
+	dialog.add_child(input);dialog.register_text_enter(input);add_child(dialog)
+	dialog.get_ok_button().text="确认";dialog.get_ok_button().disabled=true
+	input.text_changed.connect(func(value):dialog.get_ok_button().disabled=value.strip_edges().is_empty())
+	dialog.confirmed.connect(func():
+		if input.text.strip_edges().is_empty():dialog.popup_centered();return
+		Session.pilot_name=input.text.strip_edges();Session.save_profile();find_child("PilotName",true,false).text=Session.pilot_name;dialog.queue_free();show_page(current_page))
+	dialog.canceled.connect(func():dialog.call_deferred("popup_centered"))
+	dialog.popup_centered(Vector2i(420,170));input.grab_focus()

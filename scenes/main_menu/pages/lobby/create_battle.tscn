@@ -1,0 +1,42 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/ui/multiplayer_pages.gd" id="1"]
+
+[node name="Page" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+script = ExtResource("1")
+page = "create_battle"
+
+[node name="Top" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+text = "创建对战"
+theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+
+[node name="Choices" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Offline" type="Button" parent="Choices"]
+layout_mode = 2
+text = "创建离线房间"
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Multiplayer" type="Button" parent="Choices"]
+layout_mode = 2
+text = "多人房间"
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Back" type="Button" parent="Choices"]
+layout_mode = 2
+text = "返回"
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Bottom" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3

@@ -10,7 +10,7 @@ func check(value, title):
 func run():
  root.size = Vector2i(1280,720)
  var session = root.get_node("Session")
- session.reset_formation(); session.create_room(); session.room.team_size=1; session.room.enemies=1
+ session.reset_formation(); session.create_room(); session.room.team_size=1; session.room.enemies=1; session.room.faction=false
  check(session.can_start(), "host can start without confirmation")
  session.room.is_host=false;check(not session.can_start(),"client cannot start match");session.room.is_host=true
  var screen = load("res://scenes/battle/battle_screen.tscn").instantiate();root.add_child(screen)
@@ -21,8 +21,8 @@ func run():
  screen._process(0.02)
  check(screen.hud.get_node("Notice").text=="作战开始","opening only shows battle start cutin")
  check(a.visual.shield_visible== (a.shield_hp>0),"shield state updated during initial drop")
- screen._process(2.0)
- check(not screen.world.suspended,"opening drop starts gameplay on landing")
+ screen._process(a.Entry.INTRO)
+ check(not screen.world.suspended,"opening CUTIN completion unlocks gameplay")
  for key in ["EN","Shield"]:check(not screen.hud.get_node("Vitals/"+key).visible,"HUD hides "+key)
  check(screen.hud.get_node("Vitals/DP").visible,"HUD displays DP below HP")
  check(screen.hud.get_node("Feed").position.x<100 and screen.hud.get_node("Feed").position.y>200,"kill feed below minimap")
@@ -35,7 +35,7 @@ func run():
  check(a.velocity.x>0 and a.velocity.x<300,"stagger preserves velocity and brakes")
  a.stun_remaining=0;a.velocity=Vector2(300,0);var pos:Vector2=a.position;a.die(null);a.tick(1.0/60)
  check(a.velocity.x>0 and a.velocity.x<300 and a.position.x>pos.x,"destroyed unit continues inertial movement")
- check(screen.hud.get_node("WarningCutin").text=="⚠机体损毁⚠","death warning connected")
+ check(screen.hud.get_node("WarningCutin").text=="机体损毁","death warning connected")
  a.configure(session.default_config("RGM_79_G"));a.slot=1;a.energy=0;a.invulnerable=0
  a.feedback.connect(func(_actor,event,_details): if event=="empty": empty_events+=1)
  var arsenal=a.arsenal;var cap:int=a.capacity(1)
@@ -48,7 +48,7 @@ func run():
  check(empty_events==1 and arsenal.reloads[1]==0,"empty attempts warn once without automatic reload")
  screen._update_weapon_button(screen.weapons[1],1,"2")
  check(screen.weapons[1].self_modulate.r>screen.weapons[1].self_modulate.g,"empty weapon card turns red")
- check(screen.weapons[1].text.contains("（%d）"%cap),"weapon card shows current capacity reserve format")
+ check(screen.weapons[1].text.contains("0 / %d"%arsenal.reserves[1]),"weapon card shows current and reserve without magazine maximum")
  arsenal.reload_weapon(1);arsenal.step(30)
  check(a.ammo[1]==cap and arsenal.reserves[1]==cap*4,"reload transfers finite reserve ammo with zero EN")
  a.ammo[1]=0;arsenal.reserves[1]=2;arsenal.reload_weapon(1);arsenal.step(30)
@@ -56,7 +56,7 @@ func run():
  a.ammo[1]=0;arsenal.reload_weapon(1)
  check(arsenal.reloads[1]==0,"no reload without reserve")
  arsenal.resupply(10)
- check(arsenal.reserves[1]==cap*5,"base supply replenishes bounded reserves")
+ check(arsenal.reserves[1]==cap*2,"base supply restores one magazine every five seconds")
  arsenal.jobs=[{"payload":{"volley":{"schedule":[]},"locksActions":false},"remaining":3,"slot":1}]
  check(not arsenal.action_locked(),"ordinary scheduled weapon does not lock movement")
  arsenal.jobs[0].payload.locksActions=true
@@ -76,12 +76,12 @@ func run():
  check(a.pilot_label()==session.pilot_name and a.role_badge!=null,"overhead HUD uses pilot name and role badge")
  for event in ["daze","stagger","shieldBreak","empty"]:
   screen._combat_event(a,event,{})
-  check(screen.hud.get_node("WarningCutin").text.begins_with("⚠"),"warning cutin "+event)
+  check(not screen.hud.get_node("WarningCutin").text.is_empty() and not screen.hud.get_node("WarningCutin").text.contains("⚠"),"warning cutin "+event)
   a.secondary_slot=-1;screen.deploying=false;screen._process(0.2)
  check(screen.hud.get_node("WeaponBar/Secondary").visible and screen.hud.get_node("WeaponBar/Secondary").disabled,"empty secondary slot remains visible")
  screen._layout()
- check(screen.hud.get_node("Vitals").size==screen.weapon_bar.size,"vitals and weapon panels have equal dimensions")
- check(screen.hud.get_node("Vitals").position.y==screen.weapon_bar.position.y,"vitals and weapons align vertically")
+ check(is_equal_approx(screen.hud.get_node("Vitals").size.x,screen.weapon_bar.size.x),"vitals width matches weapon panel")
+ check(screen.hud.get_node("Vitals").position.y>screen.weapon_bar.position.y,"vitals shifted down to leave identity row")
  screen.queue_free();await process_frame
  print("BATTLE FEEDBACK ",checks," checks, ",failures," failures")
  quit(failures)

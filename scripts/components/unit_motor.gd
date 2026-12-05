@@ -100,7 +100,7 @@ func step_script(delta: float) -> void:
 	if actor.boost_heat == 0 or unlimited: actor.boost_exhausted = false
 	if tank: actor.boost_heat = 0; actor.boosting = false; actor.boost_exhausted = false
 	actor.guarding = actor.order_guard and actor.stun_remaining <= 0 and not actor.arsenal.attacking()
-	var turn := turns[1 if actor.boosting else 0]
+	var turn := turns[1 if actor.boosting else 0] * (1.25 if actor.in_space else 1.0)
 	var direction: Vector2 = actor.order_move.limit_length()
 	if actor.arsenal.channeling():
 		direction = Vector2.ZERO; actor.boosting = false; actor.guarding = false; actor.facing = actor.position.angle_to_point(actor.arsenal.channel_target)
@@ -118,15 +118,15 @@ func step_script(delta: float) -> void:
 	var bearing := 0 if absf(relative) < PI / 4 else (2 if absf(relative) > PI * 0.75 else 1)
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
 	if actor.guarding and not actor.boosting: speed *= 0.65
-	if actor.boosting and boost_age < 0.5: speed *= 1.65 if forced_injection else 1.5
+	if actor.boosting and boost_age < 0.5: speed *= 1.4 if forced_injection else 1.2
 	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 	if actor.abilities.transformed and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
 	var target_velocity := direction * speed
 	if not vehicle.is_empty(): target_velocity = Vector2.from_angle(actor.facing) * direction.length() * speed
-	if actor.arsenal.melee_active(): target_velocity += actor.arsenal.lunge_velocity()
+	if actor.arsenal.melee_active(): target_velocity = (target_velocity + actor.arsenal.lunge_velocity()) * actor.arsenal.boost_lunge_multiplier()
 	if actor.stun_remaining > 0: target_velocity = Vector2.ZERO; direction = Vector2.ZERO
 	var driving: bool = direction.length_squared() > 0.001 or actor.boosting
-	var tau := vehicle_inertia if vehicle_inertia >= 0 else ((0.38 if driving else 0.65) if hover else (0.12 if driving else 0.18))
+	var tau := vehicle_inertia if vehicle_inertia >= 0 else ((0.38 if driving else 0.65) if hover else (0.24 if driving else 0.32))
 	if vehicle_type == "aircraft": tau *= 1.5
 	elif actor.abilities.flying and vehicle_type != "ship": tau *= 1.25
 	if actor.in_space: tau *= 2.0 * (1.25 if vehicle_type == "aircraft" else (1.1 if vehicle_type == "ship" else 1.0))

@@ -3,6 +3,7 @@ signal unit_selected(id)
 signal customize_requested(id)
 const Stats = preload("res://scripts/ui/unit_statistics.gd")
 var faction := ""
+var formation_mode := false
 var era := ""
 var kind := ""
 var sorting := 0
@@ -47,5 +48,8 @@ func refresh() -> void:
 		var terrain: Dictionary = meta.adaptability
 		row.get_node("Row/Info/Cost").text += " · " + ("地面 " if float(terrain.get("ground", 0)) >= 90 else "") + ("宇宙" if float(terrain.get("space", 0)) >= 90 else "")
 		if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = load(entry.icon)
+		row.get_node("Row/Actions/Assign").visible = not formation_mode
+		var icon: TextureRect = row.get_node("Row/Icon")
+		icon.set_script(preload("res://scripts/ui/unit_drag.gd")); icon.unit_id = entry.id; icon.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.get_node("Row/Actions/Assign").pressed.connect(func(): unit_selected.emit(entry.id))
 		row.get_node("Row/Actions/Customize").pressed.connect(func(): customize_requested.emit(entry.id))

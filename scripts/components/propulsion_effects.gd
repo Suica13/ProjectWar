@@ -18,7 +18,7 @@ var jet_material: ShaderMaterial
 var cached_mounts: Dictionary = {}
 
 func _ready():
- z_index = 1
+ z_index = 9
  process_priority = 10
  jet_batch = MultiMesh.new(); jet_batch.transform_format = MultiMesh.TRANSFORM_2D; jet_batch.use_custom_data = true
  var jet_quad := QuadMesh.new(); jet_quad.size = Vector2(42,36); jet_batch.mesh = jet_quad
@@ -29,6 +29,7 @@ func _ready():
 
  batch = MultiMesh.new(); batch.transform_format = MultiMesh.TRANSFORM_2D; batch.use_colors = true; batch.use_custom_data = true
  var quad := QuadMesh.new(); quad.size = Vector2.ONE; batch.mesh = quad
+ batch.custom_aabb = AABB(Vector3(-1024,-1024,-1),Vector3(Session.city.width+2048,Session.city.height+2048,2))
  batch.instance_count = INSTANCE_LIMIT; batch.visible_instance_count = 0
  particle_material = ShaderMaterial.new(); particle_material.shader = preload("res://shaders/propulsion_particles.gdshader")
  material = particle_material
@@ -51,7 +52,7 @@ func burst(actor,event):
  var base := LIMIT+burst_cursor*48
  burst_cursor = (burst_cursor+1)%64
  for i in range(48):
-  batch.set_instance_transform_2d(base+i,Transform2D(actor.facing,actor.position))
+  batch.set_instance_transform_2d(base+i,Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position))
   batch.set_instance_custom_data(base+i,Color(effect_clock,-1 if event=="boostStart" else -2,i,0))
   batch.set_instance_color(base+i,Color.WHITE)
  batch.visible_instance_count = INSTANCE_LIMIT
@@ -110,13 +111,14 @@ func _process(_delta: float) -> void:
  if not Session.settings.particles:
   jet_batch.visible_instance_count = 0; batch.visible_instance_count = 0; return
  if not trails.is_empty() or not bursts.is_empty(): batch.visible_instance_count = INSTANCE_LIMIT
+ queue_redraw()
  var count := 0
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
  for actor in world.actors:
   if not actor.presentation_active or actor.hp <= 0 or actor.motor.tank or actor.silhouette: continue
   var permanent := actor.motor.vehicle_type == "aircraft"
   var active := permanent or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
-  if not active or (not permanent and not actor.in_space and actor.overheated and actor.abilities.active.get("type", "") != "overboost"): continue
+  if not active or (not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
   var visual := actor.visual
   var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
   var pose: Dictionary = visual.current_pose.get("Body", {})

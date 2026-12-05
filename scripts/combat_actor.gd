@@ -22,9 +22,12 @@ var submerged := false
 var over_water := false
 var in_space := false
 var silhouette := false
+var supplying := false
 var elevation := 1.0
 const RADIUS := 30.0
 var team := 0
+var owner_peer:=0
+var network_name:=""
 var is_player := false
 var config: Dictionary
 var model: Dictionary
@@ -136,6 +139,7 @@ func capacity(index: int) -> int:
 func restore() -> void:
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
+	supplying = false
 	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
 	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.position = Vector2.ZERO
@@ -233,6 +237,7 @@ func shot_origin(_weapon_id: String) -> Vector2:
 	return visual.muzzle_position(slot)
 
 func pilot_label() -> String:
+	if not network_name.is_empty():return network_name
 	return Session.pilot_name if is_player else "AI-%02d" % (actor_id + 1)
 
 func _draw() -> void:
@@ -258,7 +263,7 @@ func change_form(value: bool) -> void:
 	slot = int(mains[1] if mains.size() > 1 else mains[0]) if not mains.is_empty() else 0
 	secondary_slot = int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
 	arsenal.reset()
-	for index in range(weapon_ids.size()): ammo[index] = mini(capacity(index), int(saved_ammo.get(weapon_ids[index], capacity(index)))); arsenal.reserves[index] = int(saved_reserves.get(weapon_ids[index], capacity(index)*5))
+	for index in range(weapon_ids.size()): ammo[index] = mini(capacity(index), int(saved_ammo.get(weapon_ids[index], capacity(index)))); arsenal.reserves[index] = mini(arsenal.reserve_capacity(index), int(saved_reserves.get(weapon_ids[index], arsenal.reserve_capacity(index))))
 	visual.model = model; visual.weapon_slot = slot; visual.build_model()
 
 var last_ui_hp := -INF

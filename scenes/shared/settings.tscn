@@ -210,7 +210,7 @@ custom_minimum_size = Vector2(0, 40)
 
 [node name="Keys" type="Label" parent="Panel/Column/Tabs/Controls"]
 layout_mode = 2
-text = "WASD 移动 · Shift 推进 · 空格防御\n鼠标左键攻击 · 右键锁定 / 瞄准镜\n1–5 主武器 · Q 副武器 · R 换弹 · M 战术地图\n长按 F 系统 · 长按 H 推进系统 · G 飞行 · Esc 设置"
+text = "WASD 移动 · Shift 推进 · 空格防御\n鼠标左键攻击 · 右键锁定 / 瞄准镜\n1–5 主武器 · Q 副武器 · R 主武器装填 · 空格+R 副武器装填 · M 战术地图\n长按 F 系统 · 长按 H 推进系统 · G 飞行 · Esc 设置"
 autowrap_mode = 3
 
 [node name="Touch" type="OptionButton" parent="Panel/Column/Tabs/Controls"]

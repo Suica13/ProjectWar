@@ -6,7 +6,8 @@ func check(value: bool, title: String) -> void:
 	if not value: failed += 1
 func run() -> void:
 	var session = root.get_node("Session")
-	session.reset_formation(); session.create_room(); session.room.team_size = 1; session.room.enemies = 1
+	session.reset_formation(); session.create_room(); session.room.team_size = 1; session.room.enemies = 1; session.room.faction = false
+	session.formation = [session.default_config("RGM_79"), session.default_config("MS_06F"), session.default_config("RGM_79_G"), session.default_config("MS_09")]
 	var menu = load("res://scenes/main_menu/menu.tscn").instantiate()
 	check(menu.get_child_count() > 0, "authored menu nodes exist before ready")
 	root.add_child(menu); menu.show_section("base"); menu.show_page("formation")
@@ -20,7 +21,7 @@ func run() -> void:
 	screen._deploy(); check(screen.deploying, "selection countdown enforced")
 	screen.selection_remaining = 0; screen.selected_formation = 3; screen.selected_base = 1; screen._deploy()
 	check(not screen.deploying and world.player.model.unit.id == "MS_09", "selected Dom loadout deployed")
-	check(world.player.position.distance_to(Vector2(980, 3260)) < 160, "chosen base controls spawn")
+	check(world.player.position == world.spawn_position(world.player.team, world.player.spawn_index, 1), "chosen base controls spawn")
 	screen.intro_remaining = 0; world.suspended = false
 	screen._toggle_map(); check(screen.tactical.visible, "tactical map opens"); screen._toggle_map()
 	world.player.invulnerable = 0; world.player.take_damage(999999, world.player.position, world.actors[1])

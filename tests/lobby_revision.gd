@@ -1,0 +1,105 @@
+extends SceneTree
+var checks:=0
+var failures:=0
+func _initialize():call_deferred("run")
+func check(ok:bool,title:String):
+ checks+=1;print("PASS: " if ok else "FAIL: ",title)
+ if not ok:failures+=1
+func until(predicate:Callable,timeout:int=5000) -> bool:
+ var deadline:=Time.get_ticks_msec()+timeout
+ while not predicate.call() and Time.get_ticks_msec()<deadline:await process_frame
+ return predicate.call()
+func run():
+ root.size=Vector2i(1280,720)
+ create_timer(35).timeout.connect(func():print("FAIL: lobby test timeout");quit(1))
+ var server=load("res://server/lobby_server.gd").new();server.port=0;root.add_child(server)
+ if server.listen()!=OK:check(false,"listen");quit(1);return
+ var endpoint="127.0.0.1:"+str(server.listener.get_local_port())
+ var a=root.get_node("LobbyClient");var b=load("res://scripts/network/lobby_client.gd").new();root.add_child(b)
+ check(a.parse_address("[::1]:7777").port==7777,"IPv6 endpoint parsing")
+ for invalid in ["host","host:0","host:65536","http://host:7777","host:x"]:check(a.parse_address(invalid).is_empty(),"reject invalid address "+invalid)
+ a.servers[0].address=endpoint;a.refresh_servers()
+ check(await until(func():return a.servers[0].state=="在线"),"real status probe reports online")
+ check(a.servers[0].players==0 and a.servers[0].latency>=0,"probe reports real population and round trip")
+ a.connect_server(endpoint,"测试房主");b.connect_server(endpoint,"测试客户端")
+ if not await until(func():return a.state=="connected" and b.state=="connected"):check(false,"two clients connect");quit(1);return
+ check(await until(func():return a.players==2 and b.players==2),"two authenticated clients counted")
+ a.create_room("联机测试房间",2)
+ if not await until(func():return not a.room.is_empty()):check(false,"create room");quit(1);return
+ var rid:=int(a.room.id)
+ check(await until(func():return b.rooms.size()==1),"room discovery broadcasts to second client")
+ b.join_room(rid)
+ check(await until(func():return not b.room.is_empty() and a.room.members.size()==2),"join synchronizes both clients")
+ b.set_ready(true)
+ check(await until(func():return a.room.members[1].ready),"ready state authoritative synchronization")
+ a.send({"type":"ai","action":"fill","team":0});await until(func():return a.room.members.filter(func(m):return int(m.team)==0).size()==18)
+ check(a.room.members.filter(func(m):return int(m.id)==b.peer_id)[0].ready,"AI fill preserves player ready state")
+ b.set_team(0)
+ check(await until(func():return b.last_error=="该队伍已满"),"team capacity enforced by server")
+ var observer=load("res://scripts/network/lobby_client.gd").new();root.add_child(observer);observer.connect_server(endpoint,"Observer")
+ await until(func():return observer.state=="connected")
+ observer.join_room(rid);await until(func():return not observer.room.is_empty())
+ check(a.room.members.filter(func(m):return int(m.id)==b.peer_id)[0].ready,"joining player preserves other ready flags")
+ observer.leave_room();await until(func():return observer.room.is_empty())
+ check(a.room.members.filter(func(m):return int(m.id)==b.peer_id)[0].ready,"departing player preserves other ready flags")
+ observer.disconnect_server();observer.queue_free()
+ b.chat("中文聊天 / こんにちは")
+ check(await until(func():return str(a.room.messages[-1].text)=="中文聊天 / こんにちは"),"unicode chat delivered")
+ b.send({"type":"start"})
+ check(await until(func():return b.last_error=="只有房主可以开始作战"),"nonhost start rejected")
+ var c=load("res://scripts/network/lobby_client.gd").new();root.add_child(c);c.connect_server(endpoint,"第三位")
+ check(await until(func():return c.state=="connected"),"third independent connection")
+ a.send({"type":"ai","action":"fill","team":1});await until(func():return a.room.members.size()==36)
+ c.join_room(rid)
+ check(await until(func():return c.last_error.contains("已满")),"full room rejects join")
+ c.send({"type":"create","name":"非法","capacity":"oops"})
+ check(await until(func():return c.last_error=="无效房间人数"),"malformed capacity rejected without server failure")
+ b.send({"type":"configure","settings":{"duration":180}})
+ check(await until(func():return b.last_error=="只有房主可以修改设置"),"guest cannot change room settings")
+ a.send({"type":"configure","settings":{"duration":300}})
+ check(await until(func():return b.room.get("settings",{}).get("duration")==300 and not b.room.members[1].ready),"host settings synchronize and reset ready")
+ a.leave_room()
+ check(await until(func():return a.room.is_empty() and int(b.room.host)==b.peer_id),"host departure migrates authority")
+ b.disconnect_server()
+ check(await until(func():return server.rooms.is_empty() and a.rooms.is_empty()),"last disconnect deletes room and refreshes list")
+ # Exercise actual authored pages using a real server connection.
+ var menu=load("res://scenes/main_menu/menu.tscn").instantiate();root.add_child(menu)
+ menu.show_page("create_battle");await process_frame
+ check(menu.page_content.get_child(0).has_node("Choices/Multiplayer"),"create battle is authored scene")
+ menu.page_content.get_child(0).get_node("Choices/Multiplayer").pressed.emit()
+ await process_frame;await process_frame
+ # A is already connected, so server browser routes to the actual room list.
+ check(await until(func():return menu.current_page=="room_browser"),"connected client opens room list")
+ var browser=menu.page_content.get_child(0)
+ check(browser.get_node("Actions/Create").text=="创建房间" and not browser.has_node("Actions/Training"),"bottom-right action is create room")
+ check(browser.get_node("Table/Column/Scroll/Rows").get_child_count()>0,"empty room list shows placeholder")
+ browser.get_node("Actions/Create").pressed.emit();await process_frame
+ var dialog=browser.get_children().filter(func(node):return node is Window)[0]
+ await process_frame;await process_frame
+ var confirm=dialog.find_child("Confirm",true,false);var cancel=dialog.find_child("Cancel",true,false)
+ check(confirm.text=="确认创建" and cancel.text=="取消" and confirm.is_visible_in_tree(),"explicit create and cancel actions visible")
+ var button_rect=confirm.get_global_rect()
+ check(button_rect.position.y>=0 and button_rect.end.y<=dialog.size.y,"create button fits inside dialog")
+ check(dialog.get_node("Form/Authority").get_global_rect().end.y<button_rect.position.y,"form does not overlap confirmation buttons")
+ check(dialog.position.y+button_rect.end.y<=root.size.y,"confirmation fits inside application viewport")
+ check(dialog.get_node("Form/Authority").selected==0,"host authority selected by default")
+ dialog.get_node("Form/RoomName").text="   ";dialog.get_node("Form/RoomName").text_changed.emit("   ")
+ check(confirm.disabled,"blank room name disables confirmation")
+ dialog.get_node("Form/RoomName").text="UI创建的房间";dialog.get_node("Form/RoomName").text_changed.emit("UI创建的房间")
+ if DisplayServer.get_name()!="headless":
+  await RenderingServer.frame_post_draw
+  root.get_texture().get_image().save_png("res://artifacts/verification/create-room-dialog.png")
+ confirm.pressed.emit()
+ check(await until(func():return menu.current_page=="multiplayer_room"),"create dialog enters actual multiplayer room")
+ check(menu.page_content.get_child(0).scene_file_path=="res://scenes/main_menu/pages/lobby/room.tscn" and menu.page_content.get_child(0).online_mode,"online room reuses offline scene")
+ check(menu.page_content.get_child(0).has_node("Body/Left/Teams/TeamA/Column/Seats/Seat0"),"shared room has paginated team cards")
+ check(menu.page_content.get_child(0).get_node("Body/SettingsPanel/SettingsScroll/Settings/DurationRow/Duration").selected==2,"wire numeric settings select correct UI option")
+ check(not root.get_node("Session").room.get("online",false) and not is_instance_valid(menu.battle_screen),"online lobby never launches local-only battle")
+ server.queue_free();await process_frame
+ check(await until(func():return a.state=="disconnected" and menu.current_page=="server_browser"),"server loss returns to connection page")
+ check(a.room.is_empty() and a.rooms.is_empty(),"disconnect clears stale room data")
+ check(not a.valid_packet({"type":"welcome","protocol":1,"peer_id":{},"name":"bad"}),"malformed server identity rejected")
+ check(not a.valid_packet({"type":"rooms","players":1,"rooms":[null]}),"malformed room rows rejected")
+ a.disconnect_server();b.queue_free();c.disconnect_server();c.queue_free();menu.queue_free();await process_frame
+ print("LOBBY REVISION ",checks," checks, ",failures," failures")
+ quit(1 if failures else 0)

@@ -1,0 +1,72 @@
+extends SceneTree
+var checks:=0
+var failures:=0
+func _initialize():call_deferred("run")
+func check(ok:bool,title:String):
+ checks+=1;print("PASS: " if ok else "FAIL: ",title)
+ if not ok:failures+=1
+func run():
+ create_timer(20).timeout.connect(func():quit(1))
+ var client=root.get_node("LobbyClient");var session=root.get_node("Session")
+ var config=session.default_config("RGM_79")
+ var roster=[{"id":1,"team":0,"name":"Host","formation":[config,config,config,config]},{"id":-1,"team":0,"name":"AI A","bot":true},{"id":2,"team":1,"name":"Guest","formation":[config,config,config,config]},{"id":-2,"team":1,"name":"AI B","bot":true}]
+ client.battle={"id":42,"authority":1,"members":roster,"room":{"map":"DENSE_FOREST","duration":180},"capacity":4,"seed":123}
+ client.peer_id=1
+ load("res://scripts/network/online_battle.gd").configure_session()
+ var host=load("res://scripts/battle_world.gd").new();root.add_child(host);host.set_physics_process(false);host.network.set_physics_process(false)
+ client.peer_id=2
+ load("res://scripts/network/online_battle.gd").configure_session()
+ var guest=load("res://scripts/battle_world.gd").new();root.add_child(guest);guest.network.set_physics_process(false)
+ host.network.phase="playing";host.suspended=false
+ check(host.is_authority and not guest.is_authority,"only designated simulation is authoritative")
+ var target=host.actors[2];target.invulnerable=0;target.shield_hp=0
+ target.take_damage(1000,host.player.position,host.player)
+ target.supplying=true;target.boost_heat=38;target.dp=200;target.velocity=Vector2(45,23)
+ target.arsenal.reserves[0]=7
+ target.arsenal.lock_targets[0]=host.player
+ target.arsenal.weapon_ready[0]=0.25
+ target.arsenal.jobs=[{"payload":{"locksActions":true}}]
+ var legal_slot=target.slot
+ host._apply_command(target,{"slot":999})
+ check(target.slot==legal_slot,"network cannot select unequipped main weapon")
+ var clash_record={"a":host.actors[0],"b":target,"elapsed":0.7,"progress":0.2,"spark":0.0}
+ target.clash={"record":clash_record,"side":-1,"slot":0,"accepted":1,"used":0,"held":false}
+ var shooter=host.actors[1]
+ var shot_weapon=shooter.model.weapons.filter(func(w):return w.has("projectile"))[0].duplicate(true)
+ shot_weapon.projectile.scale=3.7
+ host.projectile_system.fire(shooter,shooter.position,Vector2.RIGHT,shot_weapon)
+ shooter.configure(session.default_config("MS_06F"))
+ var snapshot=host.network.make_snapshot()
+ var codec=load("res://scripts/network/battle_codec.gd")
+ guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
+ check(not guest.projectiles.is_empty() and guest.projectiles[0].weapon.projectile.scale==3.7,"projectile appearance survives owner loadout change")
+ check(guest.actors[2].hp==target.hp and guest.actors[2].shield_hp==0,"damage and shield state replicate")
+ check(guest.actors[2].boost_heat==38 and guest.actors[2].dp==200,"thruster and stagger state replicate")
+ check(guest.actors[2].arsenal.lock_targets[0]==guest.actors[0] and guest.actors[2].arsenal.weapon_ready[0]==0.25 and guest.actors[2].arsenal.channeling(),"weapon lock target, cooldown and channeling replicate")
+ check(guest.actors[2].arsenal.reserves[0]==7 and guest.actors[2].supplying,"reserve ammunition and active supply tag replicate")
+ check(guest.actors[2].clash.record.a==guest.actors[0] and guest.actors[2].clash.record.b==guest.actors[2],"clash opponent references resolve to replica actors")
+ target.clash={}
+ check(guest.player.owner_peer==2 and guest.player.pilot_label()=="Guest","local player binds by peer rather than team index")
+ var old_hp=guest.actors[2].hp
+ guest._physics_process(1)
+ check(guest.actors[2].hp==old_hp and guest.ai_updates==0,"replica cannot advance authoritative simulation")
+ check(not host.transport.submit_command(0,{"slot":{}}),"reject malformed weapon input")
+ check(not host.transport.submit_command(0,{"aim":Vector2(INF,0)}),"reject nonfinite aim")
+ target.hp=0;target.die(host.player)
+ await physics_frame
+ snapshot=host.network.make_snapshot();guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
+ check(guest.actors[2].hp<=0 and guest.actors[2].respawn_remaining>0,"death and respawn timers replicate")
+ check(host.network.slot_ready[2][0]>host.elapsed,"authority enforces dead-slot cooldown")
+ target.respawn_remaining=0;target.death_age=60
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
+ check(target.hp>0 and target.entry_remaining>0,"authority redeploys eligible alternative slot")
+ await physics_frame
+ guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
+ check(guest.actors[2].hp==target.hp and guest.actors[2].entry_remaining>0,"redeployment and drop state replicate")
+ host.gauge=[0,1000];host.finish_match()
+ await physics_frame
+ guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
+ check(guest.ended and session.last_result.winner==1,"authoritative result reaches replica")
+ host.queue_free();guest.queue_free();client.battle={};await process_frame
+ print("NETWORK STATE ",checks," checks, ",failures," failures")
+ quit(1 if failures else 0)

@@ -9,6 +9,7 @@ signal target_cancelled
 var artillery_spec: Dictionary = {}
 var target_cursor := Vector2.ZERO
 var selected_base := 0
+var planned_counts: Dictionary = {}
 var map: Dictionary = {}
 var world
 var spawn_choices: Array = []
@@ -92,6 +93,8 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			else: canvas.draw_circle(position_2d, radius, Color("29454f")); canvas.draw_arc(position_2d, radius, 0, TAU, 32, Color("b4c8ce"), 2)
 			var number := str(int(point.get("number", 1))) if is_base else str(int(point.get("number", points.find(point) + 1)))
 			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+			if is_base and briefing and not planned_counts.is_empty():
+				canvas.draw_string(get_theme_default_font(), position_2d + Vector2(16, 5), "预定 %d" % int(planned_counts.get(str(point.id),0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, color)
 		else:
 			canvas.draw_circle(position_2d, 7, color)
 			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), str(point.get("name", point.get("id", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)

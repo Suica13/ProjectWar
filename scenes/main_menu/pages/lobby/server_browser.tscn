@@ -1,0 +1,80 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/ui/multiplayer_pages.gd" id="1"]
+
+[node name="Page" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+script = ExtResource("1")
+page = "server_browser"
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+text = "连接服务器"
+theme_override_font_sizes/font_size = 26
+size_flags_horizontal = 3
+
+[node name="Servers" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Primary" type="Button" parent="Servers"]
+layout_mode = 2
+text = "主要服务器　未配置"
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Test" type="Button" parent="Servers"]
+layout_mode = 2
+text = "测试服务器　未配置"
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Refresh" type="Button" parent="Servers"]
+layout_mode = 2
+text = "刷新状态"
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Custom" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Custom"]
+layout_mode = 2
+text = "自定义服务器"
+theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+
+[node name="Address" type="LineEdit" parent="Custom"]
+layout_mode = 2
+placeholder_text = "服务器 IP : 端口，例如 127.0.0.1:7777"
+max_length = 255
+custom_minimum_size = Vector2(0, 46)
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+
+[node name="Space" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Actions" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Connect" type="Button" parent="Actions"]
+layout_mode = 2
+text = "连接服务器"
+custom_minimum_size = Vector2(200, 46)
+
+[node name="Back" type="Button" parent="Actions"]
+layout_mode = 2
+text = "返回"
+custom_minimum_size = Vector2(140, 46)
+
+[node name="Main" type="Button" parent="Actions"]
+layout_mode = 2
+text = "主菜单"
+custom_minimum_size = Vector2(140, 46)

@@ -139,8 +139,10 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			return
 		evaluated_pose_key = key; pose_valid = true
 	var clip := "Common_Idle"
-	var hover: bool = actor != null and actor.motor != null and actor.motor.hover
-	if boosting or moving and hover or actor != null and actor.elevation > 2:
+	var hover: bool = actor != null and actor.motor != null and actor.motor.hover and not actor.submerged and not actor.in_space
+	if guarding:
+		clip = "Guard"
+	elif boosting or moving and hover or actor != null and actor.elevation > 2:
 		clip = "OnMovingReversing" if actor != null and actor.velocity.dot(Vector2.from_angle(actor.facing)) < -1 and model.animations.has("OnMovingReversing") else "OnMoving"
 	elif guarding:
 		clip = "Guard"
@@ -248,7 +250,7 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	var angle := deg_to_rad(float(base.get("endDirOffset", 0)) + float(base.get("drawDirOffset", 0)) + float(pose.get("dir", 0)))
 	var local := Vector2(float(base.get("y", 0)) + float(pose.get("y", 0)), float(base.get("x", 0)) + float(pose.get("x", 0)))
 	var lateral := float(offset.get("x", 0)) + (float(muzzle.get("alternatingOffsetX", 0)) if barrel % 2 else 0.0)
-	local += Vector2(float(offset.get("y", 0)), lateral).rotated(angle)
+	local += Vector2(float(offset.get("y", 0)) - (5.0 if weapon.get("parameters", {}).get("kind", "") == "head_vulcan" else 0.0), lateral).rotated(angle)
 	return to_global(local) + Vector2(0, actor.elevation if actor != null else 0)
 
 func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
@@ -278,7 +280,7 @@ func visibility_state() -> Dictionary:
 		"weaponDisplayIndex": int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0))),
 		"shieldVisible": shield_visible, "visorClosed": false, "moving": moving and not dead,
 		"thrustActive": boosting and not dead, "sustainedThrust": moving and not dead,
-		"onLand": actor == null or actor.elevation <= 1.1, "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": false}
+		"onLand": actor == null or (actor.elevation <= 1.1 and not actor.submerged and not actor.in_space), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": false}
 	if not attack_clip.is_empty(): vars.weaponDisplayIndex = int(weapon.get("displayIndex", vars.weaponDisplayIndex))
 	if actor != null and actor.arsenal != null and actor.arsenal.melee_active(): vars.weaponDisplayIndex = int(actor.arsenal.current_stage().get("displayIndex", vars.weaponDisplayIndex))
 	return vars

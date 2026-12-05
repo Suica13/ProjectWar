@@ -21,7 +21,7 @@ func _ready() -> void:
 	visual.model = Session.model(config if not config.is_empty() else Session.default_config())
 	background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
 	viewport.add_child(visual)
-	visual.rotation = -PI / 2
+	visual.rotation = PI / 2
 	visual.weapon_slot = int(visual.model.main_slots[1]) if visual.model.main_slots.size() > 1 else 0
 	visual.update_pose(0)
 	resized.connect(fit)
@@ -42,7 +42,7 @@ func fit() -> void:
 	hangar.texture = background; hangar.position = size / 2; hangar.scale = size / background.get_size()
 	# The original uses a shared map-cell camera, never per-unit sprite fitting.
 	var canvas := Vector2(320, 200) if context == 0 else Vector2(640, 300)
-	var zoom := 1.5 if context == 0 else 1.3
+	var zoom := 1.65 if context == 0 else 1.3
 	var factor := (minf(canvas.x, canvas.y) - 48.0) / 160.0 * 1.5 * zoom * float(visual.model.unit.get("presentation", {}).get("mapScale", 1))
 	factor *= minf(size.x / canvas.x, size.y / canvas.y)
 	var center := Vector2.ZERO
@@ -54,7 +54,7 @@ func fit() -> void:
 			if not sprite.visible: continue
 			var rect: Rect2 = sprite.get_rect()
 			for point in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
-				var rotated: Vector2 = (sprite.transform * point).rotated(-PI / 2)
+				var rotated: Vector2 = (sprite.transform * point).rotated(PI / 2)
 				if first: bounds = Rect2(rotated, Vector2.ZERO); first = false
 				else: bounds = bounds.expand(rotated)
 		center = bounds.get_center()

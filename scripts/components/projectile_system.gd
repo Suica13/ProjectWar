@@ -96,6 +96,21 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		victim.apply_weapon_hit(payload, actor.position, actor)
 		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), victim.position)
 		world.combat_event.emit(actor, "hitConfirm", {"victim": victim.actor_id})
+	for building in world.city.buildings.values():
+		var key := "building:%d" % building.body.get_instance_id()
+		if building.hp <= 0 or hit_ids.has(key): continue
+		var nearest: Vector2 = actor.position.clamp(building.wall.position, building.wall.end)
+		if actor.position.distance_to(nearest) > reach: continue
+		if actor.position.distance_to(nearest) > 40 and direction.dot(actor.position.direction_to(nearest)) < cos(1.2): continue
+		terrain_ray.from = actor.position; terrain_ray.to = nearest + actor.position.direction_to(nearest) * 2; terrain_ray.collision_mask = 1; terrain_ray.exclude = []
+		var obstruction := world.get_world_2d().direct_space_state.intersect_ray(terrain_ray)
+		if not obstruction.is_empty() and obstruction.collider != building.body: continue
+		hit_ids[key] = true
+		var payload := weapon.duplicate(true)
+		if not weapon.get("special_finisher", false):
+			for kind in payload.get("damageComponents", {}): payload.damageComponents[kind] *= float(stage.get("strikes", 1))
+		world.city.damage_building(building.body, payload, actor)
+		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), nearest)
 	for projectile in active:
 		if projectile.owner.team == actor.team or projectile.position.distance_to(actor.position) > reach: continue
 		if "melee" in projectile.weapon.projectile.get("interceptedBy", []): projectile.remaining = 0
@@ -112,12 +127,17 @@ func step(delta: float) -> void:
 	for index in range(active.size() - 1, -1, -1):
 		var p: Dictionary = active[index]
 		if p.life <= 0:
+			if p.weapon.get("type", "") != "melee": impact(p, null, p.position)
 			active.remove_at(index); pool.append(p); continue
 		var weapon: Dictionary = p.weapon
 		var data: Dictionary = weapon.projectile
 		p.age += delta; p.life -= delta
 		if p.ground:
+			var previous_visual := visual_position(p)
 			p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
+			if weapon.get("parameters", {}).get("kind", "") == "grenade":
+				if Session.settings.particles and world.presentation_contains(p.position) and trails.size() < 1600:
+					trails.append({"from":previous_visual,"to":visual_position(p),"data":{"lifetime":0.35,"alpha":0.5},"life":0.35})
 			if weapon.has("mortar"): p.elevation = maxf(0, p.life * 700.0)
 			if weapon.has("airBomb"): p.elevation = maxf(0, float(p.bomb_height) - 0.5 * float(weapon.airBomb.get("gravity", 50)) * p.age * p.age)
 			if p.life <= 0:
@@ -165,7 +185,7 @@ func step(delta: float) -> void:
 				world.city.damage_building(terrain.collider, weapon, p.owner)
 			impact(p, victim, start)
 			p.remaining = 0
-		elif p.life <= 0 and weapon.get("parameters", {}).get("kind", "") in ["grenade", "mortar"]:
+		elif (p.life <= 0 or p.remaining <= 0) and weapon.get("type", "") != "melee":
 			impact(p, null, start)
 		if p.remaining <= 0 or p.life <= 0:
 			active.remove_at(index); pool.append(p)
@@ -209,7 +229,8 @@ func _draw() -> void:
 		var offset: Vector2 = trail.to - trail.from
 		if offset.length_squared() < 0.1: continue
 		var opacity: float = float(data.get("alpha", 0.5)) * trail.life / maxf(0.001, float(data.get("lifetime", 0.1)))
-		if data.get("texture", "").is_empty(): continue
+		if data.get("texture", "").is_empty():
+			draw_set_transform(Vector2.ZERO); draw_line(trail.from, trail.to, Color(0.85,0.9,0.75,opacity), 2.0, true); continue
 		draw_set_transform(trail.from, offset.angle())
 		draw_texture_rect(texture(data.texture), Rect2(0, -float(data.get("width", 5)) / 2, offset.length(), float(data.get("width", 5))), false, Color(1, 1, 1, opacity))
 	for p in active:
@@ -298,7 +319,7 @@ func _intercept(delta: float) -> void:
 					if not world.line_clear(bullet.position, missile.position): continue
 					missile.hp -= float(bullet.weapon.get("damage", 0)); bullet.life = 0
 					if missile.hp <= 0:
-						missile.life = 0; world.asset_effect("Explosion_Hit_1", missile.position)
+						missile.life = 0
 
 func _step_flames(delta: float) -> void:
 	for index in range(flames.size() - 1, -1, -1):
@@ -346,7 +367,6 @@ func visual_position(p: Dictionary) -> Vector2:
 	var elevation := float(p.elevation)
 	if p.weapon.has("mortar"):
 		return p.destination - Vector2(0, maxf(0, float(p.life)) * 700.0)
-	# Only grenades use an artificial arc; cannon shells stay on their firing plane.
 	if p.ground and p.weapon.get("parameters", {}).get("kind", "") == "grenade" and not p.weapon.has("airBomb"):
 		elevation += sin(clampf(float(p.age)/maxf(0.01,float(p.get("flight",1))),0,1)*PI)*100
 	return p.position + p.direction * float(data.get("forwardOffset",0))*2.6 - Vector2(0,elevation)

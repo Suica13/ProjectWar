@@ -1,0 +1,25 @@
+config_version=5
+[application]
+config/name="ProjectWar Server"
+config/version="0.1.3"
+run/main_scene="res://server/standalone.tscn"
+run/flush_stdout_on_print=true
+run/max_fps=60
+[rendering]
+renderer/rendering_method="gl_compatibility"
+[debug]
+file_logging/enable_file_logging=true
+
+
+[autoload]
+MapCache="*res://scripts/ui/map_cache.gd"
+Catalog="*res://scripts/core/catalog.gd"
+Session="*res://scripts/session.gd"
+GameAudio="*res://scripts/core/game_audio.gd"
+LobbyClient="*res://scripts/network/lobby_client.gd"
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=720
+window/size/window_width_override=960
+window/size/window_height_override=720

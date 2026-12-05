@@ -25,6 +25,7 @@ func run() -> void:
 	check(original.unit.godotMotion.reload.size() == 31 and original.unit.godotMotion.has("left"), "original reload and side boost motion baked")
 	session.room.ready = true; session.room.unit_cost_limit = 300
 	check(not session.can_start() and not session.formation_issues().is_empty(), "room COST restriction blocks invalid player formation")
+	session.formation[3] = session.default_config("MS_09")
 	session.room.unit_cost_limit = 0; session.room.faction = true
 	check(not session.can_start(), "faction room rejects mixed faction player formation")
 	session.room.faction = false; session.room.formation_cost_limit = 1000
@@ -52,11 +53,12 @@ func run() -> void:
 	check(screen.hud.size == hud_size and screen.view_shrink == 2, "half-resolution world keeps full-resolution HUD")
 	session.settings.limitWorldPixels = false; screen._apply_settings()
 	var target = world.actors[1]; target.configure(session.default_config("RGM_79")); target.position = Vector2(980, 3260); target.team = 0
+	target.entry_remaining = 0; target.velocity = Vector2.ZERO
 	target.hp = target.attributes.hp * 0.5; target.energy = 100; target.invulnerable = 0
 	target.order_move = Vector2.ZERO; target.order_fire = false; target.order_secondary = false; target.boosting = false
 	world.spatial.rebuild(world.actors)
 	var hp: float = target.hp
-	world._step_objectives(3.0); check(target.hp == hp, "HQ recovery waits three stationary seconds")
+	world._step_objectives(2.0); check(target.hp == hp, "HQ recovery waits two stationary seconds")
 	world._step_objectives(1.0); check(is_equal_approx(target.hp, hp + target.attributes.hp * 0.05), "HQ recovery restores five percent HP per second")
 	world.queue_free(); screen.queue_free(); await process_frame; await process_frame
 	print("INTEGRATION ", checks, " checks, ", failures, " failures"); quit(failures)

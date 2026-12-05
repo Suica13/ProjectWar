@@ -1,6 +1,9 @@
 class_name WarBattleWorld
 extends Node2D
 
+signal visual_effect(id,point,angle)
+var network
+var is_authority:=true
 signal match_finished(result)
 signal score_changed
 signal combat_event(actor, event, details)
@@ -59,6 +62,9 @@ var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
 
 func _ready() -> void:
+	if not LobbyClient.battle.is_empty():
+		seed(int(LobbyClient.battle.seed))
+		is_authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
 	city = City.new()
 	city.z_index = -100
 	add_child(city)
@@ -72,7 +78,7 @@ func _ready() -> void:
 		point["owner"] = -1
 		point["capturing"] = -1
 		point["progress"] = 0.0
-		point["radius"] = float(point.get("radius", 180.0))
+		point["radius"] = float(point.get("radius", 180.0)) * 2.0
 	city.control_points = control_points
 	projectile_system = load("res://scripts/components/projectile_system.gd").new()
 	projectile_system.world = self
@@ -101,7 +107,16 @@ func _ready() -> void:
 			actor.spawn_index = index
 			actor.is_player = team == int(Session.room.get("player_team", 0)) and index == 0
 			var config: Dictionary
-			if actor.is_player:
+			var online_member:Dictionary={}
+			if not LobbyClient.battle.is_empty():
+				var members:Array=LobbyClient.battle.members.filter(func(m):return int(m.team)==team)
+				online_member=members[index]
+				actor.owner_peer=0 if online_member.get("bot",false) else int(online_member.id)
+				actor.network_name=str(online_member.name)
+				actor.is_player=actor.owner_peer==LobbyClient.peer_id
+			if actor.owner_peer>0:
+				config=online_member.formation.filter(func(item):return item.enabled)[0].duplicate(true)
+			elif actor.is_player:
 				config = Session.formation.filter(func(item): return item.enabled)[0].duplicate(true)
 			else:
 				var roster: Array = ai.make_formation(team, index)
@@ -118,7 +133,8 @@ func _ready() -> void:
 			actors.append(actor)
 			if actor.is_player:
 				player = actor
-	preload("res://scripts/rendering/unit_texture_atlas.gd").prepare(actors)
+	if player==null:player=actors[0]
+	if DisplayServer.get_name()!="headless":preload("res://scripts/rendering/unit_texture_atlas.gd").prepare(actors)
 	camera = Camera2D.new()
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.zoom = Vector2.ONE * 0.8
@@ -138,14 +154,16 @@ func _ready() -> void:
 	city.building_destroyed.connect(func(_position): MapCache.refresh_terrain())
 	transport = load("res://scripts/network/local_battle_transport.gd").new(); transport.name = "LocalAuthorityTransport"; transport.authority = self; add_child(transport)
 	transport.command_received.connect(_accept_command)
+	if not LobbyClient.battle.is_empty():
+		network=preload("res://scripts/network/online_battle.gd").new();network.world=self;add_child(network)
 
-func spawn_position(team: int, index: int) -> Vector2:
-	var key := team * 50 + index
+func spawn_position(team: int, index: int, selected_base: int = -1) -> Vector2:
+	var key := team * 10000 + (selected_base + 1) * 100 + index
 	if spawn_points.has(key):
 		return spawn_points[key]
 	var bases: Array = Session.city.bases.filter(func(base): return int(base.owner) == team)
-	var ordinal := maxi(0, index - (1 if team == int(Session.room.get("player_team", 0)) else 0))
-	var base: Dictionary = bases[ordinal % bases.size()]
+	var ordinal := maxi(0, index)
+	var base: Dictionary = bases[(ordinal % bases.size()) if selected_base < 0 else clampi(selected_base, 0, bases.size()-1)]
 	var rank := ordinal / bases.size()
 	var offset := Vector2(280 if team == 0 else -280, (rank % 7) * 90 - 270)
 	offset.x += (rank / 7) * (90 if team == 0 else -90)
@@ -169,7 +187,8 @@ func spawn_position(team: int, index: int) -> Vector2:
 	return spawn_points[key]
 
 func submit_command(actor_id: int, command: Dictionary) -> void:
-	transport.submit_command(actor_id, command)
+	if network!=null:network.command(command)
+	else:transport.submit_command(actor_id, command)
 
 func submit_ai_command(actor_id: int, command: Dictionary) -> void:
 	transport.submit_ai_command(actor_id, command)
@@ -200,15 +219,23 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_transform = command.get("transform", false) == true
 	actor.order_guard = command.get("guard", false) == true
 	actor.order_boost = command.get("boost", false) == true
+	if actor.order_move.length_squared() > 0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost:
+		supply_idle[actor.actor_id] = 0.0; actor.supplying = false; actor.arsenal.supply_elapsed = 0.0
 	if command.has("slot"):
 		var selected := clampi(int(command.slot), 0, actor.weapon_ids.size() - 1)
-		if selected != actor.slot: actor.switch_weapon(selected)
+		if selected != actor.slot and (network==null or actor.model.main_slots.any(func(slot):return int(slot)==selected)): actor.switch_weapon(selected)
 	if command.has("artillery_slot"): actor.arsenal.request_artillery(int(command.artillery_slot), actor.order_target)
 	if command.get("cycle_secondary", false): actor.arsenal.cycle_secondary()
 	if command.get("reload", false):
-		actor.reload_weapon()
+		if command.get("reload_secondary", false):
+			if actor.secondary_slot >= 0: actor.arsenal.reload_weapon(actor.secondary_slot)
+		else: actor.arsenal.reload_weapon(actor.slot)
+
+func _process(delta:float) -> void:
+	if network!=null and not is_authority:network.present(minf(delta,0.1))
 
 func _physics_process(delta: float) -> void:
+	if not is_authority:return
 	if suspended or ended:
 		return
 	var started := Time.get_ticks_usec()
@@ -221,7 +248,7 @@ func _physics_process(delta: float) -> void:
 	for unused in range(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 3.0)))):
 		var actor = actors[ai_cursor % actors.size()]
 		ai_cursor += 1
-		if ai_enabled and not actor.is_player and actor.hp > 0:
+		if ai_enabled and not actor.is_player and actor.owner_peer==0 and actor.hp > 0:
 			_think(actor)
 	profile_totals.ai += Time.get_ticks_usec() - started
 	var actor_started := Time.get_ticks_usec()
@@ -259,7 +286,7 @@ func _physics_process(delta: float) -> void:
 	environment_fx.step(delta)
 	for actor in actors:
 		actor.silhouette = actor.UnitEnvironment.silhouette(actor,player)
-		actor.visual.modulate = Color.BLACK if actor.silhouette else Color.WHITE
+		actor.visual.modulate = Color(0.08, 0.12, 0.16, 0.42) if actor.silhouette else Color.WHITE
 	objective_clock += delta
 	if objective_clock >= 0.1:
 		_step_objectives(objective_clock)
@@ -285,12 +312,14 @@ func line_clear(from: Vector2, to: Vector2) -> bool:
 func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
 	if ended or actor.hp <= 0: return
 	projectile_system.fire(actor, origin, direction, weapon_data)
+	if network!=null:combat_event.emit(actor,"networkShot",{"sound":weapon_data.get("sound","")})
 
 func _effect(point: Vector2, color: Color, radius: float) -> void:
 	if effects.size() < 128:
 		effects.append({"position": point, "color": color, "radius": radius, "life": 0.3})
 
 func _destroyed(actor, _attacker) -> void:
+	if not is_authority:return
 	if ended:
 		return
 	if ai_formations.has(actor.actor_id):
@@ -323,6 +352,7 @@ func texture(path: String) -> Texture2D:
 	return textures[path]
 
 func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
+	if is_authority:visual_effect.emit(id,point,angle)
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
 	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position)
@@ -334,16 +364,17 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
 
 func _feedback(actor, event: String, details: Dictionary) -> void:
 	combat_event.emit(actor, event, details)
+	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position)
 	if event == "waterTransition" and environment_fx != null:
 		environment_fx.splash(actor.position)
 		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position)
 	if event == "landing" and (actor.over_water or actor.in_space): return
 	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event)
-	if event == "explode": asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
+	if event == "explode" and is_authority: asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
 	if event in ["ability", "systemStart"]:
 		GameAudio.play_at(details.get("sound"), actor.position, player.position)
 		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position)
-	elif event == "selfDestruct":
+	elif event == "selfDestruct" and is_authority:
 		asset_effect("Explosion_Hit_1",actor.position)
 		for target in spatial.nearby_damage(actor.position, float(details.get("radius", 150))):
 			if target.team != actor.team: target.apply_weapon_hit({"damageComponents": {"shell": details.get("shellDamage", 6000)}, "nativePayload": {"DpDamage": details.get("dp", 500)}}, actor.position, actor)
@@ -356,7 +387,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	var sound = actor.model.audio.get(key, Catalog.audio.get(key))
 	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus)
 	var effects_by_event := {"boostStart": "Boost_Start",  "stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
-	if effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing)
+	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing)
 	if event == "meleeSwing":
 		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})
 		if float(components.get("meleeBeam",0)) <= 0 and float(components.get("beam",0)) <= 0:
@@ -388,17 +419,19 @@ func _step_objectives(delta: float) -> void:
 		var in_base := false
 		for base in Session.city.bases:
 			if actor.team == int(base.owner) and actor.position.distance_squared_to(Vector2(base.x, base.y)) < pow(base_radius(base), 2): in_base = true; break
-		var idle: bool = in_base and actor.hp > 0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
+		var idle: bool = in_base and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
 		var previous := float(supply_idle.get(actor.actor_id, 0))
 		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
-		var active := maxf(0, float(supply_idle[actor.actor_id]) - 3) - maxf(0, previous - 3) if idle else 0.0
+		var active := maxf(0, float(supply_idle[actor.actor_id]) - 2) - maxf(0, previous - 2) if idle else 0.0
+		actor.supplying = idle and float(supply_idle[actor.actor_id]) >= 2.0
+		if not idle: actor.arsenal.supply_elapsed = 0.0
 		if active > 0:
 			actor.hp = minf(actor.attributes.hp, actor.hp + actor.attributes.hp * 0.05 * active)
 			actor.arsenal.resupply(active)
-	city.queue_redraw()
+	city.coverage.queue_redraw()
 
 func base_radius(base: Dictionary) -> float:
-	return float(base.get("radius", Session.city.get("baseRadius", Session.city.points[0].get("radius", 200)))) * 2.5
+	return city.base_radius(base)
 
 func repair_destination(actor) -> Vector2:
 	var result: Vector2 = spawn_origins[actor.team]
@@ -412,3 +445,16 @@ func repair_destination(actor) -> Vector2:
 
 func presentation_contains(point: Vector2, margin: float = 200.0) -> bool:
 	return render_rect.grow(margin).has_point(point)
+
+func deployment_counts(local_base: int) -> Dictionary:
+	var counts := {}
+	for actor in actors:
+		var bases: Array = Session.city.bases.filter(func(b): return int(b.owner) == actor.team)
+		var index: int = actor.spawn_index % bases.size()
+		if network != null and actor.owner_peer > 0:
+			index = int(network.selections.get(actor.owner_peer, {}).get("base", 0))
+		if actor == player: index = local_base
+		index = clampi(index, 0, bases.size()-1)
+		var id := str(bases[index].id)
+		counts[id] = int(counts.get(id,0)) + 1
+	return counts

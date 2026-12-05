@@ -117,9 +117,16 @@ func think(actor: WarCombatActor) -> void:
 	var system: Dictionary = actor.abilities.system_spec()
 	var wants_system: bool = target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
 	if wants_system: fire = false; secondary = false; guard = false
+	var fuel := float(actor.model.unit.get("boostCapacity", 100))
+	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
+	var needs_boost: bool = not repairing and move.length_squared() > 0.04 and (retreat or distance > 700 or melee_chase or danger.length_squared() > 0.1)
+	var boosting: bool = state.get("boost", false)
+	if actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or not needs_boost: boosting = false
+	elif actor.boost_heat <= fuel * 0.3: boosting = true
+	state.boost = boosting
 	world.submit_ai_command(actor.actor_id, {"move": move, "aim": aim, "target": target.position if target != null else destination, "fire": fire and not guard,
 		"secondary": secondary and not guard, "slot": selected, "guard": guard,
-		"boost": not repairing and not guard and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity", 100)) * 0.8 and (retreat or distance > 700 or danger.length_squared() > 0.1),
+		"boost": boosting,
 		"system": wants_system,
 		"flight": target != null and not actor.abilities.flying and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity",100))*0.35 and actor.abilities.form_cooldown == 0,
 		"reload": actor.capacity(selected) > 0 and actor.ammo[selected] < actor.capacity(selected) * (0.4 if target == null else 0.01)})

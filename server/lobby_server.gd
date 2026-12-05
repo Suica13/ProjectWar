@@ -1,0 +1,183 @@
+extends Node
+const Wire=preload("res://scripts/network/lobby_wire.gd")
+const PROTOCOL:=2
+var battles=preload("res://server/battle_rooms.gd").new()
+var listener:=TCPServer.new()
+var clients:Dictionary={}
+var rooms:Dictionary={}
+var next_peer:=1
+var next_room:=1
+var server_name:="ProjectWar 主要服务器"
+var port:=7777
+var bind_address:="127.0.0.1"
+func listen() -> Error:
+ battles.server=self
+ return listener.listen(port,bind_address)
+func _process(_delta:float) -> void:
+ battles.tick()
+ while listener.is_connection_available():
+  var socket=listener.take_connection()
+  if clients.size()>=128:socket.disconnect_from_host();continue
+  socket.set_no_delay(true)
+  var wire=Wire.new();wire.socket=socket
+  clients[next_peer]={"wire":wire,"name":"","room":0,"seen":Time.get_ticks_msec(),"joined":Time.get_ticks_msec(),"window":Time.get_ticks_msec(),"requests":0}
+  next_peer+=1
+ for id in clients.keys():
+  if not clients.has(id):continue
+  var c:Dictionary=clients[id];var wire=c.wire
+  for packet in wire.poll():
+   if not clients.has(id):break
+   if Time.get_ticks_msec()-int(c.window)>1000:c.window=Time.get_ticks_msec();c.requests=0
+   c.requests+=1
+   if c.requests>40:wire.failed=true;break
+   c.seen=Time.get_ticks_msec();handle(id,packet)
+  if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()-int(c.seen)>30000 or (str(c.name).is_empty() and Time.get_ticks_msec()-int(c.joined)>5000):drop(id)
+func send(id:int,message:Dictionary) -> void:
+ if clients.has(id):clients[id].wire.send(message)
+func fail(id:int,text:String) -> void:send(id,{"type":"error","message":text})
+func player_count() -> int:
+ var count:=0
+ for c in clients.values():
+  if not str(c.name).is_empty() and not c.get("worker",false):count+=1
+ return count
+func clean_name(value,limit:int) -> String:
+ if not value is String:return ""
+ return value.replace("\n"," ").replace("\r"," ").replace("\t"," ").strip_edges().left(limit)
+func handle(id:int,p:Dictionary) -> void:
+ var c:Dictionary=clients[id];var kind=p.get("type","")
+ if battles.authenticate(id,p):return
+ if kind=="status":send(id,{"type":"status","name":server_name,"players":player_count(),"protocol":PROTOCOL});return
+ if kind=="hello":
+  if not str(c.name).is_empty():fail(id,"已经连接");return
+  if p.get("protocol")!=PROTOCOL:fail(id,"协议版本不兼容");return
+  var name:=clean_name(p.get("name"),24)
+  if name.is_empty():fail(id,"玩家名称不能为空");return
+  c.name=name;send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL});broadcast_list();return
+ if str(c.name).is_empty():fail(id,"请先连接服务器");return
+ if battles.handle(id,p):return
+ if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
+ match kind:
+  "ping":send(id,{"type":"pong","stamp":p.get("stamp",0),"players":player_count()})
+  "list":send_list(id)
+  "create":
+   if int(c.room)!=0:fail(id,"请先离开当前房间");return
+   if rooms.size()>=64:fail(id,"服务器房间已满");return
+   var name:=clean_name(p.get("name"),48)
+   if name.is_empty():fail(id,"请输入房间名");return
+   if p.has("capacity") and not (p.capacity is int or p.capacity is float):fail(id,"无效房间人数");return
+   var map_id=str(p.get("map","NEWCITY_01"))
+   var capacity=preload("res://scripts/core/map_rules.gd").team_capacity(map_id)*2
+   if capacity<=0:fail(id,"无效地图");return
+   var mode=p.get("authority_mode","host")
+   if not mode in ["host","server"]:fail(id,"无效权威模式");return
+   var loadout=battles.formation(p.get("formation",[]))
+   var rid:=next_room;next_room+=1
+   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true}}
+   rooms[rid].members[0]["formation"]=loadout
+   c.room=rid;room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
+  "join":
+   if int(c.room)!=0:fail(id,"请先离开当前房间");return
+   var rid:=int(p.get("room_id",0)) if p.get("room_id") is float or p.get("room_id") is int else 0
+   if not rooms.has(rid):fail(id,"房间不存在或已关闭");return
+   var r:Dictionary=rooms[rid]
+   if r.state!="waiting" or r.members.size()>=int(r.capacity):fail(id,"房间已满或无法加入");return
+   var team_count:=[0,0]
+   for member in r.members:team_count[int(member.team)]+=1
+   var team:=0 if team_count[0]<=team_count[1] else 1
+   r.members.append({"id":id,"name":c.name,"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))});c.room=rid
+   room_message(rid,"系统",str(c.name)+" 加入了房间");publish_room(rid);broadcast_list()
+  "leave":leave_room(id);send(id,{"type":"left"});broadcast_list()
+  "ready":
+   if not rooms.has(int(c.room)) or not p.get("ready") is bool:fail(id,"无效准备状态");return
+   var r:Dictionary=rooms[int(c.room)]
+   for member in r.members:
+    if int(member.id)==id:member.ready=p.ready
+   publish_room(int(c.room));broadcast_list()
+  "team":
+   if not rooms.has(int(c.room)) or not (p.get("team") is float or p.get("team") is int) or (p.get("team")!=0 and p.get("team")!=1):fail(id,"无效队伍");return
+   var r:Dictionary=rooms[int(c.room)];var count:=0
+   for member in r.members:
+    if int(member.team)==int(p.team):count+=1
+   for member in r.members:
+    if int(member.id)==id and int(member.team)!=int(p.team):
+     if count>=int(r.capacity)/2:fail(id,"该队伍已满");return
+     member.team=int(p.team);member.ready=false
+   publish_room(int(c.room))
+  "chat":
+   var rid:=int(c.room)
+   if not rooms.has(rid):fail(id,"尚未加入房间");return
+   var text:=clean_name(p.get("text"),300)
+   if text.is_empty():return
+   room_message(rid,str(c.name),text);publish_room(rid)
+  "configure":
+   if not rooms.has(int(c.room)):fail(id,"尚未加入房间");return
+   var r:Dictionary=rooms[int(c.room)]
+   if int(r.host)!=id:fail(id,"只有房主可以修改设置");return
+   if not p.get("settings") is Dictionary:fail(id,"无效房间设置");return
+   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,300,400,500,600,800,1000,1500,2000],"formation_cost_limit":[0,1000,1500,2000,3000,4000],"submode":["order","UC0079"],"faction":[true,false]}
+   var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
+   var map_ids:Array=[]
+   for item in catalog:map_ids.append(item.id)
+   allowed.map=map_ids
+   for key in p.settings:
+    if not allowed.has(key) or not allowed[key].any(func(value):return value==p.settings[key] and (typeof(value)==typeof(p.settings[key]) or (value is int and p.settings[key] is float))):fail(id,"无效房间设置");return
+   var changed:=false
+   if p.settings.has("map"):
+    var capacity=preload("res://scripts/core/map_rules.gd").team_capacity(p.settings.map)*2
+    for team in [0,1]:
+     if r.members.filter(func(m):return not m.get("bot",false) and int(m.team)==team).size()>capacity/2:fail(id,"新地图席位不足，请先调整队伍");return
+    for team in [0,1]:
+     var excess=r.members.filter(func(m):return int(m.team)==team).size()-capacity/2
+     for index in range(r.members.size()-1,-1,-1):
+      if excess>0 and r.members[index].get("bot",false) and int(r.members[index].team)==team:r.members.remove_at(index);excess-=1
+    r.capacity=capacity
+   for key in p.settings:
+    if r.settings.get(key)!=p.settings[key]:changed=true
+    r.settings[key]=p.settings[key]
+   if changed:
+    for member in r.members:member.ready=member.get("bot",false)
+   publish_room(int(c.room));broadcast_list()
+  "start":
+   if not rooms.has(int(c.room)):fail(id,"尚未加入房间");return
+   if int(rooms[int(c.room)].host)!=id:fail(id,"只有房主可以开始作战");return
+   fail(id,"服务端大厅原型已连接；联网战斗同步尚未接入。")
+  _:fail(id,"不支持的请求")
+func room_message(rid:int,sender:String,text:String) -> void:
+ var messages:Array=rooms[rid].messages;messages.append({"name":sender,"text":text})
+ if messages.size()>60:messages.pop_front()
+func publish_room(rid:int) -> void:
+ if not rooms.has(rid):return
+ for member in rooms[rid].members:send(int(member.id),{"type":"room","room":rooms[rid]})
+func send_list(id:int) -> void:
+ var list:Array=[]
+ for r in rooms.values():list.append({"id":r.id,"name":r.name,"players":r.members.size(),"capacity":r.capacity,"state":r.state})
+ send(id,{"type":"rooms","rooms":list,"players":player_count()})
+func broadcast_list() -> void:
+ for id in clients:
+  if not str(clients[id].name).is_empty():send_list(id)
+func leave_room(id:int) -> void:
+ if not clients.has(id):return
+ var rid:=int(clients[id].room);clients[id].room=0
+ if not rooms.has(rid):return
+ battles.departure(id,rid)
+ var r:Dictionary=rooms[rid]
+ r.members=r.members.filter(func(m):return int(m.id)!=id)
+ var humans=r.members.filter(func(m):return not m.get("bot",false))
+ if humans.is_empty():battles.stop_worker(rid);rooms.erase(rid);return
+ if int(r.host)==id:
+  r.host=int(humans[0].id)
+  for m in r.members:m.ready=m.get("bot",false)
+  room_message(rid,"系统","房主已离开，房主移交给 "+str(humans[0].name))
+ else:room_message(rid,"系统",str(clients[id].name)+" 离开了房间")
+ publish_room(rid)
+func drop(id:int) -> void:
+ if not clients.has(id):return
+ if clients[id].get("worker",false):
+  var rid=int(clients[id].room)
+  battles.departure(id,rid)
+ else:leave_room(id)
+ clients[id].wire.close();clients.erase(id);broadcast_list()
+func _exit_tree() -> void:
+ battles.shutdown()
+ for c in clients.values():c.wire.close()
+ listener.stop()

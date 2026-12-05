@@ -16,7 +16,7 @@ var ui: Dictionary = {}
 
 func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
-	entries = data.units
+	entries = data.units.filter(func(item): return OS.has_feature("editor") or not item.get("wip", false))
 	effects = data.effects
 	audio = data.audio
 	music = data.music
