@@ -1,0 +1,55 @@
+extends RefCounted
+# Quantized view subscriptions share the same selection work across nearby peers.
+const FIELDS=preload("res://scripts/network/snapshot_schema.gd").ACTOR_FIELDS
+const CELL:=512.0
+const MARGIN:=512.0
+var views:Dictionary={}
+var groups:Dictionary={}
+func view(peer:int,value)->void:
+ if not value is Rect2 or not value.position.is_finite() or not value.size.is_finite():return
+ var size:Vector2=value.size.clamp(Vector2(640,360),Vector2(6000,4000))
+ views[peer]=Rect2(value.position,size)
+func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
+ var actors:Array=snapshot.actors
+ var own:=-1;var center:=Vector2.ZERO
+ var owners:Array=snapshot.get("active_owners",[])
+ for row in actors:
+  if int(row[0])<owners.size() and int(owners[int(row[0])])==peer:own=int(row[0]);center=row[1];break
+ var area:Rect2=views.get(peer,Rect2(center-Vector2(1400,900),Vector2(2800,1800)))
+ var low:Vector2i=Vector2i(((area.position-Vector2.ONE*MARGIN)/CELL).floor())
+ var high:Vector2i=Vector2i(((area.end+Vector2.ONE*MARGIN)/CELL).floor())
+ var key:=[low,high]
+ if not groups.has(key):
+  var rect:=Rect2(Vector2(low)*CELL,Vector2(high-low+Vector2i.ONE)*CELL)
+  var near:Array=[];var shots:Array=[];var weapons:Dictionary={};var events:Array=[]
+  for row in actors:
+   if rect.has_point(row[1]):near.append(int(row[0]))
+  for shot in snapshot.get("shots",[]):
+   if rect.has_point(shot[2]):
+    shots.append(shot.slice(0,12))
+    if not weapons.has(shot[11]):
+     var visual:Dictionary={}
+     for field in ["id","projectile","mortar","parameters","airBomb","tuning"]:
+      if snapshot.render_weapons[shot[11]].has(field):visual[field]=snapshot.render_weapons[shot[11]][field]
+     weapons[shot[11]]=visual
+  for event in snapshot.get("events",[]):
+   if event[0]=="effect" and not rect.has_point(event[2]):continue
+   if event[0]=="event" and not int(event[1]) in near and event[2] in ["fire","landing","evasion","meleeHit"]:continue
+   events.append(event)
+  groups[key]={"near":near,"shots":shots,"render_weapons":weapons,"events":events}
+ var group:Dictionary=groups[key]
+ var result:Dictionary=snapshot.duplicate()
+ result.erase("authority_state")
+ var near:Array=group.near.duplicate()
+ if own>=0 and not own in near:near.append(own)
+ result.actors=actors if snapshot.phase!="playing" else actors.filter(func(row):return int(row[0]) in near)
+ result.map_actors=actors.map(func(row):return [row[0],row[1],row[3][FIELDS.find("hp")],row[3][FIELDS.find("exploded")],row[3][FIELDS.find("facing")]]) if coarse else []
+ for field in ["owner_actions","owner_event_ack","live_owner_shots"]:
+  var own_data:Dictionary={}
+  if snapshot.get(field,{}).has(own):own_data[own]=snapshot[field][own]
+  result[field]=own_data
+ result.interest=near
+ result.shots=group.shots;result.render_weapons=group.render_weapons;result.events=group.events
+ result.flames=snapshot.get("flames",[]).filter(func(row):return int(row[0]) in near)
+ result.tethers=snapshot.get("tethers",[]).filter(func(row):return int(row[0]) in near)
+ return result

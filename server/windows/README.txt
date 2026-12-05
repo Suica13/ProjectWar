@@ -1,7 +1,7 @@
 ProjectWar Windows 服务端（图形控制台）
 
 1. 解压完整文件夹，双击 ProjectWarServer.exe 或 StartServer.cmd。
-2. 填写名称、监听地址和端口，点击“启动服务器”，默认端口 7777。
+2. 填写名称、监听地址和端口，点击“启动服务器”，默认端口 13450。
 3. 窗口显示在线玩家、房间、AI、作战房间、战斗进程数量和房间列表。
 4. 点击“停止服务器”关闭连接和战斗进程，可修改端口重新启动。
 5. 点击“关闭控制台”或右上角关闭按钮，同样停止服务。
@@ -12,4 +12,4 @@ ProjectWar Windows 服务端（图形控制台）
 房主权威由房主运行 AI；服务端权威自动启动无窗口战斗模拟子进程。
 
 无人值守命令（直接启动，不打开窗口）：
-ProjectWarServer.console.exe --headless -- --port=7777 --bind=0.0.0.0
+ProjectWarServer.console.exe --headless -- --port=13450 --bind=0.0.0.0

@@ -61,6 +61,7 @@ func reset() -> void:
 	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
 	secondary_charge = 0; secondary_charge_slot = -1
 	jobs.clear(); special_stage = {}; counter_stance = false; combo = -1; charge = 0; charge_slot = -1; primary_held = false; secondary_held = false
+	combo_slot = -1; combo_age = 0; combo_buffered = false; melee_payload = {}; channel_target = Vector2.ZERO
 
 func weapon(index: int) -> Dictionary:
 	return active_weapons[clampi(index, 0, active_weapons.size()-1)] if not active_weapons.is_empty() else actor.model.weapons[clampi(index, 0, actor.model.weapons.size()-1)]

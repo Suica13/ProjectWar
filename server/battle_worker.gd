@@ -17,7 +17,8 @@ func _ready():
   print("WORKER starting simulation")
   preload("res://scripts/network/online_battle.gd").configure_session()
   world=load("res://scripts/battle_world.gd").new();add_child(world);started=true
-  for actor in world.actors:actor.visual.set_process(false);actor.set_process(false))
+  for actor in world.actors:actor.visual.set_process(false);actor.set_process(false)
+  for presentation in [world.propulsion_fx,world.blade_trails,world.environment_fx,world.combat_fx,world.system_ground_fx,world.projectile_system]:presentation.set_process(false))
  LobbyClient.changed.connect(func():
   if LobbyClient.state=="disconnected":print("WORKER lost connection");get_tree().quit(1))
  LobbyClient.battle_closed.connect(func(_reason):get_tree().quit())

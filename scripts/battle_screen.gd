@@ -173,9 +173,20 @@ func _layout() -> void:
 	var bottom := safe.w
 	# Static geometry and styles live in battle_hud.tscn. Only device insets
 	# and touch hit regions are computed here.
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	hud.offset_left = left; hud.offset_top = top
 	hud.offset_right = -right; hud.offset_bottom = -bottom
+	hud.position = Vector2(left, top)
+	hud.size = get_viewport_rect().size - Vector2(left + right, top + bottom)
+	for page in [deployment, tactical]:
+		if not is_instance_valid(page): continue
+		var margin := 16.0
+		var available := hud.size - Vector2.ONE * margin * 2
+		var factor := minf(1.0, minf(available.x / 1248.0, available.y / 688.0))
+		page.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		page.scale = Vector2.ONE * maxf(0.1, factor)
+		page.position = Vector2.ONE * margin
+		page.size = available / maxf(0.1, factor)
 	height -= bottom
 	width -= right
 	for key in mobile_home:
@@ -238,6 +249,7 @@ func _physics_process(_delta: float) -> void:
 		requested_reload = false
 	world.submit_command(world.player.actor_id, command)
 
+var selection_send_clock := 0.0
 func _process(delta: float) -> void:
 	_update_mobile_controls()
 	_update_cursor()
@@ -254,7 +266,14 @@ func _process(delta: float) -> void:
 			selection_remaining=net.countdown if net.phase=="countdown" else 10.0
 			if net.phase in ["deployment","playing"]:
 				deploying=false;first_deployment=false;deployment.hide()
-			elif net.phase=="countdown":net.deploy(selected_formation,selected_base) if Engine.get_process_frames()%30==0 else null
+				deployment.find_child("Map", true, false).planned_counts = {}
+				deployment.find_child("Map", true, false).queue_redraw()
+			elif net.phase=="countdown":
+				# Network selection traffic must not scale with the client's render FPS.
+				selection_send_clock += delta
+				if selection_send_clock >= 0.25 and not spawn_choices.is_empty():
+					selection_send_clock = 0.0
+					net.deploy(selected_formation,selected_base,str(spawn_choices[clampi(selected_base,0,spawn_choices.size()-1)].id))
 		elif deploying and world.player.hp>0 and net.phase=="playing":
 			deploying=false;deployment.hide();world.camera_target=null;spectating=false
 		if net.slot_ready.has(LobbyClient.peer_id):ready_at.assign(net.slot_ready[LobbyClient.peer_id])
@@ -405,7 +424,7 @@ func _process(delta: float) -> void:
 	hud.get_node("Gauge").text = "%02d:%02d" % [int(world.remaining) / 60, int(world.remaining) % 60]
 	for index in range(2):
 		var bar: ProgressBar = hud.get_node("TeamA" if index == 0 else "TeamB")
-		bar.max_value = 2000 * maxi(int(Session.room.team_size), int(Session.room.enemies)); bar.value = world.gauge[index]
+		bar.max_value = 5000 * maxi(int(Session.room.team_size), int(Session.room.enemies)); bar.value = world.gauge[index]
 		bar.get_child(0).text = "%s  %d / %d" % ["队伍 A" if index == 0 else "队伍 B", world.gauge[index], bar.max_value]
 
 	hud.queue_redraw()
@@ -727,6 +746,9 @@ func _open_deployment(first: bool) -> void:
 	deploying = true
 	selection_remaining = 10.0 if first else death_transition_duration() + 5.0
 	first_deployment = first
+	if not first:
+		deployment.find_child("Map", true, false).planned_counts = {}
+		deployment.find_child("Map", true, false).queue_redraw()
 	_refresh_spawns()
 	if not first:
 		ready_at[deployed_slot] = world.elapsed + Session.loadout_cost(world.player.config) * 0.2
@@ -782,6 +804,9 @@ func _deploy() -> void:
 		world.player.restore()
 	else:
 		world.player.configure(Session.formation[selected_formation])
+	if first_deployment:
+		for actor in world.actors:
+			actor.position = actor.initial_position; actor.set_deployment_pending(false)
 	world.player.position = world.deployment_position(world.player.team, world.player.spawn_index, base)
 	world.player.reset_physics_interpolation()
 	world.city.allow_roof_exit(world.player)
@@ -800,6 +825,9 @@ func _deploy() -> void:
 	entry_landed = false
 	if not first_deployment: world.player.entry_remaining = world.player.Entry.DROP + world.player.Entry.SETTLE
 	deploying = false
+	first_deployment = false
+	deployment.find_child("Map", true, false).planned_counts = {}
+	deployment.find_child("Map", true, false).queue_redraw()
 	deployment.hide()
 	_clear_inputs()
 
@@ -835,7 +863,7 @@ func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if event in ["killScore", "baseScore"]:
 		score_total = score_total + float(details.score) if score_age > 0 else float(details.score)
 		score_age = 2.5
-		hud.get_node("ScorePopup").text = ("敌机击破" if event == "killScore" else "主基地攻击") + "  +%d" % int(score_total)
+		hud.get_node("ScorePopup").text = ("敌机击破" if event == "killScore" else "主基地摧毁") + "  +%d" % int(score_total)
 	if event in ["stagger", "daze", "stun"]: _close_tactical()
 	if event in ["stagger", "daze", "stun", "shieldBreak"]:
 		impact = 1.0 if event == "stagger" else 0.6

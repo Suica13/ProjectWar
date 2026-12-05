@@ -51,7 +51,7 @@ size_flags_horizontal = 3
 
 [node name="Address" type="LineEdit" parent="Custom"]
 layout_mode = 2
-placeholder_text = "服务器 IP : 端口，例如 127.0.0.1:7777"
+placeholder_text = "服务器 IP : 端口，例如 127.0.0.1:13450"
 max_length = 255
 custom_minimum_size = Vector2(0, 46)
 

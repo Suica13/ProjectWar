@@ -23,5 +23,5 @@ func run():
   report.append({"run":iteration,"drop":stats(times),"landing":stats(landing),"visible_peak":visible,"actors":w.actors.size()})
   print(JSON.stringify(report[-1])); screen.queue_free(); await process_frame
  var suffix=OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "latest"
- FileAccess.open("res://artifacts/verification/drop-18-"+suffix+".json",FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
+ FileAccess.open("res://Tester/drop-18-"+suffix+".json",FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
  quit()

@@ -43,7 +43,7 @@ func run():
  b.send({"type":"configure","settings":{"duration":300}})
  check(await until(func():return b.last_error=="对战期间不能修改房间"),"room settings locked during match")
  a.disconnect_server()
- check(await until(func():return b.battle.is_empty() and b.room.state=="waiting" and int(b.room.host)==b.peer_id),"authority loss closes match and migrates lobby host")
+ check(await until(func():return not b.battle.is_empty() and int(b.room.host)==b.peer_id and int(b.battle.authority)==b.peer_id),"host departure preserves match and transfers authority")
  b.disconnect_server();b.queue_free();s.queue_free();await process_frame
  print("NETWORK AUTHORITY ",checks," checks, ",failures," failures")
  quit(1 if failures else 0)

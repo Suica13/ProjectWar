@@ -1,0 +1,850 @@
+{
+  "version": "0.1.9",
+  "hardware": "Ryzen 7 5700G / RTX 3060 Ti",
+  "window": [
+    1920,
+    1080
+  ],
+  "world_viewport": [
+    1280,
+    720
+  ],
+  "audio": "muted",
+  "particles": true,
+  "shadows": true,
+  "note": "Host GPU benchmarks generate snapshots locally; actual two-client network integration is separate. Editor remained open. Native-1080 attempt retained 1280x720 internal viewport and is not a native-resolution result.",
+  "bandwidth": {
+    "actors": 100,
+    "benchmark_work_ms": 20.61595,
+    "full_bytes_per_snapshot": 19749,
+    "peer_interest_delta_bytes_per_snapshot": 1930,
+    "samples": 120,
+    "selected_actors_mean": 17.8583333333333,
+    "uplink_delta_bytes_per_snapshot": 10031
+  },
+  "fanout": {
+    "actors": 100,
+    "busy_skipped": 0,
+    "bytes": 12692192,
+    "delivered": 7164,
+    "encode_worker_ms": {
+      "mean": 0.676220826353992,
+      "p95": 1.085
+    },
+    "main_thread_ms": {
+      "mean": 9.6304472361809,
+      "p95": 16.036
+    },
+    "routing_ms": {
+      "mean": 3.3944824120603,
+      "p95": 8.065
+    },
+    "seconds": 20.015,
+    "source_build_ms": {
+      "mean": 6.23296984924623,
+      "p95": 13.084
+    },
+    "source_snapshots": 199,
+    "subscribers": 36
+  },
+  "offline_100": [
+    {
+      "actors": 100,
+      "deploying": false,
+      "draw_calls": {
+        "mean": 380.254816656308,
+        "p95": 395.0,
+        "samples": 1609
+      },
+      "ended": false,
+      "fixed_observer": true,
+      "frame": {
+        "mean": 8.08774331883157,
+        "p95": 17.903,
+        "samples": 1609
+      },
+      "gpu_ms": {
+        "mean": 0.0636967062982548,
+        "p95": 0.0710000023245811,
+        "samples": 1609
+      },
+      "particle_seed": 1818,
+      "phase": "spawn",
+      "physics": {
+        "mean": 6.97661963952765,
+        "p95": 9.747,
+        "samples": 1609
+      },
+      "physics_sections_ms": {
+        "actors": 5.08803333333333,
+        "ai": 1.67986111111111,
+        "projectiles": 0.749551111111111
+      },
+      "player_hp": 30000.0,
+      "process_ms": {
+        "mean": 9.46173896830313,
+        "p95": 13.498,
+        "samples": 1609
+      },
+      "projectiles_peak": 38,
+      "render_cpu_ms": {
+        "mean": 0.364021752934933,
+        "p95": 0.517000019550323,
+        "samples": 1609
+      },
+      "simulated_seconds": 15.0000000000003,
+      "snapshot_ms": {},
+      "suspended": false,
+      "ui_ms": {
+        "mean": 0.260793660658795,
+        "p95": 0.895,
+        "samples": 1609
+      },
+      "visible_peak": 17,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 100,
+      "deploying": false,
+      "draw_calls": {
+        "mean": 523.087628865979,
+        "p95": 813.0,
+        "samples": 194
+      },
+      "ended": false,
+      "fixed_observer": true,
+      "frame": {
+        "mean": 67.4305927835052,
+        "p95": 212.018,
+        "samples": 194
+      },
+      "gpu_ms": {
+        "mean": 0.106123711260938,
+        "p95": 0.166999995708466,
+        "samples": 194
+      },
+      "particle_seed": 1818,
+      "phase": "contact",
+      "physics": {
+        "mean": 9.4254793814433,
+        "p95": 18.59,
+        "samples": 194
+      },
+      "physics_sections_ms": {
+        "actors": 6.56243824701195,
+        "ai": 2.34216334661355,
+        "projectiles": 3.22041168658699
+      },
+      "player_hp": 30000.0,
+      "process_ms": {
+        "mean": 24.9786134020618,
+        "p95": 44.132,
+        "samples": 194
+      },
+      "projectiles_peak": 71,
+      "render_cpu_ms": {
+        "mean": 0.958623712210311,
+        "p95": 1.60500001907349,
+        "samples": 194
+      },
+      "simulated_seconds": 12.5499999999994,
+      "snapshot_ms": {},
+      "suspended": false,
+      "ui_ms": {
+        "mean": 0.597938144329897,
+        "p95": 1.285,
+        "samples": 194
+      },
+      "visible_peak": 100,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    }
+  ],
+  "host_100": [
+    {
+      "actors": 100,
+      "deploying": false,
+      "draw_calls": {
+        "mean": 379.054585152838,
+        "p95": 395.0,
+        "samples": 1374
+      },
+      "ended": false,
+      "fixed_observer": true,
+      "frame": {
+        "mean": 9.49102692867541,
+        "p95": 22.022,
+        "samples": 1374
+      },
+      "gpu_ms": {
+        "mean": 0.0634505096931428,
+        "p95": 0.0719999969005585,
+        "samples": 1374
+      },
+      "particle_seed": 1818,
+      "phase": "spawn",
+      "physics": {
+        "mean": 6.84201601164483,
+        "p95": 9.814,
+        "samples": 1374
+      },
+      "physics_sections_ms": {
+        "actors": 4.93844777777778,
+        "ai": 1.65495222222222,
+        "projectiles": 0.757995555555556
+      },
+      "player_hp": 30000.0,
+      "process_ms": {
+        "mean": 10.5081222707425,
+        "p95": 13.173,
+        "samples": 1374
+      },
+      "projectiles_peak": 38,
+      "render_cpu_ms": {
+        "mean": 0.373804949408362,
+        "p95": 0.528999984264374,
+        "samples": 1374
+      },
+      "simulated_seconds": 15.0000000000003,
+      "snapshot_ms": {
+        "mean": 4.368359375,
+        "p95": 8.395,
+        "samples": 128
+      },
+      "suspended": false,
+      "ui_ms": {
+        "mean": 0.273719068413392,
+        "p95": 0.956,
+        "samples": 1374
+      },
+      "visible_peak": 17,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 100,
+      "deploying": false,
+      "draw_calls": {
+        "mean": 556.803418803419,
+        "p95": 839.0,
+        "samples": 117
+      },
+      "ended": false,
+      "fixed_observer": true,
+      "frame": {
+        "mean": 112.593700854701,
+        "p95": 270.442,
+        "samples": 117
+      },
+      "gpu_ms": {
+        "mean": 0.115153846322981,
+        "p95": 0.171000003814697,
+        "samples": 117
+      },
+      "particle_seed": 1818,
+      "phase": "contact",
+      "physics": {
+        "mean": 10.5085042735043,
+        "p95": 22.783,
+        "samples": 117
+      },
+      "physics_sections_ms": {
+        "actors": 7.04226876876877,
+        "ai": 2.54554054054054,
+        "projectiles": 3.56561561561562
+      },
+      "player_hp": 30000.0,
+      "process_ms": {
+        "mean": 27.9675726495726,
+        "p95": 49.219,
+        "samples": 117
+      },
+      "projectiles_peak": 71,
+      "render_cpu_ms": {
+        "mean": 1.09556410608129,
+        "p95": 1.93700003623962,
+        "samples": 117
+      },
+      "simulated_seconds": 11.0999999999995,
+      "snapshot_ms": {
+        "mean": 7.03858744394619,
+        "p95": 14.207,
+        "samples": 223
+      },
+      "suspended": false,
+      "ui_ms": {
+        "mean": 0.770692307692308,
+        "p95": 1.305,
+        "samples": 117
+      },
+      "visible_peak": 100,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    }
+  ],
+  "host_36": [
+    {
+      "actors": 36,
+      "deploying": false,
+      "draw_calls": {
+        "mean": 280.576484018265,
+        "p95": 294.0,
+        "samples": 4380
+      },
+      "ended": false,
+      "fixed_observer": true,
+      "frame": {
+        "mean": 2.96943059360731,
+        "p95": 7.197,
+        "samples": 4380
+      },
+      "gpu_ms": {
+        "mean": 0.0525244291148842,
+        "p95": 0.0579999983310699,
+        "samples": 4380
+      },
+      "particle_seed": 1818,
+      "phase": "spawn",
+      "physics": {
+        "mean": 2.54939794520548,
+        "p95": 3.743,
+        "samples": 4380
+      },
+      "physics_sections_ms": {
+        "actors": 1.73628666666667,
+        "ai": 0.630784444444444,
+        "projectiles": 0.295484444444444
+      },
+      "player_hp": 30000.0,
+      "process_ms": {
+        "mean": 5.77575867579909,
+        "p95": 7.744,
+        "samples": 4380
+      },
+      "projectiles_peak": 38,
+      "render_cpu_ms": {
+        "mean": 0.255777397091802,
+        "p95": 0.363000005483627,
+        "samples": 4380
+      },
+      "simulated_seconds": 15.0000000000003,
+      "snapshot_ms": {
+        "mean": 1.7988984375,
+        "p95": 3.689,
+        "samples": 128
+      },
+      "suspended": false,
+      "ui_ms": {
+        "mean": 0.21375799086758,
+        "p95": 0.271,
+        "samples": 4380
+      },
+      "visible_peak": 6,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 36,
+      "deploying": false,
+      "draw_calls": {
+        "mean": 353.318364073777,
+        "p95": 419.0,
+        "samples": 1247
+      },
+      "ended": false,
+      "fixed_observer": true,
+      "frame": {
+        "mean": 10.4671659983961,
+        "p95": 26.796,
+        "samples": 1247
+      },
+      "gpu_ms": {
+        "mean": 0.0640136326551915,
+        "p95": 0.0810000002384186,
+        "samples": 1247
+      },
+      "particle_seed": 1818,
+      "phase": "contact",
+      "physics": {
+        "mean": 4.07014354450682,
+        "p95": 6.877,
+        "samples": 1247
+      },
+      "physics_sections_ms": {
+        "actors": 2.71262954796031,
+        "ai": 0.920801543550165,
+        "projectiles": 1.61899448732084
+      },
+      "player_hp": 30000.0,
+      "process_ms": {
+        "mean": 11.2500689655174,
+        "p95": 17.759,
+        "samples": 1247
+      },
+      "projectiles_peak": 42,
+      "render_cpu_ms": {
+        "mean": 0.491147554126279,
+        "p95": 0.712000012397766,
+        "samples": 1247
+      },
+      "simulated_seconds": 15.1166666666659,
+      "snapshot_ms": {
+        "mean": 3.62437984496124,
+        "p95": 7.29,
+        "samples": 258
+      },
+      "suspended": false,
+      "ui_ms": {
+        "mean": 0.272469927826784,
+        "p95": 0.935,
+        "samples": 1247
+      },
+      "visible_peak": 36,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    }
+  ],
+  "natural_battle_soak": [
+    {
+      "actors": 100,
+      "ended": false,
+      "frame_ms": {
+        "mean": 12.7494256055363,
+        "p95": 32.498,
+        "samples": 10982
+      },
+      "map": "NEWCITY_01",
+      "memory_after_free": 500676052,
+      "memory_live": 798569223,
+      "nodes_after_free": 73.0,
+      "nodes_live": 3409.0,
+      "physics_ms": {
+        "mean": 7.51474804225095,
+        "p95": 11.356,
+        "samples": 10982
+      },
+      "resources_after_free": 223.0,
+      "round": 0,
+      "seconds": 150.003231,
+      "shots_peak": 95,
+      "simulated": 146.800000000009,
+      "snapshot_ms": {
+        "mean": 8.93603815580287,
+        "p95": 14.426,
+        "samples": 1258
+      },
+      "visible_peak": 42,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 36,
+      "ended": false,
+      "frame_ms": {
+        "mean": 3.52318288417506,
+        "p95": 10.438,
+        "samples": 39741
+      },
+      "map": "DENSE_FOREST",
+      "memory_after_free": 502241356,
+      "memory_live": 613994143,
+      "nodes_after_free": 73.0,
+      "nodes_live": 1672.0,
+      "physics_ms": {
+        "mean": 2.9451503485066,
+        "p95": 4.418,
+        "samples": 39741
+      },
+      "resources_after_free": 223.0,
+      "round": 1,
+      "seconds": 150.008092,
+      "shots_peak": 50,
+      "simulated": 146.766666666676,
+      "snapshot_ms": {
+        "mean": 3.96305484896662,
+        "p95": 6.903,
+        "samples": 1258
+      },
+      "visible_peak": 16,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 100,
+      "ended": false,
+      "frame_ms": {
+        "mean": 12.9840080675074,
+        "p95": 32.594,
+        "samples": 10784
+      },
+      "map": "DOANS_ISLAND",
+      "memory_after_free": 502060450,
+      "memory_live": 793522599,
+      "nodes_after_free": 73.0,
+      "nodes_live": 3410.0,
+      "physics_ms": {
+        "mean": 7.5807845882789,
+        "p95": 11.289,
+        "samples": 10784
+      },
+      "resources_after_free": 223.0,
+      "round": 2,
+      "seconds": 150.01257,
+      "shots_peak": 95,
+      "simulated": 146.750000000009,
+      "snapshot_ms": {
+        "mean": 8.78560540970565,
+        "p95": 14.504,
+        "samples": 1257
+      },
+      "visible_peak": 42,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 36,
+      "ended": false,
+      "frame_ms": {
+        "mean": 3.98706452531467,
+        "p95": 11.646,
+        "samples": 35118
+      },
+      "map": "NEWCITY_01",
+      "memory_after_free": 503356390,
+      "memory_live": 617020519,
+      "nodes_after_free": 73.0,
+      "nodes_live": 1672.0,
+      "physics_ms": {
+        "mean": 3.08921965943388,
+        "p95": 4.762,
+        "samples": 35118
+      },
+      "resources_after_free": 227.0,
+      "round": 3,
+      "seconds": 150.010271,
+      "shots_peak": 56,
+      "simulated": 146.766666666676,
+      "snapshot_ms": {
+        "mean": 4.22334578696344,
+        "p95": 7.727,
+        "samples": 1258
+      },
+      "visible_peak": 16,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 100,
+      "ended": false,
+      "frame_ms": {
+        "mean": 16.0630930365951,
+        "p95": 42.747,
+        "samples": 8717
+      },
+      "map": "DENSE_FOREST",
+      "memory_after_free": 503057384,
+      "memory_live": 796699121,
+      "nodes_after_free": 73.0,
+      "nodes_live": 3408.0,
+      "physics_ms": {
+        "mean": 7.7631349087989,
+        "p95": 11.571,
+        "samples": 8717
+      },
+      "resources_after_free": 233.0,
+      "round": 4,
+      "seconds": 150.015993,
+      "shots_peak": 106,
+      "simulated": 146.733333333342,
+      "snapshot_ms": {
+        "mean": 9.41557438345266,
+        "p95": 15.314,
+        "samples": 1257
+      },
+      "visible_peak": 43,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    },
+    {
+      "actors": 36,
+      "ended": false,
+      "frame_ms": {
+        "mean": 3.45469070765891,
+        "p95": 9.865,
+        "samples": 40528
+      },
+      "map": "DOANS_ISLAND",
+      "memory_after_free": 504858663,
+      "memory_live": 618328982,
+      "nodes_after_free": 73.0,
+      "nodes_live": 1671.0,
+      "physics_ms": {
+        "mean": 2.96547162455578,
+        "p95": 4.466,
+        "samples": 40528
+      },
+      "resources_after_free": 233.0,
+      "round": 5,
+      "seconds": 150.001957,
+      "shots_peak": 59,
+      "simulated": 146.766666666676,
+      "snapshot_ms": {
+        "mean": 3.81591971383148,
+        "p95": 6.955,
+        "samples": 1258
+      },
+      "visible_peak": 13,
+      "window": "(1920, 1080)",
+      "world_viewport": "(1280.0, 720.0)"
+    }
+  ],
+  "world_lifetime": [
+    {
+      "atlas_pages": 0,
+      "cycle": 0,
+      "memory_bytes": 436311017,
+      "model_cache": 51,
+      "nodes": 73.0,
+      "objects": 1947.0,
+      "pose_cache": 180,
+      "resources": 149.0
+    },
+    {
+      "atlas_pages": 0,
+      "cycle": 1,
+      "memory_bytes": 436368553,
+      "model_cache": 51,
+      "nodes": 73.0,
+      "objects": 1947.0,
+      "pose_cache": 181,
+      "resources": 149.0
+    },
+    {
+      "atlas_pages": 0,
+      "cycle": 2,
+      "memory_bytes": 436402677,
+      "model_cache": 51,
+      "nodes": 73.0,
+      "objects": 1947.0,
+      "pose_cache": 181,
+      "resources": 149.0
+    }
+  ],
+  "test_suites": [
+    {
+      "test": "snapshot_worker_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 2.72
+    },
+    {
+      "test": "network_interest",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 0.78
+    },
+    {
+      "test": "owner_replication_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 5.33
+    },
+    {
+      "test": "room_contracts_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 11.33
+    },
+    {
+      "test": "network_authority_rules",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.52
+    },
+    {
+      "test": "lobby_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 3.73
+    },
+    {
+      "test": "room_ping_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.89
+    },
+    {
+      "test": "base_rules_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 2.22
+    },
+    {
+      "test": "native_motor_parity",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 2.05
+    },
+    {
+      "test": "building_index_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.03
+    },
+    {
+      "test": "navigation_jumping_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.52
+    },
+    {
+      "test": "optimization_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 2.81
+    },
+    {
+      "test": "ai_boost_charge_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.14
+    },
+    {
+      "test": "ai_loadout_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 2.72
+    },
+    {
+      "test": "environment_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 2.62
+    },
+    {
+      "test": "visual_pool_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.97
+    },
+    {
+      "test": "release_017",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 3.09
+    },
+    {
+      "test": "render_culling_revision",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 3.7
+    },
+    {
+      "test": "battle_page_layout",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 4.17
+    },
+    {
+      "test": "server_console",
+      "pass": true,
+      "exit_code": 0,
+      "seconds": 1.88
+    },
+    {
+      "test": "network_battle_state",
+      "pass": true,
+      "exit_code": 0
+    },
+    {
+      "test": "headless_presentation_revision",
+      "pass": true,
+      "exit_code": 0
+    }
+  ],
+  "network_soak": [
+    {
+      "round": 0,
+      "latency_one_way_ms": 0,
+      "capacity": 18,
+      "ok": true,
+      "elapsed_seconds": 81.0
+    },
+    {
+      "round": 1,
+      "latency_one_way_ms": 75,
+      "capacity": 36,
+      "ok": true,
+      "elapsed_seconds": 164.5
+    },
+    {
+      "round": 2,
+      "latency_one_way_ms": 125,
+      "capacity": 18,
+      "ok": true,
+      "elapsed_seconds": 249.7
+    },
+    {
+      "round": 3,
+      "latency_one_way_ms": 0,
+      "capacity": 36,
+      "ok": true,
+      "elapsed_seconds": 331.0
+    },
+    {
+      "round": 4,
+      "latency_one_way_ms": 75,
+      "capacity": 18,
+      "ok": true,
+      "elapsed_seconds": 414.0
+    },
+    {
+      "round": 5,
+      "latency_one_way_ms": 125,
+      "capacity": 36,
+      "ok": true,
+      "elapsed_seconds": 499.0
+    },
+    {
+      "round": 6,
+      "latency_one_way_ms": 0,
+      "capacity": 18,
+      "ok": true,
+      "elapsed_seconds": 580.5
+    },
+    {
+      "round": 7,
+      "latency_one_way_ms": 75,
+      "capacity": 36,
+      "ok": true,
+      "elapsed_seconds": 664.0
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "build/ProjectWar-0.1.9/ProjectWar-0.1.9-Android.apk",
+      "bytes": 161990744,
+      "sha256": "1eb8ff542c705c126924a7e2bfe3aef92f48d2a10ee1285bc6b9eb903d51a7f0"
+    },
+    {
+      "path": "build/ProjectWar-0.1.9/ProjectWar-0.1.9-Windows-x64.zip",
+      "bytes": 144850332,
+      "sha256": "2602461241222ee7fe364265b321ae034887d89d498196cae8f6bab48b034dda"
+    },
+    {
+      "path": "build/ProjectWarServer-0.1.9-Windows-x64.zip",
+      "bytes": 144866872,
+      "sha256": "03f8287cf81fa8fa68ae2f983ecc206e856cd9466be263b5ce1e831b10ea0639"
+    }
+  ],
+  "packaged_validation": {
+    "windows_client_smoke": true,
+    "windows_server_gui": true,
+    "network_authorities_checks": 56,
+    "network_failures": 0,
+    "android_signature": true,
+    "archive_integrity": true,
+    "android_device_test": false
+  }
+}

@@ -37,7 +37,7 @@ func _ready() -> void:
  var config:=ConfigFile.new();var error:=config.load(config_path)
  name_input.text=str(config.get_value("server","name","ProjectWar Server"))
  bind_input.text=str(config.get_value("server","bind","0.0.0.0"))
- port_input.value=int(config.get_value("server","port",7777))
+ port_input.value=int(config.get_value("server","port",13450))
  for argument in OS.get_cmdline_user_args():
   if argument.begins_with("--port="):port_input.value=int(argument.trim_prefix("--port="))
   elif argument.begins_with("--bind="):bind_input.text=argument.trim_prefix("--bind=")
@@ -112,6 +112,7 @@ func refresh_stats() -> void:
    for i in range(5):item.set_text(i,values[i])
  var summary:="在线玩家 %d    房间 %d    作战房间 %d    AI %d    战斗进程 %d" % [players,rooms,active,bots,workers]
  stats.text=summary
+ if is_instance_valid(server):stats.text+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]
  if summary!=last_summary:
   if not last_summary.is_empty():append_log(summary)
   last_summary=summary

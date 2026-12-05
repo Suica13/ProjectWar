@@ -27,6 +27,8 @@ func run():
  a.create_room("联机测试房间",2)
  if not await until(func():return not a.room.is_empty()):check(false,"create room");quit(1);return
  var rid:=int(a.room.id)
+ # This test shares one default loadout across both teams. Validate readiness without faction filtering.
+ a.send({"type":"configure","settings":{"faction":false}});await until(func():return not a.room.settings.faction)
  check(await until(func():return b.rooms.size()==1),"room discovery broadcasts to second client")
  b.join_room(rid)
  check(await until(func():return not b.room.is_empty() and a.room.members.size()==2),"join synchronizes both clients")

@@ -5,7 +5,7 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 [node name="Attacker" type="Label" parent="."]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 text = "Player A"
 text_overrun_behavior = 3
 mouse_filter = 2
@@ -17,12 +17,13 @@ expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 [node name="Arrow" type="Label" parent="."]
+visible = false
 layout_mode = 2
 text = "›"
 mouse_filter = 2
 [node name="Victim" type="Label" parent="."]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 text = "Player B"
 text_overrun_behavior = 3
 mouse_filter = 2

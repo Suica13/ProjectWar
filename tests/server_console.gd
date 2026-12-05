@@ -33,7 +33,7 @@ func run():
  check(console.room_list.get_root().get_child_count()==1,"room table contains actual room")
  if DisplayServer.get_name()!="headless":
   await process_frame;await RenderingServer.frame_post_draw
-  root.get_texture().get_image().save_png("res://artifacts/verification/server-console.png")
+  root.get_texture().get_image().save_png("res://Tester/server-console.png")
  console.stop_button.pressed.emit();await process_frame
  check(await until(func():return a.state=="disconnected" and b.state=="disconnected"),"stop disconnects all players")
  check(console.stats.text.contains("在线玩家 0") and console.stats.text.contains("房间 0"),"stop clears statistics")

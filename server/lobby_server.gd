@@ -1,6 +1,6 @@
 extends Node
 const Wire=preload("res://scripts/network/lobby_wire.gd")
-const PROTOCOL:=3
+const PROTOCOL:=4
 var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
 var clients:Dictionary={}
@@ -8,10 +8,13 @@ var rooms:Dictionary={}
 const RECONNECT_GRACE_MS := 60000
 var ping_dirty:Dictionary={}
 var ping_publish_clock:=0.0
+var network_rates:=Vector2.ZERO
+var network_totals:=Vector2.ZERO
+var queued_bytes:=0
 var next_peer:=1
 var next_room:=1
 var server_name:="ProjectWar 主要服务器"
-var port:=7777
+var port:=13450
 var bind_address:="127.0.0.1"
 func listen() -> Error:
  battles.server=self
@@ -20,6 +23,13 @@ func _process(_delta:float) -> void:
  battles.tick()
  ping_publish_clock+=_delta
  if ping_publish_clock>=1.0:
+  var totals:=Vector2.ZERO
+  queued_bytes=0
+  for client in clients.values():
+   totals+=Vector2(client.wire.received_bytes,client.wire.sent_bytes)
+   queued_bytes+=client.wire.outgoing.size()
+  network_rates=(totals-network_totals).max(Vector2.ZERO)/maxf(0.001,ping_publish_clock)
+  network_totals=totals
   ping_publish_clock=0.0
   for rid in ping_dirty:
    if rooms.has(rid) and rooms[rid].state=="waiting":publish_room(rid)
@@ -117,7 +127,16 @@ func handle(id:int,p:Dictionary) -> void:
    if not rooms.has(int(c.room)) or not p.get("ready") is bool:fail(id,"无效准备状态");return
    var r:Dictionary=rooms[int(c.room)]
    for member in r.members:
-    if int(member.id)==id:member.ready=p.ready
+    if int(member.id)==id:
+     if p.ready:
+      var previous_room=Session.room;var previous_formation=Session.formation
+      Session.room=r.settings.duplicate(true);Session.room.player_team=int(member.team)
+      Session.formation=member.get("formation",[])
+      var issues=Session.formation_issues()
+      Session.room=previous_room;Session.formation=previous_formation
+      if not issues.is_empty():
+       member.ready=false;publish_room(int(c.room));fail(id," / ".join(issues));return
+     member.ready=p.ready
    publish_room(int(c.room));broadcast_list()
   "team":
    if not rooms.has(int(c.room)) or not (p.get("team") is float or p.get("team") is int) or (p.get("team")!=0 and p.get("team")!=1):fail(id,"无效队伍");return
@@ -222,6 +241,14 @@ func detach(id:int) -> void:
  var c:Dictionary=clients[id]
  if str(c.name).is_empty() or c.get("worker",false) or not c.has("token"):drop(id);return
  c.wire.close();c.detached=true;c.seen=Time.get_ticks_msec()
+ var room_id:=int(c.room)
+ if rooms.has(room_id):
+  for member in rooms[room_id].members:
+   if int(member.id)==id:member.connected=false
+  publish_room(room_id)
+ if not c.get("departure_notified",false):
+  c.departure_notified=true
+  battles.departure(id,int(c.room))
  broadcast_list()
 
 func resume_session(new_id:int,p:Dictionary) -> void:
@@ -232,11 +259,14 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   var old:Dictionary=clients[old_id]
   if old.get("token","")!=token:continue
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
-  old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
+  old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
   clients.erase(new_id)
   send(old_id,{"type":"welcome","peer_id":old_id,"name":server_name,"protocol":PROTOCOL,"token":token,"resumed":true})
   var rid=int(old.room)
   if rooms.has(rid):
+   for member in rooms[rid].members:
+    if int(member.id)==old_id:member.connected=true
+   battles.rejoined(old_id,rid)
    publish_room(rid)
    if rooms[rid].has("battle"):send(old_id,{"type":"battle_resume","battle":rooms[rid].battle})
    else:send(old_id,{"type":"battle_closed","reason":""})

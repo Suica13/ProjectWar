@@ -8,6 +8,7 @@ const Factions = preload("res://scripts/core/faction_rules.gd")
 signal navigate(page: String)
 var bindings := {}
 var pages := [0, 0]
+var invalid_formation := false
 @onready var settings: VBoxContainer = $Body/SettingsPanel/SettingsScroll/Settings
 func _ready():
  if online_mode:
@@ -53,6 +54,7 @@ func _ready():
     if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
    column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
  $Actions/Start.pressed.connect(func():
+  if not Session.formation_issues().is_empty():refresh();return
   if online_mode:
    if Session.room.get("is_host", true): LobbyClient.start_battle()
    else: LobbyClient.set_ready(not Session.room.ready)
@@ -78,7 +80,10 @@ func add_ai(team: int):
 func remove_ai(team: int, index: int):
  if online_mode:
   var members: Array=LobbyClient.room.members.filter(func(m):return int(m.team)==team)
-  if index<members.size():LobbyClient.send({"type":"ai","action":"remove","id":members[index].id})
+  if index<members.size():
+   var member:Dictionary=members[index]
+   if member.get("bot",false):LobbyClient.send({"type":"ai","action":"remove","id":member.id})
+   else:LobbyClient.kick_member(int(member.id))
   return
  if team == int(Session.room.get("player_team", 0)) and index == 0 or index >= Session.room_count(team): return
  Session.set_room_count(team, Session.room_count(team) - 1); refresh()
@@ -104,8 +109,9 @@ func refresh():
  $Actions/Start.disabled = not Session.can_start() if Session.room.get("is_host", true) else not Session.formation_issues().is_empty()
  $Actions/Formation.text = "确认编组"
  var issues: Array = Session.formation_issues()
- $Validation.text = " · ".join(issues) if not issues.is_empty() else ""
- $Validation.visible = not issues.is_empty()
+ invalid_formation = not issues.is_empty()
+ $Actions/Validation.text = " · ".join(issues) if not issues.is_empty() else ""
+ $Actions/Validation.visible = not issues.is_empty()
  settings.get_node("StrengthRow/Strength").text = str(Session.initial_strength())
  settings.get_node("FactionSummary").text = "◇ A队：%s   ▣ B队：%s\n%s" % [Factions.title(Factions.team_key(Session.room, 0)), Factions.title(Factions.team_key(Session.room, 1)), "仅可使用所属阵营单位" if Session.room.get("faction", false) else "阵营限制关闭"]
  for team in range(2):
@@ -151,7 +157,7 @@ func project_online_room():
 func online_refresh():
  if not LobbyClient.battle.is_empty():return
  if LobbyClient.state == "reconnecting":
-  $Validation.text="连接中断，正在自动重连…";$Validation.show();return
+  $Actions/Validation.text="连接中断，正在自动重连…";$Actions/Validation.show();return
  if LobbyClient.room.is_empty() or LobbyClient.state != "connected":
   Session.room = {}
   navigate.emit("room_browser" if LobbyClient.state == "connected" else "server_browser")
@@ -162,12 +168,15 @@ func refresh_online_controls():
  if room.is_empty(): return
  var host: bool = int(room.host) == LobbyClient.peer_id
  $Header/Title.text = "多人房间 / " + str(room.name)
- $Actions/Start.disabled = room.state!="waiting"
+ $Actions/Start.disabled = room.state!="waiting" or not Session.formation_issues().is_empty()
  $Actions/Start.tooltip_text = ""
  $Actions/RemoveAI.disabled = not host or room.state!="waiting"
  $Actions/Summary.text += " · " + ("房主权威" if room.get("authority_mode","host")=="host" else "服务端权威")
- $Validation.text = LobbyClient.last_error
- $Validation.visible = not LobbyClient.last_error.is_empty()
+ var issues: Array = Session.formation_issues()
+ invalid_formation = not issues.is_empty()
+ $Actions/Validation.text = " / ".join(issues) if not issues.is_empty() else LobbyClient.last_error
+ $Actions/Validation.tooltip_text = $Actions/Validation.text
+ $Actions/Validation.visible = not $Actions/Validation.text.is_empty()
  settings.get_node("MapName").text = Session.city.name
  for path in bindings:
   var binding: Dictionary = bindings[path]
@@ -192,12 +201,16 @@ func refresh_online_controls():
    row.get_node("Info/StatusRow/Ping").text = ""
    if index >= members.size(): continue
    var member: Dictionary = members[index]
-   row.get_node("Remove").visible = host and member.get("bot",false) and room.state=="waiting"
+   row.get_node("Remove").visible = host and int(member.id)!=LobbyClient.peer_id and room.state=="waiting"
    var owner: bool = int(member.id)==int(room.host)
    row.get_node("Info/Name").text = str(member.name) + (" · 房主" if owner else "")
-   row.get_node("Info/StatusRow/Status").text = "★ 房主" if owner else ("✓ 已准备" if member.ready else "未准备")
+   row.get_node("Info/StatusRow/Status").text = "\u2605 \u623f\u4e3b" if owner else ("\u8fde\u63a5\u4e2d\u65ad" if member.get("connected",true)==false else ("\u2713 \u5df2\u51c6\u5907" if member.ready else "\u672a\u51c6\u5907"))
 
    var latency:int=int(member.get("ping",-1))
    var ping_label:Label=row.get_node("Info/StatusRow/Ping")
-   ping_label.text = "AI" if member.get("bot",false) else ("%d ms" % latency if latency>=0 else "-- ms")
+   ping_label.text = "AI" if member.get("bot",false) else ("OFFLINE" if member.get("connected",true)==false else ("%d ms" % latency if latency>=0 else "-- ms"))
    ping_label.modulate=Color("9aeecc") if latency<100 else (Color("ffd477") if latency<200 else Color("ff858d"))
+
+func _process(_delta: float) -> void:
+ var invalid: bool = invalid_formation
+ $Actions/Formation.self_modulate = Color(1, 0.8, 0.3, 0.65 + 0.35 * sin(Time.get_ticks_msec() * 0.006)) if invalid else Color.WHITE

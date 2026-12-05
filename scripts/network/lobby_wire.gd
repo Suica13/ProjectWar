@@ -6,6 +6,8 @@ var socket := StreamPeerTCP.new()
 var incoming := PackedByteArray()
 var outgoing := PackedByteArray()
 var failed := false
+var sent_bytes:=0
+var received_bytes:=0
 func send(message: Dictionary) -> void:
  var bytes := (JSON.stringify(message)+"\n").to_utf8_buffer()
  if bytes.size()>MAX_FRAME or outgoing.size()+bytes.size()>MAX_QUEUE: failed=true;return
@@ -17,11 +19,13 @@ func poll() -> Array:
  if not outgoing.is_empty():
   var sent=socket.put_partial_data(outgoing)
   if sent[0]!=OK:failed=true;return packets
+  sent_bytes+=int(sent[1])
   outgoing=outgoing.slice(int(sent[1]))
  var available:=socket.get_available_bytes()
  if available>0:
   var result=socket.get_partial_data(mini(available,65536))
   if result[0]!=OK:failed=true;return packets
+  received_bytes+=result[1].size()
   incoming.append_array(result[1])
  for i in range(32):
   var end:=incoming.find(10)

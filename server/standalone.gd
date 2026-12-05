@@ -12,7 +12,7 @@ func _ready():
  if error!=OK and error!=ERR_FILE_NOT_FOUND:
   push_error("Cannot read server.cfg: "+error_string(error));get_tree().quit(1);return
  server.bind_address=str(config.get_value("server","bind","0.0.0.0"))
- server.port=int(config.get_value("server","port",7777))
+ server.port=int(config.get_value("server","port",13450))
  server.server_name=str(config.get_value("server","name","ProjectWar Server"))
  for value in OS.get_cmdline_user_args():
   if value.begins_with("--port="):server.port=int(value.trim_prefix("--port="))

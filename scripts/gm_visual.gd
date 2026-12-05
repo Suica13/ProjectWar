@@ -8,6 +8,7 @@ static var animation_ids: Dictionary = {}
 var local_animation_ids: Dictionary = {}
 var layers: Array = []
 var sprites: Dictionary = {}
+var sprite_pool:Array[Sprite2D]=[]
 var layer_specs: Dictionary = {}
 var compiled: Dictionary = {}
 var render_layers: Array = []
@@ -46,9 +47,10 @@ func build_model() -> void:
 	idle_hold_until = 0; idle_hold_pose = {}
 	pose_valid = false
 	local_animation_ids.clear()
-	for child in get_children():
-		remove_child(child)
-		child.queue_free()
+	# Reuse a bounded set of layer sprites when a unit redeploys or changes form.
+	for index in range(sprite_pool.size()):
+		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
+	var used_sprites:=0
 	layers.clear()
 	sprites.clear(); layer_specs.clear(); compiled.clear(); render_layers.clear(); active_layers.clear(); last_visibility.clear(); last_layer_pose.clear(); last_texture_paths.clear(); last_submit_tick = -1
 	scale = Vector2.ONE * 2.6
@@ -58,17 +60,21 @@ func build_model() -> void:
 		if layer.get("hidden", false): continue
 		# Flame is rendered procedurally by propulsion_effects, including system colors.
 		if str(layer.name).contains("Boost"): continue
-		var sprite := Sprite2D.new()
 		var file: String = model.unit.materials.textures.get(layer.texture, "")
 		if file.is_empty(): continue
-		sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(file)
+		var sprite:Sprite2D
+		if used_sprites<sprite_pool.size():sprite=sprite_pool[used_sprites]
+		else:
+			sprite=Sprite2D.new();add_child(sprite);sprite_pool.append(sprite)
+		used_sprites+=1
+		sprite.frame=0;sprite.position=Vector2.ZERO;sprite.rotation=0;sprite.scale=Vector2.ONE;sprite.show()
+		sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(file) if LobbyClient.worker_ticket.is_empty() else null
 		last_texture_paths[layer.name] = file
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.name = str(layer.name).validate_node_name()
 		sprite.hframes = int(layer.get("frames", 1))
 		sprite.z_index = int(float(layer.order) * 10)
-		sprite.modulate.a = float(layer.get("alpha", 1.0))
-		add_child(sprite)
+		sprite.modulate = Color(1,1,1,float(layer.get("alpha", 1.0)))
 		sprites[layer.name] = sprite
 		layers.append(layer); layer_specs[layer.name] = layer
 		var base: Dictionary = model.unit.skeleton.get(layer.bone,{})
@@ -128,6 +134,11 @@ func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
 
 # Advance authoritative animation time without submitting render transforms.
 func advance_animation(delta: float) -> void:
+	if actor != null and not actor.clash.is_empty(): return
+	if actor != null and actor.stun_remaining <= 0 and state_clip in ["Common_Daze", "Common_Stagger", "Common_Stun"]:
+		state_clip = ""; idle_hold_pose = {}; idle_hold_until = 0; pose_valid = false
+	if actor != null and actor.arsenal != null and not actor.arsenal.counter_stance and state_clip == "Common_Guard_A_L":
+		state_clip = ""; pose_valid = false
 	clock += delta
 	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
 		attack_time += delta * attack_rate
@@ -135,6 +146,9 @@ func advance_animation(delta: float) -> void:
 
 func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	advance_animation(delta)
+	if actor != null and not actor.clash.is_empty() and not current_pose.is_empty():
+		if apply_sprites: apply_pose()
+		return
 	if actor != null and actor.arsenal != null:
 		var reload_time: float = actor.arsenal.reloads[actor.slot] if actor.slot < actor.arsenal.reloads.size() else 0.0
 		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, actor.order_scoped, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
@@ -240,7 +254,7 @@ func apply_pose() -> void:
 		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, layer.texture) if not attack_clip.is_empty() or actor != null and actor.order_scoped else str(layer.texture)
 		var texture_path: String = model.unit.materials.textures.get(texture_key, "")
 		if not texture_path.is_empty() and last_texture_paths.get(layer.name, "") != texture_path:
-			sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(texture_path)
+			sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(texture_path) if LobbyClient.worker_ticket.is_empty() else null
 			last_texture_paths[layer.name] = texture_path
 		apply_layer_transform(layer, sprite)
 

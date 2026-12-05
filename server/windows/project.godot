@@ -1,10 +1,11 @@
 config_version=5
 [application]
 config/name="ProjectWar Server"
-config/version="0.1.8"
+config/version="0.1.9"
 run/main_scene="res://server/standalone.tscn"
 run/flush_stdout_on_print=true
 run/max_fps=60
+run/server_only=true
 [rendering]
 renderer/rendering_method="gl_compatibility"
 [debug]

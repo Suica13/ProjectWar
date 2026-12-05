@@ -16,8 +16,10 @@ var jet_batch: MultiMesh
 var jet_drawer: MultiMeshInstance2D
 var jet_material: ShaderMaterial
 var cached_mounts: Dictionary = {}
+var jet_tick := -1
 
 func _ready():
+ if world.headless_worker:visible=false;set_process(false);return
  z_index = 9
  process_priority = 10
  jet_batch = MultiMesh.new(); jet_batch.transform_format = MultiMesh.TRANSFORM_2D; jet_batch.use_custom_data = true
@@ -49,6 +51,7 @@ static func landing_intensity(height: float) -> float:
 static func landing_count(height: float) -> int:
  return 8 + 4 * roundi(4.0 * landing_intensity(height))
 func burst(actor,event,height: float = 4.0):
+ if world.headless_worker:return
  if actor.over_water or actor.in_space: return
  if not actor.presentation_active or not Session.settings.particles or actor.motor.tank: return
  if bursts.size() >= 64: bursts.pop_front()
@@ -66,6 +69,7 @@ func burst(actor,event,height: float = 4.0):
   batch.set_instance_color(base+i,Color.WHITE if i < count else Color(0,0,0,0))
  batch.visible_instance_count = INSTANCE_LIMIT
 func step(delta):
+ if world.headless_worker:return
  effect_clock += delta
  if not Session.settings.particles:
   if particles_enabled:
@@ -118,8 +122,11 @@ func submit_trail(p: Dictionary) -> void:
 func _process(_delta: float) -> void:
  particle_material.set_shader_parameter("simulation_time",effect_clock)
  if not Session.settings.particles: batch.visible_instance_count = 0
- if not trails.is_empty() or not bursts.is_empty(): batch.visible_instance_count = INSTANCE_LIMIT
- queue_redraw()
+ batch.visible_instance_count = INSTANCE_LIMIT if not trails.is_empty() or not bursts.is_empty() else 0
+ # The retained draw command already references the MultiMesh; transforms and
+ # shader time update on the render server without rebuilding CanvasItem commands.
+ if world.is_authority and not world.suspended and jet_tick==Engine.get_physics_frames():return
+ jet_tick=Engine.get_physics_frames()
  var count := 0
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
  for actor in world.actors:

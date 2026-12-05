@@ -11,6 +11,20 @@ const Abilities = preload("res://scripts/components/unit_abilities.gd")
 const Entry = preload("res://scripts/components/unit_entry.gd")
 var role_badge: Control
 var entry_remaining := 0.0
+var awaiting_deployment := false
+var initial_position := Vector2.ZERO
+func set_deployment_pending(pending: bool) -> void:
+	awaiting_deployment = pending
+	presentation_active = not pending
+	visible = not pending
+	set_deferred("collision_layer", 0 if pending or exploded else 2)
+	set_deferred("collision_mask", 0 if pending or exploded else (1 if in_space else 3))
+	if pending:
+		initial_position = position
+		position = Vector2(-10000, -10000)
+	else:
+		reset_physics_interpolation()
+
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
 var terrain_cell := Vector2i(-2147483648, -2147483648)
 var terrain_kind := "ground"
@@ -85,7 +99,14 @@ var path := PackedVector2Array()
 var path_refresh := 0.0
 var flash := 0.0
 var invulnerable := 0.0
-var presentation_active := true
+var presentation_active := true:
+	set(value):
+		if presentation_active == value: return
+		presentation_active = value
+		# The battle world still ticks simulation. Only per-render-frame presentation sleeps.
+		set_process(value)
+		if is_instance_valid(visual): visual.set_process(value)
+		if value: queue_redraw()
 var actor_id := 0
 var spawn_index := 0
 var render_accumulator := 0.0
@@ -143,6 +164,11 @@ func restore() -> void:
 	defeat_weapon.clear()
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
+	order_move = Vector2.ZERO; order_aim = Vector2.from_angle(facing); order_target = position
+	order_fire = false; order_secondary = false; order_boost = false; order_guard = false
+	order_system = false; order_boost_system = false; order_flight = false; order_transform = false; order_scoped = false
+	boosting = false; guarding = false
+	path = PackedVector2Array(); path_refresh = 0
 	supplying = false
 	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
@@ -160,6 +186,9 @@ func restore() -> void:
 	motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0; motor.foot_clock = 0
 	health.protection = 0; health.knocked_down = false; health.dp_delay = 0; health.burn_tick = 0
 	visual.dead = false; visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
+	visual.attack_time = 0; visual.attack_rate = 1; visual.idle_hold_pose = {}; visual.idle_hold_until = 0
+	visual.boosting = false; visual.moving = false; visual.guarding = false; visual.pose_valid = false
+	motor.boost_initial_speed = 0
 	queue_redraw()
 	set_deferred("collision_layer", 2)
 	set_deferred("collision_mask", 1 if in_space else 3)
@@ -172,6 +201,7 @@ func try_fire() -> bool:
 	return arsenal.trigger(slot)
 
 func tick(delta: float) -> void:
+	if awaiting_deployment: return
 	sim_time += delta
 	if role_badge != null: role_badge.visible = hp > 0 and not silhouette
 	flash = maxf(0, flash - delta)

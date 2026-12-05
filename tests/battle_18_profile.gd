@@ -2,16 +2,22 @@ extends SceneTree
 func _initialize(): call_deferred("run")
 func run():
  root.size=Vector2i(1280,720)
+ if "--1080p" in OS.get_cmdline_user_args():root.size=Vector2i(1920,1080)
+ if "--native-1080" in OS.get_cmdline_user_args():root.size=Vector2i(1920,1080);root.content_scale_factor=1.0
  DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
  Engine.max_fps=0
  seed(1818)
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=18;session.room.enemies=18;session.settings.particles=true;session.settings.shadows=true;session.settings.limitWorldPixels=false
  var screen=load("res://scenes/battle/battle_screen.tscn").instantiate();screen.set_script(load("res://tests/profile_battle_screen.gd"));root.add_child(screen)
+ screen.world.projectile_system.rng.seed=1818
  screen.selection_remaining=0;screen._deploy()
  for i in range(180):await physics_frame
+ while screen.intro_remaining>0:await process_frame
  var w=screen.world
+ w.player.invulnerable=10000 # Fixed observer: avoid death UI/camera changes during comparison.
  RenderingServer.viewport_set_measure_render_time(w.get_viewport().get_viewport_rid(),true)
  if "no-fx" in OS.get_cmdline_user_args():session.settings.particles=false
+ if "--no-shadows" in OS.get_cmdline_user_args():session.settings.shadows=false
  var report=[]
  for phase in ["spawn","contact"]:
   if phase=="contact":
@@ -40,11 +46,13 @@ func run():
    previous=now;projectiles=maxi(projectiles,w.projectiles.size());visible=maxi(visible,w.actors.filter(func(a):return a.presentation_active).size())
   var count=maxi(1,Engine.get_physics_frames()-ticks)
   for key in profiles:profiles[key]=(w.profile_totals[key]-profiles[key])/float(count)/1000.0
-  var entry={"phase":phase,"simulated_seconds":w.elapsed-elapsed_start,"suspended":w.suspended,"ended":w.ended,"actors":w.actors.size(),"visible_peak":visible,"projectiles_peak":projectiles,"frame":stats(times),"physics":stats(physics),"ui_ms":stats(ui),"gpu_ms":stats(gpu),"render_cpu_ms":stats(render_cpu),"process_ms":stats(process_times),"player_hp":w.player.hp,"deploying":screen.deploying,"draw_calls":stats(calls),"physics_sections_ms":profiles}
+  var entry={"phase":phase,"fixed_observer":true,"window":root.size,"world_viewport":w.get_viewport_rect().size,"snapshot_ms":stats(screen.snapshot_times) if not screen.snapshot_times.is_empty() else {},"particle_seed":1818,"simulated_seconds":w.elapsed-elapsed_start,"suspended":w.suspended,"ended":w.ended,"actors":w.actors.size(),"visible_peak":visible,"projectiles_peak":projectiles,"frame":stats(times),"physics":stats(physics),"ui_ms":stats(ui),"gpu_ms":stats(gpu),"render_cpu_ms":stats(render_cpu),"process_ms":stats(process_times),"player_hp":w.player.hp,"deploying":screen.deploying,"draw_calls":stats(calls),"physics_sections_ms":profiles}
   report.append(entry);print(JSON.stringify(entry))
-  root.get_texture().get_image().save_png("res://artifacts/verification/battle-18-"+phase+".png")
- var suffix=OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "latest"
- FileAccess.open("res://artifacts/verification/battle-18-"+suffix+".json",FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
+  root.get_texture().get_image().save_png("res://Tester/battle-18-"+phase+".png")
+ var suffix="latest"
+ for arg in OS.get_cmdline_user_args():
+  if arg.begins_with("--label="):suffix=arg.trim_prefix("--label=")
+ FileAccess.open("res://Tester/battle-18-"+suffix+".json",FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
  quit()
 func stats(values):
  values.sort();var total=0.0

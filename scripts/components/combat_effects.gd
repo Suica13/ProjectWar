@@ -6,6 +6,7 @@ var world: WarBattleWorld
 var textures: Dictionary = {}
 var ignitions: Dictionary = {}
 func ignite(actor) -> void:
+	if world.headless_worker:return
 	if actor.motor.tank or actor.motor.vehicle_type in ["aircraft", "ship"] or actor.hp <= 0: return
 	ignitions[actor.actor_id] = {"actor":actor,"birth":world.elapsed}
 	queue_redraw()

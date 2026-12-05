@@ -90,6 +90,7 @@ class WarMotorKernel : public RefCounted {
 
  CharacterBody2D *cached_actor=nullptr;
  Object *cached_arsenal=nullptr, *cached_abilities=nullptr, *cached_visual=nullptr;
+ double cached_startup_accel=0,cached_startup_hold=0,cached_startup_decel=0,cached_startup_ratio=1;
  double cached_capacity=100, cached_start=20, cached_use=10, cached_recover=25, cached_overheat=35, cached_inertia=-1, cached_foot_cycle=.95;
  bool cached_tank=false, cached_hover=false, cached_injection=false;
  String cached_vehicle_type;
@@ -104,6 +105,7 @@ public:
   cached_actor=Object::cast_to<CharacterBody2D>((Object*)m->get(key_actor));
   if(!cached_actor)return;
   cached_arsenal=(Object*)cached_actor->get(key_arsenal);cached_abilities=(Object*)cached_actor->get(key_abilities);cached_visual=(Object*)cached_actor->get(key_visual);
+  cached_startup_accel=f(m,"startup_accel");cached_startup_hold=f(m,"startup_hold");cached_startup_decel=f(m,"startup_decel");cached_startup_ratio=f(m,"startup_ratio");
   cached_capacity=f(m,key_boost_capacity);cached_start=f(m,key_boost_start_use);cached_use=f(m,key_boost_use);cached_recover=f(m,key_boost_recover);cached_overheat=f(m,key_boost_overheat_recover);
   cached_tank=b(m,key_tank);cached_hover=b(m,key_hover);cached_injection=b(m,key_forced_injection);cached_inertia=f(m,key_vehicle_inertia);
   cached_vehicle_type=m->get(key_vehicle_type);cached_vehicle=m->get(key_vehicle);cached_adapt=m->get(key_adaptability);
@@ -122,9 +124,13 @@ public:
   const String vehicle_type=cached_vehicle_type;
   const bool unlimited=(type=="overboost"||type=="fullboost")&&!active.has("selfDestruct");
   const double consumption=df(active,"boostConsumptionMultiplier",1);
-  const bool action_locked=bool(ars->call(key_action_locked));
-  const bool channeling=bool(ars->call(key_channeling));
-  const bool melee=bool(ars->call(key_melee_active));
+  // Mirror the small script predicates without repeated GDScript call bridges.
+  const Array jobs=ars->get("jobs");
+  bool channeling=f(ars,"channel_remaining")>0;
+  if(!channeling)for(int i=0;i<jobs.size();++i){Dictionary job=jobs[i];Dictionary payload=job.get("payload",Dictionary());if(bool(payload.get("locksActions",false))){channeling=true;break;}}
+  const Dictionary clash=a->get("clash");
+  const bool action_locked=channeling||!special.is_empty()||!clash.is_empty();
+  const bool melee=f(ars,"combo")>=0;
   bool boosting=previous, is_exhausted=exhausted;
   double heat=f(a,key_boost_heat), boost_age=f(m,key_boost_age), cooldown=std::max(0., f(m,key_boost_cooldown)-delta);
   if(order_boost&&!b(m,key_boost_held)&&(!exhausted||unlimited)&&cooldown==0&&capacity>0&&!tank&&stun<=0&&!action_locked) {
@@ -145,7 +151,7 @@ public:
   if(capacity>0&&heat>=capacity&&!unlimited){is_exhausted=true;boosting=false;cooldown=.1;}
   if(heat==0||unlimited)is_exhausted=false;
   if(tank){heat=0;boosting=false;is_exhausted=false;}
-  bool guarding=b(a,key_order_guard)&&stun<=0&&!bool(ars->call(key_attacking));
+  bool guarding=b(a,key_order_guard)&&stun<=0&&!melee&&jobs.is_empty()&&f(ars,"charge_slot")<0&&f(ars,"secondary_charge_slot")<0;
   const PackedFloat32Array turns=cached_turns, speeds=cached_speeds;
   const double turn=turns[boosting?1:0]*(space?1.25:1.0);
   Vector2 direction=Vector2(a->get(key_order_move)).limit_length();
@@ -169,7 +175,13 @@ public:
   double speed=speeds[(boosting?6:0)+(f(a,key_shield_hp)>0?3:0)+bearing];
   if(b(a,"order_scoped"))speed*=.75;
   if(guarding&&!boosting)speed*=.65;
-  if(boosting)speed=double(m->call("startup_speed",speed,boost_age));
+  const bool startup_active=cached_startup_accel>0&&cached_startup_ratio>0&&boost_age<cached_startup_accel+cached_startup_hold+cached_startup_decel;
+  if(boosting&&startup_active){
+   const double peak=speed*cached_startup_ratio;
+   if(boost_age<cached_startup_accel){const double initial=f(m,"boost_initial_speed");speed=initial+(peak-initial)*(boost_age/cached_startup_accel);}
+   else if(boost_age<cached_startup_accel+cached_startup_hold)speed=peak;
+   else speed=peak+(speed-peak)*((boost_age-cached_startup_accel-cached_startup_hold)/std::max(.001,cached_startup_decel));
+  }
   String terrain=space?String("space"):(b(a,key_submerged)?String("water"):(flying?String("air"):String(a->get(key_terrain_kind))));
   Dictionary adapt=cached_adapt;
   speed*=std::max(0.,double(adapt.get(terrain,100)))*.01*df(active,"speedMultiplier",1)*(space?1.25:1.);
@@ -178,7 +190,8 @@ public:
   Vector2 target_velocity=direction*speed;
   if(!vehicle.is_empty())target_velocity=Vector2::from_angle(facing)*direction.length()*speed;
   a->set(key_facing,facing);
-  if(melee)target_velocity=(target_velocity+Vector2(ars->call(key_lunge_velocity)))*double(ars->call("boost_lunge_multiplier"));
+  const double lunge_multiplier=melee?double(ars->call("boost_lunge_multiplier")):1.;
+  if(melee)target_velocity=(target_velocity+Vector2(ars->call(key_lunge_velocity)))*lunge_multiplier;
   if(stun>0){target_velocity=Vector2();direction=Vector2();}
   const bool driving=direction.length_squared()>.001||boosting;
   double tau=cached_inertia;
@@ -186,7 +199,7 @@ public:
   if(vehicle_type=="aircraft")tau*=1.5;
   else if(flying&&vehicle_type!="ship")tau*=1.25;
   if(space)tau*=2*(vehicle_type=="aircraft"?1.25:(vehicle_type=="ship"?1.1:1.));
-  const bool forced_acceleration=stun<=0&&((boosting&&bool(m->call("startup_active",boost_age)))||double(ars->call("boost_lunge_multiplier"))>1.);
+  const bool forced_acceleration=stun<=0&&((boosting&&startup_active)||lunge_multiplier>1.);
   Vector2 velocity=forced_acceleration?target_velocity:a->get_velocity().lerp(target_velocity,1-std::exp(-delta/std::max(.025,tau)));
   if(channeling)velocity=velocity.move_toward(Vector2(),525*delta);
   if(!driving&&velocity.length()<.5)velocity=Vector2();

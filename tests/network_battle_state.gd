@@ -36,6 +36,11 @@ func run():
  shot_weapon.projectile.scale=3.7
  host.projectile_system.fire(shooter,shooter.position,Vector2.RIGHT,shot_weapon)
  shooter.configure(session.default_config("MS_06F"))
+ var schema=load("res://scripts/network/snapshot_schema.gd")
+ for actor in host.actors:
+  check(schema.actor_values(actor)==host.network.values(actor,host.network.ACTOR_FIELDS),"actor column layout matches schema")
+  check(schema.arsenal_values(actor.arsenal)==host.network.values(actor.arsenal,host.network.ARSENAL_FIELDS),"weapon column layout matches schema")
+  check(schema.visual_values(actor.visual)==host.network.values(actor.visual,host.network.VISUAL_FIELDS) and schema.ability_values(actor.abilities)==host.network.values(actor.abilities,host.network.ABILITY_FIELDS),"animation and skill columns match schema")
  var snapshot=host.network.make_snapshot()
  var codec=load("res://scripts/network/battle_codec.gd")
  guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
@@ -84,6 +89,10 @@ func run():
  await physics_frame
  guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
  check(guest.ended and session.last_result.winner==1,"authoritative result reaches replica")
+ guest.network.interest_ids.clear();guest.network.targets.clear()
+ var hidden_clock:float=guest.actors[0].visual.clock
+ guest.network.present(0.05)
+ check(guest.actors[0].visual.clock==hidden_clock,"far replicas skip visual pose clock work until re-entry snapshot")
  host.queue_free();guest.queue_free();client.battle={};await process_frame
  print("NETWORK STATE ",checks," checks, ",failures," failures")
  quit(1 if failures else 0)

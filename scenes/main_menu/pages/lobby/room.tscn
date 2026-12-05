@@ -1082,11 +1082,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "AI 普通 · 友军伤害关闭"
 
-[node name="Validation" type="Label" parent="." unique_id=1694461407]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-autowrap_mode = 3
-
 [node name="Actions" type="HBoxContainer" parent="." unique_id=713949756]
 layout_mode = 2
 
@@ -1100,6 +1095,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "阵营战 / [M] 新都市"
+
+[node name="Validation" type="Label" parent="Actions" unique_id=1694461407]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 0)
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 0
 
 [node name="RemoveAI" type="Button" parent="Actions" unique_id=1425277718]
 custom_minimum_size = Vector2(110, 44)

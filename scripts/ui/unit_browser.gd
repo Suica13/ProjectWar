@@ -95,9 +95,8 @@ func _style_row(row, role:String, terrain:Dictionary) -> void:
 	cost.reparent(heading);cost.add_theme_font_size_override("font_size",10);cost.add_theme_color_override("font_color",Color("ffe09a"));cost.add_theme_stylebox_override("normal",widgets.style("10232c","8ca0a0"))
 	var equipment=info.get_node("Equipment");equipment.font_size=11
 	var footer:=HBoxContainer.new();info.add_child(footer)
-	var badges=preload("res://scripts/ui/tag_strip.gd").new();badges.terrain=true;badges.custom_minimum_size=Vector2(54,18)
-	badges.labels=[]
-	if float(terrain.get("ground",0))>=90:badges.labels.append("地面")
-	if float(terrain.get("space",0))>=90:badges.labels.append("宇宙")
+	var badges=preload("res://scripts/ui/tag_strip.gd").new();badges.terrain=true;badges.custom_minimum_size=Vector2(78,18)
+	badges.labels=["\u5730\u9762", "\u5b87\u5b99"]
+	badges.terrain_values=[float(terrain.get("ground",terrain.get("air",0))),float(terrain.get("space",0))]
 	footer.add_child(badges);equipment.reparent(footer);equipment.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	row.get_node("Row/Icon").custom_minimum_size=Vector2(58,58)

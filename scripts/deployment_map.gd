@@ -88,7 +88,9 @@ func _paint_markers(canvas: CanvasItem) -> void:
 	for point in map.bases + points:
 		var position_2d := rect.position + Vector2(point.x, point.y) * factor
 		var owner := int(point.get("owner", -1))
+		var destroyed_base: bool = not Engine.is_editor_hint() and get_node("/root/MapCache").destroyed.has("hq-" + str(point.id))
 		var color := Color("67d6ee") if owner == 0 else (Color("f77878") if owner == 1 else Color("e8d19b"))
+		if destroyed_base: color = Color("59636a")
 		if true:
 			var is_base: bool = point in map.bases
 			var radius := 12.0
@@ -148,6 +150,7 @@ func _gui_input(event: InputEvent) -> void:
 			var rect := map_rect()
 			for index in range(spawn_choices.size()):
 				var base: Dictionary = spawn_choices[index]
+				if is_instance_valid(world) and base in map.bases and not world.city.base_alive(base): continue
 				var point := rect.position + Vector2(base.x, base.y) * rect.size / Vector2(map.width, map.height)
 				if point.distance_to(event.position) < 28:
 					selected_base = index; base_selected.emit(index); queue_redraw(); accept_event(); return

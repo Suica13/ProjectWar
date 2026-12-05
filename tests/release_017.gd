@@ -71,14 +71,14 @@ func run():
  a.abilities.step(0.016)
  check(a.abilities.evasion==0,"AI boost input cannot be misread as player double-tap dodge")
  a.is_player=true
- session.city.environment="space"; a.UnitEnvironment.step(a,0.016)
+ session.city.environment="space"; a.restore(); a.UnitEnvironment.step(a,0.016)
  check(a.collision_mask==1,"space collision includes facilities and excludes units")
  var grenade={"id":"test_grenade","type":"ranged","parameters":{"kind":"grenade"},"tuning":{"range":500,"speed":200,"lifetime":3},"projectile":{"groundTarget":true}}
  w.projectile_system.active.clear(); a.order_target=a.position+Vector2(200,0)
  w.projectile_system.fire(a,a.position,Vector2.RIGHT,grenade)
  var p: Dictionary=w.projectile_system.active.back(); var start:Vector2=p.position
  w.projectile_system.step(0.1)
- check(is_equal_approx(p.position.x-start.x,5),"space grenade drifts slowly forward")
+ check(is_equal_approx(p.position.x-start.x,10),"space grenade drifts forward at doubled space speed")
  var offset:Vector2=w.projectile_system.visual_position(p)-p.position
  p.age=2
  check(w.projectile_system.visual_position(p)-p.position==offset,"space grenade has no arc or bounce")

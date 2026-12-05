@@ -1,4 +1,5 @@
 extends Node
+var disabled:=false
 var map: Dictionary
 var atlas: SubViewport
 var world
@@ -18,6 +19,8 @@ func source_texture(path: String) -> Texture2D:
 
 func _ready():
  map = JSON.parse_string(FileAccess.get_file_as_string("res://data/new_city.json"))
+ disabled=bool(ProjectSettings.get_setting("application/run/server_only",false)) or Array(OS.get_cmdline_user_args()).any(func(arg):return arg.begins_with("--battle-worker="))
+ if disabled: set_process(false);return
  atlas = SubViewport.new(); atlas.size = Vector2i(1920, 1200); atlas.disable_3d = true; atlas.use_hdr_2d = false
  atlas.transparent_bg = false; atlas.render_target_update_mode = SubViewport.UPDATE_ONCE
  add_child(atlas)
@@ -41,7 +44,7 @@ func _ready():
   painter.draw_set_transform(Vector2.ZERO)
   var hq = source_texture("res://assets/maps/pvp/hq.png")
   for base in map.bases:
-   painter.draw_texture_rect(hq,Rect2((Vector2(base.x,base.y)-Vector2.ONE*270)*factor,Vector2.ONE*540*factor),false)
+   painter.draw_texture_rect(hq,Rect2((Vector2(base.x,base.y)-Vector2.ONE*270)*factor,Vector2.ONE*540*factor),false,Color(0.25,0.25,0.25) if destroyed.has("hq-"+str(base.id)) else Color.WHITE)
   if not retired_textures.is_empty() and not RenderingServer.frame_post_draw.is_connected(_release_retired):
    RenderingServer.frame_post_draw.connect(_release_retired,CONNECT_ONE_SHOT)
  )
@@ -52,17 +55,19 @@ func _process(delta):
  if age < 1.0: return
  age = fmod(age, 1.0); refresh()
 func refresh():
+ if disabled:return
  snapshot.clear()
  if is_instance_valid(world):
   points = world.control_points.duplicate(true)
   refresh_terrain()
   for actor in world.actors:
-   if actor.hp > 0: snapshot.append({"position":actor.position, "team":actor.team,"player":actor.is_player,"facing":actor.facing})
+   if actor.hp > 0 and not actor.awaiting_deployment: snapshot.append({"position":actor.position, "team":actor.team,"player":actor.is_player,"facing":actor.facing})
  else: points = map.points.duplicate(true)
  revision += 1
 func texture() -> Texture2D: return atlas.get_texture()
 
 func set_map(value: Dictionary) -> void:
+ if disabled:map=value;return
  # Keep the old RIDs alive until replacement commands have rendered once.
  retired_textures.merge(source_textures,true); source_textures = {}
  map = value
@@ -72,6 +77,7 @@ func set_map(value: Dictionary) -> void:
  revision += 1
 
 func refresh_terrain() -> void:
+ if disabled:return
  if not is_instance_valid(world): return
  var next := {}
  for id in world.city.buildings:

@@ -9,9 +9,15 @@ static func water_at(map: Dictionary, point: Vector2) -> bool:
   if Rect2(region.x,region.y,region.width,region.height).has_point(point): return true
  return false
 static func step(actor: WarCombatActor, delta: float) -> void:
- actor.in_space = Session.city.get("environment", "") == "space"
  update_terrain(actor)
  actor.over_water = actor.terrain_water
+ # Most grounded units are already at equilibrium. Terrain is still sampled after
+ # movement, so shores, flight, boosting and landing enter the full transition path.
+ var ground_target := 5.0 if actor.boosting and actor.stun_remaining <= 0 and not actor.motor.tank else 1.0
+ if not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in ["aircraft","ship"] and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
+  actor.vertical_speed=0
+  if ground_target==1.0:actor.landing_peak=1.0
+  return
  var previous: float = actor.elevation
  actor.landing_peak = maxf(actor.landing_peak, previous)
  var vehicle: Dictionary = actor.motor.vehicle

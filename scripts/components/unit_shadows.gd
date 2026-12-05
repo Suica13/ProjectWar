@@ -3,11 +3,13 @@ extends CanvasGroup
 # No per-unit viewport, readback, texture generation or second pose evaluation.
 var last_tick := -1
 var world: WarBattleWorld
-var painter := Node2D.new()
+var painter: Node2D
 func _ready() -> void:
+ if world.headless_worker: visible=false;set_process(false);return
  z_index = -10
  self_modulate = Color(1,1,1,0.32)
  fit_margin = 0
+ painter=Node2D.new()
  add_child(painter)
  painter.draw.connect(paint)
 func _process(_delta: float) -> void:
@@ -26,7 +28,7 @@ func paint() -> void:
    var conditions: Dictionary = layer.get("visibleWhen",{})
    if conditions.has("sustainedThrust") or conditions.has("moving"): continue
    var sprite: Sprite2D = visual.sprites[layer.name]
-   if not sprite.visible: continue
+   if not sprite.visible or sprite.texture==null: continue
    painter.draw_set_transform_matrix(projection*sprite.transform)
    var cell := sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
    painter.draw_texture_rect_region(sprite.texture,Rect2(-cell/2,cell),Rect2(Vector2(sprite.frame_coords)*cell,cell),Color.BLACK)

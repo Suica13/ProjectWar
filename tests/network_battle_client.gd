@@ -37,7 +37,7 @@ func run():
  var menu=load("res://scenes/main_menu/menu.tscn").instantiate();root.add_child(menu)
  menu.show_page("multiplayer_room")
  if role=="host":
-  c.send({"type":"configure","settings":{"map":"DENSE_FOREST","duration":180,"faction":false}})
+  c.send({"type":"configure","settings":{"map":"NEWCITY_01" if capacity==36 else "DENSE_FOREST","duration":180,"faction":false}})
   await create_timer(0.2).timeout
   c.send({"type":"ai","action":"fill","team":0});c.send({"type":"ai","action":"fill","team":1})
   if not await until(func():return c.room.members.size()==capacity and c.room.members.filter(func(m):return not m.get("bot",false)).size()==2 and c.room.members.filter(func(m):return int(m.id)!=c.peer_id and not m.get("bot",false)).all(func(m):return m.ready),20):check(false,"guest ready and bots filled");quit(1);return
@@ -80,15 +80,17 @@ func run():
   await physics_frame
  check(world.player.position.distance_to(initial)>25,"player movement reached authority and replicas")
  check(max_shots>0 or world.player.ammo!=ammo_before,"weapon simulation produces shots/ammo changes")
- check(world.ai_updates>frames_before if world.is_authority else world.ai_updates==0,"AI runs only at selected authority")
+ var ai_before:int=world.ai_updates
+ for frame in range(12):await physics_frame
+ check(world.ai_updates>ai_before if world.is_authority else world.ai_updates==ai_before,"AI runs only at current authority after migration")
  check(world.network.received_sequence>0 if not world.is_authority else true,"replica receives sequenced snapshots")
  check(world.network.remote_ai_updates>0 if not world.is_authority else world.ai_updates>0,"authoritative AI simulation advances")
  check(world.elapsed>10,"match clock progresses")
  print("NETWORK METRICS ",role," ",mode," snapshot_bytes=",world.network.snapshot_bytes," actors=",world.actors.size()," shots=",max_shots," ai=",world.ai_updates," hurt=",max_hurt," elapsed=",world.elapsed)
- if role=="host":
-  await create_timer(1).timeout
+ if int(c.room.host)==c.peer_id:
+  await create_timer(5).timeout
   c.battle_send("battle_return")
-  check(await until(func():return not is_instance_valid(menu.battle_screen)),"host returns both clients to shared room")
+  check(await until(func():return not is_instance_valid(menu.battle_screen)),"current host returns both clients to shared room")
  else:check(await until(func():return not is_instance_valid(menu.battle_screen),8),"guest receives authoritative match close")
  c.disconnect_server();menu.queue_free();await process_frame
  print("NETWORK BATTLE ",checks," checks, ",failures," failures")

@@ -2,11 +2,13 @@ extends Node2D
 var world: WarBattleWorld
 var records: Dictionary = {}
 static var blade_cache: Dictionary = {}
-var ribbon := ArrayMesh.new()
+var ribbon: ArrayMesh
 var clock := 0.0
 var last_draw_clock := -INF
 var last_particles_enabled := true
 func _ready() -> void:
+	if world.headless_worker: visible=false; set_process(false); return
+	ribbon=ArrayMesh.new()
 	var shader := ShaderMaterial.new(); shader.shader = preload("res://shaders/blade_ribbon.gdshader"); material = shader
 	z_index = 350
 func bounds(sprite: Sprite2D) -> Dictionary:
@@ -34,6 +36,7 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 	blade_cache[key] = result
 	return result
 func step(delta: float) -> void:
+	if world.headless_worker: return
 	clock += delta
 	for actor in world.actors:
 		if not actor.presentation_active or actor.hp <= 0 or not actor.arsenal.melee_active(): continue

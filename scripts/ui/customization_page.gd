@@ -51,7 +51,10 @@ func refresh_list():
     entries.append({"kind": "weapon", "key": key, "place": place, "index": index, "data": weapon})
   if not model.get("shields", {}).is_empty(): entries.append({"kind": "shield", "data": model.shields.get(model.get("shield_id", ""), {})})
  elif armament_tab == 1:
-  for ability in model.unit.get("abilities", []): entries.append({"kind": "skill", "data": ability})
+  for ability in model.unit.get("abilities", []):
+   var skill: Dictionary = ability.duplicate(true)
+   if skill.get("id", "") == "emergency_evasion": skill.icon = "res://assets/ui/abilities/EmergencyEvasionController.png"
+   entries.append({"kind": "skill", "data": skill})
  else:
   for i in range(4): entries.append({"kind": "part", "data": {"name": "零件槽 %d" % (i + 1), "description": "未装备 · 库存中没有可用零件"}})
  for i in range(entries.size()):
@@ -147,5 +150,6 @@ func _set_shield(id: String):
  Session.formation[slot].shield_id = id; Session.formation[slot].shield = not id.is_empty(); _save(); refresh()
 func _save():
  Session.save_profile()
+ if LobbyClient.state == "connected" and not LobbyClient.room.is_empty(): LobbyClient.update_formation()
  if not Session.room.is_empty(): Session.room.ready = false
  configuration_changed.emit()

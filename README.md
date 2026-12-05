@@ -1,8 +1,8 @@
-# ProjectWar 0.1.8
+# ProjectWar 0.1.9
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
 
-多人大厅使用说明见 [服务端原型](server/README.md)，可在本机或局域网运行。主要/测试服务器地址暂未配置。
+多人大厅使用说明见 [服务端原型](server/README.md)，可在本机或局域网运行。主要服务器为 `211.161.227.165:13450`；测试服务器暂未配置。
 
 ## 运行与操作
 
@@ -26,7 +26,7 @@ Android 使用双摇杆和独立攻击、推进、防御、装填、副武器及
 
 存档位于 Godot `user://offline_profile_v2.json`，设置位于 `user://settings.json`。设置页可导入、导出编组存档。
 
-本次更新记录见 [CHANGELOG.md](CHANGELOG.md)，性能实测与限制见 [优化报告](docs/optimization-2026-12-05.md)。
+本次更新记录见 [CHANGELOG.md](CHANGELOG.md)，性能实测与限制见 [优化报告](docs/optimization-2026-12-06.md)。
 
 ## 本轮接通的内容
 

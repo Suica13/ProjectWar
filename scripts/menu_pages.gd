@@ -202,7 +202,9 @@ func dorm(parent: Control) -> void:
 
 func _save() -> void:
 	Session.save_profile()
-	if not Session.room.is_empty(): Session.room.ready = false
+	if not Session.room.is_empty():
+		Session.room.ready = false
+		if LobbyClient.state == "connected" and not LobbyClient.room.is_empty(): LobbyClient.update_formation()
 
 func _formation_dialog(panel: Control) -> void:
 	Session.remember_formation()

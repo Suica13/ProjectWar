@@ -31,3 +31,7 @@ Validation:
 ```
 
 The parity test compares 4,800 ticks across GM, Dom, tank and aircraft configurations, including ground/forest, water, space, boost/overheat, burn, evasion, knockback, guard and channelled actions. A prototype native weapon-timer loop was measured and removed because bridging its arrays cost more than the typed GDScript loop.
+
+## v019
+
+Caches startup acceleration parameters, replaces repeated script predicate calls with equivalent native checks, and skips unused lunge calculations. Movement/weapon authority remains unchanged; Android keeps the GDScript fallback. The script/native parity suite verifies identical movement, boost, guard, evasion and inertia results.

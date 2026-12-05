@@ -99,11 +99,14 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 			payload.damageComponents = components
 			payload["damageProfile"] = {"direct": {"dp": float(stage.get("dpDamage", weapon.get("nativePayload", {}).get("DpDamage", 0))) * float(stage.get("strikes", 1))}}
 		victim.apply_weapon_hit(payload, actor.position, actor)
+		if float(weapon.get("clash_knockback", 0)) > 0:
+			victim.knockback = actor.position.direction_to(victim.position) * float(weapon.clash_knockback)
+			if world.network != null: world.network.events.append(["impulse", victim.actor_id, victim.knockback])
 		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), victim.position)
 		world.combat_event.emit(actor, "hitConfirm", {"victim": victim.actor_id})
-	for building in world.city.buildings.values():
-		var key := "building:%d" % building.body.get_instance_id()
-		if building.hp <= 0 or hit_ids.has(key): continue
+	for building in world.city.nearby_buildings(actor.position,reach):
+		var key := "building:" + str(building.body.get_meta("building_id"))
+		if building.hp <= 0 or hit_ids.has(key) or (building.headquarters and building.owner == actor.team): continue
 		var nearest: Vector2 = actor.position.clamp(building.wall.position, building.wall.end)
 		if actor.position.distance_to(nearest) > reach: continue
 		if actor.position.distance_to(nearest) > 40 and direction.dot(actor.position.direction_to(nearest)) < cos(1.2): continue
@@ -140,7 +143,7 @@ func step(delta: float) -> void:
 		if p.ground:
 			var previous_visual := visual_position(p)
 			if p.get("in_space", false) and weapon.get("parameters", {}).get("kind", "") == "grenade":
-				p.position += p.direction * p.speed * 0.25 * delta
+				p.position += p.direction * p.speed * 0.5 * delta
 			else:
 				p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
 			if weapon.get("parameters", {}).get("kind", "") == "grenade":
@@ -161,6 +164,7 @@ func step(delta: float) -> void:
 		var end: Vector2 = start + p.direction * travel
 		terrain_ray.from = start; terrain_ray.to = end; terrain_ray.collision_mask = 1
 		ray_exclusions.clear()
+		ray_exclusions.append_array(world.city.friendly_base_rids(p.owner.team))
 		if p.owner.has_meta("roof_exit"):
 			for body in p.owner.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
 		terrain_ray.exclude = ray_exclusions
@@ -214,7 +218,7 @@ func impact(p: Dictionary, victim, source: Vector2) -> void:
 		splash["areaDamage"] = true
 		splash.damageComponents = weapon.get("explosionDamageComponents", weapon.get("damageComponents", {}))
 		var dp := float(weapon.get("explosionDp", native.get("DpDamage", 0)))
-		for building in world.city.buildings.values():
+		for building in world.city.nearby_buildings(p.position,outer):
 			if building.hp <= 0 or building.body == p.get("direct_building") and not weapon.has("explosionDamage"): continue
 			var nearest: Vector2 = Vector2(p.position).clamp(building.wall.position, building.wall.end)
 			var distance: float = nearest.distance_to(p.position)
@@ -356,7 +360,7 @@ func _step_flames(delta: float) -> void:
 				for kind in w.damageComponents: components[kind] = float(w.damageComponents[kind]) * modifier
 				payload.damageComponents = components
 				target.apply_weapon_hit(payload, flame.position, actor)
-			for building in world.city.buildings.values():
+			for building in world.city.nearby_buildings(flame.position,float(spec.range)):
 				if building.hp <= 0: continue
 				var point: Vector2 = Vector2(flame.position).clamp(building.wall.position, building.wall.end)
 				var offset: Vector2 = point - flame.position

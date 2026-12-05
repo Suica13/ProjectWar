@@ -59,14 +59,17 @@ func _resolve(record: Dictionary, winner) -> void:
 	_release(a); _release(b)
 	if winner == null:
 		for actor in [a, b]:
-			actor.stun_remaining = 0.6; actor.knockback = -Vector2.from_angle(actor.facing) * 315
+			actor.stun_remaining = 0.6; actor.knockback = (b.position.direction_to(a.position) if actor == a else a.position.direction_to(b.position)) * 315
+			if actor.knockback.is_zero_approx(): actor.knockback = Vector2.LEFT * 315 if actor == a else Vector2.RIGHT * 315
 			actor.visual.state_clip = "Common_Daze"
+			if world.network != null: world.network.events.append(["impulse", actor.actor_id, actor.knockback])
 		return
 	var loser = b if winner == a else a
 	var slot := slot_a if winner == a else slot_b
 	var weapon: Dictionary = winner.weapon_data(slot)
 	winner.facing = winner.position.angle_to_point(loser.position)
 	winner.arsenal.begin_special(slot, weapon.clashFinish, loser, 1.5, 2.0)
+	winner.arsenal.melee_payload["clash_knockback"] = 420.0
 	loser.stun_remaining = float(weapon.clashFinish.get("animationDuration", 1.6)) + 0.3
 	loser.visual.state_clip = "Common_Daze"
 	world.combat_event.emit(winner, "clashWin", {})

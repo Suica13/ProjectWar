@@ -11,6 +11,7 @@ static var cloud: Texture2D
 static var dust: Texture2D
 static var water_marks: Texture2D
 func _ready():
+ if world.headless_worker:set_process(false);return
  z_index = 8
  if dust == null:
   var stamp := Image.create(64,64,false,Image.FORMAT_RGBA8)
@@ -51,6 +52,7 @@ func splash(point: Vector2):
  if splashes.size() >= 64: splashes.pop_front()
  splashes.append({"p":point,"age":0.0})
 func step(delta: float):
+ if world.headless_worker:return
  clock += delta; wake_clock += delta
  for list in [splashes,wakes]:
   for i in range(list.size()-1,-1,-1):

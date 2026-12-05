@@ -167,6 +167,7 @@ func step_script(delta: float) -> void:
 		foot_clock = 0
 
 func brake(delta: float) -> void:
+	if actor.velocity.is_zero_approx():actor.velocity=Vector2.ZERO;return
 	actor.velocity = actor.velocity.move_toward(Vector2.ZERO, (262.5 if actor.in_space else 525.0) * delta)
 	actor.move_and_slide()
 

@@ -2,6 +2,14 @@ extends RefCounted
 var server
 var serial:=0
 var workers:Dictionary={}
+const Codec=preload("res://scripts/network/battle_codec.gd")
+const Delta=preload("res://scripts/network/snapshot_delta.gd")
+const Encoder=preload("res://scripts/network/snapshot_encoder.gd")
+const Interest=preload("res://scripts/network/battle_interest.gd")
+var streams:Dictionary={}
+func stream(rid:int)->Dictionary:
+ if not streams.has(rid):streams[rid]={"source":Delta.new(),"interest":Interest.new(),"peers":{},"event_queues":{},"count":0,"latest":{}}
+ return streams[rid]
 func formation(value) -> Array:
  if not value is Array or value.size()!=4:return []
  var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
@@ -18,10 +26,10 @@ func formation(value) -> Array:
     if slot[key].size()>16 or not slot[key].all(func(v):return (v is int or v is float) and v>=0 and v<128):return []
     item[key]=slot[key].map(func(v):return int(v))
   result.append(item)
- return result if result.any(func(slot):return slot.enabled) else []
+ return result
 func handle(id:int,p:Dictionary) -> bool:
  var kind=p.get("type","")
- if not kind in ["ai","loadout","start","battle_loaded","battle_input","battle_deploy","battle_snapshot","battle_end","battle_return"]:return false
+ if not kind in ["ai","kick","loadout","start","battle_loaded","battle_input","battle_deploy","battle_snapshot","battle_end","battle_return"]:return false
  var rid=int(server.clients[id].room)
  if not server.rooms.has(rid):server.fail(id,"尚未加入房间");return true
  var room:Dictionary=server.rooms[rid]
@@ -33,6 +41,17 @@ func handle(id:int,p:Dictionary) -> bool:
    for m in room.members:
     if int(m.id)==id and m.get("formation",[])!=slots:m.formation=slots;m.ready=false
    server.publish_room(rid)
+  "kick":
+   if int(room.host)!=id:server.fail(id,"\u53ea\u6709\u623f\u4e3b\u53ef\u4ee5\u79fb\u9664\u73a9\u5bb6");return true
+   if room.state!="waiting":server.fail(id,"\u623f\u95f4\u5f00\u59cb\u540e\u4e0d\u80fd\u79fb\u9664\u73a9\u5bb6");return true
+   var target=int(p.get("id",0))
+   if target==id or not target in room.members.map(func(m):return int(m.id)) or not server.clients.has(target):server.fail(id,"\u8be5\u73a9\u5bb6\u4e0d\u5728\u623f\u95f4\u5185");return true
+   var kicked_name=str(room.members.filter(func(m):return int(m.id)==target)[0].name)
+   room.members=room.members.filter(func(m):return int(m.id)!=target)
+   server.clients[target].room=0
+   server.send(target,{"type":"kicked","message":"\u623f\u4e3b\u5df2\u5c06\u4f60\u79fb\u51fa\u623f\u95f4"})
+   server.room_message(rid,"\u7cfb\u7edf",kicked_name+" \u5df2\u88ab\u623f\u4e3b\u79fb\u51fa\u623f\u95f4")
+   server.publish_room(rid);server.broadcast_list()
   "ai":
    if int(room.host)!=id:server.fail(id,"只有房主可以管理 AI");return true
    var team=int(p.get("team",-1)) if p.get("team") is float or p.get("team") is int else -1
@@ -70,24 +89,48 @@ func handle(id:int,p:Dictionary) -> bool:
    if not room.has("battle") or p.get("battle_id")!=room.battle.id:return true
    if kind=="battle_loaded":
     if not id in room.loaded:room.loaded.append(id)
-    var humans=room.members.filter(func(m):return not m.get("bot",false))
+    var humans=room.members.filter(func(m):return not m.get("bot",false) and m.get("connected",true))
     if humans.all(func(m):return int(m.id) in room.loaded):
      room.state="playing";server.send(int(room.battle.authority),{"type":"battle_go","battle_id":room.battle.id});server.publish_room(rid);server.broadcast_list()
    else:
     if not p.get("data") is String or p.data.length()>16000:return true
+    if kind=="battle_input":
+     var input:Dictionary=Codec.unpack(p.data)
+     stream(rid).interest.view(id,input.get("view"))
     server.send(int(room.battle.authority),{"type":kind,"battle_id":room.battle.id,"peer":id,"data":p.data})
   "battle_snapshot":
    if not room.has("battle") or int(room.battle.authority)!=id or p.get("battle_id")!=room.battle.id:return true
    if not p.get("data") is String or p.data.length()>120000:return true
+   var channel:Dictionary=stream(rid)
+   var snapshot:Dictionary=channel.source.decode(Codec.unpack(p.data))
+   if snapshot.is_empty():return true
+   channel.latest=snapshot;channel.count+=1;channel.interest.groups.clear()
    for m in room.members:
-    if int(m.id)>0 and int(m.id)!=id:server.send(int(m.id),{"type":"battle_snapshot","battle_id":room.battle.id,"data":p.data})
+    var peer:int=int(m.id)
+    if peer<=0 or peer==id or not server.clients.has(peer) or server.clients[peer].get("detached",false):continue
+    if not channel.event_queues.has(peer):channel.event_queues[peer]=[]
+    for event in snapshot.get("events",[]):
+     if critical_event(event):channel.event_queues[peer].append(event)
+    # Skip obsolete snapshots before encoding; never queue seconds of stale combat.
+    if channel.event_queues[peer].size()>2048:
+     server.clients[peer].wire.failed=true;channel.event_queues[peer]=[];continue
+    if server.clients[peer].wire.outgoing.size()>65536:continue
+    if not channel.peers.has(peer):channel.peers[peer]=Encoder.new()
+    if channel.peers[peer].busy():continue
+    var visible:Dictionary=channel.interest.select(snapshot,peer,channel.count%10==0)
+    visible.events=visible.events.filter(func(event):return not critical_event(event))
+    visible.events.append_array(channel.event_queues[peer])
+    channel.event_queues[peer]=[]
+    channel.peers[peer].submit(visible,channel.count%20==0,true)
   "battle_end":
    if room.has("battle") and int(room.battle.authority)==id and p.get("battle_id")==room.battle.id:
     room.state="finished";server.publish_room(rid);server.broadcast_list()
   "battle_return":
    if room.state=="finished":reset_room(rid,"")
    elif room.has("battle") and int(room.host)==id:reset_room(rid,"房主结束了对战")
-   else:server.leave_room(id);server.send(id,{"type":"left"});server.broadcast_list()
+   else:
+    server.send(id,{"type":"battle_closed","reason":""})
+    server.leave_room(id);server.send(id,{"type":"left"});server.broadcast_list()
  return true
 func begin(rid:int,authority:int):
  var room:Dictionary=server.rooms[rid];room.battle.authority=authority
@@ -125,6 +168,7 @@ func reset_room(rid:int,reason:String):
  for member in room.members:
   if int(member.id)>0:server.send(int(member.id),{"type":"battle_closed","reason":reason})
   member.ready=member.get("bot",false)
+ clear_stream(rid)
  room.erase("battle");room.state="waiting"
  stop_worker(rid)
  server.publish_room(rid);server.broadcast_list()
@@ -133,15 +177,82 @@ func stop_worker(rid:int):
  var worker:Dictionary=workers[rid];workers.erase(rid)
  if OS.is_process_running(int(worker.pid)):OS.kill(int(worker.pid))
  if FileAccess.file_exists(worker.path):DirAccess.remove_absolute(worker.path)
+func critical_event(event:Array)->bool:
+ return event[0] in ["supply","death","impulse"] or event[0]=="event" and event[2] in ["clash","clashWin","shieldBreak","stagger","daze","stun","killScore","baseScore","hitConfirm"]
+func clear_stream(rid:int):
+ if not streams.has(rid):return
+ for encoder in streams[rid].peers.values():encoder.reset()
+ streams.erase(rid)
 func tick():
+ for rid in streams.keys():
+  if not server.rooms.has(rid) or not server.rooms[rid].has("battle"):clear_stream(rid);continue
+  var channel:Dictionary=streams[rid]
+  for peer in channel.peers.keys():
+   var encoded:String=channel.peers[peer].poll()
+   if not server.clients.has(peer) or server.clients[peer].get("detached",false):
+    if not channel.peers[peer].busy():channel.peers.erase(peer)
+    continue
+   if not encoded.is_empty():server.send(peer,{"type":"battle_snapshot","battle_id":server.rooms[rid].battle.id,"data":encoded})
  for rid in server.rooms.keys():
   var room:Dictionary=server.rooms[rid]
   if room.state=="loading" and Time.get_ticks_msec()-int(room.started_at)>60000:reset_room(rid,"玩家或模拟进程加载超时")
  for rid in workers.keys():
   if not OS.is_process_running(int(workers[rid].pid)):reset_room(rid,"服务端模拟进程已停止")
+func candidate_ping(member:Dictionary)->int:
+ var ping:int=int(member.get("ping",-1))
+ return ping if ping>=0 else 2147483647
 func departure(id:int,rid:int):
- if server.rooms.has(rid) and server.rooms[rid].has("battle"):
-  # Do not silently migrate a running simulation without a full recovery checkpoint.
-  reset_room(rid,"参战玩家断开，对战已返回房间")
+ if not server.rooms.has(rid):return
+ var room:Dictionary=server.rooms[rid]
+ if server.clients.has(id) and server.clients[id].get("worker",false):
+  reset_room(rid,"\u670d\u52a1\u7aef\u6218\u6597\u8fdb\u7a0b\u8fde\u63a5\u4e2d\u65ad");return
+ var candidates:Array=[]
+ for member in room.members:
+  var candidate:=int(member.id)
+  if candidate<=0 or candidate==id or member.get("bot",false) or not server.clients.has(candidate) or server.clients[candidate].get("detached",false):continue
+  candidates.append(member)
+ candidates.sort_custom(func(a,b):return candidate_ping(a)<candidate_ping(b))
+ if room.has("battle"):
+  var departed:Array=room.battle.get("departed",[])
+  if id in departed:return
+  departed.append(id);room.battle.departed=departed
+  var previous_authority:=int(room.battle.get("authority",0))
+  var is_host_authority:bool=room.battle.get("mode","host")=="host" and previous_authority==id
+  if int(room.host)==id and not candidates.is_empty():
+   var next_host:=int(candidates[0].id)
+   room.host=next_host
+   if is_host_authority:
+    room.battle.authority=next_host
+    stream(rid).source.reset()
+    for member in room.members:
+     var recipient:=int(member.id)
+     if recipient>0 and recipient!=id:server.send(recipient,{"type":"battle_authority","battle_id":room.battle.id,"authority":next_host})
+    server.send(next_host,{"type":"battle_takeover","battle_id":room.battle.id,"snapshot":Codec.pack(stream(rid).latest),"departed":departed})
+    if room.state=="playing":server.send(next_host,{"type":"battle_go","battle_id":room.battle.id})
+   server.room_message(rid,"\u7cfb\u7edf","\u623f\u4e3b\u79bb\u7ebf\uff0c\u623f\u4e3b\u6743\u5df2\u79fb\u4ea4\u7ed9 "+str(candidates[0].name)+"\uff08\u5f53\u524d Ping \u6700\u4f4e\uff09")
+  var authority:=int(room.battle.get("authority",0))
+  if authority>0 and authority!=id:server.send(authority,{"type":"battle_peer_left","battle_id":room.battle.id,"peer":id})
+  if room.state=="loading":
+   var loading_humans:Array=room.members.filter(func(m):return not m.get("bot",false) and m.get("connected",true))
+   if loading_humans.all(func(m):return int(m.id) in room.loaded):
+    room.state="playing"
+    var loading_authority:=int(room.battle.authority)
+    server.send(loading_authority,{"type":"battle_go","battle_id":room.battle.id})
+    server.broadcast_list()
+  server.publish_room(rid);server.broadcast_list()
+ elif int(room.host)==id and not candidates.is_empty():
+  room.host=int(candidates[0].id)
+  server.room_message(rid,"\u7cfb\u7edf","\u623f\u4e3b\u79bb\u7ebf\uff0c\u623f\u4e3b\u6743\u5df2\u79fb\u4ea4\u7ed9 "+str(candidates[0].name)+"\uff08\u5f53\u524d Ping \u6700\u4f4e\uff09")
+  server.publish_room(rid);server.broadcast_list()
+
+func rejoined(peer:int,rid:int)->void:
+ if not server.rooms.has(rid):return
+ var room:Dictionary=server.rooms[rid]
+ if not room.has("battle"):return
+ room.battle.departed=room.battle.get("departed",[]).filter(func(value):return int(value)!=peer)
+ var authority:=int(room.battle.get("authority",0))
+ if authority>0 and authority!=peer:server.send(authority,{"type":"battle_peer_returned","battle_id":room.battle.id,"peer":peer})
+
 func shutdown():
+ for rid in streams.keys():clear_stream(rid)
  for rid in workers.keys():stop_worker(rid)

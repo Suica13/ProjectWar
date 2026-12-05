@@ -146,7 +146,7 @@ func set_room_count(team: int, count: int) -> void:
 	room["team_size" if team == 0 else "enemies"] = clampi(count, 1 if team == int(room.get("player_team", 0)) else 0, int(room.get("capacity", 50)))
 	room.ready = false
 func initial_strength() -> int:
-	return 2000 * maxi(1, maxi(room_count(0), room_count(1)))
+	return 5000 * maxi(1, maxi(room_count(0), room_count(1)))
 func post_room_message(message: String, system: bool = false) -> void:
 	var content := message.strip_edges().left(500)
 	if content.is_empty(): return

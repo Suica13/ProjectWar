@@ -9,7 +9,7 @@ signal changed
 signal room_changed
 signal server_status_changed
 signal problem(message:String)
-const PROTOCOL:=3
+const PROTOCOL:=4
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
 var resume_token := ""
@@ -78,8 +78,13 @@ func create_room(title:String,capacity:int,authority_mode:String="host",map_id:S
 func join_room(id:int) -> void:send({"type":"join","room_id":id,"formation":Session.formation})
 func leave_room() -> void:send({"type":"leave"})
 func set_ready(value:bool) -> void:
+ if value and not Session.formation_issues().is_empty():
+  last_error=" / ".join(Session.formation_issues());changed.emit();return
  if value:send({"type":"loadout","formation":Session.formation})
  send({"type":"ready","ready":value})
+func update_formation() -> void:
+ if state == "connected" and not room.is_empty():send({"type":"loadout","formation":Session.formation})
+func kick_member(id:int) -> void:send({"type":"kick","id":id})
 func start_battle() -> void:
  send({"type":"loadout","formation":Session.formation});send({"type":"start"})
 func battle_send(kind:String,data:Dictionary={}) -> void:
@@ -120,8 +125,11 @@ func receive(p:Dictionary) -> void:
    if battle.is_empty() or battle.get("id")!=p.battle.id:
     battle=p.battle;battle_started.emit()
    else:battle=p.battle
-  "battle_go","battle_input","battle_deploy","battle_snapshot":
-   if not battle.is_empty() and p.get("battle_id")==battle.id:battle_packet.emit(p)
+   changed.emit()
+  "battle_go","battle_input","battle_deploy","battle_snapshot","battle_authority","battle_takeover","battle_peer_left","battle_peer_returned":
+   if not battle.is_empty() and p.get("battle_id")==battle.id:
+    if p.type=="battle_authority":battle.authority=int(p.authority)
+    battle_packet.emit(p)
   "battle_closed":battle={};battle_closed.emit(str(p.get("reason","")))
   "welcome":
    resume_token=str(p.get("token",resume_token));reconnect_started=0
@@ -129,6 +137,7 @@ func receive(p:Dictionary) -> void:
   "rooms":rooms=p.get("rooms",[]);players=int(p.get("players",0));changed.emit()
   "room":room=p.get("room",{});last_error="";room_changed.emit()
   "left":room={};room_changed.emit()
+  "kicked":room={};report(str(p.message));room_changed.emit()
   "ping_probe":send({"type":"ping_reply","stamp":p.stamp})
   "pong":
    var stamp=int(p.get("stamp",last_received));latency_ms=maxi(0,last_received-stamp);players=int(p.get("players",players));changed.emit()
@@ -169,10 +178,14 @@ func valid_packet(p:Dictionary) -> bool:
   "battle_go":return numeric(p.get("battle_id"))
   "ping_probe":return numeric(p.get("stamp"))
   "battle_input","battle_deploy","battle_snapshot":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
+  "battle_authority":return numeric(p.get("battle_id")) and numeric(p.get("authority"))
+  "battle_takeover":return numeric(p.get("battle_id")) and p.get("snapshot") is String and p.snapshot.length()<=120000 and p.get("departed") is Array
+  "battle_peer_left","battle_peer_returned":return numeric(p.get("battle_id")) and numeric(p.get("peer"))
   "welcome":return p.get("protocol")==PROTOCOL and numeric(p.get("peer_id")) and float(p.peer_id)>0 and p.get("name") is String
   "pong":return numeric(p.get("stamp")) and numeric(p.get("players"))
   "error":return p.get("message") is String
   "left":return true
+  "kicked":return p.get("message") is String
   "rooms":
    if not p.get("rooms") is Array or p.rooms.size()>64 or not numeric(p.get("players")):return false
    for item in p.rooms:

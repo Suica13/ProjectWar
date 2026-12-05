@@ -8,6 +8,7 @@ func run():
  for cycle in range(3):
   seed(1818)
   var w=load("res://scripts/battle_world.gd").new();root.add_child(w)
+  for actor in w.actors:actor.position=actor.initial_position;actor.set_deployment_pending(false)
   for frame in range(90):await physics_frame
   w.queue_free();root.get_node("GameAudio").stop_battle();root.get_node("MapCache").world=null
   await process_frame;await process_frame;await process_frame
@@ -16,5 +17,5 @@ func run():
   if entry.nodes>baseline+2:failed=true
  if results[-1].resources>results[0].resources+12:failed=true
  print("WORLD LIFETIME PASS=",not failed," baseline_nodes=",baseline)
- FileAccess.open("res://artifacts/verification/world-lifetime.json",FileAccess.WRITE).store_string(JSON.stringify(results,"\t"))
+ FileAccess.open("res://Tester/world-lifetime.json",FileAccess.WRITE).store_string(JSON.stringify(results,"\t"))
  quit(1 if failed else 0)

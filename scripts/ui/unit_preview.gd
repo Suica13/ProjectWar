@@ -28,7 +28,7 @@ func _ready() -> void:
 	background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
 	viewport.add_child(visual)
 	visual.rotation = PI / 2
-	visual.weapon_slot = int(visual.model.main_slots[1]) if visual.model.main_slots.size() > 1 else 0
+	visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
 	visual.update_pose(0)
 	resized.connect(fit)
 	call_deferred("fit")
@@ -39,7 +39,7 @@ func configure(value: Dictionary) -> void:
 	if visual != null:
 		visual.model = Session.model(config)
 		background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
-		visual.weapon_slot = int(visual.model.main_slots[1]) if visual.model.main_slots.size() > 1 else 0
+		visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
 		visual.build_model()
 		fit()
 

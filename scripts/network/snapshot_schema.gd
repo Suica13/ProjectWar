@@ -1,0 +1,100 @@
+extends RefCounted
+# Protocol 4 actor row property layout, shared by simulation and interest routing.
+const ACTOR_FIELDS=["heat","overheated","velocity","facing","hp","energy","shield_hp","dp","boost_heat","boost_exhausted","slot","secondary_slot","ammo","cooldown","reload_remaining","reload_slot","respawn_remaining","death_age","exploded","entry_remaining","elevation","submerged","over_water","in_space","boosting","guarding","stun_remaining","burn_remaining","broken_parts","turret_angles","invulnerable","clash","order_target","order_aim","order_zoom","order_scoped"]
+const ARSENAL_FIELDS=["weapon_ready","jobs","lock_targets","reserves","reloads","heats","locked","lock_progress","switch_remaining","charge","charge_slot","secondary_charge","secondary_charge_slot","combo","combo_slot","combo_age","serial","special_stage","counter_stance","channel_remaining"]
+const VISUAL_FIELDS=["clock","attack_clip","attack_time","attack_rate","state_clip","dead","moving","boosting","guarding","weapon_slot","shield_visible"]
+const ABILITY_FIELDS=["age","remaining","cooldown","charge","charging_id","detonation_remaining","flying","transformed","evasion"]
+
+# Explicit columns avoid reflective lookups and recursive copies on every scalar.
+static func actor_values(node)->Array:
+ return [node.heat,
+  node.overheated,
+  node.velocity,
+  node.facing,
+  node.hp,
+  node.energy,
+  node.shield_hp,
+  node.dp,
+  node.boost_heat,
+  node.boost_exhausted,
+  node.slot,
+  node.secondary_slot,
+  node.ammo.duplicate(),
+  node.cooldown,
+  node.reload_remaining,
+  node.reload_slot,
+  node.respawn_remaining,
+  node.death_age,
+  node.exploded,
+  node.entry_remaining,
+  node.elevation,
+  node.submerged,
+  node.over_water,
+  node.in_space,
+  node.boosting,
+  node.guarding,
+  node.stun_remaining,
+  node.burn_remaining,
+  node.broken_parts.duplicate(),
+  node.turret_angles.duplicate(),
+  node.invulnerable,
+  clash_value(node.clash),
+  node.order_target,
+  node.order_aim,
+  node.order_zoom,
+  node.order_scoped]
+
+# Explicit columns avoid reflective lookups and recursive copies on every scalar.
+static func arsenal_values(node)->Array:
+ return [node.weapon_ready.duplicate(),
+  node.jobs.map(func(job):return {"payload":{"locksActions":job.get("payload",{}).get("locksActions",false)}}),
+  node.lock_targets.map(func(target):return target.actor_id if is_instance_valid(target) else -1),
+  node.reserves.duplicate(),
+  node.reloads.duplicate(),
+  node.heats.duplicate(),
+  node.locked.duplicate(),
+  node.lock_progress.duplicate(),
+  node.switch_remaining,
+  node.charge,
+  node.charge_slot,
+  node.secondary_charge,
+  node.secondary_charge_slot,
+  node.combo,
+  node.combo_slot,
+  node.combo_age,
+  node.serial,
+  preload("res://scripts/network/battle_codec.gd").clean(node.special_stage),
+  node.counter_stance,
+  node.channel_remaining]
+
+# Explicit columns avoid reflective lookups and recursive copies on every scalar.
+static func visual_values(node)->Array:
+ return [node.clock,
+  node.attack_clip,
+  node.attack_time,
+  node.attack_rate,
+  node.state_clip,
+  node.dead,
+  node.moving,
+  node.boosting,
+  node.guarding,
+  node.weapon_slot,
+  node.shield_visible]
+
+# Explicit columns avoid reflective lookups and recursive copies on every scalar.
+static func ability_values(node)->Array:
+ return [node.age,
+  node.remaining,
+  node.cooldown,
+  node.charge,
+  node.charging_id,
+  node.detonation_remaining,
+  node.flying,
+  node.transformed,
+  node.evasion]
+
+static func clash_value(value:Dictionary)->Dictionary:
+ if value.is_empty():return {}
+ var result:=value.duplicate(true)
+ result.record.a=value.record.a.actor_id;result.record.b=value.record.b.actor_id
+ return result

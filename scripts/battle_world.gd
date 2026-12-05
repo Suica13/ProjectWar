@@ -4,6 +4,7 @@ extends Node2D
 signal visual_effect(id,point,angle)
 var network
 var is_authority:=true
+var headless_worker:=false
 signal match_finished(result)
 signal score_changed
 signal combat_event(actor, event, details)
@@ -66,17 +67,25 @@ var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
 
 func _ready() -> void:
+	headless_worker = not LobbyClient.worker_ticket.is_empty()
+	if headless_worker: visible=false
 	if not LobbyClient.battle.is_empty():
 		seed(int(LobbyClient.battle.seed))
 		is_authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
 	city = City.new()
 	city.z_index = -100
 	add_child(city)
-	city.headquarters_hit.connect(func(team, damage, _attacker):
-		base_threat_until[int(team)] = elapsed + 15.0
-		gauge[team] = maxf(0, float(gauge[team]) - float(damage)); score_changed.emit()
-		if is_instance_valid(_attacker): stats_for(_attacker).points += roundi(damage)
-		combat_event.emit(_attacker, "baseScore", {"score": damage})
+	city.headquarters_hit.connect(func(team, _damage, _attacker):
+		base_threat_until[int(team)] = elapsed + 15.0)
+	city.headquarters_destroyed.connect(func(team, attacker):
+		if not is_authority or ended: return
+		var penalty := int(Session.initial_strength() * 0.1)
+		gauge[team] = maxi(0, int(gauge[team]) - penalty)
+		if is_instance_valid(attacker):
+			stats_for(attacker).points += penalty
+			combat_event.emit(attacker, "baseScore", {"score": penalty})
+		if not Session.city.bases.any(func(base): return int(base.owner) == int(team) and city.base_alive(base)): gauge[team] = 0
+		score_changed.emit()
 		if gauge[team] <= 0: finish_match())
 	city.building_destroyed.connect(func(point): asset_effect("Explosion_Ground_1", point))
 	control_points = Session.city.points.duplicate(true)
@@ -104,7 +113,7 @@ func _ready() -> void:
 		var base: Dictionary = Session.city.bases.filter(func(item): return int(item.owner) == team)[0]
 		spawn_origins.append(Vector2(base.x,base.y))
 	var counts := [int(Session.room.get("team_size", 50)), int(Session.room.get("enemies", 50))]
-	gauge = [2000 * maxi(counts[0], counts[1]), 2000 * maxi(counts[0], counts[1])]
+	gauge = [5000 * maxi(counts[0], counts[1]), 5000 * maxi(counts[0], counts[1])]
 	for team in range(2):
 		for index in range(clampi(counts[team], 0, 50)):
 			var actor = Actor.new()
@@ -133,6 +142,7 @@ func _ready() -> void:
 			actor.facing = 0 if team == 0 else PI
 			actor.path_refresh = float(index % 10) * 0.11
 			add_child(actor)
+			actor.set_deployment_pending(true)
 			actor.fired.connect(_fire)
 			actor.destroyed.connect(_destroyed)
 			actor.feedback.connect(_feedback)
@@ -144,7 +154,7 @@ func _ready() -> void:
 	camera = Camera2D.new()
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.zoom = Vector2.ONE * 0.8
-	camera.position = player.position
+	camera.position = player.initial_position
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(Session.city.width)
@@ -164,7 +174,7 @@ func _ready() -> void:
 		network=preload("res://scripts/network/online_battle.gd").new();network.world=self;add_child(network)
 
 func deployment_choices(team: int) -> Array:
-	var choices: Array = Session.city.bases.filter(func(base): return int(base.owner) == team).duplicate()
+	var choices: Array = Session.city.bases.filter(func(base): return int(base.owner) == team and city.base_alive(base)).duplicate()
 	for point in control_points:
 		if int(point.owner) == team: choices.append(point)
 	return choices
@@ -180,7 +190,7 @@ func deployment_position(team: int, serial: int, point: Dictionary) -> Vector2:
 func ai_respawn_position(actor: WarCombatActor) -> Vector2:
 	var choices: Array = control_points.filter(func(point): return int(point.owner) == actor.team)
 	if choices.is_empty() or elapsed < float(base_threat_until.get(actor.team, -1)):
-		choices = Session.city.bases.filter(func(base): return int(base.owner) == actor.team)
+		choices = Session.city.bases.filter(func(base): return int(base.owner) == actor.team and city.base_alive(base))
 	if choices.is_empty(): return actor.position
 	return deployment_position(actor.team, actor.spawn_index, choices[randi_range(0, choices.size()-1)])
 
@@ -294,7 +304,7 @@ func _physics_process(delta: float) -> void:
 	var visible_rect := render_rect.grow(150)
 	for actor in actors:
 		actor.path_refresh = maxf(0, actor.path_refresh - delta)
-		actor.presentation_active = visible_rect.has_point(actor.position)
+		actor.presentation_active = not headless_worker and visible_rect.has_point(actor.position)
 		actor.visible = actor.presentation_active
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
@@ -321,16 +331,18 @@ func _physics_process(delta: float) -> void:
 	var projectile_started := Time.get_ticks_usec()
 	melee_system.step(delta)
 	projectile_system.step(delta)
-	blade_trails.step(delta)
-	propulsion_fx.step(delta)
-	environment_fx.step(delta)
-	for actor in actors:
-		actor.silhouette = actor.UnitEnvironment.silhouette(actor,player)
-		actor.visual.modulate = Color(0.08, 0.12, 0.16, 0.42) if actor.silhouette else Color.WHITE
+	if not headless_worker:
+		blade_trails.step(delta)
+		propulsion_fx.step(delta)
+		environment_fx.step(delta)
+		for actor in actors:
+			if not actor.presentation_active: continue
+			actor.silhouette = actor.UnitEnvironment.silhouette(actor,player)
+			actor.visual.modulate = Color(0.08, 0.12, 0.16, 0.42) if actor.silhouette else Color.WHITE
 	objective_clock += delta
 	if objective_clock >= 0.1:
 		_step_objectives(objective_clock)
-		GameAudio.update_engines(actors, player.position)
+		if not headless_worker: GameAudio.update_engines(actors, player.position)
 		objective_clock = 0
 	profile_totals.projectiles += Time.get_ticks_usec() - projectile_started
 	for index in range(effects.size() - 1, -1, -1):
@@ -354,7 +366,9 @@ func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) 
 	if network!=null and not is_authority:
 		if network.owners.local(actor):network.owners.shot(actor,origin,direction,weapon_data)
 		return
+	if network!=null:network.shot_effect_owner=actor.owner_peer
 	projectile_system.fire(actor, origin, direction, weapon_data)
+	if network!=null:network.shot_effect_owner=0
 	if network!=null:combat_event.emit(actor,"networkShot",{"sound":weapon_data.get("sound","")})
 
 func _effect(point: Vector2, color: Color, radius: float) -> void:
@@ -392,7 +406,7 @@ func finish_match() -> void:
 	ended = true
 	var result := {"score": score.duplicate(), "elapsed": elapsed,
 		"gauge": gauge.duplicate(), "winner": -1 if gauge[0] == gauge[1] else (0 if gauge[0] > gauge[1] else 1),
-		"participants": actors.size(), "initial_gauge": 2000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": actors.map(func(a): return stats_for(a).duplicate(true))}
+		"participants": actors.size(), "initial_gauge": 5000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": actors.map(func(a): return stats_for(a).duplicate(true))}
 	Session.last_result = result
 	Session.room.ready = false
 	match_finished.emit(result)
@@ -404,6 +418,7 @@ func texture(path: String) -> Texture2D:
 
 func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
 	if is_authority:visual_effect.emit(id,point,angle)
+	if headless_worker:return
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
 	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position)
@@ -418,7 +433,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	combat_event.emit(actor, event, details)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
 	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position)
-	if event == "waterTransition" and environment_fx != null:
+	if event == "waterTransition" and environment_fx != null and not headless_worker:
 		environment_fx.splash(actor.position)
 		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position)
 	if event == "evasion":
@@ -475,7 +490,7 @@ func _step_objectives(delta: float) -> void:
 	for actor in actors:
 		var in_base := false
 		for base in Session.city.bases:
-			if actor.team == int(base.owner) and actor.position.distance_squared_to(Vector2(base.x, base.y)) < pow(base_radius(base), 2): in_base = true; break
+			if city.base_alive(base) and actor.team == int(base.owner) and actor.position.distance_squared_to(Vector2(base.x, base.y)) < pow(base_radius(base), 2): in_base = true; break
 		var idle: bool = in_base and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
 		var previous := float(supply_idle.get(actor.actor_id, 0))
 		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
@@ -499,7 +514,7 @@ func repair_destination(actor) -> Vector2:
 	var result: Vector2 = spawn_origins[actor.team]
 	var distance := INF
 	for base in Session.city.bases:
-		if int(base.owner) != actor.team: continue
+		if int(base.owner) != actor.team or not city.base_alive(base): continue
 		var point := Vector2(base.x, base.y)
 		var cost: float = actor.position.distance_squared_to(point)
 		if cost < distance: distance = cost; result = point

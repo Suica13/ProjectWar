@@ -36,6 +36,7 @@ func _ready() -> void:
 func select_server(index:int) -> void:
  selected_address=str(LobbyClient.servers[index].address)
  $Custom/Address.text=selected_address
+ if LobbyClient.servers[index].state=="在线" and LobbyClient.state!="connecting":connect_selected()
 func connect_selected() -> void:
  LobbyClient.connect_server($Custom/Address.text,Session.pilot_name)
 func refresh_status() -> void:

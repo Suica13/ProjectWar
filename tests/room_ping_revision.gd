@@ -17,6 +17,8 @@ func run():
  check(await until(func():return a.state=="connected" and b.state=="connected"),"two peers connected")
  a.create_room("Ping room",36);await until(func():return not a.room.is_empty())
  b.join_room(int(a.room.id));await until(func():return not b.room.is_empty())
+ # This test shares one default loadout across both teams. Validate readiness without faction filtering.
+ a.send({"type":"configure","settings":{"faction":false}});await until(func():return not a.room.settings.faction)
  b.set_ready(true);await until(func():return a.room.members.size()==2 and a.room.members[1].ready)
  a.ping();b.ping()
  check(await until(func():return a.room.members.all(func(m):return int(m.get("ping",-1))>=0)),"server measures both peers RTT and publishes it")
