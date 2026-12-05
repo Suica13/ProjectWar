@@ -190,7 +190,7 @@ horizontal_alignment = 1
 text = "Boost"
 theme_override_font_sizes/font_size = 12
 
-[node name="WeaponBar" type="VBoxContainer" parent="."]
+[node name="WeaponBar" type="HBoxContainer" parent="."]
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -474,20 +474,44 @@ expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="RoleCenter" type="CenterContainer" parent="UnitIdentity"]
+[node name="Info" type="VBoxContainer" parent="UnitIdentity"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+mouse_filter = 2
+
+[node name="UnitName" type="Control" parent="UnitIdentity/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 18)
+script = ExtResource("marquee")
+font_size = 11
+mouse_filter = 2
+
+[node name="Stats" type="HBoxContainer" parent="UnitIdentity/Info"]
+layout_mode = 2
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="RoleCenter" type="CenterContainer" parent="UnitIdentity/Info/Stats"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Role" type="Control" parent="UnitIdentity/RoleCenter"]
+[node name="Role" type="Control" parent="UnitIdentity/Info/Stats/RoleCenter"]
 layout_mode = 2
 script = ExtResource("role")
 mouse_filter = 2
 
-[node name="UnitName" type="Control" parent="UnitIdentity"]
+[node name="Cost" type="Label" parent="UnitIdentity/Info/Stats"]
 layout_mode = 2
-size_flags_horizontal = 3
-script = ExtResource("marquee")
-font_size = 14
+theme_override_font_sizes/font_size = 10
+text = "COST 0"
+mouse_filter = 2
+
+[node name="Cooldown" type="Label" parent="UnitIdentity/Info/Stats"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "CD 0s"
 mouse_filter = 2
 
 [node name="SupplyStatus" type="Label" parent="."]

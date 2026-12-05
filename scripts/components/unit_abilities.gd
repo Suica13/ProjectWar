@@ -20,7 +20,7 @@ var flight_held := false
 var transform_held := false
 var flying := false
 var transformed := false
-const EVASION_DURATION := 0.35
+const EVASION_DURATION := 0.70
 var evasion := 0.0
 var evade_direction := Vector2.RIGHT
 var last_boost_tap := -10.0
@@ -29,7 +29,7 @@ var form_cooldown := 0.0
 func evasion_rotation(extrapolation: float = 0.0) -> float:
 	if evasion <= 0 or actor.hp <= 0: return 0.0
 	var progress := clampf(1.0 - (evasion - extrapolation) / EVASION_DURATION, 0.0, 1.0)
-	return TAU * 2.0 * progress
+	return TAU * (1.0 - pow(1.0-progress, 2.0))
 func has_passive(id: String) -> bool: return by_id.has(id)
 func find_type(types: Array) -> Dictionary:
 	for type in types:
@@ -51,13 +51,15 @@ func step(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
 	evasion = maxf(0, evasion - delta)
 	if not runtime_mechanics and active.is_empty() and detonation_remaining < 0 and not flying and not transformed: return
-	if actor.order_boost and not boost_held and not actor.arsenal.action_locked() and actor.stun_remaining <= 0:
+	if actor.order_boost and not boost_held and not actor.arsenal.action_locked():
 		if actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
 			evasion = EVASION_DURATION; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
 			actor.boost_heat = float(actor.model.unit.get("boostCapacity", 100)); actor.boost_exhausted = true
 			actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1
+			actor.health.dp_delay = 0; actor.health.knocked_down = false
+			actor.visual.state_clip = ""; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.invulnerable = maxf(actor.invulnerable, 0.35)
-			actor.feedback.emit(actor, "boostStart", {})
+			actor.feedback.emit(actor, "evasion", {})
 		last_boost_tap = actor.sim_time
 	boost_held = actor.order_boost
 	update_system(delta)

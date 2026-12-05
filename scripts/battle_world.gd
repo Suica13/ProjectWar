@@ -29,6 +29,7 @@ var elapsed := 0.0
 var ended := false
 var suspended := false
 var ai_cursor := 0
+var ai_decision_budget := 0.0
 var ai_enabled := true
 var path_budget := PATHS_PER_TICK
 var commands: Dictionary = {}
@@ -214,6 +215,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
 	actor.order_target = command.get("target", actor.position + actor.order_aim * 1000)
 	actor.order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
+	actor.order_scoped = command.get("scoped", false) == true
 	actor.order_fire = command.get("fire", false) == true
 	actor.order_secondary = command.get("secondary", false) == true
 	actor.order_system = command.get("system", false) == true
@@ -248,8 +250,11 @@ func _physics_process(delta: float) -> void:
 	spatial.rebuild(actors)
 	path_budget = PATHS_PER_TICK
 	if ai_enabled: ai.prepare()
-	# Decisions at roughly 20 Hz per actor; movement and weapons still run at 60 Hz.
-	for unused in range(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 3.0)))):
+	# Reduce decision frequency by 10%; preserve simulation and weapon ticks.
+	ai_decision_budget += float(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 3.0)))) * 0.9
+	var decisions := floori(ai_decision_budget)
+	ai_decision_budget -= decisions
+	for unused in range(decisions):
 		var actor = actors[ai_cursor % actors.size()]
 		ai_cursor += 1
 		if ai_enabled and not actor.is_player and actor.owner_peer==0 and actor.hp > 0:
@@ -380,6 +385,9 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event == "waterTransition" and environment_fx != null:
 		environment_fx.splash(actor.position)
 		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position)
+	if event == "evasion":
+		if propulsion_fx != null: propulsion_fx.burst(actor,"boostStart",4.0)
+		GameAudio.play_at({"file":"res://assets/sounds/duel-BoostStart_1.ogg","volume":0.5},actor.position,player.position,"Propulsion")
 	if event == "landing" and (actor.over_water or actor.in_space): return
 	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event,float(details.get("height",4.0)))
 	if event == "explode" and is_authority: asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
@@ -393,6 +401,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	var key := event
 	var bus := "Sfx"
 	if event == "footstep":
+		if actor.in_space or actor.motor.tank: return
 		key = "tankMovement" if details.get("tank", false) else ("zakuFootstep" if "ZEON" in actor.model.unit.tags else "footstep")
 		bus = "Footsteps"
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"

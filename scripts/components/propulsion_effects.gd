@@ -53,14 +53,16 @@ func burst(actor,event,height: float = 4.0):
  if not actor.presentation_active or not Session.settings.particles or actor.motor.tank: return
  if bursts.size() >= 64: bursts.pop_front()
  var ignition: bool = event == "boostStart"
+ var ground_height := float(actor.model.unit.get("duel", {}).get("groundHeight", 1))
+ if ignition and actor.elevation > ground_height + 1.0: return
  var intensity := landing_intensity(height)
- var count := 36 if ignition else landing_count(height)
+ var count := landing_count(height)
  bursts.append({"point":actor.position,"age":0.0,"ignition":ignition,"angle":actor.facing,"height":height,"count":count})
  var base := LIMIT+burst_cursor*48
  burst_cursor = (burst_cursor+1)%64
  for i in range(48):
   batch.set_instance_transform_2d(base+i,Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position))
-  batch.set_instance_custom_data(base+i,Color(effect_clock,-1 if ignition else -2,i,intensity))
+  batch.set_instance_custom_data(base+i,Color(effect_clock,-2,i,intensity))
   batch.set_instance_color(base+i,Color.WHITE if i < count else Color(0,0,0,0))
  batch.visible_instance_count = INSTANCE_LIMIT
 func step(delta):
@@ -123,8 +125,9 @@ func _process(_delta: float) -> void:
  for actor in world.actors:
   if not actor.presentation_active or actor.hp <= 0 or actor.motor.tank or actor.silhouette: continue
   var permanent := actor.motor.vehicle_type == "aircraft"
-  var active := permanent or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
-  if not active or (not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
+  var evading: bool = actor.abilities.evasion > 0
+  var active := evading or permanent or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
+  if not active or (not evading and not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
   var visual := actor.visual
   var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
   var pose: Dictionary = visual.current_pose.get("Body", {})

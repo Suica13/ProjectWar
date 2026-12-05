@@ -79,7 +79,7 @@ func run():
  check(screen.hud.get_node("Thruster").visible,"bottom thruster HUD connected")
  for i in range(4):await process_frame
  screen._layout()
- check(screen.weapon_bar.position.x>=850 and screen.weapon_bar.get_global_rect().end.y<=720,"weapon panel aligns bottom right at 720p")
+ check(screen.weapon_bar.position.x>640 and screen.weapon_bar.get_global_rect().end.y<=720,"weapon panel aligns bottom right at 720p")
  a.configure(session.default_config("RGM_79"));b.configure(session.default_config("RGM_79"))
  a.position=Vector2(4000,3000);b.position=Vector2(4100,3000);a.facing=0;b.facing=PI;a.invulnerable=0;b.invulnerable=0
  a.slot=0;b.slot=0;a.arsenal.trigger(0);b.arsenal.trigger(0);a.arsenal.combo_age=0.2;b.arsenal.combo_age=0.2
@@ -93,10 +93,10 @@ func run():
  a.abilities.evasion=a.abilities.EVASION_DURATION;a.abilities.evade_direction=Vector2.DOWN
  var rotation_sum:=0.0
  for i in range(7):
-  a.tick(0.05)
+  a.tick(a.abilities.EVASION_DURATION/7.0)
   var angle:float=a.abilities.evasion_rotation()
-  check(is_equal_approx(angle,TAU*2.0*float(i+1)/7.0) or (i==6 and a.abilities.evasion==0),"evasion spin advances through two full turns: %d" % i)
-  if i<6:check(a.velocity.is_equal_approx(Vector2.DOWN*600) and is_equal_approx(a.visual.rotation,a.facing+angle),"spin keeps evade direction and applies after native motor")
+  check(is_equal_approx(angle,TAU*(1.0-pow(1.0-float(i+1)/7.0,2.0))) or (i==6 and a.abilities.evasion==0),"evasion spin advances through one full turn: %d" % i)
+  if i<6:check(a.velocity.is_equal_approx(Vector2.DOWN*300) and is_equal_approx(a.visual.rotation,a.facing+angle),"spin keeps evade direction and applies after native motor")
  a.abilities.evasion=0;a.tick(0.01)
  check(is_equal_approx(a.visual.rotation,a.facing),"evasion restores normal facing on completion")
  screen.queue_free();await process_frame;await process_frame

@@ -8,6 +8,10 @@ var era := ""
 var kind := ""
 var sorting := 0
 var query := ""
+var row_cache: Dictionary = {}
+var pending: Array = []
+var pending_index := 0
+var loading := false
 var row_scene = preload("res://scenes/main_menu/components/unit_row.tscn")
 
 func _ready() -> void:
@@ -33,32 +37,52 @@ func _layout_rows() -> void:
 
 func refresh() -> void:
 	for child in $Scroll/Rows.get_children():
-		$Scroll/Rows.remove_child(child)
-		child.queue_free()
+		child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
 	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or item.vehicle == kind or Stats.menu_data().units[item.id].role == kind)
 	if sorting == 1: entries.sort_custom(func(a, b): return a.cost < b.cost)
 	elif sorting == 2: entries.sort_custom(func(a, b): return a.cost > b.cost)
 	elif sorting == 3: entries.sort_custom(func(a, b): return str(a.name) < str(b.name))
 	$Title.text = "单位列表 · 0079T1     %d / %d" % [entries.size(), Catalog.entries.size()]
 	_layout_rows()
-	for entry in entries:
-		var row = row_scene.instantiate()
-		$Scroll/Rows.add_child(row)
-		row.get_node("Row/Info/Title").text = str(entry.name) + ("  [原作 WIP]" if entry.get("wip", false) else "")
-		var meta: Dictionary = Stats.menu_data().units[entry.id]
-		var role_name: String = {"general":"泛用", "raid":"突击", "support":"支援"}.get(meta.role, "一般")
-		var tags = row.get_node("Row/Info/Tags")
-		tags.set_script(preload("res://scripts/ui/tag_strip.gd")); tags.labels = meta.labels + [role_name]; tags.custom_minimum_size.y = 18; tags.queue_redraw()
-		row.get_node("Row/Info/Cost").text = "⬡ %d  ◷ %ds" % [entry.kits[0].cost, int(entry.kits[0].cost) / 5]
-		row.get_node("Row/Info/Equipment").text = str(meta.equipment)
-		var terrain: Dictionary = meta.adaptability
-		_style_row(row, meta.role, terrain)
-		if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = load(entry.icon)
-		row.get_node("Row/Actions/Assign").visible = not formation_mode
-		var icon: TextureRect = row.get_node("Row/Icon")
-		icon.set_script(preload("res://scripts/ui/unit_drag.gd")); icon.unit_id = entry.id; icon.mouse_filter = Control.MOUSE_FILTER_STOP
-		row.get_node("Row/Actions/Assign").pressed.connect(func(): unit_selected.emit(entry.id))
-		row.get_node("Row/Actions/Customize").pressed.connect(func(): customize_requested.emit(entry.id))
+	pending = entries; pending_index = 0; loading = true
+	_process(0)
+
+func _process(_delta: float) -> void:
+	if not loading or not is_visible_in_tree(): return
+	var deadline := Time.get_ticks_usec() + 3000
+	while pending_index < pending.size():
+		var entry = pending[pending_index]
+		pending_index += 1
+		if row_cache.has(entry.id):
+			var existing: Control = row_cache[entry.id]
+			existing.show(); existing.process_mode = Node.PROCESS_MODE_INHERIT
+			$Scroll/Rows.move_child(existing, pending_index - 1)
+			existing.get_node("Row/Actions/Assign").visible = not formation_mode
+		else:
+			_create_row(entry)
+		if Time.get_ticks_usec() >= deadline: break
+	loading = pending_index < pending.size()
+
+func _create_row(entry) -> void:
+	var row = row_scene.instantiate()
+	row_cache[entry.id] = row
+	$Scroll/Rows.add_child(row)
+	$Scroll/Rows.move_child(row, pending_index - 1)
+	row.get_node("Row/Info/Title").text = str(entry.name) + ("  [原作 WIP]" if entry.get("wip", false) else "")
+	var meta: Dictionary = Stats.menu_data().units[entry.id]
+	var role_name: String = {"general":"泛用", "raid":"突击", "support":"支援"}.get(meta.role, "一般")
+	var tags = row.get_node("Row/Info/Tags")
+	tags.set_script(preload("res://scripts/ui/tag_strip.gd")); tags.labels = meta.labels + [role_name]; tags.custom_minimum_size.y = 18; tags.queue_redraw()
+	row.get_node("Row/Info/Cost").text = "⬡ %d  ◷ %ds" % [entry.kits[0].cost, int(entry.kits[0].cost) / 5]
+	row.get_node("Row/Info/Equipment").text = str(meta.equipment)
+	var terrain: Dictionary = meta.adaptability
+	_style_row(row, meta.role, terrain)
+	if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = load(entry.icon)
+	row.get_node("Row/Actions/Assign").visible = not formation_mode
+	var icon: TextureRect = row.get_node("Row/Icon")
+	icon.set_script(preload("res://scripts/ui/unit_drag.gd")); icon.unit_id = entry.id; icon.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.get_node("Row/Actions/Assign").pressed.connect(func(): unit_selected.emit(entry.id))
+	row.get_node("Row/Actions/Customize").pressed.connect(func(): customize_requested.emit(entry.id))
 
 func _style_row(row, role:String, terrain:Dictionary) -> void:
 	var widgets=preload("res://scripts/ui/menu_widgets.gd")

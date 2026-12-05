@@ -167,15 +167,9 @@ func _adapt_layout() -> void:
 	brand.add_theme_font_size_override("font_size", 18 if narrow else 22)
 	for edge in ["left", "right", "top", "bottom"]:
 		outer.add_theme_constant_override("margin_" + edge, 6 if narrow else 8)
-	# Respect display cutouts when running on an Android device.
-	if OS.has_feature("android"):
-		var safe := DisplayServer.get_display_safe_area()
-		var screen := DisplayServer.screen_get_size()
-		var scale_factor := size / Vector2(screen)
-		outer.add_theme_constant_override("margin_left", maxi(12, int(safe.position.x * scale_factor.x)))
-		outer.add_theme_constant_override("margin_top", maxi(12, int(safe.position.y * scale_factor.y)))
-		outer.add_theme_constant_override("margin_right", maxi(12, int((screen.x - safe.end.x) * scale_factor.x)))
-		outer.add_theme_constant_override("margin_bottom", maxi(12, int((screen.y - safe.end.y) * scale_factor.y)))
+	var safe := preload("res://scripts/ui/ui_layout.gd").safe_insets(size)
+	for index in range(4):
+		outer.add_theme_constant_override("margin_" + ["left", "top", "right", "bottom"][index], maxi(8, ceili(safe[index])))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(battle_screen):
@@ -191,19 +185,7 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 func _update_scale() -> void:
-	if is_instance_valid(battle_screen):
-		get_window().content_scale_size = Vector2i(1280, 720)
-		return
-	var window_size := get_window().size
-	var target: Vector2i
-	if window_size.x < window_size.y:
-		target = Vector2i(1280, 2134)
-	elif OS.has_feature("android"):
-		target = Vector2i(1280, 720)
-	else:
-		target = Vector2i(1280, 720)
-	if get_window().content_scale_size != target:
-		get_window().content_scale_size = target
+	preload("res://scripts/ui/ui_layout.gd").configure(get_window())
 
 func start_online_battle() -> void:
 	if is_instance_valid(battle_screen):return
@@ -218,24 +200,30 @@ func start_battle() -> void:
 func _launch_battle() -> void:
 	var online_match:=not LobbyClient.battle.is_empty()
 	outer.hide()
+	outer.process_mode = Node.PROCESS_MODE_DISABLED
 	GameAudio.play_music("battle")
 	battle_screen = Battle.instantiate()
 	battle_screen.theme = theme
 	battle_screen.returned.connect(func():
+		var main_requested: bool = battle_screen.return_to_main
 		battle_screen = null
 		outer.show()
+		outer.process_mode = Node.PROCESS_MODE_INHERIT
 		GameAudio.stop_battle()
 		_update_scale()
 		show_section("lobby")
-		if online_match and LobbyClient.state!="connected":
+		if main_requested:
+			Session.room={}; show_page("lobby")
+		elif online_match and LobbyClient.state!="connected":
 			Session.room={};show_page("server_browser")
 		else:show_page("room"))
-	get_window().content_scale_size = Vector2i(1280, 720)
+	_update_scale()
 	add_child(battle_screen)
 
 func open_settings() -> void:
 	var panel = load("res://scenes/shared/settings.tscn").instantiate()
 	panel.theme = theme
+	panel.main_menu_requested.connect(func(): panel.close(); show_section("lobby"); show_page("lobby"))
 	add_child(panel)
 
 func back_from_page() -> void:

@@ -1,7 +1,7 @@
 extends "res://scripts/network/battle_transport.gd"
 var authority: Node
 var sequences: Dictionary = {}
-const FLAGS := ["fire", "secondary", "guard", "boost", "system", "boost_system", "flight", "transform", "reload", "reload_secondary", "cycle_secondary"]
+const FLAGS := ["scoped", "fire", "secondary", "guard", "boost", "system", "boost_system", "flight", "transform", "reload", "reload_secondary", "cycle_secondary"]
 func submit_command(actor_id: int, command: Dictionary) -> bool:
 	if not is_instance_valid(authority) or authority.ended or actor_id < 0 or actor_id >= authority.actors.size(): return false
 	for key in ["slot","artillery_slot","aim_zoom"]:

@@ -1,5 +1,11 @@
 extends RefCounted
 const Preview = preload("res://scripts/ui/unit_preview.gd")
+const Registry = preload("res://scripts/ui/menu_page_registry.gd")
+var retained: Dictionary = {}
+var active_page := ""
+var active_nodes: Array = []
+var signatures: Dictionary = {}
+var formation_snapshot := ""
 var menu
 var custom_slot := 0
 var inspected_unit := "RGM_79"
@@ -34,8 +40,32 @@ func preview(parent: Control, config: Dictionary = {}) -> void:
 	parent.add_child(view)
 func show_page(id: String) -> void:
 	var parent: Control = menu.page_content
-	for child in parent.get_children(): parent.remove_child(child); child.queue_free()
+	if active_page in Registry.RETAINED and not active_nodes.is_empty():
+		retained[active_page] = active_nodes.duplicate()
+		if active_page != "weapons": signatures[active_page] = _signature(active_page)
+		if active_page == "customize":
+			var slot: int = active_nodes[0].slot
+			signatures[active_page] = str(slot) + JSON.stringify(Session.formation[slot])
+		for child in active_nodes:
+			child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
+	else:
+		for child in active_nodes:
+			parent.remove_child(child); child.queue_free()
+	active_nodes = []
+	active_page = id
 	menu.content_hint.hide()
+	if retained.has(id) and signatures.get(id, "") != _signature(id):
+		for child in retained[id]: parent.remove_child(child); child.queue_free()
+		retained.erase(id)
+	if retained.has(id):
+		active_nodes = retained[id]; retained.erase(id)
+		for index in range(active_nodes.size()):
+			var child = active_nodes[index]
+			child.show(); child.process_mode = Node.PROCESS_MODE_INHERIT
+			parent.move_child(child, index)
+		if id == "formation" and formation_snapshot != JSON.stringify(Session.formation): _refresh_formation(active_nodes[0])
+		return
+	var previous := parent.get_children()
 	match id:
 		"lobby": lobby(parent)
 		"create_battle", "server_browser", "room_browser", "multiplayer_room": online_page(parent,id)
@@ -48,8 +78,19 @@ func show_page(id: String) -> void:
 		"facilities": facilities(parent)
 		"warehouse": inventory(parent)
 		"dorm": dorm(parent)
+	signatures[id] = _signature(id)
+	for child in parent.get_children():
+		if child not in previous: active_nodes.append(child)
+	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
+
+func _signature(id: String) -> String:
+	if id == "customize": return str(custom_slot) + JSON.stringify(Session.formation[custom_slot])
+	if id == "weapons": return inspected_unit
+	if id == "dorm": return Session.pilot_name
+	return ""
 
 func lobby(parent: Control) -> void:
+	var root := Registry.create("lobby"); parent.add_child(root); parent = root
 	var spacer := Control.new(); spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(spacer)
 	var column := card(parent, "")
 	var start := button("开始战斗", func():
@@ -64,27 +105,27 @@ func lobby(parent: Control) -> void:
 
 func online_page(parent:Control,id:String) -> void:
 	if id=="multiplayer_room":
-		var shared=load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate()
+		var shared=Registry.create("room")
 		shared.online_mode=true
 		shared.navigate.connect(func(target):menu.call_deferred("show_page",target))
 		shared.formation_requested.connect(func():menu.show_section("base");menu.show_page("formation"))
 		shared.leave_requested.connect(LobbyClient.leave_room)
 		parent.add_child(shared)
 		return
-	var panel=load("res://scenes/main_menu/pages/lobby/"+id+".tscn").instantiate()
+	var panel=Registry.create(id)
 	panel.navigate.connect(func(target):menu.call_deferred("show_page",target))
 	parent.add_child(panel)
 
 func room(parent: Control) -> void:
 	if LobbyClient.state=="connected":
 		online_page(parent,"multiplayer_room" if not LobbyClient.room.is_empty() else "room_browser");return
-	var panel = load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate(); parent.add_child(panel)
+	var panel = Registry.create("room"); parent.add_child(panel)
 	panel.start_requested.connect(menu.start_battle)
 	panel.formation_requested.connect(func(): menu.show_section("base"); menu.show_page("formation"))
 	panel.leave_requested.connect(func(): Session.room = {}; menu.show_page("lobby"))
 
 func formation(parent: Control) -> void:
-	var panel = load("res://scenes/main_menu/pages/base/formation.tscn").instantiate(); parent.add_child(panel)
+	var panel = Registry.create("formation"); parent.add_child(panel)
 	panel.get_node("Header/Switch").pressed.connect(func(): _formation_dialog(panel))
 	for index in range(4):
 		var column = panel.get_node("Body/Cards/Slot%d/Column" % index)
@@ -113,6 +154,7 @@ func formation(parent: Control) -> void:
 	_refresh_formation(panel)
 
 func _refresh_formation(panel: Control) -> void:
+	formation_snapshot = JSON.stringify(Session.formation)
 	var total := 0
 	for index in range(4):
 		var config: Dictionary = Session.formation[index]
@@ -134,23 +176,28 @@ func _refresh_formation(panel: Control) -> void:
 	panel.get_node("Header/Summary").text = "编组总费用  %d" % total
 
 func customize(parent: Control) -> void:
-	var panel = load("res://scenes/main_menu/pages/base/customization.tscn").instantiate()
+	var panel = Registry.create("customize")
 	panel.slot = custom_slot; parent.add_child(panel)
 	panel.back_requested.connect(func(): menu.show_page("formation"))
 
 func catalog(parent: Control) -> void:
-	var browser = load("res://scenes/main_menu/pages/catalog/unit_browser.tscn").instantiate(); parent.add_child(browser)
+	var browser = Registry.create("catalog"); parent.add_child(browser)
 	browser.unit_selected.connect(func(id): inspected_unit = id; unit_detail(parent, id))
 	browser.customize_requested.connect(func(id): Session.formation[custom_slot] = Session.default_config(id); _save(); menu.show_section("base"); menu.show_page("customize"))
 func unit_detail(parent: Control, id: String) -> void:
-	for child in parent.get_children(): parent.remove_child(child); child.queue_free()
+	active_page = "unit_detail" # Detail replaces the browser; never retain it as catalog.
+	for child in active_nodes: parent.remove_child(child); child.queue_free()
+	var previous := parent.get_children()
 	var column := scroll(parent); var config: Dictionary = Session.default_config(id); var data: Dictionary = Session.model(config)
 	column.add_child(label(data.unit.name + "  " + id, 24)); preview(column, config)
 	column.add_child(label(str(data.unit.get("description", ""))))
 	column.add_child(label("HP %d · COST %d" % [data.unit.stats.hp, data.cost]))
 	column.add_child(label(" / ".join(data.unit.get("unitTags", []))))
 	column.add_child(button("返回单位列表", func(): show_page("catalog")))
+	active_nodes = parent.get_children().filter(func(child): return child not in previous)
+	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 func weapon_catalog(parent: Control) -> void:
+	var root := Registry.create("weapons"); parent.add_child(root); parent = root
 	var column := scroll(parent)
 	select(column, "单位", Catalog.entries.map(func(item): return item.name), Catalog.entries.find(Catalog.index[inspected_unit]), func(index): inspected_unit = Catalog.entries[index].id; show_page("weapons"))
 	var data: Dictionary = Session.model(Session.default_config(inspected_unit))
@@ -159,13 +206,15 @@ func weapon_catalog(parent: Control) -> void:
 		var group := card(column, w.name)
 		group.add_child(label("伤害 %d · 射程 %.0f · 弹匣 %d · 换弹 %.1fs\n间隔 %.2fs · 副作用/属性 %s" % [w.get("damage", 0), w.get("tuning", {}).get("range", 0), w.get("tuning", {}).get("magazine", 0), w.get("tuning", {}).get("reload", 0), w.get("tuning", {}).get("interval", 0), str(w.get("damageComponents", {}))], 14))
 func facilities(parent: Control) -> void:
-	parent.add_child(load("res://scenes/main_menu/pages/base/facilities.tscn").instantiate())
+	parent.add_child(Registry.create("facilities"))
 func inventory(parent: Control) -> void:
+	var root := Registry.create("warehouse"); parent.add_child(root); parent = root
 	var tabs := TabContainer.new(); tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL; parent.add_child(tabs)
 	for title in ["零件", "道具", "材料"]:
 		var panel := VBoxContainer.new(); panel.name = title; tabs.add_child(panel)
 		panel.add_child(label("种类 0 · 持有 0")); panel.add_child(label("库存为空"))
 func dorm(parent: Control) -> void:
+	var root := Registry.create("dorm"); parent.add_child(root); parent = root
 	var column := card(parent, "宿舍 · 驾驶员")
 	column.add_child(label(Session.pilot_name, 22)); column.add_child(label("出击编组中的驾驶员由本机玩家控制。"))
 	column.add_child(button("出击编组", func(): menu.show_page("formation")))

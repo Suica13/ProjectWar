@@ -75,6 +75,7 @@ var order_move := Vector2.ZERO
 var order_aim := Vector2.RIGHT
 var order_target := Vector2.ZERO
 var order_zoom := 0.5
+var order_scoped := false
 var order_fire := false
 var order_secondary := false
 var order_boost := false

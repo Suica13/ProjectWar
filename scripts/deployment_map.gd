@@ -16,6 +16,7 @@ var spawn_choices: Array = []
 var textures: Dictionary = {}
 var cached_revision := -1
 var backdrop: TextureRect
+var player_marker: Node2D
 var markers: Node2D
 var previous_rect := Rect2()
 var zoom := 1.0
@@ -33,6 +34,11 @@ func _ready() -> void:
 	if spawn_choices.is_empty(): spawn_choices = map.bases.filter(func(base): return int(base.owner) == 0)
 	if radar and not Engine.is_editor_hint():
 		markers = Node2D.new(); add_child(markers); markers.draw.connect(func(): _paint_markers(markers))
+	if not Engine.is_editor_hint() and not thumbnail:
+		player_marker=Node2D.new();add_child(player_marker)
+		player_marker.draw.connect(func():
+			player_marker.draw_circle(Vector2.ZERO,4,Color("66e5aa"))
+			player_marker.draw_arc(Vector2.ZERO,6,0,TAU,16,Color("c3ffe7"),1))
 	clip_contents = true
 	resized.connect(func(): queue_redraw(); previous_rect = Rect2(); if_markers_redraw())
 	queue_redraw()
@@ -91,7 +97,7 @@ func _paint_markers(canvas: CanvasItem) -> void:
 				for n in range(shape.size()): shape[n] += position_2d
 				canvas.draw_colored_polygon(shape, color)
 			else: canvas.draw_circle(position_2d, radius, Color("29454f")); canvas.draw_arc(position_2d, radius, 0, TAU, 32, Color("b4c8ce"), 2)
-			var number := str(int(point.get("number", 1))) if is_base else str(int(point.get("number", points.find(point) + 1)))
+			var number := preload("res://scripts/core/map_rules.gd").marker_label(map, point)
 			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
 			if is_base and briefing and not planned_counts.is_empty():
 				canvas.draw_string(get_theme_default_font(), position_2d + Vector2(16, 5), "预定 %d" % int(planned_counts.get(str(point.id),0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, color)
@@ -111,12 +117,19 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			else: canvas.draw_arc(center, 16, 0, TAU, 32, Color.WHITE, 2)
 	if not Engine.is_editor_hint():
 		for actor in get_node("/root/MapCache").snapshot:
+			if actor.player: continue
 			var location: Vector2 = rect.position + actor.position * factor
 			canvas.draw_circle(location, 4 if actor.player else 2.5, Color("66e5aa") if actor.player else (Color("66caff") if actor.team == 0 else Color("ff7668")))
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return
 	var cache = get_node("/root/MapCache")
 	if radar: _update_map_layout()
+	if player_marker != null:
+		var live = cache.world
+		player_marker.visible=is_instance_valid(live) and live.player.hp>0
+		if player_marker.visible:
+			var rect := map_rect()
+			player_marker.position=rect.position+live.player.position*rect.size/Vector2(map.width,map.height)
 	if cached_revision != cache.revision:
 		cached_revision = cache.revision; map = cache.map; queue_redraw(); if_markers_redraw()
 func _gui_input(event: InputEvent) -> void:

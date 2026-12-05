@@ -4,6 +4,7 @@
 
 # Local builds and verification output
 /build/
+/Tester/
 /artifacts/
 
 # Native extension intermediates (the runtime DLL is intentionally distributable)

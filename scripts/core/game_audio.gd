@@ -113,7 +113,7 @@ func update_engines(actors: Array, listener: Vector2) -> void:
 	# reassignment merely because two units swap their distance order.
 	for raw in actors:
 		var actor: WarCombatActor = raw
-		if actor.hp <= 0 or not (actor.boosting or actor.motor.hover and actor.velocity.length_squared() > 25): continue
+		if actor.hp <= 0 or not (actor.abilities.evasion > 0 or actor.boosting or (actor.motor.hover or actor.motor.tank and not actor.in_space) and actor.velocity.length_squared() > 25): continue
 		var distance := actor.position.distance_squared_to(listener)
 		if distance >= 1440000: continue
 		var at := engine_candidates.size()
@@ -139,7 +139,9 @@ func update_engines(actors: Array, listener: Vector2) -> void:
 			engine_owners[index] = -1
 			continue
 		var actor := engine_candidates[selected]
-		var sound = actor.model.audio.get("boost", Catalog.audio.get("boost"))
+		var sound_key := "tankMovement" if actor.motor.tank else "boost"
+		voice.bus = "Footsteps" if actor.motor.tank else "Propulsion"
+		var sound = actor.model.audio.get(sound_key, Catalog.audio.get(sound_key))
 		if sound == null:
 			voice.stop(); engine_owners[index] = -1; continue
 		var file: String = sound.get("file", "")

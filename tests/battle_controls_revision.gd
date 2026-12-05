@@ -1,0 +1,79 @@
+extends SceneTree
+var failed := 0
+func _initialize():call_deferred("run")
+func check(ok:bool,title:String):
+	print("PASS: " if ok else "FAIL: ",title)
+	if not ok:failed+=1
+func event_button(button:int,pressed:bool):
+	var event:=InputEventJoypadButton.new();event.device=7;event.button_index=button;event.pressed=pressed;root.push_input(event,true)
+func run():
+	create_timer(25).timeout.connect(func():quit(1))
+	var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
+	var menu=load("res://scenes/main_menu/menu.tscn").instantiate();root.add_child(menu);menu._launch_battle()
+	var screen=menu.battle_screen
+	screen.deploying=false;screen.deployment.hide();screen.intro_remaining=0;screen.world.suspended=false;screen.message_panel.hide()
+	screen.world.ai_enabled=false
+	await process_frame
+	var before:float=screen.world.elapsed
+	screen._open_settings()
+	check(not screen.world.suspended,"opening settings does not suspend simulation")
+	for i in range(6):await physics_frame
+	check(screen.world.elapsed>before,"simulation advances while settings is open")
+	screen.settings_overlay.close();await process_frame
+	check(not screen.world.suspended and not is_instance_valid(screen.settings_overlay),"closing settings leaves combat running")
+	screen._update_cursor()
+	for button in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT]:
+		event_button(button,true)
+		check(root.get_node("Gamepad").held(button),"real viewport input records button %d" % button)
+		event_button(button,false)
+		check(not root.get_node("Gamepad").held(button),"release clears button %d" % button)
+	event_button(JOY_BUTTON_Y,true);check(screen.requested_slot>=0,"viewport Y cycles main weapon");event_button(JOY_BUTTON_Y,false)
+	event_button(JOY_BUTTON_START,true);check(is_instance_valid(screen.settings_overlay),"viewport Start opens settings");event_button(JOY_BUTTON_START,false)
+	event_button(JOY_BUTTON_B,true);check(not is_instance_valid(screen.settings_overlay),"viewport B closes settings");event_button(JOY_BUTTON_B,false)
+	var cache=root.get_node("MapCache");cache.set_process(false);cache.refresh()
+	var radar=screen.hud.get_node("Radar");radar.show();radar._process(0)
+	var revision:int=cache.revision
+	screen.world.player.position+=Vector2(300,0);radar._process(0)
+	check(radar.player_marker.position.is_equal_approx(radar.size/2),"live player marker stays at radar center between snapshots")
+	check(cache.revision==revision,"player marker does not force shared snapshot refresh")
+	for i in range(4):await process_frame
+	screen._layout()
+	for path in ["Vitals","WeaponBar","Thruster","UnitIdentity"]:
+		var node=screen.hud.get_node(path)
+		check(node.position.y>=screen.size.y-73 and node.size.y<=42,"compact bottom strip: "+path)
+	var left_bounds:Rect2=screen.hud.get_node("UnitIdentity").get_global_rect().merge(screen.hud.get_node("Vitals").get_global_rect())
+	check(is_equal_approx(left_bounds.size.x,screen.weapon_bar.size.x),"left and right HUD groups have equal width: %s / %s" % [left_bounds.size.x, screen.weapon_bar.size.x])
+	check(screen.weapon_bar.position.x-left_bounds.end.x>=260,"HUD center stays open")
+	check(screen.hud.get_node("Thruster").size.is_equal_approx(Vector2(220,16.5)),"boost width doubles and thickness is three quarters")
+	root.get_node("Gamepad").reset()
+	var finger:=InputEventScreenTouch.new();finger.index=3;finger.position=Vector2(320,480);finger.pressed=true
+	screen._input(finger);screen._layout()
+	check(screen.touch_zones.move==finger.position,"floating stick center survives HUD refresh")
+	var drag:=InputEventScreenDrag.new();drag.index=3;drag.position=finger.position+Vector2(50,0);screen._input(drag)
+	check(screen.move_input.x>0.7,"floating move stick responds to drag")
+	var action:=InputEventScreenTouch.new();action.index=4;action.position=screen.touch_zones.boost;action.pressed=true;screen._input(action)
+	check(screen.boost_input and screen.move_input.x>0.7,"mobile boost and movement work together")
+	action.pressed=false;screen._input(action);finger.pressed=false;screen._input(finger)
+	check(not screen.boost_input and screen.move_input==Vector2.ZERO,"mobile release clears held controls")
+	action.position=screen.touch_zones.weapon;action.pressed=true;screen._input(action)
+	check(screen.requested_slot>=0,"mobile weapon cycling has a dedicated button")
+	action.pressed=false;screen._input(action)
+	var role=screen.hud.get_node("UnitIdentity/Info/Stats/RoleCenter/Role")
+	var name_label=screen.hud.get_node("UnitIdentity/Info/UnitName")
+	check(role.get_global_rect().position.y>=name_label.get_global_rect().end.y,"role icon sits in second row below unit name")
+	var player=screen.world.player
+	player.configure(session.default_config("RX_75R"))
+	var mortar:int=player.model.weapons.find_custom(func(w):return w.has("mortar"))
+	player.arsenal.artillery_slot=mortar;player.visual.update_pose(0)
+	var sprites:Dictionary=player.visual.sprites
+	check(sprites.Mortar_Body_Cannon.visible and not sprites.Body_Cannon.visible,"RX75R artillery uses deployed barrel only")
+	check(sprites.Mortar_Body_Cannon.z_index>sprites.Mortar_Body.z_index and sprites.Mortar_Body_Cannon.z_index<sprites.Mortar_Body_2.z_index,"RX75R barrel above body and below cover %s / %s / %s" % [sprites.Mortar_Body_Cannon.z_index,sprites.Mortar_Body.z_index,sprites.Mortar_Body_2.z_index])
+	player.arsenal.artillery_slot=-1;player.visual.update_pose(0)
+	check(sprites.Body_Cannon.visible and not sprites.Mortar_Body_Cannon.visible,"RX75R restores normal barrel after artillery")
+	screen._update_weapon_button(screen.weapons[0],player.model.main_slots[0],"1")
+	check(screen.weapons[0].get_node("Card/Top/ID").text.contains(player.weapon_data(player.model.main_slots[0]).name),"weapon card displays weapon name")
+	check(screen.weapons[0].has_node("Card/Ammo"),"weapon card has separate ammo row")
+	screen._open_settings();screen.settings_overlay.main_menu_requested.emit();await process_frame
+	check(menu.battle_screen==null and menu.current_page=="lobby","settings returns directly to main menu")
+	menu.queue_free();await process_frame
+	print("BATTLE CONTROLS failures: ",failed);quit(failed)

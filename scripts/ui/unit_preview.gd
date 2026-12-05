@@ -29,6 +29,7 @@ func _ready() -> void:
 	call_deferred("fit")
 
 func configure(value: Dictionary) -> void:
+	if config == value and visual != null: return
 	config = value.duplicate(true)
 	if visual != null:
 		visual.model = Session.model(config)

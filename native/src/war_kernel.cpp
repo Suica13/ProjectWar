@@ -167,8 +167,9 @@ public:
   const double relative=wrap(direction.angle()-facing);
   const int bearing=std::abs(relative)<PI/4?0:(std::abs(relative)>PI*.75?2:1);
   double speed=speeds[(boosting?6:0)+(f(a,key_shield_hp)>0?3:0)+bearing];
+  if(b(a,"order_scoped"))speed*=.75;
   if(guarding&&!boosting)speed*=.65;
-  if(boosting&&boost_age<.5)speed*=cached_injection?1.4:1.2;
+  if(boosting)speed=double(m->call("startup_speed",speed,boost_age));
   String terrain=space?String("space"):(b(a,key_submerged)?String("water"):(flying?String("air"):String(a->get(key_terrain_kind))));
   Dictionary adapt=cached_adapt;
   speed*=std::max(0.,double(adapt.get(terrain,100)))*.01*df(active,"speedMultiplier",1)*(space?1.25:1.);
@@ -185,10 +186,11 @@ public:
   if(vehicle_type=="aircraft")tau*=1.5;
   else if(flying&&vehicle_type!="ship")tau*=1.25;
   if(space)tau*=2*(vehicle_type=="aircraft"?1.25:(vehicle_type=="ship"?1.1:1.));
-  Vector2 velocity=a->get_velocity().lerp(target_velocity,1-std::exp(-delta/std::max(.025,tau)));
+  const bool forced_acceleration=stun<=0&&((boosting&&bool(m->call("startup_active",boost_age)))||double(ars->call("boost_lunge_multiplier"))>1.);
+  Vector2 velocity=forced_acceleration?target_velocity:a->get_velocity().lerp(target_velocity,1-std::exp(-delta/std::max(.025,tau)));
   if(channeling)velocity=velocity.move_toward(Vector2(),525*delta);
   if(!driving&&velocity.length()<.5)velocity=Vector2();
-  if(f(ab,key_evasion)>0)velocity=Vector2(ab->get(key_evade_direction))*600;
+  if(f(ab,key_evasion)>0)velocity=Vector2(ab->get(key_evade_direction))*300;
   Vector2 knockback=a->get(key_knockback);
   if(knockback.length_squared()>1){velocity=knockback;a->set(key_knockback,knockback.move_toward(Vector2(),525*delta));}
   a->set(key_boosting,boosting);a->set(key_boost_heat,heat);a->set(key_boost_exhausted,is_exhausted);a->set(key_guarding,guarding);
@@ -201,7 +203,7 @@ public:
   visual->set(key_rotation,facing);visual->set(key_boosting,boosting);visual->set(key_guarding,guarding||b(ars,key_counter_stance));
   const bool moving=stun<=0&&driving&&a->get_velocity().length_squared()>25;
   visual->set(key_moving,moving);
-  if(moving&&!boosting&&!hover&&f(a,key_elevation)<=1.1&&vehicle_type!="aircraft"&&vehicle_type!="ship"){
+  if(moving&&!space&&!tank&&!boosting&&!hover&&f(a,key_elevation)<=1.1&&vehicle_type!="aircraft"&&vehicle_type!="ship"){
    const double before=f(m,key_foot_clock), after=before+delta, cycle=cached_foot_cycle;
    m->set(key_foot_clock,after); const Array contacts=cached_contacts;
    for(int i=0;i<contacts.size();++i){double contact=contacts[i];if(std::floor((after-contact)/cycle)>std::floor((before-contact)/cycle)){Dictionary details;details["tank"]=tank;a->emit_signal(key_feedback,a,"footstep",details);}}

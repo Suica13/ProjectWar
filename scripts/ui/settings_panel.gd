@@ -1,6 +1,8 @@
 extends Control
 signal closed
+signal main_menu_requested
 var importing := false
+var in_battle := false
 @onready var tabs: TabContainer = $Panel/Column/Tabs
 
 func _ready() -> void:
@@ -48,6 +50,7 @@ func _ready() -> void:
 	tabs.get_node("Controls/Export").pressed.connect(func(): importing = false; $Files.file_mode = FileDialog.FILE_MODE_SAVE_FILE; $Files.current_file = "ProjectWar-profile.json"; $Files.popup_centered_ratio(0.8))
 	tabs.get_node("Controls/Import").pressed.connect(func(): importing = true; $Files.file_mode = FileDialog.FILE_MODE_OPEN_FILE; $Files.popup_centered_ratio(0.8))
 	$Files.file_selected.connect(_profile_file)
+	_organize()
 	if Gamepad.active:$Panel/Column/Heading/Close.call_deferred("grab_focus")
 
 func _profile_file(path: String) -> void:
@@ -78,3 +81,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
+
+func _organize() -> void:
+	var w = preload("res://scripts/ui/menu_widgets.gd")
+	var panel_style = w.style("102530", "4d8497")
+	panel_style.set_content_margin_all(20)
+	$Panel.add_theme_stylebox_override("panel", panel_style)
+	$Panel/Column.add_theme_constant_override("separation",16)
+	$Panel/Column/Heading/Title.text="设 置"
+	tabs.add_theme_font_size_override("font_size",16)
+	tabs.add_theme_stylebox_override("tab_selected",w.style("14566b","66d7e7"))
+	tabs.add_theme_stylebox_override("tab_unselected",w.style("162f3c","365565"))
+	for page in tabs.get_children():
+		page.add_theme_constant_override("separation",10)
+	# Display options use aligned label/value rows, followed by a two-column switch grid.
+	var visual = tabs.get_node("Visual")
+	for pair in [["QualityLabel","Quality"],["FPSLabel","FPS"]]:
+		var row := HBoxContainer.new(); visual.add_child(row); visual.move_child(row,0 if pair[0]=="QualityLabel" else 1)
+		var caption = visual.get_node(pair[0]);var option = visual.get_node(pair[1])
+		caption.reparent(row);caption.custom_minimum_size.x=160
+		option.reparent(row);option.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var grid := GridContainer.new();grid.columns=2;grid.add_theme_constant_override("h_separation",16);grid.add_theme_constant_override("v_separation",12);visual.add_child(grid)
+	for child in visual.get_children():
+		if child is CheckButton:
+			child.reparent(grid);child.size_flags_horizontal=Control.SIZE_EXPAND_FILL;child.custom_minimum_size=Vector2(300,48)
+	var controls = tabs.get_node("Controls")
+	var help = controls.get_node("Keys")
+	help.add_theme_font_size_override("font_size",14)
+	help.add_theme_color_override("font_color",Color("a9cbd8"))
+	var scroll := ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	controls.add_child(scroll);controls.move_child(scroll,0);help.reparent(scroll);help.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var footer := HBoxContainer.new();footer.name="Footer";$Panel/Column.add_child(footer)
+	var hint := Label.new();hint.text="设置即时生效 · 战斗继续运行" if in_battle else "设置即时生效 · 自动保存";hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hint.add_theme_color_override("font_color",Color("8db4c3"));footer.add_child(hint)
+	var back := Button.new();back.name="MainMenu";back.text="返回主菜单";back.custom_minimum_size=Vector2(170,42);footer.add_child(back)
+	back.pressed.connect(func():main_menu_requested.emit())

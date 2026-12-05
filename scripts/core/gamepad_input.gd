@@ -19,6 +19,9 @@ func stick(x:int,y:int) -> Vector2:
 func held(button:int) -> bool:return active and buttons.get(button,false)
 func trigger(axis:int) -> bool:return active and float(axes.get(axis,0.0))>0.25
 func _input(event:InputEvent) -> void:
+ capture(event)
+
+func capture(event:InputEvent) -> void:
  if event is InputEventJoypadMotion or event is InputEventJoypadButton:
   if device!=event.device:axes.clear();buttons.clear();device=event.device
   if event is InputEventJoypadMotion:

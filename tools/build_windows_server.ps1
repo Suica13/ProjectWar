@@ -1,9 +1,12 @@
-﻿param([string]$Godot='F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe')
+﻿param([string]$Godot='F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe', [switch]$TestBuild)
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
+New-Item -ItemType Directory -Force "$repo/Tester" | Out-Null
+New-Item -ItemType File -Force "$repo/Tester/.gdignore" | Out-Null
 $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
-$stage=Join-Path $repo "build/server-stage-$stamp"
-$out=Join-Path $repo "build/ProjectWarServer-Windows-x64-$stamp"
+$stage=Join-Path $repo "Tester/server-stage-$stamp"
+$outputRoot = if ($TestBuild) { "Tester" } else { "build" }
+$out=Join-Path $repo "$outputRoot/ProjectWarServer-Windows-x64-$stamp"
 New-Item -ItemType Directory -Force $stage,$out,"$stage/server","$stage/scripts/network","$stage/data/maps" | Out-Null
 Copy-Item "$repo/server/windows/project.godot","$repo/server/windows/export_presets.cfg" $stage
 Copy-Item "$repo/server/*.gd","$repo/server/*.tscn" "$stage/server"

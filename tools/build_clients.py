@@ -1,20 +1,25 @@
 """Build isolated client stages; preserve the user's editor settings and signing key."""
 from pathlib import Path
-import os, subprocess, shutil, json, secrets, hashlib, zipfile
+import os, subprocess, shutil, json, secrets, hashlib, zipfile, argparse
 root=Path(__file__).resolve().parents[1]
 godot=Path('F:/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe')
 sdk=Path('F:/unity3D/6000.3.16f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK')
 java=sdk.parent/'OpenJDK'
-version='0.1.5'
-stage=root/'build'/f'client-stage-{version}'
-out=root/'build'/f'ProjectWar-{version}'
-logs=root/'artifacts/verification'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--test', action='store_true', help='Write test packages to Tester instead of build')
+args=parser.parse_args()
+(root/"Tester").mkdir(exist_ok=True)
+(root/"Tester/.gdignore").touch()
+version=next(line.split('"')[1] for line in (root/'project.godot').read_text(encoding='utf-8').splitlines() if line.startswith('config/version='))
+stage=root/'Tester'/f'client-stage-{version}'
+out=root/('Tester' if args.test else 'build')/f'ProjectWar-{version}'
+logs=root/'Tester/logs'
 for p in [stage,out,logs]:p.mkdir(parents=True,exist_ok=True)
 for folder in ['scripts','resources','data','assets','shaders','scenes','native']:
  shutil.copytree(root/folder,stage/folder,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.obj','*.os','*.o','*.a','*.lib','*.exp','.sconsign*','src'))
 for f in ['project.godot','export_presets.cfg','icon.svg','icon.svg.import']:shutil.copy2(root/f,stage/f)
 # A separate APPDATA tree means exporting cannot overwrite the live editor's settings.
-env=os.environ.copy();config=root/'artifacts/export-config';settings=config/'Godot';settings.mkdir(parents=True,exist_ok=True)
+env=os.environ.copy();config=root/'Tester/export-config';settings=config/'Godot';settings.mkdir(parents=True,exist_ok=True)
 env['APPDATA']=str(config);env['JAVA_HOME']=str(java);env['ANDROID_HOME']=str(sdk)
 (settings/'editor_settings-4.7.tres').write_text('[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/java_sdk_path="'+java.as_posix()+'"\nexport/android/android_sdk_path="'+sdk.as_posix()+'"\n',encoding='utf-8')
 templates=Path(os.environ['APPDATA'])/'Godot/export_templates/4.7.2.stable.mono'

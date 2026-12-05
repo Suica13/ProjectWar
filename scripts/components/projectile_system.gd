@@ -50,14 +50,19 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			target = origin + (target - origin).limit_length(float(weapon.get("mortar", {}).get("range", weapon.tuning.get("range", 1500))))
 			if weapon.has("mortar"): target += Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * float(weapon.mortar.get("radius", 225))
 			p["destination"] = target
-			p.life = float(weapon.get("mortar", {}).get("delay", origin.distance_to(target) / maxf(1, speed)))
-			p["flight"] = maxf(0.1, p.life)
+			p["flight"] = maxf(0.1, float(weapon.get("mortar", {}).get("delay", origin.distance_to(target) / maxf(1, speed))))
+			# Grenade fuse is independent of touchdown; other ground shots retain impact timing.
+			if weapon.get("parameters", {}).get("kind", "") != "grenade": p.life = p.flight
 			if weapon.has("mortar"): p.start = target; p.position = target; p.direction = Vector2.DOWN; p.speed = 0.0; p.elevation = p.life * 700.0
 		if weapon.has("airBomb"):
 			var height := maxf(0, actor.elevation - 3)
 			var gravity := float(weapon.airBomb.get("gravity", 50))
 			p.flight = maxf(0.01, sqrt(2 * height / gravity)); p.life = p.flight
 			p.destination = origin + actor.velocity * p.flight; p["bomb_height"] = height
+		# Ground-target shots travel toward the resolved destination, not the
+		# independently sampled muzzle/spread bearing. Keep rendering in sync.
+		if ground and not weapon.has("mortar") and p.start.distance_squared_to(p.destination) > 0.0001:
+			p.direction = p.start.direction_to(p.destination)
 		active.append(p)
 	for effect in weapon.get("muzzleEffects", []): world.asset_effect(effect, origin, direction.angle())
 	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position)
@@ -254,7 +259,7 @@ func _draw() -> void:
 		if not world.presentation_contains(visual_position(p), dimensions.length() / 2 + 65): continue
 		draw_set_transform(visual_position(p), visual_angle(p))
 		if data.get("tracer", false) and not data.has("trail"): draw_line(Vector2.ZERO, Vector2(0, minf(65, p.speed * 0.035)), Color("ffe8aa"), 4)
-		draw_texture_rect_region(tex, Rect2(-dimensions / 2, dimensions), Rect2(Vector2(frame * cell.x, 0), cell), Color(1, 1, 1, float(data.get("alpha", 1))))
+		draw_texture_rect_region(tex, Rect2(-dimensions / 2, dimensions), Rect2(Vector2(frame * cell.x, 0), cell), projectile_tint(p))
 	for tether in tethers:
 		var w: Dictionary = tether.weapon
 		var data: Dictionary = w.projectile
@@ -369,6 +374,9 @@ func visual_position(p: Dictionary) -> Vector2:
 		return p.destination - Vector2(0, maxf(0, float(p.life)) * 700.0)
 	if p.ground and p.weapon.get("parameters", {}).get("kind", "") == "grenade" and not p.weapon.has("airBomb"):
 		elevation += sin(clampf(float(p.age)/maxf(0.01,float(p.get("flight",1))),0,1)*PI)*100
+		var landed_age := float(p.age) - float(p.get("flight", 1))
+		if landed_age > 0 and landed_age < 0.8:
+			elevation += absf(sin(landed_age * PI / 0.4)) * minf(20, float(p.get("speed",0))*0.02) * pow(1-landed_age/0.8,2)
 	return p.position + p.direction * float(data.get("forwardOffset",0))*2.6 - Vector2(0,elevation)
 
 func visual_angle(p: Dictionary) -> float:
@@ -381,3 +389,10 @@ func _process(_delta: float) -> void:
 		last_draw_clock = world.elapsed
 		last_particles_enabled = bool(Session.settings.particles)
 		queue_redraw()
+
+func projectile_tint(p: Dictionary) -> Color:
+	var alpha := float(p.weapon.projectile.get("alpha", 1))
+	if p.weapon.get("parameters", {}).get("kind", "") == "grenade" and p.life <= 2.0:
+		var pulse := 0.5 + 0.5 * sin(float(p.age) * TAU * 4.0)
+		return Color(1.0, 1.0-pulse*0.8, 1.0-pulse*0.8, alpha)
+	return Color(1,1,1,alpha)

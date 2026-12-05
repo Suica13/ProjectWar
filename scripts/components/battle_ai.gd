@@ -18,9 +18,10 @@ func think(actor: WarCombatActor) -> void:
 		target = null
 		world.spatial.query_into(nearby_actors, actor.position, 2200)
 		for enemy in nearby_actors:
-			if enemy.team == actor.team: continue
+			if enemy.team == actor.team or enemy.hp <= 0 or not in_sight(actor, enemy): continue
 			var score: float = actor.position.distance_squared_to(enemy.position) * (0.7 + enemy.hp / maxf(1, enemy.attributes.hp)) * (1 + 0.12 * int(target_pressure.get(enemy.actor_id, 0)))
 			if score < best: best = score; target = enemy
+		if target != state.target: state.fire_after = world.elapsed + 0.35 + float(actor.actor_id % 5)*0.05
 		state.target = target
 		state.rethink = world.elapsed + 0.5 + float(actor.actor_id % 7) * 0.05
 	var destination := Vector2(Session.city.width, Session.city.height)/2
@@ -53,32 +54,41 @@ func think(actor: WarCombatActor) -> void:
 	if target != null:
 		var offset: Vector2 = target.position - actor.position
 		distance = offset.length()
-		clear = world.line_clear(actor.position, target.position)
+		clear = in_sight(actor, target) and world.line_clear(actor.position, target.position) and world.elapsed >= float(state.get("fire_after", 0))
+		var armed_ranged := has_ranged_ammo(actor)
+		var approach_reach := 0.0
 		var best := -INF
 		for raw_index in actor.model.main_slots:
 			var index := int(raw_index)
 			var w: Dictionary = actor.weapon_data(index)
 			var melee: bool = not w.get("combos", []).is_empty()
 			var reach := float(w.get("tuning", {}).get("range", 150))
-			var available: bool = not actor.arsenal.locked[index] and actor.arsenal.reloads[index] <= 0 and (actor.capacity(index) == 0 or actor.ammo[index] > 0)
-			if not available: continue
+			if melee:
+				approach_reach = maxf(approach_reach, melee_engage_range(w))
+				if armed_ranged and distance > melee_engage_range(w): continue
+			var available: bool = not actor.arsenal.locked[index] and actor.arsenal.reloads[index] <= 0 and (actor.capacity(index) == 0 or actor.ammo[index] > 0 or w.get("heat") is Dictionary and actor.arsenal.reserves[index] > 0)
+			if not available and (melee or actor.ammo[index] + actor.arsenal.reserves[index] <= 0): continue
 			var value := float(w.get("damage", 0)) / maxf(0.2, float(w.get("tuning", {}).get("interval", 1)))
-			if melee: value *= 3 if distance < reach + 40 else 0.01
+			if not available: value *= 0.001
+			if melee: value *= 3 if distance <= melee_engage_range(w) else 0.01
 			elif distance > reach: value *= 0.1
 			if index == actor.slot: value *= 1.2
 			if value > best: best = value; selected = index
-		var usable: bool = not actor.arsenal.locked[actor.slot] and actor.arsenal.reloads[actor.slot] <= 0 and (actor.capacity(actor.slot) == 0 or actor.ammo[actor.slot] > 0)
+		var usable: bool = not actor.arsenal.locked[actor.slot] and actor.arsenal.reloads[actor.slot] <= 0 and (actor.capacity(actor.slot) == 0 or actor.ammo[actor.slot] > 0 or actor.weapon_data().get("heat") is Dictionary and actor.arsenal.reserves[actor.slot] > 0)
+		if armed_ranged and not actor.weapon_data().get("combos", []).is_empty() and distance > melee_engage_range(actor.weapon_data()) and not actor.arsenal.melee_active(): usable = false
 		if usable and (actor.arsenal.switch_remaining > 0 or actor.arsenal.attacking() or world.elapsed < float(state.get("weapon_until", 0))): selected = actor.slot
 		if selected != actor.slot:
 			var next: Dictionary = actor.weapon_data(selected)
 			state.weapon_until = world.elapsed + maxf(0.8, float(next.get("tuning",{}).get("switchTime",0.2)) + maxf(float(next.get("chargeSeconds",0)),float(next.get("lockSeconds",0))) + 0.25)
 		var weapon: Dictionary = actor.weapon_data(selected)
 		var speed := float(weapon.get("tuning", {}).get("speed", 0))
-		aim = offset + target.velocity * minf(0.6, distance / maxf(500, speed))
+		aim = offset + target.velocity * minf(0.4, distance / maxf(500, speed)) * 0.65
+		aim = aim.rotated(deg_to_rad(3.5) * sin(world.elapsed*1.7 + actor.actor_id*2.39))
 		var reach := float(weapon.get("tuning", {}).get("range", 150))
 		var melee: bool = not weapon.get("combos", []).is_empty()
 		var desired := minf(900, reach * 0.65) if not melee else reach * 0.65
-		fire = (not melee or not actor.order_fire) and clear and distance < reach + 20 and Vector2.from_angle(actor.facing).dot(offset.normalized()) > (0.5 if melee else 0.92)
+		if armed_ranged and approach_reach > 0 and distance > approach_reach: desired = approach_reach * 0.65
+		fire = (not melee or not actor.order_fire) and clear and distance < (melee_engage_range(weapon) if melee else reach + 20) and Vector2.from_angle(actor.facing).dot(offset.normalized()) > (0.5 if melee else 0.92)
 		if weapon.get("fireMode", "auto") != "auto" and float(weapon.get("chargeSeconds", 0)) == 0:
 			fire = fire and not actor.fire_held
 		if float(weapon.get("lockSeconds", 0)) > 0: fire = fire and actor.arsenal.lock_progress[selected] >= 1
@@ -120,11 +130,18 @@ func think(actor: WarCombatActor) -> void:
 	var fuel := float(actor.model.unit.get("boostCapacity", 100))
 	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
 	var needs_boost: bool = not repairing and move.length_squared() > 0.04 and (retreat or distance > 700 or melee_chase or danger.length_squared() > 0.1)
-	var boosting: bool = state.get("boost", false)
-	if actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or not needs_boost: boosting = false
-	elif actor.boost_heat <= fuel * 0.3: boosting = true
-	state.boost = boosting
-	world.submit_ai_command(actor.actor_id, {"move": move, "aim": aim, "target": target.position if target != null else destination, "fire": fire and not guard,
+	var boosting := update_boost(state, world.elapsed, needs_boost, actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or repairing or move.length_squared() <= 0.04, actor.boost_heat <= fuel * 0.3)
+	# Do not reverse a boost burst every decision when avoidance vectors fluctuate.
+	if boosting:
+		var previous: Vector2 = state.get("boost_direction", move)
+		var dt := clampf(world.elapsed - float(state.get("steer_time", world.elapsed)), 0.0, 0.2)
+		if previous.length_squared() > 0.01 and move.length_squared() > 0.01:
+			move = previous.normalized().rotated(clampf(previous.angle_to(move), -PI * dt, PI * dt)) * move.length()
+		state.boost_direction = move
+	else:
+		state.erase("boost_direction")
+	state.steer_time = world.elapsed
+	world.submit_ai_command(actor.actor_id, {"move": move, "aim": aim, "target": actor.position + aim if target != null else destination, "fire": fire and not guard,
 		"secondary": secondary and not guard, "slot": selected, "guard": guard,
 		"boost": boosting,
 		"system": wants_system,
@@ -140,7 +157,7 @@ func make_formation(team: int, serial: int) -> Array:
 			for kit in entry.get("ai_kits", entry.kits) if not entry.get("ai_kits", []).is_empty() else entry.kits:
 				var config: Dictionary = Session.default_config(entry.id)
 				config.kit = kit.id
-				if Session.city.get("environment", "") == "space" and float(Session.model(config).unit.get("stats",{}).get("adaptability",{}).get("space",0)) < 90: continue
+				if not terrain_eligible(Session.model(config).unit): continue
 				var cost := Session.loadout_cost(config)
 				var cap := int(Session.room.get("unit_cost_limit", 0))
 				if cap <= 0 or cost <= cap: choices.append(config); costs.append(cost)
@@ -163,7 +180,7 @@ func make_formation(team: int, serial: int) -> Array:
 			if not eligible.is_empty(): selected = eligible[random.randi_range(0,eligible.size()-1)]
 		if selected < 0: result.append({}); continue
 		budget -= costs[selected]; result.append(choices[selected].duplicate(true))
-	if result[0].is_empty(): result[0] = Session.default_config("RGM_79" if team == 0 else "MS_06F")
+	if result[0].is_empty() and not choices.is_empty(): result[0] = choices[0].duplicate(true)
 	return result
 
 func prepare() -> void:
@@ -200,3 +217,34 @@ func avoid_projectiles(actor: WarCombatActor) -> Vector2:
 		if side.dot(offset) < 0: side = -side
 		result += side * (1 - miss.length() / 90) * (1 - time)
 	return result.limit_length()
+
+# Fixed combat perception, independent of any client camera or zoom.
+func in_sight(actor: WarCombatActor, target: WarCombatActor) -> bool:
+	var offset := (target.position - actor.position).abs()
+	return offset.x <= 1200 and offset.y <= 675
+
+static func terrain_eligible(unit: Dictionary) -> bool:
+	var terrain := "space" if Session.city.get("environment", "") == "space" else "ground"
+	return float(unit.get("stats", {}).get("adaptability", {}).get(terrain, 0)) >= 90
+
+static func melee_engage_range(weapon: Dictionary) -> float:
+	var combos: Array = weapon.get("combos", [])
+	var travel := 0.0 if combos.is_empty() else float(combos[0].get("additionalMovementBaseDistance", 0)) * 26.0
+	return float(weapon.get("tuning", {}).get("range", 150)) + travel
+
+static func has_ranged_ammo(actor: WarCombatActor) -> bool:
+	for index in actor.arsenal.simulated_slots:
+		if actor.weapon_data(index).get("combos", []).is_empty() and actor.capacity(index) > 0 and actor.ammo[index] + actor.arsenal.reserves[index] > 0: return true
+	return false
+
+# AI boost pulses must never resemble the player's 0.3 s double-tap dodge.
+static func update_boost(state: Dictionary, now: float, requested: bool, stop: bool, ready: bool) -> bool:
+	var boosting: bool = state.get("boost", false)
+	if boosting and (stop or not requested and now >= float(state.get("boost_hold_until", 0))):
+		boosting = false
+		state.boost_restart_at = now + 0.6
+	elif not boosting and requested and not stop and ready and now >= float(state.get("boost_restart_at", 0)):
+		boosting = true
+		state.boost_hold_until = now + 0.45
+	state.boost = boosting
+	return boosting

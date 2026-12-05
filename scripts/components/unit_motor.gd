@@ -58,13 +58,25 @@ func configure(model: Dictionary) -> void:
 				var speed := base * float(mobility.get("worldScale", 240)) * float(mobility.get(prefix + bearing + "SpeedModifier", 1))
 				if prefix == "boost": speed = maxf(0, speed + float(unit.get("equipmentBoostSpeedPenalty", 0)))
 				speeds.append(speed)
+	startup_accel = maxf(0, float(mobility.get("boostStartForceAccelerationTime", 0)))
+	startup_hold = maxf(0, float(mobility.get("boostStartForceHoldTime", 0)))
+	startup_decel = maxf(0, float(mobility.get("boostStartForceDecelerationTime", 0)))
+	startup_ratio = 1.6 if forced_injection else 1.5
+	startup_from_rest = bool(mobility.get("boostStartForceFromRest", false))
 	if native_kernel != null: native_kernel.configure_motor(self)
+var boost_initial_speed := 0.0
+var startup_accel := 0.0
+var startup_hold := 0.0
+var startup_decel := 0.0
+var startup_ratio := 1.0
+var startup_from_rest := false
 var boost_held := false
 var boost_age := 0.0
 var boost_cooldown := 0.0
 var foot_clock := 0.0
 
 func step(delta: float) -> void:
+	if actor.order_boost and not boost_held: boost_initial_speed = 0.0 if startup_from_rest else actor.velocity.length()
 	if native_kernel != null and use_native:
 		native_kernel.step_motor(self, delta)
 	else:
@@ -117,8 +129,9 @@ func step_script(delta: float) -> void:
 	var relative := wrapf(direction.angle() - actor.facing, -PI, PI)
 	var bearing := 0 if absf(relative) < PI / 4 else (2 if absf(relative) > PI * 0.75 else 1)
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
+	if actor.order_scoped: speed *= 0.75
 	if actor.guarding and not actor.boosting: speed *= 0.65
-	if actor.boosting and boost_age < 0.5: speed *= 1.4 if forced_injection else 1.2
+	if actor.boosting: speed = startup_speed(speed, boost_age)
 	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 	if actor.abilities.transformed and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
 	var target_velocity := direction * speed
@@ -130,10 +143,10 @@ func step_script(delta: float) -> void:
 	if vehicle_type == "aircraft": tau *= 1.5
 	elif actor.abilities.flying and vehicle_type != "ship": tau *= 1.25
 	if actor.in_space: tau *= 2.0 * (1.25 if vehicle_type == "aircraft" else (1.1 if vehicle_type == "ship" else 1.0))
-	actor.velocity = actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
+	actor.velocity = target_velocity if actor.stun_remaining <= 0 and (actor.boosting and startup_active(boost_age) or actor.arsenal.boost_lunge_multiplier() > 1.0) else actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
 	if actor.arsenal.channeling(): actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
 	if not driving and actor.velocity.length() < 0.5: actor.velocity = Vector2.ZERO
-	if actor.abilities.evasion > 0: actor.velocity = actor.abilities.evade_direction * 600
+	if actor.abilities.evasion > 0: actor.velocity = actor.abilities.evade_direction * 300
 	if actor.knockback.length_squared() > 1:
 		actor.velocity = actor.knockback; actor.knockback = actor.knockback.move_toward(Vector2.ZERO, 525 * delta)
 	if actor.has_meta("roof_exit"): actor.get_parent().city.update_roof_exit(actor)
@@ -143,7 +156,7 @@ func step_script(delta: float) -> void:
 	actor.visual.boosting = actor.boosting
 	actor.visual.guarding = actor.guarding or actor.arsenal.counter_stance
 	actor.visual.moving = actor.stun_remaining <= 0 and driving and actor.velocity.length_squared() > 25
-	if actor.visual.moving and not actor.boosting and not hover and actor.elevation <= 1.1 and vehicle_type not in ["aircraft", "ship"]:
+	if actor.visual.moving and not actor.in_space and not tank and not actor.boosting and not hover and actor.elevation <= 1.1 and vehicle_type not in ["aircraft", "ship"]:
 		var previous_step := foot_clock; foot_clock += delta
 		for contact in foot_contacts:
 			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {"tank": tank})
@@ -151,7 +164,7 @@ func step_script(delta: float) -> void:
 		foot_clock = 0
 
 func brake(delta: float) -> void:
-	actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
+	actor.velocity = actor.velocity.move_toward(Vector2.ZERO, (262.5 if actor.in_space else 525.0) * delta)
 	actor.move_and_slide()
 
 func terrain_mobility() -> float:
@@ -159,3 +172,13 @@ func terrain_mobility() -> float:
 	if key == "ground":
 		key = actor.terrain_kind
 	return maxf(0, float(adaptability.get(key, 100))) * 0.01
+
+func startup_active(age: float) -> bool:
+	return startup_accel > 0 and startup_ratio > 0 and age < startup_accel + startup_hold + startup_decel
+
+func startup_speed(cruise: float, age: float) -> float:
+	if not startup_active(age): return cruise
+	var peak := cruise * startup_ratio
+	if age < startup_accel: return lerpf(boost_initial_speed, peak, age / startup_accel)
+	if age < startup_accel + startup_hold: return peak
+	return lerpf(peak, cruise, (age-startup_accel-startup_hold)/maxf(0.001,startup_decel))

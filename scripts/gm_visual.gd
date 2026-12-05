@@ -39,7 +39,11 @@ func _ready() -> void:
 	if model.is_empty(): model = Catalog.model({"unit": "RGM_79", "kit": "beam_spray"})
 	if actor == null: build_model()
 
+var idle_hold_until := 0.0
+var idle_hold_pose: Dictionary = {}
+
 func build_model() -> void:
+	idle_hold_until = 0; idle_hold_pose = {}
 	pose_valid = false
 	local_animation_ids.clear()
 	for child in get_children():
@@ -133,7 +137,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	advance_animation(delta)
 	if actor != null and actor.arsenal != null:
 		var reload_time: float = actor.arsenal.reloads[actor.slot] if actor.slot < actor.arsenal.reloads.size() else 0.0
-		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
+		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, actor.order_scoped, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
 		if pose_valid and evaluated_pose_key == key:
 			if apply_sprites: apply_pose()
 			return
@@ -142,7 +146,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	var hover: bool = actor != null and actor.motor != null and actor.motor.hover and not actor.submerged and not actor.in_space
 	if guarding:
 		clip = "Guard"
-	elif boosting or moving and hover or actor != null and actor.elevation > 2:
+	elif boosting or moving and hover or actor != null and (actor.in_space or actor.elevation > 2):
 		clip = "OnMovingReversing" if actor != null and actor.velocity.dot(Vector2.from_angle(actor.facing)) < -1 and model.animations.has("OnMovingReversing") else "OnMoving"
 	elif guarding:
 		clip = "Guard"
@@ -152,6 +156,11 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if dead:
 		clip = "Common_Dead"
 	var pose := pose_for(clip, clock, not dead and state_clip.is_empty())
+	if actor != null and actor.order_scoped and not dead and state_clip.is_empty() and not guarding:
+		var held: Dictionary = actor.weapon_data()
+		var hold_clip := str(held.get("scopeClip", held.get("clip", "")))
+		var holding := pose_for(hold_clip, float(held.get("scopePoseTime", 0)), false)
+		if not holding.is_empty(): pose = blend_native(pose, holding, 1, false, true)
 	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
 		if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
 			var stage: Dictionary = actor.arsenal.current_stage()
@@ -161,7 +170,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			attack_time = windup * age / maxf(0.001, hit_start) if age < hit_start else windup + (age - hit_start) * float(stage.get("playbackRate", 1))
 		pose = pose_for(attack_clip, attack_time, false).duplicate()
 		if moving and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()):
-			var legs := pose_for("OnMovingWalk", clock)
+			var legs := pose_for("OnMoving" if boosting or hover or actor != null and actor.in_space else "OnMovingWalk", clock)
 			for bone in ["LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]:
 				pose[bone] = legs.get(bone, {})
 		if attack_time >= float(model.animations.get(attack_clip, {}).get("duration", 0.5)) and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()):
@@ -170,11 +179,11 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		var native: Dictionary = model.unit.get("godotMotion", {})
 		if moving and guarding:
 			pose = pose.duplicate()
-			var legs := pose_for("OnMoving" if boosting or hover else "OnMovingWalk", clock)
+			var legs := pose_for("OnMoving" if boosting or hover or actor.in_space else "OnMovingWalk", clock)
 			for bone in ["Pelvis", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]: pose[bone] = legs.get(bone, {})
 		if moving and (boosting or hover) and absf(actor.velocity.normalized().dot(Vector2.from_angle(actor.facing))) < 0.707:
 			var side := "right" if actor.velocity.dot(Vector2.from_angle(actor.facing).orthogonal()) >= 0 else "left"
-			if native.has(side): pose = blend_native(pose, native[side], minf(1, actor.motor.boost_age / 0.12), actor.arsenal.attacking() or guarding or actor.reload_remaining > 0)
+			if native.has(side): pose = blend_native(pose, native[side], minf(1, actor.motor.boost_age / 0.12), actor.order_scoped or not attack_clip.is_empty() or actor.arsenal.attacking() or guarding or actor.reload_remaining > 0)
 		if actor.slot < actor.arsenal.reloads.size() and actor.arsenal.reloads[actor.slot] > 0 and native.has("reload"):
 			var total := float(actor.weapon_data().tuning.get("reload", 1))
 			var sample := native_sample(native.reload,1 - actor.arsenal.reloads[actor.slot] / maxf(0.01,total))
@@ -192,6 +201,16 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		for item in mortar_weapon.mortar.get("animations", []):
 			if float(item.time) <= age: stage = item
 		pose = pose_for(str(stage.clip), maxf(0, age - float(stage.time)), false)
+	var performing: bool = clip != "Common_Idle" or not attack_clip.is_empty()
+	if actor != null:
+		performing = performing or actor.order_scoped or actor.abilities.evasion > 0 or actor.reload_remaining > 0 or actor.arsenal.switch_remaining > 0 or actor.arsenal.artillery_slot >= 0 or actor.arsenal.melee_active()
+		performing = performing or (not actor.abilities.active.is_empty() and actor.abilities.age < float(model.animations.get("Common_System_A", {}).get("duration", 0)))
+	if dead:
+		idle_hold_pose = {}; idle_hold_until = 0
+	elif performing:
+		idle_hold_pose = pose; idle_hold_until = clock + 1.0
+	elif clock < idle_hold_until and not idle_hold_pose.is_empty():
+		pose = idle_hold_pose
 	current_pose = pose
 	if actor != null and not actor.turret_angles.is_empty() and actor.arsenal.artillery_slot < 0:
 		pose = pose.duplicate()
@@ -218,7 +237,7 @@ func apply_pose() -> void:
 			if sprite.visible: active_layers.append(layer)
 	for layer in active_layers:
 		var sprite: Sprite2D = sprites[layer.name]
-		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, layer.texture) if not attack_clip.is_empty() else str(layer.texture)
+		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, layer.texture) if not attack_clip.is_empty() or actor != null and actor.order_scoped else str(layer.texture)
 		var texture_path: String = model.unit.materials.textures.get(texture_key, "")
 		if not texture_path.is_empty() and last_texture_paths.get(layer.name, "") != texture_path:
 			sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(texture_path)
@@ -285,12 +304,12 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 
 func visibility_state() -> Dictionary:
 	var weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
-	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": not attack_clip.is_empty(),
+	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": not attack_clip.is_empty() or actor != null and actor.order_scoped,
 		"weaponDisplayIndex": int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0))),
 		"shieldVisible": shield_visible, "visorClosed": false, "moving": moving and not dead,
 		"thrustActive": boosting and not dead, "sustainedThrust": moving and not dead,
 		"onLand": actor == null or (actor.elevation <= 1.1 and not actor.submerged and not actor.in_space), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0}
-	if not attack_clip.is_empty(): vars.weaponDisplayIndex = int(weapon.get("displayIndex", vars.weaponDisplayIndex))
+	if not attack_clip.is_empty() or actor != null and actor.order_scoped: vars.weaponDisplayIndex = int(weapon.get("displayIndex", vars.weaponDisplayIndex))
 	if actor != null and actor.arsenal != null and actor.arsenal.melee_active(): vars.weaponDisplayIndex = int(actor.arsenal.current_stage().get("displayIndex", vars.weaponDisplayIndex))
 	return vars
 
