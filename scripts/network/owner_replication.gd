@@ -14,6 +14,7 @@ var local_events:=0
 var seen_events:Dictionary={}
 var remote_age:Dictionary={}
 var melee_hits:Dictionary={}
+var shot_records:Dictionary={}
 var receiving:=false
 var combat_signatures:Dictionary={}
 func refresh_consequences(actor):
@@ -30,6 +31,8 @@ func revision(actor) -> int:return int(revisions.get(actor.actor_id,0))
 func spawned(actor):
  epochs[actor.actor_id]=epoch(actor)+1;revisions[actor.actor_id]=0
  remote_age.erase(actor.actor_id);melee_hits.erase(actor.actor_id)
+ for key in shot_records.keys():
+  if str(key).begins_with(str(actor.actor_id)+":"):shot_records.erase(key)
 func consequences(actor,event:String):
  if event in ["stagger","daze","stun","clash","clashWin","shieldBreak","death"]:revisions[actor.actor_id]=revision(actor)+1
 func record(actor,event:String,detail:Dictionary):
@@ -45,10 +48,51 @@ func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
  var target_id:int=guided.actor_id if is_instance_valid(guided) else -1
  payload.owner_event=local_events+1
  queue(["shot",origin,direction,payload,target_id])
- # Cosmetic projectiles are advanced by presentation only, never collision/damage.
+ # The owner predicts projectile collisions against locally displayed targets.
  if not weapon.has("melee_stage"):
-  var visual_weapon:Dictionary=weapon.duplicate(true);visual_weapon.owner_event=local_events
+  var visual_weapon:Dictionary=weapon.duplicate(true);visual_weapon.owner_event=local_events;visual_weapon.client_authoritative=true
   net.world.projectile_system.fire(actor,origin,direction,visual_weapon)
+func queue_hit(actor,projectile:Dictionary,victim,point:Vector2,shield_hit:bool) -> void:
+ if not local(actor) or not initialized or not point.is_finite():return
+ var shot_id:int=int(projectile.weapon.get("owner_event",-1))
+ if shot_id<0:return
+ queue(["hit",shot_id,int(projectile.get("pellet_index",0)),victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit])
+ if is_instance_valid(victim):net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim.actor_id})
+ net.world.asset_effect(str(projectile.weapon.get("hitEffect","Explosion_Hit_1")),point,projectile.direction.angle(),true)
+
+func _accept_hit(actor,event:Array) -> void:
+ if event.size()!=6 or not event[1] is int or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is bool:return
+ var key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(event[1])
+ var shot:Dictionary=shot_records.get(key,{})
+ if shot.is_empty() or not event[4].is_finite():return
+ var pellet:int=int(event[2]);var weapon:Dictionary=shot.weapon
+ if pellet<0 or pellet>=maxi(1,int(weapon.get("pellets",1))) or shot.used.has(pellet):return
+ var age:float=(Time.get_ticks_msec()-int(shot.started))/1000.0
+ if age>maxf(4.0,float(weapon.get("tuning",{}).get("lifetime",1.0))+2.0):return
+ if Vector2(event[4]).distance_to(shot.origin)>float(weapon.get("tuning",{}).get("range",1500))*1.8+300.0:return
+ var victim_id:int=int(event[3]);var victim=null
+ if victim_id>=0:
+  if victim_id>=net.world.actors.size():return
+  victim=net.world.actors[victim_id]
+  if victim.team==actor.team or victim.awaiting_deployment or victim.exploded:return
+ shot.used[pellet]=true
+ for index in range(net.world.projectiles.size()-1,-1,-1):
+  var active:Dictionary=net.world.projectiles[index]
+  if active.owner==actor and int(active.weapon.get("owner_event",-1))==int(event[1]) and int(active.get("pellet_index",0))==pellet:
+   net.world.projectiles.remove_at(index);break
+ var hit:Dictionary={"owner":actor,"weapon":weapon,"position":event[4],"direction":shot.direction,"shield_hit":bool(event[5]),"client_confirmed":true}
+ if victim==null:
+  for building in net.world.city.nearby_buildings(event[4],40):
+   if building.hp<=0 or building.headquarters and building.owner==actor.team:continue
+   if Vector2(event[4]).distance_to(Vector2(event[4]).clamp(building.wall.position,building.wall.end))>24:continue
+   hit.direct_building=building.body
+   net.world.city.damage_building(building.body,weapon,actor)
+   break
+ net.shot_effect_owner=actor.owner_peer
+ net.world.projectile_system.impact(hit,victim,shot.origin)
+ net.shot_effect_owner=0
+ if shot.used.size()>=maxi(1,int(weapon.get("pellets",1))):shot_records.erase(key)
+
 func capture(actor) -> Dictionary:
  return {"epoch":epoch(actor),"revision":revision(actor),"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":actor.abilities.active.get("id",""),"transformed":actor.abilities.transformed,"events":outbox.duplicate(true)}
 func valid(state:Dictionary) -> bool:
@@ -68,9 +112,14 @@ func finite_tree(value) -> bool:
    if not finite_tree(item):return false
  return true
 func accept(actor,state:Dictionary):
- if not valid(state) or int(state.get("epoch",-1))!=epoch(actor) or actor.hp<=0 or actor.entry_remaining>0:return
+ if not valid(state) or int(state.get("epoch",-1))!=epoch(actor):return
+ if actor.hp<=0 or actor.entry_remaining>0:
+  _accept_events(actor,state,true,true)
+  return
  var fresh:=int(state.get("revision",-1))==revision(actor)
- if not fresh:return
+ if not fresh:
+  _accept_events(actor,state,true,true)
+  return
  var previous_form:bool=actor.abilities.transformed
  if bool(state.get("transformed",false))!=previous_form:actor.change_form(bool(state.transformed))
  if not compatible(actor,state):
@@ -98,12 +147,14 @@ func accept(actor,state:Dictionary):
  elif actor.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
   actor.visual.state_clip="";actor.visual.idle_hold_pose={};actor.visual.idle_hold_until=0
  remote_age[actor.actor_id]=0.0
+ _accept_events(actor,state,locked)
+func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->void:
  for envelope in state.get("events",[]):
   if not envelope is Array or envelope.size()!=2 or not envelope[0] is int or not envelope[1] is Array:continue
   if int(envelope[0])<=int(seen_events.get(actor.actor_id,-1)):continue
   seen_events[actor.actor_id]=int(envelope[0]);var e:Array=envelope[1]
   if e.is_empty():continue
-  if e[0]=="shot" and e.size()==5 and not locked and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
+  if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
    var weapon:Dictionary=e[3]
    if not actor.weapon_ids.has(weapon.get("id","")):continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
@@ -113,8 +164,14 @@ func accept(actor,state:Dictionary):
     if cache.get("key","")!=key:cache={"key":key,"hits":{}}
     melee_hits[actor.actor_id]=cache;weapon.hit_ids=cache.hits
    actor.invulnerable=0
+   var shot_key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(envelope[0])
+   shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"started":Time.get_ticks_msec(),"used":{}}
+   if shot_records.size()>1024:
+    for old_key in shot_records.keys():
+     if Time.get_ticks_msec()-int(shot_records[old_key].started)>5000:shot_records.erase(old_key)
    net.world._fire(actor,e[1],e[2],weapon)
-  elif e[0]=="fx" and e.size()==3 and e[1] in FEEDBACK and e[2] is Dictionary:
+  elif e[0]=="hit":_accept_hit(actor,e)
+  elif not combat_only and e[0]=="fx" and e.size()==3 and e[1] in FEEDBACK and e[2] is Dictionary:
    if e[1]=="systemStart":actor.hp=minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(actor.abilities.active.get("heal",0)))
    if e[1]=="evasion":
     actor.dp=0;actor.stun_remaining=0;actor.health.knocked_down=false;actor.health.dp_delay=0;actor.visual.state_clip="";actor.invulnerable=maxf(actor.invulnerable,0.35)

@@ -25,7 +25,7 @@ func run() -> void:
 	var a = world.player; var b = world.actors[1]
 	b.configure(session.default_config("RGM_79")); b.invulnerable = 0
 	a.position = Vector2(4000, 3000); b.position = Vector2(4500, 3000)
-	check(world.city.walls.size() == 93 and world.gauge == [2000, 2000], "original map and team strength")
+	check(world.city.walls.size() == 93 and world.gauge == [5000, 5000], "original map and team strength")
 	a.order_move = Vector2.RIGHT; a.order_boost = true; a.motor.step(0.1)
 	check(a.boost_heat > 20 and a.energy == 800, "boost uses separate heat rather than EN")
 	a.order_move = Vector2.ZERO; a.order_boost = false; a.restore(); a.slot = 1

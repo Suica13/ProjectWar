@@ -39,7 +39,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		speed *= 1 + rng.randf_range(-1, 1) * float(data.get("speedVariation", 0))
 		p.assign({"position": origin, "direction": Vector2.from_angle(angle), "owner": actor,
 			"speed": speed, "remaining": distance, "life": lifetime, "age": 0.0,
-			"weapon": weapon, "id": weapon.id, "target": weapon.get("guidance_target", actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))) if float(data.get("trackingSeconds", 0)) > 0 else null,
+			"weapon": weapon, "id": weapon.id, "pellet_index": unused, "target": weapon.get("guidance_target", actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))) if float(data.get("trackingSeconds", 0)) > 0 else null,
 			"in_space": actor.in_space, "elevation": actor.elevation, "initial_elevation": actor.elevation, "trail_clock": 0.0, "hp": float(data.get("hp", 0))})
 		var ground: bool = data.get("groundTarget", false) or weapon.has("mortar") or weapon.has("airBomb")
 		p["ground"] = ground
@@ -195,7 +195,7 @@ func step(delta: float) -> void:
 		if victim != null or not terrain.is_empty():
 			if not terrain.is_empty() and victim == null:
 				p["direct_building"] = terrain.collider
-				world.city.damage_building(terrain.collider, weapon, p.owner)
+				if not remote_owner_shot(p): world.city.damage_building(terrain.collider, weapon, p.owner)
 			impact(p, victim, start)
 			p.remaining = 0
 		elif (p.life <= 0 or p.remaining <= 0) and weapon.get("type", "") != "melee":
@@ -206,7 +206,11 @@ func step(delta: float) -> void:
 		trails[index].life -= delta
 		if trails[index].life <= 0: trails.remove_at(index)
 
+func remote_owner_shot(p: Dictionary) -> bool:
+	return world.network != null and world.is_authority and p.owner.owner_peer > 0 and p.owner.owner_peer != LobbyClient.peer_id and not p.get("client_confirmed", false)
+
 func impact(p: Dictionary, victim, source: Vector2) -> void:
+	if remote_owner_shot(p): return
 	var weapon: Dictionary = p.weapon
 	if victim != null:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.get("shield_hit", false))

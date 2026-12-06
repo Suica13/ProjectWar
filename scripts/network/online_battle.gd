@@ -28,6 +28,7 @@ var received_sequence:=-1
 var pending:Dictionary={}
 var events:Array=[]
 var shot_effect_owner := 0
+var client_hit_ray := PhysicsRayQueryParameters2D.new()
 var input_sequences:Dictionary={}
 var input_times:Dictionary={}
 var selections:Dictionary={}
@@ -441,7 +442,7 @@ func apply_snapshot(data:Dictionary):
   var event_id:int=int(p.weapon.get("owner_event",-1))
   var acknowledged:int=int(data.get("owner_event_ack",{}).get(p.owner.actor_id,-1))
   # Keep local trajectories; authoritative removal still ends a confirmed hit.
-  if data.has("live_owner_shots") and event_id>=0 and event_id<=acknowledged and not event_id in data.live_owner_shots.get(p.owner.actor_id,[]):continue
+  if not p.weapon.get("client_authoritative",false) and data.has("live_owner_shots") and event_id>=0 and event_id<=acknowledged and not event_id in data.live_owner_shots.get(p.owner.actor_id,[]):continue
   predicted.append(p)
  # Acknowledgement confirms damage; it must not rewind the owner's visual bullet.
  world.projectiles.clear()
@@ -484,11 +485,37 @@ func apply_snapshot(data:Dictionary):
    world.actors[int(event[1])].destroyed.emit(world.actors[int(event[1])],attacker)
   elif event[0]=="event":
    var source=world.actors[int(event[1])]
-   if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2]=="networkShot")):
+   if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2] in ["networkShot","hitConfirm"])):
     owners.receiving=true;world._feedback(source,event[2],event[3]);owners.receiving=false
  if not data.get("result",{}).is_empty() and not world.ended:
   world.ended=true;Session.last_result=data.result;world.match_finished.emit(data.result)
  world.score_changed.emit()
+func _predict_owner_contact(projectile:Dictionary,start:Vector2,end:Vector2)->bool:
+ var travel:float=start.distance_to(end)
+ if travel<=0.0001:return false
+ client_hit_ray.from=start;client_hit_ray.to=end;client_hit_ray.collision_mask=1
+ client_hit_ray.exclude=world.city.friendly_base_rids(projectile.owner.team)
+ var terrain:Dictionary=world.get_world_2d().direct_space_state.intersect_ray(client_hit_ray)
+ var best:float=start.distance_to(terrain.position) if not terrain.is_empty() else travel+1.0
+ var victim=null;var shield_hit:=false
+ for candidate in world.spatial.nearby_damage((start+end)*0.5,travel*0.5+80.0):
+  if candidate.team==projectile.owner.team or candidate.awaiting_deployment or candidate.exploded or not interest_ids.has(candidate.actor_id):continue
+  var shield_fraction:float=world.projectile_system.shield_ray(candidate,start,end)
+  if shield_fraction<=1.0 and shield_fraction*travel<best:
+   best=shield_fraction*travel;victim=candidate;shield_hit=true
+  var offset:Vector2=start-candidate.position
+  var along:float=offset.dot(projectile.direction)
+  var discriminant:float=along*along-offset.length_squared()+1600.0
+  if discriminant<0.0:continue
+  var distance:float=maxf(0.0,-along-sqrt(discriminant))
+  if distance<=travel and distance<best and (offset.length_squared()<=1600.0 or -along+sqrt(discriminant)>=0.0):
+   best=distance;victim=candidate;shield_hit=false
+ if victim==null and terrain.is_empty():return false
+ projectile.position=start+projectile.direction*minf(best,travel)
+ projectile.life=0.0
+ owners.queue_hit(projectile.owner,projectile,victim,projectile.position,shield_hit)
+ return true
+
 func present(delta:float):
  if LobbyClient.state=="reconnecting":return
  target_age+=delta
@@ -522,8 +549,21 @@ func present(delta:float):
  for p in world.projectiles:
   if target_age<=0.15 or owners.local(p.owner):
    var previous:Vector2=world.projectile_system.visual_position(p)
+   var start:Vector2=p.position
    var drift := 0.5 if p.get("in_space",false) and p.weapon.get("parameters",{}).get("kind","")=="grenade" else 1.0
-   p.position+=p.direction*p.speed*delta*drift;p.age+=delta;p.life=maxf(0,p.life-delta)
+   p.age+=delta;p.life=maxf(0,p.life-delta)
+   if owners.local(p.owner) and p.get("ground",false):
+    if p.get("in_space",false) and p.weapon.get("parameters",{}).get("kind","")=="grenade":p.position+=p.direction*p.speed*delta*drift
+    else:p.position=p.start.lerp(p.destination,clampf(p.age/maxf(0.01,float(p.flight)),0,1))
+    if p.life<=0:owners.queue_hit(p.owner,p,null,p.position,false)
+   else:
+    if owners.local(p.owner) and is_instance_valid(p.get("target")) and p.age<float(p.weapon.projectile.get("trackingSeconds",0)):
+     p.direction=Vector2.from_angle(rotate_toward(p.direction.angle(),p.position.direction_to(p.target.position).angle(),float(p.weapon.projectile.get("homingTurnRate",0))*delta))
+    p.position+=p.direction*p.speed*delta*drift
+    if owners.local(p.owner) and p.weapon.get("client_authoritative",false):
+     if not _predict_owner_contact(p,start,p.position) and p.life<=0:
+      if float(p.weapon.get("nativePayload",{}).get("ProjectileBlastRange",0))>0:owners.queue_hit(p.owner,p,null,p.position,false)
+      else:world.asset_effect(str(p.weapon.get("hitEffect","Explosion_Hit_1")),p.position,p.direction.angle(),true)
    var spec:Dictionary=p.weapon.projectile
    if p.ground and p.weapon.get("parameters",{}).get("kind","")=="grenade":
     if Session.settings.particles and world.projectile_system.trails.size()<1600 and world.presentation_contains(p.position):

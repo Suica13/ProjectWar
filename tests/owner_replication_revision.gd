@@ -15,9 +15,10 @@ func run():
  var guest=load("res://scripts/battle_world.gd").new();root.add_child(guest);guest.set_physics_process(false);guest.set_process(false);guest.network.set_physics_process(false)
  var target=host.actors[1];target.entry_remaining=0;target.invulnerable=0;target.position=Vector2(4000,3000)
  host.network.phase="playing";host.suspended=false
+ for actor in host.actors:actor.set_deployment_pending(false);actor.entry_remaining=0
  var seq:=100
  var snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
- var a=guest.player;a.entry_remaining=0;a.invulnerable=0;a.collision_layer=0;a.collision_mask=0
+ var a=guest.player;a.set_deployment_pending(false);a.entry_remaining=0;a.invulnerable=0;a.collision_layer=0;a.collision_mask=0
  var start:Vector2=a.position
  guest.submit_command(a.actor_id,{"move":Vector2.DOWN,"aim":Vector2.RIGHT,"boost":true})
  guest._physics_process(1.0/60)
