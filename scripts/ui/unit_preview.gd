@@ -29,7 +29,7 @@ func _ready() -> void:
 	viewport.add_child(visual)
 	visual.rotation = PI / 2
 	visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
-	visual.update_pose(0)
+	apply_preview_pose()
 	resized.connect(fit)
 	call_deferred("fit")
 
@@ -40,7 +40,10 @@ func configure(value: Dictionary) -> void:
 		visual.model = Session.model(config)
 		background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
 		visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
+		visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
+		visual.moving = false; visual.boosting = false; visual.guarding = false
 		visual.build_model()
+		apply_preview_pose()
 		fit()
 
 func fit() -> void:
@@ -66,6 +69,7 @@ func fit() -> void:
 				else: bounds = bounds.expand(rotated)
 		center = bounds.get_center()
 		factor = minf(factor, minf(size.x * 0.74 / maxf(1, bounds.size.x), size.y * 0.68 / maxf(1, bounds.size.y)))
+	visual.rotation = PI / 2
 	visual.scale = Vector2.ONE * factor
 	visual.position = size / 2 - center * factor
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -102,3 +106,10 @@ func _draw() -> void:
 		color.a = 0.95 if active else 0.25
 		draw_rect(rect, color); draw_rect(rect, Color("8ca8b8"), false)
 		draw_string(font, rect.position + Vector2(7, 18), "地面" if index == 0 else "宇宙", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE if active else Color("72808d"))
+
+func apply_preview_pose() -> void:
+	# The hangar displays the authored standing skeleton, never a combat idle frame.
+	visual.current_pose = {}
+	visual.last_layer_pose.clear()
+	visual.shield_visible = bool(config.get("shield", true))
+	visual.apply_pose()

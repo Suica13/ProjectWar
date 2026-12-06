@@ -44,7 +44,7 @@ func _ready() -> void:
 	for base in Session.city.bases:
 		var id := "hq-" + str(base.id)
 		map_sprites.append({"file": "maps/pvp/hq.png", "x": base.x, "y": base.y, "width": 540, "height": 540, "buildingId": id})
-		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": 10000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1))), "headquarters": true, "owner": base.owner})
+		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": 50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1))), "headquarters": true, "owner": base.owner})
 	for item in map_sprites if LobbyClient.worker_ticket.is_empty() else []:
 		var sprite := Sprite2D.new()
 		sprite.texture = load("res://assets/" + item.file)
@@ -160,6 +160,7 @@ func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 	if attacker != null:
 		var kind := "melee" if weapon.get("type", "") == "melee" else "shooting"
 		damage *= 1 + (float(attacker.model.unit.get("attackBonuses", {}).get(kind, 0)) + attacker.abilities.attack_bonus(kind)) / 100.0
+	if building.headquarters: damage *= 0.5
 	if building.headquarters: headquarters_hit.emit(building.owner, damage, attacker)
 	building.hp = maxf(0, building.hp - damage)
 	coverage.queue_redraw()

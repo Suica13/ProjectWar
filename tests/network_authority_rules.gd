@@ -32,6 +32,7 @@ func run():
  a.start_battle()
  check(await until(func():return not a.battle.is_empty() and not b.battle.is_empty()),"start broadcasts a shared match identity")
  check(int(a.battle.authority)==a.peer_id and s.battles.workers.is_empty(),"host mode creates no server simulation worker")
+ check(await until(func():return a.udp!=null and a.udp.ready() and b.udp!=null and b.udp.ready()),"UDP battle endpoints authenticated")
  a.battle_packet.connect(func(packet):received.append(packet))
  b.send({"type":"battle_input","battle_id":b.battle.id,"peer":a.peer_id,"data":load("res://scripts/network/battle_codec.gd").pack({"seq":1,"command":{"move":Vector2.RIGHT}})})
  check(await until(func():return not received.is_empty()),"player input routed to authority")

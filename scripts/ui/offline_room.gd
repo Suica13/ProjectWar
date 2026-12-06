@@ -130,7 +130,7 @@ func refresh():
    seat.add_theme_stylebox_override("normal", W.style(("154052" if team == 0 else "51333f") if occupied else ("0e303e" if team == 0 else "36242e"), "427081" if team == 0 else "805764"))
    var row = seat.get_node("Margin/Row")
    row.get_node("Avatar").visible = occupied
-   if occupied: row.get_node("Avatar").texture = load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")
+   if occupied: row.get_node("Avatar").texture = preload("res://scripts/ui/avatar_picker.gd").portrait() if local else load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")
    row.get_node("Info/Name").text = (Session.pilot_name + " · 房主" if local else "AI-Normal[%s%02d]" % ["A" if team == 0 else "B", index]) if occupied else ""
    row.get_node("Info/StatusRow/Status").text = ("★ 房主" if local else "✓ 已准备") if occupied else "+ 空席位"
    row.get_node("Info/StatusRow/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
@@ -199,6 +199,7 @@ func refresh_online_controls():
    row.get_node("Info/StatusRow/Ping").text = ""
    if index >= members.size(): continue
    var member: Dictionary = members[index]
+   row.get_node("Avatar").texture=LobbyClient.room_portrait(str(member.get("portrait","")))
    row.get_node("Remove").visible = host and int(member.id)!=LobbyClient.peer_id and room.state=="waiting"
    var owner: bool = int(member.id)==int(room.host)
    row.get_node("Info/Name").text = str(member.name) + (" · 房主" if owner else "")

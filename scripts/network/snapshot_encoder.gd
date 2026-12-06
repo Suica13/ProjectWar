@@ -15,7 +15,11 @@ func submit(snapshot:Dictionary,full:bool,already_detached:bool=false)->bool:
  return true
 func _encode(snapshot:Dictionary,full:bool):
  var start:=Time.get_ticks_usec()
- result=Codec.pack(delta.encode(snapshot,full))
+ if full:
+  # Independent UDP full states never need a retained delta baseline.
+  delta.reset()
+  result=Codec.pack({"full":snapshot})
+ else:result=Codec.pack(delta.encode(snapshot,false))
  encode_usec=Time.get_ticks_usec()-start
 func poll()->String:
  if task<0 or not WorkerThreadPool.is_task_completed(task):return ""

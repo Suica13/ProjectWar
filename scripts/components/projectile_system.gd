@@ -80,6 +80,8 @@ func find_target(actor, origin: Vector2, direction: Vector2):
 	return target
 
 func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
+	if world.network != null and world.network.melee.remote_actor(actor): return
+	var local_hit: bool = world.network != null and world.network.melee.local_actor(actor)
 	actor.invulnerable = 0
 	var stage: Dictionary = weapon.get("melee_stage", {})
 	var hit_ids: Dictionary = weapon.get("hit_ids", {})
@@ -99,6 +101,9 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 			for kind in weapon.get("damageComponents", {}): components[kind] = float(weapon.damageComponents[kind]) * float(stage.get("strikes", 1))
 			payload.damageComponents = components
 			payload["damageProfile"] = {"direct": {"dp": float(stage.get("dpDamage", weapon.get("nativePayload", {}).get("DpDamage", 0))) * float(stage.get("strikes", 1))}}
+		if local_hit:
+			world.network.melee.hit(actor, victim, payload, victim.position)
+			continue
 		victim.apply_weapon_hit(payload, actor.position, actor)
 		if float(weapon.get("clash_knockback", 0)) > 0:
 			victim.knockback = actor.position.direction_to(victim.position) * float(weapon.clash_knockback)
@@ -118,6 +123,9 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		var payload := weapon.duplicate(true)
 		if not weapon.get("special_finisher", false):
 			for kind in payload.get("damageComponents", {}): payload.damageComponents[kind] *= float(stage.get("strikes", 1))
+		if local_hit:
+			world.network.melee.hit(actor, null, payload, nearest, int(building.body.get_meta("building_id")))
+			continue
 		world.city.damage_building(building.body, payload, actor)
 		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), nearest, 0.0, actor == world.player)
 	for projectile in active:
@@ -132,12 +140,13 @@ func step(delta: float) -> void:
 		var extension := float(tether.weapon.tuning.range) / float(tether.weapon.tuning.speed)
 		if tether.owner.hp <= 0 or tether.age >= extension + float(spec.hold) + float(spec.retract): tethers.remove_at(index)
 	_step_flames(delta)
-	_intercept(delta)
+	if world.is_authority: _intercept(delta)
 	for index in range(active.size() - 1, -1, -1):
 		var p: Dictionary = active[index]
 		if p.life <= 0:
 			if p.weapon.get("type", "") != "melee": impact(p, null, p.position)
 			active.remove_at(index); pool.append(p); continue
+		var simulate_contact: bool = world.is_authority or world.network.owners.local(p.owner)
 		var weapon: Dictionary = p.weapon
 		var data: Dictionary = weapon.projectile
 		p.age += delta; p.life -= delta
@@ -169,11 +178,12 @@ func step(delta: float) -> void:
 		if p.owner.has_meta("roof_exit"):
 			for body in p.owner.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
 		terrain_ray.exclude = ray_exclusions
-		var terrain: Dictionary = world.get_world_2d().direct_space_state.intersect_ray(terrain_ray)
+		var terrain: Dictionary = world.get_world_2d().direct_space_state.intersect_ray(terrain_ray) if simulate_contact else {}
 		var best: float = start.distance_to(terrain.position) if not terrain.is_empty() else travel + 1
 		var victim = null
 		p["shield_hit"] = false
-		world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
+		ray_candidates.clear()
+		if simulate_contact: world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
 		for candidate in ray_candidates:
 			if candidate.team == p.owner.team: continue
 			var shield_fraction: float = shield_ray(candidate, start, end)
@@ -195,7 +205,7 @@ func step(delta: float) -> void:
 		if victim != null or not terrain.is_empty():
 			if not terrain.is_empty() and victim == null:
 				p["direct_building"] = terrain.collider
-				if not remote_owner_shot(p): world.city.damage_building(terrain.collider, weapon, p.owner)
+				if world.is_authority and not remote_owner_shot(p): world.city.damage_building(terrain.collider, weapon, p.owner)
 			impact(p, victim, start)
 			p.remaining = 0
 		elif (p.life <= 0 or p.remaining <= 0) and weapon.get("type", "") != "melee":
@@ -210,6 +220,9 @@ func remote_owner_shot(p: Dictionary) -> bool:
 	return world.network != null and world.is_authority and p.owner.owner_peer > 0 and p.owner.owner_peer != LobbyClient.peer_id and not p.get("client_confirmed", false)
 
 func impact(p: Dictionary, victim, source: Vector2) -> void:
+	if not world.is_authority:
+		if world.network.owners.local(p.owner): world.network.owners.queue_hit(p.owner,p,victim,p.position,p.get("shield_hit",false))
+		return
 	if remote_owner_shot(p): return
 	var weapon: Dictionary = p.weapon
 	if victim != null:
@@ -355,6 +368,7 @@ func _step_flames(delta: float) -> void:
 		var count := mini(int(spec.pulses), ceili(float(flame.age) / (float(spec.duration) / float(spec.pulses))))
 		while flame.pulses < count:
 			flame.pulses += 1
+			if not world.is_authority: continue
 			for target in world.spatial.nearby_damage(flame.position, float(spec.range) + 25):
 				if target.team == actor.team: continue
 				var offset: Vector2 = target.position - flame.position

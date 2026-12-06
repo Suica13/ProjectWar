@@ -296,7 +296,7 @@ func begin_special(index: int, stage: Dictionary, target, damage_multiplier: flo
 	for raw in actor.model.main_slots:
 		if weapon(int(raw)).get("type", "") == "melee": source = weapon(int(raw)); break
 	melee_payload = weapon(index).duplicate(true)
-	melee_payload["melee_stage"] = stage; melee_payload["hit_ids"] = {}; melee_payload["special_finisher"] = true
+	melee_payload["melee_stage"] = stage; melee_payload["hit_ids"] = {}; melee_payload["special_finisher"] = true; melee_payload["attack_id"] = serial
 	var components := {}
 	for key in source.get("damageComponents", {}): components[key] = float(source.damageComponents[key]) * damage_multiplier
 	melee_payload.damageComponents = components

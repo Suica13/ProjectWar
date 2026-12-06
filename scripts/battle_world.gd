@@ -314,6 +314,7 @@ func _physics_process(delta: float) -> void:
 			if commands.has(player.actor_id):
 				_apply_command(player,commands[player.actor_id]);commands.erase(player.actor_id)
 			player.tick(delta)
+			melee_system.step_client(delta)
 		return
 	if suspended or ended:
 		return

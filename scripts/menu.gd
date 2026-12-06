@@ -47,6 +47,9 @@ func _ready() -> void:
 		call_deferred("_preview_page")
 		return
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if "--network-smoke" in OS.get_cmdline_user_args() and not get_tree().root.has_meta("network_smoke_running"):
+		get_tree().root.set_meta("network_smoke_running",true)
+		add_child(load("res://scripts/debug/network_smoke.gd").new()); return
 	if "--release-smoke" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/debug/release_smoke.gd").new()); return
 	LobbyClient.battle_started.connect(start_online_battle)

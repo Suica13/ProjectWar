@@ -7,6 +7,7 @@ const VISUAL_FIELDS=Schema.VISUAL_FIELDS
 const ABILITY_FIELDS=Schema.ABILITY_FIELDS
 var world
 var owners=preload("res://scripts/network/owner_replication.gd").new(self)
+var melee=preload("res://scripts/network/melee_replication.gd").new(self)
 var authority:=false
 var phase:="loading"
 var countdown:=10.0
@@ -143,11 +144,14 @@ func receive(packet:Dictionary):
   return
  var data=Codec.unpack(packet.get("data",""))
  if data.is_empty():return
+ if kind=="battle_events":
+  apply_events(data.get("events",[]));return
  if kind=="battle_snapshot" and not authority:
   snapshot_bytes=str(packet.get("data","")).length()
-  var decoded:Dictionary=snapshot_receiver.decode(data)
+  var decoded:Dictionary=snapshot_receiver.decode(data,not data.has("full"))
   if not decoded.is_empty():apply_snapshot(decoded)
  elif authority and kind=="battle_input":
+  LobbyClient.rtc_interest.view(int(packet.get("peer",0)),data.get("view"))
   var peer=int(packet.get("peer",0));var actor=actor_for(peer)
   if actor==null or phase!="playing" or not data.get("command") is Dictionary or not data.get("seq") is int:return
   var seq=int(data.get("seq",0))
@@ -203,12 +207,13 @@ func record_event(actor,event:String,details:Dictionary):
 func _physics_process(delta:float):
  var encoded:String=snapshot_encoder.poll()
  if authority and not encoded.is_empty() and not LobbyClient.battle.is_empty():
-  LobbyClient.send({"type":"battle_snapshot","battle_id":LobbyClient.battle.id,"data":encoded})
+  if LobbyClient.udp!=null:LobbyClient.udp.send_packet(1,{"type":"battle_snapshot","battle_id":LobbyClient.battle.id,"data":encoded},false)
+  elif LobbyClient.rtc!=null:LobbyClient.rtc.send_packet(0,{"type":"battle_checkpoint","battle_id":LobbyClient.battle.id,"data":encoded})
   snapshot_bytes=encoded.length()
  if LobbyClient.state=="reconnecting":return
  if LobbyClient.battle.is_empty():return
  input_clock+=delta
- if input_clock>=0.05 and (authority or LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<16384):
+ if input_clock>=0.05 and (authority or (LobbyClient.udp!=null and LobbyClient.udp.ready())):
   input_clock=0
   if not pending.is_empty() or not authority:
    sequence+=1
@@ -249,11 +254,16 @@ func _physics_process(delta:float):
   if actor.owner_peer>0 and Time.get_ticks_msec()-int(input_times.get(actor.owner_peer,0))>350:
    world._apply_command(actor,{})
  snapshot_clock+=delta
- if snapshot_clock>=(1.0 if phase=="finished" else 0.1) and not snapshot_encoder.busy() and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
+ if snapshot_clock>=(1.0 if phase=="finished" else 0.05) and not snapshot_encoder.busy() and LobbyClient.udp!=null and LobbyClient.udp.ready() and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
   snapshot_clock=0
   var snapshot=make_snapshot()
   snapshot_count+=1
-  snapshot_encoder.submit(snapshot,snapshot_count%20==0,true)
+  if LobbyClient.udp!=null and LobbyClient.udp.ready():
+   var reliable_events:Array=snapshot.events.filter(func(event):return preload("res://scripts/network/battle_events.gd").critical(event))
+   if not reliable_events.is_empty():LobbyClient.battle_send("battle_events",{"events":reliable_events})
+   snapshot.events=snapshot.events.filter(func(event):return not preload("res://scripts/network/battle_events.gd").critical(event))
+   snapshot_encoder.submit(snapshot,true,true)
+  else:events.append_array(snapshot.events)
   events.clear()
   if phase=="finished" and not result_sent:result_sent=true;LobbyClient.battle_send("battle_end")
 func values(node,keys:Array) -> Array:
@@ -331,6 +341,7 @@ func apply_snapshot(data:Dictionary):
  if int(data.seq)<=received_sequence:return
  for row in data.actors:
   if not row is Array or row.size()!=10 or not row[1] is Vector2 or not row[2] is Dictionary or not row[3] is Array or row[3].size()!=ACTOR_FIELDS.size():return
+ var melee_saved:Dictionary=melee.before_snapshot(data)
  received_sequence=int(data.seq);target_age=0;remote_ai_updates=int(data.get("ai_updates",0))
  interest_ids.clear()
  for id in data.get("interest",range(world.actors.size())):interest_ids[int(id)]=true
@@ -398,7 +409,7 @@ func apply_snapshot(data:Dictionary):
    owners.restore_local(a,saved)
   elif owned:
    if not same_life:a.position=row[1];a.reset_physics_interpolation()
-   owners.outbox.clear()
+   if new_life:owners.outbox.clear()
    a.arsenal.jobs.clear();a.arsenal.primary_held=false
    var action:Dictionary=data.get("owner_actions",{}).get(id,{})
    a.arsenal.melee_payload=action.get("payload",{})
@@ -451,14 +462,19 @@ func apply_snapshot(data:Dictionary):
   var owner=world.actors[int(row[0])];var weapon:Dictionary=data.get("render_weapons",{}).get(row[11],{})
   if owners.local(owner):continue
   if weapon.is_empty() or not weapon.has("projectile"):continue
-  world.projectiles.append({"owner":owner,"id":row[1],"weapon":weapon,"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"in_space":Session.city.get("environment", "")=="space"})
+  var extra:Dictionary=row[12].duplicate(true) if row.size()>12 else {}
+  var target_id:int=int(extra.get("target",-1))
+  extra.merge({"owner":owner,"id":row[1],"weapon":weapon,"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"in_space":Session.city.get("environment", "")=="space"},true)
+  extra.target=world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null
+  extra.trail_clock=0.0
+  world.projectiles.append(extra)
  world.projectiles.append_array(predicted)
  world.projectile_system.flames.clear()
  for row in data.get("flames",[]):
   if row.size()!=5 or int(row[0])<0 or int(row[0])>=world.actors.size():continue
   var owner=world.actors[int(row[0])]
   for weapon in owner.model.weapons:
-   if weapon.id==row[1] and weapon.has("flame"):world.projectile_system.flames.append({"owner":owner,"weapon":weapon,"age":row[2],"position":row[3],"direction":row[4]});break
+   if weapon.id==row[1] and weapon.has("flame"):world.projectile_system.flames.append({"owner":owner,"weapon":weapon,"age":row[2],"position":row[3],"direction":row[4],"pulses":0,"hits":{},"fx":0.0});break
  world.projectile_system.tethers.clear()
  for row in data.get("tethers",[]):
   if row.size()!=4 or int(row[0])<0 or int(row[0])>=world.actors.size():continue
@@ -469,7 +485,13 @@ func apply_snapshot(data:Dictionary):
   world.city.apply_building_health(str(key),float(data.headquarters[key]))
  for key in data.get("buildings",[]):
   if world.city.buildings.has(key) and world.city.buildings[key].hp>0:world.city.apply_building_health(str(key),0)
- for event in data.get("events",[]):
+ apply_events(data.get("events",[]))
+ if not data.get("result",{}).is_empty() and not world.ended:
+  world.ended=true;Session.last_result=data.result;world.match_finished.emit(data.result)
+ melee.after_snapshot(data,melee_saved)
+ world.score_changed.emit()
+func apply_events(batch:Array)->void:
+ for event in batch:
   if event[0]=="effect":
    if event.size()<5 or int(event[4])!=LobbyClient.peer_id:world.asset_effect(event[1],event[2],event[3])
   elif event[0]=="impulse":
@@ -487,54 +509,27 @@ func apply_snapshot(data:Dictionary):
    var source=world.actors[int(event[1])]
    if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2] in ["networkShot","hitConfirm"])):
     owners.receiving=true;world._feedback(source,event[2],event[3]);owners.receiving=false
- if not data.get("result",{}).is_empty() and not world.ended:
-  world.ended=true;Session.last_result=data.result;world.match_finished.emit(data.result)
- world.score_changed.emit()
-func _predict_owner_contact(projectile:Dictionary,start:Vector2,end:Vector2)->bool:
- var travel:float=start.distance_to(end)
- if travel<=0.0001:return false
- client_hit_ray.from=start;client_hit_ray.to=end;client_hit_ray.collision_mask=1
- client_hit_ray.exclude=world.city.friendly_base_rids(projectile.owner.team)
- var terrain:Dictionary=world.get_world_2d().direct_space_state.intersect_ray(client_hit_ray)
- var best:float=start.distance_to(terrain.position) if not terrain.is_empty() else travel+1.0
- var victim=null;var shield_hit:=false
- for candidate in world.spatial.nearby_damage((start+end)*0.5,travel*0.5+80.0):
-  if candidate.team==projectile.owner.team or candidate.awaiting_deployment or candidate.exploded or not interest_ids.has(candidate.actor_id):continue
-  var shield_fraction:float=world.projectile_system.shield_ray(candidate,start,end)
-  if shield_fraction<=1.0 and shield_fraction*travel<best:
-   best=shield_fraction*travel;victim=candidate;shield_hit=true
-  var offset:Vector2=start-candidate.position
-  var along:float=offset.dot(projectile.direction)
-  var discriminant:float=along*along-offset.length_squared()+1600.0
-  if discriminant<0.0:continue
-  var distance:float=maxf(0.0,-along-sqrt(discriminant))
-  if distance<=travel and distance<best and (offset.length_squared()<=1600.0 or -along+sqrt(discriminant)>=0.0):
-   best=distance;victim=candidate;shield_hit=false
- if victim==null and terrain.is_empty():return false
- projectile.position=start+projectile.direction*minf(best,travel)
- projectile.life=0.0
- owners.queue_hit(projectile.owner,projectile,victim,projectile.position,shield_hit)
- return true
 
 func present(delta:float):
  if LobbyClient.state=="reconnecting":return
  target_age+=delta
  if phase=="deployment":intro_age=minf(world.player.Entry.INTRO,intro_age+delta)
- var blend=clampf(target_age/0.1,0,1)
+ var blend=clampf(target_age/0.05,0,1)
  spatial_clock+=delta
  world.render_rect=Rect2(world.camera.position+world.camera.offset-world.get_viewport_rect().size/world.camera.zoom/2,world.get_viewport_rect().size/world.camera.zoom)
  for a in world.actors:
   if not interest_ids.has(a.actor_id):
    a.presentation_active=false;a.visible=false;continue
   var locally_driven:bool=owners.local(a) and owners.initialized and phase=="playing" and a.hp>0
-  if not locally_driven and targets.has(a.actor_id):
+  if not locally_driven and not melee.pending.has(a.actor_id) and targets.has(a.actor_id):
    a.position=targets[a.actor_id].from.lerp(targets[a.actor_id].to,blend)
-   if target_age>0.1 and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-0.1,0.15)
+   if target_age>0.05 and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-0.05,0.15)
   a.presentation_active=not a.awaiting_deployment and interest_ids.has(a.actor_id) and world.render_rect.grow(150).has_point(a.position);a.visible=a.presentation_active
   if not a.presentation_active:continue
   if not locally_driven:a.visual.advance_animation(delta)
-  a.visual.rotation=a.facing+a.abilities.evasion_rotation(target_age)
-  a.visual.weapon_slot=a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding;a.visual.moving=a.velocity.length_squared()>4
+  a.visual.rotation=a.facing+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
+  if not a.clash.is_empty():world.melee_system.hold(a)
+  a.visual.weapon_slot=int(a.clash.slot) if not a.clash.is_empty() else a.arsenal.combo_slot if a.arsenal.melee_active() else a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding;a.visual.moving=a.velocity.length_squared()>4
   if a.arsenal.artillery_slot >= 0:a.arsenal.artillery_age += delta
   a.visual.position=Vector2(0,-a.elevation)
   a.visual.scale=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
@@ -546,38 +541,7 @@ func present(delta:float):
  if spatial_clock>=1.0/60.0:
   spatial_clock=fmod(spatial_clock,1.0/60.0)
   world.spatial.rebuild(world.actors)
- for p in world.projectiles:
-  if target_age<=0.15 or owners.local(p.owner):
-   var previous:Vector2=world.projectile_system.visual_position(p)
-   var start:Vector2=p.position
-   var drift := 0.5 if p.get("in_space",false) and p.weapon.get("parameters",{}).get("kind","")=="grenade" else 1.0
-   p.age+=delta;p.life=maxf(0,p.life-delta)
-   if owners.local(p.owner) and p.get("ground",false):
-    if p.get("in_space",false) and p.weapon.get("parameters",{}).get("kind","")=="grenade":p.position+=p.direction*p.speed*delta*drift
-    else:p.position=p.start.lerp(p.destination,clampf(p.age/maxf(0.01,float(p.flight)),0,1))
-    if p.life<=0:owners.queue_hit(p.owner,p,null,p.position,false)
-   else:
-    if owners.local(p.owner) and is_instance_valid(p.get("target")) and p.age<float(p.weapon.projectile.get("trackingSeconds",0)):
-     p.direction=Vector2.from_angle(rotate_toward(p.direction.angle(),p.position.direction_to(p.target.position).angle(),float(p.weapon.projectile.get("homingTurnRate",0))*delta))
-    p.position+=p.direction*p.speed*delta*drift
-    if owners.local(p.owner) and p.weapon.get("client_authoritative",false):
-     if not _predict_owner_contact(p,start,p.position) and p.life<=0:
-      if float(p.weapon.get("nativePayload",{}).get("ProjectileBlastRange",0))>0:owners.queue_hit(p.owner,p,null,p.position,false)
-      else:world.asset_effect(str(p.weapon.get("hitEffect","Explosion_Hit_1")),p.position,p.direction.angle(),true)
-   var spec:Dictionary=p.weapon.projectile
-   if p.ground and p.weapon.get("parameters",{}).get("kind","")=="grenade":
-    if Session.settings.particles and world.projectile_system.trails.size()<1600 and world.presentation_contains(p.position):
-     world.projectile_system.trails.append({"from":previous,"to":world.projectile_system.visual_position(p),"data":{"lifetime":0.35,"alpha":0.5},"life":0.35})
-   if Session.settings.particles and spec.has("trail") and world.projectile_system.trails.size()<1600 and world.presentation_contains(p.position):
-    world.projectile_system.trails.append({"from":previous,"to":p.position,"data":spec.trail,"life":float(spec.trail.get("lifetime",0.1))})
- for i in range(world.projectiles.size()-1,-1,-1):
-  if world.projectiles[i].life<=0:world.projectiles.remove_at(i)
- for i in range(world.projectile_system.trails.size()-1,-1,-1):
-  world.projectile_system.trails[i].life-=delta
-  if world.projectile_system.trails[i].life<=0:world.projectile_system.trails.remove_at(i)
- for flame in world.projectile_system.flames:
-  flame.age+=delta;flame.position=flame.owner.visual.muzzle_position(flame.owner.slot,0)
- for tether in world.projectile_system.tethers:tether.age+=delta
+ world.projectile_system.step(delta)
  world.projectile_system.queue_redraw()
  world.blade_trails.step(delta);world.propulsion_fx.step(delta);world.environment_fx.step(delta)
  for i in range(world.effects.size()-1,-1,-1):

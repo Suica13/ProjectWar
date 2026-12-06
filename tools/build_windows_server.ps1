@@ -1,5 +1,6 @@
-﻿param([string]$Godot='F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe', [switch]$TestBuild)
+﻿param([string]$Godot='F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe', [switch]$TestBuild, [string]$Label="")
 $ErrorActionPreference='Stop'
+if ($Label -notmatch '^[-A-Za-z0-9]*$') { throw 'Invalid package label' }
 $repo=Split-Path -Parent $PSScriptRoot
 New-Item -ItemType Directory -Force "$repo/Tester" | Out-Null
 New-Item -ItemType File -Force "$repo/Tester/.gdignore" | Out-Null
@@ -7,7 +8,8 @@ $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
 $stage=Join-Path $repo "Tester/server-stage-$stamp"
 $version = (Select-String -Path "$repo/server/windows/project.godot" -Pattern '^config/version="([^"]+)"').Matches[0].Groups[1].Value
 $outputRoot = if ($TestBuild) { "Tester" } else { "build" }
-$out=Join-Path $repo "$outputRoot/ProjectWarServer-$version-Windows-x64"
+$versionRoot=Join-Path $repo "$outputRoot/ProjectWar-$version"
+$out=Join-Path $versionRoot "ProjectWarServer-$version$Label-Windows-x64"
 New-Item -ItemType Directory -Force $stage,$out,"$stage/server","$stage/scripts/network","$stage/data/maps" | Out-Null
 Copy-Item "$repo/server/windows/project.godot","$repo/server/windows/export_presets.cfg" $stage
 Copy-Item "$repo/server/*.gd","$repo/server/*.tscn" "$stage/server"
@@ -25,6 +27,9 @@ $ErrorActionPreference='Stop'
 if ($LASTEXITCODE -ne 0) { throw 'Server export failed' }
 if (-not (Test-Path "$out/ProjectWarServer.console.exe")) { throw "Missing console launcher" }
 Copy-Item "$repo/server/windows/server.cfg","$repo/server/windows/StartServer.cmd","$repo/server/windows/README.txt" $out
-Get-ChildItem $out -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $([IO.Path]::GetFileName($_.Path))" } | Set-Content "$out/SHA256SUMS.txt" -Encoding ascii
+Copy-Item "$repo/server/WINDOWS_DEPLOYMENT.md" $out
+Get-ChildItem $out -File -Recurse | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $($_.Path.Substring($out.Length + 1).Replace('\','/'))" } | Set-Content "$out/SHA256SUMS.txt" -Encoding ascii
 Compress-Archive -Path $out -DestinationPath "$out.zip" -Force
+# Refresh the shared version manifest, including existing client and Android packages.
+Get-ChildItem -LiteralPath $versionRoot -File | Where-Object { $_.Extension -in @('.zip','.apk') } | Sort-Object Name | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $([System.IO.Path]::GetFileName($_.Path))" } | Set-Content (Join-Path $versionRoot 'SHA256SUMS.txt') -Encoding ascii
 Write-Output "SERVER_PACKAGE=$out.zip"

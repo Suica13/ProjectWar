@@ -1,8 +1,9 @@
 extends Node
 const Wire=preload("res://scripts/network/lobby_wire.gd")
-const PROTOCOL:=4
+const PROTOCOL:=7
 var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
+var udp=preload("res://scripts/network/udp_battle_transport.gd").new()
 var clients:Dictionary={}
 var rooms:Dictionary={}
 const RECONNECT_GRACE_MS := 60000
@@ -14,11 +15,20 @@ var queued_bytes:=0
 var next_peer:=1
 var next_room:=1
 var server_name:="ProjectWar 主要服务器"
+var turn=preload("res://server/turn_credentials.gd").new()
+var turn_config_path:=OS.get_executable_path().get_base_dir().path_join("server.cfg")
 var port:=13450
 var bind_address:="127.0.0.1"
+func _init()->void:add_child(udp)
 func listen() -> Error:
  battles.server=self
- return listener.listen(port,bind_address)
+ turn.load_config(turn_config_path)
+ var error:=listener.listen(port,bind_address)
+ if error!=OK:return error
+ udp.packet_received.connect(func(id,packet):battles.handle(id,packet))
+ error=udp.listen(self,bind_address,listener.get_local_port())
+ if error!=OK:listener.stop()
+ return error
 func _process(_delta:float) -> void:
  battles.tick()
  ping_publish_clock+=_delta
@@ -28,6 +38,7 @@ func _process(_delta:float) -> void:
   for client in clients.values():
    totals+=Vector2(client.wire.received_bytes,client.wire.sent_bytes)
    queued_bytes+=client.wire.outgoing.size()
+  totals+=Vector2(udp.received_bytes,udp.sent_bytes)
   network_rates=(totals-network_totals).max(Vector2.ZERO)/maxf(0.001,ping_publish_clock)
   network_totals=totals
   ping_publish_clock=0.0
@@ -51,11 +62,15 @@ func _process(_delta:float) -> void:
    if not clients.has(id):break
    if Time.get_ticks_msec()-int(c.window)>1000:c.window=Time.get_ticks_msec();c.requests=0
    c.requests+=1
-   if c.requests>40:wire.failed=true;break
+   if c.requests>(512 if packet.get("type")=="rtc_signal" else 128):wire.failed=true;break
    c.seen=Time.get_ticks_msec();handle(id,packet)
   if not clients.has(id):continue
   if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()-int(c.seen)>30000 or (str(c.name).is_empty() and Time.get_ticks_msec()-int(c.joined)>5000):detach(id)
 func send(id:int,message:Dictionary) -> void:
+ if message.get("type") in ["battle_begin","battle_resume"]:
+  message=message.duplicate(true)
+  if not clients[id].has("udp_token"):clients[id].udp_token=Crypto.new().generate_random_bytes(32).hex_encode()
+  message.battle.udp_token=clients[id].udp_token;message.battle.udp_port=listener.get_local_port()
  if clients.has(id) and not clients[id].get("detached",false):clients[id].wire.send(message)
 func fail(id:int,text:String) -> void:send(id,{"type":"error","message":text})
 func player_count() -> int:
@@ -63,6 +78,7 @@ func player_count() -> int:
  for c in clients.values():
   if not str(c.name).is_empty() and not c.get("worker",false) and not c.get("detached",false):count+=1
  return count
+var portraits:Dictionary={}
 func clean_name(value,limit:int) -> String:
  if not value is String:return ""
  return value.replace("\n"," ").replace("\r"," ").replace("\t"," ").strip_edges().left(limit)
@@ -84,6 +100,19 @@ func handle(id:int,p:Dictionary) -> void:
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
  if kind=="bye":drop(id);return
  match kind:
+  "portrait_get":
+   var key=str(p.get("key",""))
+   if portraits.has(key):send(id,{"type":"portrait","key":key,"value":portraits[key]})
+  "portrait_set":
+   var value=p.get("value","")
+   if not value is String or value.length()>24000:return
+   if not value.is_empty() and not value.begins_with("jpeg:") and not value.begins_with("res://assets/pilots/"):return
+   var key:String=value.sha256_text()
+   portraits[key]=value;c.portrait=key
+   if rooms.has(int(c.room)):
+    for member in rooms[int(c.room)].members:
+     if int(member.id)==id:member.portrait=key
+    publish_room(int(c.room))
   "ping":
    send(id,{"type":"pong","stamp":p.get("stamp",0),"players":player_count()})
    c.ping_stamp=Time.get_ticks_msec();send(id,{"type":"ping_probe","stamp":c.ping_stamp})
@@ -108,7 +137,7 @@ func handle(id:int,p:Dictionary) -> void:
    if not mode in ["host","server"]:fail(id,"无效权威模式");return
    var loadout=battles.formation(p.get("formation",[]))
    var rid:=next_room;next_room+=1
-   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
+   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
    rooms[rid].members[0]["formation"]=loadout
    c.room=rid;room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
   "join":
@@ -120,7 +149,7 @@ func handle(id:int,p:Dictionary) -> void:
    var team_count:=[0,0]
    for member in r.members:team_count[int(member.team)]+=1
    var team:=0 if team_count[0]<=team_count[1] else 1
-   r.members.append({"id":id,"name":c.name,"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))});c.room=rid
+   r.members.append({"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))});c.room=rid
    room_message(rid,"系统",str(c.name)+" 加入了房间");publish_room(rid);broadcast_list()
   "leave":leave_room(id);send(id,{"type":"left"});broadcast_list()
   "ready":
@@ -230,6 +259,7 @@ func drop(id:int) -> void:
 func _exit_tree() -> void:
  shutdown()
 func shutdown() -> void:
+ udp.shutdown()
  battles.shutdown()
  for c in clients.values():
   if not c.get("detached",false):c.wire.send({"type":"server_shutdown","reason":"服务器已关闭"});c.wire.poll()

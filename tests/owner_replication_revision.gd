@@ -46,10 +46,16 @@ func run():
  here=a.position
  var state=guest.network.owners.capture(a)
  c.peer_id=1
+ var fire_state:Dictionary=state.duplicate(true)
+ fire_state.events=[]
+ for envelope in state.events:
+  if envelope[1][0]=="hit":break
+  fire_state.events.append(envelope)
+ host.network.owners.accept(target,fire_state)
+ check(not host.projectiles.is_empty(),"authority creates shot before processing client contact")
  host.network.owners.accept(target,state)
  check(target.position==here,"authority accepts owner position instead of resimulating input")
  check(target.ammo==a.ammo,"owner weapon data accepted")
- check(not host.projectiles.is_empty(),"authority creates collision-capable shot from owner event")
  var shots:int=host.projectiles.size();host.network.owners.accept(target,state)
  check(host.projectiles.size()==shots,"duplicate event does not fire twice")
  var bad=state.duplicate(true);bad.position=Vector2(INF,0)

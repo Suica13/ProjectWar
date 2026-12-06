@@ -41,6 +41,7 @@ func model(config: Dictionary) -> Dictionary:
 	var resource = definition(str(config.get("unit", "RGM_79")))
 	var variant: Dictionary = resource.variant(str(config.get("kit", "")))
 	var result: Dictionary = Loadouts.build(variant, config)
+	preload("res://scripts/core/weapon_balance.gd").apply(result)
 	if not result.has("animations"): result.animations = resource.data.animations
 	result["runtimeAnimations"] = resource.data.runtimeAnimations
 	result["audio"] = resource.data.audio; result["presentation"] = resource.data.presentation

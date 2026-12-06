@@ -21,7 +21,7 @@ func _ready() -> void:
  status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(status)
  confirmed.connect(queue_free);canceled.connect(queue_free)
 func choose(path:String) -> void:
- Session.pilot_avatar=path;Session.save_profile();selected.emit(path);queue_free()
+ Session.pilot_avatar=path;Session.save_profile();LobbyClient.sync_portrait();selected.emit(path);queue_free()
 func open_file() -> void:
  var dialog:=FileDialog.new();dialog.access=FileDialog.ACCESS_FILESYSTEM;dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE
  dialog.use_native_dialog=true;dialog.filters=PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp ; 图片"])

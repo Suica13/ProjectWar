@@ -16,3 +16,7 @@
 /native/bin/*.lib
 /native/bin/*.a
 /native/bin/*.TMP
+
+# Deployment-generated TURN credentials
+/server/relay/turnserver.conf
+/server/relay/server-turn.cfg

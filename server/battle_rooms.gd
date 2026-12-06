@@ -29,12 +29,32 @@ func formation(value) -> Array:
  return result
 func handle(id:int,p:Dictionary) -> bool:
  var kind=p.get("type","")
- if not kind in ["ai","kick","loadout","start","battle_loaded","battle_input","battle_deploy","battle_snapshot","battle_end","battle_return"]:return false
+ if not kind in ["ai","kick","loadout","start","battle_loaded","battle_input","battle_deploy","battle_snapshot","battle_events","rtc_signal","battle_end","battle_return"]:return false
  var rid=int(server.clients[id].room)
  if not server.rooms.has(rid):server.fail(id,"尚未加入房间");return true
  var room:Dictionary=server.rooms[rid]
  if kind in ["loadout","ai","start"] and room.state!="waiting":server.fail(id,"对战已启动，不能修改房间");return true
  match kind:
+  "battle_events":
+   if not room.has("battle") or p.get("battle_id")!=room.battle.id or id!=int(room.battle.authority):return true
+   if not p.get("data") is String or p.data.length()>120000:return true
+   for member in room.members:
+    if int(member.id)>0 and int(member.id)!=id:server.udp.send_packet(int(member.id),p)
+  "rtc_signal":
+   if not room.has("battle") or p.get("battle_id")!=room.battle.id:return true
+   if not p.get("signal") is Dictionary or JSON.stringify(p.signal).length()>32000:return true
+   var target:=int(p.get("target",0));var auth:=int(room.battle.authority)
+   if target==0 and id==auth:
+    checkpoint(rid).rtc.accept_signal(id,p.get("signal",{}));return true
+   if id!=auth and target!=auth:return true
+   if not server.clients.has(target) or int(server.clients[target].room)!=rid:return true
+   if not p.get("signal") is Dictionary or JSON.stringify(p.signal).length()>32000:return true
+   server.send(target,{"type":"rtc_signal","battle_id":room.battle.id,"peer":id,"signal":p.signal})
+  "battle_checkpoint":
+   if not room.has("battle") or int(room.battle.authority)!=id or p.get("battle_id")!=room.battle.id:return true
+   if not p.get("data") is String or p.data.length()>120000:return true
+   var value:Dictionary=Codec.unpack(p.data)
+   if value.get("full") is Dictionary:stream(rid).latest=value.full
   "loadout":
    var slots=formation(p.get("formation"))
    if slots.is_empty():server.fail(id,"无效编组");return true
@@ -97,12 +117,12 @@ func handle(id:int,p:Dictionary) -> bool:
     if kind=="battle_input":
      var input:Dictionary=Codec.unpack(p.data)
      stream(rid).interest.view(id,input.get("view"))
-    server.send(int(room.battle.authority),{"type":kind,"battle_id":room.battle.id,"peer":id,"data":p.data})
+    server.udp.send_packet(int(room.battle.authority),{"type":kind,"battle_id":room.battle.id,"peer":id,"data":p.data})
   "battle_snapshot":
    if not room.has("battle") or int(room.battle.authority)!=id or p.get("battle_id")!=room.battle.id:return true
    if not p.get("data") is String or p.data.length()>120000:return true
    var channel:Dictionary=stream(rid)
-   var snapshot:Dictionary=channel.source.decode(Codec.unpack(p.data))
+   var snapshot:Dictionary=channel.source.decode(Codec.unpack(p.data),false)
    if snapshot.is_empty():return true
    channel.latest=snapshot;channel.count+=1;channel.interest.groups.clear()
    for m in room.members:
@@ -117,11 +137,11 @@ func handle(id:int,p:Dictionary) -> bool:
     if server.clients[peer].wire.outgoing.size()>65536:continue
     if not channel.peers.has(peer):channel.peers[peer]=Encoder.new()
     if channel.peers[peer].busy():continue
-    var visible:Dictionary=channel.interest.select(snapshot,peer,channel.count%10==0)
+    var visible:Dictionary=channel.interest.select(snapshot,peer,channel.count%20==0)
     visible.events=visible.events.filter(func(event):return not critical_event(event))
     visible.events.append_array(channel.event_queues[peer])
     channel.event_queues[peer]=[]
-    channel.peers[peer].submit(visible,channel.count%20==0,true)
+    channel.peers[peer].submit(visible,true,true)
   "battle_end":
    if room.has("battle") and int(room.battle.authority)==id and p.get("battle_id")==room.battle.id:
     room.state="finished";server.publish_room(rid);server.broadcast_list()
@@ -134,6 +154,7 @@ func handle(id:int,p:Dictionary) -> bool:
  return true
 func begin(rid:int,authority:int):
  var room:Dictionary=server.rooms[rid];room.battle.authority=authority
+ room.battle.transport="central_udp"
  for m in room.members:
   if int(m.id)>0:server.send(int(m.id),{"type":"battle_begin","battle":room.battle})
  if authority!=int(room.host):server.send(authority,{"type":"battle_begin","battle":room.battle})
@@ -178,9 +199,10 @@ func stop_worker(rid:int):
  if OS.is_process_running(int(worker.pid)):OS.kill(int(worker.pid))
  if FileAccess.file_exists(worker.path):DirAccess.remove_absolute(worker.path)
 func critical_event(event:Array)->bool:
- return event[0] in ["supply","death","impulse"] or event[0]=="event" and event[2] in ["clash","clashWin","shieldBreak","stagger","daze","stun","killScore","baseScore","hitConfirm"]
+ return preload("res://scripts/network/battle_events.gd").critical(event)
 func clear_stream(rid:int):
  if not streams.has(rid):return
+ if streams[rid].has("checkpoint"):streams[rid].checkpoint.queue_free()
  for encoder in streams[rid].peers.values():encoder.reset()
  streams.erase(rid)
 func tick():
@@ -192,7 +214,7 @@ func tick():
    if not server.clients.has(peer) or server.clients[peer].get("detached",false):
     if not channel.peers[peer].busy():channel.peers.erase(peer)
     continue
-   if not encoded.is_empty():server.send(peer,{"type":"battle_snapshot","battle_id":server.rooms[rid].battle.id,"data":encoded})
+   if not encoded.is_empty():server.udp.send_packet(peer,{"type":"battle_snapshot","battle_id":server.rooms[rid].battle.id,"data":encoded},false)
  for rid in server.rooms.keys():
   var room:Dictionary=server.rooms[rid]
   if room.state=="loading" and Time.get_ticks_msec()-int(room.started_at)>60000:reset_room(rid,"玩家或模拟进程加载超时")
@@ -250,9 +272,19 @@ func rejoined(peer:int,rid:int)->void:
  var room:Dictionary=server.rooms[rid]
  if not room.has("battle"):return
  room.battle.departed=room.battle.get("departed",[]).filter(func(value):return int(value)!=peer)
+ var channel:=stream(rid)
+ if channel.peers.has(peer):channel.peers[peer].reset();channel.peers.erase(peer)
+ channel.event_queues.erase(peer)
  var authority:=int(room.battle.get("authority",0))
+ if authority==peer:channel.source.reset()
  if authority>0 and authority!=peer:server.send(authority,{"type":"battle_peer_returned","battle_id":room.battle.id,"peer":peer})
 
 func shutdown():
  for rid in streams.keys():clear_stream(rid)
  for rid in workers.keys():stop_worker(rid)
+
+func checkpoint(rid:int):
+ var channel:Dictionary=stream(rid)
+ if not channel.has("checkpoint"):
+  var node=preload("res://server/rtc_checkpoint.gd").new();server.add_child(node);channel.checkpoint=node;node.configure(server,rid)
+ return channel.checkpoint

@@ -68,15 +68,17 @@ func start_server() -> void:
   status.text="请填写服务器名称和监听地址。";return
  var candidate=load("res://server/lobby_server.gd").new()
  candidate.port=int(port_input.value);candidate.bind_address=bind_input.text.strip_edges();candidate.server_name=name_input.text.strip_edges()
+ candidate.turn_config_path=config_path
  add_child(candidate)
  var error:Error=candidate.listen()
  if error!=OK:
   candidate.queue_free();status.text="启动失败："+error_string(error)+"（请检查端口是否被占用、监听地址是否有效）"
   append_log(status.text);return
  server=candidate;running_since=Time.get_ticks_msec()
+ append_log("中心服务器：TCP 大厅 + UDP 战斗，无需 TURN 或 Linux。请开放 TCP/UDP 同号端口。")
  status.text="运行中 · %s:%d" % [server.bind_address,server.port]
  append_log("服务器已启动 · %s:%d" % [server.bind_address,server.port])
- var config:=ConfigFile.new();config.set_value("server","bind",server.bind_address);config.set_value("server","port",server.port);config.set_value("server","name",server.server_name)
+ var config:=ConfigFile.new();config.load(config_path);config.set_value("server","bind",server.bind_address);config.set_value("server","port",server.port);config.set_value("server","name",server.server_name)
  error=config.save(config_path)
  if error!=OK:append_log("服务器运行正常，但配置无法保存："+error_string(error))
  update_controls();refresh_stats()
@@ -112,7 +114,7 @@ func refresh_stats() -> void:
    for i in range(5):item.set_text(i,values[i])
  var summary:="在线玩家 %d    房间 %d    作战房间 %d    AI %d    战斗进程 %d" % [players,rooms,active,bots,workers]
  stats.text=summary
- if is_instance_valid(server):stats.text+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]
+ if is_instance_valid(server):stats.text+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]+"  UDP skipped %d" % server.udp.dropped_snapshots
  if summary!=last_summary:
   if not last_summary.is_empty():append_log(summary)
   last_summary=summary

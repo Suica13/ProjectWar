@@ -20,6 +20,7 @@ func _ready():
   elif value.begins_with("--name="):server.server_name=value.trim_prefix("--name=")
  if server.port<1 or server.port>65535:
   push_error("Invalid port (expected 1-65535)");get_tree().quit(1);return
+ server.turn_config_path=config_path
  add_child(server)
  error=server.listen()
  if error!=OK:push_error("Lobby listen failed: "+error_string(error));get_tree().quit(1);return

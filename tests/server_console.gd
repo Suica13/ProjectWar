@@ -19,7 +19,15 @@ func run():
  console.port_input.get_line_edit().text=str(port)
  console.start_button.pressed.emit();await process_frame
  check(not is_instance_valid(console.server) and console.status.text.contains("启动失败"),"occupied port leaves GUI available with error")
- reservation.stop();console.start_button.pressed.emit()
+ reservation.stop()
+ var udp_reservation:=PacketPeerUDP.new();udp_reservation.bind(port,"127.0.0.1")
+ Engine.print_error_messages=false
+ console.start_button.pressed.emit();await process_frame
+ Engine.print_error_messages=true
+ check(not is_instance_valid(console.server),"occupied UDP port prevents partial TCP-only startup")
+ var tcp_check:=TCPServer.new()
+ check(tcp_check.listen(port,"127.0.0.1")==OK,"UDP startup failure releases TCP listener")
+ tcp_check.stop();udp_reservation.close();console.start_button.pressed.emit()
  check(is_instance_valid(console.server) and console.server.listener.is_listening(),"start button opens selected port")
  check(console.start_button.disabled and not console.stop_button.disabled and not console.port_input.editable,"running controls prevent duplicate start")
  var a=root.get_node("LobbyClient");var b=load("res://scripts/network/lobby_client.gd").new();root.add_child(b)

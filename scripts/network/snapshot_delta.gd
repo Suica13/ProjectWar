@@ -36,8 +36,11 @@ func encode(snapshot:Dictionary,full:bool=false)->Dictionary:
  var result={"base":sequence,"seq":seq,"set":changed,"maps":maps,"rows":rows,"ids":ids}
  baseline=snapshot.duplicate(true);sequence=seq
  return result
-func decode(packet:Dictionary)->Dictionary:
+func decode(packet:Dictionary,retain_baseline:bool=true)->Dictionary:
  if packet.get("full") is Dictionary:
+  if not retain_baseline:
+   reset()
+   return packet.full
   baseline=packet.full.duplicate(true);sequence=int(baseline.get("seq",-1))
   return baseline.duplicate(true)
  if int(packet.get("base",-2))!=sequence or baseline.is_empty():return {}

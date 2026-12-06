@@ -1,0 +1,116 @@
+extends SceneTree
+var failures:=0
+var host
+var guest
+var lobby
+var session
+var codec=preload("res://scripts/network/battle_codec.gd")
+func _initialize():call_deferred("run")
+func check(ok:bool,label:String):
+ print("PASS: " if ok else "FAIL: ",label)
+ if not ok:failures+=1
+func reset_pair():
+ for w in [host,guest]:
+  w.melee_system.clashes.clear();w.network.melee.pending.clear();w.network.melee.presses.clear()
+  for a in w.actors:
+   a.configure(session.default_config("RGM_79"));a.set_deployment_pending(false)
+   a.entry_remaining=0;a.invulnerable=0;a.shield_hp=0
+   a.position=Vector2(1000 if a.actor_id==1 else 1060,1000)
+   a.facing=0 if a.actor_id==1 else PI
+   a.slot=0;a.arsenal.switch_remaining=0
+  w.spatial.rebuild(w.actors)
+ guest.network.owners.outbox.clear()
+ guest.network.owners.initialized=true;guest.network.interest_ids={0:true,1:true}
+ lobby.peer_id=2
+func deliver():
+ var sender=preload("res://scripts/network/owner_delta.gd").new()
+ var receiver=preload("res://scripts/network/owner_delta.gd").new()
+ var state=receiver.decode(codec.unpack(codec.pack(sender.encode(guest.network.owners.capture(guest.player),1,true))))
+ lobby.peer_id=1;host.network.owners.accept(host.actors[1],state);lobby.peer_id=2
+func snapshot():
+ lobby.peer_id=1;var packet=codec.unpack(codec.pack(host.network.make_snapshot()))
+ lobby.peer_id=2;guest.network.apply_snapshot(packet)
+func arm(a):
+ a.invulnerable=0;a.stun_remaining=0;a.arsenal.weapon_ready[0]=0;a.arsenal.trigger(0);a.arsenal.combo_age=.25
+func run():
+ lobby=root.get_node("LobbyClient");session=root.get_node("Session")
+ var c=session.default_config("RGM_79");var formation=[c,c,c,c]
+ lobby.battle={"id":902,"authority":1,"members":[{"id":1,"team":0,"name":"Host","formation":formation},{"id":2,"team":1,"name":"Guest","formation":formation}],"room":{"map":"DENSE_FOREST","duration":180},"capacity":2,"seed":1}
+ lobby.peer_id=1;load("res://scripts/network/online_battle.gd").configure_session()
+ host=load("res://scripts/battle_world.gd").new();root.add_child(host)
+ lobby.peer_id=2;load("res://scripts/network/online_battle.gd").configure_session()
+ guest=load("res://scripts/battle_world.gd").new();root.add_child(guest)
+ for w in [host,guest]:w.set_physics_process(false);w.set_process(false);w.network.set_physics_process(false);w.network.phase="playing";w.suspended=false
+ reset_pair()
+ var a=guest.player;var b=guest.actors[0];var ra=host.actors[1];var rb=host.actors[0]
+ arm(a)
+ var payload:Dictionary=a.arsenal.melee_payload
+ guest._fire(a,a.position,Vector2.RIGHT,payload)
+ check(guest.network.owners.outbox.any(func(e):return e[1][0]=="melee_hit"),"local melee reports visible contact before any network response")
+ rb.position+=Vector2(1000,0);var before:float=rb.hp
+ deliver()
+ check(rb.hp<before,"delayed melee contact still hits target that moved on authority")
+ var after:float=rb.hp
+ guest._fire(a,a.position,Vector2.RIGHT,payload);deliver()
+ check(rb.hp==after,"same swing cannot damage target twice")
+ # Two opposing owners can submit contact; the first encounter wins arbitration.
+ reset_pair();arm(a);arm(b)
+ check(guest.melee_system.try_clash(a,b),"clash engages immediately on owner")
+ var position:Vector2=a.position;var facing:float=a.facing
+ snapshot()
+ check(not a.clash.is_empty() and a.position.distance_to(position)<.01,"unacknowledged clash survives older authoritative snapshot")
+ guest.network.present(.05)
+ check(absf(angle_difference(a.visual.rotation,facing))<.001 and a.visual.weapon_slot==int(a.clash.slot),"presentation preserves clash facing and melee weapon slot")
+ rb.position+=Vector2(900,0);rb.arsenal.combo=-1
+ deliver()
+ check(not ra.clash.is_empty() and ra.position.distance_to(position)<.01,"authority accepts observed clash without rechecking stale swing window")
+ snapshot()
+ # Three presses all happen between two owner-state packets.
+ for i in range(3):
+  a.order_fire=false;guest.melee_system.step_client(.1)
+  a.order_fire=true;guest.melee_system.step_client(.1)
+ check(int(a.clash.accepted)==3,"local clash progress responds immediately to each press")
+ deliver()
+ check(int(ra.clash.accepted)==3 and is_equal_approx(float(ra.clash.record.progress),float(a.clash.record.progress)),"batched clash clicks survive network sampling without loss")
+ snapshot()
+ var held_count:int=a.clash.accepted
+ guest.melee_system.step_client(.1)
+ check(int(a.clash.accepted)==held_count,"acknowledged snapshot cannot turn held fire into another clash press")
+ var progress:float=ra.clash.record.progress;deliver()
+ check(is_equal_approx(float(ra.clash.record.progress),progress),"duplicate press reports do not add progress")
+ # Turn the aim away while sending owner state; the clash still owns facing.
+ a.facing=2.0;deliver();host.melee_system.hold(ra)
+ check(absf(angle_difference(ra.facing,float(ra.clash.facing)))<.001,"incoming movement cannot rotate a locked clash")
+ for i in range(5):
+  if a.clash.is_empty():break
+  a.order_fire=false;guest.melee_system.step_client(.1)
+  a.order_fire=true;guest.melee_system.step_client(.1)
+ check(a.clash.is_empty() and not a.arsenal.special_stage.is_empty(),"winning owner starts finisher immediately")
+ deliver()
+ check(ra.clash.is_empty() and not ra.arsenal.special_stage.is_empty(),"authority resolves the same finisher from discrete presses")
+ reset_pair();arm(b)
+ check(guest.melee_system.try_tackle(a),"local tackle starts")
+ guest.melee_system.step_client(.016)
+ check(a.tackle_remaining==0 and not a.arsenal.special_stage.is_empty() and b.stun_remaining>0,"local tackle counter starts immediately with aligned target")
+ var counter_pos:Vector2=a.position
+ snapshot()
+ check(not a.arsenal.special_stage.is_empty() and a.position.distance_to(counter_pos)<.01,"stale snapshot does not cancel predicted tackle counter")
+ rb.arsenal.combo=-1;rb.position+=Vector2(1000,0)
+ deliver()
+ check(not ra.arsenal.special_stage.is_empty() and rb.stun_remaining>0,"delayed tackle counter remains valid after remote attack window ends")
+ check(ra.position.distance_to(rb.position)<60 and absf(angle_difference(ra.facing,ra.position.angle_to_point(rb.position)))<.001,"counter aligns both position and facing")
+ snapshot()
+ # A finisher retains one attack id across all of its collision ticks.
+ var finisher:Dictionary=a.arsenal.melee_payload
+ var life_before:float=rb.hp
+ guest._fire(a,a.position,Vector2.from_angle(a.facing),finisher);deliver()
+ var life_after:float=rb.hp
+ check(life_after<life_before,"owner counter finisher applies damage after delayed acknowledgement")
+ guest._fire(a,a.position,Vector2.from_angle(a.facing),finisher);deliver()
+ check(rb.hp==life_after,"counter finisher cannot apply duplicate damage")
+ # Targets from a prior deployment must never damage a new life.
+ reset_pair();arm(a);guest._fire(a,a.position,Vector2.RIGHT,a.arsenal.melee_payload)
+ host.network.owners.spawned(rb);before=rb.hp;deliver()
+ check(rb.hp==before,"old-life melee report cannot hit a redeployed target")
+ host.queue_free();guest.queue_free();lobby.battle={};await process_frame
+ print("CLIENT MELEE AUTHORITY failures=",failures);quit(failures)

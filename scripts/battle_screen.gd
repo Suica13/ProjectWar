@@ -319,7 +319,7 @@ func _process(delta: float) -> void:
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
 	world.camera.zoom = Vector2.ONE*displayed_zoom*altitude_zoom/view_shrink
 	var radar = hud.get_node("Radar")
-	var far_span: float = get_viewport_rect().size.x * view_shrink / maxf(0.01, 0.4 * altitude_zoom)
+	var far_span: float = get_viewport_rect().size.x * view_shrink / maxf(0.01, 0.4)
 	if absf(radar.radar_world_span - far_span) > 1.0:
 		radar.radar_world_span = far_span
 		radar.queue_redraw()

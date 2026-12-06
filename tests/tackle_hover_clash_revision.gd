@@ -49,6 +49,7 @@ func run() -> void:
 
  world.melee_system._release(a);world.melee_system._release(b);world.melee_system.clashes.clear()
  a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))
+ a.set_deployment_pending(false);b.set_deployment_pending(false)
  a.position=Vector2(4000,3000); b.position=Vector2(4045,3000)
  a.invulnerable=0;b.invulnerable=0;a.facing=0;b.facing=PI
  a.slot=0;b.slot=0;b.arsenal.trigger(0)

@@ -8,8 +8,12 @@ ProjectWar Windows 服务端（图形控制台）
 
 成功启动后配置保存到同目录 server.cfg。端口占用会显示错误。
 本机客户端填写 127.0.0.1:端口，其他设备填写服务器电脑 IP:端口。
-无需安装 Godot，服务器管理员需开放对应 TCP 端口。
+无需安装 Godot，服务器管理员需开放对应 TCP 与 UDP 端口。
 房主权威由房主运行 AI；服务端权威自动启动无窗口战斗模拟子进程。
 
 无人值守命令（直接启动，不打开窗口）：
 ProjectWarServer.console.exe --headless -- --port=13450 --bind=0.0.0.0
+
+中心 UDP 通信版本（协议 7）需配套新客户端，旧客户端会提示协议不兼容。
+大厅使用 TCP 13450，战斗使用 UDP 13450；两个都要开放。
+无需 TURN、Docker 或 Linux。详细部署步骤见 WINDOWS_DEPLOYMENT.md。

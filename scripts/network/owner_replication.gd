@@ -1,6 +1,6 @@
 extends RefCounted
 # The owner runs its controls and weapons. The battle authority owns consequences.
-const MOTION = ["velocity", "facing", "boost_heat", "boost_exhausted", "slot", "secondary_slot", "ammo", "cooldown", "reload_remaining", "reload_slot", "elevation", "submerged", "over_water", "in_space", "boosting", "guarding", "turret_angles", "order_target", "order_aim", "order_zoom", "order_scoped", "order_move", "order_fire", "order_secondary", "order_boost", "order_guard"]
+const MOTION = ["velocity", "facing", "boost_heat", "boost_exhausted", "slot", "secondary_slot", "ammo", "cooldown", "reload_remaining", "reload_slot", "elevation", "submerged", "over_water", "in_space", "boosting", "guarding", "turret_angles", "order_target", "order_aim", "order_zoom", "order_scoped", "order_move", "order_fire", "order_secondary", "order_boost", "order_guard", "tackle_remaining", "tackle_cooldown", "tackle_direction"]
 const WEAPONS = ["weapon_ready", "reserves", "reloads", "heats", "locked", "lock_progress", "switch_remaining", "charge", "charge_slot", "secondary_charge", "secondary_charge_slot", "combo", "combo_slot", "combo_age", "serial", "special_stage", "counter_stance", "channel_remaining", "artillery_slot", "artillery_age"]
 const MOTOR = ["boost_age", "boost_held", "boost_initial_speed", "boost_cooldown", "foot_clock"]
 const SKILLS = ["age", "remaining", "cooldown", "charge", "charging_id", "detonation_remaining", "flying", "transformed", "evasion", "evade_direction"]
@@ -41,7 +41,10 @@ func record(actor,event:String,detail:Dictionary):
 func queue(event:Array):
  if outbox.size()>=128:return
  local_events+=1;outbox.append([local_events,event])
+ if event[0] in ["melee_hit","melee_pair","tackle_start","clash_press","clash_finish"]:net.input_clock=maxf(net.input_clock,0.05)
 func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
+ if weapon.has("melee_stage"):
+  net.melee.swing(actor,direction,weapon);return
  var payload:Dictionary=net.Codec.clean(weapon)
  payload.erase("guidance_target");payload.erase("hit_ids")
  var guided=weapon.get("guidance_target")
@@ -143,6 +146,7 @@ func accept(actor,state:Dictionary):
   actor.abilities.detonation=actor.abilities.active.get("selfDestruct",{}).duplicate()
  if locked:
   actor.boosting=false;actor.guarding=false;actor.arsenal.jobs.clear();actor.arsenal.combo=-1
+ if not actor.clash.is_empty():net.world.melee_system.hold(actor)
  if actor.stun_remaining>0:actor.visual.state_clip="Common_Stagger" if actor.health.knocked_down else "Common_Daze"
  elif actor.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
   actor.visual.state_clip="";actor.visual.idle_hold_pose={};actor.visual.idle_hold_until=0
@@ -170,6 +174,8 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
     for old_key in shot_records.keys():
      if Time.get_ticks_msec()-int(shot_records[old_key].started)>5000:shot_records.erase(old_key)
    net.world._fire(actor,e[1],e[2],weapon)
+  elif e[0] in ["melee_hit","melee_pair","tackle_start","clash_press","clash_finish"]:
+   net.melee.accept(actor,e);net.snapshot_clock=maxf(net.snapshot_clock,0.1)
   elif e[0]=="hit":_accept_hit(actor,e)
   elif not combat_only and e[0]=="fx" and e.size()==3 and e[1] in FEEDBACK and e[2] is Dictionary:
    if e[1]=="systemStart":actor.hp=minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(actor.abilities.active.get("heal",0)))
@@ -181,6 +187,7 @@ func step_remote(actor,delta:float):
  actor.sim_time+=delta;actor.invulnerable=maxf(0,actor.invulnerable-delta)
  actor.health.step(delta)
  if actor.hp<=0:return
+ actor.abilities.evasion=maxf(0.0,actor.abilities.evasion-delta)
  actor.abilities.update_system(delta,false)
  if actor.stun_remaining>0:
   if actor.knockback.length_squared()>1:
@@ -191,7 +198,7 @@ func step_remote(actor,delta:float):
  actor.visual.position=Vector2(0,-actor.elevation)
  actor.visual.scale=Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
  actor.visual.shield_visible=actor.shield_hp>0
- actor.visual.rotation=actor.facing+actor.abilities.evasion_rotation(age)
+ actor.visual.rotation=actor.facing+actor.abilities.evasion_rotation()
  actor.visual.advance_animation(delta)
 func compatible(actor,state:Dictionary) -> bool:
  for pair in [[actor,MOTION,"motion"],[actor.arsenal,WEAPONS,"weapons"],[actor.visual,net.VISUAL_FIELDS,"visual"],[actor.abilities,SKILLS,"skills"]]:

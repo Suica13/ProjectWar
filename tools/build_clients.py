@@ -7,6 +7,7 @@ sdk=Path('F:/unity3D/6000.3.16f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK')
 java=sdk.parent/'OpenJDK'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--test', action='store_true', help='Write test packages to Tester instead of build')
+parser.add_argument('--windows-only', action='store_true', help='Build only the matching Windows client')
 args=parser.parse_args()
 (root/"Tester").mkdir(exist_ok=True)
 (root/"Tester/.gdignore").touch()
@@ -27,11 +28,13 @@ templates=Path(os.environ['APPDATA'])/'Godot/export_templates/4.7.2.stable.mono'
 preset=(stage/'export_presets.cfg').read_text(encoding='utf-8').replace('custom_template/release=""','custom_template/release="'+(templates/'windows_release_x86_64.exe').as_posix()+'"',1)
 ix=preset.index('[preset.1.options]');preset=preset[:ix]+preset[ix:].replace('custom_template/release=""','custom_template/release="'+(templates/'android_release.apk').as_posix()+'"')
 (stage/'export_presets.cfg').write_text(preset,encoding='utf-8')
-keys=root/'build/private-signing';keys.mkdir(parents=True,exist_ok=True);credentials=keys/'android.json'
-if not credentials.exists():
- secret={'alias':'projectwar','password':secrets.token_urlsafe(24)};credentials.write_text(json.dumps(secret),encoding='utf-8')
- subprocess.run([str(java/'bin/keytool.exe'),'-genkeypair','-keystore',str(keys/'projectwar.keystore'),'-storepass',secret['password'],'-keypass',secret['password'],'-alias',secret['alias'],'-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=ProjectWar'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-secret=json.loads(credentials.read_text());env.update(GODOT_ANDROID_KEYSTORE_RELEASE_PATH=str(keys/'projectwar.keystore'),GODOT_ANDROID_KEYSTORE_RELEASE_USER=secret['alias'],GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=secret['password'])
+if not args.windows_only:
+ keys=root/'build/private-signing';keys.mkdir(parents=True,exist_ok=True);credentials=keys/'android.json'
+ if not credentials.exists():
+  secret={'alias':'projectwar','password':secrets.token_urlsafe(24)};credentials.write_text(json.dumps(secret),encoding='utf-8')
+  subprocess.run([str(java/'bin/keytool.exe'),'-genkeypair','-keystore',str(keys/'projectwar.keystore'),'-storepass',secret['password'],'-keypass',secret['password'],'-alias',secret['alias'],'-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=ProjectWar'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ secret=json.loads(credentials.read_text());env.update(GODOT_ANDROID_KEYSTORE_RELEASE_PATH=str(keys/'projectwar.keystore'),GODOT_ANDROID_KEYSTORE_RELEASE_USER=secret['alias'],GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=secret['password'])
+
 def run(label,args):
  for attempt in range(3):
   log_path=logs/(label+('-retry'+str(attempt) if attempt else '')+'.log')
@@ -46,7 +49,7 @@ def run(label,args):
 run('client-release-import',['--editor','--import'])
 windows=out/'Windows';windows.mkdir(exist_ok=True)
 run('client-windows-export',['--export-release','Windows Desktop',str(windows/'ProjectWar.exe')])
-run('client-android-export',['--export-release','Android',str(out/f'ProjectWar-{version}-Android.apk')])
+if not args.windows_only:run('client-android-export',['--export-release','Android',str(out/f'ProjectWar-{version}-Android.apk')])
 shutil.make_archive(str(out/f'ProjectWar-{version}-Windows-x64'),'zip',windows)
 with (out/'SHA256SUMS.txt').open('w',encoding='ascii') as manifest:
  for p in sorted(out.iterdir()):

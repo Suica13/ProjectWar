@@ -21,12 +21,12 @@ func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
  var key:=[low,high]
  if not groups.has(key):
   var rect:=Rect2(Vector2(low)*CELL,Vector2(high-low+Vector2i.ONE)*CELL)
-  var near:Array=[];var shots:Array=[];var weapons:Dictionary={};var events:Array=[]
+  var near:Array=[];var selected:Array=[];var near_ids:Dictionary={};var shots:Array=[];var weapons:Dictionary={};var events:Array=[]
   for row in actors:
-   if rect.has_point(row[1]):near.append(int(row[0]))
+   if rect.has_point(row[1]):near.append(int(row[0]));near_ids[int(row[0])]=true;selected.append(row)
   for shot in snapshot.get("shots",[]):
    if rect.has_point(shot[2]):
-    shots.append(shot.slice(0,12))
+    shots.append(shot)
     if not weapons.has(shot[11]):
      var visual:Dictionary={}
      for field in ["id","projectile","mortar","parameters","airBomb","tuning"]:
@@ -34,16 +34,23 @@ func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
      weapons[shot[11]]=visual
   for event in snapshot.get("events",[]):
    if event[0]=="effect" and not rect.has_point(event[2]):continue
-   if event[0]=="event" and not int(event[1]) in near and event[2] in ["fire","landing","evasion","meleeHit"]:continue
+   if event[0]=="event" and not near_ids.has(int(event[1])) and event[2] in ["fire","landing","evasion","meleeHit"]:continue
    events.append(event)
-  groups[key]={"near":near,"shots":shots,"render_weapons":weapons,"events":events}
+  groups[key]={"near":near,"actors":selected,"shots":shots,"render_weapons":weapons,"events":events}
  var group:Dictionary=groups[key]
  var result:Dictionary=snapshot.duplicate()
  result.erase("authority_state")
  var near:Array=group.near.duplicate()
  if own>=0 and not own in near:near.append(own)
- result.actors=actors if snapshot.phase!="playing" else actors.filter(func(row):return int(row[0]) in near)
- result.map_actors=actors.map(func(row):return [row[0],row[1],row[3][FIELDS.find("hp")],row[3][FIELDS.find("exploded")],row[3][FIELDS.find("facing")]]) if coarse else []
+ result.actors=actors if snapshot.phase!="playing" else group.actors
+ if snapshot.phase=="playing" and own>=0 and not own in group.near:
+  result.actors=group.actors.duplicate()
+  for row in actors:
+   if int(row[0])==own:result.actors.append(row);break
+ if coarse and not groups.has("map_actors"):
+  var hp_index:=FIELDS.find("hp");var exploded_index:=FIELDS.find("exploded");var facing_index:=FIELDS.find("facing")
+  groups["map_actors"]=actors.map(func(row):return [row[0],row[1],row[3][hp_index],row[3][exploded_index],row[3][facing_index]])
+ result.map_actors=groups.get("map_actors",[]) if coarse else []
  for field in ["owner_actions","owner_event_ack","live_owner_shots"]:
   var own_data:Dictionary={}
   if snapshot.get(field,{}).has(own):own_data[own]=snapshot[field][own]

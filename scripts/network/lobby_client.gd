@@ -3,13 +3,19 @@ signal battle_started
 signal battle_packet(packet:Dictionary)
 signal battle_closed(reason:String)
 var battle:Dictionary={}
+var rtc
+var udp
+var rtc_interest=preload("res://scripts/network/battle_interest.gd").new()
+var rtc_encoders:Dictionary={}
+var rtc_events:Dictionary={}
+var rtc_count:=0
 var worker_ticket:=""
 var snapshot_bytes:=0
 signal changed
 signal room_changed
 signal server_status_changed
 signal problem(message:String)
-const PROTOCOL:=4
+const PROTOCOL:=7
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
 var resume_token := ""
@@ -29,6 +35,14 @@ var connection_started:=0
 var last_received:=0
 var last_ping:=0
 var hello_sent:=false
+var portraits:Dictionary={}
+var portrait_requests:Dictionary={}
+func room_portrait(key:String)->Texture2D:
+ if not key.is_empty() and not portraits.has(key) and not portrait_requests.has(key):
+  portrait_requests[key]=true;send({"type":"portrait_get","key":key})
+ return preload("res://scripts/network/pilot_portraits.gd").texture(str(portraits.get(key,"")))
+func sync_portrait()->void:
+ if state=="connected":send({"type":"portrait_set","value":preload("res://scripts/network/pilot_portraits.gd").payload()})
 var pending_name:=""
 var probes:Dictionary={}
 var servers:Array=[{"name":"主要服务器","address":"","state":"未配置","players":0,"latency":-1},{"name":"测试服务器","address":"","state":"未配置","players":0,"latency":-1}]
@@ -61,6 +75,7 @@ func connect_server(address:String,player_name:String) -> bool:
  if error!=OK:disconnect_server(false);report("无法连接服务器："+error_string(error));return false
  state="connecting";hello_sent=false;connection_started=Time.get_ticks_msec();last_received=connection_started;last_error="";changed.emit();return true
 func disconnect_server(notify:bool=true) -> void:
+ close_rtc()
  if wire!=null:
   if state=="connected":wire.send({"type":"bye"});wire.poll()
   wire.close();wire=null
@@ -91,11 +106,18 @@ func battle_send(kind:String,data:Dictionary={}) -> void:
  if battle.is_empty():return
  var encoded=preload("res://scripts/network/battle_codec.gd").pack(data)
  if kind=="battle_snapshot":snapshot_bytes=encoded.length()
- send({"type":kind,"battle_id":battle.id,"data":encoded})
+ if kind in ["battle_input","battle_deploy","battle_events"] and udp!=null:
+  udp.send_packet(1,{"type":kind,"battle_id":battle.id,"data":encoded})
+ elif kind in ["battle_input","battle_deploy"] and rtc!=null:
+  rtc.send_packet(int(battle.authority),{"type":kind,"battle_id":battle.id,"data":encoded})
+ else:send({"type":kind,"battle_id":battle.id,"data":encoded})
 func set_team(value:int) -> void:send({"type":"team","team":value})
 func chat(text:String) -> void:send({"type":"chat","text":text})
 func _process(_delta:float) -> void:
  poll_probes()
+ for peer in rtc_encoders:
+  var output:String=rtc_encoders[peer].poll()
+  if not output.is_empty() and rtc!=null and not battle.is_empty():rtc.send_packet(peer,{"type":"battle_snapshot","battle_id":battle.id,"data":output})
  if state=="reconnecting":
   if Time.get_ticks_msec()-reconnect_started>reconnect_timeout_ms:
    disconnect_server();report("重连超时，请重新连接服务器");return
@@ -120,20 +142,27 @@ func receive(p:Dictionary) -> void:
  last_received=Time.get_ticks_msec()
  match p.get("type",""):
   "server_shutdown":disconnect_server();report(str(p.reason))
-  "battle_begin":battle=p.battle;last_error="";battle_started.emit()
+  "battle_begin":battle=p.battle;setup_rtc();last_error="";battle_started.emit()
   "battle_resume":
    if battle.is_empty() or battle.get("id")!=p.battle.id:
-    battle=p.battle;battle_started.emit()
-   else:battle=p.battle
+    battle=p.battle;setup_rtc();battle_started.emit()
+   else:battle=p.battle;setup_rtc()
    changed.emit()
-  "battle_go","battle_input","battle_deploy","battle_snapshot","battle_authority","battle_takeover","battle_peer_left","battle_peer_returned":
+  "battle_go","battle_input","battle_deploy","battle_snapshot","battle_events","battle_authority","battle_takeover","battle_peer_left","battle_peer_returned":
    if not battle.is_empty() and p.get("battle_id")==battle.id:
-    if p.type=="battle_authority":battle.authority=int(p.authority)
+    if p.type=="battle_authority":
+     battle.authority=int(p.authority)
+     # Central UDP endpoint does not change when simulation ownership changes.
+     # Reconnecting every subscriber here creates a synchronized handshake outage.
+     if battle.get("transport","")!="central_udp":setup_rtc()
     battle_packet.emit(p)
-  "battle_closed":battle={};battle_closed.emit(str(p.get("reason","")))
+  "battle_closed":close_rtc();battle={};battle_closed.emit(str(p.get("reason","")))
   "welcome":
    resume_token=str(p.get("token",resume_token));reconnect_started=0
-   peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";ping();changed.emit()
+   peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();sync_portrait();ping();changed.emit()
+  "rtc_signal":
+   if rtc!=null and int(p.battle_id)==int(battle.get("id",-1)):rtc.accept_signal(int(p.peer),p.signal)
+  "portrait":portraits[str(p.key)]=str(p.value);room_changed.emit()
   "rooms":rooms=p.get("rooms",[]);players=int(p.get("players",0));changed.emit()
   "room":room=p.get("room",{});last_error="";room_changed.emit()
   "left":room={};room_changed.emit()
@@ -177,13 +206,15 @@ func valid_packet(p:Dictionary) -> bool:
   "battle_closed","server_shutdown":return p.get("reason") is String
   "battle_go":return numeric(p.get("battle_id"))
   "ping_probe":return numeric(p.get("stamp"))
-  "battle_input","battle_deploy","battle_snapshot":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
+  "battle_input","battle_deploy","battle_snapshot","battle_events":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
   "battle_authority":return numeric(p.get("battle_id")) and numeric(p.get("authority"))
   "battle_takeover":return numeric(p.get("battle_id")) and p.get("snapshot") is String and p.snapshot.length()<=120000 and p.get("departed") is Array
   "battle_peer_left","battle_peer_returned":return numeric(p.get("battle_id")) and numeric(p.get("peer"))
   "welcome":return p.get("protocol")==PROTOCOL and numeric(p.get("peer_id")) and float(p.peer_id)>0 and p.get("name") is String
   "pong":return numeric(p.get("stamp")) and numeric(p.get("players"))
   "error":return p.get("message") is String
+  "portrait":return p.get("key") is String and p.get("value") is String and p.value.length()<=24000
+  "rtc_signal":return numeric(p.get("peer")) and numeric(p.get("battle_id")) and p.get("signal") is Dictionary
   "left":return true
   "kicked":return p.get("message") is String
   "rooms":
@@ -215,3 +246,40 @@ func _retry_connection() -> void:
  wire=Wire.new();hello_sent=false;connection_started=Time.get_ticks_msec();last_received=connection_started
  if wire.socket.connect_to_host(target.host,target.port)!=OK:
   wire.close();wire=null;reconnect_next=Time.get_ticks_msec()+1000
+
+func setup_rtc()->void:
+ if battle.get("transport","")=="central_udp":
+  close_rtc()
+  udp=preload("res://scripts/network/udp_battle_transport.gd").new();add_child(udp)
+  udp.packet_received.connect(func(_peer,packet):receive(packet))
+  udp.transport_error.connect(report)
+  var udp_port:int=int(battle.udp_port)
+  if OS.has_feature("editor"):
+   for arg in OS.get_cmdline_user_args():
+    if arg.begins_with("--test-udp-port=") and int(arg.get_slice("=",1))>0:udp_port=int(arg.get_slice("=",1))
+  udp.connect_to(str(parse_address(endpoint).host),udp_port,str(battle.udp_token));return
+ if rtc==null:
+  rtc=preload("res://scripts/network/rtc_battle_transport.gd").new();add_child(rtc)
+  rtc.packet_received.connect(func(packet):battle_packet.emit(packet))
+  rtc.transport_error.connect(report)
+ rtc.setup(self,battle)
+func close_rtc()->void:
+ if udp!=null:udp.shutdown();udp.queue_free();udp=null
+ if rtc!=null:rtc.shutdown();rtc.queue_free();rtc=null
+ for encoder in rtc_encoders.values():encoder.reset()
+ rtc_encoders.clear();rtc_events.clear();rtc_count=0;rtc_interest.views.clear();rtc_interest.groups.clear()
+func publish_battle_snapshot(snapshot:Dictionary)->void:
+ if rtc==null:return
+ rtc_count+=1;rtc_interest.groups.clear()
+ for member in battle.members:
+  var peer:int=int(member.id)
+  if peer<=0 or peer==peer_id or member.get("bot",false):continue
+  if not rtc_events.has(peer):rtc_events[peer]=[]
+  rtc_events[peer].append_array(snapshot.get("events",[]))
+  if rtc_events[peer].size()>512:rtc_events[peer]=rtc_events[peer].filter(func(event):return event[0]!="effect" and not (event[0]=="event" and event[2] in ["fire","footstep","boost","landing","meleeHit"]))
+  if not rtc.ready(peer) or rtc.backlog(peer)>3:continue
+  if not rtc_encoders.has(peer):rtc_encoders[peer]=preload("res://scripts/network/snapshot_encoder.gd").new()
+  if rtc_encoders[peer].busy():continue
+  var visible:Dictionary=rtc_interest.select(snapshot,peer,rtc_count%10==0)
+  visible.events=rtc_events[peer];rtc_events[peer]=[]
+  rtc_encoders[peer].submit(visible,rtc_count%20==0,true)

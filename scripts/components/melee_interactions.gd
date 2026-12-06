@@ -8,6 +8,7 @@ const CLASH_SPACING := 0.675
 const TACKLE_DURATION := 1.0
 const TACKLE_COOLDOWN := 3.0
 var tackle_grades: Dictionary = {}
+var clash_serial := 0
 
 func _ready() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/tackle_grades.json"))
@@ -38,13 +39,22 @@ func eligible(actor) -> bool:
 func try_clash(a, b) -> bool:
 	if not eligible(a) or not eligible(b): return false
 	if absf(wrapf(a.facing - b.facing + PI, -PI, PI)) >= PI / 6: return false
+	var id := ""
+	if world.network != null and world.network.melee.local_actor(a):
+		id = world.network.melee.report_pair("clash",a,b,a.arsenal.combo_slot,b.arsenal.combo_slot)
+	start_clash(a,b,a.arsenal.combo_slot,b.arsenal.combo_slot,id)
+	return true
+func start_clash(a,b,slot_a:int,slot_b:int,id:String="") -> void:
+	clash_serial += 1
+	if id.is_empty(): id="authority:"+str(clash_serial)
 	_align_pair(a,b)
-	var record := {"a": a, "b": b, "elapsed": 0.0, "progress": 0.0, "spark": 0.0}
+	var record := {"id":id,"aliases":[],"a": a, "b": b, "elapsed": 0.0, "progress": 0.0, "spark": 0.0}
 	clashes.append(record)
 	for pair in [[a, b, 1], [b, a, -1]]:
 		var actor = pair[0]
-		actor.clash = {"record": record, "side": pair[2], "slot": actor.arsenal.combo_slot, "accepted": 0, "held": actor.order_fire, "next_ai_press": 0.45 + float(actor.actor_id % 4) * 0.08, "position": actor.position, "facing": actor.position.angle_to_point(pair[1].position) - PI / 10 * int(pair[2])}
-		actor.visual.weapon_slot = actor.arsenal.combo_slot
+		actor.clash = {"record": record, "side": pair[2], "slot": slot_a if actor==a else slot_b, "accepted": 0, "held": actor.order_fire, "next_ai_press": 0.45 + float(actor.actor_id % 4) * 0.08, "position": actor.position, "facing": actor.position.angle_to_point(pair[1].position) - PI / 10 * int(pair[2])}
+		actor.stun_remaining=0; actor.knockback=Vector2.ZERO
+		actor.visual.weapon_slot = int(actor.clash.slot)
 		actor.visual.attack_clip = ""; actor.visual.state_clip = ""; actor.visual.pose_valid = false
 		actor.arsenal.combo = -1; actor.arsenal.jobs.clear(); actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
 		actor.velocity = Vector2.ZERO; actor.guarding = false; actor.boosting = false
@@ -53,49 +63,74 @@ func try_clash(a, b) -> bool:
 		for index in range(actor.arsenal.reloads.size()): actor.arsenal.reloads[index] = 0
 	world.combat_event.emit(a, "clash", {})
 	world.combat_event.emit(b, "clash", {})
-	return true
+func hold(actor) -> void:
+	actor.position=actor.clash.position;actor.facing=float(actor.clash.facing)
+	actor.velocity=Vector2.ZERO;actor.visual.rotation=actor.facing
+	actor.visual.weapon_slot=int(actor.clash.slot)
+func step_client(delta:float) -> void:
+	step_tackles(world.player)
+	_step_clashes(delta,true)
 func step(delta: float) -> void:
-	for actor in world.actors:
-		if actor.tackle_remaining <= 0 or actor.hp <= 0: continue
-		for victim in world.spatial.nearby(actor.position, WarCombatActor.RADIUS*2):
-			if victim==actor or victim.team==actor.team or victim.hp<=0 or actor.tackle_hits.has(victim.actor_id): continue
-			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2: continue
+	step_tackles()
+	_step_clashes(delta,false)
+func step_tackles(only_actor=null) -> void:
+	for actor in ([only_actor] if only_actor!=null else world.actors):
+		if actor.tackle_remaining<=0 or actor.hp<=0:continue
+		if world.network!=null and world.network.melee.remote_actor(actor):continue
+		for victim in world.spatial.nearby(actor.position,WarCombatActor.RADIUS*2.1):
+			if victim==actor or victim.team==actor.team or victim.hp<=0 or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
+			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.1:continue
 			actor.tackle_hits[victim.actor_id]=true
-			if victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty() and _tackle_counter(actor,victim): break
-			var grade := tackle_grade(actor)
-			var damage := 2500.0 if grade == 2 else 2000.0
-			var dp_damage := 3500.0 if grade == 2 else 2500.0
-			victim.apply_weapon_hit({"id":"Common_Push_A_Lv2" if grade == 2 else "Common_Push_A","name":"冲撞","type":"melee","damageComponents":{"meleeShell":damage},"damageProfile":{"direct":{"dp":dp_damage}}},actor.position,actor)
-			victim.knockback=Vector2.from_angle(actor.tackle_direction)*315.0
-			actor.tackle_remaining=0
+			if victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty() and _tackle_counter(actor,victim):break
+			if world.network!=null and world.network.melee.local_actor(actor):
+				world.network.melee.report_pair("tackle_hit",actor,victim)
+				actor.tackle_remaining=0
+				world.asset_effect("Cqb_Hit_1",victim.position,0,true)
+			else:tackle_damage(actor,victim)
 			break
-	for index in range(clashes.size() - 1, -1, -1):
-		var record: Dictionary = clashes[index]
-		var a = record.a; var b = record.b
-		if a.hp <= 0 or b.hp <= 0 or a.stun_remaining > 0 or b.stun_remaining > 0:
-			_release(a); _release(b); clashes.remove_at(index); continue
-		record.elapsed += delta; record.spark += delta
+func tackle_damage(actor,victim) -> void:
+	var grade:=tackle_grade(actor)
+	var damage:=2500.0 if grade==2 else 2000.0
+	var dp_damage:=3500.0 if grade==2 else 2500.0
+	victim.apply_weapon_hit({"id":"Common_Push_A_Lv2" if grade==2 else "Common_Push_A","name":"冲撞","type":"melee","damageComponents":{"meleeShell":damage},"damageProfile":{"direct":{"dp":dp_damage}}},actor.position,actor)
+	victim.knockback=Vector2.from_angle(actor.tackle_direction)*315.0
+	actor.tackle_remaining=0
+func accept_press(actor,count:int,age:float) -> void:
+	if actor.clash.is_empty():return
+	var state:Dictionary=actor.clash
+	var allowed:=mini(maxi(0,count),int(clampf(age,0,DURATION)*12)+1)
+	var taps:=maxi(0,allowed-int(state.accepted))
+	state.accepted+=taps
+	state.record.progress=clampf(float(state.record.progress)+taps*clash_press_gain(actor)*int(state.side),-1,1)
+func resolve_record(record:Dictionary,winner) -> void:
+	if record.a.clash.is_empty() or record.b.clash.is_empty():return
+	_resolve(record,winner);clashes.erase(record)
+func _step_clashes(delta:float,client:bool) -> void:
+	for record in clashes.duplicate():
+		var a=record.a;var b=record.b
+		if a.clash.is_empty() or b.clash.is_empty():clashes.erase(record);continue
+		if a.hp<=0 or b.hp<=0 or a.stun_remaining>0 or b.stun_remaining>0:
+			_release(a);_release(b);clashes.erase(record);continue
+		record.elapsed+=delta;record.spark+=delta
 		for actor in [a,b]:
-			actor.position=actor.clash.position
-			actor.facing=float(actor.clash.facing)
-			actor.velocity=Vector2.ZERO
-		for actor in [a, b]:
-			var state: Dictionary = actor.clash
-			var taps := 0
+			hold(actor)
+			var state:Dictionary=actor.clash
+			var taps:=0
+			if client and actor!=world.player:continue
+			if not client and world.network!=null and world.network.melee.remote_actor(actor):continue
 			if not actor.is_player and actor.owner_peer==0:
-				if record.elapsed >= float(state.next_ai_press):
-					taps = 1
-					state.next_ai_press = record.elapsed + AI_PRESS_INTERVAL + float(actor.actor_id % 3) * 0.12
-			elif actor.order_fire and not state.held: taps = 1
-			state.held = actor.order_fire
-			taps = mini(taps, maxi(0, int(record.elapsed * 12) + 1 - int(state.accepted)))
-			state.accepted += taps
-			record.progress = clampf(record.progress + taps * clash_press_gain(actor) * int(state.side), -1, 1)
-		# Clash feedback is emitted on contact, not continuously while locked.
-		if absf(record.progress) >= 1:
-			_resolve(record, a if record.progress > 0 else b); clashes.remove_at(index)
-		elif record.elapsed >= DURATION:
-			_resolve(record, null); clashes.remove_at(index)
+				if record.elapsed>=float(state.next_ai_press):
+					taps=1;state.next_ai_press=record.elapsed+AI_PRESS_INTERVAL+float(actor.actor_id%3)*0.12
+			elif actor.order_fire and not state.held:taps=1
+			state.held=actor.order_fire
+			if taps>0:
+				var count:int=mini(int(state.accepted)+taps,int(record.elapsed*12)+1)
+				if count>int(state.accepted):
+					if client:world.network.melee.press(actor,count,float(record.elapsed))
+					accept_press(actor,count,float(record.elapsed))
+		if absf(record.progress)>=1:
+			resolve_record(record,a if record.progress>0 else b)
+		elif record.elapsed>=DURATION:resolve_record(record,null)
 func clash_press_gain(actor) -> float:
 	var base_bonus := float(actor.model.unit.get("attackBonuses", {}).get("melee", 0))
 	var skill_bonus: float = float(actor.abilities.attack_bonus("melee"))
@@ -105,6 +140,7 @@ func _release(actor) -> void:
 	actor.clash.clear(); actor.clash_ready = world.elapsed + 1.5; actor.order_fire = false
 	actor.arsenal.primary_held = true; actor.visual.attack_clip = ""; actor.visual.weapon_slot = actor.slot; actor.visual.pose_valid = false
 func _resolve(record: Dictionary, winner) -> void:
+	if world.network!=null and not world.is_authority:world.network.melee.finish(record,winner)
 	var a = record.a; var b = record.b
 	var slot_a := int(a.clash.slot); var slot_b := int(b.clash.slot)
 	_release(a); _release(b)
@@ -128,12 +164,15 @@ func try_counter(defender, attacker) -> bool:
 	var weapon: Dictionary = defender.weapon_data()
 	var counter: Dictionary = weapon.get("counter", {})
 	if not defender.arsenal.counter_stance or not counter.get("enabled", false) or not counter.get("active", false) or defender.stun_remaining > 0: return false
+	if world.network!=null and world.network.melee.local_actor(attacker):world.network.melee.report_pair("counter",attacker,defender)
+	apply_counter(defender,attacker,counter)
+	return true
+func apply_counter(defender,attacker,counter:Dictionary) -> void:
 	defender.arsenal.counter_stance = false
 	attacker.arsenal.combo = -1; attacker.arsenal.jobs.clear(); attacker.stun_remaining = float(counter.get("stunSeconds", 1.5))
 	attacker.visual.state_clip = "Common_Stagger"; attacker.health.knocked_down = true
 	defender.facing = defender.position.angle_to_point(attacker.position)
 	defender.arsenal.begin_special(defender.slot, counter.stage, attacker, 1, 1)
-	return true
 func try_tackle(actor) -> bool:
 	if tackle_grade(actor) <= 0: return false
 	if actor.hp<=0 or actor.entry_remaining>0 or actor.stun_remaining>0 or actor.tackle_remaining>0 or actor.tackle_cooldown>0 or not actor.clash.is_empty() or actor.arsenal.action_locked() or actor.boost_exhausted: return false
@@ -147,6 +186,7 @@ func try_tackle(actor) -> bool:
 	actor.boost_exhausted=true
 	actor.visual.play_attack("Common_Push_A")
 	actor.feedback.emit(actor,"boostStart",{})
+	if world.network!=null:world.network.melee.tackle_started(actor)
 	return true
 
 func _tackle_counter(winner, loser) -> bool:
@@ -156,10 +196,12 @@ func _tackle_counter(winner, loser) -> bool:
 		if winner.weapon_data(index).get("type","")=="melee" and winner.weapon_data(index).has("clashFinish"):
 			slot=index;break
 	if slot<0: return false
+	if world.network!=null and world.network.melee.local_actor(winner):world.network.melee.report_pair("tackle_counter",winner,loser)
 	_align_pair(winner,loser)
 	winner.tackle_remaining=0
 	winner.facing=winner.position.angle_to_point(loser.position)
 	loser.facing=loser.position.angle_to_point(winner.position)
+	winner.visual.rotation=winner.facing;loser.visual.rotation=loser.facing
 	loser.arsenal.combo=-1; loser.arsenal.jobs.clear()
 	var weapon:Dictionary=winner.weapon_data(slot)
 	winner.arsenal.begin_special(slot,weapon.clashFinish,loser,1.5,2.0)

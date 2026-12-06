@@ -1,0 +1,116 @@
+extends Node
+var failures:=0
+var checks:=0
+var received:=0
+var max_shots:=0
+var max_ai_updates:=0
+var max_hurt:=0
+var ages:Array=[]
+func _ready():
+ get_tree().root.set_meta("network_smoke_running",true)
+ call_deferred("run")
+func arg(key:String,default:String) -> String:
+ for value in OS.get_cmdline_user_args():
+  if value.begins_with("--"+key+"="):return value.trim_prefix("--"+key+"=")
+ return default
+func check(ok:bool,title:String):
+ checks+=1;print("PASS: " if ok else "FAIL: ",title)
+ if not ok:failures+=1
+func until(predicate:Callable,seconds:float=15.0) -> bool:
+ var end=Time.get_ticks_msec()+int(seconds*1000)
+ while not predicate.call() and Time.get_ticks_msec()<end:await get_tree().process_frame
+ return predicate.call()
+func run():
+ get_tree().create_timer(100).timeout.connect(func():print("FAIL: network timeout");get_tree().quit(1))
+ var c=get_tree().root.get_node("LobbyClient");var session=get_tree().root.get_node("Session")
+ var capacity=int(arg("capacity","18"))
+ var humans=int(arg("humans","2"))
+ var role=arg("role","host");var mode=arg("mode","host")
+ session.settings.particles=arg("capture","")!="";session.settings.shadows=arg("capture","")!=""
+ session.pilot_avatar="res://assets/pilots/Pilot_EFSF_0079_Common_2.png" if role=="host" else "res://assets/pilots/Pilot_ZEON_0079_Common_1.png"
+ session.pilot_name="Network-"+role
+ session.formation=[session.default_config("RGM_79"),session.default_config("MS_06F"),session.default_config("RGM_79_G"),session.default_config("MS_09")]
+ c.problem.connect(func(message):print("NETWORK PROBLEM ",message))
+ c.battle_closed.connect(func(reason):print("NETWORK CLOSED ",reason))
+ c.connect_server(arg("endpoint","127.0.0.1:17778"),session.pilot_name)
+ if not await until(func():return c.state=="connected"):check(false,"connection");get_tree().quit(1);return
+ if role=="host":c.create_room("Battle-"+mode,capacity,mode)
+ else:
+  if not await until(func():return not c.rooms.is_empty()):check(false,"room discovery");get_tree().quit(1);return
+  c.join_room(int(c.rooms[0].id))
+ if not await until(func():return not c.room.is_empty()):check(false,"joined");get_tree().quit(1);return
+ var menu=load("res://scenes/main_menu/menu.tscn").instantiate();get_tree().root.add_child(menu)
+ menu.show_page("multiplayer_room")
+ if role=="host":
+  c.send({"type":"configure","settings":{"map":"NEWCITY_01" if capacity==36 else "DENSE_FOREST","duration":180,"faction":false}})
+  await get_tree().create_timer(0.2).timeout
+  if not await until(func():return c.room.members.filter(func(m):return not m.get("bot",false)).size()==humans,25):check(false,"all humans joined");get_tree().quit(1);return
+  c.send({"type":"ai","action":"fill","team":0});c.send({"type":"ai","action":"fill","team":1})
+  if not await until(func():return c.room.members.size()==capacity and c.room.members.filter(func(m):return not m.get("bot",false)).size()==humans and c.room.members.filter(func(m):return int(m.id)!=c.peer_id and not m.get("bot",false)).all(func(m):return m.ready),20):check(false,"guest ready and bots filled");get_tree().quit(1);return
+  c.start_battle()
+ else:
+  await get_tree().create_timer(0.6).timeout;c.set_ready(true)
+ if not await until(func():return is_instance_valid(menu.battle_screen),30):check(false,"battle UI launch "+c.last_error);get_tree().quit(1);return
+ var screen=menu.battle_screen;var world=screen.world
+ var other_members:Array=c.room.members.filter(func(m):return int(m.id)!=c.peer_id and not m.get("bot",false))
+ check(other_members.size()==humans-1 and not str(other_members[0].get("portrait","")).is_empty(),"remote pilot portrait key synced to room")
+ if not other_members.is_empty():
+  var key:String=str(other_members[0].get("portrait",""));c.room_portrait(key)
+  check(await until(func():return c.portraits.has(key)),"remote pilot portrait fetched separately from room state")
+ check(world.actors.size()==capacity,"actors share authoritative roster")
+ check(world.actors.filter(func(a):return a.owner_peer>0).size()==humans,"human owners excluded from AI")
+ check(world.is_authority==(role=="host" and mode=="host"),"correct authority selection "+mode+"/"+role)
+ # The real UI countdown and authority exchange must release deployment automatically.
+ if not await until(func():return world.network.phase=="playing" and not screen.deploying,25):check(false,"automatic synchronized deployment");get_tree().quit(1);return
+ check(true,"automatic synchronized deployment")
+ # Prevent the UI input sampler from overwriting scripted player intentions.
+ screen.set_physics_process(false)
+ var reconnected:=false
+ var captured:=false
+ var next_diagnostic:=0
+ var initial=world.player.position
+ var frames_before=world.ai_updates
+ var ammo_before=world.player.ammo.duplicate()
+ var until_time=Time.get_ticks_msec()+(18000 if role=="host" else 15000)
+ while Time.get_ticks_msec()<until_time and not world.ended:
+  if arg("reconnect","1")=="1" and not reconnected and world.elapsed>(7 if role=="host" else 3):
+   reconnected=true
+   var original_peer:int=c.peer_id;var original_battle:int=c.battle.id
+   c.wire.close()
+   check(await until(func():return c.state=="reconnecting",3),"battle connection loss detected")
+   check(await until(func():return c.state=="connected",8),"battle connection automatically restored")
+   check(is_instance_valid(screen) and menu.battle_screen==screen and c.peer_id==original_peer and c.battle.id==original_battle,"reconnect preserves battle scene and player identity")
+  world.submit_command(world.player.actor_id,{"move":Vector2(0,1),"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true,"slot":int(world.player.model.main_slots[1 if world.player.model.main_slots.size()>1 else 0])})
+  if not world.is_authority and c.state=="connected" and c.udp!=null and c.udp.ready():ages.append(world.network.target_age)
+  if Time.get_ticks_msec()>next_diagnostic:
+   next_diagnostic=Time.get_ticks_msec()+3000
+   print("NET SAMPLE auth=",world.is_authority," ready=",c.udp.ready() if c.udp!=null else false," bytes=",world.network.snapshot_bytes," seq=",world.network.snapshot_serial," rxseq=",world.network.received_sequence," age=",world.network.target_age," tx=",c.udp.sent_bytes if c.udp!=null else 0," rx=",c.udp.received_bytes if c.udp!=null else 0)
+  max_shots=maxi(max_shots,world.projectiles.size())
+  max_ai_updates=maxi(max_ai_updates,world.ai_updates)
+  for a in world.actors:
+   if a.hp<a.attributes.hp:max_hurt+=1
+  if not captured and arg("capture","")!="" and world.elapsed>12:
+   captured=true
+   await RenderingServer.frame_post_draw
+   get_tree().root.get_texture().get_image().save_png(arg("capture",""))
+  await get_tree().physics_frame
+ check(c.rtc==null and c.udp!=null and c.udp.sent_bytes>0 and c.udp.received_bytes>0,"battle packets travel over central UDP without TURN")
+ check(world.player.position.distance_to(initial)>25,"player movement reached authority and replicas")
+ check(max_shots>0 or world.player.ammo!=ammo_before,"weapon simulation produces shots/ammo changes")
+ var ai_before:int=world.ai_updates
+ for frame in range(12):await get_tree().physics_frame
+ check(world.ai_updates>ai_before if world.is_authority else world.ai_updates==ai_before,"AI runs only at current authority after migration")
+ check(world.network.received_sequence>0 if not world.is_authority else true,"replica receives sequenced snapshots")
+ check(world.network.remote_ai_updates>0 if not world.is_authority else world.ai_updates>0,"authoritative AI simulation advances")
+ check(world.elapsed>10,"match clock progresses")
+ if not ages.is_empty():
+  ages.sort();print("SNAPSHOT AGE p95_ms=",int(float(ages[mini(ages.size()-1,int(ages.size()*0.95))])*1000)," max_ms=",int(float(ages[-1])*1000))
+ print("NETWORK METRICS ",role," ",mode," snapshot_bytes=",world.network.snapshot_bytes," actors=",world.actors.size()," shots=",max_shots," ai=",world.ai_updates," hurt=",max_hurt," elapsed=",world.elapsed)
+ if int(c.room.host)==c.peer_id:
+  await get_tree().create_timer(5).timeout
+  c.battle_send("battle_return")
+  check(await until(func():return not is_instance_valid(menu.battle_screen)),"current host returns both clients to shared room")
+ else:check(await until(func():return not is_instance_valid(menu.battle_screen),15),"guest receives authoritative match close")
+ c.disconnect_server();menu.queue_free();await get_tree().process_frame
+ print("NETWORK BATTLE ",checks," checks, ",failures," failures")
+ get_tree().quit(1 if failures else 0)
