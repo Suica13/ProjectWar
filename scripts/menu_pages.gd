@@ -63,7 +63,7 @@ func show_page(id: String) -> void:
 			var child = active_nodes[index]
 			child.show(); child.process_mode = Node.PROCESS_MODE_INHERIT
 			parent.move_child(child, index)
-		if id == "formation" and formation_snapshot != JSON.stringify(Session.formation): _refresh_formation(active_nodes[0])
+		if id == "formation": _refresh_formation(active_nodes[0])
 		return
 	var previous := parent.get_children()
 	match id:
@@ -138,6 +138,7 @@ func formation(parent: Control) -> void:
 
 func _refresh_formation(panel: Control) -> void:
 	formation_snapshot = JSON.stringify(Session.formation)
+	var legality: Dictionary = Session.formation_eligibility(Session.formation, Session.room, int(Session.room.get("player_team", 0)))
 	var total := 0
 	for index in range(4):
 		var config: Dictionary = Session.formation[index]
@@ -156,7 +157,14 @@ func _refresh_formation(panel: Control) -> void:
 		if not config.enabled: column.get_node("Stats/Cost").text = ""; column.get_node("Stats/Equipment").text = "请选择单位配属到此槽位"
 		column.get_node("Heading/Role").role = data.unit.get("combatRole", "general")
 		column.get_node("Heading/Role").tooltip_text = {"general":"泛用", "raid":"突击", "support":"支援"}.get(data.unit.get("combatRole", "general"), "一般")
+		var entry: Dictionary = legality.entries[index]
+		var overlay: ColorRect = column.get_parent().get_node("InvalidOverlay")
+		var reasons: Array[String] = []
+		for reason in entry.reasons: reasons.append(Session.formation_reason_text(reason, entry))
+		overlay.visible = config.enabled and not reasons.is_empty()
+		overlay.get_node("Reasons").text = "房间规则不符\n" + "\n".join(reasons) if overlay.visible else ""
 	panel.get_node("Header/Summary").text = "编组总费用  %d" % total
+	panel.get_node("Header/Summary").modulate = Color("ff8e99") if legality.over_budget else Color.WHITE
 
 func customize(parent: Control) -> void:
 	var panel = Registry.create("customize")

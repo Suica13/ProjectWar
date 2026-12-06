@@ -1,0 +1,84 @@
+extends SceneTree
+var failed := 0
+var checks := 0
+func _initialize() -> void: call_deferred("run")
+func check(value: bool, title: String) -> void:
+ checks += 1
+ print(("PASS: " if value else "FAIL: ") + title)
+ if not value: failed += 1
+func run() -> void:
+ var session = root.get_node("Session")
+ session.reset_formation(); session.create_room(); session.room.team_size=1; session.room.enemies=1
+ var world=load("res://scripts/battle_world.gd").new(); root.add_child(world)
+ world.set_physics_process(false); world.ai_enabled=false
+ await physics_frame
+ var a=world.player; var b=world.actors[1]
+ a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))
+ a.position=Vector2(4000,3000); b.position=Vector2(4100,3000)
+ a.invulnerable=0; b.invulnerable=0; a.facing=0; b.facing=PI
+ check(world.melee_system.tackle_grade(a)==1,"GM has source MOD level-one tackle")
+ a.configure(session.default_config("RX_75"))
+ check(world.melee_system.tackle_grade(a)==2,"Guntank has source MOD level-two tackle")
+ a.entry_remaining=0; a.stun_remaining=0; a.boost_exhausted=false
+ check(world.melee_system.try_tackle(a) and a.boost_heat==a.motor.boost_capacity,"level-two tank tackle exhausts its thruster")
+ a.configure(session.default_config("Type61"))
+ check(world.melee_system.tackle_grade(a)==0 and not world.melee_system.try_tackle(a),"tank without melee cannot tackle")
+ a.configure(session.default_config("RGM_79")); a.set_deployment_pending(false)
+ world.submit_command(a.actor_id,{"tackle":true})
+ check(world.commands.get(a.actor_id,{}).get("tackle",false),"local transport preserves E tackle command")
+ world._apply_command(a,world.commands[a.actor_id])
+ check(a.tackle_remaining>0 and a.boost_heat==a.motor.boost_capacity,"E command starts tackle and empties thruster")
+ world.commands.clear()
+ a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))
+ a.slot=0; b.slot=0; a.arsenal.trigger(0); b.arsenal.trigger(0)
+ a.arsenal.combo_age=.2; b.arsenal.combo_age=.2
+ check(world.melee_system.try_clash(a,b),"clash engages")
+ check(a.position.distance_to(b.position)<60,"clash pulls both combatants into contact")
+ a.visual.update_pose(0)
+ check(a.visual.current_pose.get("Body",{}).get("dir",0)==-30.0,"clash forces dedicated pose")
+ var fixed=a.position
+ a.position+=Vector2(80,0); world.melee_system.step(.016)
+ check(a.position.distance_to(fixed)<.01,"clash holds fixed position")
+ var ai_progress_before:float=a.clash.record.progress
+ for frame in range(60):world.melee_system.step(0.016)
+ check(not a.clash.is_empty() and absf(a.clash.record.progress-ai_progress_before)<0.5,"AI clash presses are paced without instant victory")
+ var base_gain:float=world.melee_system.clash_press_gain(a)
+ a.model.unit=a.model.unit.duplicate(true)
+ a.model.unit.attackBonuses={"melee":100.0}
+ check(world.melee_system.clash_press_gain(a)>base_gain*1.5,"melee attack bonus increases each clash press")
+
+ world.melee_system._release(a);world.melee_system._release(b);world.melee_system.clashes.clear()
+ a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))
+ a.position=Vector2(4000,3000); b.position=Vector2(4045,3000)
+ a.invulnerable=0;b.invulnerable=0;a.facing=0;b.facing=PI
+ a.slot=0;b.slot=0;b.arsenal.trigger(0)
+ check(world.melee_system.try_tackle(a),"tackle starts")
+ world.spatial.rebuild(world.actors);world.melee_system.step(.016)
+ check(a.tackle_remaining==0 and a.arsenal.melee_active() and not a.arsenal.special_stage.is_empty(),"tackle counters melee target")
+ check(a.position.distance_to(b.position)<60 and b.stun_remaining>0,"tackle counter aligns and staggers target")
+ a.configure(session.default_config("MS_09"));a.position=Vector2(4000,3000);a.invulnerable=0
+ check(a.motor.hover,"hover unit detected")
+ a.visual.boosting=true; a.visual.moving=false; a.elevation=5
+ var hover_state:Dictionary=a.visual.visibility_state()
+ check(hover_state.moving and hover_state.onLand,"hover effect remains active at ground boost elevation")
+ a.shield_hp=0; a.dp=0; a.tackle_remaining=0
+ var probe:Dictionary={"type":"shell","trueDamage":0,"damageProfile":{"direct":{"dp":200.0}}}
+ a.health.apply(probe,a.position+Vector2(100,0),b)
+ var normal_dp:float=a.dp
+ a.dp=0; a.tackle_remaining=1
+ a.health.apply(probe,a.position+Vector2(100,0),b)
+ check(normal_dp>0 and absf(a.dp-normal_dp*0.5)<0.01,"tackle halves final DP damage")
+ a.tackle_remaining=0; a.motor.use_native=false; a.motor.startup_accel=0; a.motor.startup_hold=0; a.motor.startup_decel=0
+ a.position=Vector2(4000,3000); a.velocity=Vector2.ZERO; a.order_move=Vector2.RIGHT; a.order_boost=true; a.boosting=true; a.boost_exhausted=false; a.boost_heat=0; a.motor.boost_held=true
+ a.motor.step_script(0.016)
+ var hover_velocity:float=a.velocity.length()
+ a.position=Vector2(4000,3000); a.velocity=Vector2.ZERO; a.boosting=true; a.boost_exhausted=false; a.boost_heat=0; a.motor.boost_held=true; a.motor.hover=false
+ a.motor.step_script(0.016)
+ var ordinary_velocity:float=a.velocity.length()
+ check(hover_velocity>0 and ordinary_velocity>0 and absf(hover_velocity/ordinary_velocity-0.51)<0.08,"hover boost acceleration follows twofold inertia")
+ var hud=load("res://scenes/battle/components/mobile_controls.tscn").instantiate()
+ root.add_child(hud)
+ check(hud.has_node("tackle"),"mobile tackle control exists")
+ hud.queue_free();world.queue_free();await process_frame
+ print("TACKLE HOVER CLASH ",checks," checks, ",failed," failures")
+ quit(failed)

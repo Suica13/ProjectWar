@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/battle/pages/battle_hud.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/battle/pages/deployment.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/battle/pages/tactical_map.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/battle/pages/emergency_return.tscn" id="6"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
 [node name="BattleScreen" type="Control"]
@@ -30,4 +31,6 @@ script = ExtResource("2")
 [node name="HUD" parent="Layer" instance=ExtResource("3")]
 [node name="Deployment" parent="Layer/HUD" instance=ExtResource("4")]
 [node name="TacticalMap" parent="Layer/HUD" instance=ExtResource("5")]
+visible = false
+[node name="EmergencyReturn" parent="Layer/HUD" instance=ExtResource("6")]
 visible = false

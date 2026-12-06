@@ -64,6 +64,14 @@ func run():
  check(guest.actors[2].defeat_weapon.get("id")=="test_lethal","lethal weapon identity replicates with death event")
  check(host.network.slot_ready[2][0]>host.elapsed,"authority enforces dead-slot cooldown")
  target.respawn_remaining=0;target.death_age=60
+ var guest_cost:int=session.loadout_cost(roster[2].formation[1])
+ session.room.unit_cost_limit=guest_cost-1
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
+ check(target.hp==0,"authority rejects a unit over the per-unit COST cap")
+ session.room.unit_cost_limit=0;session.room.formation_cost_limit=guest_cost*3
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":2,"base":0})})
+ check(target.hp==0,"authority rejects a budget-disabled formation slot")
+ session.room.formation_cost_limit=0
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
  check(target.hp>0 and target.entry_remaining>0,"authority redeploys eligible alternative slot")
  var point=host.control_points[0];point.owner=target.team

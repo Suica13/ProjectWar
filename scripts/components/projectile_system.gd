@@ -22,7 +22,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		return
 	if weapon.has("flame"):
 		flames.append({"owner": actor, "weapon": weapon, "age": 0.0, "pulses": 0, "hits": {}, "position": origin, "direction": direction, "fx": 0.0})
-		GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position)
+		GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 		return
 	if active.size() >= LIMIT or not weapon.has("projectile"): return
 	var data: Dictionary = weapon.projectile
@@ -64,8 +64,8 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		if ground and not weapon.has("mortar") and p.start.distance_squared_to(p.destination) > 0.0001:
 			p.direction = p.start.direction_to(p.destination)
 		active.append(p)
-	for effect in weapon.get("muzzleEffects", []): world.asset_effect(effect, origin, direction.angle())
-	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position)
+	for effect in weapon.get("muzzleEffects", []): world.asset_effect(effect, origin, direction.angle(), actor == world.player)
+	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 
 func find_target(actor, origin: Vector2, direction: Vector2):
 	var target = null
@@ -80,6 +80,7 @@ func find_target(actor, origin: Vector2, direction: Vector2):
 	return target
 
 func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
+	actor.invulnerable = 0
 	var stage: Dictionary = weapon.get("melee_stage", {})
 	var hit_ids: Dictionary = weapon.get("hit_ids", {})
 	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.95
@@ -102,7 +103,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		if float(weapon.get("clash_knockback", 0)) > 0:
 			victim.knockback = actor.position.direction_to(victim.position) * float(weapon.clash_knockback)
 			if world.network != null: world.network.events.append(["impulse", victim.actor_id, victim.knockback])
-		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), victim.position)
+		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), victim.position, 0.0, actor == world.player)
 		world.combat_event.emit(actor, "hitConfirm", {"victim": victim.actor_id})
 	for building in world.city.nearby_buildings(actor.position,reach):
 		var key := "building:" + str(building.body.get_meta("building_id"))
@@ -118,7 +119,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		if not weapon.get("special_finisher", false):
 			for kind in payload.get("damageComponents", {}): payload.damageComponents[kind] *= float(stage.get("strikes", 1))
 		world.city.damage_building(building.body, payload, actor)
-		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), nearest)
+		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), nearest, 0.0, actor == world.player)
 	for projectile in active:
 		if projectile.owner.team == actor.team or projectile.position.distance_to(actor.position) > reach: continue
 		if "melee" in projectile.weapon.projectile.get("interceptedBy", []): projectile.remaining = 0
@@ -228,7 +229,10 @@ func impact(p: Dictionary, victim, source: Vector2) -> void:
 			if other.team == p.owner.team or other == victim and not weapon.has("explosionDamage"): continue
 			var factor := 1.0 if other.position.distance_to(p.position) <= inner else float(native.get("ProjectileBlastDamageModifier", 0.2))
 			other.apply_weapon_hit(scaled_splash(splash, factor, dp), p.position, p.owner)
-	world.asset_effect(str(weapon.get("hitEffect", "Explosion_Hit_1")), p.position, p.direction.angle())
+	var hit_effect := str(weapon.get("hitEffect", "Explosion_Hit_1"))
+	if victim != null and weapon.get("category", "") == "cannon" and weapon.get("type", "") == "shell" and hit_effect == "Explosion_Hit_1_S":
+		hit_effect = "Explosion_Hit_1"
+	world.asset_effect(hit_effect, p.position, p.direction.angle(), p.owner == world.player)
 
 func texture(file: String) -> Texture2D:
 	if not textures.has(file): textures[file] = load(file)

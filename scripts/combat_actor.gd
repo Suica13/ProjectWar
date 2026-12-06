@@ -12,6 +12,12 @@ const Entry = preload("res://scripts/components/unit_entry.gd")
 var role_badge: Control
 var entry_remaining := 0.0
 var awaiting_deployment := false
+var emergency_return_remaining := -1.0
+var emergency_return_facing := 0.0
+var emergency_return_ready := false
+var emergency_return_anim_started := false
+var emergency_return_started_msec := 0
+var emergency_return_finished_msec := 0
 var initial_position := Vector2.ZERO
 func set_deployment_pending(pending: bool) -> void:
 	awaiting_deployment = pending
@@ -24,6 +30,21 @@ func set_deployment_pending(pending: bool) -> void:
 		position = Vector2(-10000, -10000)
 	else:
 		reset_physics_interpolation()
+
+func begin_emergency_return() -> bool:
+	if emergency_return_remaining >= 0 or emergency_return_ready or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked(): return false
+	emergency_return_remaining = 10.0
+	emergency_return_facing = facing
+	emergency_return_ready = false; emergency_return_anim_started = model.animations.has("QuitPilot")
+	if emergency_return_anim_started: visual.play_attack("QuitPilot")
+	emergency_return_started_msec = Time.get_ticks_msec()
+	order_move = Vector2.ZERO; order_fire = false; order_secondary = false; order_boost = false
+	return true
+
+func cancel_emergency_return() -> void:
+	if emergency_return_remaining < 0 or emergency_return_ready: return
+	emergency_return_remaining = -1.0; emergency_return_anim_started = false; emergency_return_started_msec = 0
+	if visual.attack_clip == "QuitPilot": visual.attack_clip = ""; visual.pose_valid = false
 
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
 var terrain_cell := Vector2i(-2147483648, -2147483648)
@@ -78,6 +99,11 @@ var order_flight := false
 var order_transform := false
 var clash: Dictionary = {}
 var clash_ready := 0.0
+var tackle_remaining := 0.0
+var tackle_cooldown := 0.0
+var tackle_direction := 0.0
+var tackle_hits: Dictionary = {}
+var order_tackle := false
 var knockback := Vector2.ZERO
 var guarding := false
 var boosting := false
@@ -162,10 +188,12 @@ func capacity(index: int) -> int:
 	return arsenal.capacity(index)
 func restore() -> void:
 	defeat_weapon.clear()
+	emergency_return_remaining = -1.0; emergency_return_ready = false; emergency_return_anim_started = false
+	emergency_return_started_msec = 0; emergency_return_finished_msec = 0
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
 	order_move = Vector2.ZERO; order_aim = Vector2.from_angle(facing); order_target = position
-	order_fire = false; order_secondary = false; order_boost = false; order_guard = false
+	order_fire = false; order_secondary = false; order_boost = false; order_guard = false; order_tackle = false
 	order_system = false; order_boost_system = false; order_flight = false; order_transform = false; order_scoped = false
 	boosting = false; guarding = false
 	path = PackedVector2Array(); path_refresh = 0
@@ -180,7 +208,7 @@ func restore() -> void:
 	reload_remaining = 0; reload_slot = -1; respawn_remaining = 0; dp = 0; stun_remaining = 0; burn_remaining = 0
 	invulnerable = 3.0
 	render_accumulator = fmod(actor_id * 0.013, 1.0 / 30.0)
-	broken_parts.clear(); turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0
+	broken_parts.clear(); turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0; tackle_remaining = 0; tackle_cooldown = 0; tackle_hits.clear()
 	arsenal.reset()
 	abilities.reset()
 	motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0; motor.foot_clock = 0
@@ -222,6 +250,14 @@ func tick(delta: float) -> void:
 		if previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE: feedback.emit(self, "landing", {"height":59.0})
 		if entry_remaining == 0: Entry.reset(self); invulnerable = 3
 		return
+	if emergency_return_remaining >= 0:
+		emergency_return_remaining = maxf(0, emergency_return_remaining - delta)
+		if emergency_return_remaining <= 0:
+			emergency_return_ready = true
+			set_deployment_pending(true)
+			return
+	tackle_cooldown=maxf(0,tackle_cooldown-delta)
+	tackle_remaining=maxf(0,tackle_remaining-delta)
 	health.step(delta)
 	if hp <= 0: return
 	if not clash.is_empty():
@@ -231,6 +267,7 @@ func tick(delta: float) -> void:
 	UnitEnvironment.update_terrain(self)
 	if hp <= 0: return
 	motor.step(delta)
+	if emergency_return_remaining >= 0: facing = emergency_return_facing
 	UnitEnvironment.step(self,delta)
 	arsenal.step(delta)
 	visual.rotation = facing + abilities.evasion_rotation()
@@ -244,6 +281,7 @@ func apply_weapon_hit(weapon: Dictionary, source_position: Vector2, attacker, sh
 	health.apply(weapon, source_position, attacker, shield_hit)
 
 func die(attacker) -> void:
+	cancel_emergency_return()
 	death_age = 0; exploded = false
 	hp = minf(hp, 0)
 	invulnerable = 0
@@ -253,7 +291,7 @@ func die(attacker) -> void:
 	visual.dead = true; visual.clock = 0; visual.boosting = false
 	if role_badge != null: role_badge.hide()
 	queue_redraw()
-	guarding = false; boosting = false
+	guarding = false; boosting = false; tackle_remaining = 0
 	respawn_remaining = 10
 	destroyed.emit(self, attacker)
 	if hp <= -attributes.hp * 0.25: explode()

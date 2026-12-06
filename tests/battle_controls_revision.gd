@@ -21,6 +21,11 @@ func run():
 	check(screen.world.elapsed>before,"simulation advances while settings is open")
 	screen.settings_overlay.close();await process_frame
 	check(not screen.world.suspended and not is_instance_valid(screen.settings_overlay),"closing settings leaves combat running")
+	var tackle_key:=InputEventKey.new();tackle_key.keycode=KEY_E;tackle_key.pressed=true
+	screen._input(tackle_key)
+	check(screen.requested_tackle,"E keycode requests tackle even without physical code")
+	screen._physics_process(1.0/60.0)
+	check(screen.world.commands.get(screen.world.player.actor_id,{}).get("tackle",false),"E tackle reaches local battle authority")
 	screen._update_cursor()
 	for button in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT]:
 		event_button(button,true)

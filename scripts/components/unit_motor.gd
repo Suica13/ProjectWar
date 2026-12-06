@@ -79,7 +79,7 @@ func step(delta: float) -> void:
 	if actor.order_boost and not boost_held: boost_initial_speed = 0.0 if startup_from_rest else actor.velocity.length()
 	# The shared script path handles directionless boost for both platforms; the
 	# existing native kernel otherwise retains its fast movement path.
-	if native_kernel != null and use_native and not (actor.order_boost and actor.order_move.is_zero_approx()):
+	if native_kernel != null and use_native and actor.tackle_remaining <= 0 and not (tank and actor.boost_exhausted) and not (actor.order_boost and actor.order_move.is_zero_approx()):
 		native_kernel.step_motor(self, delta)
 	else:
 		step_script(delta)
@@ -88,6 +88,7 @@ func step_script(delta: float) -> void:
 	if unit.is_empty(): configure(actor.model)
 	var capacity := boost_capacity
 	var previous: bool = actor.boosting
+	var tackling: bool = actor.tackle_remaining > 0
 	var unlimited: bool = actor.abilities.active.get("type", "") in ["overboost","fullboost"] and not actor.abilities.active.has("selfDestruct")
 	var consumption := float(actor.abilities.active.get("boostConsumptionMultiplier",1))
 	boost_cooldown = maxf(0, boost_cooldown - delta)
@@ -105,6 +106,7 @@ func step_script(delta: float) -> void:
 	if rate > 0 and actor.in_space: rate *= 0.75
 	if rate > 0 and not actor.abilities.active.is_empty(): rate *= float(actor.abilities.active.get("boostConsumptionMultiplier", 1))
 	if actor.abilities.flying and not actor.boosting: rate = 0
+	if tackling: rate = 0
 	if actor.burn_remaining > 0 and rate < 0: rate *= 0.25
 	actor.boost_heat = clampf(actor.boost_heat + rate * delta, 0, capacity)
 	if capacity > 0 and actor.boost_heat >= capacity and not unlimited:
@@ -112,11 +114,13 @@ func step_script(delta: float) -> void:
 		actor.boosting = false
 		boost_cooldown = 0.1
 	if actor.boost_heat == 0 or unlimited: actor.boost_exhausted = false
-	if tank: actor.boost_heat = 0; actor.boosting = false; actor.boost_exhausted = false
+	if tank and not tackling and not actor.boost_exhausted: actor.boost_heat = 0; actor.boosting = false
+	if tackling: actor.boosting = true
 	actor.guarding = actor.order_guard and actor.stun_remaining <= 0 and not actor.arsenal.attacking()
 	var turn := turns[1 if actor.boosting else 0] * (1.25 if actor.in_space else 1.0)
 	var direction: Vector2 = actor.order_move.limit_length()
 	if actor.boosting and direction.is_zero_approx(): direction = Vector2.from_angle(actor.facing)
+	if tackling: direction = Vector2.from_angle(actor.tackle_direction); actor.facing = actor.tackle_direction
 	if actor.arsenal.channeling():
 		direction = Vector2.ZERO; actor.boosting = false; actor.guarding = false; actor.facing = actor.position.angle_to_point(actor.arsenal.channel_target)
 	var aim: float = actor.order_aim.angle() if actor.order_aim.length_squared() > 0.001 and actor.arsenal.special_stage.is_empty() else actor.facing
@@ -134,7 +138,8 @@ func step_script(delta: float) -> void:
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
 	if actor.order_scoped: speed *= 0.75
 	if actor.guarding and not actor.boosting: speed *= 0.65
-	if actor.boosting: speed = startup_speed(speed, boost_age)
+	if actor.boosting and not tackling: speed = startup_speed(speed, boost_age)
+	if tackling: speed *= 1.5
 	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 	if actor.abilities.transformed and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
 	var target_velocity := direction * speed
@@ -142,11 +147,12 @@ func step_script(delta: float) -> void:
 	if actor.arsenal.melee_active(): target_velocity = (target_velocity + actor.arsenal.lunge_velocity()) * actor.arsenal.boost_lunge_multiplier()
 	if actor.stun_remaining > 0: target_velocity = Vector2.ZERO; direction = Vector2.ZERO
 	var driving: bool = direction.length_squared() > 0.001 or actor.boosting
-	var tau := vehicle_inertia if vehicle_inertia >= 0 else ((0.38 if driving else 0.65) if hover else (0.24 if driving else 0.32))
+	var tau := vehicle_inertia if vehicle_inertia >= 0 else ((0.48 if driving else 0.64) if hover and not actor.in_space else (0.24 if driving else 0.32))
+	if tackling: tau = 0.025
 	if vehicle_type == "aircraft": tau *= 1.5
 	elif actor.abilities.flying and vehicle_type != "ship": tau *= 1.25
 	if actor.in_space: tau *= 2.0 * (1.25 if vehicle_type == "aircraft" else (1.1 if vehicle_type == "ship" else 1.0))
-	actor.velocity = target_velocity if actor.stun_remaining <= 0 and (actor.boosting and startup_active(boost_age) or actor.arsenal.boost_lunge_multiplier() > 1.0) else actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
+	actor.velocity = target_velocity if actor.stun_remaining <= 0 and not tackling and (actor.boosting and not hover and startup_active(boost_age) or actor.arsenal.boost_lunge_multiplier() > 1.0) else actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
 	if actor.arsenal.channeling(): actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
 	if not driving and actor.velocity.length() < 0.5: actor.velocity = Vector2.ZERO
 	if actor.abilities.evasion > 0: actor.velocity = actor.abilities.evade_direction * 300

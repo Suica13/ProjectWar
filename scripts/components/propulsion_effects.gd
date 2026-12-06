@@ -133,8 +133,8 @@ func _process(_delta: float) -> void:
   if not actor.presentation_active or actor.hp <= 0 or actor.motor.tank or actor.silhouette: continue
   var permanent := actor.motor.vehicle_type == "aircraft"
   var evading: bool = actor.abilities.evasion > 0
-  var active := evading or permanent or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
-  if not active or (not evading and not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
+  var active := evading or permanent or actor.tackle_remaining > 0 or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
+  if not active or (not evading and actor.tackle_remaining <= 0 and not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
   var visual := actor.visual
   var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
   var pose: Dictionary = visual.current_pose.get("Body", {})

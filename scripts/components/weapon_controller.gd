@@ -138,8 +138,9 @@ func step(delta: float) -> void:
 			if jobs[index].remaining <= 0:
 				_emit(jobs[index].slot, jobs[index].payload)
 				jobs.remove_at(index)
-		for held_slot in [actor.slot if actor.order_fire else -1, actor.secondary_slot if actor.order_secondary else -1]:
-			if held_slot >= 0 and actor.ammo[held_slot] <= 0: reload_weapon(held_slot)
+		for slot_index in simulated_slots:
+			if actor.ammo[slot_index] <= 0 and reserves[slot_index] > 0 and capacity(slot_index) > 0 and not weapon(slot_index).get("heat") is Dictionary:
+				reload_weapon(slot_index)
 		if actor.order_fire or primary_held or charge_slot >= 0:
 			var w := weapon(actor.slot)
 			var charge_time := float(w.get("chargeSeconds", 0))
@@ -248,7 +249,7 @@ func _emit(index: int, payload: Dictionary) -> void:
 	barrels[index] += 1
 	payload["runtime_slot"] = index
 	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
-	if actor.ammo[index] == 0 and payload.get("parameters", {}).get("kind", "") == "head_vulcan": reload_weapon(index)
+	if actor.ammo[index] == 0 and not payload.get("heat") is Dictionary: reload_weapon(index)
 
 func _begin_melee(index: int, number: int) -> void:
 	actor.invulnerable = 0
@@ -272,6 +273,7 @@ func _begin_melee(index: int, number: int) -> void:
 
 func _step_melee(delta: float) -> void:
 	if not melee_active(): return
+	actor.invulnerable = 0
 	combo_age += delta
 	var w := weapon(combo_slot)
 	var stage: Dictionary = special_stage if not special_stage.is_empty() else w.combos[combo]
@@ -287,6 +289,7 @@ func _step_melee(delta: float) -> void:
 		actor.visual.attack_rate = 1
 
 func begin_special(index: int, stage: Dictionary, target, damage_multiplier: float, dp_multiplier: float) -> void:
+	actor.invulnerable = 0
 	combo = 0; combo_slot = index; combo_age = 0; combo_buffered = false; serial += 1
 	special_stage = stage; counter_stance = false
 	var source: Dictionary = weapon(index)

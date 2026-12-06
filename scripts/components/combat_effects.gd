@@ -53,6 +53,15 @@ func _draw() -> void:
 	for actor in world.actors:
 		if not actor.presentation_active: continue
 		var point: Vector2 = actor.position + actor.visual.position
+		if not ground_pass and actor.emergency_return_remaining >= 0 and not actor.emergency_return_ready:
+			draw_set_transform(Vector2.ZERO)
+			var phase := actor.sim_time * 2.1
+			var alpha := 0.55 + 0.25 * sin(actor.sim_time * TAU * 1.6)
+			draw_circle(point, 67, Color(1.0, 0.37, 0.04, 0.055))
+			draw_arc(point, 68, 0, TAU, 64, Color(1.0, 0.48, 0.12, alpha * 0.55), 2.0, true)
+			for segment in range(3):
+				var start := phase + float(segment) * TAU / 3.0
+				draw_arc(point, 68, start, start + 0.55, 12, Color(1.0, 0.58, 0.16, alpha), 5.0, true)
 		var time: float = world.elapsed
 		if actor.hp > 0:
 			if actor.invulnerable > 0: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
@@ -79,7 +88,7 @@ func _draw() -> void:
 func _process(_delta: float) -> void:
 	for id in ignitions.keys():
 		if world.elapsed - ignitions[id].birth >= duration("Boost_Start") or not is_instance_valid(ignitions[id].actor): ignitions.erase(id)
-	if last_draw_clock != world.elapsed or last_particles_enabled != bool(Session.settings.particles):
+	if last_draw_clock != world.elapsed or last_particles_enabled != bool(Session.settings.particles) or world.actors.any(func(actor): return actor.emergency_return_remaining >= 0 and not actor.emergency_return_ready):
 		last_draw_clock = world.elapsed
 		last_particles_enabled = bool(Session.settings.particles)
 		queue_redraw()

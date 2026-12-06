@@ -105,10 +105,17 @@ func command(value:Dictionary):
  if not authority and phase=="playing" and owners.initialized and not world.suspended:
   world.transport.submit_command(world.player.actor_id,value)
  # Preserve short fire/secondary pulses as well as one-shot controls between samples.
+ var latched_return:bool=pending.get("emergency_return",false)
+ var latched_destination:String=str(pending.get("return_destination",""))
+ if value.get("emergency_return",false) or value.has("return_destination"):
+  for key in ["fire","secondary","tackle","boost"]:pending.erase(key)
+  pending.move=Vector2.ZERO
  if pending.get("reload",false):value["reload_secondary"]=pending.get("reload_secondary",false)
- for key in ["fire","secondary","reload","cycle_secondary","evade"]:
+ for key in ["fire","secondary","reload","cycle_secondary","evade","tackle"]:
   if pending.get(key,false):value[key]=true
  pending.merge(value,true)
+ if latched_return:pending.emergency_return=true
+ if not latched_destination.is_empty() and not value.has("return_destination"):pending.return_destination=latched_destination
 func deploy(slot:int,base:int,spawn_id:String=""):
  LobbyClient.battle_send("battle_deploy",{"slot":slot,"base":base,"spawn_id":spawn_id})
 func receive(packet:Dictionary):
@@ -145,18 +152,21 @@ func receive(packet:Dictionary):
   var seq=int(data.get("seq",0))
   if seq<=int(input_sequences.get(peer,-1)):return
   input_sequences[peer]=seq;input_times[peer]=Time.get_ticks_msec()
+  var return_transition:bool=data.command.get("emergency_return",false) or data.command.has("return_destination")
+  if return_transition:world.transport.submit_command(actor.actor_id,data.command)
   if data.get("owner_delta") is Dictionary:
    if not owner_decoders.has(peer):owner_decoders[peer]=OwnerDelta.new()
    var state:Dictionary=owner_decoders[peer].decode(data.owner_delta)
-   if not state.is_empty():owners.accept(actor,state)
+   if not state.is_empty() and not actor.awaiting_deployment and not return_transition:owners.accept(actor,state)
   elif data.get("owner") is Dictionary:
-   owners.accept(actor,data.owner)
-  else:world.transport.submit_command(actor.actor_id,data.command)
+   if not actor.awaiting_deployment and not return_transition:owners.accept(actor,data.owner)
+  elif not return_transition:world.transport.submit_command(actor.actor_id,data.command)
  elif authority and kind=="battle_deploy":
   var peer=int(packet.get("peer",0));var actor=actor_for(peer)
   if actor==null or not (data.get("slot") is int) or not (data.get("base") is int):return
   var slot=int(data.slot);var member=member_for(peer)
   if slot<0 or slot>=4 or not member.formation[slot].enabled:return
+  if not Session.formation_eligibility(member.formation,Session.room,int(member.team)).entries[slot].allowed:return
   if phase in ["loading","countdown"]:selections[peer]=data;return
   if actor.hp>0 or actor.respawn_remaining>0 or float(slot_ready[peer][slot])>world.elapsed:return
   var transition:Dictionary=actor.model.presentation.get("deathTransition",{})
@@ -165,6 +175,7 @@ func receive(packet:Dictionary):
   spawn(actor,data)
 func spawn(actor,selection:Dictionary):
  var member=member_for(actor.owner_peer);var slot=int(selection.slot)
+ if slot<0 or slot>=member.formation.size() or not Session.formation_eligibility(member.formation,Session.room,int(member.team)).entries[slot].allowed:return
  var choices:Array=world.deployment_choices(actor.team)
  if choices.is_empty():return
  var index=clampi(int(selection.base),0,choices.size()-1)
@@ -349,6 +360,9 @@ func apply_snapshot(data:Dictionary):
   var same_life:bool=owned and owners.initialized and not new_life and phase=="playing" and a.hp>0
   var local_position:Vector2=a.position
   var local_velocity:Vector2=a.velocity
+  var local_return_remaining:float=a.emergency_return_remaining
+  var local_return_ready:bool=a.emergency_return_ready
+  var local_return_pending:bool=a.awaiting_deployment
   var local_motor:Array=values(a.motor,owners.MOTOR) if same_life else []
   var preserve:bool=owned and owners.initialized and phase=="playing" and incoming_epoch==owners.epoch(a) and incoming_revision==owners.revision(a) and a.hp>0
   var saved:Dictionary=owners.save_local(a) if preserve else {}
@@ -358,6 +372,13 @@ func apply_snapshot(data:Dictionary):
   # Never keep a previous life/system's cached motor, weapon or animation state.
   if new_life or (a.config!=row[2] and not preserve):a.configure(row[2])
   assign_values(a,ACTOR_FIELDS,row[3]);assign_values(a.arsenal,ARSENAL_FIELDS,row[4]);assign_values(a.visual,VISUAL_FIELDS,row[5]);assign_values(a.abilities,ABILITY_FIELDS,row[6])
+  if same_life:
+   if local_return_remaining>=0 and (a.emergency_return_remaining>=0 or Time.get_ticks_msec()-a.emergency_return_started_msec<750):
+    a.emergency_return_remaining=minf(local_return_remaining,a.emergency_return_remaining) if a.emergency_return_remaining>=0 else local_return_remaining
+    a.emergency_return_ready=local_return_ready or a.emergency_return_ready
+    a.awaiting_deployment=local_return_pending or a.awaiting_deployment
+   elif a.awaiting_deployment and a.emergency_return_finished_msec>0 and Time.get_ticks_msec()-a.emergency_return_finished_msec<750:
+    a.awaiting_deployment=false;a.emergency_return_ready=false;a.emergency_return_remaining=-1.0
   a.arsenal.artillery_slot=-1;a.arsenal.artillery_age=0
   var mortar=data.get("artillery",{}).get(id,[])
   if mortar is Array and mortar.size()==2 and (mortar[0] is int) and (mortar[1] is float or mortar[1] is int):
@@ -384,6 +405,7 @@ func apply_snapshot(data:Dictionary):
   if same_life:
    # Combat revisions interrupt actions, not owner-controlled motion.
    a.position=local_position;a.velocity=local_velocity
+   if owned and not a.awaiting_deployment and local_return_pending and local_position.x < -9000:a.position=row[1]
    assign_values(a.motor,owners.MOTOR,local_motor)
   if owned:
    owners.initialized=true
@@ -391,7 +413,7 @@ func apply_snapshot(data:Dictionary):
     a.visual.state_clip="Common_Stagger" if a.health.knocked_down else "Common_Daze"
    elif a.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
     a.visual.state_clip="";a.visual.idle_hold_pose={};a.visual.idle_hold_until=0
-  a.awaiting_deployment=phase in ["loading","countdown"]
+  a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","countdown"]
   if a.awaiting_deployment:
    a.visible=false;a.presentation_active=false
   a.visual.visible=not a.exploded;a.collision_layer=0 if a.exploded else 2;a.collision_mask=0
@@ -408,7 +430,7 @@ func apply_snapshot(data:Dictionary):
   if id<0 or id>=world.actors.size() or interest_ids.has(id):continue
   var actor=world.actors[id]
   actor.position=marker[1];actor.hp=float(marker[2]);actor.exploded=bool(marker[3]);actor.facing=float(marker[4])
-  actor.awaiting_deployment=phase in ["loading","countdown"]
+  actor.awaiting_deployment=actor.awaiting_deployment or phase in ["loading","countdown"]
   actor.visible=false;actor.presentation_active=false;actor.collision_layer=0
   targets.erase(id)
  if not data.get("map_actors",[]).is_empty() and MapCache.world==world:

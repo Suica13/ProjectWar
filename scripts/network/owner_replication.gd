@@ -83,6 +83,7 @@ func accept(actor,state:Dictionary):
  var locked:bool=actor.stun_remaining>0 or not actor.clash.is_empty()
  if not locked:actor.position=state.position.clamp(Vector2(32,32),actor.motor.bounds)
  net.assign_values(actor,MOTION,state.motion)
+ if actor.emergency_return_remaining >= 0 and (actor.order_move.length_squared()>0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost):actor.cancel_emergency_return()
  if state.has("motor"):net.assign_values(actor.motor,MOTOR,state.motor)
  net.assign_values(actor.arsenal,WEAPONS,state.weapons)
  if actor.clash.is_empty():net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)

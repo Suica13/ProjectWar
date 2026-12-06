@@ -137,7 +137,7 @@ func create_room() -> void:
 	room_messages.clear()
 	post_room_message(pilot_name + " 加入了房间", true)
 	room = {"name": "离线演习室", "map": "NEWCITY_01", "enemies": 18, "team_size": 18,
-		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order"}
+		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order", "ai_difficulty": "hard"}
 	select_map("NEWCITY_01")
 
 func room_count(team: int) -> int:
@@ -164,17 +164,63 @@ func loadout_cost(config: Dictionary) -> int:
 	var data: Dictionary = model(config)
 	return int(data.cost)
 
-func formation_issues() -> Array:
-	var issues: Array = []
-	if team_count() == 0: issues.append("至少编入一台机体")
+func formation_eligibility(slots: Array, rules: Dictionary, team: int) -> Dictionary:
+	var entries: Array = []
 	var total := 0
-	for index in range(formation.size()):
-		var config: Dictionary = formation[index]
-		if not config.enabled: continue
-		var cost := loadout_cost(config); total += cost
-		if int(room.get("unit_cost_limit", 0)) > 0 and cost > int(room.unit_cost_limit): issues.append("槽 %d 超出单位 COST 上限" % (index + 1))
-		if room.get("faction", false) and not Factions.matches(Catalog.index[config.unit].tags, Factions.team_key(room, int(room.get("player_team", 0)))): issues.append("槽 %d 不符合%s阵营限制" % [index + 1, Factions.title(Factions.team_key(room, int(room.get("player_team", 0))))])
-	if int(room.get("formation_cost_limit", 0)) > 0 and total > int(room.formation_cost_limit): issues.append("编组总 COST %d 超出房间上限" % total)
+	var active_cost := 0
+	var unit_limit := int(rules.get("unit_cost_limit", 0))
+	var formation_limit := int(rules.get("formation_cost_limit", 0))
+	var faction_key: String = Factions.team_key(rules, team)
+	for index in range(slots.size()):
+		var config: Dictionary = slots[index] if slots[index] is Dictionary else {}
+		var enabled: bool = config.get("enabled", false) == true
+		var reasons: Array[String] = []
+		var cost := 0
+		if enabled:
+			var unit_id := str(config.get("unit", ""))
+			if not Catalog.index.has(unit_id):
+				reasons.append("unit_missing")
+			else:
+				cost = loadout_cost(config)
+				if unit_limit > 0 and cost > unit_limit: reasons.append("unit")
+				if rules.get("faction", false) and not Factions.matches(Catalog.index[unit_id].tags, faction_key): reasons.append("faction")
+			total += cost
+		var allowed := enabled and reasons.is_empty()
+		if allowed: active_cost += cost
+		entries.append({"index": index, "enabled": enabled, "cost": cost, "reasons": reasons, "allowed": allowed, "budget_disabled": false})
+	var over_budget := formation_limit > 0 and total > formation_limit
+	if over_budget:
+		for entry in entries:
+			if entry.enabled: entry.reasons.append("formation")
+		# Match the original deployment priority: remove slots 3, 4, 2, then 1.
+		for index in [2, 3, 1, 0]:
+			if active_cost <= formation_limit or index >= entries.size(): break
+			var entry: Dictionary = entries[index]
+			if entry.allowed:
+				entry.allowed = false
+				entry.budget_disabled = true
+				active_cost -= int(entry.cost)
+	return {"entries": entries, "total": total, "active_cost": active_cost, "over_budget": over_budget,
+		"available": entries.filter(func(entry): return entry.allowed)}
+
+func formation_reason_text(reason: String, entry: Dictionary = {}, rules: Dictionary = room, team: int = -1) -> String:
+	var actual_team := int(rules.get("player_team", 0)) if team < 0 else team
+	match reason:
+		"unit": return "单位 COST 超出上限 (%d / %d)" % [int(entry.get("cost", 0)), int(rules.get("unit_cost_limit", 0))]
+		"formation": return "编组 COST 超出上限"
+		"faction": return "阵营不符合 (%s)" % Factions.title(Factions.team_key(rules, actual_team))
+		"unit_missing": return "单位不存在"
+	return ""
+
+func formation_issues() -> Array:
+	var result: Dictionary = formation_eligibility(formation, room, int(room.get("player_team", 0)))
+	var issues: Array = []
+	if result.available.is_empty() and not formation.any(func(slot): return slot is Dictionary and slot.get("enabled", false)): issues.append("至少编入一台机体")
+	for entry in result.entries:
+		for reason in entry.reasons:
+			if reason == "formation": continue
+			issues.append("槽 %d %s" % [int(entry.index) + 1, formation_reason_text(reason, entry)])
+	if result.over_budget: issues.append("编组总 COST %d 超出房间上限 %d" % [int(result.total), int(room.get("formation_cost_limit", 0))])
 	return issues
 
 func select_map(id: String) -> void:

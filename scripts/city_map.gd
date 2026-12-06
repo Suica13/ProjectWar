@@ -126,7 +126,7 @@ func _draw_coverage() -> void:
 		coverage.draw_rect(Rect2(origin, Vector2(200 * clampf(hq.hp / hq.max_hp, 0, 1), 8)), Color("67d6ee") if int(base.owner) == 0 else Color("f77878"))
 		coverage.draw_string(ThemeDB.fallback_font, origin - Vector2(0, 8), "%d / %d" % [hq.hp, hq.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 	for point in control_points:
-		_draw_halo(Vector2(point.x, point.y), float(point.get("radius", 180)), int(point.owner))
+		_draw_capture_halo(point)
 
 func _draw_halo(center: Vector2, radius: float, owner: int) -> void:
 	var color := Color("54b8e0") if owner == 0 else (Color("e07a69") if owner == 1 else Color("ddc679"))
@@ -134,6 +134,20 @@ func _draw_halo(center: Vector2, radius: float, owner: int) -> void:
 	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.12), 18, true)
 	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.26), 8, true)
 	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.85), 2.5, true)
+
+func _draw_capture_halo(point: Dictionary) -> void:
+	var center := Vector2(point.x, point.y)
+	var radius := float(point.get("radius", 180))
+	var owner := int(point.get("owner", -1))
+	var capturing := int(point.get("capturing", -1))
+	var team := owner if owner >= 0 else capturing
+	var color := Color("54b8e0") if team == 0 else (Color("e07a69") if team == 1 else Color("ddc679"))
+	var progress := clampf(float(point.get("progress", 0)), 0.0, 1.0)
+	coverage.draw_circle(center, radius, Color(color, 0.055))
+	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.12), 18, true)
+	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.26), 2.5, true)
+	if progress > 0:
+		coverage.draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * progress, maxi(2, ceili(96.0 * progress)), Color(color, 0.85), 8.0, true)
 
 func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 	if not is_instance_valid(body) or not body.has_meta("building_id"): return

@@ -29,7 +29,7 @@ func run():
  var a=w.actors[0];var b=w.actors[1]
  a.position=Vector2(1000,1000);b.position=Vector2(1050,1000);a.is_player=true;b.is_player=true;a.stun_remaining=0;b.stun_remaining=0
  var record={"a":a,"b":b,"elapsed":2.99,"progress":0.0,"spark":0.0}
- for actor in [a,b]:actor.clash={"record":record,"slot":0,"side":1 if actor==a else -1,"accepted":0,"used":0,"held":false};actor.order_fire=false
+ for actor in [a,b]:actor.clash={"record":record,"slot":0,"side":1 if actor==a else -1,"accepted":0,"used":0,"held":false,"position":actor.position,"facing":actor.facing};actor.order_fire=false
  w.melee_system.clashes=[record];w.melee_system.step(0.02)
  check(a.clash.is_empty() and b.clash.is_empty() and a.knockback.x<0 and b.knockback.x>0,"three-second clash separates both combatants")
  w.queue_free();await process_frame;await process_frame

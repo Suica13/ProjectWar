@@ -752,6 +752,35 @@ mouse_filter = 2
 script = ExtResource("radar")
 radar = true
 
+[node name="MobileMapTools" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 216.0
+offset_top = 16.0
+offset_right = 390.0
+offset_bottom = 166.0
+
+[node name="Column" type="VBoxContainer" parent="MobileMapTools"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ZoomLabel" type="Label" parent="MobileMapTools/Column"]
+layout_mode = 2
+text = "视角缩放"
+
+[node name="Zoom" type="HSlider" parent="MobileMapTools/Column"]
+custom_minimum_size = Vector2(150, 34)
+layout_mode = 2
+min_value = 0.4
+max_value = 1.5
+step = 0.01
+value = 0.5
+
+[node name="Return" type="Button" parent="MobileMapTools/Column"]
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+text = "Z  紧急归投"
+
 [node name="ScorePopup" type="Label" parent="." unique_id=396276453]
 layout_mode = 0
 anchor_left = 0.5

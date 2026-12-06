@@ -19,6 +19,7 @@ func _ready():
    if message.begins_with("目标地图"):
     var dialog:=AcceptDialog.new();dialog.dialog_text=message;add_child(dialog);dialog.popup_centered();dialog.confirmed.connect(dialog.queue_free))
  if Session.room.is_empty(): Session.create_room()
+ Session.room.ai_difficulty = Session.room.get("ai_difficulty", "hard")
  var maps := OptionButton.new(); maps.name = "MapSelector"
  settings.add_child(maps); settings.move_child(maps,settings.get_node("MapName").get_index())
  for item in Session.map_catalog: maps.add_item(item.name)
@@ -32,14 +33,13 @@ func _ready():
  Session.select_map(Session.room.get("map", "NEWCITY_01"))
  settings.get_node("MapName").text = Session.city.name
  _bind("DurationRow/Duration", [180, 300, 600, 1200], "duration", ["3 分钟", "5 分钟", "10 分钟", "20 分钟"])
- _bind("UnitCostRow/UnitCost", [0, 300, 400, 500, 600, 800, 1000, 1500, 2000], "unit_cost_limit")
- _bind("FormationCostRow/FormationCost", [0, 1000, 1500, 2000, 3000, 4000], "formation_cost_limit")
+ _bind("UnitCostRow/UnitCost", [0, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1250, 1500, 2000], "unit_cost_limit")
+ _bind("FormationCostRow/FormationCost", [0, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 4000, 5000, 6000], "formation_cost_limit")
  _bind("Submode", ["order", "UC0079"], "submode", ["守序 vs 反抗", "UC0079 联邦 vs 吉翁"])
  _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
- var capacity: OptionButton = settings.get_node("Capacity")
- capacity.disabled = true
- capacity.add_item("地图席位：每队 %d 人" % int(Session.room.capacity))
- settings.get_node("Details").pressed.connect(func(): capacity.visible = not capacity.visible)
+ _bind("AIDifficultyRow/AIDifficulty", ["easy", "normal", "hard"], "ai_difficulty", ["简单", "普通", "困难"])
+ settings.get_node("Details").pressed.connect(func():
+  settings.get_node("AIDifficultyRow").visible = not settings.get_node("AIDifficultyRow").visible)
  for team in range(2):
   var column = team_column(team)
   column.get_node("Head/Join").pressed.connect(func(): join_team(team))
@@ -100,7 +100,6 @@ func join_team(team: int):
  Session.post_room_message(Session.pilot_name + " 加入队伍 " + ("A" if team == 0 else "B"), true)
  pages[team] = 0; refresh()
 func refresh():
- settings.get_node("Capacity").set_item_text(0,"地图席位：每队 %d 人" % int(Session.room.capacity))
  $Actions/Summary.text = "阵营战 / " + str(Session.city.name)
  var capacity := int(Session.room.get("capacity", 50)); var player_team := int(Session.room.get("player_team", 0))
  $Header/Title.text = "离线房间 / " + Session.pilot_name + "的房间"
@@ -144,6 +143,7 @@ func project_online_room():
  var room: Dictionary = LobbyClient.room
  if room.is_empty(): return
  Session.room = room.get("settings", {}).duplicate(true)
+ Session.room.ai_difficulty = Session.room.get("ai_difficulty", "hard")
  Session.room.capacity = int(room.capacity) / 2
  Session.room.is_host = int(room.host) == LobbyClient.peer_id
  Session.room.team_size = 0; Session.room.enemies = 0
@@ -187,8 +187,6 @@ func refresh_online_controls():
  maps.disabled = not host
  for index in range(Session.map_catalog.size()):
   if Session.map_catalog[index].id == Session.room.get("map"): maps.select(index)
- settings.get_node("Capacity").set_item_text(0,"地图席位：每队 %d 人" % int(Session.room.capacity))
- settings.get_node("Capacity").disabled = true
  for team in range(2):
   var members: Array = room.members.filter(func(m):return int(m.team)==team)
   var column = team_column(team)

@@ -13,6 +13,48 @@ var pending: Array = []
 var pending_index := 0
 var loading := false
 var row_scene = preload("res://scenes/main_menu/components/unit_row.tscn")
+var touch_scroll_index := -1
+var touch_scroll_start := Vector2.ZERO
+var touch_scroll_last := Vector2.ZERO
+var touch_scroll_moved := false
+var touch_scroll_button: Button
+
+func _touch_hits(control: Control, viewport_position: Vector2) -> bool:
+	var local_point: Vector2 = control.get_global_transform_with_canvas().affine_inverse() * viewport_position
+	return Rect2(Vector2.ZERO, control.size).has_point(local_point)
+
+func _input(event: InputEvent) -> void:
+	# Godot's desktop touch emulation does not always scroll through nested card controls.
+	# Handle touch only inside this list, leaving portrait gestures for unit dragging.
+	if not is_visible_in_tree(): return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if touch_scroll_index >= 0 or not _touch_hits($Scroll, event.position): return
+			touch_scroll_button = null
+			for row in $Scroll/Rows.get_children():
+				if not row.visible: continue
+				if _touch_hits(row.get_node("Row/Icon"), event.position): return
+				for button in row.get_node("Row/Actions").get_children():
+					if button.visible and not button.disabled and _touch_hits(button, event.position): touch_scroll_button = button
+			touch_scroll_index = event.index
+			touch_scroll_start = event.position
+			touch_scroll_last = event.position
+			touch_scroll_moved = false
+		elif event.index == touch_scroll_index:
+			if touch_scroll_moved: get_viewport().set_input_as_handled()
+			if is_instance_valid(touch_scroll_button): touch_scroll_button.set_deferred("disabled", false)
+			touch_scroll_button = null
+			touch_scroll_index = -1
+	elif event is InputEventScreenDrag and event.index == touch_scroll_index:
+		if not touch_scroll_moved and touch_scroll_start.distance_to(event.position) < 8.0: return
+		touch_scroll_moved = true
+		if is_instance_valid(touch_scroll_button): touch_scroll_button.disabled = true
+		var inverse: Transform2D = $Scroll.get_global_transform_with_canvas().affine_inverse()
+		var delta_y: float = (inverse * event.position).y - (inverse * touch_scroll_last).y
+		$Scroll.scroll_vertical = maxi(0, $Scroll.scroll_vertical - roundi(delta_y))
+		touch_scroll_last = event.position
+		get_viewport().set_input_as_handled()
+
 
 func _ready() -> void:
 	var popup = $Filters/Faction.get_popup()
@@ -89,13 +131,13 @@ func _style_row(row, role:String, terrain:Dictionary) -> void:
 	var style=widgets.style("112b36","456c7b");style.set_content_margin_all(6);row.add_theme_stylebox_override("panel",style)
 	var info=row.get_node("Row/Info");info.add_theme_constant_override("separation",3)
 	var title=info.get_node("Title");var cost=info.get_node("Cost")
-	var heading:=HBoxContainer.new();info.add_child(heading);info.move_child(heading,0)
-	var badge=preload("res://scripts/ui/role_badge.gd").new();badge.role=role;badge.custom_minimum_size=Vector2(19,19);heading.add_child(badge)
+	var heading:=HBoxContainer.new();heading.mouse_filter=Control.MOUSE_FILTER_IGNORE;info.add_child(heading);info.move_child(heading,0)
+	var badge=preload("res://scripts/ui/role_badge.gd").new();badge.role=role;badge.custom_minimum_size=Vector2(19,19);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;heading.add_child(badge)
 	title.reparent(heading);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.font_size=13
 	cost.reparent(heading);cost.add_theme_font_size_override("font_size",10);cost.add_theme_color_override("font_color",Color("ffe09a"));cost.add_theme_stylebox_override("normal",widgets.style("10232c","8ca0a0"))
 	var equipment=info.get_node("Equipment");equipment.font_size=11
-	var footer:=HBoxContainer.new();info.add_child(footer)
-	var badges=preload("res://scripts/ui/tag_strip.gd").new();badges.terrain=true;badges.custom_minimum_size=Vector2(78,18)
+	var footer:=HBoxContainer.new();footer.mouse_filter=Control.MOUSE_FILTER_IGNORE;info.add_child(footer)
+	var badges=preload("res://scripts/ui/tag_strip.gd").new();badges.terrain=true;badges.custom_minimum_size=Vector2(78,18);badges.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	badges.labels=["\u5730\u9762", "\u5b87\u5b99"]
 	badges.terrain_values=[float(terrain.get("ground",terrain.get("air",0))),float(terrain.get("space",0))]
 	footer.add_child(badges);equipment.reparent(footer);equipment.size_flags_horizontal=Control.SIZE_EXPAND_FILL

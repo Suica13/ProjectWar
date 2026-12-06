@@ -1,6 +1,7 @@
 @tool
 extends Control
 @export var briefing := false
+@export var selection_only := false
 @export var radar := false
 @export var thumbnail := false
 signal base_selected(index)
@@ -9,6 +10,7 @@ signal target_cancelled
 var artillery_spec: Dictionary = {}
 var target_cursor := Vector2.ZERO
 var selected_base := 0
+var radar_world_span := 2400.0
 var planned_counts: Dictionary = {}
 var map: Dictionary = {}
 var world
@@ -32,7 +34,7 @@ func _ready() -> void:
 		var scan := ShaderMaterial.new(); scan.shader = load("res://scripts/ui/radar_scan.gdshader"); backdrop.material = scan
 		add_child(backdrop)
 	if spawn_choices.is_empty(): spawn_choices = map.bases.filter(func(base): return int(base.owner) == 0)
-	if radar and not Engine.is_editor_hint():
+	if not Engine.is_editor_hint() and not thumbnail:
 		markers = Node2D.new(); add_child(markers); markers.draw.connect(func(): _paint_markers(markers))
 	if not Engine.is_editor_hint() and not thumbnail:
 		player_marker=Node2D.new();add_child(player_marker)
@@ -49,7 +51,7 @@ func map_rect() -> Rect2:
 			if actor.player: center = actor.position; break
 		var live_world = get_node("/root/MapCache").world
 		if is_instance_valid(live_world): center = live_world.player.position
-		var factor := size.x/2400.0
+		var factor := size.x/maxf(1.0, radar_world_span)
 		return Rect2(size/2-center*factor,Vector2(map.width,map.height)*factor)
 	var scale_factor := minf(size.x / float(map.width), size.y / float(map.height)) * zoom
 	var dimensions := Vector2(map.width, map.height) * scale_factor
@@ -117,6 +119,12 @@ func _paint_markers(canvas: CanvasItem) -> void:
 						var corner := center + Vector2(x, y) * 19
 						canvas.draw_line(corner, corner - Vector2(x * 8, 0), Color("67e5ae"), 2); canvas.draw_line(corner, corner - Vector2(0, y * 8), Color("67e5ae"), 2)
 			else: canvas.draw_arc(center, 16, 0, TAU, 32, Color.WHITE, 2)
+			if selection_only:
+				canvas.draw_arc(center, 25, 0, TAU, 48, Color("80f6d1"), 2)
+				canvas.draw_line(center + Vector2(-39, 0), center + Vector2(-17, 0), Color("80f6d1"), 2)
+				canvas.draw_line(center + Vector2(17, 0), center + Vector2(39, 0), Color("80f6d1"), 2)
+				canvas.draw_line(center + Vector2(0, -39), center + Vector2(0, -17), Color("80f6d1"), 2)
+				canvas.draw_line(center + Vector2(0, 17), center + Vector2(0, 39), Color("80f6d1"), 2)
 	if not Engine.is_editor_hint():
 		for actor in get_node("/root/MapCache").snapshot:
 			if actor.player: continue
@@ -134,7 +142,26 @@ func _process(_delta):
 			player_marker.position=rect.position+live.player.position*rect.size/Vector2(map.width,map.height)
 	if cached_revision != cache.revision:
 		cached_revision = cache.revision; map = cache.map; queue_redraw(); if_markers_redraw()
+func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:
+	if map.is_empty() or spawn_choices.is_empty(): return -1
+	var rect := map_rect()
+	var nearest := -1
+	var distance := radius * radius
+	for index in range(spawn_choices.size()):
+		var base: Dictionary = spawn_choices[index]
+		if is_instance_valid(world) and base in map.bases and not world.city.base_alive(base): continue
+		var marker := rect.position + Vector2(base.x, base.y) * rect.size / Vector2(map.width, map.height)
+		var squared := marker.distance_squared_to(local_position)
+		if squared < distance: nearest = index; distance = squared
+	if nearest >= 0:
+		selected_base = nearest; base_selected.emit(nearest); queue_redraw(); if_markers_redraw()
+	return nearest
+
 func _gui_input(event: InputEvent) -> void:
+	if selection_only and event is InputEventScreenTouch and event.pressed:
+		select_spawn_at(event.position); accept_event(); return
+	if selection_only and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		select_spawn_at(event.position); accept_event(); return
 	if event is InputEventMouseMotion and not artillery_spec.is_empty():
 		var rect := map_rect(); target_cursor = (event.position - rect.position) / rect.size * Vector2(map.width, map.height); queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
@@ -153,7 +180,7 @@ func _gui_input(event: InputEvent) -> void:
 				if is_instance_valid(world) and base in map.bases and not world.city.base_alive(base): continue
 				var point := rect.position + Vector2(base.x, base.y) * rect.size / Vector2(map.width, map.height)
 				if point.distance_to(event.position) < 28:
-					selected_base = index; base_selected.emit(index); queue_redraw(); accept_event(); return
+					selected_base = index; base_selected.emit(index); queue_redraw(); if_markers_redraw(); accept_event(); return
 			target_selected.emit((event.position - rect.position) / rect.size * Vector2(map.width, map.height))
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		pan += event.relative; queue_redraw(); accept_event()

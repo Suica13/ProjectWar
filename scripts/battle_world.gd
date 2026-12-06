@@ -236,11 +236,43 @@ func _accept_command(actor_id: int, _sequence: int, command: Dictionary) -> void
 	# All human/AI controllers submit intentions. Only this world changes combat state.
 	commands[actor_id] = command.duplicate()
 
+func _finish_emergency_return(actor: WarCombatActor, destination_id: String) -> bool:
+	if not actor.emergency_return_ready or not actor.awaiting_deployment: return false
+	var choice: Dictionary = {}
+	for point in deployment_choices(actor.team):
+		if str(point.id) == destination_id: choice = point; break
+	if choice.is_empty(): return false
+	actor.position = deployment_position(actor.team, actor.spawn_index, choice)
+	actor.set_deployment_pending(false)
+	actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
+	actor.invulnerable = maxf(actor.invulnerable, actor.entry_remaining + 3.0)
+	actor.emergency_return_remaining = -1.0; actor.emergency_return_ready = false
+	actor.emergency_return_finished_msec = Time.get_ticks_msec()
+	actor.velocity = Vector2.ZERO; actor.knockback = Vector2.ZERO
+	actor.order_move = Vector2.ZERO; actor.order_fire = false; actor.order_secondary = false; actor.order_boost = false
+	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
+	city.allow_roof_exit(actor)
+	actor.reset_physics_interpolation()
+	return true
+
 func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
-	if actor.arsenal.action_locked():
+	if command.get("emergency_return", false): actor.begin_emergency_return()
+	if command.has("return_destination"):
+		_finish_emergency_return(actor, str(command.return_destination))
+		return
+	if actor.awaiting_deployment: return
+	if actor.emergency_return_remaining >= 0 and (Vector2(command.get("move", Vector2.ZERO)).length_squared() > 0.0001 or command.get("fire", false) or command.get("secondary", false) or command.get("boost", false) or command.get("tackle", false)):
+		actor.cancel_emergency_return()
+	if actor.emergency_return_remaining >= 0:
+		actor.order_move = Vector2.ZERO; actor.order_aim = Vector2.from_angle(actor.emergency_return_facing)
+		actor.order_target = actor.position + actor.order_aim * 1000.0
+		actor.order_fire = false; actor.order_secondary = false; actor.order_boost = false
+		actor.order_guard = false; actor.order_tackle = false
+		return
+	if actor.arsenal.action_locked() or actor.tackle_remaining > 0:
 		actor.order_move = Vector2.ZERO; actor.order_boost = false; actor.order_guard = false
 		actor.order_secondary = false; actor.order_system = false; actor.order_boost_system = false; actor.order_flight = false; actor.order_transform = false
-		actor.order_fire = command.get("fire", false) if not actor.clash.is_empty() else false
+		actor.order_fire = command.get("fire", false) if not actor.clash.is_empty() and actor.tackle_remaining <= 0 else false
 		return
 	var movement: Vector2 = command.get("move", Vector2.ZERO)
 	var aim: Vector2 = command.get("aim", Vector2.from_angle(actor.facing))
@@ -254,10 +286,12 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_system = command.get("system", false) == true
 	actor.order_boost_system = command.get("boost_system",false) == true
 	actor.order_flight = command.get("flight", false) == true
+	actor.order_tackle = command.get("tackle", false) == true
 	actor.order_transform = command.get("transform", false) == true
 	actor.order_guard = command.get("guard", false) == true
 	actor.order_boost = command.get("boost", false) == true
 	if command.get("evade",false) == true: actor.abilities.try_evade()
+	if actor.order_tackle and melee_system.try_tackle(actor): return
 	if actor.order_move.length_squared() > 0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost:
 		supply_idle[actor.actor_id] = 0.0; actor.supplying = false; actor.arsenal.supply_elapsed = 0.0
 	if command.has("slot"):
@@ -290,7 +324,7 @@ func _physics_process(delta: float) -> void:
 	path_budget = PATHS_PER_TICK
 	if ai_enabled: ai.prepare()
 	# Reduce decision frequency by 10%; preserve simulation and weapon ticks.
-	ai_decision_budget += float(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 3.0)))) * 0.9
+	ai_decision_budget += float(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 4.0)))) * 0.8
 	var decisions := floori(ai_decision_budget)
 	ai_decision_budget -= decisions
 	for unused in range(decisions):
@@ -304,7 +338,7 @@ func _physics_process(delta: float) -> void:
 	var visible_rect := render_rect.grow(150)
 	for actor in actors:
 		actor.path_refresh = maxf(0, actor.path_refresh - delta)
-		actor.presentation_active = not headless_worker and visible_rect.has_point(actor.position)
+		actor.presentation_active = not headless_worker and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
 		actor.visible = actor.presentation_active
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
@@ -387,15 +421,17 @@ func _destroyed(actor, _attacker) -> void:
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
 		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += Session.loadout_cost(actor.config)
 	for id in damage_contributors.get(actor.actor_id, {}):
-		if id < 0 or id >= actors.size() or actors[id] == _attacker or elapsed - float(damage_contributors[actor.actor_id][id]) > 10: continue
-		var assist_stats := stats_for(actors[id]); assist_stats.assists += 1; assist_stats.points += roundi(Session.loadout_cost(actor.config) * 0.25)
+		if id < 0 or id >= actors.size() or actors[id] == _attacker or actors[id].team == actor.team: continue
+		var assist_points := roundi(Session.loadout_cost(actor.config) * 0.5)
+		var assist_stats := stats_for(actors[id]); assist_stats.assists += 1; assist_stats.points += assist_points
+		combat_event.emit(actors[id], "assistScore", {"score": assist_points, "victim": actor.actor_id})
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
 	gauge[actor.team] = maxi(0, gauge[actor.team] - Session.loadout_cost(actor.config))
 	kills += 1
 	combat_event.emit(_attacker, "killScore", {"score": Session.loadout_cost(actor.config), "name": actor.model.unit.name})
-	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position)
-	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position)
+	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
+	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 	score_changed.emit()
 	if gauge[actor.team] <= 0:
 		finish_match()
@@ -416,12 +452,12 @@ func texture(path: String) -> Texture2D:
 		textures[path] = load(path)
 	return textures[path]
 
-func asset_effect(id: String, point: Vector2, angle: float = 0.0) -> void:
+func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false) -> void:
 	if is_authority:visual_effect.emit(id,point,angle)
 	if headless_worker:return
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
-	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position)
+	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
@@ -432,19 +468,19 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event in ["stagger", "daze", "stun"]: actor.arsenal.interrupt_artillery()
 	combat_event.emit(actor, event, details)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
-	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position)
+	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:
 		environment_fx.splash(actor.position)
-		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position)
+		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "evasion":
 		if propulsion_fx != null: propulsion_fx.burst(actor,"boostStart",4.0)
-		GameAudio.play_at({"file":"res://assets/sounds/duel-BoostStart_1.ogg","volume":0.5},actor.position,player.position,"Propulsion")
+		GameAudio.play_at({"file":"res://assets/sounds/duel-BoostStart_1.ogg","volume":0.5},actor.position,player.position,"Propulsion",1.0,actor == player)
 	if event == "landing" and (actor.over_water or actor.in_space): return
 	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event,float(details.get("height",4.0)))
 	if event == "explode" and is_authority: asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
 	if event in ["ability", "systemStart"]:
-		GameAudio.play_at(details.get("sound"), actor.position, player.position)
-		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position)
+		GameAudio.play_at(details.get("sound"), actor.position, player.position, "Sfx", 1.0, actor == player)
+		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position, 0.0, actor == player)
 	elif event == "selfDestruct" and is_authority:
 		asset_effect("Explosion_Hit_1",actor.position)
 		for target in spatial.nearby_damage(actor.position, float(details.get("radius", 150))):
@@ -457,14 +493,14 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		bus = "Footsteps"
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"
 	var sound = actor.model.audio.get(key, Catalog.audio.get(key))
-	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus)
+	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus, 1.0, actor == player)
 	var effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
-	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing)
+	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing, actor == player)
 	if event == "meleeSwing":
 		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})
 		if float(components.get("meleeBeam",0)) <= 0 and float(components.get("beam",0)) <= 0:
-			for effect in details.get("effects", []): asset_effect(effect, actor.position + Vector2.from_angle(actor.facing) * 80, actor.facing)
-		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position)
+			for effect in details.get("effects", []): asset_effect(effect, actor.position + Vector2.from_angle(actor.facing) * 80, actor.facing, actor == player)
+		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position, "Sfx", 1.0, actor == player)
 
 func _step_objectives(delta: float) -> void:
 	for point in control_points:
@@ -486,7 +522,12 @@ func _step_objectives(delta: float) -> void:
 			if point.progress == 0: point.capturing = owner
 		else:
 			point.progress = minf(1, point.progress + delta / 8)
-			if point.progress == 1: point.owner = owner
+			if point.progress == 1:
+				point.owner = owner
+				for participant in spatial.nearby(Vector2(point.x, point.y), float(point.radius)):
+					if participant.hp <= 0 or participant.team != owner or participant.awaiting_deployment: continue
+					stats_for(participant).points += 200
+					combat_event.emit(participant, "captureScore", {"score": 200, "point": str(point.id)})
 	for actor in actors:
 		var in_base := false
 		for base in Session.city.bases:

@@ -7,6 +7,7 @@ var listener_node: AudioListener2D
 var music_player: AudioStreamPlayer
 var pool: Array[AudioStreamPlayer2D] = []
 var cursor := 0
+var local_cursor := 0
 var category := ""
 var enabled := DisplayServer.get_name() != "headless"
 var sound_cache: Dictionary = {}
@@ -74,20 +75,29 @@ func play_music(next: String, force: bool = false) -> void:
 	music_player.stream = load(tracks.pick_random())
 	music_player.play()
 
-func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volume: float = 1.0) -> void:
+func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volume: float = 1.0, local_priority: bool = false) -> void:
 	if not enabled or sound == null: return
 	if point.distance_squared_to(listener) > 2250000: return
 	listener_node.position = listener
 	var file: String = sound.get("file", "") if sound is Dictionary else str(sound)
 	if file.is_empty() or point.distance_squared_to(listener) > 2250000: return
 	var now := Time.get_ticks_msec()
-	var key := file + str(Vector2i(point / 300))
+	var key := file + str(Vector2i(point / 300)) + (":local" if local_priority else ":world")
 	if now - int(recent.get(key, -1000)) < 40: return
 	recent[key] = now
 	if recent.size() > 512: recent.clear()
 	if not sound_cache.has(file): sound_cache[file] = load(file); sound_loads += 1
-	var voice := pool[cursor % pool.size()]
-	cursor += 1
+	var start := 0 if local_priority else 12
+	var count := 12 if local_priority else pool.size() - 12
+	var next := local_cursor if local_priority else cursor
+	var voice := pool[start + next % count]
+	for offset in range(count):
+		var candidate := pool[start + (next + offset) % count]
+		if not candidate.playing:
+			voice = candidate
+			break
+	if local_priority: local_cursor += 1
+	else: cursor += 1
 	voice.bus = bus
 	voice.stream = sound_cache[file]
 	voice.position = point

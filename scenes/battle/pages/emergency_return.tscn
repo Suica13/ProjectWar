@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/deployment_map.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="2"]
+
+[node name="EmergencyReturn" type="PanelContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme = ExtResource("2")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+text = "紧急归投 / 点击地图选择出击地点"
+theme_override_font_sizes/font_size = 24
+
+[node name="Map" type="Control" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(300, 240)
+script = ExtResource("1")
+briefing = true
+selection_only = true
+
+[node name="Confirm" type="Button" parent="Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+disabled = true
+text = "从选定地点出击"

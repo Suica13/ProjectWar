@@ -30,6 +30,7 @@ func step(delta: float) -> void:
 			if actor.hp == 0: actor.defeat_weapon = burn_weapon.duplicate(); actor.die(burn_owner)
 
 func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = false) -> void:
+	if attacker != null: actor.cancel_emergency_return()
 	if actor.exploded or (actor.hp > 0 and actor.invulnerable > 0): return
 	var wreck: bool = actor.hp <= 0
 	var unit: Dictionary = actor.model.unit
@@ -68,11 +69,12 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var dp_defense: Dictionary = unit.get("defenses", {}).get("dp", {})
 		if actor.boosting and actor.abilities.has_passive("assault_armor"): dp_damage *= 0.75
 		if actor.arsenal.melee_active() and actor.abilities.has_passive("melee_combo_control"): dp_damage *= 0.75
-		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) / 100) - float(dp_defense.get("flat", 0)))
+		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) / 100) - float(dp_defense.get("flat", 0))) * (0.5 if actor.tackle_remaining > 0 else 1.0)
 		dp_delay = float(unit.get("duel", {}).get("dpRecoveryDelay", 3))
 		var duel: Dictionary = unit.get("duel", {})
 		var maximum := float(duel.get("dpMax", 1000))
 		if actor.dp >= maximum and not knocked_down and protection <= 0:
+			actor.tackle_remaining = 0
 			actor.stun_remaining = float(duel.get("staggerDuration", 2))
 			knocked_down = true
 			actor.dp = maximum
@@ -80,6 +82,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "stagger", {})
 		elif actor.dp >= maximum * float(duel.get("dazeThresholdRate", 0.75)) and actor.stun_remaining <= 0:
+			actor.tackle_remaining = 0
 			actor.stun_remaining = float(duel.get("dazeDuration", 1))
 			actor.visual.state_clip = "Common_Daze"
 			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false

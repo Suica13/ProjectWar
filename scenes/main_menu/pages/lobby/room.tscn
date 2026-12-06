@@ -1072,15 +1072,20 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "⚙  详细设置"
 
-[node name="Capacity" type="OptionButton" parent="Body/SettingsPanel/SettingsScroll/Settings" unique_id=736206798]
+[node name="AIDifficultyRow" type="HBoxContainer" parent="Body/SettingsPanel/SettingsScroll/Settings"]
 visible = false
-custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 
-[node name="Note" type="Label" parent="Body/SettingsPanel/SettingsScroll/Settings" unique_id=162685583]
+[node name="Caption" type="Label" parent="Body/SettingsPanel/SettingsScroll/Settings/AIDifficultyRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
-text = "AI 普通 · 友军伤害关闭"
+text = "AI 难度"
+
+[node name="AIDifficulty" type="OptionButton" parent="Body/SettingsPanel/SettingsScroll/Settings/AIDifficultyRow"]
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+fit_to_longest_item = false
 
 [node name="Actions" type="HBoxContainer" parent="." unique_id=713949756]
 layout_mode = 2

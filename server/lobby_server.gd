@@ -108,7 +108,7 @@ func handle(id:int,p:Dictionary) -> void:
    if not mode in ["host","server"]:fail(id,"无效权威模式");return
    var loadout=battles.formation(p.get("formation",[]))
    var rid:=next_room;next_room+=1
-   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true}}
+   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
    rooms[rid].members[0]["formation"]=loadout
    c.room=rid;room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
   "join":
@@ -159,7 +159,7 @@ func handle(id:int,p:Dictionary) -> void:
    var r:Dictionary=rooms[int(c.room)]
    if int(r.host)!=id:fail(id,"只有房主可以修改设置");return
    if not p.get("settings") is Dictionary:fail(id,"无效房间设置");return
-   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,300,400,500,600,800,1000,1500,2000],"formation_cost_limit":[0,1000,1500,2000,3000,4000],"submode":["order","UC0079"],"faction":[true,false]}
+   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,200,250,300,350,400,450,500,550,600,650,700,750,800,900,1000,1250,1500,2000],"formation_cost_limit":[0,500,750,1000,1250,1500,1750,2000,2500,3000,4000,5000,6000],"submode":["order","UC0079"],"faction":[true,false],"ai_difficulty":["easy","normal","hard"]}
    var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
    var map_ids:Array=[]
    for item in catalog:map_ids.append(item.id)

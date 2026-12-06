@@ -52,6 +52,7 @@ custom_minimum_size = Vector2(0, 34)
 fit_to_longest_item = false
 
 [node name="Scroll" type="ScrollContainer" parent="."]
+scroll_deadzone = 8
 layout_mode = 2
 horizontal_scroll_mode = 0
 size_flags_vertical = 3

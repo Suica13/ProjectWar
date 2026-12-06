@@ -195,11 +195,11 @@ public:
   if(stun>0){target_velocity=Vector2();direction=Vector2();}
   const bool driving=direction.length_squared()>.001||boosting;
   double tau=cached_inertia;
-  if(tau<0)tau=hover?(driving?.38:.65):(driving?.24:.32);
+  if(tau<0)tau=(hover&&!space)?(driving?.48:.64):(driving?.24:.32);
   if(vehicle_type=="aircraft")tau*=1.5;
   else if(flying&&vehicle_type!="ship")tau*=1.25;
   if(space)tau*=2*(vehicle_type=="aircraft"?1.25:(vehicle_type=="ship"?1.1:1.));
-  const bool forced_acceleration=stun<=0&&((boosting&&startup_active)||lunge_multiplier>1.);
+  const bool forced_acceleration=stun<=0&&((boosting&&!hover&&startup_active)||lunge_multiplier>1.);
   Vector2 velocity=forced_acceleration?target_velocity:a->get_velocity().lerp(target_velocity,1-std::exp(-delta/std::max(.025,tau)));
   if(channeling)velocity=velocity.move_toward(Vector2(),525*delta);
   if(!driving&&velocity.length()<.5)velocity=Vector2();

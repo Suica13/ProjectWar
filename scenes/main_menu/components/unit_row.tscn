@@ -5,6 +5,7 @@
 
 
 [node name="UnitRow" type="PanelContainer"]
+mouse_filter = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 94)
 theme = ExtResource("editor_theme")
@@ -12,6 +13,7 @@ offset_right = 550.0
 offset_bottom = 100.0
 
 [node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="Icon" type="TextureRect" parent="Row"]
@@ -23,39 +25,47 @@ stretch_mode = 5
 texture_filter = 1
 
 [node name="Info" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Title" type="Control" parent="Row/Info"]
+mouse_filter = 2
 layout_mode = 2
 script = ExtResource("1")
 font_size = 15
 text = "单位名称"
 
 [node name="Tags" type="Control" parent="Row/Info"]
+mouse_filter = 2
 layout_mode = 2
 custom_minimum_size = Vector2(0, 18)
 
 [node name="Cost" type="Label" parent="Row/Info"]
+mouse_filter = 2
 layout_mode = 2
 text = "COST / 再出击"
 theme_override_font_sizes/font_size = 11
 
 [node name="Equipment" type="Control" parent="Row/Info"]
+mouse_filter = 2
 layout_mode = 2
 script = ExtResource("1")
 font_size = 11
 text = "装备"
 
 [node name="Actions" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="Assign" type="Button" parent="Row/Actions"]
+mouse_filter = 1
 layout_mode = 2
 text = "配属"
 custom_minimum_size = Vector2(65, 32)
 
 [node name="Customize" type="Button" parent="Row/Actions"]
+mouse_filter = 1
 layout_mode = 2
 text = "整备"
 custom_minimum_size = Vector2(65, 32)

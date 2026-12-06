@@ -10,8 +10,11 @@ var target_pressure: Dictionary = {}
 
 func think(actor: WarCombatActor) -> void:
 	world.ai_updates += 1
-	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0}
+	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0, "personality": actor.actor_id % 3, "next_tackle": world.elapsed + 20.0 + float(actor.actor_id % 13)}
 	var state: Dictionary = memory[actor.actor_id]
+	var personality: int = int(state.get("personality", actor.actor_id % 3)) # 0 melee, 1 ranged, 2 survival
+	if world.elapsed < float(state.get("next_decision", 0)): return
+	state.next_decision = world.elapsed + (0.18 if personality == 0 else 0.22 if personality == 1 else 0.32)
 	var target = state.target
 	if (target != null and (not is_instance_valid(target) or target.hp <= 0)) or world.elapsed >= state.rethink:
 		var best := INF
@@ -21,9 +24,9 @@ func think(actor: WarCombatActor) -> void:
 			if enemy.team == actor.team or enemy.hp <= 0 or not in_sight(actor, enemy): continue
 			var score: float = actor.position.distance_squared_to(enemy.position) * (0.7 + enemy.hp / maxf(1, enemy.attributes.hp)) * (1 + 0.12 * int(target_pressure.get(enemy.actor_id, 0)))
 			if score < best: best = score; target = enemy
-		if target != state.target: state.fire_after = world.elapsed + 0.35 + float(actor.actor_id % 5)*0.05
+		if target != state.target: state.fire_after = world.elapsed + (0.48 if personality == 0 else 0.65 if personality == 1 else 0.85) + float(actor.actor_id % 5)*0.07
 		state.target = target
-		state.rethink = world.elapsed + 0.5 + float(actor.actor_id % 7) * 0.05
+		state.rethink = world.elapsed + (0.7 if personality == 0 else 0.9 if personality == 1 else 1.2) + float(actor.actor_id % 7) * 0.07
 	var destination := Vector2(Session.city.width, Session.city.height)/2
 	if not world.control_points.is_empty():
 		var choices: Array = world.control_points.filter(func(point): return int(point.owner) != actor.team)
@@ -38,8 +41,8 @@ func think(actor: WarCombatActor) -> void:
 		has_ranged = true
 		if actor.ammo[index] > 0 or actor.arsenal.reserves[index] > 0: ranged_empty = false
 		if actor.ammo[index] == 0 and actor.arsenal.reserves[index] > 0: actor.arsenal.reload_weapon(index)
-	if actor.hp < actor.attributes.hp * 0.25 or has_ranged and ranged_empty: retreat = true
-	if actor.hp >= actor.attributes.hp * 0.95 and not (has_ranged and ranged_empty): retreat = false
+	if actor.hp < actor.attributes.hp * (0.18 if personality == 0 else 0.3 if personality == 1 else 0.42) or has_ranged and ranged_empty: retreat = true
+	if actor.hp >= actor.attributes.hp * (0.85 if personality == 2 else 0.95) and not (has_ranged and ranged_empty): retreat = false
 	state.retreat = retreat
 	if retreat:
 		destination = world.repair_destination(actor)
@@ -70,8 +73,9 @@ func think(actor: WarCombatActor) -> void:
 			if not available and (melee or actor.ammo[index] + actor.arsenal.reserves[index] <= 0): continue
 			var value := float(w.get("damage", 0)) / maxf(0.2, float(w.get("tuning", {}).get("interval", 1)))
 			if not available: value *= 0.001
-			if melee: value *= 3.3 if distance <= melee_engage_range(w) else 0.01
+			if melee: value *= (5.0 if personality == 0 else 1.6 if personality == 1 else 2.6) if distance <= melee_engage_range(w) else 0.01
 			elif distance > reach: value *= 0.1
+			elif personality == 1: value *= 1.35
 			if index == actor.slot: value *= 1.2
 			if value > best: best = value; selected = index
 		var usable: bool = not actor.arsenal.locked[actor.slot] and actor.arsenal.reloads[actor.slot] <= 0 and (actor.capacity(actor.slot) == 0 or actor.ammo[actor.slot] > 0 or actor.weapon_data().get("heat") is Dictionary and actor.arsenal.reserves[actor.slot] > 0)
@@ -86,8 +90,8 @@ func think(actor: WarCombatActor) -> void:
 		aim = aim.rotated(deg_to_rad(3.5) * sin(world.elapsed*1.7 + actor.actor_id*2.39))
 		var reach := float(weapon.get("tuning", {}).get("range", 150))
 		var melee: bool = not weapon.get("combos", []).is_empty()
-		var desired := minf(900, reach * 0.65) if not melee else reach * 0.65
-		if armed_ranged and approach_reach > 0 and distance > approach_reach: desired = approach_reach * 0.65
+		var desired := minf(950, reach * (0.52 if personality == 0 else 0.78 if personality == 1 else 0.72)) if not melee else reach * 0.65
+		if armed_ranged and approach_reach > 0 and distance > approach_reach and personality == 0: desired = approach_reach * 0.65
 		fire = (not melee or not actor.order_fire) and clear and distance < (melee_engage_range(weapon) if melee else reach + 20) and Vector2.from_angle(actor.facing).dot(offset.normalized()) > (0.5 if melee else 0.92)
 		if weapon.get("fireMode", "auto") != "auto" and float(weapon.get("chargeSeconds", 0)) == 0:
 			fire = fire and not actor.fire_held
@@ -96,11 +100,15 @@ func think(actor: WarCombatActor) -> void:
 		if actor.secondary_slot >= 0:
 			var secondary_weapon: Dictionary = actor.weapon_data(actor.secondary_slot)
 			secondary = clear and distance < float(secondary_weapon.get("tuning", {}).get("range", 800)) and not actor.arsenal.secondary_held
-		guard = distance < 250 and target.arsenal.melee_active() and not actor.arsenal.melee_active()
+		guard = distance < (340 if personality == 1 else 290) and target.arsenal.melee_active() and not actor.arsenal.melee_active()
 		if not retreat:
 			destination = target.position
 			if clear:
-				if distance > desired + 100: move = offset.normalized()
+				if distance > desired + 100:
+					move = offset.normalized()
+					if personality == 2 and distance < 1200:
+						var flank_side := 1.0 if actor.actor_id % 2 else -1.0
+						move = (move * 0.6 + move.orthogonal() * flank_side * 0.8).normalized()
 				elif distance < desired - 140 and not melee: move = -offset.normalized()
 				else: move = offset.normalized().orthogonal() * (1 if actor.actor_id % 2 else -1) * 0.65
 	if not clear or retreat or target == null:
@@ -132,7 +140,7 @@ func think(actor: WarCombatActor) -> void:
 			state.avoid_direction = danger.normalized(); state.avoid_until = world.elapsed + 0.7
 		danger = Vector2(state.get("avoid_direction", danger)) * danger.length()
 	if danger.length_squared() > 0.01 and not retreat:
-		move = (move + danger * 1.5).limit_length()
+		move = (move + danger * (1.2 if personality == 0 else 2.0 if personality == 1 else 1.7)).limit_length()
 		if actor.shield_hp > 0 and move.length_squared() < 0.1: guard = true
 	var separation := Vector2.ZERO
 	world.spatial.query_into(nearby_actors, actor.position, 110)
@@ -160,7 +168,9 @@ func think(actor: WarCombatActor) -> void:
 	else:
 		state.erase("boost_direction")
 	state.steer_time = world.elapsed
-	world.submit_ai_command(actor.actor_id, {"move": move, "aim": aim, "target": actor.position + aim if target != null else destination, "fire": fire and not guard,
+	var tackle: bool = world.elapsed >= float(state.get("next_tackle", 0)) and target != null and clear and not retreat and distance <= WarCombatActor.RADIUS * 3.0 and target.arsenal.melee_active() and actor.tackle_cooldown <= 0 and not actor.boost_exhausted and world.melee_system.tackle_grade(actor) > 0 and Vector2.from_angle(actor.facing).dot(actor.position.direction_to(target.position)) > 0.7 and randf() < 0.002
+	if tackle: state.next_tackle = world.elapsed + 45.0 + float(actor.actor_id % 16)
+	world.submit_ai_command(actor.actor_id, {"tackle": tackle,"move": move, "aim": aim, "target": actor.position + aim if target != null else destination, "fire": fire and not guard,
 		"secondary": secondary and not guard, "slot": selected, "guard": guard,
 		"boost": boosting,
 		"system": wants_system,

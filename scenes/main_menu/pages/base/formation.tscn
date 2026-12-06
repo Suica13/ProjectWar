@@ -131,6 +131,29 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "整备"
 
+[node name="InvalidOverlay" type="ColorRect" parent="Body/Cards/Slot0"]
+visible = false
+layout_mode = 2
+z_index = 1
+mouse_filter = 2
+color = Color(0.21, 0.025, 0.055, 0.83)
+
+[node name="Reasons" type="Label" parent="Body/Cards/Slot0/InvalidOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Slot1" type="PanelContainer" parent="Body/Cards" unique_id=692276492]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -219,6 +242,29 @@ custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "整备"
+
+[node name="InvalidOverlay" type="ColorRect" parent="Body/Cards/Slot1"]
+visible = false
+layout_mode = 2
+z_index = 1
+mouse_filter = 2
+color = Color(0.21, 0.025, 0.055, 0.83)
+
+[node name="Reasons" type="Label" parent="Body/Cards/Slot1/InvalidOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Slot2" type="PanelContainer" parent="Body/Cards" unique_id=1138649530]
 layout_mode = 2
@@ -309,6 +355,29 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "整备"
 
+[node name="InvalidOverlay" type="ColorRect" parent="Body/Cards/Slot2"]
+visible = false
+layout_mode = 2
+z_index = 1
+mouse_filter = 2
+color = Color(0.21, 0.025, 0.055, 0.83)
+
+[node name="Reasons" type="Label" parent="Body/Cards/Slot2/InvalidOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Slot3" type="PanelContainer" parent="Body/Cards" unique_id=1727781677]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -397,6 +466,29 @@ custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "整备"
+
+[node name="InvalidOverlay" type="ColorRect" parent="Body/Cards/Slot3"]
+visible = false
+layout_mode = 2
+z_index = 1
+mouse_filter = 2
+color = Color(0.21, 0.025, 0.055, 0.83)
+
+[node name="Reasons" type="Label" parent="Body/Cards/Slot3/InvalidOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="UnitBrowser" type="VBoxContainer" parent="Body" unique_id=1319024437 instance=ExtResource("1")]
 layout_mode = 2

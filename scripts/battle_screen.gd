@@ -27,6 +27,7 @@ var touch_zones: Dictionary = {}
 var mobile_controls: Control
 var mobile_home: Dictionary = {}
 var requested_evade := false
+var requested_tackle := false
 const STICK_OUTER_ENTER := 0.72
 const STICK_OUTER_EXIT := 0.64
 var move_input := Vector2.ZERO
@@ -61,6 +62,14 @@ var transform_input := false
 var artillery_slot := -1
 var pending_artillery: Dictionary = {}
 var tactical: Control
+var emergency_page: Control
+var emergency_choices: Array = []
+var emergency_selected := 0
+var requested_emergency_return := false
+var requested_return_destination := ""
+var return_cutin_active := false
+var mobile_zoom_touch := -1
+var return_destination_sent_msec := 0
 var spawn_choices: Array = []
 var feed: Array = []
 var impact := 0.0
@@ -71,6 +80,8 @@ var first_deployment := true
 var entry_landed := false
 var deployed_slot := 0
 var deployment_models: Dictionary = {}
+var deployment_eligibility: Dictionary = {}
+var deployment_rules_key := ""
 var death_elapsed := 0.0
 var spectating := false
 var ready_at := [0.0, 0.0, 0.0, 0.0]
@@ -110,6 +121,8 @@ func _ready() -> void:
 	hud.get_node("WeaponBar/Secondary").button_up.connect(func(): if not touch_mode: secondary_input = false)
 	hud.get_node("WeaponBar/Secondary").pressed.connect(func(): if touch_mode: requested_cycle_secondary = true)
 	hud.get_node("MapButton").pressed.connect(_toggle_map)
+	hud.get_node("MobileMapTools/Column/Zoom").value_changed.connect(func(value): zoom_level = clampf(value, 0.4, 1.5))
+	hud.get_node("MobileMapTools/Column/Return").pressed.connect(func(): if not deploying and not tactical.visible and not emergency_page.visible: requested_emergency_return = true)
 	for pair in [["System", "system"], ["BoostSystem", "boost_system"], ["Flight", "flight"], ["Transform", "transform"]]:
 		var button: Button = hud.get_node("Abilities/" + str(pair[0]))
 		button.button_down.connect(func(): set(str(pair[1]) + "_input", true))
@@ -127,6 +140,13 @@ func _ready() -> void:
 	tactical.find_child("Map", true, false).target_cancelled.connect(_close_tactical)
 	tactical.find_child("Close", true, false).pressed.connect(_toggle_map)
 	tactical.hide()
+	emergency_page = $Layer/HUD/EmergencyReturn
+	emergency_page.find_child("Map", true, false).world = world
+	emergency_page.find_child("Map", true, false).base_selected.connect(func(index):
+		emergency_selected = index
+		emergency_page.find_child("Confirm", true, false).disabled = false)
+	emergency_page.find_child("Confirm", true, false).pressed.connect(_confirm_emergency_return)
+	emergency_page.hide()
 	message_panel.hide()
 	deployment = $Layer/HUD/Deployment
 	var widgets = preload("res://scripts/ui/menu_widgets.gd")
@@ -178,7 +198,7 @@ func _layout() -> void:
 	hud.offset_right = -right; hud.offset_bottom = -bottom
 	hud.position = Vector2(left, top)
 	hud.size = get_viewport_rect().size - Vector2(left + right, top + bottom)
-	for page in [deployment, tactical]:
+	for page in [deployment, tactical, emergency_page]:
 		if not is_instance_valid(page): continue
 		var margin := 16.0
 		var available := hud.size - Vector2.ONE * margin * 2
@@ -199,6 +219,7 @@ func _layout() -> void:
 			touch_zones[touch.zone]=touch.origin
 			mobile_controls.get_node(touch.zone).global_position=touch.origin-mobile_controls.get_node(touch.zone).size/2
 	minimap_rect = hud.get_node("Radar").get_global_rect()
+	hud.get_node("MobileMapTools").visible = touch_mode and not deploying and not world.ended and not emergency_page.visible and not is_instance_valid(settings_overlay)
 	hud.get_node("Radar").visible = not deploying or spectating
 	hud.get_node("Thruster").visible = not deploying or spectating
 
@@ -208,7 +229,7 @@ static func scope_capable(weapon: Dictionary) -> bool:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(settings_overlay) or battle_chat.visible or get_viewport().gui_get_focus_owner() is LineEdit:
 		_clear_inputs(); world.submit_command(world.player.actor_id, {}); return
-	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible or message_panel.visible:
+	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible or emergency_page.visible or message_panel.visible:
 		return
 	var movement := move_input
 	if not touch_mode:
@@ -233,6 +254,7 @@ func _physics_process(_delta: float) -> void:
 		"system": Gamepad.held(JOY_BUTTON_DPAD_UP) or system_input or Input.is_physical_key_pressed(KEY_F), "boost_system": Gamepad.held(JOY_BUTTON_DPAD_DOWN) or boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": Gamepad.held(JOY_BUTTON_DPAD_LEFT) or flight_input or Input.is_physical_key_pressed(KEY_G), "transform": Gamepad.held(JOY_BUTTON_DPAD_RIGHT) or transform_input or Input.is_physical_key_pressed(KEY_T)}
 	if requested_cycle_secondary:command.cycle_secondary=true;requested_cycle_secondary=false
 	if requested_evade: command.evade=true; requested_evade=false
+	if requested_tackle: command.tackle=true; requested_tackle=false
 	if not pending_artillery.is_empty(): command.merge(pending_artillery, true); pending_artillery = {}
 	var mortar_slot: int = world.player.slot if command.fire else (world.player.secondary_slot if command.secondary else -1)
 	if not command.has("artillery_slot") and mortar_slot >= 0 and world.player.weapon_data(mortar_slot).has("mortar"):
@@ -247,6 +269,11 @@ func _physics_process(_delta: float) -> void:
 		command.reload_secondary = command.guard
 		command.secondary = false
 		requested_reload = false
+	if requested_emergency_return or not requested_return_destination.is_empty():
+		command.move = Vector2.ZERO; command.fire = false; command.secondary = false; command.boost = false; command.tackle = false
+		command.emergency_return = requested_emergency_return
+		if not requested_return_destination.is_empty(): command.return_destination = requested_return_destination
+	requested_emergency_return = false; requested_return_destination = ""
 	world.submit_command(world.player.actor_id, command)
 
 var selection_send_clock := 0.0
@@ -271,14 +298,18 @@ func _process(delta: float) -> void:
 			elif net.phase=="countdown":
 				# Network selection traffic must not scale with the client's render FPS.
 				selection_send_clock += delta
-				if selection_send_clock >= 0.25 and not spawn_choices.is_empty():
+				if selection_send_clock >= 0.25 and not spawn_choices.is_empty() and Session.formation_eligibility(Session.formation, Session.room, int(Session.room.get("player_team", 0))).entries[selected_formation].allowed:
 					selection_send_clock = 0.0
 					net.deploy(selected_formation,selected_base,str(spawn_choices[clampi(selected_base,0,spawn_choices.size()-1)].id))
 		elif deploying and world.player.hp>0 and net.phase=="playing":
 			deploying=false;deployment.hide();world.camera_target=null;spectating=false
 		if net.slot_ready.has(LobbyClient.peer_id):ready_at.assign(net.slot_ready[LobbyClient.peer_id])
 		if net.active_slots.has(LobbyClient.peer_id):deployed_slot=int(net.active_slots[LobbyClient.peer_id])
+	if not world.player.emergency_return_ready: return_destination_sent_msec = 0
+	if world.player.emergency_return_ready and not emergency_page.visible and (return_destination_sent_msec == 0 or Time.get_ticks_msec() - return_destination_sent_msec > 1500): _open_emergency_page()
+	if emergency_page.visible and not world.player.emergency_return_ready: emergency_page.hide()
 	if world.ended:
+		emergency_page.hide()
 		hud.get_node("ScreenEffects").queue_redraw()
 		return
 	water_material.set_shader_parameter("wet",1.0 if world.player.submerged else 0.0)
@@ -287,6 +318,12 @@ func _process(delta: float) -> void:
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
 	world.camera.zoom = Vector2.ONE*displayed_zoom*altitude_zoom/view_shrink
+	var radar = hud.get_node("Radar")
+	var far_span: float = get_viewport_rect().size.x * view_shrink / maxf(0.01, 0.4 * altitude_zoom)
+	if absf(radar.radar_world_span - far_span) > 1.0:
+		radar.radar_world_span = far_span
+		radar.queue_redraw()
+	hud.get_node("MobileMapTools/Column/Zoom").set_value_no_signal(zoom_level)
 	world.player.visual.scale = Vector2.ONE*2.6/altitude_zoom
 
 	impact = maxf(0, impact - delta * 1.7)
@@ -345,6 +382,21 @@ func _process(delta: float) -> void:
 		_update_deployment()
 		if world.network==null and first_deployment and selection_remaining <= 0: _deploy()
 	warning_age = maxf(0, warning_age-delta)
+	if world.player.emergency_return_remaining >= 0 and not world.player.emergency_return_ready:
+		var return_label: Label = hud.get_node("WarningCutin")
+		if not return_cutin_active:
+			var return_style: StyleBoxFlat = preload("res://scripts/ui/menu_widgets.gd").style("163a4c", "5ad5ff")
+			return_style.content_margin_left = 24; return_style.content_margin_right = 24
+			return_style.content_margin_top = 2; return_style.content_margin_bottom = 2
+			return_label.add_theme_stylebox_override("normal", return_style)
+			return_label.add_theme_color_override("font_color", Color("8be4ff"))
+			return_label.size = Vector2(158, 28)
+			return_cutin_active = true
+		return_label.text = "紧急归投:%.0f秒" % ceili(world.player.emergency_return_remaining)
+		warning_age = 0.2
+	elif return_cutin_active:
+		return_cutin_active = false
+		warning_age = 0
 	var warning: Control = hud.get_node("WarningCutin")
 	warning.visible = warning_age > 0 and (not deploying or death_elapsed < death_transition_duration())
 	warning.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -477,6 +529,7 @@ func _input(event: InputEvent) -> void:
 		else: _open_settings()
 		get_viewport().set_input_as_handled(); return
 	if is_instance_valid(settings_overlay): return
+	if emergency_page != null and emergency_page.visible: return
 	if world != null and world.ended: return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
@@ -493,7 +546,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
+		match event.physical_keycode if event.physical_keycode != 0 else event.keycode:
 			KEY_ESCAPE:
 				toggle_pause()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -505,6 +558,10 @@ func _input(event: InputEvent) -> void:
 				requested_cycle_secondary=true
 			KEY_R:
 				requested_reload = true
+			KEY_E:
+				if not deploying and not tactical.visible and not world.ended: requested_tackle = true
+			KEY_Z:
+				if not deploying and not tactical.visible and not world.ended: requested_emergency_return = true
 			KEY_F9:
 				touch_mode = not touch_mode
 				_clear_inputs()
@@ -523,6 +580,18 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled(); return
 	if event is InputEventScreenTouch:
 		touch_mode = true
+		var zoom_slider: HSlider = hud.get_node("MobileMapTools/Column/Zoom")
+		if event.index == mobile_zoom_touch and not event.pressed:
+			mobile_zoom_touch = -1
+			get_viewport().set_input_as_handled(); return
+		if event.pressed and hud.get_node("MobileMapTools").is_visible_in_tree():
+			if zoom_slider.get_global_rect().has_point(event.position):
+				mobile_zoom_touch = event.index
+				_set_mobile_zoom(event.position)
+				get_viewport().set_input_as_handled(); return
+			if hud.get_node("MobileMapTools/Column/Return").get_global_rect().has_point(event.position):
+				requested_emergency_return = true
+				get_viewport().set_input_as_handled(); return
 		if event.pressed and not event.canceled:
 			# Cards and skill buttons accept independent fingers while either stick is held.
 			if _mobile_card_touch(event.position): get_viewport().set_input_as_handled(); return
@@ -540,6 +609,7 @@ func _input(event: InputEvent) -> void:
 						if key=="reload": requested_reload=true
 						elif key=="lock": _toggle_lock()
 						elif key=="evade": requested_evade=true
+						elif key=="tackle": requested_tackle=true
 						break
 			if not touches.has(event.index):
 				var zone := "move" if event.position.x < get_viewport_rect().size.x*0.5 else "aim"
@@ -549,9 +619,18 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		else: touches.erase(event.index)
 		_update_touch(); _layout(); _update_mobile_controls()
+	elif event is InputEventScreenDrag and event.index == mobile_zoom_touch:
+		_set_mobile_zoom(event.position)
+		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and touches.has(event.index):
 		touches[event.index].position=event.position
 		_update_touch(); _update_mobile_controls(); get_viewport().set_input_as_handled()
+
+func _set_mobile_zoom(point: Vector2) -> void:
+	var slider: HSlider = hud.get_node("MobileMapTools/Column/Zoom")
+	var bounds := slider.get_global_rect()
+	zoom_level = lerpf(float(slider.min_value), float(slider.max_value), clampf((point.x - bounds.position.x) / maxf(1.0, bounds.size.x), 0.0, 1.0))
+	slider.set_value_no_signal(zoom_level)
 
 func _touch_radius(key: String) -> float:
 	var pad: Control = mobile_controls.get_node(key)
@@ -579,6 +658,7 @@ func _update_mobile_controls() -> void:
 	if not touch_mode: return
 	var player=world.player
 	mobile_controls.get_node("evade").visible=player.abilities.has_passive("emergency_evasion")
+	mobile_controls.get_node("tackle").visible=world.melee_system.tackle_grade(player) > 0
 	mobile_controls.get_node("boost").visible=not player.motor.tank
 	for pair in [["System","system",false],["BoostSystem","boost_system",true]]:
 		var button: Button = mobile_controls.get_node("Skills/"+pair[0])
@@ -625,7 +705,7 @@ func _update_touch() -> void:
 			"secondary": secondary_input=true
 
 func _clear_inputs() -> void:
-	requested_evade=false; requested_cycle_secondary=false
+	requested_evade=false; requested_tackle=false; requested_cycle_secondary=false
 	system_input = false; boost_system_input = false; flight_input = false; transform_input = false
 	secondary_input = false
 	touches.clear()
@@ -659,7 +739,7 @@ func _toggle_lock() -> void:
 		if distance < best:
 			best = distance
 			lock_target = candidate
-	if lock_target != null: GameAudio.play_at(Catalog.audio.get("lock"), world.player.position, world.player.position)
+	if lock_target != null: GameAudio.play_at(Catalog.audio.get("lock"), world.player.position, world.player.position, "Sfx", 1.0, true)
 
 func toggle_pause() -> void:
 	if is_instance_valid(settings_overlay): settings_overlay.close()
@@ -735,6 +815,22 @@ func _draw_overlay() -> void:
 		hud.draw_line(bounds.position,Vector2(bounds.end.x,bounds.position.y),Color("eac765"),2)
 	Aim.draw(self)
 
+func _open_emergency_page() -> void:
+	emergency_choices = world.deployment_choices(world.player.team)
+	if emergency_choices.is_empty(): return
+	emergency_selected = -1
+	emergency_page.find_child("Confirm", true, false).disabled = true
+	var map = emergency_page.find_child("Map", true, false)
+	map.spawn_choices = emergency_choices; map.selected_base = -1; map.queue_redraw(); map.if_markers_redraw()
+	emergency_page.show()
+	_clear_inputs()
+
+func _confirm_emergency_return() -> void:
+	if not world.player.emergency_return_ready or emergency_selected < 0 or emergency_selected >= emergency_choices.size(): return
+	return_destination_sent_msec = Time.get_ticks_msec()
+	requested_return_destination = str(emergency_choices[emergency_selected].id)
+	emergency_page.hide()
+
 func _open_deployment(first: bool) -> void:
 	_close_tactical()
 	if world.ended: return
@@ -757,19 +853,28 @@ func _open_deployment(first: bool) -> void:
 	_clear_inputs()
 	deployment.visible = first
 	if Gamepad.active and first:Gamepad.focus_first(deployment)
+	_update_deployment_rules()
 	for index in range(4):
-		if Session.formation[index].enabled:
+		if deployment_eligibility.entries[index].allowed and float(ready_at[index]) <= world.elapsed:
 			selected_formation = index
 			break
 	_update_deployment()
 
+func _update_deployment_rules() -> void:
+	var key := str(hash(Session.formation)) + ":" + str(Session.room.get("unit_cost_limit", 0)) + ":" + str(Session.room.get("formation_cost_limit", 0)) + ":" + str(Session.room.get("faction", false)) + ":" + str(Session.room.get("submode", "order")) + ":" + str(Session.room.get("player_team", 0))
+	if key == deployment_rules_key and not deployment_eligibility.is_empty(): return
+	deployment_rules_key = key
+	deployment_eligibility = Session.formation_eligibility(Session.formation, Session.room, int(Session.room.get("player_team", 0)))
+
 func _update_deployment() -> void:
 	_refresh_spawns()
+	_update_deployment_rules()
 	deployment.find_child("Countdown", true, false).text = "选择准备 %.1f 秒" % selection_remaining if selection_remaining > 0 else "选择机体及己方基地，确认后出击"
 	for index in range(4):
 		var button = deployment.find_child("Slot%d" % index, true, false)
 		var config: Dictionary = Session.formation[index]
-		button.disabled = not config.enabled or float(ready_at[index]) > world.elapsed
+		var eligibility: Dictionary = deployment_eligibility.entries[index]
+		button.disabled = not eligibility.allowed or float(ready_at[index]) > world.elapsed
 		button.set_pressed_no_signal(index == selected_formation)
 		var key := hash(config)
 		if not deployment_models.has(index) or deployment_models[index].key != key:
@@ -782,15 +887,22 @@ func _update_deployment() -> void:
 		var equipment: Array = []
 		for slot in data.main_slots: equipment.append(str(data.weapons[int(slot)].name))
 		info.get_node("Equipment").text = " / ".join(equipment)
-		info.get_node("Status").text = "未配属" if not config.enabled else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
+		var blocked_reasons: Array[String] = []
+		if not eligibility.allowed:
+			for reason in eligibility.reasons:
+				if reason != "formation" or eligibility.budget_disabled: blocked_reasons.append(Session.formation_reason_text(reason, eligibility))
+		info.get_node("Status").text = "未配属" if not config.enabled else " / ".join(blocked_reasons) if not eligibility.allowed else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
+		button.tooltip_text = " / ".join(blocked_reasons) if not eligibility.allowed else ""
 		button.get_node("Margin/Row/Icon").texture = load(str(data.unit.materials.icon))
 		button.get_node("Margin").modulate.a = 0.45 if button.disabled else 1.0
 	deployment.find_child("Confirm", true, false).text = "开始前 %d 秒" % ceili(selection_remaining) if selection_remaining > 0 else "确认出击"
-	deployment.find_child("Confirm", true, false).disabled = selection_remaining > 0 or not Session.formation[selected_formation].enabled or float(ready_at[selected_formation]) > world.elapsed
+	deployment.find_child("Confirm", true, false).disabled = selection_remaining > 0 or not deployment_eligibility.entries[selected_formation].allowed or float(ready_at[selected_formation]) > world.elapsed
 
 func _deploy() -> void:
 	_refresh_spawns()
 	if spawn_choices.is_empty(): return
+	_update_deployment_rules()
+	if not deployment_eligibility.entries[selected_formation].allowed: return
 	if world.network!=null:
 		if deploying and selection_remaining<=0:world.network.deploy(selected_formation,selected_base,str(spawn_choices[selected_base].id))
 		return
@@ -860,10 +972,11 @@ func _toggle_map() -> void:
 
 func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if actor != world.player: return
-	if event in ["killScore", "baseScore"]:
+	if event in ["killScore", "baseScore", "assistScore", "captureScore"]:
 		score_total = score_total + float(details.score) if score_age > 0 else float(details.score)
 		score_age = 2.5
-		hud.get_node("ScorePopup").text = ("敌机击破" if event == "killScore" else "主基地摧毁") + "  +%d" % int(score_total)
+		var score_labels := {"killScore":"敌机击破", "baseScore":"主基地摧毁", "assistScore":"助攻", "captureScore":"据点占领"}
+		hud.get_node("ScorePopup").text = str(score_labels[event]) + "  +%d" % int(score_total)
 	if event in ["stagger", "daze", "stun"]: _close_tactical()
 	if event in ["stagger", "daze", "stun", "shieldBreak"]:
 		impact = 1.0 if event == "stagger" else 0.6

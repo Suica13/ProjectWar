@@ -1,6 +1,6 @@
 extends RefCounted
 # Protocol 4 actor row property layout, shared by simulation and interest routing.
-const ACTOR_FIELDS=["heat","overheated","velocity","facing","hp","energy","shield_hp","dp","boost_heat","boost_exhausted","slot","secondary_slot","ammo","cooldown","reload_remaining","reload_slot","respawn_remaining","death_age","exploded","entry_remaining","elevation","submerged","over_water","in_space","boosting","guarding","stun_remaining","burn_remaining","broken_parts","turret_angles","invulnerable","clash","order_target","order_aim","order_zoom","order_scoped"]
+const ACTOR_FIELDS=["heat","overheated","velocity","facing","hp","energy","shield_hp","dp","boost_heat","boost_exhausted","slot","secondary_slot","ammo","cooldown","reload_remaining","reload_slot","respawn_remaining","death_age","exploded","entry_remaining","elevation","submerged","over_water","in_space","boosting","guarding","stun_remaining","burn_remaining","broken_parts","turret_angles","invulnerable","clash","order_target","order_aim","order_zoom","order_scoped","tackle_remaining","tackle_cooldown","tackle_direction","emergency_return_remaining","emergency_return_ready","awaiting_deployment"]
 const ARSENAL_FIELDS=["weapon_ready","jobs","lock_targets","reserves","reloads","heats","locked","lock_progress","switch_remaining","charge","charge_slot","secondary_charge","secondary_charge_slot","combo","combo_slot","combo_age","serial","special_stage","counter_stance","channel_remaining"]
 const VISUAL_FIELDS=["clock","attack_clip","attack_time","attack_rate","state_clip","dead","moving","boosting","guarding","weapon_slot","shield_visible"]
 const ABILITY_FIELDS=["age","remaining","cooldown","charge","charging_id","detonation_remaining","flying","transformed","evasion"]
@@ -42,7 +42,13 @@ static func actor_values(node)->Array:
   node.order_target,
   node.order_aim,
   node.order_zoom,
-  node.order_scoped]
+  node.order_scoped,
+  node.tackle_remaining,
+  node.tackle_cooldown,
+  node.tackle_direction,
+  node.emergency_return_remaining,
+  node.emergency_return_ready,
+  node.awaiting_deployment]
 
 # Explicit columns avoid reflective lookups and recursive copies on every scalar.
 static func arsenal_values(node)->Array:
