@@ -20,3 +20,6 @@
 # Deployment-generated TURN credentials
 /server/relay/turnserver.conf
 /server/relay/server-turn.cfg
+
+# Godot native extension reload temporaries
+/addons/**/*.TMP
