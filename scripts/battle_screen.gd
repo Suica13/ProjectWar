@@ -83,6 +83,7 @@ var deployment_models: Dictionary = {}
 var deployment_eligibility: Dictionary = {}
 var deployment_rules_key := ""
 var death_elapsed := 0.0
+var entry_zoom_active := false
 var spectating := false
 var ready_at := [0.0, 0.0, 0.0, 0.0]
 
@@ -103,6 +104,14 @@ func _ready() -> void:
 	hud.theme = theme
 	hud.get_node("SystemStatus").actor = world.player; hud.get_node("SystemStatus").screen = self
 	hud.get_node("ScreenEffects").world = world; hud.get_node("ScreenEffects").screen = self
+	hud.get_node("ScreenEffects").z_index = 100
+	var intro_style := StyleBoxFlat.new()
+	intro_style.bg_color = Color("123441cc"); intro_style.border_color = Color("e8d6a0")
+	intro_style.set_border_width_all(2); intro_style.content_margin_top=12; intro_style.content_margin_bottom=12
+	hud.get_node("Notice").add_theme_stylebox_override("normal",intro_style)
+	hud.get_node("Notice").add_theme_color_override("font_color",Color("f2d27a"))
+	hud.get_node("Notice").add_theme_color_override("font_outline_color",Color.WHITE)
+	hud.get_node("Notice").add_theme_constant_override("outline_size",2)
 	hud.draw.connect(_draw_overlay)
 	status = hud.find_child("Status", true, false)
 	message_panel = hud.find_child("MessagePanel", true, false)
@@ -314,6 +323,7 @@ func _process(delta: float) -> void:
 		return
 	water_material.set_shader_parameter("wet",1.0 if world.player.submerged else 0.0)
 	GameAudio.set_underwater(world.player.submerged)
+	_update_entry_camera()
 	var target_zoom := 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
@@ -373,14 +383,15 @@ func _process(delta: float) -> void:
 				spectating = true
 				_cycle_spectator(0)
 			if spectating and (not is_instance_valid(world.camera_target) or world.camera_target.hp <= 0): _cycle_spectator(0)
-			selection_remaining = maxf(0, transition + 5.0 - death_elapsed)
+			selection_remaining = maxf(0, transition + 11.0 - death_elapsed)
 			if spectating and selection_remaining > 0:
-				hud.get_node("Notice").text = "\u89c2\u6218  %.0f \u79d2  \u00b7 \u5de6\u952e\u4e0b\u4e00\u4f4d / \u53f3\u952e\u4e0a\u4e00\u4f4d" % ceili(selection_remaining)
+				hud.get_node("Notice").text = "\u89c2\u6218  %.0f \u79d2  \u00b7 \u5de6\u952e\u4e0b\u4e00\u4f4d / \u53f3\u952e\u4e0a\u4e00\u4f4d" % ceili(maxf(0,transition+10.0-death_elapsed))
 		else:
 			selection_remaining = maxf(0, selection_remaining - delta) if world.network==null else selection_remaining
 		deployment.visible = first_deployment or selection_remaining <= 0
 		_update_deployment()
 		if world.network==null and first_deployment and selection_remaining <= 0: _deploy()
+	hud.get_node("Notice").visible = not hud.get_node("Notice").text.is_empty()
 	warning_age = maxf(0, warning_age-delta)
 	if world.player.emergency_return_remaining >= 0 and not world.player.emergency_return_ready:
 		var return_label: Label = hud.get_node("WarningCutin")
@@ -657,9 +668,10 @@ func _update_mobile_controls() -> void:
 	mobile_controls.visible=touch_mode and not deploying and not world.ended and not tactical.visible and not is_instance_valid(settings_overlay) and not battle_chat.visible
 	if not touch_mode: return
 	var player=world.player
+	mobile_controls.get_node("evade").icon=preload("res://assets/ui/abilities/EmergencyEvasionController.png")
 	mobile_controls.get_node("evade").visible=player.abilities.has_passive("emergency_evasion")
 	mobile_controls.get_node("tackle").visible=world.melee_system.tackle_grade(player) > 0
-	mobile_controls.get_node("boost").visible=not player.motor.tank
+	mobile_controls.get_node("boost").visible=player.motor.boost_allowed
 	for pair in [["System","system",false],["BoostSystem","boost_system",true]]:
 		var button: Button = mobile_controls.get_node("Skills/"+pair[0])
 		button.visible=player.abilities.can_start(player.abilities.system_spec(pair[2]))
@@ -746,13 +758,18 @@ func toggle_pause() -> void:
 	else: _open_settings()
 
 func _show_result(result: Dictionary) -> void:
+	world.gauge.assign(result.gauge)
+	for index in range(2):
+		var bar:ProgressBar=hud.get_node("TeamA" if index==0 else "TeamB")
+		bar.value=world.gauge[index]
+		bar.get_child(0).text="%s  %d / %d" % ["队伍 A" if index==0 else "队伍 B",world.gauge[index],bar.max_value]
 	_clear_inputs()
 	deploying = false
 	spectating = false
 	intro_remaining = 0
 	warning_age = 0
 	impact = 0
-	hud.get_node("Notice").text = ""
+	hud.get_node("Notice").text = "";hud.get_node("Notice").hide()
 	hud.get_node("WarningCutin").hide()
 	tactical.hide()
 	hud.get_node("ScreenEffects").queue_redraw()
@@ -840,7 +857,7 @@ func _open_deployment(first: bool) -> void:
 	spectating = false
 	world.camera_target = null
 	deploying = true
-	selection_remaining = 10.0 if first else death_transition_duration() + 5.0
+	selection_remaining = 10.0 if first else death_transition_duration() + 11.0
 	first_deployment = first
 	if not first:
 		deployment.find_child("Map", true, false).planned_counts = {}
@@ -1048,7 +1065,7 @@ func death_black_time() -> float:
 func death_transition_duration() -> float:
 	var config: Dictionary = world.player.model.presentation.get("deathTransition", {})
 	if config.is_empty(): return float(world.player.model.presentation.get("deathDelay", 2))
-	return float(world.player.model.presentation.get("deathDelay", 2)) + float(config.get("duration", 0)) / 1.25 + float(config.get("hold", 0)) + float(config.get("fade", 0))
+	return float(world.player.model.presentation.get("deathDelay", 2)) + float(config.get("duration", 0)) / 1.25 + float(config.get("hold", 0)) + float(config.get("fade", 0)) / 1.25
 
 func _cycle_spectator(direction: int) -> void:
 	var teammates: Array = world.actors.filter(func(a): return a != world.player and a.team == world.player.team and a.hp > 0)
@@ -1154,3 +1171,22 @@ func _update_gamepad_map(delta:float) -> void:
 
 func _hud_actor():
 	return world.camera_target if spectating and is_instance_valid(world.camera_target) else world.player
+
+func _update_entry_camera() -> void:
+	var initial:bool=intro_remaining>0 or world.network!=null and world.network.phase=="deployment"
+	var entering:bool=initial or world.player.entry_remaining>0
+	if entering:
+		if not entry_zoom_active:
+			entry_zoom_active=true;world.camera_target=null
+			world.camera.position=world.player.position;world.camera.reset_smoothing()
+		var duration:float=world.player.Entry.INTRO if initial else world.player.Entry.DROP+world.player.Entry.SETTLE
+		var age:float=(world.network.intro_age if world.network!=null else duration-intro_remaining) if initial else duration-world.player.entry_remaining
+		zoom_level=lerpf(1.5,0.4,clampf(age/duration,0,1));displayed_zoom=zoom_level
+		world.camera.position=world.player.position
+	elif entry_zoom_active:
+		entry_zoom_active=false;zoom_level=0.4;displayed_zoom=0.4
+
+func redeploy_black_alpha() -> float:
+	if not deploying or first_deployment:return 0.0
+	var age:float=death_elapsed-death_transition_duration()-10.0
+	return clampf(age,0,1) if age<=1 else clampf(2-age,0,1)

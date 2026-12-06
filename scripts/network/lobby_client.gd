@@ -19,6 +19,7 @@ const PROTOCOL:=7
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
 var resume_token := ""
+var recoverable_sessions:Dictionary={}
 var reconnect_started := 0
 var reconnect_next := 0
 var reconnect_timeout_ms := 45000
@@ -68,7 +69,10 @@ func parse_address(value:String) -> Dictionary:
 func connect_server(address:String,player_name:String) -> bool:
  var target:=parse_address(address)
  if target.is_empty():report("请输入有效的服务器 IP : 端口（IPv6 使用 [地址]:端口）");return false
+ var recovery:String=str(recoverable_sessions.get(address.strip_edges(),""))
+ if endpoint==address.strip_edges() and not resume_token.is_empty() and state!="connected":recovery=resume_token
  disconnect_server(false)
+ resume_token=recovery
  endpoint=address.strip_edges();pending_name=player_name.strip_edges().left(24)
  if pending_name.is_empty():pending_name="驾驶员"
  wire=Wire.new();var error=wire.socket.connect_to_host(target.host,target.port)
@@ -120,6 +124,7 @@ func _process(_delta:float) -> void:
   if not output.is_empty() and rtc!=null and not battle.is_empty():rtc.send_packet(peer,{"type":"battle_snapshot","battle_id":battle.id,"data":output})
  if state=="reconnecting":
   if Time.get_ticks_msec()-reconnect_started>reconnect_timeout_ms:
+   recoverable_sessions[endpoint]=resume_token
    disconnect_server();report("重连超时，请重新连接服务器");return
   if wire==null and Time.get_ticks_msec()>=reconnect_next:_retry_connection()
  if wire==null:return
@@ -146,7 +151,10 @@ func receive(p:Dictionary) -> void:
   "battle_resume":
    if battle.is_empty() or battle.get("id")!=p.battle.id:
     battle=p.battle;setup_rtc();battle_started.emit()
-   else:battle=p.battle;setup_rtc()
+   else:
+    var previous_authority:int=int(battle.authority)
+    battle=p.battle;setup_rtc()
+    if previous_authority!=int(battle.authority):battle_packet.emit({"type":"battle_authority","battle_id":battle.id,"authority":int(battle.authority)})
    changed.emit()
   "battle_go","battle_input","battle_deploy","battle_snapshot","battle_events","battle_authority","battle_takeover","battle_peer_left","battle_peer_returned":
    if not battle.is_empty() and p.get("battle_id")==battle.id:
@@ -172,6 +180,10 @@ func receive(p:Dictionary) -> void:
    var stamp=int(p.get("stamp",last_received));latency_ms=maxi(0,last_received-stamp);players=int(p.get("players",players));changed.emit()
   "error":
    var text=str(p.get("message","服务器拒绝了请求"))
+   if state in ["connecting","reconnecting"] and not resume_token.is_empty() and ("重连" in text or "会话" in text):
+    recoverable_sessions.erase(endpoint);resume_token=""
+    if wire!=null:wire.close()
+    _retry_connection();state="connecting";return
    if state in ["connecting","reconnecting"]:disconnect_server()
    report(text)
 func refresh_servers() -> void:
@@ -249,6 +261,7 @@ func _retry_connection() -> void:
 
 func setup_rtc()->void:
  if battle.get("transport","")=="central_udp":
+  if udp!=null and udp.token==str(battle.udp_token) and udp.ready():return
   close_rtc()
   udp=preload("res://scripts/network/udp_battle_transport.gd").new();add_child(udp)
   udp.packet_received.connect(func(_peer,packet):receive(packet))

@@ -50,9 +50,9 @@ func run():
  # Reject guessed credentials without stealing or duplicating a live identity.
  var impostor=load("res://scripts/network/lobby_client.gd").new();root.add_child(impostor)
  impostor.connect_server(endpoint,"Impostor");impostor.resume_token="0".repeat(64)
- check(await until(func():return impostor.state=="disconnected"),"invalid resume token rejected")
+ check(await until(func():return impostor.state=="connected" and impostor.peer_id!=a.peer_id and impostor.peer_id!=b.peer_id),"expired resume falls back to a fresh identity without taking over players")
  check(a.state=="connected" and b.state=="connected","invalid token cannot take over existing players")
- impostor.queue_free()
+ impostor.disconnect_server();impostor.queue_free()
  a.send({"type":"ai","action":"fill","team":0});await until(func():return a.room.members.filter(func(m):return int(m.team)==0).size()==18)
  check(a.room.members.filter(func(m):return int(m.id)==b.peer_id)[0].ready,"AI fill preserves player ready state")
  b.set_team(0)
@@ -133,6 +133,11 @@ func run():
  server.queue_free();await process_frame
  check(await until(func():return a.state=="disconnected" and menu.current_page=="server_browser"),"server loss returns to connection page")
  check(a.room.is_empty() and a.rooms.is_empty(),"disconnect clears stale room data")
+ var replacement=load("res://server/lobby_server.gd").new();replacement.port=int(endpoint.get_slice(":",1));root.add_child(replacement)
+ check(replacement.listen()==OK,"restart lobby on same endpoint")
+ a.connect_server(endpoint,"Reconnect after restart")
+ check(await until(func():return a.state=="connected"),"connection page reconnects after expired server session")
+ a.disconnect_server();replacement.queue_free();await process_frame
  check(not a.valid_packet({"type":"welcome","protocol":1,"peer_id":{},"name":"bad"}),"malformed server identity rejected")
  check(not a.valid_packet({"type":"rooms","players":1,"rooms":[null]}),"malformed room rows rejected")
  a.disconnect_server();b.queue_free();c.disconnect_server();c.queue_free();menu.queue_free();await process_frame

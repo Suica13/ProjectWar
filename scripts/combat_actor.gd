@@ -216,7 +216,7 @@ func restore() -> void:
 	visual.dead = false; visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
 	visual.attack_time = 0; visual.attack_rate = 1; visual.idle_hold_pose = {}; visual.idle_hold_until = 0
 	visual.boosting = false; visual.moving = false; visual.guarding = false; visual.pose_valid = false
-	motor.boost_initial_speed = 0
+	motor.boost_initial_speed = 0; motor.boost_impulse_pending = false
 	queue_redraw()
 	set_deferred("collision_layer", 2)
 	set_deferred("collision_mask", 1 if in_space else 3)

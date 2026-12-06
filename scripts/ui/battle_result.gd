@@ -17,6 +17,9 @@ func _ready() -> void:
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  shade=$Shade;cutin=$Cutin;panel=$Panel;return_button=$Panel/Column/Footer/Return
  cutin.text=outcome();cutin.show();panel.hide()
+ if int(result.winner)>=0 and int(result.winner)!=player_team:
+  cutin.add_theme_stylebox_override("normal",Widgets.style("501e29","fa6571"))
+  cutin.add_theme_color_override("font_outline_color",Color("71212a"))
  cutin.add_theme_color_override("font_color",Color("b8f5ff") if result.winner==player_team else Color("ffaaaa"))
  $Panel/Column/Heading/Outcome.text=outcome()
  for team in range(2):

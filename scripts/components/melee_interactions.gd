@@ -77,9 +77,9 @@ func step_tackles(only_actor=null) -> void:
 	for actor in ([only_actor] if only_actor!=null else world.actors):
 		if actor.tackle_remaining<=0 or actor.hp<=0:continue
 		if world.network!=null and world.network.melee.remote_actor(actor):continue
-		for victim in world.spatial.nearby(actor.position,WarCombatActor.RADIUS*2.1):
+		for victim in world.spatial.nearby(actor.position,WarCombatActor.RADIUS*2.5):
 			if victim==actor or victim.team==actor.team or victim.hp<=0 or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
-			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.1:continue
+			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.5:continue
 			actor.tackle_hits[victim.actor_id]=true
 			if victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty() and _tackle_counter(actor,victim):break
 			if world.network!=null and world.network.melee.local_actor(actor):

@@ -26,6 +26,7 @@ var owner_encoder=OwnerDelta.new()
 var owner_decoders:Dictionary={}
 var sequence:=0
 var received_sequence:=-1
+var death_epochs:Dictionary={}
 var pending:Dictionary={}
 var events:Array=[]
 var shot_effect_owner := 0
@@ -76,8 +77,10 @@ func _enable_authority()->void:
  if not world.match_finished.is_connected(_authority_match_finished):world.match_finished.connect(_authority_match_finished)
  if not world.visual_effect.is_connected(_authority_visual_effect):world.visual_effect.connect(_authority_visual_effect)
 func _authority_visual_effect(id,point,angle)->void:
+ if not authority:return
  if events.size()<256:events.append(["effect",id,point,angle,shot_effect_owner])
 func _authority_match_finished(result:Dictionary)->void:
+ if not authority:return
  events.append(["result",result]);phase="finished"
 func release_peer(peer:int)->void:
  var actor=actor_for(peer)
@@ -123,6 +126,7 @@ func deploy(slot:int,base:int,spawn_id:String=""):
 func receive(packet:Dictionary):
  var kind=packet.type
  if kind=="battle_authority":
+  received_sequence=-1;snapshot_receiver.reset();targets.clear()
   owner_encoder.reset()
   authority=int(packet.authority)==LobbyClient.peer_id
   world.is_authority=authority
@@ -175,7 +179,7 @@ func receive(packet:Dictionary):
   if phase in ["loading","countdown"]:selections[peer]=data;return
   if actor.hp>0 or actor.respawn_remaining>0 or float(slot_ready[peer][slot])>world.elapsed:return
   var transition:Dictionary=actor.model.presentation.get("deathTransition",{})
-  var delay=float(actor.model.presentation.get("deathDelay",2))+float(transition.get("duration",0))/1.25+float(transition.get("hold",0))+float(transition.get("fade",0))+5.0
+  var delay=float(actor.model.presentation.get("deathDelay",2))+float(transition.get("duration",0))/1.25+float(transition.get("hold",0))+float(transition.get("fade",0))/1.25+11.0
   if actor.death_age<delay:return
   spawn(actor,data)
 func spawn(actor,selection:Dictionary):
@@ -194,11 +198,14 @@ func spawn(actor,selection:Dictionary):
  world.city.allow_roof_exit(actor);actor.path=PackedVector2Array();actor.order_move=Vector2.ZERO;actor.order_fire=false
  actor.set_deployment_pending(false)
  actor.entry_remaining=actor.Entry.DROP+actor.Entry.SETTLE;actor.reset_physics_interpolation()
+ if actor==world.player:world.camera.position=actor.position;world.camera.reset_smoothing()
 func record_death(actor,attacker):
+ if not authority:return
  owners.consequences(actor,"death")
  if actor.owner_peer>0:slot_ready[actor.owner_peer][int(active_slots[actor.owner_peer])]=world.elapsed+Session.loadout_cost(actor.config)/5.0
- events.append(["death",actor.actor_id,attacker.actor_id if is_instance_valid(attacker) else -1,actor.defeat_weapon.duplicate()])
+ events.append(["death",actor.actor_id,attacker.actor_id if is_instance_valid(attacker) else -1,actor.defeat_weapon.duplicate(),owners.epoch(actor)])
 func record_event(actor,event:String,details:Dictionary):
+ if not authority:return
  owners.consequences(actor,event)
  if events.size()>=256 or event in ["footstep","boost"]:return
  if not is_instance_valid(actor):return
@@ -435,6 +442,8 @@ func apply_snapshot(data:Dictionary):
   if a.awaiting_deployment:
    a.collision_layer=0;a.collision_mask=0
    a.set_deferred("collision_layer",0);a.set_deferred("collision_mask",0)
+  if int(death_epochs.get(id,-1))==incoming_epoch:a.hp=minf(a.hp,0);a.visual.dead=true
+  if a.hp<=0:notify_death(a,null,incoming_epoch)
   a.queue_redraw()
  for marker in data.get("map_actors",[]):
   if not marker is Array or marker.size()!=5:continue
@@ -490,6 +499,11 @@ func apply_snapshot(data:Dictionary):
   world.ended=true;Session.last_result=data.result;world.match_finished.emit(data.result)
  melee.after_snapshot(data,melee_saved)
  world.score_changed.emit()
+func notify_death(actor,attacker,epoch:int)->void:
+ if int(death_epochs.get(actor.actor_id,-1))==epoch:return
+ death_epochs[actor.actor_id]=epoch
+ actor.hp=minf(0,actor.hp);actor.visual.dead=true;actor.invulnerable=0
+ actor.destroyed.emit(actor,attacker)
 func apply_events(batch:Array)->void:
  for event in batch:
   if event[0]=="effect":
@@ -504,7 +518,9 @@ func apply_events(batch:Array)->void:
   elif event[0]=="death":
    var attacker=world.actors[int(event[2])] if int(event[2])>=0 and int(event[2])<world.actors.size() else null
    world.actors[int(event[1])].defeat_weapon = event[3].duplicate() if event.size()>3 and event[3] is Dictionary else {}
-   world.actors[int(event[1])].destroyed.emit(world.actors[int(event[1])],attacker)
+   var victim=world.actors[int(event[1])]
+   var life:int=int(event[4]) if event.size()>4 else owners.epoch(victim)
+   if life==owners.epoch(victim):notify_death(victim,attacker,life)
   elif event[0]=="event":
    var source=world.actors[int(event[1])]
    if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2] in ["networkShot","hitConfirm"])):

@@ -51,6 +51,8 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var value := float(components[kind]) * (1.0 + attack / 100.0)
 		amount += maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
 	amount = float(weapon.get("trueDamage", roundf(amount * critical * (0.75 if actor.guarding else 1.0))))
+	if actor.abilities.evasion > 0: amount *= 0.5
+	if actor.tackle_remaining > 0 and weapon.get("type", "") == "melee": amount *= 0.5
 	if wreck:
 		actor.hp -= amount
 		if actor.hp <= -actor.attributes.hp * 0.25: actor.explode()
@@ -69,7 +71,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var dp_defense: Dictionary = unit.get("defenses", {}).get("dp", {})
 		if actor.boosting and actor.abilities.has_passive("assault_armor"): dp_damage *= 0.75
 		if actor.arsenal.melee_active() and actor.abilities.has_passive("melee_combo_control"): dp_damage *= 0.75
-		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) / 100) - float(dp_defense.get("flat", 0))) * (0.5 if actor.tackle_remaining > 0 else 1.0)
+		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) / 100) - float(dp_defense.get("flat", 0))) * (0.5 if actor.tackle_remaining > 0 else 1.0) * (0.5 if actor.abilities.evasion > 0 else 1.0)
 		dp_delay = float(unit.get("duel", {}).get("dpRecoveryDelay", 3))
 		var duel: Dictionary = unit.get("duel", {})
 		var maximum := float(duel.get("dpMax", 1000))

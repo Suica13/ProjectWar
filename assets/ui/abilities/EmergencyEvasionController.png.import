@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b44cbleu034vf"
-valid=false
+uid="uid://2ptc25neicct"
+path="res://.godot/imported/EmergencyEvasionController.png-4293be9cb3763299b9f4029f307181bf.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/abilities/EmergencyEvasionController.png"
+dest_files=["res://.godot/imported/EmergencyEvasionController.png-4293be9cb3763299b9f4029f307181bf.ctex"]
 
 [params]
 

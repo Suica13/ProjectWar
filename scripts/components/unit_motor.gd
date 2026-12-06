@@ -44,6 +44,7 @@ func configure(model: Dictionary) -> void:
 	adaptability = unit.get("stats", {}).get("adaptability", unit.get("sourceStats", {}).get("adaptability", {}))
 	forced_injection = unit.get("abilities", []).any(func(ability): return ability.id == "forced_injection")
 	tank = unit.get("presentation", {}).get("movement", "") == "tank" or vehicle.get("type", "") == "tank" or str(unit.id).begins_with("RX_75") or unit.id in ["RMV_1", "RTX_440", "Type61"]
+	boost_allowed = not tank or str(unit.id) == "RX_75R"
 	hover = unit.get("abilities", []).any(func(ability): return ability.id == "hover_movement")
 	foot_cycle = 0.6 if tank else float(model.animations.get("OnMovingWalk", {}).get("duration", 0.95))
 	foot_contacts = [0.0] if tank else model.audio.get("footstep", {}).get("contacts", [0.25, 0.75])
@@ -70,6 +71,8 @@ var startup_hold := 0.0
 var startup_decel := 0.0
 var startup_ratio := 1.0
 var startup_from_rest := false
+var boost_impulse_pending := false
+var boost_allowed := true
 var boost_held := false
 var boost_age := 0.0
 var boost_cooldown := 0.0
@@ -92,10 +95,11 @@ func step_script(delta: float) -> void:
 	var unlimited: bool = actor.abilities.active.get("type", "") in ["overboost","fullboost"] and not actor.abilities.active.has("selfDestruct")
 	var consumption := float(actor.abilities.active.get("boostConsumptionMultiplier",1))
 	boost_cooldown = maxf(0, boost_cooldown - delta)
-	if actor.order_boost and not boost_held and (not actor.boost_exhausted or unlimited) and boost_cooldown == 0 and capacity > 0 and not tank and actor.stun_remaining <= 0 and not actor.arsenal.action_locked():
+	if actor.order_boost and not boost_held and (not actor.boost_exhausted or unlimited) and boost_cooldown == 0 and capacity > 0 and boost_allowed and actor.stun_remaining <= 0 and not actor.arsenal.action_locked():
 		actor.boosting = true
 		boost_age = 0
-		actor.boost_heat = minf(capacity, actor.boost_heat + boost_start_use*consumption*(0.75 if actor.in_space else 1.0))
+		boost_impulse_pending = true
+		actor.boost_heat = minf(capacity, actor.boost_heat + boost_start_use*consumption)
 		actor.feedback.emit(actor, "boostStart", {})
 	boost_held = actor.order_boost
 	if not actor.order_boost or actor.stun_remaining > 0 or actor.arsenal.action_locked():
@@ -114,7 +118,7 @@ func step_script(delta: float) -> void:
 		actor.boosting = false
 		boost_cooldown = 0.1
 	if actor.boost_heat == 0 or unlimited: actor.boost_exhausted = false
-	if tank and not tackling and not actor.boost_exhausted: actor.boost_heat = 0; actor.boosting = false
+	if not boost_allowed and not tackling and not actor.boost_exhausted: actor.boost_heat = 0; actor.boosting = false
 	if tackling: actor.boosting = true
 	actor.guarding = actor.order_guard and actor.stun_remaining <= 0 and not actor.arsenal.attacking()
 	var turn := turns[1 if actor.boosting else 0] * (1.25 if actor.in_space else 1.0)
@@ -138,7 +142,6 @@ func step_script(delta: float) -> void:
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
 	if actor.order_scoped: speed *= 0.75
 	if actor.guarding and not actor.boosting: speed *= 0.65
-	if actor.boosting and not tackling: speed = startup_speed(speed, boost_age)
 	if tackling: speed *= 1.5
 	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 	if actor.abilities.transformed and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
@@ -152,7 +155,8 @@ func step_script(delta: float) -> void:
 	if vehicle_type == "aircraft": tau *= 1.5
 	elif actor.abilities.flying and vehicle_type != "ship": tau *= 1.25
 	if actor.in_space: tau *= 2.0 * (1.25 if vehicle_type == "aircraft" else (1.1 if vehicle_type == "ship" else 1.0))
-	actor.velocity = target_velocity if actor.stun_remaining <= 0 and not tackling and (actor.boosting and not hover and startup_active(boost_age) or actor.arsenal.boost_lunge_multiplier() > 1.0) else actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
+	actor.velocity = target_velocity if actor.arsenal.boost_lunge_multiplier() > 1.0 and direction.length_squared() > 0.001 and actor.stun_remaining <= 0 else actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
+	apply_start_impulse(direction, speed)
 	if actor.arsenal.channeling(): actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
 	if not driving and actor.velocity.length() < 0.5: actor.velocity = Vector2.ZERO
 	if actor.abilities.evasion > 0: actor.velocity = actor.abilities.evade_direction * 300
@@ -192,3 +196,10 @@ func startup_speed(cruise: float, age: float) -> float:
 	if age < startup_accel: return lerpf(boost_initial_speed, peak, age / startup_accel)
 	if age < startup_accel + startup_hold: return peak
 	return lerpf(peak, cruise, (age-startup_accel-startup_hold)/maxf(0.001,startup_decel))
+
+func apply_start_impulse(direction: Vector2, cruise: float) -> void:
+	if not boost_impulse_pending:return
+	boost_impulse_pending=false
+	if actor.stun_remaining>0 or not actor.boosting:return
+	var heading:=direction.normalized() if not direction.is_zero_approx() else Vector2.from_angle(actor.facing)
+	actor.velocity+=heading*maxf(0,cruise*startup_ratio-actor.velocity.dot(heading))

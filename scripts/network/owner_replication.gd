@@ -180,7 +180,7 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
   elif not combat_only and e[0]=="fx" and e.size()==3 and e[1] in FEEDBACK and e[2] is Dictionary:
    if e[1]=="systemStart":actor.hp=minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(actor.abilities.active.get("heal",0)))
    if e[1]=="evasion":
-    actor.dp=0;actor.stun_remaining=0;actor.health.knocked_down=false;actor.health.dp_delay=0;actor.visual.state_clip="";actor.invulnerable=maxf(actor.invulnerable,0.35)
+    actor.dp=0;actor.stun_remaining=0;actor.health.knocked_down=false;actor.health.dp_delay=0;actor.visual.state_clip="";actor.abilities.evasion=actor.abilities.EVASION_DURATION
    net.world._feedback(actor,e[1],e[2])
 func step_remote(actor,delta:float):
  var age:float=remote_age.get(actor.actor_id,0.0);remote_age[actor.actor_id]=age+delta

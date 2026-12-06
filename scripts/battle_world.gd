@@ -188,10 +188,26 @@ func deployment_position(team: int, serial: int, point: Dictionary) -> Vector2:
 	return city.grid.get_point_position(city.open_cell(origin + offset))
 
 func ai_respawn_position(actor: WarCombatActor) -> Vector2:
+	var all_choices := deployment_choices(actor.team)
+	if all_choices.is_empty(): return actor.position
+	var threatened: Dictionary = {}
+	var pressure := 0
+	for point in all_choices:
+		var count := 0
+		var pos := Vector2(point.x, point.y)
+		for enemy in actors:
+			if enemy.hp>0 and enemy.team!=actor.team and enemy.position.distance_squared_to(pos)<900.0*900.0: count+=1
+		if count>pressure: pressure=count;threatened=point
+	if not threatened.is_empty(): return deployment_position(actor.team,actor.spawn_index,threatened)
+	for point in control_points:
+		if int(point.get("last_owner",-1))!=actor.team or elapsed-float(point.get("lost_at",-100))>30: continue
+		var destination:=Vector2(point.x,point.y)
+		var nearest:Dictionary=all_choices[0]
+		for choice in all_choices:
+			if Vector2(choice.x,choice.y).distance_squared_to(destination)<Vector2(nearest.x,nearest.y).distance_squared_to(destination):nearest=choice
+		return deployment_position(actor.team,actor.spawn_index,nearest)
 	var choices: Array = control_points.filter(func(point): return int(point.owner) == actor.team)
-	if choices.is_empty() or elapsed < float(base_threat_until.get(actor.team, -1)):
-		choices = Session.city.bases.filter(func(base): return int(base.owner) == actor.team and city.base_alive(base))
-	if choices.is_empty(): return actor.position
+	if choices.is_empty(): choices=all_choices
 	return deployment_position(actor.team, actor.spawn_index, choices[randi_range(0, choices.size()-1)])
 
 func spawn_position(team: int, index: int, selected_base: int = -1) -> Vector2:
@@ -517,7 +533,7 @@ func _step_objectives(delta: float) -> void:
 			point.progress = minf(1, point.progress + delta / 8)
 		elif int(point.owner) >= 0:
 			point.progress = maxf(0, point.progress - delta / 8)
-			if point.progress == 0: point.owner = -1; point.capturing = owner
+			if point.progress == 0: point.last_owner=point.owner;point.lost_at=elapsed;point.owner = -1; point.capturing = owner
 		elif int(point.capturing) != owner:
 			point.progress = maxf(0, point.progress - delta / 8)
 			if point.progress == 0: point.capturing = owner

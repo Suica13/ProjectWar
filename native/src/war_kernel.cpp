@@ -133,9 +133,9 @@ public:
   const bool melee=f(ars,"combo")>=0;
   bool boosting=previous, is_exhausted=exhausted;
   double heat=f(a,key_boost_heat), boost_age=f(m,key_boost_age), cooldown=std::max(0., f(m,key_boost_cooldown)-delta);
-  if(order_boost&&!b(m,key_boost_held)&&(!exhausted||unlimited)&&cooldown==0&&capacity>0&&!tank&&stun<=0&&!action_locked) {
-   boosting=true; boost_age=0;
-   heat=std::min(capacity,heat+cached_start*consumption*(space?.75:1.));
+  if(order_boost&&!b(m,key_boost_held)&&(!exhausted||unlimited)&&cooldown==0&&capacity>0&&b(m,"boost_allowed")&&stun<=0&&!action_locked) {
+   boosting=true; boost_age=0;m->set("boost_impulse_pending",true);
+   heat=std::min(capacity,heat+cached_start*consumption);
    // Feedback observes the same state as the GDScript branch.
    a->set(key_boosting,true); a->set(key_boost_heat,heat); m->set(key_boost_age,0.0);
    a->emit_signal(key_feedback,a,"boostStart",Dictionary());
@@ -150,7 +150,7 @@ public:
   heat=clamp(heat+rate*delta,0.,capacity);
   if(capacity>0&&heat>=capacity&&!unlimited){is_exhausted=true;boosting=false;cooldown=.1;}
   if(heat==0||unlimited)is_exhausted=false;
-  if(tank){heat=0;boosting=false;is_exhausted=false;}
+  if(!b(m,"boost_allowed")){heat=0;boosting=false;is_exhausted=false;}
   bool guarding=b(a,key_order_guard)&&stun<=0&&!melee&&jobs.is_empty()&&f(ars,"charge_slot")<0&&f(ars,"secondary_charge_slot")<0;
   const PackedFloat32Array turns=cached_turns, speeds=cached_speeds;
   const double turn=turns[boosting?1:0]*(space?1.25:1.0);
@@ -175,13 +175,6 @@ public:
   double speed=speeds[(boosting?6:0)+(f(a,key_shield_hp)>0?3:0)+bearing];
   if(b(a,"order_scoped"))speed*=.75;
   if(guarding&&!boosting)speed*=.65;
-  const bool startup_active=cached_startup_accel>0&&cached_startup_ratio>0&&boost_age<cached_startup_accel+cached_startup_hold+cached_startup_decel;
-  if(boosting&&startup_active){
-   const double peak=speed*cached_startup_ratio;
-   if(boost_age<cached_startup_accel){const double initial=f(m,"boost_initial_speed");speed=initial+(peak-initial)*(boost_age/cached_startup_accel);}
-   else if(boost_age<cached_startup_accel+cached_startup_hold)speed=peak;
-   else speed=peak+(speed-peak)*((boost_age-cached_startup_accel-cached_startup_hold)/std::max(.001,cached_startup_decel));
-  }
   String terrain=space?String("space"):(b(a,key_submerged)?String("water"):(flying?String("air"):String(a->get(key_terrain_kind))));
   Dictionary adapt=cached_adapt;
   speed*=std::max(0.,double(adapt.get(terrain,100)))*.01*df(active,"speedMultiplier",1)*(space?1.25:1.);
@@ -199,8 +192,8 @@ public:
   if(vehicle_type=="aircraft")tau*=1.5;
   else if(flying&&vehicle_type!="ship")tau*=1.25;
   if(space)tau*=2*(vehicle_type=="aircraft"?1.25:(vehicle_type=="ship"?1.1:1.));
-  const bool forced_acceleration=stun<=0&&((boosting&&!hover&&startup_active)||lunge_multiplier>1.);
-  Vector2 velocity=forced_acceleration?target_velocity:a->get_velocity().lerp(target_velocity,1-std::exp(-delta/std::max(.025,tau)));
+  Vector2 velocity=(lunge_multiplier>1. && direction.length_squared()>.001 && stun<=0)?target_velocity:a->get_velocity().lerp(target_velocity,1-std::exp(-delta/std::max(.025,tau)));
+  a->set_velocity(velocity);m->call("apply_start_impulse",direction,speed);velocity=a->get_velocity();
   if(channeling)velocity=velocity.move_toward(Vector2(),525*delta);
   if(!driving&&velocity.length()<.5)velocity=Vector2();
   if(f(ab,key_evasion)>0)velocity=Vector2(ab->get(key_evade_direction))*300;

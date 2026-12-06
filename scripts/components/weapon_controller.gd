@@ -389,7 +389,7 @@ func resupply(delta: float) -> void:
 	if rounds <= 0: return
 	supply_elapsed = maxf(0, supply_elapsed - rounds * 5.0)
 	for index in range(reserves.size()):
-		var amount: float = float(supply_remainders.get(index,0.0)) + reserve_capacity(index) * rounds / 5.0
+		var amount: float = float(supply_remainders.get(index,0.0)) + (reserve_capacity(index) / 5.0 if weapon(index).get("heat") is Dictionary else capacity(index)) * rounds * 2.0
 		var whole := floori(amount + 0.000001)
 		reserves[index] = mini(reserve_capacity(index), int(reserves[index]) + whole)
 		supply_remainders[index] = 0.0 if reserves[index] == reserve_capacity(index) else amount - whole

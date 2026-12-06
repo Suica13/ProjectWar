@@ -27,12 +27,8 @@ func think(actor: WarCombatActor) -> void:
 		if target != state.target: state.fire_after = world.elapsed + (0.48 if personality == 0 else 0.65 if personality == 1 else 0.85) + float(actor.actor_id % 5)*0.07
 		state.target = target
 		state.rethink = world.elapsed + (0.7 if personality == 0 else 0.9 if personality == 1 else 1.2) + float(actor.actor_id % 7) * 0.07
-	var destination := Vector2(Session.city.width, Session.city.height)/2
-	if not world.control_points.is_empty():
-		var choices: Array = world.control_points.filter(func(point): return int(point.owner) != actor.team)
-		if not choices.is_empty():
-			var point: Dictionary = choices[actor.actor_id % choices.size()]
-			destination = Vector2(point.x, point.y)
+	var objective: Dictionary = attack_objective(actor)
+	var destination: Vector2 = objective.position
 	var retreat: bool = state.get("retreat", false)
 	var ranged_empty := true
 	var has_ranged := false
@@ -133,6 +129,26 @@ func think(actor: WarCombatActor) -> void:
 		while not actor.path.is_empty() and actor.position.distance_to(actor.path[0]) < 55: actor.path.remove_at(0)
 		if not actor.path.is_empty(): move = actor.position.direction_to(actor.path[0])
 		if target == null: aim = move
+	if target == null and not retreat and objective.hq:
+		var offset: Vector2 = destination - actor.position
+		var best := -INF
+		for raw in actor.model.main_slots:
+			var index := int(raw)
+			var weapon: Dictionary = actor.weapon_data(index)
+			if not weapon.get("combos", []).is_empty() or weapon.has("mortar") or float(weapon.get("lockSeconds",0))>0: continue
+			if actor.arsenal.locked[index] or actor.arsenal.reloads[index] > 0: continue
+			if actor.capacity(index) > 0 and actor.ammo[index] <= 0: continue
+			if weapon.get("heat") is Dictionary and actor.arsenal.reserves[index] <= 0: continue
+			var reach := float(weapon.get("tuning", {}).get("range", 0))
+			if offset.length() > minf(1200, reach): continue
+			var score := float(weapon.get("damage", 0)) / maxf(0.2, float(weapon.get("tuning", {}).get("interval", 1)))
+			if score > best: best=score; selected=index
+		if best > -INF and world.line_clear(actor.position,destination-offset.normalized()*275):
+			aim=offset; move=Vector2.ZERO
+			fire=Vector2.from_angle(actor.facing).dot(offset.normalized())>0.95
+			var gun: Dictionary=actor.weapon_data(selected)
+			if gun.get("fireMode","auto")!="auto" and float(gun.get("chargeSeconds",0))==0:fire=fire and not actor.fire_held
+			if actor.arsenal.charge >= float(gun.get("chargeSeconds",0)) and actor.arsenal.charge>0: fire=false
 	var danger := avoid_projectiles(actor)
 	# Commit to one avoidance side briefly instead of flipping with every projectile.
 	if danger.length_squared() > 0.01:
@@ -277,3 +293,27 @@ static func update_boost(state: Dictionary, now: float, requested: bool, stop: b
 		state.boost_hold_until = now + 0.45
 	state.boost = boosting
 	return boosting
+
+func attack_objective(actor: WarCombatActor) -> Dictionary:
+	var goal := Vector2(Session.city.width, Session.city.height)/2
+	var nearest := INF
+	var found := false
+	for base in Session.city.bases:
+		if int(base.owner)==actor.team or not world.city.base_alive(base): continue
+		var pos := Vector2(base.x,base.y)
+		var distance := actor.position.distance_squared_to(pos)
+		if distance < nearest: nearest=distance;goal=pos;found=true
+	var route := goal-actor.position
+	var capture: Dictionary={}
+	var detour := INF
+	for point in world.control_points:
+		if int(point.owner)==actor.team: continue
+		var pos := Vector2(point.x,point.y)
+		var along := (pos-actor.position).dot(route)/maxf(1,route.length_squared())
+		if along < -0.1 or along > 1.1: continue
+		var extra := actor.position.distance_to(pos)+pos.distance_to(goal)-route.length()
+		if extra > 700: continue
+		var score := actor.position.distance_to(pos)+extra
+		if score < detour: detour=score;capture=point
+	if not capture.is_empty():return {"position":Vector2(capture.x,capture.y),"hq":false}
+	return {"position":goal,"hq":found}

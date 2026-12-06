@@ -63,14 +63,27 @@ func run():
  check(guest.actors[2].hp<=0 and guest.actors[2].respawn_remaining>0,"death and respawn timers replicate")
  check(guest.actors[2].defeat_weapon.get("id")=="test_lethal","lethal weapon identity replicates with death event")
  check(host.network.slot_ready[2][0]>host.elapsed,"authority enforces dead-slot cooldown")
+ # The death event is terminal within its life, even if a pre-death snapshot arrives later.
+ var stale=host.network.make_snapshot().duplicate(true)
+ var hp_column=host.network.ACTOR_FIELDS.find("hp")
+ for row in stale.actors:
+  if int(row[0])==2:row[3][hp_column]=10000.0
+ guest.network.apply_snapshot(codec.unpack(codec.pack(stale)))
+ check(guest.player.hp<=0,"late living snapshot cannot undo death event")
+ client.peer_id=1;host.network.owners.remote_age[target.actor_id]=0.0
+ target.awaiting_deployment=false
+ var death_before:float=target.death_age
+ host._physics_process(0.5)
+ check(target.death_age>death_before,"authority advances remote owner death timer")
+ client.peer_id=2
  target.respawn_remaining=0;target.death_age=60
  var guest_cost:int=session.loadout_cost(roster[2].formation[1])
  session.room.unit_cost_limit=guest_cost-1
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
- check(target.hp==0,"authority rejects a unit over the per-unit COST cap")
+ check(target.hp<=0,"authority rejects a unit over the per-unit COST cap")
  session.room.unit_cost_limit=0;session.room.formation_cost_limit=guest_cost*3
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":2,"base":0})})
- check(target.hp==0,"authority rejects a budget-disabled formation slot")
+ check(target.hp<=0,"authority rejects a budget-disabled formation slot")
  session.room.formation_cost_limit=0
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
  check(target.hp>0 and target.entry_remaining>0,"authority redeploys eligible alternative slot")

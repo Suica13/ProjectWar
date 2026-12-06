@@ -54,7 +54,6 @@ func try_evade() -> bool:
 	actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1
 	actor.health.dp_delay = 0; actor.health.knocked_down = false
 	actor.visual.state_clip = ""; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
-	actor.invulnerable = maxf(actor.invulnerable, 0.35)
 	actor.feedback.emit(actor, "evasion", {})
 	return true
 func step(delta: float) -> void:

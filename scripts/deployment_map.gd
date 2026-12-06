@@ -9,6 +9,8 @@ signal target_selected(point)
 signal target_cancelled
 var artillery_spec: Dictionary = {}
 var target_cursor := Vector2.ZERO
+var pointer_position := Vector2.ZERO
+var pointer_visible := false
 var selected_base := 0
 var radar_world_span := 2400.0
 var planned_counts: Dictionary = {}
@@ -57,8 +59,14 @@ func map_rect() -> Rect2:
 	var dimensions := Vector2(map.width, map.height) * scale_factor
 	return Rect2((size - dimensions) / 2 + pan, dimensions)
 func _draw() -> void:
+	if selection_only and not Engine.is_editor_hint() and not DisplayServer.is_touchscreen_available():
+		pointer_position=get_local_mouse_position();pointer_visible=Rect2(Vector2.ZERO,size).has_point(pointer_position)
 	if radar: draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("71a7b7"), false, 2)
 	_update_map_layout()
+	if selection_only and pointer_visible:
+		var tint:=Color("8fffe0")
+		draw_arc(pointer_position,10,0,TAU,32,tint,2,true)
+		for axis in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:draw_line(pointer_position+axis*5,pointer_position+axis*19,tint,2,true)
 	if markers == null: _paint_markers(self)
 
 func if_markers_redraw() -> void:
@@ -158,6 +166,8 @@ func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:
 	return nearest
 
 func _gui_input(event: InputEvent) -> void:
+	if selection_only and (event is InputEventMouseMotion or event is InputEventScreenDrag or event is InputEventScreenTouch):
+		pointer_position=event.position;pointer_visible=true;queue_redraw()
 	if selection_only and event is InputEventScreenTouch and event.pressed:
 		select_spawn_at(event.position); accept_event(); return
 	if selection_only and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

@@ -29,13 +29,13 @@ func run():
  check(a.exploded and not a.visual.visible, "negative quarter health immediately explodes")
  check(w.kills == kills, "wreck damage never awards a second kill")
  screen._process(screen.death_transition_duration()+.01)
- check(screen.spectating and screen.selection_remaining > 4.9 and not screen.deployment.visible, "five second spectator gate starts after transition")
+ check(screen.spectating and screen.selection_remaining > 10.9 and not screen.deployment.visible, "ten second spectator gate starts after transition")
  check(is_instance_valid(w.camera_target) and w.camera_target != a, "camera follows nearest living teammate")
  var target = w.camera_target; screen._cycle_spectator(1)
  check(w.camera_target != target, "next teammate selected")
  screen._cycle_spectator(-1); check(w.camera_target == target, "previous teammate selected")
- screen._process(4.8); check(not screen.deployment.visible, "deployment still hidden before five seconds")
- screen._process(.3); check(screen.deployment.visible and screen.selection_remaining == 0, "deployment appears after five seconds")
+ screen._process(9.8); check(not screen.deployment.visible, "deployment still hidden before ten seconds")
+ screen._process(1.3); check(screen.deployment.visible and screen.selection_remaining == 0, "deployment appears at one-second blackout after spectating")
  for other in w.actors:
   if other != a and other.team == a.team: other.hp = 0
  screen._cycle_spectator(0); check(w.camera_target == null, "no teammates fallback is safe")

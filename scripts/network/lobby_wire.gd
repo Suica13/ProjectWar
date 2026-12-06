@@ -35,7 +35,7 @@ func poll() -> Array:
   incoming=incoming.slice(end+1)
   if not value is Dictionary:failed=true;break
   packets.append(value)
- if incoming.size()>MAX_FRAME:failed=true
+ if incoming.size()>MAX_QUEUE or (incoming.size()>MAX_FRAME and incoming.find(10)<0):failed=true
  return packets
 func close() -> void:
  socket.disconnect_from_host();incoming.clear();outgoing.clear()
