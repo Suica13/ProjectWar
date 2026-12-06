@@ -35,7 +35,7 @@ func find_type(types: Array) -> Dictionary:
 	for type in types:
 		if by_type.has(type): return by_type[type]
 	return {}
-func reset() -> void:
+func refresh_specs() -> void:
 	by_type.clear(); by_id.clear()
 	for ability in actor.model.unit.get("abilities", []):
 		by_id[ability.id] = ability
@@ -45,6 +45,11 @@ func reset() -> void:
 	for spec in actor.model.unit.get("abilities", []):
 		if spec.type in ["overdrive", "overboost", "fullboost"]: primary_system = spec; break
 	runtime_mechanics = not primary_system.is_empty() or not boost_system.is_empty() or not flight_spec.is_empty() or not transform_spec.is_empty() or has_passive("emergency_evasion")
+	if not active.is_empty():by_id[active.id]=active
+
+func reset() -> void:
+	active={}
+	refresh_specs()
 	active = {}; age = 0; charging_id = ""; detonation_remaining = -1; detonation = {}; remaining = 0; cooldown = 0; charge = 0; held = false
 	flying = false; transformed = false; evasion = 0; boost_held = false; last_boost_tap = -10; flight_held = false; transform_held = false; form_cooldown = 0
 func try_evade() -> bool:
@@ -84,18 +89,20 @@ func step(delta: float) -> void:
 	transform_held = actor.order_transform
 func _system_visual(spec: Dictionary) -> void:
 	var base: Dictionary = Session.model(actor.config)
-	actor.model = base.duplicate(true)
-	var form: Dictionary = spec.get("form", {})
-	for key in form.get("textures", {}): actor.model.unit.materials.textures[key] = form.textures[key]
-	for override in form.get("layers", []):
-		for layer in actor.model.unit.layers:
-			if layer.name == override.name: layer.merge(override, true)
-	actor.visual.model = actor.model; actor.visual.build_model()
+	var form:Dictionary=spec.get("form",{})
+	var next:Dictionary=preload("res://scripts/core/unit_form.gd").apply(base,form)
+	var runtime:bool=["unit","weapons","abilities","main_slots","secondary_slots","skills","exhausts"].any(func(key):return form.has(key)) or actor.get_meta("authored_system_form",false)
+	actor.set_meta("authored_system_form",["unit","weapons","abilities","main_slots","secondary_slots","skills","exhausts"].any(func(key):return form.has(key)))
+	if runtime:actor.apply_runtime_model(next)
+	else:
+		actor.model=next;actor.visual.model=next;actor.visual.build_model()
+
 func speed_multiplier() -> float: return float(active.get("speedMultiplier", 1))
 func attack_bonus(kind: String) -> float: return float(active.get("attackBonus", {}).get(kind, 0))
 func system_spec(boost_only: bool = false) -> Dictionary:
 	return boost_system if boost_only else primary_system
 func can_start(spec: Dictionary) -> bool:
+	if spec.get("permanent",false) and actor.config.get("authored_form","")==spec.get("id",""):return false
 	return not spec.is_empty() and actor.hp > actor.attributes.hp*float(spec.get("minHp",0)) and active.is_empty() and cooldown <= 0 and actor.stun_remaining <= 0 and actor.entry_remaining <= 0 and not actor.arsenal.action_locked() and not actor.arsenal.melee_active() and actor.arsenal.jobs.is_empty()
 func update_system(delta: float, input_allowed: bool = true) -> void:
 	if actor.hp <= 0: cancel_on_death(); return
@@ -119,7 +126,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	var spec := system_spec(actor.order_boost_system)
 	if not input_allowed or held or not can_start(spec): charge = 0; charging_id = ""; return
 	if charging_id != str(spec.id): charge = 0; charging_id = str(spec.id)
-	charge = minf(1,charge+delta)
+	charge = minf(1,charge+delta/maxf(0.01,float(spec.get("chargeSeconds",1.0))))
 	if charge < 1-0.000001: return
 	active = spec; age = 0; remaining = float(spec.get("duration",60)); cooldown = remaining+float(spec.get("cooldown",30))
 
@@ -129,13 +136,14 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 		detonation_remaining = remaining; detonation = spec.selfDestruct.duplicate(true)
 	actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1; actor.arsenal.secondary_charge = 0; actor.arsenal.secondary_charge_slot = -1
 	actor.guarding = false; held = true; charge = 0; charging_id = ""
+	if spec.get("permanent",false):actor.config["authored_form"]=str(spec.id)
 	if spec.has("form"): _system_visual(spec)
 	actor.feedback.emit(actor,"systemStart",spec)
 func finish_system() -> void:
 	var expired := active
 	active = {}; remaining = 0; charge = 0; charging_id = ""
 	if expired.has("form"): _system_visual({})
-	if expired.get("type","") == "overdrive":
+	if expired.get("type","") == "overdrive" and not expired.get("permanent",false):
 		actor.velocity = Vector2.ZERO; actor.boosting = false; actor.guarding = false
 		actor.arsenal.jobs.clear(); actor.arsenal.combo = -1; actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
 		actor.arsenal.secondary_charge = 0; actor.arsenal.secondary_charge_slot = -1; actor.arsenal.switch_remaining = 0

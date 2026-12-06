@@ -6,7 +6,12 @@ const MAX_PAGES := 4
 static var regions: Dictionary = {}
 static var pages: Array[ImageTexture] = []
 static func texture(file: String) -> Texture2D:
- return regions[file] if regions.has(file) else load(file)
+ if regions.has(file):return regions[file]
+ if ResourceLoader.exists(file):return load(file)
+ if file.begins_with("res://data/authored/assets/"):
+  var image=Image.load_from_file(file)
+  if image!=null:return ImageTexture.create_from_image(image)
+ return null
 static func prepare(actors: Array) -> void:
  if "--no-unit-atlas" in OS.get_cmdline_user_args() or pages.size() >= MAX_PAGES: return
  var requested := {}

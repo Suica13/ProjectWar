@@ -23,15 +23,17 @@ func _ready() -> void:
 	ui = data.ui
 	for entry in entries:
 		index[entry.id] = entry
+	preload("res://scripts/core/authored_catalog.gd").register(self)
 
 func definition(id: String) -> Resource:
 	if not index.has(id):
 		id = "RGM_79"
 	if not definitions.has(id):
-		var resource = load("res://resources/units/" + id + ".tres")
+		var resource = Definition.new() if index[id].get("authored",false) else load("res://resources/units/" + id + ".tres")
 		resource.unit_id = id
 		resource.source_path = index[id].file
 		resource.ensure_loaded()
+		if index[id].get("authored",false): resource.data=preload("res://scripts/core/authored_catalog.gd").resolve(resource.data)
 		definitions[id] = resource
 	return definitions[id]
 
@@ -45,6 +47,9 @@ func model(config: Dictionary) -> Dictionary:
 	if not result.has("animations"): result.animations = resource.data.animations
 	result["runtimeAnimations"] = resource.data.runtimeAnimations
 	result["audio"] = resource.data.audio; result["presentation"] = resource.data.presentation
+	if config.has("authored_form"):
+		for spec in variant.unit.get("abilities",[]):
+			if spec.get("id")==config.authored_form and spec.get("permanent",false):result=preload("res://scripts/core/unit_form.gd").apply(result,spec.get("form",{}));break
 	if model_keys.size() < MODEL_CACHE_LIMIT:
 		model_keys.append(key)
 	else:
@@ -60,3 +65,7 @@ func list_units(faction: String = "", query: String = "") -> Array:
 		if not query.is_empty() and not query.to_lower() in (str(item.id) + str(item.name)).to_lower(): continue
 		result.append(item)
 	return result
+
+func reload_authored()->void:
+	definitions.clear();model_cache.clear();model_keys.clear();model_cursor=0;index.clear()
+	_ready()

@@ -390,6 +390,8 @@ func apply_snapshot(data:Dictionary):
   # A deployment epoch is a complete initialization even for an identical loadout.
   # Never keep a previous life/system's cached motor, weapon or animation state.
   if new_life or (a.config!=row[2] and not preserve):a.configure(row[2])
+  if str(a.abilities.active.get("id",""))!=str(row[7]):
+   a.abilities._system_visual(a.abilities.by_id.get(str(row[7]),{}))
   assign_values(a,ACTOR_FIELDS,row[3]);assign_values(a.arsenal,ARSENAL_FIELDS,row[4]);assign_values(a.visual,VISUAL_FIELDS,row[5]);assign_values(a.abilities,ABILITY_FIELDS,row[6])
   if same_life:
    if local_return_remaining>=0 and (a.emergency_return_remaining>=0 or Time.get_ticks_msec()-a.emergency_return_started_msec<750):

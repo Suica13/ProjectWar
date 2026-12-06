@@ -1,0 +1,246 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://scripts/editor/unit_editor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/editor/preview.gd" id="2"]
+
+[node name="UnitEditor" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.035,0.065,0.09,1)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12
+offset_top = 12
+offset_right = -12
+offset_bottom = -12
+theme_override_constants/separation = 10
+
+[node name="Toolbar" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+
+[node name="New" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "新建空白单位"
+
+[node name="Clone" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "从当前单位复制"
+
+[node name="Save" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "保存 Ctrl+S"
+
+[node name="Undo" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "撤销"
+
+[node name="Redo" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "重做"
+
+[node name="Validate" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "校验"
+
+[node name="Reload" type="Button" parent="Layout/Toolbar"]
+layout_mode = 2
+text = "重新载入"
+
+[node name="Kits" type="OptionButton" parent="Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Categories" type="TabBar" parent="Layout"]
+layout_mode = 2
+tab_alignment = 0
+scrolling_enabled = true
+
+[node name="LibraryTools" type="HFlowContainer" parent="Layout"]
+layout_mode = 2
+
+[node name="Publish" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "选中对象 → 通用资源"
+
+[node name="Link" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "链接左侧通用资源"
+
+[node name="Detach" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "解除引用为本地副本"
+
+[node name="AddWeapon" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋武器"
+
+[node name="AddSkill" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋系统技能"
+
+[node name="AddForm" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋变形配置"
+
+[node name="AddAnimation" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋动画"
+
+[node name="AddShield" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋盾牌"
+[node name="AddBone" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋骨架"
+[node name="AddLayer" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋贴图层"
+[node name="AddArmor" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋爆甲"
+
+[node name="Body" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Library" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(250,0)
+
+[node name="Filter" type="LineEdit" parent="Layout/Body/Library"]
+layout_mode = 2
+placeholder_text = "搜索单位名称 / ID"
+
+[node name="Units" type="ItemList" parent="Layout/Body/Library"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SharedTitle" type="Label" parent="Layout/Body/Library"]
+layout_mode = 2
+text = "通用资源 · 单击选择 / 双击编辑"
+
+[node name="Shared" type="ItemList" parent="Layout/Body/Library"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.45
+
+[node name="Stage" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.1
+custom_minimum_size = Vector2(480,0)
+
+[node name="Forms" type="OptionButton" parent="Layout/Body/Stage"]
+layout_mode = 2
+
+[node name="Preview" type="SubViewportContainer" parent="Layout/Body/Stage"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(400,260)
+script = ExtResource("2")
+
+[node name="Playback" type="HBoxContainer" parent="Layout/Body/Stage"]
+layout_mode = 2
+
+[node name="Play" type="Button" parent="Layout/Body/Stage/Playback"]
+layout_mode = 2
+text = "播放"
+toggle_mode = true
+
+[node name="Bones" type="Button" parent="Layout/Body/Stage/Playback"]
+layout_mode = 2
+text = "骨架"
+toggle_mode = true
+button_pressed = true
+
+[node name="Clips" type="OptionButton" parent="Layout/Body/Stage/Playback"]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+custom_minimum_size = Vector2(140,0)
+
+[node name="Weapons" type="OptionButton" parent="Layout/Body/Stage/Playback"]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+custom_minimum_size = Vector2(120,0)
+
+[node name="Timeline" type="HSlider" parent="Layout/Body/Stage"]
+layout_mode = 2
+max_value = 1
+step = 0.001
+
+[node name="Keys" type="HBoxContainer" parent="Layout/Body/Stage"]
+layout_mode = 2
+
+[node name="Bone" type="OptionButton" parent="Layout/Body/Stage/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="Channel" type="OptionButton" parent="Layout/Body/Stage/Keys"]
+layout_mode = 2
+
+[node name="Value" type="SpinBox" parent="Layout/Body/Stage/Keys"]
+layout_mode = 2
+min_value = -10000
+max_value = 10000
+step = 0.01
+
+[node name="Insert" type="Button" parent="Layout/Body/Stage/Keys"]
+layout_mode = 2
+text = "插入帧"
+
+[node name="Remove" type="Button" parent="Layout/Body/Stage/Keys"]
+layout_mode = 2
+text = "删帧"
+
+[node name="Help" type="Label" parent="Layout/Body/Stage"]
+layout_mode = 2
+autowrap_mode = 2
+text = "滚轮缩放 · 拖动骨架节点或在右侧编辑 · 时间轴定位后插入关键帧\n单位、武器、盾牌、技能与形态配置共享同一运行时定义"
+
+[node name="Inspector" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(480,0)
+
+[node name="Status" type="Label" parent="Layout"]
+layout_mode = 2
+autowrap_mode = 2
+text = "ProjectWar 单位工作台"
+
+[node name="States" type="HFlowContainer" parent="Layout/Body/Stage"]
+layout_mode = 2
+[node name="Attack" type="CheckButton" parent="Layout/Body/Stage/States"]
+layout_mode = 2
+text = "持枪攻击姿态"
+[node name="Shield" type="CheckButton" parent="Layout/Body/Stage/States"]
+layout_mode = 2
+text = "盾牌可见"
+button_pressed = true
+[node name="Moving" type="CheckButton" parent="Layout/Body/Stage/States"]
+layout_mode = 2
+text = "移动"
+[node name="Boost" type="CheckButton" parent="Layout/Body/Stage/States"]
+layout_mode = 2
+text = "推进"
+[node name="AddKit" type="Button" parent="Layout/LibraryTools"]
+layout_mode = 2
+text = "＋装备配置"

@@ -23,3 +23,7 @@
 
 # Godot native extension reload temporaries
 /addons/**/*.TMP
+
+# Unit editor local safety copies
+/data/authored/**/*.bak
+/data/authored/**/*.tmp

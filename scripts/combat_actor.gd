@@ -161,7 +161,9 @@ func _ready() -> void:
 	role_badge = preload("res://scripts/ui/role_badge.gd").new(); role_badge.position = Vector2(-60,-82); role_badge.scale = Vector2.ONE * 0.75; add_child(role_badge)
 	configure(config)
 
+var form_weapon_state:Dictionary={}
 func configure(loadout: Dictionary) -> void:
+	form_weapon_state.clear();set_meta("authored_system_form",false)
 	terrain_cell = Vector2i(-2147483648, -2147483648)
 	terrain_sample_position = Vector2.INF
 	config = loadout.duplicate(true)
@@ -187,6 +189,7 @@ func weapon_data(index: int = -1) -> Dictionary:
 func capacity(index: int) -> int:
 	return arsenal.capacity(index)
 func restore() -> void:
+	form_weapon_state.clear()
 	defeat_weapon.clear()
 	emergency_return_remaining = -1.0; emergency_return_ready = false; emergency_return_anim_started = false
 	emergency_return_started_msec = 0; emergency_return_finished_msec = 0
@@ -326,19 +329,33 @@ func _draw() -> void:
 	if Session.settings.debug: draw_circle(Vector2.ZERO, RADIUS, Color(0.2, 1, 0.2, 0.2))
 
 func change_form(value: bool) -> void:
-	var saved_ammo := {}
-	var saved_reserves := {}
-	for index in range(weapon_ids.size()): saved_ammo[weapon_ids[index]] = ammo[index]; saved_reserves[weapon_ids[index]] = arsenal.reserves[index]
 	config["transformed"] = value
-	model = Session.model(config)
-	motor.configure(model)
-	weapon_ids = model.weapons.map(func(item): return item.id)
-	var mains: Array = model.main_slots
-	slot = int(mains[1] if mains.size() > 1 else mains[0]) if not mains.is_empty() else 0
-	secondary_slot = int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
+	apply_runtime_model(Session.model(config))
+
+func apply_runtime_model(next:Dictionary) -> void:
+	var saved:Dictionary=form_weapon_state
+	var previous_slot:String=str(weapon_ids[slot]) if slot>=0 and slot<weapon_ids.size() else ""
+	for index in range(weapon_ids.size()):
+		saved[weapon_ids[index]]=[ammo[index],arsenal.reserves[index],arsenal.heats[index],arsenal.locked[index],arsenal.reloads[index],arsenal.weapon_ready[index]]
+	var hp_ratio:float=hp/maxf(1,attributes.hp)
+	var shield_ratio:float=shield_hp/maxf(1,attributes.shield)
+	model=next;attributes=attributes.duplicate(true)
+	attributes.hp=float(model.unit.stats.hp);attributes.en=float(model.unit.stats.get("en",0));attributes.shield=float(model.unit.get("shield",{}).get("hp",0))
+	hp=hp_ratio*attributes.hp;shield_hp=shield_ratio*attributes.shield
+	var mobility:Dictionary=model.unit.get("mobility",{});var source:Dictionary=model.unit.get("sourceStats",{})
+	attributes.speed=float(mobility.get("moveSpeed",source.get("walkSpeed",0.65)))*240
+	attributes.boost=float(mobility.get("boostSpeed",source.get("boostSpeed",1.4)))*240
+	motor.configure(model);abilities.refresh_specs()
+	weapon_ids=model.weapons.map(func(item):return item.id)
+	slot=weapon_ids.find(previous_slot)
+	if slot<0 or not slot in model.main_slots:slot=int(model.main_slots[0]) if not model.main_slots.is_empty() else 0
+	secondary_slot=int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
 	arsenal.reset()
-	for index in range(weapon_ids.size()): ammo[index] = mini(capacity(index), int(saved_ammo.get(weapon_ids[index], capacity(index)))); arsenal.reserves[index] = mini(arsenal.reserve_capacity(index), int(saved_reserves.get(weapon_ids[index], arsenal.reserve_capacity(index))))
-	visual.model = model; visual.weapon_slot = slot; visual.build_model()
+	for index in range(weapon_ids.size()):
+		if not saved.has(weapon_ids[index]):continue
+		var row:Array=saved[weapon_ids[index]]
+		ammo[index]=mini(capacity(index),int(row[0]));arsenal.reserves[index]=mini(arsenal.reserve_capacity(index),int(row[1]));arsenal.heats[index]=row[2];arsenal.locked[index]=row[3];arsenal.reloads[index]=row[4];arsenal.weapon_ready[index]=row[5]
+	visual.model=model;visual.weapon_slot=slot;visual.build_model()
 
 var last_ui_hp := -INF
 var last_ui_flash := -INF
