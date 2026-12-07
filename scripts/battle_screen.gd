@@ -340,7 +340,7 @@ func _process(delta: float) -> void:
 	var weapon: Dictionary = world.player.weapon_data()
 	if weapon.get("category", "") != "sniper" and not str(weapon.get("template", "")).begins_with("sniper_"): scoped = false
 	var aim_offset: Vector2 = (aim_screen_position() - get_viewport_rect().size / 2) / (world.camera.zoom * view_shrink)
-	scope_pan = scope_pan.lerp(aim_offset * 0.8 if scoped else Vector2.ZERO, minf(1, delta * 7))
+	scope_pan = scope_pan.lerp(aim_offset * maxf(0,float(weapon.get("scopeViewMultiplier",0.8))) if scoped else Vector2.ZERO, minf(1, delta * 7))
 	if impact > 0 and not world.suspended:
 		world.camera.offset = Vector2(randf_range(-5, 5), randf_range(-5, 5)) * impact
 	else: world.camera.offset = Vector2.ZERO

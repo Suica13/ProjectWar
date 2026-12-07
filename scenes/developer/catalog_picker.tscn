@@ -1,0 +1,36 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/developer/catalog_picker.gd" id="1"]
+[node name="CatalogPicker" type="ConfirmationDialog"]
+title = "单位选择 / 单位比较选择面板"
+size = Vector2i(1140, 650)
+script = ExtResource("1")
+[node name="Layout" type="VBoxContainer" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 1128.0
+offset_bottom = 600.0
+theme_override_constants/separation = 8
+[node name="Search" type="LineEdit" parent="Layout"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+placeholder_text = "搜索名称 / ID"
+[node name="Filters" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+[node name="Scroll" type="ScrollContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+[node name="CardMargin" type="MarginContainer" parent="Layout/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 28
+[node name="Cards" type="GridContainer" parent="Layout/Scroll/CardMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+[node name="Count" type="Label" parent="Layout"]
+layout_mode = 2
+text = "选择单位"

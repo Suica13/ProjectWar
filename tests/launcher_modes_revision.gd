@@ -1,0 +1,50 @@
+extends SceneTree
+const L=preload("res://scripts/core/launcher_rules.gd")
+var checks=0
+var failures=0
+func check(ok,title):
+ checks+=1;print("PASS: " if ok else "FAIL: ",title)
+ if not ok:failures+=1
+func _initialize():call_deferred("run")
+func run():
+ create_timer(90).timeout.connect(func():quit(99))
+ var ui=load("res://scenes/developer/developer.tscn").instantiate();root.add_child(ui)
+ while ui.session==null or not ui.session.ready_catalog:await process_frame
+ var id=""
+ for key in ui.session.weapon_templates:
+  var source=ui.session.weapon(key)
+  if source.get("category","")=="machine_gun":id=key;break
+ for kind in ["normal","sniper","guided","mortar"]:
+  ui.session.change_weapon(id,["weaponClass"],kind);ui.clear(ui.right)
+  load("res://scripts/developer/weapon_fields.gd").build(ui,id)
+  var labels=[];collect(ui.right,labels)
+  check(labels.has("狙击视野偏移倍率")==(kind=="sniper"),kind+" scope visibility")
+  check(labels.has("完整锁定时间 / 秒（越小越快）")==(kind=="guided"),kind+" lock visibility")
+  check(labels.has("选点范围")==(kind=="mortar"),kind+" mortar visibility")
+ check(L.normalize({"weaponClass":"normal","mortar":{},"category":"sniper","template":"sniper_x","lockSeconds":2}).get("lockSeconds")==0,"ordinary removes legacy specialized behavior")
+ check(L.normalize({"weaponClass":"mortar"}).mortar.has("channel"),"new mortar has complete runtime defaults")
+ check(L.normalize({"fireMode":"auto","chargeSeconds":2,"burst":{"count":3}}).chargeSeconds==2,"imported charge settings preserved")
+ check(L.mode({"fireMode":"semi","parameters":{"kind":"head_vulcan"}})=="salvo","legacy head vulcan classified as salvo")
+ var session=root.get_node("Session");session.reset_formation();session.create_room()
+ var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
+ var actor=world.player;var index=int(actor.model.main_slots[1]);actor.slot=index;actor.secondary_slot=-1
+ var w=actor.arsenal.weapon(index);w.clear();w.merge({"id":"test_salvo","fireMode":"salvo","type":"shell","tuning":{"interval":0.5,"speed":1000,"lifetime":1,"range":1000,"reload":1},"projectile":{},"burst":{"count":3,"interval":0.1},"damage":0})
+ actor.hp=10000;actor.stun_remaining=0;actor.guarding=false;actor.ammo[index]=100;actor.arsenal.jobs.clear()
+ var events=[];actor.fired.connect(func(_a,_o,_d,_w):events.append(1))
+ actor.order_fire=true;actor.arsenal.step(0.01)
+ actor.order_fire=false
+ for i in range(50):actor.arsenal.step(0.01)
+ check(events.size()==3,"release completes entire salvo")
+ actor.order_fire=true
+ for i in range(200):actor.arsenal.step(0.01)
+ check(events.size()==6,"holding salvo does not automatically repeat")
+ actor.order_fire=false;actor.arsenal.step(0.01);w.fireMode="burst";actor.order_fire=true
+ for i in range(150):actor.arsenal.step(0.01)
+ check(events.size()>9,"held burst repeats after recovery")
+ check(not L.repeats({"fireMode":"salvo"},true) and L.repeats({"fireMode":"burst"},true),"secondary obeys same salvo and burst rules")
+ world.queue_free();ui.queue_free();await process_frame
+ print("LAUNCHER CHECKS ",checks," FAILURES ",failures);quit(failures)
+func collect(node,out):
+ for child in node.get_children():
+  if child is Label:out.append(child.text)
+  collect(child,out)

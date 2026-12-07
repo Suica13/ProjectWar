@@ -59,17 +59,20 @@ func queue_hit(actor,projectile:Dictionary,victim,point:Vector2,shield_hit:bool)
  if not local(actor) or not initialized or not point.is_finite():return
  var shot_id:int=int(projectile.weapon.get("owner_event",-1))
  if shot_id<0:return
- queue(["hit",shot_id,int(projectile.get("pellet_index",0)),victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit])
+ queue(["hit",shot_id,int(projectile.get("pellet_index",0)),victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit,int(projectile.get("hit_ordinal",0))])
  if is_instance_valid(victim):net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim.actor_id})
- net.world.asset_effect(str(projectile.weapon.get("hitEffect","Explosion_Hit_1")),point,projectile.direction.angle(),true)
+ net.world.weapon_impact(projectile.weapon,point,projectile.direction.angle(),true)
 
 func _accept_hit(actor,event:Array) -> void:
- if event.size()!=6 or not event[1] is int or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is bool:return
+ if not event.size() in [6,7] or not event[1] is int or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is bool:return
  var key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(event[1])
  var shot:Dictionary=shot_records.get(key,{})
  if shot.is_empty() or not event[4].is_finite():return
  var pellet:int=int(event[2]);var weapon:Dictionary=shot.weapon
- if pellet<0 or pellet>=maxi(1,int(weapon.get("pellets",1))) or shot.used.has(pellet):return
+ var ordinal:int=int(event[6]) if event.size()==7 else 0
+ var hit_key:=str(pellet)+":"+str(ordinal)
+ if pellet<0 or pellet>=maxi(1,int(weapon.get("pellets",1))) or ordinal<0 or ordinal>=maxi(1,int(weapon.get("penetrationCount",1))) or shot.used.has(hit_key):return
+ weapon=preload("res://scripts/core/developer_weapon_rules.gd").attenuate(weapon,ordinal)
  var age:float=(Time.get_ticks_msec()-int(shot.started))/1000.0
  if age>maxf(4.0,float(weapon.get("tuning",{}).get("lifetime",1.0))+2.0):return
  if Vector2(event[4]).distance_to(shot.origin)>float(weapon.get("tuning",{}).get("range",1500))*1.8+300.0:return
@@ -78,7 +81,7 @@ func _accept_hit(actor,event:Array) -> void:
   if victim_id>=net.world.actors.size():return
   victim=net.world.actors[victim_id]
   if victim.team==actor.team or victim.awaiting_deployment or victim.exploded:return
- shot.used[pellet]=true
+ shot.used[hit_key]=true
  for index in range(net.world.projectiles.size()-1,-1,-1):
   var active:Dictionary=net.world.projectiles[index]
   if active.owner==actor and int(active.weapon.get("owner_event",-1))==int(event[1]) and int(active.get("pellet_index",0))==pellet:
@@ -94,7 +97,7 @@ func _accept_hit(actor,event:Array) -> void:
  net.shot_effect_owner=actor.owner_peer
  net.world.projectile_system.impact(hit,victim,shot.origin)
  net.shot_effect_owner=0
- if shot.used.size()>=maxi(1,int(weapon.get("pellets",1))):shot_records.erase(key)
+ if shot.used.size()>=maxi(1,int(weapon.get("pellets",1)))*maxi(1,int(weapon.get("penetrationCount",1))):shot_records.erase(key)
 
 func capture(actor) -> Dictionary:
  return {"epoch":epoch(actor),"revision":revision(actor),"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":actor.abilities.active.get("id",""),"transformed":actor.abilities.transformed,"events":outbox.duplicate(true)}

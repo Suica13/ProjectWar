@@ -11,7 +11,8 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	result.weapons = variant.weapons.duplicate(true)
 	var chosen := {}
 	for pair in [["main_slots", "default_main", "main_options"], ["secondary_slots", "default_secondary", "secondary_options"]]:
-		var defaults: Array = indices(spec[pair[1]])
+		var default_key: String = ("ai_" if config.get("ai_preset", false) else "") + str(pair[1])
+		var defaults: Array = indices(spec.get(default_key, spec[pair[1]]))
 		var requested: Array = config.get(pair[0], defaults)
 		var selected: Array = []
 		for place in range(defaults.size()):

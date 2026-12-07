@@ -80,7 +80,7 @@ func _layout_rows() -> void:
 func refresh() -> void:
 	for child in $Scroll/Rows.get_children():
 		child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
-	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or item.vehicle == kind or Stats.menu_data().units[item.id].role == kind)
+	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or item.vehicle == kind or Stats.unit_meta(str(item.id)).role == kind)
 	if sorting == 1: entries.sort_custom(func(a, b): return a.cost < b.cost)
 	elif sorting == 2: entries.sort_custom(func(a, b): return a.cost > b.cost)
 	elif sorting == 3: entries.sort_custom(func(a, b): return str(a.name) < str(b.name))
@@ -111,7 +111,7 @@ func _create_row(entry) -> void:
 	$Scroll/Rows.add_child(row)
 	$Scroll/Rows.move_child(row, pending_index - 1)
 	row.get_node("Row/Info/Title").text = str(entry.name) + ("  [原作 WIP]" if entry.get("wip", false) else "")
-	var meta: Dictionary = Stats.menu_data().units[entry.id]
+	var meta: Dictionary = Stats.unit_meta(str(entry.id))
 	var role_name: String = {"general":"泛用", "raid":"突击", "support":"支援"}.get(meta.role, "一般")
 	var tags = row.get_node("Row/Info/Tags")
 	tags.set_script(preload("res://scripts/ui/tag_strip.gd")); tags.labels = meta.labels + [role_name]; tags.custom_minimum_size.y = 18; tags.queue_redraw()
@@ -119,7 +119,7 @@ func _create_row(entry) -> void:
 	row.get_node("Row/Info/Equipment").text = str(meta.equipment)
 	var terrain: Dictionary = meta.adaptability
 	_style_row(row, meta.role, terrain)
-	if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = load(entry.icon)
+	if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(entry.icon)
 	row.get_node("Row/Actions/Assign").visible = not formation_mode
 	var icon: TextureRect = row.get_node("Row/Icon")
 	icon.set_script(preload("res://scripts/ui/unit_drag.gd")); icon.unit_id = entry.id; icon.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -24,7 +24,7 @@ func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:int=-1):
  var target:int=victim.actor_id if is_instance_valid(victim) else -1
  net.owners.queue(["melee_hit",int(weapon.get("attack_id",actor.arsenal.serial)),target,net.owners.epoch(victim) if target>=0 else -1,building_id,actor.position,point,payload])
  if target>=0:net.world.combat_event.emit(actor,"hitConfirm",{"victim":target})
- net.world.asset_effect(str(weapon.get("hitEffect","Cqb_Hit_1")),point,0,true)
+ net.world.weapon_impact(weapon,point,0,true)
 func tackle_started(actor):
  if not local_actor(actor):return
  net.owners.queue(["tackle_start"]);track(actor,net.owners.local_events)
@@ -112,7 +112,7 @@ func _accept_hit(actor,event:Array):
    if int(building.body.get_meta("building_id"))!=building_id or building.hp<=0 or building.headquarters and building.owner==actor.team:continue
    hits[target_key]=true;net.world.city.damage_building(building.body,weapon,actor);break
  net.shot_effect_owner=actor.owner_peer
- net.world.asset_effect(str(weapon.get("hitEffect","Cqb_Hit_1")),event[6],0,true)
+ net.world.weapon_impact(weapon,event[6],0,true)
  net.shot_effect_owner=0
  if accepted_hits.size()>256:
   for old in accepted_hits.keys():

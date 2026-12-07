@@ -22,7 +22,7 @@ static func style(color := "102733", border := "3c6576"):
 static func icon(file: String, dimensions := Vector2(48, 38)):
  var node := TextureRect.new(); node.custom_minimum_size = dimensions; node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
  node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; node.mouse_filter = Control.MOUSE_FILTER_IGNORE
- if not file.is_empty() and ResourceLoader.exists(file): node.texture = load(file)
+ if not file.is_empty(): node.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(file)
  return node
 static func stat(parent, title: String, value):
  var panel = preload("res://scenes/shared/stat_card.tscn").instantiate()
@@ -34,7 +34,7 @@ static func equipment_card(title: String, detail: String, art: String, badge: St
  node.pressed.connect(action); node.tooltip_text = title + "\n" + detail
  node.get_node("Margin/Row/Column/Title").text = title
  node.get_node("Margin/Row/Column/Detail").text = detail
- if not art.is_empty() and ResourceLoader.exists(art): node.get_node("Margin/Row/Icon").texture = load(art)
+ if not art.is_empty(): node.get_node("Margin/Row/Icon").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(art)
  var compact := badge in ["1", "2", "3", "4", "5", "Q", "盾牌"]
  node.get_node("Margin/Row/Badge").visible = compact
  node.get_node("Margin/Row/Badge").text = badge

@@ -469,21 +469,40 @@ func texture(path: String) -> Texture2D:
 		textures[path] = load(path)
 	return textures[path]
 
-func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false) -> void:
+func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false, play_embedded_sound: bool = true) -> void:
 	if is_authority:visual_effect.emit(id,point,angle)
 	if headless_worker:return
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
-	for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
+	if play_embedded_sound:
+		for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
 	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration})
 	if combat_fx != null: combat_fx.queue_redraw()
 
+func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false) -> void:
+	var blast: float = float(weapon.get("explosionRadius", maxf(float(weapon.get("nativePayload", {}).get("ProjectileBlastRange", 0)), float(weapon.get("nativePayload", {}).get("ProjectileExplosionRange", 0))) * 2.6))
+	asset_effect(str(weapon.get("hitEffect","Cqb_Hit_1" if weapon.get("type","")=="melee" else "Explosion_Hit_1")),point,angle,local_priority,not weapon.has("hitSound"))
+	if weapon.has("hitSound"):GameAudio.play_at(weapon.hitSound,point,player.position,"Sfx",1.0,local_priority)
+	if blast>0:
+		if weapon.has("explosionEffect"):asset_effect(str(weapon.explosionEffect),point,angle,local_priority,not weapon.has("explosionSound"))
+		if weapon.has("explosionSound"):GameAudio.play_at(weapon.explosionSound,point,player.position,"Sfx",1.0,local_priority)
+
+func weapon_event_sound(actor, event: String, details: Dictionary):
+	var weapon: Dictionary = actor.weapon_data(int(details.get("slot",actor.slot)))
+	var field := "reloadSound" if event=="reloadStart" else "reloadEndSound"
+	if event in ["reloadStart","reloadEnd"] and weapon.has(field):return weapon[field]
+	return actor.model.audio.get(event,Catalog.audio.get(event))
+
 func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event in ["stagger", "daze", "stun"]: actor.arsenal.interrupt_artillery()
 	combat_event.emit(actor, event, details)
+	if event in ["chargeStart","chargeReady"]:
+		var weapon: Dictionary = actor.weapon_data(int(details.get("slot",actor.slot)))
+		var effect_key := "chargeEffect" if event=="chargeStart" else "chargeReadyEffect"
+		if weapon.has(effect_key):asset_effect(str(weapon[effect_key]),actor.visual.muzzle_position(int(details.get("slot",actor.slot))),actor.facing,actor==player)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
 	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:
@@ -509,7 +528,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		key = "tankMovement" if details.get("tank", false) else ("zakuFootstep" if "ZEON" in actor.model.unit.tags else "footstep")
 		bus = "Footsteps"
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"
-	var sound = actor.model.audio.get(key, Catalog.audio.get(key))
+	var sound = weapon_event_sound(actor,key,details)
 	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus, 1.0, actor == player)
 	var effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
 	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing, actor == player)

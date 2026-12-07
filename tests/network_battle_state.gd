@@ -30,7 +30,7 @@ func run():
  host._apply_command(target,{"slot":999})
  check(target.slot==legal_slot,"network cannot select unequipped main weapon")
  var clash_record={"a":host.actors[0],"b":target,"elapsed":0.7,"progress":0.2,"spark":0.0}
- target.clash={"record":clash_record,"side":-1,"slot":0,"accepted":1,"used":0,"held":false}
+ target.clash={"record":clash_record,"side":-1,"slot":0,"accepted":1,"used":0,"held":false,"position":target.position,"facing":target.facing}
  var shooter=host.actors[1]
  var shot_weapon=shooter.model.weapons.filter(func(w):return w.has("projectile"))[0].duplicate(true)
  shot_weapon.projectile.scale=3.7

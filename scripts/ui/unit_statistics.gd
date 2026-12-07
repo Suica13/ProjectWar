@@ -34,3 +34,13 @@ static func ratings(u: Dictionary) -> Array:
    weight += float(baseline[i][j][1]); total += float(baseline[i][j][1]) * maxf(0, float(values[i][j][0])) / (3.0 * float(baseline[i][j][0]))
   result.append(round(clampf(100 * total / maxf(weight, 0.001), 0, 100)))
  return result
+
+
+static func unit_meta(id:String)->Dictionary:
+ var catalog=Engine.get_main_loop().root.get_node("Catalog")
+ var original:Dictionary=menu_data().units.get(id,{})
+ if not catalog.index.get(id,{}).get("authored",false) and not original.is_empty():return original
+ var model=catalog.model({"unit":id});var u:Dictionary=model.unit
+ var names=[]
+ for index in model.main_slots+model.secondary_slots:names.append(str(model.weapons[int(index)].get("name","")))
+ return {"role":u.get("combatRole",original.get("role","general")),"labels":u.get("tags",[])+u.get("unitTags",[]),"equipment":" / ".join(names),"adaptability":u.stats.get("adaptability",{})}

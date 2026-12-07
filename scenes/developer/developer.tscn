@@ -1,0 +1,145 @@
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://scripts/developer/developer.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/unit_preview.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/unit_radar.gd" id="4"]
+[node name="Developer" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.025, 0.055, 0.075, 1)
+mouse_filter = 2
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+[node name="Toolbar" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+[node name="Attributes" type="Button" parent="Margin/Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "单位属性"
+[node name="Weapons" type="Button" parent="Margin/Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "武器列表"
+[node name="Skills" type="Button" parent="Margin/Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "技能列表"
+[node name="Choose" type="Button" parent="Margin/Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "选择其他单位"
+[node name="Reset" type="Button" parent="Margin/Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "重设 / 取消改动"
+[node name="Save" type="Button" parent="Margin/Layout/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "保存配置"
+[node name="Body" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+[node name="Left" type="VBoxContainer" parent="Margin/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.9
+theme_override_constants/separation = 12
+[node name="UnitTitle" type="Label" parent="Margin/Layout/Body/Left"]
+layout_mode = 2
+text = "单位预览"
+text_overrun_behavior = 3
+[node name="Kit" type="OptionButton" parent="Margin/Layout/Body/Left"]
+layout_mode = 2
+fit_to_longest_item = false
+[node name="Preview" type="SubViewportContainer" parent="Margin/Layout/Body/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.8
+custom_minimum_size = Vector2(0, 170)
+stretch = true
+script = ExtResource("3")
+[node name="Lower" type="PanelContainer" parent="Margin/Layout/Body/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+[node name="Radar" type="Control" parent="Margin/Layout/Body/Left/Lower"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 220)
+script = ExtResource("4")
+[node name="Slots" type="GridContainer" parent="Margin/Layout/Body/Left/Lower"]
+visible = false
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+[node name="Middle" type="PanelContainer" parent="Margin/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+[node name="Content" type="VBoxContainer" parent="Margin/Layout/Body/Middle"]
+layout_mode = 2
+[node name="Heading" type="Label" parent="Margin/Layout/Body/Middle/Content"]
+layout_mode = 2
+text = "当前单位属性"
+horizontal_alignment = 1
+[node name="Columns" type="HBoxContainer" parent="Margin/Layout/Body/Middle/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+[node name="Performance" type="Label" parent="Margin/Layout/Body/Middle/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "性能"
+horizontal_alignment = 1
+[node name="Bonuses" type="Label" parent="Margin/Layout/Body/Middle/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "加成"
+horizontal_alignment = 1
+[node name="Right" type="PanelContainer" parent="Margin/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.12
+[node name="Content" type="VBoxContainer" parent="Margin/Layout/Body/Right"]
+layout_mode = 2
+[node name="Heading" type="Label" parent="Margin/Layout/Body/Right/Content"]
+layout_mode = 2
+text = "对比单位属性"
+horizontal_alignment = 1
+[node name="Columns" type="HBoxContainer" parent="Margin/Layout/Body/Right/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+[node name="Performance" type="Label" parent="Margin/Layout/Body/Right/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "性能"
+horizontal_alignment = 1
+[node name="Bonuses" type="Label" parent="Margin/Layout/Body/Right/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "加成"
+horizontal_alignment = 1
+[node name="Status" type="Label" parent="Margin/Layout"]
+layout_mode = 2
+text = "开发者配置 · 修改后点击保存配置"
+text_overrun_behavior = 3

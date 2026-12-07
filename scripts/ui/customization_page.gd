@@ -99,7 +99,7 @@ func select_equipment(index: int):
  if entry.kind in ["skill", "part"]: replacements.add_child(W.label("库存为空" if entry.kind == "part" else "机体固有技能"))
 func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
  W.stat(grid, "伤害", w.get("damage", 0)); W.stat(grid, "DP", w.get("nativePayload", {}).get("DpDamage", 0))
- W.stat(grid, "绑定装备", Stats.menu_data().units[config.unit].get("bindings", {}).get(w.id, "无"))
+ W.stat(grid, "绑定装备", Stats.menu_data().units.get(config.unit,{}).get("bindings", {}).get(w.id, "无"))
  W.stat(grid, "副武器同时开火", "主武器开火时禁止" if w.get("blockWhilePrimaryFiring", false) else "允许")
  W.stat(grid, "推进速度修正", w.get("boostSpeedPenalty", 0)); W.stat(grid, "普通 / 推进转向修正", str(w.get("turnSpeedPenalty", 0)) + "°/秒")
  W.stat(grid, "装备槽位", ("副武器 Q / Tab" if entry.key == "secondary_slots" else "主武器 %d" % (entry.place + 1))); W.stat(grid, "费用增加量", "+%s" % W.number(w.get("costIncrement", 0)))

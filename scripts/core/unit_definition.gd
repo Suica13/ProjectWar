@@ -8,6 +8,7 @@ var data: Dictionary = {}
 func ensure_loaded() -> void:
 	if data.is_empty():
 		data = JSON.parse_string(FileAccess.get_file_as_string(source_path))
+		preload("res://scripts/core/developer_weapon_rules.gd").prepare(data)
 
 func variant(kit: String = "") -> Dictionary:
 	ensure_loaded()

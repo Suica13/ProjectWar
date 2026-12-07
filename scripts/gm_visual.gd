@@ -1,4 +1,5 @@
 extends Node2D
+const VisualRules = preload("res://scripts/core/weapon_visual_rules.gd")
 
 const POSE_CACHE_LIMIT := 8192
 static var pose_cache: Dictionary = {}
@@ -105,6 +106,7 @@ func sample_curve(points: Array, time: float) -> float:
 	return float(points[-1][1])
 
 func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
+	clip_name = str(model.unit.get("animationBindings", {}).get(clip_name, clip_name))
 	var clip: Dictionary = model.unit.get("animationOverrides", {}).get(clip_name, model.animations.get(clip_name, {}))
 	if clip.is_empty():
 		return {}
@@ -218,6 +220,11 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		elif actor.arsenal.switch_remaining > 0 and actor.weapon_data().get("switchAnimation", true) and attack_clip.is_empty():
 			var total := float(actor.weapon_data().tuning.get("switchTime", 0.2))
 			pose = switch_pose(pose, 1 - actor.arsenal.switch_remaining / maxf(0.01, total))
+	if actor != null and actor.slot < actor.arsenal.reloads.size() and actor.arsenal.reloads[actor.slot] > 0 and actor.stun_remaining <= 0 and not dead:
+		var reload_clip := str(actor.weapon_data().get("reloadClip",""))
+		if not reload_clip.is_empty() and model.animations.has(reload_clip):
+			var progress:float = 1.0-actor.arsenal.reloads[actor.slot]/maxf(0.01,float(actor.weapon_data().tuning.get("reload",1)))
+			pose=blend_native(pose,pose_for(reload_clip,progress*float(model.animations[reload_clip].duration),false),1,false,true)
 	if actor != null and actor.abilities != null and not actor.abilities.active.is_empty() and not dead and actor.stun_remaining <= 0 and not actor.arsenal.attacking() and not guarding:
 		var system_clip: Dictionary = model.animations.get("Common_System_A",{})
 		if actor.abilities.age < float(system_clip.get("duration",0)): pose = pose_for("Common_System_A",actor.abilities.age,false)
@@ -238,6 +245,8 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		idle_hold_pose = pose; idle_hold_until = clock + 1.0
 	elif clock < idle_hold_until and not idle_hold_pose.is_empty():
 		pose = idle_hold_pose
+	if model.unit.get("animationBindings", {}).has(clip) and attack_clip.is_empty() and (not state_clip.is_empty() or clock >= idle_hold_until):
+		pose = pose_for(clip, clock, not dead and state_clip.is_empty())
 	current_pose = pose
 	if actor != null and not actor.turret_angles.is_empty() and actor.arsenal.artillery_slot < 0:
 		pose = pose.duplicate()
@@ -264,12 +273,25 @@ func apply_pose() -> void:
 			if sprite.visible: active_layers.append(layer)
 	for layer in active_layers:
 		var sprite: Sprite2D = sprites[layer.name]
-		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, layer.texture) if not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()) else str(layer.texture)
+		var shown_layer: Dictionary = VisualRules.resolve(layer, str(active_weapon.id))
+		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, shown_layer.texture) if not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()) else str(shown_layer.texture)
 		var texture_path: String = model.unit.materials.textures.get(texture_key, "")
 		if not texture_path.is_empty() and last_texture_paths.get(layer.name, "") != texture_path:
 			sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(texture_path) if LobbyClient.worker_ticket.is_empty() else null
 			last_texture_paths[layer.name] = texture_path
-		apply_layer_transform(layer, sprite)
+		if VisualRules.mode(layer) == "mount":
+			apply_mounted_transform(shown_layer, sprite)
+		else: apply_layer_transform(layer, sprite)
+
+func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
+	var base: Dictionary = model.unit.skeleton.get(layer.bone,{})
+	var pose: Dictionary = current_pose.get(layer.bone,{})
+	var offset: Dictionary = layer.get("offset",{})
+	var angle := deg_to_rad(float(base.get("endDirOffset",0))+float(base.get("drawDirOffset",0))+float(pose.get("dir",0)))
+	sprite.position = Vector2(float(base.get("y",0))+float(pose.get("y",0)),float(base.get("x",0))+float(pose.get("x",0))-float(layer.get("height",0))-float(pose.get("height",0)))+Vector2(float(offset.get("y",0)),float(offset.get("x",0))).rotated(angle)
+	sprite.rotation=angle+PI/2+deg_to_rad(float(layer.get("rotation",0)))
+	sprite.scale=Vector2(float(layer.get("scaleX",1)),float(layer.get("scaleY",1)))*float(layer.get("scale",1))
+	sprite.z_index=int(float(layer.get("order",0))*10)
 
 func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	var data: Dictionary = compiled[layer.name]
@@ -296,7 +318,9 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	var muzzle: Dictionary = weapon.get("muzzle", {"bone": "Body", "offset": {"x": 0, "y": 0}})
 	if muzzle.has("mounts") and not muzzle.mounts.is_empty(): muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
 	if muzzle.has("layer") and sprites.has(muzzle.layer):
-		apply_layer_transform(layer_specs[muzzle.layer], sprites[muzzle.layer])
+		var mount_layer: Dictionary = layer_specs[muzzle.layer]
+		if VisualRules.mode(mount_layer) == "mount": apply_mounted_transform(VisualRules.resolve(mount_layer, str(weapon.id)), sprites[muzzle.layer])
+		else: apply_layer_transform(mount_layer, sprites[muzzle.layer])
 		var point: Dictionary = muzzle.get("point", {})
 		return sprites[muzzle.layer].to_global(Vector2(float(point.get("x", 0)), float(point.get("y", 0)))) + Vector2(0, actor.elevation if actor != null else 0)
 	var base: Dictionary = model.unit.skeleton.get(muzzle.get("bone", "Body"), {})
@@ -315,8 +339,11 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 		for part in layer.get("requiredParts", []):
 			if actor.broken_parts.has(part): return false
 	if vars.is_empty(): vars = visibility_state()
+	var visual_mode := VisualRules.mode(layer)
+	if visual_mode != "inherit" and not VisualRules.visible(layer, str(vars.get("heldWeapon",""))): return false
 	if str(layer.name).contains("Boost") and not boosting: return false
 	for key in layer.get("visibleWhen", {}):
+		if visual_mode != "inherit" and key in ["heldWeapon","weaponDisplayIndex","heldAttacking"]: continue
 		var expected = layer.visibleWhen[key]
 		var actual = vars.get(key)
 		if expected is Array:

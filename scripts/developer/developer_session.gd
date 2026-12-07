@@ -1,0 +1,208 @@
+extends Node
+signal loaded
+signal changed
+const Store=preload("res://scripts/core/authored_catalog.gd")
+const Armory=preload("res://scripts/core/shared_armory.gd")
+const CATEGORIES={"machine_gun":"机枪","he_machine_gun":"榴弹机枪","beam_gun":"光束枪 / 喷枪","beam_rifle":"光束步枪","beam_shotgun":"光束霰弹枪","shell_shotgun":"实弹霰弹枪","sniper":"狙击武器","bazooka":"火箭筒","cannon":"加农炮","mortar":"迫击炮","missile":"导弹","grenade":"手榴弹","bomb":"炸弹","melee":"格斗武器","shell":"其他实弹","nuke":"核武器","other":"其他"}
+const UNIT_TYPES={"all":"全部单位","mech":"机动战士 / MA","tank":"坦克 / 履带车辆","aircraft":"飞机","ship":"舰船","hover":"气垫单位","other":"其他单位"}
+var documents:Dictionary={}
+var dirty_units:Dictionary={}
+var weapon_templates:Dictionary={}
+var weapon_users:Dictionary={}
+var weapon_changes:Dictionary={}
+var bullet_changes:Dictionary={}
+var skill_templates:Dictionary={}
+var unit_types:Dictionary={}
+var weapon_visuals:Dictionary={}
+var current_unit:="RGM_79"
+var kit_index:=0
+var selected_weapon:=""
+var status:Label
+var ready_catalog=false
+var slot_selected={}
+var slot_default=""
+var slot_context={}
+func _ready():
+ status=Label.new();add_child(status)
+ call_deferred("index_catalog")
+func render_unit():changed.emit()
+func refresh_units():pass
+func refresh_weapons():pass
+func load_unit(id:String):
+ if not Catalog.index.has(id):return
+ current_unit=id;kit_index=0
+ if not documents.has(id):documents[id]=Store.resolve(Store.read(Catalog.index[id].file))
+ preload("res://scripts/core/developer_weapon_rules.gd").prepare(documents[id])
+ ensure_loadout(variant());changed.emit()
+func pending()->bool:return not dirty_units.is_empty() or not weapon_changes.is_empty() or not bullet_changes.is_empty()
+func reset():
+ documents.clear();dirty_units.clear();weapon_changes.clear();bullet_changes.clear()
+ load_unit(current_unit);status.text="已取消全部未保存改动"
+func preview_model(config:Dictionary={})->Dictionary:
+ var v=Armory.apply(variant().duplicate(true))
+ var result=preload("res://scripts/core/loadout_builder.gd").build(v,config)
+ preload("res://scripts/core/weapon_balance.gd").apply(result)
+ result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/launcher_rules.gd").normalize(Store.merge(Armory.weapon(w),weapon_changes.get(str(w.id),{}))))
+ var doc=documents[current_unit]
+ for key in ["animations","runtimeAnimations","presentation","audio"]:result[key]=doc.get(key,{})
+ return result
+func unit_kind(entry:Dictionary)->String:
+ if unit_types.has(str(entry.id)):return unit_types[str(entry.id)]
+ var vehicle=str(entry.get("vehicle","mech"))
+ if vehicle in ["aircraft","ship","tank","hover"]:return vehicle
+ return "mech" if vehicle in ["mech","","legged"] else "other"
+func index_catalog():
+ Armory.reload();weapon_templates.clear();weapon_users.clear();skill_templates.clear();weapon_visuals.clear();var count=0
+ for entry in Catalog.entries:
+  var data=Store.resolve(Store.read(entry.file))
+  preload("res://scripts/core/developer_weapon_rules.gd").prepare(data)
+  var base:Dictionary=data.variants[0].unit
+  var kind=str(entry.get("vehicle","mech"))
+  if base.get("abilities",[]).any(func(a):return a.id=="hover_movement"):kind="hover"
+  if base.get("presentation",{}).get("movement","")=="tank" or str(base.id).begins_with("RX_75") or str(base.id) in ["RMV_1","RTX_440","Type61"]:kind="tank"
+  unit_types[str(entry.id)]=kind
+  for v in data.get("variants",[]):
+   for w in v.get("weapons",[]):
+    var id=str(w.get("id",""))
+    if id.is_empty():continue
+    if not weapon_templates.has(id):
+     weapon_templates[id]=w.duplicate(true);weapon_users[id]=[]
+     var equipment=[]
+     for key in v.get("loadout",{}).get("library",{}):
+      if int(v.loadout.library[key].index)==v.weapons.find(w):equipment.append(key)
+     var layers=[]
+     for layer in v.get("loadout",{}).get("layers",v.unit.get("layers",[])):
+      if layer.get("equipmentOwners",[]).any(func(owner):return owner in equipment):layers.append(layer.duplicate(true))
+     var animations={}
+     var clips=[str(w.get("clip",""))]
+     for combo in w.get("combos",[]):clips.append(str(combo.get("clip","")))
+     for clip in clips:
+      if data.get("animations",{}).has(clip):animations[clip]=data.animations[clip]
+     weapon_visuals[id]={"layers":layers,"textures":v.unit.materials.get("textures",{}).duplicate(true),"animations":animations}
+    if not str(entry.id) in weapon_users[id]:weapon_users[id].append(str(entry.id))
+   for skill in v.unit.get("abilities",[]):
+    if not skill_templates.has(str(skill.id)):skill_templates[str(skill.id)]=skill.duplicate(true)
+  count+=1
+  if count%8==0:status.text="正在整理目录：%d / %d" % [count,Catalog.entries.size()];await get_tree().process_frame
+ for id in Armory.weapons:
+  if not weapon_templates.has(id) and Armory.weapons[id].has("id"):
+   weapon_templates[id]=Armory.weapons[id].duplicate(true);weapon_users[id]=[];weapon_visuals[id]=Armory.weapons[id].get("editorVisuals",{})
+ ready_catalog=true;load_unit(current_unit);loaded.emit()
+ status.text="目录就绪 · %d 个单位 / %d 种通用武器" % [Catalog.entries.size(),weapon_templates.size()]
+func variant()->Dictionary:return documents[current_unit].variants[kit_index]
+func get_value(object:Dictionary,path:Array,fallback=null):
+ var value=object
+ for key in path:
+  if not value is Dictionary or not value.has(key):return fallback
+  value=value[key]
+ return value
+func put(object:Dictionary,path:Array,value):
+ var target=object
+ for key in path.slice(0,-1):
+  if not target.get(key) is Dictionary:target[key]={}
+  target=target[key]
+ target[path[-1]]=value
+func touch_unit():dirty_units[current_unit]=true;status.text="未保存 · "+str(variant().unit.name)
+func weapon(id:String)->Dictionary:
+ var model={"unit":{"id":""},"weapons":[weapon_templates.get(id,{"id":id,"name":id})]}
+ preload("res://scripts/core/weapon_balance.gd").apply(model)
+ var result=Store.merge(Armory.weapon(model.weapons[0]),weapon_changes.get(id,{}))
+ var bullet=str(result.get("projectile_id",""))
+ if bullet_changes.has(bullet):result=Store.merge(result,bullet_changes[bullet])
+ return preload("res://scripts/core/launcher_rules.gd").normalize(result)
+func change_weapon(id:String,path:Array,value):
+ if not weapon_changes.has(id):weapon_changes[id]={}
+ put(weapon_changes[id],path,value);status.text="未保存 · 通用武器修改将应用于所有同 ID 武器："+str(weapon(id).get("name",id))
+func change_damage(id:String,value:float):
+ var source=weapon(id);var old=float(source.get("damage",source.get("damagePerShot",0)));var factor=value/maxf(1,old)
+ change_weapon(id,["damage"],value);change_weapon(id,["damagePerShot"],value)
+ for key in source.get("damageComponents",{}):change_weapon(id,["damageComponents",key],float(source.damageComponents[key])*factor)
+ for profile in source.get("damageProfile",{}):
+  for key in source.damageProfile[profile].get("components",{}):change_weapon(id,["damageProfile",profile,"components",key],float(source.damageProfile[profile].components[key])*factor)
+ if source.has("combos"):
+  var combos=source.combos.duplicate(true)
+  for combo in combos:
+   for key in ["beamDamage","shellDamage","cqbDamage"]:
+    if combo.has(key):combo[key]*=factor
+  change_weapon(id,["combos"],combos)
+func change_dp(id:String,value:float):
+ var w=weapon(id);change_weapon(id,["nativePayload","DpDamage"],value)
+ for profile in w.get("damageProfile",{}):change_weapon(id,["damageProfile",profile,"dp"],value)
+ if w.has("explosionDp"):change_weapon(id,["explosionDp"],value)
+ if w.has("combos"):
+  var combos=w.combos.duplicate(true)
+  for combo in combos:combo.dpDamage=value
+  change_weapon(id,["combos"],combos)
+func change_bullet(weapon_id:String,bullet_id:String,path:Array,value):
+ if not bullet_changes.has(bullet_id):
+  var w=weapon(weapon_id);bullet_changes[bullet_id]=Armory.projectiles.get(bullet_id,{"projectile":w.get("projectile",{}).duplicate(true),"tuning":{"speed":w.get("tuning",{}).get("speed",1500),"lifetime":effective_lifetime(w)}}).duplicate(true)
+ put(bullet_changes[bullet_id],path,value);bullet_changes[bullet_id].explicitLifetime=true;change_weapon(weapon_id,["projectile_id"],bullet_id)
+func ensure_loadout(v:Dictionary):
+ if v.has("loadout"):return
+ var library={}
+ for i in range(v.weapons.size()):library[str(v.weapons[i].id)]={"index":i,"portable":true,"replaceable":true,"layers":[],"bindings":[]}
+ v.loadout={"library":library,"layers":v.unit.layers.duplicate(true),"groups":[],"shields":{},"default_shield":"","default_main":v.main_slots.duplicate(),"default_secondary":v.secondary_slots.duplicate(),"actions":[],"main_options":v.main_slots.map(func(i):return [i]),"secondary_options":v.secondary_slots.map(func(i):return [i])}
+func normalize_presets(v:Dictionary):
+ for pair in [["default_main","main_options"],["default_secondary","secondary_options"]]:
+  var key="ai_"+pair[0]
+  var old=v.loadout.get(key,v.loadout[pair[0]])
+  var values=[]
+  for i in range(v.loadout[pair[0]].size()):
+   var value=int(old[i]) if i<old.size() else int(v.loadout[pair[0]][i])
+   if not value in v.loadout[pair[1]][i].map(func(x):return int(x)):value=int(v.loadout[pair[0]][i])
+   values.append(value)
+  v.loadout[key]=values
+func set_slot_default(defaults:String,index:int,weapon_index:int,ai:bool):
+ var v=variant();normalize_presets(v)
+ v.loadout[("ai_" if ai else "")+defaults][index]=weapon_index
+ if not ai:v["main_slots" if defaults=="default_main" else "secondary_slots"]=v.loadout[defaults].duplicate()
+ touch_unit();render_unit()
+func apply_slot():
+ if slot_selected.is_empty():status.text="未应用：槽位至少需要一种候选武器。";return
+ var v=variant();ensure_loadout(v);var indices=[];var default_index=-1
+ for id in slot_selected:
+  var index=-1
+  for i in range(v.weapons.size()):
+   if str(v.weapons[i].id)==id:index=i;break
+  if index<0:
+   index=v.weapons.size();v.weapons.append(weapon_templates[id].duplicate(true));v.loadout.library[id]={"index":index,"portable":true,"replaceable":true,"layers":[],"bindings":[]}
+   var assets=weapon_visuals.get(id,{})
+   for original in assets.get("layers",[]):
+    var layer=original.duplicate(true);var texture=str(layer.get("texture",""));var mapped=id+"_"+texture
+    layer.name=id+"_"+str(layer.name);layer.texture=mapped;layer.equipmentOwners=[id]
+    if not v.unit.skeleton.has(layer.bone):layer.bone="RightWeapon" if v.unit.skeleton.has("RightWeapon") else "Body"
+    v.unit.materials.textures[mapped]=assets.textures.get(texture,"");v.loadout.layers.append(layer);v.unit.layers.append(layer.duplicate(true));v.loadout.library[id].layers.append(layer.name)
+   for clip in assets.get("animations",{}):
+    if not documents[current_unit].animations.has(clip):documents[current_unit].animations[clip]=assets.animations[clip].duplicate(true)
+  indices.append(index)
+  if id==slot_default:default_index=index
+ if default_index<0:default_index=indices[0]
+ var defaults=slot_context.defaults;var options=slot_context.options;var index=int(slot_context.index)
+ if index<0:v.loadout[defaults].append(default_index);v.loadout[options].append(indices)
+ else:v.loadout[defaults][index]=default_index;v.loadout[options][index]=indices
+ v["main_slots" if defaults=="default_main" else "secondary_slots"]=v.loadout[defaults].duplicate()
+ normalize_presets(v)
+ touch_unit();render_unit()
+func save_all():
+ for id in dirty_units:
+  documents[id].variants=[documents[id].variants[0]]
+  var errors=Store.validate(documents[id])
+  if not errors.is_empty():status.text="未保存："+str(errors[0]);return
+ for id in weapon_changes:
+  var problem=preload("res://scripts/core/developer_weapon_rules.gd").validate(weapon(id))
+  if not problem.is_empty():status.text="未保存："+problem;return
+  if float(weapon(id).get("tuning",{}).get("interval",0.1))<=0:status.text="未保存：发射间隔必须大于零。";return
+  if not Store.valid_id(id):status.text="武器 ID 无效："+id;return
+ for id in bullet_changes:
+  if not Store.valid_id(id):status.text="子弹 ID 无效："+id;return
+ for id in dirty_units:
+  if Store.save(Store.ROOT+"/units/"+id+".json",documents[id])!=OK:status.text="单位保存失败："+id;return
+ for id in weapon_changes:
+  if Store.save(Store.ROOT+"/global_weapons/"+id+".json",Store.merge(Armory.weapons.get(id,{}),weapon_changes[id]))!=OK:status.text="武器保存失败："+id;return
+ for id in bullet_changes:
+  if Store.save(Store.ROOT+"/projectiles/"+id+".json",bullet_changes[id])!=OK:status.text="子弹保存失败："+id;return
+ dirty_units.clear();weapon_changes.clear();bullet_changes.clear();Catalog.reload_authored();refresh_units();refresh_weapons();status.text="已保存。所有同 ID 武器与共享子弹已更新。"
+func effective_lifetime(w:Dictionary)->float:
+ var value=float(w.get("tuning",{}).get("lifetime",1))
+ if not w.get("explicitLifetime",false) and not w.get("charged",false):value*=(1.0 if w.get("projectile",{}).has("tether") or w.get("id")=="ZN_MS_09_ChestBeam" else 1.25)*(1.25 if w.get("category")=="cannon" else 1.0)
+ return value

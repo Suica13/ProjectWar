@@ -78,11 +78,22 @@ static func validate(data:Dictionary)->Array[String]:
      if not options[i] is Array or not defaults[i] in options[i]:errors.append("默认武器不在槽位候选列表内");continue
      for index in options[i]:
       if not (index is float or index is int) or int(index)<0 or int(index)>=v.weapons.size():errors.append("候选武器索引越界")
+   for pair in [["ai_default_main","main_options"],["ai_default_secondary","secondary_options"]]:
+    if not spec.has(pair[0]):continue
+    if spec[pair[0]].size()!=spec.get(pair[1],[]).size():errors.append("AI 默认槽位数量不一致");continue
+    for i in range(spec[pair[0]].size()):
+     if not spec[pair[1]][i].any(func(value):return int(value)==int(spec[pair[0]][i])):errors.append("AI 默认武器不在候选列表内")
    for equipment in spec.get("library",{}).values():
     if int(equipment.get("index",-1))<0 or int(equipment.get("index",-1))>=v.weapons.size():errors.append("装备库武器索引越界")
   for layer in v.unit.get("layers",[]):
    if not v.unit.get("skeleton",{}).has(layer.get("bone","")):errors.append("贴图层引用不存在的骨架: "+str(layer.get("bone")))
    if not v.unit.get("materials",{}).get("textures",{}).has(layer.get("texture","")):errors.append("贴图层缺少材质映射: "+str(layer.get("texture")))
+   var rule:Dictionary=layer.get("weaponVisual",{})
+   if not str(rule.get("mode","inherit")) in ["inherit","held","holstered","mount","always","hidden"]:errors.append("未知武器视觉策略")
+   for state in ["held","holstered"]:
+    var mount:Dictionary=rule.get(state,{})
+    if mount.has("bone") and not v.unit.skeleton.has(mount.bone):errors.append("武器挂点不存在: "+str(mount.bone))
+    if mount.has("texture") and not v.unit.materials.textures.has(mount.texture):errors.append("武器挂点贴图不存在")
   for weapon in v.weapons:
    if str(weapon.get("id","")).is_empty():errors.append("武器缺少 ID")
    if float(weapon.get("tuning",{}).get("interval",0.1))<=0:errors.append("发射间隔必须大于零")

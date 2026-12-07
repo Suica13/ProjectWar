@@ -21,6 +21,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		melee(actor, direction, weapon)
 		return
 	if weapon.has("flame"):
+		if weapon.has("fireEffect"):world.asset_effect(str(weapon.fireEffect),origin,direction.angle(),actor==world.player,false)
 		flames.append({"owner": actor, "weapon": weapon, "age": 0.0, "pulses": 0, "hits": {}, "position": origin, "direction": direction, "fx": 0.0})
 		GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 		return
@@ -39,7 +40,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		speed *= 1 + rng.randf_range(-1, 1) * float(data.get("speedVariation", 0))
 		p.assign({"position": origin, "direction": Vector2.from_angle(angle), "owner": actor,
 			"speed": speed, "remaining": distance, "life": lifetime, "age": 0.0,
-			"weapon": weapon, "id": weapon.id, "pellet_index": unused, "target": weapon.get("guidance_target", actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))) if float(data.get("trackingSeconds", 0)) > 0 else null,
+			"weapon": weapon, "hit_actors": {}, "hit_ordinal": 0, "id": weapon.id, "pellet_index": unused, "target": weapon.get("guidance_target", actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))) if float(data.get("trackingSeconds", 0)) > 0 else null,
 			"in_space": actor.in_space, "elevation": actor.elevation, "initial_elevation": actor.elevation, "trail_clock": 0.0, "hp": float(data.get("hp", 0))})
 		var ground: bool = data.get("groundTarget", false) or weapon.has("mortar") or weapon.has("airBomb")
 		p["ground"] = ground
@@ -63,8 +64,13 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		# independently sampled muzzle/spread bearing. Keep rendering in sync.
 		if ground and not weapon.has("mortar") and p.start.distance_squared_to(p.destination) > 0.0001:
 			p.direction = p.start.direction_to(p.destination)
+		if data.get("explodeAtTarget",false) and not ground:
+			var point:Vector2=weapon.get("runtime_ground_target",actor.order_target)
+			p.direction=origin.direction_to(point);p.remaining=minf(distance,origin.distance_to(point))
 		active.append(p)
-	for effect in weapon.get("muzzleEffects", []): world.asset_effect(effect, origin, direction.angle(), actor == world.player)
+	if weapon.has("fireEffect"):world.asset_effect(str(weapon.fireEffect),origin,direction.angle(),actor==world.player,false)
+	else:
+		for effect in weapon.get("muzzleEffects", []): world.asset_effect(effect, origin, direction.angle(), actor == world.player)
 	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 
 func find_target(actor, origin: Vector2, direction: Vector2):
@@ -108,7 +114,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		if float(weapon.get("clash_knockback", 0)) > 0:
 			victim.knockback = actor.position.direction_to(victim.position) * float(weapon.clash_knockback)
 			if world.network != null: world.network.events.append(["impulse", victim.actor_id, victim.knockback])
-		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), victim.position, 0.0, actor == world.player)
+		world.weapon_impact(weapon,victim.position,0.0,actor==world.player)
 		world.combat_event.emit(actor, "hitConfirm", {"victim": victim.actor_id})
 	for building in world.city.nearby_buildings(actor.position,reach):
 		var key := "building:" + str(building.body.get_meta("building_id"))
@@ -127,7 +133,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 			world.network.melee.hit(actor, null, payload, nearest, int(building.body.get_meta("building_id")))
 			continue
 		world.city.damage_building(building.body, payload, actor)
-		world.asset_effect(str(weapon.get("hitEffect", "Cqb_Hit_1")), nearest, 0.0, actor == world.player)
+		world.weapon_impact(weapon,nearest,0.0,actor==world.player)
 	for projectile in active:
 		if projectile.owner.team == actor.team or projectile.position.distance_to(actor.position) > reach: continue
 		if "melee" in projectile.weapon.projectile.get("interceptedBy", []): projectile.remaining = 0
@@ -178,14 +184,14 @@ func step(delta: float) -> void:
 		if p.owner.has_meta("roof_exit"):
 			for body in p.owner.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
 		terrain_ray.exclude = ray_exclusions
-		var terrain: Dictionary = world.get_world_2d().direct_space_state.intersect_ray(terrain_ray) if simulate_contact else {}
+		var terrain: Dictionary = world.get_world_2d().direct_space_state.intersect_ray(terrain_ray) if simulate_contact and not data.get("noCollision",false) else {}
 		var best: float = start.distance_to(terrain.position) if not terrain.is_empty() else travel + 1
 		var victim = null
 		p["shield_hit"] = false
 		ray_candidates.clear()
-		if simulate_contact: world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
+		if simulate_contact and not data.get("noCollision",false): world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
 		for candidate in ray_candidates:
-			if candidate.team == p.owner.team: continue
+			if candidate.team == p.owner.team or p.get("hit_actors",{}).has(candidate.actor_id): continue
 			var shield_fraction: float = shield_ray(candidate, start, end)
 			if shield_fraction <= 1 and shield_fraction * travel < best:
 				best = shield_fraction * travel; victim = candidate; p.shield_hit = true
@@ -207,7 +213,12 @@ func step(delta: float) -> void:
 				p["direct_building"] = terrain.collider
 				if world.is_authority and not remote_owner_shot(p): world.city.damage_building(terrain.collider, weapon, p.owner)
 			impact(p, victim, start)
-			p.remaining = 0
+			if victim!=null and not p.shield_hit:
+				p.hit_actors[victim.actor_id]=true;p.hit_ordinal+=1
+				if p.hit_ordinal<maxi(1,int(weapon.get("penetrationCount",1))):
+					p.remaining+=maxf(0,travel-best);p.position+=p.direction*0.1
+				else:p.remaining=0
+			else:p.remaining=0
 		elif (p.life <= 0 or p.remaining <= 0) and weapon.get("type", "") != "melee":
 			impact(p, null, start)
 		if p.remaining <= 0 or p.life <= 0:
@@ -224,32 +235,30 @@ func impact(p: Dictionary, victim, source: Vector2) -> void:
 		if world.network.owners.local(p.owner): world.network.owners.queue_hit(p.owner,p,victim,p.position,p.get("shield_hit",false))
 		return
 	if remote_owner_shot(p): return
-	var weapon: Dictionary = p.weapon
+	var weapon: Dictionary = preload("res://scripts/core/developer_weapon_rules.gd").attenuate(p.weapon,int(p.get("hit_ordinal",0)))
 	if victim != null:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.get("shield_hit", false))
 		world.combat_event.emit(p.owner, "hitConfirm", {"victim": victim.actor_id})
 	var native: Dictionary = weapon.get("nativePayload", {})
 	var inner := float(native.get("ProjectileExplosionRange", 0)) * 2.6
-	var outer := maxf(inner, float(native.get("ProjectileBlastRange", 0)) * 2.6)
+	var outer := maxf(0,float(weapon.explosionRadius)) if weapon.has("explosionRadius") else maxf(inner,float(native.get("ProjectileBlastRange",0))*2.6)
+	inner=minf(float(weapon.get("explosionInnerRadius",0)) if weapon.has("explosionEdgeMultiplier") else inner,outer)
 	if outer > 0:
 		var splash := weapon.duplicate()
 		splash["areaDamage"] = true
-		splash.damageComponents = weapon.get("explosionDamageComponents", weapon.get("damageComponents", {}))
+		splash.damageComponents = weapon.get("explosionDamageComponents", weapon.get("damageProfile",{}).get("area",{}).get("components",weapon.get("damageComponents", {})))
 		var dp := float(weapon.get("explosionDp", native.get("DpDamage", 0)))
 		for building in world.city.nearby_buildings(p.position,outer):
 			if building.hp <= 0 or building.body == p.get("direct_building") and not weapon.has("explosionDamage"): continue
 			var nearest: Vector2 = Vector2(p.position).clamp(building.wall.position, building.wall.end)
 			var distance: float = nearest.distance_to(p.position)
 			if distance > outer: continue
-			world.city.damage_building(building.body, scaled_splash(splash, 1.0 if distance <= inner else float(native.get("ProjectileBlastDamageModifier", 0.2)), dp), p.owner)
+			world.city.damage_building(building.body, scaled_splash(splash, preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,distance,inner,outer), dp), p.owner)
 		for other in world.spatial.nearby_damage(p.position, outer):
 			if other.team == p.owner.team or other == victim and not weapon.has("explosionDamage"): continue
-			var factor := 1.0 if other.position.distance_to(p.position) <= inner else float(native.get("ProjectileBlastDamageModifier", 0.2))
+			var factor := preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,other.position.distance_to(p.position),inner,outer)
 			other.apply_weapon_hit(scaled_splash(splash, factor, dp), p.position, p.owner)
-	var hit_effect := str(weapon.get("hitEffect", "Explosion_Hit_1"))
-	if victim != null and weapon.get("category", "") == "cannon" and weapon.get("type", "") == "shell" and hit_effect == "Explosion_Hit_1_S":
-		hit_effect = "Explosion_Hit_1"
-	world.asset_effect(hit_effect, p.position, p.direction.angle(), p.owner == world.player)
+	world.weapon_impact(weapon,p.position,p.direction.angle(),p.owner==world.player)
 
 func texture(file: String) -> Texture2D:
 	if not textures.has(file): textures[file] = load(file)

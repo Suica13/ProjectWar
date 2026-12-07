@@ -15,10 +15,8 @@ func _ready() -> void:
 	if parsed is Dictionary: tackle_grades = parsed
 
 func tackle_grade(actor) -> int:
-	var grade := int(tackle_grades.get(str(actor.model.unit.id), 0))
-	if grade <= 0: return 0
-	for raw_slot in actor.model.main_slots:
-		if not actor.weapon_data(int(raw_slot)).get("combos", []).is_empty(): return grade
+	for skill in actor.model.unit.get("abilities",[]):
+		if skill.id=="tackle":return clampi(int(skill.get("level",1)),1,2)
 	return 0
 func _align_pair(a, b) -> void:
 	var direction: Vector2 = (b.position-a.position).normalized()
@@ -195,7 +193,7 @@ func _tackle_counter(winner, loser) -> bool:
 		var index:=int(raw)
 		if winner.weapon_data(index).get("type","")=="melee" and winner.weapon_data(index).has("clashFinish"):
 			slot=index;break
-	if slot<0: return false
+	if slot<0: slot=winner.slot
 	if world.network!=null and world.network.melee.local_actor(winner):world.network.melee.report_pair("tackle_counter",winner,loser)
 	_align_pair(winner,loser)
 	winner.tackle_remaining=0
@@ -204,9 +202,9 @@ func _tackle_counter(winner, loser) -> bool:
 	winner.visual.rotation=winner.facing;loser.visual.rotation=loser.facing
 	loser.arsenal.combo=-1; loser.arsenal.jobs.clear()
 	var weapon:Dictionary=winner.weapon_data(slot)
-	winner.arsenal.begin_special(slot,weapon.clashFinish,loser,1.5,2.0)
+	winner.arsenal.begin_special(slot,weapon.get("clashFinish",{"clip":"Common_Push_A","animationDuration":1.0,"hitStart":0.1,"hitEnd":0.4,"damageComponents":{"melee":2000},"dpDamage":500}),loser,1.5,2.0)
 	winner.arsenal.melee_payload["clash_knockback"]=420.0
-	loser.stun_remaining=float(weapon.clashFinish.get("animationDuration",1.6))+0.3
+	loser.stun_remaining=float(weapon.get("clashFinish",{}).get("animationDuration",1.6))+0.3
 	loser.visual.state_clip="Common_Daze"
 	world.combat_event.emit(winner,"clashWin",{})
 	return true

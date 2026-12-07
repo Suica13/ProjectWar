@@ -34,6 +34,8 @@ func definition(id: String) -> Resource:
 		resource.source_path = index[id].file
 		resource.ensure_loaded()
 		if index[id].get("authored",false): resource.data=preload("res://scripts/core/authored_catalog.gd").resolve(resource.data)
+		preload("res://scripts/core/developer_weapon_rules.gd").prepare(resource.data)
+		resource.data=preload("res://scripts/core/shared_armory.gd").apply(resource.data)
 		definitions[id] = resource
 	return definitions[id]
 
@@ -44,6 +46,8 @@ func model(config: Dictionary) -> Dictionary:
 	var variant: Dictionary = resource.variant(str(config.get("kit", "")))
 	var result: Dictionary = Loadouts.build(variant, config)
 	preload("res://scripts/core/weapon_balance.gd").apply(result)
+	result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/shared_armory.gd").weapon(w))
+	preload("res://scripts/core/weapon_visual_rules.gd").apply_animations(result)
 	if not result.has("animations"): result.animations = resource.data.animations
 	result["runtimeAnimations"] = resource.data.runtimeAnimations
 	result["audio"] = resource.data.audio; result["presentation"] = resource.data.presentation
@@ -67,5 +71,6 @@ func list_units(faction: String = "", query: String = "") -> Array:
 	return result
 
 func reload_authored()->void:
+	preload("res://scripts/core/shared_armory.gd").reload()
 	definitions.clear();model_cache.clear();model_keys.clear();model_cursor=0;index.clear()
 	_ready()

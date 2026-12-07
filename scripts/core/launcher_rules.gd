@@ -1,0 +1,35 @@
+extends RefCounted
+static func kind(w:Dictionary)->String:
+ if w.has("weaponClass"):return str(w.weaponClass)
+ if w.has("mortar"):return "mortar"
+ if w.get("category","")=="sniper" or str(w.get("template","")).begins_with("sniper_"):return "sniper"
+ if float(w.get("lockSeconds",0))>0:return "guided"
+ return "normal"
+static func mode(w:Dictionary)->String:
+ if float(w.get("chargeSeconds",0))>0:return "charge"
+ if not w.get("fireModeConfigured",false) and w.get("parameters",{}).get("kind","")=="head_vulcan":return "salvo"
+ if w.has("fireMode"):return str(w.fireMode)
+ return "burst" if w.has("burst") or w.has("volley") else "auto"
+static func repeats(w:Dictionary,secondary:bool=false)->bool:
+ if mode(w) in ["salvo","semi","charge"]:return false
+ if secondary and not w.has("fireMode"):return w.has("burst")
+ return mode(w) in ["auto","burst"]
+static func normalize(source:Dictionary)->Dictionary:
+ if not source.has("weaponClass") and not source.has("fireMode"):return source
+ var w=source.duplicate(true)
+ if w.has("weaponClass"):
+  var category=kind(w)
+  if category!="mortar":w.erase("mortar");w.locksActions=false
+  else:
+   var defaults={"range":1800.0,"radius":225.0,"delay":1.0,"channel":3.0,"count":3,"interval":0.3}
+   defaults.merge(w.get("mortar",{}),true);w.mortar=defaults
+   if not w.has("locksActions"):w.locksActions=true
+  if category=="sniper":w.category="sniper"
+  elif w.get("category","")=="sniper":w.category="other"
+  if category!="sniper" and str(w.get("template","")).begins_with("sniper_"):w.template=""
+  if category!="guided":w.lockSeconds=0.0
+ if w.get("fireModeConfigured",false):
+  if w.fireMode!="charge":w.chargeSeconds=0.0
+  if w.fireMode in ["semi","auto"]:
+   w.erase("burst");w.erase("volley")
+ return w

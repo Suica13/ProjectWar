@@ -65,5 +65,19 @@ func run():
  lobby.peer_id=1
  host.network.owners.accept(remote_shooter,guest.network.owners.capture(shooter))
  check(remote_victim.hp<before_trade,"shot fired before the shooter dies still resolves")
+ # Ordered penetration contacts remain independently replay-safe on the authority.
+ remote_shooter.hp=10000;remote_victim.hp=100000;remote_victim.shield_hp=0;remote_victim.invulnerable=0;remote_victim.model=remote_victim.model.duplicate(true);remote_victim.model.unit.defenses={}
+ var piercing={"id":"NetworkPiercingTest","type":"shell","damageComponents":{"shell":1000.0},"projectile":{},"tuning":{"range":2000,"lifetime":2},"penetrationCount":3,"penetrationFalloff":0.5,"hitEffect":""}
+ var key=str(remote_shooter.actor_id)+":"+str(host.network.owners.epoch(remote_shooter))+":777"
+ host.network.owners.shot_records[key]={"weapon":piercing,"origin":origin,"direction":Vector2.RIGHT,"started":Time.get_ticks_msec(),"used":{}}
+ var previous=remote_victim.hp;var first_damage=0.0
+ for ordinal in range(3):
+  host.network.owners._accept_hit(remote_shooter,["hit",777,0,remote_victim.actor_id,remote_victim.position,false,ordinal])
+  var dealt=previous-remote_victim.hp
+  if ordinal==0:first_damage=dealt
+  check(dealt>0 and is_equal_approx(dealt,first_damage*pow(0.5,ordinal)),"network penetration contact "+str(ordinal)+" uses cumulative falloff")
+  previous=remote_victim.hp
+  host.network.owners._accept_hit(remote_shooter,["hit",777,0,remote_victim.actor_id,remote_victim.position,false,ordinal])
+  check(remote_victim.hp==previous,"network penetration replay ignored "+str(ordinal))
  host.queue_free();guest.queue_free();lobby.battle={};await process_frame
  print("CLIENT HIT AUTHORITY failures=",failures);quit(failures)

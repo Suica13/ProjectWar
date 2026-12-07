@@ -202,6 +202,7 @@ func make_formation(team: int, serial: int) -> Array:
 			for kit in entry.get("ai_kits", entry.kits) if not entry.get("ai_kits", []).is_empty() else entry.kits:
 				var config: Dictionary = Session.default_config(entry.id)
 				config.kit = kit.id
+				config.ai_preset = true
 				if not terrain_eligible(Session.model(config).unit): continue
 				var cost := Session.loadout_cost(config)
 				var cap := int(Session.room.get("unit_cost_limit", 0))

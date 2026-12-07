@@ -7,10 +7,10 @@ static var regions: Dictionary = {}
 static var pages: Array[ImageTexture] = []
 static func texture(file: String) -> Texture2D:
  if regions.has(file):return regions[file]
- if ResourceLoader.exists(file):return load(file)
- if file.begins_with("res://data/authored/assets/"):
+ if file.begins_with("res://data/authored/assets/") and not FileAccess.file_exists(file+".import"):
   var image=Image.load_from_file(file)
   if image!=null:return ImageTexture.create_from_image(image)
+ if ResourceLoader.exists(file):return load(file)
  return null
 static func prepare(actors: Array) -> void:
  if "--no-unit-atlas" in OS.get_cmdline_user_args() or pages.size() >= MAX_PAGES: return
