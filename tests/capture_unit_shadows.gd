@@ -18,4 +18,14 @@ func run():
  for i in range(5):await create_timer(1.0/60).timeout
  await RenderingServer.frame_post_draw
  root.get_texture().get_image().save_png("res://artifacts/verification/unit-projection-mask.png")
+ for a in w.actors:a.visual.show()
+ for child in w.get_children():
+  if child.get_script()==load("res://scripts/components/unit_shadows.gd"):child.detail_limit=0
+ for i in range(5):await create_timer(1.0/60).timeout
+ await RenderingServer.frame_post_draw
+ root.get_texture().get_image().save_png("res://artifacts/verification/unit-small-round-shadows.png")
+ for a in w.actors:a.visual.hide()
+ for i in range(5):await create_timer(1.0/60).timeout
+ await RenderingServer.frame_post_draw
+ root.get_texture().get_image().save_png("res://artifacts/verification/unit-small-round-shadow-mask.png")
  quit()

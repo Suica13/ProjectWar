@@ -1,6 +1,7 @@
 extends Node2D
 var control_points: Array = []
 var coverage := Node2D.new()
+var coverage_markers:Dictionary={}
 var buildings: Dictionary = {}
 const BUILDING_CELL:=512.0
 var building_cells:Dictionary={}
@@ -78,6 +79,7 @@ func _ready() -> void:
 		body.add_child(shape)
 		add_child(body)
 		index_building(str(item.id),wall)
+	if Session.city.get("environment", "")=="space" and LobbyClient.worker_ticket.is_empty():preload("res://scripts/maps/orbital_terrain.gd").build_chunks(self,Session.city)
 	queue_redraw()
 
 func cell_for(point: Vector2) -> Vector2i:
@@ -104,7 +106,7 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return grid.get_point_path(open_cell(from), open_cell(to))
 
 func _draw() -> void:
-	if Session.city.get("environment", "") == "space": preload("res://scripts/maps/orbital_terrain.gd").paint(self,Session.city)
+	pass
 
 func base_radius(base: Dictionary) -> float:
 	var points: Array = Session.city.get("points", [])
@@ -117,46 +119,32 @@ func base_alive(base: Dictionary) -> bool:
 func friendly_base_rids(team: int) -> Array:
 	return friendly_base_exclusions.get(team, [])
 
+# Compatibility invalidation entry: only changed markers rebuild their commands.
 func _draw_coverage() -> void:
-	if Session.city.has("expedition"):
-		var op=get_parent().operation
-		for key in Session.city.expedition:
-			var site:Dictionary=Session.city.expedition[key]
-			var pos:=Vector2(site.x,site.y)
-			var color:=Color("6adbb3") if key in op.state.done else Color("ffcf80")
-			coverage.draw_arc(pos,310 if key=="hold" else 200,0,TAU,64,color,3)
-			coverage.draw_string(ThemeDB.fallback_font,pos+Vector2(-170,-86),site.name,HORIZONTAL_ALIGNMENT_CENTER,340,26,color)
+	if not LobbyClient.worker_ticket.is_empty():return
 	for base in Session.city.bases:
-		if not base_alive(base): continue
-		_draw_halo(Vector2(base.x, base.y), base_radius(base), int(base.owner))
-		var hq: Dictionary = buildings["hq-" + str(base.id)]
-		var origin := Vector2(base.x - 100, base.y + 285)
-		coverage.draw_rect(Rect2(origin, Vector2(200, 8)), Color("182630"))
-		coverage.draw_rect(Rect2(origin, Vector2(200 * clampf(hq.hp / hq.max_hp, 0, 1), 8)), Color("67d6ee") if int(base.owner) == 0 else Color("f77878"))
-		coverage.draw_string(ThemeDB.fallback_font, origin - Vector2(0, 8), "%d / %d" % [hq.hp, hq.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	for point in control_points:
-		_draw_capture_halo(point)
-
-func _draw_halo(center: Vector2, radius: float, owner: int) -> void:
-	var color := Color("54b8e0") if owner == 0 else (Color("e07a69") if owner == 1 else Color("ddc679"))
-	coverage.draw_circle(center, radius, Color(color, 0.055))
-	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.12), 18, true)
-	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.26), 8, true)
-	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.85), 2.5, true)
-
-func _draw_capture_halo(point: Dictionary) -> void:
-	var center := Vector2(point.x, point.y)
-	var radius := float(point.get("radius", 180))
-	var owner := int(point.get("owner", -1))
-	var capturing := int(point.get("capturing", -1))
-	var team := owner if owner >= 0 else capturing
-	var color := Color("54b8e0") if team == 0 else (Color("e07a69") if team == 1 else Color("ddc679"))
-	var progress := clampf(float(point.get("progress", 0)), 0.0, 1.0)
-	coverage.draw_circle(center, radius, Color(color, 0.055))
-	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.12), 18, true)
-	coverage.draw_arc(center, radius, 0, TAU, 96, Color(color, 0.26), 2.5, true)
-	if progress > 0:
-		coverage.draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * progress, maxi(2, ceili(96.0 * progress)), Color(color, 0.85), 8.0, true)
+		var id:="hq-"+str(base.id)
+		var node=_coverage_marker(id,"hq",base)
+		var hq:Dictionary=buildings.get(id,{})
+		node.refresh([hq.get("hp",0),hq.get("max_hp",1),base.owner])
+	for index in range(control_points.size()):
+		var point:Dictionary=control_points[index]
+		var node=_coverage_marker("point-"+str(index),"point",point)
+		node.refresh([point.get("owner",-1),point.get("capturing",-1),roundi(float(point.get("progress",0))*1000)])
+	if Session.city.has("expedition"):
+		for key in Session.city.expedition:
+			var node=_coverage_marker("site-"+str(key),"site",Session.city.expedition[key])
+			node.site_key=key
+			node.refresh([key in get_parent().operation.state.done])
+func _coverage_marker(id:String,kind:String,spec:Dictionary):
+	if not coverage_markers.has(id):
+		var node=preload("res://scripts/maps/objective_overlay.gd").new()
+		node.city=self;node.kind=kind;node.spec=spec;node.marker_id=id
+		node.position=Vector2(spec.x,spec.y)
+		coverage.add_child(node);coverage_markers[id]=node
+	var result=coverage_markers[id]
+	result.spec=spec
+	return result
 
 func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 	if not is_instance_valid(body) or not body.has_meta("building_id"): return

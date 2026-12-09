@@ -57,6 +57,14 @@ func run():
   check(trails.bounds(packed)==expected,"atlas preserves blade bounds: "+file.get_file())
   atlas_checks+=1;original.free();packed.free()
  check(atlas_checks>1,"multiple distinct atlas regions tested")
+ var scans_before:int=trails.runtime_scans
+ trails.blade_cache.clear()
+ var baked_sprite:=Sprite2D.new();baked_sprite.texture=load("res://assets/shared/equipment/Common_ArmBeamSaber.png")
+ baked_sprite.hframes=5;baked_sprite.frame=1
+ if baked_sprite.texture!=null:
+  trails.bounds(baked_sprite)
+  check(trails.runtime_scans==scans_before,"authored beam blade bounds avoid runtime image readback")
+ baked_sprite.free()
  trails.free()
  print("CHECKS ",checks," FAILURES ",failures)
  quit(1 if failures else 0)

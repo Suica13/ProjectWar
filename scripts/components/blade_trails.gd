@@ -2,6 +2,10 @@ extends Node2D
 var world: WarBattleWorld
 var records: Dictionary = {}
 static var blade_cache: Dictionary = {}
+static var baked_loaded:=false
+static var baked_bounds:Dictionary={}
+static var runtime_scans:=0
+var had_records:=false
 var ribbon: ArrayMesh
 var clock := 0.0
 var last_draw_clock := -INF
@@ -15,9 +19,21 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 	var source_file: String = sprite.texture.get_meta("source_file",sprite.texture.resource_path)
 	var key := (source_file if not source_file.is_empty() else str(sprite.texture.get_instance_id())) + ":" + str(sprite.hframes) + ":" + str(sprite.frame)
 	if blade_cache.has(key): return blade_cache[key]
+	if not baked_loaded:
+		baked_loaded=true
+		baked_bounds=JSON.parse_string(FileAccess.get_file_as_string("res://data/presentation/blade_bounds.json"))
+	var authored_change:=OS.has_feature("editor") and not source_file.is_empty() and FileAccess.get_modified_time(source_file)>FileAccess.get_modified_time("res://data/presentation/blade_bounds.json")
+	if baked_bounds.has(key) and not authored_change:
+		var entry:Dictionary=baked_bounds[key]
+		var baked:Dictionary={}
+		if not entry.is_empty():baked={"a":Vector2(entry.a[0],entry.a[1]),"b":Vector2(entry.b[0],entry.b[1]),"color":Color(entry.color[0],entry.color[1],entry.color[2],entry.color[3])}
+		blade_cache[key]=baked
+		return baked
+	runtime_scans+=1
 	var texture: Texture2D = load(source_file) if not source_file.is_empty() else sprite.texture
 	var source := texture.get_image()
-	if source.is_compressed(): source.decompress()
+	if source==null:return {}
+	if source.is_compressed() and source.decompress()!=OK:return {}
 	var width := source.get_width() / sprite.hframes
 	var height := source.get_height()
 	var first := Vector2(width, height); var last := Vector2(-1, -1)
@@ -38,6 +54,8 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 func step(delta: float) -> void:
 	if world.headless_worker: return
 	clock += delta
+	if not Session.settings.particles:
+		records.clear();return
 	for actor in world.actors:
 		if not actor.presentation_active or actor.hp <= 0 or not actor.arsenal.melee_active(): continue
 		var weapon: Dictionary = actor.weapon_data(actor.arsenal.combo_slot)
@@ -90,7 +108,8 @@ func _draw() -> void:
 	draw_mesh(ribbon,null)
 
 func _process(_delta: float) -> void:
-	if last_draw_clock != clock or last_particles_enabled != bool(Session.settings.particles):
-		last_draw_clock = clock
-		last_particles_enabled = bool(Session.settings.particles)
-		queue_redraw()
+	var enabled:=bool(Session.settings.particles)
+	var content:bool=enabled and not records.is_empty()
+	if (content or had_records) and last_draw_clock!=clock or last_particles_enabled!=enabled:
+		last_draw_clock=clock;last_particles_enabled=enabled;queue_redraw()
+	had_records=content

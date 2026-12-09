@@ -16,41 +16,8 @@ func run():
 	check(session.city.width==7500 and session.city.height==5000,"contract world dimensions expanded 25 percent")
 	check(session.room.capacity==5,"offline contract capacity is five")
 	check(room.settings.get_node("ModeSelector").selected==1 and room.settings.get_node("Submode").item_count==1,"contract is a cooperative submode")
-	check(room.briefing_panel.cards.get_child_count()==1,"briefing roster")
-	check(not room.team_column(1).get_parent().visible,"single team room")
-	room.briefing_panel.select_entry(0)
-	check(session.room.entry==0,"host entry selection")
-
-	var briefing = room.briefing_panel
-	var formation_opened := [false]
-	room.formation_requested.connect(func(): formation_opened[0] = true)
-	briefing.formation_button.pressed.emit()
-	check(formation_opened[0], "confirmation opens formation editor")
-	check(briefing.find_children("*", "OptionButton", true, false).is_empty(), "map has no entry dropdown")
-	check(briefing.cards.get_child(0).find_child("PlayerAvatar", true, false).texture != null, "roster displays player portrait")
-	var chat = briefing.find_child("RoomChat", true, false)
-	chat.get_node("Compose/Input").text = "briefing chat test"
-	chat.send()
-	check(chat.get_node("History").text.contains("briefing chat test"), "briefing sends room chat")
-	await process_frame
-	var preview = briefing.map_view
-	var entry: Dictionary = preview.spawn_choices[1]
-	var position_on_map: Vector2 = preview.map_rect().position + Vector2(entry.x, entry.y) * preview.map_rect().size / Vector2(preview.map.width, preview.map.height)
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; click.position = position_on_map
-	preview._gui_input(click)
-	check(session.room.entry == 1, "map click selects entry")
-	briefing.select_entry(0)
-	var touch := InputEventScreenTouch.new()
-	touch.pressed = true; touch.position = position_on_map
-	preview._gui_input(touch)
-	check(session.room.entry == 1, "map touch selects entry")
-	session.room.is_host = false
-	briefing.select_entry(0)
-	check(session.room.entry == 1 and preview.selected_base == 1, "guest cannot change entry")
-	session.room.is_host = true
-	briefing.select_entry(0)
-
+	check(room.briefing_panel==null and room.settings.get_node("ModeSelector").is_item_disabled(1),"contract entrance stays locked")
+	session.room.entry=0
 	room.queue_free()
 	var screen=load("res://scenes/battle/battle_screen.tscn").instantiate()
 	root.add_child(screen)
@@ -75,10 +42,8 @@ func run():
 	screen.intro_remaining=0;w.suspended=false
 	check(w.player.position.distance_to(op.point("entry0"))<200,"selected corner drop")
 	check(w.actors.size()==13,"mission enemy roster")
-	var patrol=w.actors[9]
-	op.objective(patrol,w.player)
-	check(op.state.waves==1 and w.actors[-1].position.x<200,"patrol calls a reserve from the edge")
-	check(op.objective(w.actors[-1],null).position==w.player.position,"reserve pursues beyond sight")
+	check(not op.has_method("objective"),"contract AI policy is removed from mission rules")
+	check(w.ai.issue_order(w.actors[9].actor_id,"map_script",{"kind":"hold","position":op.point("hold")}),"contract enemies accept generic map-script orders")
 	w.player.hp=0;op.died(w.player);op.step(0.1)
 	check(op.available(w.player)==1 and w.player.actor_id in op.state.rally,"loss consumes one slot and rallies squad")
 	w.player.hp=w.player.attributes.hp;op.state.rally.clear()

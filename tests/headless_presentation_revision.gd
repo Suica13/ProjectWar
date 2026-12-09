@@ -10,6 +10,7 @@ func run():
  var w=load("res://scripts/battle_world.gd").new();root.add_child(w)
  check(w.headless_worker and not w.visible,"worker world keeps presentation tree hidden")
  check(w.propulsion_fx.batch==null and w.propulsion_fx.jet_batch==null,"worker skips propulsion GPU allocations")
+ check(w.environment_fx.wake_batch==null and w.environment_fx.wake_node==null,"worker skips environment particle GPU allocations")
  check(w.blade_trails.ribbon==null,"worker skips blade mesh allocation")
  check(w.city.building_sprites.is_empty(),"worker skips map sprites")
  check(w.actors.all(func(a):return a.visual.sprites.values().all(func(sprite):return sprite.texture==null)),"worker skips unit textures")

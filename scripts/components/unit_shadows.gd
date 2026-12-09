@@ -10,9 +10,26 @@ var output: Sprite2D
 var shadow_transform := Transform2D.IDENTITY
 var elapsed := UPDATE_INTERVAL
 var redraw_count := 0
+const MAX_DETAILED_UNITS := 24
+const DETAIL_DISTANCE := 650.0
+const SIMPLE_RADIUS := WarCombatActor.RADIUS * 0.7
+var detail_limit:=MAX_DETAILED_UNITS
+var detail_distance:=DETAIL_DISTANCE
+var detailed_units := 0
+var simplified_units := 0
+var submitted_layers := 0
+var paint_usec:=0
+var soft_shadow:ImageTexture
+
 func _ready() -> void:
  z_index = -10
  if world.headless_worker: visible=false;set_process(false);return
+ var image:=Image.create(64,64,false,Image.FORMAT_RGBA8)
+ for y in range(64):
+  for x in range(64):
+   var radius:=Vector2((x+0.5)/32.0-1,(y+0.5)/32.0-1).length()
+   image.set_pixel(x,y,Color(0,0,0,clampf((1.0-radius)*6,0,1)))
+ soft_shadow=ImageTexture.create_from_image(image)
  mask=SubViewport.new()
  mask.disable_3d=true
  mask.transparent_bg=true
@@ -48,19 +65,35 @@ func _process(delta: float) -> void:
  mask.render_target_update_mode=SubViewport.UPDATE_ONCE
  redraw_count+=1
 func paint() -> void:
+ var begin:=Time.get_ticks_usec()
+ detailed_units=0;simplified_units=0;submitted_layers=0
+ # The player's shadow remains detailed even in crowded views.
+ if world.player!=null and eligible(world.player):paint_actor(world.player,true)
  for actor in world.actors:
-  if not actor.presentation_active or actor.exploded or actor.silhouette or actor.submerged or actor.in_space: continue
-  var visual = actor.visual
-  var distance := 12.0+maxf(0,actor.elevation)*0.45
-  var origin: Vector2 = actor.position+Vector2(visual.position.x,0)-Vector2.ONE*distance*sqrt(0.5)
-  var projection := Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)
-  for layer in visual.active_layers:
-   if not layer.get("shadowCaster",true) or layer.has("frameFps") or str(layer.name).contains("Boost"): continue
-   var conditions: Dictionary = layer.get("visibleWhen",{})
-   if conditions.has("sustainedThrust") or conditions.has("moving"): continue
-   var sprite: Sprite2D = visual.sprites[layer.name]
-   if not sprite.visible or sprite.texture==null: continue
-   painter.draw_set_transform_matrix(shadow_transform*projection*sprite.transform)
-   var cell := sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
-   painter.draw_texture_rect_region(sprite.texture,Rect2(-cell/2,cell),Rect2(Vector2(sprite.frame_coords)*cell,cell),Color.BLACK)
+  if actor==world.player or not eligible(actor):continue
+  var detailed:bool=detailed_units<detail_limit and actor.position.distance_squared_to(world.camera.position)<detail_distance*detail_distance
+  paint_actor(actor,detailed)
  painter.draw_set_transform_matrix(Transform2D.IDENTITY)
+ paint_usec=Time.get_ticks_usec()-begin
+func eligible(actor)->bool:
+ return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space
+func paint_actor(actor,detailed:bool)->void:
+ var visual=actor.visual
+ if not detailed:
+  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position))
+  painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
+  simplified_units+=1;submitted_layers+=1
+  return
+ var distance:=12.0+maxf(0,actor.elevation)*0.45
+ var origin:Vector2=actor.position+Vector2(visual.position.x,0)-Vector2.ONE*distance*sqrt(0.5)
+ var projection:=Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)
+ detailed_units+=1
+ for caster in visual.shadow_layers:
+  var sprite:Sprite2D=caster.sprite
+  if not sprite.visible or sprite.texture==null:continue
+  if caster.texture!=sprite.texture or caster.frame!=sprite.frame:
+   var cell:=sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
+   caster.texture=sprite.texture;caster.frame=sprite.frame;caster.rect=Rect2(-cell/2,cell);caster.source=Rect2(Vector2(sprite.frame_coords)*cell,cell)
+  painter.draw_set_transform_matrix(shadow_transform*projection*sprite.transform)
+  painter.draw_texture_rect_region(sprite.texture,caster.rect,caster.source,Color.BLACK)
+  submitted_layers+=1

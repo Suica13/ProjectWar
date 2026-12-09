@@ -1,0 +1,2149 @@
+{
+  "res://assets/shared/equipment/CameraGun.png:1:0": {
+    "a": [
+      0.5,
+      -12.0
+    ],
+    "b": [
+      0.5,
+      2.0
+    ],
+    "color": [
+      1.0,
+      0.830252051353455,
+      0.289635866880417,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:0": {},
+  "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:1": {
+    "a": [
+      -0.5,
+      -23.0
+    ],
+    "b": [
+      -0.5,
+      14.0
+    ],
+    "color": [
+      0.998257100582123,
+      0.720831513404846,
+      0.883828461170197,
+      0.897000133991241
+    ]
+  },
+  "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:2": {},
+  "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:3": {},
+  "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:4": {},
+  "res://assets/shared/equipment/EF_100mmMG.png:1:0": {},
+  "res://assets/shared/equipment/EF_180mmCannon.png:1:0": {},
+  "res://assets/shared/equipment/EF_75mmMG.png:1:0": {},
+  "res://assets/shared/equipment/EF_90mmMG.png:1:0": {
+    "a": [
+      -0.5,
+      -11.0
+    ],
+    "b": [
+      -0.5,
+      -6.0
+    ],
+    "color": [
+      0.378431379795074,
+      0.761764705181122,
+      0.489215701818466,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_BalzacBazooka.png:1:0": {},
+  "res://assets/shared/equipment/EF_BeamDagger.png:1:0": {
+    "a": [
+      0.5,
+      -2.5
+    ],
+    "b": [
+      0.5,
+      10.5
+    ],
+    "color": [
+      0.990971386432648,
+      0.636115074157715,
+      0.793615937232971,
+      0.925490260124207
+    ]
+  },
+  "res://assets/shared/equipment/EF_BeamGun.png:1:0": {
+    "a": [
+      -0.5,
+      4.0
+    ],
+    "b": [
+      -0.5,
+      12.0
+    ],
+    "color": [
+      0.678431391716003,
+      0.243137270212173,
+      0.243137270212173,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_BeamSaber.png:5:0": {},
+  "res://assets/shared/equipment/EF_BeamSaber.png:5:1": {
+    "a": [
+      0.5,
+      -26.0
+    ],
+    "b": [
+      0.5,
+      11.0
+    ],
+    "color": [
+      0.998257100582123,
+      0.720831513404846,
+      0.883828461170197,
+      0.897000133991241
+    ]
+  },
+  "res://assets/shared/equipment/EF_BeamSaber.png:5:2": {},
+  "res://assets/shared/equipment/EF_BeamSaber.png:5:3": {},
+  "res://assets/shared/equipment/EF_BeamSaber.png:5:4": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:0": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:1": {
+    "a": [
+      0.5,
+      -26.0
+    ],
+    "b": [
+      0.5,
+      11.0
+    ],
+    "color": [
+      0.960965752601624,
+      0.920091271400452,
+      0.344163239002228,
+      0.907300114631653
+    ]
+  },
+  "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:2": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:3": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:4": {},
+  "res://assets/shared/equipment/EF_BeamSprayGun.png:1:0": {
+    "a": [
+      -0.5,
+      -7.0
+    ],
+    "b": [
+      -0.5,
+      10.0
+    ],
+    "color": [
+      0.588888823986053,
+      0.61612206697464,
+      0.727015376091003,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_BeamSprayGunF.png:1:0": {
+    "a": [
+      -0.5,
+      -8.0
+    ],
+    "b": [
+      -0.5,
+      5.0
+    ],
+    "color": [
+      0.713725507259369,
+      0.372549027204514,
+      0.156862750649452,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Red_B.png:1:0": {
+    "a": [
+      0.5,
+      -15.0
+    ],
+    "b": [
+      0.5,
+      11.0
+    ],
+    "color": [
+      0.62337863445282,
+      0.254449367523193,
+      0.158672735095024,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeBazooka.png:1:0": {
+    "a": [
+      -0.5,
+      -11.0
+    ],
+    "b": [
+      -0.5,
+      -10.0
+    ],
+    "color": [
+      0.911764740943909,
+      0.266666680574417,
+      0.219607844948769,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeBeamRifle.png:1:0": {
+    "a": [
+      -0.5,
+      4.0
+    ],
+    "b": [
+      -0.5,
+      5.0
+    ],
+    "color": [
+      0.270588248968124,
+      0.866666674613953,
+      0.960784316062927,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeBeamRifle_Blue.png:1:0": {
+    "a": [
+      -0.5,
+      -5.0
+    ],
+    "b": [
+      -0.5,
+      12.0
+    ],
+    "color": [
+      0.179831936955452,
+      0.295238047838211,
+      0.708683431148529,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeBeamRifle_PR.png:1:0": {
+    "a": [
+      -0.5,
+      4.0
+    ],
+    "b": [
+      -0.5,
+      5.0
+    ],
+    "color": [
+      0.270588248968124,
+      0.866666674613953,
+      0.960784316062927,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeMissileLauncher.png:1:0": {},
+  "res://assets/shared/equipment/EF_GroundTypeShieldKai_PR.png:1:0": {
+    "a": [
+      -1.0,
+      -11.0
+    ],
+    "b": [
+      -1.0,
+      14.0
+    ],
+    "color": [
+      0.411764651536942,
+      0.462745159864426,
+      0.592156887054443,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeShield_B.png:1:0": {},
+  "res://assets/shared/equipment/EF_GroundTypeShield_Blue_B.png:1:0": {
+    "a": [
+      -1.5,
+      -4.0
+    ],
+    "b": [
+      -1.5,
+      6.0
+    ],
+    "color": [
+      0.237745076417923,
+      0.373039245605469,
+      0.630882382392883,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_GroundTypeShield_Brown_B.png:1:0": {
+    "a": [
+      -2.0,
+      -16.0
+    ],
+    "b": [
+      -2.0,
+      -5.0
+    ],
+    "color": [
+      0.655793249607086,
+      0.424242496490479,
+      0.182531252503395,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_HarpoonGun.png:1:0": {},
+  "res://assets/shared/equipment/EF_HypeBazooka.png:1:0": {
+    "a": [
+      0.5,
+      -10.0
+    ],
+    "b": [
+      0.5,
+      20.0
+    ],
+    "color": [
+      0.552941262722015,
+      0.572548925876617,
+      0.716806828975677,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_HyperBeamRifle.png:1:0": {
+    "a": [
+      -1.5,
+      -2.5
+    ],
+    "b": [
+      0.5,
+      -2.5
+    ],
+    "color": [
+      0.84183007478714,
+      0.58627450466156,
+      0.143137261271477,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_LateStandardTypeShield_BD_3.png:1:0": {},
+  "res://assets/shared/equipment/EF_LaterTypeShield_BD_2.png:1:0": {},
+  "res://assets/shared/equipment/EF_LongRangeBeamSniperRifle.png:1:0": {},
+  "res://assets/shared/equipment/EF_RFF_06_Cannon.png:1:0": {
+    "a": [
+      -1.0,
+      -50.5
+    ],
+    "b": [
+      -1.0,
+      23.5
+    ],
+    "color": [
+      0.513725340366364,
+      0.541176080703735,
+      0.66666704416275,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_RGM_79DO_BR.png:1:0": {
+    "a": [
+      0.0,
+      -3.0
+    ],
+    "b": [
+      0.0,
+      9.0
+    ],
+    "color": [
+      0.600000023841858,
+      0.518823564052582,
+      0.289019644260406,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_RX_77_2_BR.png:1:0": {
+    "a": [
+      -2.5,
+      3.0
+    ],
+    "b": [
+      1.5,
+      3.0
+    ],
+    "color": [
+      0.930980384349823,
+      0.810196042060852,
+      0.338823527097702,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_RX_78_2_BR.png:1:0": {
+    "a": [
+      -4.5,
+      -5.0
+    ],
+    "b": [
+      -2.5,
+      -5.0
+    ],
+    "color": [
+      1.0,
+      0.81307190656662,
+      0.315032690763474,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_RailBazooka.png:1:0": {
+    "a": [
+      -1.0,
+      -25.0
+    ],
+    "b": [
+      -1.0,
+      -1.0
+    ],
+    "color": [
+      0.745098054409027,
+      0.317647069692612,
+      0.125490203499794,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/EF_SHM.png:1:0": {},
+  "res://assets/shared/equipment/ZN_105mmMG.png:1:0": {},
+  "res://assets/shared/equipment/ZN_120mmMG.png:1:0": {},
+  "res://assets/shared/equipment/ZN_120mmMG_AntiAir.png:1:0": {},
+  "res://assets/shared/equipment/ZN_270mmBazooka.png:1:0": {
+    "a": [
+      -6.5,
+      -3.0
+    ],
+    "b": [
+      -4.5,
+      -3.0
+    ],
+    "color": [
+      0.929411709308624,
+      0.538562119007111,
+      0.724183082580566,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_270mmBazookaEarly.png:1:0": {},
+  "res://assets/shared/equipment/ZN_360mmBazooka.png:1:0": {
+    "a": [
+      -5.5,
+      -6.5
+    ],
+    "b": [
+      -3.5,
+      -6.5
+    ],
+    "color": [
+      0.929411828517914,
+      0.538562119007111,
+      0.724183082580566,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_ACT_Zaku_BR.png:1:0": {
+    "a": [
+      -3.5,
+      -1.0
+    ],
+    "b": [
+      -3.5,
+      1.0
+    ],
+    "color": [
+      0.737908542156219,
+      0.243137255311012,
+      0.425490230321884,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_ACT_Zaku_MG.png:1:0": {},
+  "res://assets/shared/equipment/ZN_BeamBazooka.png:1:0": {
+    "a": [
+      -7.5,
+      -4.5
+    ],
+    "b": [
+      4.5,
+      -4.5
+    ],
+    "color": [
+      0.727843165397644,
+      0.447058856487274,
+      0.581176459789276,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_BigGun.png:1:0": {},
+  "res://assets/shared/equipment/ZN_GattlingShield_Blue.png:1:0": {
+    "a": [
+      -3.5,
+      16.0
+    ],
+    "b": [
+      2.5,
+      16.0
+    ],
+    "color": [
+      0.356862753629684,
+      0.549019694328308,
+      0.635294079780579,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_GattlingShield_Brown.png:1:0": {},
+  "res://assets/shared/equipment/ZN_HeatHawk.png:1:0": {
+    "a": [
+      -1.5,
+      -8.5
+    ],
+    "b": [
+      -1.5,
+      2.5
+    ],
+    "color": [
+      0.998985826969147,
+      0.808925092220306,
+      0.386815369129181,
+      0.844557166099548
+    ]
+  },
+  "res://assets/shared/equipment/ZN_HeatSaber.png:2:0": {
+    "a": [
+      -1.0,
+      -24.0
+    ],
+    "b": [
+      -1.0,
+      10.0
+    ],
+    "color": [
+      0.678431153297424,
+      0.600000202655792,
+      0.450980246067047,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_HeatSaber.png:2:1": {
+    "a": [
+      -1.5,
+      -24.0
+    ],
+    "b": [
+      -1.5,
+      14.0
+    ],
+    "color": [
+      1.0,
+      0.944143235683441,
+      0.258572220802307,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_HeatSword.png:1:0": {
+    "a": [
+      -2.0,
+      -14.0
+    ],
+    "b": [
+      -2.0,
+      9.0
+    ],
+    "color": [
+      1.0,
+      0.94962340593338,
+      0.487481147050858,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_HeatSword_MS_07B3.png:1:0": {},
+  "res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai.png:1:0": {
+    "a": [
+      0.5,
+      -14.0
+    ],
+    "b": [
+      0.5,
+      15.0
+    ],
+    "color": [
+      0.977919101715088,
+      0.817912340164185,
+      0.27235472202301,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_LongRangeBeamSniperRifle.png:1:0": {
+    "a": [
+      -4.0,
+      -3.0
+    ],
+    "b": [
+      0.0,
+      -3.0
+    ],
+    "color": [
+      0.316666692495346,
+      0.911764740943909,
+      0.581372559070587,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_MMP80MG.png:1:0": {},
+  "res://assets/shared/equipment/ZN_MS_10_MS.png:2:0": {},
+  "res://assets/shared/equipment/ZN_MS_10_MS.png:2:1": {
+    "a": [
+      -5.0,
+      -8.5
+    ],
+    "b": [
+      4.0,
+      -8.5
+    ],
+    "color": [
+      0.674509823322296,
+      0.211764708161354,
+      0.290196090936661,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_MagellaCannon.png:1:0": {},
+  "res://assets/shared/equipment/ZN_Panzerfaust.png:1:0": {},
+  "res://assets/shared/equipment/ZN_Shotgun.png:1:0": {},
+  "res://assets/shields/ZN_EMS_10_1_Shield_WithPanzerfaust.png:1:0": {
+    "a": [
+      -3.0,
+      -8.0
+    ],
+    "b": [
+      -3.0,
+      -2.0
+    ],
+    "color": [
+      0.526797413825989,
+      0.413071930408478,
+      0.342919409275055,
+      1.0
+    ]
+  },
+  "res://assets/shields/ZN_EMS_10_Shield_WithPanzerfaust.png:1:0": {
+    "a": [
+      -2.5,
+      -8.0
+    ],
+    "b": [
+      -2.5,
+      6.0
+    ],
+    "color": [
+      0.443374872207642,
+      0.420677274465561,
+      0.565656542778015,
+      1.0
+    ]
+  },
+  "res://assets/units/EF_Heli/textures/EF_Heli_Top_1.png:1:0": {},
+  "res://assets/units/EMS_05M/textures/EMS_05M_ArmL_1.png:1:0": {
+    "a": [
+      -3.5,
+      -21.0
+    ],
+    "b": [
+      -3.5,
+      20.0
+    ],
+    "color": [
+      0.57041722536087,
+      0.274019718170166,
+      0.191730692982674,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_05M/textures/EMS_05M_ArmR_1.png:1:0": {
+    "a": [
+      2.5,
+      0.0
+    ],
+    "b": [
+      2.5,
+      21.0
+    ],
+    "color": [
+      0.483434706926346,
+      0.300541162490845,
+      0.302501738071442,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_10/textures/EMS_10_ArmL_1.png:1:0": {
+    "a": [
+      -4.0,
+      -14.0
+    ],
+    "b": [
+      -4.0,
+      -1.0
+    ],
+    "color": [
+      0.46149730682373,
+      0.468627452850342,
+      0.659893095493317,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_10/textures/EMS_10_ArmR_1.png:1:0": {
+    "a": [
+      3.0,
+      -14.0
+    ],
+    "b": [
+      3.0,
+      -1.0
+    ],
+    "color": [
+      0.46149730682373,
+      0.468627482652664,
+      0.659893095493317,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_10/textures/ZN_EMS_10_Shield.png:1:0": {
+    "a": [
+      -2.0,
+      -7.0
+    ],
+    "b": [
+      -2.0,
+      6.0
+    ],
+    "color": [
+      0.405544251203537,
+      0.416497617959976,
+      0.64367812871933,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_10_1/textures/EMS_10_1_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -1.0
+    ],
+    "color": [
+      0.380392134189606,
+      0.39215686917305,
+      0.627451002597809,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_10_1/textures/EMS_10_1_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -2.0
+    ],
+    "color": [
+      0.380392134189606,
+      0.39215686917305,
+      0.627451002597809,
+      1.0
+    ]
+  },
+  "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield.png:1:0": {
+    "a": [
+      -5.0,
+      -3.5
+    ],
+    "b": [
+      0.0,
+      -3.5
+    ],
+    "color": [
+      0.37411767244339,
+      0.382745087146759,
+      0.617254912853241,
+      1.0
+    ]
+  },
+  "res://assets/units/MA_04X/textures/MA_04X_ArmL_1.png:1:0": {
+    "a": [
+      -2.0,
+      -22.0
+    ],
+    "b": [
+      -2.0,
+      3.0
+    ],
+    "color": [
+      0.618476867675781,
+      0.515987932682037,
+      0.240724161267281,
+      1.0
+    ]
+  },
+  "res://assets/units/MA_04X/textures/MA_04X_ArmR_1.png:1:0": {
+    "a": [
+      1.0,
+      -22.0
+    ],
+    "b": [
+      1.0,
+      3.0
+    ],
+    "color": [
+      0.618476867675781,
+      0.515987932682037,
+      0.240724161267281,
+      1.0
+    ]
+  },
+  "res://assets/units/MP_02A/textures/MP_02A_ArmL_1.png:1:0": {},
+  "res://assets/units/MP_02A/textures/MP_02A_ArmR_1.png:1:0": {},
+  "res://assets/units/MSM_03/textures/MSM_03_ArmL_1.png:1:0": {
+    "a": [
+      1.0,
+      -18.0
+    ],
+    "b": [
+      1.0,
+      14.0
+    ],
+    "color": [
+      0.664514303207397,
+      0.517958045005798,
+      0.284361690282822,
+      1.0
+    ]
+  },
+  "res://assets/units/MSM_03/textures/MSM_03_ArmR_1.png:1:0": {
+    "a": [
+      -2.0,
+      -18.0
+    ],
+    "b": [
+      -2.0,
+      14.0
+    ],
+    "color": [
+      0.664514243602753,
+      0.517958045005798,
+      0.284361690282822,
+      1.0
+    ]
+  },
+  "res://assets/units/MSM_04/textures/MSM_04_ArmL_1.png:1:0": {
+    "a": [
+      -9.5,
+      -12.0
+    ],
+    "b": [
+      -9.5,
+      -6.0
+    ],
+    "color": [
+      0.65490198135376,
+      0.466666668653488,
+      0.388235300779343,
+      1.0
+    ]
+  },
+  "res://assets/units/MSM_04/textures/MSM_04_ArmR_1.png:1:0": {
+    "a": [
+      8.5,
+      -12.0
+    ],
+    "b": [
+      8.5,
+      -6.0
+    ],
+    "color": [
+      0.65490198135376,
+      0.466666668653488,
+      0.388235300779343,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_05/textures/MS_05_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_05/textures/MS_05_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_05S/textures/MS_05_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_05S/textures/MS_05_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_05SP/textures/MS_05SP_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -6.0
+    ],
+    "color": [
+      0.615686357021332,
+      0.517647087574005,
+      0.415686309337616,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_05SP/textures/MS_05SP_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -6.0
+    ],
+    "color": [
+      0.615686357021332,
+      0.517647087574005,
+      0.415686309337616,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06C/textures/MS_06F_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06C/textures/MS_06F_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06D/textures/MS_06D_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06D/textures/MS_06D_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06E/textures/MS_06E_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -6.0
+    ],
+    "color": [
+      0.301960825920105,
+      0.374291926622391,
+      0.656644821166992,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06E/textures/MS_06E_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -6.0
+    ],
+    "color": [
+      0.301960825920105,
+      0.374291926622391,
+      0.656644821166992,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06E3/textures/MS_06E3_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06E3/textures/MS_06E3_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06E3/textures/ZN_Panzerfaust_B.png:1:0": {},
+  "res://assets/units/MS_06F/textures/MS_06F_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06F/textures/MS_06F_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06F2/textures/MS_06F2_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06F2/textures/MS_06F2_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06F2/textures/ZN_Panzerfaust_B.png:1:0": {},
+  "res://assets/units/MS_06F2_Commander/textures/MS_06F2_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06F2_Commander/textures/MS_06F2_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06F2_Commander/textures/ZN_Panzerfaust_B.png:1:0": {},
+  "res://assets/units/MS_06F_EFSF/textures/MS_06F_EFSF_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06F_EFSF/textures/MS_06F_EFSF_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06F_MineLayer/textures/MS_06F_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06F_MineLayer/textures/MS_06F_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06G/textures/MS_06G_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06G/textures/MS_06G_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06J/textures/MS_06J_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06J/textures/MS_06J_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06JK/textures/MS_06JK_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06JK/textures/MS_06JK_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06K/textures/MS_06K_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -6.0
+    ],
+    "color": [
+      0.615686357021332,
+      0.517647087574005,
+      0.415686309337616,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06K/textures/MS_06K_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -6.0
+    ],
+    "color": [
+      0.615686357021332,
+      0.517647087574005,
+      0.415686309337616,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06M/textures/MS_06M_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06M/textures/MS_06M_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06RD_4/textures/MS_06RD_4_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06RD_4/textures/MS_06RD_4_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06R_1/textures/MS_06R_1_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06R_1/textures/MS_06R_1_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06R_1A/textures/MS_06R_1_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06R_1A/textures/MS_06R_1_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06R_3S/textures/MS_06R_3S_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -6.0
+    ],
+    "color": [
+      0.618300676345825,
+      0.526797413825989,
+      0.237908497452736,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06R_3S/textures/MS_06R_3S_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -6.0
+    ],
+    "color": [
+      0.618300676345825,
+      0.526797413825989,
+      0.237908497452736,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06S/textures/MS_06F_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06S/textures/MS_06F_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06S_CharCustom/textures/MS_06S_CharCustom_ArmL_1.png:1:0": {
+    "a": [
+      -4.5,
+      -14.0
+    ],
+    "b": [
+      -4.5,
+      -2.0
+    ],
+    "color": [
+      0.790588140487671,
+      0.557960748672485,
+      0.599843263626099,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06S_CharCustom/textures/MS_06S_CharCustom_ArmR_1.png:1:0": {
+    "a": [
+      3.5,
+      -14.0
+    ],
+    "b": [
+      3.5,
+      -2.0
+    ],
+    "color": [
+      0.790588200092316,
+      0.557960748672485,
+      0.599843263626099,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06S_DozleCustom/textures/MS_06S_DozleCustom_ArmL_1.png:1:0": {
+    "a": [
+      -7.0,
+      -9.0
+    ],
+    "b": [
+      -7.0,
+      -6.0
+    ],
+    "color": [
+      0.670588254928589,
+      0.533333361148834,
+      0.113725490868092,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06S_DozleCustom/textures/MS_06S_DozleCustom_ArmR_1.png:1:0": {
+    "a": [
+      6.0,
+      -9.0
+    ],
+    "b": [
+      6.0,
+      -6.0
+    ],
+    "color": [
+      0.670588254928589,
+      0.533333361148834,
+      0.113725490868092,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06T/textures/MS_06T_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06T/textures/MS_06T_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_07A/textures/MS_07B_ArmL_1.png:1:0": {
+    "a": [
+      -5.5,
+      -14.0
+    ],
+    "b": [
+      -5.5,
+      -9.0
+    ],
+    "color": [
+      0.300000011920929,
+      0.369607865810394,
+      0.660784363746643,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07A/textures/MS_07B_ArmR_1.png:1:0": {
+    "a": [
+      3.5,
+      -14.0
+    ],
+    "b": [
+      3.5,
+      -6.0
+    ],
+    "color": [
+      0.275294125080109,
+      0.343137294054031,
+      0.638431429862976,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07B/textures/MS_07B_ArmL_2.png:1:0": {},
+  "res://assets/units/MS_07B/textures/MS_07B_ArmR_1.png:1:0": {
+    "a": [
+      3.5,
+      -14.0
+    ],
+    "b": [
+      3.5,
+      -6.0
+    ],
+    "color": [
+      0.275294125080109,
+      0.343137294054031,
+      0.638431429862976,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07B/textures/ZN_MS_07B_Shield_B.png:1:0": {
+    "a": [
+      -1.0,
+      -12.0
+    ],
+    "b": [
+      -1.0,
+      11.0
+    ],
+    "color": [
+      0.27781218290329,
+      0.346130043268204,
+      0.640866816043854,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07B3/../../shared/equipment/ZN_GattlingShield_Blue.png:1:0": {
+    "a": [
+      -3.5,
+      16.0
+    ],
+    "b": [
+      2.5,
+      16.0
+    ],
+    "color": [
+      0.356862753629684,
+      0.549019694328308,
+      0.635294079780579,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07B3/textures/MS_07B3_ArmL_1.png:1:0": {
+    "a": [
+      -6.5,
+      -13.0
+    ],
+    "b": [
+      -6.5,
+      -8.0
+    ],
+    "color": [
+      0.437908500432968,
+      0.542483627796173,
+      0.673202693462372,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07B3/textures/MS_07B3_ArmR_1.png:1:0": {
+    "a": [
+      3.5,
+      -14.0
+    ],
+    "b": [
+      3.5,
+      -6.0
+    ],
+    "color": [
+      0.400392204523087,
+      0.503137290477753,
+      0.638431429862976,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_07H/textures/MS_07H_ArmL_2.png:1:0": {},
+  "res://assets/units/MS_07H/textures/MS_07H_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_07H8/../../shared/equipment/ZN_GattlingShield_Brown.png:1:0": {},
+  "res://assets/units/MS_07H8/textures/MS_07H8_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_07H8/textures/MS_07H8_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_08TX/textures/MS_08TX_ArmL_1.png:1:0": {
+    "a": [
+      -4.0,
+      -13.0
+    ],
+    "b": [
+      -4.0,
+      -5.0
+    ],
+    "color": [
+      0.365775406360626,
+      0.361853867769241,
+      0.676292419433594,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_08TX/textures/MS_08TX_ArmR_1.png:1:0": {
+    "a": [
+      3.0,
+      -13.0
+    ],
+    "b": [
+      3.0,
+      -5.0
+    ],
+    "color": [
+      0.365775406360626,
+      0.361853867769241,
+      0.676292419433594,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_08TX_Kai/textures/MS_08TX_Kai_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -13.0
+    ],
+    "b": [
+      -5.0,
+      -5.0
+    ],
+    "color": [
+      0.265032678842545,
+      0.362418323755264,
+      0.684640645980835,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_08TX_Kai/textures/MS_08TX_Kai_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -13.0
+    ],
+    "b": [
+      4.0,
+      -5.0
+    ],
+    "color": [
+      0.265032678842545,
+      0.362418323755264,
+      0.684640645980835,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_09/textures/MS_09_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_09/textures/MS_09_ArmL_2.png:1:0": {},
+  "res://assets/units/MS_09/textures/MS_09_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_09D/textures/MS_09D_ArmL_1.png:1:0": {
+    "a": [
+      -7.0,
+      -16.0
+    ],
+    "b": [
+      -7.0,
+      -7.0
+    ],
+    "color": [
+      0.626330554485321,
+      0.502801120281219,
+      0.290476262569427,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_09D/textures/MS_09D_ArmR_1.png:1:0": {
+    "a": [
+      6.0,
+      -16.0
+    ],
+    "b": [
+      6.0,
+      -7.0
+    ],
+    "color": [
+      0.626330554485321,
+      0.502801120281219,
+      0.290476232767105,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_09D/textures/ZN_Panzerfaust.png:1:0": {},
+  "res://assets/units/MS_09D/textures/ZN_Panzerfaust_B.png:1:0": {},
+  "res://assets/units/MS_09R/textures/MS_09_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_09R/textures/MS_09_ArmL_2.png:1:0": {},
+  "res://assets/units/MS_09R/textures/MS_09_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_09R_CharCustom/textures/MS_09R_CharCustom_ArmL_1.png:1:0": {
+    "a": [
+      -6.5,
+      -15.0
+    ],
+    "b": [
+      -6.5,
+      -3.0
+    ],
+    "color": [
+      0.658823430538177,
+      0.345261454582214,
+      0.410784363746643,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_09R_CharCustom/textures/MS_09R_CharCustom_ArmL_2.png:1:0": {
+    "a": [
+      -8.5,
+      -12.0
+    ],
+    "b": [
+      -8.5,
+      -3.0
+    ],
+    "color": [
+      0.65742290019989,
+      0.343137294054031,
+      0.409243732690811,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_09R_CharCustom/textures/MS_09R_CharCustom_ArmR_1.png:1:0": {
+    "a": [
+      5.5,
+      -15.0
+    ],
+    "b": [
+      5.5,
+      -3.0
+    ],
+    "color": [
+      0.658823430538177,
+      0.345261454582214,
+      0.410784333944321,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_10/textures/MS_10_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_10/textures/MS_10_ArmL_2.png:1:0": {},
+  "res://assets/units/MS_10/textures/MS_10_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_11/textures/MS_11_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -6.0
+    ],
+    "color": [
+      0.294117659330368,
+      0.364705860614777,
+      0.639215767383575,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_11/textures/MS_11_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -6.0
+    ],
+    "color": [
+      0.294117659330368,
+      0.364705860614777,
+      0.639215767383575,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_11S/textures/MS_11S_ArmL_1.png:1:0": {
+    "a": [
+      -5.0,
+      -14.0
+    ],
+    "b": [
+      -5.0,
+      -6.0
+    ],
+    "color": [
+      0.329411774873734,
+      0.266666680574417,
+      0.576470673084259,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_11S/textures/MS_11S_ArmR_1.png:1:0": {
+    "a": [
+      4.0,
+      -14.0
+    ],
+    "b": [
+      4.0,
+      -6.0
+    ],
+    "color": [
+      0.329411774873734,
+      0.266666680574417,
+      0.576470673084259,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_11S/textures/ZN_HeatHawk_ACT.png:1:0": {
+    "a": [
+      -0.5,
+      -11.5
+    ],
+    "b": [
+      -0.5,
+      2.5
+    ],
+    "color": [
+      0.998946487903595,
+      0.788645267486572,
+      0.369329780340195,
+      0.826163351535797
+    ]
+  },
+  "res://assets/units/RB_79/textures/RB_79_ArmL_1.png:1:0": {},
+  "res://assets/units/RB_79/textures/RB_79_ArmR_1.png:1:0": {},
+  "res://assets/units/RB_79K/textures/RB_79K_ArmL_1.png:1:0": {
+    "a": [
+      4.5,
+      -11.5
+    ],
+    "b": [
+      4.5,
+      -5.5
+    ],
+    "color": [
+      0.807727634906769,
+      0.452364414930344,
+      0.264013797044754,
+      1.0
+    ]
+  },
+  "res://assets/units/RB_79K/textures/RB_79K_ArmR_1.png:1:0": {
+    "a": [
+      -5.5,
+      -11.5
+    ],
+    "b": [
+      -5.5,
+      -5.5
+    ],
+    "color": [
+      0.807727634906769,
+      0.452364414930344,
+      0.264013797044754,
+      1.0
+    ]
+  },
+  "res://assets/units/RB_79M/textures/RB_79M_ArmL_1.png:1:0": {},
+  "res://assets/units/RB_79M/textures/RB_79M_ArmR_1.png:1:0": {},
+  "res://assets/units/RB_79N/textures/RB_79N_ArmL_1.png:1:0": {},
+  "res://assets/units/RB_79N/textures/RB_79N_ArmR_1.png:1:0": {},
+  "res://assets/units/RFF_06/textures/RFF_06_ArmL_1.png:1:0": {
+    "a": [
+      -3.5,
+      -12.0
+    ],
+    "b": [
+      -3.5,
+      -4.0
+    ],
+    "color": [
+      0.807843148708344,
+      0.752941191196442,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RFF_06/textures/RFF_06_ArmR_1.png:1:0": {
+    "a": [
+      2.5,
+      -12.0
+    ],
+    "b": [
+      2.5,
+      -4.0
+    ],
+    "color": [
+      0.807843148708344,
+      0.752941191196442,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79/../../shared/equipment/EF_EarlyStandardTypeShield_Red_B.png:1:0": {
+    "a": [
+      0.5,
+      -15.0
+    ],
+    "b": [
+      0.5,
+      11.0
+    ],
+    "color": [
+      0.62337863445282,
+      0.254449367523193,
+      0.158672735095024,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79/textures/RGM_79_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79/textures/RGM_79_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79DO/textures/EF_LaterStandardTypeShield_Blue_B.png:1:0": {
+    "a": [
+      1.5,
+      -13.0
+    ],
+    "b": [
+      1.5,
+      11.0
+    ],
+    "color": [
+      0.307002753019333,
+      0.315966218709946,
+      0.628011286258698,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79DO/textures/RGM_79DO_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79DO/textures/RGM_79DO_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79F/textures/EF_RGM_79F_Shield.png:1:0": {},
+  "res://assets/units/RGM_79F/textures/RGM_79F_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79F/textures/RGM_79F_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79T/../RGM_79_E/textures/EF_LaterStandardTypeShield_RGM_79_E_B.png:1:0": {
+    "a": [
+      1.5,
+      -15.0
+    ],
+    "b": [
+      1.5,
+      11.0
+    ],
+    "color": [
+      0.619607865810394,
+      0.137254938483238,
+      0.262745022773743,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79T/textures/RGM_79T_ArmL_1.png:1:0": {
+    "a": [
+      -4.0,
+      -9.0
+    ],
+    "b": [
+      -4.0,
+      -6.0
+    ],
+    "color": [
+      0.695424795150757,
+      0.643137276172638,
+      0.332026183605194,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79T/textures/RGM_79T_ArmR_1.png:1:0": {
+    "a": [
+      3.0,
+      -9.0
+    ],
+    "b": [
+      3.0,
+      -6.0
+    ],
+    "color": [
+      0.695424854755402,
+      0.643137276172638,
+      0.332026153802872,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79U/textures/Harpoon_1.png:1:0": {
+    "a": [
+      -0.5,
+      -15.0
+    ],
+    "b": [
+      -0.5,
+      -13.0
+    ],
+    "color": [
+      0.592156887054443,
+      0.576470613479614,
+      0.729411780834198,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79U/textures/RGM_79U_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79U/textures/RGM_79U_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79_Commander/textures/RGM_79_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79_Commander/textures/RGM_79_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79_E/textures/EF_LaterStandardTypeShield_RGM_79_E_B.png:1:0": {
+    "a": [
+      1.5,
+      -15.0
+    ],
+    "b": [
+      1.5,
+      11.0
+    ],
+    "color": [
+      0.619607865810394,
+      0.137254938483238,
+      0.262745022773743,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79_E/textures/RGM_79_E_ArmL_1.png:1:0": {
+    "a": [
+      -4.0,
+      -11.0
+    ],
+    "b": [
+      -4.0,
+      -2.0
+    ],
+    "color": [
+      0.469716817140579,
+      0.608714640140533,
+      0.584749460220337,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79_E/textures/RGM_79_E_ArmR_1.png:1:0": {
+    "a": [
+      3.0,
+      -11.0
+    ],
+    "b": [
+      3.0,
+      -2.0
+    ],
+    "color": [
+      0.469716817140579,
+      0.608714640140533,
+      0.584749460220337,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79_G/../../shared/equipment/EF_GroundTypeShield_Brown_B.png:1:0": {
+    "a": [
+      -2.0,
+      -16.0
+    ],
+    "b": [
+      -2.0,
+      -5.0
+    ],
+    "color": [
+      0.655793249607086,
+      0.424242496490479,
+      0.182531252503395,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79_G/textures/RGM_79_G_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79_G/textures/RGM_79_G_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79_G_SP/textures/EF_GroundTypeShield_Green_B.png:1:0": {},
+  "res://assets/units/RGM_79_G_SP/textures/RGM_79_G_SP_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79_G_SP/textures/RGM_79_G_SP_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79_G_SPACE/textures/EF_GroundTypeShield_B_Red.png:1:0": {
+    "a": [
+      -2.0,
+      -16.0
+    ],
+    "b": [
+      -2.0,
+      -5.0
+    ],
+    "color": [
+      0.628342270851135,
+      0.230659529566765,
+      0.332798629999161,
+      1.0
+    ]
+  },
+  "res://assets/units/RGM_79_G_SPACE/textures/RGM_79_G_SPACE_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79_G_SPACE/textures/RGM_79_G_SPACE_ArmR_1.png:1:0": {},
+  "res://assets/units/RGM_79_G_WithBackpack/textures/RGM_79_G_ArmL_1.png:1:0": {},
+  "res://assets/units/RGM_79_G_WithBackpack/textures/RGM_79_G_ArmR_1.png:1:0": {},
+  "res://assets/units/RTX_440/textures/RTX_440_ArmL_1.png:1:0": {},
+  "res://assets/units/RTX_440/textures/RTX_440_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_75/textures/RX_75_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_75/textures/RX_75_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_77_2/textures/RX_77_2_ArmL_1.png:1:0": {
+    "a": [
+      -3.5,
+      -9.0
+    ],
+    "b": [
+      -3.5,
+      0.0
+    ],
+    "color": [
+      0.615686357021332,
+      0.0941176488995552,
+      0.203921601176262,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_77_2/textures/RX_77_2_ArmR_1.png:1:0": {
+    "a": [
+      2.5,
+      -9.0
+    ],
+    "b": [
+      2.5,
+      0.0
+    ],
+    "color": [
+      0.615686357021332,
+      0.0941176488995552,
+      0.203921601176262,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_77_3/textures/RX_77_3_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_77_3/textures/RX_77_3_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_77_3D/textures/EF_GroundTypeShield_SW_B.png:1:0": {},
+  "res://assets/units/RX_77_3D/textures/RX_77_3D_ArmL_1.png:1:0": {
+    "a": [
+      -2.5,
+      -9.0
+    ],
+    "b": [
+      -2.5,
+      0.0
+    ],
+    "color": [
+      0.745098054409027,
+      0.592157006263733,
+      0.211764767765999,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_77_3D/textures/RX_77_3D_ArmR_1.png:1:0": {
+    "a": [
+      1.5,
+      -9.0
+    ],
+    "b": [
+      1.5,
+      0.0
+    ],
+    "color": [
+      0.745098054409027,
+      0.592157006263733,
+      0.211764767765999,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78XX/textures/RX_78XX_ArmL_1.png:1:0": {
+    "a": [
+      -6.0,
+      -10.0
+    ],
+    "b": [
+      -6.0,
+      -8.0
+    ],
+    "color": [
+      0.223529413342476,
+      0.317647069692612,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78XX/textures/RX_78XX_ArmR_1.png:1:0": {
+    "a": [
+      5.0,
+      -10.0
+    ],
+    "b": [
+      5.0,
+      -8.0
+    ],
+    "color": [
+      0.223529413342476,
+      0.317647069692612,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78_1/textures/EF_EarlyStandardTypeShield_Black_B.png:1:0": {
+    "a": [
+      0.5,
+      -15.0
+    ],
+    "b": [
+      0.5,
+      12.0
+    ],
+    "color": [
+      0.637254893779755,
+      0.390196055173874,
+      0.0911764875054359,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78_1/textures/RX_78_1_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_78_1/textures/RX_78_1_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_78_2/textures/EF_BeamJavelin.png:2:0": {},
+  "res://assets/units/RX_78_2/textures/EF_BeamJavelin.png:2:1": {
+    "a": [
+      -0.5,
+      -30.0
+    ],
+    "b": [
+      -0.5,
+      -13.0
+    ],
+    "color": [
+      1.0,
+      0.639626145362854,
+      0.819197475910187,
+      0.922526240348816
+    ]
+  },
+  "res://assets/units/RX_78_2/textures/RX_78_2_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_78_2/textures/RX_78_2_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_78_2_ACE/textures/EF_EarlyStandardTypeShield_Red_B.png:1:0": {
+    "a": [
+      0.5,
+      -15.0
+    ],
+    "b": [
+      0.5,
+      11.0
+    ],
+    "color": [
+      0.62337863445282,
+      0.254449367523193,
+      0.158672735095024,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78_2_ACE/textures/EF_SHM.png:1:0": {},
+  "res://assets/units/RX_78_2_ACE/textures/RX_78_2_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_78_2_ACE/textures/RX_78_2_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_78_4/textures/EF_RX_78_4_Shield.png:1:0": {
+    "a": [
+      1.0,
+      -14.0
+    ],
+    "b": [
+      1.0,
+      9.0
+    ],
+    "color": [
+      0.164705887436867,
+      0.397821426391602,
+      0.735221326351166,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78_4/textures/RX_78_4_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_78_4/textures/RX_78_4_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_78_5/textures/EF_RX_78_5_Shield.png:1:0": {
+    "a": [
+      0.0,
+      -14.0
+    ],
+    "b": [
+      0.0,
+      9.0
+    ],
+    "color": [
+      0.784313917160034,
+      0.23137255012989,
+      0.23137255012989,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78_5/textures/RX_78_5_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_78_5/textures/RX_78_5_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_79_BD_1/../../shared/equipment/EF_GroundTypeShield_Blue_B.png:1:0": {
+    "a": [
+      -1.5,
+      -4.0
+    ],
+    "b": [
+      -1.5,
+      6.0
+    ],
+    "color": [
+      0.237745076417923,
+      0.373039245605469,
+      0.630882382392883,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_1/textures/RX_79_BD_1_ArmL_1.png:1:0": {
+    "a": [
+      -3.5,
+      -13.0
+    ],
+    "b": [
+      -3.5,
+      -4.0
+    ],
+    "color": [
+      0.309803932905197,
+      0.431372582912445,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_1/textures/RX_79_BD_1_ArmR_1.png:1:0": {
+    "a": [
+      2.5,
+      -13.0
+    ],
+    "b": [
+      2.5,
+      -4.0
+    ],
+    "color": [
+      0.309803932905197,
+      0.431372582912445,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_2/../../shared/equipment/EF_LaterTypeShield_BD_2.png:1:0": {},
+  "res://assets/units/RX_79_BD_2/textures/RX_79_BD_2_ArmL_1.png:1:0": {
+    "a": [
+      -3.5,
+      -13.0
+    ],
+    "b": [
+      -3.5,
+      -4.0
+    ],
+    "color": [
+      0.309803932905197,
+      0.431372582912445,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_2/textures/RX_79_BD_2_ArmR_1.png:1:0": {
+    "a": [
+      2.5,
+      -13.0
+    ],
+    "b": [
+      2.5,
+      -4.0
+    ],
+    "color": [
+      0.309803932905197,
+      0.431372582912445,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_2_NMBS/textures/RX_79_BD_2_ArmL_1.png:1:0": {
+    "a": [
+      -3.5,
+      -13.0
+    ],
+    "b": [
+      -3.5,
+      -4.0
+    ],
+    "color": [
+      0.309803932905197,
+      0.431372582912445,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_2_NMBS/textures/RX_79_BD_2_ArmR_1.png:1:0": {
+    "a": [
+      2.5,
+      -13.0
+    ],
+    "b": [
+      2.5,
+      -4.0
+    ],
+    "color": [
+      0.309803932905197,
+      0.431372582912445,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_79_BD_3/../../shared/equipment/EF_LateStandardTypeShield_BD_3.png:1:0": {},
+  "res://assets/units/RX_79_BD_3/textures/RX_79_BD_3_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_79_BD_3/textures/RX_79_BD_3_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_79_G/../../shared/equipment/EF_GroundTypeShield_B.png:1:0": {},
+  "res://assets/units/RX_79_G/textures/RX_79_G_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_79_G/textures/RX_79_G_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_79_G_Ez8/textures/EF_GroundTypeShield_Ez8_B.png:1:0": {},
+  "res://assets/units/RX_79_G_Ez8/textures/RX_79_G_Ez8_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_79_G_Ez8/textures/RX_79_G_Ez8_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_79_G_Ez8_WithBackpack/textures/EF_GroundTypeShield_B.png:1:0": {},
+  "res://assets/units/RX_79_G_Ez8_WithBackpack/textures/RX_79_G_Ez8_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_79_G_Ez8_WithBackpack/textures/RX_79_G_Ez8_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_79_G_WithBackpack/textures/RX_79_G_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_79_G_WithBackpack/textures/RX_79_G_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_80PR/../../shared/equipment/EF_GroundTypeShieldKai_PR.png:1:0": {
+    "a": [
+      -1.0,
+      -11.0
+    ],
+    "b": [
+      -1.0,
+      14.0
+    ],
+    "color": [
+      0.411764651536942,
+      0.462745159864426,
+      0.592156887054443,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_80PR/textures/RX_80PR_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_80PR/textures/RX_80PR_ArmR_1.png:1:0": {},
+  "res://assets/units/RX_80PR_GroundType/textures/RX_80PR_ArmL_1.png:1:0": {},
+  "res://assets/units/RX_80PR_GroundType/textures/RX_80PR_ArmR_1.png:1:0": {},
+  "res://assets/units/YMS_09/textures/YMS_09_ArmL_1.png:1:0": {},
+  "res://assets/units/YMS_09/textures/YMS_09_ArmL_2.png:1:0": {},
+  "res://assets/units/YMS_09/textures/YMS_09_ArmR_1.png:1:0": {},
+  "res://assets/units/YMT_05/textures/YMT_05_Shovel_ArmL_1.png:1:0": {},
+  "res://assets/units/YMT_05/textures/YMT_05_Shovel_ArmR_1.png:1:0": {},
+  "res://assets/units/YMT_05/textures/ZN_105mmMG.png:1:0": {},
+  "res://assets/units/ZN_Heli/textures/ZN_Heli_Top_1.png:1:0": {},
+  "res://assets/weapons/EF_100mmMG_Blue/EF_100mmMG_Blue.png:1:0": {},
+  "res://assets/weapons/EF_BeamJavelin_BF_B/EF_BeamJavelin.png:2:0": {},
+  "res://assets/weapons/EF_BeamJavelin_BF_B/EF_BeamJavelin.png:2:1": {
+    "a": [
+      -0.5,
+      -30.0
+    ],
+    "b": [
+      -0.5,
+      -13.0
+    ],
+    "color": [
+      1.0,
+      0.639626145362854,
+      0.819197475910187,
+      0.922526240348816
+    ]
+  },
+  "res://assets/weapons/EF_RX_78_1_BR/EF_RX_78_1_BR.png:1:0": {},
+  "res://assets/weapons/EF_RX_78_2_BR@RX_78_2_ACE/EF_RX_78_2_BR.png:1:0": {
+    "a": [
+      -4.5,
+      -5.0
+    ],
+    "b": [
+      -2.5,
+      -5.0
+    ],
+    "color": [
+      1.0,
+      0.81307190656662,
+      0.315032690763474,
+      1.0
+    ]
+  },
+  "res://assets/weapons/ZN_105mmMG@MS_05S/ZN_105mmMG.png:1:0": {},
+  "res://assets/weapons/ZN_120mmMGShortVer/ZN_120mmMGShortVer.png:1:0": {},
+  "res://assets/weapons/ZN_120mmMG_AntiAir@MS_06E3/ZN_120mmMG_AntiAir.png:1:0": {},
+  "res://assets/weapons/ZN_135mmAntiShipSniper/ZN_135mmAntiShipSniper.png:1:0": {},
+  "res://assets/weapons/ZN_4XMSL/ZN_4XMSL.png:1:0": {},
+  "res://assets/weapons/ZN_HeatHawk_ACT_A_Fast/ZN_HeatHawk_ACT.png:1:0": {
+    "a": [
+      -0.5,
+      -11.5
+    ],
+    "b": [
+      -0.5,
+      2.5
+    ],
+    "color": [
+      0.998946487903595,
+      0.788645267486572,
+      0.369329780340195,
+      0.826163351535797
+    ]
+  },
+  "res://assets/weapons/ZN_MMP80MG_Kai/ZN_MMP80MG_Kai.png:1:0": {},
+  "res://assets/weapons/ZN_MS_06M_MSL/ZN_MS_06M_MSL.png:1:0": {},
+  "res://assets/weapons/ZN_MS_17_BR/ZN_MS_17_BR.png:1:0": {
+    "a": [
+      -0.5,
+      2.5
+    ],
+    "b": [
+      1.5,
+      2.5
+    ],
+    "color": [
+      0.678431391716003,
+      0.282352954149246,
+      0.745098054409027,
+      1.0
+    ]
+  },
+  "res://assets/weapons/ZN_Panzerfaust@MS_06E3/ZN_Panzerfaust.png:1:0": {}
+}

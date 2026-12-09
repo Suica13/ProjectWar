@@ -11,8 +11,10 @@ static func prepare(document:Dictionary):
  for variant in document.get("variants",[]):
   var unit:Dictionary=variant.unit
   if not unit.has("abilities"):unit.abilities=[]
-  if not unit.get("tackleSkillConfigured",false) and not unit.abilities.any(func(a):return a.id=="tackle"):
-   unit.abilities.append({"id":"tackle","type":"passive","name":"冲撞","key":"E","level":maxi(1,int(unit.get("tackleGrade",grades.get(str(unit.id),1)))),"icon":"res://assets/ui/abilities/AssaultArmor.png","description":"按 E 冲撞，耗尽推进器；命中格斗中的敌人触发反击。"})
+  var default_grade:=0 if not unit.get("vehicleController",{}).is_empty() else 1
+  var tackle_grade:=int(unit.get("tackleGrade",grades.get(str(unit.id),default_grade)))
+  if tackle_grade>0 and not unit.get("tackleSkillConfigured",false) and not unit.abilities.any(func(a):return a.id=="tackle"):
+   unit.abilities.append({"id":"tackle","type":"passive","name":"冲撞","key":"E","level":clampi(tackle_grade,1,2),"icon":"res://assets/ui/abilities/AssaultArmor.png","description":"按 E 冲撞，耗尽推进器；命中格斗中的敌人触发反击。"})
   unit.tackleSkillConfigured=true
   for w in variant.get("weapons",[]):
    if w.get("clip") is String:w.clip=canonical(w.clip)

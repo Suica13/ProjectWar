@@ -7,7 +7,8 @@ vec2 path(float age,vec2 direction,vec2 start,float speed) {
 }
 void vertex() {
  particle_tint=COLOR;
- float age=simulation_time-INSTANCE_CUSTOM.x;
+ // Expired slots are cleared by the CPU before this short clock wraps.
+ float age=mod(mod(simulation_time,2.0)-INSTANCE_CUSTOM.x+2.0,2.0);
  float life=INSTANCE_CUSTOM.y;
  if(life>0.0) {
   float fade=pow(clamp(1.0-age/life,0.0,1.0),2.0);

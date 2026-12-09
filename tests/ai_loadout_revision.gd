@@ -19,7 +19,7 @@ func run():
  var a=world.player
  a.configure(session.default_config("RGM_79"))
  var target=world.actors.back()
- target.team=1-a.team; a.position=Vector2(500,500);target.position=a.position+Vector2(600,0);a.facing=0
+ a.awaiting_deployment=false;target.awaiting_deployment=false;target.team=1-a.team; a.position=Vector2(500,500);target.position=a.position+Vector2(600,0);a.facing=0
  world.elapsed=10;world.spatial.rebuild(world.actors)
  world.ai.memory[a.actor_id]={"target":target,"rethink":100.0,"fire_after":0.0}
  for slot in a.model.main_slots:

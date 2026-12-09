@@ -15,7 +15,7 @@ func run():
  a.model.weapons=[gun,gun.duplicate(true)];a.model.weapons[1].id="test_gun_b";a.model.weapons[1].damage=1300
  a.model.main_slots=[0,1];a.model.secondary_slots=[];a.weapon_ids=["test_gun_a","test_gun_b"];a.slot=0;a.secondary_slot=-1;a.arsenal.reset()
  # Off-map isolated fixture avoids city collision; no movement simulation in this test.
- a.position=Vector2(-2000,-2000);b.position=a.position+Vector2(500,0);a.facing=0;a.invulnerable=0;b.invulnerable=0
+ a.position=Vector2(-2000,-2000);b.position=a.position+Vector2(500,0);a.facing=0;a.invulnerable=0;b.invulnerable=0;a.awaiting_deployment=false;b.awaiting_deployment=false
  world.spatial.rebuild(world.actors)
  a.fired.connect(func(_a,_b,_c,_w):shots+=1)
  var switches=0;var previous:int=a.slot

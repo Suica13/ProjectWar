@@ -13,7 +13,10 @@ var sprite_pool:Array[Sprite2D]=[]
 var layer_specs: Dictionary = {}
 var compiled: Dictionary = {}
 var render_layers: Array = []
+var shadow_layers:Array=[]
 var active_layers: Array = []
+var resolved_layers:Dictionary={}
+var last_art_key:=-1
 var last_visibility: Dictionary = {}
 var last_parts := 0
 var last_layer_pose: Dictionary = {}
@@ -41,6 +44,10 @@ func _ready() -> void:
 	if model.is_empty(): model = Catalog.model({"unit": "RGM_79", "kit": "beam_spray"})
 	if actor == null: build_model()
 
+const DISTANT_POSE_INTERVAL := 1.0/30.0
+const NEAR_POSE_DISTANCE := 500.0
+var pose_accumulator:=0.0
+var distant_pose_interval:=DISTANT_POSE_INTERVAL
 var idle_hold_until := 0.0
 var idle_hold_pose: Dictionary = {}
 
@@ -52,8 +59,9 @@ func build_model() -> void:
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
 	var used_sprites:=0
-	layers.clear()
+	layers.clear();shadow_layers.clear()
 	sprites.clear(); layer_specs.clear(); compiled.clear(); render_layers.clear(); active_layers.clear(); last_visibility.clear(); last_layer_pose.clear(); last_texture_paths.clear(); last_submit_tick = -1
+	resolved_layers.clear();last_art_key=-1
 	scale = Vector2.ONE * 2.6
 	for layer in model.unit.layers:
 		# Loadout-hidden equipment cannot become visible without build_model().
@@ -84,6 +92,14 @@ func build_model() -> void:
 		if not layer.get("hidden",false): render_layers.append(layer)
 		else: sprite.hide()
 	update_pose(0.0)
+	for layer in render_layers:
+		if not layer.get("shadowCaster",true) or layer.has("frameFps") or str(layer.name).contains("Boost"):continue
+		var conditions:Dictionary=layer.get("visibleWhen",{})
+		if conditions.has("sustainedThrust") or conditions.has("moving"):continue
+		var sprite:Sprite2D=sprites[layer.name]
+		if sprite.texture==null:continue
+		var cell:=sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
+		shadow_layers.append({"sprite":sprite,"texture":sprite.texture,"frame":sprite.frame,"rect":Rect2(-cell/2,cell),"source":Rect2(Vector2(sprite.frame_coords)*cell,cell)})
 
 func sample_curve(points: Array, time: float) -> float:
 	if points.is_empty():
@@ -256,32 +272,46 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if not apply_sprites: return
 	apply_pose()
 
-func _process(_delta: float) -> void:
-	if actor != null and actor.presentation_active and is_visible_in_tree() and last_submit_tick != Engine.get_physics_frames():
-		update_pose(0)
-		last_submit_tick = Engine.get_physics_frames()
+func _process(delta: float) -> void:
+	if actor==null or not actor.presentation_active or not is_visible_in_tree():return
+	pose_accumulator+=delta
+	if last_submit_tick==Engine.get_physics_frames():return
+	var world=actor.get_parent()
+	var distant:bool=not actor.is_player and actor.clash.is_empty() and world.camera!=null and (world.camera.zoom.x<0.7 or actor.position.distance_squared_to(world.camera.position)>NEAR_POSE_DISTANCE*NEAR_POSE_DISTANCE)
+	if distant and pose_accumulator<distant_pose_interval:return
+	pose_accumulator=fmod(pose_accumulator,distant_pose_interval) if distant and distant_pose_interval>0 else 0.0
+	update_pose(0)
+	last_submit_tick=Engine.get_physics_frames()
 
 func apply_pose() -> void:
 	var visible_state := visibility_state()
 	var active_weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
 	var parts: int = hash(actor.broken_parts) if actor != null else 0
-	if visible_state != last_visibility or parts != last_parts:
+	var visibility_changed:=visible_state != last_visibility or parts != last_parts
+	if visibility_changed:
 		last_visibility = visible_state; last_parts = parts; active_layers.clear()
 		for layer in render_layers:
 			var sprite: Sprite2D = sprites[layer.name]
 			sprite.visible = layer_visible(layer, visible_state)
 			if sprite.visible: active_layers.append(layer)
+	var attacking:bool=not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty())
+	var art_key:=weapon_slot*2+int(attacking)
+	var art_changed:=visibility_changed or art_key!=last_art_key
+	last_art_key=art_key
 	for layer in active_layers:
 		var sprite: Sprite2D = sprites[layer.name]
-		var shown_layer: Dictionary = VisualRules.resolve(layer, str(active_weapon.id))
-		var texture_key: String = active_weapon.get("attackTextures", {}).get(layer.name, shown_layer.texture) if not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()) else str(shown_layer.texture)
-		var texture_path: String = model.unit.materials.textures.get(texture_key, "")
-		if not texture_path.is_empty() and last_texture_paths.get(layer.name, "") != texture_path:
-			sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(texture_path) if LobbyClient.worker_ticket.is_empty() else null
-			last_texture_paths[layer.name] = texture_path
-		if VisualRules.mode(layer) == "mount":
-			apply_mounted_transform(shown_layer, sprite)
-		else: apply_layer_transform(layer, sprite)
+		if art_changed:
+			var mounted:bool=layer.get("weaponVisual",{}).get("mode","inherit")=="mount"
+			var shown:Dictionary=VisualRules.resolve(layer,str(active_weapon.id)) if mounted else layer
+			resolved_layers[layer.name]=shown if mounted else {}
+			var key:String=active_weapon.get("attackTextures",{}).get(layer.name,shown.texture) if attacking else str(shown.texture)
+			var path:String=model.unit.materials.textures.get(key,"")
+			if not path.is_empty() and last_texture_paths.get(layer.name,"")!=path:
+				sprite.texture=preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path) if LobbyClient.worker_ticket.is_empty() else null
+				last_texture_paths[layer.name]=path
+		var mounted_layer:Dictionary=resolved_layers.get(layer.name,{})
+		if not mounted_layer.is_empty():apply_mounted_transform(mounted_layer,sprite)
+		else:apply_layer_transform(layer,sprite)
 
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	var base: Dictionary = model.unit.skeleton.get(layer.bone,{})

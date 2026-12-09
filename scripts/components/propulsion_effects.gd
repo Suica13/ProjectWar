@@ -17,6 +17,12 @@ var jet_drawer: MultiMeshInstance2D
 var jet_material: ShaderMaterial
 var cached_mounts: Dictionary = {}
 var jet_tick := -1
+var trail_high_water:=0
+var burst_high_water:=0
+var uploaded_clock:=-INF
+var slot_generations:=PackedInt64Array()
+var particle_generation:=0
+const GPU_TIME_PERIOD:=2.0 # Longer than every trail/burst; avoids OpenGL half-float clock drift.
 
 func _ready():
  if world.headless_worker:visible=false;set_process(false);return
@@ -33,6 +39,7 @@ func _ready():
  var quad := QuadMesh.new(); quad.size = Vector2.ONE; batch.mesh = quad
  batch.custom_aabb = AABB(Vector3(-1024,-1024,-1),Vector3(Session.city.width+2048,Session.city.height+2048,2))
  batch.instance_count = INSTANCE_LIMIT; batch.visible_instance_count = 0
+ slot_generations.resize(INSTANCE_LIMIT);slot_generations.fill(-1)
  particle_material = ShaderMaterial.new(); particle_material.shader = preload("res://shaders/propulsion_particles.gdshader")
  material = particle_material
  # Dormant slots have zero opacity; active particles overwrite a bounded ring.
@@ -62,10 +69,12 @@ func burst(actor,event,height: float = 4.0):
  var count := landing_count(height)
  bursts.append({"point":actor.position,"age":0.0,"ignition":ignition,"angle":actor.facing,"height":height,"count":count})
  var base := LIMIT+burst_cursor*48
+ particle_generation+=1;bursts.back().merge({"gpu_slot":base,"gpu_count":48,"gpu_generation":particle_generation,"birth":effect_clock});slot_generations[base]=particle_generation
+ burst_high_water=maxi(burst_high_water,base+48)
  burst_cursor = (burst_cursor+1)%64
  for i in range(48):
   batch.set_instance_transform_2d(base+i,Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position))
-  batch.set_instance_custom_data(base+i,Color(effect_clock,-2,i,intensity))
+  batch.set_instance_custom_data(base+i,Color(fmod(effect_clock,GPU_TIME_PERIOD),-2,i,intensity))
   batch.set_instance_color(base+i,Color.WHITE if i < count else Color(0,0,0,0))
  batch.visible_instance_count = INSTANCE_LIMIT
 func step(delta):
@@ -75,12 +84,14 @@ func step(delta):
   if particles_enabled:
    for i in range(INSTANCE_LIMIT): batch.set_instance_color(i,Color(0,0,0,0))
   particles_enabled = false
-  trails.clear(); bursts.clear(); last.clear(); batch.visible_instance_count=0; return
+  trails.clear(); bursts.clear(); last.clear(); trail_cursor=0;burst_cursor=0;trail_high_water=0;burst_high_water=0;batch.visible_instance_count=0; return
  particles_enabled = true
  for i in range(bursts.size()-1,-1,-1):
   bursts[i].age += delta
-  if bursts[i].age > 0.65: bursts.remove_at(i)
- while not trails.is_empty() and effect_clock-trails[0].birth >= trails[0].life: trails.pop_front()
+  if bursts[i].age > 0.65: retire_particle(bursts[i]);bursts.remove_at(i)
+ while not trails.is_empty() and effect_clock-trails[0].birth >= trails[0].life: retire_particle(trails.pop_front())
+ if trails.is_empty():trail_cursor=0;trail_high_water=0
+ if bursts.is_empty():burst_cursor=0;burst_high_water=0
  emission += delta
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
@@ -102,11 +113,12 @@ func step(delta):
     trails.append({"a":p,"b":end,"birth":effect_clock,"life":0.625 if actor.in_space and not actor.boosting else 1.0,"wet":actor.submerged,"space":actor.in_space,"direction":-Vector2.from_angle(actor.facing)*24,"width":float(mount.get("size",1))*10.5,"red":actor.abilities.active.get("type","") in ["overdrive","overboost"]})
     submit_trail(trails.back())
    last[actor.actor_id] = positions
- while trails.size() > LIMIT: trails.pop_front()
+ while trails.size() > LIMIT: retire_particle(trails.pop_front())
 func _draw() -> void:
  draw_multimesh(batch,null)
 
 func submit_trail(p: Dictionary) -> void:
+ particle_generation+=1;p.gpu_slot=trail_cursor;p.gpu_generation=particle_generation;slot_generations[trail_cursor]=particle_generation
  var direction: Vector2 = p.b-p.a
  var length := maxf(1,direction.length())
  var axis := direction.normalized() if direction.length_squared()>0.001 else Vector2.RIGHT
@@ -115,14 +127,15 @@ func submit_trail(p: Dictionary) -> void:
  var tint := Color("ff6371") if p.red else Color("9bdbff")
  tint.a = 0.32*(0.64 if p.wet else 1.0)*(0.65 if p.space else 1.0)
  batch.set_instance_color(trail_cursor,tint)
- batch.set_instance_custom_data(trail_cursor,Color(p.birth,p.life,Vector2(p.direction).dot(axis)/length,Vector2(p.direction).dot(axis.orthogonal())/width))
+ batch.set_instance_custom_data(trail_cursor,Color(fmod(float(p.birth),GPU_TIME_PERIOD),p.life,Vector2(p.direction).dot(axis)/length,Vector2(p.direction).dot(axis.orthogonal())/width))
+ trail_high_water=maxi(trail_high_water,trail_cursor+1)
  trail_cursor = (trail_cursor+1)%LIMIT
  batch.visible_instance_count = INSTANCE_LIMIT
 
 func _process(_delta: float) -> void:
- particle_material.set_shader_parameter("simulation_time",effect_clock)
- if not Session.settings.particles: batch.visible_instance_count = 0
- batch.visible_instance_count = INSTANCE_LIMIT if not trails.is_empty() or not bursts.is_empty() else 0
+ if uploaded_clock!=effect_clock:
+  uploaded_clock=effect_clock;particle_material.set_shader_parameter("simulation_time",effect_clock)
+ batch.visible_instance_count = (burst_high_water if not bursts.is_empty() else trail_high_water if not trails.is_empty() else 0) if Session.settings.particles else 0
  # The retained draw command already references the MultiMesh; transforms and
  # shader time update on the render server without rebuilding CanvasItem commands.
  if world.is_authority and not world.suspended and jet_tick==Engine.get_physics_frames():return
@@ -153,3 +166,9 @@ func _process(_delta: float) -> void:
    jet_batch.set_instance_custom_data(count,Color(1 if red else 0,reach,0.5 if actor.in_space else 0.78,float(nozzle.x)*0.7))
    count += 1
  jet_batch.visible_instance_count = count
+
+func retire_particle(p:Dictionary)->void:
+ var slot:=int(p.get("gpu_slot",-1))
+ if slot<0 or slot_generations[slot]!=int(p.gpu_generation):return
+ slot_generations[slot]=-1
+ for index in range(slot,slot+int(p.get("gpu_count",1))):batch.set_instance_color(index,Color(0,0,0,0))

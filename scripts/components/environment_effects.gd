@@ -6,6 +6,21 @@ var splashes: Array = []
 var wakes: Array = []
 var clock := 0.0
 var wake_clock := 0.0
+const MAX_WAKE_EMITTERS := 48
+const WAKE_LIFETIME := 0.8
+var emitter_cursor:=0
+var had_content:=false
+const MAX_WAKES:=750
+const WAKE_PARTS:=4
+var wake_batch:MultiMesh
+var wake_node:Node2D
+var wake_material:ShaderMaterial
+var wake_cursor:=0
+var wake_high_water:=0
+var wake_generations:=PackedInt64Array()
+var wake_generation:=0
+const GPU_TIME_PERIOD:=2.0 # Above the longest wake lifetime; keeps half-float timestamps precise.
+var uploaded_clock:=-INF
 var water_texture: Texture2D = preload("res://assets/effects/water/EnterWater_1.png")
 static var cloud: Texture2D
 static var dust: Texture2D
@@ -35,6 +50,7 @@ func _ready():
      if cell>0: alpha *= clampf(minf(theta,span-theta)*12,0,1)
      rings.set_pixel(cell*64+x,y,Color(1,1,1,alpha))
   water_marks=ImageTexture.create_from_image(rings)
+ _build_wake_batch()
  if cloud != null: return
  # Original 22-lobe cached cloud bank, generated once; no texture uploads per frame.
  var picture := Image.create(320,192,false,Image.FORMAT_RGBA8)
@@ -50,45 +66,40 @@ func _ready():
  cloud = ImageTexture.create_from_image(picture)
 func splash(point: Vector2):
  if splashes.size() >= 64: splashes.pop_front()
- splashes.append({"p":point,"age":0.0})
+ splashes.append({"p":point,"birth":clock})
 func step(delta: float):
  if world.headless_worker:return
  clock += delta; wake_clock += delta
  for list in [splashes,wakes]:
-  for i in range(list.size()-1,-1,-1):
-   list[i].age += delta
-   if list[i].age >= 0.8: list.remove_at(i)
+  var expired:=0
+  while expired<list.size() and clock-float(list[expired].birth)>=WAKE_LIFETIME:
+   retire_wake(list[expired]);expired+=1
+  if expired>0:list.assign(list.slice(expired))
+ if wakes.is_empty():wake_cursor=0;wake_high_water=0
  if wake_clock >= 0.11:
   wake_clock = fmod(wake_clock,0.11)
   if Session.settings.particles:
-   for actor in world.actors:
-    if actor.in_space or actor.hp <= 0 or not actor.presentation_active or not (actor.boosting or actor.motor.hover and not actor.submerged and actor.velocity.length_squared() > 25) or actor.elevation > 8.01: continue
+   var emitted:=0
+   var visited:=0
+   while visited<world.actors.size() and emitted<MAX_WAKE_EMITTERS:
+    var actor=world.actors[emitter_cursor%world.actors.size()]
+    emitter_cursor+=1;visited+=1
+    if actor.in_space or actor.hp <= 0 or not actor.presentation_active or not (actor.boosting or actor.motor.hover and not actor.submerged and actor.velocity.length_squared() > 25) or actor.elevation > 8.01:continue
+    emitted+=1
     for side in [-1,1]:
-     wakes.append({"p":actor.position+Vector2(-18,side*18).rotated(actor.facing),"angle":actor.facing,"age":0.0,"wet":actor.submerged,"water":actor.over_water})
- while wakes.size() > 750: wakes.pop_front()
+     append_wake({"p":actor.position+Vector2(-18,side*18).rotated(actor.facing),"angle":actor.facing,"birth":clock,"wet":actor.submerged,"water":actor.over_water})
+ while wakes.size() > MAX_WAKES: retire_wake(wakes.pop_front())
 func _draw() -> void:
  if not Session.settings.particles: return
+ var visible_bounds:Rect2=get_viewport().get_canvas_transform().affine_inverse()*get_viewport_rect()
+ visible_bounds=visible_bounds.grow(180)
  var fw := water_texture.get_width()/4.0
  for item in splashes:
-  var frame := mini(3,int(item.age*5)); var width: float = 150.0*(1-item.age*0.12)
+  if not visible_bounds.has_point(item.p):continue
+  var age:float=clock-item.birth
+  var frame := mini(3,int(age*5)); var width: float = 150.0*(1-age*0.12)
   var size := Vector2(width,width*water_texture.get_height()/fw)
-  draw_texture_rect_region(water_texture,Rect2(item.p-size/2,size),Rect2(frame*fw,0,fw,water_texture.get_height()),Color(1,1,1,0.5*(1-item.age/0.8)))
- for p in wakes:
-  var t: float = p.age/0.8
-  var size := 20*(1+t*1.8)
-  var center: Vector2 = p.p-Vector2.from_angle(p.angle)*p.age*18
-  if p.wet:
-   center.y -= p.age*11
-   for i in range(3):
-    var theta: float = clock*19+i*2.1+t*3
-    water_stamp(center+Vector2.from_angle(theta)*(4+i*3+t*9),1.5+i*0.65+t,0,0,Color(0.62,0.8,0.83,pow(1-t,1.5)*0.4))
-   water_stamp(center,size*0.4,p.angle,1,Color(0.62,0.8,0.83,(1-t)*0.18))
-  elif p.water:
-   water_stamp(center,size*0.65,p.angle+PI*0.55,2,Color(0.77,0.93,0.96,pow(1-t,1.25)*0.55))
-   for i in range(3): water_stamp(center+Vector2.from_angle(p.angle+PI*0.65+i*PI*0.35)*size*(0.6+t*0.5),1.4*(1-t)+0.4,0,0,Color(0.89,0.97,1,(1-t)*0.5))
-  else:
-   draw_set_transform(Vector2.ZERO)
-   draw_texture_rect(dust,Rect2(center-Vector2.ONE*size,Vector2.ONE*size*2),false,Color(1,1,1,1-t))
+  draw_texture_rect_region(water_texture,Rect2(item.p-size/2,size),Rect2(frame*fw,0,fw,water_texture.get_height()),Color(1,1,1,0.5*(1-age/0.8)))
  draw_set_transform(Vector2.ZERO)
  var viewer = world.player
  if viewer == null or viewer.in_space or viewer.elevation < 30: return
@@ -102,13 +113,41 @@ func _draw() -> void:
    if noise < 0.25: continue
    draw_texture_rect(cloud,Rect2(col*spacing+drift+noise*spacing*0.5,row*spacing+noise*spacing*0.8,spacing*(1.3+noise),spacing*(0.8+noise*0.35)),false,Color(1,1,1,0.55+noise*0.2))
 
-func water_stamp(center: Vector2,radius: float,angle: float,cell: int,color: Color) -> void:
- draw_set_transform(center,angle)
- var extent := radius/0.8
- draw_texture_rect_region(water_marks,Rect2(-extent,-extent,extent*2,extent*2),Rect2(cell*64,0,64,64),color)
-
 func _process(_delta: float) -> void:
- if last_draw_clock != clock or last_particles_enabled != bool(Session.settings.particles):
-  last_draw_clock = clock
-  last_particles_enabled = bool(Session.settings.particles)
-  queue_redraw()
+ var enabled:=bool(Session.settings.particles)
+ if wake_node!=null:
+  wake_node.visible=enabled
+  wake_batch.visible_instance_count=wake_high_water*WAKE_PARTS if enabled and not wakes.is_empty() else 0
+  if uploaded_clock!=clock:
+   uploaded_clock=clock;wake_material.set_shader_parameter("simulation_time",clock)
+ var content:bool=enabled and (not splashes.is_empty() or world.player!=null and not world.player.in_space and world.player.elevation>=30)
+ if (content or had_content) and last_draw_clock!=clock or last_particles_enabled!=enabled:
+  last_draw_clock=clock;last_particles_enabled=enabled;queue_redraw()
+ had_content=content
+
+func _build_wake_batch()->void:
+ wake_batch=MultiMesh.new();wake_batch.transform_format=MultiMesh.TRANSFORM_2D;wake_batch.use_custom_data=true
+ var quad:=QuadMesh.new();quad.size=Vector2.ONE*2;wake_batch.mesh=quad
+ wake_batch.custom_aabb=AABB(Vector3(-256,-256,-1),Vector3(Session.city.width+512,Session.city.height+512,2))
+ wake_batch.instance_count=MAX_WAKES*WAKE_PARTS;wake_batch.visible_instance_count=0
+ wake_generations.resize(MAX_WAKES);wake_generations.fill(-1)
+ wake_material=ShaderMaterial.new();wake_material.shader=preload("res://shaders/environment_wakes.gdshader")
+ wake_material.set_shader_parameter("dust_texture",dust);wake_material.set_shader_parameter("water_texture",water_marks)
+ wake_node=Node2D.new();wake_node.show_behind_parent=true;wake_node.material=wake_material;add_child(wake_node)
+ wake_node.draw.connect(func():wake_node.draw_multimesh(wake_batch,null));wake_node.queue_redraw()
+func append_wake(p:Dictionary)->void:
+ wakes.append(p)
+ if wake_batch==null:return
+ wake_generation+=1;p.gpu_slot=wake_cursor;p.gpu_generation=wake_generation;wake_generations[wake_cursor]=wake_generation
+ var kind:=1.0 if p.wet else 2.0 if p.water else 0.0
+ for part in range(WAKE_PARTS):
+  var index:=wake_cursor*WAKE_PARTS+part
+  wake_batch.set_instance_transform_2d(index,Transform2D(0,p.p))
+  wake_batch.set_instance_custom_data(index,Color(fmod(float(p.birth),GPU_TIME_PERIOD),p.angle,kind,part))
+ wake_high_water=maxi(wake_high_water,wake_cursor+1);wake_cursor=(wake_cursor+1)%MAX_WAKES
+
+func retire_wake(p:Dictionary)->void:
+ var slot:=int(p.get("gpu_slot",-1))
+ if wake_batch==null or slot<0 or wake_generations[slot]!=int(p.gpu_generation):return
+ wake_generations[slot]=-1
+ for part in range(WAKE_PARTS):wake_batch.set_instance_custom_data(slot*WAKE_PARTS+part,Color(-1,0,0,0))

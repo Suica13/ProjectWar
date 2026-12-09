@@ -1,3 +1,13 @@
+## 0.1.18 - 2026-12-10
+
+- Split AI into formation, objectives, orders, perception, navigation, threats, combat and special-tactics modules; remove contract-specific patrol and reinforcement AI.
+- Add authority-owned move, hold, patrol and attack intents with priorities, expiry and recovery snapshots for future commander/map-script integration.
+- Improve actual mortar firing, sniper scope/range, turret aiming, charged secondary fire, ballistic bombing, melee counters and broken-part weapon selection.
+- Cache map objective drawing, cull orbital stars by chunk, cache weapon presentation and bake blade texture bounds; reduce distant pose submission frequency.
+- Bound detailed shadows and use small centered circular ground shadows for simplified units. Batch dust/water wakes on the GPU and bound particle emission and occupied instance submission.
+- Keep particle timestamps precise in OpenGL during long matches and clear expired ring slots without removing newer replacements.
+- Document controlled desktop measurements and remaining dense-battle CPU spikes in [the optimization report](docs/optimization-2026-12-10.md). Continuous-boost premature overheating remains unconfirmed; no Android-device performance claim or export build is included.
+
 ## 0.1.17 - 2026-12-10
 
 - Split unit runtime data into readable shared weapon, animation, audio and visual resources; align mobility authoring and remove imported metadata.

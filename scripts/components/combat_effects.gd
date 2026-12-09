@@ -4,6 +4,8 @@ var last_draw_clock := -INF
 var last_particles_enabled := true
 var world: WarBattleWorld
 var textures: Dictionary = {}
+var effect_specs:Dictionary={}
+var durations:Dictionary={}
 var ignitions: Dictionary = {}
 func ignite(actor) -> void:
 	if world.headless_worker:return
@@ -12,8 +14,10 @@ func ignite(actor) -> void:
 	queue_redraw()
 func _ready() -> void: z_index = 0 if ground_pass else 400
 func duration(id: String) -> float:
-	var data: Dictionary = Catalog.effects.get(id, {})
-	return float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
+	if not durations.has(id):
+		var data:Dictionary=Catalog.effects.get(id,{})
+		durations[id]=maxf(0.001,float(data.get("duration",(float(data.get("endFrame",0))-float(data.get("startFrame",0))+1)/maxf(1,float(data.get("fps",1))))))
+	return durations[id]
 func render(id: String, point: Vector2, angle: float, age: float, opacity: float = 1.0) -> void:
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
@@ -22,7 +26,8 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 	if not textures.has(path): textures[path] = load(path)
 	var tex: Texture2D = textures[path]
 	var frame := mini(int(data.get("endFrame", 0)), int(data.get("startFrame", 0)) + int(age * float(data.get("fps", 1))))
-	var cell := Vector2(tex.get_width() / maxi(1, int(data.get("frames", 1))), tex.get_height())
+	if not effect_specs.has(id):effect_specs[id]={"cell":Vector2(tex.get_width()/maxi(1,int(data.get("frames",1))),tex.get_height()),"duration":duration(id)}
+	var cell:Vector2=effect_specs[id].cell
 	var dimensions := cell * lerpf(float(data.get("scaleFrom", 1)), float(data.get("scaleTo", 1)), age / maxf(0.01, duration(id))) * 2.6
 	var forward := float(data.get("offset", {}).get("y", 0)) + float(data.get("drift", 0)) * age
 	var lateral := float(data.get("offset", {}).get("x", 0))
@@ -40,9 +45,10 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 func effect_pose(effect: Dictionary) -> Transform2D:
 	var attached:Dictionary=effect.get("attachment",{})
 	if not attached.is_empty():
-		for actor in world.actors:
-			if actor.actor_id==int(attached.actor):
-				return Transform2D(actor.facing,actor.position+actor.visual.position+Vector2(attached.get("offset",Vector2.ZERO)).rotated(actor.facing))
+		var id:=int(attached.get("actor",-1))
+		if id>=0 and id<world.actors.size():
+			var actor=world.actors[id]
+			return Transform2D(actor.facing,actor.position+actor.visual.position+Vector2(attached.get("offset",Vector2.ZERO)).rotated(actor.facing))
 	return Transform2D(float(effect.angle),effect.position)
 
 func _draw() -> void:

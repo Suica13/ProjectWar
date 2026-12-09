@@ -20,10 +20,11 @@ func run():
  motion.axis=JOY_AXIS_TRIGGER_RIGHT;motion.axis_value=1;pad._input(motion)
  motion.axis=JOY_AXIS_TRIGGER_LEFT;pad._input(motion)
  var button:=InputEventJoypadButton.new();button.device=9;button.button_index=JOY_BUTTON_LEFT_SHOULDER;button.pressed=true;pad._input(button)
+ screen._update_stick_aim(0.016)
  screen._physics_process(0.016)
  var command:Dictionary=screen.world.commands[screen.world.player.actor_id]
  check(command.move==Vector2.RIGHT,"left stick produces movement command")
- check(command.aim.normalized().is_equal_approx(Vector2.DOWN),"right stick produces aim direction")
+ check(command.aim.y>0 and command.aim.distance_to(screen.stick_aim_offset)<0.01,"right stick advances the shared world-space aim cursor")
  check(command.fire and command.guard and command.boost,"triggers and shoulder reach common combat command path")
  button.button_index=JOY_BUTTON_X;pad._input(button);screen._input(button);screen._physics_process(0.016)
  check(screen.world.commands[screen.world.player.actor_id].get("reload_secondary",false),"LT plus X reloads secondary")
