@@ -85,6 +85,8 @@ var deployment_rules_key := ""
 var death_elapsed := 0.0
 var entry_zoom_active := false
 var spectating := false
+var interact_requested := false
+var mission_action:Button
 var ready_at := [0.0, 0.0, 0.0, 0.0]
 
 func _ready() -> void:
@@ -97,6 +99,13 @@ func _ready() -> void:
 	world.combat_event.connect(_combat_event)
 	for actor in world.actors: actor.destroyed.connect(_kill_feed)
 	hud = $Layer/HUD
+	if world.operation!=null:
+		mission_action=Button.new()
+		hud.add_child(mission_action)
+		mission_action.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		mission_action.offset_top=48;mission_action.offset_bottom=88
+		mission_action.offset_left=-230;mission_action.offset_right=230
+		mission_action.pressed.connect(func():interact_requested=true)
 	mobile_controls = hud.get_node("MobileControls")
 	for pad in mobile_controls.get_children():
 		if pad is Control and pad.name != "Skills": mobile_home[str(pad.name)] = Vector4(pad.offset_left,pad.offset_top,pad.offset_right,pad.offset_bottom)
@@ -176,6 +185,7 @@ func _ready() -> void:
 	spawn.item_selected.connect(func(index):
 		selected_base = index
 		deployment.find_child("Map", true, false).selected_base = index
+		deployment.find_child("Map", true, false).if_markers_redraw()
 		deployment.find_child("Map", true, false).queue_redraw())
 	deployment.find_child("Map", true, false).base_selected.connect(func(index):
 		selected_base = index
@@ -240,6 +250,7 @@ func _physics_process(_delta: float) -> void:
 		_clear_inputs(); world.submit_command(world.player.actor_id, {}); return
 	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible or emergency_page.visible or message_panel.visible:
 		return
+	if world.operation!=null and world.player.awaiting_deployment:return
 	var movement := move_input
 	if not touch_mode:
 		movement = Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -260,7 +271,8 @@ func _physics_process(_delta: float) -> void:
 		"boost": Gamepad.held(JOY_BUTTON_LEFT_SHOULDER) or boost_input or Input.is_physical_key_pressed(KEY_SHIFT),
 		"guard": Gamepad.trigger(JOY_AXIS_TRIGGER_LEFT) or guard_input or Input.is_physical_key_pressed(KEY_SPACE),
 		"secondary": Gamepad.held(JOY_BUTTON_RIGHT_SHOULDER) or secondary_input or Input.is_physical_key_pressed(KEY_Q),
-		"system": Gamepad.held(JOY_BUTTON_DPAD_UP) or system_input or Input.is_physical_key_pressed(KEY_F), "boost_system": Gamepad.held(JOY_BUTTON_DPAD_DOWN) or boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": Gamepad.held(JOY_BUTTON_DPAD_LEFT) or flight_input or Input.is_physical_key_pressed(KEY_G), "transform": Gamepad.held(JOY_BUTTON_DPAD_RIGHT) or transform_input or Input.is_physical_key_pressed(KEY_T)}
+		"system": Gamepad.held(JOY_BUTTON_DPAD_UP) or system_input or Input.is_physical_key_pressed(KEY_V), "boost_system": Gamepad.held(JOY_BUTTON_DPAD_DOWN) or boost_system_input or Input.is_physical_key_pressed(KEY_H), "flight": Gamepad.held(JOY_BUTTON_DPAD_LEFT) or flight_input or Input.is_physical_key_pressed(KEY_G), "transform": Gamepad.held(JOY_BUTTON_DPAD_RIGHT) or transform_input or Input.is_physical_key_pressed(KEY_T)}
+	if interact_requested:command.interact=true;interact_requested=false
 	if requested_cycle_secondary:command.cycle_secondary=true;requested_cycle_secondary=false
 	if requested_evade: command.evade=true; requested_evade=false
 	if requested_tackle: command.tackle=true; requested_tackle=false
@@ -390,6 +402,11 @@ func _process(delta: float) -> void:
 			selection_remaining = maxf(0, selection_remaining - delta) if world.network==null else selection_remaining
 		deployment.visible = first_deployment or selection_remaining <= 0
 		_update_deployment()
+		if world.operation!=null and first_deployment:deployment.hide()
+		if world.operation!=null and world.network==null and world.player.actor_id in world.operation.state.rally and not first_deployment:
+			selected_formation=world.operation.available(world.player)
+			if selected_formation>=0:
+				selection_remaining=0;_deploy();world.operation.state.rally.clear()
 		if world.network==null and first_deployment and selection_remaining <= 0: _deploy()
 	hud.get_node("Notice").visible = not hud.get_node("Notice").text.is_empty()
 	warning_age = maxf(0, warning_age-delta)
@@ -433,7 +450,7 @@ func _process(delta: float) -> void:
 	hud.get_node("UnitIdentity/Info/Stats/Cost").text = "COST %d" % unit_cost
 	hud.get_node("UnitIdentity/Info/Stats/Cooldown").text = "CD %ds" % int(unit_cost * 0.2)
 	hud.get_node("SupplyStatus").visible = player.supplying and not deploying
-	for pair in [["System",false,"F"],["BoostSystem",true,"H"]]:
+	for pair in [["System",false,"V"],["BoostSystem",true,"H"]]:
 		var button: Button = hud.get_node("Abilities/"+str(pair[0]))
 		var spec: Dictionary = player.abilities.system_spec(pair[1])
 		button.visible = touch_mode and not spec.is_empty()
@@ -490,6 +507,17 @@ func _process(delta: float) -> void:
 		bar.max_value = 5000 * maxi(int(Session.room.team_size), int(Session.room.enemies)); bar.value = world.gauge[index]
 		bar.get_child(0).text = "%s  %d / %d" % ["队伍 A" if index == 0 else "队伍 B", world.gauge[index], bar.max_value]
 
+	if world.operation!=null:
+		hud.get_node("Gauge").hide();hud.get_node("TeamB").hide()
+		var progress:ProgressBar=hud.get_node("TeamA")
+		progress.max_value=4;progress.value=world.operation.state.done.size()
+		progress.get_child(0).text="行动目标  %d / 4"%int(progress.value)
+		mission_action.visible=not deploying and not tactical.visible and not emergency_page.visible and not world.ended
+		mission_action.text=world.operation.hint(world.player)
+		if touch_mode:mission_action.text=mission_action.text.replace("按 F","点此")
+		if world.player.actor_id in world.operation.state.evacuated:
+			spectating=true
+			if not is_instance_valid(world.camera_target) or not world.operation.live(world.camera_target):_cycle_spectator(0)
 	hud.queue_redraw()
 	_layout()
 
@@ -573,6 +601,8 @@ func _input(event: InputEvent) -> void:
 				if not deploying and not tactical.visible and not world.ended: requested_tackle = true
 			KEY_Z:
 				if not deploying and not tactical.visible and not world.ended: requested_emergency_return = true
+			KEY_F:
+				if world.operation!=null and not deploying and not tactical.visible and not world.suspended and not message_panel.visible:interact_requested=true
 			KEY_F9:
 				touch_mode = not touch_mode
 				_clear_inputs()
@@ -717,7 +747,7 @@ func _update_touch() -> void:
 			"secondary": secondary_input=true
 
 func _clear_inputs() -> void:
-	requested_evade=false; requested_tackle=false; requested_cycle_secondary=false
+	interact_requested=false; requested_evade=false; requested_tackle=false; requested_cycle_secondary=false
 	system_input = false; boost_system_input = false; flight_input = false; transform_input = false
 	secondary_input = false
 	touches.clear()
@@ -857,14 +887,14 @@ func _open_deployment(first: bool) -> void:
 	spectating = false
 	world.camera_target = null
 	deploying = true
-	selection_remaining = 10.0 if first else death_transition_duration() + 11.0
+	selection_remaining = (0.0 if world.operation!=null else 10.0) if first else death_transition_duration() + 11.0
 	first_deployment = first
 	if not first:
 		deployment.find_child("Map", true, false).planned_counts = {}
 		deployment.find_child("Map", true, false).queue_redraw()
 	_refresh_spawns()
 	if not first:
-		ready_at[deployed_slot] = world.elapsed + Session.loadout_cost(world.player.config) * 0.2
+		ready_at[deployed_slot] = 1e12 if world.operation!=null else world.elapsed + Session.loadout_cost(world.player.config) * 0.2
 	if first and world.network==null:
 		world.suspended = true
 	_clear_inputs()
@@ -887,6 +917,7 @@ func _update_deployment() -> void:
 	_refresh_spawns()
 	_update_deployment_rules()
 	deployment.find_child("Countdown", true, false).text = "选择准备 %.1f 秒" % selection_remaining if selection_remaining > 0 else "选择机体及己方基地，确认后出击"
+	if world.operation!=null:deployment.find_child("Countdown",true,false).text="选择队友或已完成的事件重新部署"
 	for index in range(4):
 		var button = deployment.find_child("Slot%d" % index, true, false)
 		var config: Dictionary = Session.formation[index]
@@ -908,7 +939,7 @@ func _update_deployment() -> void:
 		if not eligibility.allowed:
 			for reason in eligibility.reasons:
 				if reason != "formation" or eligibility.budget_disabled: blocked_reasons.append(Session.formation_reason_text(reason, eligibility))
-		info.get_node("Status").text = "未配属" if not config.enabled else " / ".join(blocked_reasons) if not eligibility.allowed else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
+		info.get_node("Status").text = "已损毁" if world.operation!=null and ready_at[index]>=1e11 else  "未配属" if not config.enabled else " / ".join(blocked_reasons) if not eligibility.allowed else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
 		button.tooltip_text = " / ".join(blocked_reasons) if not eligibility.allowed else ""
 		button.get_node("Margin/Row/Icon").texture = load(str(data.unit.materials.icon))
 		button.get_node("Margin").modulate.a = 0.45 if button.disabled else 1.0
@@ -927,6 +958,7 @@ func _deploy() -> void:
 		return
 	var base: Dictionary = spawn_choices[clampi(selected_base, 0, spawn_choices.size() - 1)]
 	deployed_slot = selected_formation
+	if world.operation!=null:world.operation.state.active[world.player.actor_id]=deployed_slot
 	world.camera_target = null
 	spectating = false
 	if world.player.config == Session.formation[selected_formation]:
@@ -936,6 +968,9 @@ func _deploy() -> void:
 	if first_deployment:
 		for actor in world.actors:
 			actor.position = actor.initial_position; actor.set_deployment_pending(false)
+		if world.operation!=null:
+			for actor in world.actors:
+				if actor.team==1 and actor.spawn_index>=10:actor.set_deployment_pending(true)
 	world.player.position = world.deployment_position(world.player.team, world.player.spawn_index, base)
 	world.player.reset_physics_interpolation()
 	world.city.allow_roof_exit(world.player)
@@ -964,7 +999,11 @@ func _refresh_spawns() -> void:
 	var previous_id := str(spawn_choices[selected_base].id) if selected_base >= 0 and selected_base < spawn_choices.size() else ""
 	var choices: Array = world.deployment_choices(world.player.team)
 	var ids := choices.map(func(point): return str(point.id))
-	if ids == spawn_choices.map(func(point): return str(point.id)): return
+	if ids == spawn_choices.map(func(point): return str(point.id)):
+		if world.operation!=null:
+			spawn_choices=choices
+			deployment.find_child("Map",true,false).spawn_choices=choices
+		return
 	spawn_choices = choices
 	var select: OptionButton = deployment.find_child("Spawn", true, false)
 	select.clear()
@@ -972,7 +1011,7 @@ func _refresh_spawns() -> void:
 	selected_base = maxi(0, ids.find(previous_id))
 	select.select(selected_base)
 	var map = deployment.find_child("Map", true, false)
-	map.spawn_choices = spawn_choices; map.selected_base = selected_base; map.queue_redraw()
+	map.spawn_choices = spawn_choices; map.selected_base = selected_base; map.queue_redraw();map.if_markers_redraw()
 
 func _close_tactical() -> void:
 	tactical.hide(); artillery_slot = -1; pending_artillery.clear()
@@ -985,6 +1024,7 @@ func _toggle_map() -> void:
 	tactical.visible = not tactical.visible
 	artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
 	tactical.find_child("Title", true, false).text = "战术地图 · " + str(Session.city.name)
+	if world.operation!=null:tactical.find_child("Title",true,false).text="1 精英　2 防守　3 物资 → 3B 提交　4 基地　+ 补给　撤 撤离"
 	_clear_inputs()
 
 func _combat_event(actor, event: String, details: Dictionary) -> void:
@@ -1068,7 +1108,7 @@ func death_transition_duration() -> float:
 	return float(world.player.model.presentation.get("deathDelay", 2)) + float(config.get("duration", 0)) / 1.25 + float(config.get("hold", 0)) + float(config.get("fade", 0)) / 1.25
 
 func _cycle_spectator(direction: int) -> void:
-	var teammates: Array = world.actors.filter(func(a): return a != world.player and a.team == world.player.team and a.hp > 0)
+	var teammates: Array = world.actors.filter(func(a): return a != world.player and a.team == world.player.team and a.hp > 0 and not a.awaiting_deployment)
 	if teammates.is_empty():
 		world.camera_target = null
 		return
@@ -1148,6 +1188,9 @@ func _gamepad_event(event: InputEvent) -> bool:
 	elif world.ended or battle_chat.visible:return false
 	else:
 		match event.button_index:
+			JOY_BUTTON_A:
+				if world.operation!=null:interact_requested=true
+				else:return false
 			JOY_BUTTON_X:requested_reload=true
 			JOY_BUTTON_Y:
 				var slots:Array=world.player.model.main_slots

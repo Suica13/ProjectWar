@@ -645,7 +645,7 @@ grow_vertical = 0
 [node name="System" type="Button" parent="Abilities" unique_id=863357117]
 custom_minimum_size = Vector2(80, 40)
 layout_mode = 2
-text = "F 系统"
+text = "V 系统"
 
 [node name="Flight" type="Button" parent="Abilities" unique_id=946036530]
 custom_minimum_size = Vector2(80, 40)

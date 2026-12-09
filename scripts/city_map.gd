@@ -31,6 +31,7 @@ func _ready() -> void:
 		sprite.texture = load("res://assets/" + chunk.file)
 		sprite.centered = false
 		sprite.position = Vector2(chunk.x, chunk.y)
+		sprite.flip_h=chunk.get("flip_x",false);sprite.flip_v=chunk.get("flip_y",false)
 		sprite.region_enabled = true
 		var padding := float(chunk.get("padding", 0))
 		var pixels := sprite.texture.get_size() - Vector2.ONE * padding * 2
@@ -43,8 +44,8 @@ func _ready() -> void:
 	var map_obstacles: Array = Session.city.obstacles.duplicate()
 	for base in Session.city.bases:
 		var id := "hq-" + str(base.id)
-		map_sprites.append({"file": "maps/pvp/hq.png", "x": base.x, "y": base.y, "width": 540, "height": 540, "buildingId": id})
-		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": 50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1))), "headquarters": true, "owner": base.owner})
+		map_sprites.append({"file": "units/Medea/textures/Medea_Body_1.png" if base.id=="supply" else "maps/pvp/hq.png", "x": base.x, "y": base.y, "width": 540, "height": 540, "buildingId": id})
+		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": base.get("hp",50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1)))), "headquarters": true, "owner": base.owner})
 	for item in map_sprites if LobbyClient.worker_ticket.is_empty() else []:
 		var sprite := Sprite2D.new()
 		sprite.texture = load("res://assets/" + item.file)
@@ -117,6 +118,14 @@ func friendly_base_rids(team: int) -> Array:
 	return friendly_base_exclusions.get(team, [])
 
 func _draw_coverage() -> void:
+	if Session.city.has("expedition"):
+		var op=get_parent().operation
+		for key in Session.city.expedition:
+			var site:Dictionary=Session.city.expedition[key]
+			var pos:=Vector2(site.x,site.y)
+			var color:=Color("6adbb3") if key in op.state.done else Color("ffcf80")
+			coverage.draw_arc(pos,310 if key=="hold" else 200,0,TAU,64,color,3)
+			coverage.draw_string(ThemeDB.fallback_font,pos+Vector2(-170,-86),site.name,HORIZONTAL_ALIGNMENT_CENTER,340,26,color)
 	for base in Session.city.bases:
 		if not base_alive(base): continue
 		_draw_halo(Vector2(base.x, base.y), base_radius(base), int(base.owner))

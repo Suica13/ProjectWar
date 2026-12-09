@@ -25,6 +25,8 @@ func _ready() -> void:
  for team in range(2):
   var key := "TeamA" if team==0 else "TeamB"
   get_node("Panel/Column/Heading/"+key).text=("A · 守序" if team==0 else "B · 反抗")+"    %d / %d" % [int(result.gauge[team]),int(result.get("initial_gauge",2000))]
+  if result.has("mission"):
+   get_node("Panel/Column/Heading/"+key).text=("行动目标  %d / 4"%int(result.mission.completed)) if team==0 else ("小队撤离  %d / %d"%[result.mission.evacuated,result.mission.players])
   var column=get_node("Panel/Column/Body/"+key+"/Column")
   fill_row(column.get_node("Header"),["#","玩家","击杀","死亡","助攻","积分"])
   var entries:Array=result.get("rows",[]).filter(func(row):return int(row.team)==team)

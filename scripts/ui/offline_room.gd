@@ -6,6 +6,7 @@ const W = preload("res://scripts/ui/menu_widgets.gd")
 const Factions = preload("res://scripts/core/faction_rules.gd")
 @export var online_mode := false
 signal navigate(page: String)
+var briefing_panel
 var bindings := {}
 var pages := [0, 0]
 var invalid_formation := false
@@ -35,7 +36,7 @@ func _ready():
  _bind("DurationRow/Duration", [180, 300, 600, 1200], "duration", ["3 分钟", "5 分钟", "10 分钟", "20 分钟"])
  _bind("UnitCostRow/UnitCost", [0, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1250, 1500, 2000], "unit_cost_limit")
  _bind("FormationCostRow/FormationCost", [0, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 4000, 5000, 6000], "formation_cost_limit")
- _bind("Submode", ["order", "UC0079"], "submode", ["守序 vs 反抗", "UC0079 联邦 vs 吉翁"])
+ _bind("Submode", ["order", "UC0079","expedition"], "submode", ["守序 vs 反抗", "UC0079 联邦 vs 吉翁","合作行动 · PVE"])
  _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
  _bind("AIDifficultyRow/AIDifficulty", ["easy", "normal", "hard"], "ai_difficulty", ["简单", "普通", "困难"])
  settings.get_node("Details").pressed.connect(func():
@@ -54,6 +55,13 @@ func _ready():
     if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
    column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
  $Actions/Start.pressed.connect(func():
+  if Session.room.get("submode")=="expedition":
+   if online_mode:
+    if Session.room.is_host:LobbyClient.send({"type":"briefing","open":true})
+   else:
+    Session.room.mission_seed=randi();Session.room.briefing=true;Session.room.entry=0
+    Session.select_map(Session.room.map);refresh()
+   return
   if not Session.formation_issues().is_empty():refresh();return
   if online_mode:
    if Session.room.get("is_host", true): LobbyClient.start_battle()
@@ -73,8 +81,13 @@ func _bind(path: String, values: Array, key: String, titles: Array = []):
  bindings[path] = {"key":key,"values":values}
  option.item_selected.connect(func(i):
   if online_mode: configure({key:values[i]}); return
+  if key=="submode":
+   if values[i]=="expedition":
+    Session.room.team_size=1;Session.room.enemies=0;Session.room.player_team=0;Session.room.faction=false
+   Session.room.briefing=false
   Session.room[key] = values[i]; Session.room.ready = false; refresh())
 func add_ai(team: int):
+ if Session.room.get("submode")=="expedition":return
  if online_mode: LobbyClient.send({"type":"ai","action":"add","team":team}); return
  Session.set_room_count(team, Session.room_count(team) + 1); refresh()
 func remove_ai(team: int, index: int):
@@ -136,6 +149,29 @@ func refresh():
    row.get_node("Info/StatusRow/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
    row.get_node("Remove").visible = occupied and not local
  if online_mode: refresh_online_controls()
+ var coop:bool=Session.room.get("submode")=="expedition"
+ team_column(1).get_parent().visible=not coop
+ for key in ["Join","Add","Fill"]:team_column(0).get_node("Head/"+key).visible=not coop
+ $Actions/RemoveAI.visible=not coop
+ for path in ["DurationRow","StrengthRow","FactionRow","FactionSummary"]:settings.get_node(path).visible=not coop
+ settings.get_node("MapSelector").visible=not coop
+ if coop:
+  $Actions/Summary.text="合作行动 · 随机战区"
+  settings.get_node("MapName").text="边境随机战区"
+  team_column(0).get_node("Head/Title").text="队伍 1　%d 人"%Session.room_count(0)
+  $Header/Population.text="小队成员　%d 人"%Session.room_count(0)
+  $Actions/Start.text="进入作战简报" if Session.room.get("is_host",true) else "等待房主进入简报"
+  $Actions/Start.disabled=not Session.room.get("is_host",true)
+ if coop and Session.room.get("briefing",false):
+  if not is_instance_valid(briefing_panel):
+   briefing_panel=preload("res://scripts/ui/expedition_briefing.gd").new()
+   briefing_panel.room_page=self
+   add_child(briefing_panel)
+  briefing_panel.refresh()
+ elif is_instance_valid(briefing_panel):
+  briefing_panel.queue_free();briefing_panel=null
+ for child in get_children():
+  if child!=briefing_panel and child is Control and child.name in ["Body","Header","Actions"]:child.visible=not is_instance_valid(briefing_panel)
 
 func configure(changes: Dictionary):
  LobbyClient.send({"type":"configure","settings":changes})

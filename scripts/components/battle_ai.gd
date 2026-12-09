@@ -27,7 +27,10 @@ func think(actor: WarCombatActor) -> void:
 		if target != state.target: state.fire_after = world.elapsed + (0.48 if personality == 0 else 0.65 if personality == 1 else 0.85) + float(actor.actor_id % 5)*0.07
 		state.target = target
 		state.rethink = world.elapsed + (0.7 if personality == 0 else 0.9 if personality == 1 else 1.2) + float(actor.actor_id % 7) * 0.07
-	var objective: Dictionary = attack_objective(actor)
+	if world.operation!=null and actor.team==1 and actor.spawn_index<8 and target!=null:
+		var post:Vector2=world.operation.enemy_home(actor.spawn_index)
+		if actor.position.distance_to(post)>720 or target.position.distance_to(post)>950:target=null
+	var objective: Dictionary = world.operation.objective(actor,target) if world.operation!=null else attack_objective(actor)
 	var destination: Vector2 = objective.position
 	var retreat: bool = state.get("retreat", false)
 	var ranged_empty := true
@@ -39,6 +42,7 @@ func think(actor: WarCombatActor) -> void:
 		if actor.ammo[index] == 0 and actor.arsenal.reserves[index] > 0: actor.arsenal.reload_weapon(index)
 	if actor.hp < actor.attributes.hp * (0.18 if personality == 0 else 0.3 if personality == 1 else 0.42) or has_ranged and ranged_empty: retreat = true
 	if actor.hp >= actor.attributes.hp * (0.85 if personality == 2 else 0.95) and not (has_ranged and ranged_empty): retreat = false
+	if world.operation!=null:retreat=false
 	state.retreat = retreat
 	if retreat:
 		destination = world.repair_destination(actor)

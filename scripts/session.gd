@@ -9,6 +9,7 @@ const MODULE_NAMES := ["原版配置"]
 var save_path := SAVE_PATH
 var gm: Dictionary
 var map_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
+var loaded_operation := ""
 var city: Dictionary
 var formation: Array = []
 var formation_presets: Array = []
@@ -224,9 +225,14 @@ func formation_issues() -> Array:
 	return issues
 
 func select_map(id: String) -> void:
-	var path := "res://data/maps/" + id + ".json"
+	var expedition:bool=room.get("submode")=="expedition" and room.has("mission_seed")
+	var signature:=str(room.get("mission_seed")) if expedition else ""
+	if expedition and signature==loaded_operation:return
+	loaded_operation=signature
+	var path := "res://data/maps/" + ("DENSE_FOREST" if expedition else id) + ".json"
 	if not FileAccess.file_exists(path): return
 	city = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if expedition:preload("res://scripts/maps/expedition.gd").generate(city,int(room.mission_seed))
 	room["map"] = id
 	if not room.get("online", false):
 		room.capacity = preload("res://scripts/core/map_rules.gd").team_capacity(id)

@@ -2,6 +2,7 @@ class_name WarBattleWorld
 extends Node2D
 
 signal visual_effect(id,point,angle)
+var operation
 var network
 var is_authority:=true
 var headless_worker:=false
@@ -72,13 +73,14 @@ func _ready() -> void:
 	if not LobbyClient.battle.is_empty():
 		seed(int(LobbyClient.battle.seed))
 		is_authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
+	if Session.room.get("submode")=="expedition":operation=preload("res://scripts/components/expedition_rules.gd").new(self)
 	city = City.new()
 	city.z_index = -100
 	add_child(city)
 	city.headquarters_hit.connect(func(team, _damage, _attacker):
 		base_threat_until[int(team)] = elapsed + 15.0)
 	city.headquarters_destroyed.connect(func(team, attacker):
-		if not is_authority or ended: return
+		if not is_authority or ended or operation!=null: return
 		var penalty := int(Session.initial_strength() * 0.1)
 		gauge[team] = maxi(0, int(gauge[team]) - penalty)
 		if is_instance_valid(attacker):
@@ -113,6 +115,7 @@ func _ready() -> void:
 		var base: Dictionary = Session.city.bases.filter(func(item): return int(item.owner) == team)[0]
 		spawn_origins.append(Vector2(base.x,base.y))
 	var counts := [int(Session.room.get("team_size", 50)), int(Session.room.get("enemies", 50))]
+	if operation!=null:counts[1]=operation.Layout.ENEMIES
 	gauge = [5000 * maxi(counts[0], counts[1]), 5000 * maxi(counts[0], counts[1])]
 	for team in range(2):
 		for index in range(clampi(counts[team], 0, 50)):
@@ -123,7 +126,7 @@ func _ready() -> void:
 			actor.is_player = team == int(Session.room.get("player_team", 0)) and index == 0
 			var config: Dictionary
 			var online_member:Dictionary={}
-			if not LobbyClient.battle.is_empty():
+			if not LobbyClient.battle.is_empty() and (operation==null or team==0):
 				var members:Array=LobbyClient.battle.members.filter(func(m):return int(m.team)==team)
 				online_member=members[index]
 				actor.owner_peer=0 if online_member.get("bot",false) else int(online_member.id)
@@ -131,6 +134,8 @@ func _ready() -> void:
 				actor.is_player=actor.owner_peer==LobbyClient.peer_id
 			if actor.owner_peer>0:
 				config=online_member.formation.filter(func(item):return item.enabled)[0].duplicate(true)
+			elif operation!=null and team==1:
+				config=Session.default_config(Session.city.enemy_roster[index])
 			elif actor.is_player:
 				config = Session.formation.filter(func(item): return item.enabled)[0].duplicate(true)
 			else:
@@ -139,6 +144,9 @@ func _ready() -> void:
 				config = roster[0]
 			actor.config = config
 			actor.position = spawn_position(team, index)
+			if operation!=null:
+				if team==1:actor.position=city.grid.get_point_position(city.open_cell(operation.enemy_home(index)))
+				else:actor.position=deployment_position(team,index,operation.entrance())
 			actor.facing = 0 if team == 0 else PI
 			actor.path_refresh = float(index % 10) * 0.11
 			add_child(actor)
@@ -174,6 +182,7 @@ func _ready() -> void:
 		network=preload("res://scripts/network/online_battle.gd").new();network.world=self;add_child(network)
 
 func deployment_choices(team: int) -> Array:
+	if operation!=null and team==0:return operation.choices()
 	var choices: Array = Session.city.bases.filter(func(base): return int(base.owner) == team and city.base_alive(base)).duplicate()
 	for point in control_points:
 		if int(point.owner) == team: choices.append(point)
@@ -276,6 +285,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	if command.has("return_destination"):
 		_finish_emergency_return(actor, str(command.return_destination))
 		return
+	if operation!=null and command.get("interact",false) and is_authority:operation.interact(actor)
 	if actor.awaiting_deployment: return
 	if actor.emergency_return_remaining >= 0 and (Vector2(command.get("move", Vector2.ZERO)).length_squared() > 0.0001 or command.get("fire", false) or command.get("secondary", false) or command.get("boost", false) or command.get("tackle", false)):
 		actor.cancel_emergency_return()
@@ -360,10 +370,10 @@ func _physics_process(delta: float) -> void:
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
 			commands.erase(actor.actor_id)
-		if network!=null and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0:
+		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0:
 			network.owners.step_remote(actor,delta)
 		else:actor.tick(delta)
-		if not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0:
+		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0:
 			var formation: Dictionary = ai_formations[actor.actor_id]
 			for offset in range(1, 5):
 				var next := (int(formation.active) + offset) % 4
@@ -400,12 +410,13 @@ func _physics_process(delta: float) -> void:
 		effects[index].life -= delta
 		if effects[index].life <= 0:
 			effects.remove_at(index)
-	if remaining <= 0:
+	if operation==null and remaining <= 0:
 		finish_match()
 	physics_usec = Time.get_ticks_usec() - started
 	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
 
 func _think(actor) -> void:
+	if actor.awaiting_deployment or operation!=null and actor.team==0:return
 	ai.think(actor)
 
 func line_clear(from: Vector2, to: Vector2) -> bool:
@@ -433,6 +444,7 @@ func _destroyed(actor, _attacker) -> void:
 	if ai_formations.has(actor.actor_id):
 		var formation: Dictionary = ai_formations[actor.actor_id]
 		formation.ready[int(formation.active)] = elapsed + Session.loadout_cost(actor.config) / 5.0
+	if operation!=null:operation.died(actor)
 	var victim_stats := stats_for(actor)
 	victim_stats.deaths += 1
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
@@ -450,7 +462,7 @@ func _destroyed(actor, _attacker) -> void:
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
 	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 	score_changed.emit()
-	if gauge[actor.team] <= 0:
+	if operation==null and gauge[actor.team] <= 0:
 		finish_match()
 
 func finish_match() -> void:
@@ -460,6 +472,9 @@ func finish_match() -> void:
 	var result := {"score": score.duplicate(), "elapsed": elapsed,
 		"gauge": gauge.duplicate(), "winner": -1 if gauge[0] == gauge[1] else (0 if gauge[0] > gauge[1] else 1),
 		"participants": actors.size(), "initial_gauge": 5000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": actors.map(func(a): return stats_for(a).duplicate(true))}
+	if operation!=null:
+		result.winner=0 if operation.state.won else 1
+		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":actors.filter(func(a):return a.team==0).size()}
 	Session.last_result = result
 	Session.room.ready = false
 	match_finished.emit(result)
@@ -539,6 +554,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position, "Sfx", 1.0, actor == player)
 
 func _step_objectives(delta: float) -> void:
+	if operation!=null:operation.step(delta)
 	for point in control_points:
 		var owner := -1
 		var contested := false
@@ -568,7 +584,7 @@ func _step_objectives(delta: float) -> void:
 		var in_base := false
 		for base in Session.city.bases:
 			if city.base_alive(base) and actor.team == int(base.owner) and actor.position.distance_squared_to(Vector2(base.x, base.y)) < pow(base_radius(base), 2): in_base = true; break
-		var idle: bool = in_base and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
+		var idle: bool = in_base and not actor.awaiting_deployment and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
 		var previous := float(supply_idle.get(actor.actor_id, 0))
 		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
 		var active := maxf(0, float(supply_idle[actor.actor_id]) - 2) - maxf(0, previous - 2) if idle else 0.0

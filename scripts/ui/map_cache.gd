@@ -30,7 +30,12 @@ func _ready():
   if map.get("environment", "") == "space": preload("res://scripts/maps/orbital_terrain.gd").paint(painter,map,factor)
   for chunk in map.terrainChunks:
    var tex = source_texture("res://assets/" + chunk.file)
-   painter.draw_texture_rect_region(tex, Rect2(Vector2(chunk.x, chunk.y) * factor, Vector2(chunk.width, chunk.height) * factor), Rect2(Vector2.ONE * float(chunk.get("padding", 0)), tex.get_size()-Vector2.ONE*float(chunk.get("padding",0))*2))
+   var origin:=Vector2(chunk.x,chunk.y)
+   var flip:=Vector2.ONE
+   if chunk.get("flip_x",false):origin.x+=chunk.width;flip.x=-1
+   if chunk.get("flip_y",false):origin.y+=chunk.height;flip.y=-1
+   painter.draw_set_transform(origin*factor,0,flip)
+   painter.draw_texture_rect_region(tex, Rect2(Vector2.ZERO, Vector2(chunk.width, chunk.height) * factor), Rect2(Vector2.ONE * float(chunk.get("padding", 0)), tex.get_size()-Vector2.ONE*float(chunk.get("padding",0))*2))
   for item in map.sprites:
    painter.draw_set_transform(Vector2(item.x, item.y) * factor, float(item.get("angle", 0)))
    var dead: bool = destroyed.has(item.get("buildingId",""))
@@ -44,7 +49,7 @@ func _ready():
   painter.draw_set_transform(Vector2.ZERO)
   var hq = source_texture("res://assets/maps/pvp/hq.png")
   for base in map.bases:
-   painter.draw_texture_rect(hq,Rect2((Vector2(base.x,base.y)-Vector2.ONE*270)*factor,Vector2.ONE*540*factor),false,Color(0.25,0.25,0.25) if destroyed.has("hq-"+str(base.id)) else Color.WHITE)
+   painter.draw_texture_rect(source_texture("res://assets/units/Medea/textures/Medea_Body_1.png") if base.id=="supply" else hq,Rect2((Vector2(base.x,base.y)-Vector2.ONE*270)*factor,Vector2.ONE*540*factor),false,Color(0.25,0.25,0.25) if destroyed.has("hq-"+str(base.id)) else Color.WHITE)
   if not retired_textures.is_empty() and not RenderingServer.frame_post_draw.is_connected(_release_retired):
    RenderingServer.frame_post_draw.connect(_release_retired,CONNECT_ONE_SHOT)
  )

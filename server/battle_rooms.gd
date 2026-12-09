@@ -56,6 +56,7 @@ func handle(id:int,p:Dictionary) -> bool:
    var value:Dictionary=Codec.unpack(p.data)
    if value.get("full") is Dictionary:stream(rid).latest=value.full
   "loadout":
+   if room.settings.get("briefing",false) and room.members.any(func(m):return int(m.id)==id and m.ready):return true
    var slots=formation(p.get("formation"))
    if slots.is_empty():server.fail(id,"无效编组");return true
    for m in room.members:
@@ -73,6 +74,7 @@ func handle(id:int,p:Dictionary) -> bool:
    server.room_message(rid,"\u7cfb\u7edf",kicked_name+" \u5df2\u88ab\u623f\u4e3b\u79fb\u51fa\u623f\u95f4")
    server.publish_room(rid);server.broadcast_list()
   "ai":
+   if room.settings.get("submode")=="expedition":return true
    if int(room.host)!=id:server.fail(id,"只有房主可以管理 AI");return true
    var team=int(p.get("team",-1)) if p.get("team") is float or p.get("team") is int else -1
    var action=p.get("action","")
@@ -86,6 +88,7 @@ func handle(id:int,p:Dictionary) -> bool:
    else:server.fail(id,"无效 AI 操作");return true
    server.publish_room(rid);server.broadcast_list()
   "start":
+   if room.settings.get("submode")=="expedition" and not room.settings.get("briefing",false):server.fail(id,"请先确认行动编组");return true
    if int(room.host)!=id:server.fail(id,"只有房主可以开始作战");return true
    for m in room.members:
     if m.get("bot",false):continue
@@ -190,6 +193,7 @@ func reset_room(rid:int,reason:String):
   if int(member.id)>0:server.send(int(member.id),{"type":"battle_closed","reason":reason})
   member.ready=member.get("bot",false)
  clear_stream(rid)
+ room.settings.erase("briefing");room.settings.erase("mission_seed")
  room.erase("battle");room.state="waiting"
  stop_worker(rid)
  server.publish_room(rid);server.broadcast_list()

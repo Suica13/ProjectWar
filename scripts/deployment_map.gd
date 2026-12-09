@@ -52,7 +52,7 @@ func map_rect() -> Rect2:
 		for actor in get_node("/root/MapCache").snapshot:
 			if actor.player: center = actor.position; break
 		var live_world = get_node("/root/MapCache").world
-		if is_instance_valid(live_world): center = live_world.player.position
+		if is_instance_valid(live_world): center = live_world.camera_target.position if is_instance_valid(live_world.camera_target) else live_world.player.position
 		var factor := size.x/maxf(1.0, radar_world_span)
 		return Rect2(size/2-center*factor,Vector2(map.width,map.height)*factor)
 	var scale_factor := minf(size.x / float(map.width), size.y / float(map.height)) * zoom
@@ -63,10 +63,17 @@ func _draw() -> void:
 		pointer_position=get_local_mouse_position();pointer_visible=Rect2(Vector2.ZERO,size).has_point(pointer_position)
 	if radar: draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("71a7b7"), false, 2)
 	_update_map_layout()
-	if selection_only and pointer_visible:
+	if (selection_only or briefing) and pointer_visible:
 		var tint:=Color("8fffe0")
 		draw_arc(pointer_position,10,0,TAU,32,tint,2,true)
 		for axis in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:draw_line(pointer_position+axis*5,pointer_position+axis*19,tint,2,true)
+	if not artillery_spec.is_empty() and is_instance_valid(world):
+		var rect:=map_rect()
+		var factor:=rect.size/Vector2(map.width,map.height)
+		var origin: Vector2 = rect.position + world.player.position * factor
+		draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
+		var valid: bool = world.player.position.distance_to(target_cursor) <= float(artillery_spec.range)
+		draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
 	if markers == null: _paint_markers(self)
 
 func if_markers_redraw() -> void:
@@ -77,7 +84,9 @@ func _update_map_layout() -> void:
 	var rect := map_rect()
 	if rect == previous_rect: return
 	previous_rect = rect
-	if markers != null: markers.position = rect.position
+	if markers != null:
+		markers.position = rect.position
+		if not radar:markers.queue_redraw()
 	if backdrop != null:
 		backdrop.position = rect.position; backdrop.size = rect.size
 		backdrop.material.set_shader_parameter("view_min", -rect.position.y/rect.size.y if radar else 0.0)
@@ -89,13 +98,18 @@ func _paint_markers(canvas: CanvasItem) -> void:
 	if markers != null: rect.position = Vector2.ZERO
 	var factor := rect.size / Vector2(map.width, map.height)
 	if thumbnail: return
-	if not artillery_spec.is_empty() and is_instance_valid(world):
-		var origin: Vector2 = rect.position + world.player.position * factor
-		canvas.draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
-		var valid: bool = world.player.position.distance_to(target_cursor) <= float(artillery_spec.range)
-		canvas.draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
 	var points: Array = map.points if Engine.is_editor_hint() else get_node("/root/MapCache").points
-	for point in map.bases + points:
+	if map.has("expedition"):
+		var mission = get_node("/root/MapCache").world
+		for key in map.expedition:
+			var site:Dictionary=map.expedition[key]
+			var pos:=rect.position+Vector2(site.x,site.y)*factor
+			var done:bool=is_instance_valid(mission) and mission.operation!=null and key in mission.operation.state.done
+			var tint:=Color("67d8a5") if done else (Color("7edaff") if key in ["entry0","entry1","supply"] else Color("ffca76"))
+			canvas.draw_circle(pos,12,Color("142631"))
+			canvas.draw_arc(pos,12,0,TAU,24,tint,2)
+			canvas.draw_string(get_theme_default_font(),pos+Vector2(-12,5),preload("res://scripts/maps/expedition.gd").SYMBOLS[key],HORIZONTAL_ALIGNMENT_CENTER,24,14,tint)
+	for point in [] if map.has("expedition") else map.bases + points:
 		var position_2d := rect.position + Vector2(point.x, point.y) * factor
 		var owner := int(point.get("owner", -1))
 		var destroyed_base: bool = not Engine.is_editor_hint() and get_node("/root/MapCache").destroyed.has("hq-" + str(point.id))
@@ -118,6 +132,10 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), str(point.get("name", point.get("id", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
 		if float(point.get("progress", 0)) > 0: canvas.draw_arc(position_2d, 12, -PI/2, -PI/2 + TAU * float(point.progress), 32, color, 3)
 	for index in range(spawn_choices.size()):
+		if map.has("expedition") and briefing:
+			var choice:Dictionary=spawn_choices[index]
+			var pos:=rect.position+Vector2(choice.x,choice.y)*factor
+			canvas.draw_arc(pos,17,0,TAU,24,Color("78dacc"),2)
 		if index == selected_base and briefing:
 			var point: Dictionary = spawn_choices[index]
 			var center := rect.position + Vector2(point.x, point.y) * factor
@@ -141,10 +159,19 @@ func _paint_markers(canvas: CanvasItem) -> void:
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return
 	var cache = get_node("/root/MapCache")
+	if (briefing or selection_only or not artillery_spec.is_empty()) and not DisplayServer.is_touchscreen_available():
+		var pos:=get_local_mouse_position()
+		var inside:=Rect2(Vector2.ZERO,size).has_point(pos)
+		if pos!=pointer_position or inside!=pointer_visible:
+			pointer_position=pos;pointer_visible=inside
+			if not artillery_spec.is_empty():
+				var rect:=map_rect()
+				target_cursor=(pos-rect.position)/rect.size*Vector2(map.width,map.height)
+			queue_redraw()
 	if radar: _update_map_layout()
 	if player_marker != null:
 		var live = cache.world
-		player_marker.visible=is_instance_valid(live) and live.player.hp>0
+		player_marker.visible=is_instance_valid(live) and live.player.hp>0 and not live.player.awaiting_deployment
 		if player_marker.visible:
 			var rect := map_rect()
 			player_marker.position=rect.position+live.player.position*rect.size/Vector2(map.width,map.height)
@@ -166,13 +193,13 @@ func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:
 	return nearest
 
 func _gui_input(event: InputEvent) -> void:
-	if selection_only and (event is InputEventMouseMotion or event is InputEventScreenDrag or event is InputEventScreenTouch):
+	if (selection_only or briefing) and (event is InputEventMouseMotion or event is InputEventScreenDrag or event is InputEventScreenTouch):
 		pointer_position=event.position;pointer_visible=true;queue_redraw()
 	if selection_only and event is InputEventScreenTouch and event.pressed:
 		select_spawn_at(event.position); accept_event(); return
 	if selection_only and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		select_spawn_at(event.position); accept_event(); return
-	if event is InputEventMouseMotion and not artillery_spec.is_empty():
+	if (event is InputEventMouseMotion or event is InputEventScreenDrag) and not artillery_spec.is_empty():
 		var rect := map_rect(); target_cursor = (event.position - rect.position) / rect.size * Vector2(map.width, map.height); queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
 		if not artillery_spec.is_empty():

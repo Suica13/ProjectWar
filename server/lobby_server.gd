@@ -148,10 +148,24 @@ func handle(id:int,p:Dictionary) -> void:
    if r.state!="waiting" or r.members.size()>=int(r.capacity):fail(id,"房间已满或无法加入");return
    var team_count:=[0,0]
    for member in r.members:team_count[int(member.team)]+=1
-   var team:=0 if team_count[0]<=team_count[1] else 1
+   if r.settings.get("briefing",false):fail(id,"小队正在确认编组");return
+   var team:=0 if r.settings.get("submode")=="expedition" or team_count[0]<=team_count[1] else 1
    r.members.append({"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))});c.room=rid
    room_message(rid,"系统",str(c.name)+" 加入了房间");publish_room(rid);broadcast_list()
   "leave":leave_room(id);send(id,{"type":"left"});broadcast_list()
+  "briefing":
+   if not rooms.has(int(c.room)):return
+   var r:Dictionary=rooms[int(c.room)]
+   if r.state!="waiting" or r.settings.get("submode")!="expedition":return
+   if p.has("entry"):
+    if int(r.host)!=id or not r.settings.get("briefing",false) or not (p.entry is int or p.entry is float) or (p.entry!=0 and p.entry!=1):return
+    r.settings.entry=int(p.entry)
+   elif p.get("open") is bool:
+    if p.open and (int(r.host)!=id or r.settings.get("briefing",false)):return
+    r.settings.briefing=p.open
+    if p.open:r.settings.mission_seed=randi();r.settings.entry=0
+    for m in r.members:m.ready=false
+   publish_room(int(c.room))
   "ready":
    if not rooms.has(int(c.room)) or not p.get("ready") is bool:fail(id,"无效准备状态");return
    var r:Dictionary=rooms[int(c.room)]
@@ -170,6 +184,7 @@ func handle(id:int,p:Dictionary) -> void:
   "team":
    if not rooms.has(int(c.room)) or not (p.get("team") is float or p.get("team") is int) or (p.get("team")!=0 and p.get("team")!=1):fail(id,"无效队伍");return
    var r:Dictionary=rooms[int(c.room)];var count:=0
+   if r.settings.get("submode")=="expedition":return
    for member in r.members:
     if int(member.team)==int(p.team):count+=1
    for member in r.members:
@@ -188,7 +203,8 @@ func handle(id:int,p:Dictionary) -> void:
    var r:Dictionary=rooms[int(c.room)]
    if int(r.host)!=id:fail(id,"只有房主可以修改设置");return
    if not p.get("settings") is Dictionary:fail(id,"无效房间设置");return
-   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,200,250,300,350,400,450,500,550,600,650,700,750,800,900,1000,1250,1500,2000],"formation_cost_limit":[0,500,750,1000,1250,1500,1750,2000,2500,3000,4000,5000,6000],"submode":["order","UC0079"],"faction":[true,false],"ai_difficulty":["easy","normal","hard"]}
+   if r.state!="waiting" or r.settings.get("briefing",false):return
+   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,200,250,300,350,400,450,500,550,600,650,700,750,800,900,1000,1250,1500,2000],"formation_cost_limit":[0,500,750,1000,1250,1500,1750,2000,2500,3000,4000,5000,6000],"submode":["order","UC0079","expedition"],"faction":[true,false],"ai_difficulty":["easy","normal","hard"]}
    var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
    var map_ids:Array=[]
    for item in catalog:map_ids.append(item.id)
@@ -210,9 +226,16 @@ func handle(id:int,p:Dictionary) -> void:
      for index in range(r.members.size()-1,-1,-1):
       if excess>0 and r.members[index].get("bot",false) and int(r.members[index].team)==team:r.members.remove_at(index);excess-=1
     r.capacity=capacity
+   var was_coop:bool=r.settings.get("submode")=="expedition"
    for key in p.settings:
     if r.settings.get(key)!=p.settings[key]:changed=true
     r.settings[key]=p.settings[key]
+   if r.settings.submode=="expedition":
+    r.members=r.members.filter(func(m):return not m.get("bot",false))
+    for m in r.members:m.team=0
+    r.settings.faction=false
+   elif was_coop:
+    for i in range(r.members.size()):r.members[i].team=i%2
    if changed:
     for member in r.members:member.ready=member.get("bot",false)
    publish_room(int(c.room));broadcast_list()

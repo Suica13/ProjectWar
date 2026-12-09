@@ -91,7 +91,7 @@ func select_equipment(index: int):
    card.disabled = equipped; replacements.add_child(card)
  elif entry.kind == "skill":
   details.add_child(W.label(str(d.get("description", ""))))
-  W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "双击推进" if d.get("id", "") == "emergency_evasion" else "被动" if d.get("type", "") == "passive" else "F / G / T")
+  W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "双击推进" if d.get("id", "") == "emergency_evasion" else "被动" if d.get("type", "") == "passive" else "V / G / T")
   for key in ["duration", "cooldown", "hpCost", "chargeTime"]:
    if d.has(key): W.stat(grid, {"duration":"持续时间", "cooldown":"冷却", "energyCost":"EN 消耗", "hpCost":"耐久消耗", "chargeTime":"准备时间"}[key], d[key])
  else: details.add_child(W.label(str(d.description)))

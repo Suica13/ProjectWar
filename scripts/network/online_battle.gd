@@ -68,6 +68,7 @@ func _ready():
    var initial_spawn_id:String=str(initial_spawns[0].id) if not initial_spawns.is_empty() else ""
    selections[actor.owner_peer]={"slot":active_slots[actor.owner_peer],"base":0,"spawn_id":initial_spawn_id}
  world.combat_event.connect(owners.record)
+ if world.operation!=null:countdown=0.1
  if authority:_enable_authority()
  LobbyClient.battle_send("battle_loaded")
 func _enable_authority()->void:
@@ -116,7 +117,7 @@ func command(value:Dictionary):
   for key in ["fire","secondary","tackle","boost"]:pending.erase(key)
   pending.move=Vector2.ZERO
  if pending.get("reload",false):value["reload_secondary"]=pending.get("reload_secondary",false)
- for key in ["fire","secondary","reload","cycle_secondary","evade","tackle"]:
+ for key in ["fire","secondary","reload","cycle_secondary","evade","tackle","interact"]:
   if pending.get(key,false):value[key]=true
  pending.merge(value,true)
  if latched_return:pending.emergency_return=true
@@ -161,6 +162,8 @@ func receive(packet:Dictionary):
   var seq=int(data.get("seq",0))
   if seq<=int(input_sequences.get(peer,-1)):return
   input_sequences[peer]=seq;input_times[peer]=Time.get_ticks_msec()
+  if world.operation!=null and actor.actor_id in world.operation.state.evacuated:return
+  if world.operation!=null and data.command.get("interact",false):world.operation.interact(actor)
   var return_transition:bool=data.command.get("emergency_return",false) or data.command.has("return_destination")
   if return_transition:world.transport.submit_command(actor.actor_id,data.command)
   if data.get("owner_delta") is Dictionary:
@@ -186,11 +189,15 @@ func spawn(actor,selection:Dictionary):
  var member=member_for(actor.owner_peer);var slot=int(selection.slot)
  if slot<0 or slot>=member.formation.size() or not Session.formation_eligibility(member.formation,Session.room,int(member.team)).entries[slot].allowed:return
  var choices:Array=world.deployment_choices(actor.team)
+ if world.operation!=null:
+  if actor.actor_id in world.operation.state.evacuated or slot in world.operation.state.lost.get(actor.actor_id,[]):return
+  if phase in ["loading","countdown"] or actor.actor_id in world.operation.state.rally:choices=[world.operation.entrance()]
  if choices.is_empty():return
  var index=clampi(int(selection.base),0,choices.size()-1)
  if not str(selection.get("spawn_id", "")).is_empty():
   index=choices.find_custom(func(point):return str(point.id)==str(selection.spawn_id))
   if index<0:return
+ if world.operation!=null:world.operation.state.active[actor.actor_id]=slot
  owners.spawned(actor)
  world.commands.erase(actor.actor_id)
  actor.configure(member.formation[slot]);active_slots[actor.owner_peer]=slot
@@ -202,7 +209,7 @@ func spawn(actor,selection:Dictionary):
 func record_death(actor,attacker):
  if not authority:return
  owners.consequences(actor,"death")
- if actor.owner_peer>0:slot_ready[actor.owner_peer][int(active_slots[actor.owner_peer])]=world.elapsed+Session.loadout_cost(actor.config)/5.0
+ if actor.owner_peer>0:slot_ready[actor.owner_peer][int(active_slots[actor.owner_peer])]=1e12 if world.operation!=null else world.elapsed+Session.loadout_cost(actor.config)/5.0
  events.append(["death",actor.actor_id,attacker.actor_id if is_instance_valid(attacker) else -1,actor.defeat_weapon.duplicate(),owners.epoch(actor)])
 func record_event(actor,event:String,details:Dictionary):
  if not authority:return
@@ -243,6 +250,9 @@ func _physics_process(delta:float):
     else:
      actor.position=actor.initial_position;actor.set_deployment_pending(false)
      actor.entry_remaining=actor.Entry.DROP+actor.Entry.SETTLE
+   if world.operation!=null:
+    for actor in world.actors:
+     if actor.team==1 and actor.spawn_index>=10:actor.set_deployment_pending(true)
    for actor in world.actors:actor.invulnerable=0
    phase="deployment";intro_age=0;entry_landed=false;world.suspended=true
  elif phase=="deployment":
@@ -342,7 +352,7 @@ func make_snapshot() -> Dictionary:
  for id in world.ai_formations:
   var formation:Dictionary=world.ai_formations[id]
   formations[id]={"slots":formation.slots,"ready":formation.ready.duplicate(),"active":formation.active}
- return {"authority_state":{"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ return {"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
 func apply_snapshot(data:Dictionary):
  if not data.get("actors") is Array or data.actors.size()>world.actors.size() or not data.get("seq") is int:return
  if int(data.seq)<=received_sequence:return
@@ -354,6 +364,7 @@ func apply_snapshot(data:Dictionary):
  for id in data.get("interest",range(world.actors.size())):interest_ids[int(id)]=true
  phase=str(data.get("phase","loading"));countdown=float(data.get("countdown",10))
  intro_age=float(data.get("intro_age",0))
+ if world.operation!=null and data.get("mission") is Dictionary:world.operation.state=data.mission.duplicate(true)
  selections=data.get("selections",{})
  world.suspended=phase in ["loading","countdown","deployment"]
  world.elapsed=float(data.time);world.remaining=float(data.remaining);world.score.assign(data.score);world.gauge.assign(data.gauge)
@@ -376,14 +387,15 @@ func apply_snapshot(data:Dictionary):
   var incoming_epoch:int=int(data.get("owner_epochs",{}).get(id,0))
   var incoming_revision:int=int(data.get("owner_revisions",{}).get(id,0))
   var new_life:bool=incoming_epoch!=owners.epoch(a)
-  var same_life:bool=owned and owners.initialized and not new_life and phase=="playing" and a.hp>0
+  var extracted:bool=world.operation!=null and id in world.operation.state.evacuated
+  var same_life:bool=not extracted and owned and owners.initialized and not new_life and phase=="playing" and a.hp>0
   var local_position:Vector2=a.position
   var local_velocity:Vector2=a.velocity
   var local_return_remaining:float=a.emergency_return_remaining
   var local_return_ready:bool=a.emergency_return_ready
   var local_return_pending:bool=a.awaiting_deployment
   var local_motor:Array=values(a.motor,owners.MOTOR) if same_life else []
-  var preserve:bool=owned and owners.initialized and phase=="playing" and incoming_epoch==owners.epoch(a) and incoming_revision==owners.revision(a) and a.hp>0
+  var preserve:bool=not extracted and owned and owners.initialized and phase=="playing" and incoming_epoch==owners.epoch(a) and incoming_revision==owners.revision(a) and a.hp>0
   var saved:Dictionary=owners.save_local(a) if preserve else {}
   owners.epochs[id]=incoming_epoch;owners.revisions[id]=incoming_revision
   var was_dead:bool=a.hp<=0
