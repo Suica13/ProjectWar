@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Dodge_1.png",
+  "frames": 4,
+  "startFrame": 0,
+  "endFrame": 3,
+  "fps": 9,
+  "duration": 1,
+  "scaleFrom": 1,
+  "scaleTo": 0.75,
+  "alpha": 1,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": -5
+  },
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Dodge_1.ogg",
+      "volume": 1
+    }
+  ],
+  "drift": 0
+}

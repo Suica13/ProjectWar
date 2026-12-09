@@ -1,0 +1,152 @@
+{
+  "id": "EF_LongRangeBeamSniperRifle",
+  "name": "光束狙击枪",
+  "type": "beam",
+  "clip": "Common_Shoot_Two_Handed_A",
+  "slot": "primary",
+  "hitEffect": "Beam_Hit_2_Pink",
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.6
+  },
+  "damagePerShot": 15000,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 125,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "color": "#ff78c7",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "scopedSpreadAngle": 1,
+    "spreadAngle": 15,
+    "groundTarget": false
+  },
+  "damageComponents": {
+    "beam": 10000,
+    "beamAP": 5000
+  },
+  "partBreakModifier": 1,
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "category": "sniper",
+  "nativePayload": {
+    "BeamDamage": 6000,
+    "BeamAPDamage": 4000,
+    "DpDamage": 500,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.75,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 125,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束喷枪"
+    },
+    "ja": {
+      "name": "ビーム・スプレーガン"
+    },
+    "en": {
+      "name": "Beam Spray Gun"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_LongRangeBeamSniperRifle_Attack",
+        "point": {
+          "x": 2.500000000000001,
+          "y": -18.75
+        }
+      }
+    ]
+  },
+  "requiredParts": ["rightArm"],
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 2.5,
+    "windup": 0,
+    "speed": 3250,
+    "range": 1500,
+    "switchTime": 0.5,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 2
+  },
+  "energyMode": "heat",
+  "energyCost": 75,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "heat": {
+    "perShot": 75,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "icon": "res://assets/ui/weapon-icons/BeamSniperRifle_1.png",
+  "template": "sniper_single",
+  "costIncrement": 125,
+  "parameters": {
+    "kind": "beam_sniper",
+    "heat": 75,
+    "recovery": 7.5,
+    "overheatedRecovery": 10
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "fireMode": "semi",
+  "burst": {
+    "count": 1,
+    "interval": 0,
+    "cooldown": 2.5
+  },
+  "scopeExtraPercent": 50,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 10000,
+        "beamAP": 5000
+      },
+      "dp": 500
+    }
+  },
+  "boostSpeedPenalty": -30,
+  "turnSpeedPenalty": -10,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 15000
+}

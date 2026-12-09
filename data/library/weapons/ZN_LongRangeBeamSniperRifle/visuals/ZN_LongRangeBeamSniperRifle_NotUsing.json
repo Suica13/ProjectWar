@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_LongRangeBeamSniperRifle_NotUsing",
+    "texture": "ZN_LongRangeBeamSniperRifle.png",
+    "bone": "Pelvis",
+    "order": 1,
+    "scale": 0.65,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -7
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_LongRangeBeamSniperRifle.png"
+}

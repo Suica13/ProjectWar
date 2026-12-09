@@ -1,0 +1,269 @@
+{
+  "name": "迫击炮轰炸",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 3000,
+  "damageComponents": {
+    "shell": 3000
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.75,
+    "speed": 60,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "motion": "mortar",
+    "spreadDegrees": 25,
+    "spreadAngle": 25
+  },
+  "hitEffect": "Explosion_Hit_1_XL",
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["BigTrayClass_Turret_Cannon_L1", "BigTrayClass_Turret_Cannon_R1", "BigTrayClass_Turret_Cannon_M1"],
+  "muzzleEffects": ["BZ_Fire_1"],
+  "category": "mortar",
+  "noCounter": true,
+  "special": {
+    "type": "blast",
+    "radius": 0
+  },
+  "description": "迫击炮技能：攻击目标单元格，每回合一次，使用后本回合不能普通攻击。",
+  "nativePayload": {
+    "offsetRandomXY": 100,
+    "ShellDamage": 3000,
+    "DpDamage": 500,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 2,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "ProjectileSpeed": 60,
+    "ProjectileSpread": 25,
+    "ProjectileLife": 70
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 1
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipExplosiveAccuracyMultiplier": 0.8,
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 3000,
+    "damageComponents": {
+      "shell": 3000
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 37.5
+        }
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_L1",
+        "offset": {
+          "x": -5,
+          "y": 37.5
+        },
+        "alternatingOffsetX": 10
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 37.5
+        }
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_R1",
+        "offset": {
+          "x": -5,
+          "y": 37.5
+        },
+        "alternatingOffsetX": 10
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 37.5
+        }
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_M1",
+        "offset": {
+          "x": -5,
+          "y": 37.5
+        },
+        "alternatingOffsetX": 10
+      }
+    ]
+  },
+  "maxUsesPerTurn": 1,
+  "id": "Common_Turret_Mortar_BigTrayClass",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 1.1,
+      "barrel": 0
+    },
+    {
+      "time": 1.1,
+      "barrel": 1
+    },
+    {
+      "time": 1.1,
+      "barrel": 2
+    },
+    {
+      "time": 1.2000000000000002,
+      "barrel": 0
+    },
+    {
+      "time": 1.2000000000000002,
+      "barrel": 7
+    },
+    {
+      "time": 1.2000000000000002,
+      "barrel": 2
+    },
+    {
+      "time": 1.3000000000000003,
+      "barrel": 0
+    },
+    {
+      "time": 1.3000000000000003,
+      "barrel": 1
+    },
+    {
+      "time": 1.3000000000000003,
+      "barrel": 2
+    },
+    {
+      "time": 1.9000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 1.9000000000000004,
+      "barrel": 7
+    },
+    {
+      "time": 1.9000000000000004,
+      "barrel": 2
+    },
+    {
+      "time": 2.0000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 2.0000000000000004,
+      "barrel": 1
+    },
+    {
+      "time": 2.0000000000000004,
+      "barrel": 2
+    },
+    {
+      "time": 2.1000000000000005,
+      "barrel": 0
+    },
+    {
+      "time": 2.1000000000000005,
+      "barrel": 7
+    },
+    {
+      "time": 2.1000000000000005,
+      "barrel": 2
+    },
+    {
+      "time": 2.7000000000000006,
+      "barrel": 0
+    },
+    {
+      "time": 2.7000000000000006,
+      "barrel": 1
+    },
+    {
+      "time": 2.7000000000000006,
+      "barrel": 2
+    },
+    {
+      "time": 2.8000000000000007,
+      "barrel": 0
+    },
+    {
+      "time": 2.8000000000000007,
+      "barrel": 7
+    },
+    {
+      "time": 2.8000000000000007,
+      "barrel": 2
+    },
+    {
+      "time": 2.900000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 2.900000000000001,
+      "barrel": 1
+    },
+    {
+      "time": 2.900000000000001,
+      "barrel": 2
+    }
+  ],
+  "volley": {
+    "count": 27,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 27,
+    "interval": 0.1,
+    "cooldown": 180
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 180,
+    "speed": 1200,
+    "range": 8400,
+    "lifetime": 7
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "mortar_barrage",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 3000,
+  "explosionRadius": 208,
+  "explosionInnerRadius": 208
+}

@@ -8,8 +8,8 @@ var navigation_occupancy:=PackedInt32Array()
 var friendly_base_exclusions: Dictionary = {0: [], 1: []}
 var building_sprites: Dictionary = {}
 signal building_destroyed(point)
-signal headquarters_hit(team, damage, attacker)
-signal headquarters_destroyed(team, attacker)
+signal headquarters_hit(id, team, damage, attacker)
+signal headquarters_destroyed(id, team, attacker)
 
 const CELL := 80.0
 var grid := AStarGrid2D.new()
@@ -45,7 +45,7 @@ func _ready() -> void:
 	for base in Session.city.bases:
 		var id := "hq-" + str(base.id)
 		map_sprites.append({"file": "units/Medea/textures/Medea_Body_1.png" if base.id=="supply" else "maps/pvp/hq.png", "x": base.x, "y": base.y, "width": 540, "height": 540, "buildingId": id})
-		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": base.get("hp",50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1)))), "headquarters": true, "owner": base.owner})
+		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": base.get("hp", 50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1)))), "headquarters": true, "owner": base.owner})
 	for item in map_sprites if LobbyClient.worker_ticket.is_empty() else []:
 		var sprite := Sprite2D.new()
 		sprite.texture = load("res://assets/" + item.file)
@@ -130,7 +130,7 @@ func _draw_coverage() -> void:
 		if not base_alive(base): continue
 		_draw_halo(Vector2(base.x, base.y), base_radius(base), int(base.owner))
 		var hq: Dictionary = buildings["hq-" + str(base.id)]
-		var origin := Vector2(base.x - 100, base.y - 225)
+		var origin := Vector2(base.x - 100, base.y + 285)
 		coverage.draw_rect(Rect2(origin, Vector2(200, 8)), Color("182630"))
 		coverage.draw_rect(Rect2(origin, Vector2(200 * clampf(hq.hp / hq.max_hp, 0, 1), 8)), Color("67d6ee") if int(base.owner) == 0 else Color("f77878"))
 		coverage.draw_string(ThemeDB.fallback_font, origin - Vector2(0, 8), "%d / %d" % [hq.hp, hq.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
@@ -170,12 +170,14 @@ func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 		var kind := "melee" if weapon.get("type", "") == "melee" else "shooting"
 		damage *= 1 + (float(attacker.model.unit.get("attackBonuses", {}).get(kind, 0)) + attacker.abilities.attack_bonus(kind)) / 100.0
 	if building.headquarters: damage *= 0.5
-	if building.headquarters: headquarters_hit.emit(building.owner, damage, attacker)
-	building.hp = maxf(0, building.hp - damage)
+	damage = clampf(damage, 0, building.hp)
+	if damage <= 0: return
+	building.hp -= damage
+	if building.headquarters: headquarters_hit.emit(id, building.owner, damage, attacker)
 	coverage.queue_redraw()
 	if building.hp > 0: return
 	_destroy_building(id)
-	if building.headquarters: headquarters_destroyed.emit(building.owner, attacker)
+	if building.headquarters: headquarters_destroyed.emit(id, building.owner, attacker)
 
 func apply_building_health(id: String, hp: float) -> void:
 	if not buildings.has(id): return

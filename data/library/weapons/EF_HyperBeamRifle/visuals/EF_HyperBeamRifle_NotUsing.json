@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_HyperBeamRifle_NotUsing",
+    "texture": "EF_HyperBeamRifle.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": 3.5,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HyperBeamRifle.png"
+}

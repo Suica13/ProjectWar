@@ -1,0 +1,126 @@
+{
+  "name": "投掷C4",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 3500,
+  "damageComponents": {
+    "shell": 3500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Grenade_C4.png",
+    "scale": 1.5,
+    "speed": 10,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0
+  },
+  "hitEffect": "Explosion_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Bomb_1.ogg",
+    "volume": 0.25
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "category": "other",
+  "nativePayload": {
+    "ShellDamage": 3500,
+    "DpDamage": 200,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 2,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 10,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 55,
+    "ProjectileBlastDamageModifier": 0.2,
+    "ProjectileBlastDpModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "投掷C4"
+    },
+    "en": {
+      "name": "Throw C4"
+    },
+    "ja": {
+      "name": "C4投擲"
+    }
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "id": "ZN_Wappa_C4",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 1,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 1,
+    "interval": 0.1,
+    "cooldown": 8
+  },
+  "energyMode": "free",
+  "energyCost": 40,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 8,
+    "speed": 200,
+    "range": 1100,
+    "lifetime": 5.5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "projectile_generic",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 3500,
+  "explosionRadius": 143,
+  "explosionInnerRadius": 78
+}

@@ -1,0 +1,125 @@
+{
+  "id": "EF_RX_78_2_BR",
+  "name": "光束步枪",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "beam_rifle",
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束步枪"
+    },
+    "en": {
+      "name": "Beam Rifle"
+    },
+    "ja": {
+      "name": "ビーム・ライフル"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_RX_78_2_BR",
+        "point": {
+          "x": 0,
+          "y": -15.294117647058824
+        }
+      }
+    ]
+  },
+  "requiredParts": ["rightArm"],
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "beam_rifle_single",
+  "type": "beam",
+  "damagePerShot": 7000,
+  "damageComponents": {
+    "beam": 7000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 75,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "color": "#ff78c7",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "spreadAngle": 3
+  },
+  "hitEffect": "Beam_Hit_2_Pink",
+  "sound": {
+    "file": "res://assets/sounds/BeamRifle_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "nativePayload": {
+    "BeamDamage": 7000,
+    "DpDamage": 312.5,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 0.75,
+    "windup": 0.25,
+    "speed": 2250,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 1.0416666666666665
+  },
+  "energyMode": "heat",
+  "energyCost": 40,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "heat": {
+    "perShot": 30,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "pellets": 1,
+  "costIncrement": 0,
+  "explicitLifetime": true,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 7000
+}

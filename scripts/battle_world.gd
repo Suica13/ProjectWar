@@ -1,7 +1,7 @@
 class_name WarBattleWorld
 extends Node2D
 
-signal visual_effect(id,point,angle)
+signal visual_effect(id,point,angle,attachment)
 var operation
 var network
 var is_authority:=true
@@ -51,6 +51,12 @@ var ai_updates := 0
 var paths_computed := 0
 var match_stats: Dictionary = {}
 var damage_contributors: Dictionary = {}
+const HQ_POINTS_PER_PERCENT := 100
+const HQ_ASSIST_PERCENT := 10
+const HQ_DESTROY_BONUS := 2000
+var hq_contributions: Dictionary = {}
+var hq_rewards_paid: Dictionary = {}
+var hq_gauge_fraction := [0.0, 0.0]
 var kills := 0
 var textures: Dictionary = {}
 var projectile_system
@@ -77,18 +83,8 @@ func _ready() -> void:
 	city = City.new()
 	city.z_index = -100
 	add_child(city)
-	city.headquarters_hit.connect(func(team, _damage, _attacker):
-		base_threat_until[int(team)] = elapsed + 15.0)
-	city.headquarters_destroyed.connect(func(team, attacker):
-		if not is_authority or ended or operation!=null: return
-		var penalty := int(Session.initial_strength() * 0.1)
-		gauge[team] = maxi(0, int(gauge[team]) - penalty)
-		if is_instance_valid(attacker):
-			stats_for(attacker).points += penalty
-			combat_event.emit(attacker, "baseScore", {"score": penalty})
-		if not Session.city.bases.any(func(base): return int(base.owner) == int(team) and city.base_alive(base)): gauge[team] = 0
-		score_changed.emit()
-		if gauge[team] <= 0: finish_match())
+	city.headquarters_hit.connect(_headquarters_hit)
+	city.headquarters_destroyed.connect(_headquarters_destroyed)
 	city.building_destroyed.connect(func(point): asset_effect("Explosion_Ground_1", point))
 	control_points = Session.city.points.duplicate(true)
 	for point in control_points:
@@ -163,11 +159,12 @@ func _ready() -> void:
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.zoom = Vector2.ONE * 0.8
 	camera.position = player.initial_position
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = int(Session.city.width)
-	camera.limit_bottom = int(Session.city.height)
+	camera.limit_left = -10000000
+	camera.limit_top = -10000000
+	camera.limit_right = 10000000
+	camera.limit_bottom = 10000000
 	add_child(camera)
+	if not headless_worker: add_child(preload("res://scripts/maps/outside_backdrop.gd").new())
 	var listener := AudioListener2D.new()
 	camera.add_child(listener)
 	listener.make_current()
@@ -362,7 +359,7 @@ func _physics_process(delta: float) -> void:
 	profile_totals.ai += Time.get_ticks_usec() - started
 	var actor_started := Time.get_ticks_usec()
 	render_rect = Rect2(camera.position + camera.offset - get_viewport_rect().size / camera.zoom / 2, get_viewport_rect().size / camera.zoom)
-	var visible_rect := render_rect.grow(150)
+	var visible_rect := unit_render_rect()
 	for actor in actors:
 		actor.path_refresh = maxf(0, actor.path_refresh - delta)
 		actor.presentation_active = not headless_worker and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
@@ -484,8 +481,8 @@ func texture(path: String) -> Texture2D:
 		textures[path] = load(path)
 	return textures[path]
 
-func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false, play_embedded_sound: bool = true) -> void:
-	if is_authority:visual_effect.emit(id,point,angle)
+func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false, play_embedded_sound: bool = true, attachment: Dictionary = {}) -> void:
+	if is_authority:visual_effect.emit(id,point,angle,attachment)
 	if headless_worker:return
 	if not Catalog.effects.has(id): return
 	var data: Dictionary = Catalog.effects[id]
@@ -494,11 +491,11 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
-	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration})
+	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration,"attachment":attachment})
 	if combat_fx != null: combat_fx.queue_redraw()
 
 func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false) -> void:
-	var blast: float = float(weapon.get("explosionRadius", maxf(float(weapon.get("nativePayload", {}).get("ProjectileBlastRange", 0)), float(weapon.get("nativePayload", {}).get("ProjectileExplosionRange", 0))) * 2.6))
+	var blast: float = preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 	asset_effect(str(weapon.get("hitEffect","Cqb_Hit_1" if weapon.get("type","")=="melee" else "Explosion_Hit_1")),point,angle,local_priority,not weapon.has("hitSound"))
 	if weapon.has("hitSound"):GameAudio.play_at(weapon.hitSound,point,player.position,"Sfx",1.0,local_priority)
 	if blast>0:
@@ -550,7 +547,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event == "meleeSwing":
 		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})
 		if float(components.get("meleeBeam",0)) <= 0 and float(components.get("beam",0)) <= 0:
-			for effect in details.get("effects", []): asset_effect(effect, actor.position + Vector2.from_angle(actor.facing) * 80, actor.facing, actor == player)
+			for effect in details.get("effects", []): asset_effect(effect, actor.position + actor.visual.position + Vector2.from_angle(actor.facing) * 80, actor.facing, actor == player, true, {"actor":actor.actor_id,"offset":Vector2(80,0)})
 		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position, "Sfx", 1.0, actor == player)
 
 func _step_objectives(delta: float) -> void:
@@ -636,3 +633,44 @@ func record_damage(victim, attacker) -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==victim.team:return
 	if not damage_contributors.has(victim.actor_id):damage_contributors[victim.actor_id]={}
 	damage_contributors[victim.actor_id][attacker.actor_id]=elapsed
+
+func unit_render_rect() -> Rect2:
+	var area := render_rect.grow(150)
+	return Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
+
+func _headquarters_hit(id: String, team: int, damage: float, attacker) -> void:
+	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==team:return
+	base_threat_until[team]=elapsed+15.0
+	var hq:Dictionary=city.buildings[id]
+	if not hq_contributions.has(id):hq_contributions[id]={}
+	var previous:float=hq_contributions[id].get(attacker.actor_id,0.0)
+	var total:float=minf(hq.max_hp,previous+damage)
+	hq_contributions[id][attacker.actor_id]=total
+	var before_percent:=floori(previous/float(hq.max_hp)*100+0.0000001)
+	var after_percent:=floori(total/float(hq.max_hp)*100+0.0000001)
+	var points:=(after_percent-before_percent)*HQ_POINTS_PER_PERCENT
+	if points>0:
+		stats_for(attacker).points+=points
+		combat_event.emit(attacker,"baseDamageScore",{"score":points,"base":id})
+	var count:int=Session.city.bases.filter(func(base):return int(base.owner)==team).size()
+	var loss:=damage/float(hq.max_hp)*Session.initial_strength()*preload("res://scripts/core/map_rules.gd").HQ_STRENGTH_SHARE/maxi(1,count)+float(hq_gauge_fraction[team])
+	var whole:=floori(loss+0.0000001)
+	hq_gauge_fraction[team]=maxf(0,loss-whole)
+	gauge[team]=maxi(0,int(gauge[team])-whole)
+	score_changed.emit()
+	# A fatal hit must award destruction participation before saving the result.
+	if operation==null and gauge[team]<=0 and hq.hp>0:finish_match()
+
+func _headquarters_destroyed(id: String, team: int, _attacker) -> void:
+	if not is_authority or ended or hq_rewards_paid.has(id):return
+	hq_rewards_paid[id]=true
+	var threshold:float=city.buildings[id].max_hp*HQ_ASSIST_PERCENT/100.0
+	for actor in actors:
+		if actor.team==team:continue
+		if float(hq_contributions.get(id,{}).get(actor.actor_id,0.0))+0.0000001<threshold:continue
+		stats_for(actor).points+=HQ_DESTROY_BONUS
+		combat_event.emit(actor,"baseScore",{"score":HQ_DESTROY_BONUS,"base":id})
+	if not Session.city.bases.any(func(base):return int(base.owner)==team and city.base_alive(base)):
+		gauge[team]=0
+	score_changed.emit()
+	if operation==null and gauge[team]<=0:finish_match()

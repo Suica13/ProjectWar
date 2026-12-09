@@ -1,3 +1,4 @@
+import {assetPath} from './asset-paths.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -8,24 +9,25 @@ const map = JSON.parse(fs.readFileSync(path.join(source, 'maps/NEWCITY_01/map.js
 const files = new Map();
 function copy(relative) {
   relative = path.posix.normalize(relative);
-  if (files.has(relative)) return;
+  const destination = assetPath(relative);
+  if (files.has(destination)) return;
   const bytes = fs.readFileSync(path.join(source, relative));
-  const target = path.join(root, 'assets', relative);
+  const target = path.join(root, 'assets', destination);
   fs.mkdirSync(path.dirname(target), {recursive: true}); fs.writeFileSync(target, bytes);
-  files.set(relative, {file: relative, sha256: crypto.createHash('sha256').update(bytes).digest('hex')});
+  files.set(destination, {file: destination, sha256: crypto.createHash('sha256').update(bytes).digest('hex')});
 }
 const unit = structuredClone(data.unit);
 const textures = {};
 for (const [key, value] of Object.entries(unit.materials.textures)) {
   const relative = value.startsWith('@/') ? value.slice(2) : path.posix.normalize('units/RGM_79/' + value);
-  copy(relative); textures[key] = 'res://assets/' + path.posix.normalize(relative);
+  copy(relative); textures[key] = 'res://assets/' + assetPath(path.posix.normalize(relative));
 }
 unit.materials.textures = textures;
 unit.layers = unit.layers.filter(layer => !layer.name.startsWith('Armory_'));
 function asset(value, base='') {
   if(!value) return '';
   const relative=path.posix.normalize(base+value);
-  copy(relative); return 'res://assets/'+relative;
+  copy(relative); return 'res://assets/'+assetPath(relative);
 }
 const effects={};
 const needed=new Set(['Boost_Start','Explosion_Ground_1']);

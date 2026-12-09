@@ -1,0 +1,30 @@
+{
+  "layer": {
+    "name": "EF_BeamSprayGun",
+    "texture": "EF_BeamSprayGun.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.8,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 13
+    },
+    "visibleWhen": {
+      "kit": [
+        "beam_spray",
+        "__preset_player",
+        "__preset_ai_0",
+        "__preset_ai_1",
+        "__preset_ai_2"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_BeamSprayGun"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSprayGun.png"
+}

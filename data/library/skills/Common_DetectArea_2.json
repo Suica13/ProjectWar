@@ -1,0 +1,30 @@
+{
+  "id": "Common_DetectArea",
+  "type": "recon",
+  "name": "索敌",
+  "reconMode": "scan",
+  "range": 25,
+  "enCost": 100,
+  "actionCost": 1,
+  "maxUses": 99,
+  "consumeAction": false,
+  "waterOnly": false,
+  "durationRounds": 2,
+  "cooldownTurns": 1,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Detect_3.ogg",
+    "volume": 0.5
+  },
+  "localization": {
+    "zh": {
+      "name": "索敌"
+    },
+    "en": {
+      "name": "Active Scan"
+    },
+    "ja": {
+      "name": "索敵"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "texture": "res://assets/effects/textures/Explosion_Ground_1.png",
+  "frames": 10,
+  "startFrame": 0,
+  "endFrame": 9,
+  "fps": 9,
+  "scaleFrom": 4,
+  "scaleTo": 3,
+  "alpha": 1,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Dead_1.ogg",
+      "volume": 0.5
+    },
+    {
+      "file": "res://assets/sounds/Dead_2.ogg",
+      "volume": 0.5
+    }
+  ],
+  "duration": 1.1111111111111112
+}

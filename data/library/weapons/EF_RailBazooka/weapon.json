@@ -1,0 +1,153 @@
+{
+  "id": "EF_RailBazooka",
+  "name": "磁轨炮火箭筒",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "displayIndex": 0,
+  "category": "bazooka",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_RailBazooka",
+        "point": {
+          "x": -1.999999999999999,
+          "y": -18
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "磁轨炮火箭筒"
+    },
+    "en": {
+      "name": "Rail Bazooka"
+    },
+    "ja": {
+      "name": "レールバズーカ"
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "type": "shell",
+  "partBreakModifier": 0.75,
+  "projectile": {
+    "texture": "res://assets/projectiles/RailShell_1.png",
+    "scale": 1.15,
+    "speed": 55,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.357,
+      "alpha": 0.45,
+      "width": 15.2,
+      "glow": 0
+    },
+    "spreadAngle": 5,
+    "groundTarget": false
+  },
+  "hitEffect": "Explosion_Hit_2_XS",
+  "sound": {
+    "file": "res://assets/sounds/RailGun_1.ogg",
+    "volume": 0.85
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Railgun_Fire_1"],
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "costIncrement": 50,
+  "boostSpeedPenalty": -30,
+  "turnSpeedPenalty": -10,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damagePerShot": 7500,
+  "damageComponents": {
+    "shell": 7500
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 7500
+      },
+      "dp": 450
+    },
+    "area": {
+      "components": {
+        "shell": 1875
+      },
+      "dp": 450
+    }
+  },
+  "nativePayload": {
+    "ShellDamage": 7500,
+    "DpDamage": 450,
+    "PartBreakModifier": 1.25,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1.5,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 55,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 35,
+    "ProjectileBlastDamageModifier": 1,
+    "ProjectileBlastDpModifier": 1
+  },
+  "tuning": {
+    "magazine": 5,
+    "reload": 3.5,
+    "interval": 1.5,
+    "windup": 0.35,
+    "speed": 1350,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 1.5
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 165,
+  "infiniteAmmo": false,
+  "fireMode": "semi",
+  "pellets": 1,
+  "burst": {
+    "count": 1,
+    "interval": 0,
+    "cooldown": 1.5
+  },
+  "parameters": {
+    "kind": "bazooka"
+  },
+  "explosionDamage": 1875,
+  "explosionDp": 450,
+  "explosionDamageComponents": {
+    "shell": 1875
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "template": "bazooka_single",
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "damage": 7500,
+  "explosionRadius": 156,
+  "explosionInnerRadius": 156
+}

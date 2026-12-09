@@ -1,0 +1,183 @@
+{
+  "id": "Common_Mortar",
+  "name": "单发迫击炮轰炸",
+  "type": "shell",
+  "slot": "skill",
+  "clip": "Common_Cannon_Shoot_A",
+  "damagePerShot": 0,
+  "damageComponents": {
+    "shell": 0
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.9,
+    "speed": 25,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "motion": "mortar",
+    "groundTarget": true,
+    "spreadAngle": 4.021990177020111,
+    "alpha": 0.5,
+    "tracer": false
+  },
+  "hitEffect": "Mortar_Subdued_Explosion_Hit_1_XL",
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Mortar_Subdued_BZ_Fire_1"],
+  "nativePayload": {
+    "offsetRandomXY": 100,
+    "ShellDamage": 5000,
+    "DpDamage": 0,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 2,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "ProjectileSpeed": 25,
+    "ProjectileSpread": 25,
+    "ProjectileLife": 200,
+    "ProjectileBlastDamageModifier": 0.65
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "category": "mortar",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "单发迫击炮轰炸"
+    },
+    "ja": {
+      "name": "単発頭部バルカン"
+    },
+    "en": {
+      "name": "Single Head Vulcans"
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "tuning": {
+    "magazine": 3,
+    "reload": 3,
+    "interval": 8,
+    "windup": 0,
+    "speed": 1000,
+    "range": 3200,
+    "switchTime": 0.1,
+    "projectileSpeedMultiplier": 8
+  },
+  "energyMode": "magazine",
+  "pellets": 1,
+  "energyCost": 0,
+  "reloadEnergy": 450,
+  "infiniteAmmo": false,
+  "icon": "res://assets/ui/weapon-icons/Mortar_1.png",
+  "switchAnimation": false,
+  "noCounter": true,
+  "special": {
+    "type": "blast",
+    "radius": 0
+  },
+  "description": "迫击炮技能：攻击目标单元格，每回合一次，使用后本回合不能普通攻击。",
+  "maxUsesPerTurn": 1,
+  "disabled": false,
+  "mortar": {
+    "range": 3200,
+    "radius": 225,
+    "delay": 3,
+    "channel": 6.75,
+    "count": 3,
+    "interval": 0.3,
+    "blastRadius": 156,
+    "schedule": [
+      {
+        "time": 2.25,
+        "barrel": 0
+      },
+      {
+        "time": 3.5,
+        "barrel": 0
+      },
+      {
+        "time": 4.75,
+        "barrel": 0
+      }
+    ],
+    "animations": [
+      {
+        "time": 0,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 1.75,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 3,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 4.25,
+        "clip": "Common_Cannon_Shoot_A"
+      }
+    ]
+  },
+  "template": "mortar_barrage",
+  "costIncrement": 75,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 0
+      },
+      "dp": 0
+    },
+    "area": {
+      "components": {
+        "shell": 12500
+      },
+      "dp": 650
+    }
+  },
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockWhilePrimaryFiring": true,
+  "explosionDamage": 12500,
+  "explosionDamageComponents": {
+    "shell": 12500
+  },
+  "explosionDp": 650,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 0,
+  "explosionRadius": 156,
+  "explosionInnerRadius": 91
+}

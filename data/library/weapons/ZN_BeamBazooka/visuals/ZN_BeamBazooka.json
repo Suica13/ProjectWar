@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "ZN_BeamBazooka",
+    "texture": "ZN_BeamBazooka.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 4,
+      "y": 14
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_2"
+      ],
+      "weaponDisplayIndex": 0
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_BeamBazooka.png"
+}

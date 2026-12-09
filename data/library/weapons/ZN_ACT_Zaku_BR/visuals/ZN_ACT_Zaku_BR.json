@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "ZN_ACT_Zaku_BR",
+    "texture": "ZN_ACT_Zaku_BR.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 3.5,
+      "y": 18.5
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_ACT_Zaku_BR"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_ACT_Zaku_BR.png"
+}

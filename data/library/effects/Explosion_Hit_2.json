@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Explosion_Hit_2.png",
+  "frames": 6,
+  "startFrame": 0,
+  "endFrame": 5,
+  "fps": 9,
+  "scaleFrom": 1.1,
+  "scaleTo": 1.1,
+  "alpha": 1,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Explosion_Hit_1.ogg",
+      "volume": 0.35
+    }
+  ],
+  "duration": 0.6666666666666666
+}

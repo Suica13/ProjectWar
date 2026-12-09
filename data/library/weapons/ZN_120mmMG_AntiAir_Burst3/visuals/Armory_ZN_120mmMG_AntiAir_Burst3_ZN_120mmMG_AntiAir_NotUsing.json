@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir_NotUsing",
+    "texture": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG_AntiAir.png"
+}

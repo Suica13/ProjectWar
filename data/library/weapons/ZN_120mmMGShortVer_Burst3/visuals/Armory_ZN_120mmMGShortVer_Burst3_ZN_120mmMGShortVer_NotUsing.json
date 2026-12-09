@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer_NotUsing",
+    "texture": "Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_120mmMGShortVer/ZN_120mmMGShortVer.png"
+}

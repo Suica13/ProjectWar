@@ -4,9 +4,9 @@ const Stats=preload("res://scripts/ui/unit_statistics.gd")
 const Atlas=preload("res://scripts/rendering/unit_texture_atlas.gd")
 const PERFORMANCE=[
  ["耐久",["stats","hp"],30000,1], ["基础 COST",["stats","cost"],0,1],
- ["DP 上限",["duel","dpMax"],1000,1], ["步行速度",["mobility","moveSpeed"],0.75,240],
- ["推进速度",["mobility","boostSpeed"],1.25,240], ["步行转向",["mobility","moveRotateSpeed"],90,1],
- ["推进转向",["mobility","boostRotateSpeed"],90,1], ["推进器容量",["boostCapacity"],100,1],
+ ["DP 上限",["duel","dpMax"],1000,1], ["步行速度",["mobility","moveSpeed"],65,1],
+ ["推进速度",["mobility","boostSpeed"],140,1], ["步行转向",["mobility","moveRotateSpeed"],200,1],
+ ["推进转向",["mobility","boostRotateSpeed"],200,1], ["推进器容量",["boostCapacity"],100,1],
  ["推进消耗 / 秒",["duel","boostFuelUsePerSecond"],10,1], ["推进恢复 / 秒",["duel","boostRecoverSpeed"],25,1],
  ["过热恢复 / 秒",["duel","boostOverHeatRecoverSpeed"],35,1]]
 var session

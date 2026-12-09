@@ -3,6 +3,7 @@ extends RefCounted
 const LABELS = {"elite":"歼灭精英小队", "hold":"占领并守住 30 秒", "cargo":"回收重要物资", "base":"摧毁野战基地", "delivery":"物资提交区", "exit":"撤离区", "supply":"米迪亚补给点"}
 const SYMBOLS = {"elite":"1","hold":"2","cargo":"3","base":"4","delivery":"3B","exit":"撤","supply":"+","entry0":"A","entry1":"B"}
 const ENEMIES = 12
+const WORLD_SCALE := 1.25
 
 static func generate(map:Dictionary, operation_seed:int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -44,7 +45,7 @@ static func generate(map:Dictionary, operation_seed:int) -> void:
 		var pool:=["MS_07B","MS_09"] if index<3 else ["MS_06F","MS_06F","MS_09"]
 		map.enemy_roster.append(pool[rng.randi_range(0,pool.size()-1)])
 	map.expedition = markers
-	map.name = "边境合作行动"
+	map.name = "边境合约模式"
 	map.points = []
 	map.bases = []
 	for spec in [["supply",0],["base",1]]:
@@ -67,6 +68,12 @@ static func generate(map:Dictionary, operation_seed:int) -> void:
 		map.sprites.append({"file":"maps/DENSE_FOREST/Woods_1_B.png","x":p.x,"y":p.y,"width":270,"height":270,"canopy":true})
 		map.obstacles.append({"id":"grove%d"%i,"x":p.x,"y":p.y,"width":96,"height":96,"hp":15000})
 	map.forestTileMask=forest.get_string_from_ascii()
+	# Scale world geometry and tile dimensions together, preserving mask alignment.
+	for key in ["width", "height", "tileWidth", "tileHeight"]: map[key] *= WORLD_SCALE
+	for collection in [map.terrainChunks, map.sprites, map.obstacles, map.bases, map.expedition.values()]:
+		for item in collection:
+			for key in ["x", "y", "width", "height"]:
+				if item.has(key): item[key] *= WORLD_SCALE
 
 static func dry_land(map:Dictionary, point:Vector2) -> Vector2:
 	var origin:=Vector2i(point/Vector2(map.tileWidth,map.tileHeight))

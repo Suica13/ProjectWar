@@ -1,0 +1,29 @@
+{
+  "layer": {
+    "name": "ZN_MS_07B3_Minigun",
+    "texture": "ZN_GattlingShield_Brown.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": -8,
+      "y": 27
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ],
+    "hidden": false,
+    "shieldHitbox": {
+      "width": 14,
+      "length": 62
+    },
+    "equipmentOwners": [
+      "ZN_MS_07B3_Minigun_Common_Shoot_A_L"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_GattlingShield_Brown.png"
+}

@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_RailBazooka_NotUsing",
+    "texture": "EF_RailBazooka.png",
+    "bone": "Pelvis",
+    "order": 0,
+    "scale": 0.9,
+    "scaleY": -1,
+    "rotation": 90,
+    "offset": {
+      "x": 5,
+      "y": -9
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_RailBazooka.png"
+}

@@ -1,0 +1,217 @@
+{
+  "id": "ZN_EMS_05M_TMS",
+  "name": "水中型阿格导弹",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "missile",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 3,
+          "y": -5
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -3,
+          "y": -5
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "磁轨炮"
+    },
+    "en": {
+      "name": "Railgun"
+    },
+    "ja": {
+      "name": "レールガン"
+    }
+  },
+  "requiredParts": ["backpack"],
+  "switchAnimation": false,
+  "type": "shell",
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 50,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "homingTurnRate": 2.1816615649929116,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "lockedSpreadAngle": 3,
+    "spreadAngle": 6,
+    "groundTarget": false,
+    "trackingSeconds": 2,
+    "interceptedBy": ["melee", "vulcan"],
+    "hp": 100
+  },
+  "hitEffect": "Explosion_Hit_1_XS",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "costIncrement": 0,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": true,
+  "readyDisplayIndex": 0,
+  "moduleIds": ["ArchangelClass_Turret_Railgun_L1", "ArchangelClass_Turret_Railgun_R1"],
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 8000,
+    "damageComponents": {
+      "shell": 2000,
+      "shellAP": 6000
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "mergedPositions": ["ZN_EMS_05M_TMS", "ZN_EMS_05M_TMS_L"],
+  "damagePerShot": 3000,
+  "damageComponents": {
+    "shell": 3000
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 3000
+      },
+      "dp": 185
+    },
+    "area": {
+      "components": {
+        "shell": 3000
+      },
+      "dp": 185
+    }
+  },
+  "nativePayload": {
+    "ShellDamage": 3500,
+    "DpDamage": 185,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 1.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 50,
+    "ProjectileTurnspeed": 1.5,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 30,
+    "ProjectileBlastDamageModifier": 1
+  },
+  "tuning": {
+    "magazine": 12,
+    "reload": 3.5,
+    "interval": 5,
+    "windup": 0.3,
+    "speed": 750,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 2.25
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 135,
+  "infiniteAmmo": false,
+  "fireMode": "semi",
+  "pellets": 1,
+  "volley": {
+    "count": 4,
+    "interval": 0.09999999999999998,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.09999999999999998,
+        "barrel": 1
+      },
+      {
+        "time": 0.19999999999999996,
+        "barrel": 0
+      },
+      {
+        "time": 0.29999999999999993,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 4,
+    "interval": 0.09999999999999998,
+    "cooldown": 5
+  },
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.09999999999999998,
+      "barrel": 1
+    },
+    {
+      "time": 0.19999999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 0.29999999999999993,
+      "barrel": 1
+    }
+  ],
+  "lockSeconds": 1,
+  "parameters": {
+    "kind": "missile"
+  },
+  "explosionDamage": 3000,
+  "explosionDp": 185,
+  "explosionDamageComponents": {
+    "shell": 3000
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "template": "missile_mounted",
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "damage": 3000,
+  "explosionRadius": 100,
+  "explosionInnerRadius": 100
+}

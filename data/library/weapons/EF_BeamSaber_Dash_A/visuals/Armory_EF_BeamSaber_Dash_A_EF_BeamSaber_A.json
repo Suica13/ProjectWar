@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "Armory_EF_BeamSaber_Dash_A_EF_BeamSaber_A",
+    "texture": "Armory_EF_BeamSaber_Dash_A_EF_BeamSaber.png",
+    "bone": "RightWeapon",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": -16,
+    "frames": 5,
+    "frame": 1,
+    "offset": {
+      "x": 6,
+      "y": 22
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "EF_BeamSaber_Dash_A",
+      "kit": []
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSaber.png"
+}

@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "ZN_HeatSword_A_Step2",
+    "texture": "ZN_HeatSword.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "scaleX": 1,
+    "rotation": 15,
+    "offset": {
+      "x": 4,
+      "y": 24.5
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "weaponDisplayIndex": 11,
+      "heldWeapon": "ZN_HeatSword_A",
+      "kit": []
+    },
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSword.png"
+}

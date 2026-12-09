@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "Armory_ZN_270mmBazooka_ZN_270mmBazooka",
+    "texture": "Armory_ZN_270mmBazooka_ZN_270mmBazooka.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.95,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 12
+    },
+    "visibleWhen": {
+      "kit": [
+        "__preset_ai_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_270mmBazooka"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_270mmBazooka.png"
+}

@@ -1,0 +1,144 @@
+{
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 3850,
+  "damageComponents": {
+    "beam": 3850
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2_Yellow.png",
+    "scale": 1,
+    "speed": 45,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "spreadDegrees": 3,
+    "spreadAngle": 3
+  },
+  "hitEffect": "Beam_Hit_2_Yellow",
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["GawClass_Turret_BeamCannon_L1", "GawClass_Turret_BeamCannon_R1"],
+  "muzzleEffects": ["Beam_Fire_1_Yellow"],
+  "category": "cannon",
+  "nativePayload": {
+    "BeamDamage": 3850,
+    "DpDamage": 150,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 45,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 50
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.5
+    },
+    "large": {
+      "damage": 1.25
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 3850,
+    "damageComponents": {
+      "beam": 3850
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_GawClass_Turret_BeamCannon_L1",
+        "offset": {
+          "x": 3,
+          "y": 12
+        },
+        "alternatingOffsetX": -6
+      },
+      {
+        "bone": "Turret_GawClass_Turret_BeamCannon_R1",
+        "offset": {
+          "x": 3,
+          "y": 12
+        },
+        "alternatingOffsetX": -6
+      }
+    ]
+  },
+  "id": "GawClass_Turret_BeamCannon",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 2
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 3
+    }
+  ],
+  "volley": {
+    "count": 4,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 4,
+    "interval": 0.1,
+    "cooldown": 7
+  },
+  "energyMode": "free",
+  "energyCost": 30,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 7,
+    "speed": 900,
+    "range": 4500,
+    "lifetime": 5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 3850
+}

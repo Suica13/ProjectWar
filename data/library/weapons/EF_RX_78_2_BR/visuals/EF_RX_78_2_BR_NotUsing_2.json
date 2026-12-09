@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_RX_78_2_BR_NotUsing",
+    "texture": "EF_RX_78_2_BR.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": 3.5,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/EF_RX_78_2_BR@RX_78_2_ACE/EF_RX_78_2_BR.png"
+}

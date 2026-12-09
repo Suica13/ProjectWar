@@ -1,0 +1,191 @@
+{
+  "id": "Squad_Combined_Weapons",
+  "name": "步兵班联合武装",
+  "slot": "primary",
+  "clip": null,
+  "category": "machine_gun",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Member1",
+        "offset": {
+          "x": 4,
+          "y": 2
+        }
+      },
+      {
+        "bone": "Member2",
+        "offset": {
+          "x": -6,
+          "y": -7
+        }
+      },
+      {
+        "bone": "Member3",
+        "offset": {
+          "x": 6,
+          "y": -7
+        }
+      },
+      {
+        "bone": "Member4",
+        "offset": {
+          "x": 14,
+          "y": -2
+        }
+      },
+      {
+        "bone": "Member5",
+        "offset": {
+          "x": -14,
+          "y": -2
+        }
+      },
+      {
+        "bone": "Member6",
+        "offset": {
+          "x": -11,
+          "y": 10
+        }
+      },
+      {
+        "bone": "Member7",
+        "offset": {
+          "x": 1,
+          "y": 14
+        }
+      },
+      {
+        "bone": "Member8",
+        "offset": {
+          "x": 13,
+          "y": 10
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "步兵班联合武装"
+    },
+    "en": {
+      "name": "Infantry Squad Weapons"
+    },
+    "ja": {
+      "name": "歩兵分隊武装"
+    }
+  },
+  "requiredParts": [],
+  "switchAnimation": false,
+  "costIncrement": 0,
+  "type": "shell",
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 75,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false
+  },
+  "hitEffect": "MG_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.1
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["MG_Fire_1_S", "BZ_Fire_1_XS"],
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": true,
+  "readyDisplayIndex": 0,
+  "mergedPositions": ["Army_Squad_OMNI_CE71_N_G_Member_MG_Member1", "Army_Squad_OMNI_CE71_N_G_Member_MG_Member2", "Army_Squad_OMNI_CE71_N_G_Member_MG_Member3", "Army_Squad_OMNI_CE71_N_G_Member_MG_Member4", "Army_Squad_OMNI_CE71_N_G_Member_MG_Member5"],
+  "damagePerShot": 1250,
+  "damageComponents": {
+    "shell": 1250
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1250
+      },
+      "dp": 90
+    }
+  },
+  "nativePayload": {
+    "ShellDamage": 900,
+    "DpDamage": 90,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 25
+  },
+  "tuning": {
+    "magazine": 25,
+    "reload": 2.5,
+    "interval": 0.125,
+    "windup": 0,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 1
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 60,
+  "infiniteAmmo": false,
+  "fireMode": "auto",
+  "pellets": 1,
+  "burst": {
+    "count": 1,
+    "interval": 0,
+    "cooldown": 0.125
+  },
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "template": "machine_gun_auto",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "damage": 1250
+}

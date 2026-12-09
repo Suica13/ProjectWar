@@ -1,4 +1,4 @@
-# ProjectWar 0.1.11
+# ProjectWar 0.1.17
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
 
@@ -145,3 +145,42 @@ EXAM/HADES 保留各机体原始速度、伤害加成、25% 耐久恢复、持�
 手柄使用左摇杆移动、右摇杆瞄准；RT 主攻击、LT 防御、LB 推进（双击紧急回避）、RB 副武器；X 装填、LT+X 副武器装填、Y 切换主武器、R3 锁定、L3 切换副武器。方向键上/下/左/右分别为系统/推进系统/飞行/变形，Menu/Start 打开设置，View/Back 打开战术地图。界面使用方向键或左摇杆导航、A 确认、B 返回；部署时 LB/RB 切换基地，迫击炮地图使用左摇杆移动目标、A 确认。鼠标移动会切回键鼠，拔出手柄会清除其按键状态。
 
 光束枪/喷枪弹匣 30 发、光束霰弹枪 15 发、光束步枪 20 发。普通武器备弹为五轮、迫击炮为三轮；基地补给每五秒恢复备弹上限的五分之一，零头累计，不会超出上限。战斗时隐藏系统鼠标，打开设置、聊天或地图等界面时显示。
+
+
+## Unit data and runtime resources
+
+`data/units/*.json` contains unit attributes, texture/bone/layer placement, equipment slots, and references to the resources the unit uses. `originalMod` records the original unit once. Global sound events and presentation defaults live in `data/catalog.json`; unit documents only need genuine overrides. Unused import timing, old unlock/refit/action graphs, old weapon declaration tables, and unused runtime-animation copies are not runtime unit data.
+
+Resources are separate JSON files under `data/library/animations`, `motions`, `weapons`, `effects`, `audio`, `presentation`, `skills`, and `abilities`. A `$resource` points to one resource; filenames use readable names and numeric suffixes for distinct configurations; content comparison reuses identical resources without overwriting different configurations. Global audio configuration is not repeated in unit files. Equipment variants after the first use `$variant: 0` plus `overrides`; arrays replace the base array and `$delete: true` removes an inherited field. The loader returns private mutable copies so editing one unit does not modify another.
+
+Use the in-game developer editor to edit and save runtime definitions. Import tools use `readUnit` / `writeUnit` in `tools/unit-resources.mjs`; Godot uses `scripts/core/unit_resources.gd`. Both preserve the separated resource format. Do not directly parse a compact unit document and assume its variants are expanded.
+
+- `node tools/split-unit-resources.mjs`: migrate/repack unit data and verify the roundtrip.
+- `node tests/unit_resources.mjs`: compare retained runtime data with HEAD and verify roundtrip/idempotence.
+- `node tools/prune-unit-resources.mjs`: check unreachable library JSON files; add `--apply` to remove them after validating all data references.
+
+Exports already include `*.json`, including the resource library. Changes to library resources require a catalog reload or game restart to refresh the resolved cache.
+
+Weapon held/holstered visuals are `$visual` references to `data/library/weapons/<weapon-id>/visuals/`. Each file owns its texture path, default bone, order, offset, rotation, scale and visibility rules. `data/weapon_visuals.json` indexes defaults; a unit only records `overrides` for its different placement or rules. Loading restores the unit material bindings for the renderer. Body geometry remains authored in the unit document.
+
+Loadout slot lists use weapon IDs instead of numeric array offsets. `library.<equipment>.weapon` names its weapon; `default_main` / `default_secondary` list defaults in slot order, and each inner array in `main_options` / `secondary_options` lists the allowed weapons for that slot. Repeated IDs within a variant use `#1`, `#2`, etc. (including empty `none` entries) to distinguish configurations without merging them. Short scalar arrays stay on one line. Both loaders accept legacy numeric indices and expand named references after variant inheritance; gameplay APIs still receive indices.
+
+Procedural propulsion uses `propulsion_effects.gd` and the jet/particle shaders. Legacy Boost sprite layers, their unused texture bindings, and the unused variant-level `exhausts` copies are stripped on import and editor save. Current vehicle nozzle overrides remain in `unit.vehicleController.exhausts`; `Boost_Start` remains a live ignition sprite effect. Resource filenames contain no content fingerprints. Import-only source aliases live in `tools/asset-paths.json`; checksum fields in the import manifest still verify file integrity. Godot-generated caches under `.godot` are managed by the engine.
+
+Movement attributes use `mobility.units: "mod_panel"`: the original MOD UI multiplies baseMoveSpeed / boostMoveSpeed / baseTurnSpeed by 100. RX-78-2 is 65 / 155 / 200. Import reads original INI scalars when present, otherwise retained sourceStats (inherited units or other-MOD reference units). The old +25/+50 speed and +25 turn bonuses are removed. `mobility_units.gd` owns the existing game coordinate conversion: 100 panel speed points map to 240 world units/second; 100 turn points map to 1 radian/second. This preserves the Godot project conversion convention, not a claim of full Rusted Warfare physics equivalence. Editor and UI show panel values; JSON no longer repeats worldScale or unused boostStartForceSpeed. Acceleration durations and directional/shield multipliers remain explicit gameplay settings.
+
+Weapons share one definition per ID. A weapon reference may include `overrides` for unit-specific muzzle placement, required parts, animation bindings or explicit tuning. Loading merges those overrides into a private copy; changing one unit cannot mutate other users of the weapon.
+
+Weapon packages now live together under `data/library/weapons/<id>/`: `weapon.json` holds combat configuration and `visuals/` holds reusable held/holstered model definitions. Two unmatched attachment definitions live under `_attachments/visuals`. Import/save omit legacy unused fields and unrelated parameter-panel defaults. `parameters` retains only runtime kind plus applicable beam-heat and charge fallbacks. Explosion radii are world distances (`explosionRadius`, `explosionInnerRadius`); `weapon_distances.gd` centralizes legacy conversion and avoids the former double scaling. Sub-nanopixel muzzle rotation residue becomes zero; genuine local coordinates and fractional durations/modifiers retain their precision.
+
+### Shadow and hover runtime budget
+
+Unit shadows retain the animated silhouette in one shared, transparent half-resolution viewport, refreshed at most 30 times per second. The mask uses one quarter of the parent viewport pixel count and is faded only after layer compositing. Captured shadows remain world-anchored between updates; disabled shadows and dedicated servers submit no mask updates. This reduces mask resolution and submission rate, not a measured promise of overall FPS gain.
+
+Ground hover units accelerate through their existing hover inertia and no longer receive the instantaneous 1.5x boost launch impulse. Space and ordinary MS launch behavior are unchanged. Original MOD speed differences remain linear: 0.1 source units = 10 panel points = 24 world units/s before equipment and terrain modifiers. This is not a claim of exact Rusted Warfare engine physics parity.
+
+### HQ strength and contribution scoring
+
+HQ durability uses the map-authored value, falling back to 50000 times the larger team size per base. Independently, all HQs together account for 50% of initial team strength, divided equally by HQ count. Effective HQ damage deducts that proportional share of initial strength; fractional losses accumulate rather than rounding each hit. Existing HQ 50% damage reduction and unit-loss strength costs remain in effect. Destroying an HQ does not apply another penalty, but losing every HQ sets remaining strength to zero and ends the battle.
+
+Damage scoring is cumulative per actor and per enemy HQ: each full 1% of maximum HQ health awards 100 points. At destruction, every contributor with at least 10% earns an additional 2000 points, including the final attacker when eligible. Only effective damage counts, with overkill capped at remaining health. Contribution, fractional-loss and payout ledgers travel with authority recovery snapshots; the final destruction bonuses are awarded before match results are saved.

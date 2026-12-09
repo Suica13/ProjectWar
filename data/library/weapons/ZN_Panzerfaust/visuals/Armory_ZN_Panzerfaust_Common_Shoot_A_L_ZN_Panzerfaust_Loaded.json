@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "Armory_ZN_Panzerfaust_Common_Shoot_A_L_ZN_Panzerfaust_Loaded",
+    "texture": "Armory_ZN_Panzerfaust_Common_Shoot_A_L_ZN_Panzerfaust.png",
+    "bone": "LeftArm",
+    "order": 6,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 10
+    },
+    "requiredParts": [
+      "leftArm"
+    ],
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "loaded",
+    "visibleWhen": {},
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_Panzerfaust.png"
+}

@@ -1,3 +1,5 @@
+import {assetPath} from './asset-paths.mjs';
+import {readUnit,writeUnit} from './unit-resources.mjs';
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
 import {unitData} from 'file:///F:/ProjectWar/public/catalog.js';
 import {replacementKeys,secondaryReplacementKeys} from 'file:///F:/ProjectWar/public/weapon-loadout.js';
@@ -10,7 +12,8 @@ function asset(value,base=''){
  if(!value||value.startsWith('res://'))return value;
  const raw=value.replace(/^@\//,'');let file=[raw,base+raw,raw.replace(/^(\.\.\/)+/,'')].map(p=>path.posix.normalize(p)).find(p=>!p.startsWith('../')&&fs.existsSync(source+'/'+p));
  if(!file){missing.add(base+value);return '';}
- if(!files.has(file)){let bytes=fs.readFileSync(source+'/'+file);fs.mkdirSync(path.dirname(root+'/assets/'+file),{recursive:true});fs.writeFileSync(root+'/assets/'+file,bytes);files.set(file,{file,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}return 'res://assets/'+file;
+ const destination=assetPath(file);
+ if(!files.has(destination)){let bytes=fs.readFileSync(source+'/'+file);fs.mkdirSync(path.dirname(root+'/assets/'+destination),{recursive:true});fs.writeFileSync(root+'/assets/'+destination,bytes);files.set(destination,{file:destination,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}return 'res://assets/'+destination;
 }
 function media(value,base='',key=''){
  if(key==='attackTextures')return structuredClone(value);
@@ -20,7 +23,7 @@ function media(value,base='',key=''){
 }
 let configured=0;
 for(const entry of catalog.units){
- const file=root+'/data/units/'+entry.id+'.json',data=JSON.parse(fs.readFileSync(file)),base=unitData(original,entry.id),folder='units/'+entry.id+'/';
+ const file=root+'/data/units/'+entry.id+'.json',data=readUnit(file),base=unitData(original,entry.id),folder='units/'+entry.id+'/';
  for(const variant of data.variants){
   const model=unitData(original,{unitId:entry.id,kit:variant.id}),spec=model.equipmentSpec;if(!spec)continue;
   const library={};
@@ -39,6 +42,6 @@ for(const entry of catalog.units){
    secondary_options:spec.defaults.secondary.map((key,i)=>indices(secondaryReplacementKeys(base,key,spec.defaults.secondaryOrders?.[i]??i+1)))};
   configured++;
  }
- fs.writeFileSync(file,JSON.stringify(data));
+ writeUnit(file,data);
 }
 manifest.files=[...files.values()];fs.writeFileSync(root+'/data/import-manifest.json',JSON.stringify(manifest,null,2));fs.writeFileSync(root+'/data/loadout-missing.json',JSON.stringify([...missing],null,2));console.log(JSON.stringify({configured,assets:files.size,missing:[...missing]}));

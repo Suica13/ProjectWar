@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_RX_78_2_BR",
+    "texture": "EF_RX_78_2_BR.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 12
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_RX_78_2_BR"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_RX_78_2_BR.png"
+}

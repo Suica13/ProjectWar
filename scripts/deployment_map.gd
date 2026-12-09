@@ -4,6 +4,8 @@ extends Control
 @export var selection_only := false
 @export var radar := false
 @export var thumbnail := false
+@export var tactical_grid := false
+var interaction_overlay: Node2D
 signal base_selected(index)
 signal target_selected(point)
 signal target_cancelled
@@ -43,6 +45,8 @@ func _ready() -> void:
 		player_marker.draw.connect(func():
 			player_marker.draw_circle(Vector2.ZERO,4,Color("66e5aa"))
 			player_marker.draw_arc(Vector2.ZERO,6,0,TAU,16,Color("c3ffe7"),1))
+	interaction_overlay=Node2D.new();interaction_overlay.z_index=10;add_child(interaction_overlay)
+	interaction_overlay.draw.connect(_paint_interaction)
 	clip_contents = true
 	resized.connect(func(): queue_redraw(); previous_rect = Rect2(); if_markers_redraw())
 	queue_redraw()
@@ -63,18 +67,31 @@ func _draw() -> void:
 		pointer_position=get_local_mouse_position();pointer_visible=Rect2(Vector2.ZERO,size).has_point(pointer_position)
 	if radar: draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("71a7b7"), false, 2)
 	_update_map_layout()
+	if markers == null: _paint_markers(self)
+	if interaction_overlay!=null:interaction_overlay.queue_redraw()
+	if tactical_grid:
+		var rect:=map_rect()
+		for x in range(15):
+			var px:=rect.position.x+rect.size.x*x/14
+			draw_line(Vector2(px,rect.position.y),Vector2(px,rect.end.y),Color(0.3,0.8,0.8,0.25))
+			if x<14:draw_string(get_theme_default_font(),Vector2(px+8,rect.position.y+14),str(x+1),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("70dcdf"))
+		for y in range(10):
+			var py:=rect.position.y+rect.size.y*y/9
+			draw_line(Vector2(rect.position.x,py),Vector2(rect.end.x,py),Color(0.3,0.8,0.8,0.25))
+			if y<9:draw_string(get_theme_default_font(),Vector2(rect.position.x+3,py+28),char(65+y),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("70dcdf"))
+
+func _paint_interaction() -> void:
 	if (selection_only or briefing) and pointer_visible:
 		var tint:=Color("8fffe0")
-		draw_arc(pointer_position,10,0,TAU,32,tint,2,true)
-		for axis in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:draw_line(pointer_position+axis*5,pointer_position+axis*19,tint,2,true)
+		interaction_overlay.draw_arc(pointer_position,10,0,TAU,32,tint,2,true)
+		for axis in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:interaction_overlay.draw_line(pointer_position+axis*5,pointer_position+axis*19,tint,2,true)
 	if not artillery_spec.is_empty() and is_instance_valid(world):
 		var rect:=map_rect()
 		var factor:=rect.size/Vector2(map.width,map.height)
 		var origin: Vector2 = rect.position + world.player.position * factor
-		draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
+		interaction_overlay.draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
 		var valid: bool = world.player.position.distance_to(target_cursor) <= float(artillery_spec.range)
-		draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
-	if markers == null: _paint_markers(self)
+		interaction_overlay.draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
 
 func if_markers_redraw() -> void:
 	if markers != null: markers.queue_redraw()
@@ -109,7 +126,7 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			canvas.draw_circle(pos,12,Color("142631"))
 			canvas.draw_arc(pos,12,0,TAU,24,tint,2)
 			canvas.draw_string(get_theme_default_font(),pos+Vector2(-12,5),preload("res://scripts/maps/expedition.gd").SYMBOLS[key],HORIZONTAL_ALIGNMENT_CENTER,24,14,tint)
-	for point in [] if map.has("expedition") else map.bases + points:
+	for point in map.bases + ([] if map.has("expedition") else points):
 		var position_2d := rect.position + Vector2(point.x, point.y) * factor
 		var owner := int(point.get("owner", -1))
 		var destroyed_base: bool = not Engine.is_editor_hint() and get_node("/root/MapCache").destroyed.has("hq-" + str(point.id))
@@ -119,14 +136,33 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			var is_base: bool = point in map.bases
 			var radius := 12.0
 			if is_base:
+				if tactical_grid and not destroyed_base and not Engine.is_editor_hint():
+					var live=get_node("/root/MapCache").world
+					if is_instance_valid(live):
+						var reach:float=live.city.base_radius(point)*factor.x
+						canvas.draw_circle(position_2d,reach,Color(color,0.08))
+						canvas.draw_arc(position_2d,reach,0,TAU,64,Color(color,0.7),2,true)
 				var shape := PackedVector2Array([Vector2(-12,12),Vector2(12,12),Vector2(12,-5),Vector2(5,-5),Vector2(5,-14),Vector2(-5,-14),Vector2(-5,-5),Vector2(-12,-5)])
 				for n in range(shape.size()): shape[n] += position_2d
 				canvas.draw_colored_polygon(shape, color)
 			else: canvas.draw_circle(position_2d, radius, Color("29454f")); canvas.draw_arc(position_2d, radius, 0, TAU, 32, Color("b4c8ce"), 2)
 			var number := preload("res://scripts/core/map_rules.gd").marker_label(map, point)
 			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+			if is_base:
+				var ratio:=1.0
+				if not Engine.is_editor_hint():
+					var live=get_node("/root/MapCache").world
+					if is_instance_valid(live):
+						var hq:Dictionary=live.city.buildings.get("hq-"+str(point.id),{})
+						ratio=clampf(float(hq.get("hp",0))/maxf(1,float(hq.get("max_hp",1))),0,1)
+				var bar:=Rect2(position_2d+Vector2(-18,18),Vector2(36,5))
+				canvas.draw_rect(bar,Color("101b23"))
+				canvas.draw_rect(Rect2(bar.position,Vector2(bar.size.x*ratio,bar.size.y)),Color("54bfff") if owner==0 else Color("ff6068"))
+				canvas.draw_rect(bar,Color("77919a"),false,1)
 			if is_base and briefing and not planned_counts.is_empty():
-				canvas.draw_string(get_theme_default_font(), position_2d + Vector2(16, 5), "预定 %d" % int(planned_counts.get(str(point.id),0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, color)
+				var box:=Rect2(position_2d+Vector2(-25,-37),Vector2(50,17))
+				canvas.draw_rect(box,Color("10232d"));canvas.draw_rect(box,color,false,1)
+				canvas.draw_string(get_theme_default_font(),box.position+Vector2(3,12),"预定 %d" % int(planned_counts.get(str(point.id),0)),HORIZONTAL_ALIGNMENT_CENTER,44,10,color)
 		else:
 			canvas.draw_circle(position_2d, 7, color)
 			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), str(point.get("name", point.get("id", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
@@ -169,6 +205,7 @@ func _process(_delta):
 				target_cursor=(pos-rect.position)/rect.size*Vector2(map.width,map.height)
 			queue_redraw()
 	if radar: _update_map_layout()
+	if interaction_overlay!=null:interaction_overlay.queue_redraw()
 	if player_marker != null:
 		var live = cache.world
 		player_marker.visible=is_instance_valid(live) and live.player.hp>0 and not live.player.awaiting_deployment

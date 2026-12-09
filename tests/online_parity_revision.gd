@@ -58,7 +58,7 @@ func run():
  var base:Dictionary={}
  for b in host.city.buildings.values():
   if b.headquarters and b.owner!=host.player.team:base=b;break
- check(not base.is_empty() and is_equal_approx(base.max_hp,50000.0),"HQ durability is 50000 per largest-team seat")
+ check(not base.is_empty() and is_equal_approx(base.max_hp,50000*maxi(1,maxi(session.room_count(0),session.room_count(1)))),"HQ durability retains team-scaled physical health")
  if not base.is_empty():
   var before_hp:float=base.hp
   var hit={"type":"shell","damageComponents":{"shell":1000}}

@@ -1,0 +1,198 @@
+{
+  "id": "ZN_MS_06K_BigGun",
+  "name": "双联装大枪",
+  "slot": "primary",
+  "clip": "Common_StandShoot_A",
+  "category": "missile",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ZN_MS_06K_BigGun_R",
+        "point": {
+          "x": -1.176470588235294,
+          "y": -2.9411764705882355
+        }
+      },
+      {
+        "layer": "ZN_MS_06K_BigGun_L",
+        "point": {
+          "x": -1.1764705882352944,
+          "y": -2.9411764705882355
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "双联装大枪"
+    },
+    "en": {
+      "name": "Twin Big Guns"
+    },
+    "ja": {
+      "name": "ビッグ・ガン"
+    }
+  },
+  "requiredParts": [],
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "switchAnimation": true,
+  "displayIndex": 0,
+  "anyParts": ["leftArm", "rightArm"],
+  "template": "missile_handheld",
+  "type": "shell",
+  "damagePerShot": 1750,
+  "damageComponents": {
+    "shell": 1750
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.35,
+    "speed": 75,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "hp": 100,
+    "homingTurnRate": 2.1816615649929116,
+    "trackingSeconds": 2,
+    "interceptedBy": ["melee", "vulcan"]
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 900,
+    "DpDamage": 150,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 25,
+    "ProjectileBlastDamageModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "tuning": {
+    "magazine": 8,
+    "reload": 2.5,
+    "interval": 0.2,
+    "windup": 0,
+    "speed": 700,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 1.5
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 60,
+  "infiniteAmmo": false,
+  "fireMode": "semi",
+  "costIncrement": 50,
+  "parameters": {
+    "kind": "missile"
+  },
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1750
+      },
+      "dp": 150
+    }
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "burst": {
+    "count": 4,
+    "interval": 0.1,
+    "cooldown": 0.2
+  },
+  "explosionDamage": 900,
+  "lockSeconds": 2,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.1,
+      "barrel": 1
+    },
+    {
+      "time": 0.2,
+      "barrel": 0
+    },
+    {
+      "time": 0.30000000000000004,
+      "barrel": 1
+    }
+  ],
+  "volley": {
+    "count": 4,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 1
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.30000000000000004,
+        "barrel": 1
+      }
+    ]
+  },
+  "continuousFirePose": true,
+  "readyDisplayIndex": 0,
+  "damage": 1750,
+  "explosionRadius": 100,
+  "explosionInnerRadius": 100
+}

@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Protect_1.png",
+  "frames": 10,
+  "startFrame": 0,
+  "endFrame": 9,
+  "fps": 7.5,
+  "duration": 1.3333333333333333,
+  "scaleFrom": 1,
+  "scaleTo": 1,
+  "alpha": 0.75,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "rotation": -90,
+  "drift": 0,
+  "sounds": []
+}

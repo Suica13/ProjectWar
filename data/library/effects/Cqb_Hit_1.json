@@ -1,0 +1,31 @@
+{
+  "texture": "res://assets/effects/textures/Cqb_Hit_1.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 6,
+  "scaleFrom": 1.25,
+  "scaleTo": 1,
+  "alpha": 0.75,
+  "rotation": -180,
+  "offset": {
+    "x": -5,
+    "y": -15
+  },
+  "drift": 9,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Cqb_Hit_1.ogg",
+      "volume": 0.5
+    },
+    {
+      "file": "res://assets/sounds/Cqb_Hit_2.ogg",
+      "volume": 0.5
+    },
+    {
+      "file": "res://assets/sounds/Cqb_Hit_3.ogg",
+      "volume": 0.5
+    }
+  ],
+  "duration": 0.8333333333333334
+}

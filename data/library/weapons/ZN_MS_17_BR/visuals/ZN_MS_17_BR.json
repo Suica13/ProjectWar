@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_MS_17_BR",
+    "texture": "ZN_MS_17_BR.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 4,
+      "y": 16
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/ZN_MS_17_BR/ZN_MS_17_BR.png"
+}

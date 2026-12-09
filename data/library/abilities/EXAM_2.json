@@ -1,0 +1,108 @@
+{
+  "id": "EXAM",
+  "type": "overdrive",
+  "name": "EXAM系统",
+  "effect": "System_EXAM_1",
+  "sound": {
+    "file": "res://assets/sounds/Exam_1.ogg",
+    "volume": 0.5
+  },
+  "key": "F",
+  "minHp": 0.15,
+  "heal": 0.25,
+  "hpDrain": 0.015,
+  "stopHp": 0.1,
+  "cooldown": 50,
+  "startDuration": 1.875,
+  "speedMultiplier": 1.3333333333333333,
+  "attackBonus": {
+    "melee": 25,
+    "shooting": 25
+  },
+  "icon": "res://assets/ui/abilities/EXAM.png",
+  "duration": 60,
+  "form": {
+    "layers": [
+      {
+        "name": "LeftFoot",
+        "texture": "System_RX_79_BD_3_EXAM_Foot_1.png"
+      },
+      {
+        "name": "RightFoot",
+        "texture": "System_RX_79_BD_3_EXAM_Foot_1.png"
+      },
+      {
+        "name": "LeftLeg",
+        "texture": "System_RX_79_BD_3_EXAM_LegL_1.png"
+      },
+      {
+        "name": "RightLeg",
+        "texture": "System_RX_79_BD_3_EXAM_LegR_1.png"
+      },
+      {
+        "name": "EF_GroundTypeBeamRifle_LateType_NotUsing",
+        "texture": "System_EF_GroundTypeBeamRifle.png"
+      },
+      {
+        "name": "Crotch",
+        "texture": "System_RX_79_BD_3_EXAM_Crotch_1.png"
+      },
+      {
+        "name": "ArmL",
+        "texture": "System_RX_79_BD_3_EXAM_ArmL_1.png"
+      },
+      {
+        "name": "ArmR",
+        "texture": "System_RX_79_BD_3_EXAM_ArmR_1.png"
+      },
+      {
+        "name": "Body",
+        "texture": "System_RX_79_BD_3_EXAM_Body_1.png"
+      },
+      {
+        "name": "EF_GroundTypeBeamRifle_LateType",
+        "texture": "System_EF_GroundTypeBeamRifle.png"
+      },
+      {
+        "name": "EF_BeamSaber_BF",
+        "texture": "System_EF_BeamSaber.png"
+      },
+      {
+        "name": "ShoulderL",
+        "texture": "System_RX_79_BD_3_EXAM_ShoulderL_1.png"
+      },
+      {
+        "name": "ShoulderR",
+        "texture": "System_RX_79_BD_3_EXAM_ShoulderR_1.png"
+      },
+      {
+        "name": "Shield",
+        "texture": "System_EF_LateStandardTypeShield_BD_3.png"
+      },
+      {
+        "name": "Head",
+        "texture": "System_RX_79_BD_3_EXAM_Head_1.png"
+      },
+      {
+        "name": "Head_Close",
+        "texture": "System_RX_79_BD_3_EXAM_Head_1_Close.png"
+      }
+    ],
+    "textures": {
+      "System_RX_79_BD_3_EXAM_Foot_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Foot_1.png",
+      "System_RX_79_BD_3_EXAM_LegL_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_LegL_1.png",
+      "System_RX_79_BD_3_EXAM_LegR_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_LegR_1.png",
+      "System_EF_GroundTypeBeamRifle.png": "res://assets/shared/equipment/EF_GroundTypeBeamRifle.png",
+      "System_RX_79_BD_3_EXAM_Crotch_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Crotch_1.png",
+      "System_RX_79_BD_3_EXAM_ArmL_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ArmL_1.png",
+      "System_RX_79_BD_3_EXAM_ArmR_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ArmR_1.png",
+      "System_RX_79_BD_3_EXAM_Body_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Body_1.png",
+      "System_EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png",
+      "System_RX_79_BD_3_EXAM_ShoulderL_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ShoulderL_1.png",
+      "System_RX_79_BD_3_EXAM_ShoulderR_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ShoulderR_1.png",
+      "System_EF_LateStandardTypeShield_BD_3.png": "res://assets/shared/equipment/EF_LateStandardTypeShield_BD_3.png",
+      "System_RX_79_BD_3_EXAM_Head_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Head_1.png",
+      "System_RX_79_BD_3_EXAM_Head_1_Close.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Head_1_Close.png"
+    }
+  }
+}

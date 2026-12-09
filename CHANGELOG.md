@@ -1,3 +1,12 @@
+## 0.1.17 - 2026-12-10
+
+- Split unit runtime data into readable shared weapon, animation, audio and visual resources; align mobility authoring and remove imported metadata.
+- Revise room formations, tactical maps, deployment markers, input aiming and compact combat HUD; lock the contract mode entry.
+- Restore independent HQ durability, map combined HQ damage to half initial strength, and award cumulative damage and destruction contribution points.
+- Keep Panzerfaust loaded art until emission and its empty tube held until weapon switching; redeploy with weapon 2.
+- Reduce shadow rendering resolution and refresh rate, restore hover acceleration, attach melee effects to units, and remove artificial minimum boost-fill width.
+- Continuous boost exhaustion at roughly 25 remaining is not reproduced in current tests; this report remains open.
+
 ## 0.1.16 — 2026-12-09
 
 - 新增合作行动，房主可在简报中选择空降入口。随机战区包含四类目标、补给点、巡逻队与边缘增援。

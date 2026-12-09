@@ -1,0 +1,134 @@
+{
+  "id": "EF_RTX_440_Flamethrower",
+  "name": "喷火器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 1250,
+  "damageComponents": {
+    "shell": 1250
+  },
+  "partBreakModifier": 0.75,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_Hit_2_Yellow.png",
+    "scale": 1,
+    "speed": 45,
+    "forwardOffset": 20,
+    "rotation": 0,
+    "alpha": 1,
+    "spreadAngle": 5
+  },
+  "hitEffect": "Burned_1",
+  "sound": {
+    "file": "res://assets/sounds/Burned_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": [],
+  "nativePayload": {
+    "ShellDamage": 1250,
+    "DpDamage": 300,
+    "PartBreakModifier": 0.75,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 10,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1.5,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 45,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 4.5,
+    "ProjectileAttackTimes": 12,
+    "ProjectileAttackTimesDamageModifier": 0.5,
+    "BurnedDamage": 3
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "category": "other",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -13,
+          "y": 15
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "头部火神炮"
+    },
+    "ja": {
+      "name": "頭部バルカン"
+    },
+    "en": {
+      "name": "Head Vulcans"
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "tuning": {
+    "magazine": 5,
+    "reload": 2,
+    "interval": 9,
+    "windup": 0,
+    "speed": 1200,
+    "range": 1500,
+    "switchTime": 0.1,
+    "projectileSpeedMultiplier": 8
+  },
+  "burst": {
+    "count": 1,
+    "interval": 0.1,
+    "cooldown": 9
+  },
+  "energyMode": "magazine",
+  "pellets": 1,
+  "energyCost": 0,
+  "reloadEnergy": 30,
+  "infiniteAmmo": false,
+  "icon": "res://assets/ui/weapon-icons/FlameThrower_1.png",
+  "switchAnimation": false,
+  "burn": {
+    "durationTurns": 3,
+    "hpPercent": 5
+  },
+  "template": "flamethrower",
+  "costIncrement": 0,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "statusBurn": 3,
+  "flame": {
+    "duration": 4.5,
+    "pulses": 12,
+    "range": 300,
+    "halfAngle": 0.32,
+    "effect": "Flamethrower_Fire_1"
+  },
+  "fireMode": "semi",
+  "damage": 1250,
+  "explosionRadius": 91,
+  "explosionInnerRadius": 91
+}

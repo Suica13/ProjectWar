@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Flash_1.png",
+  "frames": 1,
+  "startFrame": 0,
+  "endFrame": 0,
+  "fps": 60,
+  "scaleFrom": 1,
+  "scaleTo": 1,
+  "alpha": 1,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [],
+  "duration": 0.016666666666666666
+}

@@ -1,0 +1,198 @@
+{
+  "name": "舰载导弹发射器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 1500,
+  "damageComponents": {
+    "shell": 1500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.35,
+    "speed": 35,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0,
+    "hp": 100,
+    "homingTurnRate": 2.8
+  },
+  "hitEffect": "Explosion_Hit_1_XS",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.2
+  },
+  "targetModifiers": {
+    "air": 0.25,
+    "water": 1.25,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["HimalayaClass_Turret_MS_M1", "HimalayaClass_Turret_MS_M2"],
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "category": "missile",
+  "nativePayload": {
+    "ShellDamage": 1500,
+    "DpDamage": 75,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 1.25,
+    "AntiAir": 0.25,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 35,
+    "ProjectileTurnspeed": 1.25,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 40
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 1500,
+    "damageComponents": {
+      "shell": 1500
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_HimalayaClass_Turret_MS_M1",
+        "offset": {
+          "x": 3,
+          "y": 0
+        },
+        "alternatingOffsetX": -6
+      },
+      {
+        "bone": "Turret_HimalayaClass_Turret_MS_M2",
+        "offset": {
+          "x": 3,
+          "y": 0
+        },
+        "alternatingOffsetX": -6
+      }
+    ]
+  },
+  "id": "HimalayaClass_Turret_MS",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0.75,
+      "barrel": 2
+    },
+    {
+      "time": 0.75,
+      "barrel": 3
+    },
+    {
+      "time": 1.5,
+      "barrel": 0
+    },
+    {
+      "time": 1.5,
+      "barrel": 1
+    },
+    {
+      "time": 2.25,
+      "barrel": 2
+    },
+    {
+      "time": 2.25,
+      "barrel": 3
+    },
+    {
+      "time": 3,
+      "barrel": 0
+    },
+    {
+      "time": 3,
+      "barrel": 1
+    },
+    {
+      "time": 3.75,
+      "barrel": 2
+    },
+    {
+      "time": 3.75,
+      "barrel": 3
+    },
+    {
+      "time": 4.5,
+      "barrel": 0
+    },
+    {
+      "time": 4.5,
+      "barrel": 1
+    },
+    {
+      "time": 5.25,
+      "barrel": 2
+    },
+    {
+      "time": 5.25,
+      "barrel": 3
+    }
+  ],
+  "volley": {
+    "count": 16,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 16,
+    "interval": 0.1,
+    "cooldown": 7
+  },
+  "energyMode": "free",
+  "energyCost": 12,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 7,
+    "speed": 700,
+    "range": 2800,
+    "lifetime": 4
+  },
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "lockSeconds": 1,
+  "readyDisplayIndex": 0,
+  "template": "missile_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 1500,
+  "explosionRadius": 91,
+  "explosionInnerRadius": 91
+}

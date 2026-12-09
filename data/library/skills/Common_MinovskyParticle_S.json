@@ -1,0 +1,28 @@
+{
+  "id": "Common_MinovskyParticle_S",
+  "type": "minovsky",
+  "name": "米诺夫斯基粒子散布[S]",
+  "radius": 7,
+  "enCost": 300,
+  "actionCost": 2,
+  "durationRounds": 4,
+  "cooldownTurns": 3,
+  "maxUses": 99,
+  "consumeAction": false,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Detect_3.ogg",
+    "volume": 0.5
+  },
+  "localization": {
+    "zh": {
+      "name": "米诺夫斯基粒子散布[S]"
+    },
+    "en": {
+      "name": "Minovsky Particle Dispersal [S]"
+    },
+    "ja": {
+      "name": "ミノフスキー粒子散布[S]"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Stun_1.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 7.5,
+  "scaleFrom": 0.85,
+  "scaleTo": 0.85,
+  "alpha": 0.85,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Stun_1.ogg",
+      "volume": 0.45
+    }
+  ],
+  "duration": 0.6666666666666666
+}

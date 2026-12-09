@@ -1,0 +1,156 @@
+{
+  "name": "反MS导弹",
+  "type": "shell",
+  "slot": "secondary",
+  "clip": null,
+  "damagePerShot": 1000,
+  "damageComponents": {
+    "shell": 1000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 20,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0,
+    "hp": 100,
+    "homingTurnRate": 2.8
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.2
+  },
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["FalmerClass_Turret_AMS_L1", "FalmerClass_Turret_AMS_R1"],
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "category": "missile",
+  "nativePayload": {
+    "ShellDamage": 1000,
+    "DpDamage": 150,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.5,
+    "AntiAqua": 1,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 20,
+    "ProjectileTurnspeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 70
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 1000,
+    "damageComponents": {
+      "shell": 1000
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "反MS导弹"
+    },
+    "en": {
+      "name": "Anti-MS Missiles"
+    },
+    "ja": {
+      "name": "対MSミサイル"
+    }
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_FalmerClass_Turret_AMS_L1",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "bone": "Turret_FalmerClass_Turret_AMS_R1",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "id": "FalmerClass_Turret_AMS",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 1,
+      "barrel": 0
+    },
+    {
+      "time": 1,
+      "barrel": 1
+    }
+  ],
+  "volley": {
+    "count": 4,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 4,
+    "interval": 0.1,
+    "cooldown": 12
+  },
+  "energyMode": "free",
+  "energyCost": 40,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 12,
+    "speed": 400,
+    "range": 2800,
+    "lifetime": 7
+  },
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "lockSeconds": 1,
+  "readyDisplayIndex": 0,
+  "template": "missile_mounted",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 1000,
+  "explosionRadius": 143,
+  "explosionInnerRadius": 143
+}

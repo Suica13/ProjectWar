@@ -1,0 +1,340 @@
+{
+  "id": "Transform",
+  "type": "transform",
+  "name": "变形",
+  "key": "T",
+  "cooldown": 0.5,
+  "deploymentMode": false,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "res://assets/sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "form": {
+    "id": "YMT_05_ModeB",
+    "skeleton": {
+      "Pelvis": {
+        "x": 0,
+        "y": 0
+      },
+      "Body": {
+        "x": 0,
+        "y": 0
+      },
+      "LeftArm": {
+        "x": -9,
+        "y": 0
+      },
+      "RightArm": {
+        "x": 9,
+        "y": 0
+      },
+      "LeftShoulder": {
+        "x": -9,
+        "y": 0
+      },
+      "RightShoulder": {
+        "x": 9,
+        "y": 0
+      },
+      "LeftWeapon": {
+        "x": 0,
+        "y": 0
+      },
+      "RightWeapon": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment12": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment13": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment15": {
+        "x": 0,
+        "y": 0
+      },
+      "Head": {
+        "x": 0,
+        "y": 0
+      },
+      "Eye": {
+        "x": 0,
+        "y": 0
+      },
+      "LeftFoot": {
+        "x": -6,
+        "y": 0,
+        "endDirOffset": -8
+      },
+      "LeftLeg": {
+        "x": -6,
+        "y": 0,
+        "endDirOffset": -8
+      },
+      "RightFoot": {
+        "x": 6,
+        "y": 0,
+        "endDirOffset": 8
+      },
+      "RightLeg": {
+        "x": 6,
+        "y": 0,
+        "endDirOffset": 8
+      }
+    },
+    "layers": [
+      {
+        "name": "Hover",
+        "texture": "Transform_HoverMove_1.png",
+        "bone": "Pelvis",
+        "order": 0,
+        "scale": 0.35,
+        "offset": {
+          "x": 0,
+          "y": 20
+        },
+        "scaleX": 0.85,
+        "alpha": 0.5,
+        "frames": 6,
+        "frameFps": 10,
+        "frame": 0,
+        "visibleWhen": {
+          "moving": true,
+          "onLand": true
+        }
+      },
+      {
+        "name": "Crotch",
+        "texture": "Transform_YMT_05_Crotch_1.png",
+        "bone": "Body",
+        "order": 4,
+        "scale": 0.75,
+        "frames": 2,
+        "frame": 0,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "frameFps": 12,
+        "onlyAnimateWhenMoving": true,
+        "visibleWhen": {}
+      },
+      {
+        "name": "Body",
+        "texture": "Transform_YMT_05_Body_1.png",
+        "bone": "Body",
+        "order": 4,
+        "scale": 0.75,
+        "offset": {
+          "x": 0,
+          "y": -13
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "YMT_05_Cannon",
+        "texture": "Transform_YMT_05_Cannon_1.png",
+        "bone": "Body",
+        "order": 4,
+        "scale": 0.75,
+        "offset": {
+          "x": 0,
+          "y": -30
+        }
+      },
+      {
+        "name": "Chassis",
+        "texture": "Transform_YMT_05_Chassis_1.png",
+        "bone": "Body",
+        "order": 5,
+        "scale": 0.75,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "ShoulderL",
+        "texture": "Transform_YMT_05_ShoulderL_1.png",
+        "bone": "Pelvis",
+        "order": 6,
+        "scale": 0.75,
+        "offset": {
+          "x": -5,
+          "y": -13
+        },
+        "requiredParts": [
+          "leftArm"
+        ],
+        "visibleWhen": {}
+      },
+      {
+        "name": "ShoulderR",
+        "texture": "Transform_YMT_05_ShoulderR_1.png",
+        "bone": "Pelvis",
+        "order": 6,
+        "scale": 0.75,
+        "offset": {
+          "x": 5,
+          "y": -13
+        },
+        "requiredParts": [
+          "rightArm"
+        ],
+        "visibleWhen": {}
+      },
+      {
+        "name": "Eye",
+        "texture": "Transform_YMT_05_Eye_1.png",
+        "bone": "Body",
+        "order": 7.5,
+        "scale": 1.5,
+        "offset": {
+          "x": 1,
+          "y": 14.5
+        },
+        "visibleWhen": {
+          "visorClosed": false
+        },
+        "requiredParts": [
+          "head"
+        ]
+      }
+    ],
+    "textures": {
+      "Transform_YMT_05_Crotch_1.png": "res://assets/units/YMT_05/transform/YMT_05_Crotch_1.png",
+      "Transform_YMT_05_Body_1.png": "res://assets/units/YMT_05/transform/YMT_05_Body_1.png",
+      "Transform_YMT_05_Shovel_ArmL_1.png": "res://assets/units/YMT_05/transform/YMT_05_Shovel_ArmL_1.png",
+      "Transform_YMT_05_Shovel_ArmR_1.png": "res://assets/units/YMT_05/transform/YMT_05_Shovel_ArmR_1.png",
+      "Transform_YMT_05_ShoulderL_1.png": "res://assets/units/YMT_05/transform/YMT_05_ShoulderL_1.png",
+      "Transform_YMT_05_ShoulderR_1.png": "res://assets/units/YMT_05/transform/YMT_05_ShoulderR_1.png",
+      "Transform_YMT_05_Eye_1.png": "res://assets/units/YMT_05/transform/YMT_05_Eye_1.png",
+      "Transform_YMT_05_Chassis_1.png": "res://assets/units/YMT_05/transform/YMT_05_Chassis_1.png",
+      "Transform_YMT_05_Cannon_1.png": "res://assets/shared/equipment/YMT_05_Cannon_1.png",
+      "Transform_YMT_05.png": "res://assets/units/YMT_05/transform/YMT_05.png",
+      "Transform_Boost_1.png": "res://assets/shared/equipment/Boost_1.png",
+      "Transform_HoverMove_1.png": "res://assets/units/YMT_05/transform/HoverMove_1.png"
+    },
+    "animations": {
+      "EnterPilot": {
+        "$resource": "res://data/library/animations/EnterPilot_3.json"
+      },
+      "QuitPilot": {
+        "$resource": "res://data/library/animations/QuitPilot.json"
+      },
+      "NoPilotIdle": {
+        "$resource": "res://data/library/animations/NoPilotIdle.json"
+      },
+      "Common_Idle": {
+        "$resource": "res://data/library/animations/Common_Idle_2.json"
+      },
+      "Common_Dodge_L": {
+        "$resource": "res://data/library/animations/Common_Dodge_L.json"
+      },
+      "Common_Dodge_R": {
+        "$resource": "res://data/library/animations/Common_Dodge_R.json"
+      },
+      "OnMoving": {
+        "$resource": "res://data/library/animations/OnMoving_3.json"
+      },
+      "OnMovingReversing": {
+        "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+      },
+      "OnMovingWalk": {
+        "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+      },
+      "Guard": {
+        "$resource": "res://data/library/animations/Guard_3.json"
+      },
+      "Common_Dead": {
+        "$resource": "res://data/library/animations/Common_Dead.json"
+      },
+      "Common_Stun": {
+        "$resource": "res://data/library/animations/Common_Stun.json"
+      },
+      "Common_Daze": {
+        "$resource": "res://data/library/animations/Common_Daze.json"
+      },
+      "Common_Stagger": {
+        "$resource": "res://data/library/animations/Common_Stagger_3.json"
+      },
+      "Common_Push_A": {
+        "$resource": "res://data/library/animations/Common_Push_A.json"
+      },
+      "Common_Cannon_Shoot_A": {
+        "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+      },
+      "ImportedIdle": {
+        "$resource": "res://data/library/animations/ImportedIdle.json"
+      }
+    },
+    "weaponIds": [
+      "Common_Push_A",
+      "ZN_YMT_05_MainCannon_AP",
+      "ZN_YMT_05_MainCannon_HE"
+    ],
+    "speedMultiplier": 1.8,
+    "boostMultiplier": 1.48,
+    "turnMultiplier": 0.5,
+    "weaponOverrides": {
+      "Common_Push_A": {
+        "muzzle": {
+          "bone": "Body",
+          "offset": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "clip": "Common_Push_A",
+        "disabled": false
+      },
+      "ZN_YMT_05_MainCannon_AP": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 0,
+                "y": 40
+              }
+            }
+          ]
+        },
+        "clip": "Common_Cannon_Shoot_A",
+        "disabled": false
+      },
+      "ZN_YMT_05_MainCannon_HE": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 0,
+                "y": 40
+              }
+            }
+          ]
+        },
+        "clip": "Common_Cannon_Shoot_A",
+        "disabled": false
+      }
+    },
+    "kitMap": {
+      "kit_3": "kit_0"
+    },
+    "defaultKit": "kit_0",
+    "kitWeapons": {
+      "kit_0": [
+        "ZN_YMT_05_MainCannon_AP",
+        "ZN_YMT_05_MainCannon_HE",
+        "Common_Push_A"
+      ]
+    }
+  },
+  "icon": "res://assets/ui/abilities/Transform.svg"
+}

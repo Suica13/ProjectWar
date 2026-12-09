@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir",
+    "texture": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_120mmMG_AntiAir_Burst3"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG_AntiAir.png"
+}

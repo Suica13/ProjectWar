@@ -1,0 +1,157 @@
+{
+  "name": "航空炸弹",
+  "type": "shell",
+  "slot": "secondary",
+  "clip": null,
+  "damagePerShot": 1500,
+  "damageComponents": {
+    "shell": 1500
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Grenade_2.png",
+    "scale": 1,
+    "speed": 1,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "motion": "bomb",
+    "spreadDegrees": 5,
+    "spreadAngle": 5
+  },
+  "hitEffect": "Explosion_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Bomb_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 0,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "mergedPositions": ["Common_Bomb_DEPP_ROG", "Common_Bomb_DEPP_ROG_L"],
+  "category": "bomb",
+  "special": {
+    "type": "bomb"
+  },
+  "nativePayload": {
+    "ShellDamage": 1500,
+    "DpDamage": 100,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.75,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.25,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 1,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 8
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "displayIndex": 0,
+  "v17BombMultiplier": 1.5,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 1,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -1,
+          "y": 6
+        }
+      }
+    ]
+  },
+  "id": "Common_Bomb_DEPP_ROG",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.2,
+      "barrel": 0
+    },
+    {
+      "time": 0.4,
+      "barrel": 0
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 0.8,
+      "barrel": 0
+    },
+    {
+      "time": 1,
+      "barrel": 0
+    },
+    {
+      "time": 1.2,
+      "barrel": 0
+    },
+    {
+      "time": 1.4,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 8,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 8,
+    "interval": 0.1,
+    "cooldown": 6
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 6,
+    "speed": 20,
+    "range": 16,
+    "lifetime": 0.8
+  },
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "airBomb": {
+    "gravity": 50
+  },
+  "readyDisplayIndex": 0,
+  "template": "projectile_generic",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 1500,
+  "explosionRadius": 208,
+  "explosionInnerRadius": 208
+}

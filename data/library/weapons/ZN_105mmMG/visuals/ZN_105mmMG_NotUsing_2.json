@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_105mmMG_NotUsing",
+    "texture": "ZN_105mmMG.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/ZN_105mmMG@MS_05S/ZN_105mmMG.png"
+}

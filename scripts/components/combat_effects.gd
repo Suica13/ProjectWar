@@ -37,6 +37,14 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 		draw_texture_rect_region(tex, Rect2(-dimensions / 2, dimensions), Rect2(Vector2(next * cell.x, 0), cell), Color(color, color.a * blend))
 		color.a *= 1 - blend
 	draw_texture_rect_region(tex, Rect2(-dimensions / 2, dimensions), Rect2(Vector2(frame * cell.x, 0), cell), color)
+func effect_pose(effect: Dictionary) -> Transform2D:
+	var attached:Dictionary=effect.get("attachment",{})
+	if not attached.is_empty():
+		for actor in world.actors:
+			if actor.actor_id==int(attached.actor):
+				return Transform2D(actor.facing,actor.position+actor.visual.position+Vector2(attached.get("offset",Vector2.ZERO)).rotated(actor.facing))
+	return Transform2D(float(effect.angle),effect.position)
+
 func _draw() -> void:
 	for actor in world.actors:
 		if not actor.presentation_active or actor.hp <= 0 or actor.silhouette or actor.abilities.active.get("type", "") != "overdrive": continue
@@ -49,7 +57,9 @@ func _draw() -> void:
 		if is_instance_valid(actor) and actor.hp > 0 and actor.presentation_active and not actor.silhouette:
 			render("Boost_Start", actor.position + actor.visual.position, actor.facing, world.elapsed - ignition.birth, 0.64 if actor.submerged else 1.0)
 	for effect in world.effects:
-		if effect.has("asset"): render(effect.asset, effect.position, effect.angle, effect.duration - effect.life)
+		if effect.has("asset"):
+			var pose:=effect_pose(effect)
+			render(effect.asset, pose.origin, pose.get_rotation(), effect.duration - effect.life)
 	for actor in world.actors:
 		if not actor.presentation_active: continue
 		var point: Vector2 = actor.position + actor.visual.position

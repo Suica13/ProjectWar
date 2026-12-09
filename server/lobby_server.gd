@@ -211,8 +211,11 @@ func handle(id:int,p:Dictionary) -> void:
    allowed.map=map_ids
    for key in p.settings:
     if not allowed.has(key) or not allowed[key].any(func(value):return value==p.settings[key] and (typeof(value)==typeof(p.settings[key]) or (value is int and p.settings[key] is float))):fail(id,"无效房间设置");return
+   var next_coop:bool=p.settings.get("submode",r.settings.get("submode"))=="expedition"
+   if next_coop and r.members.filter(func(m):return not m.get("bot",false)).size()>5:
+    fail(id,"合约模式最多支持 5 名玩家");return
    var changed:=false
-   if p.settings.has("map"):
+   if p.settings.has("map") and not next_coop:
     var capacity=preload("res://scripts/core/map_rules.gd").team_capacity(p.settings.map)*2
     var humans=r.members.filter(func(m):return not m.get("bot",false))
     if humans.size()>capacity:fail(id,"目标地图只支持%d人" % capacity);return
@@ -231,10 +234,12 @@ func handle(id:int,p:Dictionary) -> void:
     if r.settings.get(key)!=p.settings[key]:changed=true
     r.settings[key]=p.settings[key]
    if r.settings.submode=="expedition":
+    r.capacity=5
     r.members=r.members.filter(func(m):return not m.get("bot",false))
     for m in r.members:m.team=0
     r.settings.faction=false
    elif was_coop:
+    r.capacity=preload("res://scripts/core/map_rules.gd").team_capacity(r.settings.map)*2
     for i in range(r.members.size()):r.members[i].team=i%2
    if changed:
     for member in r.members:member.ready=member.get("bot",false)

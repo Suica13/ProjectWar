@@ -338,11 +338,19 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 	if actor != null:
 		for part in layer.get("requiredParts", []):
 			if actor.broken_parts.has(part): return false
+	if layer.has("ammoWeapon"):
+		var loaded := ammo_loaded(str(layer.ammoWeapon))
+		if loaded != (str(layer.get("ammoState","loaded")) == "loaded"):return false
 	if vars.is_empty(): vars = visibility_state()
+	var ammo_mount: bool = layer.has("ammoWeapon") and layer.get("visibleWhen", {}).has("weaponDisplayIndex")
+	if ammo_mount:
+		var holstered := layer.visibleWhen.weaponDisplayIndex is Dictionary
+		if (str(vars.get("heldWeapon", "")) == str(layer.ammoWeapon)) == holstered:return false
 	var visual_mode := VisualRules.mode(layer)
 	if visual_mode != "inherit" and not VisualRules.visible(layer, str(vars.get("heldWeapon",""))): return false
 	if str(layer.name).contains("Boost") and not boosting: return false
 	for key in layer.get("visibleWhen", {}):
+		if ammo_mount and key == "weaponDisplayIndex":continue
 		if visual_mode != "inherit" and key in ["heldWeapon","weaponDisplayIndex","heldAttacking"]: continue
 		var expected = layer.visibleWhen[key]
 		var actual = vars.get(key)
@@ -356,6 +364,13 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 		elif actual != expected: return false
 	return true
 
+func ammo_loaded(weapon_id: String) -> bool:
+	if actor == null or actor.arsenal == null:return true
+	for index in range(model.weapons.size()):
+		if str(model.weapons[index].id)==weapon_id:
+			return index < actor.ammo.size() and actor.ammo[index] > 0
+	return false
+
 func visibility_state() -> Dictionary:
 	var weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
 	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()),
@@ -365,6 +380,9 @@ func visibility_state() -> Dictionary:
 		"onLand": actor == null or (actor.elevation <= (8.0 if actor.motor.hover else 1.1) and not actor.submerged and not actor.in_space), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0}
 	if not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()): vars.weaponDisplayIndex = int(weapon.get("displayIndex", vars.weaponDisplayIndex))
 	if actor != null and actor.arsenal != null and actor.arsenal.melee_active(): vars.weaponDisplayIndex = int(actor.arsenal.current_stage().get("displayIndex", vars.weaponDisplayIndex))
+	vars.ammo_ready = []
+	if actor != null and actor.arsenal != null:
+		for index in range(actor.ammo.size()):vars.ammo_ready.append(actor.ammo[index]>0)
 	return vars
 
 func blend_native(base: Dictionary, action: Dictionary, weight: float, lower_only: bool = false, upper_only: bool = false) -> Dictionary:

@@ -1,3 +1,4 @@
+import {readUnit,writeUnit} from './unit-resources.mjs';
 import fs from 'node:fs';import path from 'node:path';
 import {actorLocalPose} from 'file:///F:/ProjectWar/public/skeleton.js';
 import {unitData} from 'file:///F:/ProjectWar/public/catalog.js';
@@ -5,7 +6,7 @@ const root=path.resolve(import.meta.dirname,'..'),original=JSON.parse(fs.readFil
 let count=0;
 for(const file of fs.readdirSync(root+'/data/units')){
  if(!file.endsWith('.json'))continue;
- const dest=root+'/data/units/'+file,data=JSON.parse(fs.readFileSync(dest));
+ const dest=root+'/data/units/'+file,data=readUnit(dest);
  for(const variant of data.variants){
   for(const transformed of [false,true]){
    const unit=transformed?variant.transformed?.unit:variant.unit;if(!unit||unit.vehicleController)continue;
@@ -16,6 +17,6 @@ for(const file of fs.readdirSync(root+'/data/units')){
    unit.godotMotion=motion;count++;
   }
  }
- fs.writeFileSync(dest,JSON.stringify(data));
+ writeUnit(dest,data);
 }
 console.log(JSON.stringify({bakedMotionModels:count,source:'ProjectWar_Old actorLocalPose',samplesPerAction:31}));

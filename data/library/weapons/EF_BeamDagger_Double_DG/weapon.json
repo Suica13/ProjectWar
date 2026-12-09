@@ -1,0 +1,151 @@
+{
+  "id": "EF_BeamDagger_Double_DG",
+  "name": "光束匕首 · 双持 · DG",
+  "type": "melee",
+  "slot": "primary",
+  "clip": "Common_Melee_Double_G__Armory_EF_BeamDagger_Double_DG",
+  "damagePerShot": 1750,
+  "damageComponents": {
+    "melee": 875,
+    "meleeBeam": 875
+  },
+  "partBreakModifier": 1.25,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/BeamSaber_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "category": "melee",
+  "nativePayload": {
+    "DpDamage": 275
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "displayIndex": 1,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束匕首_双持_DG"
+    }
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "bone": "Body",
+    "offset": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.35
+  },
+  "energyMode": "none",
+  "energyCost": 0,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "anyParts": ["leftArm", "rightArm"],
+  "template": "melee_gbo2_double_DG",
+  "meleeEffects": [
+    ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
+  ],
+  "costIncrement": 0,
+  "boostLungeSpeedPercent": 50,
+  "boostLungeHeat": 10,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_Double_G__Armory_EF_BeamDagger_Double_DG",
+      "sourceWindup": 0.25,
+      "hitStart": 0.25,
+      "hitEnd": 0.61,
+      "playbackRate": 1,
+      "animationDuration": 2,
+      "strikes": 8,
+      "spinDegrees": -360,
+      "spinStart": 0.25,
+      "spinDuration": 0.36,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 875,
+      "dpDamage": 275,
+      "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
+      "displayIndex": 1
+    }
+  ],
+  "swingAnchor": "weapon",
+  "clashFinish": {
+    "playOnFullBodyLayer": 0,
+    "attackSoundVolume": 0.15,
+    "effectStart": 0,
+    "effectPlaybackSpeed": 1,
+    "effectSkipSound": 0,
+    "hitEffectSkipSound": 0,
+    "hitFeedbackStrength": 1,
+    "hitboxStartFrame": 7,
+    "hitboxEndFrame": 23,
+    "comboAcceptStart": 0.5,
+    "comboHoldTime": 0.5,
+    "partBreakMultiplierPercent": 100,
+    "maxTargets": 2,
+    "damageFalloffRate": 1,
+    "additionalMovementStart": 0,
+    "additionalMovementEnd": 0.25,
+    "additionalMovementDirection": 0,
+    "additionalMovementBaseDistance": 2,
+    "additionalMovementMaxDistance": 4,
+    "additionalMovementSpeedFactor": 0.15,
+    "playBoostStartEffect": 0,
+    "clip": "Common_Melee_F__Armory_EF_BeamDagger_Double_DG",
+    "sourceWindup": 0.3,
+    "hitStart": 0.18,
+    "hitEnd": 0.38,
+    "playbackRate": 1.25,
+    "animationDuration": 1.6,
+    "strikes": 1,
+    "displayIndex": 1,
+    "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
+  },
+  "damage": 1750
+}

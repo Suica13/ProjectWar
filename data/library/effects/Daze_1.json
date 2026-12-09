@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Daze_1.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 12,
+  "duration": 0.4166666666666667,
+  "scaleFrom": 0.75,
+  "scaleTo": 0.75,
+  "alpha": 0.5,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Daze_1.ogg",
+      "volume": 0.5
+    }
+  ]
+}

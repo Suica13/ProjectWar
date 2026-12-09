@@ -1,0 +1,19 @@
+{
+  "texture": "res://assets/effects/textures/MG_Fire_1.png",
+  "frames": 2,
+  "startFrame": 0,
+  "endFrame": 1,
+  "fps": 18,
+  "scaleFrom": 0.75,
+  "scaleTo": 0.75,
+  "alpha": 1,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": 20
+  },
+  "drift": 0,
+  "attached": true,
+  "sounds": [],
+  "duration": 0.1111111111111111
+}

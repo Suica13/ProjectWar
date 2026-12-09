@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "EF_180mmCannon",
+    "texture": "EF_180mmCannon.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 25
+    },
+    "visibleWhen": {
+      "kit": [
+        "cannon"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_180mmCannon"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_180mmCannon.png"
+}

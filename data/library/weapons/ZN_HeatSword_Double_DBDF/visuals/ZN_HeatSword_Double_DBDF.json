@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_HeatSword_Double_DBDF",
+    "texture": "ZN_HeatSword_MS_08TX_Kai.png",
+    "bone": "RightArm",
+    "order": 5.4,
+    "scale": 1,
+    "rotation": -15,
+    "offset": {
+      "x": 3,
+      "y": 26
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "ZN_HeatSword_Double_DBDF"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai.png"
+}

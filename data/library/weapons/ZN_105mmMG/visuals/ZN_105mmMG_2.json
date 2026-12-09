@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_105mmMG",
+    "texture": "ZN_105mmMG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/ZN_105mmMG@MS_05S/ZN_105mmMG.png"
+}

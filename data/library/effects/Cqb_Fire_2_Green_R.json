@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Cqb_Fire_2_Green.png",
+  "frames": 6,
+  "startFrame": 0,
+  "endFrame": 5,
+  "fps": 15,
+  "scaleFrom": 0.45,
+  "scaleTo": 0.25,
+  "alpha": 0.85,
+  "rotation": 90,
+  "offset": {
+    "x": 13.5,
+    "y": 8
+  },
+  "drift": 21,
+  "sounds": [],
+  "duration": 0.4
+}

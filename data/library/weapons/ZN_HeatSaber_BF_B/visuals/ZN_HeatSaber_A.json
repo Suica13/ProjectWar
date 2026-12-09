@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_HeatSaber_A",
+    "texture": "ZN_HeatSaber.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": -15,
+    "frames": 2,
+    "frame": 1,
+    "offset": {
+      "x": 3,
+      "y": 30
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "ZN_HeatSaber_BF_B"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSaber.png"
+}

@@ -1,0 +1,149 @@
+{
+  "name": "火神炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 100,
+  "damageComponents": {
+    "shell": 100
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.25,
+    "speed": 100,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "spreadDegrees": 6,
+    "spreadAngle": 6
+  },
+  "hitEffect": "MG_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Vulcan_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 2,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1.5
+  },
+  "muzzleEffects": ["MG_Fire_1_S"],
+  "mergedPositions": ["Common_DoubleVulcan_FF_4", "Common_DoubleVulcan_FF_4_L"],
+  "category": "machine_gun",
+  "nativePayload": {
+    "ShellDamage": 100,
+    "DpDamage": 10,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 2,
+    "AntiLand": 1,
+    "AntiSpace": 1.5,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 100,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 8
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "displayIndex": 0,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 1,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -1,
+          "y": 6
+        }
+      }
+    ]
+  },
+  "id": "Common_DoubleVulcan_FF_4",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.075,
+      "barrel": 0
+    },
+    {
+      "time": 0.15,
+      "barrel": 1
+    },
+    {
+      "time": 0.22499999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 0.3,
+      "barrel": 1
+    },
+    {
+      "time": 0.375,
+      "barrel": 0
+    },
+    {
+      "time": 0.45,
+      "barrel": 1
+    },
+    {
+      "time": 0.525,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 8,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 8,
+    "interval": 0.1,
+    "cooldown": 1.5
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 1.5,
+    "speed": 2000,
+    "range": 1600,
+    "lifetime": 0.8
+  },
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "readyDisplayIndex": 0,
+  "template": "machine_gun_auto",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 100
+}

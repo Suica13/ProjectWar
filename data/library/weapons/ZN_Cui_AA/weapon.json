@@ -1,0 +1,188 @@
+{
+  "name": "奎伊对空炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 30,
+  "damageComponents": {
+    "shell": 30
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.25,
+    "speed": 100,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "spreadDegrees": 6,
+    "spreadAngle": 6
+  },
+  "hitEffect": "MG_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "targetModifiers": {
+    "air": 2,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["MG_Fire_1"],
+  "category": "machine_gun",
+  "nativePayload": {
+    "ShellDamage": 30,
+    "DpDamage": 1.5,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 1,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 2,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 100,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 8
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_ZN_Cui_AA",
+        "offset": {
+          "x": 0,
+          "y": 3
+        }
+      }
+    ]
+  },
+  "id": "ZN_Cui_AA",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.1,
+      "barrel": 0
+    },
+    {
+      "time": 0.2,
+      "barrel": 0
+    },
+    {
+      "time": 0.30000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 0.4,
+      "barrel": 0
+    },
+    {
+      "time": 0.5,
+      "barrel": 0
+    },
+    {
+      "time": 0.6,
+      "barrel": 0
+    },
+    {
+      "time": 0.7,
+      "barrel": 0
+    },
+    {
+      "time": 0.7999999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 0.8999999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 0.9999999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 1.0999999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 1.2,
+      "barrel": 0
+    },
+    {
+      "time": 1.3,
+      "barrel": 0
+    },
+    {
+      "time": 1.4000000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 1.5000000000000002,
+      "barrel": 0
+    },
+    {
+      "time": 1.6000000000000003,
+      "barrel": 0
+    },
+    {
+      "time": 1.7000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 1.8000000000000005,
+      "barrel": 0
+    },
+    {
+      "time": 1.9000000000000006,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 20,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 20,
+    "interval": 0.1,
+    "cooldown": 3
+  },
+  "energyMode": "free",
+  "energyCost": 0.5,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 3,
+    "speed": 2000,
+    "range": 1600,
+    "lifetime": 0.8
+  },
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "readyDisplayIndex": 0,
+  "template": "machine_gun_auto",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 30
+}

@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_MS_06M_MSL_NotUsing",
+    "texture": "ZN_MS_06M_MSL.png",
+    "bone": "Pelvis",
+    "order": 0,
+    "scale": 0.9,
+    "scaleY": -1,
+    "rotation": 90,
+    "offset": {
+      "x": 2,
+      "y": -11.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/ZN_MS_06M_MSL/ZN_MS_06M_MSL.png"
+}

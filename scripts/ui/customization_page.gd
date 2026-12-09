@@ -121,7 +121,7 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
   if damage.has("dp"): W.stat(grid, prefix + " DP", damage.dp)
   for key in damage.get("components", {}): W.stat(grid, prefix + " · " + str(types.get(key, key)), damage.components[key])
  var payload: Dictionary = w.get("nativePayload", {})
- if payload.get("ProjectileExplosionRange", 0) > 0: W.stat(grid, "爆炸范围", maxf(float(payload.get("ProjectileExplosionRange", 0)), float(payload.get("ProjectileBlastRange", 0))) * 2.6)
+ if preload("res://scripts/core/weapon_distances.gd").outer(w) > 0: W.stat(grid, "爆炸范围", preload("res://scripts/core/weapon_distances.gd").outer(w))
  for pair in [["chargeSeconds", "蓄力时间"], ["lockSeconds", "锁定时间"], ["partBreakModifier", "部位破坏倍率"]]:
   if w.has(pair[0]): W.stat(grid, pair[1], w[pair[0]])
  if w.get("category", "") == "missile": W.stat(grid, "导弹耐久", w.get("projectile", {}).get("hp", 100))

@@ -1,0 +1,186 @@
+{
+  "id": "ZN_MS_07B_HandMG",
+  "name": "指炮（五点式）",
+  "slot": "primary",
+  "clip": "Common_Shoot_A_L",
+  "category": "machine_gun",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "bone": "LeftArm",
+    "offset": {
+      "x": -4,
+      "y": 18
+    }
+  },
+  "localization": {
+    "zh": {
+      "name": "指炮（五点式）"
+    },
+    "en": {
+      "name": "Finger MG [5-Burst]"
+    },
+    "ja": {
+      "name": "フィンガー・バルカン[5点バースト]"
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "icon": "res://assets/ui/weapon-icons/ArmGun_1.png",
+  "switchAnimation": false,
+  "displayIndex": 0,
+  "template": "machine_gun_auto",
+  "type": "shell",
+  "damagePerShot": 800,
+  "damageComponents": {
+    "shell": 800
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 75,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 5,
+    "groundTarget": false
+  },
+  "hitEffect": "MG_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Vulcan_1.ogg",
+    "volume": 0.2
+  },
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["MG_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 900,
+    "DpDamage": 80,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 25
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "tuning": {
+    "magazine": 25,
+    "reload": 2.5,
+    "interval": 0.1,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1500,
+    "switchTime": 0.1,
+    "lifetime": 0.75
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 60,
+  "infiniteAmmo": false,
+  "fireMode": "burst",
+  "costIncrement": 25,
+  "parameters": {
+    "kind": "mg_burst"
+  },
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "burst": {
+    "count": 5,
+    "interval": 0.1,
+    "cooldown": 0.1
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 800
+      },
+      "dp": 80
+    }
+  },
+  "continuousFirePose": true,
+  "readyDisplayIndex": 0,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.1,
+      "barrel": 0
+    },
+    {
+      "time": 0.2,
+      "barrel": 0
+    },
+    {
+      "time": 0.30000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 0.4,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 5,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 0
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.30000000000000004,
+        "barrel": 0
+      },
+      {
+        "time": 0.4,
+        "barrel": 0
+      }
+    ]
+  },
+  "damage": 800
+}

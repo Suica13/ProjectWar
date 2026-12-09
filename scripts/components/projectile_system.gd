@@ -240,8 +240,8 @@ func impact(p: Dictionary, victim, source: Vector2) -> void:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.get("shield_hit", false))
 		world.combat_event.emit(p.owner, "hitConfirm", {"victim": victim.actor_id})
 	var native: Dictionary = weapon.get("nativePayload", {})
-	var inner := float(native.get("ProjectileExplosionRange", 0)) * 2.6
-	var outer := maxf(0,float(weapon.explosionRadius)) if weapon.has("explosionRadius") else maxf(inner,float(native.get("ProjectileBlastRange",0))*2.6)
+	var inner := preload("res://scripts/core/weapon_distances.gd").inner(weapon)
+	var outer := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 	inner=minf(float(weapon.get("explosionInnerRadius",0)) if weapon.has("explosionEdgeMultiplier") else inner,outer)
 	if outer > 0:
 		var splash := weapon.duplicate()

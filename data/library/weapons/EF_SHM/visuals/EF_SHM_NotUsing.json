@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "EF_SHM_NotUsing",
+    "texture": "EF_SHM.png",
+    "bone": "Body",
+    "order": 5,
+    "scale": 0.55,
+    "rotation": 180,
+    "offset": {
+      "x": -10,
+      "y": -10.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      },
+      "kit": [
+        "main_2"
+      ]
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_SHM.png"
+}

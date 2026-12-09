@@ -1,0 +1,19 @@
+{
+  "texture": "res://assets/effects/textures/System_Red_Bot_1.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 15,
+  "scaleFrom": 1.25,
+  "scaleTo": 1.25,
+  "alpha": 0.7,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 15
+  },
+  "sounds": [],
+  "duration": 0.3333333333333333,
+  "drift": 0,
+  "crossFade": true
+}

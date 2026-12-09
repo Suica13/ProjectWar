@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_ZN_120mmMG_ZN_120mmMG",
+    "texture": "Armory_ZN_120mmMG_ZN_120mmMG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_120mmMG"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

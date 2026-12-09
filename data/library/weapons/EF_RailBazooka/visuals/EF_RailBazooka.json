@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_RailBazooka",
+    "texture": "EF_RailBazooka.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 4
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_RailBazooka.png"
+}

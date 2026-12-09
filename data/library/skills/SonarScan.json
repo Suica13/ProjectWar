@@ -1,0 +1,15 @@
+{
+  "id": "SonarScan",
+  "type": "recon",
+  "name": "声呐搜索",
+  "range": 6,
+  "maxUses": 99,
+  "consumeAction": true,
+  "enCost": 15,
+  "waterOnly": true,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Transform_4.ogg",
+    "volume": 0.3
+  }
+}

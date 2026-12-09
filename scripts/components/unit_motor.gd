@@ -1,4 +1,5 @@
 extends Node
+const MobilityUnits = preload("res://scripts/core/mobility_units.gd")
 var actor: WarCombatActor
 static var attempted_native_load := false
 var native_kernel: RefCounted
@@ -50,13 +51,13 @@ func configure(model: Dictionary) -> void:
 	foot_contacts = [0.0] if tank else model.audio.get("footstep", {}).get("contacts", [0.25, 0.75])
 	speeds.clear(); turns.clear(); bounds = Vector2(Session.city.width - 32, Session.city.height - 32)
 	for prefix in ["move", "boost"]:
-		turns.append(deg_to_rad(float(mobility.get(prefix + "RotateSpeed", 110)) + float(unit.get("equipmentTurnSpeedPenalty", 0))))
+		turns.append(deg_to_rad(MobilityUnits.turn_degrees(unit, prefix) + float(unit.get("equipmentTurnSpeedPenalty", 0))))
 		for shielded in [false, true]:
 			var base := float(mobility.get(prefix + "Speed", 1.0))
 			var shield: Dictionary = mobility.get("shield", {})
 			if shielded: base = base * float(shield.get("shield" + prefix.capitalize() + "SpeedPerBuff", 1)) + float(shield.get("shield" + prefix.capitalize() + "SpeedFixedBuff", 0))
 			for bearing in ["Front", "Side", "Back"]:
-				var speed := base * float(mobility.get("worldScale", 240)) * float(mobility.get(prefix + bearing + "SpeedModifier", 1))
+				var speed := base * MobilityUnits.speed_scale(unit) * float(mobility.get(prefix + bearing + "SpeedModifier", 1))
 				if prefix == "boost": speed = maxf(0, speed + float(unit.get("equipmentBoostSpeedPenalty", 0)))
 				speeds.append(speed)
 	startup_accel = maxf(0, float(mobility.get("boostStartForceAccelerationTime", 0)))
@@ -200,6 +201,8 @@ func startup_speed(cruise: float, age: float) -> float:
 func apply_start_impulse(direction: Vector2, cruise: float) -> void:
 	if not boost_impulse_pending:return
 	boost_impulse_pending=false
-	if actor.stun_remaining>0 or not actor.boosting:return
+	# Ground hover propulsion must accelerate through its inertia. An instantaneous
+	# launch impulse bypasses that inertia and makes heavy hover units jump to peak.
+	if actor.stun_remaining>0 or not actor.boosting or (hover and not actor.in_space):return
 	var heading:=direction.normalized() if not direction.is_zero_approx() else Vector2.from_angle(actor.facing)
 	actor.velocity+=heading*maxf(0,cruise*startup_ratio-actor.velocity.dot(heading))

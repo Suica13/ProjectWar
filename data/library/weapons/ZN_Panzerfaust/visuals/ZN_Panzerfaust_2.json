@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust",
+    "texture": "ZN_Panzerfaust.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2.5,
+      "y": 12
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 3,
+      "heldWeapon": "ZN_Panzerfaust"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "loaded"
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_Panzerfaust.png"
+}

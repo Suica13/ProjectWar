@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Boost_Start_1.png",
+  "frames": 4,
+  "startFrame": 0,
+  "endFrame": 3,
+  "fps": 6,
+  "scaleFrom": 1,
+  "scaleTo": 0.75,
+  "alpha": 0.85,
+  "rotation": 0,
+  "offset": {
+    "x": 2,
+    "y": -30
+  },
+  "drift": 0,
+  "sounds": [],
+  "duration": 0.6666666666666666
+}

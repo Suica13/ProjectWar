@@ -1,0 +1,122 @@
+{
+  "name": "鱼雷艇导弹",
+  "type": "shell",
+  "slot": "secondary",
+  "clip": null,
+  "damagePerShot": 1500,
+  "damageComponents": {
+    "shell": 1500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 20,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0,
+    "hp": 100,
+    "homingTurnRate": 2.8
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Bazooka_1.ogg",
+    "volume": 0.35
+  },
+  "targetModifiers": {
+    "air": 0.25,
+    "water": 2,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "category": "missile",
+  "nativePayload": {
+    "ShellDamage": 1500,
+    "DpDamage": 125,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.5,
+    "AntiAqua": 2,
+    "AntiAir": 0.25,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 20,
+    "ProjectileTurnspeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 70
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "id": "EF_TorpedoBoat_AMS",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 2,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.1,
+    "cooldown": 3
+  },
+  "energyMode": "free",
+  "energyCost": 45,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 3,
+    "speed": 400,
+    "range": 2800,
+    "lifetime": 7
+  },
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "lockSeconds": 1,
+  "readyDisplayIndex": 0,
+  "template": "missile_mounted",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 1500,
+  "explosionRadius": 143,
+  "explosionInnerRadius": 143
+}

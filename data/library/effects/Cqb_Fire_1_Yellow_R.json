@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Cqb_Fire_1_Yellow_R.png",
+  "frames": 9,
+  "startFrame": 0,
+  "endFrame": 8,
+  "fps": 18,
+  "scaleFrom": 1,
+  "scaleTo": 0.75,
+  "alpha": 1,
+  "rotation": 90,
+  "offset": {
+    "x": 7.5,
+    "y": 11
+  },
+  "drift": 21,
+  "sounds": [],
+  "duration": 0.5
+}

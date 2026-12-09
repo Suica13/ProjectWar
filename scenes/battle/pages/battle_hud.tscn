@@ -132,14 +132,14 @@ border_width_bottom = 1
 border_color = Color(0.19215687, 0.33333334, 0.3882353, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_705lg"]
-content_margin_left = 9.0
+content_margin_left = 0
 content_margin_top = 7.0
-content_margin_right = 9.0
+content_margin_right = 0
 content_margin_bottom = 7.0
 bg_color = Color(0.22352941, 0.70980394, 0.69411767, 1)
-border_width_left = 1
+border_width_left = 0
 border_width_top = 1
-border_width_right = 1
+border_width_right = 0
 border_width_bottom = 1
 border_color = Color(0.22352941, 0.70980394, 0.69411767, 1)
 
@@ -359,7 +359,7 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -352.2
+offset_left = -296.65
 offset_top = -53.25
 offset_right = -130.0
 offset_bottom = -12.0
@@ -480,14 +480,14 @@ anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = 130.0
 offset_top = -53.25
-offset_right = 570.0
+offset_right = 460.0
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="Weapon0" type="Button" parent="WeaponBar" unique_id=1063397361 instance=ExtResource("weapon_card")]
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_5bhg2")
@@ -502,7 +502,7 @@ toggle_mode = true
 
 [node name="Weapon1" type="Button" parent="WeaponBar" unique_id=734715976 instance=ExtResource("weapon_card")]
 visible = false
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_5bhg2")
@@ -517,7 +517,7 @@ toggle_mode = true
 
 [node name="Weapon2" type="Button" parent="WeaponBar" unique_id=1966091404 instance=ExtResource("weapon_card")]
 visible = false
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_5bhg2")
@@ -532,7 +532,7 @@ toggle_mode = true
 
 [node name="Weapon3" type="Button" parent="WeaponBar" unique_id=1973200810 instance=ExtResource("weapon_card")]
 visible = false
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_5bhg2")
@@ -547,7 +547,7 @@ toggle_mode = true
 
 [node name="Weapon4" type="Button" parent="WeaponBar" unique_id=190595325 instance=ExtResource("weapon_card")]
 visible = false
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_5bhg2")
@@ -561,7 +561,7 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
 toggle_mode = true
 
 [node name="Secondary" type="Button" parent="WeaponBar" unique_id=843252927 instance=ExtResource("weapon_card")]
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_5bhg2")
@@ -843,26 +843,14 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -570.0
+offset_left = -460.0
 offset_top = -53.25
-offset_right = -361.0
+offset_right = -303.25
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 6
-
-[node name="PortraitFrame" type="PanelContainer" parent="UnitIdentity" unique_id=965104865]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_4rxxm")
-
-[node name="Portrait" type="TextureRect" parent="UnitIdentity/PortraitFrame" unique_id=1213391792]
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Info" type="VBoxContainer" parent="UnitIdentity" unique_id=1159844102]
 layout_mode = 2

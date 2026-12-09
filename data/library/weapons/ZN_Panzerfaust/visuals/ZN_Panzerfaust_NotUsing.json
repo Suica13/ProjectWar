@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_NotUsing",
+    "texture": "ZN_Panzerfaust.png",
+    "bone": "Pelvis",
+    "order": 4,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": -8,
+      "y": 0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 3
+      }
+    },
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "loaded"
+  },
+  "texturePath": "res://assets/weapons/ZN_Panzerfaust@MS_06E3/ZN_Panzerfaust.png"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "flight_stance",
+  "type": "flight",
+  "name": "飞行姿态",
+  "actionCost": 1,
+  "requiredParts": [
+    "head",
+    "backpack",
+    "leftArm",
+    "rightArm",
+    "leftLeg",
+    "rightLeg"
+  ],
+  "maxUses": 99999,
+  "consumeAction": false,
+  "range": 0,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Fly_1.ogg",
+    "volume": 0.6
+  },
+  "localization": {
+    "zh": {
+      "name": "飞行姿态"
+    },
+    "en": {
+      "name": "Flight Stance"
+    },
+    "ja": {
+      "name": "飛行形態"
+    }
+  },
+  "airAdaptability": 100
+}

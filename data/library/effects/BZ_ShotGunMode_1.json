@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/BZ_ShotGunMode_1.png",
+  "frames": 6,
+  "startFrame": 0,
+  "endFrame": 5,
+  "fps": 12,
+  "scaleFrom": 1.5,
+  "scaleTo": 1.5,
+  "alpha": 1,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 50
+  },
+  "drift": 60,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Explosion_Hit_1.ogg",
+      "volume": 0.35
+    }
+  ],
+  "duration": 0.5
+}

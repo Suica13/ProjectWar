@@ -1,0 +1,30 @@
+{
+  "layer": {
+    "name": "ZN_MS_06K_BigGun_L",
+    "texture": "ZN_BigGun.png",
+    "bone": "LeftArm",
+    "order": 3.5,
+    "scale": 0.85,
+    "scaleX": -1,
+    "rotation": 0,
+    "offset": {
+      "x": -3,
+      "y": 7.5
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": [
+        "ZN_MS_06K_BigGun",
+        "ZN_MS_06K_BigGun_L"
+      ]
+    },
+    "requiredParts": [
+      "leftArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_BigGun.png"
+}

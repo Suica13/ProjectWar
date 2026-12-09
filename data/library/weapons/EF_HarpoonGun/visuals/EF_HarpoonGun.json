@@ -1,0 +1,19 @@
+{
+  "layer": {
+    "name": "EF_HarpoonGun",
+    "texture": "EF_HarpoonGun.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.75,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 5.5
+    },
+    "visibleWhen": {},
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HarpoonGun.png"
+}

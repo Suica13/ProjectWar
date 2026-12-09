@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "EF_GroundTypeBeamRifle",
+    "texture": "EF_GroundTypeBeamRifle.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 15
+    },
+    "visibleWhen": {
+      "kit": [
+        "beam_rifle",
+        "__preset_ai_2"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_GroundTypeBeamRifle"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_GroundTypeBeamRifle.png"
+}

@@ -1,0 +1,408 @@
+{
+  "name": "舰载机枪",
+  "type": "shell",
+  "slot": "secondary",
+  "clip": null,
+  "damagePerShot": 525,
+  "damageComponents": {
+    "shell": 450,
+    "shellAP": 75
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 90,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "spreadDegrees": 6,
+    "spreadAngle": 6
+  },
+  "hitEffect": "MG_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "targetModifiers": {
+    "air": 1.5,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["HeavyForkClass_Turret_MG_L1", "HeavyForkClass_Turret_MG_R1", "HeavyForkClass_Turret_MG_L2", "HeavyForkClass_Turret_MG_R2", "HeavyForkClass_Turret_MG_L3", "HeavyForkClass_Turret_MG_R3"],
+  "muzzleEffects": ["MG_Fire_1_S"],
+  "category": "machine_gun",
+  "nativePayload": {
+    "ShellDamage": 450,
+    "ShellAPDamage": 75,
+    "DpDamage": 10,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 1,
+    "AntiAir": 1.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 90,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 7.5
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 525,
+    "damageComponents": {
+      "shell": 450,
+      "shellAP": 75
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_HeavyForkClass_Turret_MG_L1",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_HeavyForkClass_Turret_MG_R1",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_HeavyForkClass_Turret_MG_L2",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_HeavyForkClass_Turret_MG_R2",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_HeavyForkClass_Turret_MG_L3",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_HeavyForkClass_Turret_MG_R3",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      }
+    ]
+  },
+  "id": "HeavyForkClass_Turret_MG",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 2
+    },
+    {
+      "time": 0,
+      "barrel": 3
+    },
+    {
+      "time": 0,
+      "barrel": 4
+    },
+    {
+      "time": 0,
+      "barrel": 5
+    },
+    {
+      "time": 0.2,
+      "barrel": 6
+    },
+    {
+      "time": 0.2,
+      "barrel": 7
+    },
+    {
+      "time": 0.2,
+      "barrel": 8
+    },
+    {
+      "time": 0.2,
+      "barrel": 9
+    },
+    {
+      "time": 0.2,
+      "barrel": 10
+    },
+    {
+      "time": 0.2,
+      "barrel": 11
+    },
+    {
+      "time": 0.4,
+      "barrel": 0
+    },
+    {
+      "time": 0.4,
+      "barrel": 1
+    },
+    {
+      "time": 0.4,
+      "barrel": 2
+    },
+    {
+      "time": 0.4,
+      "barrel": 3
+    },
+    {
+      "time": 0.4,
+      "barrel": 4
+    },
+    {
+      "time": 0.4,
+      "barrel": 5
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 6
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 7
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 8
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 9
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 10
+    },
+    {
+      "time": 0.6000000000000001,
+      "barrel": 11
+    },
+    {
+      "time": 0.8,
+      "barrel": 0
+    },
+    {
+      "time": 0.8,
+      "barrel": 1
+    },
+    {
+      "time": 0.8,
+      "barrel": 2
+    },
+    {
+      "time": 0.8,
+      "barrel": 3
+    },
+    {
+      "time": 0.8,
+      "barrel": 4
+    },
+    {
+      "time": 0.8,
+      "barrel": 5
+    },
+    {
+      "time": 1,
+      "barrel": 6
+    },
+    {
+      "time": 1,
+      "barrel": 7
+    },
+    {
+      "time": 1,
+      "barrel": 8
+    },
+    {
+      "time": 1,
+      "barrel": 9
+    },
+    {
+      "time": 1,
+      "barrel": 10
+    },
+    {
+      "time": 1,
+      "barrel": 11
+    },
+    {
+      "time": 1.2,
+      "barrel": 0
+    },
+    {
+      "time": 1.2,
+      "barrel": 1
+    },
+    {
+      "time": 1.2,
+      "barrel": 2
+    },
+    {
+      "time": 1.2,
+      "barrel": 3
+    },
+    {
+      "time": 1.2,
+      "barrel": 4
+    },
+    {
+      "time": 1.2,
+      "barrel": 5
+    },
+    {
+      "time": 1.4,
+      "barrel": 6
+    },
+    {
+      "time": 1.4,
+      "barrel": 7
+    },
+    {
+      "time": 1.4,
+      "barrel": 8
+    },
+    {
+      "time": 1.4,
+      "barrel": 9
+    },
+    {
+      "time": 1.4,
+      "barrel": 10
+    },
+    {
+      "time": 1.4,
+      "barrel": 11
+    },
+    {
+      "time": 1.5999999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 1.5999999999999999,
+      "barrel": 1
+    },
+    {
+      "time": 1.5999999999999999,
+      "barrel": 2
+    },
+    {
+      "time": 1.5999999999999999,
+      "barrel": 3
+    },
+    {
+      "time": 1.5999999999999999,
+      "barrel": 4
+    },
+    {
+      "time": 1.5999999999999999,
+      "barrel": 5
+    },
+    {
+      "time": 1.7999999999999998,
+      "barrel": 6
+    },
+    {
+      "time": 1.7999999999999998,
+      "barrel": 7
+    },
+    {
+      "time": 1.7999999999999998,
+      "barrel": 8
+    },
+    {
+      "time": 1.7999999999999998,
+      "barrel": 9
+    },
+    {
+      "time": 1.7999999999999998,
+      "barrel": 10
+    },
+    {
+      "time": 1.7999999999999998,
+      "barrel": 11
+    }
+  ],
+  "volley": {
+    "count": 60,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 60,
+    "interval": 0.1,
+    "cooldown": 1
+  },
+  "energyMode": "free",
+  "energyCost": 0.5,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 1,
+    "speed": 1800,
+    "range": 1350,
+    "lifetime": 0.75
+  },
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "turretSweep": {
+    "degrees": 35,
+    "duration": 1.8,
+    "cycles": 1
+  },
+  "readyDisplayIndex": 0,
+  "template": "machine_gun_auto",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 525
+}

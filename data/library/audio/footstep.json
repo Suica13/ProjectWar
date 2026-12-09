@@ -1,0 +1,10 @@
+{
+  "file": "res://assets/sounds/MechFoot_1.ogg",
+  "volume": 0.24,
+  "remoteVolumeMultiplier": 0.6,
+  "sourceVolume": 0.075,
+  "contacts": [
+    0.25,
+    0.75
+  ]
+}

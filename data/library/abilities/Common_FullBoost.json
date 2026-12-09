@@ -1,0 +1,17 @@
+{
+  "id": "Common_FullBoost",
+  "type": "fullboost",
+  "name": "全力推进",
+  "effect": "Flash_1_N",
+  "sound": {
+    "file": "res://assets/sounds/Action_8.ogg",
+    "volume": 0.5
+  },
+  "key": "F",
+  "duration": 60,
+  "cooldown": 90,
+  "enCost": 100,
+  "speedMultiplier": 1.2,
+  "hpDrain": 0,
+  "icon": "res://assets/ui/abilities/OverBoost.png"
+}

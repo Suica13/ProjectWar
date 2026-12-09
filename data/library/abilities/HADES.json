@@ -1,0 +1,131 @@
+{
+  "id": "HADES",
+  "type": "overdrive",
+  "name": "HADES系统",
+  "effect": "System_HADES_1",
+  "sound": {
+    "file": "res://assets/sounds/HADES_1.ogg",
+    "volume": 0.5
+  },
+  "key": "F",
+  "minHp": 0.15,
+  "heal": 0.25,
+  "hpDrain": 0.02,
+  "stopHp": 0.1,
+  "cooldown": 50,
+  "startDuration": 1.875,
+  "speedMultiplier": 1.380952380952381,
+  "attackBonus": {
+    "melee": 35,
+    "shooting": 35
+  },
+  "form": {
+    "layers": [
+      {
+        "name": "EF_GroundTypeBazooka_NotUsing",
+        "texture": "System_EF_GroundTypeBazooka.png"
+      },
+      {
+        "name": "LeftFoot",
+        "texture": "System_RX_80PR_HADES_Foot_1.png"
+      },
+      {
+        "name": "RightFoot",
+        "texture": "System_RX_80PR_HADES_Foot_1.png"
+      },
+      {
+        "name": "LeftLeg",
+        "texture": "System_RX_80PR_HADES_LegL_2.png"
+      },
+      {
+        "name": "RightLeg",
+        "texture": "System_RX_80PR_HADES_LegR_2.png"
+      },
+      {
+        "name": "EF_90mmMG_NotUsing",
+        "texture": "System_EF_90mmMG.png"
+      },
+      {
+        "name": "EF_GroundTypeBeamRifle_NotUsing",
+        "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+      },
+      {
+        "name": "EF_180mmCannon_PR",
+        "texture": "System_EF_180mmCannon.png"
+      },
+      {
+        "name": "Crotch",
+        "texture": "System_RX_80PR_HADES_Crotch_1.png"
+      },
+      {
+        "name": "ArmL",
+        "texture": "System_RX_80PR_HADES_ArmL_1.png"
+      },
+      {
+        "name": "ArmR",
+        "texture": "System_RX_80PR_HADES_ArmR_1.png"
+      },
+      {
+        "name": "Body",
+        "texture": "System_RX_80PR_HADES_Body_1.png"
+      },
+      {
+        "name": "Backpack_180mmCannon",
+        "texture": "System_RX_80PR_HADES_Backpack_180mmCannon_1.png"
+      },
+      {
+        "name": "EF_90mmMG",
+        "texture": "System_EF_90mmMG.png"
+      },
+      {
+        "name": "EF_GroundTypeBeamRifle",
+        "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+      },
+      {
+        "name": "ShoulderL",
+        "texture": "System_RX_80PR_HADES_ShoulderL_1.png"
+      },
+      {
+        "name": "ShoulderR",
+        "texture": "System_RX_80PR_HADES_ShoulderR_1.png"
+      },
+      {
+        "name": "EF_GroundTypeBazooka",
+        "texture": "System_EF_GroundTypeBazooka.png"
+      },
+      {
+        "name": "Shield",
+        "texture": "System_EF_GroundTypeShieldKai_PR.png"
+      },
+      {
+        "name": "Head",
+        "texture": "System_RX_80PR_HADES_Head_1.png"
+      },
+      {
+        "name": "Head_Close",
+        "texture": "System_RX_80PR_HADES_Head_1_Close.png"
+      }
+    ],
+    "textures": {
+      "System_EF_GroundTypeBazooka.png": "res://assets/shared/equipment/EF_GroundTypeBazooka.png",
+      "System_RX_80PR_HADES_Foot_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_Foot_1.png",
+      "System_RX_80PR_HADES_LegL_2.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_LegL_2.png",
+      "System_RX_80PR_HADES_LegR_2.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_LegR_2.png",
+      "System_EF_90mmMG.png": "res://assets/units/RX_80PR_GroundType/system/EF_90mmMG.png",
+      "System_EF_GroundTypeBeamRifle_PR.png": "res://assets/shared/equipment/EF_GroundTypeBeamRifle_PR.png",
+      "System_EF_180mmCannon.png": "res://assets/shared/equipment/EF_180mmCannon.png",
+      "System_RX_80PR_HADES_Crotch_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_Crotch_1.png",
+      "System_RX_80PR_HADES_ArmL_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_ArmL_1.png",
+      "System_RX_80PR_HADES_ArmR_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_ArmR_1.png",
+      "System_RX_80PR_HADES_Body_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_Body_1.png",
+      "System_RX_80PR_HADES_Backpack_180mmCannon_1.png": "res://assets/shared/equipment/RX_80PR_Backpack_180mmCannon_1.png",
+      "System_RX_80PR_HADES_ShoulderL_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_ShoulderL_1.png",
+      "System_RX_80PR_HADES_ShoulderR_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_ShoulderR_1.png",
+      "System_EF_GroundTypeShieldKai_PR.png": "res://assets/shared/equipment/EF_GroundTypeShieldKai_PR.png",
+      "System_RX_80PR_HADES_Head_1.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_Head_1.png",
+      "System_RX_80PR_HADES_Head_1_Close.png": "res://assets/units/RX_80PR_GroundType/system/RX_80PR_HADES_Head_1_Close.png"
+    }
+  },
+  "icon": "res://assets/ui/abilities/HADES.png",
+  "duration": 60
+}

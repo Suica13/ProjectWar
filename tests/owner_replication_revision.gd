@@ -70,10 +70,11 @@ func run():
  check(target.position==before,"pre-stagger state cannot overwrite combat consequence")
  c.peer_id=2;seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
  check(a.stun_remaining>0 and a.health.knocked_down,"owner receives authoritative stagger")
- a.abilities.by_id.emergency_evasion={};a.boost_exhausted=false;a.boost_heat=0
+ a.abilities.by_id.emergency_evasion={};target.abilities.by_id.emergency_evasion={} # Same fixture skill on owner and authority.
+ a.boost_exhausted=false;a.boost_heat=0
  check(a.abilities.try_evade(),"owner can evade out of confirmed stagger immediately")
  c.peer_id=1;host.network.owners.accept(target,guest.network.owners.capture(a));c.peer_id=2
- check(target.stun_remaining==0 and target.invulnerable>0 and target.visual.state_clip.is_empty(),"evasion event clears shared stagger and grants invulnerability")
+ check(target.stun_remaining==0 and target.abilities.evasion>0 and target.visual.state_clip.is_empty(),"evasion event clears shared stagger and synchronizes damage-reduction state")
  target.hp=0;target.die(host.player);seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
  check(a.hp<=0,"owner receives authoritative death")
  host.network.owners.spawned(target);target.restore();target.entry_remaining=0

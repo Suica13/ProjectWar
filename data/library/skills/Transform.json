@@ -1,0 +1,26 @@
+{
+  "id": "Transform",
+  "type": "transform",
+  "name": "变形",
+  "localization": {
+    "zh": {
+      "name": "变形"
+    },
+    "en": {
+      "name": "Transform"
+    },
+    "ja": {
+      "name": "変形"
+    }
+  },
+  "range": 0,
+  "minRange": 0,
+  "maxUses": 99,
+  "consumeAction": true,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "nativeAction": "action_Transform_LandLand_TankB"
+}

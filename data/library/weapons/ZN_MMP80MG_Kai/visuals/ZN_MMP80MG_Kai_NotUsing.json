@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_MMP80MG_Kai_NotUsing",
+    "texture": "ZN_MMP80MG_Kai.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": 2,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/ZN_MMP80MG_Kai/ZN_MMP80MG_Kai.png"
+}

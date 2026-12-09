@@ -1,0 +1,193 @@
+{
+  "id": "ZN_MS_06J_LegMS",
+  "name": "腿部导弹发射器",
+  "slot": "fixed",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "missile",
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "腿部导弹发射器"
+    },
+    "en": {
+      "name": "Leg Missile Launcher"
+    },
+    "ja": {
+      "name": "脚部ミサイルランチャー"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Pelvis",
+        "offset": {
+          "x": 11,
+          "y": 0
+        }
+      },
+      {
+        "bone": "Pelvis",
+        "offset": {
+          "x": -11,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "requiredParts": [],
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "anyParts": ["leftLeg", "rightLeg"],
+  "switchAnimation": false,
+  "template": "missile_mounted",
+  "type": "shell",
+  "damagePerShot": 2000,
+  "damageComponents": {
+    "shell": 2000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 50,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "homingTurnRate": 1.7453292519943295,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "lockedSpreadAngle": 3,
+    "spreadAngle": 6,
+    "groundTarget": false,
+    "trackingSeconds": 1.5,
+    "interceptedBy": ["melee", "vulcan"],
+    "hp": 100
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 1.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 3500,
+    "DpDamage": 175,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 1.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 50,
+    "ProjectileTurnspeed": 1.5,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 30,
+    "ProjectileBlastDamageModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "tuning": {
+    "magazine": 6,
+    "reload": 3.5,
+    "interval": 5,
+    "windup": 0.3,
+    "speed": 700,
+    "range": 1500,
+    "switchTime": 0.1,
+    "lifetime": 2.5
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 135,
+  "infiniteAmmo": false,
+  "volley": {
+    "count": 2,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.1,
+    "cooldown": 5
+  },
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.1,
+      "barrel": 1
+    }
+  ],
+  "lockSeconds": 1,
+  "role": "guided_missile",
+  "costIncrement": 0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 2000
+      },
+      "dp": 175
+    },
+    "area": {
+      "components": {
+        "shell": 2000
+      },
+      "dp": 175
+    }
+  },
+  "explosionDamage": 2000,
+  "explosionDamageComponents": {
+    "shell": 2000
+  },
+  "explosionDp": 175,
+  "parameters": {
+    "kind": "leg_missile"
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "fireMode": "burst",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": true,
+  "readyDisplayIndex": 0,
+  "damage": 2000,
+  "explosionRadius": 104,
+  "explosionInnerRadius": 104
+}

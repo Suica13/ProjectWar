@@ -1,0 +1,28 @@
+{
+  "layer": {
+    "name": "ZN_4XMSL_NotUsing",
+    "texture": "ZN_4XMSL_Backpack.png",
+    "bone": "Body",
+    "order": 5.5,
+    "scale": 0.8,
+    "scaleY": 1,
+    "rotation": 0,
+    "offset": {
+      "x": -8,
+      "y": -16
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_2"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/units/MS_06G/textures/ZN_4XMSL_Backpack.png"
+}

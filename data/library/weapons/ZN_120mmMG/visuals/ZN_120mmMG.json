@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_120mmMG",
+    "texture": "ZN_120mmMG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_120mmMG"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

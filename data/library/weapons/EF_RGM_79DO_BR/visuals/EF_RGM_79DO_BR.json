@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_RGM_79DO_BR",
+    "texture": "EF_RGM_79DO_BR.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 3,
+      "y": 12
+    },
+    "visibleWhen": {
+      "heldWeapon": "EF_RGM_79DO_BR"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_RGM_79DO_BR.png"
+}

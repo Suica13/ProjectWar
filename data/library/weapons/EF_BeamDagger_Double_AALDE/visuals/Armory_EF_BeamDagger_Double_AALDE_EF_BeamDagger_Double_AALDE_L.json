@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "Armory_EF_BeamDagger_Double_AALDE_EF_BeamDagger_Double_AALDE_L",
+    "texture": "Armory_EF_BeamDagger_Double_AALDE_EF_BeamDagger.png",
+    "bone": "LeftArm",
+    "order": 5.4,
+    "scale": 1,
+    "scaleX": -1,
+    "rotation": 0,
+    "offset": {
+      "x": -6,
+      "y": 22
+    },
+    "requiredParts": [
+      "leftArm"
+    ],
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "EF_BeamDagger_Double_AALDE"
+    }
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamDagger.png"
+}

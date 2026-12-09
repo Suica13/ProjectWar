@@ -32,6 +32,11 @@ const STICK_OUTER_ENTER := 0.72
 const STICK_OUTER_EXIT := 0.64
 var move_input := Vector2.ZERO
 var aim_input := Vector2.ZERO
+const STICK_AIM_NEAR := 180.0
+const STICK_AIM_FAR := 2400.0
+const STICK_AIM_SPEED := 900.0
+const STICK_AIM_RETURN_SECONDS := 0.8
+var stick_aim_offset := Vector2.RIGHT * STICK_AIM_NEAR
 var fire_input := false
 var settings_overlay: Control
 var return_to_main := false
@@ -256,9 +261,7 @@ func _physics_process(_delta: float) -> void:
 		movement = Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	if Gamepad.active: movement = Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
-	var aim := aim_input
-	if not touch_mode or Gamepad.active:
-		aim = _aim_world_position() - world.player.position
+	var aim: Vector2 = _aim_world_position() - world.player.position
 	if scope_capable(world.player.weapon_data(requested_slot if requested_slot >= 0 else world.player.slot)): lock_target = null
 	if is_instance_valid(lock_target):
 		if lock_target.hp <= 0 or world.player.position.distance_to(lock_target.position) > 1800:
@@ -266,7 +269,7 @@ func _physics_process(_delta: float) -> void:
 		else:
 			aim = Aim.lead(world.player, lock_target) - world.player.position
 	var over_button := get_viewport().gui_get_hovered_control() is BaseButton
-	var command := {"move": movement, "aim": aim, "target": Aim.lead(world.player, lock_target) if is_instance_valid(lock_target) else (_aim_world_position() if not touch_mode or Gamepad.active else world.player.position + aim * 1200), "aim_zoom": zoom_level, "scoped": scoped,
+	var command := {"move": movement, "aim": aim, "target": Aim.lead(world.player, lock_target) if is_instance_valid(lock_target) else _aim_world_position(), "aim_zoom": zoom_level, "scoped": scoped,
 		"fire": Gamepad.trigger(JOY_AXIS_TRIGGER_RIGHT) or fire_input or (not touch_mode and not over_button and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)),
 		"boost": Gamepad.held(JOY_BUTTON_LEFT_SHOULDER) or boost_input or Input.is_physical_key_pressed(KEY_SHIFT),
 		"guard": Gamepad.trigger(JOY_AXIS_TRIGGER_LEFT) or guard_input or Input.is_physical_key_pressed(KEY_SPACE),
@@ -300,6 +303,7 @@ func _physics_process(_delta: float) -> void:
 var selection_send_clock := 0.0
 func _process(delta: float) -> void:
 	_update_mobile_controls()
+	_update_stick_aim(delta)
 	_update_cursor()
 	_update_gamepad_map(delta)
 	_update_boost(delta)
@@ -387,7 +391,7 @@ func _process(delta: float) -> void:
 		if first_deployment:
 			var deployment_map = deployment.find_child("Map", true, false)
 			var counts: Dictionary = world.deployment_counts(selected_base)
-			if deployment_map.planned_counts != counts: deployment_map.planned_counts = counts; deployment_map.queue_redraw()
+			if deployment_map.planned_counts != counts: deployment_map.planned_counts = counts; deployment_map.queue_redraw(); deployment_map.if_markers_redraw()
 		if not first_deployment:
 			death_elapsed += delta
 			var transition := death_transition_duration()
@@ -441,9 +445,8 @@ func _process(delta: float) -> void:
 	if ui_clock < 0.1: return
 	ui_clock = 0
 	for node in [status, weapon_bar, hud.get_node("UnitIdentity"), hud.get_node("Vitals"), hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
-		node.visible = not deploying or spectating
+		node.visible = not deploying or spectating or not first_deployment
 	var player = _hud_actor()
-	hud.get_node("UnitIdentity/PortraitFrame/Portrait").texture = load(Catalog.index[player.model.unit.id].icon)
 	hud.get_node("UnitIdentity/Info/Stats/RoleCenter/Role").role = player.role_badge.role
 	hud.get_node("UnitIdentity/Info/UnitName").text = str(player.model.unit.name)
 	var unit_cost := Session.loadout_cost(player.config)
@@ -491,7 +494,8 @@ func _process(delta: float) -> void:
 		secondary.text = ""; secondary.icon = null; secondary.self_modulate = Color.WHITE
 		_weapon_card(secondary)
 		secondary.get_node("HeatFill").hide()
-		secondary.get_node("Card/Top/ID").text = "[Q] 未装备副武器"
+		secondary.get_node("Card/Top/Key").text = "[Q]"
+		secondary.get_node("Card/Top/ID").text = " 未装备副武器"
 		secondary.get_node("Card/Ammo").text = "—"
 		secondary.get_node("Card/Top/Icon").texture = null
 		secondary.set_meta("empty_card", false)
@@ -539,7 +543,8 @@ func _update_weapon_button(button: Button, slot: int, key: String) -> void:
 	fill.color = Color(1,0.12,0.1,0.65) if player.arsenal.locked[slot] else Color(1,0.76,0.12,0.45)
 	button.text = ""; button.icon = null
 	button.tooltip_text = "%s\n%s\n%s" % [data.name, data.id, resource]
-	button.get_node("Card/Top/ID").text = "[%s] %s" % [key, data.name]
+	button.get_node("Card/Top/Key").text = "[%s]" % key
+	button.get_node("Card/Top/ID").text = str(data.name)
 	button.get_node("Card/Ammo").text = resource
 	var icon_path := str(data.get("icon", ""))
 	button.get_node("Card/Top/Icon").texture = load(icon_path) if not icon_path.is_empty() else null
@@ -576,7 +581,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ENTER and not deploying:
 		battle_chat.open(); _clear_inputs(); get_viewport().set_input_as_handled(); return
-	if tactical.visible and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+	if tactical.visible and artillery_slot >= 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		_close_tactical(); get_viewport().set_input_as_handled(); return
 	if deploying and not first_deployment:
 		if spectating and not deployment.visible and event is InputEventMouseButton and event.pressed:
@@ -753,6 +758,7 @@ func _clear_inputs() -> void:
 	touches.clear()
 	move_input = Vector2.ZERO
 	aim_input = Vector2.RIGHT
+	stick_aim_offset=Vector2.from_angle(world.player.facing)*STICK_AIM_NEAR
 	fire_input = false
 	boost_input = false
 	guard_input = false
@@ -837,18 +843,18 @@ func _notification(what: int) -> void:
 		toggle_pause()
 
 func _draw_overlay() -> void:
-	if world == null or deploying:
+	if world == null:
 		return
 	var font := get_theme_default_font()
 	var vitals: Control = hud.get_node("Vitals")
 	var left_panel := vitals.get_global_rect().merge(hud.get_node("UnitIdentity").get_global_rect())
 	for bounds in [left_panel, weapon_bar.get_global_rect()]:
-		var panel: Rect2 = bounds.grow(3)
+		var panel: Rect2 = (hud.get_global_transform().affine_inverse()*bounds).grow(3)
 		hud.draw_colored_polygon(PackedVector2Array([panel.position,Vector2(panel.end.x-8,panel.position.y),Vector2(panel.end.x,panel.position.y+8),Vector2(panel.end.x,panel.end.y-8),Vector2(panel.end.x-8,panel.end.y),Vector2(panel.position.x,panel.end.y)]),Color(0.04,0.12,0.16,0.88))
 		hud.draw_line(panel.position,Vector2(panel.position.x,panel.end.y),Color("6ed1d9"),1)
 	hud.draw_rect(Rect2(size.x/2-195,16,390,58),Color(0.04,0.12,0.16,0.9))
 
-	if scoped:
+	if scoped and not deploying:
 		var center_scope := aim_screen_position()
 		var radius := get_viewport_rect().size.y * 0.213
 		for segment in range(64):
@@ -1029,10 +1035,10 @@ func _toggle_map() -> void:
 
 func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if actor != world.player: return
-	if event in ["killScore", "baseScore", "assistScore", "captureScore"]:
+	if event in ["killScore", "baseScore", "baseDamageScore", "assistScore", "captureScore"]:
 		score_total = score_total + float(details.score) if score_age > 0 else float(details.score)
 		score_age = 2.5
-		var score_labels := {"killScore":"敌机击破", "baseScore":"主基地摧毁", "assistScore":"助攻", "captureScore":"据点占领"}
+		var score_labels := {"baseDamageScore":"主基地损伤","killScore":"敌机击破", "baseScore":"主基地摧毁", "assistScore":"助攻", "captureScore":"据点占领"}
 		hud.get_node("ScorePopup").text = str(score_labels[event]) + "  +%d" % int(score_total)
 	if event in ["stagger", "daze", "stun"]: _close_tactical()
 	if event in ["stagger", "daze", "stun", "shieldBreak"]:
@@ -1079,9 +1085,23 @@ func _apply_settings() -> void:
 	touch_mode = Session.settings.touch == "on" or Session.settings.touch == "auto" and OS.has_feature("android")
 	_layout()
 
+func _update_stick_aim(delta: float) -> void:
+	if not (Gamepad.active or touch_mode) or deploying or world.suspended or tactical.visible:return
+	var stick := Gamepad.stick(JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y) if Gamepad.active else Vector2.ZERO
+	if touch_mode and not Gamepad.active:
+		for touch in touches.values():
+			if touch.zone == "aim":
+				stick=((touch.position-touch.origin)/_touch_radius("aim")).limit_length()
+				if stick.length()<0.15:stick=Vector2.ZERO
+	if not stick.is_zero_approx():
+		stick_aim_offset=(stick_aim_offset+stick*STICK_AIM_SPEED*delta).limit_length(STICK_AIM_FAR)
+	else:
+		var direction:=stick_aim_offset.normalized() if not stick_aim_offset.is_zero_approx() else Vector2.from_angle(world.player.facing)
+		stick_aim_offset=stick_aim_offset.lerp(direction*STICK_AIM_NEAR,1-exp(-delta/STICK_AIM_RETURN_SECONDS))
+	if stick_aim_offset.length()>1:aim_input=stick_aim_offset.normalized()
+
 func _aim_world_position() -> Vector2:
-	if Gamepad.active: return world.player.position + Gamepad.aim * minf(650.0,float(world.player.weapon_data().get("tuning",{}).get("range",650)))
-	if touch_mode: return world.player.position + aim_input * 650
+	if Gamepad.active or touch_mode:return world.player.position+stick_aim_offset
 	return world.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_mouse_position() / view_shrink)
 
 
@@ -1163,7 +1183,7 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func aim_screen_position() -> Vector2:
-	if Gamepad.active:return world.get_global_transform_with_canvas() * _aim_world_position() * view_shrink
+	if Gamepad.active or touch_mode:return world.get_global_transform_with_canvas() * _aim_world_position() * view_shrink
 	return size / 2 if touch_mode else get_viewport().get_mouse_position()
 
 func _gamepad_event(event: InputEvent) -> bool:

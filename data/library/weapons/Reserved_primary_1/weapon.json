@@ -1,0 +1,25 @@
+{
+  "id": "Reserved_primary_1",
+  "name": "空武器（预留）",
+  "disabled": true,
+  "type": "shell",
+  "damageComponents": {
+    "shell": 0
+  },
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1,
+    "windup": 0,
+    "speed": 1,
+    "range": 1
+  },
+  "template": "disabled",
+  "costIncrement": 0,
+  "placeholder": true,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 0
+}

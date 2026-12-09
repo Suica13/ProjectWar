@@ -1,0 +1,35 @@
+{
+  "id": "ExitUnit",
+  "type": "escape",
+  "name": "脱出",
+  "localization": {
+    "zh": {
+      "name": "脱出"
+    },
+    "en": {
+      "name": "Eject"
+    },
+    "ja": {
+      "name": "脱出"
+    }
+  },
+  "range": 1,
+  "maxUses": 1,
+  "consumeAction": false,
+  "spawn": {
+    "unitId": "FF_X7",
+    "kitId": "standard",
+    "inheritResources": false,
+    "hpRecoveryPercent": 100,
+    "enRecoveryPercent": 100,
+    "shieldRecoveryPercent": 0,
+    "repairAllParts": true
+  },
+  "sound": {
+    "file": "../../sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "effect": "Light_75_NotAttached",
+  "minRange": 1,
+  "actionCost": 1
+}

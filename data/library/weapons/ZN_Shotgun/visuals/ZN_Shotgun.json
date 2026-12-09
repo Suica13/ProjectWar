@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "ZN_Shotgun",
+    "texture": "ZN_Shotgun.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1.25,
+    "rotation": 0,
+    "offset": {
+      "x": 3,
+      "y": 14
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_0"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_Shotgun"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_Shotgun.png"
+}

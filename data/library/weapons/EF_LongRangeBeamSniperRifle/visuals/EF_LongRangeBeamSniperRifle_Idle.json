@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_LongRangeBeamSniperRifle_Idle",
+    "texture": "EF_LongRangeBeamSniperRifle.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.8,
+    "rotation": -80,
+    "offset": {
+      "x": -12,
+      "y": 13
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "heldAttacking": false,
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_LongRangeBeamSniperRifle"
+    }
+  },
+  "texturePath": "res://assets/shared/equipment/EF_LongRangeBeamSniperRifle.png"
+}

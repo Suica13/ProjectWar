@@ -1,0 +1,226 @@
+{
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 4000,
+  "damageComponents": {
+    "beam": 4000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 45,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "spreadDegrees": 4,
+    "spreadAngle": 4
+  },
+  "hitEffect": "Beam_Hit_2_Pink",
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["MagellanClass_Turret_BeamCannon_M1", "MagellanClass_Turret_BeamCannon_M2", "MagellanClass_Turret_BeamCannon_M3", "MagellanClass_Turret_BeamCannon_L1", "MagellanClass_Turret_BeamCannon_R1", "MagellanClass_Turret_BeamCannon_L2", "MagellanClass_Turret_BeamCannon_R2"],
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "category": "cannon",
+  "nativePayload": {
+    "BeamDamage": 4000,
+    "DpDamage": 150,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.5,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 45,
+    "ProjectileSpread": 4,
+    "ProjectileLife": 50,
+    "ProjectileAttackTimes": 2,
+    "ProjectileAttackTimesDamageModifier": 0.5
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.5
+    },
+    "large": {
+      "damage": 1.5
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 4000,
+    "damageComponents": {
+      "beam": 4000
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_M1",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_M2",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_M3",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_L1",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_R1",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_L2",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClass_Turret_BeamCannon_R2",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      }
+    ]
+  },
+  "id": "MagellanClass_Turret_BeamCannon",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 2
+    },
+    {
+      "time": 0,
+      "barrel": 3
+    },
+    {
+      "time": 0,
+      "barrel": 4
+    },
+    {
+      "time": 0,
+      "barrel": 5
+    },
+    {
+      "time": 0,
+      "barrel": 6
+    },
+    {
+      "time": 0.2,
+      "barrel": 7
+    },
+    {
+      "time": 0.2,
+      "barrel": 8
+    },
+    {
+      "time": 0.2,
+      "barrel": 9
+    },
+    {
+      "time": 0.2,
+      "barrel": 10
+    },
+    {
+      "time": 0.2,
+      "barrel": 11
+    },
+    {
+      "time": 0.2,
+      "barrel": 12
+    },
+    {
+      "time": 0.2,
+      "barrel": 13
+    }
+  ],
+  "volley": {
+    "count": 14,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 14,
+    "interval": 0.1,
+    "cooldown": 7
+  },
+  "energyMode": "free",
+  "energyCost": 40,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 7,
+    "speed": 900,
+    "range": 4500,
+    "lifetime": 5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 4000
+}

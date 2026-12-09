@@ -91,8 +91,8 @@ func _system_visual(spec: Dictionary) -> void:
 	var base: Dictionary = Session.model(actor.config)
 	var form:Dictionary=spec.get("form",{})
 	var next:Dictionary=preload("res://scripts/core/unit_form.gd").apply(base,form)
-	var runtime:bool=["unit","weapons","abilities","main_slots","secondary_slots","skills","exhausts"].any(func(key):return form.has(key)) or actor.get_meta("authored_system_form",false)
-	actor.set_meta("authored_system_form",["unit","weapons","abilities","main_slots","secondary_slots","skills","exhausts"].any(func(key):return form.has(key)))
+	var runtime:bool=["unit","weapons","abilities","main_slots","secondary_slots","skills"].any(func(key):return form.has(key)) or actor.get_meta("authored_system_form",false)
+	actor.set_meta("authored_system_form",["unit","weapons","abilities","main_slots","secondary_slots","skills"].any(func(key):return form.has(key)))
 	if runtime:actor.apply_runtime_model(next)
 	else:
 		actor.model=next;actor.visual.model=next;actor.visual.build_model()

@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A",
+    "texture": "Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "kit": [
+        "__preset_player",
+        "__preset_ai_0"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_120mmMG_Burst3_Common_Shoot_A"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

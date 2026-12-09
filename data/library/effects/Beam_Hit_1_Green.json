@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Beam_Hit_1_Green.png",
+  "frames": 6,
+  "startFrame": 0,
+  "endFrame": 5,
+  "fps": 12,
+  "scaleFrom": 0.85,
+  "scaleTo": 0.85,
+  "alpha": 0.75,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 10
+  },
+  "drift": 45,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Beam_Hit_1.ogg",
+      "volume": 0.25
+    }
+  ],
+  "duration": 0.5
+}

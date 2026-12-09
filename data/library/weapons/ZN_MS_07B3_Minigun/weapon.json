@@ -1,0 +1,131 @@
+{
+  "id": "ZN_MS_07B3_Minigun",
+  "name": "加特林盾牌",
+  "slot": "primary",
+  "clip": "Common_Shoot_A_L",
+  "category": "machine_gun",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ZN_MS_07B3_Minigun",
+        "point": {
+          "x": 1.0000000000000009,
+          "y": -13
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "加特林盾牌"
+    },
+    "en": {
+      "name": "Gatling Shield"
+    },
+    "ja": {
+      "name": "ガトリングシールド"
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "icon": "res://assets/ui/weapon-icons/Ciws_1.png",
+  "switchAnimation": true,
+  "displayIndex": 0,
+  "template": "machine_gun_auto",
+  "type": "shell",
+  "damagePerShot": 900,
+  "damageComponents": {
+    "shell": 900
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 75,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false
+  },
+  "hitEffect": "MG_Hit_1",
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["MG_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 900,
+    "DpDamage": 75,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 25
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "tuning": {
+    "magazine": 25,
+    "reload": 2.5,
+    "interval": 0.13,
+    "windup": 0,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 1.0416666666666667
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 60,
+  "infiniteAmmo": false,
+  "fireMode": "auto",
+  "costIncrement": 0,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "boundEquipment": ["shield:ZN_GattlingShield_Brown"],
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "burst": {
+    "count": 1,
+    "interval": 0,
+    "cooldown": 0.13
+  },
+  "damage": 900
+}

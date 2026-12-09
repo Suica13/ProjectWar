@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust",
+    "texture": "ZN_Panzerfaust.png",
+    "bone": "LeftArm",
+    "order": 4.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": -6.5,
+      "y": 12
+    },
+    "visibleWhen": {},
+    "requiredParts": [
+      "leftArm"
+    ],
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "loaded"
+  },
+  "texturePath": "res://assets/units/MS_09D/textures/ZN_Panzerfaust.png"
+}

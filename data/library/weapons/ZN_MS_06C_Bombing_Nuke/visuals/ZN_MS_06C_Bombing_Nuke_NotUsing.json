@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_MS_06C_Bombing_Nuke_NotUsing",
+    "texture": "ZN_270mmBazookaEarly.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.85,
+    "scaleY": -1,
+    "rotation": 90,
+    "offset": {
+      "x": -0.5,
+      "y": -7.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_270mmBazookaEarly.png"
+}

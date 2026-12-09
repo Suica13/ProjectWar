@@ -1,0 +1,210 @@
+{
+  "id": "CloseCombat_AF",
+  "name": "近身格斗 · AF",
+  "type": "melee",
+  "slot": "primary",
+  "clip": "Common_Melee_A__Armory_CloseCombat_AF",
+  "damagePerShot": 10000,
+  "damageComponents": {
+    "melee": 5000,
+    "meleeShell": 5000
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Fist_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "category": "melee",
+  "nativePayload": {
+    "CqbDamage": 2000,
+    "CqbShellDamage": 2000,
+    "DpDamage": 750,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 35,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0.25,
+    "ProjectileAttackTimes": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "displayIndex": 1,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "近身格斗_AF"
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "bone": "Body",
+    "offset": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_A__Armory_CloseCombat_AF",
+      "sourceWindup": 0.6,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.3199999999999998,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 5000,
+      "dpDamage": 750,
+      "swingEffects": ["Cqb_Fire_1_White_R"],
+      "displayIndex": 1
+    },
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_F__Armory_CloseCombat_AF",
+      "sourceWindup": 0.30000000000000004,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.5599999999999998,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 5000,
+      "dpDamage": 750,
+      "swingEffects": ["Cqb_Fire_1_White_L"],
+      "displayIndex": 1
+    }
+  ],
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.35
+  },
+  "energyMode": "none",
+  "energyCost": 0,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "melee_A_F",
+  "costIncrement": 75,
+  "meleeEffects": [
+    ["Cqb_Fire_1_White_R"],
+    ["Cqb_Fire_1_White_L"]
+  ],
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 5000,
+        "meleeShell": 5000
+      },
+      "dp": 750
+    }
+  },
+  "boostLungeSpeedPercent": 50,
+  "boostLungeHeat": 10,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "continuousFirePose": false,
+  "clashFinish": {
+    "playOnFullBodyLayer": 0,
+    "attackSoundVolume": 0.15,
+    "effectStart": 0,
+    "effectPlaybackSpeed": 1,
+    "effectSkipSound": 0,
+    "hitEffectSkipSound": 0,
+    "hitFeedbackStrength": 1,
+    "hitboxStartFrame": 7,
+    "hitboxEndFrame": 23,
+    "comboAcceptStart": 0.5,
+    "comboHoldTime": 0.5,
+    "partBreakMultiplierPercent": 100,
+    "maxTargets": 2,
+    "damageFalloffRate": 1,
+    "additionalMovementStart": 0,
+    "additionalMovementEnd": 0.25,
+    "additionalMovementDirection": 0,
+    "additionalMovementBaseDistance": 2,
+    "additionalMovementMaxDistance": 4,
+    "additionalMovementSpeedFactor": 0.15,
+    "playBoostStartEffect": 0,
+    "clip": "Common_Melee_F__Armory_CloseCombat_AF",
+    "sourceWindup": 0.3,
+    "hitStart": 0.18,
+    "hitEnd": 0.38,
+    "playbackRate": 1.25,
+    "animationDuration": 1.6,
+    "strikes": 1,
+    "displayIndex": 1,
+    "swingEffects": ["Cqb_Fire_1_White_R"]
+  },
+  "damage": 10000
+}

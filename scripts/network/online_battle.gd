@@ -77,9 +77,9 @@ func _enable_authority()->void:
  if not world.combat_event.is_connected(record_event):world.combat_event.connect(record_event)
  if not world.match_finished.is_connected(_authority_match_finished):world.match_finished.connect(_authority_match_finished)
  if not world.visual_effect.is_connected(_authority_visual_effect):world.visual_effect.connect(_authority_visual_effect)
-func _authority_visual_effect(id,point,angle)->void:
+func _authority_visual_effect(id,point,angle,attachment:Dictionary={})->void:
  if not authority:return
- if events.size()<256:events.append(["effect",id,point,angle,shot_effect_owner])
+ if events.size()<256:events.append(["effect",id,point,angle,shot_effect_owner,attachment])
 func _authority_match_finished(result:Dictionary)->void:
  if not authority:return
  events.append(["result",result]);phase="finished"
@@ -352,7 +352,7 @@ func make_snapshot() -> Dictionary:
  for id in world.ai_formations:
   var formation:Dictionary=world.ai_formations[id]
   formations[id]={"slots":formation.slots,"ready":formation.ready.duplicate(),"active":formation.active}
- return {"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ return {"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
 func apply_snapshot(data:Dictionary):
  if not data.get("actors") is Array or data.actors.size()>world.actors.size() or not data.get("seq") is int:return
  if int(data.seq)<=received_sequence:return
@@ -521,7 +521,7 @@ func notify_death(actor,attacker,epoch:int)->void:
 func apply_events(batch:Array)->void:
  for event in batch:
   if event[0]=="effect":
-   if event.size()<5 or int(event[4])!=LobbyClient.peer_id:world.asset_effect(event[1],event[2],event[3])
+   if event.size()<5 or int(event[4])!=LobbyClient.peer_id:world.asset_effect(event[1],event[2],event[3],false,true,event[5] if event.size()>5 else {})
   elif event[0]=="impulse":
    world.actors[int(event[1])].knockback=event[2]
   elif event[0]=="supply":
@@ -554,7 +554,7 @@ func present(delta:float):
   if not locally_driven and not melee.pending.has(a.actor_id) and targets.has(a.actor_id):
    a.position=targets[a.actor_id].from.lerp(targets[a.actor_id].to,blend)
    if target_age>0.05 and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-0.05,0.15)
-  a.presentation_active=not a.awaiting_deployment and interest_ids.has(a.actor_id) and world.render_rect.grow(150).has_point(a.position);a.visible=a.presentation_active
+  a.presentation_active=not a.awaiting_deployment and interest_ids.has(a.actor_id) and world.unit_render_rect().has_point(a.position);a.visible=a.presentation_active
   if not a.presentation_active:continue
   if not locally_driven:a.visual.advance_animation(delta)
   a.visual.rotation=a.facing+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
@@ -607,6 +607,9 @@ func _restore_simulation(snapshot:Dictionary)->void:
  world.ai_formations=recovery.get("formations",world.ai_formations)
  world.match_stats=recovery.get("stats",world.match_stats)
  world.damage_contributors=recovery.get("contributors",{})
+ world.hq_contributions=recovery.get("hq_contributions",{})
+ world.hq_rewards_paid=recovery.get("hq_rewards_paid",{})
+ world.hq_gauge_fraction=recovery.get("hq_gauge_fraction",[0.0,0.0])
  world.base_threat_until=recovery.get("threats",{})
  world.supply_idle=recovery.get("supply",{})
  owners.seen_events=recovery.get("seen_events",{})

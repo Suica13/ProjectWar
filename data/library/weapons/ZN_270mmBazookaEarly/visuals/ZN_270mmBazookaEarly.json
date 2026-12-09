@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "ZN_270mmBazookaEarly",
+    "texture": "ZN_270mmBazookaEarly.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.9,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 12
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1",
+        "__preset_ai_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_270mmBazookaEarly"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_270mmBazookaEarly.png"
+}

@@ -1,0 +1,196 @@
+{
+  "name": "舰载加农炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 5000,
+  "damageComponents": {
+    "shell": 5000
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.75,
+    "speed": 30,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0
+  },
+  "hitEffect": "Explosion_Hit_1_L",
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["BigTrayClass_Turret_Cannon_L1", "BigTrayClass_Turret_Cannon_R1", "BigTrayClass_Turret_Cannon_M1"],
+  "muzzleEffects": ["BZ_Fire_1"],
+  "category": "cannon",
+  "nativePayload": {
+    "ShellDamage": 5000,
+    "DpDamage": 250,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 30,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 75
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipExplosiveAccuracyMultiplier": 0.8,
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 5000,
+    "damageComponents": {
+      "shell": 5000
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 37.5
+        }
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_L1",
+        "offset": {
+          "x": -5,
+          "y": 37.5
+        },
+        "alternatingOffsetX": 10
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 37.5
+        }
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_R1",
+        "offset": {
+          "x": -5,
+          "y": 37.5
+        },
+        "alternatingOffsetX": 10
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 37.5
+        }
+      },
+      {
+        "bone": "Turret_BigTrayClass_Turret_Cannon_M1",
+        "offset": {
+          "x": -5,
+          "y": 37.5
+        },
+        "alternatingOffsetX": 10
+      }
+    ]
+  },
+  "id": "BigTrayClass_Turret_Cannon",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 2
+    },
+    {
+      "time": 0.1,
+      "barrel": 0
+    },
+    {
+      "time": 0.1,
+      "barrel": 7
+    },
+    {
+      "time": 0.1,
+      "barrel": 2
+    },
+    {
+      "time": 0.2,
+      "barrel": 0
+    },
+    {
+      "time": 0.2,
+      "barrel": 1
+    },
+    {
+      "time": 0.2,
+      "barrel": 2
+    }
+  ],
+  "volley": {
+    "count": 9,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 9,
+    "interval": 0.1,
+    "cooldown": 9
+  },
+  "energyMode": "free",
+  "energyCost": 50,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 9,
+    "speed": 600,
+    "range": 4500,
+    "lifetime": 7.5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 5000,
+  "explosionRadius": 208,
+  "explosionInnerRadius": 208
+}

@@ -1,0 +1,19 @@
+{
+  "texture": "res://assets/effects/textures/Railgun_Fire_1_Yellow.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 6,
+  "scaleFrom": 1,
+  "scaleTo": 1,
+  "alpha": 0.85,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": 40
+  },
+  "drift": 0,
+  "attached": true,
+  "sounds": [],
+  "duration": 0.8333333333333334
+}

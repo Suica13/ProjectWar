@@ -1,0 +1,29 @@
+{
+  "layer": {
+    "name": "ZN_120mmMG_Lv2_Common_Shoot_A",
+    "texture": "ZN_120mmMG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_0",
+        "__preset_player",
+        "__preset_ai_0",
+        "__preset_ai_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_120mmMG_Lv2_Common_Shoot_A"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

@@ -16,6 +16,7 @@ func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
  for row in actors:
   if int(row[0])<owners.size() and int(owners[int(row[0])])==peer:own=int(row[0]);center=row[1];break
  var area:Rect2=views.get(peer,Rect2(center-Vector2(1400,900),Vector2(2800,1800)))
+ area = Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
  var low:Vector2i=Vector2i(((area.position-Vector2.ONE*MARGIN)/CELL).floor())
  var high:Vector2i=Vector2i(((area.end+Vector2.ONE*MARGIN)/CELL).floor())
  var key:=[low,high]

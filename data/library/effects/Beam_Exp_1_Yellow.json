@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Beam_Exp_1_Yellow.png",
+  "frames": 4,
+  "startFrame": 0,
+  "endFrame": 3,
+  "fps": 8.100000000000001,
+  "scaleFrom": 1.5,
+  "scaleTo": 2,
+  "alpha": 0.85,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 60,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Beam_Hit_2.ogg",
+      "volume": 0.85
+    }
+  ],
+  "duration": 0.4938271604938271
+}

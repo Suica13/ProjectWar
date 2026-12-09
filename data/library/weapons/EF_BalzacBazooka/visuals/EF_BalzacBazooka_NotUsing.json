@@ -1,0 +1,28 @@
+{
+  "layer": {
+    "name": "EF_BalzacBazooka_NotUsing",
+    "texture": "EF_BalzacBazooka.png",
+    "bone": "Pelvis",
+    "order": 0,
+    "scale": 0.7,
+    "scaleY": -1,
+    "rotation": 90,
+    "offset": {
+      "x": -1,
+      "y": -9
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_5"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BalzacBazooka.png"
+}

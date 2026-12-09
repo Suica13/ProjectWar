@@ -1,0 +1,24 @@
+{
+  "id": "Common_OverBoost",
+  "type": "overboost",
+  "name": "超限喷射",
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "res://assets/sounds/Action_8.ogg",
+    "volume": 0.5
+  },
+  "key": "F",
+  "duration": 15,
+  "cooldown": 30,
+  "enCost": 0,
+  "speedMultiplier": 1.35,
+  "hpDrain": 0,
+  "icon": "res://assets/ui/abilities/OverBoost.png",
+  "boostConsumptionMultiplier": 0.25,
+  "selfDestruct": {
+    "shellDamage": 6000,
+    "radius": 150,
+    "dp": 500
+  },
+  "description": "持续15秒，推进器消耗降至25%。结束后自爆，对范围150内的敌军造成6000实弹伤害和500 DP伤害。"
+}

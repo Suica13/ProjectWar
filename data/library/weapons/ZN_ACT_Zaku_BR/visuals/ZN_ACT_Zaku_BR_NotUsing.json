@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "ZN_ACT_Zaku_BR_NotUsing",
+    "texture": "ZN_ACT_Zaku_BR.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 0,
+      "y": -9
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_ACT_Zaku_BR.png"
+}

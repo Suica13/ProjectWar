@@ -1,0 +1,23 @@
+{
+  "effect": "System_HADES_1",
+  "id": "HADES",
+  "type": "overdrive",
+  "name": "HADES系统",
+  "range": 0,
+  "maxUses": 99,
+  "consumeAction": false,
+  "enPercent": 25,
+  "duration": 3,
+  "hpDrainPercent": 10,
+  "enDrainPercent": 5,
+  "formUnitId": "RX_80PR_GroundType_HADES",
+  "formKits": {
+    "kit_0": "kit_0",
+    "kit_2": "kit_2",
+    "kit_1": "kit_1"
+  },
+  "sound": {
+    "file": "../../sounds/HADES_1.ogg",
+    "volume": 0.5
+  }
+}

@@ -1,0 +1,563 @@
+{
+  "name": "对空机枪",
+  "type": "shell",
+  "slot": "secondary",
+  "clip": null,
+  "damagePerShot": 225,
+  "damageComponents": {
+    "shell": 175,
+    "shellAP": 50
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.25,
+    "speed": 90,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "spreadDegrees": 6,
+    "spreadAngle": 6
+  },
+  "hitEffect": "MG_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "targetModifiers": {
+    "air": 1.5,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["JotunheimClass_Turret_AA_L1", "JotunheimClass_Turret_AA_R1", "JotunheimClass_Turret_AA_L2", "JotunheimClass_Turret_AA_R2"],
+  "muzzleEffects": ["MG_Fire_1_S"],
+  "category": "machine_gun",
+  "nativePayload": {
+    "ShellDamage": 175,
+    "ShellAPDamage": 50,
+    "DpDamage": 5,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 1,
+    "AntiAir": 1.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 90,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 7.5
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "rangeRole": "ship_anti_air",
+  "shipAntiAirBeforeReduction": [
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 0,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L1",
+      "delay": 0.15
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 1,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R1",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 2,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_L2",
+      "delay": 0
+    },
+    {
+      "shots": 1,
+      "muzzleIndex": 3,
+      "partBreakModifier": 1,
+      "requiredParts": [],
+      "moduleId": "JotunheimClass_Turret_AA_R2",
+      "delay": 0
+    }
+  ],
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 225,
+    "damageComponents": {
+      "shell": 175,
+      "shellAP": 50
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "对空机枪"
+    },
+    "en": {
+      "name": "Anti-Air Machine Gun"
+    },
+    "ja": {
+      "name": "対空機銃"
+    }
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_JotunheimClass_Turret_AA_L1",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_JotunheimClass_Turret_AA_R1",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_JotunheimClass_Turret_AA_L2",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_JotunheimClass_Turret_AA_R2",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      }
+    ]
+  },
+  "id": "JotunheimClass_Turret_AA",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 2
+    },
+    {
+      "time": 0,
+      "barrel": 3
+    },
+    {
+      "time": 0.15,
+      "barrel": 4
+    },
+    {
+      "time": 0.15,
+      "barrel": 5
+    },
+    {
+      "time": 0.15,
+      "barrel": 6
+    },
+    {
+      "time": 0.15,
+      "barrel": 7
+    },
+    {
+      "time": 0.3,
+      "barrel": 0
+    },
+    {
+      "time": 0.3,
+      "barrel": 1
+    },
+    {
+      "time": 0.3,
+      "barrel": 2
+    },
+    {
+      "time": 0.3,
+      "barrel": 3
+    },
+    {
+      "time": 0.44999999999999996,
+      "barrel": 4
+    },
+    {
+      "time": 0.44999999999999996,
+      "barrel": 5
+    },
+    {
+      "time": 0.44999999999999996,
+      "barrel": 6
+    },
+    {
+      "time": 0.44999999999999996,
+      "barrel": 7
+    },
+    {
+      "time": 0.6,
+      "barrel": 0
+    },
+    {
+      "time": 0.6,
+      "barrel": 1
+    },
+    {
+      "time": 0.6,
+      "barrel": 2
+    },
+    {
+      "time": 0.6,
+      "barrel": 3
+    }
+  ],
+  "volley": {
+    "count": 20,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 20,
+    "interval": 0.1,
+    "cooldown": 2
+  },
+  "energyMode": "free",
+  "energyCost": 0.5,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 2,
+    "speed": 1800,
+    "range": 1350,
+    "lifetime": 0.75
+  },
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "turretSweep": {
+    "degrees": 35,
+    "duration": 1.8,
+    "cycles": 1
+  },
+  "readyDisplayIndex": 0,
+  "template": "machine_gun_auto",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 225
+}

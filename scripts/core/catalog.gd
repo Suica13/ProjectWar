@@ -11,14 +11,16 @@ var entries: Array = []
 var definitions: Dictionary = {}
 var effects: Dictionary = {}
 var audio: Dictionary = {}
+var presentation: Dictionary = {}
 var music: Dictionary = {}
 var ui: Dictionary = {}
 
 func _ready() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
+	var data: Dictionary = preload("res://scripts/core/unit_resources.gd").resolve(JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json")))
 	entries = data.units.filter(func(item): return OS.has_feature("editor") or not item.get("wip", false))
 	effects = data.effects
 	audio = data.audio
+	presentation = data.get("presentation", {})
 	music = data.music
 	ui = data.ui
 	for entry in entries:
@@ -49,8 +51,8 @@ func model(config: Dictionary) -> Dictionary:
 	result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/shared_armory.gd").weapon(w))
 	preload("res://scripts/core/weapon_visual_rules.gd").apply_animations(result)
 	if not result.has("animations"): result.animations = resource.data.animations
-	result["runtimeAnimations"] = resource.data.runtimeAnimations
-	result["audio"] = resource.data.audio; result["presentation"] = resource.data.presentation
+	result["audio"] = audio.duplicate(true); result["audio"].merge(resource.data.get("audio", {}), true)
+	result["presentation"] = presentation.duplicate(true); result["presentation"].merge(resource.data.get("presentation", {}), true)
 	if config.has("authored_form"):
 		for spec in variant.unit.get("abilities",[]):
 			if spec.get("id")==config.authored_form and spec.get("permanent",false):result=preload("res://scripts/core/unit_form.gd").apply(result,spec.get("form",{}));break
@@ -71,6 +73,9 @@ func list_units(faction: String = "", query: String = "") -> Array:
 	return result
 
 func reload_authored()->void:
+	preload("res://scripts/core/unit_resources.gd").cache.clear()
+	preload("res://scripts/core/unit_resources.gd").defaults.clear()
+	preload("res://scripts/core/unit_resources.gd").visual_defaults.clear()
 	preload("res://scripts/core/shared_armory.gd").reload()
 	definitions.clear();model_cache.clear();model_keys.clear();model_cursor=0;index.clear()
 	_ready()

@@ -13,10 +13,44 @@ func run():
 	session.select_map("DENSE_FOREST")
 	var room=load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate()
 	root.add_child(room)
+	check(session.city.width==7500 and session.city.height==5000,"contract world dimensions expanded 25 percent")
+	check(session.room.capacity==5,"offline contract capacity is five")
+	check(room.settings.get_node("ModeSelector").selected==1 and room.settings.get_node("Submode").item_count==1,"contract is a cooperative submode")
 	check(room.briefing_panel.cards.get_child_count()==1,"briefing roster")
 	check(not room.team_column(1).get_parent().visible,"single team room")
 	room.briefing_panel.select_entry(0)
 	check(session.room.entry==0,"host entry selection")
+
+	var briefing = room.briefing_panel
+	var formation_opened := [false]
+	room.formation_requested.connect(func(): formation_opened[0] = true)
+	briefing.formation_button.pressed.emit()
+	check(formation_opened[0], "confirmation opens formation editor")
+	check(briefing.find_children("*", "OptionButton", true, false).is_empty(), "map has no entry dropdown")
+	check(briefing.cards.get_child(0).find_child("PlayerAvatar", true, false).texture != null, "roster displays player portrait")
+	var chat = briefing.find_child("RoomChat", true, false)
+	chat.get_node("Compose/Input").text = "briefing chat test"
+	chat.send()
+	check(chat.get_node("History").text.contains("briefing chat test"), "briefing sends room chat")
+	await process_frame
+	var preview = briefing.map_view
+	var entry: Dictionary = preview.spawn_choices[1]
+	var position_on_map: Vector2 = preview.map_rect().position + Vector2(entry.x, entry.y) * preview.map_rect().size / Vector2(preview.map.width, preview.map.height)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; click.position = position_on_map
+	preview._gui_input(click)
+	check(session.room.entry == 1, "map click selects entry")
+	briefing.select_entry(0)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true; touch.position = position_on_map
+	preview._gui_input(touch)
+	check(session.room.entry == 1, "map touch selects entry")
+	session.room.is_host = false
+	briefing.select_entry(0)
+	check(session.room.entry == 1 and preview.selected_base == 1, "guest cannot change entry")
+	session.room.is_host = true
+	briefing.select_entry(0)
+
 	room.queue_free()
 	var screen=load("res://scenes/battle/battle_screen.tscn").instantiate()
 	root.add_child(screen)
@@ -33,6 +67,8 @@ func run():
 	deploy_map._gui_input(motion)
 	check(deploy_map.pointer_position==motion.position,"deployment reticle follows pointer input")
 	var w=screen.world
+	w.render_rect=Rect2(0,0,1000,800)
+	check(w.unit_render_rect().size==Vector2(1625,1375),"unit rendering distance expanded 25 percent")
 	var op=w.operation
 	screen.selection_remaining=0
 	if screen.first_deployment:screen._deploy()

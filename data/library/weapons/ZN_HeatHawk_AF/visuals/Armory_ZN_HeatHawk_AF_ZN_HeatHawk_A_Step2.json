@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2",
+    "texture": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "scaleX": 1,
+    "rotation": 25,
+    "offset": {
+      "x": 12,
+      "y": 18
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 11,
+      "heldWeapon": "ZN_HeatHawk_AF"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatHawk.png"
+}

@@ -1,0 +1,121 @@
+{
+  "id": "EXAM",
+  "type": "overdrive",
+  "name": "EXAM系统",
+  "effect": "System_EXAM_1",
+  "sound": {
+    "file": "res://assets/sounds/Exam_1.ogg",
+    "volume": 0.5
+  },
+  "key": "F",
+  "minHp": 0.15,
+  "heal": 0.25,
+  "hpDrain": 0.015,
+  "stopHp": 0.1,
+  "cooldown": 50,
+  "startDuration": 1.875,
+  "speedMultiplier": 1.3333333333333333,
+  "attackBonus": {
+    "melee": 35,
+    "shooting": 30
+  },
+  "form": {
+    "layers": [
+      {
+        "name": "LeftFoot",
+        "texture": "System_MS_08TX_Kai_Exam_FootL_1.png"
+      },
+      {
+        "name": "RightFoot",
+        "texture": "System_MS_08TX_Kai_Exam_FootR_1.png"
+      },
+      {
+        "name": "LeftLeg",
+        "texture": "System_MS_08TX_Kai_Exam_LegL_1.png"
+      },
+      {
+        "name": "RightLeg",
+        "texture": "System_MS_08TX_Kai_Exam_LegR_1.png"
+      },
+      {
+        "name": "ZN_Shotgun_NotUsing",
+        "texture": "System_ZN_Shotgun.png"
+      },
+      {
+        "name": "ZN_HeatSword_Double_DBDF_NotUsing",
+        "texture": "System_ZN_HeatSword_MS_08TX_Kai_NotUsing.png"
+      },
+      {
+        "name": "ZN_HeatSword_Double_DBDF_NotUsing_L",
+        "texture": "System_ZN_HeatSword_MS_08TX_Kai_NotUsing.png"
+      },
+      {
+        "name": "Crotch",
+        "texture": "System_MS_08TX_Kai_Exam_Crotch_1.png"
+      },
+      {
+        "name": "ArmL",
+        "texture": "System_MS_08TX_Kai_Exam_ArmL_1.png"
+      },
+      {
+        "name": "ArmR",
+        "texture": "System_MS_08TX_Kai_Exam_ArmR_1.png"
+      },
+      {
+        "name": "Body",
+        "texture": "System_MS_08TX_Kai_Exam_Body_1.png"
+      },
+      {
+        "name": "ZN_HeatSword_Double_DBDF",
+        "texture": "System_ZN_HeatSword_MS_08TX_Kai.png"
+      },
+      {
+        "name": "ZN_HeatSword_Double_DBDF_L",
+        "texture": "System_ZN_HeatSword_MS_08TX_Kai.png"
+      },
+      {
+        "name": "ZN_Shotgun",
+        "texture": "System_ZN_Shotgun.png"
+      },
+      {
+        "name": "ShoulderL",
+        "texture": "System_MS_08TX_Kai_Exam_ShoulderL_1.png"
+      },
+      {
+        "name": "ShoulderR",
+        "texture": "System_MS_08TX_Kai_Exam_ShoulderR_1.png"
+      },
+      {
+        "name": "Head",
+        "texture": "System_MS_08TX_Kai_Exam_Head_1.png"
+      },
+      {
+        "name": "Head_Close",
+        "texture": "System_MS_08TX_Kai_Exam_Head_1.png"
+      },
+      {
+        "name": "Eye",
+        "texture": "System_MS_08TX_Kai_Exam_Eye_1.png"
+      }
+    ],
+    "textures": {
+      "System_MS_08TX_Kai_Exam_FootL_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_FootL_1.png",
+      "System_MS_08TX_Kai_Exam_FootR_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_FootR_1.png",
+      "System_MS_08TX_Kai_Exam_LegL_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_LegL_1.png",
+      "System_MS_08TX_Kai_Exam_LegR_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_LegR_1.png",
+      "System_ZN_Shotgun.png": "res://assets/shared/equipment/ZN_Shotgun.png",
+      "System_ZN_HeatSword_MS_08TX_Kai_NotUsing.png": "res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai_NotUsing.png",
+      "System_MS_08TX_Kai_Exam_Crotch_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_Crotch_1.png",
+      "System_MS_08TX_Kai_Exam_ArmL_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_ArmL_1.png",
+      "System_MS_08TX_Kai_Exam_ArmR_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_ArmR_1.png",
+      "System_MS_08TX_Kai_Exam_Body_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_Body_1.png",
+      "System_ZN_HeatSword_MS_08TX_Kai.png": "res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai.png",
+      "System_MS_08TX_Kai_Exam_ShoulderL_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_ShoulderL_1.png",
+      "System_MS_08TX_Kai_Exam_ShoulderR_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_ShoulderR_1.png",
+      "System_MS_08TX_Kai_Exam_Head_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_Head_1.png",
+      "System_MS_08TX_Kai_Exam_Eye_1.png": "res://assets/units/MS_08TX_Kai/system/MS_08TX_Kai_Exam_Eye_1.png"
+    }
+  },
+  "icon": "res://assets/ui/abilities/EXAM.png",
+  "duration": 60
+}

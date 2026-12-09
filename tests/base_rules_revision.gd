@@ -11,15 +11,16 @@ func run():
  var friendly=s.city.bases.filter(func(b):return int(b.owner)==0)[0]
  var enemies=s.city.bases.filter(func(b):return int(b.owner)==1)
  var own:Dictionary=w.city.buildings["hq-"+str(friendly.id)]
- check(own.hp==20000,"headquarters durability uses largest team times 10000")
+ var share:float=s.initial_strength()*0.5/enemies.size()
+ check(is_equal_approx(own.hp,100000),"HQ retains physical durability independent of half strength share")
  var weapon={"damageComponents":{"shell":9999999},"type":"shell"}
  w.city.damage_building(own.body,weapon,w.player)
- check(own.hp==20000,"friendly headquarters immune")
+ check(is_equal_approx(own.hp,100000),"friendly headquarters immune")
  var first:Dictionary=w.city.buildings["hq-"+str(enemies[0].id)]
  w.city.damage_building(first.body,weapon,w.player)
- check(first.hp==0 and w.gauge[1]==9000,"headquarters destruction deducts ten percent once")
+ check(first.hp==0 and w.gauge[1]==10000-floori(share),"headquarters damage deducts its half-pool share once")
  w.city.damage_building(first.body,weapon,w.player)
- check(w.gauge[1]==9000,"repeat destruction cannot double score")
+ check(w.gauge[1]==10000-floori(share),"repeat destruction cannot double score")
  check(not w.deployment_choices(1).any(func(b):return b.id==enemies[0].id),"destroyed headquarters excluded from deployment")
  var visitor=w.actors[2];visitor.position=Vector2(enemies[0].x,enemies[0].y);visitor.hp=1000;visitor.invulnerable=0;visitor.velocity=Vector2.ZERO
  w._step_objectives(5)

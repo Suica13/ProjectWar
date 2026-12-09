@@ -1,0 +1,30 @@
+{
+  "layer": {
+    "name": "ZN_120mmMG_NotUsing",
+    "texture": "ZN_120mmMG.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_0",
+        "__preset_player",
+        "__preset_ai_0",
+        "__preset_ai_1"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

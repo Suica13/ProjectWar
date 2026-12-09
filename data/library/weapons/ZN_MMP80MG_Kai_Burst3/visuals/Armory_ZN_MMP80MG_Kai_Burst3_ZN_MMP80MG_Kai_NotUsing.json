@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "Armory_ZN_MMP80MG_Kai_Burst3_ZN_MMP80MG_Kai_NotUsing",
+    "texture": "Armory_ZN_MMP80MG_Kai_Burst3_ZN_MMP80MG_Kai.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": 2,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_MMP80MG_Kai/ZN_MMP80MG_Kai.png"
+}

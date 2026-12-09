@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "ZN_MS_07B3_Minigun",
+    "texture": "Shield_ZN_GattlingShield_Blue",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": -8,
+      "y": 27
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ],
+    "hidden": false,
+    "shieldHitbox": {
+      "width": 14,
+      "length": 62
+    },
+    "shieldId": "ZN_GattlingShield_Blue"
+  },
+  "texturePath": "res://assets/units/MS_07B3/../../shared/equipment/ZN_GattlingShield_Blue.png"
+}

@@ -1,0 +1,15 @@
+{
+  "layer": {
+    "name": "MS_06K_Cannon",
+    "texture": "MS_06K_Cannon_1.png",
+    "bone": "Body",
+    "order": 7,
+    "rotation": 0,
+    "offset": {
+      "x": 7.5,
+      "y": 0
+    },
+    "visibleWhen": {}
+  },
+  "texturePath": "res://assets/shared/equipment/MS_06K_Cannon_1.png"
+}

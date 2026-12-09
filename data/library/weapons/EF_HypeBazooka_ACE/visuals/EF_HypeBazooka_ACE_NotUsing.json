@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_HypeBazooka_ACE_NotUsing",
+    "texture": "EF_HypeBazooka.png",
+    "bone": "Pelvis",
+    "order": 0,
+    "scale": 0.7,
+    "scaleY": -1,
+    "rotation": 90,
+    "offset": {
+      "x": -1,
+      "y": -9
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 100
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HypeBazooka.png"
+}

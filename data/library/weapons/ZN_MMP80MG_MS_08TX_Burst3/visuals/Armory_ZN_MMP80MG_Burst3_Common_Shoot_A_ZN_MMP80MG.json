@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "Armory_ZN_MMP80MG_Burst3_Common_Shoot_A_ZN_MMP80MG",
+    "texture": "Armory_ZN_MMP80MG_Burst3_Common_Shoot_A_ZN_MMP80MG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": 0,
+    "offset": {
+      "x": 3.5,
+      "y": 14
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_MMP80MG@MS_08TX_Burst3"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_MMP80MG.png"
+}

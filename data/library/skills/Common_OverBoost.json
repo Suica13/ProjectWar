@@ -1,0 +1,19 @@
+{
+  "id": "Common_OverBoost",
+  "type": "overboost",
+  "name": "超限喷射",
+  "actionCost": 1,
+  "enCost": 100,
+  "maxUses": 1,
+  "consumeAction": false,
+  "range": 0,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Action_8.ogg",
+    "volume": 0.5
+  },
+  "moveBonus": 3,
+  "mobilityMultiplier": 1.15,
+  "hpDrainPercent": 25,
+  "description": "启动后移动力+3、反应系数×1.15；从下一己方回合起每回合损失25%最大耐久，直至死亡。搭载中仍会持续。"
+}

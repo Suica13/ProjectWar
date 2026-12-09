@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_100mmMG_Blue_NotUsing",
+    "texture": "EF_100mmMG_Blue.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": -1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/EF_100mmMG_Blue/EF_100mmMG_Blue.png"
+}

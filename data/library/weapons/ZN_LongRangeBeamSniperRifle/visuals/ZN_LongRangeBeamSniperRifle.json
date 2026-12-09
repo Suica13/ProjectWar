@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_LongRangeBeamSniperRifle",
+    "texture": "ZN_LongRangeBeamSniperRifle.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.8,
+    "rotation": 0,
+    "offset": {
+      "x": 3,
+      "y": 20
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_LongRangeBeamSniperRifle"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_LongRangeBeamSniperRifle.png"
+}

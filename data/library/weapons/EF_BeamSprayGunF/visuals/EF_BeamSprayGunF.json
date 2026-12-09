@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_BeamSprayGunF",
+    "texture": "EF_BeamSprayGunF.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 12
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 2
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSprayGunF.png"
+}

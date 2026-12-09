@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_EF_100mmMG_Blue_Burst3_EF_100mmMG_Blue",
+    "texture": "Armory_EF_100mmMG_Blue_Burst3_EF_100mmMG_Blue.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 14
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_100mmMG_Blue_Burst3"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/EF_100mmMG_Blue/EF_100mmMG_Blue.png"
+}

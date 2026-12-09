@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_BeamGun",
+    "texture": "EF_BeamGun.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 15
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_BeamGun"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamGun.png"
+}

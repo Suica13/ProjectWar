@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "ZN_135mmAntiShipSniper_Idle",
+    "texture": "ZN_135mmAntiShipSniper.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": -85,
+    "offset": {
+      "x": -7,
+      "y": 12
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "kit": [
+        "kit_2"
+      ],
+      "heldAttacking": false,
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_135mmAntiShipSniper"
+    },
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_135mmAntiShipSniper/ZN_135mmAntiShipSniper.png"
+}

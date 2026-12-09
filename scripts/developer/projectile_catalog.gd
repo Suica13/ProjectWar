@@ -18,7 +18,7 @@ static func kind(w:Dictionary)->String:
   return "cannon" if "180" in name else "shell"
  return "other"
 static func blast(w:Dictionary)->float:
- return float(w.get("explosionRadius",maxf(float(w.get("nativePayload",{}).get("ProjectileBlastRange",0)),float(w.get("nativePayload",{}).get("ProjectileExplosionRange",0)))*2.6))
+ return preload("res://scripts/core/weapon_distances.gd").outer(w)
 static func explosive(w:Dictionary)->bool:
  var type=kind(w)
  return type in ["machine_he","beam_rifle_he","beam_gun_he","rocket","missile","shell","cannon","grenade","beam_rocket"] or type=="other" and blast(w)>0
@@ -42,7 +42,7 @@ static func payload(w:Dictionary)->Dictionary:
  result.tuning={"speed":float(w.get("tuning",{}).get("speed",1500)),"lifetime":float(w.get("tuning",{}).get("lifetime",2))}
  result.parameters={"kind":str(w.get("parameters",{}).get("kind",""))}
  result.bulletKind=kind(w);result.bulletSource=str(w.get("id",""));result.explicitLifetime=true
- result.explosionRadius=float(w.get("explosionRadius",float(w.get("nativePayload",{}).get("ProjectileBlastRange",0))*2.6))
+ result.explosionRadius=preload("res://scripts/core/weapon_distances.gd").outer(w)
  if not explosive(w):result.explosionRadius=0.0
  result.explosionDamageComponents=w.get("explosionDamageComponents",w.get("damageProfile",{}).get("area",{}).get("components",{})).duplicate(true)
  for group in ["damageComponents","explosionDamageComponents"]:

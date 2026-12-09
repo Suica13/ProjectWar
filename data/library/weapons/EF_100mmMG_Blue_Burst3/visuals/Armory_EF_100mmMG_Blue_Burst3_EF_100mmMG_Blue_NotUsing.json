@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "Armory_EF_100mmMG_Blue_Burst3_EF_100mmMG_Blue_NotUsing",
+    "texture": "Armory_EF_100mmMG_Blue_Burst3_EF_100mmMG_Blue.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": -1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/EF_100mmMG_Blue/EF_100mmMG_Blue.png"
+}

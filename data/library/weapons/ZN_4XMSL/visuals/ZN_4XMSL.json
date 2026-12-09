@@ -1,0 +1,28 @@
+{
+  "layer": {
+    "name": "ZN_4XMSL",
+    "texture": "ZN_4XMSL.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 0.9,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 6
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_2",
+        "__preset_player",
+        "__preset_ai_2"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_4XMSL"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_4XMSL/ZN_4XMSL.png"
+}

@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "EF_75mmMG_Double_NotUsing",
+    "texture": "EF_75mmMG.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": -1,
+      "y": -9.5
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_75mmMG.png"
+}

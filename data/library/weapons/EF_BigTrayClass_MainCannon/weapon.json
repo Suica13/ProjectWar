@@ -1,0 +1,139 @@
+{
+  "name": "加农炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 8000,
+  "damageComponents": {
+    "shell": 8000
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.75,
+    "speed": 5,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0
+  },
+  "hitEffect": "Explosion_Hit_2_L",
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_5.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Cannon_Fire_1"],
+  "mergedPositions": ["EF_BigTrayClass_MainCannon", "EF_BigTrayClass_MainCannon_L"],
+  "category": "cannon",
+  "nativePayload": {
+    "ShellDamage": 8000,
+    "DpDamage": 500,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 3,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0,
+    "ProjectileBlastDamageModifier": 0.2,
+    "ProjectileBlastDpModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipExplosiveAccuracyMultiplier": 0.8,
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 8000,
+    "damageComponents": {
+      "shell": 8000
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 30,
+          "y": 75
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -30,
+          "y": 75
+        }
+      }
+    ]
+  },
+  "id": "EF_BigTrayClass_MainCannon",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 3.2,
+      "barrel": 0
+    },
+    {
+      "time": 3.2,
+      "barrel": 1
+    }
+  ],
+  "volley": {
+    "count": 2,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.1,
+    "cooldown": 120
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 120,
+    "speed": 1200,
+    "range": 2400,
+    "lifetime": 2
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 8000,
+  "explosionRadius": 156,
+  "explosionInnerRadius": 78
+}

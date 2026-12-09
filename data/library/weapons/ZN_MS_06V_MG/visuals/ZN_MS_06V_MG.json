@@ -1,0 +1,16 @@
+{
+  "layer": {
+    "name": "ZN_MS_06V_MG",
+    "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+    "texture": "ZN_105mmMG.png",
+    "order": 5.5,
+    "scale": 1,
+    "offset": {
+      "x": 9,
+      "y": 15
+    },
+    "rotation": 0,
+    "visibleWhen": {}
+  },
+  "texturePath": "res://assets/units/MS_06V/textures/ZN_105mmMG.png"
+}

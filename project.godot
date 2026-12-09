@@ -11,10 +11,19 @@ config_version=5
 [application]
 
 config/name="ProjectWar"
-config/version="0.1.16"
+config/version="0.1.17"
 run/main_scene="res://scenes/main_menu/menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Gamepad="*res://scripts/core/gamepad_input.gd"
+MapCache="*res://scripts/ui/map_cache.gd"
+Catalog="*res://scripts/core/catalog.gd"
+Session="*res://scripts/session.gd"
+GameAudio="*res://scripts/core/game_audio.gd"
+LobbyClient="*res://scripts/network/lobby_client.gd"
 
 [display]
 
@@ -22,11 +31,10 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=720
-window/handheld/orientation=6
-
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale=1.5
+window/handheld/orientation=6
 
 [dotnet]
 
@@ -34,30 +42,14 @@ project/assembly_name="ProjectWar"
 
 [physics]
 
-common/physics_interpolation=true
-
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
-renderer/rendering_method.windows="mobile"
 renderer/rendering_method.mobile="gl_compatibility"
-renderer/rendering_method.android="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-
-[input_devices]
-
-pointing/emulate_mouse_from_touch=true
-
-[autoload]
-Gamepad="*res://scripts/core/gamepad_input.gd"
-MapCache="*res://scripts/ui/map_cache.gd"
-
-Catalog="*res://scripts/core/catalog.gd"
-
-Session="*res://scripts/session.gd"
-GameAudio="*res://scripts/core/game_audio.gd"
-
-LobbyClient="*res://scripts/network/lobby_client.gd"
+renderer/rendering_method.windows="mobile"
+renderer/rendering_method.android="gl_compatibility"

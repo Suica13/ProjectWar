@@ -1,0 +1,7 @@
+{
+  "id": "hover_movement",
+  "type": "passive",
+  "name": "气垫机能",
+  "icon": "res://assets/units/MS_09/textures/HoverMove_1.png",
+  "description": "使用气垫移动动画与地面特效，推进移动时增加惯性。"
+}

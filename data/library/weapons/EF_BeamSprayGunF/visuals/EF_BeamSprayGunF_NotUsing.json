@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_BeamSprayGunF_NotUsing",
+    "texture": "EF_BeamSprayGunF.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 2
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSprayGunF.png"
+}

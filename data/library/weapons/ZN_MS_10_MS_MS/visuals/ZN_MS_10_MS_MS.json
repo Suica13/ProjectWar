@@ -1,0 +1,38 @@
+{
+  "layer": {
+    "name": "ZN_MS_10_MS_MS",
+    "texture": "ZN_MS_10_MS.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.75,
+    "rotation": 0,
+    "frames": 2,
+    "frame": 1,
+    "offset": {
+      "x": -9,
+      "y": 24
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_2"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": [
+        "ZN_MS_10_MS_MS",
+        "ZN_MS_10_MS_MS_R"
+      ]
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "attackFrame": {
+      "frame": 0,
+      "weapons": [
+        "ZN_MS_10_MS_MS",
+        "ZN_MS_10_MS_MS_R"
+      ]
+    },
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_MS_10_MS.png"
+}

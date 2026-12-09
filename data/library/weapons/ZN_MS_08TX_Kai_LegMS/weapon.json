@@ -1,0 +1,194 @@
+{
+  "id": "ZN_MS_08TX_Kai_LegMS",
+  "name": "腿部导弹发射器",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "missile",
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "腿部导弹发射器"
+    },
+    "en": {
+      "name": "Leg Missile Launcher"
+    },
+    "ja": {
+      "name": "脚部ミサイルランチャー"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 11,
+          "y": 0
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -11,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "requiredParts": ["rightArm"],
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "mergedPositions": ["ZN_MS_08TX_Kai_LegMS", "ZN_MS_08TX_Kai_LegMS_L"],
+  "switchAnimation": false,
+  "template": "missile_mounted",
+  "type": "shell",
+  "damagePerShot": 3500,
+  "damageComponents": {
+    "shell": 3500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 50,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "homingTurnRate": 2.8,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "lockedSpreadAngle": 3,
+    "spreadAngle": 6,
+    "hp": 100
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 1.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 3500,
+    "DpDamage": 187.5,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 1.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 50,
+    "ProjectileTurnspeed": 1.5,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 30
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "tuning": {
+    "magazine": 18,
+    "reload": 3.5,
+    "interval": 5,
+    "windup": 0.3,
+    "speed": 720,
+    "range": 1500,
+    "switchTime": 0.1
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 135,
+  "infiniteAmmo": false,
+  "volley": {
+    "count": 6,
+    "interval": 0.04,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0,
+        "barrel": 1
+      },
+      {
+        "time": 0.10000000000000003,
+        "barrel": 0
+      },
+      {
+        "time": 0.10000000000000003,
+        "barrel": 1
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.2,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 6,
+    "interval": 0.04,
+    "cooldown": 5
+  },
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0.10000000000000003,
+      "barrel": 0
+    },
+    {
+      "time": 0.10000000000000003,
+      "barrel": 1
+    },
+    {
+      "time": 0.2,
+      "barrel": 0
+    },
+    {
+      "time": 0.2,
+      "barrel": 1
+    }
+  ],
+  "lockSeconds": 1,
+  "role": "guided_missile",
+  "costIncrement": 0,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": true,
+  "readyDisplayIndex": 0,
+  "damage": 3500,
+  "explosionRadius": 104,
+  "explosionInnerRadius": 104
+}

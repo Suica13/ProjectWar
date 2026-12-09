@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Light_50.png",
+  "frames": 1,
+  "startFrame": 0,
+  "endFrame": 0,
+  "fps": 2,
+  "scaleFrom": 2.5,
+  "scaleTo": 2.5,
+  "alpha": 1,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [],
+  "duration": 0.5
+}

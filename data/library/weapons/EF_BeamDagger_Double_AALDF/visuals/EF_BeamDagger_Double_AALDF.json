@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_BeamDagger_Double_AALDF",
+    "texture": "EF_BeamDagger.png",
+    "bone": "RightArm",
+    "order": 5.4,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 6,
+      "y": 22
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "EF_BeamDagger_Double_AALDF"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamDagger.png"
+}

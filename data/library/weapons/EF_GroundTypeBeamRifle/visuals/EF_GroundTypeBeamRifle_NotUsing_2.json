@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "EF_GroundTypeBeamRifle_NotUsing",
+    "texture": "EF_GroundTypeBeamRifle_PR.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_GroundTypeBeamRifle_PR.png"
+}

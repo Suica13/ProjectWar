@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_RFF_06_Cannon",
+    "texture": "EF_RFF_06_Cannon.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.55,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 12
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_RFF_06_Cannon"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_RFF_06_Cannon.png"
+}

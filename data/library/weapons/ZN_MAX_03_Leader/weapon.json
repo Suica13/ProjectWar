@@ -1,0 +1,113 @@
+{
+  "name": "阿萨姆电击导线",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 1500,
+  "damageComponents": {
+    "shell": 1500
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/ZN_MAX_03_Leader_A.png",
+    "scale": 1.5,
+    "speed": 20,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0
+  },
+  "hitEffect": "Flash_1_N",
+  "sound": {
+    "file": "res://assets/sounds/Bomb_1.ogg",
+    "volume": 0.2
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "category": "other",
+  "nativePayload": {
+    "ShellDamage": 1500,
+    "DpDamage": 250,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 0.75,
+    "AntiSizeSmallDamage": 1,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 20,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 50
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 0.75
+    }
+  },
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "id": "ZN_MAX_03_Leader",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 1.25,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 1,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 1,
+    "interval": 0.1,
+    "cooldown": 90
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 90,
+    "speed": 400,
+    "range": 2000,
+    "lifetime": 5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "projectile_generic",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 1500,
+  "explosionRadius": 143,
+  "explosionInnerRadius": 143
+}

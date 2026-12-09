@@ -56,7 +56,7 @@ func run() -> void:
 		if building.headquarters and building.owner == 1: hq = building; break
 	before = world.gauge[1]
 	world.city.damage_building(hq.body, {"damageComponents": {"shell": 5000}}, a)
-	check(world.gauge[1] == before and hq.hp < hq.max_hp, "enemy HQ damage reduces durability before destruction penalty")
+	check(world.gauge[1] < before and hq.hp < hq.max_hp, "enemy HQ damage reduces durability and team strength together")
 	before = world.gauge[1]; world.city.damage_building(hq.body, {"damageComponents": {"shell": 5000}}, b)
 	check(world.gauge[1] == before, "friendly HQ immune to friendly fire")
 	var formation: Dictionary = world.ai_formations[b.actor_id]

@@ -1,0 +1,106 @@
+extends SceneTree
+var failures:=0
+func _initialize():call_deferred("run")
+func check(ok:bool,label:String):
+ print("PASS: " if ok else "FAIL: ",label)
+ if not ok:failures+=1
+func run():
+ create_timer(25).timeout.connect(func():quit(2))
+ root.size=Vector2i(1280,720)
+ var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
+ var screen=load("res://scenes/battle/battle_screen.tscn").instantiate();root.add_child(screen)
+ screen.set_process(false);screen.set_physics_process(false)
+ var w=screen.world;w.set_physics_process(false);w.ai_enabled=false
+ var a=w.player
+ a.slot=int(a.model.main_slots[0]);a.restore()
+ check(a.slot==int(a.model.main_slots[1]) and a.visual.weapon_slot==a.slot,"same-unit redeploy selects weapon key 2")
+ a.configure(session.default_config("MS_09D"))
+ var slot:int=-1
+ for i in range(a.model.weapons.size()):
+  if a.model.weapons[i].id=="ZN_Panzerfaust":slot=i;break
+ check(slot>=0,"Panzerfaust test loadout exists")
+ if slot>=0:
+  var loaded={"name":"ammo_probe","ammoWeapon":"ZN_Panzerfaust","ammoState":"loaded"}
+  var empty=loaded.duplicate();empty.ammoState="empty"
+  a.ammo[slot]=1;a.arsenal.reloads[slot]=0
+  check(a.visual.layer_visible(loaded) and not a.visual.layer_visible(empty),"loaded warhead visible")
+  a.ammo[slot]=0;a.arsenal.reloads[slot]=1
+  check(not a.visual.layer_visible(loaded) and a.visual.layer_visible(empty),"fired warhead hidden while reloading")
+  a.ammo[slot]=1
+  check(a.visual.layer_visible(loaded),"reload animation alone does not hide an unfired warhead")
+  a.arsenal.reloads[slot]=0
+  check(a.visual.layer_visible(loaded),"warhead returns on reload completion")
+ a.visual.weapon_slot=slot
+ a.stun_remaining=0;a.guarding=false;a.arsenal.switch_remaining=0;a.arsenal.weapon_ready[slot]=0;a.arsenal.reloads[slot]=0;a.ammo[slot]=1
+ a.arsenal.trigger(slot)
+ a.visual.apply_pose()
+ check(a.ammo[slot]==1 and a.visual.sprites.ZN_Panzerfaust.visible,"trigger and windup retain warhead until projectile emission")
+ a.arsenal._emit(slot,a.weapon_data(slot).duplicate(true));a.visual.apply_pose()
+ check(a.ammo[slot]==0 and not a.visual.sprites.ZN_Panzerfaust.visible,"actual projectile emission hides warhead")
+ a.arsenal.jobs.clear()
+ a.ammo[slot]=0;a.arsenal.reloads[slot]=1;a.visual.apply_pose()
+ check(not a.visual.sprites.ZN_Panzerfaust.visible and a.visual.sprites.ZN_Panzerfaust_Used.visible,"actual model swaps warhead for empty tube")
+ a.ammo[slot]=1;a.arsenal.reloads[slot]=0;a.visual.apply_pose()
+ check(a.visual.sprites.ZN_Panzerfaust.visible and not a.visual.sprites.ZN_Panzerfaust_Used.visible,"actual model restores loaded art after reload")
+ a.configure(session.default_config("MS_06F2"))
+ for i in range(a.model.weapons.size()):
+  if a.model.weapons[i].id=="ZN_Panzerfaust":slot=i;break
+ a.slot=slot;a.visual.weapon_slot=slot
+ a.arsenal.trigger(slot);a.visual.apply_pose()
+ check(a.visual.sprites.ZN_Panzerfaust.visible and not a.visual.sprites.ZN_Panzerfaust_NotUsing.visible,"F2 keeps loaded weapon in hand throughout windup")
+ a.arsenal._emit(slot,a.weapon_data(slot).duplicate(true));a.visual.apply_pose()
+ check(a.visual.sprites.ZN_Panzerfaust_Unloaded.visible and not a.visual.sprites.ZN_Panzerfaust_NotUsing_Unloaded.visible,"F2 keeps empty tube in hand after emission")
+ a.arsenal.jobs.clear();a.visual.attack_clip="";a.visual.apply_pose()
+ check(a.visual.sprites.ZN_Panzerfaust_Unloaded.visible,"F2 keeps empty tube in hand after animation")
+ a.visual.weapon_slot=int(a.model.main_slots[1]);a.visual.apply_pose()
+ check(not a.visual.sprites.ZN_Panzerfaust_Unloaded.visible and a.visual.sprites.ZN_Panzerfaust_NotUsing_Unloaded.visible,"F2 holsters only after switching weapons")
+ check(screen.hud.get_node("Thruster").get_theme_stylebox("fill").get_minimum_size().x==0,"boost fill has no artificial minimum remaining width")
+ for unit_id in ["RGM_79","MS_06F2","MS_09"]:
+  for native in [false,true]:
+   a.configure(session.default_config(unit_id));a.motor.use_native=native
+   a.entry_remaining=0;a.stun_remaining=0;a.order_move=Vector2.RIGHT;a.order_boost=true
+   a.boosting=true;a.motor.boost_held=true;a.boost_heat=a.motor.boost_capacity-25
+   screen.boost_display=-1
+   var smooth:=true
+   var previous:=25.0
+   for frame in range(180):
+    a.awaiting_deployment=false;a.tick(1.0/60);screen._update_boost(1.0/60)
+    var remaining:float=a.motor.boost_capacity-a.boost_heat
+    if previous-remaining>0.5 or absf(screen.hud.get_node("Thruster").value-remaining)>0.5:smooth=false
+    if a.boost_exhausted:
+     if previous>0.5:smooth=false
+     break
+    previous=remaining
+   check(smooth and a.boost_exhausted,unit_id+" continuous last 25 fuel, native="+str(native))
+ var net=load("res://scripts/network/online_battle.gd").new();net.authority=true
+ net._authority_visual_effect("swing",Vector2.ZERO,0,{"actor":a.actor_id,"offset":Vector2(80,0)})
+ check(net.events[0].size()==6 and net.events[0][5].actor==a.actor_id,"network effect packet preserves attachment")
+ net.free()
+ var effect={"position":Vector2.ZERO,"angle":0.0,"attachment":{"actor":a.actor_id,"offset":Vector2(80,0)}}
+ a.position=Vector2(3000,2000);a.visual.position=Vector2(0,-25);a.facing=PI/2
+ var pose:Transform2D=w.combat_fx.effect_pose(effect)
+ check(pose.origin.distance_to(Vector2(3000,2055))<0.01 and is_equal_approx(pose.get_rotation(),PI/2),"melee effect follows movement rotation and elevation")
+ var bg=w.get_children().filter(func(n):return n.get_script()==load("res://scripts/maps/outside_backdrop.gd"))[0]
+ check(bg.z_index<w.city.z_index and bg.get_child_count()==0,"solid exterior is below terrain with no silhouette")
+ screen.deploying=false;screen.intro_remaining=0;w.suspended=false;screen.deployment.hide()
+ var pad=root.get_node("Gamepad");pad.active=true;pad.axes={JOY_AXIS_RIGHT_X:1.0,JOY_AXIS_RIGHT_Y:0.0}
+ for i in range(60):screen._update_stick_aim(1.0/60)
+ var far:float=screen.stick_aim_offset.length()
+ check(far>650,"held gamepad stick moves aim beyond old fixed circle")
+ pad.axes.clear();screen._update_stick_aim(0.1)
+ check(screen.stick_aim_offset.length()<far and screen.stick_aim_offset.length()>screen.STICK_AIM_NEAR,"released stick returns gradually")
+ pad.active=false;screen.touch_mode=true;screen.touches={0:{"zone":"aim","origin":Vector2.ZERO,"position":Vector2(200,0)}}
+ for i in range(60):screen._update_stick_aim(1.0/60)
+ check(screen.stick_aim_offset.length()>far,"touch stick also extends aim distance")
+ screen.touches.clear();screen.touch_mode=false
+ a.configure(session.default_config("RGM_79"));screen.first_deployment=false;screen.deploying=true;screen.spectating=false;a.hp=0
+ screen.ui_clock=1;screen._process(0.1)
+ check(screen.hud.get_node("UnitIdentity").visible and screen.hud.get_node("Vitals").visible,"dead unit information remains visible during redeployment")
+ screen._update_weapon_button(screen.weapons[1],int(a.model.main_slots[1]),"2")
+ check(screen.weapons[1].get_node("Card/Top/Key").text=="[2]" and not screen.weapons[1].get_node("Card/Top/ID").text.begins_with("[2]"),"fixed left key is separate from scrolling weapon name")
+ for i in range(5):await process_frame
+ if DisplayServer.get_name()!="headless":
+  await RenderingServer.frame_post_draw
+  root.get_texture().get_image().save_png("res://artifacts/verification/dead-compact-hud.png")
+ screen.queue_free();await process_frame;await process_frame
+ print("REDEPLOY AIM VISUAL failures=",failures);quit(failures)

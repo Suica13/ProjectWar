@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_ZN_MMP80MG_Kai_Burst3_ZN_MMP80MG_Kai",
+    "texture": "Armory_ZN_MMP80MG_Kai_Burst3_ZN_MMP80MG_Kai.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": 0,
+    "offset": {
+      "x": 3.5,
+      "y": 14
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_MMP80MG_Kai_Burst3"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_MMP80MG_Kai/ZN_MMP80MG_Kai.png"
+}

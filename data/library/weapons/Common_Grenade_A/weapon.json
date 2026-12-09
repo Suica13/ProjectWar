@@ -1,0 +1,153 @@
+{
+  "id": "Common_Grenade_A",
+  "name": "手雷",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Throw_A",
+  "damagePerShot": 4000,
+  "damageComponents": {
+    "shell": 4000
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Grenade_1.png",
+    "scale": 0.75,
+    "speed": 35,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "alpha": 1,
+    "spreadAngle": 5,
+    "groundTarget": true
+  },
+  "hitEffect": "Explosion_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Throw_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Cqb_Fire_2_White_R_S"],
+  "nativePayload": {
+    "ShellDamage": 3500,
+    "DpDamage": 300,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 0.75,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 35,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 70,
+    "ProjectileBlastDamageModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 0.75
+    }
+  },
+  "category": "grenade",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "手雷"
+    },
+    "en": {
+      "name": "Grenade"
+    },
+    "ja": {
+      "name": "手榴弾"
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "tuning": {
+    "magazine": 2,
+    "reload": 2,
+    "interval": 2.5,
+    "windup": 0.35,
+    "speed": 900,
+    "range": 1500,
+    "switchTime": 0.5,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 1.953125
+  },
+  "burst": {
+    "count": 1,
+    "interval": 0,
+    "cooldown": 1
+  },
+  "energyMode": "magazine",
+  "pellets": 1,
+  "energyCost": 0,
+  "reloadEnergy": 30,
+  "infiniteAmmo": false,
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "switchAnimation": true,
+  "burn": {
+    "durationTurns": 3,
+    "hpPercent": 5
+  },
+  "displayIndex": 2,
+  "template": "grenade",
+  "costIncrement": 50,
+  "parameters": {
+    "kind": "grenade"
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "fireMode": "semi",
+  "explosionDamage": 4000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 4000
+      },
+      "dp": 300
+    },
+    "area": {
+      "components": {
+        "shell": 4000
+      },
+      "dp": 300
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 4000
+  },
+  "explosionDp": 300,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 2,
+  "secondaryWindup": 0.35,
+  "throwRelease": 0.35,
+  "damage": 4000,
+  "explosionRadius": 150,
+  "explosionInnerRadius": 150
+}

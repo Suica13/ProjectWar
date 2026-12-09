@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "ZN_135mmAntiShipSniper_Attack",
+    "texture": "ZN_135mmAntiShipSniper.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": 0,
+    "offset": {
+      "x": 3,
+      "y": 20
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "kit": [
+        "kit_2"
+      ],
+      "heldAttacking": true,
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_135mmAntiShipSniper"
+    },
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_135mmAntiShipSniper/ZN_135mmAntiShipSniper.png"
+}

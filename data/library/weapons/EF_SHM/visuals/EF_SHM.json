@@ -1,0 +1,27 @@
+{
+  "layer": {
+    "name": "EF_SHM",
+    "texture": "EF_SHM.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.65,
+    "rotation": 0,
+    "offset": {
+      "x": 1,
+      "y": 15
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_SHM",
+      "kit": [
+        "main_2"
+      ]
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "tetherWeapon": "EF_SHM",
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_SHM.png"
+}

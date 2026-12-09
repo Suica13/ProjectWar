@@ -1,0 +1,29 @@
+{
+  "layer": {
+    "name": "ZN_MS_06K_BigGun_R_NotUsing",
+    "texture": "ZN_BigGun.png",
+    "bone": "Body",
+    "order": 3,
+    "scale": 0.85,
+    "scaleX": -1,
+    "scaleY": 0.35,
+    "rotation": 180,
+    "offset": {
+      "x": 9,
+      "y": -9
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_BigGun.png"
+}

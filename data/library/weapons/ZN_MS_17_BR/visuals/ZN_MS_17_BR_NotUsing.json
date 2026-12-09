@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_MS_17_BR_NotUsing",
+    "texture": "ZN_MS_17_BR.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/weapons/ZN_MS_17_BR/ZN_MS_17_BR.png"
+}

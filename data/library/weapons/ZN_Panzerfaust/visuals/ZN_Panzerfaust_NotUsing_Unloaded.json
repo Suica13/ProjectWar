@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_NotUsing_Unloaded",
+    "texture": "Panzerfaust_Unloaded.png",
+    "bone": "Pelvis",
+    "order": 4,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": -8,
+      "y": 0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 3
+      }
+    },
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "empty"
+  },
+  "texturePath": "res://assets/units/MS_06F2/textures/ZN_Panzerfaust_B.png"
+}

@@ -130,8 +130,8 @@ func stats(config: Dictionary) -> Dictionary:
 	var source: Dictionary = unit.get("sourceStats", {})
 	var mobility: Dictionary = unit.get("mobility", {})
 	return {"hp": float(unit.stats.hp), "en": float(unit.stats.en),
-		"speed": float(mobility.get("moveSpeed", source.get("walkSpeed", 0.65))) * 240,
-		"boost": float(mobility.get("boostSpeed", source.get("boostSpeed", 1.4))) * 240,
+		"speed": preload("res://scripts/core/mobility_units.gd").speed(unit, "move"),
+		"boost": preload("res://scripts/core/mobility_units.gd").speed(unit, "boost"),
 		"shield": float(unit.get("shield", {}).get("hp", 0)) if config.get("shield", true) else 0.0}
 
 func create_room() -> void:
@@ -235,7 +235,7 @@ func select_map(id: String) -> void:
 	if expedition:preload("res://scripts/maps/expedition.gd").generate(city,int(room.mission_seed))
 	room["map"] = id
 	if not room.get("online", false):
-		room.capacity = preload("res://scripts/core/map_rules.gd").team_capacity(id)
+		room.capacity = 5 if room.get("submode")=="expedition" else preload("res://scripts/core/map_rules.gd").team_capacity(id)
 		for key in ["team_size", "enemies"]:
 			if room.has(key): room[key] = mini(int(room[key]), int(room.capacity))
 	room["spawn"] = 1

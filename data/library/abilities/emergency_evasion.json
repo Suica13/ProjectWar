@@ -1,0 +1,7 @@
+{
+  "id": "emergency_evasion",
+  "type": "passive",
+  "name": "紧急回避",
+  "icon": "res://assets/ui/abilities/EmergencyEvasionController.png",
+  "description": "0.3 秒内双击推进键，耗尽推进器，解除硬直并清空 DP，沿输入方向回避。"
+}

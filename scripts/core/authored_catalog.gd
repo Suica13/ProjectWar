@@ -15,7 +15,7 @@ static func valid_id(id:String)->bool:
 static func read(path:String)->Dictionary:
  if not FileAccess.file_exists(path):return {}
  var parsed=JSON.parse_string(FileAccess.get_file_as_string(path))
- return parsed if parsed is Dictionary else {}
+ return preload("res://scripts/core/unit_resources.gd").resolve(parsed) if parsed is Dictionary else {}
 static func files(folder:String)->Array:
  var result:Array=[]
  if not DirAccess.dir_exists_absolute(folder):return result
@@ -59,7 +59,7 @@ static func validate(data:Dictionary)->Array[String]:
   if not v is Dictionary or not v.get("unit") is Dictionary:errors.append("配置缺少单位定义");continue
   for required in ["skeleton","materials","stats"]:
    if not v.unit.get(required) is Dictionary:errors.append("单位缺少对象: "+required)
-  for required in ["skills","exhausts","main_slots","secondary_slots"]:
+  for required in ["skills","main_slots","secondary_slots"]:
    if not v.get(required) is Array:errors.append("配置缺少列表: "+required)
   if not v.unit.get("stats",{}).has("hp") or float(v.unit.get("stats",{}).get("hp",0))<=0:errors.append("单位耐久必须大于零")
   if ids.has(v.get("id")):errors.append("配置 ID 重复: "+str(v.get("id")))
@@ -133,12 +133,16 @@ static func check_refs(value,errors:Array[String],stack:Array)->void:
    check_refs(resource,errors,stack+[ref])
   for child in value.values():check_refs(child,errors,stack)
 static func save(path:String,data:Dictionary)->Error:
+ var resources=preload("res://scripts/core/unit_resources.gd")
+ resources.save_error=OK
+ data=resources.pack(data)
+ if resources.save_error!=OK:return resources.save_error
  var absolute=ProjectSettings.globalize_path(path)
  var error=DirAccess.make_dir_recursive_absolute(absolute.get_base_dir())
  if error!=OK:return error
  var file=FileAccess.open(path+".tmp",FileAccess.WRITE)
  if file==null:return FileAccess.get_open_error()
- file.store_string(JSON.stringify(data,"  ",false));file.close()
+ file.store_string(resources.format_json(data) + "\n");file.close()
  if FileAccess.file_exists(path):
   error=DirAccess.copy_absolute(absolute,absolute+".bak")
   if error!=OK:return error

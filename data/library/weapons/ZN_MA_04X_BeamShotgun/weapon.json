@@ -1,0 +1,178 @@
+{
+  "name": "光束霰弹枪",
+  "type": "beam",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 3000,
+  "damageComponents": {
+    "beam": 3000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_1_Yellow.png",
+    "scale": 0.75,
+    "speed": 65,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "spreadDegrees": 1,
+    "spreadAngle": 1
+  },
+  "hitEffect": "Beam_Hit_2_Yellow",
+  "sound": {
+    "file": "res://assets/sounds/BeamSprayGun_2.ogg",
+    "volume": 0.75
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Beam_Fire_1_Yellow"],
+  "mergedPositions": ["ZN_MA_04X_BeamShotgun", "ZN_MA_04X_BeamShotgun_L"],
+  "nativePayload": {
+    "offsetRandomDir": 8,
+    "BeamDamage": 3000,
+    "DpDamage": 40,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.75,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 65,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 6
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "displayIndex": 0,
+  "category": "beam_shotgun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束霰弹枪"
+    },
+    "en": {
+      "name": "Beam Shotgun"
+    },
+    "ja": {
+      "name": "ビーム・ショットガン"
+    }
+  },
+  "weaponClass": "beam_shotgun",
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -9,
+          "y": 0
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 9,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "id": "ZN_MA_04X_BeamShotgun",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0.25,
+      "barrel": 0
+    },
+    {
+      "time": 0.25,
+      "barrel": 0
+    },
+    {
+      "time": 0.25,
+      "barrel": 0
+    },
+    {
+      "time": 0.25,
+      "barrel": 0
+    },
+    {
+      "time": 0.25,
+      "barrel": 0
+    },
+    {
+      "time": 0.25,
+      "barrel": 0
+    },
+    {
+      "time": 0.25,
+      "barrel": 1
+    },
+    {
+      "time": 0.25,
+      "barrel": 1
+    },
+    {
+      "time": 0.25,
+      "barrel": 1
+    },
+    {
+      "time": 0.25,
+      "barrel": 1
+    },
+    {
+      "time": 0.25,
+      "barrel": 1
+    },
+    {
+      "time": 0.25,
+      "barrel": 1
+    }
+  ],
+  "volley": {
+    "count": 12,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 12,
+    "interval": 0.1,
+    "cooldown": 7
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 7,
+    "speed": 1300,
+    "range": 780,
+    "lifetime": 0.6
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "beam_shotgun",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 3000
+}

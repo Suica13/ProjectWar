@@ -1,0 +1,208 @@
+{
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 7500,
+  "damageComponents": {
+    "beam": 7500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_3.png",
+    "scale": 1,
+    "speed": 35,
+    "forwardOffset": -15,
+    "rotation": 0,
+    "spreadDegrees": 4,
+    "spreadAngle": 4
+  },
+  "hitEffect": "Beam_Exp_1_Pink",
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_2.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["PegasusClass_Turret_MegaBeamCannon_L1", "PegasusClass_Turret_MegaBeamCannon_R1"],
+  "muzzleEffects": ["Beam_Charge_3_Pink"],
+  "mergedPositions": ["PegasusClass_Turret_MegaBeamCannon_S", "PegasusClass_Turret_MegaBeamCannon_S_L", "PegasusClass_Turret_MegaBeamCannon_S_R"],
+  "nativePayload": {
+    "BeamDamage": 7500,
+    "DpDamage": 250,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 35,
+    "ProjectileSpread": 4,
+    "ProjectileLife": 55,
+    "ProjectileBlastDamageModifier": 0.2,
+    "ProjectileBlastDpModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.5
+    },
+    "large": {
+      "damage": 1.25
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "category": "cannon",
+  "shipExplosiveAccuracyMultiplier": 0.8,
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 7500,
+    "damageComponents": {
+      "beam": 7500
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_PegasusClass_Turret_MegaBeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 18
+        }
+      },
+      {
+        "bone": "Turret_PegasusClass_Turret_MegaBeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 18
+        }
+      },
+      {
+        "bone": "Turret_PegasusClass_Turret_MegaBeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 18
+        }
+      },
+      {
+        "bone": "Turret_PegasusClass_Turret_MegaBeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 18
+        }
+      },
+      {
+        "bone": "Turret_PegasusClass_Turret_MegaBeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 18
+        }
+      },
+      {
+        "bone": "Turret_PegasusClass_Turret_MegaBeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 18
+        }
+      }
+    ]
+  },
+  "id": "PegasusClass_Turret_MegaBeamCannon_S",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 2,
+      "barrel": 0
+    },
+    {
+      "time": 2,
+      "barrel": 0
+    },
+    {
+      "time": 2,
+      "barrel": 0
+    },
+    {
+      "time": 2,
+      "barrel": 1
+    },
+    {
+      "time": 2,
+      "barrel": 1
+    },
+    {
+      "time": 2,
+      "barrel": 1
+    }
+  ],
+  "volley": {
+    "count": 12,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 12,
+    "interval": 0.1,
+    "cooldown": 8
+  },
+  "energyMode": "free",
+  "energyCost": 60,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 8,
+    "speed": 700,
+    "range": 3850,
+    "lifetime": 5.5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 7500,
+  "explosionRadius": 195,
+  "explosionInnerRadius": 91
+}

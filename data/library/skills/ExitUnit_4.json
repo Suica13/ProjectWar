@@ -1,0 +1,39 @@
+{
+  "id": "ExitUnit",
+  "type": "escape",
+  "name": "脱出",
+  "localization": {
+    "zh": {
+      "name": "脱出"
+    },
+    "en": {
+      "name": "Eject"
+    },
+    "ja": {
+      "name": "脱出"
+    }
+  },
+  "range": 1,
+  "minRange": 1,
+  "maxUses": 1,
+  "consumeAction": false,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "nativeAction": "action_ExitUnit",
+  "spawn": {
+    "unitId": "MTank_Top",
+    "kitId": "standard",
+    "kitMap": {
+      "standard": "standard"
+    },
+    "inheritResources": false,
+    "hpRecoveryPercent": 100,
+    "enRecoveryPercent": 100,
+    "shieldRecoveryPercent": 0,
+    "repairAllParts": true
+  },
+  "actionCost": 1
+}

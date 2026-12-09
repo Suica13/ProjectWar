@@ -1,0 +1,19 @@
+{
+  "texture": "res://assets/effects/textures/Cannon_Fire_1.png",
+  "frames": 6,
+  "startFrame": 0,
+  "endFrame": 5,
+  "fps": 6,
+  "scaleFrom": 1,
+  "scaleTo": 1,
+  "alpha": 1,
+  "rotation": -90,
+  "offset": {
+    "x": -2.5,
+    "y": 20
+  },
+  "drift": 0,
+  "attached": false,
+  "sounds": [],
+  "duration": 1
+}

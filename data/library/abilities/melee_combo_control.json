@@ -1,0 +1,7 @@
+{
+  "id": "melee_combo_control",
+  "type": "passive",
+  "name": "格斗连击控制",
+  "icon": "res://assets/ui/abilities/CqbPostureControl.png",
+  "description": "格斗动作中，最终 DP 伤害减少 25%。"
+}

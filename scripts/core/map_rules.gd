@@ -1,4 +1,5 @@
 extends RefCounted
+const HQ_STRENGTH_SHARE := 0.5
 static func team_capacity(map_id: String) -> int:
  var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
  for map in catalog:

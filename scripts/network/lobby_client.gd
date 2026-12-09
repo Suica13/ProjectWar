@@ -242,7 +242,9 @@ func valid_packet(p:Dictionary) -> bool:
    for key in ["duration","unit_cost_limit","formation_cost_limit"]:
     if not numeric(r.settings.get(key)):return false
    if not r.settings.get("faction") is bool or not r.settings.get("submode") is String:return false
-   if not int(r.capacity) in [18,36,50]:return false
+   if r.settings.submode=="expedition":
+    if int(r.capacity)!=5 or r.members.size()>5:return false
+   elif not int(r.capacity) in [18,36,50]:return false
    for m in r.members:
     if not m is Dictionary or not numeric(m.get("id")) or not m.get("name") is String or not m.get("ready") is bool or (m.get("team")!=0 and m.get("team")!=1):return false
    for m in r.messages:

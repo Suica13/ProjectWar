@@ -212,6 +212,9 @@ func restore() -> void:
 	invulnerable = 3.0
 	render_accumulator = fmod(actor_id * 0.013, 1.0 / 30.0)
 	broken_parts.clear(); turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0; tackle_remaining = 0; tackle_cooldown = 0; tackle_hits.clear()
+	var mains: Array = model.main_slots
+	slot = int(mains[1] if mains.size() > 1 else mains[0]) if not mains.is_empty() else 0
+	visual.weapon_slot = slot
 	arsenal.reset()
 	abilities.reset()
 	motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0; motor.foot_clock = 0
@@ -343,8 +346,8 @@ func apply_runtime_model(next:Dictionary) -> void:
 	attributes.hp=float(model.unit.stats.hp);attributes.en=float(model.unit.stats.get("en",0));attributes.shield=float(model.unit.get("shield",{}).get("hp",0))
 	hp=hp_ratio*attributes.hp;shield_hp=shield_ratio*attributes.shield
 	var mobility:Dictionary=model.unit.get("mobility",{});var source:Dictionary=model.unit.get("sourceStats",{})
-	attributes.speed=float(mobility.get("moveSpeed",source.get("walkSpeed",0.65)))*240
-	attributes.boost=float(mobility.get("boostSpeed",source.get("boostSpeed",1.4)))*240
+	attributes.speed=preload("res://scripts/core/mobility_units.gd").speed(model.unit,"move")
+	attributes.boost=preload("res://scripts/core/mobility_units.gd").speed(model.unit,"boost")
 	motor.configure(model);abilities.refresh_specs()
 	weapon_ids=model.weapons.map(func(item):return item.id)
 	slot=weapon_ids.find(previous_slot)

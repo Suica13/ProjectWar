@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_EF_BeamDagger_Double_DG_EF_BeamDagger_Double_AALDF",
+    "texture": "Armory_EF_BeamDagger_Double_DG_EF_BeamDagger.png",
+    "bone": "RightArm",
+    "order": 5.4,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 6,
+      "y": 22
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "EF_BeamDagger_Double_DG",
+      "kit": []
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamDagger.png"
+}

@@ -1,0 +1,214 @@
+{
+  "id": "Common_MortarDouble_RX_75",
+  "name": "双重迫击炮轰炸",
+  "type": "shell",
+  "slot": "skill",
+  "clip": "Common_Cannon_Shoot_A",
+  "damagePerShot": 4500,
+  "damageComponents": {
+    "shell": 4500
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.9,
+    "speed": 25,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "motion": "mortar",
+    "groundTarget": true,
+    "spreadAngle": 4.021990177020111,
+    "alpha": 0.5,
+    "tracer": false
+  },
+  "hitEffect": "Mortar_Subdued_Explosion_Hit_1_XL",
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Mortar_Subdued_BZ_Fire_1"],
+  "nativePayload": {
+    "offsetRandomXY": 100,
+    "ShellDamage": 3000,
+    "DpDamage": 300,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 2,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "ProjectileSpeed": 25,
+    "ProjectileSpread": 25,
+    "ProjectileLife": 200,
+    "ProjectileBlastDamageModifier": 0.65
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "category": "mortar",
+  "rangeRole": "short_secondary",
+  "level": 1,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 25
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -7,
+          "y": 25
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "双重迫击炮轰炸"
+    },
+    "en": {
+      "name": "Twin Mortar Bombardment"
+    },
+    "ja": {
+      "name": "二連装迫撃砲砲撃"
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "tuning": {
+    "magazine": 8,
+    "reload": 3,
+    "interval": 8,
+    "windup": 0,
+    "speed": 1000,
+    "range": 3200,
+    "switchTime": 0.1,
+    "projectileSpeedMultiplier": 8
+  },
+  "energyMode": "magazine",
+  "pellets": 1,
+  "energyCost": 0,
+  "reloadEnergy": 600,
+  "infiniteAmmo": false,
+  "icon": "res://assets/ui/weapon-icons/Mortar_1.png",
+  "switchAnimation": false,
+  "noCounter": true,
+  "special": {
+    "type": "blast",
+    "radius": 0
+  },
+  "description": "迫击炮技能：攻击目标单元格，每回合一次，使用后本回合不能普通攻击。",
+  "maxUsesPerTurn": 1,
+  "mergedPositions": ["Common_MortarDouble_RX_75", "Common_MortarDouble_RX_75_L"],
+  "disabled": false,
+  "mortar": {
+    "range": 3200,
+    "radius": 225,
+    "delay": 3,
+    "channel": 8.04,
+    "count": 8,
+    "interval": 0.3,
+    "blastRadius": 156,
+    "schedule": [
+      {
+        "time": 2.25,
+        "barrel": 0
+      },
+      {
+        "time": 2.26,
+        "barrel": 1
+      },
+      {
+        "time": 3.51,
+        "barrel": 0
+      },
+      {
+        "time": 3.5199999999999996,
+        "barrel": 1
+      },
+      {
+        "time": 4.77,
+        "barrel": 0
+      },
+      {
+        "time": 4.779999999999999,
+        "barrel": 1
+      },
+      {
+        "time": 6.029999999999999,
+        "barrel": 0
+      },
+      {
+        "time": 6.039999999999999,
+        "barrel": 1
+      }
+    ],
+    "animations": [
+      {
+        "time": 0,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 1.75,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 3.01,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 4.27,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 5.529999999999999,
+        "clip": "Common_Cannon_Shoot_A"
+      }
+    ]
+  },
+  "template": "mortar_barrage",
+  "costIncrement": 100,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 4500
+      },
+      "dp": 300
+    },
+    "area": {
+      "components": {
+        "shell": 4500
+      },
+      "dp": 300
+    }
+  },
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "explosionDamage": 4500,
+  "explosionDamageComponents": {
+    "shell": 4500
+  },
+  "explosionDp": 300,
+  "damage": 4500,
+  "explosionRadius": 156,
+  "explosionInnerRadius": 91
+}

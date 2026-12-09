@@ -33,7 +33,7 @@ func run():
  gallery.queue_free()
  var session=root.get_node("Session");session.reset_formation();session.create_room()
  var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
- var effects=[];world.visual_effect.connect(func(id,_p,_a):effects.append(id))
+ var effects=[];world.visual_effect.connect(func(id,_p,_a,_attachment):effects.append(id))
  world.weapon_impact({"hitEffect":"TestHit","explosionEffect":"TestExplosion","explosionRadius":100,"hitSound":"","explosionSound":""},Vector2.ZERO,0,true)
  check(effects==["TestHit","TestExplosion"],"impact and explosion use separate effects")
  effects.clear();world.weapon_impact({"hitEffect":"TestHit","explosionEffect":"TestExplosion","explosionRadius":0},Vector2.ZERO,0,true)

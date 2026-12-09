@@ -1,0 +1,23 @@
+{
+  "texture": "res://assets/effects/textures/Stagger_1.png",
+  "frames": 6,
+  "startFrame": 0,
+  "endFrame": 5,
+  "fps": 12,
+  "duration": 0.5,
+  "scaleFrom": 0.75,
+  "scaleTo": 0.75,
+  "alpha": 0.5,
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Stagger_1.ogg",
+      "volume": 0.75
+    }
+  ]
+}

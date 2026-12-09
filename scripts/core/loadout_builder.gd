@@ -2,7 +2,7 @@ extends RefCounted
 static func indices(values: Array) -> Array:
 	return values.map(func(value): return int(value))
 static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
-	var result := {"unit": variant.unit, "weapons": variant.weapons, "kit": variant.id, "cost": variant.cost, "main_slots": variant.main_slots, "secondary_slots": variant.secondary_slots, "skills": variant.skills, "exhausts": variant.exhausts}
+	var result := {"unit": variant.unit, "weapons": variant.weapons, "kit": variant.id, "cost": variant.cost, "main_slots": variant.main_slots, "secondary_slots": variant.secondary_slots, "skills": variant.skills}
 	if config.get("transformed", false) and variant.has("transformed"):
 		result.merge(variant.transformed, true); return result
 	if not variant.has("loadout"): return result

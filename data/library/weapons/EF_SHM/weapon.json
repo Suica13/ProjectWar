@@ -1,0 +1,122 @@
+{
+  "id": "EF_SHM",
+  "name": "超级流星锤",
+  "type": "melee",
+  "slot": "primary",
+  "clip": "Common_Melee_B",
+  "damagePerShot": 30000,
+  "damageComponents": {
+    "melee": 15000,
+    "meleeShell": 15000
+  },
+  "partBreakModifier": 1.5,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Fist_2.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "category": "melee",
+  "nativePayload": {
+    "CqbDamage": 6000,
+    "CqbShellDamage": 6000,
+    "DpDamage": 1000,
+    "PartBreakModifier": 1.5,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.75,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 6
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "超级流星锤"
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "bone": "RightArm",
+    "offset": {
+      "x": 0,
+      "y": 16
+    }
+  },
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 5,
+    "windup": 0.5,
+    "range": 300,
+    "speed": 1500,
+    "switchTime": 0.35,
+    "lifetime": 0.2
+  },
+  "energyMode": "none",
+  "energyCost": 0,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "tether_melee",
+  "fireMode": "semi",
+  "secondaryWindup": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/EF_SHM.png",
+    "scale": 0.75,
+    "speed": 75,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "motion": "tether",
+    "tether": {
+      "mount": {
+        "bone": "RightArm",
+        "offset": {
+          "x": 0,
+          "y": 16
+        }
+      },
+      "color": "#777777",
+      "width": 2.5,
+      "hold": 0.25,
+      "retract": 0.35
+    }
+  },
+  "costIncrement": 0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 15000,
+        "meleeShell": 15000
+      },
+      "dp": 1000
+    }
+  },
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "damage": 30000
+}

@@ -1,0 +1,22 @@
+{
+  "texture": "res://assets/effects/textures/Explosion_Water_1.png",
+  "frames": 14,
+  "startFrame": 0,
+  "endFrame": 13,
+  "fps": 9,
+  "scaleFrom": 2,
+  "scaleTo": 1.75,
+  "alpha": 0.6,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "drift": 0,
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Water_Explosion_Dead_3.ogg",
+      "volume": 0.5
+    }
+  ]
+}

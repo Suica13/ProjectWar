@@ -1,0 +1,28 @@
+{
+  "layer": {
+    "name": "ZN_Shotgun_NotUsing",
+    "texture": "ZN_Shotgun.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 1.15,
+    "scaleX": -1,
+    "rotation": -90,
+    "offset": {
+      "x": 2,
+      "y": -9
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_0"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_Shotgun.png"
+}

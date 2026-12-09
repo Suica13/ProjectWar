@@ -1,0 +1,20 @@
+{
+  "texture": "res://assets/effects/textures/BZ_Fire_1.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 6,
+  "scaleFrom": 1.0625,
+  "scaleTo": 1.0625,
+  "alpha": 0.425,
+  "rotation": -90,
+  "offset": {
+    "x": -2.5,
+    "y": 20
+  },
+  "drift": 0,
+  "attached": false,
+  "sounds": [],
+  "duration": 0.8333333333333334,
+  "noGlow": true
+}

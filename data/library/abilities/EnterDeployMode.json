@@ -1,0 +1,372 @@
+{
+  "id": "EnterDeployMode",
+  "type": "transform",
+  "name": "部署",
+  "key": "T",
+  "cooldown": 0.5,
+  "deploymentMode": true,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "res://assets/sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "form": {
+    "id": "MS_06V_DeployState",
+    "skeleton": {
+      "Pelvis": {
+        "x": 0,
+        "y": 0
+      },
+      "Body": {
+        "x": 0,
+        "y": 0
+      },
+      "LeftArm": {
+        "x": -9,
+        "y": 0
+      },
+      "RightArm": {
+        "x": 9,
+        "y": 0
+      },
+      "LeftShoulder": {
+        "x": -9,
+        "y": 0
+      },
+      "RightShoulder": {
+        "x": 9,
+        "y": 0
+      },
+      "LeftWeapon": {
+        "x": 0,
+        "y": 0
+      },
+      "RightWeapon": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment12": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment13": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment15": {
+        "x": 0,
+        "y": 0
+      },
+      "Head": {
+        "x": 0,
+        "y": 0
+      },
+      "Eye": {
+        "x": 0,
+        "y": 0
+      },
+      "LeftFoot": {
+        "x": -6,
+        "y": 0,
+        "endDirOffset": -8
+      },
+      "LeftLeg": {
+        "x": -6,
+        "y": 0,
+        "endDirOffset": -8
+      },
+      "RightFoot": {
+        "x": 6,
+        "y": 0,
+        "endDirOffset": 8
+      },
+      "RightLeg": {
+        "x": 6,
+        "y": 0,
+        "endDirOffset": 8
+      },
+      "Turret_ZN_MS_06V_Cannon_Fake": {
+        "x": 0,
+        "y": 0,
+        "endDirOffset": 0
+      }
+    },
+    "layers": [
+      {
+        "name": "Crotch",
+        "texture": "Transform_Mtank_Body_1.png",
+        "bone": "Pelvis",
+        "order": 4,
+        "scale": 0.6,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "ArmL",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_ArmL_1.png",
+        "order": 4,
+        "scale": 1,
+        "offset": {
+          "x": -8,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "ArmR",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_ArmR_1.png",
+        "order": 4,
+        "scale": 1,
+        "offset": {
+          "x": 8,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "Body",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_Body_1.png",
+        "order": 5,
+        "scale": 1,
+        "offset": {
+          "x": 0,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "ShoulderL",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_ShoulderL_1.png",
+        "order": 6,
+        "scale": 1,
+        "offset": {
+          "x": -8,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "ShoulderR",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_ShoulderR_1.png",
+        "order": 6,
+        "scale": 1,
+        "offset": {
+          "x": 8,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "Head",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_Head_1.png",
+        "order": 7,
+        "scale": 1,
+        "offset": {
+          "x": 0,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "Head_Close",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_Head_1.png",
+        "order": 7,
+        "scale": 1,
+        "offset": {
+          "x": 0,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "MS_06V_Cannon",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_Cannon_1.png",
+        "order": 7,
+        "scale": 1,
+        "offset": {
+          "x": 7.5,
+          "y": -2
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      },
+      {
+        "name": "Eye",
+        "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+        "texture": "Transform_MS_06V_Eye_1.png",
+        "order": 7.5,
+        "scale": 1.5,
+        "offset": {
+          "x": 0,
+          "y": 0.5
+        },
+        "rotation": 0,
+        "visibleWhen": {}
+      }
+    ],
+    "textures": {
+      "Transform_Mtank_Body_1.png": "res://assets/units/MS_06V/transform/Mtank_Body_1.png",
+      "Transform_MS_06V_Body_1.png": "res://assets/units/MS_06V/transform/MS_06V_Body_1.png",
+      "Transform_MS_06V_ArmL_1.png": "res://assets/units/MS_06V/transform/MS_06V_ArmL_1.png",
+      "Transform_MS_06V_ArmR_1.png": "res://assets/units/MS_06V/transform/MS_06V_ArmR_1.png",
+      "Transform_MS_06V_ShoulderL_1.png": "res://assets/units/MS_06V/transform/MS_06V_ShoulderL_1.png",
+      "Transform_MS_06V_ShoulderR_1.png": "res://assets/units/MS_06V/transform/MS_06V_ShoulderR_1.png",
+      "Transform_MS_06V_Head_1.png": "res://assets/units/MS_06V/transform/MS_06V_Head_1.png",
+      "Transform_MS_06V_Eye_1.png": "res://assets/units/MS_06V/transform/MS_06V_Eye_1.png",
+      "Transform_ZN_105mmMG.png": "res://assets/units/MS_06V/transform/ZN_105mmMG.png",
+      "Transform_MS_06V.png": "res://assets/units/MS_06V/transform/MS_06V.png",
+      "Transform_Boost_1.png": "res://assets/shared/equipment/Boost_1.png",
+      "Transform_MS_06V_Cannon_1.png": "res://assets/shared/equipment/MS_06K_Cannon_1.png"
+    },
+    "animations": {
+      "OnMoving": {
+        "$resource": "res://data/library/animations/OnMoving_3.json"
+      },
+      "OnMovingReversing": {
+        "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+      },
+      "Common_Dead": {
+        "$resource": "res://data/library/animations/Common_Dead.json"
+      },
+      "Common_Stun": {
+        "$resource": "res://data/library/animations/Common_Stun.json"
+      },
+      "Common_Idle": {
+        "$resource": "res://data/library/animations/Common_Idle.json"
+      },
+      "Common_Cannon_Shoot_A": {
+        "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+      },
+      "ImportedIdle": {
+        "$resource": "res://data/library/animations/ImportedIdle.json"
+      },
+      "Common_Push_A": {
+        "$resource": "res://data/library/animations/Common_Push_A_2.json"
+      }
+    },
+    "weaponIds": [
+      "ZN_MS_06V_Cannon",
+      "ZN_MS_06V_Cannon_Fake",
+      "Common_DoubleVulcan_MTank",
+      "ZN_MS_06V_MG",
+      "Common_Mortar",
+      "Common_Push_A"
+    ],
+    "speedMultiplier": 0,
+    "boostMultiplier": 0,
+    "turnMultiplier": 0.3076923076923077,
+    "weaponOverrides": {
+      "ZN_MS_06V_Cannon": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 8,
+                "y": 12
+              }
+            },
+            {
+              "bone": "Turret_ZN_MS_06V_Cannon_Fake",
+              "offset": {
+                "x": 8,
+                "y": 12
+              }
+            }
+          ]
+        },
+        "clip": null,
+        "disabled": false
+      },
+      "Common_DoubleVulcan_MTank": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 0,
+                "y": 15
+              }
+            }
+          ]
+        },
+        "clip": null,
+        "disabled": false
+      },
+      "ZN_MS_06V_MG": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 10,
+                "y": 30
+              }
+            }
+          ]
+        },
+        "clip": null,
+        "disabled": false
+      },
+      "Common_Mortar": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 8,
+                "y": 12
+              }
+            }
+          ]
+        },
+        "clip": "Common_Cannon_Shoot_A",
+        "disabled": false
+      },
+      "Common_Push_A": {
+        "muzzle": {
+          "bone": "Body",
+          "offset": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "clip": "Common_Push_A",
+        "disabled": false
+      }
+    },
+    "kitMap": {
+      "standard": "standard"
+    },
+    "defaultKit": "standard",
+    "kitWeapons": {
+      "standard": [
+        "ZN_MS_06V_Cannon",
+        "ZN_MS_06V_Cannon_Fake",
+        "Common_DoubleVulcan_MTank",
+        "ZN_MS_06V_MG",
+        "Common_Mortar",
+        "Common_Push_A"
+      ]
+    }
+  },
+  "icon": "res://assets/ui/abilities/Transform.svg"
+}

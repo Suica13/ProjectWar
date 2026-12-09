@@ -1,3 +1,4 @@
+import {alignMobility} from './mobility-units.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -23,7 +24,7 @@ for(const [id,facility] of Object.entries(raw.facilities)){
   return {...layer,src:'res://assets/'+file};
  })};
 }
-function compact(u){const keys=['stats','shield','mobility','sourceStats','attackBonuses','defenses','boostCapacity','duel','equipmentBoostSpeedPenalty','equipmentTurnSpeedPenalty'];return Object.fromEntries(keys.filter(k=>u[k]!==undefined).map(k=>[k,u[k]]));}
+function compact(u){u=alignMobility(structuredClone(u));const keys=['stats','shield','mobility','sourceStats','attackBonuses','defenses','boostCapacity','duel','equipmentBoostSpeedPenalty','equipmentTurnSpeedPenalty'];return Object.fromEntries(keys.filter(k=>u[k]!==undefined).map(k=>[k,u[k]]));}
 const units={};for(const entry of catalog.units){const m=unitData(raw,entry.id);units[entry.id]={labels:[...m.unit.tags,...m.unit.unitTags||[]].map(tagLabel),adaptability:m.unit.stats.adaptability||{},role:m.unit.combatRole||'',parts:m.unit.parts||[],radar:unitRadarRatings(unitData(raw,{unitId:entry.id,kit:entry.kits[0].id}).unit,unitData(raw,'RX_78_2').unit),equipment:mainSlots(unitData(raw,{unitId:entry.id,kit:entry.kits[0].id}),entry.kits[0].id).map(i=>unitData(raw,{unitId:entry.id,kit:entry.kits[0].id}).weapons[i].name).join(' / '),bindings:Object.fromEntries(Object.entries(m.loadoutLibrary||{}).map(([key,v])=>[v.weapon.id,bindingLabel(m,key)]))};}
 fs.writeFileSync(path.join(root,'data/menu_reference.json'),JSON.stringify({maxima:{hp:Math.max(...[raw,...Object.values(raw.roster)].map(d=>d.unit.stats.hp)),en:Math.max(...[raw,...Object.values(raw.roster)].map(d=>d.unit.stats.en))},reference:compact(unitData(raw,'RX_78_2').unit),facilities:art,units}));
 manifest.files=[...files.values()];fs.writeFileSync(path.join(root,'data/import-manifest.json'),JSON.stringify(manifest));

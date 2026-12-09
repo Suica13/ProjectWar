@@ -35,6 +35,7 @@ func run():
 	event_button(JOY_BUTTON_Y,true);check(screen.requested_slot>=0,"viewport Y cycles main weapon");event_button(JOY_BUTTON_Y,false)
 	event_button(JOY_BUTTON_START,true);check(is_instance_valid(screen.settings_overlay),"viewport Start opens settings");event_button(JOY_BUTTON_START,false)
 	event_button(JOY_BUTTON_B,true);check(not is_instance_valid(screen.settings_overlay),"viewport B closes settings");event_button(JOY_BUTTON_B,false)
+	screen.world.player.set_deployment_pending(false) # Radar tracks deployed units only.
 	var cache=root.get_node("MapCache");cache.set_process(false);cache.refresh()
 	var radar=screen.hud.get_node("Radar");radar.show();radar._process(0)
 	var revision:int=cache.revision

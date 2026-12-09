@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_EF_90mmMG_Burst3_EF_90mmMG",
+    "texture": "Armory_EF_90mmMG_Burst3_EF_90mmMG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 12
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_90mmMG_Burst3"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_90mmMG.png"
+}

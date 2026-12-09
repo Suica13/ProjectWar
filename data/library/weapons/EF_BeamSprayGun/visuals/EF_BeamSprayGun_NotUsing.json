@@ -1,0 +1,31 @@
+{
+  "layer": {
+    "name": "EF_BeamSprayGun_NotUsing",
+    "texture": "EF_BeamSprayGun.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.7,
+    "rotation": -90,
+    "offset": {
+      "x": -1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": [
+        "beam_spray",
+        "__preset_player",
+        "__preset_ai_0",
+        "__preset_ai_1",
+        "__preset_ai_2"
+      ],
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSprayGun.png"
+}

@@ -1,0 +1,166 @@
+{
+  "id": "ZN_MS_12_Cannon",
+  "name": "单发肩部加农炮",
+  "slot": "primary",
+  "clip": null,
+  "category": "cannon",
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "单发肩部加农炮"
+    },
+    "en": {
+      "name": "Single Shoulder 180mm Cannon"
+    },
+    "ja": {
+      "name": "単発肩部180mmキャノン"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_ZN_MS_12_Cannon",
+        "offset": {
+          "x": 4,
+          "y": 20
+        },
+        "alternatingOffsetX": -8
+      }
+    ]
+  },
+  "requiredParts": ["rightArm"],
+  "icon": "res://assets/ui/weapon-icons/ShellCannon_2.png",
+  "switchAnimation": false,
+  "template": "cannon_mounted",
+  "type": "shell",
+  "damagePerShot": 8000,
+  "damageComponents": {
+    "shell": 8000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.9,
+    "speed": 70,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "tracer": true,
+    "groundTarget": true,
+    "trail": {
+      "kind": "shell",
+      "texture": "res://assets/projectiles/Cannon_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.14,
+      "alpha": 0.55,
+      "width": 5,
+      "glow": 2
+    },
+    "alpha": 0.85,
+    "spreadAngle": 10
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Bazooka_1.ogg",
+    "volume": 0.35
+  },
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 8000,
+    "DpDamage": 625,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 70,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 30,
+    "ProjectileBlastDamageModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "tuning": {
+    "magazine": 3,
+    "reload": 3.5,
+    "interval": 3,
+    "windup": 0.35,
+    "speed": 1260,
+    "range": 1500,
+    "switchTime": 0.1,
+    "lifetime": 4.708426339285715
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 105,
+  "infiniteAmmo": false,
+  "volley": {
+    "count": 1,
+    "interval": 0,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 1,
+    "interval": 0.1,
+    "cooldown": 3
+  },
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    }
+  ],
+  "costIncrement": 100,
+  "parameters": {
+    "kind": "shoulder_cannon"
+  },
+  "damageProfile": {
+    "area": {
+      "components": {
+        "shell": 2000
+      },
+      "dp": 468.75
+    }
+  },
+  "explosionDamage": 2000,
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "explicitLifetime": true,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "explosionDp": 468.75,
+  "shotHold": 2,
+  "pellets": 1,
+  "fireMode": "semi",
+  "explosionDamageComponents": {
+    "shell": 2000
+  },
+  "damage": 8000,
+  "explosionRadius": 91,
+  "explosionInnerRadius": 91
+}

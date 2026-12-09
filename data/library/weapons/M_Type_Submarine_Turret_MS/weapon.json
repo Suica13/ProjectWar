@@ -1,0 +1,310 @@
+{
+  "name": "舰载导弹发射器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 1200,
+  "damageComponents": {
+    "shell": 1200
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.35,
+    "speed": 35,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0,
+    "hp": 100,
+    "homingTurnRate": 2.8
+  },
+  "hitEffect": "Explosion_Hit_1_XS",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.2
+  },
+  "targetModifiers": {
+    "air": 0.25,
+    "water": 0.25,
+    "ground": 1,
+    "space": 1
+  },
+  "moduleIds": ["M_Type_Submarine_Turret_MS_M1", "M_Type_Submarine_Turret_MS_M2", "M_Type_Submarine_Turret_MS_M3", "M_Type_Submarine_Turret_MS_M4", "M_Type_Submarine_Turret_MS_M5", "M_Type_Submarine_Turret_MS_M6", "M_Type_Submarine_Turret_MS_M7", "M_Type_Submarine_Turret_MS_M8"],
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "category": "missile",
+  "nativePayload": {
+    "ShellDamage": 1200,
+    "DpDamage": 90,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.25,
+    "AntiAir": 0.25,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 35,
+    "ProjectileTurnspeed": 1.25,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 40
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    },
+    "medium": {
+      "damage": 1
+    }
+  },
+  "shipDamageBeforeReduction": {
+    "damagePerShot": 1200,
+    "damageComponents": {
+      "shell": 1200
+    }
+  },
+  "shipDamageMultiplier": 0.75,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M1",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M2",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M3",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M4",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M5",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M6",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M7",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      },
+      {
+        "bone": "Turret_M_Type_Submarine_Turret_MS_M8",
+        "offset": {
+          "x": 35,
+          "y": 0
+        },
+        "alternatingOffsetX": -70
+      }
+    ]
+  },
+  "id": "M_Type_Submarine_Turret_MS",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0,
+      "barrel": 1
+    },
+    {
+      "time": 0,
+      "barrel": 2
+    },
+    {
+      "time": 0,
+      "barrel": 3
+    },
+    {
+      "time": 0,
+      "barrel": 4
+    },
+    {
+      "time": 0,
+      "barrel": 5
+    },
+    {
+      "time": 0,
+      "barrel": 6
+    },
+    {
+      "time": 0,
+      "barrel": 7
+    },
+    {
+      "time": 0.75,
+      "barrel": 8
+    },
+    {
+      "time": 0.75,
+      "barrel": 9
+    },
+    {
+      "time": 0.75,
+      "barrel": 10
+    },
+    {
+      "time": 0.75,
+      "barrel": 11
+    },
+    {
+      "time": 0.75,
+      "barrel": 12
+    },
+    {
+      "time": 0.75,
+      "barrel": 13
+    },
+    {
+      "time": 0.75,
+      "barrel": 14
+    },
+    {
+      "time": 0.75,
+      "barrel": 15
+    },
+    {
+      "time": 1.5,
+      "barrel": 0
+    },
+    {
+      "time": 1.5,
+      "barrel": 1
+    },
+    {
+      "time": 1.5,
+      "barrel": 2
+    },
+    {
+      "time": 1.5,
+      "barrel": 3
+    },
+    {
+      "time": 1.5,
+      "barrel": 4
+    },
+    {
+      "time": 1.5,
+      "barrel": 5
+    },
+    {
+      "time": 1.5,
+      "barrel": 6
+    },
+    {
+      "time": 1.5,
+      "barrel": 7
+    },
+    {
+      "time": 2.25,
+      "barrel": 8
+    },
+    {
+      "time": 2.25,
+      "barrel": 9
+    },
+    {
+      "time": 2.25,
+      "barrel": 10
+    },
+    {
+      "time": 2.25,
+      "barrel": 11
+    },
+    {
+      "time": 2.25,
+      "barrel": 12
+    },
+    {
+      "time": 2.25,
+      "barrel": 13
+    },
+    {
+      "time": 2.25,
+      "barrel": 14
+    },
+    {
+      "time": 2.25,
+      "barrel": 15
+    }
+  ],
+  "volley": {
+    "count": 32,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 32,
+    "interval": 0.1,
+    "cooldown": 6
+  },
+  "energyMode": "free",
+  "energyCost": 3,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 6,
+    "speed": 700,
+    "range": 2800,
+    "lifetime": 4
+  },
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "lockSeconds": 1,
+  "readyDisplayIndex": 0,
+  "template": "missile_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 1200,
+  "explosionRadius": 91,
+  "explosionInnerRadius": 91
+}

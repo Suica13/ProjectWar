@@ -4,6 +4,7 @@ signal formation_requested
 signal leave_requested
 const W = preload("res://scripts/ui/menu_widgets.gd")
 const Factions = preload("res://scripts/core/faction_rules.gd")
+const CONTRACT_MODE_AVAILABLE := false
 @export var online_mode := false
 signal navigate(page: String)
 var briefing_panel
@@ -36,7 +37,15 @@ func _ready():
  _bind("DurationRow/Duration", [180, 300, 600, 1200], "duration", ["3 分钟", "5 分钟", "10 分钟", "20 分钟"])
  _bind("UnitCostRow/UnitCost", [0, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1250, 1500, 2000], "unit_cost_limit")
  _bind("FormationCostRow/FormationCost", [0, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 4000, 5000, 6000], "formation_cost_limit")
- _bind("Submode", ["order", "UC0079","expedition"], "submode", ["守序 vs 反抗", "UC0079 联邦 vs 吉翁","合作行动 · PVE"])
+ var mode := OptionButton.new()
+ mode.name = "ModeSelector"
+ mode.add_item("大规模战模式"); mode.add_item("合作模式")
+ mode.set_item_disabled(1, not CONTRACT_MODE_AVAILABLE)
+ mode.set_item_text(1,"合作模式（合约暂未开放）")
+ settings.add_child(mode); settings.move_child(mode, settings.get_node("Mode").get_index()+1)
+ mode.item_selected.connect(func(index): change_submode("expedition" if index==1 else "order"))
+ settings.get_node("Submode").item_selected.connect(func(index):
+  change_submode("expedition" if Session.room.get("submode")=="expedition" else ["order","UC0079"][index]))
  _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
  _bind("AIDifficultyRow/AIDifficulty", ["easy", "normal", "hard"], "ai_difficulty", ["简单", "普通", "困难"])
  settings.get_node("Details").pressed.connect(func():
@@ -55,6 +64,7 @@ func _ready():
     if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
    column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
  $Actions/Start.pressed.connect(func():
+  if Session.room.get("submode")=="expedition" and not CONTRACT_MODE_AVAILABLE:return
   if Session.room.get("submode")=="expedition":
    if online_mode:
     if Session.room.is_host:LobbyClient.send({"type":"briefing","open":true})
@@ -81,11 +91,29 @@ func _bind(path: String, values: Array, key: String, titles: Array = []):
  bindings[path] = {"key":key,"values":values}
  option.item_selected.connect(func(i):
   if online_mode: configure({key:values[i]}); return
-  if key=="submode":
-   if values[i]=="expedition":
-    Session.room.team_size=1;Session.room.enemies=0;Session.room.player_team=0;Session.room.faction=false
-   Session.room.briefing=false
   Session.room[key] = values[i]; Session.room.ready = false; refresh())
+func change_submode(value: String):
+ if value=="expedition" and not CONTRACT_MODE_AVAILABLE:return
+ if online_mode: configure({"submode":value}); return
+ Session.room.submode=value; Session.room.briefing=false; Session.room.ready=false
+ if value=="expedition":
+  Session.room.team_size=1; Session.room.enemies=0; Session.room.player_team=0; Session.room.faction=false
+ Session.select_map(Session.room.map)
+ refresh()
+
+func refresh_modes():
+ var coop: bool = Session.room.get("submode")=="expedition"
+ settings.get_node("Mode").text="游戏模式"
+ settings.get_node("ModeSelector").select(1 if coop else 0)
+ settings.get_node("ModeSelector").disabled=online_mode and not Session.room.get("is_host",true)
+ var option: OptionButton = settings.get_node("Submode")
+ option.clear()
+ if coop: option.add_item("合约模式")
+ else:
+  option.add_item("守序 vs 反抗"); option.add_item("UC0079 联邦 vs 吉翁")
+ option.select(1 if Session.room.get("submode")=="UC0079" else 0)
+ option.disabled=(coop and not CONTRACT_MODE_AVAILABLE) or (online_mode and not Session.room.get("is_host",true))
+
 func add_ai(team: int):
  if Session.room.get("submode")=="expedition":return
  if online_mode: LobbyClient.send({"type":"ai","action":"add","team":team}); return
@@ -113,7 +141,8 @@ func join_team(team: int):
  Session.post_room_message(Session.pilot_name + " 加入队伍 " + ("A" if team == 0 else "B"), true)
  pages[team] = 0; refresh()
 func refresh():
- $Actions/Summary.text = "阵营战 / " + str(Session.city.name)
+ refresh_modes()
+ $Actions/Summary.text = "大规模战模式 / " + str(Session.city.name)
  var capacity := int(Session.room.get("capacity", 50)); var player_team := int(Session.room.get("player_team", 0))
  $Header/Title.text = "离线房间 / " + Session.pilot_name + "的房间"
  $Header/Population.text = "房间人数 %d / %d" % [Session.room_count(0) + Session.room_count(1), capacity * 2]
@@ -156,13 +185,14 @@ func refresh():
  for path in ["DurationRow","StrengthRow","FactionRow","FactionSummary"]:settings.get_node(path).visible=not coop
  settings.get_node("MapSelector").visible=not coop
  if coop:
-  $Actions/Summary.text="合作行动 · 随机战区"
+  $Actions/Summary.text="合约模式 · 随机战区"
   settings.get_node("MapName").text="边境随机战区"
   team_column(0).get_node("Head/Title").text="队伍 1　%d 人"%Session.room_count(0)
-  $Header/Population.text="小队成员　%d 人"%Session.room_count(0)
+  $Header/Population.text="小队成员　%d / 5 人"%Session.room_count(0)
   $Actions/Start.text="进入作战简报" if Session.room.get("is_host",true) else "等待房主进入简报"
-  $Actions/Start.disabled=not Session.room.get("is_host",true)
- if coop and Session.room.get("briefing",false):
+  $Actions/Start.disabled=not CONTRACT_MODE_AVAILABLE or not Session.room.get("is_host",true)
+  if not CONTRACT_MODE_AVAILABLE:$Actions/Start.text="合约模式暂未开放"
+ if coop and CONTRACT_MODE_AVAILABLE and Session.room.get("briefing",false):
   if not is_instance_valid(briefing_panel):
    briefing_panel=preload("res://scripts/ui/expedition_briefing.gd").new()
    briefing_panel.room_page=self
@@ -180,7 +210,8 @@ func project_online_room():
  if room.is_empty(): return
  Session.room = room.get("settings", {}).duplicate(true)
  Session.room.ai_difficulty = Session.room.get("ai_difficulty", "hard")
- Session.room.capacity = int(room.capacity) / 2
+ Session.room.online = true
+ Session.room.capacity = int(room.capacity) if Session.room.get("submode")=="expedition" else int(room.capacity) / 2
  Session.room.is_host = int(room.host) == LobbyClient.peer_id
  Session.room.team_size = 0; Session.room.enemies = 0
  Session.room.player_team = 0; Session.room.ready = false

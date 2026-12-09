@@ -1,0 +1,19 @@
+{
+  "texture": "res://assets/effects/textures/Beam_Fire_1_Green.png",
+  "frames": 5,
+  "startFrame": 0,
+  "endFrame": 4,
+  "fps": 12,
+  "scaleFrom": 0.6,
+  "scaleTo": 0.6,
+  "alpha": 0.85,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": 25
+  },
+  "drift": 0,
+  "attached": true,
+  "sounds": [],
+  "duration": 0.4166666666666667
+}

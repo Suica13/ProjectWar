@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "ZN_MMP80MG",
+    "texture": "ZN_MMP80MG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": 0,
+    "offset": {
+      "x": 3.5,
+      "y": 14
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_MMP80MG"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_MMP80MG.png"
+}

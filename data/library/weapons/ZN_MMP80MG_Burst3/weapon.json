@@ -1,0 +1,163 @@
+{
+  "id": "ZN_MMP80MG_Burst3",
+  "name": "MMP-80机枪前期型 2 级（三连发）",
+  "slot": "primary",
+  "clip": "Common_Shoot_A__Armory_ZN_MMP80MG_Burst3",
+  "displayIndex": 0,
+  "category": "machine_gun",
+  "level": 2,
+  "localization": {
+    "zh": {
+      "name": "MMP-80机枪前期型 Lv2（三连发）"
+    }
+  },
+  "muzzle": {
+    "layer": "Armory_ZN_MMP80MG_Burst3_ZN_MMP80MG",
+    "point": {
+      "x": 1.1111111111111123,
+      "y": -20
+    }
+  },
+  "requiredParts": ["rightArm"],
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "type": "shell",
+  "damagePerShot": 1350,
+  "damageComponents": {
+    "shell": 1350
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 75,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 1,
+    "groundTarget": false
+  },
+  "hitEffect": "MG_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_1.ogg",
+    "volume": 0.3
+  },
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["MG_Fire_1"],
+  "nativePayload": {
+    "ShellDamage": 900,
+    "DpDamage": 90,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 25
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "tuning": {
+    "magazine": 30,
+    "reload": 2.5,
+    "interval": 0.25,
+    "windup": 0,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.5,
+    "lifetime": 1.0416666666666667
+  },
+  "energyMode": "magazine",
+  "energyCost": 0,
+  "reloadEnergy": 60,
+  "infiniteAmmo": false,
+  "fireMode": "burst",
+  "costIncrement": 0,
+  "parameters": {
+    "kind": "mg_burst"
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "burst": {
+    "count": 3,
+    "interval": 0.13,
+    "cooldown": 0.25
+  },
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.13,
+      "barrel": 0
+    },
+    {
+      "time": 0.26,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 3,
+    "interval": 0.13,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.13,
+        "barrel": 0
+      },
+      {
+        "time": 0.26,
+        "barrel": 0
+      }
+    ]
+  },
+  "burstRecovery": 0.25,
+  "damageProfile": {
+    "direct": {
+      "dp": 90,
+      "components": {
+        "shell": 1350
+      }
+    }
+  },
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 1350
+}

@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_380mmBazooka_NotUsing",
+    "texture": "ZN_380mmBazooka.png",
+    "bone": "Pelvis",
+    "order": 0,
+    "scale": 0.8,
+    "scaleY": -1,
+    "rotation": 90,
+    "offset": {
+      "x": -0.5,
+      "y": -8
+    },
+    "visibleWhen": {
+      "heldWeapon": {
+        "not": "ZN_380mmBazooka"
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_360mmBazooka.png"
+}

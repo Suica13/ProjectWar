@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "EF_BalzacBazooka",
+    "texture": "EF_BalzacBazooka.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 7
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_5"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_BalzacBazooka"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BalzacBazooka.png"
+}

@@ -1,0 +1,526 @@
+{
+  "id": "Transform",
+  "type": "transform",
+  "name": "变形",
+  "key": "T",
+  "cooldown": 0.5,
+  "deploymentMode": false,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "res://assets/sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "form": {
+    "id": "RTX_440_ModeB",
+    "skeleton": {
+      "Pelvis": {
+        "x": 0,
+        "y": 0
+      },
+      "Body": {
+        "x": 0,
+        "y": 0
+      },
+      "LeftArm": {
+        "x": -9,
+        "y": 0
+      },
+      "RightArm": {
+        "x": 9,
+        "y": 0
+      },
+      "LeftShoulder": {
+        "x": -9,
+        "y": 0
+      },
+      "RightShoulder": {
+        "x": 9,
+        "y": 0
+      },
+      "LeftWeapon": {
+        "x": 0,
+        "y": 0
+      },
+      "RightWeapon": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment12": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment13": {
+        "x": 0,
+        "y": 0
+      },
+      "Attachment15": {
+        "x": 0,
+        "y": 0
+      },
+      "Head": {
+        "x": 0,
+        "y": 0
+      },
+      "Eye": {
+        "x": 0,
+        "y": 0
+      },
+      "LeftFoot": {
+        "x": -6,
+        "y": 0,
+        "endDirOffset": -8
+      },
+      "LeftLeg": {
+        "x": -6,
+        "y": 0,
+        "endDirOffset": -8
+      },
+      "RightFoot": {
+        "x": 6,
+        "y": 0,
+        "endDirOffset": 8
+      },
+      "RightLeg": {
+        "x": 6,
+        "y": 0,
+        "endDirOffset": 8
+      }
+    },
+    "layers": [
+      {
+        "name": "Crotch",
+        "texture": "Transform_RTX_440_Chassis_1.png",
+        "bone": "Pelvis",
+        "order": 2,
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "LeftLeg",
+        "texture": "Transform_RTX_440_LegL_1.png",
+        "bone": "Pelvis",
+        "order": 2,
+        "rotation": 0,
+        "frames": 4,
+        "frame": 0,
+        "offset": {
+          "x": 1,
+          "y": 0
+        },
+        "requiredParts": [
+          "leftLeg"
+        ],
+        "frameFps": 12,
+        "onlyAnimateWhenMoving": true,
+        "visibleWhen": {}
+      },
+      {
+        "name": "RightLeg",
+        "texture": "Transform_RTX_440_LegR_1.png",
+        "bone": "Pelvis",
+        "order": 2,
+        "rotation": 0,
+        "frames": 4,
+        "frame": 0,
+        "offset": {
+          "x": -0.5,
+          "y": 0
+        },
+        "requiredParts": [
+          "rightLeg"
+        ],
+        "frameFps": 12,
+        "onlyAnimateWhenMoving": true,
+        "visibleWhen": {}
+      },
+      {
+        "name": "RTX_440_GroundTypeRocket",
+        "texture": "Transform_RTX_440_GroundTypeRocket.png",
+        "bone": "Pelvis",
+        "order": 2,
+        "offset": {
+          "x": -18,
+          "y": 2
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "RTX_440_GroundTypeMissile",
+        "texture": "Transform_RTX_440_GroundTypeMissile.png",
+        "bone": "Pelvis",
+        "order": 2,
+        "offset": {
+          "x": 18,
+          "y": 2
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "RTX_440_GroundTypeMine",
+        "texture": "Transform_RTX_440_GroundTypeMine.png",
+        "bone": "Pelvis",
+        "order": 2,
+        "offset": {
+          "x": 15,
+          "y": 3
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "LeftLeg_S",
+        "texture": "Transform_RTX_440_LegL_S_1.png",
+        "bone": "Pelvis",
+        "order": 2.5,
+        "scale": 1.25,
+        "rotation": 0,
+        "frames": 4,
+        "frame": 0,
+        "offset": {
+          "x": 1,
+          "y": 0
+        },
+        "requiredParts": [
+          "leftLeg"
+        ],
+        "frameFps": 12,
+        "onlyAnimateWhenMoving": true,
+        "visibleWhen": {}
+      },
+      {
+        "name": "RightLeg_S",
+        "texture": "Transform_RTX_440_LegR_S_1.png",
+        "bone": "Pelvis",
+        "order": 2.5,
+        "scale": 1.25,
+        "rotation": 0,
+        "frames": 4,
+        "frame": 0,
+        "offset": {
+          "x": -1,
+          "y": 0
+        },
+        "requiredParts": [
+          "rightLeg"
+        ],
+        "frameFps": 12,
+        "onlyAnimateWhenMoving": true,
+        "visibleWhen": {}
+      },
+      {
+        "name": "Crotch_2",
+        "texture": "Transform_RTX_440_Crotch_1.png",
+        "bone": "Pelvis",
+        "order": 3,
+        "offset": {
+          "x": 0,
+          "y": 13
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "ArmL",
+        "texture": "Transform_RTX_440_ArmL_1.png",
+        "bone": "LeftArm",
+        "order": 4,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "requiredParts": [
+          "leftArm"
+        ],
+        "visibleWhen": {}
+      },
+      {
+        "name": "ArmR",
+        "texture": "Transform_RTX_440_ArmR_1.png",
+        "bone": "RightArm",
+        "order": 4,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "requiredParts": [
+          "rightArm"
+        ],
+        "visibleWhen": {}
+      },
+      {
+        "name": "Body",
+        "texture": "Transform_RTX_440_Body_1.png",
+        "bone": "Body",
+        "order": 5,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "Body_Cannon",
+        "texture": "Transform_RTX_440_Cannon_1.png",
+        "bone": "Body",
+        "order": 5,
+        "offset": {
+          "x": -0.5,
+          "y": 16
+        },
+        "visibleWhen": {}
+      },
+      {
+        "name": "ShoulderL",
+        "texture": "Transform_RTX_440_ShoulderL_1.png",
+        "bone": "LeftShoulder",
+        "order": 6,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "requiredParts": [
+          "leftArm"
+        ],
+        "visibleWhen": {}
+      },
+      {
+        "name": "ShoulderR",
+        "texture": "Transform_RTX_440_ShoulderR_1.png",
+        "bone": "RightShoulder",
+        "order": 6,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "requiredParts": [
+          "rightArm"
+        ],
+        "visibleWhen": {}
+      },
+      {
+        "name": "Head",
+        "texture": "Transform_RTX_440_Head_1.png",
+        "bone": "Body",
+        "order": 7,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "visibleWhen": {
+          "visorClosed": false
+        },
+        "requiredParts": [
+          "head"
+        ]
+      },
+      {
+        "name": "Head_Close",
+        "texture": "Transform_RTX_440_Head_1_Close.png",
+        "bone": "Body",
+        "order": 7,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "visibleWhen": {
+          "visorClosed": true
+        },
+        "requiredParts": [
+          "head"
+        ]
+      }
+    ],
+    "textures": {
+      "Transform_RTX_440_Chassis_1.png": "res://assets/units/RTX_440/transform/RTX_440_Chassis_1.png",
+      "Transform_RTX_440_Body_1.png": "res://assets/units/RTX_440/transform/RTX_440_Body_1.png",
+      "Transform_RTX_440_ArmL_1.png": "res://assets/units/RTX_440/transform/RTX_440_ArmL_1.png",
+      "Transform_RTX_440_ArmR_1.png": "res://assets/units/RTX_440/transform/RTX_440_ArmR_1.png",
+      "Transform_RTX_440_ShoulderL_1.png": "res://assets/units/RTX_440/transform/RTX_440_ShoulderL_1.png",
+      "Transform_RTX_440_ShoulderR_1.png": "res://assets/units/RTX_440/transform/RTX_440_ShoulderR_1.png",
+      "Transform_RTX_440_Head_1.png": "res://assets/units/RTX_440/transform/RTX_440_Head_1.png",
+      "Transform_RTX_440_Head_1_Close.png": "res://assets/units/RTX_440/transform/RTX_440_Head_1_Close.png",
+      "Transform_RTX_440_LegL_1.png": "res://assets/units/RTX_440/transform/RTX_440_LegL_1.png",
+      "Transform_RTX_440_LegR_1.png": "res://assets/units/RTX_440/transform/RTX_440_LegR_1.png",
+      "Transform_RTX_440_Crotch_1.png": "res://assets/units/RTX_440/transform/RTX_440_Crotch_1.png",
+      "Transform_RTX_440_GroundTypeRocket.png": "res://assets/units/RTX_440/transform/RTX_440_GroundTypeRocket.png",
+      "Transform_RTX_440_GroundTypeMissile.png": "res://assets/units/RTX_440/transform/RTX_440_GroundTypeMissile.png",
+      "Transform_RTX_440_GroundTypeMine.png": "res://assets/units/RTX_440/transform/RTX_440_GroundTypeMine.png",
+      "Transform_RTX_440_Cannon_1.png": "res://assets/shared/equipment/RTX_440_Cannon_1.png",
+      "Transform_RTX_440_LegL_S_1.png": "res://assets/units/RTX_440/transform/RTX_440_LegL_S_1.png",
+      "Transform_RTX_440_LegR_S_1.png": "res://assets/units/RTX_440/transform/RTX_440_LegR_S_1.png",
+      "Transform_RTX_440.png": "res://assets/units/RTX_440/transform/RTX_440.png"
+    },
+    "animations": {
+      "EnterPilot": {
+        "$resource": "res://data/library/animations/EnterPilot_3.json"
+      },
+      "QuitPilot": {
+        "$resource": "res://data/library/animations/QuitPilot.json"
+      },
+      "NoPilotIdle": {
+        "$resource": "res://data/library/animations/NoPilotIdle.json"
+      },
+      "Common_Idle": {
+        "$resource": "res://data/library/animations/Common_Idle_2.json"
+      },
+      "Common_Dodge_L": {
+        "$resource": "res://data/library/animations/Common_Dodge_L.json"
+      },
+      "Common_Dodge_R": {
+        "$resource": "res://data/library/animations/Common_Dodge_R.json"
+      },
+      "OnMoving": {
+        "$resource": "res://data/library/animations/OnMoving_3.json"
+      },
+      "OnMovingReversing": {
+        "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+      },
+      "OnMovingWalk": {
+        "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+      },
+      "Guard": {
+        "$resource": "res://data/library/animations/Guard_3.json"
+      },
+      "Common_Dead": {
+        "$resource": "res://data/library/animations/Common_Dead.json"
+      },
+      "Common_Stun": {
+        "$resource": "res://data/library/animations/Common_Stun.json"
+      },
+      "Common_Daze": {
+        "$resource": "res://data/library/animations/Common_Daze.json"
+      },
+      "Common_Stagger": {
+        "$resource": "res://data/library/animations/Common_Stagger_3.json"
+      },
+      "Common_Push_A": {
+        "$resource": "res://data/library/animations/Common_Push_A.json"
+      },
+      "Common_Cannon_Shoot_A": {
+        "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+      },
+      "Common_StandShoot_A": {
+        "$resource": "res://data/library/animations/Common_StandShoot_A_2.json"
+      },
+      "Common_Shoot_A_L": {
+        "$resource": "res://data/library/animations/Common_Shoot_A_L.json"
+      },
+      "ImportedIdle": {
+        "$resource": "res://data/library/animations/ImportedIdle.json"
+      }
+    },
+    "weaponIds": [
+      "Common_Push_A",
+      "EF_RTX_440_Rocket",
+      "EF_RTX_440_Rocket_L",
+      "Common_Cannon_NoStop",
+      "EF_RTX_440_HandGun",
+      "EF_RTX_440_HandGun_L",
+      "EF_RTX_440_Flamethrower"
+    ],
+    "speedMultiplier": 1.923076923076923,
+    "boostMultiplier": 2,
+    "turnMultiplier": 0.3333333333333333,
+    "weaponOverrides": {
+      "Common_Push_A": {
+        "muzzle": {
+          "bone": "Body",
+          "offset": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "clip": "Common_Push_A",
+        "disabled": false
+      },
+      "EF_RTX_440_Rocket": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": -16,
+                "y": 0
+              }
+            },
+            {
+              "bone": "Body",
+              "offset": {
+                "x": -18,
+                "y": 0
+              }
+            }
+          ]
+        },
+        "clip": "Common_Cannon_Shoot_A",
+        "disabled": false
+      },
+      "Common_Cannon_NoStop": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 7,
+                "y": 38
+              }
+            }
+          ]
+        },
+        "clip": "Common_Cannon_Shoot_A",
+        "disabled": false
+      },
+      "EF_RTX_440_HandGun": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": 10,
+                "y": 10
+              }
+            },
+            {
+              "bone": "Body",
+              "offset": {
+                "x": -10,
+                "y": 10
+              }
+            }
+          ]
+        },
+        "clip": "Common_StandShoot_A",
+        "disabled": false
+      },
+      "EF_RTX_440_Flamethrower": {
+        "muzzle": {
+          "mounts": [
+            {
+              "bone": "Body",
+              "offset": {
+                "x": -13,
+                "y": 15
+              }
+            }
+          ]
+        },
+        "clip": null,
+        "disabled": false
+      }
+    },
+    "kitMap": {
+      "standard": "standard"
+    },
+    "defaultKit": "standard",
+    "kitWeapons": {
+      "standard": [
+        "EF_RTX_440_Rocket",
+        "Common_Cannon_NoStop",
+        "EF_RTX_440_HandGun",
+        "EF_RTX_440_Flamethrower",
+        "Common_Push_A"
+      ]
+    }
+  }
+}

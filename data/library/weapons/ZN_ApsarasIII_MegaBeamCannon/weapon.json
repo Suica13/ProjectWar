@@ -1,0 +1,506 @@
+{
+  "name": "光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 4500,
+  "damageComponents": {
+    "beam": 3000,
+    "beamAP": 1500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2_Blue.png",
+    "scale": 1,
+    "speed": 125,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0
+  },
+  "hitEffect": "Beam_Hit_2_Blue",
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_2.ogg",
+    "volume": 0
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "nativePayload": {
+    "BeamDamage": 3000,
+    "BeamAPDamage": 1500,
+    "DpDamage": 175,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 1,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0,
+    "HeightHitRange": 50,
+    "ProjectileSpeed": 125,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 6,
+    "ProjectileAttackTimes": 9,
+    "ProjectileAttackTimesDamageModifier": 0.75,
+    "EquipmentIndex": 2,
+    "EquipmentIndex2": 1000,
+    "SubEquipmentIndex": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "displayIndex": 1,
+  "category": "cannon",
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 30
+        }
+      }
+    ]
+  },
+  "availability": {
+    "hidden": true,
+    "reasons": ["converted_skill"],
+    "convertedSkill": "Irradiation"
+  },
+  "id": "ZN_ApsarasIII_MegaBeamCannon",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 2.6,
+      "barrel": 0
+    },
+    {
+      "time": 2.6,
+      "barrel": 0
+    },
+    {
+      "time": 2.7,
+      "barrel": 0
+    },
+    {
+      "time": 2.7,
+      "barrel": 0
+    },
+    {
+      "time": 2.8000000000000003,
+      "barrel": 0
+    },
+    {
+      "time": 2.8000000000000003,
+      "barrel": 0
+    },
+    {
+      "time": 2.9000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 2.9000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 3.0000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 3.0000000000000004,
+      "barrel": 0
+    },
+    {
+      "time": 3.1000000000000005,
+      "barrel": 0
+    },
+    {
+      "time": 3.1000000000000005,
+      "barrel": 0
+    },
+    {
+      "time": 3.2000000000000006,
+      "barrel": 0
+    },
+    {
+      "time": 3.2000000000000006,
+      "barrel": 0
+    },
+    {
+      "time": 3.3000000000000007,
+      "barrel": 0
+    },
+    {
+      "time": 3.3000000000000007,
+      "barrel": 0
+    },
+    {
+      "time": 3.400000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.400000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.500000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.500000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.600000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.600000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.700000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.700000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.800000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.800000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 3.9000000000000012,
+      "barrel": 0
+    },
+    {
+      "time": 3.9000000000000012,
+      "barrel": 0
+    },
+    {
+      "time": 4.000000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 4.000000000000001,
+      "barrel": 0
+    },
+    {
+      "time": 4.1000000000000005,
+      "barrel": 0
+    },
+    {
+      "time": 4.1000000000000005,
+      "barrel": 0
+    },
+    {
+      "time": 4.2,
+      "barrel": 0
+    },
+    {
+      "time": 4.2,
+      "barrel": 0
+    },
+    {
+      "time": 4.3,
+      "barrel": 0
+    },
+    {
+      "time": 4.3,
+      "barrel": 0
+    },
+    {
+      "time": 4.3999999999999995,
+      "barrel": 0
+    },
+    {
+      "time": 4.3999999999999995,
+      "barrel": 0
+    },
+    {
+      "time": 4.499999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 4.499999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 4.599999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 4.599999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 4.699999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 4.699999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 4.799999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 4.799999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 4.899999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 4.899999999999998,
+      "barrel": 0
+    },
+    {
+      "time": 4.999999999999997,
+      "barrel": 0
+    },
+    {
+      "time": 4.999999999999997,
+      "barrel": 0
+    },
+    {
+      "time": 5.099999999999997,
+      "barrel": 0
+    },
+    {
+      "time": 5.099999999999997,
+      "barrel": 0
+    },
+    {
+      "time": 5.199999999999997,
+      "barrel": 0
+    },
+    {
+      "time": 5.199999999999997,
+      "barrel": 0
+    },
+    {
+      "time": 5.299999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 5.299999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 5.399999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 5.399999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 5.499999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 5.499999999999996,
+      "barrel": 0
+    },
+    {
+      "time": 5.599999999999995,
+      "barrel": 0
+    },
+    {
+      "time": 5.599999999999995,
+      "barrel": 0
+    },
+    {
+      "time": 5.699999999999995,
+      "barrel": 0
+    },
+    {
+      "time": 5.699999999999995,
+      "barrel": 0
+    },
+    {
+      "time": 5.7999999999999945,
+      "barrel": 0
+    },
+    {
+      "time": 5.7999999999999945,
+      "barrel": 0
+    },
+    {
+      "time": 5.899999999999994,
+      "barrel": 0
+    },
+    {
+      "time": 5.899999999999994,
+      "barrel": 0
+    },
+    {
+      "time": 5.999999999999994,
+      "barrel": 0
+    },
+    {
+      "time": 5.999999999999994,
+      "barrel": 0
+    },
+    {
+      "time": 6.099999999999993,
+      "barrel": 0
+    },
+    {
+      "time": 6.099999999999993,
+      "barrel": 0
+    },
+    {
+      "time": 6.199999999999993,
+      "barrel": 0
+    },
+    {
+      "time": 6.199999999999993,
+      "barrel": 0
+    },
+    {
+      "time": 6.299999999999993,
+      "barrel": 0
+    },
+    {
+      "time": 6.299999999999993,
+      "barrel": 0
+    },
+    {
+      "time": 6.399999999999992,
+      "barrel": 0
+    },
+    {
+      "time": 6.399999999999992,
+      "barrel": 0
+    },
+    {
+      "time": 6.499999999999992,
+      "barrel": 0
+    },
+    {
+      "time": 6.499999999999992,
+      "barrel": 0
+    },
+    {
+      "time": 6.599999999999992,
+      "barrel": 0
+    },
+    {
+      "time": 6.599999999999992,
+      "barrel": 0
+    },
+    {
+      "time": 6.699999999999991,
+      "barrel": 0
+    },
+    {
+      "time": 6.699999999999991,
+      "barrel": 0
+    },
+    {
+      "time": 6.799999999999991,
+      "barrel": 0
+    },
+    {
+      "time": 6.799999999999991,
+      "barrel": 0
+    },
+    {
+      "time": 6.899999999999991,
+      "barrel": 0
+    },
+    {
+      "time": 6.899999999999991,
+      "barrel": 0
+    },
+    {
+      "time": 6.99999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 6.99999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 7.09999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 7.09999999999999,
+      "barrel": 0
+    },
+    {
+      "time": 7.1999999999999895,
+      "barrel": 0
+    },
+    {
+      "time": 7.1999999999999895,
+      "barrel": 0
+    },
+    {
+      "time": 7.299999999999989,
+      "barrel": 0
+    },
+    {
+      "time": 7.299999999999989,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 96,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 96,
+    "interval": 0.1,
+    "cooldown": 240
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 240,
+    "speed": 2500,
+    "range": 1500,
+    "lifetime": 0.6
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 1,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 4500,
+  "explosionRadius": 104,
+  "explosionInnerRadius": 104
+}

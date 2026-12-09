@@ -1,0 +1,24 @@
+{
+  "texture": "res://assets/effects/textures/Critical_1.png",
+  "frames": 4,
+  "startFrame": 0,
+  "endFrame": 3,
+  "fps": 16,
+  "duration": 0.25,
+  "scaleFrom": 0.5,
+  "scaleTo": 0.3,
+  "alpha": 0.4,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "sounds": [
+    {
+      "file": "res://assets/sounds/Critical_1.ogg",
+      "volume": 0.45
+    }
+  ],
+  "drift": 0,
+  "noGlow": true
+}

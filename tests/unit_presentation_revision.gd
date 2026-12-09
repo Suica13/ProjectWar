@@ -26,8 +26,8 @@ func run():
  check(a.visual.clock>before,"simulation pose advances without sprite submission")
  a.visual.apply_pose()
  check(a.visual.layers.all(func(layer):return not layer.get("hidden",false)) and a.visual.sprites.size()==a.visual.layers.size(),"inactive equipment excluded from render traversal")
- var shadow=w.get_children().filter(func(n):return n is CanvasGroup)
- check(shadow.size()==1,"one shared shadow mask for the battle")
+ var shadow=w.get_children().filter(func(n):return n.get_script()==load("res://scripts/components/unit_shadows.gd"))
+ check(shadow.size()==1,"one shared low-resolution shadow mask for the battle")
  check(w.city.z_index<shadow[0].z_index,"projected silhouettes render above terrain")
  a.configure({"unit":"RGM_79","kit":"machine_gun","enabled":true})
  a.visual.clock=1.37;a.visual.attack_clip=""

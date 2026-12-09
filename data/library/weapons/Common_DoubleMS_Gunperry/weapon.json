@@ -1,0 +1,152 @@
+{
+  "name": "双重导弹发射器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 2000,
+  "damageComponents": {
+    "shell": 2000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 15,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 0,
+    "spreadAngle": 0,
+    "hp": 100,
+    "homingTurnRate": 2.8
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.15
+  },
+  "targetModifiers": {
+    "air": 0.25,
+    "water": 1.5,
+    "ground": 1.5,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "category": "missile",
+  "nativePayload": {
+    "ShellDamage": 2000,
+    "DpDamage": 200,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 0.5,
+    "AntiAqua": 1.5,
+    "AntiAir": 0.25,
+    "AntiLand": 1.5,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 15,
+    "ProjectileTurnspeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 40,
+    "EquipmentIndex": 1,
+    "EquipmentIndex2": 100
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "双重导弹发射器"
+    },
+    "en": {
+      "name": "Double Missile Launcher"
+    },
+    "ja": {
+      "name": "二連装ミサイルランチャー"
+    }
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 5,
+          "y": 0
+        },
+        "alternatingOffsetX": -10
+      }
+    ]
+  },
+  "id": "Common_DoubleMS_Gunperry",
+  "switchAnimation": false,
+  "continuousFirePose": true,
+  "fireCycle": [
+    {
+      "time": 0,
+      "barrel": 0
+    },
+    {
+      "time": 0.35,
+      "barrel": 1
+    },
+    {
+      "time": 0.7,
+      "barrel": 0
+    },
+    {
+      "time": 1.0499999999999998,
+      "barrel": 1
+    },
+    {
+      "time": 1.4,
+      "barrel": 0
+    },
+    {
+      "time": 1.75,
+      "barrel": 1
+    }
+  ],
+  "volley": {
+    "count": 6,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 6,
+    "interval": 0.1,
+    "cooldown": 9
+  },
+  "energyMode": "free",
+  "energyCost": 12,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 9,
+    "speed": 300,
+    "range": 1200,
+    "lifetime": 4
+  },
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "lockSeconds": 1,
+  "readyDisplayIndex": 0,
+  "template": "missile_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 2000,
+  "explosionRadius": 143,
+  "explosionInnerRadius": 143
+}

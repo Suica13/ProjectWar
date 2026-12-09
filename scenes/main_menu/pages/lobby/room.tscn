@@ -960,7 +960,7 @@ text = "作战设置"
 [node name="Mode" type="Label" parent="Body/SettingsPanel/SettingsScroll/Settings" unique_id=485736094]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "游戏模式                    阵营战"
+text = "游戏模式                    大规模战模式"
 
 [node name="Submode" type="OptionButton" parent="Body/SettingsPanel/SettingsScroll/Settings" unique_id=962367685]
 custom_minimum_size = Vector2(0, 34)
@@ -1099,7 +1099,7 @@ text = "退出房间"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
-text = "阵营战 / [M] 新都市"
+text = "大规模战模式 / [M] 新都市"
 
 [node name="Validation" type="Label" parent="Actions" unique_id=1694461407]
 layout_mode = 2

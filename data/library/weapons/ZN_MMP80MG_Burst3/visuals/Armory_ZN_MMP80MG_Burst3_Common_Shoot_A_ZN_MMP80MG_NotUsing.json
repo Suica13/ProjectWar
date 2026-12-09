@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "Armory_ZN_MMP80MG_Burst3_Common_Shoot_A_ZN_MMP80MG_NotUsing",
+    "texture": "Armory_ZN_MMP80MG_Burst3_Common_Shoot_A_ZN_MMP80MG.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.75,
+    "rotation": -90,
+    "offset": {
+      "x": 2,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_MMP80MG.png"
+}

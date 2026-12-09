@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_120mmMG_AntiAir_NotUsing",
+    "texture": "ZN_120mmMG_AntiAir.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -90,
+    "offset": {
+      "x": 1,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG_AntiAir.png"
+}

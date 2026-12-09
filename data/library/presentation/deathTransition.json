@@ -1,0 +1,32 @@
+{
+  "fade": 0.8,
+  "duration": 1.8000000000000005,
+  "hold": 2,
+  "texture": "res://assets/effects/textures/Death_Static.png",
+  "frameDurations": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+  ],
+  "frames": 18,
+  "crackTextures": [
+    "effects/textures/DMG_1.png",
+    "effects/textures/DMG_2.png"
+  ],
+  "crackFade": 0.35
+}

@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_BeamSaber_F_Yellow",
+    "texture": "EF_BeamSaber_Yellow.png",
+    "bone": "RightWeapon",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": -16,
+    "frames": 5,
+    "frame": 1,
+    "offset": {
+      "x": 9,
+      "y": 23
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 2,
+      "heldWeapon": "EF_BeamSaber_F_Yellow"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSaber_Yellow.png"
+}

@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_SHM_ACE_NotUsing",
+    "texture": "EF_SHM.png",
+    "bone": "Body",
+    "order": 5,
+    "scale": 0.55,
+    "rotation": 180,
+    "offset": {
+      "x": -10,
+      "y": -10.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 101
+      }
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": false
+  },
+  "texturePath": "res://assets/units/RX_78_2_ACE/textures/EF_SHM.png"
+}

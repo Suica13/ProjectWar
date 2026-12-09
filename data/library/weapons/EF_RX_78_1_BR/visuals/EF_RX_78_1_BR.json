@@ -1,0 +1,26 @@
+{
+  "layer": {
+    "name": "EF_RX_78_1_BR",
+    "texture": "EF_RX_78_1_BR.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 12
+    },
+    "visibleWhen": {
+      "kit": [
+        "beam_rifle"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "EF_RX_78_1_BR"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/EF_RX_78_1_BR/EF_RX_78_1_BR.png"
+}

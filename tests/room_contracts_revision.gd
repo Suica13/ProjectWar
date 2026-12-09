@@ -25,6 +25,31 @@ func run():
  a.send({"type":"configure","settings":{"unit_cost_limit":1250,"formation_cost_limit":5000}})
  check(await until(func():return int(a.room.settings.unit_cost_limit)==1250 and int(a.room.settings.formation_cost_limit)==5000),"server accepts original COST cap options")
  b.join_room(rid);c.join_room(rid);await until(func():return a.room.members.size()==3)
+ var extras: Array = []
+ for index in range(3):
+  var peer=load("res://scripts/network/lobby_client.gd").new();root.add_child(peer);extras.append(peer)
+  peer.connect_server(endpoint,"Contract guest %d" % index)
+  await until(func():return peer.state=="connected")
+  peer.join_room(rid)
+ await until(func():return a.room.members.size()==6)
+ a.last_error=""
+ a.send({"type":"configure","settings":{"submode":"expedition"}})
+ check(await until(func():return not a.last_error.is_empty()),"six players cannot switch to contract mode")
+ check(a.room.settings.submode=="order" and a.room.members.size()==6,"rejected switch preserves room and players")
+ extras[2].leave_room();await until(func():return a.room.members.size()==5)
+ a.send({"type":"configure","settings":{"submode":"expedition"}})
+ check(await until(func():return a.room.settings.submode=="expedition" and int(a.room.capacity)==5),"contract room capacity is five")
+ check(a.room.members.all(func(m):return int(m.team)==0),"contract players share one team")
+ extras[2].last_error="";extras[2].join_room(rid)
+ check(await until(func():return not extras[2].last_error.is_empty()),"sixth contract player rejected by server")
+ check(a.room.members.size()==5,"contract roster remains five")
+ a.send({"type":"configure","settings":{"submode":"order"}})
+ check(await until(func():return a.room.settings.submode=="order" and int(a.room.capacity)>5),"faction mode restores map capacity")
+ for peer in extras:
+  if not peer.room.is_empty(): peer.leave_room()
+ check(await until(func():return a.room.members.size()==3),"extra clients leave their seats before disconnect")
+ for peer in extras:peer.disconnect_server();peer.queue_free()
+
  var original:Array=root.get_node("Session").formation.duplicate(true)
  var empty:Array=original.duplicate(true)
  for slot in empty:slot.enabled=false

@@ -1,0 +1,138 @@
+{
+  "name": "单发迫击炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 3500,
+  "damageComponents": {
+    "shell": 3500
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.75,
+    "speed": 25,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "motion": "mortar",
+    "spreadDegrees": 25,
+    "spreadAngle": 25
+  },
+  "hitEffect": "Explosion_Hit_1_XL",
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1"],
+  "nativePayload": {
+    "offsetRandomXY": 100,
+    "ShellDamage": 3500,
+    "DpDamage": 200,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 2,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "ProjectileSpeed": 25,
+    "ProjectileSpread": 25,
+    "ProjectileLife": 200
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "category": "mortar",
+  "noCounter": true,
+  "special": {
+    "type": "blast",
+    "radius": 0
+  },
+  "description": "迫击炮技能：攻击目标单元格，每回合一次，使用后本回合不能普通攻击。",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "单发迫击炮"
+    },
+    "en": {
+      "name": "Single Mortar"
+    },
+    "ja": {
+      "name": "単発迫撃砲"
+    }
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 15
+        }
+      }
+    ]
+  },
+  "maxUsesPerTurn": 1,
+  "id": "Common_Mortar_Type61_SPG",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 2.25,
+      "barrel": 0
+    },
+    {
+      "time": 3.5,
+      "barrel": 0
+    },
+    {
+      "time": 4.75,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 3,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 3,
+    "interval": 0.1,
+    "cooldown": 120
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 120,
+    "speed": 500,
+    "range": 10000,
+    "lifetime": 20
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "readyDisplayIndex": 0,
+  "template": "mortar_barrage",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 3500,
+  "explosionRadius": 208,
+  "explosionInnerRadius": 208
+}

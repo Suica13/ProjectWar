@@ -64,7 +64,7 @@ border_width_bottom = 1
 border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
 
 [node name="WeaponCard" type="Button" unique_id=894834906]
-custom_minimum_size = Vector2(157, 41.25)
+custom_minimum_size = Vector2(117.75, 41.25)
 size_flags_horizontal = 3
 theme = ExtResource("1_f4shi")
 theme_override_constants/icon_max_width = 28
@@ -96,6 +96,12 @@ theme_override_constants/separation = 1
 [node name="Top" type="HBoxContainer" parent="Card" unique_id=653119617]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="Key" type="Label" parent="Card/Top"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 10
+text = "[2]"
 
 [node name="Icon" type="TextureRect" parent="Card/Top" unique_id=1918022297]
 custom_minimum_size = Vector2(32, 17)

@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_HeatSword_A",
+    "texture": "ZN_HeatSword.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "scaleX": -1,
+    "rotation": -25,
+    "offset": {
+      "x": 1,
+      "y": 24.5
+    },
+    "visibleWhen": {
+      "kit": []
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSword.png"
+}

@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_HeatSword_MS_07H8_A",
+    "texture": "ZN_HeatSword_MS_07B3.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "scaleX": -1,
+    "rotation": -15,
+    "offset": {
+      "x": 1,
+      "y": 26
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1,
+      "heldWeapon": "ZN_HeatSword_MS_07H8_A"
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSword_MS_07B3.png"
+}

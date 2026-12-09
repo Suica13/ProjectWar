@@ -1,0 +1,18 @@
+{
+  "texture": "res://assets/effects/textures/Beam_Charge_1_Pink.png",
+  "frames": 12,
+  "startFrame": 0,
+  "endFrame": 11,
+  "fps": 4,
+  "duration": 3,
+  "scaleFrom": 0.5,
+  "scaleTo": 0.5,
+  "alpha": 0.65,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "rotation": 0,
+  "drift": 0,
+  "sounds": []
+}

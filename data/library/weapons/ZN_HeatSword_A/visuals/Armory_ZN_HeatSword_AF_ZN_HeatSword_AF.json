@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_ZN_HeatSword_AF_ZN_HeatSword_AF",
+    "texture": "Armory_ZN_HeatSword_AF_ZN_HeatSword.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "scaleX": -1,
+    "rotation": -25,
+    "offset": {
+      "x": 1,
+      "y": 24.5
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 11
+      }
+    }
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSword.png"
+}

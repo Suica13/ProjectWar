@@ -1,0 +1,27 @@
+{
+  "id": "ExitUnit",
+  "type": "armor_purge",
+  "name": "爆甲",
+  "localization": {
+    "zh": {
+      "name": "爆甲"
+    },
+    "en": {
+      "name": "Armor Purge"
+    },
+    "ja": {
+      "name": "装甲パージ"
+    }
+  },
+  "range": 0,
+  "minRange": 0,
+  "maxUses": 1,
+  "consumeAction": false,
+  "actionCost": 1,
+  "effect": "Light_75_NotAttached",
+  "sound": {
+    "file": "../../sounds/Transform_4.ogg",
+    "volume": 0.6
+  },
+  "nativeAction": "action_ExitUnit"
+}

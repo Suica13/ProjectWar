@@ -1,0 +1,126 @@
+{
+  "name": "单发加农炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": null,
+  "damagePerShot": 3000,
+  "damageComponents": {
+    "shell": 3000
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Bazooka_1.png",
+    "scale": 0.75,
+    "speed": 50,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "spreadDegrees": 1,
+    "spreadAngle": 1
+  },
+  "hitEffect": "Explosion_Hit_1_S",
+  "sound": {
+    "file": "res://assets/sounds/Bazooka_1.ogg",
+    "volume": 0.4
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["BZ_Fire_1"],
+  "category": "cannon",
+  "nativePayload": {
+    "ShellDamage": 3000,
+    "DpDamage": 250,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 50,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 35
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "displayIndex": 0,
+  "level": 1,
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 10
+        }
+      }
+    ]
+  },
+  "id": "EF_RB_79_Cannon",
+  "switchAnimation": false,
+  "continuousFirePose": false,
+  "fireCycle": [
+    {
+      "time": 0.35,
+      "barrel": 0
+    }
+  ],
+  "volley": {
+    "count": 1,
+    "interval": 0.1
+  },
+  "burst": {
+    "count": 1,
+    "interval": 0.1,
+    "cooldown": 2.5
+  },
+  "energyMode": "free",
+  "energyCost": 0,
+  "infiniteAmmo": true,
+  "explicitLifetime": true,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 2.5,
+    "speed": 1000,
+    "range": 3500,
+    "lifetime": 3.5
+  },
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "localization": {
+    "zh": {
+      "name": "单发加农炮"
+    },
+    "en": {
+      "name": "Single Cannon"
+    },
+    "ja": {
+      "name": "単発キャノン"
+    }
+  },
+  "readyDisplayIndex": 0,
+  "template": "cannon_handheld",
+  "boostSpeedPenalty": 0,
+  "turnSpeedPenalty": 0,
+  "damage": 3000,
+  "explosionRadius": 78,
+  "explosionInnerRadius": 78
+}

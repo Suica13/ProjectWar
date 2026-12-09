@@ -44,7 +44,9 @@ func preview_model(config:Dictionary={})->Dictionary:
  preload("res://scripts/core/weapon_balance.gd").apply(result)
  result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/launcher_rules.gd").normalize(Store.merge(Armory.weapon(w),weapon_changes.get(str(w.id),{}))))
  var doc=documents[current_unit]
- for key in ["animations","runtimeAnimations","presentation","audio"]:result[key]=doc.get(key,{})
+ result.animations=doc.get("animations",{})
+ result.audio=Catalog.audio.duplicate(true);result.audio.merge(doc.get("audio",{}),true)
+ result.presentation=Catalog.presentation.duplicate(true);result.presentation.merge(doc.get("presentation",{}),true)
  return result
 func unit_kind(entry:Dictionary)->String:
  if unit_types.has(str(entry.id)):return unit_types[str(entry.id)]
@@ -140,7 +142,7 @@ func change_bullet(weapon_id:String,bullet_id:String,path:Array,value):
 func ensure_loadout(v:Dictionary):
  if v.has("loadout"):return
  var library={}
- for i in range(v.weapons.size()):library[str(v.weapons[i].id)]={"index":i,"portable":true,"replaceable":true,"layers":[],"bindings":[]}
+ for i in range(v.weapons.size()):library[str(v.weapons[i].id)]={"index":i,"portable":true,"replaceable":true,"bindings":[]}
  v.loadout={"library":library,"layers":v.unit.layers.duplicate(true),"groups":[],"shields":{},"default_shield":"","default_main":v.main_slots.duplicate(),"default_secondary":v.secondary_slots.duplicate(),"actions":[],"main_options":v.main_slots.map(func(i):return [i]),"secondary_options":v.secondary_slots.map(func(i):return [i])}
 func normalize_presets(v:Dictionary):
  for pair in [["default_main","main_options"],["default_secondary","secondary_options"]]:
@@ -165,13 +167,13 @@ func apply_slot():
   for i in range(v.weapons.size()):
    if str(v.weapons[i].id)==id:index=i;break
   if index<0:
-   index=v.weapons.size();v.weapons.append(weapon_templates[id].duplicate(true));v.loadout.library[id]={"index":index,"portable":true,"replaceable":true,"layers":[],"bindings":[]}
+   index=v.weapons.size();v.weapons.append(weapon_templates[id].duplicate(true));v.loadout.library[id]={"index":index,"portable":true,"replaceable":true,"bindings":[]}
    var assets=weapon_visuals.get(id,{})
    for original in assets.get("layers",[]):
     var layer=original.duplicate(true);var texture=str(layer.get("texture",""));var mapped=id+"_"+texture
     layer.name=id+"_"+str(layer.name);layer.texture=mapped;layer.equipmentOwners=[id]
     if not v.unit.skeleton.has(layer.bone):layer.bone="RightWeapon" if v.unit.skeleton.has("RightWeapon") else "Body"
-    v.unit.materials.textures[mapped]=assets.textures.get(texture,"");v.loadout.layers.append(layer);v.unit.layers.append(layer.duplicate(true));v.loadout.library[id].layers.append(layer.name)
+    v.unit.materials.textures[mapped]=assets.textures.get(texture,"");v.loadout.layers.append(layer);v.unit.layers.append(layer.duplicate(true))
    for clip in assets.get("animations",{}):
     if not documents[current_unit].animations.has(clip):documents[current_unit].animations[clip]=assets.animations[clip].duplicate(true)
   indices.append(index)

@@ -1,0 +1,28 @@
+{
+  "ref": "ZN_ApsarasIII_MegaBeamCannon__skill_irradiation__lv1",
+  "overrides": {
+    "requiredParts": [],
+    "muzzle": {
+      "mounts": [
+        {
+          "root": true,
+          "offset": {
+            "x": 0,
+            "y": 40
+          }
+        }
+      ]
+    },
+    "chargeMuzzle": {
+      "mounts": [
+        {
+          "root": true,
+          "offset": {
+            "x": 0,
+            "y": 50
+          }
+        }
+      ]
+    }
+  }
+}

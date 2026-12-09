@@ -1,0 +1,29 @@
+{
+  "layer": {
+    "name": "EF_75mmMG_Double_L",
+    "texture": "EF_75mmMG.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 16
+    },
+    "visibleWhen": {
+      "kit": [
+        "kit_1"
+      ],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": [
+        "EF_75mmMG_Double",
+        "EF_75mmMG_Double_L"
+      ]
+    },
+    "requiredParts": [
+      "leftArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/shared/equipment/EF_75mmMG.png"
+}

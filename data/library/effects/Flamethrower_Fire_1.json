@@ -1,0 +1,19 @@
+{
+  "texture": "res://assets/effects/textures/Flamethrower_Fire_1.png",
+  "frames": 15,
+  "startFrame": 0,
+  "endFrame": 14,
+  "fps": 30,
+  "duration": 0.5,
+  "scaleFrom": 0.23,
+  "scaleTo": 0.23,
+  "alpha": 0.85,
+  "rotation": -90,
+  "offset": {
+    "x": 0,
+    "y": 58
+  },
+  "drift": 0,
+  "sounds": [],
+  "crossFade": true
+}

@@ -4,12 +4,11 @@ static func menu_data() -> Dictionary:
  if reference.is_empty(): reference = JSON.parse_string(FileAccess.get_file_as_string("res://data/menu_reference.json"))
  return reference
 static func movement(u: Dictionary) -> Array:
- var m: Dictionary = u.get("mobility", {}); var s: Dictionary = u.get("sourceStats", {})
- var scale := float(m.get("worldScale", 240))
- return [float(m.get("moveSpeed", s.get("walkSpeed", 0))) * scale, maxf(0, float(m.get("boostSpeed", s.get("boostSpeed", 0))) * scale + float(u.get("equipmentBoostSpeedPenalty", 0))), maxf(0, float(m.get("moveRotateSpeed", rad_to_deg(float(s.get("turnSpeed", 0))))) + float(u.get("equipmentTurnSpeedPenalty", 0))), maxf(0, float(m.get("boostRotateSpeed", rad_to_deg(float(s.get("turnSpeed", 0))))) + float(u.get("equipmentTurnSpeedPenalty", 0)))]
+ var units = preload("res://scripts/core/mobility_units.gd")
+ return [units.panel_speed(units.speed(u,"move")), units.panel_speed(maxf(0,units.speed(u,"boost")+float(u.get("equipmentBoostSpeedPenalty",0)))), units.panel_turn(maxf(0,units.turn_degrees(u,"move")+float(u.get("equipmentTurnSpeedPenalty",0)))), units.panel_turn(maxf(0,units.turn_degrees(u,"boost")+float(u.get("equipmentTurnSpeedPenalty",0))))]
 static func performance(model: Dictionary) -> Array:
  var u: Dictionary = model.unit; var speed := movement(u); var duel: Dictionary = u.get("duel", {})
- return [["耐久", u.stats.hp, menu_data().maxima.hp, ""], ["盾牌耐久", u.get("shield", {}).get("hp", 0), 20000, ""], ["DP 上限", duel.get("dpMax", 1000), 2000, ""], ["步行速度", round(speed[0]), 600, ""], ["推进速度", round(speed[1]), 600, ""], ["费用", model.cost, 1000, ""], ["步行转向", round(speed[2]), 360, "°/秒"], ["推进转向", round(speed[3]), 360, "°/秒"], ["推进器容量", u.get("boostCapacity", 100), 200, ""], ["推进消耗", duel.get("boostFuelUsePerSecond", 10), 100, "/秒"], ["推进恢复", duel.get("boostRecoverSpeed", 25), 100, "/秒"], ["过热恢复", duel.get("boostOverHeatRecoverSpeed", 35), 100, "/秒"]]
+ return [["耐久", u.stats.hp, menu_data().maxima.hp, ""], ["盾牌耐久", u.get("shield", {}).get("hp", 0), 20000, ""], ["DP 上限", duel.get("dpMax", 1000), 2000, ""], ["步行速度", round(speed[0]), 600, ""], ["推进速度", round(speed[1]), 600, ""], ["费用", model.cost, 1000, ""], ["步行转向", round(speed[2]), 600, ""], ["推进转向", round(speed[3]), 600, ""], ["推进器容量", u.get("boostCapacity", 100), 200, ""], ["推进消耗", duel.get("boostFuelUsePerSecond", 10), 100, "/秒"], ["推进恢复", duel.get("boostRecoverSpeed", 25), 100, "/秒"], ["过热恢复", duel.get("boostOverHeatRecoverSpeed", 35), 100, "/秒"]]
 static func bonuses(u: Dictionary) -> Array:
  var rows: Array = []
  for pair in [["shooting", "射击加成"], ["melee", "格斗加成"], ["beam", "光束加成"], ["shell", "实弹加成"]]: rows.append([pair[1], u.get("attackBonuses", {}).get(pair[0], 0), 100, "%"])

@@ -1,0 +1,211 @@
+{
+  "id": "Common_MortarDouble",
+  "name": "双重迫击炮轰炸",
+  "type": "shell",
+  "slot": "skill",
+  "clip": "Common_Cannon_Shoot_A",
+  "damagePerShot": 0,
+  "damageComponents": {
+    "shell": 0
+  },
+  "partBreakModifier": 0.5,
+  "projectile": {
+    "texture": "res://assets/projectiles/Cannon_1.png",
+    "scale": 0.9,
+    "speed": 25,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "motion": "mortar",
+    "groundTarget": true,
+    "spreadAngle": 5,
+    "alpha": 0.5,
+    "tracer": false
+  },
+  "hitEffect": "Mortar_Subdued_Explosion_Hit_1_XL",
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Mortar_Subdued_BZ_Fire_1"],
+  "nativePayload": {
+    "offsetRandomXY": 120,
+    "ShellDamage": 3500,
+    "DpDamage": 0,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiBuilding": 2,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "ProjectileSpeed": 25,
+    "ProjectileSpread": 25,
+    "ProjectileLife": 200,
+    "ProjectileBlastDamageModifier": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 1
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "category": "mortar",
+  "rangeRole": "short_secondary",
+  "level": 2,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "localization": {
+    "zh": {
+      "name": "双重迫击炮轰炸"
+    },
+    "ja": {
+      "name": "二連装頭部バルカン"
+    },
+    "en": {
+      "name": "Twin Head Vulcans"
+    }
+  },
+  "requiredParts": ["backpack"],
+  "tuning": {
+    "magazine": 6,
+    "reload": 3,
+    "interval": 8,
+    "windup": 0,
+    "speed": 1000,
+    "range": 3200,
+    "switchTime": 0.1,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 4
+  },
+  "energyMode": "magazine",
+  "pellets": 1,
+  "energyCost": 0,
+  "reloadEnergy": 350,
+  "infiniteAmmo": false,
+  "icon": "res://assets/ui/weapon-icons/Mortar_1.png",
+  "switchAnimation": false,
+  "noCounter": true,
+  "special": {
+    "type": "blast",
+    "radius": 0
+  },
+  "description": "迫击炮技能：攻击目标单元格，每回合一次，使用后本回合不能普通攻击。",
+  "maxUsesPerTurn": 1,
+  "mergedPositions": ["Common_MortarDouble", "Common_MortarDouble_L"],
+  "disabled": true,
+  "mortar": {
+    "range": 3500,
+    "radius": 306.210322340734,
+    "delay": 3,
+    "channel": 6.75,
+    "count": 6,
+    "interval": 0.3,
+    "blastRadius": 175,
+    "schedule": [
+      {
+        "time": 2.25,
+        "barrel": 0
+      },
+      {
+        "time": 2.25,
+        "barrel": 1
+      },
+      {
+        "time": 3.5,
+        "barrel": 0
+      },
+      {
+        "time": 3.5,
+        "barrel": 1
+      },
+      {
+        "time": 4.75,
+        "barrel": 0
+      },
+      {
+        "time": 4.75,
+        "barrel": 1
+      }
+    ],
+    "animations": [
+      {
+        "time": 0,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 1.75,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 3,
+        "clip": "Common_Cannon_Shoot_A"
+      },
+      {
+        "time": 4.25,
+        "clip": "Common_Cannon_Shoot_A"
+      }
+    ]
+  },
+  "template": "mortar_barrage",
+  "costIncrement": 100,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 0
+      },
+      "dp": 0
+    },
+    "area": {
+      "components": {
+        "shell": 10000
+      },
+      "dp": 500
+    }
+  },
+  "explosionDamage": 10000,
+  "explosionDamageComponents": {
+    "shell": 10000
+  },
+  "explosionDp": 500,
+  "parameters": {
+    "kind": "mortar"
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "fireMode": "semi",
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "boundEquipment": ["weapon:Common_DoubleCannon"],
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "shieldLocked": true,
+  "damage": 0,
+  "explosionRadius": 175,
+  "explosionInnerRadius": 175
+}

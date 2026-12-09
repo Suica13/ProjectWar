@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer",
+    "texture": "Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 2,
+      "y": 15
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": "ZN_120mmMGShortVer_Burst3"
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "hidden": true
+  },
+  "texturePath": "res://assets/weapons/ZN_120mmMGShortVer/ZN_120mmMGShortVer.png"
+}

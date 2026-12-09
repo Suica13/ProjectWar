@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_HeatSword_Double_DBDF_NotUsing",
+    "texture": "ZN_HeatSword_MS_08TX_Kai_NotUsing.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.9,
+    "rotation": -175,
+    "offset": {
+      "x": -11,
+      "y": -8
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0
+    },
+    "requiredParts": [
+      "rightArm"
+    ]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai_NotUsing.png"
+}

@@ -1,0 +1,21 @@
+{
+  "effect": "System_EXAM_1",
+  "id": "EXAM",
+  "type": "overdrive",
+  "name": "EXAM系统",
+  "range": 0,
+  "maxUses": 99,
+  "consumeAction": false,
+  "enPercent": 25,
+  "duration": 3,
+  "hpDrainPercent": 10,
+  "enDrainPercent": 5,
+  "formUnitId": "MS_08TX_Kai_EXAM",
+  "formKits": {
+    "standard": "standard"
+  },
+  "sound": {
+    "file": "../../sounds/Exam_1.ogg",
+    "volume": 0.5
+  }
+}
