@@ -78,7 +78,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 800,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RX_79_BD_3",
@@ -104,77 +104,23 @@
           "icon": "res://assets/units/RX_79_BD_3/textures/RX_79_BD_3.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -187,7 +133,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -199,7 +147,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -211,7 +161,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -223,11 +175,16 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/visuals/EF_GroundTypeBeamRifle_LateType_NotUsing.json"
+            "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/visuals/EF_GroundTypeBeamRifle_LateType_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "Crotch",
@@ -249,7 +206,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -261,7 +220,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -276,7 +237,14 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/visuals/EF_GroundTypeBeamRifle_LateType.json"
+            "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/visuals/EF_GroundTypeBeamRifle_LateType.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 3.45
+              }
+            }
           },
           {
             "name": "EF_BeamSaber_BF",
@@ -291,7 +259,9 @@
               "x": 6,
               "y": 22
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 1
             },
@@ -306,7 +276,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -318,7 +290,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -333,7 +307,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -347,23 +323,27 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Shield",
             "texture": "Shield_EF_LateStandardTypeShield_BD_3",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 6.5,
             "scale": 1,
             "rotation": 10,
             "offset": {
-              "x": -7,
-              "y": 6
+              "x": -6,
+              "y": -5.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -374,7 +354,7 @@
         ],
         "stats": {
           "hp": 68500,
-          "en": 1125,
+
           "cost": 750,
           "adaptability": {
             "ground": 100,
@@ -442,8 +422,19 @@
           "reaction": 125,
           "shooting": 130,
           "melee": 125,
-          "nativeTags": ["RX_79_BD_3", "Unit", "MS", "EFSF", "0079", "UC", "EXAM_Unit"],
-          "nativeSkills": ["CantDeconstruct", "Exam_Off"],
+          "nativeTags": [
+            "RX_79_BD_3",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC",
+            "EXAM_Unit"
+          ],
+          "nativeSkills": [
+            "CantDeconstruct",
+            "Exam_Off"
+          ],
           "accuracy": 130,
           "partStructuralStrength": 125,
           "enBeforeReduction": 750,
@@ -483,7 +474,10 @@
         },
         "name": "苍蓝宿命三号机",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "苍蓝宿命三号机",
@@ -529,10 +523,15 @@
           "levelMultiplier": 0.25,
           "published": 750
         },
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -545,14 +544,18 @@
                 "id": "EF_RX_79_BD_ChestMS_Line",
                 "weaponId": "EF_RX_79_BD_ChestMS_Line",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "EF_RX_79_BD_ChestMS_Line_R",
                 "weaponId": "EF_RX_79_BD_ChestMS_Line_R",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -564,14 +567,18 @@
                 "id": "EF_RX_79_BD_ChestMG",
                 "weaponId": "EF_RX_79_BD_ChestMG",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "EF_RX_79_BD_ChestMG_L",
                 "weaponId": "EF_RX_79_BD_ChestMG_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -616,8 +623,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
@@ -774,8 +781,15 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
         }
       ],
-      "main_slots": [0, 1, 7],
-      "secondary_slots": [3, 5],
+      "main_slots": [
+        0,
+        1,
+        7
+      ],
+      "secondary_slots": [
+        3,
+        5
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -838,7 +852,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -851,7 +867,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -864,7 +882,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -877,17 +897,24 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/visuals/EF_GroundTypeBeamRifle_LateType_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["EF_GroundTypeBeamRifle_LateType"]
+              "equipmentOwners": [
+                "EF_GroundTypeBeamRifle_LateType"
+              ]
             }
           },
           {
@@ -911,7 +938,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -924,7 +953,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -943,10 +974,19 @@
           {
             "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/visuals/EF_GroundTypeBeamRifle_LateType.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 3.45
               },
-              "equipmentOwners": ["EF_GroundTypeBeamRifle_LateType"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_GroundTypeBeamRifle_LateType"
+              ]
             }
           },
           {
@@ -962,9 +1002,13 @@
               "x": 6,
               "y": 22
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
-              "kit": ["standard"],
+              "kit": [
+                "standard"
+              ],
               "weaponDisplayIndex": 1
             },
             "equipmentOwners": []
@@ -978,7 +1022,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -991,25 +1037,29 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "name": "Shield",
             "texture": "EF_LateStandardTypeShield_BD_3.png",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 6.5,
             "scale": 1,
             "rotation": 10,
             "offset": {
-              "x": -7,
-              "y": 6
+              "x": -6,
+              "y": -5.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -1029,7 +1079,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -1044,7 +1096,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           }
         ],
@@ -1070,7 +1124,9 @@
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"]
+              "requiredParts": [
+                "leftArm"
+              ]
             },
             "hp": 10000,
             "defenses": {
@@ -1095,7 +1151,6 @@
               "width": 14,
               "length": 62
             },
-            "costIncrement": 25,
             "boostSpeedPenalty": -15,
             "turnSpeedPenalty": -5,
             "category": "shield",
@@ -1103,17 +1158,34 @@
           }
         },
         "default_shield": "EF_LateStandardTypeShield_BD_3",
-        "default_main": ["EF_BeamSaber_BF_B_Lv2#1", "EF_GroundTypeBeamRifle_LateType", "Common_DoubleVulcan_MS"],
-        "default_secondary": ["EF_RX_79_BD_ChestMS_Line", "EF_RX_79_BD_ChestMG"],
+        "default_main": [
+          "EF_BeamSaber_BF_B_Lv2#1",
+          "EF_GroundTypeBeamRifle_LateType",
+          "Common_DoubleVulcan_MS"
+        ],
+        "default_secondary": [
+          "EF_RX_79_BD_ChestMS_Line",
+          "EF_RX_79_BD_ChestMG"
+        ],
         "actions": [],
         "main_options": [
-          ["EF_BeamSaber_BF_B_Lv2#1"],
-          ["EF_GroundTypeBeamRifle_LateType"],
-          ["Common_DoubleVulcan_MS"]
+          [
+            "EF_BeamSaber_BF_B_Lv2#1"
+          ],
+          [
+            "EF_GroundTypeBeamRifle_LateType"
+          ],
+          [
+            "Common_DoubleVulcan_MS"
+          ]
         ],
         "secondary_options": [
-          ["EF_RX_79_BD_ChestMS_Line"],
-          ["EF_RX_79_BD_ChestMG"]
+          [
+            "EF_RX_79_BD_ChestMS_Line"
+          ],
+          [
+            "EF_RX_79_BD_ChestMG"
+          ]
         ]
       }
     }

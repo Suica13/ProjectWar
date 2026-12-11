@@ -8,6 +8,7 @@ var signatures: Dictionary = {}
 var formation_snapshot := ""
 var menu
 var custom_slot := 0
+var custom_hangar := -1
 var inspected_unit := "RGM_79"
 func _init(host): menu = host
 func label(text: String, font_size: int = 16) -> Label:
@@ -44,8 +45,8 @@ func show_page(id: String) -> void:
 		retained[active_page] = active_nodes.duplicate()
 		if active_page != "weapons": signatures[active_page] = _signature(active_page)
 		if active_page == "customize":
-			var slot: int = active_nodes[0].slot
-			signatures[active_page] = str(slot) + JSON.stringify(Session.formation[slot])
+			var editor = active_nodes[0]
+			signatures[active_page] = str(editor.slot) + ":" + str(editor.hangar_index) + JSON.stringify(Session.hangar_units[editor.hangar_index] if editor.hangar_index >= 0 else Session.formation[editor.slot])
 		for child in active_nodes:
 			child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
 	else:
@@ -64,6 +65,7 @@ func show_page(id: String) -> void:
 			child.show(); child.process_mode = Node.PROCESS_MODE_INHERIT
 			parent.move_child(child, index)
 		if id == "formation": _refresh_formation(active_nodes[0])
+		if id == "hangar": active_nodes[0].refresh()
 		return
 	var previous := parent.get_children()
 	match id:
@@ -75,6 +77,7 @@ func show_page(id: String) -> void:
 		"catalog": catalog(parent)
 		"weapons": weapon_catalog(parent)
 		"settings": menu.open_settings()
+		"development": parent.add_child(Registry.create("development"))
 		"facilities": facilities(parent)
 		"warehouse": inventory(parent)
 		"dorm": dorm(parent)
@@ -84,7 +87,7 @@ func show_page(id: String) -> void:
 	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 
 func _signature(id: String) -> String:
-	if id == "customize": return str(custom_slot) + JSON.stringify(Session.formation[custom_slot])
+	if id == "customize": return str(custom_slot) + ":" + str(custom_hangar) + JSON.stringify(Session.hangar_units[custom_hangar] if custom_hangar >= 0 else Session.formation[custom_slot])
 	if id == "weapons": return inspected_unit
 	if id == "dorm": return Session.pilot_name
 	return ""
@@ -93,7 +96,7 @@ func lobby(parent: Control) -> void:
 	var page := Registry.create("lobby"); parent.add_child(page)
 	page.get_node("StartPanel/Start").pressed.connect(func(): menu.show_page("create_battle"))
 	page.get_node("Training").pressed.connect(func():
-		LobbyClient.disconnect_server(); Session.create_room(); Session.room.team_size = 1; Session.room.enemies = 5; Session.room.ready = true
+		preload("res://scripts/training/training_session.gd").prepare()
 		menu.start_battle())
 
 func online_page(parent:Control,id:String) -> void:
@@ -121,20 +124,56 @@ func formation(parent: Control) -> void:
 	var panel = Registry.create("formation"); parent.add_child(panel)
 	panel.get_node("Header/Switch").pressed.connect(func(): _formation_dialog(panel))
 	for index in range(4):
-		var column = panel.get_node("Body/Cards/Slot%d/Column" % index)
-		var slot_panel = column.get_parent()
-		slot_panel.unit_dropped.connect(func(id):
-			Session.formation[index] = Session.default_config(id).duplicate(true); custom_slot = index; _save(); _refresh_formation(panel))
-		column.get_node("Actions/Customize").pressed.connect(func(): custom_slot = index; menu.show_page("customize"))
-		column.get_node("Heading/Remove").pressed.connect(func(): Session.formation[index].enabled = false; _save(); _refresh_formation(panel))
-	var browser = panel.get_node("Body/UnitBrowser")
-	browser.formation_mode = true
-	for row in browser.get_node("Scroll/Rows").get_children(): row.get_node("Row/Actions/Assign").hide()
-	browser.get_node("Search").tooltip_text = "拖动单位头像到左侧槽位；允许同名单位分别整备"
-	panel.get_node("Body/UnitBrowser").customize_requested.connect(func(id):
-		for index in range(4):
-			if Session.formation[index].unit == id: custom_slot = index; menu.show_page("customize"); return)
+		var card = preload("res://scripts/ui/unit_roster_card.gd").new(); card.name = "Slot%d" % index
+		panel.get_node("Body/Cards").add_child(card)
+		card.kit_requested.connect(func(): _choose_formation_kit(panel, index))
+		card.customize_requested.connect(func(): custom_hangar = -1; custom_slot = index; menu.show_page("customize"))
+		card.replace_requested.connect(func(): _pick_hangar(panel, index))
 	_refresh_formation(panel)
+
+func _pick_hangar(panel: Control, slot: int) -> void:
+	var dialog := ConfirmationDialog.new(); dialog.title = "更换编组单位"; dialog.ok_button_text = "确认"; dialog.cancel_button_text = "取消"; dialog.borderless = true; panel.add_child(dialog)
+	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate(); skin.set_stylebox("panel", "AcceptDialog", preload("res://scripts/ui/menu_widgets.gd").style("102c37", "6c9bab")); dialog.theme = skin
+	var overlay := CanvasLayer.new(); overlay.name = "FormationPickerBackdrop"; overlay.layer = 90; panel.add_child(overlay)
+	var shade := ColorRect.new(); shade.color = Color(0,0,0,0.62); shade.mouse_filter = Control.MOUSE_FILTER_STOP; overlay.add_child(shade); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog.visibility_changed.connect(func(): overlay.visible = dialog.visible)
+	dialog.tree_exiting.connect(overlay.queue_free)
+	var picker = preload("res://scripts/ui/inventory_picker.gd").new(); picker.name = "InventoryPicker"; dialog.add_child(picker)
+	dialog.get_ok_button().disabled = true
+	picker.selection_changed.connect(func(index): dialog.get_ok_button().disabled = index < 0)
+	picker.confirm_requested.connect(func(): dialog.confirmed.emit())
+	picker.cancel_requested.connect(func(): dialog.canceled.emit())
+	picker.remove_requested.connect(func(): dialog.custom_action.emit("remove"))
+	dialog.get_ok_button().hide(); dialog.get_cancel_button().hide()
+	dialog.confirmed.connect(func():
+		if picker.selected < 0: return
+		Session.formation[slot] = Session.hangar_units[picker.selected].duplicate(true)
+		Session.formation[slot].enabled = true
+		Session.formation[slot].hangar_index = picker.selected
+		_save(); _refresh_formation(panel); dialog.queue_free())
+	var remove = picker.remove_button
+	remove.disabled = not Session.formation[slot].get("enabled", false)
+	dialog.custom_action.connect(func(action):
+		if action == "remove": Session.formation[slot].enabled = false; _save(); _refresh_formation(panel); dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(menu.get_viewport_rect().size * Vector2(0.94, 0.85)))
+
+func _choose_formation_kit(panel:Control,index:int)->void:
+	var config:Dictionary=Session.formation[index]
+	if not config.enabled:return
+	var variants:Array=Catalog.definition(str(config.unit)).data.variants
+	var popup=PopupMenu.new();panel.add_child(popup)
+	for i in range(variants.size()):
+		var kit:Dictionary=variants[i]
+		popup.add_radio_check_item(str(kit.get("name",kit.id))+"  · COST "+str(int(kit.unit.stats.cost)+int(kit.get("cost",0))),i)
+		popup.set_item_checked(i,str(kit.id)==str(config.kit))
+	popup.id_pressed.connect(func(i):
+		config.kit=str(variants[i].id)
+		for key in ["main_slots","secondary_slots","shield_id","shield","ai_preset"]:config.erase(key)
+		_save();_refresh_formation(panel))
+	popup.popup_hide.connect(popup.queue_free)
+	var anchor=panel.get_node("Body/Cards/Slot%d"%index).kit
+	popup.position=Vector2i(anchor.get_screen_position()+Vector2(0,anchor.size.y));popup.popup()
 
 func _refresh_formation(panel: Control) -> void:
 	formation_snapshot = JSON.stringify(Session.formation)
@@ -142,49 +181,34 @@ func _refresh_formation(panel: Control) -> void:
 	var total := 0
 	for index in range(4):
 		var config: Dictionary = Session.formation[index]
-		var column = panel.get_node("Body/Cards/Slot%d/Column" % index)
-		var data: Dictionary = Session.model(config)
-		var cost: int = Session.loadout_cost(config)
-		if config.enabled: total += cost
-		column.get_node("Heading/Name").text = (data.unit.name if config.enabled else "未配属")
-		column.get_node("Preview").configure(config)
-		column.get_node("Preview").modulate.a = 1.0
-		column.get_node("Stats/Cost").text = "⬡ %d  ◷ %d秒" % [cost, cost / 5]
-		var names: Array = []
-		for raw in data.main_slots: names.append(str(data.weapons[int(raw)].name))
-		column.get_node("Stats/Equipment").text = " / ".join(names)
-		column.get_node("Actions/Customize").disabled = not config.enabled
-		if not config.enabled: column.get_node("Stats/Cost").text = ""; column.get_node("Stats/Equipment").text = "请选择单位配属到此槽位"
-		column.get_node("Heading/Role").role = data.unit.get("combatRole", "general")
-		column.get_node("Heading/Role").tooltip_text = {"general":"泛用", "raid":"突击", "support":"支援"}.get(data.unit.get("combatRole", "general"), "一般")
+		var card = panel.get_node("Body/Cards/Slot%d" % index)
+		card.configure(config)
+		if config.enabled: total += Session.loadout_cost(config)
 		var entry: Dictionary = legality.entries[index]
-		var overlay: ColorRect = column.get_parent().get_node("InvalidOverlay")
 		var reasons: Array[String] = []
-		for reason in entry.reasons: reasons.append(Session.formation_reason_text(reason, entry))
-		overlay.visible = config.enabled and not reasons.is_empty()
-		overlay.get_node("Reasons").text = "房间规则不符\n" + "\n".join(reasons) if overlay.visible else ""
-	panel.get_node("Header/Summary").text = "编组总费用  %d" % total
+		if config.enabled:
+			for reason in entry.reasons: reasons.append(Session.formation_reason_text(reason, entry))
+		card.set_reasons(reasons)
+	panel.get_node("Header/Summary").text = "编组总费用 %d" % total
 	panel.get_node("Header/Summary").modulate = Color("ff8e99") if legality.over_budget else Color.WHITE
 
 func customize(parent: Control) -> void:
 	var panel = Registry.create("customize")
-	panel.slot = custom_slot; parent.add_child(panel)
-	panel.back_requested.connect(func(): menu.show_page("formation"))
+	panel.slot = custom_slot; panel.hangar_index = custom_hangar
+	panel.roster_selection_changed.connect(func(index): custom_hangar = index)
+	parent.add_child(panel)
+	var return_page := "formation"
+	panel.back_requested.connect(func(): menu.show_page(return_page))
 
 func catalog(parent: Control) -> void:
 	var browser = Registry.create("catalog"); parent.add_child(browser)
 	browser.unit_selected.connect(func(id): inspected_unit = id; unit_detail(parent, id))
-	browser.customize_requested.connect(func(id): Session.formation[custom_slot] = Session.default_config(id); _save(); menu.show_section("base"); menu.show_page("customize"))
 func unit_detail(parent: Control, id: String) -> void:
 	active_page = "unit_detail" # Detail replaces the browser; never retain it as catalog.
 	for child in active_nodes: parent.remove_child(child); child.queue_free()
 	var previous := parent.get_children()
-	var column := scroll(parent); var config: Dictionary = Session.default_config(id); var data: Dictionary = Session.model(config)
-	column.add_child(label(data.unit.name + "  " + id, 24)); preview(column, config)
-	column.add_child(label(str(data.unit.get("description", ""))))
-	column.add_child(label("HP %d · COST %d" % [data.unit.stats.hp, data.cost]))
-	column.add_child(label(" / ".join(data.unit.get("unitTags", []))))
-	column.add_child(button("返回单位列表", func(): show_page("catalog")))
+	var panel = Registry.create("customize"); panel.read_only_config = Session.default_config(id).duplicate(true); parent.add_child(panel)
+	panel.back_requested.connect(func(): show_page("catalog"))
 	active_nodes = parent.get_children().filter(func(child): return child not in previous)
 	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 func weapon_catalog(parent: Control) -> void:

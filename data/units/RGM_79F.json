@@ -63,7 +63,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 475,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RGM_79F",
@@ -89,82 +89,31 @@
           "icon": "res://assets/units/RGM_79F/textures/RGM_79F.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/EF_RailBazooka/visuals/EF_RailBazooka_NotUsing.json"
+            "$visual": "res://data/library/weapons/EF_RailBazooka/visuals/EF_RailBazooka_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "LeftFoot",
@@ -175,7 +124,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -187,7 +138,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -199,7 +152,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -211,11 +166,16 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamSprayGunF/visuals/EF_BeamSprayGunF_NotUsing.json"
+            "$visual": "res://data/library/weapons/EF_BeamSprayGunF/visuals/EF_BeamSprayGunF_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "Crotch",
@@ -237,7 +197,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -249,7 +211,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -279,7 +243,14 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamSprayGunF/visuals/EF_BeamSprayGunF.json"
+            "$visual": "res://data/library/weapons/EF_BeamSprayGunF/visuals/EF_BeamSprayGunF.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 0.45
+              }
+            }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_F/visuals/EF_BeamSaber_F.json"
@@ -293,7 +264,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -305,11 +278,20 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_RailBazooka/visuals/EF_RailBazooka.json"
+            "$visual": "res://data/library/weapons/EF_RailBazooka/visuals/EF_RailBazooka.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": -7.55
+              }
+            }
           },
           {
             "name": "Head",
@@ -323,7 +305,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -337,7 +321,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_A/visuals/EF_BeamSaber_A.json",
@@ -356,18 +342,20 @@
           {
             "name": "Shield",
             "texture": "Shield_EF_RGM_79F_Shield",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 4.5,
             "scale": 1,
             "rotation": 0,
             "offset": {
-              "x": -3,
-              "y": 3
+              "x": -2,
+              "y": -8.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -378,7 +366,7 @@
         ],
         "stats": {
           "hp": 30300,
-          "en": 1125,
+
           "cost": 325,
           "adaptability": {
             "ground": 100,
@@ -446,7 +434,14 @@
           "reaction": 115,
           "shooting": 120,
           "melee": 115,
-          "nativeTags": ["RGM_79F", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeTags": [
+            "RGM_79F",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 115,
           "partStructuralStrength": 120,
@@ -487,7 +482,10 @@
         },
         "name": "吉姆陆地战斗型",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "吉姆陆地战斗型",
@@ -518,10 +516,15 @@
           "levelMultiplier": 0.25,
           "published": 325
         },
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -564,8 +567,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
@@ -616,7 +619,9 @@
                 "shellDamage": 0,
                 "cqbDamage": 6250,
                 "dpDamage": 750,
-                "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                "swingEffects": [
+                  "Cqb_Fire_1_Pink_L"
+                ],
                 "displayIndex": 1
               }
             ],
@@ -653,8 +658,14 @@
           }
         }
       ],
-      "main_slots": [0, 1, 3],
-      "secondary_slots": [4],
+      "main_slots": [
+        0,
+        1,
+        3
+      ],
+      "secondary_slots": [
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -693,10 +704,15 @@
           {
             "$visual": "res://data/library/weapons/EF_RailBazooka/visuals/EF_RailBazooka_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["EF_RailBazooka"]
+              "equipmentOwners": [
+                "EF_RailBazooka"
+              ]
             }
           },
           {
@@ -708,7 +724,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -721,7 +739,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -734,7 +754,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -747,17 +769,24 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSprayGunF/visuals/EF_BeamSprayGunF_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["EF_BeamSprayGunF"]
+              "equipmentOwners": [
+                "EF_BeamSprayGunF"
+              ]
             }
           },
           {
@@ -781,7 +810,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -794,25 +825,29 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "name": "Shield",
             "texture": "EF_RGM_79F_Shield.png",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 4.5,
             "scale": 1,
             "rotation": 0,
             "offset": {
-              "x": -3,
-              "y": 3
+              "x": -2,
+              "y": -8.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -851,10 +886,19 @@
           {
             "$visual": "res://data/library/weapons/EF_BeamSprayGunF/visuals/EF_BeamSprayGunF.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 0.45
               },
-              "equipmentOwners": ["EF_BeamSprayGunF"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_BeamSprayGunF"
+              ]
             }
           },
           {
@@ -864,7 +908,9 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
               "equipmentOwners": []
             }
@@ -878,7 +924,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -891,17 +939,28 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_RailBazooka/visuals/EF_RailBazooka.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": -7.55
               },
-              "equipmentOwners": ["EF_RailBazooka"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_RailBazooka"
+              ]
             }
           },
           {
@@ -916,7 +975,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -931,7 +992,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -942,9 +1005,13 @@
               },
               "visibleWhen": {
                 "heldWeapon": "EF_BeamSaber_F",
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["EF_BeamSaber_F"]
+              "equipmentOwners": [
+                "EF_BeamSaber_F"
+              ]
             }
           }
         ],
@@ -970,7 +1037,9 @@
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"]
+              "requiredParts": [
+                "leftArm"
+              ]
             },
             "hp": 10000,
             "defenses": {
@@ -995,7 +1064,6 @@
               "width": 14,
               "length": 62
             },
-            "costIncrement": 25,
             "boostSpeedPenalty": -15,
             "turnSpeedPenalty": -5,
             "category": "shield",
@@ -1003,16 +1071,30 @@
           }
         },
         "default_shield": "EF_RGM_79F_Shield",
-        "default_main": ["EF_BeamSaber_F", "EF_BeamSprayGunF", "EF_RailBazooka"],
-        "default_secondary": ["Common_DoubleVulcan_MS"],
+        "default_main": [
+          "EF_BeamSaber_F",
+          "EF_BeamSprayGunF",
+          "EF_RailBazooka"
+        ],
+        "default_secondary": [
+          "Common_DoubleVulcan_MS"
+        ],
         "actions": [],
         "main_options": [
-          ["EF_BeamSaber_F"],
-          ["EF_BeamSprayGunF"],
-          ["EF_RailBazooka"]
+          [
+            "EF_BeamSaber_F"
+          ],
+          [
+            "EF_BeamSprayGunF"
+          ],
+          [
+            "EF_RailBazooka"
+          ]
         ],
         "secondary_options": [
-          ["Common_DoubleVulcan_MS"]
+          [
+            "Common_DoubleVulcan_MS"
+          ]
         ]
       }
     }

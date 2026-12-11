@@ -5,12 +5,13 @@ extends Control
   if text == value: return
   text = value; elapsed = 0; tooltip_text = value; queue_redraw()
 @export var font_size := 16
+@export var vertical_padding := 8
 @export var tint := Color("e6f2fa")
 var elapsed := 0.0
 var scroll_offset := 0.0
 func _ready():
  clip_contents = true; mouse_filter = Control.MOUSE_FILTER_PASS
- custom_minimum_size.y = maxf(custom_minimum_size.y, font_size + 8)
+ custom_minimum_size.y = maxf(custom_minimum_size.y, font_size + vertical_padding)
  resized.connect(queue_redraw)
 func _process(delta):
  if not is_visible_in_tree() or Engine.is_editor_hint(): return

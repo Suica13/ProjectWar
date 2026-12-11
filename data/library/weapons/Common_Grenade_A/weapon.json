@@ -115,7 +115,6 @@
   },
   "displayIndex": 2,
   "template": "grenade",
-  "costIncrement": 50,
   "parameters": {
     "kind": "grenade"
   },

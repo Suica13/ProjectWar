@@ -27,3 +27,11 @@
 # Unit editor local safety copies
 /data/authored/**/*.bak
 /data/authored/**/*.tmp
+
+# Technology editor local safety copies
+/data/technology.json.bak
+/data/technology.json.tmp
+
+# Python helper caches
+__pycache__/
+*.pyc

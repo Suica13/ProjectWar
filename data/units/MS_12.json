@@ -48,7 +48,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 425,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_12",
@@ -215,7 +215,7 @@
         ],
         "stats": {
           "hp": 25800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -263,7 +263,14 @@
           "reaction": 75,
           "shooting": 130,
           "melee": 100,
-          "nativeTags": ["MS_12", "Unit", "MS", "ZEON", "0079", "UC"],
+          "nativeTags": [
+            "MS_12",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 120,
           "partStructuralStrength": 100,
@@ -302,7 +309,10 @@
         },
         "name": "吉刚",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "吉刚",
@@ -334,10 +344,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -423,8 +438,14 @@
           }
         }
       ],
-      "main_slots": [0, 4],
-      "secondary_slots": [1, 3],
+      "main_slots": [
+        0,
+        4
+      ],
+      "secondary_slots": [
+        1,
+        3
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -532,16 +553,30 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_BF_B#1", "Common_Mortar"],
-        "default_secondary": ["ZN_MS_12_Cannon", "ZN_MS_12_MG"],
+        "default_main": [
+          "Common_Cqb_BF_B#1",
+          "Common_Mortar"
+        ],
+        "default_secondary": [
+          "ZN_MS_12_Cannon",
+          "ZN_MS_12_MG"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_BF_B#1"],
-          ["Common_Mortar"]
+          [
+            "Common_Cqb_BF_B#1"
+          ],
+          [
+            "Common_Mortar"
+          ]
         ],
         "secondary_options": [
-          ["ZN_MS_12_Cannon"],
-          ["ZN_MS_12_MG"]
+          [
+            "ZN_MS_12_Cannon"
+          ],
+          [
+            "ZN_MS_12_MG"
+          ]
         ]
       }
     }

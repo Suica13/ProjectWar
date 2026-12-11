@@ -99,7 +99,7 @@ func _process(_delta: float) -> void:
 			var existing: Control = row_cache[entry.id]
 			existing.show(); existing.process_mode = Node.PROCESS_MODE_INHERIT
 			$Scroll/Rows.move_child(existing, pending_index - 1)
-			existing.get_node("Row/Actions/Assign").visible = not formation_mode
+			existing.get_node("Row/Actions/Assign").visible = true
 		else:
 			_create_row(entry)
 		if Time.get_ticks_usec() >= deadline: break
@@ -115,14 +115,17 @@ func _create_row(entry) -> void:
 	var role_name: String = {"general":"泛用", "raid":"突击", "support":"支援"}.get(meta.role, "一般")
 	var tags = row.get_node("Row/Info/Tags")
 	tags.set_script(preload("res://scripts/ui/tag_strip.gd")); tags.labels = meta.labels + [role_name]; tags.custom_minimum_size.y = 18; tags.queue_redraw()
-	row.get_node("Row/Info/Cost").text = "⬡ %d  ◷ %ds" % [entry.kits[0].cost, int(entry.kits[0].cost) / 5]
+	row.get_node("Row/Info/Cost").text = "⬡ %d  ◷ %ds" % [entry.get("cost",entry.kits[0].cost), int(entry.get("cost",entry.kits[0].cost)) / 5]
 	row.get_node("Row/Info/Equipment").text = str(meta.equipment)
 	var terrain: Dictionary = meta.adaptability
 	_style_row(row, meta.role, terrain)
 	if not str(entry.icon).is_empty(): row.get_node("Row/Icon").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(entry.icon)
-	row.get_node("Row/Actions/Assign").visible = not formation_mode
+	row.get_node("Row/Actions/Assign").visible = true
 	var icon: TextureRect = row.get_node("Row/Icon")
+	preload("res://scripts/ui/unit_portrait_frame.gd").apply(icon)
 	icon.set_script(preload("res://scripts/ui/unit_drag.gd")); icon.unit_id = entry.id; icon.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.get_node("Row/Actions/Assign").text = "查看"
+	row.get_node("Row/Actions/Customize").hide()
 	row.get_node("Row/Actions/Assign").pressed.connect(func(): unit_selected.emit(entry.id))
 	row.get_node("Row/Actions/Customize").pressed.connect(func(): customize_requested.emit(entry.id))
 

@@ -106,6 +106,7 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return grid.get_point_path(open_cell(from), open_cell(to))
 
 func _draw() -> void:
+	if Session.city.get("training",false):preload("res://scripts/maps/training_terrain.gd").paint(self,Session.city)
 	pass
 
 func base_radius(base: Dictionary) -> float:

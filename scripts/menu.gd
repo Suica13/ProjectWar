@@ -1,7 +1,7 @@
 @tool
 extends Control
 
-@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "facilities", "catalog", "weapons", "dorm", "warehouse") var editor_page := "formation":
+@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "development", "facilities", "catalog", "weapons", "dorm", "warehouse") var editor_page := "formation":
 	set(value):
 		editor_page = value
 		if Engine.is_editor_hint() and is_inside_tree(): call_deferred("_preview_page")
@@ -13,7 +13,7 @@ var editor_preview: Control
 
 const SECTIONS = {
 	"lobby": {"title": "大厅", "en": "BATTLE LOBBY", "pages": [["lobby", "作战大厅"], ["room", "当前房间"]]},
-	"base": {"title": "基地", "en": "BASE FACILITIES", "pages": [["facilities", "设施"], ["formation", "编组"], ["customize", "客制化"], ["dorm", "宿舍"], ["warehouse", "仓库"]]},
+	"base": {"title": "基地", "en": "BASE FACILITIES", "pages": [["facilities", "设施"], ["formation", "编组"], ["customize", "整备"], ["development", "开发"], ["dorm", "宿舍"], ["warehouse", "仓库"]]},
 	"catalog": {"title": "图鉴", "en": "UNIT CATALOG", "pages": [["catalog", "单位图鉴"], ["weapons", "武器总览"]]},
 	"settings": {"title": "设置", "en": "SETTINGS", "pages": [["settings", "设置"]]},
 }
@@ -109,6 +109,11 @@ func _build_shell() -> void:
 	authored_brand_font = brand.get_theme_font_size("font_size")
 	for i in range(4): authored_margins[i] = outer.get_theme_constant("margin_" + ["left","top","right","bottom"][i])
 	settings_button.pressed.connect(open_settings)
+	var old_resources = find_child("Resources",true,false); old_resources.hide()
+	var resources := HBoxContainer.new(); old_resources.get_parent().add_child(resources); old_resources.get_parent().move_child(resources,0)
+	for key in ["credits","materials"]:
+		var icon := TextureRect.new(); icon.texture = load("res://assets/ui/resources/"+key+".svg"); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size = Vector2(20,20); resources.add_child(icon)
+		var amount := Label.new(); amount.name = "Resource_" + key; amount.text = str(Session.technology.get("resources",{}).get(key,0)); amount.tooltip_text = "资金" if key == "credits" else "物资"; resources.add_child(amount)
 	var identity = find_child("PilotName", true, false)
 	var avatar: Button = find_child("PilotAvatar", true, false)
 	avatar.text = ""
@@ -145,6 +150,9 @@ func show_section(id: String) -> void:
 	show_page(remembered_pages.get(id, SECTIONS[id].pages[0][0]))
 
 func show_page(id: String) -> void:
+	for key in ["credits","materials"]:
+		var amount = find_child("Resource_" + key,true,false)
+		if amount: amount.text = str(Session.technology.get("resources",{}).get(key,0))
 	var online_titles={"create_battle":"创建对战","server_browser":"连接服务器","room_browser":"房间列表","multiplayer_room":"多人房间"}
 	if not page_buttons.has(id) and not online_titles.has(id):
 		return

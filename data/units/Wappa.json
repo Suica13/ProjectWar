@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 25,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "Wappa",
@@ -53,77 +53,92 @@
           "icon": "res://assets/units/Wappa/textures/Wappa.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/Vehicle_Tank.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            }
           }
         },
         "layers": [
@@ -185,7 +200,7 @@
         ],
         "stats": {
           "hp": 3300,
-          "en": 375,
+
           "cost": 25,
           "adaptability": {
             "ground": 100,
@@ -237,8 +252,15 @@
           "reaction": 140,
           "shooting": 100,
           "melee": 75,
-          "nativeTags": ["Wappa", "Unit", "Tank"],
-          "nativeSkills": ["Hover", "Stealth"],
+          "nativeTags": [
+            "Wappa",
+            "Unit",
+            "Tank"
+          ],
+          "nativeSkills": [
+            "Hover",
+            "Stealth"
+          ],
           "accuracy": 105,
           "unitLevel": 100,
           "tacticalMoveBeforeBonus": 7,
@@ -275,7 +297,10 @@
         },
         "name": "瓦帕",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "瓦帕",
@@ -307,10 +332,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["Vehicle", "Hover"],
+        "unitTags": [
+          "Vehicle",
+          "Hover"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -342,8 +372,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -371,8 +401,12 @@
           "$resource": "res://data/library/weapons/ZN_Wappa_MG/weapon.json"
         }
       ],
-      "main_slots": [1],
-      "secondary_slots": [2],
+      "main_slots": [
+        1
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -459,14 +493,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_Wappa_C4"],
-        "default_secondary": ["ZN_Wappa_MG"],
+        "default_main": [
+          "ZN_Wappa_C4"
+        ],
+        "default_secondary": [
+          "ZN_Wappa_MG"
+        ],
         "actions": [],
         "main_options": [
-          ["ZN_Wappa_C4"]
+          [
+            "ZN_Wappa_C4"
+          ]
         ],
         "secondary_options": [
-          ["ZN_Wappa_MG"]
+          [
+            "ZN_Wappa_MG"
+          ]
         ]
       }
     }

@@ -37,7 +37,6 @@
   },
   "requiredParts": [],
   "switchAnimation": false,
-  "costIncrement": 0,
   "type": "shell",
   "partBreakModifier": 1,
   "projectile": {

@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 1000,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2,
         "id": "M_Type_Submarine_ZEON",
@@ -49,69 +49,68 @@
           "icon": "res://assets/units/M_Type_Submarine_ZEON/textures/M_Type_Submarine_Zeon.png"
         },
         "skeleton": {
-          "Turret_M_Type_Submarine_Turret_AMS_L1": {
-            "x": -12,
-            "y": 135,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_AMS_R1": {
-            "x": 12,
-            "y": 135,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_AMS_L2": {
-            "x": -18,
-            "y": 125,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_AMS_R2": {
-            "x": 18,
-            "y": 125,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M1": {
-            "x": 0,
-            "y": 50,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M2": {
-            "x": 0,
-            "y": 45,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M3": {
-            "x": 0,
-            "y": 35,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M4": {
-            "x": 0,
-            "y": 25,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M5": {
-            "x": 0,
-            "y": 15,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M6": {
-            "x": 0,
-            "y": 5,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M7": {
-            "x": 0,
-            "y": -5,
-            "endDirOffset": 0
-          },
-          "Turret_M_Type_Submarine_Turret_MS_M8": {
-            "x": 0,
-            "y": -15,
-            "endDirOffset": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_M_Type_Submarine_Turret_AMS_L1": {
+              "parent": "Body",
+              "x": -12,
+              "y": 135
+            },
+            "Turret_M_Type_Submarine_Turret_AMS_R1": {
+              "parent": "Body",
+              "x": 12,
+              "y": 135
+            },
+            "Turret_M_Type_Submarine_Turret_AMS_L2": {
+              "parent": "Body",
+              "x": -18,
+              "y": 125
+            },
+            "Turret_M_Type_Submarine_Turret_AMS_R2": {
+              "parent": "Body",
+              "x": 18,
+              "y": 125
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 50
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": 45
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": 35
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M4": {
+              "parent": "Body",
+              "x": 0,
+              "y": 25
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M5": {
+              "parent": "Body",
+              "x": 0,
+              "y": 15
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M6": {
+              "parent": "Body",
+              "x": 0,
+              "y": 5
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M7": {
+              "parent": "Body",
+              "x": 0,
+              "y": -5
+            },
+            "Turret_M_Type_Submarine_Turret_MS_M8": {
+              "parent": "Body",
+              "x": 0,
+              "y": -15
+            }
           }
         },
         "layers": [
@@ -130,7 +129,7 @@
         ],
         "stats": {
           "hp": 181000,
-          "en": 13500,
+
           "cost": 1000,
           "adaptability": {
             "ground": 100,
@@ -182,8 +181,27 @@
           "reaction": 85,
           "shooting": 135,
           "melee": 100,
-          "nativeTags": ["M_Type_Submarine_ZEON", "Unit", "Ship", "CmdUnit", "ZEON", "0079", "UC", "LargeUnit", "NavyUnit"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "SupplyPoint", "SupplyPoint_UseEN", "CmdCom", "ChangeStyle", "Sonar", "Stealth_Aqua"],
+          "nativeTags": [
+            "M_Type_Submarine_ZEON",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "NavyUnit"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "SupplyPoint",
+            "SupplyPoint_UseEN",
+            "CmdCom",
+            "ChangeStyle",
+            "Sonar",
+            "Stealth_Aqua"
+          ],
           "accuracy": 105,
           "unitLevel": 4000,
           "tacticalMoveBeforeBonus": 4,
@@ -229,7 +247,10 @@
         },
         "name": "魔鲨级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "魔鲨级",
@@ -290,7 +311,12 @@
           "published": 1000
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Recon", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Recon",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -300,7 +326,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 12,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X16"
@@ -309,7 +339,9 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 6,
-            "allowedTags": ["CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6_Aircraft"
@@ -537,8 +569,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -562,8 +594,12 @@
           "$resource": "res://data/library/weapons/M_Type_Submarine_Turret_AMS/weapon.json"
         }
       ],
-      "main_slots": [1],
-      "secondary_slots": [2],
+      "main_slots": [
+        1
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -604,14 +640,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["M_Type_Submarine_Turret_MS"],
-        "default_secondary": ["M_Type_Submarine_Turret_AMS"],
+        "default_main": [
+          "M_Type_Submarine_Turret_MS"
+        ],
+        "default_secondary": [
+          "M_Type_Submarine_Turret_AMS"
+        ],
         "actions": [],
         "main_options": [
-          ["M_Type_Submarine_Turret_MS"]
+          [
+            "M_Type_Submarine_Turret_MS"
+          ]
         ],
         "secondary_options": [
-          ["M_Type_Submarine_Turret_AMS"]
+          [
+            "M_Type_Submarine_Turret_AMS"
+          ]
         ]
       }
     }

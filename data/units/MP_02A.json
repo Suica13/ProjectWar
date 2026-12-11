@@ -66,7 +66,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 175,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "MP_02A",
@@ -249,7 +249,7 @@
         ],
         "stats": {
           "hp": 9300,
-          "en": 750,
+
           "cost": 100,
           "adaptability": {
             "ground": 10,
@@ -301,7 +301,14 @@
           "reaction": 110,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["MP_02A", "Unit", "MP", "ZEON", "0079", "UC"],
+          "nativeTags": [
+            "MP_02A",
+            "Unit",
+            "MP",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 110,
           "unitLevel": 400,
@@ -339,7 +346,10 @@
         },
         "name": "食人魔",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "食人魔",
@@ -366,10 +376,14 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MobilePod"],
+        "unitTags": [
+          "MobilePod"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -463,7 +477,11 @@
           "$resource": "res://data/library/weapons/ZN_MP_02A_MS/weapon.json"
         }
       ],
-      "main_slots": [1, 3, 4],
+      "main_slots": [
+        1,
+        3,
+        4
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -540,9 +558,13 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["bazooka"]
+                "kit": [
+                  "bazooka"
+                ]
               },
-              "equipmentOwners": ["ZN_270mmBazooka"]
+              "equipmentOwners": [
+                "ZN_270mmBazooka"
+              ]
             }
           },
           {
@@ -562,9 +584,13 @@
             "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["machine_gun"]
+                "kit": [
+                  "machine_gun"
+                ]
               },
-              "equipmentOwners": ["ZN_120mmMG"]
+              "equipmentOwners": [
+                "ZN_120mmMG"
+              ]
             }
           },
           {
@@ -576,7 +602,9 @@
               "visibleWhen": {
                 "kit": "machine_gun"
               },
-              "equipmentOwners": ["ZN_120mmMG"]
+              "equipmentOwners": [
+                "ZN_120mmMG"
+              ]
             }
           },
           {
@@ -586,22 +614,36 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["bazooka"]
+                "kit": [
+                  "bazooka"
+                ]
               },
-              "equipmentOwners": ["ZN_270mmBazooka"]
+              "equipmentOwners": [
+                "ZN_270mmBazooka"
+              ]
             }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_120mmMG", "ZN_270mmBazooka", "ZN_MP_02A_MS"],
+        "default_main": [
+          "ZN_120mmMG",
+          "ZN_270mmBazooka",
+          "ZN_MP_02A_MS"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["ZN_120mmMG"],
-          ["ZN_270mmBazooka"],
-          ["ZN_MP_02A_MS"]
+          [
+            "ZN_120mmMG"
+          ],
+          [
+            "ZN_270mmBazooka"
+          ],
+          [
+            "ZN_MP_02A_MS"
+          ]
         ],
         "secondary_options": []
       }

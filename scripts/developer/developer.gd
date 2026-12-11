@@ -3,13 +3,15 @@ const SessionData=preload("res://scripts/developer/developer_session.gd")
 const Stats=preload("res://scripts/ui/unit_statistics.gd")
 const Atlas=preload("res://scripts/rendering/unit_texture_atlas.gd")
 const PERFORMANCE=[
- ["耐久",["stats","hp"],30000,1], ["基础 COST",["stats","cost"],0,1],
+ ["耐久",["stats","hp"],30000,1], ["单位基础 COST",["stats","cost"],0,1],
  ["DP 上限",["duel","dpMax"],1000,1], ["步行速度",["mobility","moveSpeed"],65,1],
  ["推进速度",["mobility","boostSpeed"],140,1], ["步行转向",["mobility","moveRotateSpeed"],200,1],
  ["推进转向",["mobility","boostRotateSpeed"],200,1], ["推进器容量",["boostCapacity"],100,1],
- ["推进消耗 / 秒",["duel","boostFuelUsePerSecond"],10,1], ["推进恢复 / 秒",["duel","boostRecoverSpeed"],25,1],
+ ["推进恢复 / 秒",["duel","boostRecoverSpeed"],25,1],
  ["过热恢复 / 秒",["duel","boostOverHeatRecoverSpeed"],35,1]]
+const ViewState=preload("res://scripts/developer/editor_view_state.gd")
 var session
+var training_screen
 var page=0
 var comparison="RX_78_2"
 var slot_kind="default_main"
@@ -19,11 +21,13 @@ var skill_index=0
 var picker
 var picker_callback:Callable
 var file_picker:FileDialog
+var excel_picker:FileDialog
 var asset_callback:Callable
 var selected_action=""
 var preview_button:Button
 var preview_clip=""
 var preview_age=0.0
+var weapon_scroll := 0
 @onready var middle=$Margin/Layout/Body/Middle/Content
 @onready var right=$Margin/Layout/Body/Right/Content
 @onready var preview=$Margin/Layout/Body/Left/Preview
@@ -32,16 +36,63 @@ var preview_age=0.0
 @onready var toolbar=$Margin/Layout/Toolbar
 func _ready():
  session=SessionData.new();add_child(session);session.status.hide()
- session.loaded.connect(render);session.changed.connect(render)
+ session.loaded.connect(restore_editor_view);session.changed.connect(render)
  for i in range(3):toolbar.get_child(i).pressed.connect(func():page=i;selected_action="";render())
  toolbar.get_node("Choose").pressed.connect(func():choose_unit(false))
  toolbar.get_node("Reset").pressed.connect(confirm_reset)
  toolbar.get_node("Save").pressed.connect(func():session.save_all();render())
- $Margin/Layout/Body/Left/Kit.hide()
+ $Margin/Layout/Body/Left/KitRow/Kit.item_selected.connect(func(i):
+  session.kit_index=i;slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";session.ensure_loadout(session.variant());render())
+ $Margin/Layout/Body/Left/KitRow/Add.pressed.connect(new_kit)
+ $Margin/Layout/Body/Left/KitRow/Delete.pressed.connect(func():
+  if not session.ready_catalog:return
+  reset_kit_selection();session.delete_kit())
+ $Margin/Layout/Body/Left/DefaultKit.pressed.connect(func():
+  if session.ready_catalog:session.set_default_kit())
  make_picker()
+ excel_picker=FileDialog.new();excel_picker.access=FileDialog.ACCESS_FILESYSTEM;excel_picker.filters=PackedStringArray(["*.xlsx;Excel 工作簿"]);add_child(excel_picker)
+ excel_picker.file_selected.connect(process_workbook)
+ $Margin/Layout/Footer/ImportExcel.pressed.connect(func():open_workbook(false))
+ $Margin/Layout/Footer/ExportExcel.pressed.connect(func():open_workbook(true))
  file_picker=FileDialog.new();file_picker.access=FileDialog.ACCESS_FILESYSTEM;file_picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
  file_picker.filters=PackedStringArray(["*.png,*.webp,*.jpg;图片"]);add_child(file_picker);file_picker.file_selected.connect(import_asset)
+ if OS.has_feature("editor"):
+  var test=button($Margin/Layout/Footer,"返回训练场 / 应用草稿" if is_instance_valid(training_screen) else "训练场测试草稿",test_training);test.name="TrainingTest"
  get_tree().auto_accept_quit=false
+func remember_editor_view():
+ if session==null or not session.ready_catalog:return
+ var list=middle.get_node_or_null("WeaponList")
+ if list!=null:weapon_scroll=list.scroll_vertical
+ ViewState.write("editor",{"unit":session.current_unit,"kit":str(session.variant().id),"page":page,"comparison":comparison,"slot_kind":slot_kind,"slot_index":slot_index,"weapon_id":weapon_id,"selected_action":selected_action,"skill_index":skill_index,"weapon_scroll":weapon_scroll})
+func restore_editor_view():
+ var state=ViewState.read("editor")
+ if state.is_empty():render();return
+ var id=str(state.get("unit",session.current_unit))
+ if Catalog.index.has(id):session.load_unit(id)
+ for i in range(session.documents[session.current_unit].variants.size()):
+  if str(session.documents[session.current_unit].variants[i].id)==str(state.get("kit","")):session.kit_index=i;break
+ page=clampi(int(state.get("page",0)),0,2)
+ var compare=str(state.get("comparison",comparison))
+ if Catalog.index.has(compare):comparison=compare
+ slot_kind=str(state.get("slot_kind","default_main"))
+ if not slot_kind in ["default_main","default_secondary"]:slot_kind="default_main"
+ slot_index=clampi(int(state.get("slot_index",0)),0,4 if slot_kind=="default_main" else 2)
+ weapon_id=str(state.get("weapon_id",""));selected_action=str(state.get("selected_action",""))
+ skill_index=int(state.get("skill_index",0));weapon_scroll=int(state.get("weapon_scroll",0))
+ clear(middle);render()
+func _exit_tree():remember_editor_view()
+func reset_kit_selection():
+ slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";skill_index=0;weapon_scroll=0
+func new_kit():
+ if not session.ready_catalog:return
+ var dialog=ConfirmationDialog.new();dialog.title="新增套件";dialog.ok_button_text="创建"
+ var content=VBoxContainer.new();dialog.add_child(content)
+ label(content,"以当前套件为基础创建，可继续修改武器和 COST。",16)
+ var name_edit=LineEdit.new();name_edit.text=str(session.variant().get("name","套件"))+"（副本）";content.add_child(name_edit)
+ dialog.confirmed.connect(func():
+  reset_kit_selection();session.add_kit(name_edit.text);dialog.queue_free())
+ name_edit.text_changed.connect(func(value):dialog.get_ok_button().disabled=value.strip_edges().is_empty())
+ dialog.canceled.connect(dialog.queue_free);add_child(dialog);dialog.popup_centered(Vector2i(480,140));name_edit.grab_focus();name_edit.select_all()
 func stop_animation_preview():
  if is_instance_valid(preview_button):preview_button.text="播放"
  preview_button=null;preview_clip="";preview_age=0.0
@@ -61,9 +112,10 @@ func _process(_delta):
   visual.current_pose=visual.pose_for(preview_clip,preview_age,true)
   visual.apply_pose()
   preview.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
- $Margin/Layout/Status.text=session.status.text if session!=null else "正在加载…"
+ $Margin/Layout/Footer/Status.text=session.status.text if session!=null else "正在加载…"
 func _notification(what):
  if what==NOTIFICATION_WM_CLOSE_REQUEST:
+  remember_editor_view()
   if session==null or not session.pending():get_tree().quit();return
   var dialog=ConfirmationDialog.new();dialog.dialog_text="尚有未保存改动，确定退出？";add_child(dialog);dialog.confirmed.connect(func():get_tree().quit());dialog.popup_centered()
 func clear(node):
@@ -104,22 +156,30 @@ func render():
  if not session.ready_catalog:return
  for i in range(3):toolbar.get_child(i).modulate=Color("58e7e2") if page==i else Color.WHITE
  $Margin/Layout/Body/Left/UnitTitle.text=str(session.variant().unit.name)+" · "+session.current_unit
+ var kit_picker=$Margin/Layout/Body/Left/KitRow/Kit
+ kit_picker.clear()
+ for v in session.documents[session.current_unit].variants: kit_picker.add_item(str(v.get("name",v.id)))
+ kit_picker.select(session.kit_index)
+ var is_default=str(session.variant().id)==session.default_kit_id()
+ $Margin/Layout/Body/Left/DefaultKit.set_pressed_no_signal(is_default)
+ $Margin/Layout/Body/Left/DefaultKit.disabled=is_default
+ $Margin/Layout/Body/Left/KitRow/Delete.disabled=session.documents[session.current_unit].variants.size()<=1
  var model=session.preview_model();preview.visual.model=model;preview.visual.weapon_slot=int(model.main_slots[mini(1,model.main_slots.size()-1)]) if not model.main_slots.is_empty() else 0
  preview.visual.build_model();preview.apply_preview_pose();preview.fit()
- radar.values=Stats.ratings(model.unit);radar.queue_redraw();radar.visible=page!=1;slots.visible=page==1
+ radar.values=Stats.ratings(model.unit);radar.queue_redraw();radar.visible=true;slots.visible=false
+ var old_list=middle.get_node_or_null("WeaponList")
+ if old_list!=null:weapon_scroll=old_list.scroll_vertical
  clear(middle);clear(right)
  match page:
   0:render_attributes()
   1:render_weapons()
   2:render_skills()
  if page==1 and selected_action.is_empty() and not candidates().is_empty():
-  var v=session.variant();var equipped=v.loadout[slot_kind].duplicate();var weapon_index=-1
+  var v=session.variant();var weapon_index=-1
   for index in candidates():
    if str(v.weapons[index].id)==weapon_id:weapon_index=index;break
   if weapon_index>=0:
-   equipped[slot_index]=weapon_index
-   var config={};config["main_slots" if slot_kind=="default_main" else "secondary_slots"]=equipped
-   preview.visual.model=session.preview_model(config);preview.visual.weapon_slot=weapon_index
+   preview.visual.model=session.preview_model();preview.visual.weapon_slot=weapon_index
    preview.visual.build_model();preview.apply_preview_pose();preview.fit()
 func bonuses():
  var fields=[]
@@ -136,10 +196,23 @@ func stat_columns(parent,unit,editable):
    var path:Array=field[1];var scale=float(field[3]);var value=float(session.get_value(unit,path,field[2]))*scale
    number(list,field[0],value,func(v):
     session.put(unit,path,v/scale)
-    if path==["stats","cost"]:session.variant().cost=v
+    if path==["stats","cost"]:
+     for variant in session.documents[session.current_unit].variants:variant.unit.stats.cost=v/scale
     session.touch_unit();radar.values=Stats.ratings(unit);radar.queue_redraw(),editable)
 func render_attributes():
- label(middle,"当前单位属性",22)
+ var heading=box(middle,true);heading.name="AttributeHeading"
+ label(heading,"当前单位属性",22)
+ var roles=preload("res://scripts/core/unit_roles.gd")
+ var role=OptionButton.new();role.name="CombatRole";role.tooltip_text="单位属性";heading.add_child(role)
+ for title in roles.LABELS:role.add_item(title)
+ role.select(roles.IDS.find(roles.value(session.variant().unit)))
+ role.item_selected.connect(func(index):
+  for variant in session.documents[session.current_unit].variants:variant.unit.combatRole=roles.IDS[index]
+  session.touch_unit())
+ var wip=CheckBox.new();wip.name="WIP";wip.text="WIP";wip.button_pressed=bool(session.variant().unit.get("wip",false));heading.add_child(wip)
+ wip.toggled.connect(func(value):
+  for variant in session.documents[session.current_unit].variants:variant.unit.wip=value
+  session.touch_unit())
  text_field(middle,"单位名称",str(session.variant().unit.name),func(value):
   for v in session.documents[session.current_unit].variants:v.unit.name=value
   session.touch_unit();$Margin/Layout/Body/Left/UnitTitle.text=value)
@@ -149,88 +222,92 @@ func render_attributes():
  var model=Catalog.model({"unit":comparison});label(right,str(model.unit.name),18)
  label(right,"已保存配置 · 只读",12)
  stat_columns(right,model.unit,false)
-func slot_options():return "main_options" if slot_kind=="default_main" else "secondary_options"
 func candidates()->Array:
  var v=session.variant();session.ensure_loadout(v)
- return v.loadout[slot_options()][slot_index].map(func(i):return int(i)) if slot_index<v.loadout[slot_options()].size() else []
+ var values=v["main_slots" if slot_kind=="default_main" else "secondary_slots"]
+ return [int(values[slot_index])] if slot_index<values.size() else []
 func render_weapons():
+ var v=session.variant();session.ensure_loadout(v)
  clear(slots)
- for i in range(5):
-  slot_button("主武器 "+str(i+1),"default_main",i)
-  if i<3:slot_button("副武器 "+str(i+1),"default_secondary",i)
-  else:
-   var action="shield" if i==3 else "counter"
-   var b=button(slots,"盾牌" if i==3 else "格斗反击",func():selected_action=action;render());b.size_flags_horizontal=SIZE_EXPAND_FILL;b.size_flags_vertical=SIZE_EXPAND_FILL
+ var cost_row=box(middle,true);cost_row.name="KitCost"
+ label(cost_row,"套件 COST",16)
+ var cost_input=SpinBox.new();cost_input.name="Value";cost_input.min_value=0;cost_input.max_value=10000000;cost_input.step=1;cost_input.value=float(v.get("cost",0));cost_input.update_on_text_changed=true
+ cost_input.size_flags_horizontal=SIZE_EXPAND_FILL;cost_row.add_child(cost_input)
+ var confirm_cost=button(cost_row,"确认",func():v.cost=int(cost_input.value);session.touch_unit();render())
+ confirm_cost.name="Confirm"
+ var sc=ScrollContainer.new();sc.name="WeaponList";sc.size_flags_vertical=SIZE_EXPAND_FILL
+ sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+ sc.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_ALWAYS;middle.add_child(sc)
+ var list=box(sc);list.name="Cards"
+ for pair in [["default_main","main_slots","主武器",5],["default_secondary","secondary_slots","副武器",3]]:
+  var values:Array=v[pair[1]]
+  for i in range(maxi(int(pair[3]),values.size())):
+   var kind=str(pair[0]);var place=i
+   var index=int(values[i]) if i<values.size() else -1
+   var id=str(v.weapons[index].id) if index>=0 else ""
+   var w=session.weapon(id) if not id.is_empty() else {}
+   var row=box(list,true);row.set_meta("slot_kind",kind);row.set_meta("slot_index",place)
+   var title=str(pair[2])+" "+str(i+1)
+   var card=button(row,title+" · "+str(w.get("name","未配置"))+"\n"+(id if index>=0 else "选择武器加入套件"),func():select_weapon_card(kind,place))
+   card.name="Card";card.custom_minimum_size=Vector2(0,94);card.size_flags_horizontal=SIZE_EXPAND_FILL
+   card.alignment=HORIZONTAL_ALIGNMENT_LEFT;card.tooltip_text=title+"\n"+str(w.get("name","未配置"))+"\n"+id
+   var art=str(w.get("icon",""))
+   if not art.is_empty():card.icon=Atlas.texture(art);card.expand_icon=true;card.add_theme_constant_override("icon_max_width",52)
+   card.modulate=Color("58e7e2") if selected_action.is_empty() and slot_kind==kind and slot_index==place else Color.WHITE
+   var change=button(row,"变更",func():select_weapon_card(kind,place);choose_weapon())
+   change.name="Change";change.custom_minimum_size=Vector2(64,94)
+   change.disabled=place>values.size()
+ for action in ["shield","counter"]:
+  var row=box(list,true);row.set_meta("action",action)
+  var title="盾牌" if action=="shield" else "格斗反击"
+  var detail=str(v.loadout.get("default_shield","")) if action=="shield" else ("冲撞动作" if v.unit.get("counterMode","weapon_f")=="push" else "当前格斗武器 F 段")
+  var card=button(row,title+"\n"+(detail if not detail.is_empty() else "未装备"),func():selected_action=action;weapon_id="";render())
+  card.custom_minimum_size=Vector2(0,94);card.size_flags_horizontal=SIZE_EXPAND_FILL
+  card.modulate=Color("58e7e2") if selected_action==action else Color.WHITE
+  var change=button(row,"变更",func():selected_action=action;weapon_id="";render());change.custom_minimum_size=Vector2(64,94)
+ sc.set_deferred("scroll_vertical",weapon_scroll)
  if not selected_action.is_empty():render_action();return
- label(middle,("主武器 " if slot_kind=="default_main" else "副武器 ")+str(slot_index+1)+" · 候选武器",20)
- var list=scroll(middle);var v=session.variant();var choices=candidates();var defaults=v.loadout[slot_kind]
- if choices.is_empty():label(list,"该槽位尚未配置武器",16)
- else:
-  var default_index=int(defaults[slot_index]);choices.erase(default_index);choices.push_front(default_index)
-  if not choices.any(func(i):return str(v.weapons[i].id)==weapon_id):weapon_id=str(v.weapons[choices[0]].id)
-  for index in choices:
-   var id=str(v.weapons[index].id);var w=session.weapon(id);var card=box(list);var row=box(card,true)
-   var choose=button(row,str(w.get("name",id))+"\n"+id+"\nCOST "+str(w.get("costIncrement",0)),func():weapon_id=id;render());choose.size_flags_horizontal=SIZE_EXPAND_FILL;choose.custom_minimum_size.y=86;choose.tooltip_text=id
-   choose.modulate=Color("58e7e2") if id==weapon_id else Color.WHITE
-   button(row,"删除",func():remove_candidate(index))
- var actions=box(middle,true)
- for spec in [["默认装备设置",show_defaults],["＋ 添加武器",choose_weapon]]:
-  var action_button=button(actions,spec[0],spec[1]);action_button.size_flags_horizontal=SIZE_EXPAND_FILL;action_button.custom_minimum_size.x=0
- if not choices.is_empty():render_weapon_detail(weapon_id)
- else:label(right,"添加候选武器后在此编辑属性",18)
-func slot_button(title,kind,index):
- var b=button(slots,title,func():slot_kind=kind;slot_index=index;selected_action="";weapon_id="";render());b.size_flags_horizontal=SIZE_EXPAND_FILL;b.size_flags_vertical=SIZE_EXPAND_FILL
- b.modulate=Color("58e7e2") if selected_action.is_empty() and kind==slot_kind and index==slot_index else Color.WHITE
+ var choices=candidates()
+ if not choices.is_empty():
+  weapon_id=str(v.weapons[choices[0]].id);render_weapon_detail(weapon_id)
+  button(right,"移除此槽位武器",func():set_candidates([]))
+ else:label(right,"点击该卡片旁的“变更”选择套件武器",18)
+
+func select_weapon_card(kind:String,index:int):
+ slot_kind=kind;slot_index=index;selected_action="";weapon_id="";render()
+
 func set_candidates(ids):
  var v=session.variant();session.ensure_loadout(v)
- if slot_index>v.loadout[slot_kind].size():session.status.text="请先按顺序配置前面的空槽位";return
+ var equipped=v["main_slots" if slot_kind=="default_main" else "secondary_slots"]
+ if slot_index<0 or slot_index>equipped.size():session.status.text="请先按顺序配置前面的空槽位";return
  if ids.is_empty():
-  if slot_index<v.loadout[slot_kind].size():
-   session.normalize_presets(v);v.loadout[slot_kind].remove_at(slot_index);v.loadout[slot_options()].remove_at(slot_index);v.loadout["ai_"+slot_kind].remove_at(slot_index)
-   v["main_slots" if slot_kind=="default_main" else "secondary_slots"]=v.loadout[slot_kind].duplicate();session.touch_unit();render()
+  if slot_index<equipped.size():
+   equipped.remove_at(slot_index);session.touch_unit();render()
   return
- session.slot_selected={}
- for id in ids:session.slot_selected[id]=true
- session.slot_default=str(v.weapons[int(v.loadout[slot_kind][slot_index])].id) if slot_index<v.loadout[slot_kind].size() else ids[0]
- session.slot_context={"defaults":slot_kind,"options":slot_options(),"index":slot_index if slot_index<v.loadout[slot_kind].size() else -1};session.apply_slot()
+ session.slot_selected={str(ids[0]):true}
+ session.slot_default=ids[0]
+ session.slot_context={"defaults":slot_kind,"index":slot_index if slot_index<equipped.size() else -1};session.apply_slot()
+
 func remove_candidate(index):
  var v=session.variant();var ids=candidates().filter(func(i):return i!=index).map(func(i):return str(v.weapons[i].id));set_candidates(ids)
 func choose_weapon():
  var rows=[]
  for id in session.weapon_templates:
   var w=session.weapon(id);rows.append({"id":id,"name":str(w.get("name",id)),"type":str(w.get("category",w.get("type","other")))})
- open_picker("添加候选武器",rows,func(id):
-  var v=session.variant();var ids=candidates().map(func(i):return str(v.weapons[i].id))
-  if not id in ids:ids.append(id)
-  weapon_id=id;set_candidates(ids),SessionData.CATEGORIES)
+ open_picker("选择套件武器",rows,func(id):
+  weapon_id=id;set_candidates([id]),SessionData.CATEGORIES)
 func weapon_number(parent,id,title,path,fallback=0,step=0.1):
  number(parent,title,float(session.get_value(session.weapon(id),path,fallback)),func(value):session.change_weapon(id,path,value),true,step)
 func render_weapon_detail(id):preload("res://scripts/developer/weapon_fields.gd").build(self,id)
 func render_action():
  if selected_action=="shield":
   preload("res://scripts/developer/weapon_fields.gd").shields(self);return
- label(middle,"格斗反击",22)
- label(middle,"使用当前装备格斗武器的 F 段",14)
- button(middle,"冲撞反击动作",func():session.variant().unit.counterMode="push";session.touch_unit();render())
- button(middle,"对应武器 F 格斗动作",func():session.variant().unit.counterMode="weapon_f";session.touch_unit();render())
+ label(right,"格斗反击",22)
+ label(right,"使用当前装备格斗武器的 F 段",14)
+ button(right,"冲撞反击动作",func():session.variant().unit.counterMode="push";session.touch_unit();render())
+ button(right,"对应武器 F 格斗动作",func():session.variant().unit.counterMode="weapon_f";session.touch_unit();render())
  label(right,"当前："+("冲撞动作" if session.variant().unit.get("counterMode","weapon_f")=="push" else "武器 F 段"),20)
  label(right,"F 段伤害与动画在对应格斗武器中编辑。",14)
-func show_defaults():
- var dialog=AcceptDialog.new();dialog.title="玩家 / AI 默认装备";dialog.ok_button_text="完成";add_child(dialog)
- var viewport=ScrollContainer.new();viewport.custom_minimum_size=Vector2(580,490);dialog.add_child(viewport);var body=box(viewport)
- var v=session.variant();session.normalize_presets(v)
- for pair in [["default_main","main_options","主武器"],["default_secondary","secondary_options","副武器"]]:
-  for index in range(v.loadout[pair[0]].size()):
-   label(body,pair[2]+str(index+1),16);var row=box(body,true)
-   for ai in [false,true]:
-    var column=box(row);label(column,"AI 默认" if ai else "玩家默认",13)
-    var option=OptionButton.new();option.fit_to_longest_item=false;option.custom_minimum_size.x=250;column.add_child(option)
-    var key=("ai_" if ai else "")+str(pair[0]);var values=v.loadout[pair[1]][index]
-    for wi in values:
-     option.add_item(str(session.weapon(str(v.weapons[int(wi)].id)).get("name","")))
-     if int(wi)==int(v.loadout[key][index]):option.select(option.item_count-1)
-    option.item_selected.connect(func(i):session.set_slot_default(pair[0],index,int(values[i]),ai))
- dialog.popup_centered(Vector2i(620,580))
 func render_skills():
  label(middle,"单位技能",22);var list=scroll(middle);var abilities=session.variant().unit.get("abilities",[])
  for i in range(abilities.size()):
@@ -275,3 +352,40 @@ func open_picker(title,rows,callback,_types={}):
  picker.open(kind,rows,session,callback,title)
 func confirm_reset():
  var dialog=ConfirmationDialog.new();dialog.dialog_text="取消所有未保存的单位、武器和技能改动？";add_child(dialog);dialog.confirmed.connect(func():session.reset());dialog.popup_centered()
+
+func open_workbook(exporting:bool):
+ if not session.ready_catalog:session.status.text="请等待目录加载完成";return
+ excel_picker.file_mode=FileDialog.FILE_MODE_SAVE_FILE if exporting else FileDialog.FILE_MODE_OPEN_FILE
+ excel_picker.title="导出非 WIP 单位基础属性" if exporting else "导入单位基础属性（写入草稿）"
+ var directory=ProjectSettings.globalize_path("res://artifacts/exports")
+ DirAccess.make_dir_recursive_absolute(directory)
+ excel_picker.current_dir=directory
+ excel_picker.current_file="非WIP单位基础属性.xlsx" if exporting else ""
+ excel_picker.popup_centered(Vector2i(1000,650))
+func process_workbook(path:String):
+ var workbook=preload("res://scripts/developer/unit_attribute_workbook.gd")
+ if excel_picker.file_mode==FileDialog.FILE_MODE_SAVE_FILE:
+  if not path.to_lower().ends_with(".xlsx"):path+=".xlsx"
+  var result=workbook.export_file(path,Catalog,session.documents)
+  session.status.text=result.error if not result.error.is_empty() else "已导出 %d 个非 WIP 单位：%s"%[result.count,path]
+ else:
+  var result=workbook.import_file(path,Catalog,session.documents)
+  if not result.error.is_empty():session.status.text="未导入："+result.error;return
+  for id in result.documents:
+   session.documents[id]=result.documents[id];session.dirty_units[id]=true
+  session.status.text="已导入 %d 个单位、%d 项属性到草稿；点击保存配置生效"%[result.count,result.cells]
+  render()
+
+func test_training():
+ if not OS.has_feature("editor") or not session.ready_catalog:return
+ if is_instance_valid(training_screen):
+  training_screen.training_panel.apply_editor(self);return
+ var old_room=Session.room.duplicate(true);var old_city=Session.city;var old_formation=Session.formation.duplicate(true)
+ preload("res://scripts/training/training_session.gd").prepare()
+ training_screen=load("res://scenes/battle/battle_screen.tscn").instantiate()
+ training_screen.returned.connect(func():
+  training_screen=null;Session.room=old_room;Session.city=old_city;Session.formation=old_formation;MapCache.set_map(old_city)
+  show();process_mode=Node.PROCESS_MODE_INHERIT;GameAudio.stop_battle())
+ get_tree().root.add_child(training_screen)
+ training_screen.training_panel.editor=self
+ training_screen.training_panel.apply_editor(self)

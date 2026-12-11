@@ -38,7 +38,7 @@ static func selector(ui,parent,title,labels,values,current,changed):
  option.select(maxi(0,values.find(current)));option.item_selected.connect(func(index):changed.call(values[index]))
 static func build(ui,id):
  var s=ui.session;var w=s.weapon(id);var row=ui.box(ui.right,true)
- ui.asset(row,str(w.get("icon","")),func(path):s.change_weapon(id,["icon"],path),2);ui.weapon_number(row,id,"武器 COST",["costIncrement"])
+ ui.asset(row,str(w.get("icon","")),func(path):s.change_weapon(id,["icon"],path),2)
  ui.text_field(ui.right,"武器名称",str(w.get("name",id)),func(value):s.change_weapon(id,["name"],value));ui.label(ui.right,id,12)
  var outer=ui.scroll(ui.right);var body=panel(ui,outer,"发射器");var fields
  var melee=not w.get("combos",[]).is_empty()
@@ -250,11 +250,11 @@ static func charge_stage(ui,parent,id,full):
  presentation(ui,parent,id,spec,true,full)
 
 static func shields(ui):
- var v=ui.session.variant();ui.label(ui.middle,"盾牌候选",22);var list=ui.scroll(ui.middle)
+ var v=ui.session.variant();ui.label(ui.right,"套件盾牌",22);var list=ui.scroll(ui.right)
  for id in v.loadout.shields:
   var shield=v.loadout.shields[id]
   ui.button(list,str(shield.get("name",id)),func():ui.weapon_id=id;ui.render())
- ui.button(ui.middle,"添加已有盾牌",func():
+ ui.button(ui.right,"添加已有盾牌",func():
   var dialog=AcceptDialog.new();dialog.title="选择盾牌";ui.add_child(dialog);var body=VBoxContainer.new();dialog.add_child(body);var pick=OptionButton.new();pick.custom_minimum_size.x=500;pick.fit_to_longest_item=false;body.add_child(pick);var templates={}
   for entry in ui.get_node("/root/Catalog").entries:
    var doc=ui.session.Store.read(entry.file)
@@ -269,6 +269,6 @@ static func shields(ui):
  var id=ui.weapon_id;var shield=v.loadout.shields[id];ui.label(ui.right,str(shield.get("name",id)),20)
  ui.asset(ui.right,str(shield.get("art","")),func(path):shield.art=path;ui.session.touch_unit())
  var fields=grid(ui,ui.scroll(ui.right),"盾牌属性")
- for f in [["hp","耐久"],["costIncrement","COST"],["boostSpeedPenalty","推进速度修正"],["turnSpeedPenalty","转向修正"]]:ui.number(fields,f[1],float(shield.get(f[0],0)),func(value):shield[f[0]]=value;ui.session.touch_unit())
+ for f in [["hp","耐久"],["boostSpeedPenalty","推进速度修正"],["turnSpeedPenalty","转向修正"]]:ui.number(fields,f[1],float(shield.get(f[0],0)),func(value):shield[f[0]]=value;ui.session.touch_unit())
  ui.button(ui.right,"设为默认盾牌",func():v.loadout.default_shield=id;ui.session.touch_unit())
  ui.button(ui.right,"卸下盾牌",func():v.loadout.default_shield="";ui.session.touch_unit())

@@ -35,18 +35,20 @@ static func resolve(value, stack:Array=[]):
  for key in value:result[key]=resolve(value[key],stack)
  return result
 static func entry(data:Dictionary,path:String)->Dictionary:
- var variant:Dictionary=data.variants[0];var unit:Dictionary=variant.unit
+ var variant:Dictionary=preload("res://scripts/core/default_kit.gd").select(data);var unit:Dictionary=variant.unit
  var kits:Array=[]
- for v in data.variants:kits.append({"id":v.id,"name":v.get("name",v.id),"cost":v.get("cost",0)})
- return {"id":data.id,"name":unit.get("name",data.id),"file":path,"icon":unit.materials.get("icon","res://icon.svg"),"tags":unit.get("tags",[]),"unit_tags":unit.get("unitTags",[]),"cost":variant.get("cost",0),"kits":kits,"ai_kits":kits,"wip":unit.get("wip",false),"vehicle":unit.get("vehicleController",{}).get("type","mech"),"authored":true}
+ for v in data.variants:
+  if not str(v.id).begins_with("__preset_ai"):kits.append({"id":v.id,"name":v.get("name",v.id),"cost":int(v.unit.stats.cost)+int(v.get("cost",0))})
+ return {"id":data.id,"name":unit.get("name",data.id),"file":path,"icon":unit.materials.get("icon","res://icon.svg"),"tags":unit.get("tags",[]),"unit_tags":unit.get("unitTags",[]),"cost":int(unit.stats.cost)+int(variant.get("cost",0)),"kits":kits,"defaultKit":str(variant.id),"wip":unit.get("wip",false),"vehicle":unit.get("vehicleController",{}).get("type","mech"),"authored":true}
 static func register(catalog)->void:
  for path in files(ROOT+"/units"):
   var data=resolve(read(path))
   if not data.get("variants") is Array or data.variants.is_empty():continue
   if not validate(data).is_empty():push_warning("Skipping invalid authored unit: "+path);continue
   var item=entry(data,path)
-  if item.wip and not OS.has_feature("editor"):continue
   catalog.entries=catalog.entries.filter(func(old):return old.id!=item.id)
+  catalog.index.erase(item.id)
+  if item.wip and not OS.has_feature("editor"):continue
   catalog.entries.append(item);catalog.index[item.id]=item
 static func validate(data:Dictionary)->Array[String]:
  var errors:Array[String]=[]
@@ -54,11 +56,14 @@ static func validate(data:Dictionary)->Array[String]:
  check_refs(data,errors,[])
  var resolved:Dictionary=resolve(data)
  if not resolved.get("variants") is Array or resolved.variants.is_empty():errors.append("至少需要一个单位配置");return errors
+ if resolved.has("defaultKit") and not resolved.variants.any(func(v):return str(v.get("id",""))==str(resolved.defaultKit)):errors.append("默认套件不存在")
  var ids:Dictionary={}
  for v in resolved.variants:
   if not v is Dictionary or not v.get("unit") is Dictionary:errors.append("配置缺少单位定义");continue
   for required in ["skeleton","materials","stats"]:
    if not v.unit.get(required) is Dictionary:errors.append("单位缺少对象: "+required)
+  if v.unit.has("combatRole") and not v.unit.combatRole in ["raid","general","support","normal"]:errors.append("单位属性无效")
+  if v.unit.get("skeleton") is Dictionary: errors.append_array(preload("res://scripts/core/unit_rig.gd").validate(v.unit.skeleton))
   for required in ["skills","main_slots","secondary_slots"]:
    if not v.get(required) is Array:errors.append("配置缺少列表: "+required)
   if not v.unit.get("stats",{}).has("hp") or float(v.unit.get("stats",{}).get("hp",0))<=0:errors.append("单位耐久必须大于零")
@@ -69,20 +74,10 @@ static func validate(data:Dictionary)->Array[String]:
    if not v.get(key,[]) is Array:continue
    for slot in v.get(key,[]):
     if not (slot is float or slot is int) or int(slot)<0 or int(slot)>=v.weapons.size():errors.append("武器槽索引越界: "+key)
+  var kit_cost=v.get("cost",-1)
+  if not (kit_cost is int or kit_cost is float) or float(kit_cost)<0 or float(kit_cost)!=floor(float(kit_cost)):errors.append("套件 COST 必须为非负整数")
   if v.has("loadout"):
    var spec=v.loadout
-   for pair in [["default_main","main_options"],["default_secondary","secondary_options"]]:
-    var defaults=spec.get(pair[0],[]);var options=spec.get(pair[1],[])
-    if defaults.size()!=options.size():errors.append("槽位候选数量与默认槽位数量不一致: "+pair[0]);continue
-    for i in range(defaults.size()):
-     if not options[i] is Array or not defaults[i] in options[i]:errors.append("默认武器不在槽位候选列表内");continue
-     for index in options[i]:
-      if not (index is float or index is int) or int(index)<0 or int(index)>=v.weapons.size():errors.append("候选武器索引越界")
-   for pair in [["ai_default_main","main_options"],["ai_default_secondary","secondary_options"]]:
-    if not spec.has(pair[0]):continue
-    if spec[pair[0]].size()!=spec.get(pair[1],[]).size():errors.append("AI 默认槽位数量不一致");continue
-    for i in range(spec[pair[0]].size()):
-     if not spec[pair[1]][i].any(func(value):return int(value)==int(spec[pair[0]][i])):errors.append("AI 默认武器不在候选列表内")
    for equipment in spec.get("library",{}).values():
     if int(equipment.get("index",-1))<0 or int(equipment.get("index",-1))>=v.weapons.size():errors.append("装备库武器索引越界")
   for layer in v.unit.get("layers",[]):

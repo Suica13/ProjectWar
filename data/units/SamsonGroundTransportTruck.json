@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 50,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "SamsonGroundTransportTruck",
@@ -51,87 +51,102 @@
           "icon": "res://assets/units/SamsonGroundTransportTruck/textures/SamsonGroundTransportTruck.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "Turret_ZN_SamsonGroundTransportTruck_AA_L": {
-            "x": 2.5,
-            "y": 16.5,
-            "endDirOffset": 0
-          },
-          "Turret_ZN_SamsonGroundTransportTruck_AA_R": {
-            "x": -2.5,
-            "y": 16.5,
-            "endDirOffset": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Tank.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "Turret_ZN_SamsonGroundTransportTruck_AA_L": {
+              "parent": "Body",
+              "x": 2.5,
+              "y": 16.5
+            },
+            "Turret_ZN_SamsonGroundTransportTruck_AA_R": {
+              "parent": "Body",
+              "x": -2.5,
+              "y": 16.5
+            }
           }
         },
         "layers": [
@@ -176,7 +191,7 @@
         ],
         "stats": {
           "hp": 7000,
-          "en": 13500,
+
           "cost": 50,
           "adaptability": {
             "ground": 100,
@@ -228,8 +243,18 @@
           "reaction": 65,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["SamsonGroundTransportTruck", "Unit", "Tank", "ZEON", "0079", "UC"],
-          "nativeSkills": ["SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "SamsonGroundTransportTruck",
+            "Unit",
+            "Tank",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 100,
           "unitLevel": 200,
           "tacticalMoveBeforeBonus": 4,
@@ -266,7 +291,10 @@
         },
         "name": "萨姆森运输卡车",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "萨姆森运输卡车",
@@ -293,17 +321,25 @@
           "published": 50
         },
         "deferredWeapons": [],
-        "unitTags": ["Vehicle", "Support", "Transport"],
+        "unitTags": [
+          "Vehicle",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [
           {
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 2,
-            "allowedTags": ["Human"],
+            "allowedTags": [
+              "Human"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X2_Human_UseEN"
@@ -372,8 +408,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {

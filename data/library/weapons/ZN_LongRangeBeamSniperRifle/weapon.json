@@ -118,7 +118,6 @@
   },
   "icon": "res://assets/ui/weapon-icons/BeamSniperRifle_1.png",
   "template": "sniper_single",
-  "costIncrement": 0,
   "parameters": {
     "kind": "beam_sniper"
   },

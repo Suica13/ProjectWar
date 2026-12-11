@@ -179,7 +179,6 @@
     ]
   },
   "template": "mortar_barrage",
-  "costIncrement": 100,
   "damageProfile": {
     "direct": {
       "components": {

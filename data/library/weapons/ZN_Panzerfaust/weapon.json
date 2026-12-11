@@ -108,7 +108,6 @@
   "reloadEnergy": 165,
   "infiniteAmmo": false,
   "fireMode": "semi",
-  "costIncrement": 75,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
   "boundEquipment": [],

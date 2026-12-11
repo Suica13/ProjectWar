@@ -36,22 +36,32 @@ func run():
  for page in range(3):
   ui.page=page;ui.render();await process_frame;await process_frame
   check(ui.right.get_global_rect().end.x<=ui.size.x,"page %d fits viewport"%page)
-  check(ui.radar.visible==(page!=1),"preview/radar replaced by weapon slots only on weapon page")
+  check(ui.radar.visible and not ui.slots.visible,"radar stays visible on all editor pages")
  check(not FileAccess.file_exists("res://scripts/editor/visual_workshop.gd") and not FileAccess.file_exists("res://scenes/tools/unit_editor.tscn"),"old editor and visual workshop removed")
  ui.page=1;ui.render();await process_frame
- check(ui.slots.get_child_count()==10,"five main three secondary shield and counter buttons")
+ check(ui.middle.get_node("WeaponList/Cards").get_child_count()==10,"scrolling weapon cards include five main three secondary shield and counter")
  check(buttons(ui.middle).all(func(b):return maxf(b.custom_minimum_size.x,b.size.x)>=40),"candidate and default buttons keep readable width")
  var baseline=s.variant().duplicate(true);var indices=ui.candidates()
- check(indices.size()>1,"GM slot exposes alternate candidates")
- var alternative=int(indices[1]);s.set_slot_default("default_main",0,alternative,true)
- check(int(s.variant().loadout.ai_default_main[0])==alternative,"AI default editable independently")
- check(int(s.variant().loadout.default_main[0])==int(baseline.loadout.default_main[0]),"AI change preserves player default")
- s.set_slot_default("default_main",0,alternative,false)
- check(int(s.variant().main_slots[0])==alternative,"player default writes runtime slot")
- ui.remove_candidate(alternative)
- check(not alternative in ui.candidates(),"candidate removed from selected slot")
- check(ui.candidates().has(int(s.variant().loadout.ai_default_main[0])),"removed default falls back for AI")
- s.reset();check(s.variant().loadout.default_main==baseline.loadout.default_main and not s.pending(),"reset restores saved defaults and clears drafts")
+ check(indices.size()==1,"kit slot has one fixed weapon")
+ for variant in s.documents[s.current_unit].variants:s.ensure_loadout(variant)
+ var before_kits=s.documents[s.current_unit].variants.duplicate(true)
+ s.add_kit("测试新增套件")
+ check(s.variant().name=="测试新增套件" and s.documents[s.current_unit].variants.size()==before_kits.size()+1,"new kit clones selected configuration")
+ s.variant().cost=999
+ check(s.documents[s.current_unit].variants[0].cost==before_kits[0].cost,"new kit independent of source")
+ s.delete_kit()
+ check(s.documents[s.current_unit].variants==before_kits,"delete kit restores original variants")
+ s.kit_index=0;ui.render()
+ var tiger=s.Store.resolve(s.Store.read("res://data/units/MS_07A.json"))
+ check(tiger.variants.size()==2,"Gouf A anti air kit removed")
+ var kit_count=s.documents[s.current_unit].variants.size()
+ check(ui.get_node("Margin/Layout/Body/Left/KitRow/Kit").item_count==kit_count,"developer lists every kit")
+ var other=s.documents[s.current_unit].variants[1].duplicate(true)
+ var alternative=(int(indices[0])+1)%s.variant().weapons.size()
+ ui.set_candidates([str(s.variant().weapons[alternative].id)])
+ check(ui.candidates()==[alternative],"developer replaces complete kit slot")
+ check(s.documents[s.current_unit].variants[1]==other,"editing one kit preserves another")
+ s.reset();check(not s.pending(),"reset clears kit edits")
  ui.page=2;ui.render();var before=s.variant().unit.abilities.size();click(ui.middle,"＋ 添加技能")
  var id=""
  for key in s.skill_templates:
@@ -70,9 +80,28 @@ func run():
  var doc=s.documents.RGM_79.duplicate(true);doc.id=fixture
  for v in doc.variants:v.unit.id=fixture;v.unit.name="Developer test fixture"
  s.documents[fixture]=doc;s.current_unit=fixture;s.variant().unit.stats.hp=41234;s.variant().unit.tackleGrade=2;s.touch_unit()
+ # Reproduce a legacy draft whose candidate arrays disagree with fixed kit slots.
+ s.variant().loadout.default_main=[0,1,2];s.variant().loadout.main_options=[]
+ check(Store.validate(doc).is_empty(),"legacy candidate mismatch cannot block fixed kit save")
+ for kind in ["default_main","default_secondary"]:
+  ui.slot_kind=kind
+  var slots=s.variant()["main_slots" if kind=="default_main" else "secondary_slots"]
+  var original=slots.duplicate();ui.slot_index=slots.size()
+  ui.set_candidates([str(s.variant().weapons[0].id)])
+  check(slots.size()==original.size()+1 and slots[-1]==0,"append fixed slot "+kind)
+  ui.set_candidates([str(s.variant().weapons[1].id)])
+  check(slots[-1]==1,"replace fixed slot "+kind)
+  ui.set_candidates([])
+  check(slots==original,"remove fixed slot "+kind)
+ var invalid=doc.duplicate(true);invalid.variants[0].main_slots=[999999]
+ check(not Store.validate(invalid).is_empty(),"invalid actual slot still rejected")
  s.change_damage(wid,8123);s.change_dp(wid,222);s.change_bullet(wid,bullet,["tuning","speed"],1234);s.save_all()
  check(not s.pending(),"validated unit and shared weapon drafts saved")
- var model=catalog.model({"unit":fixture})
+ var saved=JSON.parse_string(FileAccess.get_file_as_string(Store.ROOT+"/units/"+fixture+".json"))
+ check(saved.variants[0].main_slots==doc.variants[0].main_slots,"saved fixed slots round trip")
+ check(not saved.variants[0].loadout.has("main_options"),"saved kit removes obsolete candidate data")
+ check(catalog.definition(fixture).data.variants.size()==doc.variants.size(),"saving preserves all kits")
+ var model=catalog.model({"unit":fixture,"kit":str(s.variant().id)})
  check(model.unit.stats.hp==41234 and model.unit.tackleGrade==2,"saved unit properties loaded by game")
  for user in s.weapon_users[wid].slice(0,2):
   model=catalog.model({"unit":user});var found=false

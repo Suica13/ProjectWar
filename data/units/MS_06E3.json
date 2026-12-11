@@ -66,7 +66,7 @@
     {
       "id": "kit_0",
       "name": "标准套件",
-      "cost": 475,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_06E3",
@@ -91,77 +91,23 @@
           "icon": "res://assets/units/MS_06E3/textures/MS_06E3.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -174,7 +120,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -186,7 +134,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -198,7 +148,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -210,11 +162,16 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "Crotch",
@@ -236,7 +193,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -248,14 +207,26 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_3.json"
+            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_3.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.5,
+                "y": 0.45
+              }
+            }
           },
           {
             "name": "ZN_Panzerfaust_Used",
@@ -270,7 +241,9 @@
               "x": 2.5,
               "y": 12
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 3
             },
@@ -298,19 +271,33 @@
               "x": 2,
               "y": 15
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 2
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir.json"
+            "$visual": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
+              }
+            }
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A.json",
             "overrides": {
               "hidden": {
                 "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 7.45
               },
               "visibleWhen": {
                 "kit": {
@@ -324,6 +311,11 @@
             "overrides": {
               "hidden": {
                 "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 11,
+                "y": 6.45
               },
               "visibleWhen": {
                 "kit": {
@@ -341,7 +333,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -353,7 +347,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -368,7 +364,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -382,10 +380,15 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
-            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_NotUsing_Unloaded.json"
+            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_NotUsing_Unloaded.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "ZN_Panzerfaust_Unloaded",
@@ -401,14 +404,16 @@
             "visibleWhen": {
               "weaponDisplayIndex": 3
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "ammoWeapon": "ZN_Panzerfaust",
             "ammoState": "empty"
           }
         ],
         "stats": {
           "hp": 36300,
-          "en": 1425,
+
           "cost": 350,
           "adaptability": {
             "ground": 100,
@@ -458,7 +463,14 @@
           "reaction": 125,
           "shooting": 115,
           "melee": 115,
-          "nativeTags": ["MS_06E3", "Unit", "MS", "ZEON", "0079", "UC"],
+          "nativeTags": [
+            "MS_06E3",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 125,
           "partStructuralStrength": 100,
@@ -499,7 +511,10 @@
         },
         "name": "扎古强行侦查型E3",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "扎古强行侦查型E3",
@@ -539,14 +554,25 @@
           "levelMultiplier": 0.25,
           "published": 350
         },
-        "unitTags": ["MS", "Recon"],
+        "unitTags": [
+          "MS",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
-        "availableFactions": ["ZEON", "AEUG", "TITANS", "NEO_ZEON"],
+        "availableFactions": [
+          "ZEON",
+          "AEUG",
+          "TITANS",
+          "NEO_ZEON"
+        ],
         "boostCapacity": 115,
         "mobility": {
           "moveSpeed": 65,
@@ -586,8 +612,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
@@ -632,7 +658,11 @@
           }
         }
       ],
-      "main_slots": [0, 1, 3],
+      "main_slots": [
+        0,
+        1,
+        3
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -672,7 +702,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -685,7 +717,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -698,7 +732,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -711,17 +747,24 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_0"]
+                "kit": [
+                  "kit_0"
+                ]
               },
-              "equipmentOwners": ["ZN_120mmMG_AntiAir"]
+              "equipmentOwners": [
+                "ZN_120mmMG_AntiAir"
+              ]
             }
           },
           {
@@ -745,7 +788,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -758,26 +803,42 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_0"]
+                "kit": [
+                  "kit_0"
+                ]
               },
-              "equipmentOwners": ["ZN_Panzerfaust"]
+              "equipmentOwners": [
+                "ZN_Panzerfaust"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_3.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.5,
+                "y": 0.45
               },
-              "equipmentOwners": ["ZN_Panzerfaust"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_0"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_Panzerfaust"
+              ]
             }
           },
           {
@@ -793,9 +854,13 @@
               "x": 2.5,
               "y": 12
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
-              "kit": ["kit_0"],
+              "kit": [
+                "kit_0"
+              ],
               "weaponDisplayIndex": 3
             },
             "equipmentOwners": []
@@ -823,7 +888,9 @@
               "x": 2,
               "y": 15
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 2
             },
@@ -832,10 +899,19 @@
           {
             "$visual": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
               },
-              "equipmentOwners": ["ZN_120mmMG_AntiAir"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_0"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_120mmMG_AntiAir"
+              ]
             }
           },
           {
@@ -844,10 +920,19 @@
               "hidden": {
                 "$delete": true
               },
-              "visibleWhen": {
-                "kit": ["kit_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 7.45
               },
-              "equipmentOwners": ["ZN_HeatHawk_A"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_0"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatHawk_A"
+              ]
             }
           },
           {
@@ -856,10 +941,19 @@
               "hidden": {
                 "$delete": true
               },
-              "visibleWhen": {
-                "kit": ["kit_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 11,
+                "y": 6.45
               },
-              "equipmentOwners": ["ZN_HeatHawk_A"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_0"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatHawk_A"
+              ]
             }
           },
           {
@@ -871,7 +965,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -884,7 +980,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -900,7 +998,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -915,32 +1015,56 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_NotUsing_Unloaded.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_0"]
+                "kit": [
+                  "kit_0"
+                ]
               },
-              "equipmentOwners": ["ZN_Panzerfaust"]
+              "equipmentOwners": [
+                "ZN_Panzerfaust"
+              ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_Unloaded.json"
+            "$visual": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_Unloaded.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.5,
+                "y": 0.45
+              }
+            }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_HeatHawk_A", "ZN_120mmMG_AntiAir", "ZN_Panzerfaust"],
+        "default_main": [
+          "ZN_HeatHawk_A",
+          "ZN_120mmMG_AntiAir",
+          "ZN_Panzerfaust"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["ZN_HeatHawk_A"],
-          ["ZN_120mmMG_AntiAir"],
-          ["ZN_Panzerfaust"]
+          [
+            "ZN_HeatHawk_A"
+          ],
+          [
+            "ZN_120mmMG_AntiAir"
+          ],
+          [
+            "ZN_Panzerfaust"
+          ]
         ],
         "secondary_options": []
       }

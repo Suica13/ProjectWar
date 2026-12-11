@@ -105,7 +105,6 @@
       "retract": 0.35
     }
   },
-  "costIncrement": 0,
   "damageProfile": {
     "direct": {
       "components": {

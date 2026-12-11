@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 75,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "ZN_Heli",
@@ -53,77 +53,92 @@
           "icon": "res://assets/units/ZN_Heli/textures/ZN_Heli.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": 0,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/Vehicle_Aircraft.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            }
           }
         },
         "layers": [
@@ -160,7 +175,7 @@
         ],
         "stats": {
           "hp": 6600,
-          "en": 450,
+
           "cost": 75,
           "adaptability": {
             "ground": 10,
@@ -212,7 +227,14 @@
           "reaction": 110,
           "shooting": 110,
           "melee": 100,
-          "nativeTags": ["ZN_Heli", "Unit", "Aircraft", "ZEON", "0079", "UC"],
+          "nativeTags": [
+            "ZN_Heli",
+            "Unit",
+            "Aircraft",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 100,
           "unitLevel": 250,
@@ -251,7 +273,10 @@
         },
         "name": "战斗直升机[吉翁][0079]",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "战斗直升机[ZEON][0079]",
@@ -278,10 +303,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["Helicopter", "Aircraft"],
+        "unitTags": [
+          "Helicopter",
+          "Aircraft"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadIntoAir"]
+          "loadTags": [
+            "CanLoadIntoAir"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -313,8 +343,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -342,7 +372,10 @@
         }
       ],
       "main_slots": [],
-      "secondary_slots": [1, 3],
+      "secondary_slots": [
+        1,
+        3
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -404,12 +437,19 @@
         "shields": {},
         "default_shield": "",
         "default_main": [],
-        "default_secondary": ["Common_DoubleMS_ZN_Heli", "Common_Vulcan_ZN_Heli"],
+        "default_secondary": [
+          "Common_DoubleMS_ZN_Heli",
+          "Common_Vulcan_ZN_Heli"
+        ],
         "actions": [],
         "main_options": [],
         "secondary_options": [
-          ["Common_DoubleMS_ZN_Heli"],
-          ["Common_Vulcan_ZN_Heli"]
+          [
+            "Common_DoubleMS_ZN_Heli"
+          ],
+          [
+            "Common_Vulcan_ZN_Heli"
+          ]
         ]
       }
     }

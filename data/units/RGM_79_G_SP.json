@@ -84,7 +84,7 @@
     {
       "id": "kit_2",
       "name": "标准套件",
-      "cost": 525,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RGM_79_G_SP",
@@ -109,77 +109,23 @@
           "icon": "res://assets/units/RGM_79_G_SP/textures/RGM_79_G_SP.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -192,7 +138,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -204,11 +152,16 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_NotUsing.json"
+            "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "LeftLeg",
@@ -219,7 +172,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -231,14 +186,21 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
             "$visual": "res://data/library/weapons/EF_100mmMG/visuals/EF_100mmMG_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_2", "__preset_player", "__preset_ai_0"],
+                "kit": [
+                  "kit_2",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ],
                 "weaponDisplayIndex": {
                   "not": 2
                 }
@@ -265,7 +227,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -277,7 +241,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -292,16 +258,39 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_Idle.json"
+            "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_Idle.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -13,
+                "y": 1.45
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_Attack.json"
+            "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_Attack.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 8.45
+              }
+            }
           },
           {
             "$visual": "res://data/library/weapons/EF_100mmMG/visuals/EF_100mmMG.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 2.45
+              },
               "visibleWhen": {
-                "kit": ["kit_2", "__preset_player", "__preset_ai_0"],
+                "kit": [
+                  "kit_2",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ],
                 "weaponDisplayIndex": 2
               }
             }
@@ -315,7 +304,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -327,7 +318,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -342,7 +335,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -356,7 +351,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_A/visuals/EF_BeamSaber_A.json",
@@ -374,6 +371,7 @@
           {
             "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Burst3_EF_100mmMG_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "not": 2
@@ -384,6 +382,11 @@
           {
             "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Burst3_EF_100mmMG.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 2.45
+              },
               "visibleWhen": {
                 "weaponDisplayIndex": 2
               }
@@ -401,18 +404,20 @@
           {
             "name": "Shield",
             "texture": "Shield_EF_GroundTypeShield_Green_B",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 5.5,
             "scale": 1,
             "rotation": 15,
             "offset": {
-              "x": -6,
-              "y": 4
+              "x": -5,
+              "y": -7.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -423,7 +428,7 @@
         ],
         "stats": {
           "hp": 34800,
-          "en": 900,
+
           "cost": 350,
           "adaptability": {
             "ground": 100,
@@ -489,7 +494,14 @@
           "reaction": 110,
           "shooting": 135,
           "melee": 105,
-          "nativeTags": ["RGM_79_G_SP", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeTags": [
+            "RGM_79_G_SP",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 120,
           "partStructuralStrength": 120,
@@ -528,7 +540,10 @@
         },
         "name": "吉姆狙击型",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "吉姆狙击型",
@@ -559,10 +574,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -605,8 +625,8 @@
         },
         "combatRole": "support",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [],
@@ -654,7 +674,10 @@
           }
         }
       ],
-      "main_slots": [0, 4],
+      "main_slots": [
+        6,
+        4
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -718,7 +741,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -731,17 +756,27 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_2", "special_EF_LongRangeBeamSniperRifle_Sniper_Aim", "__preset_player", "__preset_ai_0"]
+                "kit": [
+                  "kit_2",
+                  "special_EF_LongRangeBeamSniperRifle_Sniper_Aim",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ]
               },
-              "equipmentOwners": ["EF_LongRangeBeamSniperRifle"]
+              "equipmentOwners": [
+                "EF_LongRangeBeamSniperRifle"
+              ]
             }
           },
           {
@@ -753,7 +788,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -766,7 +803,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -776,13 +815,20 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_2", "__preset_player", "__preset_ai_0"],
+                "kit": [
+                  "kit_2",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ],
                 "weaponDisplayIndex": {
                   "not": 2
                 }
               },
-              "equipmentOwners": ["EF_100mmMG"]
+              "equipmentOwners": [
+                "EF_100mmMG"
+              ]
             }
           },
           {
@@ -806,7 +852,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -819,7 +867,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -838,19 +888,43 @@
           {
             "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_Idle.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_2", "special_EF_LongRangeBeamSniperRifle_Sniper_Aim", "__preset_player", "__preset_ai_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -13,
+                "y": 1.45
               },
-              "equipmentOwners": ["EF_LongRangeBeamSniperRifle"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_2",
+                  "special_EF_LongRangeBeamSniperRifle_Sniper_Aim",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_LongRangeBeamSniperRifle"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/visuals/EF_LongRangeBeamSniperRifle_Attack.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_2", "special_EF_LongRangeBeamSniperRifle_Sniper_Aim", "__preset_player", "__preset_ai_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 8.45
               },
-              "equipmentOwners": ["EF_LongRangeBeamSniperRifle"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_2",
+                  "special_EF_LongRangeBeamSniperRifle_Sniper_Aim",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_LongRangeBeamSniperRifle"
+              ]
             }
           },
           {
@@ -859,28 +933,41 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 2.45
+              },
               "visibleWhen": {
-                "kit": ["kit_2", "__preset_player", "__preset_ai_0"],
+                "kit": [
+                  "kit_2",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ],
                 "weaponDisplayIndex": 2
               },
-              "equipmentOwners": ["EF_100mmMG"]
+              "equipmentOwners": [
+                "EF_100mmMG"
+              ]
             }
           },
           {
             "name": "Shield",
             "texture": "EF_GroundTypeShield_Green_B.png",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 5.5,
             "scale": 1,
             "rotation": 15,
             "offset": {
-              "x": -6,
-              "y": 4
+              "x": -5,
+              "y": -7.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -897,7 +984,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -910,7 +999,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -926,7 +1017,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -941,7 +1034,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -951,9 +1046,16 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["kit_2", "special_EF_LongRangeBeamSniperRifle_Sniper_Aim", "__preset_player", "__preset_ai_0"]
+                "kit": [
+                  "kit_2",
+                  "special_EF_LongRangeBeamSniperRifle_Sniper_Aim",
+                  "__preset_player",
+                  "__preset_ai_0"
+                ]
               },
-              "equipmentOwners": ["EF_BeamSaber_A"]
+              "equipmentOwners": [
+                "EF_BeamSaber_A"
+              ]
             }
           },
           {
@@ -962,12 +1064,15 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "not": 2
                 }
               },
-              "equipmentOwners": ["EF_100mmMG_Burst3"]
+              "equipmentOwners": [
+                "EF_100mmMG_Burst3"
+              ]
             }
           },
           {
@@ -976,10 +1081,17 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 2.45
+              },
               "visibleWhen": {
                 "weaponDisplayIndex": 2
               },
-              "equipmentOwners": ["EF_100mmMG_Burst3"]
+              "equipmentOwners": [
+                "EF_100mmMG_Burst3"
+              ]
             }
           },
           {
@@ -988,7 +1100,9 @@
               "visibleWhen": {
                 "kit": []
               },
-              "equipmentOwners": ["EF_BeamSaber_AF"]
+              "equipmentOwners": [
+                "EF_BeamSaber_AF"
+              ]
             }
           }
         ],
@@ -1024,7 +1138,6 @@
             },
             "boostSpeedPenalty": -15,
             "turnSpeedPenalty": -5,
-            "costIncrement": 25,
             "art": "res://assets/units/RGM_79_G_SP/textures/EF_GroundTypeShield_Green_B.png",
             "layer": {
               "name": "Shield",
@@ -1040,20 +1153,34 @@
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"]
+              "requiredParts": [
+                "leftArm"
+              ]
             },
             "category": "shield",
             "bindings": []
           }
         },
         "default_shield": "EF_GroundTypeShield_Green_B",
-        "default_main": ["EF_BeamSaber_A", "EF_LongRangeBeamSniperRifle#1", "Reserved_primary_3"],
+        "default_main": [
+          "EF_BeamSaber_A",
+          "EF_LongRangeBeamSniperRifle#1",
+          "Reserved_primary_3"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["EF_BeamSaber_A"],
-          ["EF_LongRangeBeamSniperRifle#1"],
-          ["Reserved_primary_3", "Common_Grenade_A", "EF_100mmMG_Burst3"]
+          [
+            "EF_BeamSaber_A"
+          ],
+          [
+            "EF_LongRangeBeamSniperRifle#1"
+          ],
+          [
+            "Reserved_primary_3",
+            "Common_Grenade_A",
+            "EF_100mmMG_Burst3"
+          ]
         ],
         "secondary_options": []
       }
@@ -1065,20 +1192,19 @@
         "id": "special_EF_LongRangeBeamSniperRifle_Sniper_Aim",
         "name": "狙击蓄力",
         "loadout": {
-          "default_main": ["EF_BeamSaber_A", "EF_LongRangeBeamSniperRifle#1"],
+          "default_main": [
+            "EF_BeamSaber_A",
+            "EF_LongRangeBeamSniperRifle#1"
+          ],
           "main_options": [
-            ["EF_BeamSaber_A"],
-            ["EF_LongRangeBeamSniperRifle#1"]
+            [
+              "EF_BeamSaber_A"
+            ],
+            [
+              "EF_LongRangeBeamSniperRifle#1"
+            ]
           ]
         }
-      }
-    },
-    {
-      "$variant": 0,
-      "id": "__preset_ai_0",
-      "overrides": {
-        "id": "__preset_ai_0",
-        "name": "AI 武器组 1"
       }
     }
   ],

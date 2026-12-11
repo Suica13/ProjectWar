@@ -18,13 +18,15 @@
       "y": 5
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "icon": "res://assets/ui/weapon-icons/Missile_1.png",
   "template": "missile_handheld",
   "type": "shell",
-  "damagePerShot": 3500,
+  "damagePerShot": 3000,
   "damageComponents": {
-    "shell": 3500
+    "shell": 3000
   },
   "partBreakModifier": 1,
   "projectile": {
@@ -33,7 +35,7 @@
     "speed": 50,
     "forwardOffset": -5,
     "rotation": 0,
-    "homingTurnRate": 2.8,
+    "homingTurnRate": 2.1816615649929116,
     "trail": {
       "kind": "smoke",
       "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
@@ -45,6 +47,12 @@
     },
     "lockedSpreadAngle": 3,
     "spreadAngle": 6,
+    "groundTarget": false,
+    "trackingSeconds": 2,
+    "interceptedBy": [
+      "melee",
+      "vulcan"
+    ],
     "hp": 100
   },
   "hitEffect": "Explosion_Hit_1_S",
@@ -58,10 +66,12 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["BZ_Fire_1"],
+  "muzzleEffects": [
+    "BZ_Fire_1"
+  ],
   "nativePayload": {
     "ShellDamage": 3500,
-    "DpDamage": 187.5,
+    "DpDamage": 185,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
     "PilotDamageModifier": 1,
@@ -78,7 +88,8 @@
     "ProjectileSpeed": 50,
     "ProjectileTurnspeed": 1.5,
     "ProjectileSpread": 0,
-    "ProjectileLife": 30
+    "ProjectileLife": 30,
+    "ProjectileBlastDamageModifier": 1
   },
   "antiSize": {
     "small": {
@@ -93,9 +104,10 @@
     "reload": 3.5,
     "interval": 5,
     "windup": 0.3,
-    "speed": 720,
+    "speed": 750,
     "range": 1500,
-    "switchTime": 0.5
+    "switchTime": 0.5,
+    "lifetime": 2.25
   },
   "energyMode": "magazine",
   "energyCost": 0,
@@ -140,12 +152,37 @@
   ],
   "lockSeconds": 1,
   "role": "guided_missile",
-  "costIncrement": 0,
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 3000
+      },
+      "dp": 185
+    },
+    "area": {
+      "components": {
+        "shell": 3000
+      },
+      "dp": 185
+    }
+  },
+  "explosionDamage": 3000,
+  "explosionDamageComponents": {
+    "shell": 3000
+  },
+  "explosionDp": 185,
+  "parameters": {
+    "kind": "missile"
+  },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "fireMode": "semi",
+  "boostSpeedPenalty": -30,
+  "turnSpeedPenalty": -10,
   "continuousFirePose": true,
   "readyDisplayIndex": 0,
-  "damage": 3500,
-  "explosionRadius": 104,
-  "explosionInnerRadius": 104
+  "damage": 3000,
+  "explosionRadius": 100,
+  "explosionInnerRadius": 100
 }

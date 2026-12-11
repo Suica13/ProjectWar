@@ -1,0 +1,54 @@
+{
+  "factions": {
+    "EFSF": "地球联邦军",
+    "ZEON": "吉翁公国军"
+  },
+  "projects": [
+    {
+      "conditions": [],
+      "cost": 0,
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "description": "基础科技",
+      "emblem": "production",
+      "era": "UC0079",
+      "faction": "EFSF",
+      "id": "efsf_early",
+      "name": "基础科技",
+      "position": [
+        15.0,
+        160.0
+      ],
+      "requires": [],
+      "units": [
+        "RGM_79_E"
+      ],
+      "initial": true
+    },
+    {
+      "conditions": [],
+      "cost": 0,
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "description": "推进扎古开发计划，完成研发后解锁对应机体。",
+      "emblem": "production",
+      "era": "UC0079",
+      "faction": "ZEON",
+      "id": "zeon_early",
+      "name": "扎古开发计划",
+      "position": [
+        15.0,
+        160.0
+      ],
+      "requires": [],
+      "units": [
+        "MS_05"
+      ],
+      "initial": true
+    }
+  ]
+}

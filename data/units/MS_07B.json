@@ -75,7 +75,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 450,
+      "cost": 150,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_07B",
@@ -101,77 +101,23 @@
           "icon": "res://assets/units/MS_07B/textures/MS_07B.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -184,7 +130,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -196,7 +144,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -208,7 +158,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -220,7 +172,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -243,7 +197,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -255,7 +211,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -278,7 +236,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -290,7 +250,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -305,7 +267,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -319,7 +283,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -334,35 +300,67 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/ZN_HeatSword_A.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/ZN_HeatSword_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 12.950000000000001
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/ZN_HeatSword_A_Step2.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/ZN_HeatSword_A_Step2.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 3,
+                "y": 12.950000000000001
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/Armory_ZN_HeatSword_AF_ZN_HeatSword_AF.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/Armory_ZN_HeatSword_AF_ZN_HeatSword_AF.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 12.950000000000001
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_AF_A/visuals/Armory_ZN_HeatSword_AF_ZN_HeatSword_AF_Step2.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_AF_A/visuals/Armory_ZN_HeatSword_AF_ZN_HeatSword_AF_Step2.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 3,
+                "y": 12.950000000000001
+              }
+            }
           },
           {
             "name": "Shield",
             "texture": "Shield_ZN_MS_07B_Shield_B",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 6.5,
             "scale": 1,
             "rotation": 15,
             "offset": {
-              "x": -7.5,
-              "y": 8.5
+              "x": -6.5,
+              "y": -3.0500000000000003
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -373,7 +371,7 @@
         ],
         "stats": {
           "hp": 27500,
-          "en": 500,
+
           "cost": 300,
           "adaptability": {
             "ground": 100,
@@ -439,8 +437,17 @@
           "reaction": 115,
           "shooting": 110,
           "melee": 120,
-          "nativeTags": ["MS_07B", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["CustomUnit"],
+          "nativeTags": [
+            "MS_07B",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "CustomUnit"
+          ],
           "accuracy": 110,
           "partStructuralStrength": 120,
           "unitLevel": 700,
@@ -478,7 +485,10 @@
         },
         "name": "老虎 B型",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "老虎 B型",
@@ -510,10 +520,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -556,8 +571,8 @@
         },
         "combatRole": "raid",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [
@@ -602,8 +617,13 @@
           "$resource": "res://data/library/weapons/ZN_HeatSword_A/weapon.json"
         }
       ],
-      "main_slots": [0, 3],
-      "secondary_slots": [1],
+      "main_slots": [
+        0,
+        3
+      ],
+      "secondary_slots": [
+        1
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -648,7 +668,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -661,7 +683,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -674,7 +698,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -687,7 +713,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -712,7 +740,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -725,7 +755,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -750,7 +782,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -763,25 +797,29 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "name": "Shield",
             "texture": "ZN_MS_07B_Shield_B.png",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 6.5,
             "scale": 1,
             "rotation": 15,
             "offset": {
-              "x": -7.5,
-              "y": 8.5
+              "x": -6.5,
+              "y": -3.0500000000000003
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -801,7 +839,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -816,7 +856,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -832,7 +874,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -841,7 +885,14 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["ZN_HeatSword_A"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 12.950000000000001
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_A"
+              ]
             }
           },
           {
@@ -850,25 +901,50 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["ZN_HeatSword_A"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 3,
+                "y": 12.950000000000001
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_A"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatSword_A/visuals/Armory_ZN_HeatSword_AF_ZN_HeatSword_AF.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 12.950000000000001
               },
-              "equipmentOwners": ["ZN_HeatSword_AF"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_AF"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatSword_AF_A/visuals/Armory_ZN_HeatSword_AF_ZN_HeatSword_AF_Step2.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 3,
+                "y": 12.950000000000001
               },
-              "equipmentOwners": ["ZN_HeatSword_AF"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_AF"
+              ]
             }
           }
         ],
@@ -904,7 +980,6 @@
             },
             "boostSpeedPenalty": -15,
             "turnSpeedPenalty": -5,
-            "costIncrement": 25,
             "art": "res://assets/units/MS_07B/textures/ZN_MS_07B_Shield_B.png",
             "layer": {
               "name": "Shield",
@@ -920,22 +995,36 @@
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"]
+              "requiredParts": [
+                "leftArm"
+              ]
             },
             "category": "shield",
             "bindings": []
           }
         },
         "default_shield": "ZN_MS_07B_Shield_B",
-        "default_main": ["ZN_HeatSword_AF_A#1", "ZN_MS_07B_HeatRod"],
-        "default_secondary": ["ZN_MS_07B_HandMG"],
+        "default_main": [
+          "ZN_HeatSword_AF_A#1",
+          "ZN_MS_07B_HeatRod"
+        ],
+        "default_secondary": [
+          "ZN_MS_07B_HandMG"
+        ],
         "actions": [],
         "main_options": [
-          ["ZN_HeatSword_AF_A#1", "ZN_HeatSword_A"],
-          ["ZN_MS_07B_HeatRod"]
+          [
+            "ZN_HeatSword_AF_A#1",
+            "ZN_HeatSword_A"
+          ],
+          [
+            "ZN_MS_07B_HeatRod"
+          ]
         ],
         "secondary_options": [
-          ["ZN_MS_07B_HandMG"]
+          [
+            "ZN_MS_07B_HandMG"
+          ]
         ]
       }
     }

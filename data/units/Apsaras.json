@@ -48,7 +48,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "Apsaras",
@@ -182,7 +182,7 @@
         ],
         "stats": {
           "hp": 91000,
-          "en": 1350,
+
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -232,8 +232,19 @@
           "reaction": 55,
           "shooting": 115,
           "melee": 115,
-          "nativeTags": ["Apsaras", "Unit", "MA", "ZEON", "0079", "UC", "LargeUnit"],
-          "nativeSkills": ["FlyHover", "FlyUnit"],
+          "nativeTags": [
+            "Apsaras",
+            "Unit",
+            "MA",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit"
+          ],
+          "nativeSkills": [
+            "FlyHover",
+            "FlyUnit"
+          ],
           "accuracy": 120,
           "unitLevel": 2000,
           "enBeforeReduction": 900,
@@ -272,7 +283,10 @@
         },
         "name": "阿普萨拉斯",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "阿普萨拉斯",
@@ -319,10 +333,15 @@
           "published": 500
         },
         "skills": [],
-        "unitTags": ["MA", "LargeUnit"],
+        "unitTags": [
+          "MA",
+          "LargeUnit"
+        ],
         "transport": {
           "slotCost": 3,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],

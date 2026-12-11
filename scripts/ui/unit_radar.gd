@@ -3,7 +3,7 @@ var values: Array = [0, 0, 0, 0, 0, 0]
 func _ready(): resized.connect(queue_redraw); tooltip_text = "原作基准：RX-78-2 × 3 = 100"
 func _draw():
  var center := size / 2; var radius := maxf(20, minf(size.x, size.y) * 0.31)
- var font := get_theme_default_font(); var names := ["耐久", "机动", "攻击", "续航", "防御", "推进"]
+ var font := get_theme_default_font(); var names := ["耐久", "机动", "攻击", "稳定", "防御", "推进"]
  var polygon := PackedVector2Array()
  for level in [0.25, 0.5, 0.75, 1.0]:
   var ring := PackedVector2Array()

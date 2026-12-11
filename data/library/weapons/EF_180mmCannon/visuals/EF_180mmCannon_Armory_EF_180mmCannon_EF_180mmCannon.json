@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon",
+    "texture": "EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "offset": {
+      "x": 0.0,
+      "y": 13.45
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": "EF_180mmCannon"
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_180mmCannon"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_180mmCannon.png"
+}

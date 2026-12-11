@@ -1,205 +1,255 @@
 [gd_scene format=3]
-
 [ext_resource type="Script" path="res://scripts/ui/customization_page.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/unit_preview.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/unit_radar.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/role_badge.gd" id="role"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
-[node name="Customization" type="VBoxContainer" unique_id=1784221389]
-offset_right = 1100.0
-offset_bottom = 580.0
+[node name="Customization" type="HBoxContainer"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("editor_theme")
 script = ExtResource("1")
 
-[node name="Header" type="HBoxContainer" parent="." unique_id=1836903630]
-layout_mode = 2
-
-[node name="Back" type="Button" parent="Header" unique_id=1495744322]
-custom_minimum_size = Vector2(80, 38)
-layout_mode = 2
-text = "← 返回"
-
-[node name="Title" type="Control" parent="Header" unique_id=212516466]
-layout_mode = 2
+[node name="Roster" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(220,0)
 size_flags_horizontal = 3
-tooltip_text = "客制化"
-script = ExtResource("3")
-text = "客制化"
-font_size = 23
 
-[node name="Body" type="HBoxContainer" parent="." unique_id=1030140329]
-layout_mode = 2
+[node name="Heading" type="HBoxContainer" parent="Roster"]
+
+[node name="Title" type="Label" parent="Roster/Heading"]
+size_flags_horizontal = 3
+text = "持有单位"
+
+[node name="AddUnit" type="Button" parent="Roster/Heading"]
+text = "+ 添加单位"
+
+[node name="Search" type="LineEdit" parent="Roster"]
+placeholder_text = "搜索名称 / 编号"
+
+[node name="Filters" type="HBoxContainer" parent="Roster"]
+
+
+[node name="Faction" type="OptionButton" parent="Roster/Filters"]
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="Role" type="OptionButton" parent="Roster/Filters"]
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="Scroll" type="ScrollContainer" parent="Roster"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Roster/Scroll"]
+size_flags_horizontal = 3
+
+[node name="Count" type="Label" parent="Roster"]
+
+
+[node name="Capacity" type="ProgressBar" parent="Roster"]
+custom_minimum_size = Vector2(0, 16)
+show_percentage = false
+
+[node name="Main" type="VBoxContainer" parent="."]
+size_flags_horizontal = 1
 size_flags_vertical = 3
 
-[node name="Model" type="VBoxContainer" parent="Body" unique_id=25489562]
-custom_minimum_size = Vector2(280, 0)
-layout_mode = 2
+[node name="Header" type="HBoxContainer" parent="Main"]
+
+
+[node name="Back" type="Button" parent="Main/Header"]
+text = "返回"
+
+[node name="Role" type="Control" parent="Main/Header"]
+custom_minimum_size = Vector2(24,24)
+size_flags_vertical = 4
+script = ExtResource("role")
+
+[node name="Title" type="Label" parent="Main/Header"]
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.29
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 20
 
-[node name="Title" type="Label" parent="Body/Model" unique_id=556055934]
-layout_mode = 2
-theme_type_variation = &"SectionTitle"
-theme_override_font_sizes/font_size = 18
-text = "机体预览"
+[node name="Era" type="Label" parent="Main/Header"]
+theme_override_font_sizes/font_size = 12
 
-[node name="Preview" type="SubViewportContainer" parent="Body/Model" unique_id=1871387928]
-custom_minimum_size = Vector2(0, 190)
-layout_mode = 2
+[node name="Tabs" type="HBoxContainer" parent="Main"]
+
+
+[node name="Performance" type="Button" parent="Main/Tabs"]
+text = "性能"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,34)
+toggle_mode = true
+
+[node name="Weapons" type="Button" parent="Main/Tabs"]
+text = "武器"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,34)
+toggle_mode = true
+
+[node name="Skills" type="Button" parent="Main/Tabs"]
+text = "技能"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,34)
+toggle_mode = true
+
+[node name="Parts" type="Button" parent="Main/Tabs"]
+text = "零件"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,34)
+toggle_mode = true
+
+[node name="Performance" type="VBoxContainer" parent="Main"]
+size_flags_vertical = 3
+
+[node name="Top" type="HBoxContainer" parent="Main/Performance"]
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.85
+
+[node name="Preview" type="SubViewportContainer" parent="Main/Performance/Top"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0,130)
 script = ExtResource("2")
 context = 1
 
-[node name="Info" type="VBoxContainer" parent="Body/Model" unique_id=1010892147]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="Body/Model/Info" unique_id=1013959024]
-layout_mode = 2
-theme_type_variation = &"SectionTitle"
-theme_override_font_sizes/font_size = 18
-text = "单位信息"
-
-[node name="Tabs" type="HBoxContainer" parent="Body/Model/Info" unique_id=1119197616]
-layout_mode = 2
-
-[node name="Basic" type="Button" parent="Body/Model/Info/Tabs" unique_id=443536231]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
+[node name="RadarFrame" type="PanelContainer" parent="Main/Performance/Top"]
 size_flags_horizontal = 3
-toggle_mode = true
-text = "基础"
-
-[node name="Performance" type="Button" parent="Body/Model/Info/Tabs" unique_id=182343516]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "性能"
-
-[node name="Bonuses" type="Button" parent="Body/Model/Info/Tabs" unique_id=203005850]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "加成"
-
-[node name="Body" type="VBoxContainer" parent="Body/Model/Info" unique_id=1765498536]
-layout_mode = 2
 size_flags_vertical = 3
-
-[node name="Radar" type="Control" parent="Body/Model/Info/Body" unique_id=1736426779]
-custom_minimum_size = Vector2(0, 190)
-layout_mode = 2
+[node name="Column" type="VBoxContainer" parent="Main/Performance/Top/RadarFrame"]
+[node name="Title" type="Label" parent="Main/Performance/Top/RadarFrame/Column"]
+text = "机体六维图"
+theme_override_font_sizes/font_size = 17
+[node name="Radar" type="Control" parent="Main/Performance/Top/RadarFrame/Column"]
+size_flags_horizontal = 3
 size_flags_vertical = 3
+custom_minimum_size = Vector2(0,130)
 script = ExtResource("4")
 
-[node name="Performance" type="ScrollContainer" parent="Body/Model/Info/Body" unique_id=569650144]
-layout_mode = 2
+[node name="Summary" type="HBoxContainer" parent="Main/Performance"]
+custom_minimum_size = Vector2(0,65)
+[node name="Costs" type="HBoxContainer" parent="Main/Performance/Summary"]
+size_flags_horizontal = 3
+[node name="Cost" type="PanelContainer" parent="Main/Performance/Summary/Costs"]
+size_flags_horizontal = 3
+[node name="Column" type="VBoxContainer" parent="Main/Performance/Summary/Costs/Cost"]
+[node name="Title" type="Label" parent="Main/Performance/Summary/Costs/Cost/Column"]
+text = "COST"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+[node name="Value" type="Label" parent="Main/Performance/Summary/Costs/Cost/Column"]
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1,0.8,0.45,1)
+[node name="Cooldown" type="PanelContainer" parent="Main/Performance/Summary/Costs"]
+size_flags_horizontal = 3
+[node name="Column" type="VBoxContainer" parent="Main/Performance/Summary/Costs/Cooldown"]
+[node name="Title" type="Label" parent="Main/Performance/Summary/Costs/Cooldown/Column"]
+text = "复活 CD"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+[node name="Value" type="Label" parent="Main/Performance/Summary/Costs/Cooldown/Column"]
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+[node name="Mastery" type="PanelContainer" parent="Main/Performance/Summary"]
+size_flags_horizontal = 3
+[node name="Column" type="VBoxContainer" parent="Main/Performance/Summary/Mastery"]
+[node name="Title" type="Label" parent="Main/Performance/Summary/Mastery/Column"]
+text = "机体练度 · 预留"
+theme_override_font_sizes/font_size = 12
+[node name="Experience" type="ProgressBar" parent="Main/Performance/Summary/Mastery/Column"]
+size_flags_vertical = 3
+show_percentage = false
+[node name="Text" type="Label" parent="Main/Performance/Summary/Mastery/Column/Experience"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "— / — EXP"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Bottom" type="HBoxContainer" parent="Main/Performance"]
+size_flags_vertical = 3
+
+[node name="Performance" type="PanelContainer" parent="Main/Performance/Bottom"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Column" type="VBoxContainer" parent="Main/Performance/Bottom/Performance"]
+
+[node name="Title" type="Label" parent="Main/Performance/Bottom/Performance/Column"]
+text = "机体性能"
+theme_override_font_sizes/font_size = 17
+
+[node name="Scroll" type="ScrollContainer" parent="Main/Performance/Bottom/Performance/Column"]
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Rows" type="VBoxContainer" parent="Body/Model/Info/Body/Performance" unique_id=1755237996]
-layout_mode = 2
+[node name="Rows" type="VBoxContainer" parent="Main/Performance/Bottom/Performance/Column/Scroll"]
 size_flags_horizontal = 3
 
-[node name="Bonuses" type="ScrollContainer" parent="Body/Model/Info/Body" unique_id=409651699]
-layout_mode = 2
+[node name="Bonuses" type="PanelContainer" parent="Main/Performance/Bottom"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Column" type="VBoxContainer" parent="Main/Performance/Bottom/Bonuses"]
+
+[node name="Title" type="Label" parent="Main/Performance/Bottom/Bonuses/Column"]
+text = "性能加成"
+theme_override_font_sizes/font_size = 17
+
+[node name="Scroll" type="ScrollContainer" parent="Main/Performance/Bottom/Bonuses/Column"]
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Rows" type="VBoxContainer" parent="Body/Model/Info/Body/Bonuses" unique_id=1648513434]
-layout_mode = 2
+[node name="Rows" type="VBoxContainer" parent="Main/Performance/Bottom/Bonuses/Column/Scroll"]
 size_flags_horizontal = 3
 
-[node name="Equipment" type="VBoxContainer" parent="Body" unique_id=1100378878]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.71
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="Body/Equipment" unique_id=485158862]
-layout_mode = 2
-theme_type_variation = &"SectionTitle"
-theme_override_font_sizes/font_size = 18
-text = "武器与技能"
-
-[node name="Tabs" type="HBoxContainer" parent="Body/Equipment" unique_id=1491283928]
-layout_mode = 2
-
-[node name="Weapons" type="Button" parent="Body/Equipment/Tabs" unique_id=116576758]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "武器"
-
-[node name="Skills" type="Button" parent="Body/Equipment/Tabs" unique_id=926832463]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "技能"
-
-[node name="Parts" type="Button" parent="Body/Equipment/Tabs" unique_id=261743030]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "零件"
-
-[node name="Content" type="HBoxContainer" parent="Body/Equipment" unique_id=1375092087]
+[node name="Equipment" type="VBoxContainer" parent="Main"]
+size_flags_vertical = 3
+[node name="Content" type="HBoxContainer" parent="Main/Equipment" unique_id=1375092087]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="List" type="ScrollContainer" parent="Body/Equipment/Content" unique_id=386657127]
+[node name="List" type="ScrollContainer" parent="Main/Equipment/Content" unique_id=386657127]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.39
 horizontal_scroll_mode = 0
 
-[node name="Items" type="VBoxContainer" parent="Body/Equipment/Content/List" unique_id=2134749671]
+[node name="Rows" type="VBoxContainer" parent="Main/Equipment/Content/List"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Details" type="VBoxContainer" parent="Body/Equipment/Content" unique_id=653782607]
+[node name="Kit" type="OptionButton" parent="Main/Equipment/Content/List/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="Items" type="VBoxContainer" parent="Main/Equipment/Content/List/Rows" unique_id=2134749671]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Details" type="VBoxContainer" parent="Main/Equipment/Content" unique_id=653782607]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.61
 
-[node name="Effect" type="PanelContainer" parent="Body/Equipment/Content/Details" unique_id=111339560]
+[node name="Effect" type="PanelContainer" parent="Main/Equipment/Content/Details" unique_id=111339560]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.62
 
-[node name="Scroll" type="ScrollContainer" parent="Body/Equipment/Content/Details/Effect" unique_id=773004912]
+[node name="Scroll" type="ScrollContainer" parent="Main/Equipment/Content/Details/Effect" unique_id=773004912]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Stats" type="VBoxContainer" parent="Body/Equipment/Content/Details/Effect/Scroll" unique_id=797441512]
+[node name="Stats" type="VBoxContainer" parent="Main/Equipment/Content/Details/Effect/Scroll" unique_id=797441512]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="Replacement" type="VBoxContainer" parent="Body/Equipment/Content/Details" unique_id=1513048087]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.38
-
-[node name="Title" type="Label" parent="Body/Equipment/Content/Details/Replacement" unique_id=70640364]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "可替换武器"
-
-[node name="Scroll" type="ScrollContainer" parent="Body/Equipment/Content/Details/Replacement" unique_id=1035114658]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Choices" type="GridContainer" parent="Body/Equipment/Content/Details/Replacement/Scroll" unique_id=99930514]
-layout_mode = 2
-size_flags_horizontal = 3
-columns = 2

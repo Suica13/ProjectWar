@@ -4,6 +4,7 @@ signal returned
 const Aim = preload("res://scripts/ui/battle_aim.gd")
 const World = preload("res://scripts/battle_world.gd")
 var world
+var training_panel
 var view_shrink := 1
 var zoom_level := 0.5
 var altitude_zoom := 1.0
@@ -206,6 +207,8 @@ func _ready() -> void:
 			if LobbyClient.state=="disconnected":_online_closed("与服务器连接中断"))
 	resized.connect(_layout)
 	_layout()
+	if Session.room.get("training",false) and world.network==null:
+		training_panel=load("res://scripts/training/training_panel.gd").new();training_panel.screen=self;hud.add_child(training_panel)
 
 func _layout() -> void:
 	var width := get_viewport_rect().size.x
@@ -475,6 +478,8 @@ func _process(delta: float) -> void:
 	if clash_panel.visible:
 		var record: Dictionary = player.clash.record
 		var opponent = record.b if record.a == player else record.a
+		preload("res://scripts/ui/unit_portrait_frame.gd").apply(clash_panel.get_node("OwnPortrait"))
+		preload("res://scripts/ui/unit_portrait_frame.gd").apply(clash_panel.get_node("EnemyPortrait"))
 		clash_panel.get_node("OwnPortrait").texture = load(Catalog.index[player.model.unit.id].icon)
 		clash_panel.get_node("EnemyPortrait").texture = load(Catalog.index[opponent.model.unit.id].icon)
 		clash_panel.get_node("Column/Title").text = "格斗压制 · %.1fs" % maxf(0, 3 - float(record.elapsed))
@@ -500,12 +505,12 @@ func _process(delta: float) -> void:
 		secondary.get_node("Card/Top/Icon").texture = null
 		secondary.set_meta("empty_card", false)
 		for state in ["normal", "pressed", "hover", "hover_pressed"]: secondary.remove_theme_stylebox_override(state)
-	for pair in [["HP", player.hp, player.attributes.hp], ["EN", player.energy, player.attributes.en], ["Shield", player.shield_hp, player.attributes.shield], ["DP", maxf(0, float(player.model.unit.get("duel", {}).get("dpMax", 1000)) - player.dp), player.model.unit.get("duel", {}).get("dpMax", 1000)]]:
+	for pair in [["HP", player.hp, player.attributes.hp], ["Shield", player.shield_hp, player.attributes.shield], ["DP", maxf(0, float(player.model.unit.get("duel", {}).get("dpMax", 1000)) - player.dp), player.model.unit.get("duel", {}).get("dpMax", 1000)]]:
 		var bar: ProgressBar = hud.get_node("Thruster" if pair[0] == "Boost" else "Vitals/" + str(pair[0]))
 		bar.max_value = maxf(1, float(pair[2])); bar.value = float(pair[2])-float(pair[1]) if pair[0] == "Boost" else float(pair[1])
 		bar.get_child(0).text = ("推进器过热" if player.boost_exhausted else "推进器  %d / %d" % [bar.value,pair[2]]) if pair[0] == "Boost" else "%s  %d / %d" % [pair[0], pair[1], pair[2]]
 		bar.self_modulate = Color("ff795c") if pair[0] == "Boost" and player.boost_exhausted else Color.WHITE
-	hud.get_node("Gauge").text = "%02d:%02d" % [int(world.remaining) / 60, int(world.remaining) % 60]
+	hud.get_node("Gauge").text = "训练场" if Session.room.get("training",false) else "%02d:%02d" % [int(world.remaining) / 60, int(world.remaining) % 60]
 	for index in range(2):
 		var bar: ProgressBar = hud.get_node("TeamA" if index == 0 else "TeamB")
 		bar.max_value = 5000 * maxi(int(Session.room.team_size), int(Session.room.enemies)); bar.value = world.gauge[index]
@@ -566,6 +571,10 @@ func _compact_weapon_style(button: Button, empty: bool) -> void:
 		button.add_theme_stylebox_override(state,style)
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(training_panel):
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_O and not (training_panel.visible and get_viewport().gui_get_focus_owner() is LineEdit):
+			training_panel.set_open(not training_panel.visible);get_viewport().set_input_as_handled();return
+		if training_panel.visible:return
 	if event is InputEventJoypadButton or event is InputEventJoypadMotion: Gamepad.capture(event)
 	if _gamepad_event(event): return
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
@@ -938,9 +947,7 @@ func _update_deployment() -> void:
 		var info = button.get_node("Margin/Row/Info")
 		info.get_node("Name").text = data.unit.name if config.enabled else "未编入"
 		info.get_node("Cost").text = "⬡ %d  ◷ %d秒" % [int(data.cost), int(data.cost) / 5]
-		var equipment: Array = []
-		for slot in data.main_slots: equipment.append(str(data.weapons[int(slot)].name))
-		info.get_node("Equipment").text = " / ".join(equipment)
+		info.get_node("Equipment").text = str(data.get("kit_name", data.kit))
 		var blocked_reasons: Array[String] = []
 		if not eligibility.allowed:
 			for reason in eligibility.reasons:
@@ -948,6 +955,7 @@ func _update_deployment() -> void:
 		info.get_node("Status").text = "已损毁" if world.operation!=null and ready_at[index]>=1e11 else  "未配属" if not config.enabled else " / ".join(blocked_reasons) if not eligibility.allowed else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
 		button.tooltip_text = " / ".join(blocked_reasons) if not eligibility.allowed else ""
 		button.get_node("Margin/Row/Icon").texture = load(str(data.unit.materials.icon))
+		preload("res://scripts/ui/unit_portrait_frame.gd").apply(button.get_node("Margin/Row/Icon"))
 		button.get_node("Margin").modulate.a = 0.45 if button.disabled else 1.0
 	deployment.find_child("Confirm", true, false).text = "开始前 %d 秒" % ceili(selection_remaining) if selection_remaining > 0 else "确认出击"
 	deployment.find_child("Confirm", true, false).disabled = selection_remaining > 0 or not deployment_eligibility.entries[selected_formation].allowed or float(ready_at[selected_formation]) > world.elapsed
@@ -1160,7 +1168,7 @@ func _leave_to_main() -> void:
 	_return_to_room()
 
 func _update_cursor() -> void:
-	var ui_open: bool = is_instance_valid(settings_overlay) or deployment.visible or tactical.visible or message_panel.visible or battle_chat.visible or world.ended
+	var ui_open: bool = (is_instance_valid(training_panel) and training_panel.visible) or is_instance_valid(settings_overlay) or deployment.visible or tactical.visible or message_panel.visible or battle_chat.visible or world.ended
 	Gamepad.ui_enabled = ui_open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if ui_open else Input.MOUSE_MODE_HIDDEN
 

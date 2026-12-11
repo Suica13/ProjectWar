@@ -66,7 +66,7 @@
     {
       "id": "kit_0",
       "name": "机枪套件",
-      "cost": 250,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_11S",
@@ -91,77 +91,23 @@
           "icon": "res://assets/units/MS_11S/textures/MS_11S.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -174,7 +120,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -186,7 +134,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -198,7 +148,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -210,14 +162,22 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_BR/visuals/ZN_ACT_Zaku_BR_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_BR/visuals/ZN_ACT_Zaku_BR_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "Crotch",
@@ -239,7 +199,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -251,7 +213,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -266,10 +230,24 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG.json"
+            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 4,
+                "y": 2.45
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_BR/visuals/ZN_ACT_Zaku_BR.json"
+            "$visual": "res://data/library/weapons/ZN_ACT_Zaku_BR/visuals/ZN_ACT_Zaku_BR.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.5,
+                "y": 6.95
+              }
+            }
           },
           {
             "name": "ZN_HeatHawk_ACT_A_Fast",
@@ -286,7 +264,9 @@
             "visibleWhen": {
               "weaponDisplayIndex": 1
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "hidden": false
           },
           {
@@ -301,7 +281,9 @@
               "x": 11,
               "y": 18
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 11
             },
@@ -316,7 +298,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -328,7 +312,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -343,7 +329,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -357,7 +345,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -372,7 +362,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_F_Yellow/visuals/EF_BeamSaber_F_Yellow.json"
@@ -380,7 +372,7 @@
         ],
         "stats": {
           "hp": 40800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -428,8 +420,17 @@
           "reaction": 130,
           "shooting": 135,
           "melee": 135,
-          "nativeTags": ["MS_11S", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["CmdCom"],
+          "nativeTags": [
+            "MS_11S",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "CmdCom"
+          ],
           "accuracy": 130,
           "partStructuralStrength": 120,
           "unitLevel": 1850,
@@ -467,7 +468,10 @@
         },
         "name": "机动扎古[指挥官式样]",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "机动扎古[指挥官式样]",
@@ -503,10 +507,15 @@
             "$resource": "res://data/library/skills/Common_FullBoost.json"
           }
         ],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -549,8 +558,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [
@@ -598,7 +607,10 @@
           "$resource": "res://data/library/weapons/ZN_ACT_Zaku_BR/weapon.json"
         }
       ],
-      "main_slots": [0, 1],
+      "main_slots": [
+        0,
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -638,7 +650,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -651,7 +665,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -664,7 +680,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -677,17 +695,24 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_0"]
+                "kit": [
+                  "kit_0"
+                ]
               },
-              "equipmentOwners": ["ZN_ACT_Zaku_MG"]
+              "equipmentOwners": [
+                "ZN_ACT_Zaku_MG"
+              ]
             }
           },
           {
@@ -696,7 +721,10 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["ZN_ACT_Zaku_BR"]
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": [
+                "ZN_ACT_Zaku_BR"
+              ]
             }
           },
           {
@@ -720,7 +748,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -733,7 +763,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -752,10 +784,19 @@
           {
             "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_0"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 4,
+                "y": 2.45
               },
-              "equipmentOwners": ["ZN_ACT_Zaku_MG"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_0"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_ACT_Zaku_MG"
+              ]
             }
           },
           {
@@ -764,7 +805,14 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["ZN_ACT_Zaku_BR"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.5,
+                "y": 6.95
+              },
+              "equipmentOwners": [
+                "ZN_ACT_Zaku_BR"
+              ]
             }
           },
           {
@@ -780,10 +828,15 @@
               "y": 19
             },
             "visibleWhen": {
-              "kit": ["kit_0", "kit_1"],
+              "kit": [
+                "kit_0",
+                "kit_1"
+              ],
               "weaponDisplayIndex": 1
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "equipmentOwners": []
           },
           {
@@ -798,9 +851,14 @@
               "x": 11,
               "y": 18
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
-              "kit": ["kit_0", "kit_1"],
+              "kit": [
+                "kit_0",
+                "kit_1"
+              ],
               "weaponDisplayIndex": 11
             },
             "equipmentOwners": []
@@ -814,7 +872,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -827,7 +887,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -843,7 +905,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -858,7 +922,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -874,28 +940,42 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_F_Yellow/visuals/EF_BeamSaber_F_Yellow.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_0", "kit_1"]
+                "kit": [
+                  "kit_0",
+                  "kit_1"
+                ]
               },
-              "equipmentOwners": ["EF_BeamSaber_F_Yellow"]
+              "equipmentOwners": [
+                "EF_BeamSaber_F_Yellow"
+              ]
             }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["EF_BeamSaber_F_Yellow", "ZN_ACT_Zaku_MG"],
+        "default_main": [
+          "EF_BeamSaber_F_Yellow",
+          "ZN_ACT_Zaku_MG"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["EF_BeamSaber_F_Yellow"],
-          ["ZN_ACT_Zaku_MG"]
+          [
+            "EF_BeamSaber_F_Yellow"
+          ],
+          [
+            "ZN_ACT_Zaku_MG"
+          ]
         ],
         "secondary_options": []
       }
@@ -906,6 +986,7 @@
       "overrides": {
         "id": "kit_1",
         "name": "光束步枪套件",
+        "cost": 50,
         "unit": {
           "layers": [
             {
@@ -917,7 +998,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -929,7 +1012,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -941,7 +1026,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -953,14 +1040,19 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
               "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG_NotUsing.json",
               "overrides": {
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": ["kit_0"]
+                  "kit": [
+                    "kit_0"
+                  ]
                 },
                 "hidden": true
               }
@@ -971,6 +1063,7 @@
                 "hidden": {
                   "$delete": true
                 },
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
@@ -998,7 +1091,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1010,7 +1105,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1027,8 +1124,15 @@
             {
               "$visual": "res://data/library/weapons/ZN_ACT_Zaku_MG/visuals/ZN_ACT_Zaku_MG.json",
               "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 4,
+                  "y": 2.45
+                },
                 "visibleWhen": {
-                  "kit": ["kit_0"]
+                  "kit": [
+                    "kit_0"
+                  ]
                 },
                 "hidden": true
               }
@@ -1038,6 +1142,11 @@
               "overrides": {
                 "hidden": {
                   "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.5,
+                  "y": 6.95
                 },
                 "visibleWhen": {
                   "kit": {
@@ -1061,7 +1170,9 @@
               "visibleWhen": {
                 "weaponDisplayIndex": 1
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "hidden": false
             },
             {
@@ -1076,7 +1187,9 @@
                 "x": 11,
                 "y": 18
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {
                 "weaponDisplayIndex": 11
               },
@@ -1091,7 +1204,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1103,7 +1218,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1118,7 +1235,9 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Head_Close",
@@ -1132,7 +1251,9 @@
               "visibleWhen": {
                 "visorClosed": true
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Eye",
@@ -1147,19 +1268,31 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_F_Yellow/visuals/EF_BeamSaber_F_Yellow.json"
             }
           ]
         },
-        "main_slots": [0, 3],
+        "main_slots": [
+          0,
+          3
+        ],
         "loadout": {
-          "default_main": ["EF_BeamSaber_F_Yellow", "ZN_ACT_Zaku_BR"],
+          "default_main": [
+            "EF_BeamSaber_F_Yellow",
+            "ZN_ACT_Zaku_BR"
+          ],
           "main_options": [
-            ["EF_BeamSaber_F_Yellow"],
-            ["ZN_ACT_Zaku_BR"]
+            [
+              "EF_BeamSaber_F_Yellow"
+            ],
+            [
+              "ZN_ACT_Zaku_BR"
+            ]
           ]
         }
       }

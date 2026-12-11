@@ -48,7 +48,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 450,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RMV_1",
@@ -202,7 +202,7 @@
         ],
         "stats": {
           "hp": 16000,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -250,7 +250,14 @@
           "reaction": 75,
           "shooting": 130,
           "melee": 100,
-          "nativeTags": ["RMV_1", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeTags": [
+            "RMV_1",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 120,
           "partStructuralStrength": 100,
@@ -289,7 +296,10 @@
         },
         "name": "钢坦克II",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "钢坦克II",
@@ -331,10 +341,15 @@
             "$resource": "res://data/library/skills/SmokeGrenade.json"
           }
         ],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -346,14 +361,18 @@
                 "id": "Common_MortarDouble",
                 "weaponId": "Common_MortarDouble",
                 "muzzleIndex": 0,
-                "requiredParts": ["rightArm"],
+                "requiredParts": [
+                  "rightArm"
+                ],
                 "limb": null
               },
               {
                 "id": "Common_MortarDouble_L",
                 "weaponId": "Common_MortarDouble_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["rightArm"],
+                "requiredParts": [
+                  "rightArm"
+                ],
                 "limb": null
               }
             ]
@@ -481,7 +500,9 @@
                 }
               ]
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "tuning": {
               "lifetime": {
                 "$delete": true
@@ -529,8 +550,14 @@
           }
         }
       ],
-      "main_slots": [0, 4],
-      "secondary_slots": [1, 3],
+      "main_slots": [
+        0,
+        4
+      ],
+      "secondary_slots": [
+        1,
+        3
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -624,16 +651,30 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_BF_B#1", "Common_MortarDouble"],
-        "default_secondary": ["EF_RMV_1_Cannon", "EF_RMV_1_DoubleMS"],
+        "default_main": [
+          "Common_Cqb_BF_B#1",
+          "Common_MortarDouble"
+        ],
+        "default_secondary": [
+          "EF_RMV_1_Cannon",
+          "EF_RMV_1_DoubleMS"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_BF_B#1"],
-          ["Common_MortarDouble"]
+          [
+            "Common_Cqb_BF_B#1"
+          ],
+          [
+            "Common_MortarDouble"
+          ]
         ],
         "secondary_options": [
-          ["EF_RMV_1_Cannon"],
-          ["EF_RMV_1_DoubleMS"]
+          [
+            "EF_RMV_1_Cannon"
+          ],
+          [
+            "EF_RMV_1_DoubleMS"
+          ]
         ]
       }
     }

@@ -1,0 +1,42 @@
+{
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.35,
+    "speed": 75.0,
+    "forwardOffset": -5.0,
+    "rotation": 0.0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0.0
+    },
+    "alpha": 1.0,
+    "spreadAngle": 3.0,
+    "groundTarget": false,
+    "hp": 100.0,
+    "homingTurnRate": 2.1816615649929116,
+    "trackingSeconds": 2.0,
+    "interceptedBy": ["melee", "vulcan"]
+  },
+  "tuning": {
+    "speed": 700.0,
+    "lifetime": 1.5
+  },
+  "damageComponents": {
+    "shell": 1000.0
+  },
+  "explicitLifetime": true,
+  "damage": 1000.0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1000.0
+      }
+    }
+  },
+  "damagePerShot": 1000.0
+}

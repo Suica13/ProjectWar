@@ -126,7 +126,6 @@
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
   "anyParts": ["leftArm", "rightArm"],
   "template": "melee_Double_A",
-  "costIncrement": 0,
   "meleeEffects": [
     ["Cqb_Fire_1_White_R", "Cqb_Fire_1_White_L"]
   ],

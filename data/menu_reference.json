@@ -1,12 +1,12 @@
 {
   "maxima": {
-    "hp": 248500,
-    "en": 56250
+    "hp": 248500
+
   },
   "reference": {
     "stats": {
       "hp": 57300,
-      "en": 750,
+
       "cost": 250,
       "adaptability": {
         "ground": 100,

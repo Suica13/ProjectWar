@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_120mmMG_Common_Shoot_A_Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_NotUsing",
+    "texture": "ZN_120mmMG_Common_Shoot_A_Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 3.0,
+    "scale": 0.9,
+    "rotation": -90.0,
+    "offset": {
+      "x": 1.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0.0
+      },
+      "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

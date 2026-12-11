@@ -78,7 +78,7 @@
     {
       "id": "kit_3",
       "name": "标准套件",
-      "cost": 275,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "YMT_05",
@@ -235,7 +235,9 @@
               "x": -1,
               "y": -9
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -248,7 +250,9 @@
               "x": 1,
               "y": -9
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -285,7 +289,9 @@
               "x": -3,
               "y": -4
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -298,7 +304,9 @@
               "x": 3,
               "y": -4
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -314,7 +322,9 @@
               "x": -1,
               "y": -7
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -327,7 +337,9 @@
               "x": 1,
               "y": -7
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -343,12 +355,14 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           }
         ],
         "stats": {
           "hp": 49800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -396,8 +410,18 @@
           "reaction": 120,
           "shooting": 125,
           "melee": 125,
-          "nativeTags": ["YMT_05", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["Transform_LandLand_Tank", "HoverEffect"],
+          "nativeTags": [
+            "YMT_05",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "Transform_LandLand_Tank",
+            "HoverEffect"
+          ],
           "accuracy": 135,
           "partStructuralStrength": 125,
           "unitLevel": 2000,
@@ -435,7 +459,10 @@
         },
         "name": "斗狼",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "斗狼",
@@ -484,10 +511,15 @@
             "$resource": "res://data/library/skills/Transform.json"
           }
         ],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -714,7 +746,9 @@
                     "x": -5,
                     "y": -13
                   },
-                  "requiredParts": ["leftArm"],
+                  "requiredParts": [
+                    "leftArm"
+                  ],
                   "visibleWhen": {}
                 },
                 {
@@ -727,7 +761,9 @@
                     "x": 5,
                     "y": -13
                   },
-                  "requiredParts": ["rightArm"],
+                  "requiredParts": [
+                    "rightArm"
+                  ],
                   "visibleWhen": {}
                 },
                 {
@@ -743,7 +779,9 @@
                   "visibleWhen": {
                     "visorClosed": false
                   },
-                  "requiredParts": ["head"]
+                  "requiredParts": [
+                    "head"
+                  ]
                 }
               ],
               "textures": {
@@ -813,7 +851,11 @@
                   "$resource": "res://data/library/animations/ImportedIdle.json"
                 }
               },
-              "weaponIds": ["Common_Push_A", "ZN_YMT_05_MainCannon_AP", "ZN_YMT_05_MainCannon_HE"],
+              "weaponIds": [
+                "Common_Push_A",
+                "ZN_YMT_05_MainCannon_AP",
+                "ZN_YMT_05_MainCannon_HE"
+              ],
               "speedMultiplier": 1.8,
               "boostMultiplier": 1.48,
               "turnMultiplier": 0.5,
@@ -865,7 +907,11 @@
               },
               "defaultKit": "kit_0",
               "kitWeapons": {
-                "kit_0": ["ZN_YMT_05_MainCannon_AP", "ZN_YMT_05_MainCannon_HE", "Common_Push_A"]
+                "kit_0": [
+                  "ZN_YMT_05_MainCannon_AP",
+                  "ZN_YMT_05_MainCannon_HE",
+                  "Common_Push_A"
+                ]
               }
             }
           }
@@ -912,8 +958,15 @@
           }
         }
       ],
-      "main_slots": [0, 4, 5],
-      "secondary_slots": [1, 3],
+      "main_slots": [
+        0,
+        4,
+        5
+      ],
+      "secondary_slots": [
+        1,
+        3
+      ],
       "skills": [],
       "transformed": {
         "unit": {
@@ -1108,7 +1161,9 @@
                 "x": -5,
                 "y": -13
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1121,7 +1176,9 @@
                 "x": 5,
                 "y": -13
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1137,12 +1194,14 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             }
           ],
           "stats": {
             "hp": 49800,
-            "en": 750,
+
             "cost": 250,
             "adaptability": {
               "ground": 100,
@@ -1190,8 +1249,18 @@
             "reaction": 120,
             "shooting": 125,
             "melee": 125,
-            "nativeTags": ["YMT_05", "Unit", "MS", "ZEON", "0079", "UC"],
-            "nativeSkills": ["Transform_LandLand_Tank", "HoverEffect"],
+            "nativeTags": [
+              "YMT_05",
+              "Unit",
+              "MS",
+              "ZEON",
+              "0079",
+              "UC"
+            ],
+            "nativeSkills": [
+              "Transform_LandLand_Tank",
+              "HoverEffect"
+            ],
             "accuracy": 135,
             "partStructuralStrength": 125,
             "unitLevel": 2000,
@@ -1229,7 +1298,10 @@
           },
           "name": "斗狼",
           "faction": "ZEON",
-          "tags": ["ZEON", "0079T1"],
+          "tags": [
+            "ZEON",
+            "0079T1"
+          ],
           "localization": {
             "zh": {
               "name": "斗狼",
@@ -1278,10 +1350,15 @@
               "$resource": "res://data/library/skills/Transform.json"
             }
           ],
-          "unitTags": ["MS"],
+          "unitTags": [
+            "MS"
+          ],
           "transport": {
             "slotCost": 2,
-            "loadTags": ["CanLoadInto", "CanUseSFS"]
+            "loadTags": [
+              "CanLoadInto",
+              "CanUseSFS"
+            ]
           },
           "hangars": [],
           "pilotForms": [],
@@ -1508,7 +1585,9 @@
                       "x": -5,
                       "y": -13
                     },
-                    "requiredParts": ["leftArm"],
+                    "requiredParts": [
+                      "leftArm"
+                    ],
                     "visibleWhen": {}
                   },
                   {
@@ -1521,7 +1600,9 @@
                       "x": 5,
                       "y": -13
                     },
-                    "requiredParts": ["rightArm"],
+                    "requiredParts": [
+                      "rightArm"
+                    ],
                     "visibleWhen": {}
                   },
                   {
@@ -1537,7 +1618,9 @@
                     "visibleWhen": {
                       "visorClosed": false
                     },
-                    "requiredParts": ["head"]
+                    "requiredParts": [
+                      "head"
+                    ]
                   }
                 ],
                 "textures": {
@@ -1607,7 +1690,11 @@
                     "$resource": "res://data/library/animations/ImportedIdle.json"
                   }
                 },
-                "weaponIds": ["Common_Push_A", "ZN_YMT_05_MainCannon_AP", "ZN_YMT_05_MainCannon_HE"],
+                "weaponIds": [
+                  "Common_Push_A",
+                  "ZN_YMT_05_MainCannon_AP",
+                  "ZN_YMT_05_MainCannon_HE"
+                ],
                 "speedMultiplier": 1.8,
                 "boostMultiplier": 1.48,
                 "turnMultiplier": 0.5,
@@ -1659,7 +1746,11 @@
                 },
                 "defaultKit": "kit_0",
                 "kitWeapons": {
-                  "kit_0": ["ZN_YMT_05_MainCannon_AP", "ZN_YMT_05_MainCannon_HE", "Common_Push_A"]
+                  "kit_0": [
+                    "ZN_YMT_05_MainCannon_AP",
+                    "ZN_YMT_05_MainCannon_HE",
+                    "Common_Push_A"
+                  ]
                 }
               }
             }
@@ -1711,8 +1802,12 @@
             "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
           }
         ],
-        "main_slots": [1],
-        "secondary_slots": [3],
+        "main_slots": [
+          1
+        ],
+        "secondary_slots": [
+          3
+        ],
         "animations": {
           "EnterPilot": {
             "$resource": "res://data/library/animations/EnterPilot_3.json"
@@ -1895,7 +1990,9 @@
               "x": -1,
               "y": -9
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1909,7 +2006,9 @@
               "x": 1,
               "y": -9
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1948,7 +2047,9 @@
               "x": -3,
               "y": -4
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1962,7 +2063,9 @@
               "x": 3,
               "y": -4
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1973,7 +2076,9 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["kit_3"]
+                "kit": [
+                  "kit_3"
+                ]
               },
               "equipmentOwners": []
             }
@@ -1988,7 +2093,9 @@
               "x": -1,
               "y": -7
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -2002,7 +2109,9 @@
               "x": 1,
               "y": -7
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -2019,24 +2128,44 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_A#1", "ZN_105mmMG_L", "Common_Mortar_Bombing_Shell_Napalm"],
-        "default_secondary": ["ZN_YMT_05_MainCannon_AP", "ZN_YMT_05_MainCannon_HE"],
+        "default_main": [
+          "Common_Cqb_A#1",
+          "ZN_105mmMG_L",
+          "Common_Mortar_Bombing_Shell_Napalm"
+        ],
+        "default_secondary": [
+          "ZN_YMT_05_MainCannon_AP",
+          "ZN_YMT_05_MainCannon_HE"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_A#1", "CloseCombat_A"],
-          ["ZN_105mmMG_L"],
-          ["Common_Mortar_Bombing_Shell_Napalm"]
+          [
+            "Common_Cqb_A#1",
+            "CloseCombat_A"
+          ],
+          [
+            "ZN_105mmMG_L"
+          ],
+          [
+            "Common_Mortar_Bombing_Shell_Napalm"
+          ]
         ],
         "secondary_options": [
-          ["ZN_YMT_05_MainCannon_AP"],
-          ["ZN_YMT_05_MainCannon_HE"]
+          [
+            "ZN_YMT_05_MainCannon_AP"
+          ],
+          [
+            "ZN_YMT_05_MainCannon_HE"
+          ]
         ]
       }
     }

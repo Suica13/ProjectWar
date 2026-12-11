@@ -208,7 +208,6 @@
   ],
   "lockSeconds": 1,
   "role": "guided_missile",
-  "costIncrement": 75,
   "boostSpeedPenalty": -15,
   "turnSpeedPenalty": -5,
   "damageProfile": {

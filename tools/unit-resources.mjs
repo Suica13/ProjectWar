@@ -6,7 +6,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {runtimeAssetPath} from './asset-paths.mjs';
 const root=path.resolve(import.meta.dirname,'..');
 const base='res://data/library/';
-const metadata=new Set(["nativeTiming", "sourceSkeleton", "balanceSource", "sourceName", "levelSource", "legacyBalance", "nativeLayoutRevision", "nativeCombatRevision", "accuracyDefaultsVersion", "mobilityModifierVersion", "resistanceImportVersion", "durabilityImportVersion", "energyImportVersion", "artilleryCostImportVersion"]);
+const metadata=new Set(["costIncrement", "nativeTiming", "sourceSkeleton", "balanceSource", "sourceName", "levelSource", "legacyBalance", "nativeLayoutRevision", "nativeCombatRevision", "accuracyDefaultsVersion", "mobilityModifierVersion", "resistanceImportVersion", "durabilityImportVersion", "energyImportVersion", "artilleryCostImportVersion"]);
 for(const key of ["source", "sourceRig", "pilotRequirementSource", "unlock", "unlocks", "unlockUnits", "nativeMissileCycle", "nativeProjectile", "nativeProjectilePresentation", "balanceReference", "balanceTemplate", "balanceStatus", "sourceWeapons", "attack", "runtimeAnimations","sourceTrigger"])metadata.add(key);
 const duelFields=new Set(["groundHeight", "dpMax", "dpRecoverySpeed", "dpRecoveryDelay", "staggerDuration", "dazeThresholdRate", "dazeDuration", "staggerRecoveryProtectionDuration", "boostFuelStartUse", "boostFuelUsePerSecond", "boostRecoverSpeed", "boostOverHeatRecoverSpeed"]);
 const unitLegacy=new Set(["weapons", "weaponKits", "animations", "refits", "production", "defaultWeaponKit", "aiWeaponKits"]);

@@ -1,5 +1,7 @@
 extends RefCounted
 const SCENES = {
+	"development": preload("res://scenes/main_menu/pages/base/development.tscn"),
+	"hangar": preload("res://scenes/main_menu/pages/base/hangar.tscn"),
 	"formation": preload("res://scenes/main_menu/pages/base/formation.tscn"),
 	"customize": preload("res://scenes/main_menu/pages/base/customization.tscn"),
 	"facilities": preload("res://scenes/main_menu/pages/base/facilities.tscn"),
@@ -14,6 +16,6 @@ const SCENES = {
 	"weapons": preload("res://scenes/main_menu/pages/catalog/weapons.tscn"),
 }
 # Live room/connection pages are rebuilt; equipment pages use a data signature.
-const RETAINED = ["formation", "facilities", "catalog", "lobby", "dorm", "warehouse", "weapons", "customize"]
+const RETAINED = ["hangar", "formation", "facilities", "catalog", "lobby", "dorm", "warehouse", "weapons", "customize"]
 static func create(id: String) -> Control:
 	return SCENES[id].instantiate()

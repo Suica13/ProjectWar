@@ -4,6 +4,14 @@ const Factions=preload("res://scripts/core/faction_rules.gd")
 const Atlas=preload("res://scripts/rendering/unit_texture_atlas.gd")
 const Widgets=preload("res://scripts/ui/menu_widgets.gd")
 const TYPES={"passive":"被动","overdrive":"系统强化","overboost":"超限推进","fullboost":"全力推进","transform":"变形 / 展开","flight":"飞行"}
+const ViewState=preload("res://scripts/developer/editor_view_state.gd")
+const PAGE_SIZE=12
+var opened=false
+var restore_version=0
+var page=0
+var previous_button:Button
+var next_button:Button
+var page_label:Label
 var rows=[]
 var filtered=[]
 var filters={}
@@ -17,14 +25,21 @@ var session
 @onready var scroll=$Layout/Scroll
 @onready var count=$Layout/Count
 func _ready():
+ visibility_changed.connect(func():
+  if not visible:remember_view())
  ok_button_text="确认选择";cancel_button_text="取消"
  add_theme_stylebox_override("panel",Widgets.style("0a1c25","527687"))
  search.text_changed.connect(func(_text):refresh())
  confirmed.connect(func():
   if not selected_id.is_empty():callback.call(selected_id))
  scroll.get_v_scroll_bar().custom_minimum_size.x=22
+ var pager=HBoxContainer.new();$Layout.add_child(pager);$Layout.move_child(pager,count.get_index())
+ previous_button=Widgets.button("上一页",func():page-=1;refresh(false));pager.add_child(previous_button)
+ page_label=Label.new();page_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;page_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;pager.add_child(page_label)
+ next_button=Widgets.button("下一页",func():page+=1;refresh(false));pager.add_child(next_button)
 func open(kind:String,source:Array,owner_session,action:Callable,caption:String):
- session=owner_session;picker_kind=kind;callback=action;title=caption;selected_id="";rows=[];filters.clear();search.text=""
+ remember_view()
+ session=owner_session;picker_kind=kind;callback=action;title=caption;selected_id="";rows=[];filters.clear();search.set_block_signals(true);search.text="";search.set_block_signals(false);page=0
  for child in filter_bar.get_children():filter_bar.remove_child(child);child.queue_free()
  for source_row in source:rows.append(describe(source_row))
  if picker_kind=="unit":
@@ -44,7 +59,25 @@ func open(kind:String,source:Array,owner_session,action:Callable,caption:String)
  if picker_kind!="skill":sorts={"cost":"COST ↑","cost_desc":"COST ↓","name":"名称 ↑","name_desc":"名称 ↓"}
  add_filter("sort",sorts)
  grid.columns=1 if picker_kind=="skill" else 2
- refresh();popup_centered(Vector2i(1140,650));search.grab_focus()
+ var state=ViewState.read("picker_"+picker_kind)
+ search.set_block_signals(true);search.text=state.get("search","");search.set_block_signals(false)
+ for key in filters:
+  var option=filters[key]
+  for i in range(option.item_count):
+   if str(option.get_item_metadata(i))==str(state.get("filters",{}).get(key,"")):option.select(i);break
+ page=int(state.get("page",0));selected_id=str(state.get("selected_id",""));opened=true
+ refresh(false);popup_centered(Vector2i(1140,650));search.grab_focus()
+ restore_scroll(int(state.get("scroll",0)),restore_version)
+func remember_view():
+ if not opened:return
+ var choices={}
+ for key in filters:choices[key]=value(key)
+ ViewState.write("picker_"+picker_kind,{"search":search.text,"filters":choices,"page":page,"selected_id":selected_id,"scroll":scroll.scroll_vertical})
+func _exit_tree():remember_view()
+func restore_scroll(offset:int,version:int):
+ await get_tree().process_frame
+ await get_tree().process_frame
+ if is_inside_tree() and version==restore_version:scroll.scroll_vertical=offset
 func distinct(key,title_text):
  var result={"":title_text};var values=[]
  for row in rows:
@@ -65,15 +98,15 @@ func describe(source):
  var row=source.duplicate(true)
  row.cost=0;row.icon="";row.wip=false;row.level="未标注";row.mounts=[];row.description="";row.operation="被动触发"
  if picker_kind=="unit":
-  var entry=Catalog.index[row.id];var meta=Stats.unit_meta(row.id)
-  row.merge({"icon":entry.get("icon",""),"cost":entry.get("cost",0),"wip":entry.get("wip",false),"tags":entry.get("tags",[]),"labels":meta.get("labels",[]),"role":meta.get("role","other"),"terrain":meta.get("adaptability",{})},true)
+  var entry=Catalog.index[row.id];var meta=session.picker_metadata(row.id)
+  row.merge({"icon":entry.get("icon",""),"cost":meta.get("cost",entry.kits[0].cost),"wip":meta.get("wip",entry.get("wip",false)),"tags":entry.get("tags",[]),"labels":meta.get("labels",[]),"role":meta.get("role","other"),"terrain":meta.get("adaptability",{})},true)
   row.era="未标注"
   for tag in row.tags:
    if (str(tag).contains("T") and str(tag).left(1).is_valid_int()) or str(tag).begins_with("UC_"):row.era=str(tag)
  else:
   var data=session.weapon(row.id) if picker_kind=="weapon" else session.skill_templates[row.id]
   for key in ["icon","wip","description"]:row[key]=data.get(key,row[key])
-  row.name=str(data.get("name",row.name));row.cost=float(data.get("costIncrement",0));row.level=str(int(data.level)) if data.has("level") else "未标注"
+  row.name=str(data.get("name",row.name));row.level=str(int(data.level)) if data.has("level") else "未标注"
   row.operation="按 "+str(data.key)+" 发动" if data.has("key") else "被动触发"
   if row.id=="emergency_evasion":row.operation="双击推进 · 紧急回避"
   if picker_kind=="weapon":
@@ -99,8 +132,10 @@ func matches(row):
   if terrain in ["ground","both"] and float(row.terrain.get("ground",0))<90:return false
   if terrain in ["space","both"] and float(row.terrain.get("space",0))<90:return false
  return true
-func refresh():
+func refresh(reset_page:bool=true):
  if not is_node_ready():return
+ restore_version+=1
+ if reset_page:page=0
  filtered=rows.filter(matches)
  var sort=value("sort")
  filtered.sort_custom(func(a,b):
@@ -111,7 +146,10 @@ func refresh():
  if not filtered.any(func(row):return row.id==selected_id):selected_id=""
  get_ok_button().disabled=selected_id.is_empty()
  count.text="%d / %d · 单击卡片后确认选择"%[filtered.size(),rows.size()]
- for row in filtered:make_card(row)
+ var pages=maxi(1,ceili(float(filtered.size())/PAGE_SIZE));page=clampi(page,0,pages-1)
+ previous_button.disabled=page==0;next_button.disabled=page>=pages-1;page_label.text="%d / %d 页"%[page+1,pages]
+ for row in filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE):make_card(row)
+ if not selected_id.is_empty():select_card(selected_id)
  if filtered.is_empty():caption(grid,"没有符合条件的结果",16)
  scroll.scroll_vertical=0
 func caption(parent,text,font_size=14):
@@ -123,6 +161,7 @@ func make_card(row):
  var style=Widgets.style("12303d","527687");style.set_content_margin_all(8);card.add_theme_stylebox_override("panel",style);grid.add_child(card)
  var line=box(card,true)
  var icon=TextureRect.new();icon.texture=Atlas.texture(str(row.icon)) if not str(row.icon).is_empty() else null;icon.custom_minimum_size=Vector2(82,82);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;line.add_child(icon)
+ if picker_kind=="unit":preload("res://scripts/ui/unit_portrait_frame.gd").apply(icon)
  var info=box(line);var heading=box(info,true)
  if picker_kind=="unit":
   var badge=preload("res://scripts/ui/role_badge.gd").new();badge.role=row.role;badge.custom_minimum_size=Vector2(20,20);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;heading.add_child(badge)
@@ -143,7 +182,7 @@ func make_card(row):
   info.size_flags_stretch_ratio=0.8
   var description=caption(line,row.description if not row.description.is_empty() else "暂无描述",14);description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;description.size_flags_stretch_ratio=1.3;description.custom_minimum_size=Vector2(280,82);description.size_flags_vertical=Control.SIZE_EXPAND_FILL
  var side=box(line);side.size_flags_horizontal=Control.SIZE_FILL;side.custom_minimum_size.x=80
- if picker_kind!="skill":caption(side,"COST %d"%int(row.cost),15).modulate=Color("ffe09a")
+ if picker_kind=="unit":caption(side,"COST %d"%int(row.cost),15).modulate=Color("ffe09a")
  caption(side,"WIP" if row.wip else "非 WIP",13).modulate=Color("ffc16c") if row.wip else Color("8dc8b3")
  card.gui_input.connect(func(event):
   if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:select_card(row.id);card.grab_focus()

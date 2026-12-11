@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 125,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "Luggun",
@@ -50,87 +50,102 @@
           "icon": "res://assets/units/Luggun/textures/Luggun.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "Turret_ZN_Luggun_AA_L": {
-            "x": -32.5,
-            "y": -4,
-            "endDirOffset": 0
-          },
-          "Turret_ZN_Luggun_AA_R": {
-            "x": 32.5,
-            "y": -4,
-            "endDirOffset": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Aircraft.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "Turret_ZN_Luggun_AA_L": {
+              "parent": "Body",
+              "x": -32.5,
+              "y": -4
+            },
+            "Turret_ZN_Luggun_AA_R": {
+              "parent": "Body",
+              "x": 32.5,
+              "y": -4
+            }
           }
         },
         "layers": [
@@ -175,7 +190,7 @@
         ],
         "stats": {
           "hp": 7800,
-          "en": 1500,
+
           "cost": 125,
           "adaptability": {
             "ground": 10,
@@ -227,8 +242,18 @@
           "reaction": 155,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["Luggun", "Unit", "Aircraft", "ZEON", "0079", "UC"],
-          "nativeSkills": ["Fighter", "DogFight_A"],
+          "nativeTags": [
+            "Luggun",
+            "Unit",
+            "Aircraft",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "Fighter",
+            "DogFight_A"
+          ],
           "accuracy": 105,
           "unitLevel": 450,
           "tacticalMoveBeforeBonus": 9,
@@ -265,7 +290,10 @@
         },
         "name": "鲁艮",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "鲁艮",
@@ -319,10 +347,15 @@
           "published": 125
         },
         "deferredWeapons": [],
-        "unitTags": ["Aircraft", "Recon"],
+        "unitTags": [
+          "Aircraft",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadIntoAir"]
+          "loadTags": [
+            "CanLoadIntoAir"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -388,8 +421,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -413,7 +446,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -477,11 +512,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Bomb_Luggun"],
+        "default_main": [
+          "Common_Bomb_Luggun"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["Common_Bomb_Luggun"]
+          [
+            "Common_Bomb_Luggun"
+          ]
         ],
         "secondary_options": []
       }

@@ -36,7 +36,7 @@
 	{
 	  "id": "standard",
 	  "name": "标准装备",
-	  "cost": 25,
+	  "cost": 0,
 	  "unit": {
 		"schemaVersion": 2,
 		"id": "Army_Squad_EFSF_0079_N_G_A",
@@ -238,7 +238,7 @@
 		],
 		"stats": {
 		  "hp": 3300,
-		  "en": 675,
+
 		  "cost": 25,
 		  "adaptability": {
 			"ground": 100,
@@ -290,8 +290,19 @@
 		  "reaction": 100,
 		  "shooting": 100,
 		  "melee": 100,
-		  "nativeTags": ["Army_Squad", "Unit", "Human", "EFSF", "0079", "UC", "SmallUnit"],
-		  "nativeSkills": ["CantDeconstruct", "Stealth"],
+		  "nativeTags": [
+			"Army_Squad",
+			"Unit",
+			"Human",
+			"EFSF",
+			"0079",
+			"UC",
+            "SmallUnit"
+		  ],
+		  "nativeSkills": [
+			"CantDeconstruct",
+            "Stealth"
+		  ],
 		  "accuracy": 100,
 		  "unitLevel": 100,
 		  "tacticalMoveBeforeBonus": 3,
@@ -328,7 +339,10 @@
 		},
 		"name": "步兵班[联邦][0079]",
 		"faction": "EFSF",
-		"tags": ["EFSF", "0079T1"],
+		"tags": [
+		  "EFSF",
+          "0079T1"
+		],
 		"localization": {
 		  "zh": {
 			"name": "步兵班[EFSF][0079]",
@@ -365,10 +379,15 @@
 		},
 		"deferredWeapons": [],
 		"skills": [],
-		"unitTags": ["Infantry"],
+		"unitTags": [
+          "Infantry"
+		],
 		"transport": {
 		  "slotCost": 1,
-		  "loadTags": ["CanLoadInto", "Human"]
+		  "loadTags": [
+			"CanLoadInto",
+            "Human"
+		  ]
 		},
 		"hangars": [],
 		"pilotForms": [],
@@ -423,7 +442,9 @@
 		}
 	  ],
 	  "main_slots": [],
-	  "secondary_slots": [1],
+	  "secondary_slots": [
+		1
+	  ],
 	  "skills": [],
 	  "loadout": {
 		"library": {
@@ -518,11 +539,15 @@
 		"shields": {},
 		"default_shield": "",
 		"default_main": [],
-		"default_secondary": ["Squad_Combined_Weapons"],
+		"default_secondary": [
+          "Squad_Combined_Weapons"
+		],
 		"actions": [],
 		"main_options": [],
 		"secondary_options": [
-		  ["Squad_Combined_Weapons"]
+		  [
+            "Squad_Combined_Weapons"
+		  ]
 		]
 	  }
 	}

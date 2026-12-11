@@ -14,7 +14,18 @@ func run():
  create_timer(90).timeout.connect(func():quit(99))
  var ui=load("res://scenes/developer/developer.tscn").instantiate();root.add_child(ui)
  while ui.session==null or not ui.session.ready_catalog:await process_frame
+ var definitions_before=root.get_node("Catalog").definitions.size()
+ var started=Time.get_ticks_usec()
  ui.choose_unit(false);var p=ui.picker
+ print("OPEN_UNIT_MS=",(Time.get_ticks_usec()-started)/1000.0," CARDS=",p.grid.get_child_count())
+ check(root.get_node("Catalog").definitions.size()==definitions_before,"opening picker does not load runtime unit definitions")
+ check(p.grid.get_child_count()==p.PAGE_SIZE,"only current page cards created")
+ var first_id=p.grid.get_child(0).get_meta("id")
+ p.next_button.pressed.emit()
+ check(p.page==1 and p.grid.get_child_count()<=p.PAGE_SIZE and p.grid.get_child(0).get_meta("id")!=first_id,"next page creates different bounded card set")
+ p.select_card(str(p.grid.get_child(0).get_meta("id")));var page_selection=p.selected_id
+ p.previous_button.pressed.emit()
+ check(p.selected_id==page_selection,"page navigation retains selection")
  check(p.get_script()!=null and p.grid.columns==2,"unit selector uses two-column cards")
  check(p.filters.size()==6,"six unit filters")
  select(p,"faction","order")
@@ -41,5 +52,24 @@ func run():
  check(p.grid.columns==1 and p.filters.size()==4,"skill selector full-width rows and four filters")
  select(p,"type","passive");check(p.filtered.all(func(r):return r.type=="passive"),"skill type filter")
  p.select_card("emergency_evasion");p.confirmed.emit();check(selected==["emergency_evasion"],"confirmation returns exact skill ID")
- p.hide();ui.queue_free();await process_frame;await process_frame
+ p.hide();ui.choose_weapon()
+ check(p.value("type")=="melee" and p.value("level")=="1" and p.value("mount")==mount,"weapon filters survive other picker types")
+ p.hide();p.open("skill",rows,ui.session,func(_id):pass,"技能")
+ check(p.value("type")=="passive","skill filters restored independently")
+ p.hide();ui.choose_unit(false)
+ check(p.value("sort")=="cost_desc" and p.search.text.is_empty(),"unit sort restored independently")
+ p.next_button.pressed.emit()
+ for i in range(3):await process_frame
+ p.scroll.scroll_vertical=50
+ var previous_scroll=p.scroll.scroll_vertical
+ p.hide();ui.choose_unit(false)
+ for i in range(3):await process_frame
+ check(p.page==1 and p.scroll.scroll_vertical==previous_scroll,"unit page and scroll restored")
+ p.search.text="RGM_79";p.search.text_changed.emit(p.search.text);p.hide();ui.choose_unit(false)
+ check(p.search.text=="RGM_79" and not p.filtered.is_empty(),"unit search restored")
+ p.hide();ui.page=1;ui.session.kit_index=1;ui.render()
+ ui.remember_editor_view()
+ ui.page=0;ui.session.kit_index=0;ui.restore_editor_view()
+ check(ui.page==1 and ui.session.kit_index==1,"editor tab and kit restored")
+ ui.queue_free();await process_frame;await process_frame
  print("PICKER CHECKS ",checks," FAILURES ",failures);quit(0 if failures==0 else 1)

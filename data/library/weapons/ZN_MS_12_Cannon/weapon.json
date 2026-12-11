@@ -135,7 +135,6 @@
       "barrel": 0
     }
   ],
-  "costIncrement": 100,
   "parameters": {
     "kind": "shoulder_cannon"
   },

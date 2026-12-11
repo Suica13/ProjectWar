@@ -111,7 +111,6 @@
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "auto",
-  "costIncrement": 0,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
   "continuousFirePose": true,

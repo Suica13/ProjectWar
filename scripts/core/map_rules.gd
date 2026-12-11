@@ -1,6 +1,7 @@
 extends RefCounted
 const HQ_STRENGTH_SHARE := 0.5
 static func team_capacity(map_id: String) -> int:
+ if map_id=="TRAINING":return 18
  var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
  for map in catalog:
   if map.id == map_id:
@@ -11,6 +12,7 @@ static func team_capacity(map_id: String) -> int:
 
 # Display labels are independent of simulation/network IDs and capture ownership.
 static func marker_label(map: Dictionary, point: Dictionary) -> String:
+ if map.get("training",false):return str(point.get("name",point.id))
  var team_bases: Array = []
  for base in map.get("bases", []):
   if str(base.id) == str(point.id):

@@ -114,7 +114,6 @@
     "hpPercent": 5
   },
   "template": "flamethrower",
-  "costIncrement": 0,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
   "continuousFirePose": false,

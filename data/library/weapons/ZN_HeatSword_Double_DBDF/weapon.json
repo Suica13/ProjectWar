@@ -86,7 +86,6 @@
     ["Cqb_Fire_2_Yellow_R", "Cqb_Fire_2_Yellow_L"],
     ["Cqb_Fire_1_Yellow_R", "Cqb_Fire_1_Yellow_L"]
   ],
-  "costIncrement": 0,
   "damageProfile": {
     "direct": {
       "components": {

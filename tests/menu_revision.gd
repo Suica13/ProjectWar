@@ -53,25 +53,16 @@ func run():
  check(Stats.ratings(custom.model.unit) == Stats.menu_data().units.RGM_79.radar, "native radar equals original JS baseline calculation")
  custom.select_info(2)
  check(custom.get_node("Body/Model/Info/Body/Bonuses").visible and not custom.get_node("Body/Model/Info/Body/Radar").visible, "unit information tabs switch panels")
- custom.select_equipment(1); await settle()
- var options = custom.replacements
- var replacement
- for candidate in options.get_children():
-  if candidate is Button and not candidate.disabled: replacement = candidate; break
- check(replacement != null, "selected weapon has legal replacement cards")
- var weapon_before: int = int(custom.model.main_slots[1]); var cost_before: int = int(custom.model.cost)
- if replacement != null:
-  var point: Vector2 = replacement.get_global_rect().get_center()
-  var motion := InputEventMouseMotion.new(); motion.position = point; root.push_input(motion, true)
-  for pressed in [true, false]:
-   var click := InputEventMouseButton.new(); click.position = point; click.button_index = MOUSE_BUTTON_LEFT; click.pressed = pressed; root.push_input(click, true); await process_frame
-  await settle()
- check(int(custom.model.main_slots[1]) != weapon_before and int(custom.model.cost) != cost_before, "replacement card changes real loadout and COST")
- check(not session.room.ready, "equipment change invalidates room readiness")
- check(custom.get_node("Body/Model/Preview").visual.model.cost == custom.model.cost, "preview and attributes refresh to the same loadout")
+ check(not custom.has_node("Body/Equipment/Content/Details/Replacement"), "candidate weapon area removed")
+ var kit_before: String = str(custom.model.kit)
+ var picker = custom.get_node("Body/Equipment/Kit")
+ picker.select(2); picker.item_selected.emit(2); await settle()
+ check(str(custom.model.kit) != kit_before and str(custom.model.kit) == custom.kit_ids[2], "dropdown changes complete kit")
+ check(not session.room.ready, "kit change invalidates room readiness")
+ check(custom.get_node("Body/Model/Preview").visual.model.cost == custom.model.cost, "preview and attributes refresh to the same kit")
  var shield_index: int = custom.entries.find_custom(func(entry): return entry.kind == "shield")
- custom.select_equipment(shield_index); custom.replacements.get_child(0).pressed.emit(); await settle()
- check(float(custom.model.unit.shield.hp) == 0, "shield replacement card removes actual shield")
+ custom.select_equipment(shield_index); await settle()
+ check(float(custom.model.unit.shield.hp) > 0, "shield details preserve kit shield")
  custom.armament_tab = 2; custom.refresh_list()
  check(custom.entries.size() == 4, "four part slots match original empty inventory UI")
  menu.show_page("facilities"); await settle()

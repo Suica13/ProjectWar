@@ -122,7 +122,6 @@
   "switchAnimation": true,
   "displayIndex": 0,
   "template": "sniper_single",
-  "costIncrement": 100,
   "parameters": {
     "kind": "shell_sniper"
   },

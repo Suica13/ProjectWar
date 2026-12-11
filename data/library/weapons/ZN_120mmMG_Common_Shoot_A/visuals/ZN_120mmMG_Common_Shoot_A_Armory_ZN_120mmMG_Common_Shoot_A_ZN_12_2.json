@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_120mmMG_Common_Shoot_A_Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A",
+    "texture": "ZN_120mmMG_Common_Shoot_A_Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 1.0,
+      "y": 3.45
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": "ZN_120mmMG_Common_Shoot_A",
+      "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_120mmMG.png"
+}

@@ -10,11 +10,18 @@ static func portrait() -> Texture2D:
   if image!=null and not image.is_empty():return ImageTexture.create_from_image(image)
  return load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")
 func _ready() -> void:
- title="玩家头像";min_size=Vector2i(440,190)
+ title="玩家头像";min_size=Vector2i(480,240);borderless=true
+ var skin:Theme=preload("res://assets/ui/themes/project_war.tres").duplicate();skin.set_stylebox("panel","AcceptDialog",preload("res://scripts/ui/menu_widgets.gd").style("102c37","6c9bab"));theme=skin
+ var overlay:=CanvasLayer.new();overlay.layer=90;get_parent().add_child(overlay)
+ var shade:=ColorRect.new();shade.color=Color(0,0,0,0.62);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);tree_exiting.connect(overlay.queue_free)
+ get_ok_button().text="关闭"
  var column:=VBoxContainer.new();add_child(column)
- var row:=HBoxContainer.new();column.add_child(row)
+ var heading:=Label.new();heading.text="修改玩家头像";heading.add_theme_font_size_override("font_size",20);column.add_child(heading)
+ var hint:=Label.new();hint.text="选择驾驶员头像，或上传自己的图片";column.add_child(hint)
+ var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);column.add_child(row)
  for filename in NAMES:
   var button:=Button.new();button.custom_minimum_size=Vector2(72,72);button.expand_icon=true
+  button.add_theme_stylebox_override("normal",preload("res://scripts/ui/menu_widgets.gd").style("204451","527b8b"))
   button.icon=load("res://assets/pilots/"+filename);button.tooltip_text="驾驶员头像";row.add_child(button)
   button.pressed.connect(func():choose("res://assets/pilots/"+filename))
  var upload:=Button.new();upload.text="上传头像";column.add_child(upload);upload.pressed.connect(open_file)

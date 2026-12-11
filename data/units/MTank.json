@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 100,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MTank",
@@ -51,77 +51,92 @@
           "icon": "res://assets/units/MTank/textures/MTank.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/Vehicle_Tank.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            }
           }
         },
         "layers": [
@@ -152,7 +167,7 @@
         ],
         "stats": {
           "hp": 12300,
-          "en": 675,
+
           "cost": 100,
           "adaptability": {
             "ground": 100,
@@ -204,8 +219,17 @@
           "reaction": 50,
           "shooting": 115,
           "melee": 100,
-          "nativeTags": ["MTank", "Unit", "Tank", "ZEON", "0079", "UC"],
-          "nativeSkills": ["ExitUnit"],
+          "nativeTags": [
+            "MTank",
+            "Unit",
+            "Tank",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "ExitUnit"
+          ],
           "accuracy": 110,
           "unitLevel": 350,
           "tacticalMoveBeforeBonus": 3,
@@ -242,7 +266,10 @@
         },
         "name": "马哲兰坦克",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "马哲兰坦克",
@@ -278,10 +305,15 @@
             "$resource": "res://data/library/skills/ExitUnit_4.json"
           }
         ],
-        "unitTags": ["Tank", "Vehicle"],
+        "unitTags": [
+          "Tank",
+          "Vehicle"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -313,8 +345,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -347,8 +379,12 @@
           "$resource": "res://data/library/weapons/ZN_MTank_Cannon/weapon.json"
         }
       ],
-      "main_slots": [3],
-      "secondary_slots": [1],
+      "main_slots": [
+        3
+      ],
+      "secondary_slots": [
+        1
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -402,14 +438,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_MTank_Cannon"],
-        "default_secondary": ["Common_DoubleVulcan_MTank"],
+        "default_main": [
+          "ZN_MTank_Cannon"
+        ],
+        "default_secondary": [
+          "Common_DoubleVulcan_MTank"
+        ],
         "actions": [],
         "main_options": [
-          ["ZN_MTank_Cannon"]
+          [
+            "ZN_MTank_Cannon"
+          ]
         ],
         "secondary_options": [
-          ["Common_DoubleVulcan_MTank"]
+          [
+            "Common_DoubleVulcan_MTank"
+          ]
         ]
       }
     }

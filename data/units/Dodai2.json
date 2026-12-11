@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 100,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "Dodai2",
@@ -49,77 +49,92 @@
           "icon": "res://assets/units/Dodai2/textures/Dodai2.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/Vehicle_Aircraft.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            }
           }
         },
         "layers": [
@@ -138,7 +153,7 @@
         ],
         "stats": {
           "hp": 10000,
-          "en": 900,
+
           "cost": 100,
           "adaptability": {
             "ground": 10,
@@ -188,8 +203,18 @@
           "reaction": 125,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["Dodai2", "Unit", "Aircraft", "ZEON", "0079", "UC"],
-          "nativeSkills": ["DogFight_A", "SFS"],
+          "nativeTags": [
+            "Dodai2",
+            "Unit",
+            "Aircraft",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "DogFight_A",
+            "SFS"
+          ],
           "accuracy": 105,
           "unitLevel": 400,
           "enBeforeReduction": 600,
@@ -228,7 +253,10 @@
         },
         "name": "德戴 II",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "德戴 II",
@@ -265,10 +293,15 @@
           "published": 100
         },
         "skills": [],
-        "unitTags": ["Aircraft", "Transport"],
+        "unitTags": [
+          "Aircraft",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadIntoAir"]
+          "loadTags": [
+            "CanLoadIntoAir"
+          ]
         },
         "hangars": [
           {
@@ -276,7 +309,9 @@
             "name": "SFS",
             "kind": "sfs",
             "capacity": 1,
-            "allowedTags": ["CanUseSFS"],
+            "allowedTags": [
+              "CanUseSFS"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "offset": {
@@ -316,8 +351,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {

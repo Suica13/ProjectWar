@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MusaiClass",
@@ -53,49 +53,48 @@
           "icon": "res://assets/units/MusaiClass/textures/MusaiClass.png"
         },
         "skeleton": {
-          "Turret_MusaiClass_Turret_BeamCannon_M1": {
-            "x": 0,
-            "y": -45,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_BeamCannon_M2": {
-            "x": 0,
-            "y": -62.5,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_BeamCannon_M3": {
-            "x": 0,
-            "y": -80,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_AMS_L1": {
-            "x": -15,
-            "y": 25,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_AMS_R1": {
-            "x": 15,
-            "y": 25,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_MS_M1": {
-            "x": 0,
-            "y": 40,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_MS_M2": {
-            "x": 0,
-            "y": 20,
-            "endDirOffset": 0
-          },
-          "Turret_MusaiClass_Turret_MS_M3": {
-            "x": 0,
-            "y": 0,
-            "endDirOffset": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_MusaiClass_Turret_BeamCannon_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": -45
+            },
+            "Turret_MusaiClass_Turret_BeamCannon_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": -62.5
+            },
+            "Turret_MusaiClass_Turret_BeamCannon_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": -80
+            },
+            "Turret_MusaiClass_Turret_AMS_L1": {
+              "parent": "Body",
+              "x": -15,
+              "y": 25
+            },
+            "Turret_MusaiClass_Turret_AMS_R1": {
+              "parent": "Body",
+              "x": 15,
+              "y": 25
+            },
+            "Turret_MusaiClass_Turret_MS_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 40
+            },
+            "Turret_MusaiClass_Turret_MS_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": 20
+            },
+            "Turret_MusaiClass_Turret_MS_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -162,7 +161,7 @@
         ],
         "stats": {
           "hp": 83500,
-          "en": 9000,
+
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -214,8 +213,24 @@
           "reaction": 50,
           "shooting": 105,
           "melee": 100,
-          "nativeTags": ["MusaiClass", "Unit", "Ship", "CmdUnit", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X6"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CustomUnit_NewUnit", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "MusaiClass",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X6"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "CustomUnit_NewUnit",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 105,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 4,
@@ -261,7 +276,10 @@
         },
         "name": "姆塞级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "姆塞级",
@@ -315,7 +333,11 @@
           "published": 500
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -325,7 +347,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -348,7 +374,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MusaiClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_MusaiClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -364,7 +392,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MusaiClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_MusaiClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -380,7 +410,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MusaiClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_MusaiClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -489,8 +521,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
@@ -517,8 +549,13 @@
           "$resource": "res://data/library/weapons/MusaiClass_Turret_MS/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -613,15 +650,26 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["MusaiClass_Turret_BeamCannon", "MusaiClass_Turret_MS"],
-        "default_secondary": ["MusaiClass_Turret_AMS"],
+        "default_main": [
+          "MusaiClass_Turret_BeamCannon",
+          "MusaiClass_Turret_MS"
+        ],
+        "default_secondary": [
+          "MusaiClass_Turret_AMS"
+        ],
         "actions": [],
         "main_options": [
-          ["MusaiClass_Turret_BeamCannon"],
-          ["MusaiClass_Turret_MS"]
+          [
+            "MusaiClass_Turret_BeamCannon"
+          ],
+          [
+            "MusaiClass_Turret_MS"
+          ]
         ],
         "secondary_options": [
-          ["MusaiClass_Turret_AMS"]
+          [
+            "MusaiClass_Turret_AMS"
+          ]
         ]
       }
     }

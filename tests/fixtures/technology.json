@@ -1,0 +1,402 @@
+{
+  "factions": {
+    "EFSF": "地球联邦军",
+    "ZEON": "吉翁公国军"
+  },
+  "projects": [
+    {
+      "id": "efsf_early",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "先期量产计划",
+      "cost": 2500,
+      "units": [
+        "RGM_79_E",
+        "RX_75R"
+      ],
+      "position": [
+        15,
+        160
+      ],
+      "requires": [],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "建立基础MS生产体系，推进先期量产机体的列装。",
+      "emblem": "production"
+    },
+    {
+      "id": "efsf_gm",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "吉姆量产计划",
+      "cost": 5000,
+      "units": [
+        "RGM_79"
+      ],
+      "position": [
+        260,
+        160
+      ],
+      "requires": [
+        "efsf_early"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "建立标准化量产体系，扩大吉姆系列机体的作战规模。",
+      "emblem": "production"
+    },
+    {
+      "id": "efsf_late",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "后期量产计划",
+      "cost": 7500,
+      "units": [
+        "RGM_79_G_SPACE",
+        "RGM_79_Commander"
+      ],
+      "position": [
+        505,
+        160
+      ],
+      "requires": [
+        "efsf_gm"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "改进量产机体设计，推进后期型号的列装。",
+      "emblem": "production"
+    },
+    {
+      "id": "efsf_next",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "次世代MS计划",
+      "cost": 12000,
+      "units": [
+        "RGM_79DO",
+        "RX_78_4",
+        "RX_78_5"
+      ],
+      "position": [
+        750,
+        160
+      ],
+      "requires": [
+        "efsf_late"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "研发次世代MS技术，提升机体性能。",
+      "emblem": "prototype"
+    },
+    {
+      "id": "efsf_v",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "V作战计划",
+      "cost": 4000,
+      "units": [
+        "RX_78_2",
+        "RX_77_2"
+      ],
+      "position": [
+        260,
+        15
+      ],
+      "requires": [
+        "efsf_early"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "研发新型高性能机动战士，验证新一代MS作战技术。",
+      "emblem": "research"
+    },
+    {
+      "id": "efsf_fsws",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "FSWS计划",
+      "cost": 8000,
+      "units": [
+        "RX_78_1",
+        "RX_78XX"
+      ],
+      "position": [
+        505,
+        15
+      ],
+      "requires": [
+        "efsf_v"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "通过追加装甲和武装，提高现有机体的综合作战能力。",
+      "emblem": "defense"
+    },
+    {
+      "id": "efsf_ground",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "陆战MS计划",
+      "cost": 3500,
+      "units": [
+        "RGM_79_G",
+        "RX_79_G"
+      ],
+      "position": [
+        260,
+        305
+      ],
+      "requires": [
+        "efsf_early"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "研发适合地面环境的专用机体。",
+      "emblem": "special"
+    },
+    {
+      "id": "efsf_special",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "特殊作战计划",
+      "cost": 6500,
+      "units": [
+        "RGM_79_G_SP",
+        "RX_79_G_Ez8"
+      ],
+      "position": [
+        505,
+        305
+      ],
+      "requires": [
+        "efsf_ground"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "开发面向特殊任务的机动战士。",
+      "emblem": "special"
+    },
+    {
+      "id": "zeon_early",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "扎古开发计划",
+      "cost": 2500,
+      "units": [
+        "MS_05"
+      ],
+      "position": [
+        15,
+        160
+      ],
+      "requires": [],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进扎古开发计划，完成研发后解锁对应机体。",
+      "emblem": "production"
+    },
+    {
+      "id": "zeon_zaku",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "扎古II量产计划",
+      "cost": 5000,
+      "units": [
+        "MS_06F",
+        "MS_06J"
+      ],
+      "position": [
+        260,
+        160
+      ],
+      "requires": [
+        "zeon_early"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进扎古II量产计划，完成研发后解锁对应机体。",
+      "emblem": "production"
+    },
+    {
+      "id": "zeon_dom",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "重型MS计划",
+      "cost": 7500,
+      "units": [
+        "MS_09",
+        "MS_09R"
+      ],
+      "position": [
+        505,
+        160
+      ],
+      "requires": [
+        "zeon_zaku"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进重型MS计划，完成研发后解锁对应机体。",
+      "emblem": "production"
+    },
+    {
+      "id": "zeon_next",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "高机动MS计划",
+      "cost": 12000,
+      "units": [
+        "MS_06R_1",
+        "MS_06R_1A"
+      ],
+      "position": [
+        750,
+        160
+      ],
+      "requires": [
+        "zeon_dom"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进高机动MS计划，完成研发后解锁对应机体。",
+      "emblem": "prototype"
+    },
+    {
+      "id": "zeon_command",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "指挥官机计划",
+      "cost": 4000,
+      "units": [
+        "MS_06S"
+      ],
+      "position": [
+        260,
+        15
+      ],
+      "requires": [
+        "zeon_early"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进指挥官机计划，完成研发后解锁对应机体。",
+      "emblem": "production"
+    },
+    {
+      "id": "zeon_support",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "火力支援计划",
+      "cost": 8000,
+      "units": [
+        "MS_06K",
+        "MS_06JK"
+      ],
+      "position": [
+        505,
+        15
+      ],
+      "requires": [
+        "zeon_command"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进火力支援计划，完成研发后解锁对应机体。",
+      "emblem": "production"
+    },
+    {
+      "id": "zeon_ground",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "陆战强化计划",
+      "cost": 3500,
+      "units": [
+        "MS_07A",
+        "MS_07B"
+      ],
+      "position": [
+        260,
+        305
+      ],
+      "requires": [
+        "zeon_early"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进陆战强化计划，完成研发后解锁对应机体。",
+      "emblem": "special"
+    },
+    {
+      "id": "zeon_aqua",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "水陆两用MS计划",
+      "cost": 6500,
+      "units": [
+        "MSM_03",
+        "MSM_04"
+      ],
+      "position": [
+        505,
+        305
+      ],
+      "requires": [
+        "zeon_ground"
+      ],
+      "costs": {
+        "credits": 0,
+        "materials": 0
+      },
+      "conditions": [],
+      "description": "推进水陆两用MS计划，完成研发后解锁对应机体。",
+      "emblem": "production"
+    }
+  ]
+}

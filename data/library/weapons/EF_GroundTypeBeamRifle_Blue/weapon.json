@@ -115,7 +115,6 @@
   },
   "fireMode": "semi",
   "pellets": 1,
-  "costIncrement": 0,
   "explicitLifetime": true,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,

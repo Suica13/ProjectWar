@@ -69,6 +69,7 @@ var config: Dictionary
 var model: Dictionary
 var attributes: Dictionary
 var hp := 0.0
+# Reserved for protocol 5 snapshot compatibility; EN is no longer a unit stat.
 var energy := 0.0
 var shield_hp := 0.0
 var facing := 0.0
@@ -162,13 +163,13 @@ func _ready() -> void:
 	configure(config)
 
 var form_weapon_state:Dictionary={}
-func configure(loadout: Dictionary) -> void:
+func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	form_weapon_state.clear();set_meta("authored_system_form",false)
 	terrain_cell = Vector2i(-2147483648, -2147483648)
 	terrain_sample_position = Vector2.INF
 	config = loadout.duplicate(true)
-	model = Session.model(config)
-	attributes = Session.stats(config)
+	model = draft.duplicate(true) if not draft.is_empty() and OS.has_feature("editor") and Session.room.get("training",false) else Session.model(config)
+	attributes = Session.model_stats(model,config)
 	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
 	motor.configure(model)
 	weapon_ids = model.weapons.map(func(item): return item.id)
@@ -205,7 +206,7 @@ func restore() -> void:
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
 	landing_peak = elevation
 	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.position = Vector2.ZERO
-	hp = attributes.hp; energy = attributes.en; shield_hp = attributes.shield
+	hp = attributes.hp; energy = 0; shield_hp = attributes.shield
 	visual.shield_visible = shield_hp > 0
 	heat = 0; overheated = false; boost_heat = 0; boost_exhausted = false; cooldown = 0
 	reload_remaining = 0; reload_slot = -1; respawn_remaining = 0; dp = 0; stun_remaining = 0; burn_remaining = 0
@@ -343,7 +344,7 @@ func apply_runtime_model(next:Dictionary) -> void:
 	var hp_ratio:float=hp/maxf(1,attributes.hp)
 	var shield_ratio:float=shield_hp/maxf(1,attributes.shield)
 	model=next;attributes=attributes.duplicate(true)
-	attributes.hp=float(model.unit.stats.hp);attributes.en=float(model.unit.stats.get("en",0));attributes.shield=float(model.unit.get("shield",{}).get("hp",0))
+	attributes.hp=float(model.unit.stats.hp);attributes.shield=float(model.unit.get("shield",{}).get("hp",0))
 	hp=hp_ratio*attributes.hp;shield_hp=shield_ratio*attributes.shield
 	var mobility:Dictionary=model.unit.get("mobility",{});var source:Dictionary=model.unit.get("sourceStats",{})
 	attributes.speed=preload("res://scripts/core/mobility_units.gd").speed(model.unit,"move")

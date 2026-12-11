@@ -3,6 +3,12 @@ const DAMAGE={"shell":"实弹伤害","beam":"光束伤害","shellAP":"实弹穿�
 static var grades:Dictionary={}
 static func canonical(name:String)->String:return name.split("__Armory_")[0]
 static func prepare(document:Dictionary):
+ # Old authored saves may still contain AI-only imported variants.
+ if document.has("variants"):
+  document.variants=document.variants.filter(func(v):return not str(v.id).begins_with("__preset_ai"))
+  for v in document.variants:
+   if v.has("loadout"):
+    v.loadout.erase("ai_default_main");v.loadout.erase("ai_default_secondary")
  var animations:Dictionary=document.get("animations",{})
  for key in animations.keys():
   var common=canonical(str(key))

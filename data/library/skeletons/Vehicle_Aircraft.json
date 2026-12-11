@@ -1,0 +1,12 @@
+{
+  "Fuselage": {
+    "parent": "",
+    "x": 0,
+    "y": 0
+  },
+  "Body": {
+    "parent": "Fuselage",
+    "x": 0,
+    "y": 0
+  }
+}

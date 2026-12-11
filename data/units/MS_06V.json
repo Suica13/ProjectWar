@@ -48,7 +48,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 250,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_06V",
@@ -284,7 +284,7 @@
         ],
         "stats": {
           "hp": 13800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -332,8 +332,17 @@
           "reaction": 50,
           "shooting": 110,
           "melee": 100,
-          "nativeTags": ["MS_06V", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["Deploy"],
+          "nativeTags": [
+            "MS_06V",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "Deploy"
+          ],
           "accuracy": 100,
           "partStructuralStrength": 115,
           "unitLevel": 600,
@@ -371,7 +380,10 @@
         },
         "name": "扎古坦克",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "扎古坦克",
@@ -412,10 +424,15 @@
             "$resource": "res://data/library/skills/EnterDeployMode.json"
           }
         ],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -733,7 +750,14 @@
                   "$resource": "res://data/library/animations/Common_Push_A_2.json"
                 }
               },
-              "weaponIds": ["ZN_MS_06V_Cannon", "ZN_MS_06V_Cannon_Fake", "Common_DoubleVulcan_MTank", "ZN_MS_06V_MG", "Common_Mortar", "Common_Push_A"],
+              "weaponIds": [
+                "ZN_MS_06V_Cannon",
+                "ZN_MS_06V_Cannon_Fake",
+                "Common_DoubleVulcan_MTank",
+                "ZN_MS_06V_MG",
+                "Common_Mortar",
+                "Common_Push_A"
+              ],
               "speedMultiplier": 0,
               "boostMultiplier": 0,
               "turnMultiplier": 0.3076923076923077,
@@ -822,7 +846,14 @@
               },
               "defaultKit": "standard",
               "kitWeapons": {
-                "standard": ["ZN_MS_06V_Cannon", "ZN_MS_06V_Cannon_Fake", "Common_DoubleVulcan_MTank", "ZN_MS_06V_MG", "Common_Mortar", "Common_Push_A"]
+                "standard": [
+                  "ZN_MS_06V_Cannon",
+                  "ZN_MS_06V_Cannon_Fake",
+                  "Common_DoubleVulcan_MTank",
+                  "ZN_MS_06V_MG",
+                  "Common_Mortar",
+                  "Common_Push_A"
+                ]
               }
             }
           }
@@ -898,8 +929,14 @@
           }
         }
       ],
-      "main_slots": [0, 5],
-      "secondary_slots": [1, 4],
+      "main_slots": [
+        0,
+        5
+      ],
+      "secondary_slots": [
+        1,
+        4
+      ],
       "skills": [],
       "transformed": {
         "unit": {
@@ -1147,7 +1184,7 @@
           ],
           "stats": {
             "hp": 13800,
-            "en": 750,
+
             "cost": 250,
             "adaptability": {
               "ground": 100,
@@ -1195,8 +1232,17 @@
             "reaction": 50,
             "shooting": 110,
             "melee": 100,
-            "nativeTags": ["MS_06V", "Unit", "MS", "ZEON", "0079", "UC"],
-            "nativeSkills": ["Deploy"],
+            "nativeTags": [
+              "MS_06V",
+              "Unit",
+              "MS",
+              "ZEON",
+              "0079",
+              "UC"
+            ],
+            "nativeSkills": [
+              "Deploy"
+            ],
             "accuracy": 100,
             "partStructuralStrength": 115,
             "unitLevel": 600,
@@ -1234,7 +1280,10 @@
           },
           "name": "扎古坦克",
           "faction": "ZEON",
-          "tags": ["ZEON", "0079T1"],
+          "tags": [
+            "ZEON",
+            "0079T1"
+          ],
           "localization": {
             "zh": {
               "name": "扎古坦克",
@@ -1275,10 +1324,15 @@
               "$resource": "res://data/library/skills/EnterDeployMode.json"
             }
           ],
-          "unitTags": ["MS"],
+          "unitTags": [
+            "MS"
+          ],
           "transport": {
             "slotCost": 1,
-            "loadTags": ["CanLoadInto", "CanUseSFS"]
+            "loadTags": [
+              "CanLoadInto",
+              "CanUseSFS"
+            ]
           },
           "hangars": [],
           "pilotForms": [],
@@ -1596,7 +1650,14 @@
                     "$resource": "res://data/library/animations/Common_Push_A_2.json"
                   }
                 },
-                "weaponIds": ["ZN_MS_06V_Cannon", "ZN_MS_06V_Cannon_Fake", "Common_DoubleVulcan_MTank", "ZN_MS_06V_MG", "Common_Mortar", "Common_Push_A"],
+                "weaponIds": [
+                  "ZN_MS_06V_Cannon",
+                  "ZN_MS_06V_Cannon_Fake",
+                  "Common_DoubleVulcan_MTank",
+                  "ZN_MS_06V_MG",
+                  "Common_Mortar",
+                  "Common_Push_A"
+                ],
                 "speedMultiplier": 0,
                 "boostMultiplier": 0,
                 "turnMultiplier": 0.3076923076923077,
@@ -1685,7 +1746,14 @@
                 },
                 "defaultKit": "standard",
                 "kitWeapons": {
-                  "standard": ["ZN_MS_06V_Cannon", "ZN_MS_06V_Cannon_Fake", "Common_DoubleVulcan_MTank", "ZN_MS_06V_MG", "Common_Mortar", "Common_Push_A"]
+                  "standard": [
+                    "ZN_MS_06V_Cannon",
+                    "ZN_MS_06V_Cannon_Fake",
+                    "Common_DoubleVulcan_MTank",
+                    "ZN_MS_06V_MG",
+                    "Common_Mortar",
+                    "Common_Push_A"
+                  ]
                 }
               }
             }
@@ -1747,8 +1815,13 @@
             }
           }
         ],
-        "main_slots": [5],
-        "secondary_slots": [1, 4],
+        "main_slots": [
+          5
+        ],
+        "secondary_slots": [
+          1,
+          4
+        ],
         "animations": {
           "OnMoving": {
             "$resource": "res://data/library/animations/OnMoving_3.json"
@@ -1989,16 +2062,30 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_BF_B#1", "ZN_MS_06V_MG"],
-        "default_secondary": ["ZN_MS_06V_Cannon", "Common_DoubleVulcan_MTank"],
+        "default_main": [
+          "Common_Cqb_BF_B#1",
+          "ZN_MS_06V_MG"
+        ],
+        "default_secondary": [
+          "ZN_MS_06V_Cannon",
+          "Common_DoubleVulcan_MTank"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_BF_B#1"],
-          ["ZN_MS_06V_MG"]
+          [
+            "Common_Cqb_BF_B#1"
+          ],
+          [
+            "ZN_MS_06V_MG"
+          ]
         ],
         "secondary_options": [
-          ["ZN_MS_06V_Cannon"],
-          ["Common_DoubleVulcan_MTank"]
+          [
+            "ZN_MS_06V_Cannon"
+          ],
+          [
+            "Common_DoubleVulcan_MTank"
+          ]
         ]
       }
     }

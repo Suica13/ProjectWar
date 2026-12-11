@@ -1,0 +1,3290 @@
+{
+  "id": "EMS_10_1",
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_2.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_6.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA_2.json"
+    },
+    "Common_Shoot_Two_Handed_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_Two_Handed_A_2.json"
+    },
+    "Common_Shoot_Two_Handed_A_Stand": {
+      "$resource": "res://data/library/animations/Common_Shoot_Two_Handed_A_Stand.json"
+    },
+    "Common_Shoot_A_L": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_L.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
+    },
+    "Common_Melee_A_L": {
+      "$resource": "res://data/library/animations/Common_Melee_A_L.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Shoot_A__Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A__Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A.json"
+    },
+    "Common_Melee_A__Armory_ZN_HeatHawk_AF": {
+      "$resource": "res://data/library/animations/Common_Melee_A__Armory_ZN_HeatHawk_AF.json"
+    },
+    "Common_Melee_F__Armory_ZN_HeatHawk_AF": {
+      "$resource": "res://data/library/animations/Common_Melee_F__Armory_ZN_HeatHawk_AF.json"
+    },
+    "Common_Shoot_A__Armory_ZN_120mmMG_Burst3_Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A__Armory_ZN_120mmMG_Burst3_Common_Shoot_A.json"
+    },
+    "Common_Shoot_A__Armory_ZN_120mmMG_Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A__Armory_ZN_120mmMG_Common_Shoot_A.json"
+    },
+    "Common_Melee_A_L__Armory_Common_ShieldAttack_AL": {
+      "$resource": "res://data/library/animations/Common_Melee_A_L__Armory_Common_ShieldAttack_AL.json"
+    },
+    "Common_Melee_F__Armory_Common_ShieldAttack_AL": {
+      "$resource": "res://data/library/animations/Common_Melee_F__Armory_Common_ShieldAttack_AL.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "kit_0",
+      "name": "120mm机枪套件",
+      "cost": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "EMS_10_1",
+        "code": "EMS_10_1",
+        "materials": {
+          "textures": {
+            "EMS_10_1_Crotch_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_Crotch_1.png",
+            "EMS_10_1_Body_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_Body_1.png",
+            "EMS_10_1_ArmL_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_ArmL_1.png",
+            "EMS_10_1_ArmR_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_ArmR_1.png",
+            "EMS_10_1_ShoulderL_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_ShoulderL_1.png",
+            "EMS_10_1_ShoulderR_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_ShoulderR_1.png",
+            "EMS_10_1_Head_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_Head_1.png",
+            "EMS_10_1_Eye_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_Eye_1.png",
+            "EMS_10_1_Foot_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_Foot_1.png",
+            "EMS_10_1_LegL_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_LegL_1.png",
+            "EMS_10_1_LegR_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1_LegR_1.png",
+            "ZN_Panzerfaust_Orange.png": "res://assets/units/EMS_10_1/textures/ZN_Panzerfaust_Orange.png",
+            "ZN_Panzerfaust_Orange_B.png": "res://assets/units/EMS_10_1/textures/ZN_Panzerfaust_Orange_B.png",
+            "ZN_EMS_10_1_Shield.png": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield.png",
+            "ZN_EMS_10_1_Shield_WithPanzerfaust.png": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield_WithPanzerfaust.png",
+            "ZN_EMS_10_1_Shield_B_CQB.png": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield_B_CQB.png",
+            "EMS_10_1.png": "res://assets/units/EMS_10_1/textures/EMS_10_1.png",
+            "Shield_ZN_EMS_10_1_Shield": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield.png",
+            "Shield_ZN_EMS_10_1_Shield_Loaded": "res://assets/shields/ZN_EMS_10_1_Shield_WithPanzerfaust.png",
+            "Attack_Common_ShieldAttack_AL_ZN_EMS_10_1_Shield_B_CQB.png": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield_B_CQB.png"
+          },
+          "icon": "res://assets/units/EMS_10_1/textures/EMS_10_1.png"
+        },
+        "skeleton": {
+          "Head": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmL_WeaponRoot": {
+            "parent": "LeftArm",
+            "x": -1.0,
+            "y": 11.55
+          },
+          "Body": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "Head_WeaponRoot": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "parent": "RightArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightLeg": {
+            "parent": "Pelvis",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "LeftLeg": {
+            "parent": "Pelvis",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftShoulder": {
+            "parent": "LeftArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Pelvis": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Backpack_WeaponRoot": {
+            "parent": "Backpack",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderR_WeaponRoot": {
+            "parent": "RightShoulder",
+            "x": 2.5,
+            "y": 0.0
+          },
+          "Body_WeaponRoot": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LegR_WeaponRoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmR_WeaponRoot": {
+            "parent": "RightArm",
+            "x": 1.0,
+            "y": 11.55
+          },
+          "Backpack": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightFoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Crotch_WeaponRoot": {
+            "parent": "Pelvis",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderL_WeaponRoot": {
+            "parent": "LeftShoulder",
+            "x": -2.5,
+            "y": 0.0
+          },
+          "LegL_WeaponRoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "parent": "ArmL_WeaponRoot",
+            "x": 10.0,
+            "y": -11.55
+          },
+          "RightWeapon": {
+            "parent": "ArmR_WeaponRoot",
+            "x": -10.0,
+            "y": -11.55
+          },
+          "Attachment12": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment13": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment15": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "EMS_10_1_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "EMS_10_1_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "EMS_10_1_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "EMS_10_1_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "EMS_10_1_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "EMS_10_1_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "EMS_10_1_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 0.45
+              }
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "EMS_10_1_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Idle.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -8.0,
+                "y": 0.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Attack.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.0,
+                "y": 8.45
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "EMS_10_1_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "EMS_10_1_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Head",
+            "texture": "EMS_10_1_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "EMS_10_1_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Eye",
+            "texture": "EMS_10_1_Eye_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "scale": 1.5,
+            "offset": {
+              "x": 0.0,
+              "y": 2.5
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatHawk_F/visuals/ZN_HeatHawk_F.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.0,
+                "y": 7.45
+              },
+              "visibleWhen": {
+                "kit": ["kit_1", "kit_2"]
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.0,
+                "y": 7.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 11.0,
+                "y": 6.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                }
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                }
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "kit": []
+              },
+              "hidden": true
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              },
+              "visibleWhen": {
+                "kit": []
+              },
+              "hidden": true
+            }
+          },
+          {
+            "name": "Shield",
+            "texture": "Shield_ZN_EMS_10_1_Shield",
+            "bone": "ArmL_WeaponRoot",
+            "order": 6.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": -7.0,
+              "y": -9.55
+            },
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"],
+            "hidden": false,
+            "shieldHitbox": {
+              "width": 14.0,
+              "length": 62.0
+            },
+            "shieldId": "ZN_EMS_10_1_Shield",
+            "ammoWeapon": "ZN_Panzerfaust_Orange",
+            "ammoState": "empty"
+          },
+          {
+            "name": "Shield_Loaded",
+            "texture": "Shield_ZN_EMS_10_1_Shield_Loaded",
+            "bone": "ArmL_WeaponRoot",
+            "order": 6.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": -7.0,
+              "y": -9.55
+            },
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"],
+            "hidden": false,
+            "shieldHitbox": {
+              "width": 14.0,
+              "length": 62.0
+            },
+            "shieldId": "ZN_EMS_10_1_Shield",
+            "ammoWeapon": "ZN_Panzerfaust_Orange",
+            "ammoState": "loaded"
+          }
+        ],
+        "stats": {
+          "hp": 26500.0,
+
+          "cost": 375.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 75.0,
+            "air": 10.0,
+            "atmosphere": 0.0
+          }
+        },
+        "attackBonuses": {
+          "shooting": 25.0,
+          "melee": 25.0,
+          "shell": 0.0,
+          "beam": 0.0
+        },
+        "defenses": {
+          "shell": {
+            "percent": 5.0,
+            "flat": 25.0
+          },
+          "beam": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "melee": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "dp": {
+            "percent": 2.5,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "id": "ZN_EMS_10_1_Shield",
+          "hp": 10000.0,
+          "defenses": {
+            "beam": {
+              "flat": 0.0,
+              "percent": 0.0
+            },
+            "dp": {
+              "flat": 12.5,
+              "percent": 5.0
+            },
+            "melee": {
+              "flat": 75.0,
+              "percent": 2.5
+            },
+            "shell": {
+              "flat": 12.5,
+              "percent": 5.0
+            }
+          }
+        },
+        "sourceStats": {
+          "enBeforeReduction": 650.0,
+          "enCapacityMultiplier": 1.0,
+          "hp": 18500.0,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.75,
+          "turnSpeed": 1.85,
+          "reaction": 140.0,
+          "shooting": 125.0,
+          "melee": 125.0,
+          "nativeTags": ["EMS_10_1", "Unit", "MS", "ZEON", "0079", "UC"],
+          "nativeSkills": [],
+          "accuracy": 120.0,
+          "partStructuralStrength": 100.0,
+          "unitLevel": 1250.0,
+          "tacticalMoveBeforeBonus": 6.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 50.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 20.0,
+            "radar": 360.0,
+            "antiDetection": 0.0
+          },
+          "v17BaseHp": 18500.0,
+          "technologyEra": "0079T1",
+          "actionTurnSpeed": 1.85,
+          "mobilityMoveTarget": 7.0
+        },
+        "presentation": {
+          "shield": true,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "兹达[指挥官机]",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T1"],
+        "localization": {
+          "zh": {
+            "name": "兹达[指挥官机]",
+            "description": "兹达的指挥官式样"
+          },
+          "en": {
+            "name": "Zudah[Commander]",
+            "description": "Commander type variant of the Zudah"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "special_Common_OverBoost",
+            "name": "超限喷射：移动力+3、反应系数×1.15，每回合损失25%最大耐久",
+            "status": "adapted"
+          }
+        ],
+        "description": "兹达的指挥官式样",
+        "kitAliases": {
+          "kit_3": "kit_0",
+          "kit_4": "kit_0"
+        },
+        "costBalance": {
+          "nativeLevel": 1250.0,
+          "levelMultiplier": 0.25,
+          "published": 325.0
+        },
+        "deferredWeapons": [],
+        "skills": [
+          {
+            "$resource": "res://data/library/skills/Common_OverBoost.json"
+          }
+        ],
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "boostCapacity": 130.0,
+        "mobility": {
+          "moveSpeed": 65.0,
+          "boostSpeed": 175.0,
+          "moveRotateSpeed": 185.0,
+          "boostRotateSpeed": 185.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.98,
+            "shieldBoostSpeedPerBuff": 0.98
+          },
+          "units": "mod_panel"
+        },
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "combatRole": "raid",
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_OverBoost.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/assault_armor.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/tackle_65.json"
+          }
+        ],
+        "wip": false,
+        "abilityOptions": [
+          {
+            "id": "Common_OverBoost",
+            "type": "overboost",
+            "name": "超限喷射",
+            "effect": "Light_75_NotAttached",
+            "sound": {
+              "file": "sounds/Action_8.ogg",
+              "volume": 0.5
+            },
+            "key": "F",
+            "duration": 15.0,
+            "cooldown": 30.0,
+            "enCost": 0.0,
+            "speedMultiplier": 1.35,
+            "hpDrain": 0.0,
+            "icon": "ui/abilities/OverBoost.png",
+            "boostConsumptionMultiplier": 0.25,
+            "selfDestruct": {
+              "shellDamage": 6000.0,
+              "radius": 150.0,
+              "dp": 500.0
+            },
+            "description": "持续15秒，推进器消耗降至25%。结束后自爆，对范围150内的敌军造成6000实弹伤害和500 DP伤害。"
+          }
+        ],
+        "equipmentBoostSpeedPenalty": -60.0,
+        "equipmentTurnSpeedPenalty": -20.0,
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_3.json"
+        },
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.3199999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 11.0
+              },
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "ZN_120mmMG_Lv2_Common_Shoot_A",
+                  "point": {
+                    "x": 0,
+                    "y": -15.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "point": {}
+            },
+            "requiredParts": ["rightArm"]
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Shoot_A",
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
+                  "point": {
+                    "x": 0,
+                    "y": -15.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.3199999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 11.0
+              },
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Shoot_A",
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG",
+                  "point": {
+                    "x": 0,
+                    "y": -15.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "ZN_120mmMG",
+                  "point": {
+                    "x": 0,
+                    "y": -15.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_ShieldAttack_AL/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A_L",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A_L",
+                "sourceWindup": 0.6,
+                "hitStart": 0.6,
+                "hitEnd": 0.9,
+                "playbackRate": 1.0,
+                "animationDuration": 2.0,
+                "strikes": 3.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5000.0,
+                "dpDamage": 1500.0,
+                "swingEffects": ["Cqb_Fire_1_White_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.3199999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 11.0
+              },
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
+        }
+      ],
+      "main_slots": [0.0, 10, 12.0],
+      "secondary_slots": [5.0],
+      "skills": [],
+      "loadout": {
+        "library": {
+          "ZN_HeatHawk_F": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_HeatHawk_F"
+          },
+          "ZN_120mmMG_Lv2_Common_Shoot_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_120mmMG_Lv2_Common_Shoot_A"
+          },
+          "none": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "none"
+          },
+          "ZN_270mmBazooka": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_270mmBazooka"
+          },
+          "ZN_135mmAntiShipSniper": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_135mmAntiShipSniper#1"
+          },
+          "ZN_Panzerfaust_Orange": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": ["shield:ZN_EMS_10_1_Shield", "shield:ZN_EMS_10_Shield", "shield:ZN_EMS_10_Shield_WithPanzerfaust"],
+            "weapon": "ZN_Panzerfaust_Orange"
+          },
+          "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
+          },
+          "ZN_HeatHawk_AF": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_HeatHawk_AF#1"
+          },
+          "ZN_120mmMG_Burst3_Common_Shoot_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_120mmMG_Burst3_Common_Shoot_A"
+          },
+          "ZN_120mmMG_Common_Shoot_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_120mmMG_Common_Shoot_A"
+          },
+          "Reserved_primary_3": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_primary_3"
+          },
+          "Common_ShieldAttack_AL": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": ["shield:ZN_EMS_10_1_Shield"],
+            "weapon": "Common_ShieldAttack_AL"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "EMS_10_1_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightFoot",
+            "texture": "EMS_10_1_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["ZN_135mmAntiShipSniper"]
+            }
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "EMS_10_1_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightLeg",
+            "texture": "EMS_10_1_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["ZN_120mmMG_Lv2_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["ZN_270mmBazooka"]
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "EMS_10_1_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmL",
+            "texture": "EMS_10_1_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmR",
+            "texture": "EMS_10_1_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 0.45
+              },
+              "equipmentOwners": ["ZN_270mmBazooka"]
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "EMS_10_1_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              },
+              "equipmentOwners": ["ZN_120mmMG_Lv2_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Idle.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -8.0,
+                "y": 0.45
+              },
+              "equipmentOwners": ["ZN_135mmAntiShipSniper"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Attack.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.0,
+                "y": 8.45
+              },
+              "equipmentOwners": ["ZN_135mmAntiShipSniper"]
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "EMS_10_1_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "EMS_10_1_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Shield",
+            "texture": "ZN_EMS_10_1_Shield.png",
+            "bone": "ArmL_WeaponRoot",
+            "order": 6.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": -7.0,
+              "y": -9.55
+            },
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"],
+            "hidden": false,
+            "shieldHitbox": {
+              "width": 14.0,
+              "length": 62.0
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head",
+            "texture": "EMS_10_1_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head_Close",
+            "texture": "EMS_10_1_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "name": "Eye",
+            "texture": "EMS_10_1_Eye_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "scale": 1.5,
+            "offset": {
+              "x": 0.0,
+              "y": 2.5
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatHawk_F/visuals/ZN_HeatHawk_F.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.0,
+                "y": 7.45
+              },
+              "visibleWhen": {
+                "kit": ["kit_1", "kit_2"]
+              },
+              "equipmentOwners": ["ZN_HeatHawk_F"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              },
+              "equipmentOwners": ["ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2.0,
+                "y": 7.45
+              },
+              "visibleWhen": {
+                "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"]
+              },
+              "equipmentOwners": ["ZN_HeatHawk_AF"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 11.0,
+                "y": 6.45
+              },
+              "visibleWhen": {
+                "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"]
+              },
+              "equipmentOwners": ["ZN_HeatHawk_AF"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+              },
+              "equipmentOwners": ["ZN_120mmMG_Burst3_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              },
+              "visibleWhen": {
+                "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+              },
+              "equipmentOwners": ["ZN_120mmMG_Burst3_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "kit": []
+              },
+              "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1.0,
+                "y": 3.45
+              },
+              "visibleWhen": {
+                "kit": []
+              },
+              "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
+            }
+          }
+        ],
+        "groups": [],
+        "shields": {
+          "ZN_EMS_10_1_Shield": {
+            "id": "ZN_EMS_10_1_Shield",
+            "name": "ZN_EMS_10_1_Shield",
+            "texture": "ZN_EMS_10_1_Shield.png",
+            "textureHash": "7a0c4d31a279811e579d8943bc58a7d73495f1773dec5dce103ecde380fdadef",
+            "defenses": {
+              "beam": {
+                "flat": 0.0,
+                "percent": 0.0
+              },
+              "dp": {
+                "flat": 12.5,
+                "percent": 5.0
+              },
+              "melee": {
+                "flat": 75.0,
+                "percent": 2.5
+              },
+              "shell": {
+                "flat": 12.5,
+                "percent": 5.0
+              }
+            },
+            "hp": 10000.0,
+            "hitbox": {
+              "width": 14.0,
+              "length": 62.0
+            },
+            "boostSpeedPenalty": -15.0,
+            "turnSpeedPenalty": -5.0,
+            "weapons": ["ZN_Panzerfaust_Orange", "Common_ShieldAttack_AL"],
+            "art": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield.png",
+            "loadedArt": "shields/ZN_EMS_10_1_Shield_WithPanzerfaust.png",
+            "ammoWeapon": "ZN_Panzerfaust_Orange",
+            "layer": {
+              "name": "Shield",
+              "texture": "ZN_EMS_10_1_Shield.png",
+              "bone": "LeftArm",
+              "order": 6.0,
+              "rotation": 0.0,
+              "offset": {
+                "x": -8.0,
+                "y": 2.0
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"]
+            },
+            "category": "shield",
+            "bindings": []
+          }
+        },
+        "default_shield": "ZN_EMS_10_1_Shield",
+        "actions": []
+      }
+    },
+    {
+      "$variant": 0,
+      "id": "kit_1",
+      "overrides": {
+        "id": "kit_1",
+        "name": "270mm火箭筒套件",
+        "cost": 25.0,
+        "unit": {
+          "layers": [
+            {
+              "name": "LeftFoot",
+              "texture": "EMS_10_1_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "EMS_10_1_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "EMS_10_1_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "EMS_10_1_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "name": "Crotch",
+              "texture": "EMS_10_1_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "EMS_10_1_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "EMS_10_1_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 0.45
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "name": "Body",
+              "texture": "EMS_10_1_Body_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Idle.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": -8.0,
+                  "y": 0.45
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Attack.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.0,
+                  "y": 8.45
+                }
+              }
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "EMS_10_1_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "EMS_10_1_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "Head",
+              "texture": "EMS_10_1_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "EMS_10_1_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Eye",
+              "texture": "EMS_10_1_Eye_1.png",
+              "bone": "Eye",
+              "order": 7.5,
+              "scale": 1.5,
+              "offset": {
+                "x": 0.0,
+                "y": 2.5
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_HeatHawk_F/visuals/ZN_HeatHawk_F.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.0,
+                  "y": 7.45
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.0,
+                  "y": 7.45
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"]
+                },
+                "hidden": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 11.0,
+                  "y": 6.45
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"]
+                },
+                "hidden": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "kit": []
+                },
+                "hidden": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                },
+                "visibleWhen": {
+                  "kit": []
+                },
+                "hidden": true
+              }
+            },
+            {
+              "name": "Shield",
+              "texture": "Shield_ZN_EMS_10_1_Shield",
+              "bone": "ArmL_WeaponRoot",
+              "order": 6.0,
+              "rotation": 0.0,
+              "offset": {
+                "x": -7.0,
+                "y": -9.55
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"],
+              "hidden": false,
+              "shieldHitbox": {
+                "width": 14.0,
+                "length": 62.0
+              },
+              "shieldId": "ZN_EMS_10_1_Shield",
+              "ammoWeapon": "ZN_Panzerfaust_Orange",
+              "ammoState": "empty"
+            },
+            {
+              "name": "Shield_Loaded",
+              "texture": "Shield_ZN_EMS_10_1_Shield_Loaded",
+              "bone": "ArmL_WeaponRoot",
+              "order": 6.0,
+              "rotation": 0.0,
+              "offset": {
+                "x": -7.0,
+                "y": -9.55
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"],
+              "hidden": false,
+              "shieldHitbox": {
+                "width": 14.0,
+                "length": 62.0
+              },
+              "shieldId": "ZN_EMS_10_1_Shield",
+              "ammoWeapon": "ZN_Panzerfaust_Orange",
+              "ammoState": "loaded"
+            }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/Common_OverBoost.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/assault_armor.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle_66.json"
+            }
+          ]
+        },
+        "weapons": [
+          {
+            "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "ZN_120mmMG_Lv2_Common_Shoot_A",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/none/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "point": {}
+              },
+              "requiredParts": ["rightArm"]
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "clip": "Common_Shoot_A",
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.3199999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_R"],
+                  "displayIndex": 11.0
+                },
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_F",
+                  "sourceWindup": 0.30000000000000004,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.5599999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "clip": "Common_Shoot_A",
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "ZN_120mmMG",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_ShieldAttack_AL/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A_L",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A_L",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.6,
+                  "hitEnd": 0.9,
+                  "playbackRate": 1.0,
+                  "animationDuration": 2.0,
+                  "strikes": 3.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5000.0,
+                  "dpDamage": 1500.0,
+                  "swingEffects": ["Cqb_Fire_1_White_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.3199999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_R"],
+                  "displayIndex": 11.0
+                },
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_F",
+                  "sourceWindup": 0.30000000000000004,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.5599999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
+          }
+        ],
+        "main_slots": [8.0, 3.0, 12]
+      }
+    },
+    {
+      "$variant": 0,
+      "id": "kit_2",
+      "overrides": {
+        "id": "kit_2",
+        "name": "狙击步枪套件",
+        "cost": 50,
+        "unit": {
+          "layers": [
+            {
+              "name": "LeftFoot",
+              "texture": "EMS_10_1_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "EMS_10_1_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_NotUsing.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "EMS_10_1_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "EMS_10_1_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
+            },
+            {
+              "name": "Crotch",
+              "texture": "EMS_10_1_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "EMS_10_1_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "EMS_10_1_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 0.45
+                }
+              }
+            },
+            {
+              "name": "Body",
+              "texture": "EMS_10_1_Body_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Idle.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": -8.0,
+                  "y": 0.45
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_135mmAntiShipSniper/visuals/ZN_135mmAntiShipSniper_Attack.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.0,
+                  "y": 8.45
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "EMS_10_1_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "EMS_10_1_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "Head",
+              "texture": "EMS_10_1_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "EMS_10_1_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Eye",
+              "texture": "EMS_10_1_Eye_1.png",
+              "bone": "Eye",
+              "order": 7.5,
+              "scale": 1.5,
+              "offset": {
+                "x": 0.0,
+                "y": 2.5
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_HeatHawk_F/visuals/ZN_HeatHawk_F.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.0,
+                  "y": 7.45
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2.0,
+                  "y": 7.45
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"]
+                },
+                "hidden": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 11.0,
+                  "y": 6.45
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"]
+                },
+                "hidden": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "kit": []
+                },
+                "hidden": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1.0,
+                  "y": 3.45
+                },
+                "visibleWhen": {
+                  "kit": []
+                },
+                "hidden": true
+              }
+            },
+            {
+              "name": "Shield",
+              "texture": "Shield_ZN_EMS_10_1_Shield",
+              "bone": "ArmL_WeaponRoot",
+              "order": 6.0,
+              "rotation": 0.0,
+              "offset": {
+                "x": -7.0,
+                "y": -9.55
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"],
+              "hidden": false,
+              "shieldHitbox": {
+                "width": 14.0,
+                "length": 62.0
+              },
+              "shieldId": "ZN_EMS_10_1_Shield",
+              "ammoWeapon": "ZN_Panzerfaust_Orange",
+              "ammoState": "empty"
+            },
+            {
+              "name": "Shield_Loaded",
+              "texture": "Shield_ZN_EMS_10_1_Shield_Loaded",
+              "bone": "ArmL_WeaponRoot",
+              "order": 6.0,
+              "rotation": 0.0,
+              "offset": {
+                "x": -7.0,
+                "y": -9.55
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"],
+              "hidden": false,
+              "shieldHitbox": {
+                "width": 14.0,
+                "length": 62.0
+              },
+              "shieldId": "ZN_EMS_10_1_Shield",
+              "ammoWeapon": "ZN_Panzerfaust_Orange",
+              "ammoState": "loaded"
+            }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/Common_OverBoost.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/assault_armor.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle_67.json"
+            }
+          ]
+        },
+        "weapons": [
+          {
+            "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "ZN_120mmMG_Lv2_Common_Shoot_A",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/none/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "point": {}
+              },
+              "requiredParts": ["rightArm"]
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "clip": "Common_Shoot_A",
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.3199999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_R"],
+                  "displayIndex": 11.0
+                },
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_F",
+                  "sourceWindup": 0.30000000000000004,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.5599999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "clip": "Common_Shoot_A",
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "ZN_120mmMG",
+                    "point": {
+                      "x": 0,
+                      "y": -15.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_ShieldAttack_AL/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A_L",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A_L",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.6,
+                  "hitEnd": 0.9,
+                  "playbackRate": 1.0,
+                  "animationDuration": 2.0,
+                  "strikes": 3.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5000.0,
+                  "dpDamage": 1500.0,
+                  "swingEffects": ["Cqb_Fire_1_White_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.3199999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_R"],
+                  "displayIndex": 11.0
+                },
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_F",
+                  "sourceWindup": 0.30000000000000004,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.5599999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 5625.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_White_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
+          }
+        ],
+        "main_slots": [8.0, 6.0, 12]
+      }
+    }
+  ],
+  "originalMod": {
+    "unit": "EMS_10_1",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/EMS_10_1/EMS_10_1.ini"
+  }
+}

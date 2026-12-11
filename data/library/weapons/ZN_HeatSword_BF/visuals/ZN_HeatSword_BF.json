@@ -15,7 +15,8 @@
       "rightArm"
     ],
     "visibleWhen": {
-      "weaponDisplayIndex": 2
+      "weaponDisplayIndex": 2,
+      "heldWeapon": "ZN_HeatSword_BF"
     }
   },
   "texturePath": "res://assets/shared/equipment/ZN_HeatSword.png"

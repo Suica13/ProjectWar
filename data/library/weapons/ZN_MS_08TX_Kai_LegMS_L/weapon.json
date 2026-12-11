@@ -187,7 +187,6 @@
   ],
   "lockSeconds": 1,
   "role": "guided_missile",
-  "costIncrement": 0,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
   "continuousFirePose": true,

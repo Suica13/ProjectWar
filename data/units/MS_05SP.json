@@ -72,7 +72,7 @@
     {
       "id": "kit_2",
       "name": "标准套件",
-      "cost": 300,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_05SP",
@@ -95,77 +95,23 @@
           "icon": "res://assets/units/MS_05SP/textures/MS_05SP.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -178,7 +124,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -190,11 +138,16 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "LeftLeg",
@@ -205,7 +158,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -217,12 +172,15 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
             "$visual": "res://data/library/weapons/ZN_105mmMG/visuals/ZN_105mmMG_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "not": 2
@@ -250,7 +208,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -262,7 +222,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -277,11 +239,23 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle.json"
+            "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 8.45
+              }
+            }
           },
           {
             "$visual": "res://data/library/weapons/ZN_105mmMG/visuals/ZN_105mmMG.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
+              },
               "visibleWhen": {
                 "weaponDisplayIndex": 2
               }
@@ -296,7 +270,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -308,7 +284,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -323,7 +301,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -337,7 +317,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -352,13 +334,20 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A.json",
             "overrides": {
               "hidden": {
                 "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 7.45
               },
               "visibleWhen": {
                 "kit": {
@@ -373,6 +362,11 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 11,
+                "y": 6.45
+              },
               "visibleWhen": {
                 "kit": {
                   "$delete": true
@@ -383,7 +377,7 @@
         ],
         "stats": {
           "hp": 25800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -431,8 +425,17 @@
           "reaction": 105,
           "shooting": 130,
           "melee": 105,
-          "nativeTags": ["MS_05SP", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["CmdCom"],
+          "nativeTags": [
+            "MS_05SP",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "CmdCom"
+          ],
           "accuracy": 130,
           "partStructuralStrength": 100,
           "unitLevel": 1250,
@@ -470,7 +473,10 @@
         },
         "name": "扎古狙击型",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "扎古狙击型",
@@ -506,10 +512,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -552,8 +563,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [],
@@ -586,7 +597,11 @@
           "$resource": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/weapon.json"
         }
       ],
-      "main_slots": [0, 4, 3],
+      "main_slots": [
+        0,
+        4,
+        3
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -626,7 +641,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -639,17 +656,25 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_2", "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"]
+                "kit": [
+                  "kit_2",
+                  "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"
+                ]
               },
-              "equipmentOwners": ["ZN_LongRangeBeamSniperRifle"]
+              "equipmentOwners": [
+                "ZN_LongRangeBeamSniperRifle"
+              ]
             }
           },
           {
@@ -661,7 +686,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -674,20 +701,27 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_105mmMG/visuals/ZN_105mmMG_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "not": 2
                 },
-                "kit": ["kit_2"]
+                "kit": [
+                  "kit_2"
+                ]
               },
-              "equipmentOwners": ["ZN_105mmMG"]
+              "equipmentOwners": [
+                "ZN_105mmMG"
+              ]
             }
           },
           {
@@ -711,7 +745,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -724,7 +760,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -743,20 +781,39 @@
           {
             "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_2", "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 8.45
               },
-              "equipmentOwners": ["ZN_LongRangeBeamSniperRifle"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_2",
+                  "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_LongRangeBeamSniperRifle"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/ZN_105mmMG/visuals/ZN_105mmMG.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
+              },
               "visibleWhen": {
                 "weaponDisplayIndex": 2,
-                "kit": ["kit_2"]
+                "kit": [
+                  "kit_2"
+                ]
               },
-              "equipmentOwners": ["ZN_105mmMG"]
+              "equipmentOwners": [
+                "ZN_105mmMG"
+              ]
             }
           },
           {
@@ -768,7 +825,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -781,7 +840,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -797,7 +858,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -812,7 +875,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -828,7 +893,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -837,10 +904,20 @@
               "hidden": {
                 "$delete": true
               },
-              "visibleWhen": {
-                "kit": ["kit_2", "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 7.45
               },
-              "equipmentOwners": ["ZN_HeatHawk_A"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_2",
+                  "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatHawk_A"
+              ]
             }
           },
           {
@@ -849,23 +926,43 @@
               "hidden": {
                 "$delete": true
               },
-              "visibleWhen": {
-                "kit": ["kit_2", "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 11,
+                "y": 6.45
               },
-              "equipmentOwners": ["ZN_HeatHawk_A"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_2",
+                  "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatHawk_A"
+              ]
             }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_HeatHawk_A", "ZN_LongRangeBeamSniperRifle#1", "ZN_105mmMG"],
+        "default_main": [
+          "ZN_HeatHawk_A",
+          "ZN_LongRangeBeamSniperRifle#1",
+          "ZN_105mmMG"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["ZN_HeatHawk_A"],
-          ["ZN_LongRangeBeamSniperRifle#1"],
-          ["ZN_105mmMG"]
+          [
+            "ZN_HeatHawk_A"
+          ],
+          [
+            "ZN_LongRangeBeamSniperRifle#1"
+          ],
+          [
+            "ZN_105mmMG"
+          ]
         ],
         "secondary_options": []
       }
@@ -876,7 +973,6 @@
       "overrides": {
         "id": "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim",
         "name": "狙击蓄力",
-        "cost": 275,
         "unit": {
           "layers": [
             {
@@ -888,7 +984,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -900,11 +998,16 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle_NotUsing.json"
+              "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle_NotUsing.json",
+              "overrides": {
+                "bone": "Crotch_WeaponRoot"
+              }
             },
             {
               "name": "LeftLeg",
@@ -915,7 +1018,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -927,17 +1032,22 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
               "$visual": "res://data/library/weapons/ZN_105mmMG/visuals/ZN_105mmMG_NotUsing.json",
               "overrides": {
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "not": 2
                   },
-                  "kit": ["kit_2"]
+                  "kit": [
+                    "kit_2"
+                  ]
                 },
                 "hidden": true
               }
@@ -962,7 +1072,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -974,7 +1086,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -989,14 +1103,28 @@
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle.json"
+              "$visual": "res://data/library/weapons/ZN_LongRangeBeamSniperRifle/visuals/ZN_LongRangeBeamSniperRifle.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2,
+                  "y": 8.45
+                }
+              }
             },
             {
               "$visual": "res://data/library/weapons/ZN_105mmMG/visuals/ZN_105mmMG.json",
               "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 1,
+                  "y": 3.45
+                },
                 "visibleWhen": {
                   "weaponDisplayIndex": 2,
-                  "kit": ["kit_2"]
+                  "kit": [
+                    "kit_2"
+                  ]
                 },
                 "hidden": true
               }
@@ -1010,7 +1138,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1022,7 +1152,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1037,7 +1169,9 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Head_Close",
@@ -1051,7 +1185,9 @@
               "visibleWhen": {
                 "visorClosed": true
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Eye",
@@ -1066,13 +1202,20 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A.json",
               "overrides": {
                 "hidden": {
                   "$delete": true
+                },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 2,
+                  "y": 7.45
                 },
                 "visibleWhen": {
                   "kit": {
@@ -1087,6 +1230,11 @@
                 "hidden": {
                   "$delete": true
                 },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 11,
+                  "y": 6.45
+                },
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
@@ -1098,12 +1246,22 @@
           "equipmentBoostSpeedPenalty": 0,
           "equipmentTurnSpeedPenalty": 0
         },
-        "main_slots": [0, 4],
+        "main_slots": [
+          0,
+          4
+        ],
         "loadout": {
-          "default_main": ["ZN_HeatHawk_A", "ZN_LongRangeBeamSniperRifle#1"],
+          "default_main": [
+            "ZN_HeatHawk_A",
+            "ZN_LongRangeBeamSniperRifle#1"
+          ],
           "main_options": [
-            ["ZN_HeatHawk_A"],
-            ["ZN_LongRangeBeamSniperRifle#1"]
+            [
+              "ZN_HeatHawk_A"
+            ],
+            [
+              "ZN_LongRangeBeamSniperRifle#1"
+            ]
           ]
         }
       }

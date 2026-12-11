@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon_NotUsing",
+    "texture": "EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 0.0,
+    "scale": 0.9,
+    "scaleX": -1.0,
+    "rotation": -90.0,
+    "offset": {
+      "x": -2.0,
+      "y": -10.0
+    },
+    "visibleWhen": {
+      "kit": [],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_180mmCannon"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_180mmCannon.png"
+}

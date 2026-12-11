@@ -41,3 +41,42 @@ static func equipment_card(title: String, detail: String, art: String, badge: St
  node.get_node("Margin/Row/Column/Extra").visible = not compact
  node.get_node("Margin/Row/Column/Extra").text = badge
  return node
+
+static func weapon_ammo_text(weapon: Dictionary) -> String:
+ var controller=preload("res://scripts/components/weapon_controller.gd")
+ var capacity=controller.magazine_capacity(weapon)
+ if capacity<=0:return ""
+ var reserve=controller.initial_reserve(weapon)
+ if weapon.get("heat") is Dictionary or controller.beam_reserve_limit(weapon)>0:
+  var w=weapon.duplicate(true)
+  if not w.get("heat") is Dictionary:w.heat={"perShot":float(w.get("parameters",{}).get("heat",30))}
+  var rate=number(w.heat.get("perShot",30))+"%"
+  if w.get("charged",false):
+   var full=preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(w)
+   rate+="/"+number(full.heat.perShot)+"%"
+  return "过热率"+rate+"  弹药"+str(reserve)
+ return "弹匣%d/%d" % [capacity,reserve]
+
+static func value_tag(parent: Node, text: String, kind: String, font_size := 11) -> Label:
+ var panel := PanelContainer.new(); panel.name = kind + "Tag"; panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ var skin = style("51452c" if kind == "COST" else "214b60", "897341" if kind == "COST" else "467b94")
+ skin.content_margin_left = 5; skin.content_margin_right = 5; skin.content_margin_top = 2; skin.content_margin_bottom = 2
+ panel.add_theme_stylebox_override("panel", skin); parent.add_child(panel)
+ var value := Label.new(); value.text = text; value.add_theme_font_size_override("font_size", font_size); value.add_theme_color_override("font_color", Color("ffda88" if kind == "COST" else "b9e7fa")); value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; value.mouse_filter = Control.MOUSE_FILTER_IGNORE; panel.add_child(value)
+ return value
+
+static func unit_icon(file: String, dimensions := Vector2(48,38)) -> TextureRect:
+ var node: TextureRect = icon(file, dimensions)
+ preload("res://scripts/ui/unit_portrait_frame.gd").apply(node)
+ return node
+
+static func affiliation_tags(parent: Node, tags: Array):
+ for child in parent.get_children(): parent.remove_child(child); child.queue_free()
+ var factions = preload("res://scripts/core/faction_rules.gd")
+ for value in tags:
+  var key := str(value); var color := "355c72"; var recognized := key.begins_with("00") or key.begins_with("UC")
+  for group in factions.data().groups:
+   if group.members.any(func(member): return member.id == key): recognized = true; color = "225d91" if group.id == "order" else "923f4c"
+  if not recognized: continue
+  var panel := PanelContainer.new(); var skin = style(color,color); skin.content_margin_left = 4; skin.content_margin_right = 4; skin.content_margin_top = 1; skin.content_margin_bottom = 1; panel.add_theme_stylebox_override("panel",skin); parent.add_child(panel)
+  var caption := Label.new(); caption.text = key; caption.add_theme_font_size_override("font_size",10); panel.add_child(caption)

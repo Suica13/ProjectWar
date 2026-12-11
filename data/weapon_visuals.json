@@ -299,8 +299,8 @@
   "ZN_Panzerfaust_Unloaded|res://assets/units/MS_06F2/textures/ZN_Panzerfaust_B.png": {
     "$resource": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_Unloaded.json"
   },
-  "ZN_360mmBazooka_NotUsing|res://assets/shared/equipment/ZN_360mmBazooka.png": {
-    "$resource": "res://data/library/weapons/_attachments/visuals/ZN_360mmBazooka_NotUsing.json"
+  "ZN_380mmBazooka_NotUsing|res://assets/shared/equipment/ZN_380mmBazooka.png": {
+    "$resource": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json"
   },
   "ZN_120mmMG_AntiAir_NotUsing|res://assets/shared/equipment/ZN_120mmMG_AntiAir.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir_NotUsing_2.json"
@@ -314,7 +314,7 @@
   "ZN_120mmMG_AntiAir|res://assets/shared/equipment/ZN_120mmMG_AntiAir.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir_2.json"
   },
-  "ZN_380mmBazooka|res://assets/shared/equipment/ZN_360mmBazooka.png": {
+  "ZN_380mmBazooka|res://assets/shared/equipment/ZN_380mmBazooka.png": {
     "$resource": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json"
   },
   "ZN_MMP80MG_Kai_NotUsing|res://assets/weapons/ZN_MMP80MG_Kai/ZN_MMP80MG_Kai.png": {
@@ -419,7 +419,7 @@
   "ZN_HeatSword_Double_DBDF_L|res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai.png": {
     "$resource": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_L.json"
   },
-  "ZN_380mmBazooka_NotUsing|res://assets/shared/equipment/ZN_360mmBazooka.png": {
+  "ZN_380mmBazooka_NotUsing|res://assets/shared/equipment/ZN_380mmBazooka.png": {
     "$resource": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json"
   },
   "ZN_Panzerfaust|res://assets/units/MS_09D/textures/ZN_Panzerfaust.png": {

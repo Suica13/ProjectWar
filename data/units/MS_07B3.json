@@ -66,7 +66,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 300,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_07B3",
@@ -90,77 +90,23 @@
           "icon": "res://assets/units/MS_07B3/textures/MS_07B3.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -173,7 +119,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -185,7 +133,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -197,7 +147,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -209,7 +161,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -232,7 +186,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -244,7 +200,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -267,7 +225,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -279,7 +239,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -294,7 +256,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -308,7 +272,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -323,18 +289,34 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07B3_BF_B/visuals/ZN_HeatSword_MS_07B3_BF.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07B3_BF_B/visuals/ZN_HeatSword_MS_07B3_BF.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 15.450000000000001
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_07B3_Minigun/visuals/ZN_MS_07B3_Minigun_2.json"
+            "$visual": "res://data/library/weapons/ZN_MS_07B3_Minigun/visuals/ZN_MS_07B3_Minigun_2.json",
+            "overrides": {
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -7,
+                "y": 15.450000000000001
+              }
+            }
           }
         ],
         "stats": {
           "hp": 42300,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -400,8 +382,17 @@
           "reaction": 125,
           "shooting": 125,
           "melee": 125,
-          "nativeTags": ["MS_07B3", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["CmdCom"],
+          "nativeTags": [
+            "MS_07B3",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "CmdCom"
+          ],
           "accuracy": 110,
           "partStructuralStrength": 120,
           "unitLevel": 1350,
@@ -439,7 +430,10 @@
         },
         "name": "老虎特装型",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "老虎特装型",
@@ -475,10 +469,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -521,8 +520,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [],
@@ -551,7 +550,9 @@
             "tuning": {
               "switchTime": 0.1
             },
-            "boundEquipment": ["shield:ZN_GattlingShield_Blue"],
+            "boundEquipment": [
+              "shield:ZN_GattlingShield_Blue"
+            ],
             "continuousFirePose": true
           }
         },
@@ -562,8 +563,14 @@
           }
         }
       ],
-      "main_slots": [0, 4],
-      "secondary_slots": [1, 3],
+      "main_slots": [
+        0,
+        4
+      ],
+      "secondary_slots": [
+        1,
+        3
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -588,7 +595,9 @@
           "ZN_MS_07B3_Minigun": {
             "portable": false,
             "replaceable": true,
-            "bindings": ["shield:ZN_GattlingShield_Blue"],
+            "bindings": [
+              "shield:ZN_GattlingShield_Blue"
+            ],
             "weapon": "ZN_MS_07B3_Minigun"
           },
           "ZN_MS_07B_HeatRod": {
@@ -608,7 +617,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -621,7 +632,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -634,7 +647,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -647,7 +662,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -672,7 +689,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -685,7 +704,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -702,7 +723,14 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_07B3_Minigun/visuals/ZN_MS_07B3_Minigun_3.json"
+            "$visual": "res://data/library/weapons/ZN_MS_07B3_Minigun/visuals/ZN_MS_07B3_Minigun_3.json",
+            "overrides": {
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -7,
+                "y": 15.450000000000001
+              }
+            }
           },
           {
             "name": "ShoulderL",
@@ -713,7 +741,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -726,7 +756,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -742,7 +774,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -757,7 +791,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -773,16 +809,27 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07B3_BF_B/visuals/ZN_HeatSword_MS_07B3_BF.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 15.450000000000001
               },
-              "equipmentOwners": ["ZN_HeatSword_MS_07B3_BF_B"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_MS_07B3_BF_B"
+              ]
             }
           }
         ],
@@ -818,8 +865,9 @@
             },
             "boostSpeedPenalty": -15,
             "turnSpeedPenalty": -5,
-            "costIncrement": 25,
-            "weapons": ["ZN_MS_07B3_Minigun"],
+            "weapons": [
+              "ZN_MS_07B3_Minigun"
+            ],
             "art": "res://assets/shared/equipment/ZN_GattlingShield_Blue.png",
             "layer": {
               "name": "ZN_MS_07B3_Minigun",
@@ -835,23 +883,39 @@
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"]
+              "requiredParts": [
+                "leftArm"
+              ]
             },
             "category": "shield",
             "bindings": []
           }
         },
         "default_shield": "ZN_GattlingShield_Blue",
-        "default_main": ["ZN_HeatSword_MS_07B3_BF_B", "ZN_MS_07B_HeatRod"],
-        "default_secondary": ["ZN_MS_07B3_HandMG", "ZN_MS_07B3_Minigun"],
+        "default_main": [
+          "ZN_HeatSword_MS_07B3_BF_B",
+          "ZN_MS_07B_HeatRod"
+        ],
+        "default_secondary": [
+          "ZN_MS_07B3_HandMG",
+          "ZN_MS_07B3_Minigun"
+        ],
         "actions": [],
         "main_options": [
-          ["ZN_HeatSword_MS_07B3_BF_B"],
-          ["ZN_MS_07B_HeatRod"]
+          [
+            "ZN_HeatSword_MS_07B3_BF_B"
+          ],
+          [
+            "ZN_MS_07B_HeatRod"
+          ]
         ],
         "secondary_options": [
-          ["ZN_MS_07B3_HandMG"],
-          ["ZN_MS_07B3_Minigun"]
+          [
+            "ZN_MS_07B3_HandMG"
+          ],
+          [
+            "ZN_MS_07B3_Minigun"
+          ]
         ]
       }
     }

@@ -71,9 +71,28 @@ theme_override_constants/separation = 12
 layout_mode = 2
 text = "单位预览"
 text_overrun_behavior = 3
-[node name="Kit" type="OptionButton" parent="Margin/Layout/Body/Left"]
+[node name="KitRow" type="HBoxContainer" parent="Margin/Layout/Body/Left"]
 layout_mode = 2
+[node name="Kit" type="OptionButton" parent="Margin/Layout/Body/Left/KitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
 fit_to_longest_item = false
+clip_text = true
+[node name="Add" type="Button" parent="Margin/Layout/Body/Left/KitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "新增套件"
+clip_text = true
+[node name="Delete" type="Button" parent="Margin/Layout/Body/Left/KitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "删除套件"
+clip_text = true
+[node name="DefaultKit" type="CheckButton" parent="Margin/Layout/Body/Left"]
+layout_mode = 2
+text = "默认套件"
+tooltip_text = "玩家首次获得此单位时使用的套件；保存配置后生效"
 [node name="Preview" type="SubViewportContainer" parent="Margin/Layout/Body/Left"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -139,7 +158,24 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "加成"
 horizontal_alignment = 1
-[node name="Status" type="Label" parent="Margin/Layout"]
+[node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Margin/Layout/Footer"]
 layout_mode = 2
 text = "开发者配置 · 修改后点击保存配置"
 text_overrun_behavior = 3
+
+size_flags_horizontal = 3
+
+[node name="ImportExcel" type="Button" parent="Margin/Layout/Footer"]
+layout_mode = 2
+custom_minimum_size = Vector2(110, 36)
+text = "导入 Excel"
+tooltip_text = "按单位 ID 导入基础属性，校验后进入草稿"
+
+[node name="ExportExcel" type="Button" parent="Margin/Layout/Footer"]
+layout_mode = 2
+custom_minimum_size = Vector2(110, 36)
+text = "导出 Excel"
+tooltip_text = "导出所有非 WIP 单位基础属性"

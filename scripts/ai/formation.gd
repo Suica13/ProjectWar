@@ -6,10 +6,9 @@ static func make_formation(ai, team: int, serial: int) -> Array:
 		var faction: String = Session.Factions.team_key(Session.room, team)
 		for entry in Catalog.entries:
 			if entry.get("wip", false) or Session.room.get("faction", false) and not Session.Factions.matches(entry.tags, faction): continue
-			for kit in entry.get("ai_kits", entry.kits) if not entry.get("ai_kits", []).is_empty() else entry.kits:
+			for kit in entry.kits:
 				var config: Dictionary = Session.default_config(entry.id)
 				config.kit = kit.id
-				config.ai_preset = true
 				if not ai.terrain_eligible(Session.model(config).unit): continue
 				var cost := Session.loadout_cost(config)
 				var cap := int(Session.room.get("unit_cost_limit", 0))

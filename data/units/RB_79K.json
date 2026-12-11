@@ -60,7 +60,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 150,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RB_79K",
@@ -201,7 +201,7 @@
         ],
         "stats": {
           "hp": 12300,
-          "en": 900,
+
           "cost": 150,
           "adaptability": {
             "ground": 10,
@@ -253,7 +253,14 @@
           "reaction": 110,
           "shooting": 115,
           "melee": 115,
-          "nativeTags": ["RB_79K", "Unit", "MP", "EFSF", "0079", "UC"],
+          "nativeTags": [
+            "RB_79K",
+            "Unit",
+            "MP",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 115,
           "unitLevel": 600,
@@ -291,7 +298,10 @@
         },
         "name": "铁球K",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "铁球K",
@@ -318,10 +328,14 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MobilePod"],
+        "unitTags": [
+          "MobilePod"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -396,7 +410,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -471,11 +487,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["EF_RB_79K_Cannon"],
+        "default_main": [
+          "EF_RB_79K_Cannon"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["EF_RB_79K_Cannon"]
+          [
+            "EF_RB_79K_Cannon"
+          ]
         ],
         "secondary_options": []
       }

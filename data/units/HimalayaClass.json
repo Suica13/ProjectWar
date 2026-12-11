@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 1000,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "HimalayaClass",
@@ -53,44 +53,45 @@
           "icon": "res://assets/units/HimalayaClass/textures/HimalayaClass.png"
         },
         "skeleton": {
-          "Turret_HimalayaClass_Turret_CN_M1": {
-            "x": 30,
-            "y": 47.5,
-            "endDirOffset": 0
-          },
-          "Turret_HimalayaClass_Turret_MS_M1": {
-            "x": 0,
-            "y": 123.5,
-            "endDirOffset": 0
-          },
-          "Turret_HimalayaClass_Turret_MS_M2": {
-            "x": 15,
-            "y": 111,
-            "endDirOffset": 0
-          },
-          "Turret_HimalayaClass_Turret_AA_M1": {
-            "x": -21.5,
-            "y": 88,
-            "endDirOffset": 0
-          },
-          "Turret_HimalayaClass_Turret_AA_M2": {
-            "x": 35,
-            "y": 85,
-            "endDirOffset": 0
-          },
-          "Turret_HimalayaClass_Turret_AA_M3": {
-            "x": -27.5,
-            "y": -131,
-            "endDirOffset": 180
-          },
-          "Turret_HimalayaClass_Turret_AA_M4": {
-            "x": 41,
-            "y": -145,
-            "endDirOffset": 180
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_HimalayaClass_Turret_CN_M1": {
+              "parent": "Body",
+              "x": 30,
+              "y": 47.5
+            },
+            "Turret_HimalayaClass_Turret_MS_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 123.5
+            },
+            "Turret_HimalayaClass_Turret_MS_M2": {
+              "parent": "Body",
+              "x": 15,
+              "y": 111
+            },
+            "Turret_HimalayaClass_Turret_AA_M1": {
+              "parent": "Body",
+              "x": -21.5,
+              "y": 88
+            },
+            "Turret_HimalayaClass_Turret_AA_M2": {
+              "parent": "Body",
+              "x": 35,
+              "y": 85
+            },
+            "Turret_HimalayaClass_Turret_AA_M3": {
+              "parent": "Body",
+              "x": -27.5,
+              "y": -131,
+              "endDirOffset": 180
+            },
+            "Turret_HimalayaClass_Turret_AA_M4": {
+              "parent": "Body",
+              "x": 41,
+              "y": -145,
+              "endDirOffset": 180
+            }
           }
         },
         "layers": [
@@ -221,7 +222,7 @@
         ],
         "stats": {
           "hp": 188500,
-          "en": 22500,
+
           "cost": 1000,
           "adaptability": {
             "ground": 100,
@@ -273,8 +274,27 @@
           "reaction": 75,
           "shooting": 120,
           "melee": 100,
-          "nativeTags": ["HimalayaClass", "Unit", "Ship", "CmdUnit", "EFSF", "0079", "UC", "LargeUnit", "NavyUnit", "MpUpUnit_X8"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "SupplyPoint", "SupplyPoint_UseEN", "CmdAtk", "CmdCom", "Sonar"],
+          "nativeTags": [
+            "HimalayaClass",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "EFSF",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "NavyUnit",
+            "MpUpUnit_X8"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "SupplyPoint",
+            "SupplyPoint_UseEN",
+            "CmdAtk",
+            "CmdCom",
+            "Sonar"
+          ],
           "accuracy": 105,
           "unitLevel": 4000,
           "tacticalMoveBeforeBonus": 3,
@@ -320,7 +340,10 @@
         },
         "name": "喜马拉雅级",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "喜马拉雅级",
@@ -376,7 +399,12 @@
           "published": 1000
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Recon", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Recon",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -386,7 +414,9 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 8,
-            "allowedTags": ["CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X8_Aircraft"
@@ -395,7 +425,9 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 8,
-            "allowedTags": ["CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "HimalayaClass_Hangar_X8_Aircraft_UseEN_Show"
@@ -404,7 +436,9 @@
             "id": "Hangar_3",
             "name": "格纳库 3",
             "capacity": 8,
-            "allowedTags": ["CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X8_Aircraft"
@@ -427,7 +461,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_CN"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_CN"
+                ]
               }
             },
             {
@@ -443,7 +479,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_MS"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_MS"
+                ]
               }
             },
             {
@@ -459,7 +497,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_MS"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_MS"
+                ]
               }
             },
             {
@@ -475,7 +515,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_AA"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_AA"
+                ]
               }
             },
             {
@@ -491,7 +533,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_AA"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_AA"
+                ]
               }
             },
             {
@@ -507,7 +551,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_AA"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_AA"
+                ]
               }
             },
             {
@@ -523,7 +569,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_HimalayaClass_Turret_AA"]
+                "decals": [
+                  "decal_HimalayaClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -552,8 +600,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -580,8 +628,13 @@
           "$resource": "res://data/library/weapons/HimalayaClass_Turret_MS/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -740,15 +793,26 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["HimalayaClass_Turret_CN", "HimalayaClass_Turret_MS"],
-        "default_secondary": ["HimalayaClass_Turret_AA"],
+        "default_main": [
+          "HimalayaClass_Turret_CN",
+          "HimalayaClass_Turret_MS"
+        ],
+        "default_secondary": [
+          "HimalayaClass_Turret_AA"
+        ],
         "actions": [],
         "main_options": [
-          ["HimalayaClass_Turret_CN"],
-          ["HimalayaClass_Turret_MS"]
+          [
+            "HimalayaClass_Turret_CN"
+          ],
+          [
+            "HimalayaClass_Turret_MS"
+          ]
         ],
         "secondary_options": [
-          ["HimalayaClass_Turret_AA"]
+          [
+            "HimalayaClass_Turret_AA"
+          ]
         ]
       }
     }

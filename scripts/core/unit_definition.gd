@@ -15,4 +15,4 @@ func variant(kit: String = "") -> Dictionary:
 	for item in data.variants:
 		if item.id == kit:
 			return item
-	return data.variants[0]
+	return preload("res://scripts/core/default_kit.gd").select(data)

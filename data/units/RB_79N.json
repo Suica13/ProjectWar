@@ -57,7 +57,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 100,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RB_79N",
@@ -198,7 +198,7 @@
         ],
         "stats": {
           "hp": 10000,
-          "en": 675,
+
           "cost": 100,
           "adaptability": {
             "ground": 100,
@@ -250,8 +250,18 @@
           "reaction": 90,
           "shooting": 100,
           "melee": 125,
-          "nativeTags": ["RB_79N", "Unit", "MP", "EFSF", "0079", "UC", "NavyUnit"],
-          "nativeSkills": ["Sonar"],
+          "nativeTags": [
+            "RB_79N",
+            "Unit",
+            "MP",
+            "EFSF",
+            "0079",
+            "UC",
+            "NavyUnit"
+          ],
+          "nativeSkills": [
+            "Sonar"
+          ],
           "accuracy": 110,
           "unitLevel": 350,
           "tacticalMoveBeforeBonus": 4,
@@ -288,7 +298,10 @@
         },
         "name": "鱼眼",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "鱼眼",
@@ -329,10 +342,15 @@
           "published": 100
         },
         "deferredWeapons": [],
-        "unitTags": ["MobilePod", "Recon"],
+        "unitTags": [
+          "MobilePod",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -386,7 +404,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -461,11 +481,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["EF_RB_79N_Cannon"],
+        "default_main": [
+          "EF_RB_79N_Cannon"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["EF_RB_79N_Cannon"]
+          [
+            "EF_RB_79N_Cannon"
+          ]
         ],
         "secondary_options": []
       }

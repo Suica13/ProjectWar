@@ -63,7 +63,6 @@
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_5.png",
   "template": "melee_special_GBO2_Common_Kick_A_L",
-  "costIncrement": 0,
   "meleeEffects": [
     ["Cqb_Fire_2_Kick_White_L"]
   ],

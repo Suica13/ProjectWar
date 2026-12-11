@@ -27,6 +27,7 @@ func _ready():
  painter = Node2D.new(); atlas.add_child(painter)
  painter.draw.connect(func():
   var factor := 1920.0 / float(map.width)
+  if map.get("training",false):preload("res://scripts/maps/training_terrain.gd").paint(painter,map,factor)
   if map.get("environment", "") == "space": preload("res://scripts/maps/orbital_terrain.gd").paint(painter,map,factor)
   for chunk in map.terrainChunks:
    var tex = source_texture("res://assets/" + chunk.file)

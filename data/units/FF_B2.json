@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 100,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "FF_B2",
@@ -49,77 +49,92 @@
           "icon": "res://assets/units/FF_B2/textures/FF_B2.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/Vehicle_Aircraft.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            }
           }
         },
         "layers": [
@@ -138,7 +153,7 @@
         ],
         "stats": {
           "hp": 8500,
-          "en": 600,
+
           "cost": 100,
           "adaptability": {
             "ground": 10,
@@ -190,8 +205,17 @@
           "reaction": 125,
           "shooting": 115,
           "melee": 100,
-          "nativeTags": ["FF_B2", "Unit", "Aircraft", "EFSF", "0079", "UC"],
-          "nativeSkills": ["DogFight_A"],
+          "nativeTags": [
+            "FF_B2",
+            "Unit",
+            "Aircraft",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "DogFight_A"
+          ],
           "accuracy": 100,
           "unitLevel": 350,
           "tacticalMoveBeforeBonus": 8,
@@ -228,7 +252,10 @@
         },
         "name": "飞鳐",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "飞鳐",
@@ -263,10 +290,14 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["Aircraft"],
+        "unitTags": [
+          "Aircraft"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadIntoAir"]
+          "loadTags": [
+            "CanLoadIntoAir"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -338,8 +369,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
@@ -366,8 +397,13 @@
           "$resource": "res://data/library/weapons/Common_DoubleMS_FF_B2/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -414,15 +450,26 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_DoubleVulcan_FF_B2", "Common_DoubleMS_FF_B2"],
-        "default_secondary": ["Common_Bomb_FF_B2"],
+        "default_main": [
+          "Common_DoubleVulcan_FF_B2",
+          "Common_DoubleMS_FF_B2"
+        ],
+        "default_secondary": [
+          "Common_Bomb_FF_B2"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_DoubleVulcan_FF_B2"],
-          ["Common_DoubleMS_FF_B2"]
+          [
+            "Common_DoubleVulcan_FF_B2"
+          ],
+          [
+            "Common_DoubleMS_FF_B2"
+          ]
         ],
         "secondary_options": [
-          ["Common_Bomb_FF_B2"]
+          [
+            "Common_Bomb_FF_B2"
+          ]
         ]
       }
     }

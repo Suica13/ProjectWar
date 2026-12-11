@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 25,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "AntiZakuTank",
@@ -52,82 +52,97 @@
           "icon": "res://assets/units/AntiZakuTank/textures/Vehicle.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "Turret_EF_AntiZakuTank_MG": {
-            "x": 0,
-            "y": 3,
-            "endDirOffset": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Tank.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "Turret_EF_AntiZakuTank_MG": {
+              "parent": "Body",
+              "x": 0,
+              "y": 3
+            }
           }
         },
         "layers": [
@@ -172,7 +187,7 @@
         ],
         "stats": {
           "hp": 5500,
-          "en": 375,
+
           "cost": 25,
           "adaptability": {
             "ground": 100,
@@ -224,7 +239,14 @@
           "reaction": 65,
           "shooting": 100,
           "melee": 75,
-          "nativeTags": ["AntiZakuTank", "Unit", "Tank", "EFSF", "0079", "UC"],
+          "nativeTags": [
+            "AntiZakuTank",
+            "Unit",
+            "Tank",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 105,
           "unitLevel": 100,
@@ -262,7 +284,10 @@
         },
         "name": "反扎古坦克",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "反扎古坦克",
@@ -289,10 +314,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["Tank", "Vehicle"],
+        "unitTags": [
+          "Tank",
+          "Vehicle"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -331,8 +361,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -356,7 +386,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -420,11 +452,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["EF_AntiZakuTank_MG"],
+        "default_main": [
+          "EF_AntiZakuTank_MG"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["EF_AntiZakuTank_MG"]
+          [
+            "EF_AntiZakuTank_MG"
+          ]
         ],
         "secondary_options": []
       }

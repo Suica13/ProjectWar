@@ -4,10 +4,10 @@
   "type": "melee",
   "slot": "primary",
   "clip": "Common_Melee_Double_G__Armory_EF_BeamDagger_Double_DG_Lv2",
-  "damagePerShot": 2000,
+  "damagePerShot": 1750,
   "damageComponents": {
-    "melee": 1000,
-    "meleeBeam": 1000
+    "melee": 875,
+    "meleeBeam": 875
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -23,7 +23,7 @@
   },
   "category": "melee",
   "nativePayload": {
-    "DpDamage": 300
+    "DpDamage": 275
   },
   "antiSize": {
     "small": {
@@ -62,12 +62,17 @@
   "reloadEnergy": 0,
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
-  "anyParts": ["leftArm", "rightArm"],
+  "anyParts": [
+    "leftArm",
+    "rightArm"
+  ],
   "template": "melee_gbo2_double_DG",
   "meleeEffects": [
-    ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
+    [
+      "Cqb_Fire_1_Pink_R_S",
+      "Cqb_Fire_1_Pink_L_S"
+    ]
   ],
-  "costIncrement": 0,
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
   "boostSpeedPenalty": 0,
@@ -108,9 +113,12 @@
       "spinDuration": 0.36,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 1000,
-      "dpDamage": 300,
-      "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
+      "cqbDamage": 875,
+      "dpDamage": 275,
+      "swingEffects": [
+        "Cqb_Fire_1_Pink_R_S",
+        "Cqb_Fire_1_Pink_L_S"
+      ],
       "displayIndex": 1
     }
   ],
@@ -145,7 +153,10 @@
     "animationDuration": 1.6,
     "strikes": 1,
     "displayIndex": 1,
-    "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
+    "swingEffects": [
+      "Cqb_Fire_1_Pink_R_S",
+      "Cqb_Fire_1_Pink_L_S"
+    ]
   },
-  "damage": 2000
+  "damage": 1750
 }

@@ -67,7 +67,6 @@
   "meleeEffects": [
     ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
   ],
-  "costIncrement": 0,
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
   "boostSpeedPenalty": 0,

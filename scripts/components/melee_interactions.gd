@@ -79,6 +79,8 @@ func step_tackles(only_actor=null) -> void:
 			if victim==actor or victim.team==actor.team or victim.hp<=0 or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
 			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.5:continue
 			actor.tackle_hits[victim.actor_id]=true
+			if world.training!=null and world.training.force_tackle:
+				_tackle_counter(actor,victim);break
 			if victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty() and _tackle_counter(actor,victim):break
 			if world.network!=null and world.network.melee.local_actor(actor):
 				world.network.melee.report_pair("tackle_hit",actor,victim)
@@ -172,7 +174,7 @@ func apply_counter(defender,attacker,counter:Dictionary) -> void:
 	defender.facing = defender.position.angle_to_point(attacker.position)
 	defender.arsenal.begin_special(defender.slot, counter.stage, attacker, 1, 1)
 func try_tackle(actor) -> bool:
-	if tackle_grade(actor) <= 0: return false
+	if tackle_grade(actor) <= 0 and not (world.training!=null and world.training.force_tackle): return false
 	if actor.hp<=0 or actor.entry_remaining>0 or actor.stun_remaining>0 or actor.tackle_remaining>0 or actor.tackle_cooldown>0 or not actor.clash.is_empty() or actor.arsenal.action_locked() or actor.boost_exhausted: return false
 	actor.tackle_remaining=TACKLE_DURATION
 	actor.tackle_cooldown=TACKLE_COOLDOWN

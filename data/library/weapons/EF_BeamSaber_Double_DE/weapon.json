@@ -93,7 +93,6 @@
       "value": 145
     }
   ],
-  "costIncrement": 0,
   "damageProfile": {
     "direct": {
       "components": {

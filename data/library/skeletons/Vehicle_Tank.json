@@ -1,0 +1,12 @@
+{
+  "Chassis": {
+    "parent": "",
+    "x": 0,
+    "y": 0
+  },
+  "Body": {
+    "parent": "Chassis",
+    "x": 0,
+    "y": 0
+  }
+}

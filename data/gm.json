@@ -7,7 +7,7 @@
     "source": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79/RGM_79.ini",
     "stats": {
       "hp": 30000,
-      "en": 800,
+
       "cost": 300,
       "adaptability": {
         "ground": 100,
@@ -11422,7 +11422,7 @@
       "type": "melee",
       "min": 1,
       "max": 1,
-      "en": 0,
+
       "sourceName": "EF_BeamSaber_A",
       "slot": "secondary",
       "clip": "Common_Melee_A",
@@ -11559,8 +11559,8 @@
           "melee": 2500,
           "meleeBeam": 2500
         },
-        "damagePerShot": 5000,
-        "en": 0
+        "damagePerShot": 5000
+
       },
       "tuning": {
         "magazine": 0,
@@ -11771,15 +11771,15 @@
         "damageComponents": {
           "beam": 5000
         },
-        "damagePerShot": 5000,
-        "en": 25
+        "damagePerShot": 5000
+
       },
       "icon": "res://assets/ui/weapon-icons/BeamGun_1.png",
       "template": "beam_gun_single",
       "type": "beam",
       "min": 2,
       "max": 3,
-      "en": 40,
+
       "damagePerShot": 7000,
       "damageComponents": {
         "beam": 7000
@@ -12062,8 +12062,8 @@
         "damageComponents": {
           "shell": 150
         },
-        "damagePerShot": 150,
-        "en": 0
+        "damagePerShot": 150
+
       },
       "icon": "res://assets/ui/weapon-icons/Ciws_1.png",
       "switchAnimation": false,
@@ -12075,7 +12075,7 @@
       "type": "shell",
       "min": 2,
       "max": 3,
-      "en": 20,
+
       "damagePerShot": 350,
       "damageComponents": {
         "shell": 350
@@ -12545,7 +12545,7 @@
       "type": "shell",
       "min": 2,
       "max": 3,
-      "en": 20,
+
       "damagePerShot": 1000,
       "damageComponents": {
         "shell": 1000
@@ -12792,7 +12792,7 @@
       "type": "shell",
       "min": 2,
       "max": 4,
-      "en": 55,
+
       "damagePerShot": 8000,
       "damageComponents": {
         "shell": 8000

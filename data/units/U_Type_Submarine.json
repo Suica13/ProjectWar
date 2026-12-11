@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2,
         "id": "U_Type_Submarine",
@@ -49,34 +49,33 @@
           "icon": "res://assets/units/U_Type_Submarine/textures/U_Type_Submarine.png"
         },
         "skeleton": {
-          "Turret_U_Type_Submarine_Turret_AMS_L1": {
-            "x": -15,
-            "y": 125,
-            "endDirOffset": 0
-          },
-          "Turret_U_Type_Submarine_Turret_AMS_R1": {
-            "x": 15,
-            "y": 125,
-            "endDirOffset": 0
-          },
-          "Turret_U_Type_Submarine_Turret_MS_M1": {
-            "x": 0,
-            "y": 0,
-            "endDirOffset": 0
-          },
-          "Turret_U_Type_Submarine_Turret_MS_M2": {
-            "x": 0,
-            "y": -20,
-            "endDirOffset": 0
-          },
-          "Turret_U_Type_Submarine_Turret_MS_M3": {
-            "x": 0,
-            "y": -40,
-            "endDirOffset": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_U_Type_Submarine_Turret_AMS_L1": {
+              "parent": "Body",
+              "x": -15,
+              "y": 125
+            },
+            "Turret_U_Type_Submarine_Turret_AMS_R1": {
+              "parent": "Body",
+              "x": 15,
+              "y": 125
+            },
+            "Turret_U_Type_Submarine_Turret_MS_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Turret_U_Type_Submarine_Turret_MS_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": -20
+            },
+            "Turret_U_Type_Submarine_Turret_MS_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": -40
+            }
           }
         },
         "layers": [
@@ -95,7 +94,7 @@
         ],
         "stats": {
           "hp": 113500,
-          "en": 9000,
+
           "cost": 500,
           "adaptability": {
             "ground": 100,
@@ -147,8 +146,25 @@
           "reaction": 75,
           "shooting": 130,
           "melee": 100,
-          "nativeTags": ["U_Type_Submarine", "Unit", "Ship", "CmdUnit", "EFSF", "0079", "UC", "LargeUnit", "NavyUnit", "MpUpUnit_X6"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "ChangeStyle", "Sonar", "Stealth_Aqua"],
+          "nativeTags": [
+            "U_Type_Submarine",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "EFSF",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "NavyUnit",
+            "MpUpUnit_X6"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "ChangeStyle",
+            "Sonar",
+            "Stealth_Aqua"
+          ],
           "accuracy": 100,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 4,
@@ -194,7 +210,10 @@
         },
         "name": "U型潜艇",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "U型潜艇",
@@ -255,7 +274,11 @@
           "published": 500
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Recon", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Recon",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -265,7 +288,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -381,8 +408,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -406,8 +433,12 @@
           "$resource": "res://data/library/weapons/U_Type_Submarine_Turret_AMS/weapon.json"
         }
       ],
-      "main_slots": [1],
-      "secondary_slots": [2],
+      "main_slots": [
+        1
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -448,14 +479,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["U_Type_Submarine_Turret_MS"],
-        "default_secondary": ["U_Type_Submarine_Turret_AMS"],
+        "default_main": [
+          "U_Type_Submarine_Turret_MS"
+        ],
+        "default_secondary": [
+          "U_Type_Submarine_Turret_AMS"
+        ],
         "actions": [],
         "main_options": [
-          ["U_Type_Submarine_Turret_MS"]
+          [
+            "U_Type_Submarine_Turret_MS"
+          ]
         ],
         "secondary_options": [
-          ["U_Type_Submarine_Turret_AMS"]
+          [
+            "U_Type_Submarine_Turret_AMS"
+          ]
         ]
       }
     }

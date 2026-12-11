@@ -66,7 +66,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 250,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2,
         "id": "EMS_05M",
@@ -85,77 +85,23 @@
           "icon": "res://assets/units/EMS_05M/textures/EMS_05M.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -188,7 +134,9 @@
               "x": -1.5,
               "y": 3.5
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -201,7 +149,9 @@
               "x": 1.5,
               "y": 3.5
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -214,7 +164,9 @@
               "x": -7,
               "y": 2
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -227,7 +179,9 @@
               "x": 7,
               "y": 2
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -257,7 +211,7 @@
         ],
         "stats": {
           "hp": 23500,
-          "en": 750,
+
           "cost": 225,
           "adaptability": {
             "ground": 100,
@@ -307,8 +261,20 @@
           "reaction": 105,
           "shooting": 115,
           "melee": 115,
-          "nativeTags": ["EMS_05M", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["AntiDetect_Aqua", "Stealth_Aqua", "Sonar", "Hover"],
+          "nativeTags": [
+            "EMS_05M",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "AntiDetect_Aqua",
+            "Stealth_Aqua",
+            "Sonar",
+            "Hover"
+          ],
           "accuracy": 115,
           "partStructuralStrength": 120,
           "enBeforeReduction": 500,
@@ -348,7 +314,10 @@
         },
         "name": "阿格武装型",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "阿格武装型",
@@ -404,10 +373,17 @@
           "levelMultiplier": 0.25,
           "published": 225
         },
-        "unitTags": ["MS", "Amphibious", "Recon"],
+        "unitTags": [
+          "MS",
+          "Amphibious",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -419,14 +395,20 @@
                 "id": "ZN_EMS_05M_TMS",
                 "weaponId": "ZN_EMS_05M_TMS",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack", "rightArm"],
+                "requiredParts": [
+                  "backpack",
+                  "rightArm"
+                ],
                 "limb": "rightArm"
               },
               {
                 "id": "ZN_EMS_05M_TMS_L",
                 "weaponId": "ZN_EMS_05M_TMS_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack", "leftArm"],
+                "requiredParts": [
+                  "backpack",
+                  "leftArm"
+                ],
                 "limb": "leftArm"
               }
             ],
@@ -472,8 +454,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
@@ -509,8 +491,13 @@
           "$resource": "res://data/library/weapons/Common_Cqb_BBB_EMS_05M/weapon.json"
         }
       ],
-      "main_slots": [0],
-      "secondary_slots": [1, 4],
+      "main_slots": [
+        0
+      ],
+      "secondary_slots": [
+        1,
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -576,7 +563,9 @@
               "x": -1.5,
               "y": 3.5
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -590,7 +579,9 @@
               "x": 1.5,
               "y": 3.5
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -604,7 +595,9 @@
               "x": -7,
               "y": 2
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -618,7 +611,9 @@
               "x": 7,
               "y": 2
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -652,15 +647,26 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_BBB_EMS_05M#1"],
-        "default_secondary": ["ZN_EMS_05M_TMS", "ZN_EMS_05M_MS"],
+        "default_main": [
+          "Common_Cqb_BBB_EMS_05M#1"
+        ],
+        "default_secondary": [
+          "ZN_EMS_05M_TMS",
+          "ZN_EMS_05M_MS"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_BBB_EMS_05M#1"]
+          [
+            "Common_Cqb_BBB_EMS_05M#1"
+          ]
         ],
         "secondary_options": [
-          ["ZN_EMS_05M_TMS"],
-          ["ZN_EMS_05M_MS"]
+          [
+            "ZN_EMS_05M_TMS"
+          ],
+          [
+            "ZN_EMS_05M_MS"
+          ]
         ]
       }
     }

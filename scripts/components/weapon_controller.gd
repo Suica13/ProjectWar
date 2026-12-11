@@ -201,6 +201,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 		actor.order_aim = Vector2.from_angle(actor.facing)
 		channel_remaining = float(w.mortar.get("channel", 3)) if w.get("locksActions", false) else 0.0; channel_target = actor.order_target
 		shot["runtime_ground_target"] = channel_target
+	channel_remaining = maxf(channel_remaining, float(w.get("stopToFireDuration", 0)))
 	if charged:
 		shot = preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(shot)
 	if actor.order_scoped and shot.get("projectile", {}).has("scopedSpreadAngle"):
@@ -370,12 +371,15 @@ static func beam_reserve_limit(w: Dictionary) -> int:
 	if w.get("category", "") == "sniper" or str(w.get("template", "")).begins_with("sniper_"): return 15
 	return int({"beam_rifle_single":25,"beam_rifle_charge":25,"beam_gun_single":40,"beam_spray":40,"beam_spray_gun":40}.get(w.get("template", ""),0))
 
-func reserve_capacity(index: int) -> int:
-	if weapon(index).has("reserveAmmo"): return maxi(0,int(weapon(index).reserveAmmo))
-	var limit := beam_reserve_limit(weapon(index))
+static func initial_reserve(w: Dictionary) -> int:
+	if w.has("reserveAmmo"): return maxi(0,int(w.reserveAmmo))
+	var limit := beam_reserve_limit(w)
 	if limit > 0: return limit
-	if weapon(index).get("heat") is Dictionary: return capacity(index)
-	return capacity(index) * (3 if weapon(index).has("mortar") else 5)
+	if w.get("heat") is Dictionary: return magazine_capacity(w)
+	return magazine_capacity(w) * (3 if w.has("mortar") else 5)
+
+func reserve_capacity(index: int) -> int:
+	return initial_reserve(weapon(index))
 
 func resupply(delta: float) -> void:
 	supply_elapsed += delta

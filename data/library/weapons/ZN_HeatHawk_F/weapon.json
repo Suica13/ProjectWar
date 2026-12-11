@@ -84,7 +84,6 @@
   "meleeEffects": [
     ["Cqb_Fire_1_Yellow_L"]
   ],
-  "costIncrement": 25,
   "damageProfile": {
     "direct": {
       "components": {

@@ -102,7 +102,6 @@
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "burst",
-  "costIncrement": 0,
   "parameters": {
     "kind": "mg_burst"
   },

@@ -87,7 +87,6 @@
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
   "template": "melee_shield_claw",
-  "costIncrement": 0,
   "meleeEffects": [
     ["Cqb_Fire_1_White_L"]
   ],

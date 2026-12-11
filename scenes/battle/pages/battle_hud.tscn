@@ -388,24 +388,6 @@ text = "HP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EN" type="ProgressBar" parent="Vitals" unique_id=627802393]
-visible = false
-custom_minimum_size = Vector2(0, 18)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_2fyrp")
-theme_override_styles/fill = SubResource("StyleBoxFlat_ihp3c")
-value = 100.0
-show_percentage = false
-
-[node name="ENText" type="Label" parent="Vitals/EN" unique_id=1652031924]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 10
-text = "EN"
-horizontal_alignment = 1
-
 [node name="Shield" type="ProgressBar" parent="Vitals" unique_id=1204736763]
 visible = false
 custom_minimum_size = Vector2(0, 12)

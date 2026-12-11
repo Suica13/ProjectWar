@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "GallopClass",
@@ -54,24 +54,26 @@
           "icon": "res://assets/units/GallopClass/textures/GallopClass.png"
         },
         "skeleton": {
-          "Turret_GallopClass_Turret_Cannon_M1": {
-            "x": 0,
-            "y": -13,
-            "endDirOffset": -180
-          },
-          "Turret_GallopClass_Turret_AA_L1": {
-            "x": -18,
-            "y": 40,
-            "endDirOffset": -15
-          },
-          "Turret_GallopClass_Turret_AA_R1": {
-            "x": 18,
-            "y": 40,
-            "endDirOffset": 15
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_GallopClass_Turret_Cannon_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": -13,
+              "endDirOffset": -180
+            },
+            "Turret_GallopClass_Turret_AA_L1": {
+              "parent": "Body",
+              "x": -18,
+              "y": 40,
+              "endDirOffset": -15
+            },
+            "Turret_GallopClass_Turret_AA_R1": {
+              "parent": "Body",
+              "x": 18,
+              "y": 40,
+              "endDirOffset": 15
+            }
           }
         },
         "layers": [
@@ -157,7 +159,7 @@
         ],
         "stats": {
           "hp": 68500,
-          "en": 9000,
+
           "cost": 500,
           "adaptability": {
             "ground": 100,
@@ -209,8 +211,25 @@
           "reaction": 50,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["GallopClass", "Unit", "Ship", "CmdUnit", "EFSF", "0079", "UC", "LargeUnit", "MpUpUnit_X8"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "Hover", "CmdCom", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "GallopClass",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "EFSF",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X8"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "Hover",
+            "CmdCom",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 105,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 3,
@@ -256,7 +275,10 @@
         },
         "name": "盖洛普级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "盖洛普级",
@@ -302,7 +324,12 @@
           "published": 500
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Hover", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Hover",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -312,7 +339,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -335,7 +366,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GallopClass_Turret_Cannon"]
+                "decals": [
+                  "decal_GallopClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -351,7 +384,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GallopClass_Turret_AA"]
+                "decals": [
+                  "decal_GallopClass_Turret_AA"
+                ]
               }
             },
             {
@@ -367,7 +402,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GallopClass_Turret_AA"]
+                "decals": [
+                  "decal_GallopClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -396,8 +433,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -428,8 +465,13 @@
           "$resource": "res://data/library/weapons/GallopClass_Turret_Cannon/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -544,15 +586,26 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Turret_Mortar_DabudeClass", "GallopClass_Turret_Cannon"],
-        "default_secondary": ["GallopClass_Turret_AA"],
+        "default_main": [
+          "Common_Turret_Mortar_DabudeClass",
+          "GallopClass_Turret_Cannon"
+        ],
+        "default_secondary": [
+          "GallopClass_Turret_AA"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Turret_Mortar_DabudeClass"],
-          ["GallopClass_Turret_Cannon"]
+          [
+            "Common_Turret_Mortar_DabudeClass"
+          ],
+          [
+            "GallopClass_Turret_Cannon"
+          ]
         ],
         "secondary_options": [
-          ["GallopClass_Turret_AA"]
+          [
+            "GallopClass_Turret_AA"
+          ]
         ]
       }
     }

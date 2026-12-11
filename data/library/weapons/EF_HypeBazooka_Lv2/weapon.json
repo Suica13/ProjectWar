@@ -18,13 +18,15 @@
       "name": "超级火箭筒前期型 Lv2"
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
   "template": "bazooka_single",
   "type": "shell",
-  "damagePerShot": 7500,
+  "damagePerShot": 8000,
   "damageComponents": {
-    "shell": 7500
+    "shell": 8000
   },
   "partBreakModifier": 1.25,
   "projectile": {
@@ -56,10 +58,12 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["BZ_Fire_1"],
+  "muzzleEffects": [
+    "BZ_Fire_1"
+  ],
   "nativePayload": {
     "ShellDamage": 7500,
-    "DpDamage": 437.5,
+    "DpDamage": 450,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -92,32 +96,38 @@
     "reload": 3.5,
     "interval": 1.5,
     "windup": 0.35,
-    "speed": 1320,
+    "speed": 1350,
     "range": 1500,
     "switchTime": 0.5,
-    "lifetime": 1.4204545454545456
+    "lifetime": 1.5
   },
   "energyMode": "magazine",
   "energyCost": 0,
   "reloadEnergy": 165,
   "infiniteAmmo": false,
   "fireMode": "semi",
-  "costIncrement": 0,
   "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 8000
+      },
+      "dp": 450
+    },
     "area": {
       "components": {
-        "shell": 1875
+        "shell": 2000
       },
-      "dp": 437.5
+      "dp": 450
     }
   },
+  "explosionDamage": 2000,
+  "explosionDamageComponents": {
+    "shell": 2000
+  },
+  "explosionDp": 450,
   "parameters": {
     "kind": "bazooka"
   },
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
-  "continuousFirePose": false,
-  "readyDisplayIndex": 0,
   "shotHold": 2,
   "explicitLifetime": true,
   "pellets": 1,
@@ -126,12 +136,11 @@
     "interval": 0,
     "cooldown": 1.5
   },
-  "explosionDamage": 1875,
-  "explosionDamageComponents": {
-    "shell": 1875
-  },
-  "explosionDp": 437.5,
-  "damage": 7500,
-  "explosionRadius": 156,
-  "explosionInnerRadius": 156
+  "boostSpeedPenalty": -30,
+  "turnSpeedPenalty": -10,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 8000,
+  "explosionRadius": 155,
+  "explosionInnerRadius": 155
 }

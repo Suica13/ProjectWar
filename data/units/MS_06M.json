@@ -69,7 +69,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 275,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_06M",
@@ -93,82 +93,31 @@
           "icon": "res://assets/units/MS_06M/textures/MS_06M.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06M_MSL/visuals/ZN_MS_06M_MSL_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_MS_06M_MSL/visuals/ZN_MS_06M_MSL_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "LeftFoot",
@@ -179,7 +128,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -191,7 +142,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -203,7 +156,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -215,7 +170,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -238,7 +195,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -250,7 +209,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -265,7 +226,14 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06M_MSL/visuals/ZN_MS_06M_MSL.json"
+            "$visual": "res://data/library/weapons/ZN_MS_06M_MSL/visuals/ZN_MS_06M_MSL.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 3,
+                "y": 2.45
+              }
+            }
           },
           {
             "name": "ShoulderL",
@@ -276,7 +244,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -288,7 +258,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -303,7 +275,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -317,7 +291,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -332,12 +308,14 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           }
         ],
         "stats": {
           "hp": 22800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -385,8 +363,17 @@
           "reaction": 95,
           "shooting": 115,
           "melee": 100,
-          "nativeTags": ["MS_06M", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["Sonar"],
+          "nativeTags": [
+            "MS_06M",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "Sonar"
+          ],
           "accuracy": 110,
           "partStructuralStrength": 115,
           "unitLevel": 480,
@@ -424,7 +411,10 @@
         },
         "name": "水中型扎古",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "水中型扎古",
@@ -470,10 +460,17 @@
           "published": 125
         },
         "deferredWeapons": [],
-        "unitTags": ["MS", "Amphibious", "Recon"],
+        "unitTags": [
+          "MS",
+          "Amphibious",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -485,14 +482,18 @@
                 "id": "ZN_MS_06M_SMS",
                 "weaponId": "ZN_MS_06M_SMS",
                 "muzzleIndex": 0,
-                "requiredParts": ["rightArm"],
+                "requiredParts": [
+                  "rightArm"
+                ],
                 "limb": "rightArm"
               },
               {
                 "id": "ZN_MS_06M_SMS_L",
                 "weaponId": "ZN_MS_06M_SMS_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["leftArm"],
+                "requiredParts": [
+                  "leftArm"
+                ],
                 "limb": "leftArm"
               }
             ],
@@ -538,8 +539,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [],
@@ -581,8 +582,13 @@
           }
         }
       ],
-      "main_slots": [0, 1],
-      "secondary_slots": [3],
+      "main_slots": [
+        0,
+        1
+      ],
+      "secondary_slots": [
+        3
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -621,10 +627,15 @@
           {
             "$visual": "res://data/library/weapons/ZN_MS_06M_MSL/visuals/ZN_MS_06M_MSL_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["ZN_MS_06M_MSL"]
+              "equipmentOwners": [
+                "ZN_MS_06M_MSL"
+              ]
             }
           },
           {
@@ -636,7 +647,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -649,7 +662,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -662,7 +677,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -675,7 +692,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -700,7 +719,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -713,7 +734,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -732,10 +755,19 @@
           {
             "$visual": "res://data/library/weapons/ZN_MS_06M_MSL/visuals/ZN_MS_06M_MSL.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 3,
+                "y": 2.45
               },
-              "equipmentOwners": ["ZN_MS_06M_MSL"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_MS_06M_MSL"
+              ]
             }
           },
           {
@@ -747,7 +779,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -760,7 +794,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -776,7 +812,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -791,7 +829,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -807,22 +847,35 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_A#1", "ZN_MS_06M_MSL"],
-        "default_secondary": ["ZN_MS_06M_SMS"],
+        "default_main": [
+          "Common_Cqb_A#1",
+          "ZN_MS_06M_MSL"
+        ],
+        "default_secondary": [
+          "ZN_MS_06M_SMS"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_A#1"],
-          ["ZN_MS_06M_MSL"]
+          [
+            "Common_Cqb_A#1"
+          ],
+          [
+            "ZN_MS_06M_MSL"
+          ]
         ],
         "secondary_options": [
-          ["ZN_MS_06M_SMS"]
+          [
+            "ZN_MS_06M_SMS"
+          ]
         ]
       }
     }

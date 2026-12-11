@@ -63,7 +63,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 425,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MSM_03",
@@ -86,77 +86,23 @@
           "icon": "res://assets/units/MSM_03/textures/MSM_03.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -169,7 +115,9 @@
               "x": -2,
               "y": 2
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -181,7 +129,9 @@
               "x": 2,
               "y": 2
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -193,7 +143,9 @@
               "x": -2,
               "y": 1
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -205,7 +157,9 @@
               "x": 2,
               "y": 1
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -228,7 +182,9 @@
               "x": -10,
               "y": 10
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -240,7 +196,9 @@
               "x": 10,
               "y": 10
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -263,7 +221,9 @@
               "x": -0.5,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -275,7 +235,9 @@
               "x": 0.5,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -290,7 +252,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -304,7 +268,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -319,12 +285,14 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           }
         ],
         "stats": {
           "hp": 45000,
-          "en": 550,
+
           "cost": 375,
           "adaptability": {
             "ground": 90,
@@ -372,8 +340,19 @@
           "reaction": 100,
           "shooting": 110,
           "melee": 115,
-          "nativeTags": ["MSM_03", "Unit", "MS", "ZEON", "0079", "UC"],
-          "nativeSkills": ["AntiDetect_Aqua", "Stealth_Aqua", "Sonar"],
+          "nativeTags": [
+            "MSM_03",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "AntiDetect_Aqua",
+            "Stealth_Aqua",
+            "Sonar"
+          ],
           "accuracy": 110,
           "partStructuralStrength": 125,
           "unitLevel": 900,
@@ -411,7 +390,10 @@
         },
         "name": "战蟹",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "战蟹",
@@ -468,10 +450,17 @@
           "published": 225
         },
         "deferredWeapons": [],
-        "unitTags": ["MS", "Amphibious", "Recon"],
+        "unitTags": [
+          "MS",
+          "Amphibious",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -483,14 +472,18 @@
                 "id": "ZN_MSM_03_ChestBeam",
                 "weaponId": "ZN_MSM_03_ChestBeam",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "ZN_MSM_03_ChestBeam_L",
                 "weaponId": "ZN_MSM_03_ChestBeam_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -502,14 +495,18 @@
                 "id": "ZN_MSM_03_SMS",
                 "weaponId": "ZN_MSM_03_SMS",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "ZN_MSM_03_SMS_L",
                 "weaponId": "ZN_MSM_03_SMS_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -554,8 +551,8 @@
         },
         "combatRole": "raid",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [
@@ -597,8 +594,13 @@
           "$resource": "res://data/library/weapons/Common_Cqb_Double_A/weapon.json"
         }
       ],
-      "main_slots": [0],
-      "secondary_slots": [1, 4],
+      "main_slots": [
+        0
+      ],
+      "secondary_slots": [
+        1,
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -649,7 +651,9 @@
               "x": -2,
               "y": 2
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -662,7 +666,9 @@
               "x": 2,
               "y": 2
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -675,7 +681,9 @@
               "x": -2,
               "y": 1
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -688,7 +696,9 @@
               "x": 2,
               "y": 1
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -713,7 +723,9 @@
               "x": -10,
               "y": 10
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -726,7 +738,9 @@
               "x": 10,
               "y": 10
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -751,7 +765,9 @@
               "x": -0.5,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -764,7 +780,9 @@
               "x": 0.5,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -780,7 +798,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -795,7 +815,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -811,22 +833,35 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_Double_A#1"],
-        "default_secondary": ["ZN_MSM_03_ChestBeam", "ZN_MSM_03_SMS"],
+        "default_main": [
+          "Common_Cqb_Double_A#1"
+        ],
+        "default_secondary": [
+          "ZN_MSM_03_ChestBeam",
+          "ZN_MSM_03_SMS"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_Double_A#1"]
+          [
+            "Common_Cqb_Double_A#1"
+          ]
         ],
         "secondary_options": [
-          ["ZN_MSM_03_ChestBeam"],
-          ["ZN_MSM_03_SMS"]
+          [
+            "ZN_MSM_03_ChestBeam"
+          ],
+          [
+            "ZN_MSM_03_SMS"
+          ]
         ]
       }
     }

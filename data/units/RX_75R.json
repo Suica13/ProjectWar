@@ -54,7 +54,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 500,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "RX_75R",
@@ -554,7 +554,7 @@
         ],
         "stats": {
           "hp": 19800,
-          "en": 750,
+
           "cost": 275,
           "adaptability": {
             "ground": 100,
@@ -602,8 +602,17 @@
           "reaction": 75,
           "shooting": 130,
           "melee": 100,
-          "nativeTags": ["RX_75R", "Unit", "MS", "EFSF", "0079", "UC"],
-          "nativeSkills": ["Deploy"],
+          "nativeTags": [
+            "RX_75R",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "Deploy"
+          ],
           "accuracy": 110,
           "partStructuralStrength": 100,
           "unitLevel": 800,
@@ -641,7 +650,10 @@
         },
         "name": "量产型钢坦克",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "量产型钢坦克",
@@ -682,10 +694,15 @@
             "$resource": "res://data/library/skills/EnterDeployMode.json"
           }
         ],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -787,8 +804,14 @@
           }
         }
       ],
-      "main_slots": [0, 4, 5],
-      "secondary_slots": [1],
+      "main_slots": [
+        0,
+        4,
+        5
+      ],
+      "secondary_slots": [
+        1
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -825,7 +848,9 @@
           "Common_MortarDouble_RX_75R": {
             "portable": false,
             "replaceable": true,
-            "bindings": ["weapon:EF_RX_75R_Cannon"],
+            "bindings": [
+              "weapon:EF_RX_75R_Cannon"
+            ],
             "weapon": "Common_MortarDouble_RX_75R"
           },
           "Reserved_primary_2": {
@@ -1266,16 +1291,30 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["CloseCombat_A#1", "EF_RX_75R_DoubleMG", "Common_MortarDouble_RX_75R"],
-        "default_secondary": ["EF_RX_75R_Cannon"],
+        "default_main": [
+          "CloseCombat_A#1",
+          "EF_RX_75R_DoubleMG",
+          "Common_MortarDouble_RX_75R"
+        ],
+        "default_secondary": [
+          "EF_RX_75R_Cannon"
+        ],
         "actions": [],
         "main_options": [
-          ["CloseCombat_A#1"],
-          ["EF_RX_75R_DoubleMG"],
-          ["Common_MortarDouble_RX_75R"]
+          [
+            "CloseCombat_A#1"
+          ],
+          [
+            "EF_RX_75R_DoubleMG"
+          ],
+          [
+            "Common_MortarDouble_RX_75R"
+          ]
         ],
         "secondary_options": [
-          ["EF_RX_75R_Cannon"]
+          [
+            "EF_RX_75R_Cannon"
+          ]
         ]
       }
     }

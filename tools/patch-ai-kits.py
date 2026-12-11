@@ -1,5 +1,1 @@
-from pathlib import Path
-p=Path('F:/GodotProject/project-war/tools/import-catalog.mjs');s=p.read_text('utf-8');s=s.replace("kits=base.unit.weaponKits.filter(k=>!k.id.startsWith('__'));", "kits=base.unit.weaponKits.filter(k=>!k.id.startsWith('__')||(base.unit.aiWeaponKits||[]).includes(k.id));")
-s=s.replace('kits:variants.map(v=>({id:v.id,name:v.name,cost:v.cost})),vehicle:',"kits:variants.filter(v=>!v.id.startsWith('__')).map(v=>({id:v.id,name:v.name,cost:v.cost})),ai_kits:variants.filter(v=>(base.unit.aiWeaponKits||[]).includes(v.id)).map(v=>({id:v.id,name:v.name,cost:v.cost})),vehicle:")
-p.write_text(s,'utf-8')
-p=Path('F:/GodotProject/project-war/scripts/components/battle_ai.gd');s=p.read_text('utf-8').replace('for kit in entry.kits:', 'for kit in entry.get("ai_kits", entry.kits) if not entry.get("ai_kits", []).is_empty() else entry.kits:');p.write_text(s,'utf-8')
+raise SystemExit("Retired: AI and players now use the same public kits. Use import-catalog.mjs.")

@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 2000,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "Thoroughbred",
@@ -54,114 +54,129 @@
           "icon": "res://assets/units/Thoroughbred/textures/Thoroughbred.png"
         },
         "skeleton": {
-          "Turret_PegasusClass_Turret_Cannon_M1": {
-            "x": 0,
-            "y": 57,
-            "endDirOffset": 0
-          },
-          "Turret_PegasusClass_Turret_MegaBeamCannon_L1": {
-            "x": -80,
-            "y": 18,
-            "endDirOffset": -35
-          },
-          "Turret_PegasusClass_Turret_MegaBeamCannon_R1": {
-            "x": 80,
-            "y": 18,
-            "endDirOffset": 35
-          },
-          "Turret_PegasusClass_Turret_AMS_L1": {
-            "x": -40,
-            "y": 100,
-            "endDirOffset": 0
-          },
-          "Turret_PegasusClass_Turret_AMS_R1": {
-            "x": 40,
-            "y": 100,
-            "endDirOffset": 0
-          },
-          "Turret_PegasusClass_Turret_AA_L1": {
-            "x": -10,
-            "y": 72.5,
-            "endDirOffset": -15
-          },
-          "Turret_PegasusClass_Turret_AA_R1": {
-            "x": 10,
-            "y": 72.5,
-            "endDirOffset": 15
-          },
-          "Turret_PegasusClass_Turret_AA_L2": {
-            "x": -12,
-            "y": 62.5,
-            "endDirOffset": -45
-          },
-          "Turret_PegasusClass_Turret_AA_R2": {
-            "x": 12,
-            "y": 62.5,
-            "endDirOffset": 45
-          },
-          "Turret_PegasusClass_Turret_AA_L3": {
-            "x": -16,
-            "y": 52.5,
-            "endDirOffset": -75
-          },
-          "Turret_PegasusClass_Turret_AA_R3": {
-            "x": 16,
-            "y": 52.5,
-            "endDirOffset": 75
-          },
-          "Turret_PegasusClass_Turret_AA_B_L1": {
-            "x": -40,
-            "y": 30,
-            "endDirOffset": -35
-          },
-          "Turret_PegasusClass_Turret_AA_B_R1": {
-            "x": 40,
-            "y": 30,
-            "endDirOffset": 35
-          },
-          "Turret_PegasusClass_Turret_AA_B_L2": {
-            "x": -40,
-            "y": 0,
-            "endDirOffset": -125
-          },
-          "Turret_PegasusClass_Turret_AA_B_R2": {
-            "x": 40,
-            "y": 0,
-            "endDirOffset": 125
-          },
-          "Turret_PegasusClass_Turret_AA_B_L3": {
-            "x": -55,
-            "y": -110,
-            "endDirOffset": 0
-          },
-          "Turret_PegasusClass_Turret_AA_B_R3": {
-            "x": 55,
-            "y": -110,
-            "endDirOffset": 0
-          },
-          "Turret_PegasusClass_Turret_AA_B_L4": {
-            "x": -55,
-            "y": -130,
-            "endDirOffset": -90
-          },
-          "Turret_PegasusClass_Turret_AA_B_R4": {
-            "x": 55,
-            "y": -130,
-            "endDirOffset": 90
-          },
-          "Turret_PegasusClass_Turret_AA_B_L5": {
-            "x": -55,
-            "y": -150,
-            "endDirOffset": -180
-          },
-          "Turret_PegasusClass_Turret_AA_B_R5": {
-            "x": 55,
-            "y": -150,
-            "endDirOffset": 180
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_PegasusClass_Turret_Cannon_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 57
+            },
+            "Turret_PegasusClass_Turret_MegaBeamCannon_L1": {
+              "parent": "Body",
+              "x": -80,
+              "y": 18,
+              "endDirOffset": -35
+            },
+            "Turret_PegasusClass_Turret_MegaBeamCannon_R1": {
+              "parent": "Body",
+              "x": 80,
+              "y": 18,
+              "endDirOffset": 35
+            },
+            "Turret_PegasusClass_Turret_AMS_L1": {
+              "parent": "Body",
+              "x": -40,
+              "y": 100
+            },
+            "Turret_PegasusClass_Turret_AMS_R1": {
+              "parent": "Body",
+              "x": 40,
+              "y": 100
+            },
+            "Turret_PegasusClass_Turret_AA_L1": {
+              "parent": "Body",
+              "x": -10,
+              "y": 72.5,
+              "endDirOffset": -15
+            },
+            "Turret_PegasusClass_Turret_AA_R1": {
+              "parent": "Body",
+              "x": 10,
+              "y": 72.5,
+              "endDirOffset": 15
+            },
+            "Turret_PegasusClass_Turret_AA_L2": {
+              "parent": "Body",
+              "x": -12,
+              "y": 62.5,
+              "endDirOffset": -45
+            },
+            "Turret_PegasusClass_Turret_AA_R2": {
+              "parent": "Body",
+              "x": 12,
+              "y": 62.5,
+              "endDirOffset": 45
+            },
+            "Turret_PegasusClass_Turret_AA_L3": {
+              "parent": "Body",
+              "x": -16,
+              "y": 52.5,
+              "endDirOffset": -75
+            },
+            "Turret_PegasusClass_Turret_AA_R3": {
+              "parent": "Body",
+              "x": 16,
+              "y": 52.5,
+              "endDirOffset": 75
+            },
+            "Turret_PegasusClass_Turret_AA_B_L1": {
+              "parent": "Body",
+              "x": -40,
+              "y": 30,
+              "endDirOffset": -35
+            },
+            "Turret_PegasusClass_Turret_AA_B_R1": {
+              "parent": "Body",
+              "x": 40,
+              "y": 30,
+              "endDirOffset": 35
+            },
+            "Turret_PegasusClass_Turret_AA_B_L2": {
+              "parent": "Body",
+              "x": -40,
+              "y": 0,
+              "endDirOffset": -125
+            },
+            "Turret_PegasusClass_Turret_AA_B_R2": {
+              "parent": "Body",
+              "x": 40,
+              "y": 0,
+              "endDirOffset": 125
+            },
+            "Turret_PegasusClass_Turret_AA_B_L3": {
+              "parent": "Body",
+              "x": -55,
+              "y": -110
+            },
+            "Turret_PegasusClass_Turret_AA_B_R3": {
+              "parent": "Body",
+              "x": 55,
+              "y": -110
+            },
+            "Turret_PegasusClass_Turret_AA_B_L4": {
+              "parent": "Body",
+              "x": -55,
+              "y": -130,
+              "endDirOffset": -90
+            },
+            "Turret_PegasusClass_Turret_AA_B_R4": {
+              "parent": "Body",
+              "x": 55,
+              "y": -130,
+              "endDirOffset": 90
+            },
+            "Turret_PegasusClass_Turret_AA_B_L5": {
+              "parent": "Body",
+              "x": -55,
+              "y": -150,
+              "endDirOffset": -180
+            },
+            "Turret_PegasusClass_Turret_AA_B_R5": {
+              "parent": "Body",
+              "x": 55,
+              "y": -150,
+              "endDirOffset": 180
+            }
           }
         },
         "layers": [
@@ -496,7 +511,7 @@
         ],
         "stats": {
           "hp": 218500,
-          "en": 40500,
+
           "cost": 2000,
           "adaptability": {
             "ground": 10,
@@ -546,8 +561,26 @@
           "reaction": 85,
           "shooting": 120,
           "melee": 100,
-          "nativeTags": ["Thoroughbred", "Unit", "CmdUnit", "Ship", "EFSF", "0079", "UC", "LargeUnit", "MpUpUnit_X16"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "CmdDef", "SupplyPoint", "SupplyPoint_UseEN", "CantDeconstruct"],
+          "nativeTags": [
+            "Thoroughbred",
+            "Unit",
+            "CmdUnit",
+            "Ship",
+            "EFSF",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X16"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "CmdCom",
+            "CmdDef",
+            "SupplyPoint",
+            "SupplyPoint_UseEN",
+            "CantDeconstruct"
+          ],
           "accuracy": 120,
           "unitLevel": 8000,
           "enBeforeReduction": 27000,
@@ -595,7 +628,10 @@
         },
         "name": "纯血种马",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "纯血种马",
@@ -669,7 +705,12 @@
           "levelMultiplier": 0.25,
           "published": 2000
         },
-        "unitTags": ["Ship", "Aircraft", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Aircraft",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -679,7 +720,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 8,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X8"
@@ -688,7 +733,11 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 8,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X8"
@@ -711,7 +760,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_Cannon"]
+                "decals": [
+                  "decal_PegasusClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -727,7 +778,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_MegaBeamCannon"]
+                "decals": [
+                  "decal_PegasusClass_Turret_MegaBeamCannon"
+                ]
               }
             },
             {
@@ -743,7 +796,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_MegaBeamCannon"]
+                "decals": [
+                  "decal_PegasusClass_Turret_MegaBeamCannon"
+                ]
               }
             },
             {
@@ -791,7 +846,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -807,7 +864,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -823,7 +882,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -839,7 +900,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -855,7 +918,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -871,7 +936,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -887,7 +954,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -903,7 +972,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -919,7 +990,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -935,7 +1008,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -951,7 +1026,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -967,7 +1044,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -983,7 +1062,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -999,7 +1080,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -1015,7 +1098,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             },
             {
@@ -1031,7 +1116,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_PegasusClass_Turret_AA"]
+                "decals": [
+                  "decal_PegasusClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -1060,8 +1147,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -1091,8 +1178,14 @@
           "$resource": "res://data/library/weapons/PegasusClass_Turret_AMS/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2, 4],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2,
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -1462,16 +1555,30 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["PegasusClass_Turret_Cannon", "PegasusClass_Turret_MegaBeamCannon"],
-        "default_secondary": ["PegasusClass_Turret_AA", "PegasusClass_Turret_AMS"],
+        "default_main": [
+          "PegasusClass_Turret_Cannon",
+          "PegasusClass_Turret_MegaBeamCannon"
+        ],
+        "default_secondary": [
+          "PegasusClass_Turret_AA",
+          "PegasusClass_Turret_AMS"
+        ],
         "actions": [],
         "main_options": [
-          ["PegasusClass_Turret_Cannon"],
-          ["PegasusClass_Turret_MegaBeamCannon"]
+          [
+            "PegasusClass_Turret_Cannon"
+          ],
+          [
+            "PegasusClass_Turret_MegaBeamCannon"
+          ]
         ],
         "secondary_options": [
-          ["PegasusClass_Turret_AA"],
-          ["PegasusClass_Turret_AMS"]
+          [
+            "PegasusClass_Turret_AA"
+          ],
+          [
+            "PegasusClass_Turret_AMS"
+          ]
         ]
       }
     }

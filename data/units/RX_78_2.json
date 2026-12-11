@@ -96,7 +96,7 @@
     {
       "id": "kit_1",
       "name": "光束步枪套件",
-      "cost": 350,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RX_78_2",
@@ -124,77 +124,23 @@
           "icon": "res://assets/units/RX_78_2/textures/RX_78_2.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -207,7 +153,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -219,7 +167,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -231,7 +181,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -243,7 +195,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -266,7 +220,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -278,7 +234,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -294,7 +252,9 @@
               "x": 9,
               "y": 22
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "hidden": true,
             "visibleWhen": {
               "weaponDisplayIndex": 1
@@ -337,7 +297,10 @@
             },
             "visibleWhen": {
               "weaponDisplayIndex": {
-                "not": [1, 2]
+                "not": [
+                  1,
+                  2
+                ]
               }
             }
           },
@@ -371,7 +334,9 @@
               "x": -6,
               "y": 22
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 2
             }
@@ -389,7 +354,9 @@
               "x": 6,
               "y": 22
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 1
             },
@@ -404,7 +371,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -416,7 +385,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -431,7 +402,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -445,7 +418,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/Armory_EF_BeamSaber_AF_EF_BeamSaber_AF.json"
@@ -453,31 +428,61 @@
           {
             "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_0"]
+                "kit": [
+                  "kit_0"
+                ]
               }
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": -4.55
+              },
               "visibleWhen": {
-                "kit": ["kit_0"],
+                "kit": [
+                  "kit_0"
+                ],
                 "heldWeapon": "EF_HypeBazooka_Lv2"
               }
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR_NotUsing.json"
+            "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
-            "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR.json"
+            "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 0.45
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM_NotUsing.json"
+            "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM_NotUsing.json",
+            "overrides": {
+              "bone": "Body_WeaponRoot"
+            }
           },
           {
-            "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM.json"
+            "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 3.45
+              }
+            }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber_Double_AALDF.json"
@@ -488,18 +493,20 @@
           {
             "name": "Shield",
             "texture": "Shield_EF_EarlyStandardTypeShield_Red_B",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 6.5,
             "scale": 1,
             "rotation": 10,
             "offset": {
-              "x": -8,
-              "y": 6
+              "x": -7,
+              "y": -5.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -510,7 +517,7 @@
         ],
         "stats": {
           "hp": 57300,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -576,8 +583,21 @@
           "reaction": 135,
           "shooting": 135,
           "melee": 125,
-          "nativeTags": ["RX_78_2", "Unit", "MS", "EFSF", "0079", "UC", "CanFuse"],
-          "nativeSkills": ["CustomUnit", "ExitUnit_NewUnit", "LPC", "FuseUnit_B"],
+          "nativeTags": [
+            "RX_78_2",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC",
+            "CanFuse"
+          ],
+          "nativeSkills": [
+            "CustomUnit",
+            "ExitUnit_NewUnit",
+            "LPC",
+            "FuseUnit_B"
+          ],
           "accuracy": 125,
           "partStructuralStrength": 125,
           "unitLevel": 3000,
@@ -616,7 +636,10 @@
         },
         "name": "高达",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "高达",
@@ -672,10 +695,15 @@
           "published": 750
         },
         "deferredWeapons": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -718,8 +746,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [],
@@ -801,7 +829,9 @@
                 "shellDamage": 0,
                 "cqbDamage": 6250,
                 "dpDamage": 750,
-                "swingEffects": ["Cqb_Fire_1_Pink_R"],
+                "swingEffects": [
+                  "Cqb_Fire_1_Pink_R"
+                ],
                 "displayIndex": 2
               },
               {
@@ -837,7 +867,9 @@
                 "shellDamage": 0,
                 "cqbDamage": 6250,
                 "dpDamage": 750,
-                "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                "swingEffects": [
+                  "Cqb_Fire_1_Pink_L"
+                ],
                 "displayIndex": 2
               },
               {
@@ -873,7 +905,10 @@
                 "shellDamage": 0,
                 "cqbDamage": 6250,
                 "dpDamage": 750,
-                "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
+                "swingEffects": [
+                  "Cqb_Fire_1_Pink_R",
+                  "Cqb_Fire_1_Pink_L"
+                ],
                 "displayIndex": 2
               }
             ],
@@ -883,8 +918,13 @@
           }
         }
       ],
-      "main_slots": [0, 3],
-      "secondary_slots": [4],
+      "main_slots": [
+        0,
+        3
+      ],
+      "secondary_slots": [
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -941,7 +981,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -954,7 +996,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -967,7 +1011,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -980,7 +1026,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1005,7 +1053,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1018,7 +1068,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1035,7 +1087,9 @@
               "x": 9,
               "y": 22
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "hidden": true,
             "visibleWhen": {
               "weaponDisplayIndex": 1
@@ -1081,7 +1135,10 @@
             },
             "visibleWhen": {
               "weaponDisplayIndex": {
-                "not": [1, 2]
+                "not": [
+                  1,
+                  2
+                ]
               }
             },
             "equipmentOwners": []
@@ -1117,7 +1174,9 @@
               "x": -6,
               "y": 22
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {
               "weaponDisplayIndex": 2
             },
@@ -1136,9 +1195,15 @@
               "x": 6,
               "y": 22
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {
-              "kit": ["kit_1", "kit_0", "main_2"],
+              "kit": [
+                "kit_1",
+                "kit_0",
+                "main_2"
+              ],
               "weaponDisplayIndex": 1
             },
             "equipmentOwners": []
@@ -1152,7 +1217,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -1165,25 +1232,29 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "name": "Shield",
             "texture": "EF_EarlyStandardTypeShield_Red_B.png",
-            "bone": "LeftArm",
+            "bone": "ArmL_WeaponRoot",
             "order": 6.5,
             "scale": 1,
             "rotation": 10,
             "offset": {
-              "x": -8,
-              "y": 6
+              "x": -7,
+              "y": -5.55
             },
             "visibleWhen": {
               "shieldVisible": true
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "hidden": false,
             "shieldHitbox": {
               "width": 14,
@@ -1203,7 +1274,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -1218,16 +1291,24 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/Armory_EF_BeamSaber_AF_EF_BeamSaber_AF.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_1", "kit_0", "main_2"]
+                "kit": [
+                  "kit_1",
+                  "kit_0",
+                  "main_2"
+                ]
               },
-              "equipmentOwners": ["EF_BeamSaber_AF"]
+              "equipmentOwners": [
+                "EF_BeamSaber_AF"
+              ]
             }
           },
           {
@@ -1236,10 +1317,15 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_0"]
+                "kit": [
+                  "kit_0"
+                ]
               },
-              "equipmentOwners": ["EF_HypeBazooka_Lv2"]
+              "equipmentOwners": [
+                "EF_HypeBazooka_Lv2"
+              ]
             }
           },
           {
@@ -1248,29 +1334,52 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": -4.55
+              },
               "visibleWhen": {
-                "kit": ["kit_0"],
+                "kit": [
+                  "kit_0"
+                ],
                 "heldWeapon": "EF_HypeBazooka_Lv2"
               },
-              "equipmentOwners": ["EF_HypeBazooka_Lv2"]
+              "equipmentOwners": [
+                "EF_HypeBazooka_Lv2"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_1"]
+                "kit": [
+                  "kit_1"
+                ]
               },
-              "equipmentOwners": ["EF_RX_78_2_BR"]
+              "equipmentOwners": [
+                "EF_RX_78_2_BR"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_1"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1,
+                "y": 0.45
               },
-              "equipmentOwners": ["EF_RX_78_2_BR"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_1"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_RX_78_2_BR"
+              ]
             }
           },
           {
@@ -1279,7 +1388,10 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["EF_SHM"]
+              "bone": "Body_WeaponRoot",
+              "equipmentOwners": [
+                "EF_SHM"
+              ]
             }
           },
           {
@@ -1288,7 +1400,14 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["EF_SHM"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 3.45
+              },
+              "equipmentOwners": [
+                "EF_SHM"
+              ]
             }
           },
           {
@@ -1297,7 +1416,9 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+              "equipmentOwners": [
+                "EF_BeamSaber_Double_AALDF"
+              ]
             }
           },
           {
@@ -1306,7 +1427,9 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+              "equipmentOwners": [
+                "EF_BeamSaber_Double_AALDF"
+              ]
             }
           }
         ],
@@ -1342,7 +1465,6 @@
             },
             "boostSpeedPenalty": -15,
             "turnSpeedPenalty": -5,
-            "costIncrement": 25,
             "art": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Red_B.png",
             "layer": {
               "name": "Shield",
@@ -1358,22 +1480,36 @@
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"]
+              "requiredParts": [
+                "leftArm"
+              ]
             },
             "category": "shield",
             "bindings": []
           }
         },
         "default_shield": "EF_EarlyStandardTypeShield_Red_B",
-        "default_main": ["EF_BeamSaber_AF_A", "EF_RX_78_2_BR"],
-        "default_secondary": ["Common_DoubleVulcan_MS"],
+        "default_main": [
+          "EF_BeamSaber_AF_A",
+          "EF_RX_78_2_BR"
+        ],
+        "default_secondary": [
+          "Common_DoubleVulcan_MS"
+        ],
         "actions": [],
         "main_options": [
-          ["EF_BeamSaber_AF_A", "EF_BeamSaber_Double_AALDF"],
-          ["EF_RX_78_2_BR"]
+          [
+            "EF_BeamSaber_AF_A",
+            "EF_BeamSaber_Double_AALDF"
+          ],
+          [
+            "EF_RX_78_2_BR"
+          ]
         ],
         "secondary_options": [
-          ["Common_DoubleVulcan_MS"]
+          [
+            "Common_DoubleVulcan_MS"
+          ]
         ]
       }
     },
@@ -1383,6 +1519,7 @@
       "overrides": {
         "id": "kit_0",
         "name": "火箭筒套件",
+        "cost": 25,
         "unit": {
           "layers": [
             {
@@ -1394,7 +1531,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1406,7 +1545,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1418,7 +1559,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1430,7 +1573,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1453,7 +1598,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1465,7 +1612,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1481,7 +1630,9 @@
                 "x": 9,
                 "y": 22
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "hidden": true,
               "visibleWhen": {
                 "weaponDisplayIndex": 1
@@ -1524,7 +1675,10 @@
               },
               "visibleWhen": {
                 "weaponDisplayIndex": {
-                  "not": [1, 2]
+                  "not": [
+                    1,
+                    2
+                  ]
                 }
               }
             },
@@ -1558,7 +1712,9 @@
                 "x": -6,
                 "y": 22
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {
                 "weaponDisplayIndex": 2
               }
@@ -1576,7 +1732,9 @@
                 "x": 6,
                 "y": 22
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {
                 "weaponDisplayIndex": 1
               },
@@ -1591,7 +1749,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1603,7 +1763,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1618,7 +1780,9 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Head_Close",
@@ -1632,7 +1796,9 @@
               "visibleWhen": {
                 "visorClosed": true
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/Armory_EF_BeamSaber_AF_EF_BeamSaber_AF.json"
@@ -1643,6 +1809,7 @@
                 "hidden": {
                   "$delete": true
                 },
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
@@ -1656,6 +1823,11 @@
                 "hidden": {
                   "$delete": true
                 },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 0,
+                  "y": -4.55
+                },
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
@@ -1667,8 +1839,11 @@
             {
               "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR_NotUsing.json",
               "overrides": {
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": ["kit_1"]
+                  "kit": [
+                    "kit_1"
+                  ]
                 },
                 "hidden": true
               }
@@ -1676,17 +1851,34 @@
             {
               "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR.json",
               "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": -1,
+                  "y": 0.45
+                },
                 "visibleWhen": {
-                  "kit": ["kit_1"]
+                  "kit": [
+                    "kit_1"
+                  ]
                 },
                 "hidden": true
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM_NotUsing.json"
+              "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM_NotUsing.json",
+              "overrides": {
+                "bone": "Body_WeaponRoot"
+              }
             },
             {
-              "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM.json"
+              "$visual": "res://data/library/weapons/EF_SHM/visuals/EF_SHM.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 0,
+                  "y": 3.45
+                }
+              }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber_Double_AALDF.json"
@@ -1697,18 +1889,20 @@
             {
               "name": "Shield",
               "texture": "Shield_EF_EarlyStandardTypeShield_Red_B",
-              "bone": "LeftArm",
+              "bone": "ArmL_WeaponRoot",
               "order": 6.5,
               "scale": 1,
               "rotation": 10,
               "offset": {
-                "x": -8,
-                "y": 6
+                "x": -7,
+                "y": -5.55
               },
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "hidden": false,
               "shieldHitbox": {
                 "width": 14,
@@ -1718,12 +1912,23 @@
             }
           ]
         },
-        "main_slots": [0, 1],
+        "main_slots": [
+          0,
+          1
+        ],
         "loadout": {
-          "default_main": ["EF_BeamSaber_AF_A", "EF_HypeBazooka_Lv2"],
+          "default_main": [
+            "EF_BeamSaber_AF_A",
+            "EF_HypeBazooka_Lv2"
+          ],
           "main_options": [
-            ["EF_BeamSaber_AF_A", "EF_BeamSaber_Double_AALDF"],
-            ["EF_HypeBazooka_Lv2"]
+            [
+              "EF_BeamSaber_AF_A",
+              "EF_BeamSaber_Double_AALDF"
+            ],
+            [
+              "EF_HypeBazooka_Lv2"
+            ]
           ]
         }
       }
@@ -1734,6 +1939,7 @@
       "overrides": {
         "id": "main_2",
         "name": "超级流星锤套件",
+        "cost": 100,
         "unit": {
           "layers": [
             {
@@ -1745,7 +1951,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1757,7 +1965,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1769,7 +1979,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1781,7 +1993,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1804,7 +2018,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1816,7 +2032,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1832,7 +2050,9 @@
                 "x": 9,
                 "y": 22
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "hidden": true,
               "visibleWhen": {
                 "weaponDisplayIndex": 1
@@ -1875,7 +2095,10 @@
               },
               "visibleWhen": {
                 "weaponDisplayIndex": {
-                  "not": [1, 2]
+                  "not": [
+                    1,
+                    2
+                  ]
                 }
               }
             },
@@ -1909,7 +2132,9 @@
                 "x": -6,
                 "y": 22
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {
                 "weaponDisplayIndex": 2
               }
@@ -1927,7 +2152,9 @@
                 "x": 6,
                 "y": 22
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {
                 "weaponDisplayIndex": 1
               },
@@ -1942,7 +2169,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1954,7 +2183,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1969,7 +2200,9 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Head_Close",
@@ -1983,7 +2216,9 @@
               "visibleWhen": {
                 "visorClosed": true
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/Armory_EF_BeamSaber_AF_EF_BeamSaber_AF.json"
@@ -1991,16 +2226,26 @@
             {
               "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
               "overrides": {
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": ["kit_0"]
+                  "kit": [
+                    "kit_0"
+                  ]
                 }
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
               "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 0,
+                  "y": -4.55
+                },
                 "visibleWhen": {
-                  "kit": ["kit_0"],
+                  "kit": [
+                    "kit_0"
+                  ],
                   "heldWeapon": "EF_HypeBazooka_Lv2"
                 }
               }
@@ -2008,8 +2253,11 @@
             {
               "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR_NotUsing.json",
               "overrides": {
+                "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": ["kit_1"]
+                  "kit": [
+                    "kit_1"
+                  ]
                 },
                 "hidden": true
               }
@@ -2017,8 +2265,15 @@
             {
               "$visual": "res://data/library/weapons/EF_RX_78_2_BR/visuals/EF_RX_78_2_BR.json",
               "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": -1,
+                  "y": 0.45
+                },
                 "visibleWhen": {
-                  "kit": ["kit_1"]
+                  "kit": [
+                    "kit_1"
+                  ]
                 },
                 "hidden": true
               }
@@ -2029,6 +2284,7 @@
                 "hidden": {
                   "$delete": true
                 },
+                "bone": "Body_WeaponRoot",
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
@@ -2042,6 +2298,11 @@
                 "hidden": {
                   "$delete": true
                 },
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 0,
+                  "y": 3.45
+                },
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
@@ -2058,18 +2319,20 @@
             {
               "name": "Shield",
               "texture": "Shield_EF_EarlyStandardTypeShield_Red_B",
-              "bone": "LeftArm",
+              "bone": "ArmL_WeaponRoot",
               "order": 6.5,
               "scale": 1,
               "rotation": 10,
               "offset": {
-                "x": -8,
-                "y": 6
+                "x": -7,
+                "y": -5.55
               },
               "visibleWhen": {
                 "shieldVisible": true
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "hidden": false,
               "shieldHitbox": {
                 "width": 14,
@@ -2079,12 +2342,23 @@
             }
           ]
         },
-        "main_slots": [0, 5],
+        "main_slots": [
+          0,
+          5
+        ],
         "loadout": {
-          "default_main": ["EF_BeamSaber_AF_A", "EF_SHM"],
+          "default_main": [
+            "EF_BeamSaber_AF_A",
+            "EF_SHM"
+          ],
           "main_options": [
-            ["EF_BeamSaber_AF_A", "EF_BeamSaber_Double_AALDF"],
-            ["EF_SHM"]
+            [
+              "EF_BeamSaber_AF_A",
+              "EF_BeamSaber_Double_AALDF"
+            ],
+            [
+              "EF_SHM"
+            ]
           ]
         }
       }

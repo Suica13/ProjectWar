@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "MiniTrayClass",
@@ -52,49 +52,56 @@
           "icon": "res://assets/units/MiniTrayClass/textures/MiniTrayClass.png"
         },
         "skeleton": {
-          "Turret_MiniTrayClass_Turret_Cannon_L1": {
-            "x": -33,
-            "y": 42,
-            "endDirOffset": -45
-          },
-          "Turret_MiniTrayClass_Turret_Cannon_R1": {
-            "x": 33,
-            "y": 42,
-            "endDirOffset": 45
-          },
-          "Turret_MiniTrayClass_Turret_Cannon_L2": {
-            "x": -33,
-            "y": -34,
-            "endDirOffset": -90
-          },
-          "Turret_MiniTrayClass_Turret_Cannon_R2": {
-            "x": 33,
-            "y": -34,
-            "endDirOffset": 90
-          },
-          "Turret_MiniTrayClass_Turret_Cannon_L3": {
-            "x": -24,
-            "y": -75,
-            "endDirOffset": 225
-          },
-          "Turret_MiniTrayClass_Turret_Cannon_R3": {
-            "x": 24,
-            "y": -75,
-            "endDirOffset": -225
-          },
-          "Turret_MiniTrayClass_Turret_MS_L1": {
-            "x": -33,
-            "y": 10,
-            "endDirOffset": -45
-          },
-          "Turret_MiniTrayClass_Turret_MS_R1": {
-            "x": 33,
-            "y": 10,
-            "endDirOffset": 45
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_MiniTrayClass_Turret_Cannon_L1": {
+              "parent": "Body",
+              "x": -33,
+              "y": 42,
+              "endDirOffset": -45
+            },
+            "Turret_MiniTrayClass_Turret_Cannon_R1": {
+              "parent": "Body",
+              "x": 33,
+              "y": 42,
+              "endDirOffset": 45
+            },
+            "Turret_MiniTrayClass_Turret_Cannon_L2": {
+              "parent": "Body",
+              "x": -33,
+              "y": -34,
+              "endDirOffset": -90
+            },
+            "Turret_MiniTrayClass_Turret_Cannon_R2": {
+              "parent": "Body",
+              "x": 33,
+              "y": -34,
+              "endDirOffset": 90
+            },
+            "Turret_MiniTrayClass_Turret_Cannon_L3": {
+              "parent": "Body",
+              "x": -24,
+              "y": -75,
+              "endDirOffset": 225
+            },
+            "Turret_MiniTrayClass_Turret_Cannon_R3": {
+              "parent": "Body",
+              "x": 24,
+              "y": -75,
+              "endDirOffset": -225
+            },
+            "Turret_MiniTrayClass_Turret_MS_L1": {
+              "parent": "Body",
+              "x": -33,
+              "y": 10,
+              "endDirOffset": -45
+            },
+            "Turret_MiniTrayClass_Turret_MS_R1": {
+              "parent": "Body",
+              "x": 33,
+              "y": 10,
+              "endDirOffset": 45
+            }
           }
         },
         "layers": [
@@ -228,7 +235,7 @@
         ],
         "stats": {
           "hp": 68500,
-          "en": 9000,
+
           "cost": 500,
           "adaptability": {
             "ground": 100,
@@ -280,8 +287,25 @@
           "reaction": 50,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["MiniTrayClass", "Unit", "Ship", "CmdUnit", "EFSF", "0079", "UC", "LargeUnit", "MpUpUnit_X6"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "Hover", "CmdCom", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "MiniTrayClass",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "EFSF",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X6"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "Hover",
+            "CmdCom",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 105,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 3,
@@ -327,7 +351,10 @@
         },
         "name": "小托盘级",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "小托盘级",
@@ -373,7 +400,12 @@
           "published": 500
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Hover", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Hover",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -383,7 +415,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -406,7 +442,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MiniTrayClass_Turret_Cannon"]
+                "decals": [
+                  "decal_MiniTrayClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -422,7 +460,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MiniTrayClass_Turret_Cannon"]
+                "decals": [
+                  "decal_MiniTrayClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -438,7 +478,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MiniTrayClass_Turret_Cannon"]
+                "decals": [
+                  "decal_MiniTrayClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -454,7 +496,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MiniTrayClass_Turret_Cannon"]
+                "decals": [
+                  "decal_MiniTrayClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -470,7 +514,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MiniTrayClass_Turret_Cannon"]
+                "decals": [
+                  "decal_MiniTrayClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -486,7 +532,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_MiniTrayClass_Turret_Cannon"]
+                "decals": [
+                  "decal_MiniTrayClass_Turret_Cannon"
+                ]
               }
             },
             {
@@ -547,8 +595,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -579,7 +627,10 @@
           "$resource": "res://data/library/weapons/MiniTrayClass_Turret_MS/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
+      "main_slots": [
+        1,
+        3
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -737,12 +788,19 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["MiniTrayClass_Turret_Cannon", "MiniTrayClass_Turret_MS"],
+        "default_main": [
+          "MiniTrayClass_Turret_Cannon",
+          "MiniTrayClass_Turret_MS"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["MiniTrayClass_Turret_Cannon"],
-          ["MiniTrayClass_Turret_MS"]
+          [
+            "MiniTrayClass_Turret_Cannon"
+          ],
+          [
+            "MiniTrayClass_Turret_MS"
+          ]
         ],
         "secondary_options": []
       }

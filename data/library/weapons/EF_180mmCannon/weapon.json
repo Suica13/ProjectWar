@@ -113,7 +113,6 @@
     "interval": 0,
     "cooldown": 1.5
   },
-  "costIncrement": 100,
   "parameters": {
     "kind": "hand_cannon"
   },

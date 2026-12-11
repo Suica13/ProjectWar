@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_GroundTypeBazooka_EF_GroundTypeBazooka_NotUsing",
+    "texture": "EF_GroundTypeBazooka_EF_GroundTypeBazooka.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 0.0,
+    "scale": 0.75,
+    "scaleY": -1.0,
+    "rotation": 90.0,
+    "offset": {
+      "x": 1.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": ["bazooka", "__preset_ai_1"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_GroundTypeBazooka"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_GroundTypeBazooka.png"
+}

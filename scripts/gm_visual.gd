@@ -1,4 +1,11 @@
 extends Node2D
+const Rig = preload("res://scripts/core/unit_rig.gd")
+var rig_rest: Dictionary = {}
+var rig_pose: Dictionary = {}
+var rig_pose_key := 0
+var hierarchical := false
+var rig_batch_active := false
+
 const VisualRules = preload("res://scripts/core/weapon_visual_rules.gd")
 
 const POSE_CACHE_LIMIT := 8192
@@ -11,6 +18,7 @@ var layers: Array = []
 var sprites: Dictionary = {}
 var sprite_pool:Array[Sprite2D]=[]
 var layer_specs: Dictionary = {}
+var muzzle_layer_aliases: Dictionary = {}
 var compiled: Dictionary = {}
 var render_layers: Array = []
 var shadow_layers:Array=[]
@@ -52,6 +60,9 @@ var idle_hold_until := 0.0
 var idle_hold_pose: Dictionary = {}
 
 func build_model() -> void:
+	hierarchical = model.unit.skeleton.values().any(func(b): return b.has("parent"))
+	rig_rest = Rig.worlds(model.unit.skeleton)
+	rig_pose = {}; rig_pose_key = 0
 	idle_hold_until = 0; idle_hold_pose = {}
 	pose_valid = false
 	local_animation_ids.clear()
@@ -59,10 +70,14 @@ func build_model() -> void:
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
 	var used_sprites:=0
-	layers.clear();shadow_layers.clear()
+	layers.clear();shadow_layers.clear();muzzle_layer_aliases.clear()
 	sprites.clear(); layer_specs.clear(); compiled.clear(); render_layers.clear(); active_layers.clear(); last_visibility.clear(); last_layer_pose.clear(); last_texture_paths.clear(); last_submit_tick = -1
 	resolved_layers.clear();last_art_key=-1
 	scale = Vector2.ONE * 2.6
+	# Layer names are the identity used by pose, visibility and muzzle lookup.
+	# Resolve overrides before allocating sprites so a duplicate cannot leave an
+	# untracked sprite at the origin. The last drawable definition wins.
+	var drawable_layers := {}
 	for layer in model.unit.layers:
 		# Loadout-hidden equipment cannot become visible without build_model().
 		# Do not create dormant Sprite2D nodes for the entire armory per actor.
@@ -71,6 +86,9 @@ func build_model() -> void:
 		if str(layer.name).contains("Boost"): continue
 		var file: String = model.unit.materials.textures.get(layer.texture, "")
 		if file.is_empty(): continue
+		drawable_layers[layer.name] = layer
+	for layer in drawable_layers.values():
+		var file: String = model.unit.materials.textures[layer.texture]
 		var sprite:Sprite2D
 		if used_sprites<sprite_pool.size():sprite=sprite_pool[used_sprites]
 		else:
@@ -86,7 +104,7 @@ func build_model() -> void:
 		sprite.modulate = Color(1,1,1,float(layer.get("alpha", 1.0)))
 		sprites[layer.name] = sprite
 		layers.append(layer); layer_specs[layer.name] = layer
-		var base: Dictionary = model.unit.skeleton.get(layer.bone,{})
+		var base: Dictionary = rig_rest.get(layer.bone,{})
 		var offset: Dictionary = layer.get("offset",{})
 		compiled[layer.name] = {"origin":Vector2(float(base.get("y",0)),float(base.get("x",0))),"angle":deg_to_rad(float(base.get("endDirOffset",0))+float(base.get("drawDirOffset",0))),"offset":Vector2(float(offset.get("y",0)),float(offset.get("x",0))),"height":float(layer.get("height",0)),"rotation":PI/2+deg_to_rad(float(layer.get("rotation",0))),"scale":Vector2(float(layer.get("scaleX",1)),float(layer.get("scaleY",1)))*float(layer.get("scale",1))}
 		if not layer.get("hidden",false): render_layers.append(layer)
@@ -138,6 +156,7 @@ func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
 		return pose_cache[cache_key]
 	t = float(frame) / 60.0
 	var result := {}
+	if clip.has("space"): result["$space"] = clip.space
 	for bone in clip.get("curves", {}):
 		result[bone] = {}
 		for field in clip.curves[bone]:
@@ -284,6 +303,8 @@ func _process(delta: float) -> void:
 	last_submit_tick=Engine.get_physics_frames()
 
 func apply_pose() -> void:
+	ensure_rig_pose()
+	rig_batch_active = true
 	var visible_state := visibility_state()
 	var active_weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
 	var parts: int = hash(actor.broken_parts) if actor != null else 0
@@ -313,9 +334,12 @@ func apply_pose() -> void:
 		if not mounted_layer.is_empty():apply_mounted_transform(mounted_layer,sprite)
 		else:apply_layer_transform(layer,sprite)
 
+	rig_batch_active = false
+
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
-	var base: Dictionary = model.unit.skeleton.get(layer.bone,{})
-	var pose: Dictionary = current_pose.get(layer.bone,{})
+	ensure_rig_pose()
+	var base: Dictionary = rig_rest.get(layer.bone,{})
+	var pose: Dictionary = rig_pose.get(layer.bone,{}) if hierarchical else current_pose.get(layer.bone,{})
 	var offset: Dictionary = layer.get("offset",{})
 	var angle := deg_to_rad(float(base.get("endDirOffset",0))+float(base.get("drawDirOffset",0))+float(pose.get("dir",0)))
 	sprite.position = Vector2(float(base.get("y",0))+float(pose.get("y",0)),float(base.get("x",0))+float(pose.get("x",0))-float(layer.get("height",0))-float(pose.get("height",0)))+Vector2(float(offset.get("y",0)),float(offset.get("x",0))).rotated(angle)
@@ -324,6 +348,16 @@ func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	sprite.z_index=int(float(layer.get("order",0))*10)
 
 func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
+	if hierarchical:
+		ensure_rig_pose()
+		var frame := int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame",0))
+		if layer.get("frameWhileMoving", layer.get("onlyAnimateWhenMoving", false)) and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying)): frame = 0
+		if sprite.frame != frame: sprite.frame = frame
+		var solved: Dictionary = rig_pose.get(layer.bone, {})
+		if last_layer_pose.has(layer.name) and last_layer_pose[layer.name] == solved: return
+		last_layer_pose[layer.name] = solved
+		apply_mounted_transform(layer, sprite)
+		return
 	var data: Dictionary = compiled[layer.name]
 	var p: Dictionary = current_pose.get(layer.bone,{})
 	var frame := int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame",0))
@@ -341,20 +375,44 @@ func play_attack(clip: String) -> void:
 	attack_clip = clip
 	attack_time = 0.0
 
+# Muzzle points belong to the weapon and use its sprite-local coordinates.
+# A unit may rename the equipped layer; bind to its unique held visual without
+# copying the muzzle into unit data or selecting a holstered weapon sprite.
+func muzzle_layer(weapon: Dictionary, muzzle: Dictionary) -> String:
+	var declared := str(muzzle.get("layer", ""))
+	if declared.is_empty() or sprites.has(declared): return declared
+	var key := str(weapon.id) + "|" + declared
+	if muzzle_layer_aliases.has(key): return muzzle_layer_aliases[key]
+	var candidates: Array[String] = []
+	for layer in render_layers:
+		if str(layer.name).contains("NotUsing"): continue
+		var rule: Dictionary = layer.get("weaponVisual", {})
+		if str(rule.get("mode", "inherit")) in ["hidden", "holstered"]: continue
+		var owner = layer.get("visibleWhen", {}).get("heldWeapon", "")
+		var matches: bool = str(weapon.id) in owner if owner is Array else owner is String and owner == str(weapon.id)
+		if str(rule.get("mode", "inherit")) in ["held", "mount"]:
+			matches = VisualRules.held(rule, str(weapon.id))
+		if matches: candidates.append(str(layer.name))
+	var resolved := candidates[0] if candidates.size() == 1 else declared
+	muzzle_layer_aliases[key] = resolved
+	return resolved
+
 func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	update_pose(0, false)
 	if index < 0: index = weapon_slot
 	var weapon: Dictionary = model.weapons[clampi(index, 0, model.weapons.size() - 1)]
 	var muzzle: Dictionary = weapon.get("muzzle", {"bone": "Body", "offset": {"x": 0, "y": 0}})
 	if muzzle.has("mounts") and not muzzle.mounts.is_empty(): muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
-	if muzzle.has("layer") and sprites.has(muzzle.layer):
-		var mount_layer: Dictionary = layer_specs[muzzle.layer]
-		if VisualRules.mode(mount_layer) == "mount": apply_mounted_transform(VisualRules.resolve(mount_layer, str(weapon.id)), sprites[muzzle.layer])
-		else: apply_layer_transform(mount_layer, sprites[muzzle.layer])
+	var bound_layer := muzzle_layer(weapon, muzzle)
+	if not bound_layer.is_empty() and sprites.has(bound_layer):
+		var mount_layer: Dictionary = layer_specs[bound_layer]
+		if VisualRules.mode(mount_layer) == "mount": apply_mounted_transform(VisualRules.resolve(mount_layer, str(weapon.id)), sprites[bound_layer])
+		else: apply_layer_transform(mount_layer, sprites[bound_layer])
 		var point: Dictionary = muzzle.get("point", {})
-		return sprites[muzzle.layer].to_global(Vector2(float(point.get("x", 0)), float(point.get("y", 0)))) + Vector2(0, actor.elevation if actor != null else 0)
-	var base: Dictionary = model.unit.skeleton.get(muzzle.get("bone", "Body"), {})
-	var pose: Dictionary = current_pose.get(muzzle.get("bone", "Body"), {})
+		return sprites[bound_layer].to_global(Vector2(float(point.get("x", 0)), float(point.get("y", 0)))) + Vector2(0, actor.elevation if actor != null else 0)
+	ensure_rig_pose()
+	var base: Dictionary = rig_rest.get(muzzle.get("bone", "Body"), {})
+	var pose: Dictionary = (rig_pose if hierarchical else current_pose).get(muzzle.get("bone", "Body"), {})
 	var offset: Dictionary = muzzle.get("offset", {})
 	var angle := deg_to_rad(float(base.get("endDirOffset", 0)) + float(base.get("drawDirOffset", 0)) + float(pose.get("dir", 0)))
 	var local := Vector2(float(base.get("y", 0)) + float(pose.get("y", 0)), float(base.get("x", 0)) + float(pose.get("x", 0)))
@@ -443,7 +501,7 @@ func switch_pose(base: Dictionary, progress: float) -> Dictionary:
 	for step in weapon.get("attack", {}).get("steps", []):
 		if "leftArm" in step.get("requiredParts", []): dual = true
 	var result := base.duplicate()
-	var skeleton: Dictionary = model.unit.skeleton
+	var skeleton: Dictionary = rig_rest
 	for side in (["Right", "Left"] if dual else ["Right"]):
 		if not skeleton.has(side + "Arm"): continue
 		var sign_value := 1.0 if side == "Right" else -1.0
@@ -462,3 +520,16 @@ func switch_pose(base: Dictionary, progress: float) -> Dictionary:
 			value.x = offset.x; value.y = offset.y; value.dir = float(value.get("dir", 0)) + turn
 			result[bone] = value
 	return result
+
+func ensure_rig_pose() -> void:
+	if rig_batch_active: return
+	if not hierarchical: return
+	var key = hash(current_pose)
+	if not rig_pose.is_empty() and rig_pose_key == key: return
+	rig_pose_key = key
+	var world = Rig.worlds(model.unit.skeleton, current_pose, rig_rest, str(current_pose.get("$space", model.unit.get("rig", {}).get("animationSpace", "legacy-model"))) != "local")
+	rig_pose = {}
+	for id in world:
+		var base: Dictionary = rig_rest.get(id, {})
+		rig_pose[id] = {"x": float(world[id].x) - float(base.get("x", 0)), "y": float(world[id].y) - float(base.get("y", 0)),
+			"dir": Rig.angle(world[id]) - Rig.angle(base), "height": float(world[id].get("height", 0))}

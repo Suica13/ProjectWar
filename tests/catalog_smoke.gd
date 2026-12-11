@@ -14,8 +14,6 @@ func run():
 	var failures := 0
 	for entry in catalog.entries:
 		var kits: Array = entry.kits.duplicate()
-		for kit in entry.get("ai_kits", []):
-			if not kits.any(func(item): return item.id == kit.id): kits.append(kit)
 		for kit in kits:
 			world.player.configure(session.default_config(entry.id, kit.id))
 			world.player.visual.update_pose(0.1)

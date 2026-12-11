@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 625,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "FalmerClass",
@@ -52,49 +52,48 @@
           "icon": "res://assets/units/FalmerClass/textures/FalmerClass.png"
         },
         "skeleton": {
-          "Turret_FalmerClass_Turret_BeamCannon_M1": {
-            "x": 0,
-            "y": -45,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_BeamCannon_M2": {
-            "x": 0,
-            "y": -62.5,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_BeamCannon_M3": {
-            "x": 0,
-            "y": -80,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_AMS_L1": {
-            "x": -15,
-            "y": 25,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_AMS_R1": {
-            "x": 15,
-            "y": 25,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_MS_M1": {
-            "x": 0,
-            "y": 40,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_MS_M2": {
-            "x": 0,
-            "y": 20,
-            "endDirOffset": 0
-          },
-          "Turret_FalmerClass_Turret_MS_M3": {
-            "x": 0,
-            "y": 0,
-            "endDirOffset": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_FalmerClass_Turret_BeamCannon_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": -45
+            },
+            "Turret_FalmerClass_Turret_BeamCannon_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": -62.5
+            },
+            "Turret_FalmerClass_Turret_BeamCannon_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": -80
+            },
+            "Turret_FalmerClass_Turret_AMS_L1": {
+              "parent": "Body",
+              "x": -15,
+              "y": 25
+            },
+            "Turret_FalmerClass_Turret_AMS_R1": {
+              "parent": "Body",
+              "x": 15,
+              "y": 25
+            },
+            "Turret_FalmerClass_Turret_MS_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 40
+            },
+            "Turret_FalmerClass_Turret_MS_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": 20
+            },
+            "Turret_FalmerClass_Turret_MS_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -161,7 +160,7 @@
         ],
         "stats": {
           "hp": 98500,
-          "en": 7500,
+
           "cost": 625,
           "adaptability": {
             "ground": 10,
@@ -213,8 +212,24 @@
           "reaction": 55,
           "shooting": 110,
           "melee": 100,
-          "nativeTags": ["FalmerClass", "Unit", "Ship", "CmdUnit", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X6"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "FalmerClass",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X6"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "CmdCom",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 110,
           "unitLevel": 2500,
           "tacticalMoveBeforeBonus": 4,
@@ -260,7 +275,10 @@
         },
         "name": "法梅尔级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "法梅尔级",
@@ -309,7 +327,11 @@
           "published": 625
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -319,7 +341,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -342,7 +368,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_FalmerClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_FalmerClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -358,7 +386,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_FalmerClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_FalmerClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -374,7 +404,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_FalmerClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_FalmerClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -483,8 +515,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -511,8 +543,13 @@
           "$resource": "res://data/library/weapons/FalmerClass_Turret_MS/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -607,15 +644,26 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["FalmerClass_Turret_BeamCannon", "FalmerClass_Turret_MS"],
-        "default_secondary": ["FalmerClass_Turret_AMS"],
+        "default_main": [
+          "FalmerClass_Turret_BeamCannon",
+          "FalmerClass_Turret_MS"
+        ],
+        "default_secondary": [
+          "FalmerClass_Turret_AMS"
+        ],
         "actions": [],
         "main_options": [
-          ["FalmerClass_Turret_BeamCannon"],
-          ["FalmerClass_Turret_MS"]
+          [
+            "FalmerClass_Turret_BeamCannon"
+          ],
+          [
+            "FalmerClass_Turret_MS"
+          ]
         ],
         "secondary_options": [
-          ["FalmerClass_Turret_AMS"]
+          [
+            "FalmerClass_Turret_AMS"
+          ]
         ]
       }
     }

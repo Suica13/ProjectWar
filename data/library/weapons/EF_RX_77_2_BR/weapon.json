@@ -124,7 +124,6 @@
   "pellets": 1,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "costIncrement": 75,
   "damageProfile": {
     "direct": {
       "components": {

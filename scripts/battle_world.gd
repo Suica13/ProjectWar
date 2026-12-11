@@ -3,6 +3,7 @@ extends Node2D
 
 signal visual_effect(id,point,angle,attachment)
 var operation
+var training
 var network
 var is_authority:=true
 var headless_worker:=false
@@ -134,6 +135,8 @@ func _ready() -> void:
 				config=Session.default_config(Session.city.enemy_roster[index])
 			elif actor.is_player:
 				config = Session.formation.filter(func(item): return item.enabled)[0].duplicate(true)
+			elif Session.room.get("training",false):
+				config = Session.default_config("MS_06F")
 			else:
 				var roster: Array = ai.make_formation(team, index)
 				ai_formations[actor.actor_id] = {"slots": roster, "ready": [0.0, 0.0, 0.0, 0.0], "active": 0}
@@ -463,6 +466,7 @@ func _destroyed(actor, _attacker) -> void:
 		finish_match()
 
 func finish_match() -> void:
+	if Session.room.get("training",false):return
 	if ended:
 		return
 	ended = true

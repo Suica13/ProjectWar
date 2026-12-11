@@ -72,7 +72,7 @@
     {
       "id": "kit_2",
       "name": "蓄力步枪＋加农炮",
-      "cost": 775,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RX_77_2",
@@ -97,77 +97,23 @@
           "icon": "res://assets/units/RX_77_2/textures/RX_77_2.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -180,7 +126,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -192,7 +140,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -204,7 +154,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -216,7 +168,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -239,7 +193,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -251,11 +207,20 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_RX_77_2_BR/visuals/EF_RX_77_2_BR.json"
+            "$visual": "res://data/library/weapons/EF_RX_77_2_BR/visuals/EF_RX_77_2_BR.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 5.45
+              }
+            }
           },
           {
             "name": "Body",
@@ -277,7 +242,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -289,7 +256,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -303,7 +272,9 @@
               "y": 0
             },
             "visibleWhen": {},
-            "hidden": false
+            "hidden": false,
+            "bodyMounted": true,
+            "equipmentOwners": []
           },
           {
             "name": "RX_77_2_SML",
@@ -330,7 +301,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -344,12 +317,14 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           }
         ],
         "stats": {
           "hp": 52500,
-          "en": 1200,
+
           "cost": 500,
           "adaptability": {
             "ground": 100,
@@ -397,8 +372,18 @@
           "reaction": 125,
           "shooting": 135,
           "melee": 120,
-          "nativeTags": ["RX_77_2", "Unit", "MS", "EFSF", "0079", "UC"],
-          "nativeSkills": ["ExitUnit_NewUnit", "LPC"],
+          "nativeTags": [
+            "RX_77_2",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "ExitUnit_NewUnit",
+            "LPC"
+          ],
           "accuracy": 125,
           "partStructuralStrength": 120,
           "unitLevel": 2000,
@@ -437,7 +422,10 @@
         },
         "name": "钢加农",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "钢加农",
@@ -485,10 +473,15 @@
           "published": 500
         },
         "deferredWeapons": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -500,14 +493,18 @@
                 "id": "Common_MortarDouble",
                 "weaponId": "Common_MortarDouble",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "Common_MortarDouble_L",
                 "weaponId": "Common_MortarDouble_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -519,14 +516,18 @@
                 "id": "Common_DoubleCannon",
                 "weaponId": "Common_DoubleCannon",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "Common_DoubleCannon_L",
                 "weaponId": "Common_DoubleCannon_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -538,22 +539,26 @@
                 "id": "EF_RX_77_2_MS",
                 "weaponId": "EF_RX_77_2_MS",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "EF_RX_77_2_MS_L",
                 "weaponId": "EF_RX_77_2_MS_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
           }
         ],
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "mobility": {
@@ -591,6 +596,29 @@
         "equipmentTurnSpeedPenalty": -15,
         "godotMotion": {
           "$resource": "res://data/library/motions/motion_4.json"
+        },
+        "weaponMounts": {
+          "shoulder_cannon_pair": {
+            "muzzle": {
+              "mounts": [
+                {
+                  "bone": "Body",
+                  "offset": {
+                    "x": 7,
+                    "y": 0
+                  }
+                },
+                {
+                  "bone": "Body",
+                  "offset": {
+                    "x": -7,
+                    "y": 0
+                  }
+                }
+              ]
+            },
+            "clip": "Common_Cannon_Shoot_A"
+          }
         }
       },
       "weapons": [
@@ -650,8 +678,15 @@
           "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json"
         }
       ],
-      "main_slots": [0, 1, 5],
-      "secondary_slots": [3, 2],
+      "main_slots": [
+        0,
+        1,
+        5
+      ],
+      "secondary_slots": [
+        3,
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -688,7 +723,9 @@
           "Common_MortarDouble_Lv2": {
             "portable": false,
             "replaceable": true,
-            "bindings": ["weapon:Common_DoubleCannon"],
+            "bindings": [
+              "weapon:Common_DoubleCannon"
+            ],
             "weapon": "Common_MortarDouble"
           },
           "CloseCombat_A": {
@@ -714,7 +751,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -727,7 +766,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -740,7 +781,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -753,7 +796,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -778,7 +823,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -791,17 +838,29 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_RX_77_2_BR/visuals/EF_RX_77_2_BR.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["kit_2", "kit_4"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0,
+                "y": 5.45
               },
-              "equipmentOwners": ["EF_RX_77_2_BR"]
+              "visibleWhen": {
+                "kit": [
+                  "kit_2",
+                  "kit_4"
+                ]
+              },
+              "equipmentOwners": [
+                "EF_RX_77_2_BR"
+              ]
             }
           },
           {
@@ -825,7 +884,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -838,7 +899,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -853,9 +916,13 @@
               "y": 0
             },
             "visibleWhen": {
-              "kit": ["kit_2"]
+              "kit": [
+                "kit_2"
+              ]
             },
-            "equipmentOwners": []
+            "equipmentOwners": [],
+            "bodyMounted": true,
+            "hidden": false
           },
           {
             "name": "RX_77_2_SML",
@@ -868,7 +935,9 @@
               "y": 0
             },
             "visibleWhen": {
-              "kit": ["kit_4"]
+              "kit": [
+                "kit_4"
+              ]
             },
             "equipmentOwners": []
           },
@@ -884,7 +953,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -899,7 +970,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           }
         ],
@@ -907,29 +980,57 @@
           {
             "variants": [
               {
-                "weapons": ["Common_DoubleCannon", "Common_MortarDouble_Lv2"],
-                "layers": ["RX_77_2_Cannon"]
+                "weapons": [
+                  "Common_DoubleCannon",
+                  "Common_MortarDouble_Lv2"
+                ],
+                "layers": [
+                  "RX_77_2_Cannon"
+                ]
               },
               {
-                "weapons": ["EF_RX_77_2_MS"],
-                "layers": ["RX_77_2_SML"]
+                "weapons": [
+                  "EF_RX_77_2_MS"
+                ],
+                "layers": [
+                  "RX_77_2_SML"
+                ]
               }
             ]
           }
         ],
         "shields": {},
         "default_shield": "",
-        "default_main": ["CloseCombat_A#1", "EF_RX_77_2_BR", "Common_MortarDouble"],
-        "default_secondary": ["Common_DoubleCannon", "Common_DoubleVulcan_MS"],
+        "default_main": [
+          "CloseCombat_A#1",
+          "EF_RX_77_2_BR",
+          "Common_MortarDouble"
+        ],
+        "default_secondary": [
+          "Common_DoubleCannon",
+          "Common_DoubleVulcan_MS"
+        ],
         "actions": [],
         "main_options": [
-          ["CloseCombat_A#1"],
-          ["EF_RX_77_2_BR"],
-          ["Common_MortarDouble", "Reserved_primary_3"]
+          [
+            "CloseCombat_A#1"
+          ],
+          [
+            "EF_RX_77_2_BR"
+          ],
+          [
+            "Common_MortarDouble",
+            "Reserved_primary_3"
+          ]
         ],
         "secondary_options": [
-          ["Common_DoubleCannon", "EF_RX_77_2_MS"],
-          ["Common_DoubleVulcan_MS"]
+          [
+            "Common_DoubleCannon",
+            "EF_RX_77_2_MS"
+          ],
+          [
+            "Common_DoubleVulcan_MS"
+          ]
         ]
       }
     },
@@ -939,7 +1040,7 @@
       "overrides": {
         "id": "kit_4",
         "name": "蓄力步枪＋导弹",
-        "cost": 650,
+        "cost": 25,
         "unit": {
           "layers": [
             {
@@ -951,7 +1052,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -963,7 +1066,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -975,7 +1080,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftLeg"],
+              "requiredParts": [
+                "leftLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -987,7 +1094,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightLeg"],
+              "requiredParts": [
+                "rightLeg"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1010,7 +1119,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1022,11 +1133,20 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/EF_RX_77_2_BR/visuals/EF_RX_77_2_BR.json"
+              "$visual": "res://data/library/weapons/EF_RX_77_2_BR/visuals/EF_RX_77_2_BR.json",
+              "overrides": {
+                "bone": "ArmR_WeaponRoot",
+                "offset": {
+                  "x": 0,
+                  "y": 5.45
+                }
+              }
             },
             {
               "name": "Body",
@@ -1048,7 +1168,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["leftArm"],
+              "requiredParts": [
+                "leftArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1060,7 +1182,9 @@
                 "x": 0,
                 "y": 0
               },
-              "requiredParts": ["rightArm"],
+              "requiredParts": [
+                "rightArm"
+              ],
               "visibleWhen": {}
             },
             {
@@ -1074,7 +1198,9 @@
                 "y": 0
               },
               "visibleWhen": {},
-              "hidden": true
+              "hidden": false,
+              "bodyMounted": true,
+              "equipmentOwners": []
             },
             {
               "name": "RX_77_2_SML",
@@ -1101,7 +1227,9 @@
               "visibleWhen": {
                 "visorClosed": false
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             },
             {
               "name": "Head_Close",
@@ -1115,7 +1243,9 @@
               "visibleWhen": {
                 "visorClosed": true
               },
-              "requiredParts": ["head"]
+              "requiredParts": [
+                "head"
+              ]
             }
           ],
           "equipmentBoostSpeedPenalty": -30,
@@ -1178,23 +1308,45 @@
             "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json"
           }
         ],
-        "main_slots": [0, 1],
-        "secondary_slots": [4, 2],
+        "main_slots": [
+          0,
+          1
+        ],
+        "secondary_slots": [
+          4,
+          2
+        ],
         "loadout": {
           "library": {
             "Common_Cqb_BF_B": {
               "weapon": "Common_Cqb_BF_B#1"
             }
           },
-          "default_main": ["Common_Cqb_BF_B#1", "EF_RX_77_2_BR"],
-          "default_secondary": ["EF_RX_77_2_MS", "Common_DoubleVulcan_MS"],
+          "default_main": [
+            "Common_Cqb_BF_B#1",
+            "EF_RX_77_2_BR"
+          ],
+          "default_secondary": [
+            "EF_RX_77_2_MS",
+            "Common_DoubleVulcan_MS"
+          ],
           "main_options": [
-            ["Common_Cqb_BF_B#1", "CloseCombat_A#1"],
-            ["EF_RX_77_2_BR"]
+            [
+              "Common_Cqb_BF_B#1",
+              "CloseCombat_A#1"
+            ],
+            [
+              "EF_RX_77_2_BR"
+            ]
           ],
           "secondary_options": [
-            ["EF_RX_77_2_MS", "Common_DoubleCannon"],
-            ["Common_DoubleVulcan_MS"]
+            [
+              "EF_RX_77_2_MS",
+              "Common_DoubleCannon"
+            ],
+            [
+              "Common_DoubleVulcan_MS"
+            ]
           ]
         }
       }

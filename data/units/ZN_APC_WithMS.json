@@ -52,82 +52,97 @@
           "icon": "res://assets/units/ZN_APC_WithMS/textures/ZN_APC.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "Turret_ZN_APC_MG": {
-            "x": 0,
-            "y": 3.5,
-            "endDirOffset": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Tank.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "Turret_ZN_APC_MG": {
+              "parent": "Body",
+              "x": 0,
+              "y": 3.5
+            }
           }
         },
         "layers": [
@@ -172,7 +187,7 @@
         ],
         "stats": {
           "hp": 6300,
-          "en": 375,
+
           "cost": 25,
           "adaptability": {
             "ground": 100,
@@ -224,7 +239,14 @@
           "reaction": 50,
           "shooting": 110,
           "melee": 75,
-          "nativeTags": ["ZN_APC_WithMS", "Unit", "Tank", "ZEON", "0079", "UC"],
+          "nativeTags": [
+            "ZN_APC_WithMS",
+            "Unit",
+            "Tank",
+            "ZEON",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 105,
           "unitLevel": 100,
@@ -262,7 +284,10 @@
         },
         "name": "装甲车[加装导弹]",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "装甲车[加装导弹]",
@@ -289,17 +314,24 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["Vehicle", "Transport"],
+        "unitTags": [
+          "Vehicle",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [
           {
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 1,
-            "allowedTags": ["Human"],
+            "allowedTags": [
+              "Human"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X1_Human_UseEN"
@@ -341,8 +373,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -366,8 +398,12 @@
           "$resource": "res://data/library/weapons/ZN_APC_MG/weapon.json"
         }
       ],
-      "main_slots": [1],
-      "secondary_slots": [2],
+      "main_slots": [
+        1
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -436,14 +472,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_DoubleMS_ZN_APC"],
-        "default_secondary": ["ZN_APC_MG"],
+        "default_main": [
+          "Common_DoubleMS_ZN_APC"
+        ],
+        "default_secondary": [
+          "ZN_APC_MG"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_DoubleMS_ZN_APC"]
+          [
+            "Common_DoubleMS_ZN_APC"
+          ]
         ],
         "secondary_options": [
-          ["ZN_APC_MG"]
+          [
+            "ZN_APC_MG"
+          ]
         ]
       }
     }

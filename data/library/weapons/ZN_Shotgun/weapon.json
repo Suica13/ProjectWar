@@ -122,7 +122,6 @@
   "weaponClass": "shell_shotgun",
   "template": "shell_shotgun",
   "fireMode": "semi",
-  "costIncrement": 25,
   "parameters": {
     "kind": "shotgun"
   },

@@ -75,7 +75,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 275,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_08TX_Kai",
@@ -99,77 +99,23 @@
           "icon": "res://assets/units/MS_08TX_Kai/textures/MS_08TX_Kai.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json",
+          "overrides": {
+            "Attachment12": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "",
+              "x": 0,
+              "y": 0
+            }
           }
         },
         "layers": [
@@ -182,7 +128,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -194,7 +142,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -206,7 +156,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -218,7 +170,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -227,6 +181,7 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
                 "kit": {
                   "$delete": true
@@ -235,10 +190,16 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_NotUsing_L.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_NotUsing_L.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "name": "Crotch",
@@ -260,7 +221,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -272,7 +235,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -292,6 +257,11 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 2.45
+              },
               "visibleWhen": {
                 "kit": {
                   "$delete": true
@@ -308,7 +278,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -320,7 +292,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -335,7 +309,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -349,7 +325,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Eye",
@@ -364,18 +342,34 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 14.450000000000001
+              }
+            }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_L.json"
+            "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_L.json",
+            "overrides": {
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -2,
+                "y": 14.450000000000001
+              }
+            }
           }
         ],
         "stats": {
           "hp": 49800,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -423,8 +417,18 @@
           "reaction": 125,
           "shooting": 115,
           "melee": 120,
-          "nativeTags": ["MS_08TX_Kai", "Unit", "MS", "ZEON", "0079", "UC", "EXAM_Unit"],
-          "nativeSkills": ["Exam_Off"],
+          "nativeTags": [
+            "MS_08TX_Kai",
+            "Unit",
+            "MS",
+            "ZEON",
+            "0079",
+            "UC",
+            "EXAM_Unit"
+          ],
+          "nativeSkills": [
+            "Exam_Off"
+          ],
           "accuracy": 105,
           "partStructuralStrength": 120,
           "unitLevel": 2500,
@@ -462,7 +466,10 @@
         },
         "name": "伊芙利特改",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "伊芙利特改",
@@ -499,10 +506,15 @@
             "$resource": "res://data/library/skills/EXAM_3.json"
           }
         ],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -514,14 +526,18 @@
                 "id": "ZN_MS_08TX_Kai_LegMS",
                 "weaponId": "ZN_MS_08TX_Kai_LegMS",
                 "muzzleIndex": 0,
-                "requiredParts": ["rightLeg"],
+                "requiredParts": [
+                  "rightLeg"
+                ],
                 "limb": "rightLeg"
               },
               {
                 "id": "ZN_MS_08TX_Kai_LegMS_L",
                 "weaponId": "ZN_MS_08TX_Kai_LegMS_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["leftLeg"],
+                "requiredParts": [
+                  "leftLeg"
+                ],
                 "limb": "leftLeg"
               }
             ]
@@ -566,8 +582,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [
@@ -725,8 +741,14 @@
           "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS_L/weapon.json"
         }
       ],
-      "main_slots": [0, 1],
-      "secondary_slots": [3, 4],
+      "main_slots": [
+        0,
+        1
+      ],
+      "secondary_slots": [
+        3,
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -777,7 +799,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -790,7 +814,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -803,7 +829,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -816,7 +844,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -826,19 +856,29 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["ZN_Shotgun"]
+              "equipmentOwners": [
+                "ZN_Shotgun"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
-              "equipmentOwners": ["ZN_HeatSword_Double_DBDF"]
+              "equipmentOwners": [
+                "ZN_HeatSword_Double_DBDF"
+              ]
             }
           },
           {
@@ -847,8 +887,11 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["standard"]
+                "kit": [
+                  "standard"
+                ]
               },
               "equipmentOwners": []
             }
@@ -874,7 +917,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -887,7 +932,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -909,10 +956,19 @@
               "hidden": {
                 "$delete": true
               },
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 2.45
               },
-              "equipmentOwners": ["ZN_Shotgun"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_Shotgun"
+              ]
             }
           },
           {
@@ -924,7 +980,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -937,7 +995,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -953,7 +1013,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -968,7 +1030,9 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -984,41 +1048,75 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": 14.450000000000001
               },
-              "equipmentOwners": ["ZN_HeatSword_Double_DBDF"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_Double_DBDF"
+              ]
             }
           },
           {
             "$visual": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_L.json",
             "overrides": {
-              "visibleWhen": {
-                "kit": ["standard"]
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -2,
+                "y": 14.450000000000001
               },
-              "equipmentOwners": ["ZN_HeatSword_Double_DBDF"]
+              "visibleWhen": {
+                "kit": [
+                  "standard"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_HeatSword_Double_DBDF"
+              ]
             }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_HeatSword_Double_DBDF", "ZN_Shotgun"],
-        "default_secondary": ["Common_ArmGL", "ZN_MS_08TX_Kai_LegMS"],
+        "default_main": [
+          "ZN_HeatSword_Double_DBDF",
+          "ZN_Shotgun"
+        ],
+        "default_secondary": [
+          "Common_ArmGL",
+          "ZN_MS_08TX_Kai_LegMS"
+        ],
         "actions": [],
         "main_options": [
-          ["ZN_HeatSword_Double_DBDF"],
-          ["ZN_Shotgun"]
+          [
+            "ZN_HeatSword_Double_DBDF"
+          ],
+          [
+            "ZN_Shotgun"
+          ]
         ],
         "secondary_options": [
-          ["Common_ArmGL"],
-          ["ZN_MS_08TX_Kai_LegMS"]
+          [
+            "Common_ArmGL"
+          ],
+          [
+            "ZN_MS_08TX_Kai_LegMS"
+          ]
         ]
       }
     }

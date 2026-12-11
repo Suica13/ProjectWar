@@ -51,14 +51,14 @@ func configure(model: Dictionary) -> void:
 	foot_contacts = [0.0] if tank else model.audio.get("footstep", {}).get("contacts", [0.25, 0.75])
 	speeds.clear(); turns.clear(); bounds = Vector2(Session.city.width - 32, Session.city.height - 32)
 	for prefix in ["move", "boost"]:
-		turns.append(deg_to_rad(MobilityUnits.turn_degrees(unit, prefix) + float(unit.get("equipmentTurnSpeedPenalty", 0))))
+		turns.append(deg_to_rad(MobilityUnits.turn_degrees(unit, prefix) + MobilityUnits.equipment_turn_delta(unit)))
 		for shielded in [false, true]:
 			var base := float(mobility.get(prefix + "Speed", 1.0))
 			var shield: Dictionary = mobility.get("shield", {})
 			if shielded: base = base * float(shield.get("shield" + prefix.capitalize() + "SpeedPerBuff", 1)) + float(shield.get("shield" + prefix.capitalize() + "SpeedFixedBuff", 0))
 			for bearing in ["Front", "Side", "Back"]:
 				var speed := base * MobilityUnits.speed_scale(unit) * float(mobility.get(prefix + bearing + "SpeedModifier", 1))
-				if prefix == "boost": speed = maxf(0, speed + float(unit.get("equipmentBoostSpeedPenalty", 0)))
+				if prefix == "boost": speed = maxf(0, speed + MobilityUnits.equipment_speed_delta(unit))
 				speeds.append(speed)
 	startup_accel = maxf(0, float(mobility.get("boostStartForceAccelerationTime", 0)))
 	startup_hold = maxf(0, float(mobility.get("boostStartForceHoldTime", 0)))

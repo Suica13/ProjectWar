@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_100mmMG_EF_100mmMG",
+    "texture": "EF_100mmMG_EF_100mmMG.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "offset": {
+      "x": -1.0,
+      "y": 2.45
+    },
+    "visibleWhen": {
+      "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": "EF_100mmMG"
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_100mmMG"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_100mmMG.png"
+}

@@ -48,7 +48,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "MAX_03",
@@ -216,7 +216,7 @@
         ],
         "stats": {
           "hp": 46000,
-          "en": 1350,
+
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -268,8 +268,20 @@
           "reaction": 55,
           "shooting": 115,
           "melee": 115,
-          "nativeTags": ["MAX_03", "Unit", "MA", "ZEON", "0079", "UC", "LargeUnit"],
-          "nativeSkills": ["FlyHover", "FlyUnit", "Unit_BreakableTurret"],
+          "nativeTags": [
+            "MAX_03",
+            "Unit",
+            "MA",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit"
+          ],
+          "nativeSkills": [
+            "FlyHover",
+            "FlyUnit",
+            "Unit_BreakableTurret"
+          ],
           "accuracy": 120,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 5,
@@ -306,7 +318,10 @@
         },
         "name": "阿萨姆",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "阿萨姆",
@@ -348,10 +363,15 @@
         },
         "deferredWeapons": [],
         "skills": [],
-        "unitTags": ["MA", "LargeUnit"],
+        "unitTags": [
+          "MA",
+          "LargeUnit"
+        ],
         "transport": {
           "slotCost": 3,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -405,7 +425,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -509,11 +531,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["ZN_MAX_03_Leader"],
+        "default_main": [
+          "ZN_MAX_03_Leader"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["ZN_MAX_03_Leader"]
+          [
+            "ZN_MAX_03_Leader"
+          ]
         ],
         "secondary_options": []
       }

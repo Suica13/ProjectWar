@@ -138,7 +138,6 @@
     "mergedInto": "ZN_MSM_03_ChestBeam"
   },
   "template": "beam_shotgun",
-  "costIncrement": 0,
   "parameters": {
     "kind": "beam_shotgun"
   },

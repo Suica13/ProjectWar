@@ -1,0 +1,1417 @@
+{
+  "id": "RX_75R",
+  "animations": {
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A_2.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze_3.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_2.json"
+    },
+    "RX75R_Mortar_Recoil": {
+      "$resource": "res://data/library/animations/RX75R_Mortar_Recoil.json"
+    },
+    "Common_Melee_B": {
+      "$resource": "res://data/library/animations/Common_Melee_B.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
+    },
+    "Common_Melee_A__Armory_CloseCombat_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A__Armory_CloseCombat_A.json"
+    },
+    "Common_Melee_F__Armory_CloseCombat_A": {
+      "$resource": "res://data/library/animations/Common_Melee_F__Armory_CloseCombat_A.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "cost": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "RX_75R",
+        "code": "RX_75R",
+        "materials": {
+          "textures": {
+            "RX_75R_Crotch_1.png": "res://assets/units/RX_75R/textures/RX_75R_Crotch_1.png",
+            "RX_75R_Body_1.png": "res://assets/units/RX_75R/textures/RX_75R_Body_1.png",
+            "RX_75R_ArmL_1.png": "res://assets/units/RX_75R/textures/RX_75R_ArmL_1.png",
+            "RX_75R_ArmR_1.png": "res://assets/units/RX_75R/textures/RX_75R_ArmR_1.png",
+            "RX_75R_ShoulderL_1.png": "res://assets/units/RX_75R/textures/RX_75R_ShoulderL_1.png",
+            "RX_75R_ShoulderR_1.png": "res://assets/units/RX_75R/textures/RX_75R_ShoulderR_1.png",
+            "RX_75R_Head_1.png": "res://assets/units/RX_75R/textures/RX_75R_Head_1.png",
+            "RX_75R_Head_1_Close.png": "res://assets/units/RX_75R/textures/RX_75R_Head_1_Close.png",
+            "RX_75R_LegL_1.png": "res://assets/units/RX_75R/textures/RX_75R_LegL_1.png",
+            "RX_75R_LegR_1.png": "res://assets/units/RX_75R/textures/RX_75R_LegR_1.png",
+            "RX_75R_Chassis_1.png": "res://assets/units/RX_75R/textures/RX_75R_Chassis_1.png",
+            "GuntankM.png": "res://assets/shared/equipment/GuntankM.png",
+            "Boost_1.png": "res://assets/shared/equipment/Boost_1.png",
+            "RX_75R_Cannon_1.png": "res://assets/shared/equipment/RX_75R_Cannon_1.png",
+            "Transform_RX_75R_Crotch_1.png": "res://assets/units/RX_75R/transform/RX_75R_Crotch_1.png",
+            "Transform_RX_75R_Body_1.png": "res://assets/units/RX_75R/transform/RX_75R_Body_1.png",
+            "Transform_RX_75R_ArmL_1.png": "res://assets/units/RX_75R/transform/RX_75R_ArmL_1.png",
+            "Transform_RX_75R_ArmR_1.png": "res://assets/units/RX_75R/transform/RX_75R_ArmR_1.png",
+            "Transform_RX_75R_ShoulderL_1.png": "res://assets/units/RX_75R/transform/RX_75R_ShoulderL_1.png",
+            "Transform_RX_75R_ShoulderR_1.png": "res://assets/units/RX_75R/transform/RX_75R_ShoulderR_1.png",
+            "Transform_RX_75R_Head_1.png": "res://assets/units/RX_75R/transform/RX_75R_Head_1.png",
+            "Transform_RX_75R_Head_1_Close.png": "res://assets/units/RX_75R/transform/RX_75R_Head_1_Close.png",
+            "Transform_RX_75R_LegL_1.png": "res://assets/units/RX_75R/transform/RX_75R_LegL_1.png",
+            "Transform_RX_75R_LegR_1.png": "res://assets/units/RX_75R/transform/RX_75R_LegR_1.png",
+            "Transform_RX_75R_Chassis_1.png": "res://assets/units/RX_75R/transform/RX_75R_Chassis_1.png",
+            "Transform_RX_75R_Body_2.png": "res://assets/units/RX_75R/transform/RX_75R_Body_2.png",
+            "Transform_GuntankM.png": "res://assets/shared/equipment/GuntankM.png",
+            "Transform_Boost_1.png": "res://assets/shared/equipment/Boost_1.png",
+            "Transform_RX_75R_Cannon_1.png": "res://assets/shared/equipment/RX_75R_Cannon_1.png",
+            "RX_75R_Cannon_2.png": "res://assets/units/RX_75R/textures/RX_75R_Cannon_2.png"
+          },
+          "icon": "res://assets/shared/equipment/GuntankM.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Body": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "x": -9.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftShoulder": {
+            "x": -9.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightWeapon": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment12": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment13": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment15": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Head": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftLeg": {
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "RightFoot": {
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "RightLeg": {
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "Turret_EF_RX_75R_Cannon_Fake": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftLeg",
+            "texture": "RX_75R_LegL_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "frameFps": 12.0,
+            "onlyAnimateWhenMoving": true,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "frameWhileMoving": true
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RX_75R_LegR_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "frameFps": 12.0,
+            "onlyAnimateWhenMoving": true,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "frameWhileMoving": true
+          },
+          {
+            "name": "Chassis",
+            "texture": "RX_75R_Chassis_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "ArmL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ArmL_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "ArmR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ArmR_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RX_75R_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "Body",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Body_1.png",
+            "order": 5.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "Body_Cannon",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Cannon_1.png",
+            "order": 5.2,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 8.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ShoulderL_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "ShoulderR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ShoulderR_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "Head",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Head_1.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "Head_Close",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Head_1_Close.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            }
+          },
+          {
+            "name": "Mortar_LeftLeg",
+            "texture": "Transform_RX_75R_LegL_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_RightLeg",
+            "texture": "Transform_RX_75R_LegR_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Body_Cannon",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Cannon_1.png",
+            "order": 5.2,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 8.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Chassis",
+            "texture": "Transform_RX_75R_Chassis_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_ArmL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ArmL_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_ArmR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ArmR_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Crotch",
+            "texture": "Transform_RX_75R_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Body",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Body_1.png",
+            "order": 5.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_ShoulderL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ShoulderL_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_ShoulderR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ShoulderR_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Body_2",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Body_2.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Head",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Head_1.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          },
+          {
+            "name": "Mortar_Head_Close",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Head_1_Close.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            }
+          }
+        ],
+        "stats": {
+          "hp": 19800.0,
+
+          "cost": 275.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 50.0,
+            "water": 75.0,
+            "air": 10.0,
+            "atmosphere": 0.0
+          }
+        },
+        "attackBonuses": {
+          "shooting": 30.0,
+          "melee": 0.0,
+          "shell": 0.0,
+          "beam": 0.0
+        },
+        "defenses": {
+          "shell": {
+            "percent": 5.0,
+            "flat": 25.0
+          },
+          "beam": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "melee": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "dp": {
+            "percent": 2.5,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 0.0,
+          "defenses": {}
+        },
+        "sourceStats": {
+          "enBeforeReduction": 750.0,
+          "enCapacityMultiplier": 1.0,
+          "hp": 12500.0,
+          "walkSpeed": 0.5,
+          "boostSpeed": 0.7,
+          "turnSpeed": 1.25,
+          "reaction": 75.0,
+          "shooting": 130.0,
+          "melee": 100.0,
+          "nativeTags": ["RX_75R", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeSkills": ["Deploy"],
+          "accuracy": 110.0,
+          "partStructuralStrength": 100.0,
+          "unitLevel": 800.0,
+          "tacticalMoveBeforeBonus": 3.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 10.0,
+            "water": 50.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 17.0,
+            "radar": 306.0,
+            "antiDetection": 0.0
+          },
+          "v17BaseHp": 12500.0,
+          "technologyEra": "0079T1",
+          "actionTurnSpeed": 1.25,
+          "mobilityMoveTarget": 4.0
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "walk",
+          "moveSoundKey": null
+        },
+        "name": "量产型钢坦克",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T1"],
+        "localization": {
+          "zh": {
+            "name": "量产型钢坦克",
+            "description": "钢坦克的量产型号,装甲有所简化,但改进了炮塔"
+          },
+          "en": {
+            "name": "Guntank M",
+            "description": "Mass-production model of the Guntank, with simplified armor but improved turret"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "Deploy",
+            "status": "adapted",
+            "name": "部署：切换原生形态，部署期间禁止移动"
+          }
+        ],
+        "description": "钢坦克的量产型号,装甲有所简化,但改进了炮塔",
+        "kitAliases": {
+          "kit_0": "standard",
+          "kit_1": "standard",
+          "kit_2": "standard"
+        },
+        "costBalance": {
+          "nativeLevel": 800.0,
+          "levelMultiplier": 0.25,
+          "published": 200.0
+        },
+        "deferredWeapons": [],
+        "skills": [
+          {
+            "$resource": "res://data/library/skills/EnterDeployMode.json"
+          }
+        ],
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "boostCapacity": 100.0,
+        "mobility": {
+          "moveSpeed": 60.0,
+          "boostSpeed": 120.0,
+          "moveRotateSpeed": 125.0,
+          "boostRotateSpeed": 125.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 1.0,
+            "shieldBoostSpeedPerBuff": 1.0
+          },
+          "units": "mod_panel"
+        },
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "combatRole": "general",
+        "rig": {
+          "version": 1.0,
+          "space": "legacy-model",
+          "animationSpace": "legacy-model"
+        },
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/tackle_101.json"
+          }
+        ],
+        "wip": false,
+        "abilityOptions": [],
+        "equipmentBoostSpeedPenalty": 0.0,
+        "equipmentTurnSpeedPenalty": 0.0,
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_5.json"
+        },
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.24,
+                "hitEnd": 0.44,
+                "playbackRate": 1.25,
+                "animationDuration": 1.36,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5000.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon_Fake/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_RX_75R_DoubleMG/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_MortarDouble_RX_75R/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_secondary_1/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_primary_1/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.24,
+                "hitEnd": 0.44,
+                "playbackRate": 1.25,
+                "animationDuration": 1.36,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5000.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.24,
+                "hitEnd": 0.44,
+                "playbackRate": 1.25,
+                "animationDuration": 1.36,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5000.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json",
+          "overrides": {
+            "disabled": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "main_slots": [0.0, 4.0, 5.0],
+      "secondary_slots": [1.0],
+      "skills": [],
+      "loadout": {
+        "library": {
+          "Common_Cqb_BF_B_Common_Idle": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_Cqb_BF_B"
+          },
+          "EF_RX_75R_Cannon": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_RX_75R_Cannon"
+          },
+          "none": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "none"
+          },
+          "EF_RX_75R_Cannon_Fake": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_RX_75R_Cannon_Fake"
+          },
+          "EF_RX_75R_DoubleMG": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_RX_75R_DoubleMG"
+          },
+          "Common_MortarDouble_RX_75R": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": ["weapon:EF_RX_75R_Cannon"],
+            "weapon": "Common_MortarDouble_RX_75R"
+          },
+          "Reserved_primary_2": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_primary_2"
+          },
+          "Reserved_primary_3": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_primary_3"
+          },
+          "Reserved_secondary_1": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_secondary_1"
+          },
+          "Reserved_primary_1": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_primary_1"
+          },
+          "CloseCombat_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "CloseCombat_A#1"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftLeg",
+            "texture": "RX_75R_LegL_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "frameFps": 12.0,
+            "onlyAnimateWhenMoving": true,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "frameWhileMoving": true,
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RX_75R_LegR_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "frameFps": 12.0,
+            "onlyAnimateWhenMoving": true,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "frameWhileMoving": true,
+            "equipmentOwners": []
+          },
+          {
+            "name": "Chassis",
+            "texture": "RX_75R_Chassis_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ArmL_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ArmR_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Crotch",
+            "texture": "RX_75R_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Body",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Body_1.png",
+            "order": 5.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Body_Cannon",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Cannon_1.png",
+            "order": 5.2,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 8.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "ShoulderL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ShoulderL_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "ShoulderR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_ShoulderR_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Head_1.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head_Close",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Head_1_Close.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": false
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_LeftLeg",
+            "texture": "Transform_RX_75R_LegL_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_RightLeg",
+            "texture": "Transform_RX_75R_LegR_1.png",
+            "bone": "Pelvis",
+            "order": 2.0,
+            "rotation": 0.0,
+            "frames": 4.0,
+            "frame": 0.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Body_Cannon",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "RX_75R_Cannon_1.png",
+            "order": 5.2,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 8.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Chassis",
+            "texture": "Transform_RX_75R_Chassis_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_ArmL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ArmL_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_ArmR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ArmR_1.png",
+            "order": 4.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Crotch",
+            "texture": "Transform_RX_75R_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Body",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Body_1.png",
+            "order": 5.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_ShoulderL",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ShoulderL_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": -8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_ShoulderR",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_ShoulderR_1.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 8.0,
+              "y": -2.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Body_2",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Body_2.png",
+            "order": 6.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Head",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Head_1.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          },
+          {
+            "name": "Mortar_Head_Close",
+            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "texture": "Transform_RX_75R_Head_1_Close.png",
+            "order": 7.0,
+            "scale": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {
+              "artilleryActive": true
+            },
+            "equipmentOwners": []
+          }
+        ],
+        "groups": [],
+        "shields": {},
+        "default_shield": "",
+        "actions": []
+      }
+    }
+  ],
+  "originalMod": {
+    "unit": "RX_75R",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RX_75R/RX_75R.ini"
+  }
+}

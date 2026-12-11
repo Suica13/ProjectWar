@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 750,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "GawClass",
@@ -51,79 +51,90 @@
           "icon": "res://assets/units/GawClass/textures/GawClass.png"
         },
         "skeleton": {
-          "Turret_GawClass_Turret_BeamCannon_L1": {
-            "x": -75,
-            "y": 11,
-            "endDirOffset": -35
-          },
-          "Turret_GawClass_Turret_BeamCannon_R1": {
-            "x": 75,
-            "y": 11,
-            "endDirOffset": 35
-          },
-          "Turret_GawClass_Turret_MS_L1": {
-            "x": -30,
-            "y": 17,
-            "endDirOffset": -25
-          },
-          "Turret_GawClass_Turret_MS_R1": {
-            "x": 30,
-            "y": 17,
-            "endDirOffset": 25
-          },
-          "Turret_GawClass_Turret_Bomb_L1": {
-            "x": -10,
-            "y": -60,
-            "endDirOffset": 0
-          },
-          "Turret_GawClass_Turret_Bomb_R1": {
-            "x": 10,
-            "y": -60,
-            "endDirOffset": 0
-          },
-          "Turret_GawClass_Turret_AA_L1": {
-            "x": -47,
-            "y": -3.5,
-            "endDirOffset": -15
-          },
-          "Turret_GawClass_Turret_AA_R1": {
-            "x": 47,
-            "y": -3.5,
-            "endDirOffset": 15
-          },
-          "Turret_GawClass_Turret_AA_L2": {
-            "x": -62,
-            "y": -11,
-            "endDirOffset": -45
-          },
-          "Turret_GawClass_Turret_AA_R2": {
-            "x": 62,
-            "y": -11,
-            "endDirOffset": 45
-          },
-          "Turret_GawClass_Turret_AA_L3": {
-            "x": -30,
-            "y": -45,
-            "endDirOffset": -125
-          },
-          "Turret_GawClass_Turret_AA_R3": {
-            "x": 30,
-            "y": -45,
-            "endDirOffset": 125
-          },
-          "Turret_GawClass_Turret_AA_L4": {
-            "x": -130,
-            "y": -45,
-            "endDirOffset": -90
-          },
-          "Turret_GawClass_Turret_AA_R4": {
-            "x": 130,
-            "y": -45,
-            "endDirOffset": 90
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_GawClass_Turret_BeamCannon_L1": {
+              "parent": "Body",
+              "x": -75,
+              "y": 11,
+              "endDirOffset": -35
+            },
+            "Turret_GawClass_Turret_BeamCannon_R1": {
+              "parent": "Body",
+              "x": 75,
+              "y": 11,
+              "endDirOffset": 35
+            },
+            "Turret_GawClass_Turret_MS_L1": {
+              "parent": "Body",
+              "x": -30,
+              "y": 17,
+              "endDirOffset": -25
+            },
+            "Turret_GawClass_Turret_MS_R1": {
+              "parent": "Body",
+              "x": 30,
+              "y": 17,
+              "endDirOffset": 25
+            },
+            "Turret_GawClass_Turret_Bomb_L1": {
+              "parent": "Body",
+              "x": -10,
+              "y": -60
+            },
+            "Turret_GawClass_Turret_Bomb_R1": {
+              "parent": "Body",
+              "x": 10,
+              "y": -60
+            },
+            "Turret_GawClass_Turret_AA_L1": {
+              "parent": "Body",
+              "x": -47,
+              "y": -3.5,
+              "endDirOffset": -15
+            },
+            "Turret_GawClass_Turret_AA_R1": {
+              "parent": "Body",
+              "x": 47,
+              "y": -3.5,
+              "endDirOffset": 15
+            },
+            "Turret_GawClass_Turret_AA_L2": {
+              "parent": "Body",
+              "x": -62,
+              "y": -11,
+              "endDirOffset": -45
+            },
+            "Turret_GawClass_Turret_AA_R2": {
+              "parent": "Body",
+              "x": 62,
+              "y": -11,
+              "endDirOffset": 45
+            },
+            "Turret_GawClass_Turret_AA_L3": {
+              "parent": "Body",
+              "x": -30,
+              "y": -45,
+              "endDirOffset": -125
+            },
+            "Turret_GawClass_Turret_AA_R3": {
+              "parent": "Body",
+              "x": 30,
+              "y": -45,
+              "endDirOffset": 125
+            },
+            "Turret_GawClass_Turret_AA_L4": {
+              "parent": "Body",
+              "x": -130,
+              "y": -45,
+              "endDirOffset": -90
+            },
+            "Turret_GawClass_Turret_AA_R4": {
+              "parent": "Body",
+              "x": 130,
+              "y": -45,
+              "endDirOffset": 90
+            }
           }
         },
         "layers": [
@@ -302,7 +313,7 @@
         ],
         "stats": {
           "hp": 91000,
-          "en": 11250,
+
           "cost": 750,
           "adaptability": {
             "ground": 10,
@@ -354,8 +365,25 @@
           "reaction": 65,
           "shooting": 105,
           "melee": 100,
-          "nativeTags": ["GawClass", "Unit", "CmdUnit", "Ship", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X6"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "DogFight_A", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "GawClass",
+            "Unit",
+            "CmdUnit",
+            "Ship",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X6"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "CmdCom",
+            "DogFight_A",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 115,
           "unitLevel": 3000,
           "tacticalMoveBeforeBonus": 4,
@@ -401,7 +429,10 @@
         },
         "name": "加乌级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "加乌级",
@@ -455,7 +486,12 @@
           "published": 750
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Aircraft", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Aircraft",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -465,7 +501,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -474,7 +514,9 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 3,
-            "allowedTags": ["CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X3_Aircraft"
@@ -483,7 +525,9 @@
             "id": "Hangar_3",
             "name": "格纳库 3",
             "capacity": 3,
-            "allowedTags": ["CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X3_Aircraft"
@@ -506,7 +550,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GawClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_GawClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -522,7 +568,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GawClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_GawClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -602,7 +650,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -618,7 +668,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -634,7 +686,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -650,7 +704,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -666,7 +722,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -682,7 +740,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -698,7 +758,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             },
             {
@@ -714,7 +776,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GawClass_Turret_AA"]
+                "decals": [
+                  "decal_GawClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -743,8 +807,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -774,8 +838,14 @@
           "$resource": "res://data/library/weapons/GawClass_Turret_Bomb/weapon.json"
         }
       ],
-      "main_slots": [1, 3],
-      "secondary_slots": [2, 4],
+      "main_slots": [
+        1,
+        3
+      ],
+      "secondary_slots": [
+        2,
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -988,16 +1058,30 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["GawClass_Turret_BeamCannon", "GawClass_Turret_MS"],
-        "default_secondary": ["GawClass_Turret_AA", "GawClass_Turret_Bomb"],
+        "default_main": [
+          "GawClass_Turret_BeamCannon",
+          "GawClass_Turret_MS"
+        ],
+        "default_secondary": [
+          "GawClass_Turret_AA",
+          "GawClass_Turret_Bomb"
+        ],
         "actions": [],
         "main_options": [
-          ["GawClass_Turret_BeamCannon"],
-          ["GawClass_Turret_MS"]
+          [
+            "GawClass_Turret_BeamCannon"
+          ],
+          [
+            "GawClass_Turret_MS"
+          ]
         ],
         "secondary_options": [
-          ["GawClass_Turret_AA"],
-          ["GawClass_Turret_Bomb"]
+          [
+            "GawClass_Turret_AA"
+          ],
+          [
+            "GawClass_Turret_Bomb"
+          ]
         ]
       }
     }

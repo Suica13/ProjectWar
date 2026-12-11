@@ -63,7 +63,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 100,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "RB_79M",
@@ -205,7 +205,7 @@
         ],
         "stats": {
           "hp": 8500,
-          "en": 900,
+
           "cost": 100,
           "adaptability": {
             "ground": 10,
@@ -257,7 +257,14 @@
           "reaction": 100,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["RB_79M", "Unit", "MP", "EFSF", "0079", "UC"],
+          "nativeTags": [
+            "RB_79M",
+            "Unit",
+            "MP",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
           "nativeSkills": [],
           "accuracy": 110,
           "unitLevel": 400,
@@ -295,7 +302,10 @@
         },
         "name": "铁球M型",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "铁球M型",
@@ -331,10 +341,15 @@
             "$resource": "res://data/library/skills/Common_CameraGun_2.json"
           }
         ],
-        "unitTags": ["MobilePod", "Recon"],
+        "unitTags": [
+          "MobilePod",
+          "Recon"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [],
         "pilotForms": [],

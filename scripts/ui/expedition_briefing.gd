@@ -184,5 +184,5 @@ func _add_member(member: Dictionary, online: bool):
 		frame.add_theme_stylebox_override("panel", slot_style)
 		icons.add_child(frame)
 		var enabled: bool = config.get("enabled", false) and Catalog.index.has(config.get("unit", ""))
-		frame.add_child(W.icon(Catalog.index[config.unit].icon if enabled else "", Vector2(40, 40)))
+		frame.add_child(W.unit_icon(Catalog.index[config.unit].icon if enabled else "", Vector2(40, 40)))
 		frame.tooltip_text = Catalog.index[config.unit].name if enabled else "空槽"

@@ -69,7 +69,6 @@
       "damage": 1.25
     }
   },
-  "costIncrement": 50,
   "boostSpeedPenalty": -30,
   "turnSpeedPenalty": -10,
   "continuousFirePose": false,

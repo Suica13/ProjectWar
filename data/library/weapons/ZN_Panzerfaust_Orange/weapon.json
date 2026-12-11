@@ -109,7 +109,6 @@
   "reloadEnergy": 165,
   "infiniteAmmo": false,
   "fireMode": "semi",
-  "costIncrement": 25,
   "boostSpeedPenalty": -15,
   "turnSpeedPenalty": -5,
   "boundEquipment": ["shield:ZN_EMS_10_1_Shield", "shield:ZN_EMS_10_Shield", "shield:ZN_EMS_10_Shield_WithPanzerfaust"],

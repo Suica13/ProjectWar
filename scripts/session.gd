@@ -43,9 +43,58 @@ func _ready() -> void:
 
 	TranslationServer.set_locale(str(settings.language))
 
+const Technology = preload("res://scripts/core/technology.gd")
+var technology: Dictionary = Technology.normalize({})
+var hangar_units: Array = []
+var hangar_capacity := 30
+func develop_technology(id: String) -> Dictionary:
+	var previous := technology.duplicate(true)
+	ensure_hangar()
+	var result := Technology.develop(technology, id, hangar_units)
+	if not result.ok: return result
+	ensure_hangar()
+	var inventory := hangar_units.duplicate(true)
+	for unit in result.unlocked:
+		if Catalog.index.has(unit) and not hangar_units.any(func(item): return item.unit == unit): hangar_units.append(default_config(unit))
+	if not save_profile():
+		technology = previous; hangar_units = inventory
+		return {"ok": false, "message": save_error}
+	return result
+func award_technology_points(faction: String, amount: int) -> bool:
+	if not Technology.data().factions.has(faction) or amount <= 0: return false
+	var previous := technology.duplicate(true)
+	technology.points[faction] = int(technology.points.get(faction, 0)) + amount
+	if save_profile(): return true
+	technology = previous; return false
+
+
+func ensure_hangar() -> void:
+	if not hangar_units.is_empty(): return
+	for entry in Catalog.entries:
+		if not entry.get("wip", false): hangar_units.append(default_config(str(entry.id)))
+
+func hangar_number(config: Dictionary) -> int:
+	ensure_hangar()
+	var index := int(config.get("hangar_index", -1))
+	if index >= 0 and index < hangar_units.size() and hangar_units[index].unit == config.unit: return index + 1
+	for i in range(hangar_units.size()):
+		if hangar_units[i].unit == config.unit and hangar_units[i].kit == config.kit: return i + 1
+	for i in range(hangar_units.size()):
+		if hangar_units[i].unit == config.unit: return i + 1
+	return 0
+func inventory_capacity() -> int:
+	return maxi(hangar_capacity, hangar_units.size())
+
+func add_hangar_unit(id: String) -> void:
+	ensure_hangar()
+	if Catalog.index.has(id):
+		if hangar_units.size() >= hangar_capacity: hangar_capacity = inventory_capacity() + 10
+		hangar_units.append(default_config(id))
+		save_profile()
+
 func default_config(unit: String = "RGM_79", kit: String = "") -> Dictionary:
 	if not Catalog.index.has(unit): unit = "RGM_79"
-	if kit.is_empty(): kit = Catalog.index[unit].kits[0].id
+	if kit.is_empty(): kit = str(Catalog.index[unit].get("defaultKit", Catalog.index[unit].kits[0].id))
 	return {"enabled": true, "unit": unit, "kit": kit, "shield": true, "primary": 0, "module": 0}
 
 func reset_formation() -> void:
@@ -55,6 +104,11 @@ func load_profile() -> void:
 	if not FileAccess.file_exists(save_path): return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not parsed is Dictionary or not parsed.get("formation") is Array: return
+	technology = Technology.normalize(parsed.get("technology", {}))
+	hangar_capacity = maxi(30, int(parsed.get("hangar_capacity", 30)))
+	hangar_units.clear()
+	for item in parsed.get("hangar_units", []):
+		if item is Dictionary and Catalog.index.has(str(item.get("unit", ""))): hangar_units.append(item.duplicate(true))
 	pilot_avatar = str(parsed.get("pilot_avatar", pilot_avatar))
 	pilot_name = str(parsed.get("pilot_name", "驾驶员")).left(24)
 	for index in range(mini(4, parsed.formation.size())):
@@ -62,6 +116,7 @@ func load_profile() -> void:
 		if item is Dictionary:
 			var config := default_config(str(item.get("unit", "RGM_79")), str(item.get("kit", "")))
 			config.enabled = item.get("enabled", true) == true
+			if item.has("hangar_index"): config.hangar_index = int(item.hangar_index)
 			config.shield = item.get("shield", true) == true
 			if item.has("shield_id"): config.shield_id = str(item.shield_id)
 			for key in ["main_slots", "secondary_slots"]:
@@ -105,7 +160,7 @@ func save_profile() -> bool:
 	if file == null:
 		save_error = "保存失败：" + error_string(FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify({"version": 2, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
+	file.store_string(JSON.stringify({"version": 4, "technology": technology, "hangar_capacity": hangar_capacity, "hangar_units": hangar_units, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
 	save_error = "" if file.get_error() == OK else "保存失败，请检查存储空间"
 	return save_error.is_empty()
 
@@ -125,11 +180,13 @@ func model(config: Dictionary) -> Dictionary:
 	return Catalog.model(config)
 
 func stats(config: Dictionary) -> Dictionary:
-	var data: Dictionary = model(config)
+	return model_stats(model(config),config)
+
+func model_stats(data:Dictionary,config:Dictionary={}) -> Dictionary:
 	var unit: Dictionary = data.unit
 	var source: Dictionary = unit.get("sourceStats", {})
 	var mobility: Dictionary = unit.get("mobility", {})
-	return {"hp": float(unit.stats.hp), "en": float(unit.stats.en),
+	return {"hp": float(unit.stats.hp),
 		"speed": preload("res://scripts/core/mobility_units.gd").speed(unit, "move"),
 		"boost": preload("res://scripts/core/mobility_units.gd").speed(unit, "boost"),
 		"shield": float(unit.get("shield", {}).get("hp", 0)) if config.get("shield", true) else 0.0}

@@ -85,7 +85,6 @@
     ["Cqb_Fire_2_White_R"],
     ["Cqb_Fire_1_White_L"]
   ],
-  "costIncrement": 0,
   "damageProfile": {
     "direct": {
       "components": {

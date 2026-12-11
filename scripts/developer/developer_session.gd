@@ -13,6 +13,7 @@ var weapon_changes:Dictionary={}
 var bullet_changes:Dictionary={}
 var skill_templates:Dictionary={}
 var unit_types:Dictionary={}
+var picker_units:Dictionary={}
 var weapon_visuals:Dictionary={}
 var current_unit:="RGM_79"
 var kit_index:=0
@@ -26,7 +27,14 @@ func _ready():
  status=Label.new();add_child(status)
  call_deferred("index_catalog")
 func render_unit():changed.emit()
-func refresh_units():pass
+func refresh_units():
+ for id in documents:picker_units[id]=unit_picker_metadata(documents[id])
+func unit_picker_metadata(data:Dictionary)->Dictionary:
+ var v=preload("res://scripts/core/default_kit.gd").select(data);var u=v.unit
+ var original=preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(str(data.id),{})
+ return {"wip":bool(u.get("wip",false)),"role":u.get("combatRole",original.get("role","general")),"labels":u.get("tags",[])+u.get("unitTags",[]),"adaptability":u.stats.get("adaptability",{}),"cost":int(u.stats.cost)+int(v.cost)}
+func picker_metadata(id:String)->Dictionary:
+ return unit_picker_metadata(documents[id]) if documents.has(id) else picker_units.get(id,{})
 func refresh_weapons():pass
 func load_unit(id:String):
  if not Catalog.index.has(id):return
@@ -43,10 +51,14 @@ func preview_model(config:Dictionary={})->Dictionary:
  var result=preload("res://scripts/core/loadout_builder.gd").build(v,config)
  preload("res://scripts/core/weapon_balance.gd").apply(result)
  result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/launcher_rules.gd").normalize(Store.merge(Armory.weapon(w),weapon_changes.get(str(w.id),{}))))
+ for i in range(result.weapons.size()):
+  var bullet=str(result.weapons[i].get("projectile_id",""))
+  if bullet_changes.has(bullet):result.weapons[i]=preload("res://scripts/core/launcher_rules.gd").normalize(Store.merge(result.weapons[i],bullet_changes[bullet]))
  var doc=documents[current_unit]
  result.animations=doc.get("animations",{})
  result.audio=Catalog.audio.duplicate(true);result.audio.merge(doc.get("audio",{}),true)
  result.presentation=Catalog.presentation.duplicate(true);result.presentation.merge(doc.get("presentation",{}),true)
+ preload("res://scripts/core/weapon_visual_rules.gd").apply_animations(result)
  return result
 func unit_kind(entry:Dictionary)->String:
  if unit_types.has(str(entry.id)):return unit_types[str(entry.id)]
@@ -58,6 +70,7 @@ func index_catalog():
  for entry in Catalog.entries:
   var data=Store.resolve(Store.read(entry.file))
   preload("res://scripts/core/developer_weapon_rules.gd").prepare(data)
+  picker_units[str(entry.id)]=unit_picker_metadata(data)
   var base:Dictionary=data.variants[0].unit
   var kind=str(entry.get("vehicle","mech"))
   if base.get("abilities",[]).any(func(a):return a.id=="hover_movement"):kind="hover"
@@ -89,9 +102,33 @@ func index_catalog():
  for id in Armory.weapons:
   if not weapon_templates.has(id) and Armory.weapons[id].has("id"):
    weapon_templates[id]=Armory.weapons[id].duplicate(true);weapon_users[id]=[];weapon_visuals[id]=Armory.weapons[id].get("editorVisuals",{})
+ for id in preload("res://scripts/core/unit_weapon_mounts.gd").GENERIC_CANNONS+preload("res://scripts/core/unit_weapon_mounts.gd").GENERIC_DOUBLE_CANNONS:
+  weapon_templates[id]=Store.resolve(Store.read("res://data/library/weapons/"+id+"/weapon.json"))
+  weapon_visuals[id]={};weapon_users[id]=weapon_users.get(id,[])
  ready_catalog=true;load_unit(current_unit);loaded.emit()
  status.text="目录就绪 · %d 个单位 / %d 种通用武器" % [Catalog.entries.size(),weapon_templates.size()]
 func variant()->Dictionary:return documents[current_unit].variants[kit_index]
+func add_kit(kit_name:String):
+ if kit_name.strip_edges().is_empty():return
+ var variants:Array=documents[current_unit].variants
+ var copy=variant().duplicate(true);var serial=0
+ var ids=variants.map(func(v):return str(v.id))
+ while "kit_"+str(serial) in ids:serial+=1
+ copy.id="kit_"+str(serial);copy.name=kit_name.strip_edges()
+ variants.append(copy);kit_index=variants.size()-1
+ ensure_loadout(copy);touch_unit();changed.emit()
+func default_kit_id()->String:
+ return str(preload("res://scripts/core/default_kit.gd").select(documents[current_unit]).id)
+func set_default_kit():
+ documents[current_unit].defaultKit=str(variant().id)
+ touch_unit();changed.emit()
+func delete_kit():
+ var variants:Array=documents[current_unit].variants
+ if variants.size()<=1:status.text="至少保留一个套件";return
+ var deleted_default=str(variant().id)==default_kit_id()
+ variants.remove_at(kit_index);kit_index=mini(kit_index,variants.size()-1)
+ if deleted_default:documents[current_unit].defaultKit=str(variants[0].id)
+ touch_unit();changed.emit()
 func get_value(object:Dictionary,path:Array,fallback=null):
  var value=object
  for key in path:
@@ -140,27 +177,13 @@ func change_bullet(weapon_id:String,bullet_id:String,path:Array,value):
   var w=weapon(weapon_id);bullet_changes[bullet_id]=Armory.projectiles.get(bullet_id,{"projectile":w.get("projectile",{}).duplicate(true),"tuning":{"speed":w.get("tuning",{}).get("speed",1500),"lifetime":effective_lifetime(w)}}).duplicate(true)
  put(bullet_changes[bullet_id],path,value);bullet_changes[bullet_id].explicitLifetime=true;change_weapon(weapon_id,["projectile_id"],bullet_id)
 func ensure_loadout(v:Dictionary):
- if v.has("loadout"):return
- var library={}
- for i in range(v.weapons.size()):library[str(v.weapons[i].id)]={"index":i,"portable":true,"replaceable":true,"bindings":[]}
- v.loadout={"library":library,"layers":v.unit.layers.duplicate(true),"groups":[],"shields":{},"default_shield":"","default_main":v.main_slots.duplicate(),"default_secondary":v.secondary_slots.duplicate(),"actions":[],"main_options":v.main_slots.map(func(i):return [i]),"secondary_options":v.secondary_slots.map(func(i):return [i])}
-func normalize_presets(v:Dictionary):
- for pair in [["default_main","main_options"],["default_secondary","secondary_options"]]:
-  var key="ai_"+pair[0]
-  var old=v.loadout.get(key,v.loadout[pair[0]])
-  var values=[]
-  for i in range(v.loadout[pair[0]].size()):
-   var value=int(old[i]) if i<old.size() else int(v.loadout[pair[0]][i])
-   if not value in v.loadout[pair[1]][i].map(func(x):return int(x)):value=int(v.loadout[pair[0]][i])
-   values.append(value)
-  v.loadout[key]=values
-func set_slot_default(defaults:String,index:int,weapon_index:int,ai:bool):
- var v=variant();normalize_presets(v)
- v.loadout[("ai_" if ai else "")+defaults][index]=weapon_index
- if not ai:v["main_slots" if defaults=="default_main" else "secondary_slots"]=v.loadout[defaults].duplicate()
- touch_unit();render_unit()
+ if not v.has("loadout"):
+  var library={}
+  for i in range(v.weapons.size()):library[str(v.weapons[i].id)]={"index":i,"portable":true,"replaceable":true,"bindings":[]}
+  v.loadout={"library":library,"layers":v.unit.layers.duplicate(true),"groups":[],"shields":{},"default_shield":"","actions":[]}
+ for key in ["default_main","default_secondary","main_options","secondary_options"]:v.loadout.erase(key)
 func apply_slot():
- if slot_selected.is_empty():status.text="未应用：槽位至少需要一种候选武器。";return
+ if slot_selected.size()!=1:status.text="未应用：每个套件槽位必须指定一把武器。";return
  var v=variant();ensure_loadout(v);var indices=[];var default_index=-1
  for id in slot_selected:
   var index=-1
@@ -179,15 +202,14 @@ func apply_slot():
   indices.append(index)
   if id==slot_default:default_index=index
  if default_index<0:default_index=indices[0]
- var defaults=slot_context.defaults;var options=slot_context.options;var index=int(slot_context.index)
- if index<0:v.loadout[defaults].append(default_index);v.loadout[options].append(indices)
- else:v.loadout[defaults][index]=default_index;v.loadout[options][index]=indices
- v["main_slots" if defaults=="default_main" else "secondary_slots"]=v.loadout[defaults].duplicate()
- normalize_presets(v)
+ var slots=v["main_slots" if slot_context.defaults=="default_main" else "secondary_slots"]
+ var index=int(slot_context.index)
+ if index<0:slots.append(default_index)
+ else:slots[index]=default_index
  touch_unit();render_unit()
 func save_all():
  for id in dirty_units:
-  documents[id].variants=[documents[id].variants[0]]
+  for v in documents[id].variants:ensure_loadout(v)
   var errors=Store.validate(documents[id])
   if not errors.is_empty():status.text="未保存："+str(errors[0]);return
  for id in weapon_changes:

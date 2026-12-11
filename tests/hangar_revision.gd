@@ -1,0 +1,73 @@
+extends SceneTree
+var failures := 0
+var checks := 0
+func check(value, message: String):
+	checks += 1
+	if not value: failures += 1; push_error(message)
+func _initialize(): call_deferred("run")
+func settle():
+	for i in range(8): await process_frame
+	if DisplayServer.get_name() != "headless": await create_timer(0.25).timeout
+func run():
+	var session = root.get_node("Session")
+	session.save_path = "user://hangar_revision_test.json"; session.reset_formation(); session.room = {}; session.hangar_units = []; session.save_profile()
+	root.size = Vector2i(1280,720)
+	var menu = load("res://scenes/main_menu/menu.tscn").instantiate(); root.add_child(menu)
+	menu.show_section("base"); menu.show_page("formation"); await settle()
+	var formation = menu.pages.active_nodes[0]
+	check(not formation.has_node("Body/UnitBrowser"), "no right unit browser")
+	check(formation.get_node("Body/Cards").get_child_count() == 4, "four formation cards")
+	var card = formation.get_node("Body/Cards/Slot0")
+	check(card.find_child("Parts", true, false).get_child_count() == 4, "four parts on formation")
+	check(card.preview.viewport.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "static preview does not interpolate cached transforms")
+	check(card.find_child("PilotInformation", true, false) != null, "pilot information reserved")
+	check(card.get_global_rect().end.y <= 720, "formation card fits")
+	check(card.inventory_number.text.begins_with("#") and card.inventory_number.size.x > 20, "formation inventory number visible beside role")
+	check(card.metadata.get_child_count() >= 2, "formation faction and era are tags")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("res://artifacts/formation-new.png")
+	card.replace_requested.emit(); await settle()
+	var dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
+	var picker = dialog.find_child("InventoryPicker", true, false)
+	check(picker.grid.columns == 2 and picker.grid.get_child_count() > 0, "shared two column inventory")
+	check(dialog.get_ok_button().disabled, "confirmation requires selection")
+	for item in picker.cards.values():
+		check(item.content.get_combined_minimum_size().x + 10 <= item.size.x + 1 and item.content.get_combined_minimum_size().y + 10 <= item.size.y + 1, "inventory content fits card")
+		for part in item.find_child("Parts",true,false).get_children(): check(is_equal_approx(part.size.x,part.size.y), "part slot stays square")
+	check(formation.get_node("FormationPickerBackdrop").visible, "picker shows backdrop")
+	check(dialog.size.x <= 1280 and dialog.size.y <= 720, "picker fits window")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("res://artifacts/hangar-picker.png")
+	picker.select(0); picker.search.text = "no_matching_unit_zz"; picker.refresh(); await settle()
+	check(picker.cards.is_empty() and picker.empty_label.visible and picker.selected == -1 and picker.confirm_button.disabled, "empty filter clears selection and disables confirmation")
+	picker.search.text = ""; picker.role.select(1); picker.terrain.select(2); picker.refresh(); await settle()
+	for index in picker.cards:
+		var filtered: Dictionary = session.model(session.hangar_units[index])
+		check(filtered.unit.get("combatRole", "normal") == "raid" and float(filtered.unit.stats.adaptability.get("space",0)) >= 90, "combined role and terrain filters")
+	picker.role.select(0); picker.terrain.select(0); picker.search.text = "#002"; picker.refresh(); await settle()
+	check(picker.cards.size() == 1 and picker.cards.has(1), "inventory number search")
+	picker.search.text = ""; picker.refresh(); await settle()
+	var selected: Dictionary = session.hangar_units[1].duplicate(true)
+	selected.hangar_index = 1
+	var previous: Dictionary = session.formation[0].duplicate(true)
+	picker.select(1); await settle()
+	check(session.formation[0] == previous, "selection does not commit")
+	picker.confirm_button.pressed.emit(); await settle()
+	check(session.formation[0] == selected, "replace copies selected hangar config")
+	check(not formation.has_node("FormationPickerBackdrop"), "confirm removes backdrop")
+	session.formation[0].kit = "test_independent"
+	check(session.hangar_units[1].kit == selected.kit, "formation config independent")
+	session.formation[0] = selected.duplicate(true)
+	card.replace_requested.emit(); await settle()
+	dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
+	picker = dialog.find_child("InventoryPicker", true, false)
+	picker.select(0); picker.find_child("Close", true, false).pressed.emit(); await settle()
+	check(not formation.has_node("FormationPickerBackdrop"), "close button removes backdrop")
+	check(session.formation[0] == selected, "cancel preserves formation")
+	card.replace_requested.emit(); await settle()
+	dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
+	dialog.find_child("InventoryPicker", true, false).remove_button.pressed.emit(); await settle()
+	check(not session.formation[0].enabled, "remove disables formation slot")
+	check(card.get_node("Column/Empty").visible and not card.get_node("Column/Body").visible, "removed slot displays empty card")
+	menu.queue_free(); await settle()
+	print("HANGAR checks=", checks, " failures=", failures); quit(1 if failures else 0)

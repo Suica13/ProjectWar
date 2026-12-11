@@ -1,0 +1,65 @@
+extends SceneTree
+var failures := 0
+var checks := 0
+func check(value, message):
+	checks += 1
+	if not value: failures += 1; push_error(message)
+func _initialize(): call_deferred("run")
+func settle():
+	for i in range(12): await process_frame
+func run():
+	root.size = Vector2i(1280,720)
+	var session = root.get_node("Session"); session.save_path = "user://menu_expansion_test.json"; session.ensure_hangar(); session.save_profile()
+	var tech = load("res://scripts/core/technology.gd")
+	var state = tech.normalize({"points":{"EFSF":123},"completed":[]})
+	check("efsf_early" in state.completed and "zeon_early" in state.completed,"initial technologies migrate automatically")
+	check(state.points.EFSF == 123,"initial technologies do not consume resources")
+	check(tech.normalize(state) == state,"initial migration idempotent")
+	var picker = load("res://scripts/ui/inventory_picker.gd").new(); picker.catalog_mode = true; root.add_child(picker); await settle()
+	check(picker.era.item_count > 1,"era filter populated")
+	check(picker.cards.size() > 0,"non WIP cards available")
+	for i in picker.cards: check(not root.get_node("Catalog").index[str(picker.configs[i].unit)].get("wip",false),"default excludes WIP")
+	picker.wip_mode.select(1); picker.refresh(); await settle()
+	check(picker.cards.size() > 0,"WIP filter has results")
+	for i in picker.cards: check(root.get_node("Catalog").index[str(picker.configs[i].unit)].get("wip",false),"WIP only filters correctly")
+	picker.size = Vector2(1100,600); picker.wip_mode.select(2); picker.refresh(); await settle()
+	var scroll = picker.grid.get_parent(); var helper = scroll.get_children().filter(func(node): return node is Node and node.get_script() == load("res://scripts/ui/drag_scroll.gd"))[0]
+	var point: Vector2 = scroll.get_global_rect().get_center()
+	var down := InputEventMouseButton.new(); down.button_index = MOUSE_BUTTON_LEFT; down.pressed = true; down.position = point; helper._input(down)
+	var motion := InputEventMouseMotion.new(); motion.position = point - Vector2(0,90); helper._input(motion)
+	check(scroll.scroll_vertical > 0,"mouse dragging scrolls list")
+	var up := InputEventMouseButton.new(); up.button_index = MOUSE_BUTTON_LEFT; up.position = motion.position; helper._input(up)
+	scroll.scroll_vertical = 0
+	var touch := InputEventScreenTouch.new(); touch.index = 0; touch.pressed = true; touch.position = point; helper._input(touch)
+	var drag := InputEventScreenDrag.new(); drag.index = 0; drag.position = point - Vector2(0,90); helper._input(drag)
+	check(scroll.scroll_vertical > 0,"touch dragging scrolls list")
+	touch.pressed = false; touch.position = drag.position; helper._input(touch)
+	picker.queue_free(); await settle()
+	var before = session.formation.duplicate(true)
+	var details = load("res://scenes/main_menu/pages/base/customization.tscn").instantiate(); details.read_only_config = session.default_config("RGM_79").duplicate(true); root.add_child(details); await settle()
+	check(not details.get_node("Roster").visible,"encyclopedia hides owned roster")
+	if details.kit_ids.size() > 1: details.select_kit(1)
+	check(session.formation == before,"encyclopedia kit preview never mutates formation")
+	check(details.era_filter.item_count > 1 and details.terrain_filter.item_count == 4,"maintenance filters available")
+	details.queue_free(); await settle()
+	var editor = load("res://scenes/developer/technology_editor.tscn").instantiate(); root.add_child(editor); await settle(); editor.open_project("efsf_early"); await settle()
+	var sample := Image.create(64,64,false,Image.FORMAT_RGBA8); sample.fill(Color.CYAN); sample.save_png("user://technology_import_test.png")
+	var imported: String = editor._import_project_icon(ProjectSettings.globalize_path("user://technology_import_test.png"))
+	check(imported.begins_with("res://assets/ui/technology/") and FileAccess.file_exists(imported),"external icon copied inside project")
+	var second: String = editor._import_project_icon(ProjectSettings.globalize_path("user://technology_import_test.png"))
+	check(second != imported and FileAccess.file_exists(second),"import never overwrites existing icons")
+	DirAccess.remove_absolute(imported); DirAccess.remove_absolute(second)
+	check(is_instance_valid(editor.editor_dialog),"technology inspector opens with icon controls")
+	editor.editor_dialog.queue_free(); editor.queue_free(); await settle()
+	var menu = load("res://scenes/main_menu/menu.tscn").instantiate(); root.add_child(menu); menu.show_section("catalog"); menu.show_page("catalog"); await settle()
+	var browser = menu.pages.active_nodes[0]; var first = browser.row_cache.values()[0]
+	check(first.get_node("Row/Actions/Assign").text == "查看" and not first.get_node("Row/Actions/Customize").visible,"catalog uses single View action")
+	browser.unit_selected.emit("RGM_79"); await settle()
+	var view = menu.pages.active_nodes[0]; check(not view.read_only_config.is_empty(),"View opens read only details")
+	view.select_tab(1); await settle(); check(not view.entries.is_empty(),"catalog kit weapon details populated")
+	check(view.get_node("Main").size.x <= view.size.x + 1,"read only details remain inside panel")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("res://artifacts/catalog-view.png")
+	menu.queue_free(); await settle()
+	var avatar = load("res://scripts/ui/avatar_picker.gd").new(); root.add_child(avatar); avatar.popup_centered(); await settle(); check(avatar.borderless,"avatar panel themed"); avatar.queue_free(); await settle()
+	print("MENU EXPANSION CHECKS ",checks," FAILURES ",failures); quit(1 if failures else 0)

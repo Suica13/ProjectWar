@@ -11,8 +11,6 @@ func run() -> void:
 	var checked := 0
 	for entry in catalog.entries:
 		var kits: Array = entry.kits.duplicate()
-		for kit in entry.get("ai_kits", []):
-			if not kits.any(func(item): return item.id == kit.id): kits.append(kit)
 		for kit in kits:
 			actor.configure(session.default_config(entry.id, kit.id))
 			actor.position = Vector2(4000, 3000); actor.facing = 0

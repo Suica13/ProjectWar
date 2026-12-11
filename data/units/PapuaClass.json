@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "PapuaClass",
@@ -51,29 +51,32 @@
           "icon": "res://assets/units/PapuaClass/textures/PapuaClass.png"
         },
         "skeleton": {
-          "Turret_PapuaClass_Turret_AA_L1": {
-            "x": -43,
-            "y": 53,
-            "endDirOffset": -45
-          },
-          "Turret_PapuaClass_Turret_AA_R1": {
-            "x": 43,
-            "y": 53,
-            "endDirOffset": 45
-          },
-          "Turret_PapuaClass_Turret_AA_L2": {
-            "x": -35,
-            "y": -67,
-            "endDirOffset": -90
-          },
-          "Turret_PapuaClass_Turret_AA_R2": {
-            "x": 35,
-            "y": -67,
-            "endDirOffset": 90
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_PapuaClass_Turret_AA_L1": {
+              "parent": "Body",
+              "x": -43,
+              "y": 53,
+              "endDirOffset": -45
+            },
+            "Turret_PapuaClass_Turret_AA_R1": {
+              "parent": "Body",
+              "x": 43,
+              "y": 53,
+              "endDirOffset": 45
+            },
+            "Turret_PapuaClass_Turret_AA_L2": {
+              "parent": "Body",
+              "x": -35,
+              "y": -67,
+              "endDirOffset": -90
+            },
+            "Turret_PapuaClass_Turret_AA_R2": {
+              "parent": "Body",
+              "x": 35,
+              "y": -67,
+              "endDirOffset": 90
+            }
           }
         },
         "layers": [
@@ -156,7 +159,7 @@
         ],
         "stats": {
           "hp": 76000,
-          "en": 45000,
+
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -208,8 +211,22 @@
           "reaction": 50,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["PapuaClass", "Unit", "CmdUnit", "Ship", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X12"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "SupplyPoint"],
+          "nativeTags": [
+            "PapuaClass",
+            "Unit",
+            "CmdUnit",
+            "Ship",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X12"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "SupplyPoint"
+          ],
           "accuracy": 100,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 3,
@@ -261,7 +278,10 @@
         },
         "name": "巴布亚级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "巴布亚级",
@@ -306,7 +326,11 @@
           "tacticalOverride": "Supply carrier COST halved from 500 to 250"
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -316,7 +340,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -325,7 +353,11 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -348,7 +380,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PapuaClass_Turret_AA"]
+                "decals": [
+                  "decal_PapuaClass_Turret_AA"
+                ]
               }
             },
             {
@@ -364,7 +398,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PapuaClass_Turret_AA"]
+                "decals": [
+                  "decal_PapuaClass_Turret_AA"
+                ]
               }
             },
             {
@@ -380,7 +416,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PapuaClass_Turret_AA"]
+                "decals": [
+                  "decal_PapuaClass_Turret_AA"
+                ]
               }
             },
             {
@@ -396,7 +434,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_PapuaClass_Turret_AA"]
+                "decals": [
+                  "decal_PapuaClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -425,8 +465,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -450,7 +490,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -550,11 +592,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["PapuaClass_Turret_AA"],
+        "default_main": [
+          "PapuaClass_Turret_AA"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["PapuaClass_Turret_AA"]
+          [
+            "PapuaClass_Turret_AA"
+          ]
         ],
         "secondary_options": []
       }

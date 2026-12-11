@@ -26,18 +26,22 @@ mouse_filter = 2
 [node name="Column" type="VBoxContainer" parent="Margin/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
 mouse_filter = 2
 [node name="Title" type="Control" parent="Margin/Row/Column"]
 layout_mode = 2
 script = ExtResource("marquee")
 text = "武器 / 技能名称"
 font_size = 14
+vertical_padding = 2
 mouse_filter = 2
 [node name="Detail" type="Control" parent="Margin/Row/Column"]
 layout_mode = 2
 script = ExtResource("marquee")
 text = "伤害 · DP · 费用"
 font_size = 11
+vertical_padding = 2
 mouse_filter = 2
 [node name="Extra" type="Label" parent="Margin/Row/Column"]
 visible = false

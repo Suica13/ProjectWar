@@ -80,7 +80,6 @@
     ["Cqb_Fire_2_Pink_R"],
     ["Cqb_Fire_1_Pink_L"]
   ],
-  "costIncrement": 25,
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
   "boostSpeedPenalty": -15,

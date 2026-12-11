@@ -1,7 +1,7 @@
 {
   "layer": {
     "name": "ZN_380mmBazooka",
-    "texture": "ZN_360mmBazooka.png",
+    "texture": "ZN_380mmBazooka.png",
     "bone": "RightArm",
     "order": 6.5,
     "scale": 0.9,
@@ -23,5 +23,5 @@
     ],
     "hidden": true
   },
-  "texturePath": "res://assets/shared/equipment/ZN_360mmBazooka.png"
+  "texturePath": "res://assets/shared/equipment/ZN_380mmBazooka.png"
 }

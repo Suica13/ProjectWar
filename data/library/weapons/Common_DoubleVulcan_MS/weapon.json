@@ -22,7 +22,6 @@
   "icon": "res://assets/ui/weapon-icons/Ciws_1.png",
   "switchAnimation": false,
   "template": "head_vulcan_burst",
-  "costIncrement": 0,
   "type": "shell",
   "damagePerShot": 350,
   "damageComponents": {

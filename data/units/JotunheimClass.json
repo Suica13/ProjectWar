@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 500,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "JotunheimClass",
@@ -51,34 +51,37 @@
           "icon": "res://assets/units/JotunheimClass/textures/JotunheimClass.png"
         },
         "skeleton": {
-          "Turret_JotunheimClass_Turret_BeamCannon_M1": {
-            "x": 0,
-            "y": 58,
-            "endDirOffset": 0
-          },
-          "Turret_JotunheimClass_Turret_AA_L1": {
-            "x": -28,
-            "y": 128,
-            "endDirOffset": -35
-          },
-          "Turret_JotunheimClass_Turret_AA_R1": {
-            "x": 28,
-            "y": 128,
-            "endDirOffset": 35
-          },
-          "Turret_JotunheimClass_Turret_AA_L2": {
-            "x": -72,
-            "y": -127,
-            "endDirOffset": -145
-          },
-          "Turret_JotunheimClass_Turret_AA_R2": {
-            "x": 72,
-            "y": -127,
-            "endDirOffset": 145
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_JotunheimClass_Turret_BeamCannon_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 58
+            },
+            "Turret_JotunheimClass_Turret_AA_L1": {
+              "parent": "Body",
+              "x": -28,
+              "y": 128,
+              "endDirOffset": -35
+            },
+            "Turret_JotunheimClass_Turret_AA_R1": {
+              "parent": "Body",
+              "x": 28,
+              "y": 128,
+              "endDirOffset": 35
+            },
+            "Turret_JotunheimClass_Turret_AA_L2": {
+              "parent": "Body",
+              "x": -72,
+              "y": -127,
+              "endDirOffset": -145
+            },
+            "Turret_JotunheimClass_Turret_AA_R2": {
+              "parent": "Body",
+              "x": 72,
+              "y": -127,
+              "endDirOffset": 145
+            }
           }
         },
         "layers": [
@@ -177,7 +180,7 @@
         ],
         "stats": {
           "hp": 91000,
-          "en": 33750,
+
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -229,8 +232,23 @@
           "reaction": 55,
           "shooting": 105,
           "melee": 100,
-          "nativeTags": ["JotunheimClass", "Unit", "CmdUnit", "Ship", "EFSF", "0079", "UC", "LargeUnit", "MpUpUnit_X8"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "SupplyPoint"],
+          "nativeTags": [
+            "JotunheimClass",
+            "Unit",
+            "CmdUnit",
+            "Ship",
+            "EFSF",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X8"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "CmdCom",
+            "SupplyPoint"
+          ],
           "accuracy": 115,
           "unitLevel": 2000,
           "tacticalMoveBeforeBonus": 3,
@@ -276,7 +294,10 @@
         },
         "name": "尤顿海姆级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "尤顿海姆级",
@@ -317,7 +338,11 @@
           "published": 500
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -327,7 +352,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 4,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X4"
@@ -336,7 +365,11 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 4,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X4"
@@ -359,7 +392,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_JotunheimClass_Turret_BeamCannon"]
+                "decals": [
+                  "decal_JotunheimClass_Turret_BeamCannon"
+                ]
               }
             },
             {
@@ -375,7 +410,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_JotunheimClass_Turret_AA"]
+                "decals": [
+                  "decal_JotunheimClass_Turret_AA"
+                ]
               }
             },
             {
@@ -391,7 +428,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_JotunheimClass_Turret_AA"]
+                "decals": [
+                  "decal_JotunheimClass_Turret_AA"
+                ]
               }
             },
             {
@@ -407,7 +446,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_JotunheimClass_Turret_AA"]
+                "decals": [
+                  "decal_JotunheimClass_Turret_AA"
+                ]
               }
             },
             {
@@ -423,7 +464,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_JotunheimClass_Turret_AA"]
+                "decals": [
+                  "decal_JotunheimClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -452,8 +495,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -477,8 +520,12 @@
           "$resource": "res://data/library/weapons/JotunheimClass_Turret_AA/weapon.json"
         }
       ],
-      "main_slots": [1],
-      "secondary_slots": [2],
+      "main_slots": [
+        1
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -599,14 +646,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["JotunheimClass_Turret_BeamCannon"],
-        "default_secondary": ["JotunheimClass_Turret_AA"],
+        "default_main": [
+          "JotunheimClass_Turret_BeamCannon"
+        ],
+        "default_secondary": [
+          "JotunheimClass_Turret_AA"
+        ],
         "actions": [],
         "main_options": [
-          ["JotunheimClass_Turret_BeamCannon"]
+          [
+            "JotunheimClass_Turret_BeamCannon"
+          ]
         ],
         "secondary_options": [
-          ["JotunheimClass_Turret_AA"]
+          [
+            "JotunheimClass_Turret_AA"
+          ]
         ]
       }
     }

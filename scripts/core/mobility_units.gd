@@ -21,3 +21,9 @@ static func panel_speed(world_speed: float) -> float:
  return world_speed / WORLD_SPEED_PER_SOURCE_UNIT * PANEL_POINTS_PER_SOURCE_UNIT
 static func panel_turn(degrees: float) -> float:
  return deg_to_rad(degrees) / RADIANS_PER_SOURCE_TURN_UNIT * PANEL_POINTS_PER_SOURCE_UNIT
+
+# Equipment modifiers are authored in the same panel points as base attributes.
+static func equipment_speed_delta(unit:Dictionary)->float:
+ return float(unit.get("equipmentBoostSpeedPenalty",0)) * WORLD_SPEED_PER_SOURCE_UNIT / PANEL_POINTS_PER_SOURCE_UNIT
+static func equipment_turn_delta(unit:Dictionary)->float:
+ return rad_to_deg(float(unit.get("equipmentTurnSpeedPenalty",0)) / PANEL_POINTS_PER_SOURCE_UNIT * RADIANS_PER_SOURCE_TURN_UNIT)

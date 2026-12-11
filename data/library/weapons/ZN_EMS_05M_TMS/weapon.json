@@ -82,7 +82,6 @@
       "damage": 1
     }
   },
-  "costIncrement": 0,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
   "continuousFirePose": true,

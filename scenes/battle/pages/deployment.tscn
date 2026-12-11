@@ -6,6 +6,8 @@
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
 
+[ext_resource type="Script" path="res://scripts/ui/kit_badge.gd" id="kit_badge"]
+
 [node name="Deployment" type="PanelContainer"]
 layout_mode = 1
 anchors_preset = 15
@@ -133,10 +135,11 @@ text = "⬡ COST  ◷ 冷却"
 theme_override_font_sizes/font_size = 12
 mouse_filter = 2
 
-[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
+[node name="Equipment" type="Button" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
 layout_mode = 2
-script = ExtResource("3")
-font_size = 11
+script = ExtResource("kit_badge")
+font_size = 12
+read_only = true
 mouse_filter = 2
 
 [node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot0/Margin/Row/Info"]
@@ -193,10 +196,11 @@ text = "⬡ COST  ◷ 冷却"
 theme_override_font_sizes/font_size = 12
 mouse_filter = 2
 
-[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
+[node name="Equipment" type="Button" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
 layout_mode = 2
-script = ExtResource("3")
-font_size = 11
+script = ExtResource("kit_badge")
+font_size = 12
+read_only = true
 mouse_filter = 2
 
 [node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot1/Margin/Row/Info"]
@@ -253,10 +257,11 @@ text = "⬡ COST  ◷ 冷却"
 theme_override_font_sizes/font_size = 12
 mouse_filter = 2
 
-[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
+[node name="Equipment" type="Button" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
 layout_mode = 2
-script = ExtResource("3")
-font_size = 11
+script = ExtResource("kit_badge")
+font_size = 12
+read_only = true
 mouse_filter = 2
 
 [node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot2/Margin/Row/Info"]
@@ -313,10 +318,11 @@ text = "⬡ COST  ◷ 冷却"
 theme_override_font_sizes/font_size = 12
 mouse_filter = 2
 
-[node name="Equipment" type="Control" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]
+[node name="Equipment" type="Button" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]
 layout_mode = 2
-script = ExtResource("3")
-font_size = 11
+script = ExtResource("kit_badge")
+font_size = 12
+read_only = true
 mouse_filter = 2
 
 [node name="Status" type="Label" parent="Column/Top/Choices/Column/Cards/Slot3/Margin/Row/Info"]

@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 250,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "Medea",
@@ -50,87 +50,102 @@
           "icon": "res://assets/units/Medea/textures/Medea.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "Turret_Medea_Turret_MG_L1": {
-            "x": -28.5,
-            "y": 3,
-            "endDirOffset": 0
-          },
-          "Turret_Medea_Turret_MG_R1": {
-            "x": 28.5,
-            "y": 3,
-            "endDirOffset": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Aircraft.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "Turret_Medea_Turret_MG_L1": {
+              "parent": "Body",
+              "x": -28.5,
+              "y": 3
+            },
+            "Turret_Medea_Turret_MG_R1": {
+              "parent": "Body",
+              "x": 28.5,
+              "y": 3
+            }
           }
         },
         "layers": [
@@ -181,7 +196,7 @@
         ],
         "stats": {
           "hp": 31000,
-          "en": 22500,
+
           "cost": 250,
           "adaptability": {
             "ground": 10,
@@ -233,8 +248,19 @@
           "reaction": 115,
           "shooting": 100,
           "melee": 100,
-          "nativeTags": ["Medea", "Unit", "Aircraft", "EFSF", "0079", "UC"],
-          "nativeSkills": ["LaunchAllUnits", "CustomUnit", "Deploy"],
+          "nativeTags": [
+            "Medea",
+            "Unit",
+            "Aircraft",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "LaunchAllUnits",
+            "CustomUnit",
+            "Deploy"
+          ],
           "accuracy": 100,
           "unitLevel": 1000,
           "tacticalMoveBeforeBonus": 7,
@@ -278,7 +304,10 @@
         },
         "name": "米迪亚",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "米迪亚",
@@ -327,7 +356,10 @@
             "$resource": "res://data/library/skills/adjacent_en_supply.json"
           }
         ],
-        "unitTags": ["Aircraft", "Transport"],
+        "unitTags": [
+          "Aircraft",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 6,
           "loadTags": []
@@ -337,7 +369,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 6,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X6"
@@ -360,7 +396,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_Medea_Turret_MG"]
+                "decals": [
+                  "decal_Medea_Turret_MG"
+                ]
               }
             },
             {
@@ -376,7 +414,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_Medea_Turret_MG"]
+                "decals": [
+                  "decal_Medea_Turret_MG"
+                ]
               }
             }
           ],
@@ -405,8 +445,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -430,7 +470,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -498,11 +540,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Medea_Turret_MG"],
+        "default_main": [
+          "Medea_Turret_MG"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["Medea_Turret_MG"]
+          [
+            "Medea_Turret_MG"
+          ]
         ],
         "secondary_options": []
       }

@@ -121,7 +121,6 @@
   "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
   "switchAnimation": false,
   "template": "beam_shotgun",
-  "costIncrement": 0,
   "parameters": {
     "kind": "beam_shotgun"
   },

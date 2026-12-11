@@ -131,7 +131,6 @@
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "semi",
-  "costIncrement": 0,
   "parameters": {
     "kind": "missile"
   },

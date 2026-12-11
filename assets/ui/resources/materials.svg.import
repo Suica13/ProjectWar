@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckowj7ca0sb4b"
-path="res://.godot/imported/ZN_360mmBazooka.png-3b209e6f7559876dc9271ff2ea3cb7dd.ctex"
+uid="uid://bdtbu8ifswr5r"
+path="res://.godot/imported/materials.svg-ad6ff438acba1d4c29a219c4ecb82670.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shared/equipment/ZN_360mmBazooka.png"
-dest_files=["res://.godot/imported/ZN_360mmBazooka.png-3b209e6f7559876dc9271ff2ea3cb7dd.ctex"]
+source_file="res://assets/ui/resources/materials.svg"
+dest_files=["res://.godot/imported/materials.svg-ad6ff438acba1d4c29a219c4ecb82670.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

@@ -1,3 +1,12 @@
+## 0.1.19 - 2026-12-12
+
+- Reworked formation, maintenance and owned-unit cards, kit-based loadouts and developer authoring tools.
+- Added the technology development page and standalone tree editor with prerequisite links, shared unit selection, WIP/era filters and imported or unit-based project icons.
+- Unlock both UC0079 foundation technologies automatically without charging resources, including existing profiles.
+- Added ProjectGreed-style currency icons, themed avatar selection, and a read-only encyclopedia with unit attributes and kit weapon details.
+- Added era/adaptability filters, wider scrollbars and mouse/touch list dragging; preserved developer-only WIP visibility in formation selection.
+- Includes the accumulated unit data, skeleton/editor, training and UI corrections since 0.1.18. Source release; no platform export or device performance claim.
+
 ## 0.1.18 - 2026-12-10
 
 - Split AI into formation, objectives, orders, perception, navigation, threats, combat and special-tactics modules; remove contract-specific patrol and reinforcement AI.

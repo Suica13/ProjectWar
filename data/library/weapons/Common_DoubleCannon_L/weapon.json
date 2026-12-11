@@ -2,7 +2,7 @@
   "id": "Common_DoubleCannon_L",
   "name": "双重肩部加农炮",
   "slot": "primary",
-  "clip": "Common_Cannon_Shoot_A",
+  "clip": null,
   "category": "cannon",
   "displayIndex": 0,
   "level": 2,
@@ -17,29 +17,15 @@
       "name": "二連装肩部180mmキャノン"
     }
   },
-  "muzzle": {
-    "mounts": [
-      {
-        "bone": "Body",
-        "offset": {
-          "x": 7,
-          "y": 0
-        }
-      },
-      {
-        "bone": "Body",
-        "offset": {
-          "x": -7,
-          "y": 0
-        }
-      }
-    ]
-  },
-  "requiredParts": ["backpack"],
+  "requiredParts": [
+    "backpack"
+  ],
   "icon": "res://assets/ui/weapon-icons/ShellCannon_2.png",
   "availability": {
     "hidden": true,
-    "reasons": ["paired_weapon"],
+    "reasons": [
+      "paired_weapon"
+    ],
     "mergedInto": "Common_DoubleCannon"
   },
   "switchAnimation": false,
@@ -81,7 +67,9 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["BZ_Fire_1"],
+  "muzzleEffects": [
+    "BZ_Fire_1"
+  ],
   "nativePayload": {
     "ShellDamage": 8000,
     "DpDamage": 625,
@@ -154,7 +142,6 @@
       "barrel": 1
     }
   ],
-  "costIncrement": 100,
   "parameters": {
     "kind": "shoulder_cannon"
   },
@@ -182,5 +169,6 @@
   "disabled": true,
   "damage": 8000,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "unitMount": "shoulder_cannon_pair"
 }

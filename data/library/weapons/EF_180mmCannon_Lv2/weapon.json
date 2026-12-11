@@ -24,7 +24,9 @@
       "y": 0
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "icon": "res://assets/ui/weapon-icons/ShellCannon_1.png",
   "template": "cannon_handheld",
   "type": "shell",
@@ -64,7 +66,9 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["BZ_Fire_1"],
+  "muzzleEffects": [
+    "BZ_Fire_1"
+  ],
   "nativePayload": {
     "ShellDamage": 8000,
     "DpDamage": 625,
@@ -113,10 +117,14 @@
     "interval": 0,
     "cooldown": 1.5
   },
-  "costIncrement": 0,
   "parameters": {
     "kind": "hand_cannon"
   },
+  "shotHold": 2,
+  "explicitLifetime": true,
+  "pellets": 1,
+  "fireMode": "semi",
+  "explosionDamage": 2000,
   "damageProfile": {
     "area": {
       "components": {
@@ -125,16 +133,11 @@
       "dp": 468.75
     }
   },
-  "explosionDamage": 2000,
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
+  "boostSpeedPenalty": -30,
+  "turnSpeedPenalty": -10,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "explicitLifetime": true,
   "explosionDp": 468.75,
-  "shotHold": 2,
-  "pellets": 1,
-  "fireMode": "semi",
   "explosionDamageComponents": {
     "shell": 2000
   },

@@ -120,7 +120,6 @@
     "cooldown": 5
   },
   "secondaryWindup": 0.4,
-  "costIncrement": 25,
   "damageProfile": {
     "direct": {
       "components": {

@@ -151,7 +151,6 @@
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
   "template": "melee_B_F",
-  "costIncrement": 0,
   "meleeEffects": [
     ["Cqb_Fire_2_White_R_S"],
     ["Cqb_Fire_1_White_L_S"]

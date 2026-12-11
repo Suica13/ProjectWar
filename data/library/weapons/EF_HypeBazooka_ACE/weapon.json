@@ -106,7 +106,6 @@
   "reloadEnergy": 165,
   "infiniteAmmo": false,
   "fireMode": "semi",
-  "costIncrement": 0,
   "damageProfile": {
     "area": {
       "components": {

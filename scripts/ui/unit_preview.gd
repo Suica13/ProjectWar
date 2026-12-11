@@ -3,6 +3,7 @@ extends SubViewportContainer
 
 @export var editor_portrait: Texture2D:
 	set(value): editor_portrait = value; queue_redraw()
+@export var show_terrain_badges := true
 var visual
 @export_enum("Formation", "Customization") var context := 0
 var config: Dictionary = {}
@@ -16,6 +17,8 @@ func _ready() -> void:
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	viewport = SubViewport.new()
+	# Static previews must not capture an interpolated transform between layout frames.
+	viewport.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	viewport.world_2d = World2D.new()
 	viewport.transparent_bg = true
 	viewport.size = Vector2i(400, 200)
@@ -30,7 +33,7 @@ func _ready() -> void:
 	visual.rotation = PI / 2
 	visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
 	apply_preview_pose()
-	resized.connect(fit)
+	resized.connect(func(): call_deferred("fit"))
 	call_deferred("fit")
 
 func configure(value: Dictionary) -> void:
@@ -91,25 +94,20 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("0b1f29"))
 		draw_string(font, size / 2 + Vector2(-14, 12), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color("69a9bb"))
 		return
-	var faction := "EFSF" if "EFSF" in visual.model.unit.tags else "ZEON"
-	for pair in [[faction, 6], ["UC_0079_T1", 28]]:
-		var point := Vector2(6, int(pair[1]))
-		draw_rect(Rect2(point, Vector2(90, 21)), Color(0.03, 0.1, 0.15, 0.85))
-		draw_string(font, point + Vector2(5, 16), str(pair[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("b6e6fc"))
-
+	if not show_terrain_badges: return
 	var terrain: Dictionary = visual.model.unit.stats.get("adaptability", {})
 	for index in range(2):
 		var key := "ground" if index == 0 else "space"
 		var active: bool = float(terrain.get(key, 0)) >= 90 or index == 0 and float(terrain.get("air", 0)) >= 90
-		var rect := Rect2(size - Vector2(106 - index * 52, 28), Vector2(49, 25))
+		var rect := Rect2(size - Vector2(66 - index * 32, 28), Vector2(29, 25))
 		var color := Color("9a612e") if index == 0 else Color("704775")
 		color.a = 0.95 if active else 0.25
 		draw_rect(rect, color); draw_rect(rect, Color("8ca8b8"), false)
-		draw_string(font, rect.position + Vector2(7, 18), "地面" if index == 0 else "宇宙", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE if active else Color("72808d"))
+		draw_string(font, rect.position + Vector2(7, 18), "地" if index == 0 else "宇", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE if active else Color("72808d"))
 
 func apply_preview_pose() -> void:
-	# The hangar displays the authored standing skeleton, never a combat idle frame.
-	visual.current_pose = {}
+	# Preview the authored standing pose rather than the rig binding pose.
+	visual.current_pose = visual.pose_for("Common_Standing" if visual.model.animations.has("Common_Standing") else "Common_Idle", 0.0, false)
 	visual.last_layer_pose.clear()
 	visual.shield_visible = bool(config.get("shield", true))
 	visual.apply_pose()

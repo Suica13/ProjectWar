@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_100mmMG_EF_100mmMG_NotUsing",
+    "texture": "EF_100mmMG_EF_100mmMG.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 3.0,
+    "scale": 0.75,
+    "rotation": -90.0,
+    "offset": {
+      "x": -1.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": ["kit_0", "__preset_player", "__preset_ai_0", "__preset_ai_1"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_100mmMG"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_100mmMG.png"
+}

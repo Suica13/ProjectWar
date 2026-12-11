@@ -1,0 +1,129 @@
+{
+  "Head": {
+    "parent": "",
+    "x": 0,
+    "y": 0
+  },
+  "ArmL_WeaponRoot": {
+    "parent": "LeftArm",
+    "x": -1,
+    "y": 11.55
+  },
+  "Body": {
+    "parent": "",
+    "x": 0,
+    "y": 0
+  },
+  "RightArm": {
+    "parent": "Body",
+    "x": 9,
+    "y": 0
+  },
+  "LeftArm": {
+    "parent": "Body",
+    "x": -9,
+    "y": 0
+  },
+  "Head_WeaponRoot": {
+    "parent": "Head",
+    "x": 0,
+    "y": 0
+  },
+  "RightShoulder": {
+    "parent": "RightArm",
+    "x": 0,
+    "y": 0
+  },
+  "RightLeg": {
+    "parent": "Pelvis",
+    "x": 6,
+    "y": 0,
+    "endDirOffset": 8
+  },
+  "LeftLeg": {
+    "parent": "Pelvis",
+    "x": -6,
+    "y": 0,
+    "endDirOffset": -8
+  },
+  "LeftShoulder": {
+    "parent": "LeftArm",
+    "x": 0,
+    "y": 0
+  },
+  "Pelvis": {
+    "parent": "",
+    "x": 0,
+    "y": 0
+  },
+  "Backpack_WeaponRoot": {
+    "parent": "Backpack",
+    "x": 0,
+    "y": 0
+  },
+  "ShoulderR_WeaponRoot": {
+    "parent": "RightShoulder",
+    "x": 2.5,
+    "y": 0
+  },
+  "Body_WeaponRoot": {
+    "parent": "Body",
+    "x": 0,
+    "y": 0
+  },
+  "LegR_WeaponRoot": {
+    "parent": "RightLeg",
+    "x": 0,
+    "y": 0
+  },
+  "ArmR_WeaponRoot": {
+    "parent": "RightArm",
+    "x": 1,
+    "y": 11.55
+  },
+  "Backpack": {
+    "parent": "Body",
+    "x": 0,
+    "y": 0
+  },
+  "LeftFoot": {
+    "parent": "LeftLeg",
+    "x": 0,
+    "y": 0
+  },
+  "RightFoot": {
+    "parent": "RightLeg",
+    "x": 0,
+    "y": 0
+  },
+  "Crotch_WeaponRoot": {
+    "parent": "Pelvis",
+    "x": 0,
+    "y": 0
+  },
+  "ShoulderL_WeaponRoot": {
+    "parent": "LeftShoulder",
+    "x": -2.5,
+    "y": 0
+  },
+  "LegL_WeaponRoot": {
+    "parent": "LeftLeg",
+    "x": 0,
+    "y": 0
+  },
+  "Eye": {
+    "parent": "Head",
+    "x": 0,
+    "y": 0
+  },
+  "LeftWeapon": {
+    "parent": "ArmL_WeaponRoot",
+    "x": 10,
+    "y": -11.55
+  },
+  "RightWeapon": {
+    "parent": "ArmR_WeaponRoot",
+    "x": -10,
+    "y": -11.55
+  }
+}

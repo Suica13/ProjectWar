@@ -110,7 +110,6 @@
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "burst",
-  "costIncrement": 0,
   "fireCycle": [
     {
       "time": 0,

@@ -134,7 +134,6 @@
   "mergedPositions": ["ZN_MSM_03_ChestBeam", "ZN_MSM_03_ChestBeam_L"],
   "displayIndex": 0,
   "template": "beam_shotgun",
-  "costIncrement": 25,
   "parameters": {
     "kind": "beam_shotgun",
     "heat": 75,

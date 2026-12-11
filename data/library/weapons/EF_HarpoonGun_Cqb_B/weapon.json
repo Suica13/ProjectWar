@@ -84,7 +84,6 @@
   "meleeEffects": [
     ["Cqb_Fire_2_White_R"]
   ],
-  "costIncrement": 25,
   "damageProfile": {
     "direct": {
       "components": {

@@ -1,0 +1,67 @@
+{
+  "id": "TRAINING",
+  "name": "训练场",
+  "width": 4800,
+  "height": 3000,
+  "columns": 120,
+  "rows": 75,
+  "tileWidth": 40,
+  "tileHeight": 40,
+  "tilesets": [],
+  "layers": [],
+  "sprites": [],
+  "obstacles": [],
+  "terrainChunks": [],
+  "bases": [
+    {
+      "id": "base-A",
+      "name": "A",
+      "number": 1,
+      "owner": 0,
+      "x": 600,
+      "y": 1500,
+      "angle": 0
+    },
+    {
+      "id": "base-B",
+      "name": "B",
+      "number": 1,
+      "owner": 1,
+      "x": 4200,
+      "y": 1500,
+      "angle": 3.141592653589793
+    }
+  ],
+  "points": [
+    {
+      "id": "point-X",
+      "name": "X",
+      "number": 1,
+      "x": 3000,
+      "y": 1500,
+      "radius": 180
+    }
+  ],
+  "headquartersReady": true,
+  "training": true,
+  "spawns": [
+    {
+      "id": "base-A",
+      "name": "A",
+      "number": 1,
+      "owner": 0,
+      "x": 600,
+      "y": 1500,
+      "angle": 0
+    },
+    {
+      "id": "base-B",
+      "name": "B",
+      "number": 1,
+      "owner": 1,
+      "x": 4200,
+      "y": 1500,
+      "angle": 3.141592653589793
+    }
+  ]
+}

@@ -32,7 +32,7 @@ setGlobalDefaults({audio:media(data.audio||{}),presentation:media(data.presentat
 const catalog=[];
 for(const raw of [data,...Object.values(data.roster)]){
  if(!raw.unit.tags?.includes('0079T1'))continue;
- const id=raw.unit.id,base=unitData(data,id),kits=base.unit.weaponKits.filter(k=>!k.id.startsWith('__')||(base.unit.aiWeaponKits||[]).includes(k.id));
+ const id=raw.unit.id,base=unitData(data,id),kits=base.unit.weaponKits.filter(k=>!k.id.startsWith('__'));
  const variants=[];
  for(const kit of kits){
   const m=unitData(data,{unitId:id,kit:kit.id});
@@ -40,11 +40,11 @@ for(const raw of [data,...Object.values(data.roster)]){
   unit.materials.textures=Object.fromEntries(Object.entries(unit.materials.textures).map(([key,value])=>[key,asset(value,'units/'+id+'/')]));
   unit.materials.icon=unit.materials.textures[m.unit.materials.icon]||asset(m.unit.materials.icon,'units/'+id+'/textures/');
   const weapons=m.weapons.map(w=>({...media(w,'units/'+id+'/'),damage:w.damagePerShot??0,sound:media(w.sound,'units/'+id+'/')}));
-  variants.push({id:kit.id,name:kit.name,cost:loadoutCost(data,id,kit.id),unit,weapons,main_slots:mainSlots(m,kit.id),secondary_slots:secondarySlots(m,kit.id),skills:media(m.skills||[],'units/'+id+'/')});
+  variants.push({id:kit.id,name:kit.name,cost:loadoutCost(data,id,kit.id)-Number(unit.stats.cost||0),unit,weapons,main_slots:mainSlots(m,kit.id),secondary_slots:secondarySlots(m,kit.id),skills:media(m.skills||[],'units/'+id+'/')});
  }
  const model={id,animations:base.animations,runtimeAnimations:base.runtimeAnimations||{},presentation:media(base.presentation||{}),audio:media(base.audio||{}),variants};
  writeUnit(path.join(root,'data/units',id+'.json'),model);
- catalog.push({id,wip:!!base.unit.wip,name:base.unit.name,tags:base.unit.tags,unit_tags:base.unit.unitTags||[],cost:base.unit.stats.cost,icon:variants[0]?.unit.materials.icon,file:'res://data/units/'+id+'.json',kits:variants.filter(v=>!v.id.startsWith('__')).map(v=>({id:v.id,name:v.name,cost:v.cost})),ai_kits:variants.filter(v=>(base.unit.aiWeaponKits||[]).includes(v.id)).map(v=>({id:v.id,name:v.name,cost:v.cost})),vehicle:base.unit.vehicleController?.type||'mech'});
+ catalog.push({id,wip:!!base.unit.wip,name:base.unit.name,tags:base.unit.tags,unit_tags:base.unit.unitTags||[],cost:base.unit.stats.cost,icon:variants[0]?.unit.materials.icon,file:'res://data/units/'+id+'.json',kits:variants.filter(v=>!v.id.startsWith('__')).map(v=>({id:v.id,name:v.name,cost:Number(v.unit.stats.cost||0)+v.cost})),vehicle:base.unit.vehicleController?.type||'mech'});
 }
 for(const file of ['maps/pvp/hq.png',...Array.from({length:12},(_,i)=>`ui/system-filter/${String(i+1).padStart(2,'0')}.png`),'effects/textures/DMG_1.png','effects/textures/DMG_2.png'])asset(file);
 const effects=media(data.effects,'effects/');

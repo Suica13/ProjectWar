@@ -28,13 +28,15 @@
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
   "template": "machine_gun_auto",
   "type": "shell",
-  "damagePerShot": 900,
+  "damagePerShot": 950,
   "damageComponents": {
-    "shell": 900
+    "shell": 950
   },
   "partBreakModifier": 1,
   "projectile": {
@@ -68,10 +70,12 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["MG_Fire_1"],
+  "muzzleEffects": [
+    "MG_Fire_1"
+  ],
   "nativePayload": {
     "ShellDamage": 900,
-    "DpDamage": 75,
+    "DpDamage": 85,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
     "PilotDamageModifier": 1,
@@ -100,19 +104,18 @@
   "tuning": {
     "magazine": 25,
     "reload": 2.5,
-    "interval": 0.13,
+    "interval": 0.125,
     "windup": 0,
     "speed": 1800,
     "range": 1500,
     "switchTime": 0.5,
-    "lifetime": 1.0416666666666667
+    "lifetime": 1
   },
   "energyMode": "magazine",
   "energyCost": 0,
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "auto",
-  "costIncrement": 0,
   "parameters": {
     "kind": "mg_auto"
   },
@@ -122,12 +125,20 @@
   "burst": {
     "count": 1,
     "interval": 0,
-    "cooldown": 0.13
+    "cooldown": 0.125
   },
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 950
+      },
+      "dp": 85
+    }
+  },
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
   "switchAnimation": true,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "damage": 900
+  "damage": 950
 }

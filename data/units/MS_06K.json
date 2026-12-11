@@ -102,7 +102,7 @@
     {
       "id": "machine_gun",
       "name": "120mm机枪套件",
-      "cost": 550,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_06K",
@@ -120,71 +120,13 @@
             "MS_06K_LegL_1.png": "res://assets/units/MS_06K/textures/MS_06K_LegL_1.png",
             "MS_06K_LegR_1.png": "res://assets/units/MS_06K/textures/MS_06K_LegR_1.png",
             "MS_06K.png": "res://assets/units/MS_06K/textures/MS_06K.png",
-            "MS_06K_Eye_1.png": "res://assets/units/MS_06K/textures/MS_06K_Eye_1.png"
+            "MS_06K_Eye_1.png": "res://assets/units/MS_06K/textures/MS_06K_Eye_1.png",
+            "MS_06K_Cannon_1.png": "res://assets/shared/equipment/MS_06K_Cannon_1.png"
           },
           "icon": "res://assets/units/MS_06K/textures/MS_06K.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          }
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json"
         },
         "layers": [
           {
@@ -196,7 +138,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -208,7 +152,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -220,7 +166,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {}
           },
           {
@@ -232,14 +180,19 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {}
           },
           {
             "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
             "overrides": {
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["machine_gun"]
+                "kit": [
+                  "machine_gun"
+                ]
               }
             }
           },
@@ -249,6 +202,7 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Body_WeaponRoot",
               "visibleWhen": {
                 "kit": {
                   "$delete": true
@@ -262,6 +216,7 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Body_WeaponRoot",
               "visibleWhen": {
                 "kit": {
                   "$delete": true
@@ -274,6 +229,11 @@
             "overrides": {
               "hidden": {
                 "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": -4.05
               },
               "visibleWhen": {
                 "kit": {
@@ -288,6 +248,11 @@
             "overrides": {
               "hidden": {
                 "$delete": true
+              },
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -2,
+                "y": -4.05
               },
               "visibleWhen": {
                 "kit": {
@@ -317,7 +282,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -329,7 +296,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -346,8 +315,15 @@
           {
             "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Common_Shoot_A.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
+              },
               "visibleWhen": {
-                "kit": ["machine_gun"]
+                "kit": [
+                  "machine_gun"
+                ]
               }
             }
           },
@@ -360,7 +336,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -372,7 +350,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -387,7 +367,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -401,10 +383,23 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/MS_06K_Cannon.json"
+            "name": "MS_06K_Cannon",
+            "texture": "MS_06K_Cannon_1.png",
+            "bone": "Body_WeaponRoot",
+            "order": 7,
+            "rotation": 0,
+            "offset": {
+              "x": 7.5,
+              "y": 0
+            },
+            "visibleWhen": {},
+            "bodyMounted": true,
+            "equipmentOwners": []
           },
           {
             "name": "Eye",
@@ -419,14 +414,24 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json"
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
           },
           {
             "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Shoot.json",
             "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
+              },
               "visibleWhen": {
                 "kit": []
               }
@@ -435,7 +440,7 @@
         ],
         "stats": {
           "hp": 22000,
-          "en": 650,
+
           "cost": 325,
           "adaptability": {
             "ground": 100,
@@ -533,7 +538,10 @@
             "name": "ザク・キャノン"
           }
         },
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "deferredWeapons": [],
         "costBalance": {
           "nativeLevel": 500,
@@ -541,10 +549,15 @@
           "published": 125
         },
         "skills": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "mechanics": [],
@@ -588,8 +601,8 @@
         },
         "combatRole": "support",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "abilities": [],
@@ -599,6 +612,18 @@
         "equipmentTurnSpeedPenalty": -15,
         "godotMotion": {
           "$resource": "res://data/library/motions/motion_5.json"
+        },
+        "weaponMounts": {
+          "shoulder_cannon_right": {
+            "muzzle": {
+              "layer": "MS_06K_Cannon",
+              "point": {
+                "x": -0.5,
+                "y": 0
+              }
+            },
+            "clip": "Common_Cannon_Shoot_A"
+          }
         }
       },
       "weapons": [
@@ -669,7 +694,9 @@
                 }
               ]
             },
-            "boundEquipment": ["weapon:Common_Cannon_NoStop"]
+            "boundEquipment": [
+              "weapon:Common_Cannon_NoStop"
+            ]
           }
         },
         {
@@ -681,8 +708,14 @@
           }
         }
       ],
-      "main_slots": [0, 3],
-      "secondary_slots": [2, 5],
+      "main_slots": [
+        0,
+        3
+      ],
+      "secondary_slots": [
+        2,
+        5
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -719,7 +752,9 @@
           "Common_Mortar_Common_Cannon_Shoot_A": {
             "portable": false,
             "replaceable": true,
-            "bindings": ["weapon:Common_Cannon_NoStop"],
+            "bindings": [
+              "weapon:Common_Cannon_NoStop"
+            ],
             "weapon": "Common_Mortar"
           }
         },
@@ -733,7 +768,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -746,7 +783,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -759,7 +798,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -772,7 +813,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -782,10 +825,15 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["machine_gun"]
+                "kit": [
+                  "machine_gun"
+                ]
               },
-              "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
+              "equipmentOwners": [
+                "ZN_120mmMG_Common_Shoot_A"
+              ]
             }
           },
           {
@@ -794,10 +842,16 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Body_WeaponRoot",
               "visibleWhen": {
-                "kit": ["big_gun", "machine_gun"]
+                "kit": [
+                  "big_gun",
+                  "machine_gun"
+                ]
               },
-              "equipmentOwners": ["ZN_MS_06K_BigGun"]
+              "equipmentOwners": [
+                "ZN_MS_06K_BigGun"
+              ]
             }
           },
           {
@@ -806,10 +860,16 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "Body_WeaponRoot",
               "visibleWhen": {
-                "kit": ["big_gun", "machine_gun"]
+                "kit": [
+                  "big_gun",
+                  "machine_gun"
+                ]
               },
-              "equipmentOwners": ["ZN_MS_06K_BigGun"]
+              "equipmentOwners": [
+                "ZN_MS_06K_BigGun"
+              ]
             }
           },
           {
@@ -818,11 +878,21 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 2,
+                "y": -4.05
+              },
               "visibleWhen": {
-                "kit": ["big_gun", "machine_gun"],
+                "kit": [
+                  "big_gun",
+                  "machine_gun"
+                ],
                 "heldWeapon": "ZN_MS_06K_BigGun"
               },
-              "equipmentOwners": ["ZN_MS_06K_BigGun"]
+              "equipmentOwners": [
+                "ZN_MS_06K_BigGun"
+              ]
             }
           },
           {
@@ -831,11 +901,21 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -2,
+                "y": -4.05
+              },
               "visibleWhen": {
-                "kit": ["big_gun", "machine_gun"],
+                "kit": [
+                  "big_gun",
+                  "machine_gun"
+                ],
                 "heldWeapon": "ZN_MS_06K_BigGun"
               },
-              "equipmentOwners": ["ZN_MS_06K_BigGun"]
+              "equipmentOwners": [
+                "ZN_MS_06K_BigGun"
+              ]
             }
           },
           {
@@ -859,7 +939,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -872,7 +954,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -894,10 +978,19 @@
               "hidden": {
                 "$delete": true
               },
-              "visibleWhen": {
-                "kit": ["machine_gun"]
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
               },
-              "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
+              "visibleWhen": {
+                "kit": [
+                  "machine_gun"
+                ]
+              },
+              "equipmentOwners": [
+                "ZN_120mmMG_Common_Shoot_A"
+              ]
             }
           },
           {
@@ -909,7 +1002,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -922,7 +1017,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -938,7 +1035,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -953,14 +1052,24 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/MS_06K_Cannon.json",
-            "overrides": {
-              "equipmentOwners": []
-            }
+            "name": "MS_06K_Cannon",
+            "texture": "MS_06K_Cannon_1.png",
+            "bone": "Body_WeaponRoot",
+            "order": 7,
+            "rotation": 0,
+            "offset": {
+              "x": 7.5,
+              "y": 0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": [],
+            "bodyMounted": true
           },
           {
             "name": "Eye",
@@ -975,7 +1084,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -984,7 +1095,10 @@
               "hidden": {
                 "$delete": true
               },
-              "equipmentOwners": ["ZN_120mmMG_Burst3_Common_Shoot_A"]
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": [
+                "ZN_120mmMG_Burst3_Common_Shoot_A"
+              ]
             }
           },
           {
@@ -993,26 +1107,49 @@
               "hidden": {
                 "$delete": true
               },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 1,
+                "y": 3.45
+              },
               "visibleWhen": {
                 "kit": []
               },
-              "equipmentOwners": ["ZN_120mmMG_Burst3_Common_Shoot_A"]
+              "equipmentOwners": [
+                "ZN_120mmMG_Burst3_Common_Shoot_A"
+              ]
             }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_A#1", "ZN_MS_06K_BigGun"],
-        "default_secondary": ["Common_Cannon_NoStop", "Common_Mortar"],
+        "default_main": [
+          "Common_Cqb_A#1",
+          "ZN_MS_06K_BigGun"
+        ],
+        "default_secondary": [
+          "Common_Cannon_NoStop",
+          "Common_Mortar"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_A#1"],
-          ["ZN_MS_06K_BigGun", "ZN_120mmMG_Common_Shoot_A", "ZN_120mmMG_Burst3_Common_Shoot_A"]
+          [
+            "Common_Cqb_A#1"
+          ],
+          [
+            "ZN_MS_06K_BigGun",
+            "ZN_120mmMG_Common_Shoot_A",
+            "ZN_120mmMG_Burst3_Common_Shoot_A"
+          ]
         ],
         "secondary_options": [
-          ["Common_Cannon_NoStop"],
-          ["Common_Mortar"]
+          [
+            "Common_Cannon_NoStop"
+          ],
+          [
+            "Common_Mortar"
+          ]
         ]
       }
     },

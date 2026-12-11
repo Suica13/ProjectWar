@@ -12,3 +12,15 @@
 验证入口：tests/menu_revision.gd（真实按钮点击、预览标尺、名称滚动、存档往返、雷达基准、装备变化、设施弹窗），以及 menu_smoke、port_flow、integration_contracts。原生截图位于 artifacts/verification/revised-*.png。Windows 原生窗口验证不代替 Android 实机验证。
 
 最终结果：菜单专项 20 项、出击流程 16 项、集成契约 17 项通过；菜单导航覆盖四种窗口尺寸。原生截图无脚本错误。1902 个资源文件哈希通过，更新后的 ProjectWar.pck 独立通过同一组 20 项 UI 专项，SHA256 已更新。导出末尾存在已知 EditorSettings/Android ADB 退出提示，资源包加载和交互验证正常。未生成新的 EXE/APK，未进行安卓实机测试。
+
+## 2026-12-11：固定套件制度
+
+此前逐槽替换流程已改为整套套件选择。装备框体首行为套件下拉框，下方保留套件内武器、盾牌、技能的查看详情，移除候选武器／盾牌区域。切换套件会刷新模型、费用和属性，并撤销房间准备状态。编组卡片、部署卡片和单位列表摘要显示套件名称。
+
+运行时以所选 variant 的 main_slots/secondary_slots 和套件默认盾牌为准，旧存档或网络配置中的逐槽选择、盾牌覆盖、AI 默认选择不再改变套件。历史候选资源暂时保留供开发者选择装备，玩家无法逐槽搭配。
+
+开发者场景可切换全部套件、编辑套件名称和固定槽位装备；保存保留全部套件，不再裁剪为首个套件。验证入口为 fixed_kit_revision、developer_scene_revision 和 ui_resolution。未进行 Android 实机验证。
+
+AI 与玩家共用同一份公共套件列表。已删除历史 AI 专用变体、目录 ai_kits 和开发者独立 AI 默认装备设置；导入器不再生成这些变体。AI 仅按阵营、地形及费用限制选择公共套件，不改变套件内部装备。旧存档引用已移除的 AI 套件时按现有未知套件规则回退到该单位首个公共套件。验证入口：tests/shared_ai_kits_revision.gd。
+
+费用规则：最终 COST = unit.stats.cost（单位基础费用）+ variant.cost（武器套件附加费用），用于编组、生产、部署及 AI 预算；武器与盾牌不单独计费。现有套件已从旧整机总价拆出附加费用，保持迁移前的总价。开发者武器页中间顶部为套件 COST 输入框及确认按钮，确认只修改当前套件，保存配置后持久化。装备资产 costIncrement 已清理，原文件备份于 artifacts/kit-cost-backup；武器卡片、详情及选择器不再展示或编辑费用。

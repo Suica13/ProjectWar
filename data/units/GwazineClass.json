@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 1500,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "GwazineClass",
@@ -54,74 +54,83 @@
           "icon": "res://assets/units/GwazineClass/textures/GwazineClass.png"
         },
         "skeleton": {
-          "Turret_GwazineClass_Turret_MegaBeamCannon_M1": {
-            "x": 0,
-            "y": 78,
-            "endDirOffset": 0
-          },
-          "Turret_GwazineClass_Turret_MegaBeamCannon_M2": {
-            "x": 0,
-            "y": -55,
-            "endDirOffset": 0
-          },
-          "Turret_GwazineClass_Turret_MegaBeamCannon_M3": {
-            "x": 0,
-            "y": -75,
-            "endDirOffset": 0
-          },
-          "Turret_GwazineClass_Turret_AA_L1": {
-            "x": -43,
-            "y": 50,
-            "endDirOffset": -90
-          },
-          "Turret_GwazineClass_Turret_AA_R1": {
-            "x": 43,
-            "y": 50,
-            "endDirOffset": 90
-          },
-          "Turret_GwazineClass_Turret_AA_L2": {
-            "x": -43,
-            "y": 27,
-            "endDirOffset": -90
-          },
-          "Turret_GwazineClass_Turret_AA_R2": {
-            "x": 43,
-            "y": 27,
-            "endDirOffset": 90
-          },
-          "Turret_GwazineClass_Turret_AA_L3": {
-            "x": -43,
-            "y": 6,
-            "endDirOffset": -90
-          },
-          "Turret_GwazineClass_Turret_AA_R3": {
-            "x": 43,
-            "y": 6,
-            "endDirOffset": 90
-          },
-          "Turret_GwazineClass_Turret_AA_L4": {
-            "x": -43,
-            "y": -14,
-            "endDirOffset": -90
-          },
-          "Turret_GwazineClass_Turret_AA_R4": {
-            "x": 43,
-            "y": -14,
-            "endDirOffset": 90
-          },
-          "Turret_GwazineClass_Turret_AA_L5": {
-            "x": -43,
-            "y": -32,
-            "endDirOffset": -90
-          },
-          "Turret_GwazineClass_Turret_AA_R5": {
-            "x": 43,
-            "y": -32,
-            "endDirOffset": 90
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Ship.json",
+          "overrides": {
+            "Turret_GwazineClass_Turret_MegaBeamCannon_M1": {
+              "parent": "Body",
+              "x": 0,
+              "y": 78
+            },
+            "Turret_GwazineClass_Turret_MegaBeamCannon_M2": {
+              "parent": "Body",
+              "x": 0,
+              "y": -55
+            },
+            "Turret_GwazineClass_Turret_MegaBeamCannon_M3": {
+              "parent": "Body",
+              "x": 0,
+              "y": -75
+            },
+            "Turret_GwazineClass_Turret_AA_L1": {
+              "parent": "Body",
+              "x": -43,
+              "y": 50,
+              "endDirOffset": -90
+            },
+            "Turret_GwazineClass_Turret_AA_R1": {
+              "parent": "Body",
+              "x": 43,
+              "y": 50,
+              "endDirOffset": 90
+            },
+            "Turret_GwazineClass_Turret_AA_L2": {
+              "parent": "Body",
+              "x": -43,
+              "y": 27,
+              "endDirOffset": -90
+            },
+            "Turret_GwazineClass_Turret_AA_R2": {
+              "parent": "Body",
+              "x": 43,
+              "y": 27,
+              "endDirOffset": 90
+            },
+            "Turret_GwazineClass_Turret_AA_L3": {
+              "parent": "Body",
+              "x": -43,
+              "y": 6,
+              "endDirOffset": -90
+            },
+            "Turret_GwazineClass_Turret_AA_R3": {
+              "parent": "Body",
+              "x": 43,
+              "y": 6,
+              "endDirOffset": 90
+            },
+            "Turret_GwazineClass_Turret_AA_L4": {
+              "parent": "Body",
+              "x": -43,
+              "y": -14,
+              "endDirOffset": -90
+            },
+            "Turret_GwazineClass_Turret_AA_R4": {
+              "parent": "Body",
+              "x": 43,
+              "y": -14,
+              "endDirOffset": 90
+            },
+            "Turret_GwazineClass_Turret_AA_L5": {
+              "parent": "Body",
+              "x": -43,
+              "y": -32,
+              "endDirOffset": -90
+            },
+            "Turret_GwazineClass_Turret_AA_R5": {
+              "parent": "Body",
+              "x": 43,
+              "y": -32,
+              "endDirOffset": 90
+            }
           }
         },
         "layers": [
@@ -348,7 +357,7 @@
         ],
         "stats": {
           "hp": 226000,
-          "en": 27000,
+
           "cost": 1500,
           "adaptability": {
             "ground": 10,
@@ -400,8 +409,25 @@
           "reaction": 50,
           "shooting": 130,
           "melee": 100,
-          "nativeTags": ["GwazineClass", "Unit", "Ship", "CmdUnit", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X16"],
-          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "CmdDef", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "GwazineClass",
+            "Unit",
+            "Ship",
+            "CmdUnit",
+            "ZEON",
+            "0079",
+            "UC",
+            "LargeUnit",
+            "MpUpUnit_X16"
+          ],
+          "nativeSkills": [
+            "AutoRepair",
+            "LaunchAllUnits",
+            "CmdCom",
+            "CmdDef",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 120,
           "unitLevel": 6000,
           "tacticalMoveBeforeBonus": 3,
@@ -447,7 +473,10 @@
         },
         "name": "格瓦金级",
         "faction": "ZEON",
-        "tags": ["ZEON", "0079T1"],
+        "tags": [
+          "ZEON",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "格瓦金级",
@@ -506,7 +535,11 @@
           "published": 1500
         },
         "deferredWeapons": [],
-        "unitTags": ["Ship", "Support", "Transport"],
+        "unitTags": [
+          "Ship",
+          "Support",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
           "loadTags": []
@@ -516,7 +549,11 @@
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 8,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X8"
@@ -525,7 +562,11 @@
             "id": "Hangar_2",
             "name": "格纳库 2",
             "capacity": 8,
-            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "allowedTags": [
+              "CanLoadInto",
+              "CanLoadIntoSpace",
+              "CanLoadIntoAir"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X8"
@@ -548,7 +589,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GwazineClass_Turret_MegaBeamCannon"]
+                "decals": [
+                  "decal_GwazineClass_Turret_MegaBeamCannon"
+                ]
               }
             },
             {
@@ -564,7 +607,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GwazineClass_Turret_MegaBeamCannon"]
+                "decals": [
+                  "decal_GwazineClass_Turret_MegaBeamCannon"
+                ]
               }
             },
             {
@@ -580,7 +625,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": false,
-                "decals": ["decal_GwazineClass_Turret_MegaBeamCannon"]
+                "decals": [
+                  "decal_GwazineClass_Turret_MegaBeamCannon"
+                ]
               }
             },
             {
@@ -596,7 +643,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -612,7 +661,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -628,7 +679,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -644,7 +697,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -660,7 +715,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -676,7 +733,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -692,7 +751,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -708,7 +769,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -724,7 +787,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             },
             {
@@ -740,7 +805,9 @@
               "visual": {
                 "separateSprite": true,
                 "belowHull": true,
-                "decals": ["decal_GwazineClass_Turret_AA"]
+                "decals": [
+                  "decal_GwazineClass_Turret_AA"
+                ]
               }
             }
           ],
@@ -769,8 +836,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -794,8 +861,12 @@
           "$resource": "res://data/library/weapons/GwazineClass_Turret_AA/weapon.json"
         }
       ],
-      "main_slots": [1],
-      "secondary_slots": [2],
+      "main_slots": [
+        1
+      ],
+      "secondary_slots": [
+        2
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -1044,14 +1115,22 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["GwazineClass_Turret_MegaBeamCannon"],
-        "default_secondary": ["GwazineClass_Turret_AA"],
+        "default_main": [
+          "GwazineClass_Turret_MegaBeamCannon"
+        ],
+        "default_secondary": [
+          "GwazineClass_Turret_AA"
+        ],
         "actions": [],
         "main_options": [
-          ["GwazineClass_Turret_MegaBeamCannon"]
+          [
+            "GwazineClass_Turret_MegaBeamCannon"
+          ]
         ],
         "secondary_options": [
-          ["GwazineClass_Turret_AA"]
+          [
+            "GwazineClass_Turret_AA"
+          ]
         ]
       }
     }

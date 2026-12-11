@@ -36,7 +36,7 @@
     {
       "id": "standard",
       "name": "标准装备",
-      "cost": 50,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2,
         "id": "Type74Kai",
@@ -52,82 +52,97 @@
           "icon": "res://assets/units/Type74Kai/textures/Type74Kai.png"
         },
         "skeleton": {
-          "Pelvis": {
-            "x": 0,
-            "y": 0
-          },
-          "Body": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftArm": {
-            "x": -9,
-            "y": 0
-          },
-          "RightArm": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftShoulder": {
-            "x": -9,
-            "y": 0
-          },
-          "RightShoulder": {
-            "x": 9,
-            "y": 0
-          },
-          "LeftWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "RightWeapon": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment12": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment13": {
-            "x": 0,
-            "y": 0
-          },
-          "Attachment15": {
-            "x": 0,
-            "y": 0
-          },
-          "Head": {
-            "x": 0,
-            "y": 0
-          },
-          "Eye": {
-            "x": 0,
-            "y": 0
-          },
-          "LeftFoot": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "LeftLeg": {
-            "x": -6,
-            "y": 0,
-            "endDirOffset": -8
-          },
-          "RightFoot": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "RightLeg": {
-            "x": 6,
-            "y": 0,
-            "endDirOffset": 8
-          },
-          "Turret_EF_Type74_MG": {
-            "x": 4,
-            "y": 4,
-            "endDirOffset": 0
+          "$resource": "res://data/library/skeletons/Vehicle_Tank.json",
+          "overrides": {
+            "Pelvis": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftArm": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightArm": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftShoulder": {
+              "parent": "Body",
+              "x": -9,
+              "y": 0
+            },
+            "RightShoulder": {
+              "parent": "Body",
+              "x": 9,
+              "y": 0
+            },
+            "LeftWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "RightWeapon": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment12": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment13": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Attachment15": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Head": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "Eye": {
+              "parent": "Body",
+              "x": 0,
+              "y": 0
+            },
+            "LeftFoot": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "LeftLeg": {
+              "parent": "Body",
+              "x": -6,
+              "y": 0,
+              "endDirOffset": -8
+            },
+            "RightFoot": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "RightLeg": {
+              "parent": "Body",
+              "x": 6,
+              "y": 0,
+              "endDirOffset": 8
+            },
+            "Turret_EF_Type74_MG": {
+              "parent": "Body",
+              "x": 4,
+              "y": 4
+            }
           }
         },
         "layers": [
@@ -178,7 +193,7 @@
         ],
         "stats": {
           "hp": 7800,
-          "en": 11250,
+
           "cost": 50,
           "adaptability": {
             "ground": 100,
@@ -230,8 +245,20 @@
           "reaction": 75,
           "shooting": 110,
           "melee": 100,
-          "nativeTags": ["Type74Kai", "Unit", "Tank", "EFSF", "0079", "UC"],
-          "nativeSkills": ["Hover", "CmdCom", "SupplyPoint", "SupplyPoint_UseEN"],
+          "nativeTags": [
+            "Type74Kai",
+            "Unit",
+            "Tank",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "Hover",
+            "CmdCom",
+            "SupplyPoint",
+            "SupplyPoint_UseEN"
+          ],
           "accuracy": 100,
           "unitLevel": 200,
           "tacticalMoveBeforeBonus": 6,
@@ -268,7 +295,10 @@
         },
         "name": "气垫卡车[寻血猎犬]",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "气垫卡车[寻血猎犬]",
@@ -304,17 +334,27 @@
           "published": 50
         },
         "deferredWeapons": [],
-        "unitTags": ["Vehicle", "Hover", "Support", "Recon", "Transport"],
+        "unitTags": [
+          "Vehicle",
+          "Hover",
+          "Support",
+          "Recon",
+          "Transport"
+        ],
         "transport": {
           "slotCost": 1,
-          "loadTags": ["CanLoadInto"]
+          "loadTags": [
+            "CanLoadInto"
+          ]
         },
         "hangars": [
           {
             "id": "Hangar_1",
             "name": "格纳库 1",
             "capacity": 1,
-            "allowedTags": ["Human"],
+            "allowedTags": [
+              "Human"
+            ],
             "launchRange": 1,
             "emergencyRange": 3,
             "sourceUnit": "Hangar_X1_Human_UseEN"
@@ -356,8 +396,8 @@
         },
         "combatRole": "general",
         "rig": {
-          "version": 1,
-          "space": "legacy-model",
+          "version": 2,
+          "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "duel": {
@@ -385,7 +425,9 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [1],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -455,11 +497,15 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["EF_Type74_MG"],
+        "default_main": [
+          "EF_Type74_MG"
+        ],
         "default_secondary": [],
         "actions": [],
         "main_options": [
-          ["EF_Type74_MG"]
+          [
+            "EF_Type74_MG"
+          ]
         ],
         "secondary_options": []
       }

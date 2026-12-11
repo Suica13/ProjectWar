@@ -18,7 +18,9 @@
       "y": -14.117647058823529
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
   "template": "machine_gun_auto",
   "type": "shell",
@@ -58,10 +60,12 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["MG_Fire_1"],
+  "muzzleEffects": [
+    "MG_Fire_1"
+  ],
   "nativePayload": {
     "ShellDamage": 900,
-    "DpDamage": 90,
+    "DpDamage": 100,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
     "PilotDamageModifier": 1,
@@ -92,17 +96,16 @@
     "reload": 2.5,
     "interval": 0.25,
     "windup": 0,
-    "speed": 1800,
+    "speed": 2000,
     "range": 1500,
     "switchTime": 0.5,
-    "lifetime": 1.0416666666666667
+    "lifetime": 1
   },
   "energyMode": "magazine",
   "energyCost": 0,
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "burst",
-  "costIncrement": 0,
   "parameters": {
     "kind": "mg_burst"
   },
@@ -111,7 +114,7 @@
   "pellets": 1,
   "burst": {
     "count": 3,
-    "interval": 0.13,
+    "interval": 0.1,
     "cooldown": 0.25
   },
   "fireCycle": [
@@ -120,28 +123,28 @@
       "barrel": 0
     },
     {
-      "time": 0.13,
+      "time": 0.1,
       "barrel": 0
     },
     {
-      "time": 0.26,
+      "time": 0.2,
       "barrel": 0
     }
   ],
   "volley": {
     "count": 3,
-    "interval": 0.13,
+    "interval": 0.1,
     "schedule": [
       {
         "time": 0,
         "barrel": 0
       },
       {
-        "time": 0.13,
+        "time": 0.1,
         "barrel": 0
       },
       {
-        "time": 0.26,
+        "time": 0.2,
         "barrel": 0
       }
     ]
@@ -149,14 +152,14 @@
   "burstRecovery": 0.25,
   "damageProfile": {
     "direct": {
-      "dp": 90,
       "components": {
         "shell": 1350
-      }
+      },
+      "dp": 100
     }
   },
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
   "damage": 1350

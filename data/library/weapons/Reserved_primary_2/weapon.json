@@ -15,7 +15,6 @@
     "range": 1
   },
   "template": "disabled",
-  "costIncrement": 0,
   "placeholder": true,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,

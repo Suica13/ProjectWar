@@ -113,7 +113,6 @@
   "reloadEnergy": 60,
   "infiniteAmmo": false,
   "fireMode": "auto",
-  "costIncrement": 0,
   "parameters": {
     "kind": "mg_auto"
   },

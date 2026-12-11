@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_GroundTypeMissileLauncher_EF_GroundTypeMissileLauncher",
+    "texture": "EF_GroundTypeMissileLauncher_EF_GroundTypeMissileLauncher.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 6.5,
+    "scale": 0.7,
+    "rotation": 0.0,
+    "offset": {
+      "x": 0.0,
+      "y": -3.0500000000000003
+    },
+    "visibleWhen": {
+      "kit": ["missile_launcher"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": "EF_GroundTypeMissileLauncher"
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_GroundTypeMissileLauncher"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_GroundTypeMissileLauncher.png"
+}

@@ -66,7 +66,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 450,
+      "cost": 50,
       "unit": {
         "schemaVersion": 2,
         "id": "RX_75",
@@ -187,7 +187,9 @@
               "x": 1,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "frameFps": 12,
             "onlyAnimateWhenMoving": true,
             "visibleWhen": {},
@@ -205,7 +207,9 @@
               "x": -0.5,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "frameFps": 12,
             "onlyAnimateWhenMoving": true,
             "visibleWhen": {},
@@ -231,7 +235,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -243,7 +249,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -277,7 +285,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -289,7 +299,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {}
           },
           {
@@ -304,7 +316,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           },
           {
             "name": "Head_Close",
@@ -318,12 +332,14 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"]
+            "requiredParts": [
+              "head"
+            ]
           }
         ],
         "stats": {
           "hp": 46000,
-          "en": 750,
+
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -371,8 +387,18 @@
           "reaction": 100,
           "shooting": 130,
           "melee": 100,
-          "nativeTags": ["RX_75", "Unit", "MS", "EFSF", "0079", "UC"],
-          "nativeSkills": ["ExitUnit_NewUnit", "LPC"],
+          "nativeTags": [
+            "RX_75",
+            "Unit",
+            "MS",
+            "EFSF",
+            "0079",
+            "UC"
+          ],
+          "nativeSkills": [
+            "ExitUnit_NewUnit",
+            "LPC"
+          ],
           "accuracy": 135,
           "partStructuralStrength": 125,
           "unitLevel": 1500,
@@ -411,7 +437,10 @@
         },
         "name": "钢坦克",
         "faction": "EFSF",
-        "tags": ["EFSF", "0079T1"],
+        "tags": [
+          "EFSF",
+          "0079T1"
+        ],
         "localization": {
           "zh": {
             "name": "钢坦克",
@@ -460,10 +489,15 @@
           "published": 375
         },
         "deferredWeapons": [],
-        "unitTags": ["MS"],
+        "unitTags": [
+          "MS"
+        ],
         "transport": {
           "slotCost": 2,
-          "loadTags": ["CanLoadInto", "CanUseSFS"]
+          "loadTags": [
+            "CanLoadInto",
+            "CanUseSFS"
+          ]
         },
         "hangars": [],
         "pilotForms": [],
@@ -475,14 +509,18 @@
                 "id": "Common_MortarDouble_RX_75",
                 "weaponId": "Common_MortarDouble_RX_75",
                 "muzzleIndex": 0,
-                "requiredParts": ["rightArm"],
+                "requiredParts": [
+                  "rightArm"
+                ],
                 "limb": null
               },
               {
                 "id": "Common_MortarDouble_RX_75_L",
                 "weaponId": "Common_MortarDouble_RX_75_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["rightArm"],
+                "requiredParts": [
+                  "rightArm"
+                ],
                 "limb": null
               }
             ]
@@ -494,14 +532,18 @@
                 "id": "EF_RX_75_Cannon",
                 "weaponId": "EF_RX_75_Cannon",
                 "muzzleIndex": 0,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               },
               {
                 "id": "EF_RX_75_Cannon_R",
                 "weaponId": "EF_RX_75_Cannon_R",
                 "muzzleIndex": 1,
-                "requiredParts": ["backpack"],
+                "requiredParts": [
+                  "backpack"
+                ],
                 "limb": null
               }
             ]
@@ -513,14 +555,18 @@
                 "id": "EF_RX_75_MS",
                 "weaponId": "EF_RX_75_MS",
                 "muzzleIndex": 0,
-                "requiredParts": ["rightArm"],
+                "requiredParts": [
+                  "rightArm"
+                ],
                 "limb": "rightArm"
               },
               {
                 "id": "EF_RX_75_MS_L",
                 "weaponId": "EF_RX_75_MS_L",
                 "muzzleIndex": 1,
-                "requiredParts": ["leftArm"],
+                "requiredParts": [
+                  "leftArm"
+                ],
                 "limb": "leftArm"
               }
             ],
@@ -615,8 +661,14 @@
           }
         }
       ],
-      "main_slots": [0, 6],
-      "secondary_slots": [1, 4],
+      "main_slots": [
+        0,
+        6
+      ],
+      "secondary_slots": [
+        1,
+        4
+      ],
       "skills": [],
       "loadout": {
         "library": {
@@ -688,7 +740,9 @@
               "x": 1,
               "y": 0
             },
-            "requiredParts": ["leftLeg"],
+            "requiredParts": [
+              "leftLeg"
+            ],
             "frameFps": 12,
             "onlyAnimateWhenMoving": true,
             "visibleWhen": {},
@@ -707,7 +761,9 @@
               "x": -0.5,
               "y": 0
             },
-            "requiredParts": ["rightLeg"],
+            "requiredParts": [
+              "rightLeg"
+            ],
             "frameFps": 12,
             "onlyAnimateWhenMoving": true,
             "visibleWhen": {},
@@ -735,7 +791,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -748,7 +806,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -785,7 +845,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["leftArm"],
+            "requiredParts": [
+              "leftArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -798,7 +860,9 @@
               "x": 0,
               "y": 0
             },
-            "requiredParts": ["rightArm"],
+            "requiredParts": [
+              "rightArm"
+            ],
             "visibleWhen": {},
             "equipmentOwners": []
           },
@@ -814,7 +878,9 @@
             "visibleWhen": {
               "visorClosed": false
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           },
           {
@@ -829,23 +895,39 @@
             "visibleWhen": {
               "visorClosed": true
             },
-            "requiredParts": ["head"],
+            "requiredParts": [
+              "head"
+            ],
             "equipmentOwners": []
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": ["Common_Cqb_BF_B#1", "Common_MortarDouble_RX_75"],
-        "default_secondary": ["EF_RX_75_Cannon", "EF_RX_75_MS"],
+        "default_main": [
+          "Common_Cqb_BF_B#1",
+          "Common_MortarDouble_RX_75"
+        ],
+        "default_secondary": [
+          "EF_RX_75_Cannon",
+          "EF_RX_75_MS"
+        ],
         "actions": [],
         "main_options": [
-          ["Common_Cqb_BF_B#1"],
-          ["Common_MortarDouble_RX_75"]
+          [
+            "Common_Cqb_BF_B#1"
+          ],
+          [
+            "Common_MortarDouble_RX_75"
+          ]
         ],
         "secondary_options": [
-          ["EF_RX_75_Cannon"],
-          ["EF_RX_75_MS"]
+          [
+            "EF_RX_75_Cannon"
+          ],
+          [
+            "EF_RX_75_MS"
+          ]
         ]
       }
     }

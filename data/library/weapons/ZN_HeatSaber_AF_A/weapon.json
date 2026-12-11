@@ -85,7 +85,6 @@
     ["Cqb_Fire_1_Yellow_R"],
     ["Cqb_Fire_1_Yellow_L"]
   ],
-  "costIncrement": 75,
   "damageProfile": {
     "direct": {
       "components": {
