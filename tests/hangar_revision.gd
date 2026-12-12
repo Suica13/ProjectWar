@@ -29,10 +29,15 @@ func run():
 	card.replace_requested.emit(); await settle()
 	var dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
 	var picker = dialog.find_child("InventoryPicker", true, false)
-	check(picker.grid.columns == 2 and picker.grid.get_child_count() > 0, "shared two column inventory")
+	check(picker.grid.get_child_count() > 0, "replacement picker has unit cards")
+	if DisplayServer.get_name() != "headless": check(picker.grid.columns == 6, "1280px rendered picker shows six compact cards per row")
 	check(dialog.get_ok_button().disabled, "confirmation requires selection")
 	for item in picker.cards.values():
+		check(item.find_child("InventoryNumber", true, false) == null and item.find_child("Kit", true, false) == null and item.find_child("FormationStatus", true, false) != null, "compact card keeps status and omits inventory number and kit")
 		check(item.content.get_combined_minimum_size().x + 10 <= item.size.x + 1 and item.content.get_combined_minimum_size().y + 10 <= item.size.y + 1, "inventory content fits card")
+		check(is_equal_approx(item.find_child("UnitPortrait", true, false).size.x, item.find_child("UnitPortrait", true, false).size.y), "unit portrait is square")
+		check(item.find_child("FormationStatus", true, false).get_parent().name == "Terrain", "formation status follows terrain badges")
+		check(item.find_child("FormationStatus", true, false).size.x >= 44, "formation status remains visible beside terrain badges")
 		for part in item.find_child("Parts",true,false).get_children(): check(is_equal_approx(part.size.x,part.size.y), "part slot stays square")
 	check(formation.get_node("FormationPickerBackdrop").visible, "picker shows backdrop")
 	check(dialog.size.x <= 1280 and dialog.size.y <= 720, "picker fits window")
@@ -61,6 +66,7 @@ func run():
 	card.replace_requested.emit(); await settle()
 	dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
 	picker = dialog.find_child("InventoryPicker", true, false)
+	check(picker.cards[1].find_child("FormationStatus", true, false).text == "槽位1中", "compact card identifies the assigned formation slot")
 	picker.select(0); picker.find_child("Close", true, false).pressed.emit(); await settle()
 	check(not formation.has_node("FormationPickerBackdrop"), "close button removes backdrop")
 	check(session.formation[0] == selected, "cancel preserves formation")

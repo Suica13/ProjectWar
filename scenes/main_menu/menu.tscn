@@ -71,7 +71,6 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(130, 60)
 toggle_mode = true
 text = "联络\nCONTACT CENTER"
-disabled = true
 
 [node name="Primary_catalog" type="Button" parent="Outer/Column/Header"]
 layout_mode = 2

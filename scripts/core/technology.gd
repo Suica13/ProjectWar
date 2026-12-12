@@ -8,8 +8,10 @@ static func project(id: String) -> Dictionary:
 		if item.id == id: return item
 	return {}
 static func normalize(raw: Dictionary) -> Dictionary:
-	var state := {"points": {}, "completed": [], "unlocked_units": [], "resources": {}, "completed_missions": raw.get("completed_missions", []).duplicate()}
+	var state := {"points": {}, "completed": [], "unlocked_units": [], "resources": {}, "completed_missions": raw.get("completed_missions", []).duplicate(), "task_flags": raw.get("task_flags", []).duplicate(), "parts": raw.get("parts", {}).duplicate(true)}
 	for faction in data().factions: state.points[faction] = maxi(0, int(raw.get("points", {}).get(faction, 0)))
+	for faction in raw.get("points", {}):
+		if not state.points.has(faction): state.points[faction] = maxi(0, int(raw.points[faction]))
 	for resource in ["credits", "materials"]: state.resources[resource] = maxi(0, int(raw.get("resources", {}).get(resource, 0)))
 	for item in data().projects:
 		if item.id in raw.get("completed", []): state.completed.append(item.id)
@@ -45,6 +47,7 @@ static func requirements(state: Dictionary, id: String, owned: Array = []) -> Ar
 		match str(condition.get("type", "")):
 			"unit": have = owned.filter(func(unit): return str(unit.get("unit", "")) == key).size()
 			"mission": have = int(key in state.get("completed_missions", []))
+			"task_flag": have = int(key in state.get("task_flags", []))
 		rows.append({"group": "condition", "name": str(condition.get("name", key)), "have": have, "need": maxi(1, int(condition.get("count", 1)))})
 	rows.append({"group": "cost", "key": "points", "name": "科技点", "have": int(state.points.get(item.faction, 0)), "need": int(item.cost)})
 	for key in ["credits", "materials"]:

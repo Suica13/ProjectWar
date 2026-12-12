@@ -1,7 +1,7 @@
 @tool
 extends Control
 
-@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "development", "facilities", "catalog", "weapons", "dorm", "warehouse") var editor_page := "formation":
+@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "development", "facilities", "catalog", "weapons", "dorm", "warehouse", "tasks", "procurement") var editor_page := "formation":
 	set(value):
 		editor_page = value
 		if Engine.is_editor_hint() and is_inside_tree(): call_deferred("_preview_page")
@@ -14,6 +14,7 @@ var editor_preview: Control
 const SECTIONS = {
 	"lobby": {"title": "大厅", "en": "BATTLE LOBBY", "pages": [["lobby", "作战大厅"], ["room", "当前房间"]]},
 	"base": {"title": "基地", "en": "BASE FACILITIES", "pages": [["facilities", "设施"], ["formation", "编组"], ["customize", "整备"], ["development", "开发"], ["dorm", "宿舍"], ["warehouse", "仓库"]]},
+	"contact": {"title": "联络", "en": "CONTACT CENTER", "pages": [["tasks", "任务"], ["procurement", "采购"]]},
 	"catalog": {"title": "图鉴", "en": "UNIT CATALOG", "pages": [["catalog", "单位图鉴"], ["weapons", "武器总览"]]},
 	"settings": {"title": "设置", "en": "SETTINGS", "pages": [["settings", "设置"]]},
 }

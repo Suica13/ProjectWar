@@ -14,7 +14,7 @@ func run():
 	var visual = load("res://scripts/gm_visual.gd").new()
 	for id in ["MS_09", "MS_09D", "MS_09R", "MS_09R_CharCustom"]:
 		for variant in catalog.definition(id).data.variants:
-			var model = session.model(session.default_config(id, str(variant.id))); visual.model = model
+			var model = catalog.model(session.default_config(id, str(variant.id))); visual.model = model
 			var equipped: Array = []
 			for index in model.main_slots + model.secondary_slots: equipped.append(str(model.weapons[int(index)].id))
 			var has_saber: bool = equipped.any(func(w): return "HeatSaber" in w)
@@ -31,6 +31,8 @@ func run():
 	var page = menu.pages.active_nodes[0]
 	check(page.get_node("Main/Tabs").get_child_count() == 4, "four maintenance tabs")
 	check(page.get_node("Main/Performance").visible, "performance default")
+	check(page.get_node("Roster/Scroll/CenteredRows/Rows").columns == 2, "maintenance roster shows two compact cards per row")
+	check(not page.has_node("Main/Header/Back") and page.get_node("Main").size.x >= 600, "maintenance details keep original width without back button")
 	var dom := -1
 	for i in range(session.hangar_units.size()):
 		if session.hangar_units[i].unit == "MS_09": dom = i; break

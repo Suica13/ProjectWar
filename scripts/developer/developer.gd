@@ -42,7 +42,7 @@ func _ready():
  toolbar.get_node("Reset").pressed.connect(confirm_reset)
  toolbar.get_node("Save").pressed.connect(func():session.save_all();render())
  $Margin/Layout/Body/Left/KitRow/Kit.item_selected.connect(func(i):
-  session.kit_index=i;slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";session.ensure_loadout(session.variant());render())
+  session.kit_index=$Margin/Layout/Body/Left/KitRow/Kit.get_meta("kit_order",[])[i];slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";session.ensure_loadout(session.variant());render())
  $Margin/Layout/Body/Left/KitRow/Add.pressed.connect(new_kit)
  $Margin/Layout/Body/Left/KitRow/Delete.pressed.connect(func():
   if not session.ready_catalog:return
@@ -50,6 +50,8 @@ func _ready():
  $Margin/Layout/Body/Left/DefaultKit.pressed.connect(func():
   if session.ready_catalog:session.set_default_kit())
  make_picker()
+ if OS.has_feature("editor"):
+  button($Margin/Layout/Footer,"\u4efb\u52a1\u7f16\u8f91\u5668",func():get_tree().change_scene_to_file("res://scenes/developer/task_editor.tscn"))
  excel_picker=FileDialog.new();excel_picker.access=FileDialog.ACCESS_FILESYSTEM;excel_picker.filters=PackedStringArray(["*.xlsx;Excel 工作簿"]);add_child(excel_picker)
  excel_picker.file_selected.connect(process_workbook)
  $Margin/Layout/Footer/ImportExcel.pressed.connect(func():open_workbook(false))
@@ -158,8 +160,13 @@ func render():
  $Margin/Layout/Body/Left/UnitTitle.text=str(session.variant().unit.name)+" · "+session.current_unit
  var kit_picker=$Margin/Layout/Body/Left/KitRow/Kit
  kit_picker.clear()
- for v in session.documents[session.current_unit].variants: kit_picker.add_item(str(v.get("name",v.id)))
- kit_picker.select(session.kit_index)
+ var kit_variants:Array=session.documents[session.current_unit].variants
+ var default_id=session.default_kit_id()
+ var kit_order:Array=range(kit_variants.size())
+ kit_order.sort_custom(func(a,b):return str(kit_variants[a].id)==default_id and str(kit_variants[b].id)!=default_id)
+ kit_picker.set_meta("kit_order",kit_order)
+ for index in kit_order:kit_picker.add_item(str(kit_variants[index].get("name",kit_variants[index].id)))
+ kit_picker.select(kit_order.find(session.kit_index))
  var is_default=str(session.variant().id)==session.default_kit_id()
  $Margin/Layout/Body/Left/DefaultKit.set_pressed_no_signal(is_default)
  $Margin/Layout/Body/Left/DefaultKit.disabled=is_default
@@ -188,17 +195,35 @@ func bonuses():
   fields.append([pair[1]+"抗性 %",["defenses",pair[0],"percent"],0,1]);fields.append([pair[1]+"固定减伤",["defenses",pair[0],"flat"],0,1])
  for pair in [["ground","地面"],["space","宇宙"],["water","水中"],["air","空中"],["atmosphere","大气层"]]:fields.append([pair[1]+"适应性 %",["stats","adaptability",pair[0]],0,1])
  return fields
-func stat_columns(parent,unit,editable):
+func update_effective_mobility(badge:Label,unit:Dictionary,effective_unit:Dictionary,field:String):
+ var index=["moveSpeed","boostSpeed","moveRotateSpeed","boostRotateSpeed"].find(field)
+ if index<0:return
+ var base=unit.duplicate(true)
+ base.erase("equipmentBoostSpeedPenalty");base.erase("equipmentTurnSpeedPenalty")
+ var equipped=base.duplicate(true)
+ equipped.equipmentBoostSpeedPenalty=effective_unit.get("equipmentBoostSpeedPenalty",0)
+ equipped.equipmentTurnSpeedPenalty=effective_unit.get("equipmentTurnSpeedPenalty",0)
+ var original=roundi(float(Stats.movement(base)[index]))
+ var actual=roundi(float(Stats.movement(equipped)[index]))
+ var delta=actual-original
+ badge.text="\u5f53\u524d\u5957\u4ef6 %d (%+d)" % [actual,delta]
+ badge.add_theme_color_override("font_color",Color("ff9292") if delta<0 else Color("7ce4a0") if delta>0 else Color("aabdc6"))
+
+func stat_columns(parent,unit,editable,effective_unit:Dictionary={}):
  var row=box(parent,true);row.size_flags_vertical=SIZE_EXPAND_FILL
  for group in [["性能",PERFORMANCE],["加成",bonuses()]]:
   var col=box(row);label(col,group[0],18);var list=scroll(col)
   for field in group[1]:
    var path:Array=field[1];var scale=float(field[3]);var value=float(session.get_value(unit,path,field[2]))*scale
-   number(list,field[0],value,func(v):
+   var input=number(list,field[0],value,func(v):
     session.put(unit,path,v/scale)
     if path==["stats","cost"]:
      for variant in session.documents[session.current_unit].variants:variant.unit.stats.cost=v/scale
-    session.touch_unit();radar.values=Stats.ratings(unit);radar.queue_redraw(),editable)
+    session.touch_unit();radar.values=Stats.ratings(session.preview_model().unit);radar.queue_redraw(),editable)
+   if editable and path.size()==2 and path[0]=="mobility" and path[1] in ["moveSpeed","boostSpeed","moveRotateSpeed","boostRotateSpeed"]:
+    var badge=label(input.get_parent(),"",12);badge.name="EffectiveMobility";badge.set_meta("field",path[1])
+    update_effective_mobility(badge,unit,effective_unit,path[1])
+    input.value_changed.connect(func(_v):update_effective_mobility(badge,unit,effective_unit,path[1]))
 func render_attributes():
  var heading=box(middle,true);heading.name="AttributeHeading"
  label(heading,"当前单位属性",22)
@@ -216,7 +241,11 @@ func render_attributes():
  text_field(middle,"单位名称",str(session.variant().unit.name),func(value):
   for v in session.documents[session.current_unit].variants:v.unit.name=value
   session.touch_unit();$Margin/Layout/Body/Left/UnitTitle.text=value)
- stat_columns(middle,session.variant().unit,true)
+ number(middle,"购买价格 · 资金",int(session.documents[session.current_unit].get("purchasePrice",0)),func(value):
+  session.documents[session.current_unit].purchasePrice=maxi(0,int(value));session.touch_unit(),true,1)
+ number(middle,"购买价格 · 物资",int(session.documents[session.current_unit].get("purchaseMaterials",0)),func(value):
+  session.documents[session.current_unit].purchaseMaterials=maxi(0,int(value));session.touch_unit(),true,1)
+ stat_columns(middle,session.variant().unit,true,session.preview_model().unit)
  var top=box(right,true);label(top,"对比单位属性",20).size_flags_horizontal=SIZE_EXPAND_FILL;button(top,"选择对比单位",func():choose_unit(true))
  if not Catalog.index.has(comparison):comparison=session.current_unit
  var model=Catalog.model({"unit":comparison});label(right,str(model.unit.name),18)

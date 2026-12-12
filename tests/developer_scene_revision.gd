@@ -33,6 +33,18 @@ func run():
  var s=ui.session;var catalog=root.get_node("Catalog")
  check(s.weapon_templates.size()>300 and s.skill_templates.size()>8,"complete weapon and skill catalog")
  check(ui.toolbar.get_child_count()==6,"six requested toolbar actions")
+ var edited_weapon_id=str(s.variant().weapons[int(s.variant().main_slots[0])].id)
+ s.change_weapon(edited_weapon_id,["boostSpeedPenalty"],-20)
+ s.change_weapon(edited_weapon_id,["turnSpeedPenalty"],-10)
+ var effective=s.preview_model().unit
+ check(float(effective.get("equipmentBoostSpeedPenalty",0))<=-20 and float(effective.get("equipmentTurnSpeedPenalty",0))<=-10,"unsaved weapon slowdown reaches kit preview")
+ ui.page=0;ui.render()
+ var badges={}
+ for item in ui.middle.find_children("EffectiveMobility","Label",true,false):badges[str(item.get_meta("field"))]=item
+ var movement=preload("res://scripts/ui/unit_statistics.gd").movement(effective)
+ check(badges.size()==4 and badges["boostSpeed"].text.contains(str(roundi(float(movement[1])))) and badges["moveRotateSpeed"].text.contains(str(roundi(float(movement[2])))) and badges["boostRotateSpeed"].text.contains(str(roundi(float(movement[3])))),"editor shows current kit speed and turn penalties")
+ s.weapon_changes.erase(edited_weapon_id)
+ ui.render()
  for page in range(3):
   ui.page=page;ui.render();await process_frame;await process_frame
   check(ui.right.get_global_rect().end.x<=ui.size.x,"page %d fits viewport"%page)

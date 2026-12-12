@@ -22,8 +22,8 @@ func run():
 	picker.wip_mode.select(1); picker.refresh(); await settle()
 	check(picker.cards.size() > 0,"WIP filter has results")
 	for i in picker.cards: check(root.get_node("Catalog").index[str(picker.configs[i].unit)].get("wip",false),"WIP only filters correctly")
-	picker.size = Vector2(1100,600); picker.wip_mode.select(2); picker.refresh(); await settle()
-	var scroll = picker.grid.get_parent(); var helper = scroll.get_children().filter(func(node): return node is Node and node.get_script() == load("res://scripts/ui/drag_scroll.gd"))[0]
+	picker.size = Vector2(1100,350); picker.wip_mode.select(2); picker.refresh(); await settle()
+	var scroll = picker.grid.get_parent().get_parent(); var helper = scroll.get_children().filter(func(node): return node is Node and node.get_script() == load("res://scripts/ui/drag_scroll.gd"))[0]
 	var point: Vector2 = scroll.get_global_rect().get_center()
 	var down := InputEventMouseButton.new(); down.button_index = MOUSE_BUTTON_LEFT; down.pressed = true; down.position = point; helper._input(down)
 	var motion := InputEventMouseMotion.new(); motion.position = point - Vector2(0,90); helper._input(motion)

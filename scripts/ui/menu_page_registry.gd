@@ -1,5 +1,7 @@
 extends RefCounted
 const SCENES = {
+	"tasks": preload("res://scenes/main_menu/pages/contact/tasks.tscn"),
+	"procurement": preload("res://scenes/main_menu/pages/contact/procurement.tscn"),
 	"development": preload("res://scenes/main_menu/pages/base/development.tscn"),
 	"hangar": preload("res://scenes/main_menu/pages/base/hangar.tscn"),
 	"formation": preload("res://scenes/main_menu/pages/base/formation.tscn"),

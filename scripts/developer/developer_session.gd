@@ -40,6 +40,9 @@ func load_unit(id:String):
  if not Catalog.index.has(id):return
  current_unit=id;kit_index=0
  if not documents.has(id):documents[id]=Store.resolve(Store.read(Catalog.index[id].file))
+ var default_id=str(documents[id].get("defaultKit",documents[id].variants[0].id))
+ for i in range(documents[id].variants.size()):
+  if str(documents[id].variants[i].id)==default_id:kit_index=i;break
  preload("res://scripts/core/developer_weapon_rules.gd").prepare(documents[id])
  ensure_loadout(variant());changed.emit()
 func pending()->bool:return not dirty_units.is_empty() or not weapon_changes.is_empty() or not bullet_changes.is_empty()
@@ -48,6 +51,7 @@ func reset():
  load_unit(current_unit);status.text="已取消全部未保存改动"
 func preview_model(config:Dictionary={})->Dictionary:
  var v=Armory.apply(variant().duplicate(true))
+ v.weapons=v.weapons.map(func(w):return Store.merge(w,weapon_changes.get(str(w.id),{})))
  var result=preload("res://scripts/core/loadout_builder.gd").build(v,config)
  preload("res://scripts/core/weapon_balance.gd").apply(result)
  result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/launcher_rules.gd").normalize(Store.merge(Armory.weapon(w),weapon_changes.get(str(w.id),{}))))

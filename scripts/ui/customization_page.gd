@@ -20,14 +20,22 @@ var roster_buttons: Dictionary = {}
 var era_filter: OptionButton
 var terrain_filter: OptionButton
 var read_only_config: Dictionary = {}
+var preview_tags: HBoxContainer
+var sell_button: Button
 func _ready():
 	Session.ensure_hangar()
 	for panel in [$Main/Performance/Top/RadarFrame, $Main/Performance/Summary/Costs/Cost, $Main/Performance/Summary/Costs/Cooldown, $Main/Performance/Summary/Mastery, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: panel.add_theme_stylebox_override("panel", W.style("102c37", "426778"))
 	for section in [$Main/Performance/Top/RadarFrame, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: section.get_node("Column/Title").add_theme_color_override("font_color", Color("b6ecff"))
-	$Main/Performance/Summary/Mastery/Column/Experience.tooltip_text = "练度功能尚未启用"
+	$Main/Performance/Summary/Mastery/Column/Experience.tooltip_text = "机体型号共享练度"
 	var exp_style := StyleBoxFlat.new(); exp_style.bg_color = Color("254653"); $Main/Performance/Summary/Mastery/Column/Experience.add_theme_stylebox_override("background", exp_style)
+	var preview := $Main/Performance/Top/Preview
+	preview_tags = HBoxContainer.new(); preview_tags.name = "AffiliationTags"; preview_tags.mouse_filter = Control.MOUSE_FILTER_IGNORE; preview_tags.add_theme_constant_override("separation", 3); preview.add_child(preview_tags)
+	preview_tags.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	preview_tags.position = Vector2(6, 6)
+	$Main/Header/Era.hide()
+	sell_button = Button.new(); sell_button.name = "SellUnit"; sell_button.text = "出售单位"; sell_button.custom_minimum_size = Vector2(92, 28); sell_button.add_theme_stylebox_override("normal", W.style("53343b", "ae6771")); $Main/Header.add_child(sell_button)
+	sell_button.pressed.connect(_confirm_sale)
 	$Main/Equipment/Content/List/Rows/Kit.item_selected.connect(select_kit)
-	$Main/Header/Back.pressed.connect(func(): back_requested.emit())
 	for i in range(4): $Main/Tabs.get_child(i).pressed.connect(func(): select_tab(i))
 	for title in ["全部阵营", "EFSF", "ZEON"]: $Roster/Filters/Faction.add_item(title)
 	for title in ["全部属性", "突击", "泛用", "支援", "一般"]: $Roster/Filters/Role.add_item(title)
@@ -47,7 +55,7 @@ func _ready():
 	$Roster/Heading/AddUnit.visible = OS.has_feature("editor")
 	$Roster/Heading/AddUnit.pressed.connect(add_unit_dialog)
 	refresh(); refresh_roster()
-	resized.connect(_compact_width); _compact_width()
+	resized.connect(_compact_width); $Roster/Scroll.resized.connect(_update_roster_columns); _compact_width(); _update_roster_columns()
 func select_tab(index: int):
 	selected_tab = index
 	$Main/Performance.visible = index == 0
@@ -55,7 +63,7 @@ func select_tab(index: int):
 	for i in range(4): $Main/Tabs.get_child(i).button_pressed = i == index
 	if index > 0: armament_tab = index - 1; chosen = 0; refresh_list()
 func refresh_roster():
-	W.clear($Roster/Scroll/Rows); roster_buttons.clear()
+	W.clear($Roster/Scroll/CenteredRows/Rows); roster_buttons.clear()
 	var query: String = $Roster/Search.text.to_lower().strip_edges()
 	var faction: String = "" if $Roster/Filters/Faction.selected == 0 else $Roster/Filters/Faction.get_item_text($Roster/Filters/Faction.selected)
 	var roles := ["", "raid", "general", "support", "normal"]
@@ -70,7 +78,7 @@ func refresh_roster():
 		if not role_filter.is_empty() and Stats.unit_meta(str(item.unit)).get("role", "normal") != role_filter: continue
 		var button = preload("res://scripts/ui/inventory_unit_card.gd").new()
 		button.inventory_index = index
-		$Roster/Scroll/Rows.add_child(button); roster_buttons[index] = button
+		$Roster/Scroll/CenteredRows/Rows.add_child(button); roster_buttons[index] = button
 		button.pressed.connect(func(): hangar_index = index; roster_selection_changed.emit(index); chosen = 0; refresh(); highlight_roster())
 	$Roster/Count.text = "%d / %d 台 · 剩余 %d 空位" % [Session.hangar_units.size(), Session.inventory_capacity(), Session.inventory_capacity() - Session.hangar_units.size()]
 	$Roster/Capacity.max_value = Session.inventory_capacity(); $Roster/Capacity.value = Session.hangar_units.size()
@@ -101,15 +109,22 @@ func add_unit_dialog():
 	dialog.popup_centered(Vector2i(get_viewport_rect().size * Vector2(0.94,0.85)))
 
 func refresh():
+	if read_only_config.is_empty() and Session.hangar_units.is_empty(): $Main.hide(); return
+	$Main.show()
 	config = read_only_config if not read_only_config.is_empty() else Session.hangar_units[hangar_index] if hangar_index >= 0 else Session.formation[slot]; model = Session.model(config)
 	var picker = $Main/Equipment/Content/List/Rows/Kit
 	picker.clear(); kit_ids.clear()
-	for variant in Catalog.definition(str(config.unit)).data.variants:
+	var variants: Array = Catalog.definition(str(config.unit)).data.variants.duplicate()
+	variants.sort_custom(func(a,b): return str(a.id) == Session.default_kit_id(str(config.unit)) and str(b.id) != Session.default_kit_id(str(config.unit)))
+	for variant in variants:
 		kit_ids.append(str(variant.id)); picker.add_item(str(variant.get("name", variant.id)))
+		picker.set_item_disabled(kit_ids.size() - 1, Session.mastery_level(str(config.unit)) < 2 and str(variant.id) != Session.default_kit_id(str(config.unit)))
 	picker.select(maxi(0, kit_ids.find(str(model.kit))))
 	$Main/Header/Title.text = str(model.unit.name)
 	$Main/Header/Role.role = model.unit.get("combatRole", "normal")
-	$Main/Header/Era.text = " / ".join(Array(model.unit.get("tags", [])).filter(func(tag): return str(tag).begins_with("00")) + Array(model.unit.get("tags", [])).filter(func(tag): return not str(tag).begins_with("00")))
+	W.affiliation_tags(preview_tags, Array(model.unit.get("tags", [])))
+	sell_button.visible = hangar_index >= 0 and read_only_config.is_empty()
+	_refresh_mastery()
 	$Main/Performance/Summary/Costs/Cost/Column/Value.text = str(Session.loadout_cost(config))
 	$Main/Performance/Summary/Costs/Cooldown/Column/Value.text = "%d秒" % (Session.loadout_cost(config) / 5)
 	$Main/Performance/Top/Preview.configure(config)
@@ -152,7 +167,9 @@ func refresh_list():
 			if skill.get("id", "") == "emergency_evasion": skill.icon = "res://assets/ui/abilities/EmergencyEvasionController.png"
 			entries.append({"kind": "skill", "data": skill})
 	else:
-		for i in range(4): entries.append({"kind": "part", "data": {"name": "零件槽 %d" % (i + 1), "description": "未装备 · 库存中没有可用零件"}})
+		for i in range(4):
+			var unlocked: bool = Session.part_slot_unlocked(str(config.unit), i)
+			entries.append({"kind": "part", "data": {"name": "零件槽 %d" % (i + 1), "description": "未装备 · 库存中没有可用零件" if unlocked else "机体练度 Lv.%d 解锁" % (i + 1)}})
 	for i in range(entries.size()):
 		var entry: Dictionary = entries[i]; var d: Dictionary = entry.data; var summary := str(d.get("description", "")); var badge := ""
 		if entry.kind == "weapon":
@@ -252,9 +269,44 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 		W.stat(grid, "反击架势", "左键发动 / 再次左键取消"); W.stat(grid, "受格斗伤害 / DP", "25% / 25%")
 func select_kit(index: int):
 	if index < 0 or index >= kit_ids.size(): return
+	if Session.mastery_level(str(config.unit)) < 2 and kit_ids[index] != Session.default_kit_id(str(config.unit)): return
 	config.kit = kit_ids[index]
 	for key in ["main_slots", "secondary_slots", "shield_id", "shield", "ai_preset"]: config.erase(key)
 	chosen = 0; _save(); refresh(); refresh_roster()
+func _refresh_mastery() -> void:
+	var progress: Dictionary = Session.mastery_progress(str(config.unit))
+	var bar: ProgressBar = $Main/Performance/Summary/Mastery/Column/Experience
+	bar.max_value = 100
+	bar.value = float(progress.fraction) * 100
+	$Main/Performance/Summary/Mastery/Column/Title.text = "机体练度 Lv.%d" % progress.level
+	$Main/Performance/Summary/Mastery/Column/Experience/Text.text = "MAX" if progress.level >= 5 else "%d / %d EXP" % [progress.current, progress.required]
+
+func _confirm_sale() -> void:
+	if hangar_index < 0 or hangar_index >= Session.hangar_units.size() or not read_only_config.is_empty(): return
+	var index := hangar_index
+	var id := str(Session.hangar_units[index].unit)
+	var price := Session.unit_purchase_price(id) / 4
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "SellConfirmation"
+	dialog.title = "确认出售单位"
+	dialog.dialog_text = "出售 %s？
+可获得 %d 资金。此操作会解除对应的编组配置。" % [str(Catalog.index.get(id, {}).get("name", id)), price]
+	dialog.ok_button_text = "确认出售"
+	dialog.cancel_button_text = "取消"
+	add_child(dialog)
+	dialog.confirmed.connect(func():
+		var result: Dictionary = Session.sell_hangar_unit(index)
+		if result.ok:
+			hangar_index = mini(index, Session.hangar_units.size() - 1)
+			roster_selection_changed.emit(hangar_index)
+			refresh_roster()
+			refresh()
+			var credits = get_tree().root.find_child("Resource_credits", true, false)
+			if credits: credits.text = str(Session.technology.resources.credits)
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
 func _save():
 	if not read_only_config.is_empty(): return
 	Session.save_profile()
@@ -269,6 +321,9 @@ func _compact_width() -> void:
 	if not read_only_config.is_empty(): $Main.custom_minimum_size.x = maxf(600,size.x); return
 	# Keep details against the right edge; the inventory list receives the released width.
 	$Main.custom_minimum_size.x = maxf(360, floorf((size.x - $Roster.custom_minimum_size.x - 8) * 0.74))
+
+func _update_roster_columns() -> void:
+	$Roster/Scroll/CenteredRows/Rows.columns = 2 if $Roster/Scroll.size.x >= 434 else 1
 
 func _scroll_selected(index: int) -> void:
 	var card = roster_buttons.get(index)

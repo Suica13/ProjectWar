@@ -1,3 +1,11 @@
+## 0.1.20 - 2026-12-13
+
+- Add contact tasks, procurement prototype and warehouse inventory, including faction trust, prerequisite tasks, acceptance rewards and editable task conditions.
+- Add unit mastery, sale confirmation and unit purchase-price authoring; refine maintenance, formation and compact roster cards.
+- Show effective weapon-kit mobility penalties in the unit editor and synchronize unsaved shared-weapon changes with previews.
+- Award capture progress and score to active allies inside the point when capture completes; expand task and UI regression checks.
+- Source release; no platform export or device performance claim.
+
 ## 0.1.19 - 2026-12-12
 
 - Reworked formation, maintenance and owned-unit cards, kit-based loadouts and developer authoring tools.

@@ -1,36 +1,12 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/ui/warehouse_page.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="2"]
+
 [node name="Warehouse" type="VBoxContainer"]
 offset_right = 1100.0
 offset_bottom = 580.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme = ExtResource("theme")
-[node name="Tabs" type="TabContainer" parent="."]
-layout_mode = 2
-size_flags_vertical = 3
-[node name="零件" type="VBoxContainer" parent="Tabs"]
-layout_mode = 2
-[node name="Summary" type="Label" parent="Tabs/零件"]
-layout_mode = 2
-text = "种类 0 · 持有 0"
-[node name="Empty" type="Label" parent="Tabs/零件"]
-layout_mode = 2
-text = "库存为空"
-[node name="道具" type="VBoxContainer" parent="Tabs"]
-layout_mode = 2
-[node name="Summary" type="Label" parent="Tabs/道具"]
-layout_mode = 2
-text = "种类 0 · 持有 0"
-[node name="Empty" type="Label" parent="Tabs/道具"]
-layout_mode = 2
-text = "库存为空"
-[node name="材料" type="VBoxContainer" parent="Tabs"]
-layout_mode = 2
-[node name="Summary" type="Label" parent="Tabs/材料"]
-layout_mode = 2
-text = "种类 0 · 持有 0"
-[node name="Empty" type="Label" parent="Tabs/材料"]
-layout_mode = 2
-text = "库存为空"
+theme = ExtResource("2")
+script = ExtResource("1")

@@ -28,8 +28,8 @@ func _ready() -> void:
 	if mode == "formation":
 		var header := PanelContainer.new(); header.add_theme_stylebox_override("panel", W.style("204451", "204451")); column.add_child(header); header.add_child(heading)
 	else: column.add_child(heading)
-	role = preload("res://scripts/ui/role_badge.gd").new(); role.custom_minimum_size = Vector2(22, 22); heading.add_child(role)
 	inventory_number = _label("", 11); inventory_number.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING; heading.add_child(inventory_number)
+	role = preload("res://scripts/ui/role_badge.gd").new(); role.custom_minimum_size = Vector2(22, 22); heading.add_child(role)
 	unit_name = _label("", 16); unit_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL; heading.add_child(unit_name)
 	metadata = HBoxContainer.new(); heading.add_child(metadata)
 	if mode == "formation":
@@ -77,13 +77,13 @@ func _build_formation(column: VBoxContainer) -> void:
 	var mastery := _frame(left, "Mastery")
 	var mastery_heading := HBoxContainer.new(); mastery.add_child(mastery_heading)
 	var mastery_title := _label("机体练度", 12); mastery_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mastery_heading.add_child(mastery_title)
-	var reserved := _label("预留", 11); reserved.custom_minimum_size.x = 30; reserved.modulate = Color("82adc0"); mastery_heading.add_child(reserved)
+	var reserved := _label("Lv.1", 11); reserved.name = "MasteryLevel"; reserved.custom_minimum_size.x = 30; reserved.modulate = Color("82adc0"); mastery_heading.add_child(reserved)
 	var progress := ProgressBar.new(); progress.name = "MasteryProgress"; progress.show_percentage = false; progress.value = 0; progress.custom_minimum_size.y = 20
-	progress.tooltip_text = "练度功能预留，尚未启用"; progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.tooltip_text = "机体型号共享练度"; progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for entry in [["background", "203d49"], ["fill", "528c9f"]]:
 		var bar_style := StyleBoxFlat.new(); bar_style.bg_color = Color(entry[1]); bar_style.set_border_width_all(1); bar_style.border_color = Color("476878"); progress.add_theme_stylebox_override(entry[0], bar_style)
 	mastery.add_child(progress)
-	var experience := _label("— / — EXP", 12); experience.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; experience.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; experience.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); progress.add_child(experience)
+	var experience := _label("0 / 2000 EXP", 12); experience.name = "MasteryText"; experience.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; experience.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; experience.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); progress.add_child(experience)
 	var right := _frame(body, "Configuration")
 	var terrains := HBoxContainer.new(); terrains.name = "Terrain"; right.add_child(terrains)
 	for i in range(2):
@@ -98,7 +98,7 @@ func _build_formation(column: VBoxContainer) -> void:
 	right.add_child(_section_label("零件配置"))
 	var parts := HBoxContainer.new(); parts.name = "Parts"; parts.size_flags_vertical = Control.SIZE_EXPAND_FILL; right.add_child(parts)
 	for i in range(4):
-		var part := PanelContainer.new(); part.size_flags_horizontal = Control.SIZE_EXPAND_FILL; part.custom_minimum_size = Vector2(20, 36)
+		var part := PanelContainer.new(); part.name = "Part%d" % i; part.size_flags_horizontal = Control.SIZE_EXPAND_FILL; part.custom_minimum_size = Vector2(20, 36)
 		part.tooltip_text = "零件槽 %d · 预留" % (i + 1); part.add_theme_stylebox_override("panel", W.style("102f3a", "416373")); parts.add_child(part)
 		var icon := _label("+", 17); icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; icon.modulate = Color("6b8d9b"); part.add_child(icon)
 	var pilot := _frame(right, "Pilot"); var pilot_row := HBoxContainer.new(); pilot.add_child(pilot_row)
@@ -149,6 +149,21 @@ func configure(config: Dictionary) -> void:
 		var active := enabled and (float(terrain.get("ground" if i == 0 else "space", 0)) >= 90 or i == 0 and float(terrain.get("air", 0)) >= 90)
 		terrain_labels[i].get_parent().modulate.a = 1.0 if active else 0.35
 		terrain_labels[i].tooltip_text = ("地面" if i == 0 else "宇宙") + ("适应" if active else "不适应")
+	if mode == "formation":
+		var mastery: Dictionary = Session.mastery_progress(str(config.get("unit", "")))
+		var level_label: Label = find_child("MasteryLevel", true, false)
+		var bar: ProgressBar = find_child("MasteryProgress", true, false)
+		var exp_label: Label = find_child("MasteryText", true, false)
+		level_label.text = "Lv.%d" % mastery.level if enabled else ""
+		bar.max_value = 100
+		bar.value = float(mastery.fraction) * 100 if enabled else 0
+		exp_label.text = ("MAX" if mastery.level >= 5 else "%d / %d EXP" % [mastery.current, mastery.required]) if enabled else "— / — EXP"
+		for i in range(4):
+			var part: PanelContainer = find_child("Part%d" % i, true, false)
+			var unlocked: bool = enabled and Session.part_slot_unlocked(str(config.unit), i)
+			part.modulate.a = 1.0 if unlocked else 0.5
+			part.tooltip_text = "零件槽 %d · 预留" % (i + 1) if unlocked else "机体练度 Lv.%d 解锁" % (i + 1)
+			(part.get_child(0) as Label).text = "+" if unlocked else "锁"
 	kit.text = str(data.get("kit_name", data.kit)) if enabled else "选择格纳库单位"
 	kit.tooltip_text = kit.text; kit.disabled = not enabled
 	if customize: customize.disabled = not enabled

@@ -80,6 +80,7 @@ func show_page(id: String) -> void:
 		"development": parent.add_child(Registry.create("development"))
 		"facilities": facilities(parent)
 		"warehouse": inventory(parent)
+		"tasks", "procurement": contact_page(parent,id)
 		"dorm": dorm(parent)
 	signatures[id] = _signature(id)
 	for child in parent.get_children():
@@ -161,13 +162,16 @@ func _pick_hangar(panel: Control, slot: int) -> void:
 func _choose_formation_kit(panel:Control,index:int)->void:
 	var config:Dictionary=Session.formation[index]
 	if not config.enabled:return
-	var variants:Array=Catalog.definition(str(config.unit)).data.variants
+	var variants:Array=Catalog.definition(str(config.unit)).data.variants.duplicate()
+	variants.sort_custom(func(a,b): return str(a.id) == Session.default_kit_id(str(config.unit)) and str(b.id) != Session.default_kit_id(str(config.unit)))
 	var popup=PopupMenu.new();panel.add_child(popup)
 	for i in range(variants.size()):
 		var kit:Dictionary=variants[i]
 		popup.add_radio_check_item(str(kit.get("name",kit.id))+"  · COST "+str(int(kit.unit.stats.cost)+int(kit.get("cost",0))),i)
-		popup.set_item_checked(i,str(kit.id)==str(config.kit))
+		popup.set_item_checked(i,str(kit.id)==str(Session.model(config).kit))
+		popup.set_item_disabled(i,Session.mastery_level(str(config.unit)) < 2 and str(kit.id) != Session.default_kit_id(str(config.unit)))
 	popup.id_pressed.connect(func(i):
+		if popup.is_item_disabled(i): return
 		config.kit=str(variants[i].id)
 		for key in ["main_slots","secondary_slots","shield_id","shield","ai_preset"]:config.erase(key)
 		_save();_refresh_formation(panel))
@@ -203,12 +207,12 @@ func customize(parent: Control) -> void:
 func catalog(parent: Control) -> void:
 	var browser = Registry.create("catalog"); parent.add_child(browser)
 	browser.unit_selected.connect(func(id): inspected_unit = id; unit_detail(parent, id))
-func unit_detail(parent: Control, id: String) -> void:
+func unit_detail(parent: Control, id: String, return_page := "catalog") -> void:
 	active_page = "unit_detail" # Detail replaces the browser; never retain it as catalog.
 	for child in active_nodes: parent.remove_child(child); child.queue_free()
 	var previous := parent.get_children()
 	var panel = Registry.create("customize"); panel.read_only_config = Session.default_config(id).duplicate(true); parent.add_child(panel)
-	panel.back_requested.connect(func(): show_page("catalog"))
+	panel.back_requested.connect(func(): menu.show_page(return_page))
 	active_nodes = parent.get_children().filter(func(child): return child not in previous)
 	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 func weapon_catalog(parent: Control) -> void:
@@ -226,7 +230,8 @@ func weapon_catalog(parent: Control) -> void:
 func facilities(parent: Control) -> void:
 	parent.add_child(Registry.create("facilities"))
 func inventory(parent: Control) -> void:
-	parent.add_child(Registry.create("warehouse"))
+	var warehouse = Registry.create("warehouse"); parent.add_child(warehouse)
+	warehouse.maintenance_requested.connect(func(index): custom_hangar = index; menu.show_page("customize"))
 func dorm(parent: Control) -> void:
 	var page := Registry.create("dorm"); parent.add_child(page)
 	page.get_node("Panel/Column/Pilot").text = Session.pilot_name
@@ -262,3 +267,7 @@ func _formation_dialog(panel: Control) -> void:
 		if title.text.strip_edges().is_empty(): return
 		Session.add_formation(title.text); custom_slot = 0; _refresh_formation(panel); dialog.queue_free()))
 	panel.add_child(dialog); dialog.close_requested.connect(dialog.queue_free); dialog.confirmed.connect(dialog.queue_free); dialog.popup_centered()
+
+func contact_page(parent: Control, id: String) -> void:
+	var page = Registry.create(id); parent.add_child(page)
+	page.view_unit.connect(func(unit_id): inspected_unit = unit_id; unit_detail(parent,unit_id,id))

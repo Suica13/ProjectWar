@@ -99,11 +99,13 @@ func _draw() -> void:
 	for index in range(2):
 		var key := "ground" if index == 0 else "space"
 		var active: bool = float(terrain.get(key, 0)) >= 90 or index == 0 and float(terrain.get("air", 0)) >= 90
-		var rect := Rect2(size - Vector2(66 - index * 32, 28), Vector2(29, 25))
+		var badge_width := 44.0 if context == 1 else 29.0
+		var rect := Rect2(size - Vector2(5 + badge_width * (2 - index) + 3 * (1 - index), 28), Vector2(badge_width, 25))
 		var color := Color("9a612e") if index == 0 else Color("704775")
 		color.a = 0.95 if active else 0.25
 		draw_rect(rect, color); draw_rect(rect, Color("8ca8b8"), false)
-		draw_string(font, rect.position + Vector2(7, 18), "地" if index == 0 else "宇", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE if active else Color("72808d"))
+		var title := ("地面" if index == 0 else "宇宙") if context == 1 else ("地" if index == 0 else "宇")
+		draw_string(font, rect.position + Vector2(5, 18), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE if active else Color("72808d"))
 
 func apply_preview_pose() -> void:
 	# Preview the authored standing pose rather than the rig binding pose.

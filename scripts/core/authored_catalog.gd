@@ -39,7 +39,8 @@ static func entry(data:Dictionary,path:String)->Dictionary:
  var kits:Array=[]
  for v in data.variants:
   if not str(v.id).begins_with("__preset_ai"):kits.append({"id":v.id,"name":v.get("name",v.id),"cost":int(v.unit.stats.cost)+int(v.get("cost",0))})
- return {"id":data.id,"name":unit.get("name",data.id),"file":path,"icon":unit.materials.get("icon","res://icon.svg"),"tags":unit.get("tags",[]),"unit_tags":unit.get("unitTags",[]),"cost":int(unit.stats.cost)+int(variant.get("cost",0)),"kits":kits,"defaultKit":str(variant.id),"wip":unit.get("wip",false),"vehicle":unit.get("vehicleController",{}).get("type","mech"),"authored":true}
+ kits.sort_custom(func(a,b):return str(a.id)==str(variant.id) and str(b.id)!=str(variant.id))
+ return {"id":data.id,"name":unit.get("name",data.id),"file":path,"icon":unit.materials.get("icon","res://icon.svg"),"tags":unit.get("tags",[]),"unit_tags":unit.get("unitTags",[]),"cost":int(unit.stats.cost)+int(variant.get("cost",0)),"kits":kits,"defaultKit":str(variant.id),"purchasePrice":int(data.get("purchasePrice",0)),"purchaseMaterials":int(data.get("purchaseMaterials",0)),"role":unit.get("combatRole","general"),"wip":unit.get("wip",false),"vehicle":unit.get("vehicleController",{}).get("type","mech"),"authored":true}
 static func register(catalog)->void:
  for path in files(ROOT+"/units"):
   var data=resolve(read(path))

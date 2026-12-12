@@ -30,10 +30,33 @@ func run() -> void:
  killer.position = helper.position + Vector2(float(point.radius) * 0.25, 0)
  victim.position = Vector2(-10000, -10000)
  point.owner = -1; point.capturing = helper.team; point.progress = 0.95
+ var task_catalog=load("res://scripts/core/task_catalog.gd")
+ task_catalog.all()
+ var capture_task:Dictionary=task_catalog.FALLBACK[0].duplicate(true)
+ capture_task.id="capture_revision"
+ capture_task.objectives=[{"kind":"match","metric":"capture","player_unit":"any","amount":1}]
+ task_catalog.cached.append(capture_task)
+ session.task_states[capture_task.id]="accepted"
+ session.task_progress.erase(capture_task.id)
  world.spatial.rebuild(world.actors)
  var before: int = int(helper_stats.points)
  world._step_objectives(0.5)
  check(int(point.owner) == helper.team and int(helper_stats.points) == before + 200 and int(world.stats_for(killer).points) >= 200, "completed capture awards 200 to each living ally inside")
  check(events.any(func(e): return e.actor == helper and e.kind == "captureScore" and int(e.details.score) == 200), "capture feedback is emitted for replication")
+ check(session.task_objective_progress(capture_task.id,0)==1, "player inside at capture completion advances capture task")
+ helper.position = Vector2(-10000,-10000)
+ killer.position = Vector2(point.x,point.y)
+ victim.position = killer.position
+ victim.hp = victim.attributes.hp
+ victim.set_deployment_pending(true)
+ point.owner=-1;point.capturing=killer.team;point.progress=0.95
+ world.spatial.rebuild(world.actors)
+ var helper_before:=int(world.stats_for(helper).points)
+ var killer_before:=int(world.stats_for(killer).points)
+ world._step_objectives(0.5)
+ check(int(point.owner)==killer.team and int(world.stats_for(killer).points)==killer_before+200 and int(world.stats_for(helper).points)==helper_before, "only allies in circle at completion receive capture score")
+ task_catalog.cached.erase(capture_task)
+ session.task_states.erase(capture_task.id)
+ session.task_progress.erase(capture_task.id)
  world.queue_free(); await process_frame
  print("SCORE EVENTS failures=", failures); quit(failures)

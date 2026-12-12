@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/contact_page.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="2"]
+
+[node name="ContactPage" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+offset_right = 1100.0
+offset_bottom = 580.0
+theme = ExtResource("2")
+script = ExtResource("1")
+mode = "procurement"

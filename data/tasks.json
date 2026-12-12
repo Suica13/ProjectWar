@@ -1,0 +1,179 @@
+[
+	{
+		"description": "你好啊，勇士？你对什么感兴趣？钱还是好东西？无论你喜欢哪样，都找对地方了，但是你是什么来头，有什么能耐？初次见面，我无意冒犯，但是我活到现在可不敢轻信别人，所以你得把你的实力证明给我看。",
+		"eras": [
+			"0079T1"
+		],
+		"faction": "EFSF",
+		"factions": [
+			"EFSF"
+		],
+		"id": "EFSF_Main_01",
+		"accept_rewards": [],
+		"trust_level": 1,
+		"modes": [
+			"large_battle"
+		],
+		"objectives": [
+			{
+				"amount": 5.0,
+				"kind": "kill",
+				"metric": "kills_assists",
+				"player_unit": "any",
+				"target": "any",
+				"target_value": "main_base",
+				"weapon": "any"
+			}
+		],
+		"requires": [],
+		"rewards": [
+			{
+				"amount": 1000.0,
+				"kind": "credits"
+			},
+			{
+				"amount": 1000.0,
+				"kind": "materials"
+			},
+			{
+				"amount": 1.0,
+				"id": "RGM_79_G",
+				"kind": "unit_stock"
+			}
+		],
+		"submodes": [],
+		"title": "首秀"
+	},
+	{
+		"description": "你是说，想找个活干？我还真有事情可以能让你忙一会……",
+		"eras": [
+			"0079T1"
+		],
+		"faction": "ZEON",
+		"factions": [
+			"ZEON"
+		],
+		"id": "ZEON_Main_01",
+		"accept_rewards": [],
+		"trust_level": 1,
+		"modes": [
+			"large_battle"
+		],
+		"objectives": [
+			{
+				"amount": 5.0,
+				"kind": "kill",
+				"metric": "kills_assists",
+				"player_unit": "any",
+				"target": "any",
+				"weapon": "any"
+			}
+		],
+		"requires": [],
+		"rewards": [
+			{
+				"amount": 1000.0,
+				"kind": "credits"
+			},
+			{
+				"amount": 1000.0,
+				"kind": "materials"
+			},
+			{
+				"amount": 1.0,
+				"id": "MS_06J",
+				"kind": "unit_stock"
+			}
+		],
+		"submodes": [],
+		"title": "快车初体验"
+	},
+	{
+		"description": "活得还滋润吧，大兵？好小子！说明你脑子里还算有点货，不会把自己给蠢死。那我就再交待个差事给你吧。",
+		"eras": [
+			"0079T1"
+		],
+		"faction": "EFSF",
+		"factions": [
+			"EFSF"
+		],
+		"id": "EFSF_Main_02",
+		"accept_rewards": [],
+		"trust_level": 1,
+		"modes": [
+			"large_battle"
+		],
+		"objectives": [
+			{
+				"amount": 3.0,
+				"kind": "match",
+				"metric": "complete",
+				"player_unit": "any",
+				"target": "any",
+				"weapon": "any"
+			}
+		],
+		"requires": [],
+		"rewards": [
+			{
+				"amount": 2000.0,
+				"kind": "credits"
+			},
+			{
+				"amount": 2000.0,
+				"kind": "materials"
+			},
+			{
+				"amount": 1.0,
+				"id": "RGM_79_G_SP",
+				"kind": "unit_stock"
+			}
+		],
+		"submodes": [],
+		"title": "硝烟野餐"
+	},
+	{
+		"description": "你来得不巧！不过……等下，我这有件要紧事。",
+		"eras": [
+			"0079T1"
+		],
+		"faction": "ZEON",
+		"factions": [
+			"ZEON"
+		],
+		"id": "ZEON_Main_02",
+		"accept_rewards": [],
+		"trust_level": 1,
+		"modes": [
+			"large_battle"
+		],
+		"objectives": [
+			{
+				"amount": 3.0,
+				"kind": "match",
+				"metric": "complete",
+				"player_unit": "any",
+				"target": "any",
+				"weapon": "any"
+			}
+		],
+		"requires": [],
+		"rewards": [
+			{
+				"amount": 2000.0,
+				"kind": "credits"
+			},
+			{
+				"amount": 2000.0,
+				"kind": "materials"
+			},
+			{
+				"amount": 1.0,
+				"id": "MS_09",
+				"kind": "unit_stock"
+			}
+		],
+		"submodes": [],
+		"title": "敲诈者"
+	}
+]
