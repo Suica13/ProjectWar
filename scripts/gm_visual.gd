@@ -7,6 +7,7 @@ var hierarchical := false
 var rig_batch_active := false
 
 const VisualRules = preload("res://scripts/core/weapon_visual_rules.gd")
+const PaintRules = preload("res://scripts/network/unit_paints.gd")
 
 const POSE_CACHE_LIMIT := 8192
 static var pose_cache: Dictionary = {}
@@ -43,12 +44,15 @@ var attack_clip := ""
 var attack_time := 0.0
 var clock := 0.0
 var model: Dictionary = {}
+var paint_overrides: Dictionary = {}
 var actor: WarCombatActor
 var current_pose: Dictionary = {}
 var state_clip := ""
 var attack_rate := 1.0
 
 func _ready() -> void:
+	if not LobbyClient.paint_changed.is_connected(_paint_changed):
+		LobbyClient.paint_changed.connect(_paint_changed)
 	if model.is_empty(): model = Catalog.model({"unit": "RGM_79", "kit": "beam_spray"})
 	if actor == null: build_model()
 
@@ -58,6 +62,29 @@ var pose_accumulator:=0.0
 var distant_pose_interval:=DISTANT_POSE_INTERVAL
 var idle_hold_until := 0.0
 var idle_hold_pose: Dictionary = {}
+
+func _paint_changed(owner: int, unit: String) -> void:
+	if actor == null or actor.owner_peer != owner or str(model.get("unit", {}).get("id", "")) != unit:
+		return
+	for layer in sprites:
+		var path := str(last_texture_paths.get(layer, ""))
+		if not path.is_empty():
+			sprites[layer].texture = _layer_texture(str(layer), path)
+
+func _layer_texture(layer: String, path: String) -> Texture2D:
+	if not LobbyClient.worker_ticket.is_empty():
+		return null
+	if paint_overrides.has(path):
+		return paint_overrides[path]
+	if actor != null and actor.owner_peer > 0:
+		var custom: Texture2D = LobbyClient.paint_texture(actor.owner_peer, str(model.unit.get("id", "")), layer, path)
+		if custom != null:
+			return custom
+	if actor != null and actor.is_player and actor.owner_peer == 0:
+		var local: Texture2D = PaintRules.local_texture(str(model.unit.get("id", "")), path)
+		if local != null:
+			return local
+	return preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path)
 
 func build_model() -> void:
 	hierarchical = model.unit.skeleton.values().any(func(b): return b.has("parent"))
@@ -95,7 +122,7 @@ func build_model() -> void:
 			sprite=Sprite2D.new();add_child(sprite);sprite_pool.append(sprite)
 		used_sprites+=1
 		sprite.frame=0;sprite.position=Vector2.ZERO;sprite.rotation=0;sprite.scale=Vector2.ONE;sprite.show()
-		sprite.texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(file) if LobbyClient.worker_ticket.is_empty() else null
+		sprite.texture = _layer_texture(str(layer.name), file)
 		last_texture_paths[layer.name] = file
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.name = str(layer.name).validate_node_name()
@@ -328,7 +355,7 @@ func apply_pose() -> void:
 			var key:String=active_weapon.get("attackTextures",{}).get(layer.name,shown.texture) if attacking else str(shown.texture)
 			var path:String=model.unit.materials.textures.get(key,"")
 			if not path.is_empty() and last_texture_paths.get(layer.name,"")!=path:
-				sprite.texture=preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path) if LobbyClient.worker_ticket.is_empty() else null
+				sprite.texture=_layer_texture(str(layer.name), path)
 				last_texture_paths[layer.name]=path
 		var mounted_layer:Dictionary=resolved_layers.get(layer.name,{})
 		if not mounted_layer.is_empty():apply_mounted_transform(mounted_layer,sprite)

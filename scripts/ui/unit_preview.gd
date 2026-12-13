@@ -10,11 +10,25 @@ var config: Dictionary = {}
 var background: Texture2D
 var hangar: Sprite2D
 var viewport: SubViewport
+var terrain_background := "ground"
+var preview_zoom := 1.0
+var preview_rotation := 0.0
+var space_background: ImageTexture
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		resized.connect(queue_redraw); queue_redraw(); return
 	stretch = true
+	var starfield := Image.create(256, 128, false, Image.FORMAT_RGBA8)
+	starfield.fill(Color("102333"))
+	for y in range(0, 128, 16):
+		for x in range(0, 256, 16):
+			starfield.set_pixel(x, y, Color("213e50"))
+	for i in range(96):
+		var x := (i * 73 + 19) % 256
+		var y := (i * 41 + 7) % 128
+		starfield.set_pixel(x, y, Color("719bb0") if i % 5 == 0 else Color("405e70"))
+	space_background = ImageTexture.create_from_image(starfield)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	viewport = SubViewport.new()
 	# Static previews must not capture an interpolated transform between layout frames.
@@ -52,12 +66,13 @@ func configure(value: Dictionary) -> void:
 func fit() -> void:
 	if visual == null or size.x < 1 or size.y < 1: return
 	visual.visible = config.get("enabled", true); hangar.visible = config.get("enabled", true)
-	hangar.texture = background; hangar.position = size / 2; hangar.scale = size / background.get_size()
+	var displayed_background: Texture2D = space_background if terrain_background == "space" and space_background != null else background
+	hangar.texture = displayed_background; hangar.position = size / 2; hangar.scale = size / displayed_background.get_size()
 	# The original uses a shared map-cell camera, never per-unit sprite fitting.
 	var canvas := Vector2(320, 200) if context == 0 else Vector2(640, 300)
 	var zoom := 1.65 if context == 0 else 1.3
 	var factor := (minf(canvas.x, canvas.y) - 48.0) / 160.0 * 1.5 * zoom * float(visual.model.unit.get("presentation", {}).get("mapScale", 1))
-	factor *= minf(size.x / canvas.x, size.y / canvas.y)
+	factor *= minf(size.x / canvas.x, size.y / canvas.y) * preview_zoom
 	var center := Vector2.ZERO
 	var large: bool = visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" or visual.model.unit.get("unitTags", []).any(func(tag): return tag in ["Ship", "MA", "Large", "LargeUnit", "Transport"])
 	if large:
@@ -72,7 +87,7 @@ func fit() -> void:
 				else: bounds = bounds.expand(rotated)
 		center = bounds.get_center()
 		factor = minf(factor, minf(size.x * 0.74 / maxf(1, bounds.size.x), size.y * 0.68 / maxf(1, bounds.size.y)))
-	visual.rotation = PI / 2
+	visual.rotation = PI / 2 + preview_rotation
 	visual.scale = Vector2.ONE * factor
 	visual.position = size / 2 - center * factor
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

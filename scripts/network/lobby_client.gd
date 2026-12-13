@@ -13,9 +13,110 @@ var worker_ticket:=""
 var snapshot_bytes:=0
 signal changed
 signal room_changed
+signal paint_changed(owner: int, unit: String)
+const PaintRules = preload("res://scripts/network/unit_paints.gd")
+var paint_uploads: Array = []
+var paint_fingerprints: Dictionary = {}
+var paint_assets: Dictionary = {}
+var paint_requests: Array = []
+var paint_pending := ""
+var pending_start := false
+
+func sync_paint(unit: String = "") -> void:
+ if state != "connected" or not worker_ticket.is_empty():
+  return
+ var formation_units: Array = Session.formation.map(func(slot): return str(slot.get("unit", "")))
+ if not unit.is_empty() and not formation_units.has(unit):
+  return
+ var units: Array = [unit] if not unit.is_empty() else formation_units
+ var seen := {}
+ var changed := false
+ if unit.is_empty():
+  for old_unit in paint_fingerprints.keys():
+   if not formation_units.has(old_unit):
+    paint_uploads.append({"type":"paint_clear","unit":old_unit})
+    paint_fingerprints.erase(old_unit)
+    if paint_assets.has(peer_id):paint_assets[peer_id].erase(old_unit)
+    paint_changed.emit(peer_id,str(old_unit))
+    changed=true
+ for id in units:
+  if id.is_empty() or seen.has(id):
+   continue
+  seen[id] = true
+  var path: String = "user://paint_presets/" + id.validate_filename() + ".json"
+  var contents := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+  var fingerprint := contents.sha256_text()
+  if paint_fingerprints.get(id, "") == fingerprint:
+   continue
+  paint_fingerprints[id] = fingerprint
+  changed = true
+  if paint_assets.has(peer_id):
+   paint_assets[peer_id].erase(id)
+   paint_changed.emit(peer_id, id)
+  paint_uploads.append({"type": "paint_clear", "unit": id})
+  if contents.is_empty():
+   continue
+  var doc = JSON.parse_string(contents)
+  if not doc is Dictionary:
+   continue
+  var maps:Dictionary=PaintRules.document_maps(id,doc)
+  for path_key in maps:
+   var mapping:Dictionary=maps[path_key]
+   paint_uploads.append({"type":"paint_set","unit":id,"key":str(path_key),"map":mapping})
+   _cache_paint(peer_id,id,str(path_key),mapping)
+ if changed:
+  paint_uploads.append({"type":"paint_done"})
+
+func _cache_paint(owner: int, unit: String, key: String, raw_mapping: Dictionary) -> void:
+ var mapping:Dictionary=PaintRules.validate_mapping(unit,key,raw_mapping)
+ if mapping.is_empty():
+  return
+ var image:Image=PaintRules.render(key,mapping)
+ if image==null:
+  return
+ if not paint_assets.has(owner):
+  paint_assets[owner]={}
+ if not paint_assets[owner].has(unit):
+  paint_assets[owner][unit]={}
+ paint_assets[owner][unit][key]={"hash":PaintRules.mapping_hash(mapping),"texture":ImageTexture.create_from_image(image)}
+ paint_changed.emit(owner,unit)
+
+func paint_texture(owner: int, unit: String, layer: String, path: String) -> Texture2D:
+ if paint_assets.has(owner) and paint_assets[owner].has(unit):
+  var asset: Dictionary = paint_assets[owner][unit].get(path, {})
+  return asset.get("texture")
+ return null
+
+func _paint_manifest(owner: int, items: Array) -> void:
+ if owner <= 0:
+  return
+ var wanted := {}
+ var next_requests: Array = []
+ for entry in items:
+  if not entry is Dictionary:
+   continue
+  var unit := str(entry.get("unit", ""))
+  var key := str(entry.get("key", ""))
+  var hash_value := str(entry.get("hash", ""))
+  if hash_value.is_empty():
+   continue
+  if not wanted.has(unit):wanted[unit] = {}
+  wanted[unit][key] = hash_value
+  var cached: Dictionary = paint_assets.get(owner, {}).get(unit, {}).get(key, {})
+  if str(cached.get("hash", "")) != hash_value:
+   next_requests.append({"type": "paint_get", "owner": owner, "unit": unit, "key": key, "hash": hash_value})
+ paint_requests = paint_requests.filter(func(request): return int(request.owner) != owner)
+ paint_requests.append_array(next_requests)
+ if paint_assets.has(owner):
+  for unit in paint_assets[owner].keys():
+   for key in paint_assets[owner][unit].keys():
+    if wanted.get(unit, {}).get(key, "") == "":
+     paint_assets[owner][unit].erase(key)
+     paint_changed.emit(owner, str(unit))
+
 signal server_status_changed
 signal problem(message:String)
-const PROTOCOL:=7
+const PROTOCOL:=9
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
 var resume_token := ""
@@ -85,6 +186,7 @@ func disconnect_server(notify:bool=true) -> void:
   wire.close();wire=null
  resume_token="";reconnect_started=0
  battle={}
+ paint_uploads.clear();paint_requests.clear();paint_pending="";paint_assets.clear();paint_fingerprints.clear();pending_start=false
  state="disconnected";peer_id=0;players=0;latency_ms=-1;rooms.clear();room={};server_name=""
  if notify:changed.emit();room_changed.emit()
 func report(text:String) -> void:last_error=text;problem.emit(text);changed.emit()
@@ -93,19 +195,20 @@ func send(packet:Dictionary) -> void:
 func refresh_rooms() -> void:send({"type":"list"});ping()
 func ping() -> void:
  last_ping=Time.get_ticks_msec();send({"type":"ping","stamp":last_ping})
-func create_room(title:String,capacity:int,authority_mode:String="host",map_id:String="NEWCITY_01") -> void:send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":authority_mode,"formation":Session.formation})
-func join_room(id:int) -> void:send({"type":"join","room_id":id,"formation":Session.formation})
+func create_room(title:String,capacity:int,authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":authority_mode,"formation":Session.formation})
+func join_room(id:int) -> void:sync_paint();send({"type":"join","room_id":id,"formation":Session.formation})
 func leave_room() -> void:send({"type":"leave"})
 func set_ready(value:bool) -> void:
  if value and not Session.formation_issues().is_empty():
   last_error=" / ".join(Session.formation_issues());changed.emit();return
- if value:send({"type":"loadout","formation":Session.formation})
+ if value:sync_paint();send({"type":"loadout","formation":Session.formation})
  send({"type":"ready","ready":value})
 func update_formation() -> void:
- if state == "connected" and not room.is_empty():send({"type":"loadout","formation":Session.formation})
+ if state == "connected" and not room.is_empty():sync_paint();send({"type":"loadout","formation":Session.formation})
 func kick_member(id:int) -> void:send({"type":"kick","id":id})
 func start_battle() -> void:
- send({"type":"loadout","formation":Session.formation});send({"type":"start"})
+ sync_paint()
+ pending_start = true
 func battle_send(kind:String,data:Dictionary={}) -> void:
  if battle.is_empty():return
  var encoded=preload("res://scripts/network/battle_codec.gd").pack(data)
@@ -127,6 +230,15 @@ func _process(_delta:float) -> void:
    recoverable_sessions[endpoint]=resume_token
    disconnect_server();report("重连超时，请重新连接服务器");return
   if wire==null and Time.get_ticks_msec()>=reconnect_next:_retry_connection()
+ if state=="connected" and wire!=null:
+  if not paint_uploads.is_empty() and wire.outgoing.size()<100000:
+   send(paint_uploads.pop_front())
+  elif pending_start and paint_uploads.is_empty() and wire.outgoing.size()<100000:
+   pending_start=false;send({"type":"loadout","formation":Session.formation});send({"type":"start"})
+  if paint_pending.is_empty() and not paint_requests.is_empty() and wire.outgoing.size()<100000:
+   var request:Dictionary=paint_requests.pop_front()
+   paint_pending=str(request.owner)+"|"+str(request.unit)+"|"+str(request.key)
+   send(request)
  if wire==null:return
  var active=wire
  for packet in active.poll():receive(packet)
@@ -167,10 +279,16 @@ func receive(p:Dictionary) -> void:
   "battle_closed":close_rtc();battle={};battle_closed.emit(str(p.get("reason","")))
   "welcome":
    resume_token=str(p.get("token",resume_token));reconnect_started=0
-   peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();sync_portrait();ping();changed.emit()
+   peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();sync_portrait();sync_paint();ping();changed.emit()
   "rtc_signal":
    if rtc!=null and int(p.battle_id)==int(battle.get("id",-1)):rtc.accept_signal(int(p.peer),p.signal)
   "portrait":portraits[str(p.key)]=str(p.value);room_changed.emit()
+  "paint_manifest":_paint_manifest(int(p.owner),p.items)
+  "paint_missing":paint_pending=""
+  "paint_asset":
+   paint_pending=""
+   if PaintRules.mapping_hash(p.map)==str(p.hash):
+    _cache_paint(int(p.owner),str(p.unit),str(p.key),p.map)
   "rooms":rooms=p.get("rooms",[]);players=int(p.get("players",0));changed.emit()
   "room":room=p.get("room",{});last_error="";room_changed.emit()
   "left":room={};room_changed.emit()
@@ -226,6 +344,9 @@ func valid_packet(p:Dictionary) -> bool:
   "pong":return numeric(p.get("stamp")) and numeric(p.get("players"))
   "error":return p.get("message") is String
   "portrait":return p.get("key") is String and p.get("value") is String and p.value.length()<=24000
+  "paint_manifest":return numeric(p.get("owner")) and p.get("items") is Array and p.items.size()<=128
+  "paint_missing":return true
+  "paint_asset":return numeric(p.get("owner")) and p.get("unit") is String and p.get("key") is String and p.get("hash") is String and p.get("map") is Dictionary and p.map.size()<=PaintRules.MAX_COLORS and JSON.stringify(p.map).length()<=PaintRules.MAX_MAP_BYTES
   "rtc_signal":return numeric(p.get("peer")) and numeric(p.get("battle_id")) and p.get("signal") is Dictionary
   "left":return true
   "kicked":return p.get("message") is String

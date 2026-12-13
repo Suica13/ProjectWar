@@ -1,6 +1,6 @@
-# ProjectWar Windows 服务端 0.1.20
+# ProjectWar Windows 服务端 0.1.21
 
-当前协议 **7**：TCP 大厅 + ENet/UDP 中心战斗服务器。无需 Linux、Docker、TURN、WebRTC 插件，也不要求玩家互相建立连接。Windows 包内有运行所需的 Godot 引擎与战斗资源。
+当前协议 **9**：TCP 大厅 + ENet/UDP 中心战斗服务器。无需 Linux、Docker、TURN、WebRTC 插件，也不要求玩家互相建立连接。Windows 包内有运行所需的 Godot 引擎与战斗资源。
 
 [Windows 部署说明](WINDOWS_DEPLOYMENT.md) 包含启动、停止、配置和防火墙步骤。默认 **TCP 13450 + UDP 13450**，两者都要开放。客户端必须使用相同协议的新版本。
 

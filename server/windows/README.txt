@@ -14,6 +14,6 @@ ProjectWar Windows 服务端（图形控制台）
 无人值守命令（直接启动，不打开窗口）：
 ProjectWarServer.console.exe --headless -- --port=13450 --bind=0.0.0.0
 
-中心 UDP 通信版本（协议 7）需配套新客户端，旧客户端会提示协议不兼容。
+中心 UDP 通信版本（协议 9）需配套新客户端，旧客户端会提示协议不兼容。
 大厅使用 TCP 13450，战斗使用 UDP 13450；两个都要开放。
 无需 TURN、Docker 或 Linux。详细部署步骤见 WINDOWS_DEPLOYMENT.md。

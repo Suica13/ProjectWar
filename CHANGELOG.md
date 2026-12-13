@@ -1,3 +1,9 @@
+## 0.1.21 - 2026-12-13
+
+- Rebuild unit painting around unique source textures and original-color replacement maps, with live whole-unit preview, kit and terrain selection, rotation, zoom and per-part or whole-unit restore.
+- Save compact paint mappings and synchronize them between players; apply saved paint to the offline player unit and migrate compatible legacy PNG schemes.
+- Advance the lobby protocol to 9 for paint-map transfer. Source release; no platform export or device performance claim.
+
 ## 0.1.20 - 2026-12-13
 
 - Add contact tasks, procurement prototype and warehouse inventory, including faction trust, prerequisite tasks, acceptance rewards and editable task conditions.

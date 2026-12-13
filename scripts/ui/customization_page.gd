@@ -22,6 +22,7 @@ var terrain_filter: OptionButton
 var read_only_config: Dictionary = {}
 var preview_tags: HBoxContainer
 var sell_button: Button
+var paint_button: Button
 func _ready():
 	Session.ensure_hangar()
 	for panel in [$Main/Performance/Top/RadarFrame, $Main/Performance/Summary/Costs/Cost, $Main/Performance/Summary/Costs/Cooldown, $Main/Performance/Summary/Mastery, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: panel.add_theme_stylebox_override("panel", W.style("102c37", "426778"))
@@ -35,6 +36,14 @@ func _ready():
 	$Main/Header/Era.hide()
 	sell_button = Button.new(); sell_button.name = "SellUnit"; sell_button.text = "出售单位"; sell_button.custom_minimum_size = Vector2(92, 28); sell_button.add_theme_stylebox_override("normal", W.style("53343b", "ae6771")); $Main/Header.add_child(sell_button)
 	sell_button.pressed.connect(_confirm_sale)
+	paint_button = Button.new()
+	paint_button.name = "PaintUnit"
+	paint_button.text = "涂装"
+	paint_button.custom_minimum_size = Vector2(76, 28)
+	paint_button.add_theme_stylebox_override("normal", W.style("205165", "70b4c9"))
+	$Main/Header.add_child(paint_button)
+	$Main/Header.move_child(paint_button, sell_button.get_index())
+	paint_button.pressed.connect(_open_paint)
 	$Main/Equipment/Content/List/Rows/Kit.item_selected.connect(select_kit)
 	for i in range(4): $Main/Tabs.get_child(i).pressed.connect(func(): select_tab(i))
 	for title in ["全部阵营", "EFSF", "ZEON"]: $Roster/Filters/Faction.add_item(title)
@@ -124,6 +133,7 @@ func refresh():
 	$Main/Header/Role.role = model.unit.get("combatRole", "normal")
 	W.affiliation_tags(preview_tags, Array(model.unit.get("tags", [])))
 	sell_button.visible = hangar_index >= 0 and read_only_config.is_empty()
+	paint_button.visible = read_only_config.is_empty()
 	_refresh_mastery()
 	$Main/Performance/Summary/Costs/Cost/Column/Value.text = str(Session.loadout_cost(config))
 	$Main/Performance/Summary/Costs/Cooldown/Column/Value.text = "%d秒" % (Session.loadout_cost(config) / 5)
@@ -281,6 +291,19 @@ func _refresh_mastery() -> void:
 	$Main/Performance/Summary/Mastery/Column/Title.text = "机体练度 Lv.%d" % progress.level
 	$Main/Performance/Summary/Mastery/Column/Experience/Text.text = "MAX" if progress.level >= 5 else "%d / %d EXP" % [progress.current, progress.required]
 
+func _open_paint() -> void:
+	if config.is_empty() or not read_only_config.is_empty(): return
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	get_tree().root.add_child(layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.70)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(shade)
+	var editor = preload("res://scripts/ui/paint_editor.gd").new()
+	editor.config = config.duplicate(true)
+	shade.add_child(editor)
+	editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 func _confirm_sale() -> void:
 	if hangar_index < 0 or hangar_index >= Session.hangar_units.size() or not read_only_config.is_empty(): return
 	var index := hangar_index

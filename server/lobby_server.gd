@@ -1,6 +1,6 @@
 extends Node
 const Wire=preload("res://scripts/network/lobby_wire.gd")
-const PROTOCOL:=7
+const PROTOCOL:=9
 var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
 var udp=preload("res://scripts/network/udp_battle_transport.gd").new()
@@ -58,6 +58,8 @@ func _process(_delta:float) -> void:
   if c.get("detached",false):
    if Time.get_ticks_msec()-int(c.seen)>RECONNECT_GRACE_MS:drop(id)
    continue
+  if paint_outbox.has(id) and not paint_outbox[id].is_empty() and wire.outgoing.size()<100000:
+   send(id,paint_outbox[id].pop_front())
   for packet in wire.poll():
    if not clients.has(id):break
    if Time.get_ticks_msec()-int(c.window)>1000:c.window=Time.get_ticks_msec();c.requests=0
@@ -79,6 +81,26 @@ func player_count() -> int:
   if not str(c.name).is_empty() and not c.get("worker",false) and not c.get("detached",false):count+=1
  return count
 var portraits:Dictionary={}
+var paint_outbox:Dictionary={}
+const PaintRules = preload("res://scripts/network/unit_paints.gd")
+
+func paint_manifest(rid: int, changed_owner: int = -1) -> void:
+ if not rooms.has(rid):
+  return
+ for member in rooms[rid].members:
+  var owner := int(member.id)
+  if owner <= 0 or not clients.has(owner) or (changed_owner > 0 and owner != changed_owner):
+   continue
+  var items: Array = []
+  for unit in clients[owner].get("paints", {}):
+   for key in clients[owner].paints[unit]:
+    items.append({"unit": unit, "key": key, "hash": clients[owner].paints[unit][key].hash})
+  for target_member in rooms[rid].members:
+   var target := int(target_member.id)
+   if target > 0 and clients.has(target):
+    if not paint_outbox.has(target):paint_outbox[target]=[]
+    paint_outbox[target].append({"type":"paint_manifest","owner":owner,"items":items})
+
 func clean_name(value,limit:int) -> String:
  if not value is String:return ""
  return value.replace("\n"," ").replace("\r"," ").replace("\t"," ").strip_edges().left(limit)
@@ -100,6 +122,38 @@ func handle(id:int,p:Dictionary) -> void:
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
  if kind=="bye":drop(id);return
  match kind:
+  "paint_clear":
+   var unit := str(p.get("unit", ""))
+   if unit.length()>80 or not Catalog.index.has(unit):return
+   if not c.has("paints"):c.paints={}
+   c.paints.erase(unit)
+  "paint_set":
+   var unit := str(p.get("unit", ""))
+   var key := str(p.get("key", ""))
+   var raw_map=p.get("map",{})
+   var mapping:Dictionary=PaintRules.validate_mapping(unit,key,raw_map)
+   if mapping.is_empty():return
+   if not c.has("paints"):c.paints={}
+   if not c.paints.has(unit):
+    if c.paints.size()>=4:return
+    c.paints[unit]={}
+   var count:=0
+   var total:=0
+   for saved_unit in c.paints:
+    count+=c.paints[saved_unit].size()
+    for saved_key in c.paints[saved_unit]:total+=JSON.stringify(c.paints[saved_unit][saved_key].map).length()
+   if count>=128 or total+JSON.stringify(mapping).length()>512000:return
+   c.paints[unit][key]={"hash":PaintRules.mapping_hash(mapping),"map":mapping}
+  "paint_done":
+   if rooms.has(int(c.room)):paint_manifest(int(c.room),id)
+  "paint_get":
+   var owner:=int(p.get("owner",0))
+   var unit:=str(p.get("unit",""))
+   var key:=str(p.get("key",""))
+   if not rooms.has(int(c.room)) or not clients.has(owner) or int(clients[owner].room)!=int(c.room):send(id,{"type":"paint_missing"});return
+   var asset:Dictionary=clients[owner].get("paints",{}).get(unit,{}).get(key,{})
+   if asset.is_empty() or str(asset.hash)!=str(p.get("hash","")):send(id,{"type":"paint_missing"});return
+   send(id,{"type":"paint_asset","owner":owner,"unit":unit,"key":key,"hash":asset.hash,"map":asset.map})
   "portrait_get":
    var key=str(p.get("key",""))
    if portraits.has(key):send(id,{"type":"portrait","key":key,"value":portraits[key]})
@@ -139,7 +193,7 @@ func handle(id:int,p:Dictionary) -> void:
    var rid:=next_room;next_room+=1
    rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
    rooms[rid].members[0]["formation"]=loadout
-   c.room=rid;room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
+   c.room=rid;paint_manifest(rid);room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
   "join":
    if int(c.room)!=0:fail(id,"请先离开当前房间");return
    var rid:=int(p.get("room_id",0)) if p.get("room_id") is float or p.get("room_id") is int else 0
@@ -151,6 +205,7 @@ func handle(id:int,p:Dictionary) -> void:
    if r.settings.get("briefing",false):fail(id,"小队正在确认编组");return
    var team:=0 if r.settings.get("submode")=="expedition" or team_count[0]<=team_count[1] else 1
    r.members.append({"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))});c.room=rid
+   paint_manifest(rid)
    room_message(rid,"系统",str(c.name)+" 加入了房间");publish_room(rid);broadcast_list()
   "leave":leave_room(id);send(id,{"type":"left"});broadcast_list()
   "briefing":
@@ -264,6 +319,7 @@ func broadcast_list() -> void:
   if not str(clients[id].name).is_empty():send_list(id)
 func leave_room(id:int) -> void:
  if not clients.has(id):return
+ paint_outbox.erase(id)
  var rid:=int(clients[id].room);clients[id].room=0
  if not rooms.has(rid):return
  battles.departure(id,rid)
@@ -283,6 +339,7 @@ func drop(id:int) -> void:
   var rid=int(clients[id].room)
   battles.departure(id,rid)
  else:leave_room(id)
+ paint_outbox.erase(id)
  clients[id].wire.close();clients.erase(id);broadcast_list()
 func _exit_tree() -> void:
  shutdown()
@@ -318,6 +375,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   if old.get("token","")!=token:continue
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
+  paint_outbox.erase(new_id)
   clients.erase(new_id)
   send(old_id,{"type":"welcome","peer_id":old_id,"name":server_name,"protocol":PROTOCOL,"token":token,"resumed":true})
   var rid=int(old.room)
@@ -326,6 +384,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
     if int(member.id)==old_id:member.connected=true
    battles.rejoined(old_id,rid)
    publish_room(rid)
+   paint_manifest(rid)
    if rooms[rid].has("battle"):send(old_id,{"type":"battle_resume","battle":rooms[rid].battle})
    else:send(old_id,{"type":"battle_closed","reason":""})
   else:send(old_id,{"type":"left"})
