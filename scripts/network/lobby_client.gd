@@ -25,53 +25,65 @@ var pending_start := false
 func sync_paint(unit: String = "") -> void:
  if state != "connected" or not worker_ticket.is_empty():
   return
- var formation_units: Array = Session.formation.map(func(slot): return str(slot.get("unit", "")))
- if not unit.is_empty() and not formation_units.has(unit):
-  return
- var units: Array = [unit] if not unit.is_empty() else formation_units
- var seen := {}
- var changed := false
- if unit.is_empty():
-  for old_unit in paint_fingerprints.keys():
-   if not formation_units.has(old_unit):
-    paint_uploads.append({"type":"paint_clear","unit":old_unit})
-    paint_fingerprints.erase(old_unit)
-    if paint_assets.has(peer_id):paint_assets[peer_id].erase(old_unit)
-    paint_changed.emit(peer_id,str(old_unit))
-    changed=true
- for id in units:
-  if id.is_empty() or seen.has(id):
+ var schemes := {}
+ for slot_config in Session.formation:
+  if not slot_config.get("enabled", false):
    continue
-  seen[id] = true
-  var path: String = "user://paint_presets/" + id.validate_filename() + ".json"
-  var contents := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
-  var fingerprint := contents.sha256_text()
+  var id := str(slot_config.get("unit", ""))
+  var scheme := str(slot_config.get("paint_scheme", "default"))
+  if id.is_empty() or scheme == "none":
+   continue
+  if not schemes.has(id):
+   schemes[id] = []
+  if not schemes[id].has(scheme):
+   schemes[id].append(scheme)
+ if not unit.is_empty() and not schemes.has(unit):
+  return
+ var changed := false
+ for old_unit in paint_fingerprints.keys():
+  if not schemes.has(old_unit):
+   paint_uploads.append({"type":"paint_clear","unit":old_unit})
+   paint_fingerprints.erase(old_unit)
+   if paint_assets.has(peer_id):
+    paint_assets[peer_id].erase(old_unit)
+   paint_changed.emit(peer_id,str(old_unit))
+   changed = true
+ for id in schemes:
+  if not unit.is_empty() and id != unit:
+   continue
+  var items := {}
+  for scheme in schemes[id]:
+   var path: String = PaintRules.scheme_path(id, scheme)
+   if path.is_empty() or not FileAccess.file_exists(path):
+    continue
+   var doc = JSON.parse_string(FileAccess.get_file_as_string(path))
+   if not doc is Dictionary:
+    continue
+   var maps: Dictionary = PaintRules.document_maps(id, doc)
+   for source in maps:
+    var key: String = str(source) if scheme == "default" else scheme + "|" + str(source)
+    items[key] = maps[source]
+  var fingerprint := JSON.stringify(items).sha256_text()
   if paint_fingerprints.get(id, "") == fingerprint:
    continue
   paint_fingerprints[id] = fingerprint
   changed = true
   if paint_assets.has(peer_id):
    paint_assets[peer_id].erase(id)
-   paint_changed.emit(peer_id, id)
-  paint_uploads.append({"type": "paint_clear", "unit": id})
-  if contents.is_empty():
-   continue
-  var doc = JSON.parse_string(contents)
-  if not doc is Dictionary:
-   continue
-  var maps:Dictionary=PaintRules.document_maps(id,doc)
-  for path_key in maps:
-   var mapping:Dictionary=maps[path_key]
-   paint_uploads.append({"type":"paint_set","unit":id,"key":str(path_key),"map":mapping})
-   _cache_paint(peer_id,id,str(path_key),mapping)
+   paint_changed.emit(peer_id,id)
+  paint_uploads.append({"type":"paint_clear","unit":id})
+  for key in items:
+   paint_uploads.append({"type":"paint_set","unit":id,"key":str(key),"map":items[key]})
+   _cache_paint(peer_id,id,str(key),items[key])
  if changed:
   paint_uploads.append({"type":"paint_done"})
 
 func _cache_paint(owner: int, unit: String, key: String, raw_mapping: Dictionary) -> void:
- var mapping:Dictionary=PaintRules.validate_mapping(unit,key,raw_mapping)
+ var source := key.get_slice("|", 1) if key.contains("|") else key
+ var mapping:Dictionary=PaintRules.validate_mapping(unit,source,raw_mapping)
  if mapping.is_empty():
   return
- var image:Image=PaintRules.render(key,mapping)
+ var image:Image=PaintRules.render(source,mapping)
  if image==null:
   return
  if not paint_assets.has(owner):
@@ -81,9 +93,12 @@ func _cache_paint(owner: int, unit: String, key: String, raw_mapping: Dictionary
  paint_assets[owner][unit][key]={"hash":PaintRules.mapping_hash(mapping),"texture":ImageTexture.create_from_image(image)}
  paint_changed.emit(owner,unit)
 
-func paint_texture(owner: int, unit: String, layer: String, path: String) -> Texture2D:
+func paint_texture(owner: int, unit: String, layer: String, path: String, scheme: String = "default") -> Texture2D:
+ if scheme == "none":
+  return null
  if paint_assets.has(owner) and paint_assets[owner].has(unit):
-  var asset: Dictionary = paint_assets[owner][unit].get(path, {})
+  var key := path if scheme == "default" else scheme + "|" + path
+  var asset: Dictionary = paint_assets[owner][unit].get(key, {})
   return asset.get("texture")
  return null
 
@@ -116,7 +131,7 @@ func _paint_manifest(owner: int, items: Array) -> void:
 
 signal server_status_changed
 signal problem(message:String)
-const PROTOCOL:=9
+const PROTOCOL:=10
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
 var resume_token := ""

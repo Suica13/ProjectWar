@@ -20,6 +20,10 @@ func formation(value) -> Array:
   if matches.is_empty():return []
   if not matches[0].kits.any(func(kit):return kit.id==slot.get("kit")):return []
   var item={"unit":slot.unit,"kit":slot.kit,"enabled":slot.get("enabled",true)==true,"shield":slot.get("shield",true)==true}
+  var paint_scheme:=str(slot.get("paint_scheme","default"))
+  if paint_scheme=="default" or paint_scheme=="none" or paint_scheme.length()==16 and paint_scheme.is_valid_hex_number():
+   item.paint_scheme=paint_scheme
+  else:return []
   if slot.get("shield_id") is String:item.shield_id=slot.shield_id.left(80)
   for key in ["main_slots","secondary_slots"]:
    if slot.get(key) is Array:

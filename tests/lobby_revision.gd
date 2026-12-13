@@ -128,7 +128,7 @@ func run():
  check(menu.page_content.get_child(0).scene_file_path=="res://scenes/main_menu/pages/lobby/room.tscn" and menu.page_content.get_child(0).online_mode,"online room reuses offline scene")
  check(menu.page_content.get_child(0).has_node("Body/Left/Teams/TeamA/Column/Seats/Seat0"),"shared room has paginated team cards")
  check(menu.page_content.get_child(0).get_node("Body/SettingsPanel/SettingsScroll/Settings/DurationRow/Duration").selected==2,"wire numeric settings select correct UI option")
- check(not root.get_node("Session").room.get("online",false) and not is_instance_valid(menu.battle_screen),"online lobby never launches local-only battle")
+ check(root.get_node("Session").room.get("online",false) and not is_instance_valid(menu.battle_screen),"online lobby projects room without launching local battle")
  a.reconnect_timeout_ms=600
  server.queue_free();await process_frame
  check(await until(func():return a.state=="disconnected" and menu.current_page=="server_browser"),"server loss returns to connection page")

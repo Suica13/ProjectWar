@@ -77,11 +77,11 @@ func _layer_texture(layer: String, path: String) -> Texture2D:
 	if paint_overrides.has(path):
 		return paint_overrides[path]
 	if actor != null and actor.owner_peer > 0:
-		var custom: Texture2D = LobbyClient.paint_texture(actor.owner_peer, str(model.unit.get("id", "")), layer, path)
+		var custom: Texture2D = LobbyClient.paint_texture(actor.owner_peer, str(model.unit.get("id", "")), layer, path, str(actor.config.get("paint_scheme", "default")))
 		if custom != null:
 			return custom
 	if actor != null and actor.is_player and actor.owner_peer == 0:
-		var local: Texture2D = PaintRules.local_texture(str(model.unit.get("id", "")), path)
+		var local: Texture2D = PaintRules.local_texture(str(model.unit.get("id", "")), path, str(actor.config.get("paint_scheme", "default")))
 		if local != null:
 			return local
 	return preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path)

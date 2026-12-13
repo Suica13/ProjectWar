@@ -1,6 +1,6 @@
 extends Node
 const Wire=preload("res://scripts/network/lobby_wire.gd")
-const PROTOCOL:=9
+const PROTOCOL:=10
 var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
 var udp=preload("res://scripts/network/udp_battle_transport.gd").new()
@@ -131,7 +131,10 @@ func handle(id:int,p:Dictionary) -> void:
    var unit := str(p.get("unit", ""))
    var key := str(p.get("key", ""))
    var raw_map=p.get("map",{})
-   var mapping:Dictionary=PaintRules.validate_mapping(unit,key,raw_map)
+   var source := key.get_slice("|", 1) if key.contains("|") else key
+   var scheme := key.get_slice("|", 0) if key.contains("|") else "default"
+   if scheme != "default" and (scheme.length() != 16 or not scheme.is_valid_hex_number()):return
+   var mapping:Dictionary=PaintRules.validate_mapping(unit,source,raw_map)
    if mapping.is_empty():return
    if not c.has("paints"):c.paints={}
    if not c.paints.has(unit):

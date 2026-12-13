@@ -148,21 +148,58 @@ static func mapping_hash(mapping: Dictionary) -> String:
 		lines.append(str(key) + "=" + str(mapping[key]))
 	return "\n".join(lines).sha256_text()
 
-static func clear_local(unit: String) -> void:
-	local_textures.erase(unit)
-	local_loaded.erase(unit)
+static func scheme_path(unit: String, scheme: String = "default") -> String:
+	if scheme == "default":
+		return "user://paint_presets/" + unit.validate_filename() + ".json"
+	if scheme.is_empty() or not scheme.is_valid_hex_number() or scheme.length() != 16:
+		return ""
+	return "user://paint_presets/" + unit.validate_filename() + "__" + scheme + ".json"
 
-static func local_texture(unit: String, path: String) -> Texture2D:
-	if not local_loaded.has(unit):
-		local_loaded[unit] = true
-		local_textures[unit] = {}
-		var filename := "user://paint_presets/" + unit.validate_filename() + ".json"
-		if FileAccess.file_exists(filename):
+static func saved_schemes(unit: String) -> Array:
+	var result: Array = []
+	var dir := DirAccess.open("user://paint_presets/")
+	if dir == null:
+		return result
+	dir.list_dir_begin()
+	while true:
+		var filename := dir.get_next()
+		if filename.is_empty():
+			break
+		if dir.current_is_dir() or not filename.ends_with(".json"):
+			continue
+		var scheme := ""
+		if filename == unit.validate_filename() + ".json":
+			scheme = "default"
+		elif filename.begins_with(unit.validate_filename() + "__"):
+			scheme = filename.trim_prefix(unit.validate_filename() + "__").trim_suffix(".json")
+		if scheme_path(unit, scheme).is_empty():
+			continue
+		var doc = JSON.parse_string(FileAccess.get_file_as_string(scheme_path(unit, scheme)))
+		if doc is Dictionary and str(doc.get("unit", "")) == unit:
+			result.append({"id": scheme, "name": str(doc.get("name", "默认方案" if scheme == "default" else scheme)).left(40)})
+	dir.list_dir_end()
+	return result
+
+static func clear_local(unit: String) -> void:
+	for key in local_loaded.keys():
+		if str(key).begins_with(unit + "|"):
+			local_loaded.erase(key)
+			local_textures.erase(key)
+
+static func local_texture(unit: String, path: String, scheme: String = "default") -> Texture2D:
+	if scheme == "none":
+		return null
+	var cache_key := unit + "|" + scheme
+	if not local_loaded.has(cache_key):
+		local_loaded[cache_key] = true
+		local_textures[cache_key] = {}
+		var filename := scheme_path(unit, scheme)
+		if not filename.is_empty() and FileAccess.file_exists(filename):
 			var document = JSON.parse_string(FileAccess.get_file_as_string(filename))
 			if document is Dictionary:
 				var maps := document_maps(unit, document)
 				for source in maps:
 					var image := render(str(source), maps[source])
 					if image != null:
-						local_textures[unit][source] = ImageTexture.create_from_image(image)
-	return local_textures.get(unit, {}).get(path)
+						local_textures[cache_key][source] = ImageTexture.create_from_image(image)
+	return local_textures.get(cache_key, {}).get(path)

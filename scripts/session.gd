@@ -2,6 +2,7 @@ extends Node
 signal settings_changed
 signal room_chat_changed
 const Factions = preload("res://scripts/core/faction_rules.gd")
+const PaintRules = preload("res://scripts/network/unit_paints.gd")
 var room_messages: Array[String] = []
 const SAVE_PATH := "user://offline_profile_v2.json"
 const PRIMARY_IDS := ["EF_BeamSprayGun", "EF_90mmMG", "EF_HypeBazooka"]
@@ -365,6 +366,7 @@ func load_profile() -> void:
 			var config := default_config(str(item.get("unit", "RGM_79")), str(item.get("kit", "")))
 			config.enabled = item.get("enabled", true) == true
 			if item.has("hangar_index"): config.hangar_index = int(item.hangar_index)
+			if item.has("paint_scheme"): config.paint_scheme = str(item.paint_scheme)
 			config.shield = item.get("shield", true) == true
 			if item.has("shield_id"): config.shield_id = str(item.shield_id)
 			for key in ["main_slots", "secondary_slots"]:
@@ -401,6 +403,49 @@ func add_formation(title: String) -> String:
 		var config := default_config(); config.enabled = false; slots.append(config)
 	formation_presets.append({"id": id, "name": title.strip_edges().left(40), "slots": slots})
 	select_formation(id); return id
+
+func set_hangar_paint_scheme(index: int, scheme: String) -> bool:
+	if index < 0 or index >= hangar_units.size():
+		return false
+	var unit := str(hangar_units[index].unit)
+	if scheme != "none" and PaintRules.scheme_path(unit, scheme).is_empty():
+		return false
+	var previous_units := hangar_units.duplicate(true)
+	var previous_formation := formation.duplicate(true)
+	var previous_presets := formation_presets.duplicate(true)
+	hangar_units[index].paint_scheme = scheme
+	for collection in [formation] + formation_presets.map(func(preset): return preset.slots):
+		for slot_config in collection:
+			if int(slot_config.get("hangar_index", -1)) == index:
+				slot_config.paint_scheme = scheme
+	if save_profile():
+		if LobbyClient.state == "connected":
+			LobbyClient.update_formation()
+		return true
+	hangar_units = previous_units
+	formation = previous_formation
+	formation_presets = previous_presets
+	return false
+
+func clear_saved_paint_scheme(unit: String, scheme: String) -> bool:
+	var previous_units := hangar_units.duplicate(true)
+	var previous_formation := formation.duplicate(true)
+	var previous_presets := formation_presets.duplicate(true)
+	for item in hangar_units:
+		if str(item.get("unit", "")) == unit and str(item.get("paint_scheme", "default")) == scheme:
+			item.paint_scheme = "none"
+	for collection in [formation] + formation_presets.map(func(preset): return preset.slots):
+		for slot_config in collection:
+			if str(slot_config.get("unit", "")) == unit and str(slot_config.get("paint_scheme", "default")) == scheme:
+				slot_config.paint_scheme = "none"
+	if save_profile():
+		if LobbyClient.state == "connected":
+			LobbyClient.update_formation()
+		return true
+	hangar_units = previous_units
+	formation = previous_formation
+	formation_presets = previous_presets
+	return false
 
 func save_profile() -> bool:
 	remember_formation()

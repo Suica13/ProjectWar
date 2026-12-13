@@ -1,3 +1,10 @@
+## 0.1.22 - 2026-12-14
+
+- Manage named paint schemes from the paint editor and assign the selected scheme to each hangar unit, including linked formation slots.
+- Separate unit and weapon colors in whole-unit editing, sort similar source colors together, and enlarge the saved palette panel.
+- Apply selected paint in previews and combat, and synchronize named schemes between network players with protocol 10.
+- Source release; no platform export or device performance claim.
+
 ## 0.1.21 - 2026-12-13
 
 - Rebuild unit painting around unique source textures and original-color replacement maps, with live whole-unit preview, kit and terrain selection, rotation, zoom and per-part or whole-unit restore.

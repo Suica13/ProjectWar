@@ -10,6 +10,7 @@ func _run() -> void:
 	editor.config = root.get_node("Session").default_config("RGM_79")
 	root.add_child(editor)
 	await process_frame
+	editor._restore_all()
 	var paths := {}
 	for part in editor.parts:
 		if paths.has(part.path):
@@ -74,11 +75,22 @@ func _run() -> void:
 		push_error("Paint document did not store compact mappings")
 		quit(1)
 		return
+	var scheme_id := str(Time.get_ticks_usec()).sha256_text().left(16)
+	var scheme_path: String = PaintRules.scheme_path(str(editor.config.unit), scheme_id)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://paint_presets/"))
+	editor.current_scheme_name = "Paint test"
+	editor._write(scheme_path)
+	if not PaintRules.saved_schemes(str(editor.config.unit)).any(func(entry): return entry.id == scheme_id):
+		push_error("Named paint scheme did not appear in saved list")
+		quit(1)
+		return
 	editor._restore_part()
 	if not editor.mappings.is_empty():
 		push_error("Part restore kept color replacements")
 		quit(1)
 		return
+	editor._load(scheme_path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(scheme_path))
 	editor._apply(document)
 	if not editor.mappings.has(path) or editor.mappings[path][first] != "527da8":
 		push_error("Paint scheme reload lost mappings")
@@ -91,11 +103,144 @@ func _run() -> void:
 		push_error("Preview terrain, rotation or zoom did not update")
 		quit(1)
 		return
+	editor._set_mode("all")
+	if editor.color_rows.get_child_count() < colors.size():
+		push_error("Whole-unit color tab did not enumerate source colors")
+		quit(1)
+		return
+	var shared := ""
+	var shared_paths: Array = []
+	for color in PaintRules.colors_for(str(editor.parts[0].path)):
+		var matches: Array = editor.parts.filter(func(part): return PaintRules.colors_for(str(part.path)).has(color))
+		if matches.size() > 1:
+			shared = str(color)
+			shared_paths = matches
+			break
+	if not shared.is_empty():
+		editor._replace_global_color(Color("123abc"), shared, Label.new())
+		for part in shared_paths:
+			if str(editor.mappings[str(part.path)].get(shared, "")) != "123abc":
+				push_error("Whole-unit replacement missed a texture with the same original color")
+				quit(1)
+				return
+		editor._set_mode("all")
+	editor._restore_all()
+	var unit_parts: Array = editor.parts.filter(func(part): return str(part.get("scope", "")) == "unit")
+	var weapon_parts: Array = editor.parts.filter(func(part): return str(part.get("scope", "")) == "weapon")
+	if unit_parts.is_empty() or weapon_parts.is_empty():
+		push_error("Whole-unit palette did not classify unit and weapon textures")
+		quit(1)
+		return
+	editor._set_mode("all")
+	var sections := 0
+	for child in editor.color_rows.get_children():
+		if child is Label:
+			sections += 1
+	if sections != 2:
+		push_error("Whole-unit palette did not show separate unit and weapon sections")
+		quit(1)
+		return
+	var unit_color: String = str(PaintRules.colors_for(str(unit_parts[0].path))[0])
+	var unit_target := "abcdef" if unit_color != "abcdef" else "fedcba"
+	editor._replace_global_color(Color(unit_target), unit_color, Label.new(), "unit")
+	for part in weapon_parts:
+		if editor.mappings.get(str(part.path), {}).get(unit_color, unit_color) != unit_color:
+			push_error("Unit-only color replacement modified a weapon texture")
+			quit(1)
+			return
+	var unit_applied := false
+	for part in unit_parts:
+		if PaintRules.colors_for(str(part.path)).has(unit_color) and editor.mappings.get(str(part.path), {}).get(unit_color, "") == unit_target:
+			unit_applied = true
+	if not unit_applied:
+		push_error("Unit-only color replacement missed unit textures")
+		quit(1)
+		return
+	var palette_before: int = editor.palette_colors.size()
+	editor._add_palette_color()
+	if editor.palette_colors.size() != palette_before + 1:
+		push_error("Palette add did not update swatches")
+		quit(1)
+		return
+	editor._remove_palette_color()
+	if editor.palette_colors.size() != palette_before:
+		push_error("Palette remove did not restore swatches")
+		quit(1)
+		return
+	editor.palette_file = "user://paint_palette_smoke_" + str(Time.get_ticks_usec()) + ".json"
+	editor._save_palette()
+	editor.palette_colors = ["123abc"]
+	editor._load_palette()
+	if editor.palette_colors.size() != palette_before:
+		push_error("Saved palette did not reload")
+		quit(1)
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(editor.palette_file))
+	if editor.kit_ids.size() > 1:
+		var alternate := 1 if editor.kit_ids[0] == str(editor.config.kit) else 0
+		editor._kit_selected(alternate)
+		if str(editor.preview.visual.model.kit) != str(editor.kit_ids[alternate]):
+			push_error("Paint preview ignored selected weapon kit")
+			quit(1)
+			return
 	editor._restore_all()
 	if not editor.mappings.is_empty():
 		push_error("Whole-unit restore kept mappings")
 		quit(1)
 		return
+	var session = root.get_node("Session")
+	var previous_save_path: String = session.save_path
+	session.save_path = "user://paint_scheme_management_smoke.json"
+	session.reset_formation()
+	session.hangar_units = [session.default_config("RGM_79")]
+	session.formation[0] = session.hangar_units[0].duplicate(true)
+	session.formation[0].hangar_index = 0
+	session.formation_presets.clear()
+	session.active_formation = "default"
+	editor.hangar_index = 0
+	editor._new_scheme()
+	editor.scheme_name_input.text = "Managed paint"
+	editor._confirm_scheme_name()
+	var managed_id: String = editor.current_scheme
+	var managed_path: String = PaintRules.scheme_path("RGM_79", managed_id)
+	if not FileAccess.file_exists(managed_path) or str(session.hangar_units[0].get("paint_scheme", "")) != managed_id or str(session.formation[0].get("paint_scheme", "")) != managed_id:
+		push_error("New scheme was not assigned to hangar and formation")
+		quit(1)
+		return
+	editor._rename_scheme()
+	editor.scheme_name_input.text = "Renamed paint"
+	editor._confirm_scheme_name()
+	if not PaintRules.saved_schemes("RGM_79").any(func(entry): return entry.id == managed_id and entry.name == "Renamed paint"):
+		push_error("Renamed scheme did not update saved list")
+		quit(1)
+		return
+	editor._choose_scheme(0)
+	if str(session.hangar_units[0].get("paint_scheme", "")) != "none":
+		push_error("Choosing original paint did not update hangar")
+		quit(1)
+		return
+	editor._refresh_scheme_list()
+	var managed_index := -1
+	for index in range(editor.scheme_entries.size()):
+		if str(editor.scheme_entries[index].id) == managed_id:
+			managed_index = index + 1
+			break
+	if managed_index < 1:
+		push_error("Managed scheme missing from list")
+		quit(1)
+		return
+	editor._choose_scheme(managed_index)
+	if str(session.hangar_units[0].get("paint_scheme", "")) != managed_id:
+		push_error("Choosing saved scheme did not update hangar")
+		quit(1)
+		return
+	editor._delete_scheme()
+	if FileAccess.file_exists(managed_path) or str(session.hangar_units[0].get("paint_scheme", "")) != "none":
+		push_error("Deleting scheme did not restore original paint")
+		quit(1)
+		return
+	session.save_path = previous_save_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://paint_scheme_management_smoke.json"))
 	var columns: HBoxContainer = editor.get_child(0).get_child(1)
 	print("PAINT_SMOKE_OK parts=", paths.size(), " colors=", colors.size(), " widths=", [columns.get_child(0).size.x, columns.get_child(1).size.x, columns.get_child(2).size.x], " bytes=", JSON.stringify(document).length())
 	editor.queue_free()

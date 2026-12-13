@@ -65,6 +65,17 @@ func _run() -> void:
 		push_error("Re-uploading a paint scheme did not restore remote pixels")
 		quit(1)
 		return
+	var named_scheme := "0123456789abcdef"
+	first.send({"type": "paint_set", "unit": unit, "key": named_scheme + "|" + path, "map": {source_hex: "00ff00"}})
+	first.send({"type": "paint_done"})
+	if not await _until(func(): return second.paint_texture(first.peer_id, unit, str(layer.name), path, named_scheme) != null):
+		push_error("Named paint scheme did not reach the other player")
+		quit(1)
+		return
+	if second.paint_texture(first.peer_id, unit, str(layer.name), path) == null:
+		push_error("Named scheme replaced the default scheme")
+		quit(1)
+		return
 	print("PAINT_NETWORK_OK owner=", first.peer_id, " map_bytes=", JSON.stringify(mapping).length())
 	first.disconnect_server()
 	second.disconnect_server()

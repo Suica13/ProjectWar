@@ -1,6 +1,6 @@
-# Windows 中心服务器部署（协议 9）
+# Windows 中心服务器部署（协议 10）
 
-本包无需 Linux、Docker、TURN 或安装 Godot。大厅使用 TCP，战斗使用 ENet/UDP，均由 Windows 中心服务器接收。客户端需同步更新为协议 9，不能混用旧版。
+本包无需 Linux、Docker、TURN 或安装 Godot。大厅使用 TCP，战斗使用 ENet/UDP，均由 Windows 中心服务器接收。客户端需同步更新为协议 10，不能混用旧版。
 
 1. 解压整个文件夹，双击 ProjectWarServer.exe。
 2. 填写监听地址 0.0.0.0、端口 13450，点击“启动服务器”。

@@ -302,6 +302,8 @@ func _open_paint() -> void:
 	layer.add_child(shade)
 	var editor = preload("res://scripts/ui/paint_editor.gd").new()
 	editor.config = config.duplicate(true)
+	editor.hangar_index = hangar_index if hangar_index >= 0 else int(config.get("hangar_index", -1))
+	editor.paint_saved.connect(refresh)
 	shade.add_child(editor)
 	editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 func _confirm_sale() -> void:

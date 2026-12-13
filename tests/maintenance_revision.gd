@@ -39,6 +39,7 @@ func run():
 	check(dom >= 0, "owned Dom available")
 	page.roster_buttons[dom].pressed.emit(); await settle()
 	check(page.config.unit == "MS_09" and page.roster_buttons[dom].get_meta("selected_unit"), "selection and highlight")
+	check(page.get_node("Main/Performance/Top/Preview").find_child("ChoosePaint", false, false) == null, "preview paint selector removed")
 	check(page.get_global_rect().end.x <= 1280 and page.get_global_rect().end.y <= 720, "maintenance fits screen")
 	var main = page.get_node("Main")
 	check(main.size.x <= (page.size.x - page.get_node("Roster").custom_minimum_size.x) * 0.75, "details at least 25 percent narrower")

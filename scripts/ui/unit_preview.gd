@@ -13,7 +13,9 @@ var viewport: SubViewport
 var terrain_background := "ground"
 var preview_zoom := 1.0
 var preview_rotation := 0.0
+var raw_kit_preview := false
 var space_background: ImageTexture
+const PaintRules = preload("res://scripts/network/unit_paints.gd")
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -41,12 +43,13 @@ func _ready() -> void:
 	add_child(viewport)
 	hangar = Sprite2D.new(); viewport.add_child(hangar)
 	visual = load("res://scripts/gm_visual.gd").new()
-	visual.model = Session.model(config if not config.is_empty() else Session.default_config())
+	visual.model = Catalog.model(config if not config.is_empty() else Session.default_config()) if raw_kit_preview else Session.model(config if not config.is_empty() else Session.default_config())
 	background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
 	viewport.add_child(visual)
 	visual.rotation = PI / 2
 	visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
 	apply_preview_pose()
+	_apply_saved_paint()
 	resized.connect(func(): call_deferred("fit"))
 	call_deferred("fit")
 
@@ -54,14 +57,31 @@ func configure(value: Dictionary) -> void:
 	if config == value and visual != null: return
 	config = value.duplicate(true)
 	if visual != null:
-		visual.model = Session.model(config)
+		visual.model = Catalog.model(config) if raw_kit_preview else Session.model(config)
 		background = load(Catalog.ui["warehouse-ship-topdown.webp" if visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" else "warehouse-unit-topdown.webp"])
 		visual.weapon_slot = int(visual.model.main_slots[mini(1, visual.model.main_slots.size() - 1)]) if not visual.model.main_slots.is_empty() else 0
 		visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
 		visual.moving = false; visual.boosting = false; visual.guarding = false
 		visual.build_model()
 		apply_preview_pose()
+		_apply_saved_paint()
 		fit()
+
+func _apply_saved_paint() -> void:
+	if visual == null:
+		return
+	visual.paint_overrides.clear()
+	var scheme := str(config.get("paint_scheme", "default"))
+	if scheme == "none":
+		return
+	for name in visual.sprites:
+		var path := str(visual.last_texture_paths.get(name, ""))
+		if path.is_empty():
+			continue
+		var painted: Texture2D = PaintRules.local_texture(str(config.get("unit", "")), path, scheme)
+		if painted != null:
+			visual.paint_overrides[path] = painted
+			visual.sprites[name].texture = painted
 
 func fit() -> void:
 	if visual == null or size.x < 1 or size.y < 1: return
