@@ -153,133 +153,7 @@
           }
         },
         "skeleton": {
-          "Head": {
-            "parent": "",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "ArmL_WeaponRoot": {
-            "parent": "LeftArm",
-            "x": -1.0,
-            "y": 11.55
-          },
-          "Body": {
-            "parent": "",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "RightArm": {
-            "parent": "Body",
-            "x": 8.8,
-            "y": 0.0
-          },
-          "LeftArm": {
-            "parent": "Body",
-            "x": -8.8,
-            "y": 0.0
-          },
-          "Head_WeaponRoot": {
-            "parent": "Head",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "RightShoulder": {
-            "parent": "RightArm",
-            "x": 0.05,
-            "y": -1.0
-          },
-          "RightLeg": {
-            "parent": "Pelvis",
-            "x": 6.0,
-            "y": 0.0,
-            "endDirOffset": 8.0
-          },
-          "LeftLeg": {
-            "parent": "Pelvis",
-            "x": -6.0,
-            "y": 0.0,
-            "endDirOffset": -8.0
-          },
-          "LeftShoulder": {
-            "parent": "LeftArm",
-            "x": -0.05,
-            "y": -1.0
-          },
-          "Pelvis": {
-            "parent": "",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "Backpack_WeaponRoot": {
-            "parent": "Backpack",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "ShoulderR_WeaponRoot": {
-            "parent": "RightShoulder",
-            "x": 2.5,
-            "y": 0.0
-          },
-          "Body_WeaponRoot": {
-            "parent": "Body",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "LegR_WeaponRoot": {
-            "parent": "RightLeg",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "ArmR_WeaponRoot": {
-            "parent": "RightArm",
-            "x": 1.0,
-            "y": 11.55
-          },
-          "Backpack": {
-            "parent": "Body",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "LeftFoot": {
-            "parent": "LeftLeg",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "RightFoot": {
-            "parent": "RightLeg",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "Crotch_WeaponRoot": {
-            "parent": "Pelvis",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "ShoulderL_WeaponRoot": {
-            "parent": "LeftShoulder",
-            "x": -2.5,
-            "y": 0.0
-          },
-          "LegL_WeaponRoot": {
-            "parent": "LeftLeg",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "Eye": {
-            "parent": "Head",
-            "x": 0.0,
-            "y": 0.0
-          },
-          "LeftWeapon": {
-            "parent": "ArmL_WeaponRoot",
-            "x": 9.8,
-            "y": -11.55
-          },
-          "RightWeapon": {
-            "parent": "ArmR_WeaponRoot",
-            "x": -9.8,
-            "y": -11.55
-          }
+          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json"
         },
         "layers": [
           {
@@ -345,11 +219,7 @@
             "bone": "LeftArm",
             "order": 4.0,
             "requiredParts": ["leftArm"],
-            "visibleWhen": {},
-            "offset": {
-              "x": 0.0,
-              "y": 1.0
-            }
+            "visibleWhen": {}
           },
           {
             "name": "ArmR",
@@ -357,11 +227,7 @@
             "bone": "RightArm",
             "order": 4.0,
             "requiredParts": ["rightArm"],
-            "visibleWhen": {},
-            "offset": {
-              "x": 0.0,
-              "y": 1.0
-            }
+            "visibleWhen": {}
           },
           {
             "name": "Body",
@@ -407,11 +273,7 @@
             "bone": "LeftShoulder",
             "order": 6.0,
             "requiredParts": ["leftArm"],
-            "visibleWhen": {},
-            "offset": {
-              "x": -1.0,
-              "y": 0.85
-            }
+            "visibleWhen": {}
           },
           {
             "name": "ShoulderR",
@@ -419,11 +281,7 @@
             "bone": "RightShoulder",
             "order": 6.0,
             "requiredParts": ["rightArm"],
-            "visibleWhen": {},
-            "offset": {
-              "x": 1.0,
-              "y": 0.85
-            }
+            "visibleWhen": {}
           },
           {
             "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
@@ -1334,11 +1192,7 @@
             "order": 4.0,
             "requiredParts": ["leftArm"],
             "visibleWhen": {},
-            "equipmentOwners": [],
-            "offset": {
-              "x": 0.0,
-              "y": 1.0
-            }
+            "equipmentOwners": []
           },
           {
             "name": "ArmR",
@@ -1347,11 +1201,7 @@
             "order": 4.0,
             "requiredParts": ["rightArm"],
             "visibleWhen": {},
-            "equipmentOwners": [],
-            "offset": {
-              "x": 0.0,
-              "y": 1.0
-            }
+            "equipmentOwners": []
           },
           {
             "name": "Body",
@@ -1408,11 +1258,7 @@
             "order": 6.0,
             "requiredParts": ["leftArm"],
             "visibleWhen": {},
-            "equipmentOwners": [],
-            "offset": {
-              "x": -1.0,
-              "y": 0.85
-            }
+            "equipmentOwners": []
           },
           {
             "name": "ShoulderR",
@@ -1421,11 +1267,7 @@
             "order": 6.0,
             "requiredParts": ["rightArm"],
             "visibleWhen": {},
-            "equipmentOwners": [],
-            "offset": {
-              "x": 1.0,
-              "y": 0.85
-            }
+            "equipmentOwners": []
           },
           {
             "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
@@ -1702,11 +1544,7 @@
               "bone": "LeftArm",
               "order": 4.0,
               "requiredParts": ["leftArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": 0.0,
-                "y": 1.0
-              }
+              "visibleWhen": {}
             },
             {
               "name": "ArmR",
@@ -1714,11 +1552,7 @@
               "bone": "RightArm",
               "order": 4.0,
               "requiredParts": ["rightArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": 0.0,
-                "y": 1.0
-              }
+              "visibleWhen": {}
             },
             {
               "name": "Body",
@@ -1764,11 +1598,7 @@
               "bone": "LeftShoulder",
               "order": 6.0,
               "requiredParts": ["leftArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": -1.0,
-                "y": 0.85
-              }
+              "visibleWhen": {}
             },
             {
               "name": "ShoulderR",
@@ -1776,11 +1606,7 @@
               "bone": "RightShoulder",
               "order": 6.0,
               "requiredParts": ["rightArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": 1.0,
-                "y": 0.85
-              }
+              "visibleWhen": {}
             },
             {
               "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
@@ -2379,11 +2205,7 @@
               "bone": "LeftArm",
               "order": 4.0,
               "requiredParts": ["leftArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": 0.0,
-                "y": 1.0
-              }
+              "visibleWhen": {}
             },
             {
               "name": "ArmR",
@@ -2391,11 +2213,7 @@
               "bone": "RightArm",
               "order": 4.0,
               "requiredParts": ["rightArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": 0.0,
-                "y": 1.0
-              }
+              "visibleWhen": {}
             },
             {
               "name": "Body",
@@ -2445,11 +2263,7 @@
               "bone": "LeftShoulder",
               "order": 6.0,
               "requiredParts": ["leftArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": -1.0,
-                "y": 0.85
-              }
+              "visibleWhen": {}
             },
             {
               "name": "ShoulderR",
@@ -2457,11 +2271,7 @@
               "bone": "RightShoulder",
               "order": 6.0,
               "requiredParts": ["rightArm"],
-              "visibleWhen": {},
-              "offset": {
-                "x": 1.0,
-                "y": 0.85
-              }
+              "visibleWhen": {}
             },
             {
               "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",

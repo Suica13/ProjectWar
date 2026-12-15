@@ -92,11 +92,13 @@ func refresh_roster():
 	$Roster/Count.text = "%d / %d 台 · 剩余 %d 空位" % [Session.hangar_units.size(), Session.inventory_capacity(), Session.inventory_capacity() - Session.hangar_units.size()]
 	$Roster/Capacity.max_value = Session.inventory_capacity(); $Roster/Capacity.value = Session.hangar_units.size()
 	highlight_roster()
+func _inventory_index() -> int:
+	if not read_only_config.is_empty() or Session.hangar_units.is_empty(): return -1
+	if hangar_index >= 0: return hangar_index
+	return Session.hangar_number(Session.formation[slot]) - 1
+
 func highlight_roster():
-	var selected := hangar_index
-	if selected < 0:
-		for i in range(Session.hangar_units.size()):
-			if str(Session.hangar_units[i].unit) == str(config.unit): selected = i; break
+	var selected := _inventory_index()
 	for i in roster_buttons:
 		var active: bool = i == selected
 		roster_buttons[i].add_theme_stylebox_override("normal", W.style("1a4a5c" if active else "122d39", "8edbed" if active else "3c6576"))
@@ -119,6 +121,9 @@ func add_unit_dialog():
 
 func refresh():
 	if read_only_config.is_empty() and Session.hangar_units.is_empty(): $Main.hide(); return
+	if read_only_config.is_empty() and (hangar_index >= Session.hangar_units.size() or _inventory_index() < 0):
+		hangar_index = 0
+		roster_selection_changed.emit(hangar_index)
 	$Main.show()
 	config = read_only_config if not read_only_config.is_empty() else Session.hangar_units[hangar_index] if hangar_index >= 0 else Session.formation[slot]; model = Session.model(config)
 	var picker = $Main/Equipment/Content/List/Rows/Kit
@@ -132,8 +137,8 @@ func refresh():
 	$Main/Header/Title.text = str(model.unit.name)
 	$Main/Header/Role.role = model.unit.get("combatRole", "normal")
 	W.affiliation_tags(preview_tags, Array(model.unit.get("tags", [])))
-	sell_button.visible = hangar_index >= 0 and read_only_config.is_empty()
-	paint_button.visible = read_only_config.is_empty()
+	sell_button.visible = _inventory_index() >= 0
+	paint_button.visible = sell_button.visible
 	_refresh_mastery()
 	$Main/Performance/Summary/Costs/Cost/Column/Value.text = str(Session.loadout_cost(config))
 	$Main/Performance/Summary/Costs/Cooldown/Column/Value.text = "%d秒" % (Session.loadout_cost(config) / 5)
@@ -302,13 +307,22 @@ func _open_paint() -> void:
 	layer.add_child(shade)
 	var editor = preload("res://scripts/ui/paint_editor.gd").new()
 	editor.config = config.duplicate(true)
-	editor.hangar_index = hangar_index if hangar_index >= 0 else int(config.get("hangar_index", -1))
-	editor.paint_saved.connect(refresh)
+	editor.hangar_index = _inventory_index()
+	editor.paint_saved.connect(func():
+		refresh()
+		$Main/Performance/Top/Preview._apply_saved_paint())
+	editor.switch_unit.connect(func(index):
+		hangar_index = index
+		roster_selection_changed.emit(index)
+		chosen = 0
+		refresh()
+		highlight_roster()
+		_open_paint())
 	shade.add_child(editor)
 	editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 func _confirm_sale() -> void:
-	if hangar_index < 0 or hangar_index >= Session.hangar_units.size() or not read_only_config.is_empty(): return
-	var index := hangar_index
+	var index := _inventory_index()
+	if index < 0 or index >= Session.hangar_units.size(): return
 	var id := str(Session.hangar_units[index].unit)
 	var price := Session.unit_purchase_price(id) / 4
 	var dialog := ConfirmationDialog.new()

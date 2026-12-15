@@ -21,9 +21,8 @@ func _run() -> void:
 		return
 	var client_script = load("res://scripts/network/lobby_client.gd")
 	var first = client_script.new()
-	var second = client_script.new()
+	var second = root.get_node("LobbyClient")
 	root.add_child(first)
-	root.add_child(second)
 	first.connect_server("127.0.0.1:24683", "Painter")
 	second.connect_server("127.0.0.1:24683", "Viewer")
 	if not await _until(func(): return first.state == "connected" and second.state == "connected"):
@@ -76,6 +75,68 @@ func _run() -> void:
 		push_error("Named scheme replaced the default scheme")
 		quit(1)
 		return
+	var rules = load("res://scripts/network/unit_paints.gd")
+	var foot_path: String = model.unit.materials.textures["RGM_79_Foot_1.png"]
+	var foot_key: String = rules.part_key(foot_path,"LeftFoot")
+	first.send({"type":"paint_set","unit":unit,"key":named_scheme+"|"+foot_key,"map":{rules.colors_for(foot_path)[0]:"123456"}})
+	first.send({"type":"paint_done"})
+	if not await _until(func(): return second.paint_texture(first.peer_id,unit,"LeftFoot",foot_path,named_scheme)!=null) or second.paint_texture(first.peer_id,unit,"RightFoot",foot_path,named_scheme)!=null:
+		push_error("Shared texture lost layer isolation over network")
+		quit(1)
+		return
+	# Exercise the real upload and combat renderer, including the post-spawn atlas pass.
+	var session = root.get_node("Session")
+	session.save_path = "user://paint_combat_test.json"
+	session.reset_formation()
+	session.formation_presets.clear()
+	session.hangar_units = [session.default_config(unit),session.default_config(unit)]
+	session.formation[2].hangar_index = 1
+	session.hangar_units[1].paint_scheme = "none"
+	var scheme := str(Time.get_ticks_usec()).sha256_text().left(16)
+	var file: String = rules.scheme_path(unit,scheme)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://paint_presets/"))
+	var body: String = model.unit.materials.textures["RGM_79_Body_1.png"]
+	var output := FileAccess.open(file,FileAccess.WRITE)
+	output.store_string(JSON.stringify({"unit":unit,"parts":{body:{"800328":"1357ab"}}}))
+	output.close()
+	var assigned: bool = session.set_hangar_paint_scheme(0,scheme)
+	session.load_profile()
+	if not assigned or session.formation[0].get("paint_scheme")!=scheme or session.formation[2].get("paint_scheme")!="none":
+		push_error("Default or explicit inventory links failed")
+		quit(1)
+		return
+	first.update_formation()
+	if not await _until(func(): return second.paint_texture(first.peer_id,unit,"Body",body,scheme)!=null and second.room.members[0].formation[0].get("paint_scheme")==scheme):
+		push_error("Assigned scheme did not reach the remote formation")
+		quit(1)
+		return
+	var actors := []
+	for mode in ["local","online","remote","bot"]:
+		var actor = load("res://scripts/combat_actor.gd").new()
+		actor.is_player = mode in ["local","online"]
+		actor.owner_peer = first.peer_id if mode=="remote" else second.peer_id if mode=="online" else 0
+		actor.config = second.room.members[0].formation[0] if mode=="remote" else session.formation[0]
+		root.add_child(actor)
+		actors.append(actor)
+	var atlas = load("res://scripts/rendering/unit_texture_atlas.gd")
+	atlas.prepare(actors)
+	var point: Vector2i = rules.pixels[body]["800328"][0]
+	var ok: bool = atlas.regions.has(body) and actors[3].visual.sprites.Body.texture==atlas.regions[body]
+	for actor in actors.slice(0,3):
+		var sprite: Sprite2D = actor.visual.sprites.Body
+		ok = ok and sprite.texture.get_image().get_pixelv(point).to_html(false)=="1357ab"
+		actor.configure(session.formation[2])
+		ok = ok and actor.visual.sprites.Body.texture==atlas.regions[body]
+		actor.configure(session.formation[0])
+		ok = ok and actor.visual.sprites.Body.texture.get_image().get_pixelv(point).to_html(false)=="1357ab"
+	for actor in actors: actor.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(session.save_path))
+	if not ok:
+		push_error("Combat paint failed after atlas preparation or redeployment")
+		quit(1)
+		return
+	print("PAINT_COMBAT_OK local online remote bot atlas redeploy")
 	print("PAINT_NETWORK_OK owner=", first.peer_id, " map_bytes=", JSON.stringify(mapping).length())
 	first.disconnect_server()
 	second.disconnect_server()

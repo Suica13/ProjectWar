@@ -1,34 +1,71 @@
 extends PanelContainer
 signal paint_saved
-
+signal switch_unit(index: int)
 const W = preload("res://scripts/ui/menu_widgets.gd")
 const PaintRules = preload("res://scripts/network/unit_paints.gd")
 const STORE := "user://paint_presets/"
-var palette_file := STORE + "palette.json"
+const NAMES := {"Body":"躯干","Head":"头部","Head_Close":"头部 · 闭合","ArmL":"左臂","ArmR":"右臂","ShoulderL":"左肩甲","ShoulderR":"右肩甲","LeftFoot":"左脚","RightFoot":"右脚","LeftLeg":"左腿","RightLeg":"右腿","Shield":"盾牌","Crotch":"腰部","Backpack":"背包"}
+var draft = preload("res://scripts/ui/paint_draft.gd").new()
 var config: Dictionary
 var hangar_index := -1
-var parts: Array = []
-var part_indices: Array[int] = []
-var selected_part := -1
-var mappings: Dictionary = {}
-var texture_cache: Dictionary = {}
-var choices: ItemList
-var part_search: LineEdit
 var preview
-var kit_picker: OptionButton
-var kit_ids: Array = []
-var color_title: Label
-var color_count: Label
-var color_rows: VBoxContainer
-var zoom_label: Label
-var terrain_buttons: Dictionary = {}
+var kit_picker := OptionButton.new()
+var kit_ids := []
+var selected_part := 0
+var whole := false
+var grouped := true
+var similarity := 55
+var selected := []
+var selected_scope := ""
+var anchor := ""
+var selected_button: Button
+var tool := "选择"
+var comparing := false
+var part_buttons := {}
+var eyes := {}
+var rows := []
+var tabs := {}
+var terrain_buttons := {}
+var part_box := VBoxContainer.new()
+var color_rows := VBoxContainer.new()
+var color_scroll := ScrollContainer.new()
+var part_scroll := ScrollContainer.new()
+var zoom_label := Label.new()
+var status := Label.new()
+var title := Label.new()
+var save_button: Button
+var reset_dialog := ConfirmationDialog.new()
+var leave := ConfirmationDialog.new()
+var pending := Callable()
+var channels := []
+var numbers := []
+var captions := []
+var hsv := true
+var hue := 0.0
+var saturation := 0.0
+var mix := Color("518de6")
+var hex_input := LineEdit.new()
+var preview_color := ColorRect.new()
+var restore: Button
+var palette_file := STORE+"palette.json"
+var default_palette_file: String
+const DEFAULT_COLORS := "111820 36444c 697a84 99a9ae c7d1cf f7f7ee 7c1739 c02a49 f25561 ef8935 f4c449 c6db54 69be64 27b8a8 39bbda 518de6 284691 774cc5 d881ba f68bb2"
+var palette_colors := PackedStringArray()
+var saved_palette := PackedStringArray()
+var palette_index := 15
+var palette_grid := HBoxContainer.new()
+var strip := ScrollContainer.new()
+var strip_start := Vector2.ZERO
+var strip_origin := 0
+var strip_drag := false
+var strip_tracking := false
+var palette_menu := OptionButton.new()
+var palette_save: Button
+var palette_slot := 0
+var swatches := {}
+var textures := {}
 var dialog: FileDialog
 var action := ""
-var color_mode := "part"
-var color_tabs: Dictionary = {}
-var restore_part_button: Button
-var palette_colors: Array = ["e0e3d9","b6c2bc","849b9a","52676c","283d47","c3caa8","788c64","526950","384e42","263c35","dfb58c","b48d6f","956e5b","704b43","4e3832","c25b57","954448","5d7896","425878","785f83","e9bf67","bd8751","82a9b7","b883a8","e787af"]
-var palette_grid: GridContainer
 var current_scheme := "default"
 var current_scheme_name := "默认方案"
 var scheme_dialog: AcceptDialog
@@ -40,143 +77,805 @@ var delete_dialog: ConfirmationDialog
 var name_action := ""
 var pending_close := false
 
-func _ready() -> void:
+func _ready():
+	add_to_group("paint_editors")
+	theme = preload("res://assets/ui/themes/project_war.tres")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_theme_stylebox_override("panel", W.style("0c2530", "4d798b"))
+	add_theme_stylebox_override("panel",_style("081f2a","355a69"))
+	draft.collect(config.unit)
+	resized.connect(_safe_area)
+	_safe_area()
 	var root := VBoxContainer.new()
 	add_child(root)
-	var header := HBoxContainer.new()
-	root.add_child(header)
-	var heading := _label("涂装编辑 · " + str(Catalog.index.get(str(config.unit), {}).get("name", config.unit)))
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(heading)
-	_button(header, "加载方案", _show_schemes)
-	for label in ["导入", "导出"]:
-		_button(header, label, _command.bind(label))
+	var head := _bar(root,7)
+	_button(head,"←  返回",func(): _guard(_close))
+	var heading := _text(head,"机体涂装")
+	heading.add_theme_font_size_override("font_size",22)
+	if hangar_index>=0 and Session.hangar_units.size()>1:
+		var units := OptionButton.new()
+		units.fit_to_longest_item = false
+		units.clip_text = true
+		units.custom_minimum_size.x = 190
+		for i in Session.hangar_units.size():
+			var id: String = Session.hangar_units[i].unit
+			units.add_item("%s  #%03d" % [Catalog.index.get(id,{}).get("name",id),i+1])
+		units.select(hangar_index)
+		units.item_selected.connect(func(i):
+			units.select(hangar_index)
+			if i!=hangar_index: _guard(_switch_unit.bind(i)))
+		head.add_child(units)
+	head.add_child(title)
+	title.clip_text = true
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	_button(head,"加载方案",func(): _guard(_show_schemes))
+	for label in ["导入","导出"]: _button(head,label,_command.bind(label))
+	save_button = _button(head,"保存涂装",_save_clicked)
+	_mark(save_button,true)
 	var columns := HBoxContainer.new()
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(columns)
-	var left := _panel(columns, 180, 2.0)
-	var left_box := VBoxContainer.new()
-	left_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(left_box)
-	left_box.add_child(_label("部件选择"))
-	part_search = LineEdit.new()
-	part_search.placeholder_text = "搜索部件"
-	left_box.add_child(part_search)
-	part_search.text_changed.connect(_filter_parts)
-	choices = ItemList.new()
-	choices.fixed_icon_size = Vector2i(36, 36)
-	choices.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_box.add_child(choices)
-	choices.item_selected.connect(func(index): _select(part_indices[index]))
-	_button(left_box, "整机恢复原色", _restore_all)
-	var center := _panel(columns, 300, 4.0)
-	var center_box := VBoxContainer.new()
-	center_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	center.add_child(center_box)
-	var preview_header := HBoxContainer.new()
-	center_box.add_child(preview_header)
-	var preview_title := _label("单位预览")
-	preview_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_header.add_child(preview_title)
-	for terrain in ["ground", "space"]:
-		var title := "地面" if terrain == "ground" else "宇宙"
-		var button := _button(preview_header, title, _terrain.bind(terrain))
-		terrain_buttons[terrain] = button
-	preview = preload("res://scripts/ui/unit_preview.gd").new()
-	preview.context = 1
-	preview.raw_kit_preview = true
-	preview.custom_minimum_size.y = 280
-	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	center_box.add_child(preview)
-	kit_picker = OptionButton.new()
-	center_box.add_child(kit_picker)
-	for variant in Catalog.definition(str(config.unit)).data.get("variants", []):
-		var id := str(variant.get("id", ""))
-		kit_ids.append(id)
-		kit_picker.add_item(str(variant.get("name", id)))
-		if id == str(config.get("kit", "")):
-			kit_picker.select(kit_ids.size() - 1)
+	columns.size_flags_vertical = SIZE_EXPAND_FILL
+	columns.size_flags_stretch_ratio = 73
+	var left := _column(columns,17)
+	_text(left,"部件列表").add_theme_font_size_override("font_size",17)
+	_scroll(left,part_scroll,part_box)
+	_parts()
+	var center := _column(columns,49)
+	var top := _bar(center)
+	for terrain in ["ground","space"]:
+		terrain_buttons[terrain] = _button(top,"地面" if terrain=="ground" else "宇宙",_terrain.bind(terrain))
+	top.add_child(kit_picker)
+	kit_picker.fit_to_longest_item = false
+	kit_picker.clip_text = true
+	kit_picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	for variant in Catalog.definition(config.unit).data.variants:
+		kit_ids.append(variant.id)
+		kit_picker.add_item(variant.get("name",variant.id))
+		if variant.id == config.get("kit"): kit_picker.select(kit_ids.size()-1)
 	kit_picker.item_selected.connect(_kit_selected)
-	var controls := HBoxContainer.new()
-	center_box.add_child(controls)
-	_button(controls, "⟲", func(): _rotate(-PI / 2.0))
-	_button(controls, "⟳", func(): _rotate(PI / 2.0))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls.add_child(spacer)
-	_button(controls, "－", func(): _zoom(-0.25))
-	zoom_label = _label("100%")
-	controls.add_child(zoom_label)
-	_button(controls, "＋", func(): _zoom(0.25))
-	var right := _panel(columns, 245, 3.0)
-	var right_box := VBoxContainer.new()
-	right_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(right_box)
-	var tabs := HBoxContainer.new()
-	right_box.add_child(tabs)
-	for mode in ["part", "all"]:
-		var tab := _button(tabs, "当前部件" if mode == "part" else "全部替换", _set_mode.bind(mode))
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		color_tabs[mode] = tab
-	color_title = _label("颜色替换")
-	right_box.add_child(color_title)
-	color_count = _label("")
-	right_box.add_child(color_count)
-	var row_header := HBoxContainer.new()
-	right_box.add_child(row_header)
-	var source_heading := _label("原始颜色")
-	source_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row_header.add_child(source_heading)
-	var target_heading := _label("替换颜色")
-	target_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row_header.add_child(target_heading)
-	var colors_scroll := ScrollContainer.new()
-	colors_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	colors_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	colors_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	right_box.add_child(colors_scroll)
-	color_rows = VBoxContainer.new()
-	color_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colors_scroll.add_child(color_rows)
-	restore_part_button = _button(right_box, "恢复部件原色", _restore_part)
-	var palette_panel := PanelContainer.new()
-	palette_panel.custom_minimum_size.y = 200
-	palette_panel.add_theme_stylebox_override("panel", W.style("14313d", "426778"))
-	right_box.add_child(palette_panel)
-	var palette_box := VBoxContainer.new()
-	palette_panel.add_child(palette_box)
-	var palette_head := HBoxContainer.new()
-	palette_box.add_child(palette_head)
-	var palette_title := _label("我的调色板")
-	palette_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	palette_head.add_child(palette_title)
-	_button(palette_head, "+", _add_palette_color)
-	_button(palette_head, "−", _remove_palette_color)
-	var palette_scroll := ScrollContainer.new()
-	palette_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	palette_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	palette_box.add_child(palette_scroll)
-	palette_grid = GridContainer.new()
-	palette_grid.columns = 5
-	palette_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	palette_scroll.add_child(palette_grid)
-	var palette_actions := HBoxContainer.new()
-	palette_box.add_child(palette_actions)
-	_button(palette_actions, "读取调色板", _load_palette)
-	_button(palette_actions, "保存调色板", _save_palette)
+	preview = preload("res://scripts/ui/paint_view.gd").new()
+	preview.raw_kit_preview = true
+	preview.show_terrain_badges = false
+	preview.keys = draft.keys
+	preview.config = _preview_config()
+	preview.picked.connect(_picked)
+	preview.zoom_changed.connect(func(percent): zoom_label.text = str(percent)+"%")
+	preview.size_flags_vertical = SIZE_EXPAND_FILL
+	center.add_child(preview)
+	var nav := _bar(center)
+	nav.add_child(status)
+	status.clip_text = true
+	status.size_flags_horizontal = SIZE_EXPAND_FILL
+	status.add_theme_color_override("font_color",Color("9bdcea"))
+	_button(nav,"↻",func(): _rotate(PI/2))
+	_button(nav,"−",_zoom.bind(-0.25))
+	nav.add_child(zoom_label)
+	_button(nav,"+",_zoom.bind(0.25))
+	_button(nav,"适配",preview.reset_view)
+	var right := _column(columns,34)
+	var modes := _bar(right)
+	for label in ["当前部件","整机","色组","单色"]:
+		tabs[label] = _button(modes,label,_mode.bind(label))
+		tabs[label].size_flags_horizontal = SIZE_EXPAND_FILL
+	var line := _bar(right)
+	_text(line,"原色 → 替换色").size_flags_horizontal = SIZE_EXPAND_FILL
+	_text(line,"相似度")
+	var range_input := HSlider.new()
+	range_input.custom_minimum_size.x = 86
+	range_input.value = similarity
+	range_input.scrollable = false
+	line.add_child(range_input)
+	var amount := _text(line,str(similarity))
+	var debounce := Timer.new()
+	debounce.one_shot = true
+	line.add_child(debounce)
+	debounce.timeout.connect(_rows)
+	range_input.value_changed.connect(func(v): similarity=int(v); amount.text=str(similarity))
+	range_input.value_changed.connect(func(_v): debounce.start(0.14))
+	_scroll(right,color_scroll,color_rows)
+	_mixer(right)
+	_tools(root)
+	_palette(root)
+	_dialogs()
+	current_scheme = str(config.get("paint_scheme","default"))
+	var file := PaintRules.scheme_path(config.unit,current_scheme)
+	if not file.is_empty() and FileAccess.file_exists(file): _load(file)
+	else: _apply({})
+	_terrain("ground")
+	_set_tool(tool)
+	_target(mix)
+	_update()
+	get_window().focus_exited.connect(_cancel_inputs)
+
+func _safe_area():
+	var safe := preload("res://scripts/ui/ui_layout.gd").safe_insets(size)
+	var box = get_theme_stylebox("panel")
+	for i in 4: box.set_content_margin(i,maxf(4,safe[i]))
+
+func _style(bg,border):
+	var box = W.style(bg,border)
+	box.set_content_margin_all(4)
+	return box
+
+func _bar(parent,ratio:=0) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	parent.add_child(box)
+	box.add_theme_constant_override("separation",5)
+	if ratio:
+		box.size_flags_vertical = SIZE_EXPAND_FILL
+		box.size_flags_stretch_ratio = ratio
+	return box
+
+func _column(parent,ratio) -> VBoxContainer:
+	var frame := PanelContainer.new()
+	parent.add_child(frame)
+	frame.size_flags_horizontal = SIZE_EXPAND_FILL
+	frame.size_flags_stretch_ratio = ratio
+	frame.add_theme_stylebox_override("panel",_style("0d2935","416979"))
+	var box := VBoxContainer.new()
+	frame.add_child(box)
+	box.add_theme_constant_override("separation",4)
+	return box
+
+func _scroll(parent,scroll,box):
+	parent.add_child(scroll)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	var gutter := MarginContainer.new()
+	gutter.add_theme_constant_override("margin_right",18)
+	gutter.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(gutter)
+	gutter.add_child(box)
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation",4)
+	preload("res://scripts/ui/drag_scroll.gd").install(scroll)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+
+func _text(parent,value) -> Label:
+	var l := _label(value)
+	parent.add_child(l)
+	return l
+
+func _label(value) -> Label:
+	var l := Label.new()
+	l.text = value
+	return l
+
+func _button(parent,value,callback) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.custom_minimum_size = Vector2(33,34)
+	b.pressed.connect(callback)
+	parent.add_child(b)
+	_mark(b,false)
+	return b
+
+func _mark(b,active):
+	var box = _style("135068" if active else "102e3b","6de8ff" if active else "385e70")
+	if active: box.set_border_width_all(2)
+	b.add_theme_stylebox_override("normal",box)
+	b.add_theme_stylebox_override("hover",box if active else _style("1c4657","75b8ca"))
+
+func _parts():
+	var sections := {}
+	for index in range(-1,draft.parts.size()):
+		var part: Dictionary = draft.parts[index] if index>=0 else {}
+		if index>=0 and not sections.has(part.scope):
+			var section := _column(part_box,1)
+			var title := _text(section,"单位本体" if part.scope=="unit" else "武器")
+			title.add_theme_stylebox_override("normal",_style("1b4352","416979"))
+			title.add_theme_color_override("font_color",Color("bde8f2"))
+			sections[part.scope] = section
+		var row := _bar(part_box if index<0 else sections[part.scope])
+		var id := str(part.get("name","整机"))
+		var label := str(NAMES.get(id,id))
+		if not str(part.get("variant","")).is_empty(): label = str(part.variant)+" · "+label
+		var b := _button(row,label,_select.bind(index))
+		b.tooltip_text = id+"\n"+str(part.get("bone",""))+"\n"+str(part.get("path",""))
+		b.clip_text = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 46
+		var icon := str(part.get("path",Catalog.model(config).unit.materials.get("icon",""))) if index<0 else str(part.path)
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if not icon.is_empty() and ResourceLoader.exists(icon): b.icon = load(icon)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",36)
+		part_buttons[index] = b
+		var eye := _button(row,"",_eye.bind(index))
+		eyes[index] = eye
+		eye.draw.connect(func():
+			var center := eye.size/2
+			var ink := Color("bde8f2")
+			var shape := PackedVector2Array()
+			for j in 25:
+				var t := TAU*j/24.0
+				shape.append(center+Vector2(10*cos(t),6*sin(t)))
+			eye.draw_polyline(shape,ink,1.6,true)
+			if eye.get_meta("hidden",false): eye.draw_line(center-Vector2(9,9),center+Vector2(9,9),ink,2,true)
+			else: eye.draw_circle(center,3,ink))
+		eyes[index].tooltip_text = "切换预览显隐"
+
+func _eye(i):
+	var keys: Array = draft.colors.keys() if i<0 else [draft.parts[i].key]
+	var hide := keys.any(func(k): return not preview.hidden_parts.has(k))
+	for k in keys:
+		if hide: preview.hidden_parts[k] = true
+		else: preview.hidden_parts.erase(k)
+	for n in eyes:
+		eyes[n].set_meta("hidden",preview.hidden_parts.size()==draft.parts.size() if n<0 else preview.hidden_parts.has(draft.parts[n].key))
+		eyes[n].queue_redraw()
+	preview.apply_hidden()
+
+func _select(i):
+	whole = i<0
+	if not whole: selected_part = i
+	_rows()
+	part_scroll.ensure_control_visible(part_buttons[i])
+	if i>=0:
+		var part: Dictionary = draft.parts[i]
+		preview.flash(_targets(),draft.colors[part.key].keys())
+		if preview.contours.is_empty(): status.text = "当前姿态未显示该贴图，可在右侧编辑"
+
+func _mode(label):
+	if label in ["色组","单色"]: grouped = label=="色组"
+	else: whole = label=="整机"
+	_rows()
+	part_scroll.ensure_control_visible(part_buttons[-1 if whole else selected_part])
+
+func _targets(scope: String = "") -> Dictionary:
+	if not whole: return {draft.parts[selected_part].key:true}
+	return draft.scopes.get(scope,draft.colors)
+
+func _rows():
+	selected_scope = ""
+	selected = []
+	selected_button = null
+	rows.clear()
+	swatches.clear()
+	preview.clear_flash()
+	for i in part_buttons: _mark(part_buttons[i],i==(-1 if whole else selected_part))
+	for name in ["当前部件","整机","色组","单色"]: _mark(tabs[name],name in ["整机" if whole else "当前部件","色组" if grouped else "单色"])
+	for child in color_rows.get_children():
+		color_rows.remove_child(child)
+		child.queue_free()
+	color_scroll.scroll_vertical = 0
+	if whole:
+		for scope in draft.scopes:
+			var groups: Array = draft.groups("",grouped,similarity,scope)
+			if groups.is_empty(): continue
+			var section := _column(color_rows,1)
+			var header := _text(section,"单位本体" if scope=="unit" else "武器")
+			header.add_theme_stylebox_override("normal",_style("1b4352","416979"))
+			header.add_theme_color_override("font_color",Color("bde8f2"))
+			for group in groups: _row(section,scope,group)
+	elif not draft.parts.is_empty():
+		for group in draft.groups(draft.parts[selected_part].key,grouped,similarity):
+			_row(color_rows,"",group)
+	_refresh_rows()
+	_update()
+
+func _row(section: VBoxContainer, scope: String, group: Array, parent=null):
+	var line := _bar(section)
+	var expand := _button(line,"▸" if group.size()>1 else "·",func(): pass)
+	if group.size()==1:
+		expand.text = "#"
+		expand.tooltip_text = "复制原色 HEX"
+		expand.pressed.connect(func(): DisplayServer.clipboard_set("#"+group[0].to_upper()); status.text = "已复制原色")
+	var b := Button.new()
+	line.add_child(b)
+	b.size_flags_horizontal = SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 40
+	_mark(b,false)
+	var content := _bar(b)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,5)
+	content.mouse_filter = MOUSE_FILTER_IGNORE
+	var entry := {"scope":scope,"button":b,"group":group,"line":line,"parent":parent,"children":[]}
+	rows.append(entry)
+	b.pressed.connect(func(): _choose(entry,group[group.size()/2]))
+	b.tooltip_text = "  ".join(group.map(func(h):return "#"+h.to_upper()))
+	for side in 2:
+		if side: _text(content,"→")
+		var colors := _bar(content)
+		colors.size_flags_horizontal = SIZE_EXPAND_FILL
+		colors.mouse_filter = MOUSE_FILTER_IGNORE
+		colors.add_theme_constant_override("separation",2)
+		var count := mini(5,group.size())
+		for j in count:
+			var hex: String = group[roundi(j*(group.size()-1.0)/maxi(1,count-1))]
+			var cell := ColorRect.new()
+			cell.mouse_filter = MOUSE_FILTER_IGNORE
+			cell.size_flags_horizontal = SIZE_EXPAND_FILL
+			colors.add_child(cell)
+			if count==1:
+				var caption := _text(cell,"")
+				caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			if side:
+				if not swatches.has(scope): swatches[scope] = {}
+				if not swatches[scope].has(hex): swatches[scope][hex] = []
+				swatches[scope][hex].append(cell)
+			_swatch(cell,hex)
+	if parent:
+		line.hide()
+		parent.children.append(line)
+	elif group.size()>1:
+		expand.pressed.connect(func():
+			var opened: bool = expand.text=="▸"
+			expand.text = "▾" if opened else "▸"
+			for child in entry.children: child.visible = opened)
+		for h in group: _row(section,scope,[h],entry)
+
+func _swatch(cell,hex):
+	cell.color = Color(hex)
+	if cell.get_child_count():
+		var caption = cell.get_child(0)
+		caption.text = "#"+hex.to_upper()
+		caption.add_theme_color_override("font_color",Color.BLACK if cell.color.srgb_to_linear().get_luminance()>0.18 else Color.WHITE)
+
+func _choose(entry,hex):
+	if selected_button: _mark(selected_button,false)
+	selected_button = entry.button
+	selected_scope = entry.scope
+	selected = entry.group
+	anchor = hex
+	_mark(selected_button,true)
+	_reveal_selection.call_deferred()
+	preview.flash(_targets(selected_scope),selected)
+	_update()
+func _reveal_selection():
+	if is_instance_valid(selected_button) and color_scroll.is_ancestor_of(selected_button):
+		color_scroll.ensure_control_visible(selected_button)
+
+func _tools(root):
+	var bar := _bar(root,9)
+	for name in ["选择","吸管"]:
+		tabs[name] = _button(bar,name,_set_tool.bind(name))
+		tabs[name].size_flags_horizontal = SIZE_EXPAND_FILL
+	tabs["替换"] = _button(bar,"替换",_confirm_replace)
+	_mark(tabs["替换"],true)
+	_text(bar," │ ")
+	var compare := _button(bar,"原色对比",func(): pass)
+	compare.button_down.connect(_compare.bind(true))
+	compare.button_up.connect(_compare.bind(false))
+	tabs["撤销"] = _button(bar,"撤销",_step.bind(false))
+	tabs["重做"] = _button(bar,"重做",_step.bind(true))
+	_button(bar,"重置",_ask_reset)
+	var icons := {"选择":"➤","吸管":"◩","替换":"◈","原色对比":"◧","撤销":"↶","重做":"↷","重置":"↻"}
+	for child in bar.get_children():
+		if child is Button and icons.has(child.text):
+			child.tooltip_text = child.text
+			child.text = icons[child.text]+"  "+child.text
+	for child in bar.get_children():
+		if child is Button: child.size_flags_horizontal = SIZE_EXPAND_FILL
+
+func _set_tool(value):
+	tool = value
+	for key in ["选择","吸管"]: _mark(tabs[key],key==tool)
+	_update()
+
+func _picked(id,path,hex):
+	var key: String = draft.keys.get(PaintRules.part_key(path,id),path)
+	if not draft.colors.has(key) or comparing: return
+	if tool=="吸管":
+		_target(Color(draft.maps.get(key,{}).get(hex,hex)))
+		status.text = "已吸取 #"+mix.to_html(false).to_upper()
+		return
+	if hex=="000000":
+		_rows()
+		status.text = "纯黑轮廓已保护"
+		return
+	if not _targets().has(key):
+		_select(draft.parts.find_custom(func(p): return p.key==key))
+	for row in rows:
+		if row.parent==null and row.group.has(hex) and _targets(row.scope).has(key):
+			_choose(row,hex)
+			return
+
+func _confirm_replace():
+	if selected.is_empty() or comparing: return
+	_change(draft.ramp(selected,anchor,mix))
+	# Keep the selection and target ready for another explicit replacement.
+	status.text = "已替换 · #"+mix.to_html(false).to_upper()+" · 可继续替换"
+	status.tooltip_text = status.text
+
+func _change(replacements: Dictionary):
+	draft.begin()
+	var targets := _targets("" if replacements.is_empty() else selected_scope)
+	draft.edit(targets,replacements)
+	draft.commit()
+	_refresh(targets,replacements.keys())
+
+func _step(forward):
+	draft.step(forward)
+	_refresh()
+
+func _restore():
+	_change(_identity())
+
+func _identity():
+	var values := {}
+	for hex in selected: values[hex] = hex
+	return values
+
+func _ask_reset():
+	reset_dialog.dialog_text = "恢复%s的全部原色？可撤销。" % ("整机（含装备）" if whole else part_buttons[selected_part].text)
+	reset_dialog.popup_centered()
+
+func _compare(value):
+	comparing = value
+	if value: preview.clear_flash()
+	_draw_layers()
+
+func _draw_layers(targets: Dictionary = {}, changed: Array = []):
+	for id in preview.visual.sprites:
+		var key: String = preview.key_for(id)
+		if not targets.is_empty() and not targets.has(key): continue
+		if not changed.is_empty() and not changed.any(func(h): return draft.colors.get(key,{}).has(h)): continue
+		var sprite: Sprite2D = preview.visual.sprites[id]
+		if not comparing and textures.has(key): sprite.texture = textures[key]
+		else: sprite.texture = load(preview.visual.last_texture_paths[id])
+	preview.viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _refresh(targets: Dictionary = {}, changed: Array = []):
+	for key in (draft.colors if targets.is_empty() else targets):
+		if not changed.is_empty() and not changed.any(func(h): return draft.colors[key].has(h)): continue
+		if not draft.maps.has(key):
+			textures.erase(key)
+			continue
+		var image := PaintRules.render(key,draft.maps[key])
+		if textures.has(key): textures[key].update(image)
+		else: textures[key] = ImageTexture.create_from_image(image)
+	_draw_layers(targets,changed)
+	_refresh_rows(changed)
+	_update()
+
+func _refresh_rows(changed:=[]):
+	for scope in swatches:
+		var targets := _targets(scope)
+		var cells: Dictionary = swatches[scope]
+		for hex in (cells.keys() if changed.is_empty() else changed):
+			var found := ""
+			var mixed := false
+			for k in targets:
+				if not draft.colors[k].has(hex): continue
+				var value: String = draft.maps.get(k,{}).get(hex,hex)
+				if found!="" and value!=found: mixed = true
+				found = value
+			for cell in cells.get(hex,[]):
+				_swatch(cell,found)
+				if mixed and cell.get_child_count(): cell.get_child(0).text = "多种"
+
+func _update():
+	title.text = ("" if hangar_index>=0 and Session.hangar_units.size()>1 else str(Catalog.index[config.unit].get("name",config.unit))+"  ·  ")+("原色" if current_scheme=="none" else current_scheme_name)+("  * 未保存" if draft.maps!=draft.saved else "")
+	tabs["撤销"].disabled = draft.undo.is_empty()
+	tabs["重做"].disabled = draft.redo.is_empty()
+	restore.disabled = selected.is_empty()
+	restore.text = "恢复本组" if selected.size()>1 else "恢复本色"
+	tabs["替换"].disabled = selected.is_empty()
+	status.text = "点选原色，调色后按替换" if selected.is_empty() else "待替换 #"+anchor.to_upper()+" → #"+mix.to_html(false).to_upper()
+	if tool=="吸管": status.text = "点机体吸取当前颜色"
+	status.tooltip_text = status.text
+
+func _mixer(right):
+	var head := _bar(right)
+	_text(head,"颜色编辑").size_flags_horizontal = SIZE_EXPAND_FILL
+	for label in ["HSV","RGB"]:
+		tabs[label] = _button(head,label,func(): hsv=label=="HSV"; _sync_mix())
+		tabs[label].custom_minimum_size.x = 64
+	for i in 3:
+		var bar := _bar(right)
+		var caption := _text(bar,"")
+		caption.custom_minimum_size.x = 48
+		captions.append(caption)
+		var slider := HSlider.new()
+		slider.scrollable = false
+		slider.size_flags_horizontal = SIZE_EXPAND_FILL
+		slider.custom_minimum_size.y = 30
+		bar.add_child(slider)
+		channels.append(slider)
+		var number := SpinBox.new()
+		number.custom_minimum_size.x = 80
+		bar.add_child(number)
+		numbers.append(number)
+		slider.value_changed.connect(_channel.bind(i))
+		number.value_changed.connect(_channel.bind(i))
+	var line := _bar(right)
+	preview_color.custom_minimum_size = Vector2(42,34)
+	line.add_child(preview_color)
+	line.add_child(hex_input)
+	hex_input.size_flags_horizontal = SIZE_EXPAND_FILL
+	hex_input.custom_minimum_size.x = 95
+	hex_input.text_changed.connect(func(value):
+		var h: String = value.strip_edges().trim_prefix("#")
+		if PaintRules.valid_hex(h): _target(Color(h),false))
+	hex_input.focus_exited.connect(_sync_mix)
+	hex_input.text_submitted.connect(func(_v):hex_input.release_focus())
+	restore = _button(line,"恢复本组",_restore)
+
+func _channel(v,i):
+	if hsv:
+		if i==0: hue = v/360.0
+		if i==1: saturation = v/100.0
+		mix = Color.from_hsv(hue,saturation,v/100.0 if i==2 else mix.v)
+	else: mix[i] = v/255.0
+	_target(mix,true,hsv)
+
+func _target(value: Color, text:=true, keep_hsv:=false):
+	mix = value
+	if not keep_hsv:
+		if mix.s>0: hue = mix.h
+		saturation = mix.s
+	_sync_mix(text)
+	_update()
+
+func _sync_mix(text:=true):
+	_mark(tabs.HSV,hsv)
+	_mark(tabs.RGB,not hsv)
+	preview_color.color = mix
+	if palette_index>=0 and palette_index<palette_grid.get_child_count(): _chip(palette_index)
+	if text: hex_input.text = "#"+mix.to_html(false).to_upper()
+	for i in 3:
+		captions[i].text = ["色相","饱和度","明度"][i] if hsv else ["红","绿","蓝"][i]
+		for control in [channels[i],numbers[i]]:
+			control.set_block_signals(true)
+			control.max_value = [360,100,100][i] if hsv else 255
+			control.set_value_no_signal(roundi([hue*360,saturation*100,mix.v*100][i] if hsv else mix[i]*255))
+			control.set_block_signals(false)
+		var grad := Gradient.new()
+		var points := PackedColorArray()
+		for j in 7:
+			var c := mix
+			var f := float(j)/6
+			if hsv: c = [Color.from_hsv(f,1,1),Color.from_hsv(hue,f,1),Color.from_hsv(hue,saturation,f)][i]
+			else: c[i]=f
+			points.append(c)
+		grad.colors = points
+		grad.offsets = PackedFloat32Array([0,0.1667,0.3333,0.5,0.6667,0.8333,1])
+		var texture := GradientTexture1D.new()
+		texture.gradient = grad
+		var style := StyleBoxTexture.new()
+		style.texture = texture
+		style.content_margin_top = 5
+		style.content_margin_bottom = 5
+		channels[i].add_theme_stylebox_override("slider",style)
+		channels[i].add_theme_stylebox_override("grabber_area",StyleBoxEmpty.new())
+		channels[i].add_theme_stylebox_override("grabber_area_highlight",StyleBoxEmpty.new())
+
+func _palette(root):
+	var bar := _bar(root,10)
+	bar.add_theme_constant_override("separation",8)
+	palette_menu.custom_minimum_size = Vector2(148,56)
+	palette_menu.size_flags_vertical = SIZE_SHRINK_CENTER
+	bar.add_child(palette_menu)
+	for label in ["我的调色板","调色板 2","调色板 3"]: palette_menu.add_item(label)
+	palette_menu.item_selected.connect(_palette_slot)
+	bar.add_child(strip)
+	strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	strip.size_flags_horizontal = SIZE_EXPAND_FILL
+	strip.add_child(palette_grid)
+	palette_grid.size_flags_vertical = SIZE_EXPAND_FILL
+	palette_grid.add_theme_constant_override("separation",4)
+	strip.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index in [4,5]:
+			strip.scroll_horizontal += 96 if e.button_index==5 else -96)
+	var actions := _bar(bar)
+	actions.add_theme_constant_override("separation",7)
+	var add := _button(actions,"+",_add_palette_color)
+	var remove := _button(actions,"−",_remove_palette_color)
+	var read := _button(actions,"读取",func(): _guard(_load_palette,true))
+	palette_save = _button(actions,"保存",_save_palette)
+	add.tooltip_text = "加入目标色"
+	remove.tooltip_text = "删除选中色卡"
+	read.tooltip_text = "读取调色板"
+	palette_save.tooltip_text = "保存调色板"
+	for button in [add,remove,read,palette_save]:
+		var symbol: bool = button==add or button==remove
+		button.custom_minimum_size = Vector2(56 if symbol else 88,56)
+		button.size_flags_vertical = SIZE_SHRINK_CENTER
+		if symbol: button.add_theme_font_size_override("font_size",24)
+	default_palette_file = palette_file
+	_switch_palette(0)
+
+func _palette_slot(index):
+	if palette_colors!=saved_palette:
+		palette_menu.select(palette_slot)
+		_guard(_switch_palette.bind(index),true)
+	else: _switch_palette(index)
+
+func _switch_palette(index):
+	palette_slot = index
+	palette_menu.select(index)
+	palette_file = default_palette_file if index==0 else default_palette_file.get_basename()+str(index)+".json"
 	_load_palette()
+
+func _build_palette():
+	for child in palette_grid.get_children():
+		palette_grid.remove_child(child)
+		child.queue_free()
+	palette_index = mini(palette_index,palette_colors.size()-1)
+	for i in palette_colors.size():
+		var b := _button(palette_grid,"",_pick_chip.bind(i))
+		b.custom_minimum_size = Vector2(48,48)
+		b.size_flags_vertical = SIZE_SHRINK_CENTER
+		b.tooltip_text = "#"+palette_colors[i].to_upper()
+		_chip(i)
+	palette_save.text = "保存*" if palette_colors!=saved_palette else "保存"
+
+func _chip(i):
+	var b = palette_grid.get_child(i)
+	var active: bool = i==palette_index and palette_colors[i]==mix.to_html(false)
+	var style = _style(palette_colors[i],"ffffff" if active else "52717b")
+	style.set_border_width_all(3 if active else 1)
+	for key in ["normal","hover","pressed","focus"]: b.add_theme_stylebox_override(key,style)
+	b.text = "✓" if active else ""
+	b.add_theme_color_override("font_color",Color.BLACK if Color(palette_colors[i]).get_luminance()>0.65 else Color.WHITE)
+
+func _pick_chip(i):
+	if strip_drag: return
+	var previous := palette_index
+	palette_index = i
+	if previous>=0: _chip(previous)
+	_chip(i)
+	_target(Color(palette_colors[i]))
+
+func _add_palette_color():
+	if palette_colors.size()>=100: return
+	palette_index = palette_colors.size()
+	palette_colors.append(mix.to_html(false))
 	_build_palette()
-	var footer := HBoxContainer.new()
-	root.add_child(footer)
-	_button(footer, "取消修改", _close)
-	var footer_space := Control.new()
-	footer_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(footer_space)
-	_button(footer, "保存涂装方案", _save)
-	_button(footer, "确认涂装", _confirm_paint)
+	strip.set_deferred("scroll_horizontal",10000)
+
+func _remove_palette_color():
+	if palette_index<0 or palette_colors[palette_index]!=mix.to_html(false): return
+	palette_colors.remove_at(palette_index)
+	palette_index = -1
+	_build_palette()
+
+func _save_palette() -> bool:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(STORE))
+	var f := FileAccess.open(palette_file,FileAccess.WRITE)
+	if not f: return false
+	f.store_string(JSON.stringify({"version":1,"colors":Array(palette_colors)}))
+	f.flush()
+	if f.get_error()!=OK: return false
+	saved_palette = palette_colors.duplicate()
+	palette_save.text = "保存"
+	status.text = "调色板已保存"
+	return true
+
+func _load_palette():
+	var colors := DEFAULT_COLORS.split(" ") if palette_slot==0 else PackedStringArray()
+	if FileAccess.file_exists(palette_file):
+		var doc = JSON.parse_string(FileAccess.get_file_as_string(palette_file))
+		if doc is Dictionary and doc.get("colors") is Array:
+			colors.clear()
+			for c in doc.colors.slice(0,100):
+				var h := str(c).trim_prefix("#")
+				if PaintRules.valid_hex(h): colors.append(h)
+			status.text = "调色板已读取"
+		else:
+			status.text = "调色板文件格式错误"
+	else:
+		status.text = "已载入默认调色板" if palette_slot==0 else "尚无已保存的调色板"
+	palette_colors = colors
+	saved_palette = colors.duplicate()
+	palette_index = colors.find(mix.to_html(false))
+	strip.scroll_horizontal = 0
+	_build_palette()
+
+func _switch_unit(index):
+	switch_unit.emit(index)
+	_close()
+
+func _guard(next: Callable, only_palette:=false):
+	var paint_dirty: bool = not only_palette and draft.maps!=draft.saved
+	var palette_dirty := palette_colors!=saved_palette
+	if not paint_dirty and not palette_dirty:
+		next.call()
+		return
+	pending = next
+	leave.dialog_text = ("涂装" if paint_dirty else "")+("和" if paint_dirty and palette_dirty else "")+("调色板" if palette_dirty else "")+"有未保存修改"
+	leave.set_meta("paint",paint_dirty)
+	leave.set_meta("palette",palette_dirty)
+	leave.popup_centered()
+
+func _continue(save: bool):
+	leave.hide()
+	if leave.get_meta("palette"):
+		if save and not _save_palette(): return
+		if not save:
+			palette_colors = saved_palette.duplicate()
+			_build_palette()
+	if leave.get_meta("paint"):
+		if save:
+			if not _save():
+				pending_close = current_scheme=="none"
+				return
+		else:
+			draft.maps = draft.saved.duplicate(true)
+			draft.undo.clear()
+			draft.redo.clear()
+			_refresh()
+	_run_pending()
+
+func _run_pending():
+	var next := pending
+	pending = Callable()
+	if next.is_valid(): next.call()
+
+func _save_clicked():
+	if _save(): status.text = "涂装已保存"
+	elif current_scheme!="none": status.text = "保存失败，请检查存储空间"
+
+func _cancel_inputs():
+	strip_tracking = false
+	strip_drag = false
+	preview.cancel_input()
+	_compare(false)
+
+func _notification(what):
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready(): _guard(_close)
+
+func _input(event):
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.device!=InputEvent.DEVICE_ID_EMULATION:
+		if event.pressed:
+			strip_tracking = strip.get_global_rect().has_point(event.position)
+			strip_start = event.position
+			strip_origin = strip.scroll_horizontal
+			strip_drag = false
+		else:
+			strip_tracking = false
+			set_deferred("strip_drag",false)
+	elif strip_tracking and event is InputEventMouseMotion:
+		if absf(event.position.x-strip_start.x)>7: strip_drag = true
+		if strip_drag: strip.scroll_horizontal = strip_origin+roundi(strip_start.x-event.position.x)
+
+	if comparing and event is InputEventScreenTouch and (event.canceled or not event.pressed): _compare(false)
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if leave.visible or scheme_dialog.visible or scheme_name_dialog.visible or reset_dialog.visible or dialog.visible: return
+	if get_viewport().gui_get_focus_owner() is LineEdit: return
+	if event.keycode==KEY_ESCAPE: _guard(_close)
+	elif event.ctrl_pressed and event.keycode in [KEY_Z,KEY_Y]: _step(event.keycode==KEY_Y)
+	else: return
+	get_viewport().set_input_as_handled()
+
+func _terrain(value):
+	preview.terrain_background = value
+	preview.fit()
+	for k in terrain_buttons: _mark(terrain_buttons[k],k==value)
+
+func _rotate(amount):
+	preview.preview_rotation += amount
+	preview.fit()
+
+func _zoom(amount):
+	preview.zoom_to(preview.preview_zoom+amount)
+
+func _document():
+	return {"version":2,"unit":config.unit,"name":current_scheme_name,"parts":draft.maps.duplicate(true)}
+
+func _apply(doc: Dictionary):
+	draft.maps = draft.decode(config.unit,doc)
+	draft.saved = draft.maps.duplicate(true)
+	draft.undo.clear()
+	draft.redo.clear()
+	draft.before = null
+	_rows()
+	_refresh()
+
+func _dialogs():
+	add_child(reset_dialog)
+	reset_dialog.title = "重置涂装"
+	reset_dialog.confirmed.connect(_change.bind({}))
+	add_child(leave)
+	leave.title = "保存修改？"
+	leave.ok_button_text = "保存"
+	leave.cancel_button_text = "取消"
+	leave.add_button("放弃",true,"discard")
+	leave.confirmed.connect(_continue.bind(true))
+	leave.custom_action.connect(func(_id): _continue(false))
 	dialog = FileDialog.new()
 	dialog.access = FileDialog.ACCESS_FILESYSTEM
 	dialog.add_filter("*.json", "涂装方案")
@@ -204,334 +903,14 @@ func _ready() -> void:
 	scheme_name_input = LineEdit.new()
 	scheme_name_input.placeholder_text = "输入方案名称"
 	scheme_name_dialog.add_child(scheme_name_input)
-	add_child(scheme_name_dialog)
+	scheme_dialog.add_child(scheme_name_dialog)
 	scheme_name_dialog.confirmed.connect(_confirm_scheme_name)
 	delete_dialog = ConfirmationDialog.new()
 	delete_dialog.title = "删除涂装方案"
 	delete_dialog.dialog_text = "删除后，所有使用该方案的格纳库单位将恢复原色。"
-	add_child(delete_dialog)
+	scheme_dialog.add_child(delete_dialog)
 	delete_dialog.confirmed.connect(_delete_scheme)
-	_collect()
-	current_scheme = str(config.get("paint_scheme", "default"))
-	current_scheme_name = "原色" if current_scheme == "none" else "默认方案"
-	var saved := PaintRules.scheme_path(str(config.unit), current_scheme)
-	if not saved.is_empty() and FileAccess.file_exists(saved):
-		_load(saved)
-	preview.configure(_preview_config())
-	_terrain("ground")
-	if not part_indices.is_empty():
-		choices.select(0)
-		_select(part_indices[0])
-	_set_mode("part")
-
-func _panel(parent: Container, minimum_width: int, ratio: float) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = minimum_width
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.size_flags_stretch_ratio = ratio
-	panel.add_theme_stylebox_override("panel", W.style("102c37", "426778"))
-	parent.add_child(panel)
-	return panel
-
-func _label(value: String) -> Label:
-	var result := Label.new()
-	result.text = value
-	result.add_theme_color_override("font_color", Color("bce9f6"))
-	return result
-
-func _button(parent: Node, value: String, callback: Callable) -> Button:
-	var result := Button.new()
-	result.text = value
-	parent.add_child(result)
-	result.pressed.connect(callback)
-	return result
-
-func _collect() -> void:
-	var seen := {}
-	for variant in Catalog.definition(str(config.unit)).data.get("variants", []):
-		var option := config.duplicate(true)
-		option.kit = str(variant.get("id", ""))
-		var model: Dictionary = Catalog.model(option)
-		for layer in model.unit.get("layers", []):
-			var path := str(model.unit.materials.textures.get(layer.get("texture", ""), ""))
-			if path.is_empty() or seen.has(path):
-				continue
-			seen[path] = true
-			var name := str(layer.get("name", path.get_file().get_basename()))
-			parts.append({"path": path, "name": name, "bone": str(layer.get("bone", "")), "scope": _texture_scope(path, str(layer.get("bone", "")))})
-	parts.sort_custom(func(a, b): return str(a.name).naturalnocasecmp_to(str(b.name)) < 0)
-	_filter_parts("")
-
-func _texture_scope(path: String, bone: String) -> String:
-	if bone.ends_with("_WeaponRoot"):
-		return "weapon"
-	return "unit" if path.simplify_path().begins_with("res://assets/units/") else "weapon"
-
-func _color_sort_key(hex: String) -> Vector4:
-	var color := Color(hex)
-	if color.s < 0.14:
-		return Vector4(-1.0, color.v, color.s, 0.0)
-	return Vector4(floorf(color.h * 12.0), color.h, color.v, color.s)
-
-func _similar_color_first(a, b) -> bool:
-	var left := _color_sort_key(str(a))
-	var right := _color_sort_key(str(b))
-	if left.x != right.x:
-		return left.x < right.x
-	if left.y != right.y:
-		return left.y < right.y
-	if left.z != right.z:
-		return left.z < right.z
-	if left.w != right.w:
-		return left.w < right.w
-	return str(a) < str(b)
-
-func _filter_parts(query: String) -> void:
-	if choices == null:
-		return
-	choices.clear()
-	part_indices.clear()
-	var needle := query.strip_edges().to_lower()
-	for index in range(parts.size()):
-		var part: Dictionary = parts[index]
-		if not needle.is_empty() and not (str(part.name) + " " + str(part.bone) + " " + str(part.path)).to_lower().contains(needle):
-			continue
-		var source: Texture2D = load(str(part.path))
-		choices.add_item(str(part.name), source)
-		choices.set_item_tooltip(choices.item_count - 1, str(part.bone) + "\n" + str(part.path))
-		part_indices.append(index)
-	if selected_part >= 0:
-		var list_index := part_indices.find(selected_part)
-		if list_index >= 0:
-			choices.select(list_index)
-
-func _select(index: int) -> void:
-	if index < 0 or index >= parts.size():
-		return
-	selected_part = index
-	var path := str(parts[index].path)
-	color_title.text = str(parts[index].name) + " · 颜色替换"
-	var colors := PaintRules.colors_for(path)
-	colors.sort_custom(_similar_color_first)
-	color_count.text = "原始颜色 " + str(colors.size()) + " 种"
-	_build_color_rows(path, colors)
-
-func _build_color_rows(path: String, colors: Array, scope: String = "", clear_existing: bool = true) -> void:
-	if clear_existing:
-		for child in color_rows.get_children():
-			color_rows.remove_child(child)
-			child.queue_free()
-	var mapping: Dictionary = mappings.get(path, {})
-	for original_hex in colors:
-		var old_hex := str(original_hex)
-		var target_hex := str(mapping.get(old_hex, old_hex))
-		if color_mode == "all":
-			for part in parts:
-				var candidate: Dictionary = mappings.get(str(part.path), {})
-				if (scope.is_empty() or str(part.get("scope", "")) == scope) and candidate.has(old_hex):
-					target_hex = str(candidate[old_hex])
-					break
-		var frame := PanelContainer.new()
-		frame.add_theme_stylebox_override("panel", W.style("14313d", "426778"))
-		color_rows.add_child(frame)
-		var row := HBoxContainer.new()
-		frame.add_child(row)
-		var source_box := VBoxContainer.new()
-		source_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(source_box)
-		var source_swatch := ColorRect.new()
-		source_swatch.color = Color(old_hex)
-		source_swatch.custom_minimum_size.y = 28
-		source_swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		source_box.add_child(source_swatch)
-		var source_hex := _label("#" + old_hex.to_upper())
-		source_hex.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		source_box.add_child(source_hex)
-		row.add_child(_label("→"))
-		var target_box := VBoxContainer.new()
-		target_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(target_box)
-		var picker := ColorPickerButton.new()
-		picker.color = Color(target_hex)
-		picker.custom_minimum_size.y = 28
-		target_box.add_child(picker)
-		var target_label := _label("#" + target_hex.to_upper())
-		target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		target_box.add_child(target_label)
-		if color_mode == "all":
-			picker.color_changed.connect(_replace_global_color.bind(old_hex, target_label, scope))
-		else:
-			picker.color_changed.connect(_replace_color.bind(old_hex, target_label))
-
-func _set_mode(mode: String) -> void:
-	color_mode = mode
-	for key in color_tabs:
-		color_tabs[key].add_theme_stylebox_override("normal", W.style("205165" if key == mode else "102c37", "70b4c9" if key == mode else "426778"))
-	restore_part_button.text = "整机恢复原色" if mode == "all" else "恢复部件原色"
-	if mode == "part":
-		_select(selected_part)
-		return
-	for child in color_rows.get_children():
-		color_rows.remove_child(child)
-		child.queue_free()
-	var total := 0
-	for scope in ["unit", "weapon"]:
-		var unique := {}
-		for part in parts:
-			if str(part.get("scope", "")) != scope:
-				continue
-			for hex in PaintRules.colors_for(str(part.path)):
-				unique[str(hex)] = true
-		var colors: Array = unique.keys()
-		colors.sort_custom(_similar_color_first)
-		total += colors.size()
-		var section := _label(("\u673a\u4f53" if scope == "unit" else "\u6b66\u5668") + "  |  " + str(colors.size()) + " \u79cd\u539f\u59cb\u989c\u8272")
-		section.add_theme_color_override("font_color", Color("87cbe0"))
-		color_rows.add_child(section)
-		_build_color_rows("", colors, scope, false)
-	color_title.text = "\u6574\u673a \u00b7 \u5168\u90e8\u989c\u8272\u66ff\u6362"
-	color_count.text = "\u673a\u4f53\u548c\u6b66\u5668\u5206\u522b\u53bb\u91cd\uff0c\u5171 " + str(total) + " \u9879"
-
-func _replace_global_color(value: Color, old_hex: String, target_label: Label, scope: String = "") -> void:
-	var replacement := Color(value.r, value.g, value.b).to_html(false)
-	var changed := {}
-	for part in parts:
-		if not scope.is_empty() and str(part.get("scope", "")) != scope:
-			continue
-		var path := str(part.path)
-		if not PaintRules.colors_for(path).has(old_hex):
-			continue
-		if not mappings.has(path):
-			mappings[path] = {}
-		if replacement == old_hex:
-			mappings[path].erase(old_hex)
-		else:
-			mappings[path][old_hex] = replacement
-		if mappings[path].is_empty():
-			mappings.erase(path)
-		changed[path] = true
-	target_label.text = "#" + replacement.to_upper()
-	for path in changed:
-		texture_cache.erase(path)
-		if preview != null and preview.visual != null:
-			preview.visual.paint_overrides.erase(path)
-	_refresh_preview()
-
-func _build_palette() -> void:
-	if palette_grid == null:
-		return
-	for child in palette_grid.get_children():
-		palette_grid.remove_child(child)
-		child.queue_free()
-	for index in range(palette_colors.size()):
-		var picker := ColorPickerButton.new()
-		picker.color = Color(str(palette_colors[index]))
-		picker.custom_minimum_size = Vector2(30, 26)
-		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		picker.color_changed.connect(func(value: Color): palette_colors[index] = Color(value.r, value.g, value.b).to_html(false))
-		palette_grid.add_child(picker)
-
-func _add_palette_color() -> void:
-	if palette_colors.size() >= 100:
-		return
-	palette_colors.append("ffffff")
-	_build_palette()
-
-func _remove_palette_color() -> void:
-	if palette_colors.is_empty():
-		return
-	palette_colors.pop_back()
-	_build_palette()
-
-func _save_palette() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(STORE))
-	var file := FileAccess.open(palette_file, FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify({"version": 1, "colors": palette_colors}, "\t"))
-
-func _load_palette() -> void:
-	var path := palette_file
-	if not FileAccess.file_exists(path):
-		return
-	var doc = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not doc is Dictionary or not doc.get("colors") is Array:
-		return
-	var colors: Array = []
-	for value in doc.colors.slice(0, 100):
-		var hex := str(value).trim_prefix("#").to_lower()
-		if PaintRules.valid_hex(hex):
-			colors.append(hex)
-	palette_colors = colors
-	_build_palette()
-
-func _replace_color(value: Color, old_hex: String, target_label: Label) -> void:
-	if selected_part < 0:
-		return
-	var path := str(parts[selected_part].path)
-	var replacement := Color(value.r, value.g, value.b).to_html(false)
-	if not mappings.has(path):
-		mappings[path] = {}
-	if replacement == old_hex:
-		mappings[path].erase(old_hex)
-	else:
-		mappings[path][old_hex] = replacement
-	if mappings[path].is_empty():
-		mappings.erase(path)
-	target_label.text = "#" + replacement.to_upper()
-	_refresh_preview(path)
-
-func _refresh_preview(changed_path: String = "") -> void:
-	if preview == null or preview.visual == null:
-		return
-	if not changed_path.is_empty():
-		texture_cache.erase(changed_path)
-		preview.visual.paint_overrides.erase(changed_path)
-	for path in mappings:
-		if not texture_cache.has(path):
-			var image: Image = PaintRules.render(str(path), mappings[path])
-			if image != null:
-				texture_cache[path] = ImageTexture.create_from_image(image)
-		if texture_cache.has(path):
-			preview.visual.paint_overrides[path] = texture_cache[path]
-	for name in preview.visual.sprites:
-		var path := str(preview.visual.last_texture_paths.get(name, ""))
-		if not path.is_empty():
-			preview.visual.sprites[name].texture = preview.visual._layer_texture(str(name), path)
-	preview.viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-
-func _restore_current_scope() -> void:
-	if color_mode == "all":
-		_restore_all()
-	else:
-		_restore_part()
-
-func _restore_part() -> void:
-	if selected_part < 0:
-		return
-	var path := str(parts[selected_part].path)
-	mappings.erase(path)
-	_refresh_preview(path)
-	_select(selected_part)
-
-func _restore_all() -> void:
-	mappings.clear()
-	texture_cache.clear()
-	if preview != null and preview.visual != null:
-		preview.visual.paint_overrides.clear()
-	_refresh_preview()
-	if color_mode == "all":
-		_set_mode("all")
-	elif selected_part >= 0:
-		_select(selected_part)
-
-func _terrain(value: String) -> void:
-	if preview == null:
-		return
-	preview.terrain_background = value
-	preview.fit()
-	for key in terrain_buttons:
-		terrain_buttons[key].add_theme_stylebox_override("normal", W.style("205165" if key == value else "102c37", "70b4c9" if key == value else "426778"))
+	scheme_name_dialog.canceled.connect(func(): pending_close = false)
 
 func _preview_config() -> Dictionary:
 	var result := config.duplicate(true)
@@ -545,35 +924,9 @@ func _kit_selected(index: int) -> void:
 		return
 	config.kit = kit_ids[index]
 	preview.configure(_preview_config())
-	_refresh_preview()
-
-func _rotate(amount: float) -> void:
-	preview.preview_rotation = wrapf(preview.preview_rotation + amount, -PI, PI)
-	preview.fit()
-
-func _zoom(amount: float) -> void:
-	preview.preview_zoom = clampf(preview.preview_zoom + amount, 0.5, 3.0)
-	zoom_label.text = str(roundi(preview.preview_zoom * 100)) + "%"
-	preview.fit()
-
-func _document() -> Dictionary:
-	var parts_data := {}
-	for path in mappings:
-		var mapping: Dictionary = PaintRules.validate_mapping(str(config.unit), str(path), mappings[path])
-		if not mapping.is_empty():
-			parts_data[path] = mapping
-	return {"version": 2, "unit": str(config.unit), "name": current_scheme_name, "parts": parts_data}
-
-func _apply(doc: Dictionary) -> void:
-	mappings = PaintRules.document_maps(str(config.unit), doc)
-	texture_cache.clear()
-	if preview != null and preview.visual != null:
-		preview.visual.paint_overrides.clear()
-	_refresh_preview()
-	if color_mode == "all":
-		_set_mode("all")
-	elif selected_part >= 0:
-		_select(selected_part)
+	preview.capture_layers()
+	preview.reset_view()
+	_draw_layers()
 
 func _save() -> bool:
 	if current_scheme == "none":
@@ -587,17 +940,11 @@ func _save() -> bool:
 	if hangar_index >= 0 and not Session.set_hangar_paint_scheme(hangar_index, current_scheme):
 		return false
 	LobbyClient.sync_paint(str(config.unit))
+	draft.saved = draft.maps.duplicate(true)
+	_update()
 	paint_saved.emit()
 	_refresh_scheme_list()
 	return true
-
-func _confirm_paint() -> void:
-	if current_scheme == "none" and mappings.is_empty():
-		_close()
-	elif _save():
-		_close()
-	elif current_scheme == "none":
-		pending_close = true
 
 func _show_schemes() -> void:
 	_refresh_scheme_list()
@@ -635,6 +982,8 @@ func _choose_scheme(index: int) -> void:
 
 func _open_name_dialog(mode: String) -> void:
 	name_action = mode
+	if mode=="save_new" and scheme_name_dialog.get_parent()!=self: scheme_name_dialog.reparent(self)
+	elif mode!="save_new" and scheme_name_dialog.get_parent()!=scheme_dialog: scheme_name_dialog.reparent(scheme_dialog)
 	scheme_name_input.text = current_scheme_name if mode == "rename" else ""
 	scheme_name_dialog.popup_centered(Vector2i(320, 130))
 
@@ -659,7 +1008,7 @@ func _confirm_scheme_name() -> void:
 			_apply({"unit": str(config.unit), "parts": {}})
 		if _save() and pending_close:
 			pending_close = false
-			_close()
+			_run_pending()
 	elif name_action == "rename" and current_scheme != "none":
 		var filename := PaintRules.scheme_path(str(config.unit), current_scheme)
 		var doc = JSON.parse_string(FileAccess.get_file_as_string(filename))
@@ -673,6 +1022,7 @@ func _confirm_scheme_name() -> void:
 		file.flush()
 		file = null
 		current_scheme_name = title
+		_update()
 		_refresh_scheme_list()
 
 func _ask_delete_scheme() -> void:
@@ -705,7 +1055,12 @@ func _command(value: String) -> void:
 
 func _file_selected(filename: String) -> void:
 	if action == "导入":
-		_load(filename)
+		var doc = JSON.parse_string(FileAccess.get_file_as_string(filename))
+		if doc is Dictionary and doc.get("unit")==config.unit:
+			draft.begin()
+			draft.maps = draft.decode(config.unit,doc)
+			draft.commit()
+			_refresh()
 	else:
 		_write(filename)
 
@@ -720,10 +1075,15 @@ func _write(filename: String) -> bool:
 
 func _load(filename: String) -> void:
 	var doc = JSON.parse_string(FileAccess.get_file_as_string(filename))
-	if doc is Dictionary:
+	if doc is Dictionary and doc.get("unit")==config.unit:
 		if filename.begins_with(STORE):
 			current_scheme_name = str(doc.get("name", current_scheme_name))
 		_apply(doc)
+	else:
+		current_scheme = "none"
+		_apply({})
+		status.text = "方案读取失败，原文件已保留"
 
 func _close() -> void:
-	get_parent().get_parent().queue_free()
+	if get_parent().get_parent() is CanvasLayer: get_parent().get_parent().queue_free()
+	else: queue_free()

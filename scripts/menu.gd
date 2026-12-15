@@ -188,7 +188,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if Engine.is_editor_hint(): return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(battle_screen):
-		back_from_page()
+		if not get_tree().has_group("paint_editors"): back_from_page()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		get_tree().quit()
 

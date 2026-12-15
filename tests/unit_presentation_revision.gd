@@ -8,6 +8,7 @@ func check(value,title):
  if not value:failures+=1
 func run():
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
+ session.unit_experience["RGM_79"]=2000 # Unlock the alternate kits exercised below.
  var w=load("res://scripts/battle_world.gd").new();root.add_child(w);w.set_physics_process(false)
  var a=w.player
  for kit in ["machine_gun","bazooka"]:

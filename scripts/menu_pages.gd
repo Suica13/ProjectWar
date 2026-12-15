@@ -8,7 +8,7 @@ var signatures: Dictionary = {}
 var formation_snapshot := ""
 var menu
 var custom_slot := 0
-var custom_hangar := -1
+var custom_hangar := 0
 var inspected_unit := "RGM_79"
 func _init(host): menu = host
 func label(text: String, font_size: int = 16) -> Label:
@@ -88,7 +88,7 @@ func show_page(id: String) -> void:
 	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 
 func _signature(id: String) -> String:
-	if id == "customize": return str(custom_slot) + ":" + str(custom_hangar) + JSON.stringify(Session.hangar_units[custom_hangar] if custom_hangar >= 0 else Session.formation[custom_slot])
+	if id == "customize": return str(custom_slot) + ":" + str(custom_hangar) + JSON.stringify(Session.hangar_units[custom_hangar] if custom_hangar >= 0 and custom_hangar < Session.hangar_units.size() else Session.formation[custom_slot])
 	if id == "weapons": return inspected_unit
 	if id == "dorm": return Session.pilot_name
 	return ""

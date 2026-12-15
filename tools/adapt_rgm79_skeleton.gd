@@ -16,7 +16,7 @@ func run():
   doc.unit().rig = {"version": 2, "space": "parent-local", "animationSpace": "legacy-model"}
   var bones = doc.bones()
   var shared = Doc.Resources.resolve({"$resource": TEMPLATE})
-  for leg in ["LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]: bones[leg] = shared[leg].duplicate(true)
+  for limb in ["LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftArm", "RightArm", "LeftShoulder", "RightShoulder"]: bones[limb] = shared[limb].duplicate(true)
   var world = Doc.Rig.worlds(bones)
   for endpoint in ["LeftWeapon", "RightWeapon"]:
    var parent = str(bones[endpoint].parent)
@@ -34,7 +34,9 @@ func run():
      if pose is Dictionary and pose.has("bone"): rebind_mount(pose)
     doc.set_layer(j, layer)
    if bindings.has(key):
+    # The mod sprites share a centered arm and shoulder pivot in legacy clips.
     var offset: Dictionary = bindings[key].offset
+    if layer.bone in ["LeftArm", "RightArm", "LeftShoulder", "RightShoulder"]: offset = {"x":0,"y":0}
     if float(offset.x) == 0 and float(offset.y) == 0: layer.erase("offset")
     else: layer.offset = offset
     layer.order = bindings[key].order

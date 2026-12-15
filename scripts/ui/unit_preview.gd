@@ -71,6 +71,8 @@ func _apply_saved_paint() -> void:
 	if visual == null:
 		return
 	visual.paint_overrides.clear()
+	visual.refresh_layer_textures()
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var scheme := str(config.get("paint_scheme", "default"))
 	if scheme == "none":
 		return
@@ -78,9 +80,9 @@ func _apply_saved_paint() -> void:
 		var path := str(visual.last_texture_paths.get(name, ""))
 		if path.is_empty():
 			continue
-		var painted: Texture2D = PaintRules.local_texture(str(config.get("unit", "")), path, scheme)
+		var painted: Texture2D = PaintRules.local_texture(str(config.get("unit", "")), path, scheme, str(name))
 		if painted != null:
-			visual.paint_overrides[path] = painted
+			visual.paint_overrides[PaintRules.part_key(path, str(name))] = painted
 			visual.sprites[name].texture = painted
 
 func fit() -> void:

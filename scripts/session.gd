@@ -381,6 +381,20 @@ func load_profile() -> void:
 	active_formation = str(parsed.get("active_formation", "default"))
 	if not formation_presets.any(func(preset): return preset.id == active_formation): formation_presets.clear(); active_formation = "default"
 
+	_sync_hangar_paint()
+
+func _sync_hangar_paint() -> void:
+	if hangar_units.is_empty(): return
+	for collection in [formation] + formation_presets.map(func(preset): return preset.slots):
+		for item in collection:
+			if not item is Dictionary or not item.get("enabled",false): continue
+			# Older and starter formations only have a model and kit.
+			var index := hangar_number(item) - 1
+			if index < 0: continue
+			item.hangar_index = index
+			if hangar_units[index].has("paint_scheme"):
+				item.paint_scheme = hangar_units[index].paint_scheme
+
 func remember_formation() -> void:
 	if formation_presets.is_empty(): formation_presets.append({"id": "default", "name": "编组 1", "slots": formation.duplicate(true)})
 	for preset in formation_presets:
@@ -414,10 +428,7 @@ func set_hangar_paint_scheme(index: int, scheme: String) -> bool:
 	var previous_formation := formation.duplicate(true)
 	var previous_presets := formation_presets.duplicate(true)
 	hangar_units[index].paint_scheme = scheme
-	for collection in [formation] + formation_presets.map(func(preset): return preset.slots):
-		for slot_config in collection:
-			if int(slot_config.get("hangar_index", -1)) == index:
-				slot_config.paint_scheme = scheme
+	_sync_hangar_paint()
 	if save_profile():
 		if LobbyClient.state == "connected":
 			LobbyClient.update_formation()

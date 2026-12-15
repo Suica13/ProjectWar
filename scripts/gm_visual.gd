@@ -64,8 +64,11 @@ var idle_hold_until := 0.0
 var idle_hold_pose: Dictionary = {}
 
 func _paint_changed(owner: int, unit: String) -> void:
-	if actor == null or actor.owner_peer != owner or str(model.get("unit", {}).get("id", "")) != unit:
+	if actor == null or actor.owner_peer != owner or str(actor.config.get("unit", "")) != unit:
 		return
+	refresh_layer_textures()
+
+func refresh_layer_textures() -> void:
 	for layer in sprites:
 		var path := str(last_texture_paths.get(layer, ""))
 		if not path.is_empty():
@@ -74,16 +77,16 @@ func _paint_changed(owner: int, unit: String) -> void:
 func _layer_texture(layer: String, path: String) -> Texture2D:
 	if not LobbyClient.worker_ticket.is_empty():
 		return null
+	if not paint_overrides.is_empty() and paint_overrides.has(PaintRules.part_key(path, layer)):
+		return paint_overrides[PaintRules.part_key(path, layer)]
 	if paint_overrides.has(path):
 		return paint_overrides[path]
-	if actor != null and actor.owner_peer > 0:
-		var custom: Texture2D = LobbyClient.paint_texture(actor.owner_peer, str(model.unit.get("id", "")), layer, path, str(actor.config.get("paint_scheme", "default")))
+	if actor != null and (actor.is_player or actor.owner_peer > 0):
+		var unit := str(actor.config.get("unit", ""))
+		var scheme := str(actor.config.get("paint_scheme", "default"))
+		var custom: Texture2D = PaintRules.local_texture(unit, path, scheme, layer) if actor.is_player else LobbyClient.paint_texture(actor.owner_peer, unit, layer, path, scheme)
 		if custom != null:
 			return custom
-	if actor != null and actor.is_player and actor.owner_peer == 0:
-		var local: Texture2D = PaintRules.local_texture(str(model.unit.get("id", "")), path, str(actor.config.get("paint_scheme", "default")))
-		if local != null:
-			return local
 	return preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path)
 
 func build_model() -> void:

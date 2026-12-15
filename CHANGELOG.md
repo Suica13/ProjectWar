@@ -1,3 +1,10 @@
+## 0.1.23 - 2026-12-16
+
+- Show paint and sale actions for the initial maintenance selection and retain hangar paint links across formations.
+- Share layer paint resolution in local and multiplayer battles and preserve painted sprites when preparing the texture atlas.
+- Revise the paint editor with separate body and equipment color groups, layer-specific overrides, palette slots and undoable replacements.
+- Correct the RGM-79 arm and shoulder rig and cover the updated layout in the skeleton tests.
+
 ## 0.1.22 - 2026-12-14
 
 - Manage named paint schemes from the paint editor and assign the selected scheme to each hangar unit, including linked formation slots.

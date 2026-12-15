@@ -94,13 +94,7 @@ func _cache_paint(owner: int, unit: String, key: String, raw_mapping: Dictionary
  paint_changed.emit(owner,unit)
 
 func paint_texture(owner: int, unit: String, layer: String, path: String, scheme: String = "default") -> Texture2D:
- if scheme == "none":
-  return null
- if paint_assets.has(owner) and paint_assets[owner].has(unit):
-  var key := path if scheme == "default" else scheme + "|" + path
-  var asset: Dictionary = paint_assets[owner][unit].get(key, {})
-  return asset.get("texture")
- return null
+ return PaintRules.layer_texture(paint_assets.get(owner, {}).get(unit, {}), path, layer, scheme)
 
 func _paint_manifest(owner: int, items: Array) -> void:
  if owner <= 0:

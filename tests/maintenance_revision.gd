@@ -29,6 +29,7 @@ func run():
 	var menu = load("res://scenes/main_menu/menu.tscn").instantiate(); root.add_child(menu); menu.show_section("base"); menu.show_page("customize"); await settle()
 	check(not menu.page_buttons.has("hangar"), "no independent hangar navigation")
 	var page = menu.pages.active_nodes[0]
+	check(page.sell_button.is_visible_in_tree() and page.paint_button.is_visible_in_tree() and page.roster_buttons[page.hangar_index].get_meta("selected_unit"),"initial unit actions and selection")
 	check(page.get_node("Main/Tabs").get_child_count() == 4, "four maintenance tabs")
 	check(page.get_node("Main/Performance").visible, "performance default")
 	check(page.get_node("Roster/Scroll/CenteredRows/Rows").columns == 2, "maintenance roster shows two compact cards per row")

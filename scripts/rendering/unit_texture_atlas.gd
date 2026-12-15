@@ -49,7 +49,6 @@ static func prepare(actors: Array) -> void:
    var region := AtlasTexture.new();region.atlas=page;region.region=entry.rect;region.filter_clip=true;region.set_meta("source_file",entry.file)
    regions[entry.file]=region
   pending=pending.slice(occupied.size())
+ # Resolve the current pose and its paint first. Only unpainted layers use the atlas.
  for actor in actors:
-  for layer in actor.visual.render_layers:
-   var file: String = actor.model.unit.materials.textures.get(layer.texture, "")
-   if regions.has(file): actor.visual.sprites[layer.name].texture=regions[file]
+  actor.visual.refresh_layer_textures()

@@ -52,7 +52,14 @@ static func configure_session():
  Session.room.player_team=0;Session.room.is_host=false;Session.room.ready=false
  for m in battle.members:
   if int(m.id)==LobbyClient.peer_id:
-   Session.room.player_team=int(m.team);Session.formation=m.formation.duplicate(true);Session.pilot_name=m.name
+   Session.room.player_team=int(m.team);Session.pilot_name=m.name
+   # The server strips private inventory indices. Keep them on matching local slots.
+   var slots:Array=m.formation.duplicate(true)
+   for i in mini(slots.size(),Session.formation.size()):
+    var local:Dictionary=Session.formation[i]
+    if local.has("hangar_index") and local.unit==slots[i].unit and local.get("paint_scheme","default")==slots[i].get("paint_scheme","default"):
+     slots[i].hangar_index=local.hangar_index
+   Session.formation=slots
  Session.select_map(Session.room.get("map","NEWCITY_01"))
 func _ready():
  authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id

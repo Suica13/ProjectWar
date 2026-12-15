@@ -18,9 +18,20 @@ func run():
  check(bones.LeftArm.parent == "Body" and bones.LeftShoulder.parent == "LeftArm", "Duel arm and shoulder hierarchy")
  check(bones.LeftFoot.parent == "LeftLeg" and bones.LeftLeg.parent == "Pelvis", "Duel leg hierarchy")
  check(bones.Head.parent == "", "head is an independent framework root as in Duel")
- check(is_equal_approx(bones.RightArm.x, 8.8) and is_equal_approx(bones.ArmR_WeaponRoot.y, 11.55), "Unity PPU 100 gives exact authored pixel positions")
+ check(is_equal_approx(bones.RightArm.x, 9.0) and is_equal_approx(bones.ArmR_WeaponRoot.y, 11.55), "GM uses shared limb spacing and hand depth")
  check(model.unit.layers.any(func(l): return str(l.get("bone", "")) == "ArmR_WeaponRoot"), "equipped weapon binds to dedicated hand root")
  check(model.unit.layers.any(func(l): return l.name == "Shield" and l.bone == "ArmL_WeaponRoot"), "shield binds to dedicated left hand root")
+ for variant in catalog.definition("RGM_79").data.variants:
+  var view = Visual.new()
+  view.model = catalog.model({"unit":"RGM_79", "kit":variant.id})
+  root.add_child(view)
+  view.current_pose = view.pose_for("Common_Idle", 0.0)
+  view.apply_pose()
+  for side in ["L","R"]:
+   var arm = view.sprites["Arm"+side]
+   var shoulder = view.sprites["Shoulder"+side]
+   check(arm.position.is_equal_approx(shoulder.position) and arm.visible and shoulder.visible, str(variant.id)+" shoulder aligned "+side)
+  view.queue_free()
  var rest = Rig.worlds(bones)
  var moving = Rig.worlds(bones, {"Body": {"dir": 90}}, rest, false)
  var expected = Vector2(rest.ArmR_WeaponRoot.y, rest.ArmR_WeaponRoot.x).rotated(PI / 2)

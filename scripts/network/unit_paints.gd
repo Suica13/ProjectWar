@@ -3,30 +3,82 @@ extends RefCounted
 const MAX_COLORS := 1024
 const MAX_MAP_BYTES := 20000
 const MAX_LEGACY_DATA := 50000
+static var pixels := {}
+
+static func part_key(path: String, layer: String) -> String:
+	return path + "::" + layer.sha256_text().left(16)
+
+static func base_path(key: String) -> String:
+	return key.get_slice("::", 0)
+
 static var sources: Dictionary = {}
 static var originals: Dictionary = {}
 static var color_lists: Dictionary = {}
 static var local_textures: Dictionary = {}
 static var local_loaded: Dictionary = {}
 
-static func source_for(unit: String, path: String) -> String:
+# Both the editor and save/network validation must see the same alternate art.
+static func unit_art(unit: String) -> Dictionary:
 	var catalog = Engine.get_main_loop().root.get_node_or_null("Catalog")
-	if catalog == null or unit.is_empty() or not catalog.index.has(unit) or path.length() > 240 or not path.begins_with("res://"):
-		return ""
+	if catalog == null or not catalog.index.has(unit): return {}
+	var result := {}
+	var extras := {}
+	for variant in catalog.definition(unit).data.variants:
+		var forms := [catalog.model({"unit": unit, "kit": variant.id})]
+		if variant.has("transformed"):
+			forms.append(catalog.model({"unit":unit,"kit":variant.id,"transformed":true}))
+		for form_index in forms.size():
+			var model: Dictionary = forms[form_index]
+			var materials: Dictionary = model.unit.materials
+			var textures: Dictionary = materials.textures
+			var layers: Array = model.unit.layers.duplicate()
+			if form_index==0:
+				layers.append_array(variant.unit.layers)
+				layers.append_array(variant.get("loadout",{}).get("layers",[]))
+			for layer in layers:
+				var id := str(layer.get("name",""))
+				var bone := str(layer.get("bone",""))
+				_art(result,textures.get(layer.get("texture",""),""),id,bone,"变形" if form_index!=0 else "")
+				for pose in ["held","holstered"]:
+					var alt: Dictionary = layer.get("weaponVisual",{}).get(pose,{})
+					if alt.has("texture"):
+						_art(result,textures.get(alt.texture,""),id,alt.get("bone",bone),"手持" if pose=="held" else "收纳")
+			for item in model.weapons:
+				var swaps: Dictionary = item.get("attackTextures",{})
+				for id in swaps: _art(result,textures.get(swaps[id],""),id,"","动作")
+			for shield in model.get("shields",{}).values():
+				var layer: Dictionary = shield.get("layer",{})
+				for field in ["art","loadedArt"]:
+					var file := str(shield.get(field,""))
+					if file.is_empty(): continue
+					if not file.begins_with("res://"): file = "res://assets/"+file
+					_art(result,file,layer.get("name","Shield"),layer.get("bone",""),"装填" if field=="loadedArt" else "")
+			for token in textures:
+				var path := str(textures[token])
+				if path!=materials.get("icon",""): extras[path] = str(token).get_basename()
+	for path in extras:
+		if not result.has(path): _art(result,path,extras[path],"","差分")
+	return result
+
+static func _art(result: Dictionary,path: String,id: String,bone: String,variant: String):
+	if path.is_empty() or id.is_empty() or not path.begins_with("res://assets/") or not ResourceLoader.exists(path,"Texture2D"): return
+	if not result.has(path): result[path] = {}
+	if not result[path].has(id): result[path][id] = {"bone":bone,"variant":variant}
+
+static func source_for(unit: String, path: String) -> String:
+	if path.length()>270 or not path.begins_with("res://"): return ""
 	if not sources.has(unit):
+		var art := unit_art(unit)
+		if art.is_empty(): return ""
 		var allowed := {}
-		var definition = catalog.definition(unit)
-		for variant in definition.data.get("variants", []):
-			var option := {"unit": unit, "kit": str(variant.get("id", ""))}
-			var model: Dictionary = catalog.model(option)
-			for layer in model.unit.get("layers", []):
-				var source := str(model.unit.materials.textures.get(layer.get("texture", ""), ""))
-				if not source.is_empty():
-					allowed[source] = true
+		for source in art:
+			allowed[source] = true
+			for id in art[source]: allowed[part_key(source,id)] = true
 		sources[unit] = allowed
 	return path if sources[unit].has(path) else ""
 
 static func original(path: String) -> Image:
+	path = base_path(path)
 	if originals.has(path):
 		return originals[path]
 	var texture: Texture2D = load(path)
@@ -40,6 +92,7 @@ static func original(path: String) -> Image:
 	return image
 
 static func colors_for(path: String) -> Array:
+	path = base_path(path)
 	if color_lists.has(path):
 		return color_lists[path]
 	var result: Array = []
@@ -54,8 +107,10 @@ static func colors_for(path: String) -> Array:
 				continue
 			var hex := pixel.to_html(false)
 			if not seen.has(hex):
-				seen[hex] = true
+				seen[hex] = []
 				result.append(hex)
+			seen[hex].append(Vector2i(x,y))
+	pixels[path] = seen
 	color_lists[path] = result
 	return result
 
@@ -85,15 +140,12 @@ static func render(path: String, mapping: Dictionary) -> Image:
 	var output: Image = base.duplicate()
 	if mapping.is_empty():
 		return output
-	for y in range(base.get_height()):
-		for x in range(base.get_width()):
-			var pixel := base.get_pixel(x, y)
-			if pixel.a <= 0:
-				continue
-			var hex := pixel.to_html(false)
-			if mapping.has(hex):
-				var replacement := Color(str(mapping[hex]))
-				output.set_pixel(x, y, Color(replacement.r, replacement.g, replacement.b, pixel.a))
+	colors_for(path)
+	for hex in mapping:
+		var replacement := Color(str(mapping[hex]))
+		for point in pixels[base_path(path)].get(hex, []):
+			replacement.a = base.get_pixelv(point).a
+			output.set_pixelv(point, replacement)
 	return output
 
 static func legacy_mapping(unit: String, path: String, data: String) -> Dictionary:
@@ -186,7 +238,7 @@ static func clear_local(unit: String) -> void:
 			local_loaded.erase(key)
 			local_textures.erase(key)
 
-static func local_texture(unit: String, path: String, scheme: String = "default") -> Texture2D:
+static func local_texture(unit: String, path: String, scheme: String = "default", layer: String = "") -> Texture2D:
 	if scheme == "none":
 		return null
 	var cache_key := unit + "|" + scheme
@@ -201,5 +253,12 @@ static func local_texture(unit: String, path: String, scheme: String = "default"
 				for source in maps:
 					var image := render(str(source), maps[source])
 					if image != null:
-						local_textures[cache_key][source] = ImageTexture.create_from_image(image)
-	return local_textures.get(cache_key, {}).get(path)
+						local_textures[cache_key][source] = {"texture":ImageTexture.create_from_image(image)}
+	var textures: Dictionary = local_textures.get(cache_key, {})
+	return layer_texture(textures, path, layer)
+
+static func layer_texture(assets: Dictionary, path: String, layer: String, scheme: String = "default") -> Texture2D:
+	if scheme == "none" or assets.is_empty(): return null
+	var prefix := "" if scheme == "default" else scheme + "|"
+	var asset: Dictionary = assets.get(prefix + part_key(path, layer), assets.get(prefix + path, {}))
+	return asset.get("texture")
