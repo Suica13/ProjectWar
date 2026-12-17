@@ -14,12 +14,16 @@ var before = null
 
 func collect(unit: String):
 	var by_path := Rules.unit_art(unit)
+	var equipment_rows := {}
 	for path in by_path:
 		var layers: Dictionary = by_path[path]
 		if layers.keys().all(func(id): return str(id).to_lower().begins_with("armory_")): continue
 		if Rules.colors_for(path).is_empty(): continue
 		if layers.size()>1: shared_layers[path] = []
-		for id in by_path[path]:
+		# Prefer the original short name over generated kit and pose aliases.
+		var ids := layers.keys()
+		ids.sort_custom(func(a,b): return a.length()<b.length() if a.length()!=b.length() else a<b)
+		for id in ids:
 			var specific := Rules.part_key(path,id)
 			var key: String = path if by_path[path].size()==1 else specific
 			keys[specific] = key
@@ -30,9 +34,22 @@ func collect(unit: String):
 			var equipment := bone.ends_with("_WeaponRoot") or not str(path).simplify_path().begins_with("res://assets/units/")
 			var scope := "weapon" if equipment else "unit"
 			scopes[scope][key] = true
-			parts.append({"name":id,"variant":by_path[path][id].variant,"bone":bone,"path":path,"key":key,"scope":scope})
 			colors[key] = {}
 			for hex in Rules.colors_for(path): colors[key][hex] = true
+			# Deduplicate aliases within a pose. Stowed art stays independently editable.
+			var variant: String = layers[id].variant
+			var tokens := str(id).to_lower().split("_")
+			var stowed := "notusing" in tokens or "holstered" in tokens or variant=="收纳"
+			if stowed and variant.is_empty(): variant = "收纳"
+			var file := str(path).simplify_path()
+			if stowed: file += "|stowed"
+			if bone.begins_with("Turret_"): file += "|" + bone
+			if equipment and equipment_rows.has(file):
+				equipment_rows[file].members[key] = true
+				continue
+			var part := {"name":id,"variant":variant,"bone":bone,"path":path,"key":key,"scope":scope,"members":{key:true}}
+			parts.append(part)
+			if equipment: equipment_rows[file] = part
 	parts.sort_custom(func(a,b): return a.scope < b.scope if a.scope != b.scope else str(a.name).naturalnocasecmp_to(b.name)<0)
 
 func decode(unit: String, doc: Dictionary) -> Dictionary:

@@ -1,3 +1,8 @@
+## 0.1.24 - 2026-12-18
+
+- Group duplicate weapon texture references in the paint editor while keeping held and stowed (NotUsing) layers independently editable.
+- Preserve separate turret mounts and existing per-layer paint mappings. Undo restores each layer's previous colors.
+
 ## 0.1.23 - 2026-12-16
 
 - Show paint and sale actions for the initial maintenance selection and retain hangar paint links across formations.

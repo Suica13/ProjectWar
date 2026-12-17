@@ -40,6 +40,32 @@ func _run():
 	check(not view.contours.is_empty(),"selected part outline")
 	check(not d.ramp(["000000","999999"],"999999",Color.WHITE).is_empty(),"shade ramp")
 	var alt = load("res://scripts/ui/paint_draft.gd").new()
+	alt.collect("RX_79_G")
+	for weapon_id in ["EF_GroundTypeBazooka","EF_100mmMG","EF_180mmCannon","EF_GroundTypeMissileLauncher"]:
+		var entries = alt.parts.filter(func(p):return p.path.get_file()==weapon_id+".png")
+		var has_stowed = weapon_id!="EF_GroundTypeMissileLauncher"
+		check(entries.size()==(2 if has_stowed else 1) and entries[0].name==weapon_id,"deduplicate within each pose for "+weapon_id)
+		if has_stowed:
+			check(entries.size()==2 and entries[1].name==weapon_id+"_NotUsing" and entries[1].variant=="收纳","retain stowed "+weapon_id)
+	var bazooka = alt.parts.filter(func(p):return p.name=="EF_GroundTypeBazooka")[0]
+	var stowed = alt.parts.filter(func(p):return p.name=="EF_GroundTypeBazooka_NotUsing")[0]
+	var alias = Rules.part_key(bazooka.path,"EF_GroundTypeBazooka_EF_GroundTypeBazooka_NotUsing")
+	var source = alt.groups(bazooka.key,false,55)[0][0]
+	alt.maps = alt.decode("RX_79_G",{"unit":"RX_79_G","parts":{alias:{source:"123456"}}})
+	check(alt.maps.has(alias) and not alt.maps.has(bazooka.key),"old weapon layer retained")
+	alt.begin()
+	alt.edit(bazooka.members,{source:"ABCDEF"})
+	alt.commit()
+	check(bazooka.members.size()==2 and bazooka.members.keys().all(func(k):return alt.maps[k][source]=="ABCDEF") and alt.maps[alias][source]=="123456","held edits leave stowed aliases alone")
+	alt.begin()
+	alt.edit(stowed.members,{source:"456789"})
+	alt.commit()
+	check(stowed.members.size()==2 and stowed.members.keys().all(func(k):return alt.maps[k][source]=="456789") and alt.maps[bazooka.key][source]=="ABCDEF","stowed edits leave held aliases alone")
+	alt.step(false)
+	check(alt.maps[alias][source]=="123456" and alt.maps[bazooka.key][source]=="ABCDEF","independent stowed undo")
+	alt.step(false)
+	check(alt.maps.size()==1 and alt.maps[alias][source]=="123456","weapon alias undo")
+	alt = load("res://scripts/ui/paint_draft.gd").new()
 	alt.collect("RX_78XX")
 	check(alt.parts.any(func(p):return p.path.ends_with("RX_78XX_LegR_2.png") and not Rules.source_for("RX_78XX",p.key).is_empty()),"alternate texture missing")
 	alt = load("res://scripts/ui/paint_draft.gd").new()

@@ -296,13 +296,13 @@ func _parts():
 		eyes[index].tooltip_text = "切换预览显隐"
 
 func _eye(i):
-	var keys: Array = draft.colors.keys() if i<0 else [draft.parts[i].key]
+	var keys: Array = draft.colors.keys() if i<0 else draft.parts[i].members.keys()
 	var hide := keys.any(func(k): return not preview.hidden_parts.has(k))
 	for k in keys:
 		if hide: preview.hidden_parts[k] = true
 		else: preview.hidden_parts.erase(k)
 	for n in eyes:
-		eyes[n].set_meta("hidden",preview.hidden_parts.size()==draft.parts.size() if n<0 else preview.hidden_parts.has(draft.parts[n].key))
+		eyes[n].set_meta("hidden",preview.hidden_parts.size()==draft.colors.size() if n<0 else preview.hidden_parts.has(draft.parts[n].key))
 		eyes[n].queue_redraw()
 	preview.apply_hidden()
 
@@ -323,7 +323,7 @@ func _mode(label):
 	part_scroll.ensure_control_visible(part_buttons[-1 if whole else selected_part])
 
 func _targets(scope: String = "") -> Dictionary:
-	if not whole: return {draft.parts[selected_part].key:true}
+	if not whole: return draft.parts[selected_part].members
 	return draft.scopes.get(scope,draft.colors)
 
 func _rows():
@@ -466,7 +466,7 @@ func _picked(id,path,hex):
 		status.text = "纯黑轮廓已保护"
 		return
 	if not _targets().has(key):
-		_select(draft.parts.find_custom(func(p): return p.key==key))
+		_select(draft.parts.find_custom(func(p): return p.members.has(key)))
 	for row in rows:
 		if row.parent==null and row.group.has(hex) and _targets(row.scope).has(key):
 			_choose(row,hex)
