@@ -45,6 +45,6 @@ func run():
  check(is_equal_approx(system.visual_angle(shell),angle),"mortar orientation independent of shooter bearing")
  session.settings.particles=false;world.propulsion_fx.step(0.1)
  check(world.propulsion_fx.trails.is_empty(),"disabled particles do not keep emitting invisible trails")
- check(world.propulsion_fx.batch.instance_count==3572,"propulsion batch has bounded instance capacity")
+ check(world.propulsion_fx.batch.instance_count==500 + 64 * 24,"propulsion batch has bounded instance capacity")
  world.queue_free();await process_frame
  print("CANNON AI FX failures=",failures);quit(failures)

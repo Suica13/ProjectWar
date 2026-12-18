@@ -1,11 +1,15 @@
 extends Node2D
 var world: WarBattleWorld
-var trails: Array = []
+# The GPU owns the path, width, tint and motion. Only keep expiry times
+# on the CPU. The oldest entry corresponds to (trail_cursor - size) mod LIMIT.
+var trails: Array[float] = []
 var bursts: Array = []
 var last: Dictionary = {}
 var emission := 0.0
 const LIMIT := 500
-const INSTANCE_LIMIT := LIMIT + 64 * 48
+const MAX_BURSTS := 64
+const BURST_STRIDE := 24 # landing_count(89), also the maximum at higher elevations
+const INSTANCE_LIMIT := LIMIT + MAX_BURSTS * BURST_STRIDE
 var batch: MultiMesh
 var particles_enabled := true
 var trail_cursor := 0
@@ -61,76 +65,88 @@ func burst(actor,event,height: float = 4.0):
  if world.headless_worker:return
  if actor.over_water or actor.in_space: return
  if not actor.presentation_active or not Session.settings.particles or actor.motor.tank: return
- if bursts.size() >= 64: bursts.pop_front()
  var ignition: bool = event == "boostStart"
  var ground_height := float(actor.model.unit.get("duel", {}).get("groundHeight", 1))
  if ignition and actor.elevation > ground_height + 1.0: return
  var intensity := landing_intensity(height)
  var count := landing_count(height)
- bursts.append({"point":actor.position,"age":0.0,"ignition":ignition,"angle":actor.facing,"height":height,"count":count})
- var base := LIMIT+burst_cursor*48
- particle_generation+=1;bursts.back().merge({"gpu_slot":base,"gpu_count":48,"gpu_generation":particle_generation,"birth":effect_clock});slot_generations[base]=particle_generation
- burst_high_water=maxi(burst_high_water,base+48)
- burst_cursor = (burst_cursor+1)%64
- for i in range(48):
-  batch.set_instance_transform_2d(base+i,Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position))
-  batch.set_instance_custom_data(base+i,Color(fmod(effect_clock,GPU_TIME_PERIOD),-2,i,intensity))
-  batch.set_instance_color(base+i,Color.WHITE if i < count else Color(0,0,0,0))
- batch.visible_instance_count = INSTANCE_LIMIT
+ # Expire the overwritten burst before writing a potentially shorter one.
+ if bursts.size() >= MAX_BURSTS: retire_particle(bursts.pop_front())
+ var base := LIMIT + burst_cursor * BURST_STRIDE
+ particle_generation += 1
+ bursts.append({"point":actor.position,"age":0.0,"ignition":ignition,"angle":actor.facing,"height":height,"count":count,
+  "gpu_slot":base,"gpu_count":count,"gpu_generation":particle_generation,"birth":effect_clock})
+ slot_generations[base] = particle_generation
+ burst_high_water = maxi(burst_high_water, base+count)
+ burst_cursor = (burst_cursor+1)%MAX_BURSTS
+ var transform := Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position)
+ var stamp := fmod(effect_clock,GPU_TIME_PERIOD)
+ for i in range(count):
+  batch.set_instance_transform_2d(base+i,transform)
+  batch.set_instance_custom_data(base+i,Color(stamp,-2,i,intensity))
+  batch.set_instance_color(base+i,Color.WHITE)
+
 func step(delta):
  if world.headless_worker:return
  effect_clock += delta
  if not Session.settings.particles:
   if particles_enabled:
-   for i in range(INSTANCE_LIMIT): batch.set_instance_color(i,Color(0,0,0,0))
+   for i in range(trail_high_water): batch.set_instance_color(i, Color.TRANSPARENT)
+   for item in bursts: retire_particle(item)
   particles_enabled = false
   trails.clear(); bursts.clear(); last.clear(); trail_cursor=0;burst_cursor=0;trail_high_water=0;burst_high_water=0;batch.visible_instance_count=0; return
  particles_enabled = true
  for i in range(bursts.size()-1,-1,-1):
   bursts[i].age += delta
   if bursts[i].age > 0.65: retire_particle(bursts[i]);bursts.remove_at(i)
- while not trails.is_empty() and effect_clock-trails[0].birth >= trails[0].life: retire_particle(trails.pop_front())
+ while not trails.is_empty() and effect_clock >= trails[0]:
+  batch.set_instance_color((trail_cursor+LIMIT-trails.size())%LIMIT, Color.TRANSPARENT)
+  trails.pop_front()
  if trails.is_empty():trail_cursor=0;trail_high_water=0
  if bursts.is_empty():burst_cursor=0;burst_high_water=0
  emission += delta
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
-   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.abilities.flying or actor.model.unit.get("vehicleController",{}).get("type","") == "aircraft")
+   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.abilities.flying or actor.motor.vehicle_type == "aircraft")
    if not active:
     last.erase(actor.actor_id); continue
-   var positions: Array = []
-   var old: Array = last.get(actor.actor_id,[])
+   var positions: Array = last.get(actor.actor_id, [])
    var nozzles := mounts(actor)
    var body: Dictionary = actor.model.unit.skeleton.get("Body",{})
    var pose: Dictionary = actor.visual.current_pose.get("Body",{})
+   var angle := deg_to_rad(float(body.get("endDirOffset",0))+float(pose.get("dir",0)))
+   var origin := Vector2(float(body.get("y",0))+float(pose.get("y",0)),float(body.get("x",0))+float(pose.get("x",0)))
+   var facing := Vector2.from_angle(actor.facing)
+   var life := 0.625 if actor.in_space and not actor.boosting else 1.0
+   var tint := Color("ff6371") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("9bdbff")
+   tint.a = 0.32*(0.64 if actor.submerged else 1.0)*(0.65 if actor.in_space else 1.0)
    for i in range(nozzles.size()):
     var mount: Dictionary = nozzles[i]
-    var angle := deg_to_rad(float(body.get("endDirOffset",0))+float(pose.get("dir",0)))
-    var local := Vector2(float(body.get("y",0))+float(pose.get("y",0)),float(body.get("x",0))+float(pose.get("x",0))) + Vector2(float(mount.y),float(mount.x)).rotated(angle)*0.95
-    var p: Vector2 = actor.visual.to_global(local); positions.append(p)
-    var end: Vector2 = old[i] if old.size() > i and p.distance_to(old[i]) < 150 else p-Vector2.from_angle(actor.facing)*15
-    trails.append({"a":p,"b":end,"birth":effect_clock,"life":0.625 if actor.in_space and not actor.boosting else 1.0,"wet":actor.submerged,"space":actor.in_space,"direction":-Vector2.from_angle(actor.facing)*24,"width":float(mount.get("size",1))*10.5,"red":actor.abilities.active.get("type","") in ["overdrive","overboost"]})
-    submit_trail(trails.back())
+    var local := origin + Vector2(float(mount.y),float(mount.x)).rotated(angle)*0.95
+    var p: Vector2 = actor.visual.to_global(local)
+    var end: Vector2 = positions[i] if positions.size() > i and p.distance_squared_to(positions[i]) < 22500 else p-facing*15
+    if i < positions.size(): positions[i] = p
+    else: positions.append(p)
+    submit_trail(p, end, -facing*24, float(mount.get("size",1))*21.0, tint, life)
+   if positions.size() > nozzles.size(): positions.resize(nozzles.size())
    last[actor.actor_id] = positions
- while trails.size() > LIMIT: retire_particle(trails.pop_front())
+
 func _draw() -> void:
  draw_multimesh(batch,null)
 
-func submit_trail(p: Dictionary) -> void:
- particle_generation+=1;p.gpu_slot=trail_cursor;p.gpu_generation=particle_generation;slot_generations[trail_cursor]=particle_generation
- var direction: Vector2 = p.b-p.a
+func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, tint: Color, life: float) -> void:
+ if trails.size() == LIMIT: trails.pop_front()
+ trails.append(effect_clock + life)
+ var direction := end-start
  var length := maxf(1,direction.length())
  var axis := direction.normalized() if direction.length_squared()>0.001 else Vector2.RIGHT
- var width: float = p.width*2.0
- batch.set_instance_transform_2d(trail_cursor,Transform2D(axis*length,axis.orthogonal()*width,(p.a+p.b)/2))
- var tint := Color("ff6371") if p.red else Color("9bdbff")
- tint.a = 0.32*(0.64 if p.wet else 1.0)*(0.65 if p.space else 1.0)
+ var perpendicular := axis.orthogonal()
+ batch.set_instance_transform_2d(trail_cursor,Transform2D(axis*length,perpendicular*width,(start+end)/2))
  batch.set_instance_color(trail_cursor,tint)
- batch.set_instance_custom_data(trail_cursor,Color(fmod(float(p.birth),GPU_TIME_PERIOD),p.life,Vector2(p.direction).dot(axis)/length,Vector2(p.direction).dot(axis.orthogonal())/width))
+ batch.set_instance_custom_data(trail_cursor,Color(fmod(effect_clock,GPU_TIME_PERIOD),life,drift.dot(axis)/length,drift.dot(perpendicular)/width))
  trail_high_water=maxi(trail_high_water,trail_cursor+1)
  trail_cursor = (trail_cursor+1)%LIMIT
- batch.visible_instance_count = INSTANCE_LIMIT
 
 func _process(_delta: float) -> void:
  if uploaded_clock!=effect_clock:

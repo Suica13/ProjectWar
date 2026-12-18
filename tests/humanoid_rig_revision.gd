@@ -1,4 +1,5 @@
 extends SceneTree
+const Sampler = preload("res://scripts/core/pose_sampler.gd")
 const Rig = preload("res://scripts/core/unit_rig.gd")
 const Adapter = preload("res://scripts/core/humanoid_rig_adapter.gd")
 const Doc = preload("res://scripts/developer/skeleton_document.gd")
@@ -9,14 +10,67 @@ func _initialize(): call_deferred("run")
 func check(ok: bool, label: String):
  checks += 1
  if not ok: failures += 1; print("FAIL: ",label)
+func compare_battle_rig(skeleton: Dictionary, label: String):
+ var rig := Rig.compile_battle(skeleton)
+ check(rig != null and is_same(rig, Rig.compile_battle(skeleton.duplicate(true))), label+" shared rig")
+ if rig == null: return
+ var pose := {}
+ for i in range(0,rig.bones.size(),2):
+  pose[rig.bones[i].id] = {"x":0.13*i,"y":-2.27,"dir":31.25+i,"height":0.7}
+ for legacy in [true,false]:
+  var expected := Rig.worlds(skeleton,pose,rig.rest,legacy)
+  var actual := rig.solve(pose,legacy,hash(pose))
+  check(is_same(actual,rig.solve(pose.duplicate(true),legacy,hash(pose))),label+" shared pose")
+  for id in expected:
+   var world: Dictionary = expected[id]
+   var base: Dictionary = rig.rest[id]
+   check(actual.delta(rig.offsets[id]) == {"x":world.x-base.x,"y":world.y-base.y,"dir":Rig.angle(world)-Rig.angle(base),"height":world.height},label+" "+str(id)+" legacy="+str(legacy))
+
+func compare_sampler():
+ var files := Doc.Store.files("res://data/library/animations")
+ check(not files.is_empty(),"authored animation library available")
+ for file in files:
+  var clip := Doc.Store.read(file)
+  var sampler := Sampler.new(clip,0)
+  for fraction in [0.0,0.17,0.5,0.83,1.0]:
+   var time := roundf(sampler.duration*fraction*60.0)/60.0
+   var expected := {}
+   if clip.has("space"): expected["$space"] = clip.space
+   for bone in clip.get("curves",{}):
+    expected[bone] = {}
+    for field in clip.curves[bone]:
+     expected[bone][field] = Sampler.sample_curve(clip.curves[bone][field],time)
+   check(sampler.sample(time)==expected,file+" original curves at "+str(time))
+ var cubic := [[0,0,0,4],[1,0,-4,0]]
+ var fields := {"x":cubic,"y":[[0,2],[1,2]],"height":[]}
+ var shared := Sampler.new({"space":"local","duration":1,"curves":{"A":fields,"B":fields.duplicate(true),"C":{"dir":cubic}}},1)
+ var mid := shared.sample(0.5)
+ check(shared.curves.size()==1,"identical curves share one interpolation")
+ check(mid.A=={"x":1.0,"y":2.0,"height":0.0} and mid.A==mid.B and mid.C.dir==1.0 and mid["$space"]=="local","cubic tangents and explicit empty channels retained")
+ check(shared.sample(1.0).A.x==0.0 and mid.A.x==1.0,"sampling another time leaves held poses intact")
+ print("SAMPLER ",files.size()," animations, five samples each")
+
 func run():
  create_timer(120).timeout.connect(func(): quit(99))
+ compare_sampler()
+ var sockets := Rig.compile_battle({"Root":{},"Socket":{"parent":"Root","endDirOffset":8}})
+ var inherited := sockets.solve({"Root":{"x":4,"dir":15,"height":2}},true,1)
+ var keyed := sockets.solve({"Root":{"x":4,"dir":15,"height":2},"Socket":{}},true,2)
+ check(inherited.delta(8)=={"x":4.0,"y":0.0,"dir":15.0,"height":2.0},"origin socket inherits position, rotation and height")
+ check(keyed.delta(8)==keyed.delta(0),"empty explicit legacy target resets socket to rest")
  var catalog = root.get_node("Catalog")
  var Visual = load("res://scripts/gm_visual.gd")
  var template: Dictionary = Doc.Resources.resolve({"$resource":Adapter.TEMPLATE})
  check(Rig.validate(template).is_empty(),"shared humanoid template")
  var probe = template.duplicate(true); probe.Body.parent="RightArm"
  check(not Rig.validate(probe).is_empty(),"cycle rejected")
+ check(Rig.compile_battle(probe)==null,"cyclic skeleton uses fallback")
+ var cache_probe := Rig.compile_battle({"Body":{}})
+ for i in range(cache_probe.LIMIT * 2 + 1):
+  var probe_pose := {"Body":{"dir":i}}
+  cache_probe.solve(probe_pose,false,hash(probe_pose))
+ check(cache_probe.poses.size()==cache_probe.LIMIT,"bounded pose cache")
+ check(cache_probe.solve({"Body":{"dir":1}},false,42).delta(4).dir==1 and cache_probe.solve({"Body":{"dir":2}},false,42).delta(4).dir==2,"hash collision checks pose content")
  var patch = Doc.Resources.difference({"condition":"a"},{"condition":["a","b"]})
  check(Doc.Resources.apply_patch({"condition":"a"},patch)=={"condition":["a","b"]},"scalar/list override survives")
  var adapted := 0
@@ -27,6 +81,7 @@ func run():
    var skeleton: Dictionary = variant.unit.skeleton
    if not skeleton.values().any(func(b): return b.has("parent")): continue
    check(Rig.validate(skeleton).is_empty(),str(entry.id)+" hierarchy")
+   compare_battle_rig(skeleton,str(entry.id))
    var model = catalog.model({"unit":entry.id,"kit":variant.id})
    check(model.unit.layers.all(func(layer): return skeleton.has(layer.bone)),str(entry.id)+" layer mounts")
    var world = Rig.worlds(skeleton,{"Body":{"dir":45}},Rig.worlds(skeleton),false)

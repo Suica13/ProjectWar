@@ -153,7 +153,7 @@ func step(delta: float) -> void:
 				elif not actor.order_fire and charge_slot >= 0:
 					trigger(charge_slot, charge >= charge_time)
 					charge_slot = -1; charge = 0
-			elif actor.order_fire and (preload("res://scripts/core/launcher_rules.gd").repeats(w) and w.get("combos", []).is_empty() or not primary_held):
+			elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and w.get("combos", []).is_empty() and preload("res://scripts/core/launcher_rules.gd").repeats(w)):
 				if melee_active():
 					if not primary_held: combo_buffered = true
 				else: trigger(actor.slot)
@@ -167,7 +167,7 @@ func step(delta: float) -> void:
 					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {"slot":actor.secondary_slot})
 				elif not actor.order_secondary and secondary_charge_slot >= 0:
 					trigger(secondary_charge_slot, secondary_charge >= seconds); secondary_charge_slot = -1; secondary_charge = 0
-			elif actor.order_secondary and (not secondary_held or preload("res://scripts/core/launcher_rules.gd").repeats(secondary,true)): trigger(actor.secondary_slot)
+			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and preload("res://scripts/core/launcher_rules.gd").repeats(secondary,true)): trigger(actor.secondary_slot)
 	primary_held = actor.order_fire
 	secondary_held = actor.order_secondary
 	actor.cooldown = weapon_ready[actor.slot]
@@ -193,7 +193,9 @@ func trigger(index: int, charged: bool = false) -> bool:
 		_begin_melee(index, 0); return true
 	for part in w.get("requiredParts", []):
 		if actor.broken_parts.has(part): return false
-	var shot := w.duplicate(true)
+	# Per-shot keys live on the payload. Only copy nested specs that we edit.
+	# Charged weapons already clone their full payload in charged_weapon().
+	var shot := w.duplicate()
 	shot["guidance_target"] = guided_target(index)
 	if w.has("mortar"):
 		artillery_slot = index; artillery_age = 0
@@ -205,6 +207,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if charged:
 		shot = preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(shot)
 	if actor.order_scoped and shot.get("projectile", {}).has("scopedSpreadAngle"):
+		if not charged: shot.projectile = shot.projectile.duplicate()
 		shot.projectile.spreadAngle = float(shot.projectile.scopedSpreadAngle)
 	var burst: Dictionary = w.get("mortar", w.get("volley", w.get("burst", {"count": 1, "interval": 0})))
 	var count := maxi(1, int(burst.get("count", 1)))
@@ -247,7 +250,7 @@ func _begin_melee(index: int, number: int) -> void:
 	special_stage = {}
 	combo = number; combo_slot = index; combo_age = 0; combo_buffered = false; serial += 1
 	var stage: Dictionary = w.combos[number]
-	melee_payload = w.duplicate(true)
+	melee_payload = w.duplicate()
 	melee_payload.damageComponents = preload("res://scripts/core/developer_weapon_rules.gd").stage_components(stage,w).duplicate(true)
 	melee_payload["melee_stage"] = stage
 	melee_payload["hit_ids"] = {}

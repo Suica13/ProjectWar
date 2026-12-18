@@ -62,8 +62,7 @@ func step(delta: float) -> void:
 		if float(weapon.get("damageComponents", {}).get("meleeBeam", 0)) <= 0 and float(weapon.get("damageComponents", {}).get("beam", 0)) <= 0: continue
 		actor.visual.update_pose(0)
 		actor.visual.last_submit_tick = Engine.get_physics_frames()
-		for layer in actor.visual.layers:
-			if not ("Weapon" in str(layer.bone) or "Arm" in str(layer.bone)): continue
+		for layer in actor.visual.blade_layers:
 			var held = layer.get("visibleWhen", {}).get("heldWeapon")
 			if held != null and not (weapon.id == held if held is String else weapon.id in held): continue
 			if held == null and not "Weapon" in str(layer.bone): continue
@@ -99,7 +98,8 @@ func _draw() -> void:
 			uvs.append(Vector2(0,0));uvs.append(Vector2(0,1))
 		for i in range(samples.size()-1):
 			var n := base+i*2
-			indices.append_array(PackedInt32Array([n,n+1,n+3,n,n+3,n+2]))
+			indices.append(n); indices.append(n+1); indices.append(n+3)
+			indices.append(n); indices.append(n+3); indices.append(n+2)
 	ribbon.clear_surfaces()
 	if vertices.is_empty(): return
 	var arrays := [];arrays.resize(Mesh.ARRAY_MAX)

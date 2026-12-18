@@ -53,3 +53,124 @@ static func visit(id: String, skeleton: Dictionary, pose: Dictionary, rest: Dict
 static func relative(world: Dictionary, parent: Dictionary) -> Dictionary:
  var offset = Vector2(float(world.get("y", 0)) - float(parent.get("y", 0)), float(world.get("x", 0)) - float(parent.get("x", 0))).rotated(-deg_to_rad(angle(parent)))
  return {"x": snappedf(offset.y, 0.001), "y": snappedf(offset.x, 0.001), "endDirOffset": snappedf(angle(world) - angle(parent), 0.001)}
+
+# Battle rigs are immutable between model builds. Keep the editor's recursive
+# solver above for live edits and use its parent-first rest order to compile.
+class Bone:
+ var id: String
+ var parent: Bone
+ var x: float
+ var y: float
+ var direction: float
+ var at_origin: bool
+ var rest_x: float
+ var rest_y: float
+ var rest_dir: float
+ # Scratch values for a single main-thread solve, never exposed to actors.
+ var wx: float
+ var wy: float
+ var heading: float
+ var height: float
+
+# Four doubles per bone (lateral, forward, degrees, height). Index zero
+# represents an absent mount. A frame contains no references to scene nodes.
+class PoseFrame:
+ var values := PackedFloat64Array()
+ var pose: Dictionary
+ var legacy: bool
+ func delta(index: int) -> Dictionary:
+  return {"x": values[index], "y": values[index+1], "dir": values[index+2], "height": values[index+3]}
+
+class BattleRig:
+ const LIMIT := 128
+ var offsets := {}
+ var skeleton: Dictionary
+ var rest: Dictionary
+ var bones: Array[Bone] = []
+ var poses := {}
+ var order: Array[int] = []
+ var cursor := 0
+
+ func solve(pose: Dictionary, legacy: bool, key: int) -> PoseFrame:
+  var hit: PoseFrame = poses.get(key)
+  if hit != null and hit.legacy == legacy and (is_same(hit.pose, pose) or hit.pose == pose):
+   return hit
+  var frame := PoseFrame.new()
+  frame.pose = pose
+  frame.legacy = legacy
+  var result := PackedFloat64Array()
+  result.resize((bones.size()+1)*4)
+  var i := 4
+  const ABSENT := {}
+  for b in bones:
+   var delta: Dictionary = pose.get(b.id, ABSENT)
+   var p := b.parent
+   if is_same(delta, ABSENT):
+    # Most sockets are unkeyed. An origin socket simply inherits the
+    # parent's transform. Other sockets only need to rotate their offset.
+    if b.at_origin:
+     b.wx = p.wx
+     b.wy = p.wy
+    else:
+     var offset := Vector2(b.y, b.x).rotated(deg_to_rad(p.heading))
+     b.wx = p.wx + offset.y
+     b.wy = p.wy + offset.x
+    b.heading = p.heading + b.direction
+    b.height = p.height
+   elif legacy:
+    b.wx = b.rest_x + float(delta.get("x", 0))
+    b.wy = b.rest_y + float(delta.get("y", 0))
+    b.heading = b.rest_dir + float(delta.get("dir", 0))
+    b.height = float(delta.get("height", 0))
+   else:
+    var offset := Vector2(b.y + float(delta.get("y", 0)), b.x + float(delta.get("x", 0))).rotated(deg_to_rad(p.heading))
+    b.wx = p.wx + offset.y
+    b.wy = p.wy + offset.x
+    b.heading = p.heading + (b.direction + float(delta.get("dir", 0)))
+    b.height = p.height + float(delta.get("height", 0))
+   result[i] = b.wx - b.rest_x
+   result[i+1] = b.wy - b.rest_y
+   result[i+2] = b.heading - b.rest_dir
+   result[i+3] = b.height
+   i += 4
+  if hit == null:
+   if order.size() < LIMIT:
+    order.append(key)
+   else:
+    poses.erase(order[cursor])
+    order[cursor] = key
+    cursor = (cursor + 1) % LIMIT
+  # Animation sampling replaces poses; no mutable sprite or actor state is shared.
+  frame.values = result
+  poses[key] = frame
+  return frame
+
+static var battle_rigs := {}
+
+static func compile_battle(skeleton: Dictionary) -> BattleRig:
+ var key := hash(skeleton)
+ var cached: BattleRig = battle_rigs.get(key)
+ if cached != null and cached.skeleton == skeleton: return cached
+ if not validate(skeleton).is_empty(): return null
+ var rig := BattleRig.new()
+ rig.skeleton = skeleton.duplicate(true)
+ rig.rest = worlds(skeleton)
+ var by_id := {"": Bone.new()}
+ for id in rig.rest:
+  var b := Bone.new()
+  var base: Dictionary = skeleton[id]
+  b.id = id
+  b.parent = by_id[parent_name(base)]
+  b.x = float(base.get("x", 0))
+  b.y = float(base.get("y", 0))
+  b.at_origin = b.x == 0.0 and b.y == 0.0
+  b.direction = angle(base)
+  b.rest_x = rig.rest[id].x
+  b.rest_y = rig.rest[id].y
+  b.rest_dir = angle(rig.rest[id])
+  by_id[id] = b
+  rig.bones.append(b)
+  rig.offsets[id] = rig.bones.size()*4
+ if battle_rigs.size() >= 24: battle_rigs.erase(battle_rigs.keys()[0])
+ battle_rigs[key] = rig
+ return rig

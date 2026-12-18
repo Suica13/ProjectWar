@@ -6,6 +6,7 @@ extends Control
 @export var thumbnail := false
 @export var tactical_grid := false
 var interaction_overlay: Node2D
+var had_interaction := false
 signal base_selected(index)
 signal target_selected(point)
 signal target_cancelled
@@ -53,10 +54,13 @@ func _ready() -> void:
 func map_rect() -> Rect2:
 	if radar and not Engine.is_editor_hint():
 		var center := Vector2(map.width,map.height)/2
-		for actor in get_node("/root/MapCache").snapshot:
-			if actor.player: center = actor.position; break
-		var live_world = get_node("/root/MapCache").world
-		if is_instance_valid(live_world): center = live_world.camera_target.position if is_instance_valid(live_world.camera_target) else live_world.player.position
+		var cache = get_node("/root/MapCache")
+		var live_world = cache.world
+		if is_instance_valid(live_world):
+			center = live_world.camera_target.position if is_instance_valid(live_world.camera_target) else live_world.player.position
+		else:
+			for actor in cache.snapshot:
+				if actor.player: center = actor.position; break
 		var factor := size.x/maxf(1.0, radar_world_span)
 		return Rect2(size/2-center*factor,Vector2(map.width,map.height)*factor)
 	var scale_factor := minf(size.x / float(map.width), size.y / float(map.height)) * zoom
@@ -203,9 +207,12 @@ func _process(_delta):
 			if not artillery_spec.is_empty():
 				var rect:=map_rect()
 				target_cursor=(pos-rect.position)/rect.size*Vector2(map.width,map.height)
-			queue_redraw()
 	if radar: _update_map_layout()
-	if interaction_overlay!=null:interaction_overlay.queue_redraw()
+	# Pointer feedback runs at display rate without rebuilding the grid and terrain.
+	var interacting := briefing or selection_only or not artillery_spec.is_empty()
+	if interaction_overlay != null and (interacting or had_interaction):
+		interaction_overlay.queue_redraw()
+	had_interaction = interacting
 	if player_marker != null:
 		var live = cache.world
 		player_marker.visible=is_instance_valid(live) and live.player.hp>0 and not live.player.awaiting_deployment
@@ -231,13 +238,17 @@ func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:
 
 func _gui_input(event: InputEvent) -> void:
 	if (selection_only or briefing) and (event is InputEventMouseMotion or event is InputEventScreenDrag or event is InputEventScreenTouch):
-		pointer_position=event.position;pointer_visible=true;queue_redraw()
+		pointer_position = event.position
+		pointer_visible = true
+		if interaction_overlay != null: interaction_overlay.queue_redraw()
 	if selection_only and event is InputEventScreenTouch and event.pressed:
 		select_spawn_at(event.position); accept_event(); return
 	if selection_only and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		select_spawn_at(event.position); accept_event(); return
 	if (event is InputEventMouseMotion or event is InputEventScreenDrag) and not artillery_spec.is_empty():
-		var rect := map_rect(); target_cursor = (event.position - rect.position) / rect.size * Vector2(map.width, map.height); queue_redraw()
+		var rect := map_rect()
+		target_cursor = (event.position - rect.position) / rect.size * Vector2(map.width, map.height)
+		if interaction_overlay != null: interaction_overlay.queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
 		if not artillery_spec.is_empty():
 			if event.button_index == MOUSE_BUTTON_RIGHT: target_cancelled.emit(); accept_event(); return

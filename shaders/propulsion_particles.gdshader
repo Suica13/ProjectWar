@@ -10,7 +10,10 @@ void vertex() {
  // Expired slots are cleared by the CPU before this short clock wraps.
  float age=mod(mod(simulation_time,2.0)-INSTANCE_CUSTOM.x+2.0,2.0);
  float life=INSTANCE_CUSTOM.y;
- if(life>0.0) {
+ // Unoccupied slots must not execute spark trigonometry or exponentials.
+ if (particle_tint.a <= 0.001) {
+  VERTEX = vec2(0.0);
+ } else if(life>0.0) {
   float fade=pow(clamp(1.0-age/life,0.0,1.0),2.0);
   VERTEX.y*=fade;
   VERTEX+=INSTANCE_CUSTOM.zw*age;

@@ -6,6 +6,45 @@ func check(value,title):
  checks+=1
  print("PASS: " if value else "FAIL: ",title)
  if not value:failures+=1
+func check_held_pose(actor):
+ # Use an independent visual to keep synthetic layers out of the catalog.
+ var v = load("res://scripts/gm_visual.gd").new()
+ v.actor = actor
+ v.model = actor.model.duplicate()
+ v.model.unit = actor.model.unit.duplicate()
+ var probe = {"bone":"Body","name":"Track","texture":actor.visual.active_layers[0].texture,
+  "frames":4,"frameFps":4,"frameWhileMoving":true,"order":0,"requiredParts":["probe"]}
+ var moving_only = probe.duplicate()
+ moving_only.name = "MovingOnly"
+ moving_only.visibleWhen = {"moving":true}
+ v.model.unit.layers = [probe, moving_only]
+ root.add_child(v)
+ v.build_model()
+ var rest := {}
+ v.current_pose = rest
+ v.moving = true
+ v.clock = 0.0
+ v.apply_pose()
+ var sprite: Sprite2D = v.sprites.Track
+ var original := sprite.transform
+ v.clock = 0.5
+ v.apply_pose()
+ check(sprite.frame==2 and v.sprites.MovingOnly.visible,"held poses still advance independent frames")
+ v.current_pose = {"Body":{"x":4.0,"dir":15.0}}
+ v.apply_layer_transform(probe,sprite)
+ check(sprite.transform!=original,"one-layer physics query uses current pose")
+ v.current_pose = rest
+ v.apply_pose()
+ check(sprite.transform==original,"render restores a held pose after a one-layer query")
+ v.moving = false
+ v.apply_pose()
+ check(sprite.frame==0 and not v.sprites.MovingOnly.visible,"movement rules invalidate held layers")
+ actor.broken_parts.probe = true
+ v.apply_pose()
+ check(not sprite.visible,"part damage invalidates held layers")
+ actor.broken_parts.erase("probe")
+ v.free()
+
 func run():
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
  session.unit_experience["RGM_79"]=2000 # Unlock the alternate kits exercised below.
@@ -45,6 +84,7 @@ func run():
   check(a.visual.current_pose.get("RightArm",{})!=base.get("RightArm",{}),mode+" switch adds draw gesture")
   check(a.visual.switch_pose(base,0)==base and a.visual.switch_pose(base,1)==base,mode+" switch starts and ends at live pose")
  check(is_equal_approx(a.visual.clock,1.37),"switch pose does not restart animation clock")
+ check_held_pose(a)
  var atlas=load("res://scripts/rendering/unit_texture_atlas.gd")
  atlas.prepare(w.actors)
  var trails=load("res://scripts/components/blade_trails.gd").new()

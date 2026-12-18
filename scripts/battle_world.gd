@@ -41,7 +41,8 @@ var transport
 var spawn_origins: Array[Vector2] = []
 var reserved_spawns: Dictionary = {}
 var spawn_points: Dictionary = {}
-var profile_totals := {"ai": 0, "actors": 0, "projectiles": 0}
+# Non-overlapping timings; the projectile bucket used to include every effect.
+var profile_totals := {"ai": 0, "actors": 0, "projectiles": 0, "blade": 0, "propulsion": 0, "environment": 0, "objectives": 0}
 var audio_enabled := DisplayServer.get_name() != "headless"
 var camera: Camera2D
 var audio_pool: Array = []
@@ -392,20 +393,31 @@ func _physics_process(delta: float) -> void:
 	var projectile_started := Time.get_ticks_usec()
 	melee_system.step(delta)
 	projectile_system.step(delta)
+	var mark := Time.get_ticks_usec()
+	profile_totals.projectiles += mark - projectile_started
 	if not headless_worker:
 		blade_trails.step(delta)
+		var next := Time.get_ticks_usec()
+		profile_totals.blade += next - mark
 		propulsion_fx.step(delta)
+		mark = Time.get_ticks_usec()
+		profile_totals.propulsion += mark - next
 		environment_fx.step(delta)
 		for actor in actors:
 			if not actor.presentation_active: continue
-			actor.silhouette = actor.UnitEnvironment.silhouette(actor,player)
-			actor.visual.modulate = Color(0.08, 0.12, 0.16, 0.42) if actor.silhouette else Color.WHITE
+			var silhouette := actor.UnitEnvironment.silhouette(actor, player)
+			if actor.silhouette != silhouette:
+				actor.silhouette = silhouette
+				actor.visual.modulate = Color(0.08, 0.12, 0.16, 0.42) if silhouette else Color.WHITE
+		next = Time.get_ticks_usec()
+		profile_totals.environment += next - mark
+		mark = next
 	objective_clock += delta
 	if objective_clock >= 0.1:
 		_step_objectives(objective_clock)
 		if not headless_worker: GameAudio.update_engines(actors, player.position)
 		objective_clock = 0
-	profile_totals.projectiles += Time.get_ticks_usec() - projectile_started
+	profile_totals.objectives += Time.get_ticks_usec() - mark
 	for index in range(effects.size() - 1, -1, -1):
 		effects[index].life -= delta
 		if effects[index].life <= 0:
@@ -603,16 +615,26 @@ func _step_objectives(delta: float) -> void:
 			point.progress = minf(1, point.progress + delta / 8)
 			if point.progress == 1:
 				point.owner = owner
-				for participant in _capture_occupants(point):
+				for participant in occupants:
 					if participant.team != owner: continue
 					stats_for(participant).points += 200
 					combat_event.emit(participant, "captureScore", {"score": 200, "point": str(point.id)})
 					if participant == player: _task_event("match","capture")
+	# Resolve dynamic HQ state once per objective tick, not once per unit.
+	var supply_zones := {}
+	for base in Session.city.bases:
+		if not city.base_alive(base): continue
+		var team := int(base.owner)
+		if not supply_zones.has(team): supply_zones[team] = []
+		supply_zones[team].append({"center":Vector2(base.x, base.y), "range_squared":pow(base_radius(base), 2)})
 	for actor in actors:
-		var in_base := false
-		for base in Session.city.bases:
-			if city.base_alive(base) and actor.team == int(base.owner) and actor.position.distance_squared_to(Vector2(base.x, base.y)) < pow(base_radius(base), 2): in_base = true; break
-		var idle: bool = in_base and not actor.awaiting_deployment and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
+		var idle: bool = not actor.awaiting_deployment and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
+		if idle:
+			idle = false
+			for zone in supply_zones.get(actor.team, []):
+				if actor.position.distance_squared_to(zone.center) < zone.range_squared:
+					idle = true
+					break
 		var previous := float(supply_idle.get(actor.actor_id, 0))
 		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
 		var active := maxf(0, float(supply_idle[actor.actor_id]) - 2) - maxf(0, previous - 2) if idle else 0.0
@@ -620,9 +642,10 @@ func _step_objectives(delta: float) -> void:
 		if not idle: actor.arsenal.supply_elapsed = 0.0
 		if active > 0:
 			actor.hp = minf(actor.attributes.hp, actor.hp + actor.attributes.hp * 0.05 * active)
-			var before_supply:Array=actor.arsenal.reserves.duplicate()
+			var remote: bool = network != null and network.owners.remote(actor)
+			var before_supply: Array = actor.arsenal.reserves.duplicate() if remote else []
 			actor.arsenal.resupply(active)
-			if network!=null and network.owners.remote(actor) and before_supply!=actor.arsenal.reserves:
+			if remote and before_supply != actor.arsenal.reserves:
 				var grants:Array=[]
 				for i in range(before_supply.size()):grants.append(actor.arsenal.reserves[i]-before_supply[i])
 				network.events.append(["supply",actor.actor_id,grants])

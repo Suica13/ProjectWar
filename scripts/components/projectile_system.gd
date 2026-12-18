@@ -1,7 +1,7 @@
 extends Node2D
 const LIMIT := 2400
 var last_draw_clock := -INF
-var last_particles_enabled := true
+var had_drawables := false
 var world: WarBattleWorld
 var active: Array = []
 var pool: Array = []
@@ -178,18 +178,25 @@ func step(delta: float) -> void:
 		var start: Vector2 = p.position
 		var travel := minf(float(p.remaining), float(p.speed) * delta)
 		var end: Vector2 = start + p.direction * travel
-		terrain_ray.from = start; terrain_ray.to = end; terrain_ray.collision_mask = 1
-		ray_exclusions.clear()
-		ray_exclusions.append_array(world.city.friendly_base_rids(p.owner.team))
-		if p.owner.has_meta("roof_exit"):
-			for body in p.owner.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
-		terrain_ray.exclude = ray_exclusions
-		var terrain: Dictionary = world.get_world_2d().direct_space_state.intersect_ray(terrain_ray) if simulate_contact and not data.get("noCollision",false) else {}
+		var collide: bool = simulate_contact and not data.get("noCollision", false)
+		var terrain: Dictionary = {}
+		if collide:
+			terrain_ray.from = start
+			terrain_ray.to = end
+			terrain_ray.collision_mask = 1
+			var friendly: Array = world.city.friendly_base_rids(p.owner.team)
+			if p.owner.has_meta("roof_exit"):
+				ray_exclusions.assign(friendly)
+				for body in p.owner.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
+				terrain_ray.exclude = ray_exclusions
+			else:
+				terrain_ray.exclude = friendly
+			terrain = world.get_world_2d().direct_space_state.intersect_ray(terrain_ray)
 		var best: float = start.distance_to(terrain.position) if not terrain.is_empty() else travel + 1
 		var victim = null
 		p["shield_hit"] = false
 		ray_candidates.clear()
-		if simulate_contact and not data.get("noCollision",false): world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
+		if collide: world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
 		for candidate in ray_candidates:
 			if candidate.team == p.owner.team or p.get("hit_actors",{}).has(candidate.actor_id): continue
 			var shield_fraction: float = shield_ray(candidate, start, end)
@@ -265,8 +272,9 @@ func texture(file: String) -> Texture2D:
 	return textures[file]
 
 func _draw() -> void:
+	var trail_bounds := world.render_rect.grow(80)
 	for trail in trails:
-		if not world.render_rect.grow(80).intersects(Rect2(trail.from, Vector2.ZERO).expand(trail.to).grow(1)): continue
+		if not trail_bounds.intersects(Rect2(trail.from, Vector2.ZERO).expand(trail.to).grow(1)): continue
 		var data: Dictionary = trail.data
 		var offset: Vector2 = trail.to - trail.from
 		if offset.length_squared() < 0.1: continue
@@ -293,8 +301,9 @@ func _draw() -> void:
 		var frame := int(float(p.age) * float(data.get("frameFps", 0))) % frames
 		var dimensions := cell * float(data.get("scale", 1)) * 2.6
 		dimensions.y *= float(data.get("lengthScale", 1))
-		if not world.presentation_contains(visual_position(p), dimensions.length() / 2 + 65): continue
-		draw_set_transform(visual_position(p), visual_angle(p))
+		var point := visual_position(p)
+		if not world.presentation_contains(point, dimensions.length() / 2 + 65): continue
+		draw_set_transform(point, visual_angle(p))
 		if data.get("tracer", false) and not data.has("trail"): draw_line(Vector2.ZERO, Vector2(0, minf(65, p.speed * 0.035)), Color("ffe8aa"), 4)
 		draw_texture_rect_region(tex, Rect2(-dimensions / 2, dimensions), Rect2(Vector2(frame * cell.x, 0), cell), projectile_tint(p))
 	for tether in tethers:
@@ -315,11 +324,10 @@ func _draw() -> void:
 
 	draw_set_transform(Vector2.ZERO)
 func shield_ray(actor: WarCombatActor, start: Vector2, end: Vector2) -> float:
-	if actor.shield_hp <= 0 or actor.exploded: return INF
+	if actor.shield_hp <= 0 or actor.exploded or actor.visual.shield_layers.is_empty(): return INF
 	actor.visual.update_pose(0, false)
 	var nearest := INF
-	for layer in actor.visual.layers:
-		if not layer.get("visibleWhen", {}).get("shieldVisible", false): continue
+	for layer in actor.visual.shield_layers:
 		var sprite: Sprite2D = actor.visual.sprites[layer.name]
 		if not actor.visual.layer_visible(layer): continue
 		actor.visual.apply_layer_transform(layer, sprite)
@@ -342,13 +350,14 @@ func _intercept(delta: float) -> void:
 	var cells := {}
 	var missiles: Array = []
 	for p in active:
-		if p.hp > 0 and p.life > 0: missiles.append(p)
+		if p.hp > 0 and p.life > 0 and "vulcan" in p.weapon.projectile.get("interceptedBy", ["melee", "vulcan"]): missiles.append(p)
+	if missiles.is_empty(): return
+	for p in active:
 		if "vulcan" in str(p.weapon.get("category", "")) or p.weapon.get("parameters", {}).get("kind", "") == "head_vulcan":
 			var cell := Vector2i(Vector2(p.position) / 256)
 			if not cells.has(cell): cells[cell] = []
 			cells[cell].append(p)
 	for missile in missiles:
-		if not "vulcan" in missile.weapon.projectile.get("interceptedBy", ["melee", "vulcan"]): continue
 		var cell := Vector2i(Vector2(missile.position) / 256)
 		for x in range(-1, 2):
 			for y in range(-1, 2):
@@ -423,9 +432,10 @@ func visual_angle(p: Dictionary) -> float:
 	return p.direction.angle()+PI/2+deg_to_rad(float(data.get("rotation",0))+float(data.get("spinDegreesPerSecond",0))*float(p.age))
 
 func _process(_delta: float) -> void:
-	if last_draw_clock != world.elapsed or last_particles_enabled != bool(Session.settings.particles):
+	var content := not active.is_empty() or not trails.is_empty() or not tethers.is_empty()
+	if content != had_drawables or content and last_draw_clock != world.elapsed:
 		last_draw_clock = world.elapsed
-		last_particles_enabled = bool(Session.settings.particles)
+		had_drawables = content
 		queue_redraw()
 
 func projectile_tint(p: Dictionary) -> Color:

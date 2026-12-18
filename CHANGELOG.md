@@ -1,3 +1,10 @@
+## 0.1.25 - 2026-12-18
+
+- Share compiled animation curves and bone transforms across units. Skip redundant pose and layer updates while keeping independent sprite animations and weapon mounts in sync.
+- Reduce repeated work in movement, projectile checks, resupply, battle HUD updates and tactical map rendering.
+- Move propulsion trail animation to the GPU and bound particle storage.
+- Add a reproducible CPU benchmark for 50 and 100 units and regression coverage for animation sampling, equipment visibility and held poses.
+
 ## 0.1.24 - 2026-12-18
 
 - Group duplicate weapon texture references in the paint editor while keeping held and stowed (NotUsing) layers independently editable.

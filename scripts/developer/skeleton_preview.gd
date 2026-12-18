@@ -88,7 +88,7 @@ func display(value: Dictionary, bone: String, model: Dictionary = {}) -> void:
  rig_visual.hierarchical = unit.skeleton.values().any(func(b): return b.has("parent"))
  rig_visual.rig_pose = {}
  rig_visual.current_pose = {}
- rig_visual.local_animation_ids.clear()
+ rig_visual.local_clips.clear()
  bindings.clear()
  if not model.is_empty(): rig_visual.weapon_slot = model.main_slots[mini(1, model.main_slots.size() - 1)] if not model.main_slots.is_empty() else 0
  for child in stage.get_children():

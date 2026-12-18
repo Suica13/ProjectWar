@@ -20,6 +20,22 @@ func run():
  check(not fx.trails.is_empty(), "mounted trails still emit")
  fx.burst(actor, "landing", 89)
  check(not fx.bursts.is_empty() and fx.bursts.back().count == 24, "geometric landing particles still emit")
+ var first: Dictionary = fx.bursts.front()
+ check(first.gpu_count == 24, "full burst writes only active sparks")
+ for i in range(fx.MAX_BURSTS): fx.burst(actor, "landing", 0)
+ var newest: Dictionary = fx.bursts.back()
+ fx.retire_particle(first)
+ check(newest.gpu_slot == first.gpu_slot and newest.gpu_count == 8, "short burst reuses full burst slot")
+ check(fx.slot_generations[newest.gpu_slot] == newest.gpu_generation, "stale retirement cannot invalidate a reused burst")
+ if DisplayServer.get_name() != "headless":
+  check(fx.batch.get_instance_color(newest.gpu_slot).a > 0 and fx.batch.get_instance_color(newest.gpu_slot+8).a == 0, "no stale spark or stale retirement at wrap")
+ for i in range(fx.LIMIT+1):
+  fx.submit_trail(Vector2.ONE, Vector2.ZERO, Vector2.ZERO, 1.0, Color.WHITE, 1.0)
+ check(fx.trails.size() == fx.LIMIT, "trail expiry queue remains bounded after wrap")
+ actor.boosting = false
+ fx.step(1.1); fx._process(0)
+ check(fx.trails.is_empty() and fx.batch.visible_instance_count == 0, "all particles retire after wrap")
+ actor.boosting = true
  session.settings.particles = false; fx.step(0.04); fx.jet_tick = -1; fx._process(0)
  check(fx.jet_batch.visible_instance_count > 0 and fx.trails.is_empty(), "particle toggle preserves main jet")
  check(root.get_node("Catalog").effects.has("Boost_Start"), "live ignition effect retained")

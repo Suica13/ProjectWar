@@ -362,13 +362,12 @@ func apply_runtime_model(next:Dictionary) -> void:
 	visual.model=model;visual.weapon_slot=slot;visual.build_model()
 
 var last_ui_hp := -INF
-var last_ui_flash := -INF
 var last_ui_invulnerable := false
 var last_ui_silhouette := false
 var last_ui_debug := false
 func _process(_delta: float) -> void:
 	if not presentation_active or hp <= 0: return
 	var shielded := invulnerable > 0
-	if hp != last_ui_hp or flash != last_ui_flash or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
-		last_ui_hp = hp; last_ui_flash = flash; last_ui_invulnerable = shielded; last_ui_silhouette = silhouette; last_ui_debug = Session.settings.debug
+	if hp != last_ui_hp or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
+		last_ui_hp = hp; last_ui_invulnerable = shielded; last_ui_silhouette = silhouette; last_ui_debug = Session.settings.debug
 		queue_redraw()

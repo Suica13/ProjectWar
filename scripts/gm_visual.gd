@@ -2,32 +2,113 @@ extends Node2D
 const Rig = preload("res://scripts/core/unit_rig.gd")
 var rig_rest: Dictionary = {}
 var rig_pose: Dictionary = {}
-var rig_pose_key := 0
+var battle_rig: Rig.BattleRig
+var battle_frame: Rig.PoseFrame
+var submitted_frame: Rig.PoseFrame
+var timed_transforms: Array[LayerTransform] = []
+var active_transforms: Array[LayerTransform] = []
+var blade_layers: Array = []
 var hierarchical := false
 var rig_batch_active := false
 
 const VisualRules = preload("res://scripts/core/weapon_visual_rules.gd")
 const PaintRules = preload("res://scripts/network/unit_paints.gd")
 
+const PoseSampler = preload("res://scripts/core/pose_sampler.gd")
+class Sample:
+	var pose: Dictionary
+	var key: int
+	func _init(data: Dictionary):
+		pose = data
+		key = hash(data)
+
+var last_sample: Sample
 const POSE_CACHE_LIMIT := 8192
 static var pose_cache: Dictionary = {}
 static var pose_keys: Array[Vector2i] = []
 static var pose_cursor := 0
-static var animation_ids: Dictionary = {}
-var local_animation_ids: Dictionary = {}
+static var shared_clips: Dictionary = {}
+static var next_animation_id := 0
+var local_clips: Dictionary = {}
 var layers: Array = []
 var sprites: Dictionary = {}
 var sprite_pool:Array[Sprite2D]=[]
 var layer_specs: Dictionary = {}
 var muzzle_layer_aliases: Dictionary = {}
+class LayerTransform:
+	var x: float
+	var y: float
+	var direction: float
+	var offset: Vector2
+	var height: float
+	var rotation: float
+	var scale: Vector2
+	var frame: int
+	var animated: bool
+	var fps: float
+	var movement_only: bool
+	var sprite: Sprite2D
+	var index: int
+	var mounted: bool
+	var last_x := INF
+	var last_y: float
+	var last_angle: float
+	var last_height: float
+
+	func _init(base: Dictionary, layer: Dictionary, target: Sprite2D, rig: Rig.BattleRig):
+		sprite = target
+		if rig != null: index = rig.offsets.get(layer.bone, 0)
+		mounted = VisualRules.mode(layer) == "mount"
+		x = float(base.get("x", 0))
+		y = float(base.get("y", 0))
+		direction = Rig.angle(base)
+		var delta: Dictionary = layer.get("offset", {})
+		offset = Vector2(float(delta.get("y", 0)), float(delta.get("x", 0)))
+		height = float(layer.get("height", 0))
+		rotation = deg_to_rad(float(layer.get("rotation", 0)))
+		scale = Vector2(float(layer.get("scaleX", 1)), float(layer.get("scaleY", 1))) * float(layer.get("scale", 1))
+		frame = int(layer.get("frame", 0))
+		animated = layer.has("frameFps")
+		fps = float(layer.get("frameFps", 0))
+		movement_only = layer.get("frameWhileMoving", layer.get("onlyAnimateWhenMoving", false))
+
+	# Battle frames use the same double precision composition as the editor.
+	func submit(values: PackedFloat64Array, time: float, walking: bool) -> void:
+		if not mounted and (animated or movement_only):
+			var next := int(time * fps) % sprite.hframes if animated else frame
+			if movement_only and not walking: next = 0
+			if sprite.frame != next: sprite.frame = next
+		var dx := values[index]
+		var dy := values[index+1]
+		var turn := values[index+2]
+		var lift := values[index+3]
+		if dx == last_x and dy == last_y and turn == last_angle and lift == last_height: return
+		last_x = dx
+		last_y = dy
+		last_angle = turn
+		last_height = lift
+		var angle := deg_to_rad(direction + turn)
+		sprite.position = Vector2(y + dy, x + dx - height - lift) + offset.rotated(angle)
+		sprite.rotation = angle + PI/2 + rotation
+
 var compiled: Dictionary = {}
+var shield_layers: Array = []
 var render_layers: Array = []
 var shadow_layers:Array=[]
 var active_layers: Array = []
-var resolved_layers:Dictionary={}
 var last_art_key:=-1
 var last_visibility: Dictionary = {}
-var last_parts := 0
+var last_parts := {}
+var last_flags := -1
+const SHIELD := 1
+const MOVING := 2
+const THRUST := 4
+const SUSTAINED := 8
+const LANDED := 16
+const ARTILLERY := 32
+const VISIBILITY_FLAGS := {"moving": MOVING, "thrustActive": THRUST, "sustainedThrust": SUSTAINED, "onLand": LANDED, "artilleryActive": ARTILLERY}
+var visibility_mask := SHIELD
+var track_ammo := false
 var last_layer_pose: Dictionary = {}
 var last_texture_paths: Dictionary = {}
 var last_submit_tick := -1
@@ -91,18 +172,26 @@ func _layer_texture(layer: String, path: String) -> Texture2D:
 
 func build_model() -> void:
 	hierarchical = model.unit.skeleton.values().any(func(b): return b.has("parent"))
-	rig_rest = Rig.worlds(model.unit.skeleton)
-	rig_pose = {}; rig_pose_key = 0
+	battle_rig = Rig.compile_battle(model.unit.skeleton) if hierarchical and actor != null else null
+	rig_rest = battle_rig.rest if battle_rig != null else Rig.worlds(model.unit.skeleton)
+	rig_pose = {}
+	battle_frame = null
+	submitted_frame = null
+	timed_transforms.clear()
+	visibility_mask = SHIELD
+	last_flags = -1
 	idle_hold_until = 0; idle_hold_pose = {}
 	pose_valid = false
-	local_animation_ids.clear()
+	local_clips.clear()
+	last_sample = null
 	# Reuse a bounded set of layer sprites when a unit redeploys or changes form.
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
 	var used_sprites:=0
-	layers.clear();shadow_layers.clear();muzzle_layer_aliases.clear()
+	layers.clear();shield_layers.clear();shadow_layers.clear();muzzle_layer_aliases.clear()
 	sprites.clear(); layer_specs.clear(); compiled.clear(); render_layers.clear(); active_layers.clear(); last_visibility.clear(); last_layer_pose.clear(); last_texture_paths.clear(); last_submit_tick = -1
-	resolved_layers.clear();last_art_key=-1
+	active_transforms.clear(); blade_layers.clear(); last_art_key=-1
+	track_ammo = false
 	scale = Vector2.ONE * 2.6
 	# Layer names are the identity used by pose, visibility and muzzle lookup.
 	# Resolve overrides before allocating sprites so a duplicate cannot leave an
@@ -135,8 +224,17 @@ func build_model() -> void:
 		sprites[layer.name] = sprite
 		layers.append(layer); layer_specs[layer.name] = layer
 		var base: Dictionary = rig_rest.get(layer.bone,{})
-		var offset: Dictionary = layer.get("offset",{})
-		compiled[layer.name] = {"origin":Vector2(float(base.get("y",0)),float(base.get("x",0))),"angle":deg_to_rad(float(base.get("endDirOffset",0))+float(base.get("drawDirOffset",0))),"offset":Vector2(float(offset.get("y",0)),float(offset.get("x",0))),"height":float(layer.get("height",0)),"rotation":PI/2+deg_to_rad(float(layer.get("rotation",0))),"scale":Vector2(float(layer.get("scaleX",1)),float(layer.get("scaleY",1)))*float(layer.get("scale",1))}
+		var data := LayerTransform.new(base, layer, sprite, battle_rig)
+		compiled[layer.name] = data
+		# A hidden secondary mount can be queried before its first visible frame.
+		if battle_rig != null: sprite.scale = data.scale
+		if "Weapon" in str(layer.bone) or "Arm" in str(layer.bone) and layer.get("visibleWhen", {}).has("heldWeapon"):
+			blade_layers.append(layer)
+		var conditions: Dictionary = layer.get("visibleWhen", {})
+		for condition in conditions:
+			visibility_mask |= int(VISIBILITY_FLAGS.get(condition, 0))
+		if conditions.get("shieldVisible", false): shield_layers.append(layer)
+		if layer.has("ammoWeapon") or layer.get("visibleWhen", {}).has("ammo_ready"): track_ammo = true
 		if not layer.get("hidden",false): render_layers.append(layer)
 		else: sprite.hide()
 	update_pose(0.0)
@@ -149,55 +247,36 @@ func build_model() -> void:
 		var cell:=sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
 		shadow_layers.append({"sprite":sprite,"texture":sprite.texture,"frame":sprite.frame,"rect":Rect2(-cell/2,cell),"source":Rect2(Vector2(sprite.frame_coords)*cell,cell)})
 
-func sample_curve(points: Array, time: float) -> float:
-	if points.is_empty():
-		return 0.0
-	if time <= float(points[0][0]):
-		return float(points[0][1])
-	for index in range(points.size() - 1):
-		var a: Array = points[index]
-		var b: Array = points[index + 1]
-		if time <= float(b[0]):
-			var duration := float(b[0]) - float(a[0])
-			var t := (time - float(a[0])) / maxf(duration, 0.00001)
-			if a.size() >= 4 and b.size() >= 4:
-				if a[3] == null or b[2] == null:
-					return float(a[1])
-				var m := duration * float(a[3])
-				var n := duration * float(b[2])
-				return (2*t*t*t-3*t*t+1)*float(a[1]) + (t*t*t-2*t*t+t)*m + (-2*t*t*t+3*t*t)*float(b[1]) + (t*t*t-t*t)*n
-			return lerpf(float(a[1]), float(b[1]), t)
-	return float(points[-1][1])
-
 func pose_for(clip_name: String, time: float, loop: bool = true) -> Dictionary:
-	clip_name = str(model.unit.get("animationBindings", {}).get(clip_name, clip_name))
-	var clip: Dictionary = model.unit.get("animationOverrides", {}).get(clip_name, model.animations.get(clip_name, {}))
-	if clip.is_empty():
-		return {}
-	var t := fmod(time, float(clip.duration)) if loop else minf(time, float(clip.duration))
-	var frame := roundi(t * 60.0)
-	# Curves are shared across many units/loadouts. Intern exact data once per model.
-	if not local_animation_ids.has(clip_name):
-		var signature := JSON.stringify(clip)
-		if not animation_ids.has(signature): animation_ids[signature] = animation_ids.size()
-		local_animation_ids[clip_name] = animation_ids[signature]
-	var cache_key := Vector2i(int(local_animation_ids[clip_name]), frame)
-	if pose_cache.has(cache_key):
-		return pose_cache[cache_key]
-	t = float(frame) / 60.0
-	var result := {}
-	if clip.has("space"): result["$space"] = clip.space
-	for bone in clip.get("curves", {}):
-		result[bone] = {}
-		for field in clip.curves[bone]:
-			result[bone][field] = sample_curve(clip.curves[bone][field], t)
+	var sampler: PoseSampler = local_clips.get(clip_name)
+	if sampler == null:
+		var resolved := str(model.unit.get("animationBindings", {}).get(clip_name, clip_name))
+		var clip: Dictionary = model.unit.get("animationOverrides", {}).get(resolved, model.animations.get(resolved, {}))
+		if clip.is_empty(): return {}
+		sampler = shared_clips.get(clip)
+		if sampler == null:
+			if shared_clips.size() >= 1024: shared_clips.clear()
+			# Keep editor mutations out of both the interned key and its tracks.
+			var snapshot := clip.duplicate(true)
+			sampler = PoseSampler.new(snapshot, next_animation_id)
+			shared_clips[snapshot] = sampler
+			next_animation_id += 1
+		local_clips[clip_name] = sampler
+	var frame := 0
+	if not sampler.curves.is_empty() and sampler.duration > 0:
+		var t := fmod(time, sampler.duration) if loop else minf(time, sampler.duration)
+		frame = roundi(t * 60.0)
+	var cache_key := Vector2i(sampler.id, frame)
+	last_sample = pose_cache.get(cache_key)
+	if last_sample != null: return last_sample.pose
+	last_sample = Sample.new(sampler.sample(float(frame) / 60.0))
 	if pose_keys.size() < POSE_CACHE_LIMIT:
 		pose_keys.append(cache_key)
 	else:
 		pose_cache.erase(pose_keys[pose_cursor]); pose_keys[pose_cursor] = cache_key
 		pose_cursor = (pose_cursor + 1) % POSE_CACHE_LIMIT
-	pose_cache[cache_key] = result
-	return result
+	pose_cache[cache_key] = last_sample
+	return last_sample.pose
 
 # Advance authoritative animation time without submitting render transforms.
 func advance_animation(delta: float) -> void:
@@ -228,41 +307,60 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		current_pose = custom if not custom.is_empty() else clash_pose()
 		if apply_sprites: apply_pose()
 		return
-	if actor != null and actor.arsenal != null:
-		var reload_time: float = actor.arsenal.reloads[actor.slot] if actor.slot < actor.arsenal.reloads.size() else 0.0
-		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, actor.order_scoped, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
-		if pose_valid and evaluated_pose_key == key:
-			if apply_sprites: apply_pose()
-			return
-		evaluated_pose_key = key; pose_valid = true
 	var clip := "Common_Idle"
 	var hover: bool = actor != null and actor.motor != null and actor.motor.hover and not actor.submerged and not actor.in_space
 	if guarding:
 		clip = "Guard"
 	elif boosting or moving and hover or actor != null and (actor.in_space or actor.elevation > 2):
 		clip = "OnMovingReversing" if actor != null and actor.velocity.dot(Vector2.from_angle(actor.facing)) < -1 and model.animations.has("OnMovingReversing") else "OnMoving"
-	elif guarding:
-		clip = "Guard"
 	elif moving:
 		clip = "OnMovingWalk"
 	if not state_clip.is_empty(): clip = state_clip
 	if dead:
 		clip = "Common_Dead"
-	var pose := pose_for(clip, clock, not dead and state_clip.is_empty())
-	if actor != null and actor.order_scoped and not dead and state_clip.is_empty() and not guarding:
+	var reload_time := 0.0
+	if actor != null and actor.arsenal != null:
+		if actor.slot < actor.arsenal.reloads.size(): reload_time = actor.arsenal.reloads[actor.slot]
+		# Unmodified locomotion needs just a clip and clock. In particular a
+		# post-action hold needs neither a new idle sample nor a full state hash.
+		if battle_rig != null and attack_clip.is_empty() and state_clip.is_empty() and not dead \
+				and not actor.order_scoped and not (moving and (guarding or boosting or hover)) \
+				and reload_time <= 0 and actor.arsenal.switch_remaining <= 0 and actor.arsenal.artillery_slot < 0 \
+				and actor.abilities.active.is_empty() and actor.turret_angles.is_empty():
+			pose_valid = false
+			var active := clip != "Common_Idle" or actor.abilities.evasion > 0 or actor.reload_remaining > 0 or actor.arsenal.melee_active()
+			if not active and clock < idle_hold_until and not idle_hold_pose.is_empty():
+				current_pose = idle_hold_pose
+			else:
+				current_pose = pose_for(clip, clock)
+				if active:
+					idle_hold_pose = current_pose
+					idle_hold_until = clock + 1.0
+			if apply_sprites: apply_pose()
+			return
+		var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, actor.order_scoped, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
+		if pose_valid and evaluated_pose_key == key:
+			if apply_sprites: apply_pose()
+			return
+		evaluated_pose_key = key; pose_valid = true
+	# An attack replaces the base and scoped pose completely.
+	var attacking := not attack_clip.is_empty() and not dead and state_clip.is_empty()
+	var pose := {} if attacking else pose_for(clip, clock, not dead and state_clip.is_empty())
+	if not attacking and actor != null and actor.order_scoped and not dead and state_clip.is_empty() and not guarding:
 		var held: Dictionary = actor.weapon_data()
 		var hold_clip := str(held.get("scopeClip", held.get("clip", "")))
 		var holding := pose_for(hold_clip, float(held.get("scopePoseTime", 0)), false)
 		if not holding.is_empty(): pose = blend_native(pose, holding, 1, false, true)
-	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
+	if attacking:
 		if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
 			var stage: Dictionary = actor.arsenal.current_stage()
 			var age: float = actor.arsenal.combo_age
 			var hit_start := float(stage.get("hitStart", 0.2))
 			var windup := float(stage.get("sourceWindup", hit_start))
 			attack_time = windup * age / maxf(0.001, hit_start) if age < hit_start else windup + (age - hit_start) * float(stage.get("playbackRate", 1))
-		pose = pose_for(attack_clip, attack_time, false).duplicate()
+		pose = pose_for(attack_clip, attack_time, false)
 		if moving and not (actor != null and (actor.tackle_remaining > 0 or actor.arsenal != null and actor.arsenal.melee_active())):
+			pose = pose.duplicate()
 			var legs := pose_for("OnMoving" if boosting or hover or actor != null and actor.in_space else "OnMovingWalk", clock)
 			for bone in ["LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]:
 				pose[bone] = legs.get(bone, {})
@@ -278,17 +376,17 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if moving and (boosting or hover) and absf(actor.velocity.normalized().dot(Vector2.from_angle(actor.facing))) < 0.707:
 			var side := "right" if actor.velocity.dot(Vector2.from_angle(actor.facing).orthogonal()) >= 0 else "left"
 			if native.has(side): pose = blend_native(pose, native[side], minf(1, actor.motor.boost_age / 0.12), actor.order_scoped or not attack_clip.is_empty() or actor.arsenal.attacking() or guarding or actor.reload_remaining > 0)
-		if actor.slot < actor.arsenal.reloads.size() and actor.arsenal.reloads[actor.slot] > 0 and native.has("reload"):
+		if reload_time > 0 and native.has("reload"):
 			var total := float(actor.weapon_data().tuning.get("reload", 1))
-			var sample := native_sample(native.reload,1 - actor.arsenal.reloads[actor.slot] / maxf(0.01,total))
+			var sample := native_sample(native.reload,1 - reload_time / maxf(0.01,total))
 			pose = blend_native(pose, sample, 1, false, true)
 		elif actor.arsenal.switch_remaining > 0 and actor.weapon_data().get("switchAnimation", true) and attack_clip.is_empty():
 			var total := float(actor.weapon_data().tuning.get("switchTime", 0.2))
 			pose = switch_pose(pose, 1 - actor.arsenal.switch_remaining / maxf(0.01, total))
-	if actor != null and actor.slot < actor.arsenal.reloads.size() and actor.arsenal.reloads[actor.slot] > 0 and actor.stun_remaining <= 0 and not dead:
+	if reload_time > 0 and actor.stun_remaining <= 0 and not dead:
 		var reload_clip := str(actor.weapon_data().get("reloadClip",""))
 		if not reload_clip.is_empty() and model.animations.has(reload_clip):
-			var progress:float = 1.0-actor.arsenal.reloads[actor.slot]/maxf(0.01,float(actor.weapon_data().tuning.get("reload",1)))
+			var progress:float = 1.0-reload_time/maxf(0.01,float(actor.weapon_data().tuning.get("reload",1)))
 			pose=blend_native(pose,pose_for(reload_clip,progress*float(model.animations[reload_clip].duration),false),1,false,true)
 	if actor != null and actor.abilities != null and not actor.abilities.active.is_empty() and not dead and actor.stun_remaining <= 0 and not actor.arsenal.attacking() and not guarding:
 		var system_clip: Dictionary = model.animations.get("Common_System_A",{})
@@ -335,41 +433,63 @@ func _process(delta: float) -> void:
 func apply_pose() -> void:
 	ensure_rig_pose()
 	rig_batch_active = true
-	var visible_state := visibility_state()
 	var active_weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
-	var parts: int = hash(actor.broken_parts) if actor != null else 0
-	var visibility_changed:=visible_state != last_visibility or parts != last_parts
+	var attacking := held_attacking()
+	var art_key := weapon_slot * 2 + int(attacking)
+	var display := display_index(active_weapon, attacking)
+	var flags := visibility_flags(visibility_mask)
+	# Only construct the full rule dictionary when a layer's inputs change.
+	var visibility_changed: bool = flags != last_flags or art_key != last_art_key or last_visibility.weaponDisplayIndex != display \
+		or last_visibility.heldWeapon != active_weapon.id or last_visibility.kit != model.kit \
+		or (actor != null and last_parts != actor.broken_parts) or (track_ammo and ammo_visibility_changed())
 	if visibility_changed:
-		last_visibility = visible_state; last_parts = parts; active_layers.clear()
+		last_art_key = art_key
+		last_flags = flags
+		last_visibility = make_visibility(active_weapon, attacking, display, flags, track_ammo)
+		if actor != null: last_parts = actor.broken_parts.duplicate()
+		active_layers.clear()
+		timed_transforms.clear()
+		active_transforms.clear()
 		for layer in render_layers:
-			var sprite: Sprite2D = sprites[layer.name]
-			sprite.visible = layer_visible(layer, visible_state)
-			if sprite.visible: active_layers.append(layer)
-	var attacking:bool=not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty())
-	var art_key:=weapon_slot*2+int(attacking)
-	var art_changed:=visibility_changed or art_key!=last_art_key
-	last_art_key=art_key
-	for layer in active_layers:
-		var sprite: Sprite2D = sprites[layer.name]
-		if art_changed:
-			var mounted:bool=layer.get("weaponVisual",{}).get("mode","inherit")=="mount"
-			var shown:Dictionary=VisualRules.resolve(layer,str(active_weapon.id)) if mounted else layer
-			resolved_layers[layer.name]=shown if mounted else {}
-			var key:String=active_weapon.get("attackTextures",{}).get(layer.name,shown.texture) if attacking else str(shown.texture)
-			var path:String=model.unit.materials.textures.get(key,"")
-			if not path.is_empty() and last_texture_paths.get(layer.name,"")!=path:
-				sprite.texture=_layer_texture(str(layer.name), path)
-				last_texture_paths[layer.name]=path
-		var mounted_layer:Dictionary=resolved_layers.get(layer.name,{})
-		if not mounted_layer.is_empty():apply_mounted_transform(mounted_layer,sprite)
-		else:apply_layer_transform(layer,sprite)
-
+			var data: LayerTransform = compiled[layer.name]
+			var sprite := data.sprite
+			sprite.visible = layer_visible(layer, last_visibility)
+			if not sprite.visible: continue
+			active_layers.append(layer)
+			var shown: Dictionary = VisualRules.resolve(layer, str(active_weapon.id)) if data.mounted else layer
+			if data.mounted and battle_rig != null:
+				data = LayerTransform.new(rig_rest.get(shown.bone, {}), shown, sprite, battle_rig)
+				compiled[layer.name] = data
+			var key: String = active_weapon.get("attackTextures", {}).get(layer.name, shown.texture) if attacking else str(shown.texture)
+			var path: String = model.unit.materials.textures.get(key, "")
+			if not path.is_empty() and last_texture_paths.get(layer.name, "") != path:
+				sprite.texture = _layer_texture(str(layer.name), path)
+				last_texture_paths[layer.name] = path
+			if battle_rig != null:
+				sprite.scale = data.scale
+				sprite.z_index = int(float(shown.get("order", 0))*10)
+				if not data.mounted and not data.animated and not data.movement_only: sprite.frame = data.frame
+				active_transforms.append(data)
+				if not data.mounted and (data.animated or data.movement_only): timed_transforms.append(data)
+	if battle_rig != null:
+		var walking := moving and not dead and not actor.in_space and not actor.abilities.flying
+		var values := battle_frame.values
+		# A held pose can still have animated tracks (treads, rotors).
+		var unchanged: bool = not visibility_changed and submitted_frame == battle_frame
+		for data in (timed_transforms if unchanged else active_transforms):
+			data.submit(values, clock, walking)
+		submitted_frame = battle_frame
+	else:
+		for layer in active_layers:
+			var data: LayerTransform = compiled[layer.name]
+			if data.mounted: apply_mounted_transform(VisualRules.resolve(layer, str(active_weapon.id)), data.sprite)
+			else: apply_layer_transform(layer, data.sprite)
 	rig_batch_active = false
 
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	ensure_rig_pose()
 	var base: Dictionary = rig_rest.get(layer.bone,{})
-	var pose: Dictionary = rig_pose.get(layer.bone,{}) if hierarchical else current_pose.get(layer.bone,{})
+	var pose := bone_delta(layer.bone)
 	var offset: Dictionary = layer.get("offset",{})
 	var angle := deg_to_rad(float(base.get("endDirOffset",0))+float(base.get("drawDirOffset",0))+float(pose.get("dir",0)))
 	sprite.position = Vector2(float(base.get("y",0))+float(pose.get("y",0)),float(base.get("x",0))+float(pose.get("x",0))-float(layer.get("height",0))-float(pose.get("height",0)))+Vector2(float(offset.get("y",0)),float(offset.get("x",0))).rotated(angle)
@@ -378,27 +498,32 @@ func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	sprite.z_index=int(float(layer.get("order",0))*10)
 
 func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
-	if hierarchical:
-		ensure_rig_pose()
-		var frame := int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame",0))
-		if layer.get("frameWhileMoving", layer.get("onlyAnimateWhenMoving", false)) and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying)): frame = 0
-		if sprite.frame != frame: sprite.frame = frame
-		var solved: Dictionary = rig_pose.get(layer.bone, {})
-		if last_layer_pose.has(layer.name) and last_layer_pose[layer.name] == solved: return
-		last_layer_pose[layer.name] = solved
-		apply_mounted_transform(layer, sprite)
+	if hierarchical and not rig_batch_active: ensure_rig_pose()
+	var data: LayerTransform = compiled[layer.name]
+	if battle_rig != null:
+		# A physics query may update just one layer between two render passes.
+		if submitted_frame != battle_frame: submitted_frame = null
+		data.submit(battle_frame.values, clock, moving and not dead and not actor.in_space and not actor.abilities.flying)
 		return
-	var data: Dictionary = compiled[layer.name]
-	var p: Dictionary = current_pose.get(layer.bone,{})
-	var frame := int(clock * float(layer.frameFps)) % sprite.hframes if layer.has("frameFps") else int(layer.get("frame",0))
-	if layer.get("frameWhileMoving", layer.get("onlyAnimateWhenMoving", false)) and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying)):
+	var p := bone_delta(layer.bone)
+	var frame := int(clock * data.fps) % sprite.hframes if data.animated else data.frame
+	if data.movement_only and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying)):
 		frame = 0
 	if sprite.frame != frame: sprite.frame = frame
-	if last_layer_pose.has(layer.name) and last_layer_pose[layer.name] == p: return
+	if last_layer_pose.get(layer.name) == p: return
 	last_layer_pose[layer.name] = p
-	var angle: float = data.angle + deg_to_rad(float(p.get("dir",0)))
-	sprite.position = data.origin + Vector2(float(p.get("y",0)),float(p.get("x",0))-data.height-float(p.get("height",0))) + Vector2(data.offset).rotated(angle)
-	sprite.rotation = angle + data.rotation
+	var direction := float(p.get("dir", 0))
+	var angle := deg_to_rad(data.direction + direction) if hierarchical else deg_to_rad(data.direction) + deg_to_rad(direction)
+	var x := float(p.get("x", 0))
+	var y := float(p.get("y", 0))
+	var height := float(p.get("height", 0))
+	# Preserve the original precision and composition order for collision mounts.
+	if hierarchical:
+		sprite.position = Vector2(data.y + y, data.x + x - data.height - height) + data.offset.rotated(angle)
+		sprite.rotation = angle + PI/2 + data.rotation
+	else:
+		sprite.position = Vector2(data.y, data.x) + Vector2(y, x - data.height - height) + data.offset.rotated(angle)
+		sprite.rotation = angle + (PI/2 + data.rotation)
 	sprite.scale = data.scale
 
 func play_attack(clip: String) -> void:
@@ -436,13 +561,16 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	var bound_layer := muzzle_layer(weapon, muzzle)
 	if not bound_layer.is_empty() and sprites.has(bound_layer):
 		var mount_layer: Dictionary = layer_specs[bound_layer]
-		if VisualRules.mode(mount_layer) == "mount": apply_mounted_transform(VisualRules.resolve(mount_layer, str(weapon.id)), sprites[bound_layer])
+		if VisualRules.mode(mount_layer) == "mount":
+			apply_mounted_transform(VisualRules.resolve(mount_layer, str(weapon.id)), sprites[bound_layer])
+			# A secondary muzzle can temporarily place a mount at a different offset.
+			if battle_rig != null: last_art_key = -1
 		else: apply_layer_transform(mount_layer, sprites[bound_layer])
 		var point: Dictionary = muzzle.get("point", {})
 		return sprites[bound_layer].to_global(Vector2(float(point.get("x", 0)), float(point.get("y", 0)))) + Vector2(0, actor.elevation if actor != null else 0)
 	ensure_rig_pose()
 	var base: Dictionary = rig_rest.get(muzzle.get("bone", "Body"), {})
-	var pose: Dictionary = (rig_pose if hierarchical else current_pose).get(muzzle.get("bone", "Body"), {})
+	var pose := bone_delta(muzzle.get("bone", "Body"))
 	var offset: Dictionary = muzzle.get("offset", {})
 	var angle := deg_to_rad(float(base.get("endDirOffset", 0)) + float(base.get("drawDirOffset", 0)) + float(pose.get("dir", 0)))
 	var local := Vector2(float(base.get("y", 0)) + float(pose.get("y", 0)), float(base.get("x", 0)) + float(pose.get("x", 0)))
@@ -489,28 +617,71 @@ func ammo_loaded(weapon_id: String) -> bool:
 			return index < actor.ammo.size() and actor.ammo[index] > 0
 	return false
 
-func visibility_state() -> Dictionary:
+func held_attacking() -> bool:
+	return not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty())
+
+func display_index(weapon: Dictionary, attacking: bool) -> int:
+	var index := int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0)))
+	if attacking: index = int(weapon.get("displayIndex", index))
+	if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
+		index = int(actor.arsenal.current_stage().get("displayIndex", index))
+	return index
+
+func visibility_flags(mask: int) -> int:
+	var flags := SHIELD if shield_visible else 0
+	if mask == SHIELD: return flags
+	if not dead:
+		if moving: flags |= MOVING | SUSTAINED
+		if boosting:
+			flags |= THRUST
+			if actor != null and actor.motor.hover: flags |= MOVING
+	if mask & LANDED and (actor == null or (actor.elevation <= (8.0 if actor.motor.hover else 1.1) and not actor.submerged and not actor.in_space)):
+		flags |= LANDED
+	if mask & ARTILLERY and actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0:
+		flags |= ARTILLERY
+	return flags & mask
+
+func ammo_visibility_changed() -> bool:
+	var ready: Array = last_visibility.ammo_ready
+	if actor == null or actor.arsenal == null: return not ready.is_empty()
+	if ready.size() != actor.ammo.size(): return true
+	for i in ready.size():
+		if ready[i] != (actor.ammo[i] > 0): return true
+	return false
+
+func visibility_state(include_ammo := true) -> Dictionary:
 	var weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
-	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()),
-		"weaponDisplayIndex": int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0))),
-		"shieldVisible": shield_visible, "visorClosed": false, "moving": (moving or actor != null and actor.motor.hover and boosting) and not dead,
-		"thrustActive": boosting and not dead, "sustainedThrust": moving and not dead,
-		"onLand": actor == null or (actor.elevation <= (8.0 if actor.motor.hover else 1.1) and not actor.submerged and not actor.in_space), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0}
-	if not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty()): vars.weaponDisplayIndex = int(weapon.get("displayIndex", vars.weaponDisplayIndex))
-	if actor != null and actor.arsenal != null and actor.arsenal.melee_active(): vars.weaponDisplayIndex = int(actor.arsenal.current_stage().get("displayIndex", vars.weaponDisplayIndex))
-	vars.ammo_ready = []
-	if actor != null and actor.arsenal != null:
-		for index in range(actor.ammo.size()):vars.ammo_ready.append(actor.ammo[index]>0)
+	var attacking := held_attacking()
+	return make_visibility(weapon, attacking, display_index(weapon, attacking), visibility_flags(-1), include_ammo)
+
+func make_visibility(weapon: Dictionary, attacking: bool, display: int, flags: int, include_ammo: bool) -> Dictionary:
+	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": attacking, "weaponDisplayIndex": display,
+		"shieldVisible": bool(flags & SHIELD), "visorClosed": false, "moving": bool(flags & MOVING),
+		"thrustActive": bool(flags & THRUST), "sustainedThrust": bool(flags & SUSTAINED),
+		"onLand": bool(flags & LANDED), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": bool(flags & ARTILLERY)}
+	if include_ammo:
+		vars.ammo_ready = []
+		if actor != null and actor.arsenal != null:
+			for count in actor.ammo: vars.ammo_ready.append(count > 0)
 	return vars
 
 func blend_native(base: Dictionary, action: Dictionary, weight: float, lower_only: bool = false, upper_only: bool = false) -> Dictionary:
 	var result := base.duplicate()
-	var lower := ["Pelvis", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]
-	for bone in action:
-		if not action[bone] is Dictionary or lower_only and not bone in lower or upper_only and bone in lower: continue
-		var value := {}
-		for key in ["x", "y", "dir", "height"]: value[key] = lerpf(float(base.get(bone, {}).get(key, 0)), float(action[bone].get(key, 0)), weight)
-		result[bone] = value
+	const lower := ["Pelvis", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]
+	# Strafing during fire only overrides the pelvis and legs.
+	var targets: Variant = lower if lower_only else action
+	for bone in targets:
+		if upper_only and bone in lower: continue
+		var channel = action.get(bone)
+		if not channel is Dictionary: continue
+		var a: Dictionary = base.get(bone, {})
+		var b: Dictionary = channel
+		result[bone] = {
+			"x": lerpf(float(a.get("x", 0)), float(b.get("x", 0)), weight),
+			"y": lerpf(float(a.get("y", 0)), float(b.get("y", 0)), weight),
+			"dir": lerpf(float(a.get("dir", 0)), float(b.get("dir", 0)), weight),
+			"height": lerpf(float(a.get("height", 0)), float(b.get("height", 0)), weight)
+		}
 	return result
 
 func native_sample(samples: Array, progress: float) -> Dictionary:
@@ -523,7 +694,7 @@ func switch_pose(base: Dictionary, progress: float) -> Dictionary:
 	var u := clampf(progress, 0, 1)
 	if u <= 0 or u >= 1: return base
 	var reach := minf(1, u / 0.22)
-	var draw := sample_curve([[0, 125], [0.16666667, -5], [0.2, 0]], maxf(0, (u - 0.22) / 0.78) * 0.2)
+	var draw := PoseSampler.sample_curve([[0, 125], [0.16666667, -5], [0.2, 0]], maxf(0, (u - 0.22) / 0.78) * 0.2)
 	var degrees := draw * reach * reach * (3 - 2 * reach) * 0.35
 	var weight := pow(sin(PI * u), 2)
 	var weapon: Dictionary = actor.weapon_data()
@@ -551,13 +722,21 @@ func switch_pose(base: Dictionary, progress: float) -> Dictionary:
 			result[bone] = value
 	return result
 
+func bone_delta(id: String) -> Dictionary:
+	if battle_rig != null:
+		return battle_frame.delta(battle_rig.offsets.get(id, 0))
+	return (rig_pose if hierarchical else current_pose).get(id, {})
+
 func ensure_rig_pose() -> void:
 	if rig_batch_active: return
 	if not hierarchical: return
-	var key = hash(current_pose)
-	if not rig_pose.is_empty() and rig_pose_key == key: return
-	rig_pose_key = key
-	var world = Rig.worlds(model.unit.skeleton, current_pose, rig_rest, str(current_pose.get("$space", model.unit.get("rig", {}).get("animationSpace", "legacy-model"))) != "local")
+	var legacy := str(current_pose.get("$space", model.unit.get("rig", {}).get("animationSpace", "legacy-model"))) != "local"
+	if battle_rig != null:
+		if battle_frame != null and is_same(battle_frame.pose, current_pose) and battle_frame.legacy == legacy: return
+		var key := last_sample.key if last_sample != null and is_same(current_pose, last_sample.pose) else hash(current_pose)
+		battle_frame = battle_rig.solve(current_pose, legacy, key)
+		return
+	var world = Rig.worlds(model.unit.skeleton, current_pose, rig_rest, legacy)
 	rig_pose = {}
 	for id in world:
 		var base: Dictionary = rig_rest.get(id, {})

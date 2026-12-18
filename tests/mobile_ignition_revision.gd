@@ -18,6 +18,15 @@ func run():
  var a=w.player;a.configure(session.default_config("RGM_79"));a.entry_remaining=0
  var original:Rect2=screen.weapon_bar.get_rect()
  screen.touch_mode=true;screen._layout();screen._process(0.2)
+ var view=screen.get_node("WorldView")
+ check(view.material==null, "dry scene skips full-screen water filter")
+ a.submerged=true;screen._process(0.01)
+ check(view.material==screen.water_material, "water filter enters on the first wet frame")
+ a.submerged=false;screen._process(0.01)
+ check(view.material==null, "resurfacing clears the water filter")
+ var ring=screen._scope_mask(153.0)
+ check(ring.get_surface_count()==1 and is_same(ring,screen._scope_mask(153.0)), "scope reuses a single surface")
+ check(not is_same(ring,screen._scope_mask(202.0)), "scope mask follows viewport resize")
  await process_frame
  check(screen.mobile_controls.visible,"phone controls have independent visible scene")
  check(screen.weapon_bar.get_rect()==original,"phone controls preserve authored desktop weapon layout")

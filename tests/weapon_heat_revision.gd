@@ -16,6 +16,7 @@ func run():
  a.order_scoped=true
  check(a.arsenal.trigger(0),"scoped shot accepted")
  check(a.arsenal.jobs[0].payload.projectile.spreadAngle==1,"scope applies weapon scoped spread")
+ check(gun.projectile.spreadAngle==15,"scoped spread does not mutate the shared weapon")
  a.arsenal.jobs.clear();a.arsenal.weapon_ready[0]=0;a.order_scoped=false;a.order_fire=true
  var starting:int=a.arsenal.reserves[0]
  for i in range(120):a.arsenal.step(1.0/60)
