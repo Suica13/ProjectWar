@@ -582,7 +582,6 @@
         ],
         "stats": {
           "hp": 23500.0,
-
           "cost": 200.0,
           "adaptability": {
             "ground": 100.0,
@@ -716,7 +715,7 @@
         "boostCapacity": 100.0,
         "mobility": {
           "moveSpeed": 60.0,
-          "boostSpeed": 155.0,
+          "boostSpeed": 135.0,
           "moveRotateSpeed": 175.0,
           "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
@@ -777,6 +776,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -791,11 +796,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "layer": {
                 "$delete": true
@@ -819,6 +838,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_Two_Handed_A",
             "muzzle": {
               "point": {}
@@ -828,6 +853,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -928,6 +959,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -1707,6 +1744,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -1721,11 +1764,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/none/weapon.json"
+            "$resource": "res://data/library/weapons/none/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "layer": {
                   "$delete": true
@@ -1749,6 +1806,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_Two_Handed_A",
               "muzzle": {
                 "point": {}
@@ -1758,6 +1821,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2218,7 +2287,9 @@
               }
             }
           ]
-        }
+        },
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     }
   ],

@@ -588,13 +588,18 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	if is_authority:visual_effect.emit(id,point,angle,attachment)
 	if headless_worker:return
 	if not Catalog.effects.has(id): return
+	if attachment.has("tackle_contact") and is_instance_valid(player) and player.actor_id in attachment.tackle_contact:
+		local_priority = true
+		combat_event.emit(player, "tackleHit", {})
 	var data: Dictionary = Catalog.effects[id]
 	if play_embedded_sound:
 		for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration: float = combat_fx.duration(id)
-	if attachment.has("destruction"):
+	if attachment.has("tackle_contact"):
+		duration = 0.32
+	elif attachment.has("destruction"):
 		duration = combat_fx.BeamBatch.DEATH_SECONDS
 	elif attachment.has("reaction"):
 		duration = combat_fx.BeamBatch.REACTION_SECONDS[attachment.reaction]

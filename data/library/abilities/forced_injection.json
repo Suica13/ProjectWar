@@ -3,5 +3,5 @@
   "type": "passive",
   "name": "强制喷射",
   "icon": "res://assets/ui/abilities/ForcedBoost.png",
-  "description": "起步推进速度额外提高 10%。"
+  "description": "起步推进速度额外提高 25 点。"
 }

@@ -25,7 +25,7 @@ func run():
   var normal:float=a.velocity.length();a.order_scoped=true
   for i in range(180):a.motor.step(1.0/60)
   check(absf(a.velocity.length()/normal-0.75)<0.001,"scope movement is 75 percent, native="+str(native))
- check(a.motor.startup_ratio==1.5,"normal startup has 50 percent bonus")
+ check(is_equal_approx(a.motor.startup_bonus,120.0),"normal startup adds 50 panel points")
  var p={"ground":true,"age":0.3,"flight":0.2,"life":2.0,"position":Vector2(100,100),"direction":Vector2.RIGHT,"elevation":1.0,"speed":900,"weapon":{"parameters":{"kind":"grenade"},"projectile":{}}}
  var high:float=world.projectile_system.visual_position(p).y;p.speed=450
  check(world.projectile_system.visual_position(p).y>high,"grenade bounce height scales with speed")

@@ -556,9 +556,8 @@
           }
         ],
         "stats": {
-          "hp": 19800.0,
-
-          "cost": 275.0,
+          "hp": 20000.0,
+          "cost": 300.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -694,8 +693,8 @@
         "pilotForms": [],
         "boostCapacity": 100.0,
         "mobility": {
-          "moveSpeed": 65.0,
-          "boostSpeed": 165.0,
+          "moveSpeed": 70.0,
+          "boostSpeed": 120.0,
           "moveRotateSpeed": 150.0,
           "boostRotateSpeed": 150.0,
           "moveAccelerationTime": 0.1,
@@ -737,7 +736,7 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_101.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -798,31 +797,103 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon_Fake/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon_Fake/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_75R_DoubleMG/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_75R_DoubleMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Common_MortarDouble_RX_75R/weapon.json"
+          "$resource": "res://data/library/weapons/Common_MortarDouble_RX_75R/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_secondary_1/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_secondary_1/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_1/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_1/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json",

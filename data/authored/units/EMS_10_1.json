@@ -647,8 +647,7 @@
         ],
         "stats": {
           "hp": 26500.0,
-
-          "cost": 375.0,
+          "cost": 350.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -801,8 +800,8 @@
         "pilotForms": [],
         "boostCapacity": 130.0,
         "mobility": {
-          "moveSpeed": 70.0,
-          "boostSpeed": 220.0,
+          "moveSpeed": 65.0,
+          "boostSpeed": 175.0,
           "moveRotateSpeed": 210.0,
           "boostRotateSpeed": 210.0,
           "moveAccelerationTime": 0.1,
@@ -853,7 +852,7 @@
             "$resource": "res://data/library/abilities/forced_injection.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_65.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -977,6 +976,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -991,11 +996,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             },
@@ -1003,17 +1022,47 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -1114,6 +1163,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -1131,6 +1186,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -1145,7 +1206,15 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_ShieldAttack_AL/weapon.json",
@@ -1281,7 +1350,7 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
         }
       ],
-      "main_slots": [0.0, 10, 12.0],
+      "main_slots": [0.0, 10.0, 12.0],
       "secondary_slots": [5.0],
       "skills": [],
       "loadout": {
@@ -2222,20 +2291,6 @@
               "ammoWeapon": "ZN_Panzerfaust_Orange",
               "ammoState": "loaded"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/Common_OverBoost.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/assault_armor.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/forced_injection.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_66.json"
-            }
           ]
         },
         "weapons": [
@@ -2245,6 +2300,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -2259,11 +2320,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/none/weapon.json"
+            "$resource": "res://data/library/weapons/none/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               },
@@ -2271,17 +2346,47 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2382,6 +2487,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2399,6 +2510,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -2413,7 +2530,15 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_ShieldAttack_AL/weapon.json",
@@ -2546,7 +2671,9 @@
             }
           }
         ],
-        "main_slots": [8.0, 3.0, 12]
+        "main_slots": [8.0, 3.0, 12.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     },
     {
@@ -2555,7 +2682,7 @@
       "overrides": {
         "id": "kit_2",
         "name": "狙击步枪套件",
-        "cost": 50,
+        "cost": 50.0,
         "unit": {
           "layers": [
             {
@@ -2955,20 +3082,6 @@
               "ammoWeapon": "ZN_Panzerfaust_Orange",
               "ammoState": "loaded"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/Common_OverBoost.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/assault_armor.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/forced_injection.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_67.json"
-            }
           ]
         },
         "weapons": [
@@ -2978,6 +3091,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -2992,11 +3111,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/none/weapon.json"
+            "$resource": "res://data/library/weapons/none/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               },
@@ -3004,17 +3137,47 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_135mmAntiShipSniper/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -3115,6 +3278,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -3132,6 +3301,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -3146,7 +3321,15 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_ShieldAttack_AL/weapon.json",
@@ -3279,7 +3462,7 @@
             }
           }
         ],
-        "main_slots": [8.0, 6.0, 12]
+        "main_slots": [8.0, 6.0, 12.0]
       }
     }
   ],

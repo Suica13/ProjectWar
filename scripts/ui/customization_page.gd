@@ -23,6 +23,7 @@ var read_only_config: Dictionary = {}
 var preview_tags: HBoxContainer
 var sell_button: Button
 var paint_button: Button
+var paint_lock: ImageTexture
 func _ready():
 	Session.ensure_hangar()
 	for panel in [$Main/Performance/Top/RadarFrame, $Main/Performance/Summary/Costs/Cost, $Main/Performance/Summary/Costs/Cooldown, $Main/Performance/Summary/Mastery, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: panel.add_theme_stylebox_override("panel", W.style("102c37", "426778"))
@@ -36,6 +37,9 @@ func _ready():
 	$Main/Header/Era.hide()
 	sell_button = Button.new(); sell_button.name = "SellUnit"; sell_button.text = "出售单位"; sell_button.custom_minimum_size = Vector2(92, 28); sell_button.add_theme_stylebox_override("normal", W.style("53343b", "ae6771")); $Main/Header.add_child(sell_button)
 	sell_button.pressed.connect(_confirm_sale)
+	var lock_image := Image.new()
+	lock_image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 16 18"><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#d1e7eb" stroke-width="2"/><rect x="1" y="7" width="14" height="10" rx="2" fill="#d1e7eb"/><path d="M8 10v4" stroke="#163541" stroke-width="2"/></svg>')
+	paint_lock = ImageTexture.create_from_image(lock_image)
 	paint_button = Button.new()
 	paint_button.name = "PaintUnit"
 	paint_button.text = "涂装"
@@ -89,7 +93,7 @@ func refresh_roster():
 		button.inventory_index = index
 		$Roster/Scroll/CenteredRows/Rows.add_child(button); roster_buttons[index] = button
 		button.pressed.connect(func(): hangar_index = index; roster_selection_changed.emit(index); chosen = 0; refresh(); highlight_roster())
-	$Roster/Count.text = "%d / %d 台 · 剩余 %d 空位" % [Session.hangar_units.size(), Session.inventory_capacity(), Session.inventory_capacity() - Session.hangar_units.size()]
+	$Roster/Count.text = "测试存档 · %d / %d 台 · 剩余 %d 空位" % [Session.hangar_units.size(), Session.inventory_capacity(), Session.inventory_capacity() - Session.hangar_units.size()]
 	$Roster/Capacity.max_value = Session.inventory_capacity(); $Roster/Capacity.value = Session.hangar_units.size()
 	highlight_roster()
 func _inventory_index() -> int:
@@ -139,6 +143,9 @@ func refresh():
 	W.affiliation_tags(preview_tags, Array(model.unit.get("tags", [])))
 	sell_button.visible = _inventory_index() >= 0
 	paint_button.visible = sell_button.visible
+	paint_button.disabled = Session.mastery_level(str(config.unit)) < 5
+	paint_button.icon = paint_lock if paint_button.disabled else null
+	paint_button.tooltip_text = "机体练度达到 5 级后解锁涂装" if paint_button.disabled else ""
 	_refresh_mastery()
 	$Main/Performance/Summary/Costs/Cost/Column/Value.text = str(Session.loadout_cost(config))
 	$Main/Performance/Summary/Costs/Cooldown/Column/Value.text = "%d秒" % (Session.loadout_cost(config) / 5)
@@ -296,7 +303,7 @@ func _refresh_mastery() -> void:
 	$Main/Performance/Summary/Mastery/Column/Experience/Text.text = "MAX" if progress.level >= 5 else "%d / %d EXP" % [progress.current, progress.required]
 
 func _open_paint() -> void:
-	if config.is_empty() or not read_only_config.is_empty(): return
+	if config.is_empty() or not read_only_config.is_empty() or Session.mastery_level(str(config.unit)) < 5: return
 	var layer := CanvasLayer.new()
 	layer.layer = 90
 	get_tree().root.add_child(layer)

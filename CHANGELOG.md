@@ -1,3 +1,11 @@
+## 0.1.28 - 2026-12-19
+
+- Correct the Magella and RFF-06 180 mm cannon muzzle points. Ordinary tackles now play a metal impact with a shockwave, sparks and local camera feedback.
+- Add 50 boost speed points at launch and a further 25 with forced injection. Bazooka and cannon kits apply -15 boost and -30 turn speed. Include updated unit, tackle and holstered weapon definitions.
+- Credit each eligible formation slot with 1000 mastery XP on victory or 500 on defeat. Levels 2–5 require 1000, 2000, 4000 and 8000 cumulative XP. Painting opens at level 5.
+- Mark profiles as test saves. New profiles start with 50 hangar slots and every non-WIP unit.
+- Recenter the touch reticle in front of the unit within 0.8 seconds of release, including sniper scopes.
+
 ## 0.1.27 - 2026-12-19
 
 - Add instanced beam bolts, charge and impact effects, rocket exhaust and smoke, shield hits, melee trails, propulsion, stagger and environment-specific unit explosions.

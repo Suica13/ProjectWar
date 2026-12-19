@@ -266,11 +266,13 @@ static func prepare_pulse(item: Dictionary) -> void:
 	if pulse != null: pulse.kind = 0
 	# Attached strikes, multi-pass shield contacts and shrinking beams need live poses.
 	if data.is_empty() or data.has("shield_block") or data.has("actor") or data.has("beam_end"): return
-	if not (data.has("shell_flash") or data.has("shell_hit") or data.has("destruction") or data.has("bolt_tint")): return
+	if not (data.has("tackle_contact") or data.has("shell_flash") or data.has("shell_hit") or data.has("destruction") or data.has("bolt_tint")): return
 	if pulse == null:
 		pulse = Pulse.new()
 		item.pulse = pulse
-	if data.has("destruction"):
+	if data.has("tackle_contact"):
+		pulse.configure(item.position, item.angle, Vector2(222, 202), 20, 0, item.duration)
+	elif data.has("destruction"):
 		pulse.configure(item.position, 0, Vector2.ONE * 450, 17, data.destruction, DEATH_SECONDS)
 	elif data.has("bolt_tint"):
 		pulse.flash(item.position, item.angle, data.bolt_tint, item.asset.ends_with("_S"), data.get("heavy", false))

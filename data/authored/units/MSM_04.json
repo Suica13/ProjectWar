@@ -84,7 +84,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 0,
+      "cost": 0.0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "MSM_04",
@@ -357,8 +357,7 @@
         ],
         "stats": {
           "hp": 27500.0,
-
-          "cost": 350.0,
+          "cost": 300.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -508,8 +507,8 @@
         "pilotForms": [],
         "boostCapacity": 120.0,
         "mobility": {
-          "moveSpeed": 70.0,
-          "boostSpeed": 180.0,
+          "moveSpeed": 65.0,
+          "boostSpeed": 150.0,
           "moveRotateSpeed": 175.0,
           "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
@@ -554,7 +553,7 @@
             "$resource": "res://data/library/abilities/assault_armor.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_60.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -653,6 +652,12 @@
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "level": 1.0,
             "muzzle": {
               "mounts": {
@@ -679,13 +684,37 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_04_BG/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MSM_04_BG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_04_MS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MSM_04_MS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/CloseCombat_A/weapon.json",

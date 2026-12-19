@@ -40,7 +40,11 @@ for(const raw of [data,...Object.values(data.roster)]){
   unit.materials.textures=Object.fromEntries(Object.entries(unit.materials.textures).map(([key,value])=>[key,asset(value,'units/'+id+'/')]));
   unit.materials.icon=unit.materials.textures[m.unit.materials.icon]||asset(m.unit.materials.icon,'units/'+id+'/textures/');
   const weapons=m.weapons.map(w=>({...media(w,'units/'+id+'/'),damage:w.damagePerShot??0,sound:media(w.sound,'units/'+id+'/')}));
-  variants.push({id:kit.id,name:kit.name,cost:loadoutCost(data,id,kit.id)-Number(unit.stats.cost||0),unit,weapons,main_slots:mainSlots(m,kit.id),secondary_slots:secondarySlots(m,kit.id),skills:media(m.skills||[],'units/'+id+'/')});
+  // Classify the named kit once. A secondary cannon or Panzerfaust on a rifle kit has no cost.
+  const heavy = /火箭筒|加农|马哲拉顶炮/.test(kit.name);
+  variants.push({id:kit.id,name:kit.name,
+   boostSpeedDelta:kit.boostSpeedDelta??(heavy?-15:0),turnSpeedDelta:kit.turnSpeedDelta??(heavy?-30:0),
+   cost:loadoutCost(data,id,kit.id)-Number(unit.stats.cost||0),unit,weapons,main_slots:mainSlots(m,kit.id),secondary_slots:secondarySlots(m,kit.id),skills:media(m.skills||[],'units/'+id+'/')});
  }
  const model={id,animations:base.animations,runtimeAnimations:base.runtimeAnimations||{},presentation:media(base.presentation||{}),audio:media(base.audio||{}),variants};
  writeUnit(path.join(root,'data/units',id+'.json'),model);

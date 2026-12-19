@@ -50,6 +50,8 @@ const STICK_AIM_FAR := 2400.0
 const STICK_AIM_SPEED := 900.0
 const STICK_AIM_RETURN_SECONDS := 0.8
 var stick_aim_offset := Vector2.RIGHT * STICK_AIM_NEAR
+var touch_return_from := Vector2.ZERO
+var touch_return_age := STICK_AIM_RETURN_SECONDS
 var fire_input := false
 var settings_overlay: Control
 var return_to_main := false
@@ -100,6 +102,8 @@ var deployed_slot := 0
 var deployment_models: Dictionary = {}
 var deployment_eligibility: Dictionary = {}
 var deployment_rules_key := ""
+var participation: Array[String] = []
+var result_shown := false
 var death_elapsed := 0.0
 var entry_zoom_active := false
 var spectating := false
@@ -115,6 +119,13 @@ func _ready() -> void:
 	water_material = ShaderMaterial.new()
 	water_material.shader = preload("res://shaders/underwater.gdshader")
 	water_material.set_shader_parameter("wet", 1.0)
+	if world.player.is_player:
+		var slots: Array = Session.formation
+		for member in LobbyClient.battle.get("members", []):
+			if not member.get("bot", false) and int(member.id) == LobbyClient.peer_id:
+				slots = member.formation
+				break
+		participation = Session.participation_units(slots, Session.room, world.player.team)
 	world.match_finished.connect(_show_result)
 	world.combat_event.connect(_combat_event)
 	for actor in world.actors: actor.destroyed.connect(_kill_feed)
@@ -285,6 +296,9 @@ func _physics_process(_delta: float) -> void:
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	if Gamepad.active: movement = Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	var aim: Vector2 = _aim_world_position() - world.player.position
+	# Avoid steering the unit toward its own recentering animation.
+	if touch_mode and not Gamepad.active and touch_return_age > 0:
+		aim = Vector2.from_angle(world.player.facing) * STICK_AIM_NEAR
 	if scope_capable(world.player.weapon_data(requested_slot if requested_slot >= 0 else world.player.slot)): lock_target = null
 	if is_instance_valid(lock_target):
 		if lock_target.hp <= 0 or world.player.position.distance_to(lock_target.position) > 1800:
@@ -835,6 +849,7 @@ func _clear_inputs() -> void:
 	touches.clear()
 	move_input = Vector2.ZERO
 	aim_input = Vector2.RIGHT
+	touch_return_age = STICK_AIM_RETURN_SECONDS
 	stick_aim_offset=Vector2.from_angle(world.player.facing)*STICK_AIM_NEAR
 	fire_input = false
 	boost_input = false
@@ -871,6 +886,9 @@ func toggle_pause() -> void:
 	else: _open_settings()
 
 func _show_result(result: Dictionary) -> void:
+	if result_shown: return
+	result_shown = true
+	var awards := Session.award_participation(participation, world.player.team, int(result.winner))
 	world.gauge.assign(result.gauge)
 	for index in range(2):
 		var bar:ProgressBar=hud.get_node("TeamA" if index==0 else "TeamB")
@@ -893,6 +911,11 @@ func _show_result(result: Dictionary) -> void:
 	var result_ui = preload("res://scenes/battle/pages/result.tscn").instantiate()
 	result_ui.name = "BattleResult"; result_ui.result = result; result_ui.player_team = world.player.team; result_ui.player_id = world.player.actor_id
 	hud.add_child(result_ui); result_ui.returned.connect(_return_to_room)
+	var caption: Label = result_ui.get_node("Panel/Column/Caption")
+	if not awards.is_empty():
+		caption.text += "  ·  机体练度 +%d × %d" % [1000 if result.winner == world.player.team else 500, participation.size()]
+	elif not participation.is_empty() and int(result.winner) >= 0:
+		caption.text += "  ·  " + Session.save_error
 
 func _online_closed(reason:String) -> void:
 	if closing_online:return
@@ -1144,6 +1167,7 @@ func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if event in ["stagger", "daze", "stun"]: _close_tactical()
 	if event in ["stagger", "daze", "stun", "shieldBreak"]:
 		impact = 1.0 if event == "stagger" else 0.6
+	if event == "tackleHit": impact = maxf(impact, 0.55)
 	if event == "clashWin": hud.get_node("Notice").text = "格斗压制成功"; notice_age = 1.2
 	if event in ["stagger", "daze", "stun", "shieldBreak", "empty"]:
 		_show_warning({"stagger":"失去平衡", "daze":"受阻", "stun":"受阻", "shieldBreak":"盾牌损毁", "empty":"弹药不足"}[event], event == "stagger")
@@ -1189,13 +1213,21 @@ func _apply_settings() -> void:
 func _update_stick_aim(delta: float) -> void:
 	if not (Gamepad.active or touch_mode) or deploying or world.suspended or tactical.visible:return
 	var stick := Gamepad.stick(JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y) if Gamepad.active else Vector2.ZERO
+	var held := false
 	if touch_mode and not Gamepad.active:
 		for touch in touches.values():
 			if touch.zone == "aim":
+				held = true
 				stick=((touch.position-touch.origin)/_touch_radius("aim")).limit_length()
 				if stick.length()<0.15:stick=Vector2.ZERO
-	if not stick.is_zero_approx():
-		stick_aim_offset=(stick_aim_offset+stick*STICK_AIM_SPEED*delta).limit_length(STICK_AIM_FAR)
+	if held or not stick.is_zero_approx():
+		touch_return_age = 0.0
+		stick_aim_offset = (stick_aim_offset + stick * STICK_AIM_SPEED * delta).limit_length(STICK_AIM_FAR)
+	elif touch_mode and not Gamepad.active:
+		if touch_return_age == 0.0: touch_return_from = stick_aim_offset
+		touch_return_age = minf(STICK_AIM_RETURN_SECONDS, touch_return_age + delta)
+		var forward := Vector2.from_angle(world.player.facing) * STICK_AIM_NEAR
+		stick_aim_offset = touch_return_from.lerp(forward, smoothstep(0.0, STICK_AIM_RETURN_SECONDS, touch_return_age))
 	else:
 		var direction:=stick_aim_offset.normalized() if not stick_aim_offset.is_zero_approx() else Vector2.from_angle(world.player.facing)
 		stick_aim_offset=stick_aim_offset.lerp(direction*STICK_AIM_NEAR,1-exp(-delta/STICK_AIM_RETURN_SECONDS))

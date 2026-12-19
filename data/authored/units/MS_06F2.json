@@ -239,9 +239,19 @@
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
             "overrides": {
-              "bone": "Crotch_WeaponRoot"
+              "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "heldWeapon": {
+                  "$delete": true
+                },
+                "kit": ["bazooka", "__preset_ai_1"],
+                "weaponDisplayIndex": {
+                  "not": 0.0
+                }
+              },
+              "hidden": true
             }
           },
           {
@@ -417,21 +427,17 @@
             "visibleWhen": {}
           },
           {
-            "name": "ZN_380mmBazooka",
-            "texture": "ZN_380mmBazooka.png",
-            "bone": "RightArm",
-            "order": 6.5,
-            "scale": 0.9,
-            "rotation": 0.0,
-            "offset": {
-              "x": 2.5,
-              "y": 12.0
-            },
-            "visibleWhen": {
-              "weaponDisplayIndex": 0.0
-            },
-            "requiredParts": ["rightArm"],
-            "hidden": true
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+            "overrides": {
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                },
+                "heldWeapon": {
+                  "$delete": true
+                }
+              }
+            }
           },
           {
             "name": "Head",
@@ -651,7 +657,6 @@
         ],
         "stats": {
           "hp": 34000.0,
-
           "cost": 300.0,
           "adaptability": {
             "ground": 100.0,
@@ -768,8 +773,8 @@
         "availableFactions": ["ZEON", "NEO_ZEON"],
         "boostCapacity": 120.0,
         "mobility": {
-          "moveSpeed": 70.0,
-          "boostSpeed": 185.0,
+          "moveSpeed": 65.0,
+          "boostSpeed": 150.0,
           "moveRotateSpeed": 175.0,
           "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
@@ -814,7 +819,7 @@
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_27.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -913,6 +918,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -927,14 +938,36 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -951,6 +984,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -968,6 +1007,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -983,7 +1028,15 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
@@ -1071,6 +1124,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -1088,6 +1147,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -1104,6 +1169,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -1119,7 +1190,15 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
@@ -1208,7 +1287,7 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_A/weapon.json"
         }
       ],
-      "main_slots": [0.0, 10, 2.0],
+      "main_slots": [0.0, 10.0, 2.0],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -1288,12 +1367,18 @@
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
             "overrides": {
-              "hidden": {
-                "$delete": true
-              },
               "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "heldWeapon": {
+                  "$delete": true
+                },
+                "kit": ["bazooka", "__preset_ai_1"],
+                "weaponDisplayIndex": {
+                  "not": 0.0
+                }
+              },
               "equipmentOwners": ["ZN_380mmBazooka"]
             }
           },
@@ -1504,22 +1589,19 @@
             "equipmentOwners": []
           },
           {
-            "name": "ZN_380mmBazooka",
-            "texture": "ZN_380mmBazooka.png",
-            "bone": "RightArm",
-            "order": 6.5,
-            "scale": 0.9,
-            "rotation": 0.0,
-            "offset": {
-              "x": 2.5,
-              "y": 12.0
-            },
-            "visibleWhen": {
-              "kit": ["bazooka"],
-              "weaponDisplayIndex": 0.0
-            },
-            "requiredParts": ["rightArm"],
-            "equipmentOwners": []
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "heldWeapon": {
+                  "$delete": true
+                },
+                "kit": ["bazooka"]
+              },
+              "equipmentOwners": []
+            }
           },
           {
             "name": "Head",
@@ -1807,15 +1889,15 @@
         "unit": {
           "layers": [
             {
-              "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
               "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
                 "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": {
+                  "heldWeapon": {
                     "$delete": true
+                  },
+                  "weaponDisplayIndex": {
+                    "not": 0.0
                   }
                 }
               }
@@ -2009,21 +2091,18 @@
               "visibleWhen": {}
             },
             {
-              "name": "ZN_380mmBazooka",
-              "texture": "ZN_380mmBazooka.png",
-              "bone": "RightArm",
-              "order": 6.5,
-              "scale": 0.9,
-              "rotation": 0.0,
-              "offset": {
-                "x": 2.5,
-                "y": 12.0
-              },
-              "visibleWhen": {
-                "weaponDisplayIndex": 0.0
-              },
-              "requiredParts": ["rightArm"],
-              "hidden": false
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+              "overrides": {
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": {
+                    "$delete": true
+                  }
+                },
+                "hidden": false
+              }
             },
             {
               "name": "Head",
@@ -2269,14 +2348,6 @@
                 }
               }
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_28.json"
-            }
           ]
         },
         "weapons": [
@@ -2286,6 +2357,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -2300,14 +2377,36 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -2324,6 +2423,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2341,6 +2446,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2356,7 +2467,15 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
@@ -2444,6 +2563,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2461,6 +2586,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -2477,6 +2608,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -2492,7 +2629,15 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
@@ -2578,7 +2723,9 @@
             }
           }
         ],
-        "main_slots": [8.0, 12.0]
+        "main_slots": [8.0, 12.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     },
     {
@@ -2590,9 +2737,19 @@
         "unit": {
           "layers": [
             {
-              "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
               "overrides": {
-                "bone": "Crotch_WeaponRoot"
+                "bone": "Crotch_WeaponRoot",
+                "visibleWhen": {
+                  "heldWeapon": {
+                    "$delete": true
+                  },
+                  "kit": ["bazooka", "__preset_ai_1"],
+                  "weaponDisplayIndex": {
+                    "not": 0.0
+                  }
+                },
+                "hidden": true
               }
             },
             {
@@ -2776,21 +2933,17 @@
               "visibleWhen": {}
             },
             {
-              "name": "ZN_380mmBazooka",
-              "texture": "ZN_380mmBazooka.png",
-              "bone": "RightArm",
-              "order": 6.5,
-              "scale": 0.9,
-              "rotation": 0.0,
-              "offset": {
-                "x": 2.5,
-                "y": 12.0
-              },
-              "visibleWhen": {
-                "weaponDisplayIndex": 0.0
-              },
-              "requiredParts": ["rightArm"],
-              "hidden": true
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+              "overrides": {
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": {
+                    "$delete": true
+                  }
+                }
+              }
             },
             {
               "name": "Head",
@@ -3029,14 +3182,6 @@
               }
             }
           ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_29.json"
-            }
-          ],
           "equipmentBoostSpeedPenalty": -15.0,
           "equipmentTurnSpeedPenalty": -5.0
         },
@@ -3047,6 +3192,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -3061,14 +3212,36 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -3085,6 +3258,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -3102,6 +3281,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -3117,7 +3302,15 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
@@ -3205,6 +3398,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -3222,6 +3421,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -3238,6 +3443,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -3253,7 +3464,15 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",

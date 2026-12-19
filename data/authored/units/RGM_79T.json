@@ -520,7 +520,6 @@
         ],
         "stats": {
           "hp": 23500.0,
-
           "cost": 250.0,
           "adaptability": {
             "ground": 100.0,
@@ -665,7 +664,7 @@
         "boostCapacity": 115.0,
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 170.0,
+          "boostSpeed": 150.0,
           "moveRotateSpeed": 180.0,
           "boostRotateSpeed": 180.0,
           "moveAccelerationTime": 0.1,
@@ -707,7 +706,7 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_86.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -724,14 +723,36 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json"
+          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             }
@@ -740,6 +761,12 @@
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "level": 1.0,
             "muzzle": {
               "mounts": {
@@ -768,6 +795,12 @@
         {
           "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         },
@@ -1529,15 +1562,12 @@
               "shieldId": "EF_LaterStandardTypeShield_RGM_79_E_B"
             }
           ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_87.json"
-            }
-          ],
           "equipmentBoostSpeedPenalty": -60.0,
           "equipmentTurnSpeedPenalty": -20.0
         },
-        "main_slots": [6.0, 3.0]
+        "main_slots": [6.0, 3.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     }
   ],

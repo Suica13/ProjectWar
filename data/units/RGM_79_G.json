@@ -1283,6 +1283,8 @@
       "overrides": {
         "id": "bazooka",
         "name": "陆战型火箭筒套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "cost": 25,
         "unit": {
           "layers": [
@@ -2197,6 +2199,8 @@
       "overrides": {
         "id": "cannon",
         "name": "180mm加农炮套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "cost": 50,
         "unit": {
           "layers": [

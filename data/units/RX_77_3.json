@@ -994,6 +994,8 @@
       "overrides": {
         "id": "kit_4",
         "name": "光束加农套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "unit": {
           "layers": [
             {

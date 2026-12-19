@@ -72,6 +72,8 @@
     {
       "id": "kit_0",
       "name": "陆战型火箭筒套件",
+      "boostSpeedDelta": -15.0,
+      "turnSpeedDelta": -30.0,
       "cost": 25.0,
       "unit": {
         "schemaVersion": 2.0,
@@ -569,9 +571,8 @@
           }
         ],
         "stats": {
-          "hp": 34800.0,
-
-          "cost": 375.0,
+          "hp": 35000.0,
+          "cost": 400.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -714,10 +715,10 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 110.0,
+        "boostCapacity": 115.0,
         "mobility": {
           "moveSpeed": 65.0,
-          "boostSpeed": 165.0,
+          "boostSpeed": 145.0,
           "moveRotateSpeed": 175.0,
           "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
@@ -759,7 +760,7 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_61.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -778,17 +779,37 @@
         {
           "$resource": "res://data/library/weapons/EF_GroundTypeBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "displayIndex": 0.0,
             "readyDisplayIndex": 0.0
           }
@@ -796,6 +817,12 @@
         {
           "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -811,27 +838,54 @@
         {
           "$resource": "res://data/library/weapons/EF_180mmCannon/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_Two_Handed_A",
             "muzzle": {
-              "layer": "EF_180mmCannon",
-              "point": {}
+              "layer": "EF_180mmCannon"
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         }
       ],
-      "main_slots": [0.0, 1, 7],
+      "main_slots": [0.0, 1.0, 7.0],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -1327,6 +1381,8 @@
       "overrides": {
         "id": "kit_2",
         "name": "光束步枪套件",
+        "boostSpeedDelta": 0.0,
+        "turnSpeedDelta": 0.0,
         "cost": 50.0,
         "unit": {
           "layers": [
@@ -1656,15 +1712,10 @@
               "shieldId": "EF_GroundTypeShield_Brown_B"
             }
           ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_62.json"
-            }
-          ],
           "equipmentBoostSpeedPenalty": -30.0,
           "equipmentTurnSpeedPenalty": -10.0
         },
-        "main_slots": [0.0, 4.0, 7]
+        "main_slots": [0.0, 4.0, 7.0]
       }
     },
     {
@@ -2001,14 +2052,9 @@
               },
               "shieldId": "EF_GroundTypeShield_Brown_B"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_63.json"
-            }
           ]
         },
-        "main_slots": [0.0, 5.0, 7]
+        "main_slots": [0.0, 5.0, 7.0]
       }
     },
     {
@@ -2017,6 +2063,8 @@
       "overrides": {
         "id": "kit_4",
         "name": "陆战型导弹发射器套件",
+        "boostSpeedDelta": 0.0,
+        "turnSpeedDelta": 0.0,
         "unit": {
           "layers": [
             {
@@ -2339,14 +2387,9 @@
               },
               "shieldId": "EF_GroundTypeShield_Brown_B"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_64.json"
-            }
           ]
         },
-        "main_slots": [0.0, 6.0, 7]
+        "main_slots": [0.0, 6.0, 7.0]
       }
     }
   ],

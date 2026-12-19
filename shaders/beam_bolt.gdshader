@@ -268,6 +268,15 @@ void fragment() {
 		// Skip the transparent corners before evaluating noise and spark paths.
 		float edge = (state.w >= 9.5 && state.w <= 10.5) ? 1.0 : 0.99;
 		if (dot(local, local) >= edge * edge) rgb = vec3(0.0);
+		else if (state.w > 19.5) {
+			float age = state.x;
+			float radius = 0.08 + 0.78 * age * (2.0 - age);
+			float wave = 1.0 - smoothstep(0.0, 0.05, abs(length(local) - radius));
+			float strike = exp(-abs(local.x) * 17.0 - abs(local.y) * 3.8);
+			rgb = steel_hit(local, age, state.z)
+				+ vec3(0.62, 0.85, 1.0) * wave * (1.0 - age)
+				+ vec3(1.0, 0.84, 0.50) * strike * max(0.0, 2.2 - age * 8.0);
+		}
 		else if (state.w > 18.5) rgb = armor_shock(local, state.x, state.y, state.z);
 		else if (state.w > 17.5) rgb = electrical_fault(local, state.x, state.y, state.z);
 		else if (state.w > 16.5) rgb = unit_destruction(local, state.x, state.y, state.z);

@@ -21,6 +21,20 @@ func run() -> void:
 		check(session.model(session.default_config("RGM_79", alternate_id)).kit == alternate_id, "editor unlocks alternate kits")
 		check(session.unit_experience.is_empty(), "editor preview leaves stored XP alone")
 	session.editor_full_mastery = false
+	session.hangar_units.clear()
+	session.hangar_emptied_by_sale = false
+	session.ensure_hangar()
+	var expected = catalog.entries.filter(func(item):return not item.get("wip",false)).map(func(item):return item.id)
+	check(session.inventory_capacity() == 50 and session.hangar_units.map(func(item):return item.unit) == expected, "test roster includes every non-WIP unit")
+	var roster = [session.default_config(),session.default_config(),session.default_config("RGM_79_G")]
+	roster[2].enabled = false
+	var ids = session.participation_units(roster, {}, 0)
+	check(ids.size()==2 and session.participation_units(roster, {"training":true}, 0).is_empty(),"exclude disabled slots and practice")
+	check(session.award_participation(ids, 0, 1) == {"RGM_79":1000}, "loss credits each copy")
+	check(session.award_participation(ids, 0, -1).is_empty(), "draw has no reward")
+	session.load_profile()
+	check(session.mastery_level("RGM_79")==2 and JSON.parse_string(FileAccess.get_file_as_string(session.save_path)).profile_kind=="test","XP and test marker persist")
+	session.unit_experience.clear()
 	session.hangar_emptied_by_sale = false
 	session.hangar_units = [session.default_config("RGM_79"), session.default_config("RGM_79"), session.default_config("RGM_79_G")]
 	session.technology = load("res://scripts/core/technology.gd").normalize({"resources": {"credits": 1000, "materials": 0}})
@@ -34,14 +48,14 @@ func run() -> void:
 	var alternate: Dictionary = session.default_config("RGM_79", alternate_id)
 	check(session.model(alternate).kit == session.default_kit_id("RGM_79"), "nondefault kit is blocked before level two")
 	check(session.part_slot_unlocked("RGM_79", 1) and not session.part_slot_unlocked("RGM_79", 2), "first two part slots available at level one")
-	check(session.set_unit_experience("RGM_79", 2000), "experience can be stored for a unit type")
+	check(session.set_unit_experience("RGM_79", 1000), "experience can be stored for a unit type")
 	check(session.mastery_level("RGM_79") == 2 and session.model(alternate).kit == alternate_id, "level two unlocks nondefault kits for all copies")
 	check(session.mastery_level(str(session.hangar_units[0].unit)) == session.mastery_level(str(session.hangar_units[1].unit)), "copies share mastery")
-	session.set_unit_experience("RGM_79", 4000)
+	session.set_unit_experience("RGM_79", 2000)
 	check(session.mastery_level("RGM_79") == 3 and session.part_slot_unlocked("RGM_79", 2) and not session.part_slot_unlocked("RGM_79", 3), "level three unlocks third part slot")
-	session.set_unit_experience("RGM_79", 6000)
+	session.set_unit_experience("RGM_79", 4000)
 	check(session.mastery_level("RGM_79") == 4 and session.part_slot_unlocked("RGM_79", 3), "level four unlocks fourth part slot")
-	session.set_unit_experience("RGM_79", 10000)
+	session.set_unit_experience("RGM_79", 8000)
 	check(session.mastery_level("RGM_79") == 5 and session.mastery_progress("RGM_79").fraction == 1.0, "level five threshold and capped display")
 	session.load_profile()
 	check(session.mastery_level("RGM_79") == 5 and session.mastery_level("RGM_79_G") == 1, "mastery persists by unit type")
@@ -52,8 +66,12 @@ func run() -> void:
 	menu.show_page("customize")
 	await settle()
 	var page = menu.pages.active_nodes[0]
+	page.hangar_index = 2
+	page.refresh()
+	check(page.paint_button.disabled and page.paint_button.icon != null,"paint shows a lock below Lv.5")
 	page.hangar_index = 0
 	page.refresh()
+	check(not page.paint_button.disabled and page.paint_button.icon == null,"paint unlocks at Lv.5")
 	check(page.get_node("Main/Header/SellUnit").visible, "owned-unit detail offers sale action")
 	check(page.get_node("Main/Performance/Summary/Mastery/Column/Title").text.ends_with("Lv.5"), "maintenance displays shared mastery")
 	check(page.get_node("Main/Performance/Top/Preview/AffiliationTags").get_child_count() >= 2, "faction and era tags overlay preview")

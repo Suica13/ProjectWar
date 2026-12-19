@@ -122,7 +122,6 @@
         "code": "RGM_79",
         "stats": {
           "hp": 30000.0,
-
           "cost": 300.0,
           "adaptability": {
             "ground": 100.0,
@@ -153,7 +152,133 @@
           }
         },
         "skeleton": {
-          "$resource": "res://data/library/skeletons/ProjectDuel_Humanoid.json"
+          "Head": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmL_WeaponRoot": {
+            "parent": "LeftArm",
+            "x": -1.0,
+            "y": 11.55
+          },
+          "Body": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "Head_WeaponRoot": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "parent": "RightArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightLeg": {
+            "parent": "Pelvis",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "LeftLeg": {
+            "parent": "Pelvis",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftShoulder": {
+            "parent": "LeftArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Pelvis": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Backpack_WeaponRoot": {
+            "parent": "Backpack",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderR_WeaponRoot": {
+            "parent": "RightShoulder",
+            "x": 2.5,
+            "y": 0.0
+          },
+          "Body_WeaponRoot": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LegR_WeaponRoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmR_WeaponRoot": {
+            "parent": "RightArm",
+            "x": 1.0,
+            "y": 11.55
+          },
+          "Backpack": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightFoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Crotch_WeaponRoot": {
+            "parent": "Pelvis",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderL_WeaponRoot": {
+            "parent": "LeftShoulder",
+            "x": -2.5,
+            "y": 0.0
+          },
+          "LegL_WeaponRoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "parent": "ArmL_WeaponRoot",
+            "x": 10.0,
+            "y": -11.55
+          },
+          "RightWeapon": {
+            "parent": "ArmR_WeaponRoot",
+            "x": -10.0,
+            "y": -11.55
+          }
         },
         "layers": [
           {
@@ -515,7 +640,7 @@
         },
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 185.0,
+          "boostSpeed": 155.0,
           "moveRotateSpeed": 200.0,
           "boostRotateSpeed": 200.0,
           "moveAccelerationTime": 0.1,
@@ -542,7 +667,7 @@
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_81.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -639,11 +764,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "slot": "secondary",
             "level": 1.0,
             "muzzle": {
@@ -671,11 +810,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json"
+          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             }
@@ -684,6 +837,12 @@
         {
           "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         },
@@ -940,10 +1099,26 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -1713,14 +1888,6 @@
               },
               "shieldId": "EF_EarlyStandardTypeShield_Red_B"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_82.json"
-            }
           ]
         },
         "weapons": [
@@ -1728,11 +1895,25 @@
             "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json"
+            "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "slot": "secondary",
               "level": 1.0,
               "muzzle": {
@@ -1760,11 +1941,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json"
+            "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
@@ -1773,6 +1968,12 @@
           {
             "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A"
             }
           },
@@ -2029,10 +2230,26 @@
             "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -2387,14 +2604,6 @@
               "shieldId": "EF_EarlyStandardTypeShield_Red_B"
             }
           ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_83.json"
-            }
-          ],
           "equipmentBoostSpeedPenalty": -60.0,
           "equipmentTurnSpeedPenalty": -20.0
         },
@@ -2403,11 +2612,25 @@
             "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json"
+            "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "slot": "secondary",
               "level": 1.0,
               "muzzle": {
@@ -2435,11 +2658,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json"
+            "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
@@ -2448,6 +2685,12 @@
           {
             "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A"
             }
           },
@@ -2704,10 +2947,26 @@
             "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+            "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -2793,7 +3052,9 @@
             }
           }
         ],
-        "main_slots": [6.0, 4.0]
+        "main_slots": [6.0, 4.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     }
   ],

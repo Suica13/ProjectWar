@@ -259,12 +259,19 @@
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_2"]
-              }
+                "heldWeapon": {
+                  "$delete": true
+                },
+                "kit": ["kit_2"],
+                "weaponDisplayIndex": {
+                  "not": 0.0
+                }
+              },
+              "hidden": true
             }
           },
           {
@@ -428,21 +435,17 @@
             "visibleWhen": {}
           },
           {
-            "name": "ZN_380mmBazooka",
-            "texture": "ZN_380mmBazooka.png",
-            "bone": "RightArm",
-            "order": 6.5,
-            "scale": 0.9,
-            "rotation": 0.0,
-            "offset": {
-              "x": 2.5,
-              "y": 12.0
-            },
-            "visibleWhen": {
-              "weaponDisplayIndex": 0.0
-            },
-            "requiredParts": ["rightArm"],
-            "hidden": true
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+            "overrides": {
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                },
+                "heldWeapon": {
+                  "$delete": true
+                }
+              }
+            }
           },
           {
             "name": "Head",
@@ -575,7 +578,6 @@
         ],
         "stats": {
           "hp": 45000.0,
-
           "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
@@ -704,7 +706,7 @@
         "boostCapacity": 135.0,
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 190.0,
+          "boostSpeed": 180.0,
           "moveRotateSpeed": 200.0,
           "boostRotateSpeed": 200.0,
           "moveAccelerationTime": 0.1,
@@ -746,13 +748,13 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/assault_armor.json"
-          },
-          {
             "$resource": "res://data/library/abilities/melee_combo_control.json"
           },
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
           }
         ],
         "wip": false,
@@ -849,20 +851,58 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_Shotgun/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_Shotgun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MMP80MG/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MMP80MG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "level": 1.0,
             "muzzle": {
               "mounts": {
@@ -891,20 +931,48 @@
         {
           "$resource": "res://data/library/weapons/ZN_MMP80MG_MS_08TX_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_MMP80MG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_HeatSword_BF/weapon.json",
@@ -990,7 +1058,7 @@
           }
         }
       ],
-      "main_slots": [0.0, 1, 8.0],
+      "main_slots": [0.0, 1.0, 8.0],
       "secondary_slots": [5.0],
       "skills": [],
       "loadout": {
@@ -1064,14 +1132,17 @@
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
             "overrides": {
-              "hidden": {
-                "$delete": true
-              },
               "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
-                "kit": ["kit_2"]
+                "heldWeapon": {
+                  "$delete": true
+                },
+                "kit": ["kit_2"],
+                "weaponDisplayIndex": {
+                  "not": 0.0
+                }
               },
               "equipmentOwners": ["ZN_380mmBazooka"]
             }
@@ -1264,22 +1335,19 @@
             "equipmentOwners": []
           },
           {
-            "name": "ZN_380mmBazooka",
-            "texture": "ZN_380mmBazooka.png",
-            "bone": "RightArm",
-            "order": 6.5,
-            "scale": 0.9,
-            "rotation": 0.0,
-            "offset": {
-              "x": 2.5,
-              "y": 12.0
-            },
-            "visibleWhen": {
-              "kit": ["kit_2"],
-              "weaponDisplayIndex": 0.0
-            },
-            "requiredParts": ["rightArm"],
-            "equipmentOwners": []
+            "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "heldWeapon": {
+                  "$delete": true
+                },
+                "kit": ["kit_2"]
+              },
+              "equipmentOwners": []
+            }
           },
           {
             "name": "Head",
@@ -1464,12 +1532,19 @@
         "unit": {
           "layers": [
             {
-              "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": ["kit_2"]
-                }
+                  "heldWeapon": {
+                    "$delete": true
+                  },
+                  "kit": ["kit_2"],
+                  "weaponDisplayIndex": {
+                    "not": 0.0
+                  }
+                },
+                "hidden": true
               }
             },
             {
@@ -1649,21 +1724,17 @@
               "visibleWhen": {}
             },
             {
-              "name": "ZN_380mmBazooka",
-              "texture": "ZN_380mmBazooka.png",
-              "bone": "RightArm",
-              "order": 6.5,
-              "scale": 0.9,
-              "rotation": 0.0,
-              "offset": {
-                "x": 2.5,
-                "y": 12.0
-              },
-              "visibleWhen": {
-                "weaponDisplayIndex": 0.0
-              },
-              "requiredParts": ["rightArm"],
-              "hidden": true
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+              "overrides": {
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": {
+                    "$delete": true
+                  }
+                }
+              }
             },
             {
               "name": "Head",
@@ -1810,13 +1881,13 @@
               "$resource": "res://data/library/abilities/melee_combo_control.json"
             },
             {
-              "$resource": "res://data/library/abilities/tackle_73.json"
+              "$resource": "res://data/library/abilities/tackle_72.json"
             }
           ],
           "equipmentBoostSpeedPenalty": -30.0,
           "equipmentTurnSpeedPenalty": -10.0
         },
-        "main_slots": [0.0, 3.0, 8]
+        "main_slots": [0.0, 3.0, 8.0]
       }
     },
     {
@@ -1829,15 +1900,15 @@
         "unit": {
           "layers": [
             {
-              "$visual": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json",
               "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
                 "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
-                  "kit": {
+                  "heldWeapon": {
                     "$delete": true
+                  },
+                  "weaponDisplayIndex": {
+                    "not": 0.0
                   }
                 }
               }
@@ -2003,21 +2074,18 @@
               "visibleWhen": {}
             },
             {
-              "name": "ZN_380mmBazooka",
-              "texture": "ZN_380mmBazooka.png",
-              "bone": "RightArm",
-              "order": 6.5,
-              "scale": 0.9,
-              "rotation": 0.0,
-              "offset": {
-                "x": 2.5,
-                "y": 12.0
-              },
-              "visibleWhen": {
-                "weaponDisplayIndex": 0.0
-              },
-              "requiredParts": ["rightArm"],
-              "hidden": false
+              "$visual": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka.json",
+              "overrides": {
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": {
+                    "$delete": true
+                  }
+                },
+                "hidden": false
+              }
             },
             {
               "name": "Head",
@@ -2169,11 +2237,13 @@
               "$resource": "res://data/library/abilities/melee_combo_control.json"
             },
             {
-              "$resource": "res://data/library/abilities/tackle_74.json"
+              "$resource": "res://data/library/abilities/tackle_72.json"
             }
           ]
         },
-        "main_slots": [0.0, 4.0, 8]
+        "main_slots": [0.0, 4.0, 8.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     }
   ],

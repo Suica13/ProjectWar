@@ -1,4 +1,4 @@
-# ProjectWar 0.1.27
+# ProjectWar 0.1.28
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
 
@@ -175,9 +175,9 @@ Loadout slot lists use weapon IDs instead of numeric array offsets. `library.<eq
 
 Procedural propulsion uses `propulsion_effects.gd` and the jet/particle shaders. Legacy Boost sprite layers, their unused texture bindings, and the unused variant-level `exhausts` copies are stripped on import and editor save. Current vehicle nozzle overrides remain in `unit.vehicleController.exhausts`; `Boost_Start` remains a live ignition sprite effect. Resource filenames contain no content fingerprints. Import-only source aliases live in `tools/asset-paths.json`; checksum fields in the import manifest still verify file integrity. Godot-generated caches under `.godot` are managed by the engine.
 
-Movement attributes use `mobility.units = "mod_panel"`. Import converts the original MOD's movement, boost and turn rates to panel points by multiplying by 100. Units tagged `MS` receive 5 extra movement points, 45 extra boost points and 25 extra points for both turn rates once during conversion. RX-78-2 has base values of 70 / 200 / 225. Reopening or reimporting converted panel values preserves manual edits. The importer prefers original INI values and falls back to `sourceStats`. In `mobility_units.gd`, 100 speed points map to 240 world units per second and 100 turn points map to one radian per second. Only the equipped shield and the selected kit affect equipment mobility. Set signed panel points on the kit with `boostSpeedDelta` and `turnSpeedDelta`. Both default to zero. Legacy weapon penalties are ignored.
+Movement attributes use `mobility.units = "mod_panel"`. Import converts the original MOD's movement, boost and turn rates to panel points by multiplying by 100. Units tagged `MS` receive 5 extra movement points, 45 extra boost points and 25 extra points for both turn rates once during conversion. RX-78-2 has base values of 70 / 200 / 225. Reopening or reimporting converted panel values preserves manual edits. The importer prefers original INI values and falls back to `sourceStats`. In `mobility_units.gd`, 100 speed points map to 240 world units per second and 100 turn points map to one radian per second. Only the equipped shield and the selected kit affect equipment mobility. Set signed panel points on the kit with `boostSpeedDelta` and `turnSpeedDelta`. Bazooka and cannon kits default to -15 boost and -30 for both turn rates. Other kits default to zero. These modifiers apply once per kit, regardless of secondary weapons. Legacy weapon penalties are ignored.
 
-Editor play sessions use full unit mastery for equipment and kit access. This leaves saved experience unchanged. Exported builds read each unit type's actual experience.
+New test profiles start with 50 hangar slots and one copy of every non-WIP unit. Every eligible formation slot earns 1000 XP for a win or 500 for a loss, including repeated models. Training and draws award no XP. Model-wide level thresholds are 1000, 2000, 4000 and 8000 total XP. Painting unlocks at level 5. Editor play defaults to full mastery for access checks. Match rewards use the stored XP even in the editor.
 
 Weapons share one definition per ID. A weapon reference may include `overrides` for unit-specific muzzle placement, required parts, animation bindings or explicit tuning. Loading merges those overrides into a private copy; changing one unit cannot mutate other users of the weapon.
 
@@ -187,7 +187,7 @@ Weapon packages now live together under `data/library/weapons/<id>/`: `weapon.js
 
 Unit shadows retain the animated silhouette in one shared, transparent half-resolution viewport, refreshed at most 30 times per second. The mask uses one quarter of the parent viewport pixel count and is faded only after layer compositing. Captured shadows remain world-anchored between updates; disabled shadows and dedicated servers submit no mask updates. This reduces mask resolution and submission rate, not a measured promise of overall FPS gain.
 
-Ground hover units accelerate through their existing hover inertia and no longer receive the instantaneous 1.5x boost launch impulse. Space and ordinary MS launch behavior are unchanged. Original MOD speed differences remain linear: 0.1 source units = 10 panel points = 24 world units/s before equipment and terrain modifiers. This is not a claim of exact Rusted Warfare engine physics parity.
+Boost launch adds 50 panel points to cruise speed. Forced injection adds another 25 points. Ground hover units keep their existing inertia and skip the launch impulse. Original MOD speed differences remain linear: 0.1 source units = 10 panel points = 24 world units/s before equipment and terrain modifiers. This is not a claim of exact Rusted Warfare engine physics parity.
 
 ### HQ strength and contribution scoring
 

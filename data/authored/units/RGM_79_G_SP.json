@@ -525,8 +525,7 @@
         ],
         "stats": {
           "hp": 34800.0,
-
-          "cost": 350.0,
+          "cost": 375.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -668,10 +667,10 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 110.0,
+        "boostCapacity": 115.0,
         "mobility": {
-          "moveSpeed": 70.0,
-          "boostSpeed": 170.0,
+          "moveSpeed": 65.0,
+          "boostSpeed": 150.0,
           "moveRotateSpeed": 150.0,
           "boostRotateSpeed": 150.0,
           "moveAccelerationTime": 0.1,
@@ -713,7 +712,7 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_70.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -730,20 +729,58 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/weapon.json"
+          "$resource": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json"
+          "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/weapon.json"
+          "$resource": "res://data/library/weapons/EF_LongRangeBeamSniperRifle/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "displayIndex": 2.0,
             "readyDisplayIndex": 2.0
@@ -833,13 +870,29 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json"
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         }
       ],
-      "main_slots": [0, 4.0, 8],
+      "main_slots": [0.0, 4.0, 8.0],
       "secondary_slots": [],
       "skills": [],
       "loadout": {

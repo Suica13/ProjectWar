@@ -1133,6 +1133,8 @@
       "overrides": {
         "id": "bazooka",
         "name": "270mm火箭筒套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "cost": 25,
         "unit": {
           "layers": [
@@ -1500,6 +1502,8 @@
       "overrides": {
         "id": "magella_cannon",
         "name": "马哲拉顶炮套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "cost": 50,
         "unit": {
           "layers": [

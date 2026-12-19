@@ -968,6 +968,8 @@
       "overrides": {
         "id": "kit_1",
         "name": "加农炮套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "cost": 50
       }
     }

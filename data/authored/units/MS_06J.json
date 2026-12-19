@@ -517,7 +517,6 @@
         ],
         "stats": {
           "hp": 22800.0,
-
           "cost": 250.0,
           "adaptability": {
             "ground": 100.0,
@@ -634,7 +633,7 @@
         "boostCapacity": 110.0,
         "mobility": {
           "moveSpeed": 60.0,
-          "boostSpeed": 155.0,
+          "boostSpeed": 135.0,
           "moveRotateSpeed": 175.0,
           "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
@@ -676,7 +675,7 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_24.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -695,6 +694,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -709,11 +714,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06J_LegMS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_06J_LegMS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             },
@@ -721,11 +740,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MagellaCannon/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MagellaCannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -741,7 +774,7 @@
           }
         }
       ],
-      "main_slots": [0.0, 1],
+      "main_slots": [0.0, 1.0],
       "secondary_slots": [2.0],
       "skills": [],
       "loadout": {
@@ -1412,15 +1445,12 @@
               }
             }
           ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_25.json"
-            }
-          ],
           "equipmentBoostSpeedPenalty": -30.0,
           "equipmentTurnSpeedPenalty": -10.0
         },
-        "main_slots": [0.0, 3.0]
+        "main_slots": [0.0, 3.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     },
     {
@@ -1728,15 +1758,12 @@
               }
             }
           ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_26.json"
-            }
-          ],
           "equipmentBoostSpeedPenalty": -30.0,
           "equipmentTurnSpeedPenalty": -10.0
         },
-        "main_slots": [0.0, 4.0]
+        "main_slots": [0.0, 4.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     }
   ],

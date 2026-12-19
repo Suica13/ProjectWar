@@ -22,9 +22,25 @@ func run():
  var model=actor.model.duplicate(true); model.unit=edited; actor.motor.configure(model)
  check(is_equal_approx(actor.motor.speeds[0],156) and is_equal_approx(Stats.movement(edited)[0],65), "edited panel speed reaches motor without double conversion")
  var gm=session.model(session.default_config("RGM_79"))
- check(gm.unit.mobility.moveSpeed==70 and gm.unit.mobility.boostSpeed==185 and gm.unit.mobility.boostRotateSpeed==200, "authored MS matches imported speed rules")
+ var authored=Resources.resolve(JSON.parse_string(FileAccess.get_file_as_string("res://data/authored/units/RGM_79.json"))).variants[0].unit.mobility
+ check(gm.unit.mobility.moveSpeed==authored.moveSpeed and gm.unit.mobility.boostSpeed==authored.boostSpeed and gm.unit.mobility.boostRotateSpeed==authored.boostRotateSpeed, "authored GM overrides imported defaults without another speed adjustment")
  var variant=Resources.resolve(JSON.parse_string(FileAccess.get_file_as_string("res://data/units/RGM_79.json"))).variants[0]
+ check(variant.unit.mobility.moveSpeed==70 and variant.unit.mobility.boostSpeed==185 and variant.unit.mobility.boostRotateSpeed==200, "imported GM speed rules")
  var builder=load("res://scripts/core/loadout_builder.gd")
+ # Kit identity controls weight even when both loadouts carry a secondary cannon.
+ for pair in [["RGM_79","machine_gun","bazooka"],["RX_79_G","beam_rifle","cannon"],["MS_09R","machine_gun","bazooka"],["RFF_06","kit_0","kit_1"],["RX_77_2","kit_4","kit_2"]]:
+  var doc=Resources.resolve(JSON.parse_string(FileAccess.get_file_as_string("res://data/units/"+pair[0]+".json")))
+  for kit in doc.variants:
+   if kit.id!=pair[1] and kit.id!=pair[2]:continue
+   var heavy:bool=kit.id==pair[2]
+   check(kit.get("boostSpeedDelta",0)==(-15 if heavy else 0) and kit.get("turnSpeedDelta",0)==(-30 if heavy else 0),pair[0]+" "+kit.id+" kit modifiers")
+   if not heavy:continue
+   var equipped=builder.build(kit,{})
+   var actual=Stats.movement(equipped.unit)
+   var neutral=kit.duplicate()
+   neutral.boostSpeedDelta=0;neutral.turnSpeedDelta=0
+   var original=Stats.movement(builder.build(neutral,{}).unit)
+   check(is_equal_approx(actual[0],original[0]) and is_equal_approx(actual[1],original[1]-15) and is_equal_approx(actual[2],original[2]-30) and is_equal_approx(actual[3],original[3]-30),pair[0]+" unchanged walk, boost -15 and both turns -30 with the same shield")
  var baseline=builder.build(variant,{}).unit
  var blade=variant.weapons[int(variant.main_slots[0])]
  check(blade.type=="melee" and not blade.has("boostSpeedPenalty") and not blade.has("turnSpeedPenalty"), "melee penalty fields removed")

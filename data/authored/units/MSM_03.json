@@ -394,8 +394,7 @@
         ],
         "stats": {
           "hp": 45000.0,
-
-          "cost": 375.0,
+          "cost": 300.0,
           "adaptability": {
             "ground": 90.0,
             "space": 50.0,
@@ -588,7 +587,7 @@
         "boostCapacity": 110.0,
         "mobility": {
           "moveSpeed": 55.0,
-          "boostSpeed": 145.0,
+          "boostSpeed": 135.0,
           "moveRotateSpeed": 175.0,
           "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
@@ -636,7 +635,7 @@
             "$resource": "res://data/library/abilities/melee_combo_control.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_71.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -653,25 +652,65 @@
           "$resource": "res://data/library/weapons/Common_Cqb_Double_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_ChestBeam/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MSM_03_ChestBeam/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_ChestBeam_L/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MSM_03_ChestBeam_L/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_SMS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MSM_03_SMS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_SMS_L/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MSM_03_SMS_L/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_Cqb_Double_A/weapon.json"
         }
       ],
-      "main_slots": [0.0, 4],
+      "main_slots": [0.0, 4.0],
       "secondary_slots": [1.0],
       "skills": [],
       "loadout": {

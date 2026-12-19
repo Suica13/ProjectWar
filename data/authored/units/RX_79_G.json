@@ -551,9 +551,8 @@
           }
         ],
         "stats": {
-          "hp": 53500.0,
-
-          "cost": 250.0,
+          "hp": 55000.0,
+          "cost": 500.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -696,10 +695,10 @@
             }
           }
         ],
-        "boostCapacity": 115.0,
+        "boostCapacity": 130.0,
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 180.0,
+          "boostSpeed": 170.0,
           "moveRotateSpeed": 200.0,
           "boostRotateSpeed": 200.0,
           "moveAccelerationTime": 0.1,
@@ -742,6 +741,9 @@
         "abilities": [
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
           }
         ],
         "wip": false,
@@ -760,6 +762,12 @@
         {
           "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             }
@@ -768,6 +776,12 @@
         {
           "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -781,11 +795,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -801,17 +829,34 @@
         {
           "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json",
           "overrides": {
-            "muzzle": {
-              "point": {}
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         },
@@ -899,11 +944,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "displayIndex": 0.0,
             "readyDisplayIndex": 0.0
           }
@@ -911,6 +970,12 @@
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "level": 1.0,
             "muzzle": {
               "mounts": {
@@ -937,7 +1002,7 @@
           }
         }
       ],
-      "main_slots": [8.0, 10, 9],
+      "main_slots": [8.0, 10.0, 9.0],
       "secondary_slots": [2.0],
       "skills": [],
       "loadout": {
@@ -1766,6 +1831,11 @@
             {
               "$visual": "res://data/library/weapons/EF_GroundTypeBazooka/visuals/EF_GroundTypeBazooka_EF_GroundTypeBazooka.json"
             }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle_72.json"
+            }
           ]
         },
         "weapons": [
@@ -1775,6 +1845,12 @@
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
@@ -1783,6 +1859,12 @@
           {
             "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -1796,11 +1878,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -1816,22 +1912,47 @@
           {
             "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json",
             "overrides": {
-              "muzzle": {
-                "point": {}
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
               }
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A"
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -1919,13 +2040,19 @@
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBazooka/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
             }
           }
         ],
-        "main_slots": [9, 10, 8],
+        "main_slots": [9.0, 10.0, 8.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -2307,7 +2434,9 @@
               "$visual": "res://data/library/weapons/EF_GroundTypeBazooka/visuals/EF_GroundTypeBazooka_EF_GroundTypeBazooka.json"
             }
           ]
-        }
+        },
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     },
     {
@@ -2632,6 +2761,11 @@
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle_72.json"
+            }
           ]
         },
         "weapons": [
@@ -2641,6 +2775,12 @@
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
@@ -2649,6 +2789,12 @@
           {
             "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -2662,11 +2808,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -2682,22 +2842,47 @@
           {
             "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json",
             "overrides": {
-              "muzzle": {
-                "point": {}
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
               }
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A"
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -2783,7 +2968,7 @@
             }
           }
         ],
-        "main_slots": [9, 4.0, 8],
+        "main_slots": [9.0, 4.0, 8.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -3485,6 +3670,11 @@
             {
               "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon.json"
             }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle_72.json"
+            }
           ]
         },
         "weapons": [
@@ -3494,6 +3684,12 @@
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
@@ -3502,6 +3698,12 @@
           {
             "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -3515,11 +3717,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -3535,22 +3751,47 @@
           {
             "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json",
             "overrides": {
-              "muzzle": {
-                "point": {}
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
               }
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A"
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -3638,14 +3879,17 @@
           {
             "$resource": "res://data/library/weapons/EF_180mmCannon/weapon.json",
             "overrides": {
-              "clip": "Common_Shoot_Two_Handed_A",
-              "muzzle": {
-                "point": {}
-              }
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
+              "clip": "Common_Shoot_Two_Handed_A"
             }
           }
         ],
-        "main_slots": [9, 10, 8],
+        "main_slots": [9.0, 10.0, 8.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -4027,7 +4271,9 @@
               "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon.json"
             }
           ]
-        }
+        },
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     },
     {
@@ -4351,6 +4597,11 @@
             {
               "$visual": "res://data/library/weapons/EF_GroundTypeMissileLauncher/visuals/EF_GroundTypeMissileLauncher_EF_GroundTypeMissileLauncher.json"
             }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle_72.json"
+            }
           ]
         },
         "weapons": [
@@ -4360,6 +4611,12 @@
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "point": {}
               }
@@ -4368,6 +4625,12 @@
           {
             "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -4381,11 +4644,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -4401,22 +4678,47 @@
           {
             "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json",
             "overrides": {
-              "muzzle": {
-                "point": {}
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
               }
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A"
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -4502,10 +4804,18 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher/weapon.json"
+            "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           }
         ],
-        "main_slots": [9, 10, 8],
+        "main_slots": [9.0, 10.0, 8.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {

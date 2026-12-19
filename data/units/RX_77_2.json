@@ -72,6 +72,8 @@
     {
       "id": "kit_2",
       "name": "蓄力步枪＋加农炮",
+      "boostSpeedDelta": -15,
+      "turnSpeedDelta": -30,
       "cost": 50,
       "unit": {
         "schemaVersion": 2,
@@ -1040,6 +1042,8 @@
       "overrides": {
         "id": "kit_4",
         "name": "蓄力步枪＋导弹",
+        "boostSpeedDelta": 0,
+        "turnSpeedDelta": 0,
         "cost": 25,
         "unit": {
           "layers": [

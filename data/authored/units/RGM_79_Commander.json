@@ -578,8 +578,7 @@
         ],
         "stats": {
           "hp": 35500.0,
-
-          "cost": 250.0,
+          "cost": 350.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -724,8 +723,8 @@
         "pilotForms": [],
         "boostCapacity": 115.0,
         "mobility": {
-          "moveSpeed": 75.0,
-          "boostSpeed": 190.0,
+          "moveSpeed": 70.0,
+          "boostSpeed": 165.0,
           "moveRotateSpeed": 210.0,
           "boostRotateSpeed": 210.0,
           "moveAccelerationTime": 0.1,
@@ -767,7 +766,10 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_93.json"
+            "$resource": "res://data/library/abilities/tackle.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
           }
         ],
         "wip": false,
@@ -784,25 +786,61 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamGun/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamGun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "point": {}
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json"
+          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "level": 1.0,
             "muzzle": {
               "mounts": {
@@ -831,6 +869,12 @@
         {
           "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A"
           }
         }
@@ -1645,7 +1689,7 @@
           ],
           "abilities": [
             {
-              "$resource": "res://data/library/abilities/tackle_94.json"
+              "$resource": "res://data/library/abilities/tackle.json"
             }
           ],
           "equipmentBoostSpeedPenalty": -45.0,
@@ -2010,13 +2054,15 @@
           ],
           "abilities": [
             {
-              "$resource": "res://data/library/abilities/tackle_95.json"
+              "$resource": "res://data/library/abilities/tackle.json"
             }
           ],
           "equipmentBoostSpeedPenalty": -60.0,
           "equipmentTurnSpeedPenalty": -20.0
         },
-        "main_slots": [0.0, 3.0]
+        "main_slots": [0.0, 3.0],
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
       }
     }
   ],

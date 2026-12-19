@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_HeatSaber_Holstered",
+    "texture": "ZN_HeatSaber_Holstered.png",
+    "bone": "Body",
+    "order": 4.0,
+    "scale": 1.0,
+    "rotation": -55.0,
+    "frames": 2.0,
+    "frame": 0.0,
+    "offset": {
+      "x": -8.0,
+      "y": -6.0
+    },
+    "weaponVisual": {
+      "mode": "holstered",
+      "weapons": ["ZN_HeatSaber_A", "ZN_HeatSaber_AF_A", "ZN_HeatSaber_BF_B"]
+    },
+    "scaleX": -1.0,
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_HeatSaber_A", "ZN_HeatSaber_AF"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSaber.png"
+}

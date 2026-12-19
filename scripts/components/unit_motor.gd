@@ -58,14 +58,14 @@ func configure(model: Dictionary) -> void:
 	startup_accel = maxf(0, float(mobility.get("boostStartForceAccelerationTime", 0)))
 	startup_hold = maxf(0, float(mobility.get("boostStartForceHoldTime", 0)))
 	startup_decel = maxf(0, float(mobility.get("boostStartForceDecelerationTime", 0)))
-	startup_ratio = 1.6 if forced_injection else 1.5
+	startup_bonus = (75.0 if forced_injection else 50.0) * MobilityUnits.WORLD_SPEED_PER_SOURCE_UNIT / MobilityUnits.PANEL_POINTS_PER_SOURCE_UNIT
 	startup_from_rest = bool(mobility.get("boostStartForceFromRest", false))
 	if native_kernel != null: native_kernel.configure_motor(self)
 var boost_initial_speed := 0.0
 var startup_accel := 0.0
 var startup_hold := 0.0
 var startup_decel := 0.0
-var startup_ratio := 1.0
+var startup_bonus := 0.0
 var startup_from_rest := false
 var boost_impulse_pending := false
 var boost_allowed := true
@@ -275,11 +275,11 @@ func evasion_velocity() -> Vector2:
 	return direction * thrust * terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 
 func startup_active(age: float) -> bool:
-	return startup_accel > 0 and startup_ratio > 0 and age < startup_accel + startup_hold + startup_decel
+	return startup_accel > 0 and startup_bonus > 0 and age < startup_accel + startup_hold + startup_decel
 
 func startup_speed(cruise: float, age: float) -> float:
 	if not startup_active(age): return cruise
-	var peak := cruise * startup_ratio
+	var peak := cruise + startup_bonus
 	if age < startup_accel: return lerpf(boost_initial_speed, peak, age / startup_accel)
 	if age < startup_accel + startup_hold: return peak
 	return lerpf(peak, cruise, (age-startup_accel-startup_hold)/maxf(0.001,startup_decel))
@@ -291,4 +291,4 @@ func apply_start_impulse(direction: Vector2, cruise: float) -> void:
 	# launch impulse bypasses that inertia and makes heavy hover units jump to peak.
 	if actor.stun_remaining>0 or not actor.boosting or (hover and not actor.in_space):return
 	var heading:=direction.normalized() if not direction.is_zero_approx() else Vector2.from_angle(actor.facing)
-	actor.velocity+=heading*maxf(0,cruise*startup_ratio-actor.velocity.dot(heading))
+	actor.velocity+=heading*maxf(0,cruise + startup_bonus - actor.velocity.dot(heading))

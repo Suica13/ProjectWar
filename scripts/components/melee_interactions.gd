@@ -85,10 +85,14 @@ func step_tackles(only_actor=null) -> void:
 			if world.network!=null and world.network.melee.local_actor(actor):
 				world.network.melee.report_pair("tackle_hit",actor,victim)
 				actor.tackle_remaining=0
-				world.asset_effect("Cqb_Hit_1",victim.position,0,true,true,{"shell_hit":1})
 			else:tackle_damage(actor,victim)
 			break
 func tackle_damage(actor,victim) -> void:
+	# The authority broadcasts the contact once, including to the attacking client.
+	var contact: Vector2 = (actor.position + victim.position) * 0.5
+	contact.y -= (actor.elevation + victim.elevation) * 0.5
+	world.asset_effect("Cqb_Hit_1", contact, actor.tackle_direction, false, true,
+		{"tackle_contact": [actor.actor_id, victim.actor_id]})
 	var grade:=tackle_grade(actor)
 	var damage:=2500.0 if grade==2 else 2000.0
 	var dp_damage:=3500.0 if grade==2 else 2500.0

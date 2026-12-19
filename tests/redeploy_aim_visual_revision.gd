@@ -14,6 +14,19 @@ func run():
  var a=w.player
  a.slot=int(a.model.main_slots[0]);a.restore()
  check(a.slot==int(a.model.main_slots[1]) and a.visual.weapon_slot==a.slot,"same-unit redeploy selects weapon key 2")
+ for spec in [["MS_06J","magella_cannon","ZN_MagellaCannon",Vector2(0.5,-27)],["RFF_06","kit_1","EF_RFF_06_Cannon",Vector2(0,-51.5)],["RX_79_G","cannon","EF_180mmCannon",Vector2(-0.5,-28)]]:
+  a.configure(session.default_config(spec[0],spec[1]))
+  a.slot=int(a.model.main_slots[1]);a.visual.weapon_slot=a.slot
+  var weapon:Dictionary=a.weapon_data(a.slot)
+  var mount:Dictionary=weapon.muzzle.mounts[0] if weapon.muzzle.has("mounts") else weapon.muzzle
+  var layer:String=a.visual.muzzle_layer(weapon,mount)
+  check(weapon.id==spec[2] and a.visual.sprites.has(layer),"active cannon layer "+spec[2])
+  if a.visual.sprites.has(layer):
+   for angle in [0.0,1.75]:
+    a.facing=angle
+    var origin:Vector2=a.shot_origin(weapon.id)-Vector2(0,a.elevation)
+    check(origin.distance_to(a.visual.sprites[layer].to_global(spec[3]))<0.01,"rotated barrel tip "+spec[2])
+ a.facing=0
  a.configure(session.default_config("MS_09D"))
  var slot:int=-1
  for i in range(a.model.weapons.size()):
@@ -92,7 +105,17 @@ func run():
  pad.active=false;screen.touch_mode=true;screen.touches={0:{"zone":"aim","origin":Vector2.ZERO,"position":Vector2(200,0)}}
  for i in range(60):screen._update_stick_aim(1.0/60)
  check(screen.stick_aim_offset.length()>far,"touch stick also extends aim distance")
- screen.touches.clear();screen.touch_mode=false
+ for zoomed in [false,true]:
+  screen.scoped=zoomed
+  screen.touches={0:{"zone":"aim","origin":Vector2.ZERO,"position":Vector2(0,200)}}
+  screen._update_stick_aim(0.1)
+  check(screen.stick_aim_offset.y>0,"touch drag moves the reticle including scoped aim")
+  screen.touches.clear()
+  screen._update_stick_aim(0.25)
+  a.facing=1.1
+  for tick in 45:screen._update_stick_aim(1.0/60)
+  check(screen._aim_world_position().distance_to(a.position+Vector2.from_angle(a.facing)*screen.STICK_AIM_NEAR)<0.01,"released reticle returns in front of current facing within one second")
+ screen.scoped=false;screen.touch_mode=false
  a.configure(session.default_config("RGM_79"));screen.first_deployment=false;screen.deploying=true;screen.spectating=false;a.hp=0
  screen.ui_clock=1;screen._process(0.1)
  check(screen.hud.get_node("UnitIdentity").visible and screen.hud.get_node("Vitals").visible,"dead unit information remains visible during redeployment")
@@ -102,5 +125,10 @@ func run():
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   root.get_texture().get_image().save_png("res://artifacts/verification/dead-compact-hud.png")
+ session.save_path="user://test_redeploy_result.json"
+ session.unit_experience.clear()
+ w.gauge=[100,0];w.finish_match()
+ w.match_finished.emit(session.last_result)
+ check(session.unit_experience.get("RGM_79",0)==2000,"two GM slots earn 2000 once even on duplicate victory results")
  screen.queue_free();await process_frame;await process_frame
  print("REDEPLOY AIM VISUAL failures=",failures);quit(failures)

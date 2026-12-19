@@ -1,0 +1,9 @@
+{
+  "id": "tackle",
+  "type": "passive",
+  "name": "冲撞",
+  "key": "E",
+  "level": 1,
+  "icon": "res://assets/ui/abilities/AssaultArmor.png",
+  "description": "按 E 冲撞，耗尽推进器；命中格斗中的敌人触发反击。"
+}

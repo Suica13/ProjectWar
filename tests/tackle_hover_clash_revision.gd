@@ -95,6 +95,20 @@ func run() -> void:
  a.motor.step_script(0.016)
  var ordinary_velocity:float=a.velocity.length()
  check(hover_velocity>0 and ordinary_velocity>0 and absf(hover_velocity/ordinary_velocity-0.51)<0.08,"hover boost acceleration follows twofold inertia")
+ a.configure(session.default_config("RGM_79"));b.configure(session.default_config("RGM_79"))
+ a.position=Vector2(4000,3000);b.position=a.position+Vector2(60,0)
+ world.camera.position=a.position
+ a.tackle_direction=0.0;a.elevation=6;b.elevation=2
+ var contacts: Array = []
+ world.combat_event.connect(func(who,event,_detail):
+  if event=="tackleHit":contacts.append(who))
+ world.melee_system.tackle_damage(a,b)
+ var bursts=world.effects.filter(func(e):return e.get("attachment",{}).has("tackle_contact"))
+ check(contacts==[a] and bursts.size()==1,"one impact signal and burst for an ordinary tackle")
+ if not bursts.is_empty():
+  var burst:Dictionary=bursts[0]
+  check(burst.position.is_equal_approx(Vector2(4030,2996)) and burst.pulse.kind==20,"tackle pulse appears at contact")
+  check(not root.get_node("Catalog").effects[burst.asset].sounds.is_empty(),"contact uses an audible hit asset")
  var hud=load("res://scenes/battle/components/mobile_controls.tscn").instantiate()
  root.add_child(hud)
  check(hud.has_node("tackle"),"mobile tackle control exists")

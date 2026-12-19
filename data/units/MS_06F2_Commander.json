@@ -1322,6 +1322,8 @@
       "overrides": {
         "id": "kit_3",
         "name": "380mm火箭筒套件",
+        "boostSpeedDelta": -15,
+        "turnSpeedDelta": -30,
         "cost": 25,
         "unit": {
           "layers": [

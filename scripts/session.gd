@@ -47,7 +47,8 @@ func _ready() -> void:
 const Technology = preload("res://scripts/core/technology.gd")
 var technology: Dictionary = Technology.normalize({})
 var hangar_units: Array = []
-var hangar_capacity := 30
+const TEST_HANGAR_CAPACITY := 50
+var hangar_capacity := TEST_HANGAR_CAPACITY
 var hangar_emptied_by_sale := false
 var unit_experience: Dictionary = {}
 # Editor playtests get all kits and slots without changing saved experience.
@@ -213,7 +214,7 @@ func _grant_task_rewards(task: Dictionary,rewards: Array) -> void:
 				var parts: Dictionary = technology.get("parts",{})
 				parts[str(reward.get("id",""))] = int(parts.get(str(reward.get("id","")),0)) + amount
 				technology.parts = parts
-const MASTERY_THRESHOLDS := [0, 2000, 4000, 6000, 10000]
+const MASTERY_THRESHOLDS := [0, 1000, 2000, 4000, 8000]
 
 func mastery_experience(id: String) -> int:
 	if editor_full_mastery and Catalog.index.has(id): return MASTERY_THRESHOLDS.back()
@@ -230,13 +231,35 @@ func mastery_level(id: String) -> int:
 func mastery_progress(id: String) -> Dictionary:
 	var level := mastery_level(id)
 	var points := mastery_experience(id)
-	if level >= 5: return {"level": 5, "current": points, "required": 10000, "fraction": 1.0}
+	if level >= 5: return {"level": 5, "current": points, "required": MASTERY_THRESHOLDS.back(), "fraction": 1.0}
 	var start: int = MASTERY_THRESHOLDS[level - 1]
 	var target: int = MASTERY_THRESHOLDS[level]
 	return {"level": level, "current": points, "required": target, "fraction": float(points - start) / float(target - start)}
 
 func part_slot_unlocked(id: String, slot_index: int) -> bool:
 	return slot_index < 2 or mastery_level(id) >= slot_index + 1
+
+func participation_units(slots: Array, rules: Dictionary, team: int) -> Array[String]:
+	var ids: Array[String] = []
+	if rules.get("training", false): return ids
+	for entry in formation_eligibility(slots, rules, team).available:
+		ids.append(str(slots[entry.index].unit))
+	return ids
+
+func award_participation(ids: Array[String], team: int, winner: int) -> Dictionary:
+	var awards := {}
+	if winner not in [0, 1] or team not in [0, 1]: return awards
+	for id in ids:
+		if Catalog.index.has(id):
+			awards[id] = int(awards.get(id, 0)) + (1000 if winner == team else 500)
+	if awards.is_empty(): return awards
+	# Editor unlocks affect the display only. Accumulate from persisted XP.
+	var previous := unit_experience.duplicate()
+	for id in awards:
+		unit_experience[id] = int(unit_experience.get(id, 0)) + awards[id]
+	if save_profile(): return awards
+	unit_experience = previous
+	return {}
 
 func set_unit_experience(id: String, amount: int) -> bool:
 	if not Catalog.index.has(id): return false
@@ -346,7 +369,10 @@ func reset_formation() -> void:
 	formation = [default_config("RGM_79"), default_config("RGM_79_G"), default_config("RGM_79"), default_config("RGM_79_G")]
 
 func load_profile() -> void:
-	if not FileAccess.file_exists(save_path): return
+	if not FileAccess.file_exists(save_path):
+		hangar_capacity = TEST_HANGAR_CAPACITY
+		ensure_hangar()
+		return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not parsed is Dictionary or not parsed.get("formation") is Array: return
 	technology = Technology.normalize(parsed.get("technology", {}))
@@ -467,7 +493,7 @@ func save_profile() -> bool:
 	if file == null:
 		save_error = "保存失败：" + error_string(FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify({"version": 4, "technology": technology, "hangar_capacity": hangar_capacity, "hangar_units": hangar_units, "hangar_emptied_by_sale": hangar_emptied_by_sale, "unit_experience": unit_experience, "contact_trust": contact_trust, "task_states": task_states, "task_progress": task_progress, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
+	file.store_string(JSON.stringify({"version": 4, "profile_kind": "test", "technology": technology, "hangar_capacity": hangar_capacity, "hangar_units": hangar_units, "hangar_emptied_by_sale": hangar_emptied_by_sale, "unit_experience": unit_experience, "contact_trust": contact_trust, "task_states": task_states, "task_progress": task_progress, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
 	save_error = "" if file.get_error() == OK else "保存失败，请检查存储空间"
 	return save_error.is_empty()
 

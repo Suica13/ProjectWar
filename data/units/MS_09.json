@@ -72,6 +72,8 @@
     {
       "id": "bazooka",
       "name": "380mm火箭筒套件",
+      "boostSpeedDelta": -15,
+      "turnSpeedDelta": -30,
       "cost": 25,
       "unit": {
         "schemaVersion": 2,
@@ -1061,6 +1063,8 @@
       "overrides": {
         "id": "machine_gun",
         "name": "120mm机枪套件",
+        "boostSpeedDelta": 0,
+        "turnSpeedDelta": 0,
         "cost": 0,
         "unit": {
           "layers": [

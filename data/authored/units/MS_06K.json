@@ -531,8 +531,7 @@
         ],
         "stats": {
           "hp": 22000.0,
-
-          "cost": 325.0,
+          "cost": 300.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -648,7 +647,7 @@
         "boostCapacity": 110.0,
         "mobility": {
           "moveSpeed": 60.0,
-          "boostSpeed": 130.0,
+          "boostSpeed": 120.0,
           "moveRotateSpeed": 125.0,
           "boostRotateSpeed": 125.0,
           "moveAccelerationTime": 0.1,
@@ -714,6 +713,12 @@
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": [
                 {
@@ -730,6 +735,12 @@
         {
           "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Cannon_Shoot_A",
             "muzzle": {
               "point": {
@@ -740,11 +751,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -762,6 +787,12 @@
         {
           "$resource": "res://data/library/weapons/Common_Mortar/weapon.json",
           "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -804,13 +835,29 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleCannon_L/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleCannon_L/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
         }
       ],
-      "main_slots": [0.0, 1.0, 8],
+      "main_slots": [0.0, 1.0, 8.0],
       "secondary_slots": [5.0],
       "skills": [],
       "loadout": {
@@ -1178,7 +1225,7 @@
       "overrides": {
         "id": "big_gun",
         "name": "双联装大枪套件",
-        "cost": 25,
+        "cost": 25.0,
         "weapons": [
           {
             "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
@@ -1191,6 +1238,12 @@
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": [
                   {
@@ -1207,6 +1260,12 @@
           {
             "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Cannon_Shoot_A",
               "muzzle": {
                 "point": {
@@ -1217,11 +1276,25 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "clip": "Common_Shoot_A",
               "muzzle": {
                 "mounts": [
@@ -1239,6 +1312,12 @@
           {
             "$resource": "res://data/library/weapons/Common_Mortar/weapon.json",
             "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -1281,10 +1360,18 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Cannon/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
           }
         ],
-        "main_slots": [0.0, 3.0, 7],
+        "main_slots": [0.0, 3.0, 7.0],
         "loadout": {
           "library": {
             "Common_DoubleCannon_L": {
