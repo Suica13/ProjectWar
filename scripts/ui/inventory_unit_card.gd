@@ -1,6 +1,6 @@
 extends Button
 const W = preload("res://scripts/ui/menu_widgets.gd")
-const CARD_WIDTH := 202
+const CARD_WIDTH := 210
 var inventory_index := 0
 var configuration: Dictionary = {}
 var show_pilot := true
@@ -43,7 +43,7 @@ func _ready() -> void:
 
 	var body := HBoxContainer.new()
 	body.name = "Body"
-	body.add_theme_constant_override("separation", 4)
+	body.add_theme_constant_override("separation", 3)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(body)
 	var portrait_holder := Control.new()
@@ -79,7 +79,7 @@ func _ready() -> void:
 	body.add_child(equipment)
 	var details := HBoxContainer.new()
 	details.name = "Details"
-	details.add_theme_constant_override("separation", 3)
+	details.add_theme_constant_override("separation", 2)
 	equipment.add_child(details)
 	var amount: int = Session.loadout_cost(config)
 	W.value_tag(details, str(amount), "COST", 10, "res://assets/ui/resources/unit_cost.svg")

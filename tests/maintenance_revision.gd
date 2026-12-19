@@ -34,6 +34,9 @@ func run():
 	check(page.get_node("Main/Performance").visible, "performance default")
 	check(page.get_node("Roster/Scroll/CenteredRows/Rows").columns == 2, "maintenance roster shows two compact cards per row")
 	check(not page.has_node("Main/Header/Back") and page.get_node("Main").size.x >= 600, "maintenance details keep original width without back button")
+	var roster_scroll: ScrollContainer = page.get_node("Roster/Scroll")
+	check(page.get_global_rect().end.x <= menu.get_global_rect().end.x and menu.sidebar.get_global_rect().position.x >= 0, "maintenance fits inside full menu")
+	check(roster_scroll.get_node("CenteredRows/Rows").get_global_rect().end.x <= roster_scroll.get_v_scroll_bar().get_global_rect().position.x, "roster ends before the scrollbar")
 	var dom := -1
 	for i in range(session.hangar_units.size()):
 		if session.hangar_units[i].unit == "MS_09": dom = i; break

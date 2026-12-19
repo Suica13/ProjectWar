@@ -40,24 +40,24 @@ fit_to_longest_item = false
 
 [node name="Scroll" type="ScrollContainer" parent="Roster"]
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+horizontal_scroll_mode = 3
 
 [node name="CenteredRows" type="HBoxContainer" parent="Roster/Scroll"]
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
 [node name="LeftSpace" type="Control" parent="Roster/Scroll/CenteredRows"]
-custom_minimum_size = Vector2(8,0)
+custom_minimum_size = Vector2(0,0)
 size_flags_horizontal = 1
 
 [node name="Rows" type="GridContainer" parent="Roster/Scroll/CenteredRows"]
 size_flags_horizontal = 3
 columns = 1
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 5
 
 [node name="RightSpace" type="Control" parent="Roster/Scroll/CenteredRows"]
-custom_minimum_size = Vector2(18,0)
+custom_minimum_size = Vector2(10,0)
 size_flags_horizontal = 1
 
 [node name="Count" type="Label" parent="Roster"]

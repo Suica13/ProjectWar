@@ -368,7 +368,9 @@ func _compact_width() -> void:
 	$Main.custom_minimum_size.x = maxf(360, floorf((size.x - $Roster.custom_minimum_size.x - 8) * 0.74))
 
 func _update_roster_columns() -> void:
-	$Roster/Scroll/CenteredRows/Rows.columns = 2 if $Roster/Scroll.size.x >= 434 else 1
+	var rows: GridContainer = $Roster/Scroll/CenteredRows/Rows
+	var width := 2 * preload("res://scripts/ui/inventory_unit_card.gd").CARD_WIDTH + rows.get_theme_constant("h_separation")
+	rows.columns = 2 if $Roster/Scroll.size.x >= width + $Roster/Scroll.get_v_scroll_bar().get_combined_minimum_size().x + 4 else 1
 
 func _scroll_selected(index: int) -> void:
 	var card = roster_buttons.get(index)
