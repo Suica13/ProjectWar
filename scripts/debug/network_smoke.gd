@@ -29,7 +29,10 @@ func run():
  session.settings.particles=arg("capture","")!="";session.settings.shadows=arg("capture","")!=""
  session.pilot_avatar="res://assets/pilots/Pilot_EFSF_0079_Common_2.png" if role=="host" else "res://assets/pilots/Pilot_ZEON_0079_Common_1.png"
  session.pilot_name="Network-"+role
- session.formation=[session.default_config("RGM_79"),session.default_config("MS_06F"),session.default_config("RGM_79_G"),session.default_config("MS_09")]
+ # Exercise peers with different mastery and different library indices for key 2.
+ session.editor_full_mastery=role!="host"
+ var kit=session.default_kit_id("RGM_79") if role=="host" else "bazooka"
+ session.formation=[session.default_config("RGM_79",kit),session.default_config("MS_06F"),session.default_config("RGM_79_G"),session.default_config("MS_09")]
  c.problem.connect(func(message):print("NETWORK PROBLEM ",message))
  c.battle_closed.connect(func(reason):print("NETWORK CLOSED ",reason))
  c.connect_server(arg("endpoint","127.0.0.1:17778"),session.pilot_name)
@@ -63,6 +66,21 @@ func run():
  # The real UI countdown and authority exchange must release deployment automatically.
  if not await until(func():return world.network.phase=="playing" and not screen.deploying,25):check(false,"automatic synchronized deployment");get_tree().quit(1);return
  check(true,"automatic synchronized deployment")
+ check(world.player.config.kit==kit and world.player.model.kit==kit and world.player.slot==world.player.model.main_slots[1],"selected kit starts with its second main before input")
+ for member in other_members:
+  var remote=world.network.actor_for(int(member.id))
+  var remote_kit=world.network.member_for(int(member.id)).formation[0].kit
+  check(remote.config.kit==remote_kit and remote.model.kit==remote_kit and remote.slot==remote.model.main_slots[1],"remote pilot starts with the submitted kit weapon")
+ # Submit through the actual battle UI and wait for the server echo on both peers.
+ var panel=screen.battle_chat
+ panel.toggle.pressed.emit()
+ panel.chat.get_node("Compose/Input").text="chat-"+role
+ if role=="host":
+  var enter:=InputEventKey.new();enter.keycode=KEY_ENTER;enter.pressed=true
+  get_viewport().push_input(enter)
+  enter.pressed=false;get_viewport().push_input(enter)
+ else:panel.chat.get_node("Compose/Send").pressed.emit()
+ check(await until(func():return panel.chat.get_node("History").text.contains("chat-host") and (humans==1 or panel.chat.get_node("History").text.contains("chat-guest1")),5),"battle chat delivers Enter and send button messages")
  # Prevent the UI input sampler from overwriting scripted player intentions.
  screen.set_physics_process(false)
  var reconnected:=false
@@ -80,7 +98,7 @@ func run():
    check(await until(func():return c.state=="reconnecting",3),"battle connection loss detected")
    check(await until(func():return c.state=="connected",8),"battle connection automatically restored")
    check(is_instance_valid(screen) and menu.battle_screen==screen and c.peer_id==original_peer and c.battle.id==original_battle,"reconnect preserves battle scene and player identity")
-  world.submit_command(world.player.actor_id,{"move":Vector2(0,1),"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true,"slot":int(world.player.model.main_slots[1 if world.player.model.main_slots.size()>1 else 0])})
+  world.submit_command(world.player.actor_id,{"move":Vector2(0,1),"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true})
   if not world.is_authority and c.state=="connected" and c.udp!=null and c.udp.ready():ages.append(world.network.target_age)
   if Time.get_ticks_msec()>next_diagnostic:
    next_diagnostic=Time.get_ticks_msec()+3000

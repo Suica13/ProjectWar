@@ -41,7 +41,7 @@ func run() -> void:
   world._feedback(actor, "meleeSwing", {"weapon":blade, "effects":["Cqb_Fire_1_White_R","Cqb_Fire_2_Red_L"]})
   check(world.effects.is_empty(), "no legacy melee swing overlays")
   world.weapon_impact(blade, enemy.position, 0)
-  check(world.effects.size()==1 and world.effects[0].attachment.has("shell_hit"), "melee contact replaces the legacy sheet")
+  check(world.effects.size()==1 and world.effects[0].attachment.has("melee_contact") and world.effects[0].pulse.kind==21, "melee contact replaces the legacy sheet")
   for reaction in ["daze", "stagger", "stun"]:
    world._feedback(enemy, reaction, {})
    var fx:Dictionary=world.effects.back()

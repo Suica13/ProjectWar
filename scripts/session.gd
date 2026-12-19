@@ -166,7 +166,7 @@ func record_task_event(event: Dictionary) -> void:
 				if str(objective.get("weapon","any")) != "any" and str(objective.get("weapon","")) != str(event.get("weapon","")): continue
 				if str(objective.get("target","any")) == "building":
 					if str(event.get("building","")) != str(objective.get("target_value","main_base")): continue
-				elif not task_matches_unit(str(objective.get("target","any")),str(objective.get("target_value","")),str(event.get("target_unit","")),int(event.get("target_cost",-1))): continue
+				elif not str(event.get("building","")).is_empty() or not task_matches_unit(str(objective.get("target","any")),str(objective.get("target_value","")),str(event.get("target_unit","")),int(event.get("target_cost",-1))): continue
 			elif str(objective.get("metric","")) != str(event.get("metric","")): continue
 			progress[str(i)] = int(progress.get(str(i),0)) + maxi(1,int(event.get("amount",1)))
 			task_changed = true
@@ -509,7 +509,7 @@ func weapon(id: String) -> Dictionary:
 		if item.id == id: return item
 	return {}
 
-func model(config: Dictionary) -> Dictionary:
+func effective_loadout(config: Dictionary) -> Dictionary:
 	var effective := config
 	var id := str(config.get("unit", ""))
 	if mastery_level(id) < 2 and Catalog.index.has(id):
@@ -517,7 +517,17 @@ func model(config: Dictionary) -> Dictionary:
 		if not default_kit.is_empty() and str(config.get("kit", default_kit)) != default_kit:
 			effective = config.duplicate(true)
 			effective.kit = default_kit
-	return Catalog.model(effective)
+	return effective
+
+func submitted_formation() -> Array:
+	return formation.map(effective_loadout)
+
+func model(config: Dictionary) -> Dictionary:
+	# A battle roster already contains the kits selected by their owners.
+	# Applying this machine's XP again can change the weapon indices on the wire.
+	if is_instance_valid(LobbyClient) and not LobbyClient.battle.is_empty():
+		return Catalog.model(config)
+	return Catalog.model(effective_loadout(config))
 
 func stats(config: Dictionary) -> Dictionary:
 	return model_stats(model(config),config)
@@ -562,7 +572,7 @@ func loadout_cost(config: Dictionary) -> int:
 	var data: Dictionary = model(config)
 	return int(data.cost)
 
-func formation_eligibility(slots: Array, rules: Dictionary, team: int) -> Dictionary:
+func formation_eligibility(slots: Array, rules: Dictionary, team: int, submitted := false) -> Dictionary:
 	var entries: Array = []
 	var total := 0
 	var active_cost := 0
@@ -579,7 +589,7 @@ func formation_eligibility(slots: Array, rules: Dictionary, team: int) -> Dictio
 			if not Catalog.index.has(unit_id):
 				reasons.append("unit_missing")
 			else:
-				cost = loadout_cost(config)
+				cost = int(Catalog.model(config).cost) if submitted else loadout_cost(config)
 				if unit_limit > 0 and cost > unit_limit: reasons.append("unit")
 				if rules.get("faction", false) and not Factions.matches(Catalog.index[unit_id].tags, faction_key): reasons.append("faction")
 			total += cost
@@ -610,15 +620,18 @@ func formation_reason_text(reason: String, entry: Dictionary = {}, rules: Dictio
 		"unit_missing": return "单位不存在"
 	return ""
 
-func formation_issues() -> Array:
-	var result: Dictionary = formation_eligibility(formation, room, int(room.get("player_team", 0)))
+func formation_issues(member: Dictionary = {}, rules: Dictionary = room) -> Array:
+	var submitted := not member.is_empty()
+	var slots: Array = member.get("formation", []) if submitted else formation
+	var team := int(member.team) if submitted else int(rules.get("player_team", 0))
+	var result: Dictionary = formation_eligibility(slots, rules, team, submitted)
 	var issues: Array = []
-	if result.available.is_empty() and not formation.any(func(slot): return slot is Dictionary and slot.get("enabled", false)): issues.append("至少编入一台机体")
+	if result.available.is_empty() and not slots.any(func(slot): return slot is Dictionary and slot.get("enabled", false)): issues.append("至少编入一台机体")
 	for entry in result.entries:
 		for reason in entry.reasons:
 			if reason == "formation": continue
-			issues.append("槽 %d %s" % [int(entry.index) + 1, formation_reason_text(reason, entry)])
-	if result.over_budget: issues.append("编组总 COST %d 超出房间上限 %d" % [int(result.total), int(room.get("formation_cost_limit", 0))])
+			issues.append("槽 %d %s" % [int(entry.index) + 1, formation_reason_text(reason, entry, rules, team)])
+	if result.over_budget: issues.append("编组总 COST %d 超出房间上限 %d" % [int(result.total), int(rules.get("formation_cost_limit", 0))])
 	return issues
 
 func select_map(id: String) -> void:

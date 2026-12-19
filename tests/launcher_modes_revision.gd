@@ -28,7 +28,9 @@ func run():
  var session=root.get_node("Session");session.reset_formation();session.create_room()
  var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
  var actor=world.player;var index=int(actor.model.main_slots[1]);actor.slot=index;actor.secondary_slot=-1
- var w=actor.arsenal.weapon(index);w.clear();w.merge({"id":"test_salvo","fireMode":"salvo","type":"shell","tuning":{"interval":0.5,"speed":1000,"lifetime":1,"range":1000,"reload":1},"projectile":{},"burst":{"count":3,"interval":0.1},"damage":0})
+ actor.model=actor.model.duplicate(true)
+ var w=actor.model.weapons[index];w.clear();w.merge({"id":"test_salvo","fireMode":"salvo","type":"shell","tuning":{"interval":0.5,"speed":1000,"lifetime":1,"range":1000,"reload":1},"projectile":{},"burst":{"count":3,"interval":0.1},"damage":0})
+ actor.arsenal.reset()
  actor.hp=10000;actor.stun_remaining=0;actor.guarding=false;actor.ammo[index]=100;actor.arsenal.jobs.clear()
  var events=[];actor.fired.connect(func(_a,_o,_d,_w):events.append(1))
  actor.order_fire=true;actor.arsenal.step(0.01)
@@ -38,7 +40,7 @@ func run():
  actor.order_fire=true
  for i in range(200):actor.arsenal.step(0.01)
  check(events.size()==6,"holding salvo does not automatically repeat")
- actor.order_fire=false;actor.arsenal.step(0.01);w.fireMode="burst";actor.order_fire=true
+ actor.order_fire=false;actor.arsenal.step(0.01);w.fireMode="burst";actor.arsenal.reset();actor.order_fire=true
  for i in range(150):actor.arsenal.step(0.01)
  check(events.size()>9,"held burst repeats after recovery")
  check(not L.repeats({"fireMode":"salvo"},true) and L.repeats({"fireMode":"burst"},true),"secondary obeys same salvo and burst rules")

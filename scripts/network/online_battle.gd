@@ -115,7 +115,8 @@ func command(value:Dictionary):
   world.transport.submit_command(world.player.actor_id,value)
   input_times[world.player.owner_peer]=Time.get_ticks_msec()
   return
- if not authority and phase=="playing" and owners.initialized and not world.suspended:
+ # Wait for the authority to confirm the return destination and start its drop.
+ if not authority and phase=="playing" and owners.initialized and not world.suspended and not value.has("return_destination"):
   world.transport.submit_command(world.player.actor_id,value)
  # Preserve short fire/secondary pulses as well as one-shot controls between samples.
  var latched_return:bool=pending.get("emergency_return",false)
@@ -404,6 +405,8 @@ func apply_snapshot(data:Dictionary):
   var same_life:bool=not extracted and owned and owners.initialized and not new_life and phase=="playing" and a.hp>0
   var local_position:Vector2=a.position
   var local_velocity:Vector2=a.velocity
+  var local_roll:float=a.abilities.evasion
+  var local_roll_heat:float=a.boost_heat
   var local_return_remaining:float=a.emergency_return_remaining
   var local_return_ready:bool=a.emergency_return_ready
   var local_return_pending:bool=a.awaiting_deployment
@@ -418,7 +421,15 @@ func apply_snapshot(data:Dictionary):
   if str(a.abilities.active.get("id",""))!=str(row[7]):
    a.abilities._system_visual(a.abilities.by_id.get(str(row[7]),{}))
   assign_values(a,ACTOR_FIELDS,row[3]);assign_values(a.arsenal,ARSENAL_FIELDS,row[4]);assign_values(a.visual,VISUAL_FIELDS,row[5]);assign_values(a.abilities,ABILITY_FIELDS,row[6])
+  if same_life and local_return_pending and not a.awaiting_deployment and a.entry_remaining>0:
+   # This drop keeps ammo and HP, but its position and entry pose belong to the server.
+   same_life=false;preserve=false
+   a.emergency_return_finished_msec=Time.get_ticks_msec()
+   world.camera.position=row[1];world.camera.reset_smoothing()
   if same_life:
+   if not preserve and local_roll>0 and a.hp>0 and a.abilities.evade_until>a.sim_time:
+    a.abilities.evasion=local_roll
+    a.boost_heat=local_roll_heat;a.boost_exhausted=true
    if local_return_remaining>=0 and (a.emergency_return_remaining>=0 or Time.get_ticks_msec()-a.emergency_return_started_msec<750):
     a.emergency_return_remaining=minf(local_return_remaining,a.emergency_return_remaining) if a.emergency_return_remaining>=0 else local_return_remaining
     a.emergency_return_ready=local_return_ready or a.emergency_return_ready
@@ -443,7 +454,10 @@ func apply_snapshot(data:Dictionary):
    owners.restore_local(a,saved)
   elif owned:
    if not same_life:a.position=row[1];a.reset_physics_interpolation()
-   if new_life:owners.outbox.clear()
+   if new_life:
+    owners.outbox.clear()
+    pending.clear()
+    world.commands.erase(id)
    a.arsenal.jobs.clear();a.arsenal.primary_held=false
    var action:Dictionary=data.get("owner_actions",{}).get(id,{})
    a.arsenal.melee_payload=action.get("payload",{})
@@ -533,7 +547,9 @@ func notify_death(actor,attacker,epoch:int)->void:
  actor.destroyed.emit(actor,attacker)
 func apply_events(batch:Array)->void:
  for event in batch:
-  if event[0]=="effect":
+  if event[0]=="task":
+   if event.size()==10 and int(event[1])==LobbyClient.peer_id:world.apply_task_event(event)
+  elif event[0]=="effect":
    if event.size()<5 or int(event[4])!=LobbyClient.peer_id:world.asset_effect(event[1],event[2],event[3],false,true,event[5] if event.size()>5 else {})
   elif event[0]=="impulse":
    world.actors[int(event[1])].knockback=event[2]

@@ -107,7 +107,8 @@ func _build_tasks() -> void:
 		filter.pressed.connect(func(): task_filter = i; _refresh_tasks())
 	task_list = VBoxContainer.new(); task_list.name = "TaskList"; sidebar.add_child(task_list)
 	var right := PanelContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; right.add_theme_stylebox_override("panel",W.style("102c37","456878")); body.add_child(right)
-	task_detail = VBoxContainer.new(); task_detail.name = "TaskDetail"; right.add_child(task_detail)
+	var scroll := ScrollContainer.new(); scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; right.add_child(scroll)
+	task_detail = VBoxContainer.new(); task_detail.name = "TaskDetail"; task_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL; task_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.add_child(task_detail)
 func _refresh_tasks() -> void:
 	W.clear(task_list); W.clear(task_detail)
 	for i in range(4): task_filters.get_node("Filter%d" % i).add_theme_stylebox_override("normal",W.style("0b5067" if i == task_filter else "1b3b48","6fb8cd" if i == task_filter else "456878"))
@@ -130,10 +131,13 @@ func _refresh_tasks() -> void:
 		var required_task: Dictionary = TaskCatalog.by_id(str(prerequisite))
 		requirements += "\n" + ("✓ " if Session.task_state(str(prerequisite))=="completed" else "□ ") + str(required_task.get("title",prerequisite))
 	_task_section("接取条件",requirements)
+	_task_section("作战条件",TaskCatalog.conditions_text(task))
 	var objectives := ""
 	for i in range(task.get("objectives",[]).size()):
 		var objective: Dictionary = task.objectives[i]
-		objectives += "□ " + TaskCatalog.objective_text(objective) + "  %d/%d\n" % [Session.task_objective_progress(id,i),int(objective.get("amount",1))]
+		var progress := Session.task_objective_progress(id,i)
+		var total := int(objective.get("amount",1))
+		objectives += ("✓ " if progress >= total else "□ ") + TaskCatalog.objective_text(objective) + "  %d/%d\n" % [progress,total]
 	_task_section("任务目标",objectives.strip_edges())
 	var accept_rewards := ""
 	for reward in task.get("accept_rewards",[]): accept_rewards += TaskCatalog.reward_text(reward) + "\n"

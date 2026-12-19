@@ -47,9 +47,12 @@ func run() -> void:
 	check(session.mastery_level("RGM_79") == 1 and session.mastery_level("RGM_79_G") == 1, "unit types start at level one")
 	var alternate: Dictionary = session.default_config("RGM_79", alternate_id)
 	check(session.model(alternate).kit == session.default_kit_id("RGM_79"), "nondefault kit is blocked before level two")
+	session.formation[0].kit = alternate_id
+	check(session.submitted_formation()[0].kit == session.default_kit_id("RGM_79") and session.formation[0].kit == alternate_id, "sender projects locked kits without modifying saved formation")
 	check(session.part_slot_unlocked("RGM_79", 1) and not session.part_slot_unlocked("RGM_79", 2), "first two part slots available at level one")
 	check(session.set_unit_experience("RGM_79", 1000), "experience can be stored for a unit type")
 	check(session.mastery_level("RGM_79") == 2 and session.model(alternate).kit == alternate_id, "level two unlocks nondefault kits for all copies")
+	check(session.submitted_formation()[0].kit == alternate_id, "sender retains unlocked kit")
 	check(session.mastery_level(str(session.hangar_units[0].unit)) == session.mastery_level(str(session.hangar_units[1].unit)), "copies share mastery")
 	session.set_unit_experience("RGM_79", 2000)
 	check(session.mastery_level("RGM_79") == 3 and session.part_slot_unlocked("RGM_79", 2) and not session.part_slot_unlocked("RGM_79", 3), "level three unlocks third part slot")

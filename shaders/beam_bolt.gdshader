@@ -268,6 +268,22 @@ void fragment() {
 		// Skip the transparent corners before evaluating noise and spark paths.
 		float edge = (state.w >= 9.5 && state.w <= 10.5) ? 1.0 : 0.99;
 		if (dot(local, local) >= edge * edge) rgb = vec3(0.0);
+		else if (state.w > 20.5) {
+			float t = state.x;
+			float fade = (1.0 - t) * (1.0 - t);
+			float blade = exp(-abs(local.y) * 54.0 - abs(local.x) * 2.3);
+			float cross = exp(-abs(local.x) * 41.0 - abs(local.y) * 5.5);
+			float core = exp(-length(local) * 6.5);
+			rgb = steel_hit(local, t, state.z) + fade * (
+				vec3(2.9, 2.2, 1.5) * (blade + cross) + vec3(2.0, 0.8, 0.18) * core);
+			for (int i = 0; i < 9; ++i) {
+				float a = float(i) * 2.4;
+				vec2 axis = vec2(cos(a), sin(a));
+				float reach = (0.14 + 0.76 * t * (2.0 - t)) * (0.72 + 0.28 * sin(a * 3.0));
+				vec2 spark = local - axis * clamp(dot(local, axis), reach * 0.52, reach);
+				rgb += vec3(2.6, 1.3, 0.33) * exp(-length(spark) * 96.0) * fade;
+			}
+		}
 		else if (state.w > 19.5) {
 			float age = state.x;
 			float radius = 0.08 + 0.78 * age * (2.0 - age);

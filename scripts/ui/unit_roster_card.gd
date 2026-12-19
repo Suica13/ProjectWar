@@ -80,10 +80,9 @@ func _build_formation(column: VBoxContainer) -> void:
 	var reserved := _label("Lv.1", 11); reserved.name = "MasteryLevel"; reserved.custom_minimum_size.x = 30; reserved.modulate = Color("82adc0"); mastery_heading.add_child(reserved)
 	var progress := ProgressBar.new(); progress.name = "MasteryProgress"; progress.show_percentage = false; progress.value = 0; progress.custom_minimum_size.y = 20
 	progress.tooltip_text = "机体型号共享练度"; progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for entry in [["background", "203d49"], ["fill", "528c9f"]]:
-		var bar_style := StyleBoxFlat.new(); bar_style.bg_color = Color(entry[1]); bar_style.set_border_width_all(1); bar_style.border_color = Color("476878"); progress.add_theme_stylebox_override(entry[0], bar_style)
 	mastery.add_child(progress)
 	var experience := _label("0 / 2000 EXP", 12); experience.name = "MasteryText"; experience.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; experience.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; experience.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); progress.add_child(experience)
+	W.mastery_style(progress,experience)
 	var right := _frame(body, "Configuration")
 	var terrains := HBoxContainer.new(); terrains.name = "Terrain"; right.add_child(terrains)
 	for i in range(2):

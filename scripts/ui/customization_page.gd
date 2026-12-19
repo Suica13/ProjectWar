@@ -29,7 +29,7 @@ func _ready():
 	for panel in [$Main/Performance/Top/RadarFrame, $Main/Performance/Summary/Costs/Cost, $Main/Performance/Summary/Costs/Cooldown, $Main/Performance/Summary/Mastery, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: panel.add_theme_stylebox_override("panel", W.style("102c37", "426778"))
 	for section in [$Main/Performance/Top/RadarFrame, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: section.get_node("Column/Title").add_theme_color_override("font_color", Color("b6ecff"))
 	$Main/Performance/Summary/Mastery/Column/Experience.tooltip_text = "机体型号共享练度"
-	var exp_style := StyleBoxFlat.new(); exp_style.bg_color = Color("254653"); $Main/Performance/Summary/Mastery/Column/Experience.add_theme_stylebox_override("background", exp_style)
+	W.mastery_style($Main/Performance/Summary/Mastery/Column/Experience, $Main/Performance/Summary/Mastery/Column/Experience/Text)
 	var preview := $Main/Performance/Top/Preview
 	preview_tags = HBoxContainer.new(); preview_tags.name = "AffiliationTags"; preview_tags.mouse_filter = Control.MOUSE_FILTER_IGNORE; preview_tags.add_theme_constant_override("separation", 3); preview.add_child(preview_tags)
 	preview_tags.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)

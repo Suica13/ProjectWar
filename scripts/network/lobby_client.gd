@@ -204,16 +204,16 @@ func send(packet:Dictionary) -> void:
 func refresh_rooms() -> void:send({"type":"list"});ping()
 func ping() -> void:
  last_ping=Time.get_ticks_msec();send({"type":"ping","stamp":last_ping})
-func create_room(title:String,capacity:int,authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":authority_mode,"formation":Session.formation})
-func join_room(id:int) -> void:sync_paint();send({"type":"join","room_id":id,"formation":Session.formation})
+func create_room(title:String,capacity:int,authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":authority_mode,"formation":Session.submitted_formation()})
+func join_room(id:int) -> void:sync_paint();send({"type":"join","room_id":id,"formation":Session.submitted_formation()})
 func leave_room() -> void:send({"type":"leave"})
 func set_ready(value:bool) -> void:
  if value and not Session.formation_issues().is_empty():
   last_error=" / ".join(Session.formation_issues());changed.emit();return
- if value:sync_paint();send({"type":"loadout","formation":Session.formation})
+ if value:sync_paint();send({"type":"loadout","formation":Session.submitted_formation()})
  send({"type":"ready","ready":value})
 func update_formation() -> void:
- if state == "connected" and not room.is_empty():sync_paint();send({"type":"loadout","formation":Session.formation})
+ if state == "connected" and not room.is_empty():sync_paint();send({"type":"loadout","formation":Session.submitted_formation()})
 func kick_member(id:int) -> void:send({"type":"kick","id":id})
 func start_battle() -> void:
  sync_paint()
@@ -243,7 +243,7 @@ func _process(_delta:float) -> void:
   if not paint_uploads.is_empty() and wire.outgoing.size()<100000:
    send(paint_uploads.pop_front())
   elif pending_start and paint_uploads.is_empty() and wire.outgoing.size()<100000:
-   pending_start=false;send({"type":"loadout","formation":Session.formation});send({"type":"start"})
+   pending_start=false;send({"type":"loadout","formation":Session.submitted_formation()});send({"type":"start"})
   if paint_pending.is_empty() and not paint_requests.is_empty() and wire.outgoing.size()<100000:
    var request:Dictionary=paint_requests.pop_front()
    paint_pending=str(request.owner)+"|"+str(request.unit)+"|"+str(request.key)

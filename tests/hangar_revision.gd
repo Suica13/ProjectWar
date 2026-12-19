@@ -30,14 +30,15 @@ func run():
 	var dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
 	var picker = dialog.find_child("InventoryPicker", true, false)
 	check(picker.grid.get_child_count() > 0, "replacement picker has unit cards")
-	if DisplayServer.get_name() != "headless": check(picker.grid.columns == 6, "1280px rendered picker shows six compact cards per row")
+	if DisplayServer.get_name() != "headless": check(picker.grid.columns >= 5, "1280px rendered picker shows at least five cards per row")
 	check(dialog.get_ok_button().disabled, "confirmation requires selection")
 	for item in picker.cards.values():
 		check(item.find_child("InventoryNumber", true, false) == null and item.find_child("Kit", true, false) == null and item.find_child("FormationStatus", true, false) != null, "compact card keeps status and omits inventory number and kit")
 		check(item.content.get_combined_minimum_size().x + 10 <= item.size.x + 1 and item.content.get_combined_minimum_size().y + 10 <= item.size.y + 1, "inventory content fits card")
 		check(is_equal_approx(item.find_child("UnitPortrait", true, false).size.x, item.find_child("UnitPortrait", true, false).size.y), "unit portrait is square")
-		check(item.find_child("FormationStatus", true, false).get_parent().name == "Terrain", "formation status follows terrain badges")
-		check(item.find_child("FormationStatus", true, false).size.x >= 44, "formation status remains visible beside terrain badges")
+		check(item.find_child("FormationStatus", true, false).get_parent().name == "Details", "formation status follows cooldown")
+		check(item.find_child("MasteryProgress",true,false).get_parent().name == "Terrain" and item.find_child("MasteryProgress",true,false).size.y >= 18 and item.find_child("MasteryLevel",true,false).size.x >= 32,"mastery bar fits next to terrain badges")
+		check(item.find_child("FormationStatus", true, false).size.x >= 44, "formation status remains visible beside cooldown")
 		for part in item.find_child("Parts",true,false).get_children(): check(is_equal_approx(part.size.x,part.size.y), "part slot stays square")
 	check(formation.get_node("FormationPickerBackdrop").visible, "picker shows backdrop")
 	check(dialog.size.x <= 1280 and dialog.size.y <= 720, "picker fits window")

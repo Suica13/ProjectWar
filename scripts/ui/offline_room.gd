@@ -270,7 +270,11 @@ func refresh_online_controls():
    row.get_node("Remove").visible = host and int(member.id)!=LobbyClient.peer_id and room.state=="waiting"
    var owner: bool = int(member.id)==int(room.host)
    row.get_node("Info/Name").text = str(member.name) + (" · 房主" if owner else "")
-   row.get_node("Info/StatusRow/Status").text = "\u2605 \u623f\u4e3b" if owner else ("\u8fde\u63a5\u4e2d\u65ad" if member.get("connected",true)==false else ("\u2713 \u5df2\u51c6\u5907" if member.ready else "\u672a\u51c6\u5907"))
+   var status: Label = row.get_node("Info/StatusRow/Status")
+   var connected: bool = member.get("connected", true)
+   status.text = "★ 房主" if owner else ("连接中断" if not connected else ("✓ 已准备" if member.ready else "未准备"))
+   if connected and not owner and not member.ready:
+    status.modulate = Color("ffd447")
 
    var latency:int=int(member.get("ping",-1))
    var ping_label:Label=row.get_node("Info/StatusRow/Ping")

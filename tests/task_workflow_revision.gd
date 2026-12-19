@@ -14,6 +14,8 @@ func run() -> void:
  session.task_states.clear(); session.task_progress.clear()
  session.contact_trust = {"EFSF":0,"ZEON":0,"AEUG":0}
  session.technology = load("res://scripts/core/technology.gd").normalize({})
+ var conditions=load("res://scripts/core/task_catalog.gd").conditions_text({"modes":["large_battle"],"submodes":["order"],"factions":["EFSF","ZEON"],"eras":["0079T1"]})
+ check(conditions.contains("大规模战") and conditions.contains("守序 vs 反抗") and conditions.contains("地球联邦军、吉翁公国军") and conditions.contains("0079T1"),"battle requirements include mode, submode, factions and era")
  check(session.trust_level("EFSF") == 1, "trust starts at level one")
  session.contact_trust.EFSF = 1499
  check(session.trust_level("EFSF") == 1, "level two starts at 1500")

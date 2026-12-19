@@ -944,17 +944,6 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
@@ -1002,7 +991,7 @@
           }
         }
       ],
-      "main_slots": [8.0, 10.0, 9.0],
+      "main_slots": [8.0, 9.0],
       "secondary_slots": [2.0],
       "skills": [],
       "loadout": {
@@ -1060,12 +1049,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_BeamSaber_AF_A"
-          },
-          "Common_Grenade_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "Common_Grenade_A"
           },
           "EF_100mmMG": {
             "portable": true,
@@ -1831,11 +1814,6 @@
             {
               "$visual": "res://data/library/weapons/EF_GroundTypeBazooka/visuals/EF_GroundTypeBazooka_EF_GroundTypeBazooka.json"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
           ]
         },
         "weapons": [
@@ -1944,17 +1922,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              }
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
             "overrides": {
               "clip": "Common_Melee_A",
@@ -2052,7 +2019,7 @@
             }
           }
         ],
-        "main_slots": [9.0, 10.0, 8.0],
+        "main_slots": [8.0, 9.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -2761,11 +2728,6 @@
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
           ]
         },
         "weapons": [
@@ -2874,17 +2836,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              }
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
             "overrides": {
               "clip": "Common_Melee_A",
@@ -2968,7 +2919,7 @@
             }
           }
         ],
-        "main_slots": [9.0, 4.0, 8.0],
+        "main_slots": [8.0, 4.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -3670,11 +3621,6 @@
             {
               "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/EF_180mmCannon_Armory_EF_180mmCannon_EF_180mmCannon.json"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
           ]
         },
         "weapons": [
@@ -3783,17 +3729,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              }
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
             "overrides": {
               "clip": "Common_Melee_A",
@@ -3889,7 +3824,7 @@
             }
           }
         ],
-        "main_slots": [9.0, 10.0, 8.0],
+        "main_slots": [8.0, 9.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -4597,11 +4532,6 @@
             {
               "$visual": "res://data/library/weapons/EF_GroundTypeMissileLauncher/visuals/EF_GroundTypeMissileLauncher_EF_GroundTypeMissileLauncher.json"
             }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
           ]
         },
         "weapons": [
@@ -4710,17 +4640,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Grenade_A/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              }
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
             "overrides": {
               "clip": "Common_Melee_A",
@@ -4815,7 +4734,7 @@
             }
           }
         ],
-        "main_slots": [9.0, 10.0, 8.0],
+        "main_slots": [8.0, 9.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {

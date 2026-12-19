@@ -180,8 +180,7 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
 	motor.configure(model)
 	weapon_ids = model.weapons.map(func(item): return item.id)
-	var mains: Array = model.main_slots
-	slot = int(mains[1] if mains.size() > 1 else mains[0]) if not mains.is_empty() else 0
+	slot = _spawn_weapon_slot()
 	secondary_slot = int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
 	arsenal.reset(); abilities.reset()
 	visual.model = model
@@ -196,6 +195,19 @@ func weapon_data(index: int = -1) -> Dictionary:
 	return arsenal.weapon(slot if index < 0 else index)
 func capacity(index: int) -> int:
 	return arsenal.capacity(index)
+
+func _spawn_weapon_slot() -> int:
+	# The numbers on the HUD index main_slots, not the weapon library.
+	var mains: Array = model.main_slots
+	for i in range(mini(2, mains.size()) - 1, -1, -1):
+		var index := int(mains[i])
+		if index < 0 or index >= model.weapons.size(): continue
+		var weapon: Dictionary = model.weapons[index]
+		if weapon.get("id", "none") in ["none", ""] or weapon.get("placeholder", false): continue
+		if not weapon.get("disabled", false) and not weapon.get("binding_unavailable", false):
+			return index
+	return 0
+
 func restore() -> void:
 	form_weapon_state.clear()
 	defeat_weapon.clear()
@@ -220,8 +232,7 @@ func restore() -> void:
 	invulnerable = 3.0
 	render_accumulator = fmod(actor_id * 0.013, 1.0 / 30.0)
 	broken_parts.clear(); turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0; tackle_remaining = 0; tackle_cooldown = 0; tackle_hits.clear()
-	var mains: Array = model.main_slots
-	slot = int(mains[1] if mains.size() > 1 else mains[0]) if not mains.is_empty() else 0
+	slot = _spawn_weapon_slot()
 	visual.weapon_slot = slot
 	arsenal.reset()
 	abilities.reset()
@@ -267,6 +278,8 @@ func tick(delta: float) -> void:
 	if emergency_return_remaining >= 0:
 		emergency_return_remaining = maxf(0, emergency_return_remaining - delta)
 		if emergency_return_remaining <= 0:
+			# Wait for the authoritative departure before opening the destination map.
+			if get_parent().get("network") != null and not get_parent().is_authority: return
 			emergency_return_ready = true
 			set_deployment_pending(true)
 			return

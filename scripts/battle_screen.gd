@@ -289,7 +289,7 @@ func _physics_process(_delta: float) -> void:
 		_clear_inputs(); world.submit_command(world.player.actor_id, {}); return
 	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible or emergency_page.visible or message_panel.visible:
 		return
-	if world.operation!=null and world.player.awaiting_deployment:return
+	if world.operation!=null and world.player.awaiting_deployment and requested_return_destination.is_empty():return
 	var movement := move_input
 	if not touch_mode:
 		movement = Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -354,6 +354,7 @@ func _process(delta: float) -> void:
 		if deploying and first_deployment:
 			selection_remaining=net.countdown if net.phase=="countdown" else 10.0
 			if net.phase in ["deployment","playing"]:
+				_clear_inputs()
 				deploying=false;first_deployment=false;deployment.hide()
 				deployment.find_child("Map", true, false).planned_counts = {}
 				deployment.find_child("Map", true, false).queue_redraw()
@@ -364,6 +365,7 @@ func _process(delta: float) -> void:
 					selection_send_clock = 0.0
 					net.deploy(selected_formation,selected_base,str(spawn_choices[clampi(selected_base,0,spawn_choices.size()-1)].id))
 		elif deploying and world.player.hp>0 and net.phase=="playing":
+			_clear_inputs()
 			deploying=false;deployment.hide();world.camera_target=null;spectating=false
 		if net.slot_ready.has(LobbyClient.peer_id):ready_at.assign(net.slot_ready[LobbyClient.peer_id])
 		if net.active_slots.has(LobbyClient.peer_id):deployed_slot=int(net.active_slots[LobbyClient.peer_id])
@@ -646,6 +648,13 @@ func _compact_weapon_style(button: Button, empty: bool) -> void:
 		button.add_theme_stylebox_override(state,style)
 
 func _input(event: InputEvent) -> void:
+	if battle_chat != null and battle_chat.visible:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_ESCAPE:
+				battle_chat.close();get_viewport().set_input_as_handled()
+			elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and not get_viewport().gui_get_focus_owner() is LineEdit:
+				battle_chat.chat.send();get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(training_panel):
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_O and not (training_panel.visible and get_viewport().gui_get_focus_owner() is LineEdit):
 			training_panel.set_open(not training_panel.visible);get_viewport().set_input_as_handled();return
@@ -660,10 +669,8 @@ func _input(event: InputEvent) -> void:
 	if emergency_page != null and emergency_page.visible: return
 	if world != null and world.ended: return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
-		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-			battle_chat.close(); get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ENTER and not deploying:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not deploying:
 		battle_chat.open(); _clear_inputs(); get_viewport().set_input_as_handled(); return
 	if tactical.visible and artillery_slot >= 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		_close_tactical(); get_viewport().set_input_as_handled(); return
@@ -1357,6 +1364,7 @@ func _gamepad_event(event: InputEvent) -> bool:
 				requested_slot=int(slots[(slots.find(world.player.slot)+1)%slots.size()])
 			JOY_BUTTON_B:_toggle_lock()
 			JOY_BUTTON_LEFT_STICK:requested_cycle_secondary=true
+			JOY_BUTTON_RIGHT_STICK:requested_tackle=true
 			JOY_BUTTON_BACK:_toggle_map()
 			_:return false
 	get_viewport().set_input_as_handled();return true

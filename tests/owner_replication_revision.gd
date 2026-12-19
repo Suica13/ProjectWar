@@ -73,8 +73,19 @@ func run():
  a.abilities.by_id.emergency_evasion={};target.abilities.by_id.emergency_evasion={} # Same fixture skill on owner and authority.
  a.boost_exhausted=false;a.boost_heat=0
  check(a.abilities.try_evade(),"owner can evade out of confirmed stagger immediately")
+ a.abilities.step(0.08)
+ var roll_time:float=a.abilities.evasion
  c.peer_id=1;host.network.owners.accept(target,guest.network.owners.capture(a));c.peer_id=2
+ check(is_equal_approx(target.abilities.evasion,roll_time),"late evasion feedback does not restart the roll")
  check(target.stun_remaining==0 and target.abilities.evasion>0 and target.visual.state_clip.is_empty(),"evasion event clears shared stagger and synchronizes damage-reduction state")
+ host.network.owners.consequences(target,"shieldBreak")
+ target.abilities.evasion=0;target.boost_exhausted=false;target.boost_heat=0
+ seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
+ check(is_equal_approx(a.abilities.evasion,roll_time) and a.boost_exhausted,"a stale correction cannot erase an active roll")
+ a.abilities.evasion=0;a.boost_exhausted=false;a.abilities.runtime_mechanics=true
+ for i in 6:
+  a.order_boost=bool(i%2);a.sim_time+=0.02;a.abilities.step(0.02)
+ check(a.abilities.evasion==0 and not a.abilities.try_evade(),"rapid Shift edges cannot retrigger after rollback")
  target.hp=0;target.die(host.player);seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
  check(a.hp<=0,"owner receives authoritative death")
  host.network.owners.spawned(target);target.restore();target.entry_remaining=0
@@ -90,6 +101,35 @@ func run():
  check(guest.suspended and not guest.network.owners.initialized,"disconnect invalidates stale owner baseline")
  c.state="connected";guest.network._connection_changed();seq+=1;snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
  check(not guest.suspended and guest.network.owners.initialized,"fresh snapshot resumes local owner after reconnect")
+ # Run a return with the authority actively receiving owner motion.
+ c.peer_id=1
+ host.network.owners.accept(target,guest.network.owners.capture(a))
+ check(host.network.owners.remote(target),"authority uses guest simulation path")
+ target.order_fire=false;target.order_move=Vector2.ZERO;target.order_boost=false;target.order_secondary=false
+ target.arsenal.reset()
+ host._apply_command(target,{"emergency_return":true})
+ check(target.emergency_return_remaining>0,"remote emergency return starts its countdown")
+ target.emergency_return_remaining=0.04
+ host._physics_process(0.05)
+ check(target.awaiting_deployment and target.emergency_return_ready,"remote countdown reaches destination selection")
+ c.peer_id=2
+ seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
+ var destination=str(host.deployment_choices(target.team)[0].id)
+ var retained_ammo=target.ammo.duplicate()
+ guest.network.command({"return_destination":destination})
+ guest._physics_process(0.016)
+ check(a.awaiting_deployment and a.entry_remaining==0,"guest waits for authority instead of dropping twice")
+ c.peer_id=1
+ host.network.receive({"type":"battle_input","peer":2,"data":host.network.Codec.pack({"seq":999,"command":{"return_destination":destination}})})
+ host._physics_process(0.016)
+ c.peer_id=2
+ seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
+ guest.network.present(0.016)
+ check(not a.awaiting_deployment and a.entry_remaining>a.Entry.SETTLE and a.position==target.position and a.ammo==retained_ammo,"guest gets airdrop at confirmed position and retains ammo")
+ check(a.presentation_active and a.visual.boosting and a.visual.position.length()>100,"guest draws the incoming unit above the selected base")
+ var drop:float=a.entry_remaining
+ guest._physics_process(0.04)
+ check(drop>0 and a.entry_remaining<drop and a.entry_remaining>0,"airdrop advances on guest")
  var forms:=0
  for entry in root.get_node("Catalog").entries:
   var config:Dictionary=session.default_config(entry.id)

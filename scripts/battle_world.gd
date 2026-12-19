@@ -185,6 +185,7 @@ func _ready() -> void:
 	city.building_destroyed.connect(func(_position): MapCache.refresh_terrain())
 	transport = load("res://scripts/network/local_battle_transport.gd").new(); transport.name = "LocalAuthorityTransport"; transport.authority = self; add_child(transport)
 	transport.command_received.connect(_accept_command)
+	match_finished.connect(_task_result)
 	if not LobbyClient.battle.is_empty():
 		network=preload("res://scripts/network/online_battle.gd").new();network.world=self;add_child(network)
 
@@ -424,7 +425,7 @@ func _physics_process(delta: float) -> void:
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
 			commands.erase(actor.actor_id)
-		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0:
+		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
 			network.owners.step_remote(actor,delta)
 		else:actor.tick(delta)
 		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0:
@@ -434,6 +435,9 @@ func _physics_process(delta: float) -> void:
 				if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
 				formation.active = next
 				actor.position = ai_respawn_position(actor)
+				# Even an identical loadout starts a new life. A late death event
+				# from the previous sortie must not kill the replica again.
+				if network != null: network.owners.spawned(actor)
 				actor.configure(formation.slots[next])
 				actor.reset_physics_interpolation()
 				actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
@@ -515,18 +519,40 @@ func _effect(point: Vector2, color: Color, radius: float) -> void:
 	if effects.size() < 128:
 		effects.append({"position": point, "color": color, "radius": radius, "life": 0.3})
 
-func _task_event(kind: String, metric: String, target = null, weapon_category: String = "", amount: int = 1, building: String = "") -> void:
-	if network != null or Session.room.get("training",false) or not is_instance_valid(player): return
-	var player_id := str(player.config.get("unit",""))
-	var entry: Dictionary = Catalog.index.get(player_id,{})
-	var tags: Array = entry.get("tags",[])
+func _task_event(source, metric: String, target = null, weapon: String = "", amount: int = 1, building: String = "") -> void:
+	if Session.room.get("training",false) or not is_instance_valid(source): return
+	if network == null:
+		if source != player: return
+	elif source.owner_peer <= 0: return
+	# Capture unit and kit cost before either actor can redeploy. Only the owner
+	# evaluates this event against their accepted tasks and writes their profile.
+	var event := ["task", source.owner_peer, source.config.unit, int(source.model.cost), metric,
+		target.config.unit if is_instance_valid(target) else "", int(target.model.cost) if is_instance_valid(target) else 0,
+		weapon, amount, building]
+	if network == null or source.owner_peer == LobbyClient.peer_id:
+		apply_task_event(event)
+	elif is_authority:
+		network.events.append(event)
+
+func apply_task_event(event: Array) -> void:
+	var tags: Array = Catalog.index.get(event[2],{}).get("tags",[])
 	var faction := ""
 	var era := ""
 	for tag in tags:
 		if str(tag) in ["EFSF","ZEON","AEUG","OMNI","ZAFT"]: faction = str(tag)
 		elif str(tag).begins_with("0079") or str(tag).begins_with("UC"): era = str(tag)
-	var event := {"kind":kind,"metric":metric,"player_unit":player_id,"player_cost":Session.loadout_cost(player.config),"target_unit":str(target.config.get("unit","")) if is_instance_valid(target) else "","target_cost":Session.loadout_cost(target.config) if is_instance_valid(target) else 0,"weapon":weapon_category,"amount":amount,"building":building,"mode":"large_battle","submode":str(Session.room.get("submode","order")),"faction":faction,"era":era}
-	Session.record_task_event(event)
+	var submode := str(Session.room.get("submode","order"))
+	Session.record_task_event({
+		"kind":"match" if event[4] in ["complete","win","capture"] else "kill",
+		"player_unit":event[2], "player_cost":event[3], "metric":event[4],
+		"target_unit":event[5], "target_cost":event[6], "weapon":event[7], "amount":event[8], "building":event[9],
+		"mode":"expedition" if submode=="expedition" else "large_battle", "submode":submode, "faction":faction, "era":era})
+
+func _task_result(result: Dictionary) -> void:
+	if headless_worker or not is_instance_valid(player): return
+	_task_event(player,"complete")
+	if int(result.winner) == player.team: _task_event(player,"win")
+
 func _destroyed(actor, _attacker) -> void:
 	if not is_authority:return
 	if ended:
@@ -540,17 +566,17 @@ func _destroyed(actor, _attacker) -> void:
 	victim_stats.deaths += 1
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
 		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += cost
-		if _attacker == player:
+		if _attacker == player or _attacker.owner_peer > 0:
 			var weapons: Array = _attacker.model.get("weapons",[])
 			var weapon_category := str(actor.defeat_weapon.get("category",""))
 			if weapon_category.is_empty() and _attacker.slot >= 0 and _attacker.slot < weapons.size(): weapon_category = str(weapons[_attacker.slot].get("category",""))
-			_task_event("kill","kills",actor,weapon_category)
+			_task_event(_attacker,"kills",actor,weapon_category)
 	for id in damage_contributors.get(actor.actor_id, {}):
 		if id < 0 or id >= actors.size() or actors[id] == _attacker or actors[id].team == actor.team: continue
 		var assist_points := roundi(cost * 0.5)
 		var assist_stats := stats_for(actors[id]); assist_stats.assists += 1; assist_stats.points += assist_points
 		combat_event.emit(actors[id], "assistScore", {"score": assist_points, "victim": actor.actor_id})
-		if actors[id] == player: _task_event("kill","kills_assists",actor)
+		_task_event(actors[id],"kills_assists",actor,str(damage_contributors[actor.actor_id][id]))
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
 	gauge[actor.team] = maxi(0, gauge[actor.team] - cost)
@@ -574,8 +600,6 @@ func finish_match() -> void:
 		result.winner=0 if operation.state.won else 1
 		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":actors.filter(func(a):return a.team==0).size()}
 	Session.last_result = result
-	_task_event("match","complete")
-	if int(result.winner) == player.team: _task_event("match","win")
 	Session.room.ready = false
 	match_finished.emit(result)
 
@@ -597,7 +621,9 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration: float = combat_fx.duration(id)
-	if attachment.has("tackle_contact"):
+	if attachment.has("melee_contact"):
+		duration = 0.36
+	elif attachment.has("tackle_contact"):
 		duration = 0.32
 	elif attachment.has("destruction"):
 		duration = combat_fx.BeamBatch.DEATH_SECONDS
@@ -624,10 +650,10 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false, visual: Dictionary = {}) -> void:
 	var blast: float = preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 	var melee: bool = weapon.get("type") == "melee" or weapon.has("melee_stage")
-	# Keep the original contact audio. The attachment replaces the sheet on
-	# both the authority and clients with a single, short metal impact.
-	var contact := {"shell_hit":1} if melee else visual
+	# Preserve the authored sound while rendering the strike above the victim.
+	var contact := {"melee_contact":true} if melee else visual
 	var sound_source := str(weapon.get("hitEffect", "Cqb_Hit_1" if melee else "Explosion_Hit_1"))
+	if melee and not Catalog.effects.has(sound_source): sound_source = "Cqb_Hit_1"
 	if sound_source == "Explosion_Hit_1_S" and contact.get("cannon_contact", false):
 		sound_source = "Explosion_Hit_1"
 	asset_effect(sound_source, point, angle, local_priority, not weapon.has("hitSound"), contact)
@@ -730,7 +756,7 @@ func _step_objectives(delta: float) -> void:
 					if participant.team != owner: continue
 					stats_for(participant).points += 200
 					combat_event.emit(participant, "captureScore", {"score": 200, "point": str(point.id)})
-					if participant == player: _task_event("match","capture")
+					_task_event(participant,"capture")
 	# Resolve dynamic HQ state once per objective tick, not once per unit.
 	var supply_zones := {}
 	for base in Session.city.bases:
@@ -797,8 +823,8 @@ func stats_for(actor) -> Dictionary:
 func record_damage(victim, attacker, damage: float = 0.0, weapon_category: String = "") -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==victim.team:return
 	if not damage_contributors.has(victim.actor_id):damage_contributors[victim.actor_id]={}
-	damage_contributors[victim.actor_id][attacker.actor_id]=elapsed
-	if attacker == player and damage > 0: _task_event("kill","damage",victim,weapon_category,roundi(damage))
+	damage_contributors[victim.actor_id][attacker.actor_id]=weapon_category
+	if damage > 0: _task_event(attacker,"damage",victim,weapon_category,roundi(damage))
 
 func unit_render_rect() -> Rect2:
 	var area := render_rect.grow(150)
@@ -807,6 +833,7 @@ func unit_render_rect() -> Rect2:
 func _headquarters_hit(id: String, team: int, damage: float, attacker) -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==team:return
 	base_threat_until[team]=elapsed+15.0
+	if damage > 0: _task_event(attacker,"damage",null,str(attacker.weapon_data().get("category","")),roundi(damage),"main_base")
 	var hq:Dictionary=city.buildings[id]
 	if not hq_contributions.has(id):hq_contributions[id]={}
 	var previous:float=hq_contributions[id].get(attacker.actor_id,0.0)
@@ -835,7 +862,7 @@ func _headquarters_destroyed(id: String, team: int, _attacker) -> void:
 	if not is_authority or ended or hq_rewards_paid.has(id):return
 	hq_rewards_paid[id]=true
 	_deduct_hq_strength(team, 0.5)
-	if _attacker == player: _task_event("kill","kills",null,"",1,"main_base")
+	if is_instance_valid(_attacker): _task_event(_attacker,"kills",null,str(_attacker.weapon_data().get("category","")),1,"main_base")
 	var threshold:float=city.buildings[id].max_hp*HQ_ASSIST_PERCENT/100.0
 	for actor in actors:
 		if actor.team==team:continue

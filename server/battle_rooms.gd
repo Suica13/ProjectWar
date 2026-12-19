@@ -99,10 +99,7 @@ func handle(id:int,p:Dictionary) -> bool:
     if not m.get("formation") is Array or (int(m.id)!=id and not m.ready):server.fail(id,"请等待所有玩家提交编组并准备");return true
    for m in room.members:
     if m.get("bot",false):continue
-    var previous_room=Session.room;var previous_formation=Session.formation
-    Session.room=room.settings.duplicate(true);Session.room.player_team=int(m.team);Session.formation=m.formation
-    var issues=Session.formation_issues()
-    Session.room=previous_room;Session.formation=previous_formation
+    var issues=Session.formation_issues(m,room.settings)
     if not issues.is_empty():server.fail(id,str(m.name)+": "+" · ".join(issues));return true
    if room.get("authority_mode","host")=="server" and workers.size()>=8:server.fail(id,"服务端模拟进程已满（8 场），请稍后重试或使用房主权威");return true
    serial+=1

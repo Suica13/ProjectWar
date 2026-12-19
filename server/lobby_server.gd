@@ -230,11 +230,7 @@ func handle(id:int,p:Dictionary) -> void:
    for member in r.members:
     if int(member.id)==id:
      if p.ready:
-      var previous_room=Session.room;var previous_formation=Session.formation
-      Session.room=r.settings.duplicate(true);Session.room.player_team=int(member.team)
-      Session.formation=member.get("formation",[])
-      var issues=Session.formation_issues()
-      Session.room=previous_room;Session.formation=previous_formation
+      var issues=Session.formation_issues(member,r.settings)
       if not issues.is_empty():
        member.ready=false;publish_room(int(c.room));fail(id," / ".join(issues));return
      member.ready=p.ready

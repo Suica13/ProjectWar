@@ -99,9 +99,9 @@
     }
   },
   "tuning": {
-    "magazine": 25,
-    "reload": 2.5,
-    "interval": 0.13,
+    "magazine": 9,
+    "reload": 1,
+    "interval": 1.7,
     "windup": 0,
     "speed": 1800,
     "range": 1500,
@@ -112,7 +112,8 @@
   "energyCost": 0,
   "reloadEnergy": 60,
   "infiniteAmmo": false,
-  "fireMode": "auto",
+  "fireMode": "salvo",
+  "fireModeConfigured": true,
   "parameters": {
     "kind": "mg_auto"
   },
@@ -124,9 +125,9 @@
   "explicitLifetime": true,
   "pellets": 1,
   "burst": {
-    "count": 1,
-    "interval": 0,
-    "cooldown": 0.13
+    "count": 9,
+    "interval": 0.1,
+    "cooldown": 1.7
   },
   "damage": 900
 }

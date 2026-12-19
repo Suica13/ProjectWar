@@ -26,6 +26,8 @@ func run():
  check(command.move==Vector2.RIGHT,"left stick produces movement command")
  check(command.aim.y>0 and command.aim.distance_to(screen.stick_aim_offset)<0.01,"right stick advances the shared world-space aim cursor")
  check(command.fire and command.guard and command.boost,"triggers and shoulder reach common combat command path")
+ button.button_index=JOY_BUTTON_RIGHT_STICK;pad._input(button);screen._input(button);screen._physics_process(0.016)
+ check(screen.world.commands[screen.world.player.actor_id].get("tackle",false),"right stick click sends tackle")
  button.button_index=JOY_BUTTON_X;pad._input(button);screen._input(button);screen._physics_process(0.016)
  check(screen.world.commands[screen.world.player.actor_id].get("reload_secondary",false),"LT plus X reloads secondary")
  button.button_index=JOY_BUTTON_Y;pad._input(button);screen._input(button)

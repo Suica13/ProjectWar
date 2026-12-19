@@ -1,3 +1,12 @@
+## 0.1.29 - 2026-12-19
+
+- Default the desktop window to 1600 by 900. Prevent roll restarts during reconciliation and restore the guest airdrop after emergency return.
+- Resolve weapon kits using the owning pilot's mastery before joining a battle. Select the second available main slot at deployment, falling back to the first. Restore enemy AI health, targeting and overhead indicators after redeployment.
+- Show unready pilots in yellow. Display recent chat messages over the battlefield and support sending with Enter or the send button.
+- Restore emergency evasion on all standard Ground Gundam kits. Remove grenades and use a nine-round chest gun salvo with the head vulcan cooldown on both Ground Gundam variants.
+- Add R3 tackle, a dedicated melee impact flash and beam gun visuals for both MSM-03 chest emitters.
+- Credit online task events to the correct pilot and show battle mode, faction and era requirements. Display sky-blue mastery progress on unit cards and in maintenance.
+
 ## 0.1.28 - 2026-12-19
 
 - Correct the Magella and RFF-06 180 mm cannon muzzle points. Ordinary tackles now play a metal impact with a shockwave, sparks and local camera feedback.

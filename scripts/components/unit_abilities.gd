@@ -22,6 +22,8 @@ var flying := false
 var transformed := false
 const EVASION_DURATION := 0.70
 var evasion := 0.0
+# Local input guard. Reconciliation can replace the replicated animation timer.
+var evade_until := -1.0
 var evade_direction := Vector2.RIGHT
 var last_boost_tap := -10.0
 var boost_held := false
@@ -48,12 +50,15 @@ func refresh_specs() -> void:
 	if not active.is_empty():by_id[active.id]=active
 
 func reset() -> void:
+	evade_until = -1.0
 	active={}
 	refresh_specs()
 	active = {}; age = 0; charging_id = ""; detonation_remaining = -1; detonation = {}; remaining = 0; cooldown = 0; charge = 0; held = false
 	flying = false; transformed = false; evasion = 0; boost_held = false; last_boost_tap = -10; flight_held = false; transform_held = false; form_cooldown = 0
 func try_evade() -> bool:
-	if actor.hp <= 0 or actor.entry_remaining > 0 or evasion > 0 or actor.boost_exhausted or not has_passive("emergency_evasion") or actor.arsenal.action_locked(): return false
+	if actor.hp <= 0 or actor.entry_remaining > 0 or actor.sim_time < evade_until or evasion > 0 or actor.boost_exhausted or not has_passive("emergency_evasion") or actor.arsenal.action_locked(): return false
+	evade_until = actor.sim_time + EVASION_DURATION
+	last_boost_tap = -10.0
 	evasion = EVASION_DURATION; evade_direction = actor.order_move.normalized() if actor.order_move.length_squared() > 0.01 else Vector2.from_angle(actor.facing)
 	actor.boost_heat = float(actor.model.unit.get("boostCapacity", 100)); actor.boost_exhausted = true
 	actor.dp = 0; actor.stun_remaining = 0; actor.arsenal.jobs.clear(); actor.arsenal.combo = -1
@@ -65,10 +70,11 @@ func step(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
 	evasion = maxf(0, evasion - delta)
 	if not runtime_mechanics and active.is_empty() and detonation_remaining < 0 and not flying and not transformed: return
-	if actor.order_boost and not boost_held and not actor.arsenal.action_locked():
+	if actor.order_boost and not boost_held and actor.sim_time >= evade_until and not actor.arsenal.action_locked():
 		if (actor.is_player or actor.owner_peer > 0) and actor.hp > 0 and evasion <= 0 and actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
 			try_evade()
-		last_boost_tap = actor.sim_time
+		else:
+			last_boost_tap = actor.sim_time
 	boost_held = actor.order_boost
 	update_system(delta)
 	if actor.hp <= 0: return

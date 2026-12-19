@@ -30,6 +30,7 @@ const BARREL_ADVANCE := {
 	"EF_GroundTypeBeamRifle": 39.0, "EF_GroundTypeBeamRifle_Blue": 39.0,
 	"EF_GroundTypeBeamRifle_LateType": 39.0, "EF_RX_77_2_BR": 0.0,
 	"EF_HyperBeamRifle": 14.82, "EF_RGM_79DO_BR": 7.8, "EF_RGM_79DO_BR_R": 7.8,
+	"ZN_MSM_03_ChestBeam": 17.0, "ZN_MSM_03_ChestBeam_L": 17.0,
 	"ZN_ACT_Zaku_BR": 36.4, "ZN_MS_17_BR": 15.6,
 }
 const WIDTH_SCALE := 0.75
@@ -266,11 +267,13 @@ static func prepare_pulse(item: Dictionary) -> void:
 	if pulse != null: pulse.kind = 0
 	# Attached strikes, multi-pass shield contacts and shrinking beams need live poses.
 	if data.is_empty() or data.has("shield_block") or data.has("actor") or data.has("beam_end"): return
-	if not (data.has("tackle_contact") or data.has("shell_flash") or data.has("shell_hit") or data.has("destruction") or data.has("bolt_tint")): return
+	if not (data.has("melee_contact") or data.has("tackle_contact") or data.has("shell_flash") or data.has("shell_hit") or data.has("destruction") or data.has("bolt_tint")): return
 	if pulse == null:
 		pulse = Pulse.new()
 		item.pulse = pulse
-	if data.has("tackle_contact"):
+	if data.has("melee_contact"):
+		pulse.configure(item.position, item.angle - 0.72, Vector2(225, 190), 21, 0, item.duration)
+	elif data.has("tackle_contact"):
 		pulse.configure(item.position, item.angle, Vector2(222, 202), 20, 0, item.duration)
 	elif data.has("destruction"):
 		pulse.configure(item.position, 0, Vector2.ONE * 450, 17, data.destruction, DEATH_SECONDS)

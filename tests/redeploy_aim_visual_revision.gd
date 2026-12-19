@@ -14,6 +14,44 @@ func run():
  var a=w.player
  a.slot=int(a.model.main_slots[0]);a.restore()
  check(a.slot==int(a.model.main_slots[1]) and a.visual.weapon_slot==a.slot,"same-unit redeploy selects weapon key 2")
+ var reference_cd=a.arsenal.plans[a.secondary_slot].cooldown
+ for id in ["RX_79_G","RX_79_G_WithBackpack"]:
+  for variant in root.get_node("Catalog").definition(id).data.variants:
+   a.configure(session.default_config(id,variant.id))
+   check(not a.weapon_ids.has("Common_Grenade_A"),id+" "+variant.id+" has no grenade")
+   var gun=a.secondary_slot
+   check(a.weapon_ids[gun]=="Common_SingleVulcan_RX_79_G" and is_equal_approx(a.arsenal.plans[gun].cooldown,reference_cd),"chest gun matches head vulcan cooldown")
+   a.order_secondary=true
+   var fired=[0]
+   var on_shot=func(_actor,_origin,_direction,weapon):
+    if weapon.id=="Common_SingleVulcan_RX_79_G":fired[0]+=1
+   a.fired.connect(on_shot)
+   for tick in 121:a.arsenal.step(1.0/60.0)
+   a.fired.disconnect(on_shot);a.order_secondary=false
+   check(fired[0]==9,"held secondary fires one nine-shot salvo")
+ a.configure(session.default_config("MSM_03"));w.camera.position=a.position
+ w.projectiles.clear();w.effects.clear()
+ check(a.arsenal.trigger(a.secondary_slot),"chest diffusion beam fires")
+ a.arsenal.step(1.0/60)
+ check(w.projectiles.size()==8 and w.projectiles.all(func(p):return p.bolt_tint.a>0 and p.bolt_scale==Vector2(1.0,0.75)),"all eight pellets use beam gun visuals")
+ check(w.effects.any(func(fx):return fx.attachment.has("bolt_tint")),"beam muzzle flash emitted")
+ if not w.projectiles.is_empty():
+  var shot=w.projectiles[0]
+  w.projectile_system.play_impact(shot,shot.weapon,w.actors[1])
+  check(w.effects.back().attachment.has("beam_end"),"beam drains at impact")
+ for kit in ["machine_gun","bazooka","beam_rifle","cannon","missile_launcher"]:
+  a.configure(session.default_config("RX_79_G",kit))
+  check(a.abilities.try_evade(),"ground Gundam can evade with "+kit)
+ a.configure(session.default_config("RX_79_G_WithBackpack"))
+ check(not a.abilities.has_passive("emergency_evasion"),"backpack variant keeps its own skills")
+ a.configure(session.default_config("RGM_79","machine_gun"))
+ a.model=a.model.duplicate(true)
+ var only:int=a.model.main_slots[0]
+ var other:int=a.model.main_slots[1]
+ a.model.main_slots=[only];a.restore()
+ check(a.slot==only and a.visual.weapon_slot==only,"single primary falls back to its actual library index")
+ a.model.main_slots=[only,other];a.model.weapons[other].disabled=true;a.restore()
+ check(a.slot==only and a.visual.weapon_slot==only,"disabled second primary falls back to first")
  for spec in [["MS_06J","magella_cannon","ZN_MagellaCannon",Vector2(0.5,-27)],["RFF_06","kit_1","EF_RFF_06_Cannon",Vector2(0,-51.5)],["RX_79_G","cannon","EF_180mmCannon",Vector2(-0.5,-28)]]:
   a.configure(session.default_config(spec[0],spec[1]))
   a.slot=int(a.model.main_slots[1]);a.visual.weapon_slot=a.slot

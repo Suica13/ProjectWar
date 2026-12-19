@@ -1,12 +1,13 @@
 extends Button
 const W = preload("res://scripts/ui/menu_widgets.gd")
+const CARD_WIDTH := 202
 var inventory_index := 0
 var configuration: Dictionary = {}
 var show_pilot := true
 var content: VBoxContainer
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(183, 100)
+	custom_minimum_size = Vector2(CARD_WIDTH, 100)
 	clip_contents = true
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var config: Dictionary = configuration if not configuration.is_empty() else Session.hangar_units[inventory_index]
@@ -113,11 +114,26 @@ func _ready() -> void:
 			var linked_index := int(placed.get("hangar_index", -1))
 			if linked_index == inventory_index or linked_index < 0 and Session.hangar_number(placed) == inventory_index + 1:
 				slots.append(str(i + 1))
-		var status := _label(terrain_row, "未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots), 10)
+		var status := _label(details, "未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots), 10)
 		status.name = "FormationStatus"
 		status.custom_minimum_size.x = 44
-		status.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var progress := Session.mastery_progress(str(config.unit))
+		var bar := ProgressBar.new()
+		bar.name = "MasteryProgress"
+		bar.custom_minimum_size = Vector2(36,18)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.max_value = 100
+		bar.value = float(progress.fraction) * 100
+		bar.tooltip_text = "机体练度 Lv.%d  " % progress.level + ("MAX" if progress.level >= 5 else "%d / %d EXP" % [progress.current,progress.required])
+		terrain_row.add_child(bar)
+		var level := _label(bar, "Lv.%d" % progress.level, 10)
+		level.name = "MasteryLevel"
+		level.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		W.mastery_style(bar,level)
 	var parts := HBoxContainer.new()
 	parts.name = "Parts"
 	parts.add_theme_constant_override("separation", 3)
@@ -147,7 +163,7 @@ func _ready() -> void:
 func _fit_content() -> void:
 	if content == null:
 		return
-	custom_minimum_size = Vector2(maxf(183, content.get_combined_minimum_size().x + 10), maxf(100, content.get_combined_minimum_size().y + 10))
+	custom_minimum_size = Vector2(maxf(CARD_WIDTH, content.get_combined_minimum_size().x + 10), maxf(100, content.get_combined_minimum_size().y + 10))
 
 func _label(parent: Node, value: String, font_size: int) -> Label:
 	var node := Label.new()

@@ -30,6 +30,15 @@ static func selector_text(selector: String, value: String) -> String:
    return (str(roles.LABELS[index]) if index>=0 else value) + "属性"
   "building": return "主基地"
  return "任意单位"
+static func conditions_text(task: Dictionary) -> String:
+ var labels := {"large_battle":"大规模战","order":"守序 vs 反抗","UC0079":"UC0079 联邦 vs 吉翁","EFSF":"地球联邦军","ZEON":"吉翁公国军","AEUG":"阿纳海姆电子公司"}
+ var values := []
+ for key in ["modes","submodes","factions","eras"]:
+  var names := PackedStringArray()
+  for value in task.get(key,[]): names.append(str(labels.get(value,value)))
+  values.append("任意" if names.is_empty() else "、".join(names))
+ return "大模式  %s    小模式  %s\n出击阵营  %s    年代  %s" % values
+
 static func objective_text(item: Dictionary) -> String:
  var kind := str(item.get("kind","kill"))
  var count := str(int(item.get("amount",1)))

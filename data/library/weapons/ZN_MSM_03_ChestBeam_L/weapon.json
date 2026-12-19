@@ -15,7 +15,7 @@
   "hitEffect": "Beam_Hit_2_Yellow",
   "projectile": {
     "texture": "res://assets/projectiles/Beam_1_Yellow.png",
-    "scale": 0.75,
+    "scale": 1,
     "speed": 60,
     "forwardOffset": -7.5,
     "rotation": 0,
