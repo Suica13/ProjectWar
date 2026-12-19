@@ -1,3 +1,8 @@
+## 0.1.32 - 2026-12-20
+
+- Extend pink beam sabers from the grip on equip. Preserve the original pixel art and painted colors as the blade flexes during a swing and straightens after it.
+- Follow the curved blade with the slash trail and avoid full-length blade shadows during ignition. Melee reach, damage and network rules are unchanged.
+
 ## 0.1.31 - 2026-12-20
 
 - Show remaining DP and thrust on the player ring. Keep both weapon cards visible and show overheat in red on the lower thruster gauge.

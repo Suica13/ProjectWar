@@ -12,6 +12,8 @@ var active_transforms: Array[LayerTransform] = []
 var batch_slots := PackedInt32Array()
 var blade_layers: Array = []
 var blade_sources := {}
+const EnergySaber = preload("res://scripts/rendering/energy_saber.gd")
+var energy_sabers: Dictionary = {}
 var strike_limbs := {}
 var hierarchical := false
 var rig_batch_active := false
@@ -209,6 +211,8 @@ func build_model() -> void:
 	local_clips.clear()
 	last_sample = null
 	last_pose_window = -1
+	for saber: EnergySaber in energy_sabers.values(): saber.detach()
+	energy_sabers.clear()
 	# Reuse a bounded set of layer sprites when a unit redeploys or changes form.
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
@@ -275,6 +279,8 @@ func build_model() -> void:
 		var conditions:Dictionary=layer.get("visibleWhen",{})
 		if conditions.has("sustainedThrust") or conditions.has("moving"):continue
 		var sprite:Sprite2D=sprites[layer.name]
+		# A luminous blade must not cast a full-length shadow during ignition.
+		if EnergySaber.supports(last_texture_paths[layer.name]): continue
 		if sprite.texture==null:continue
 		var cell:=sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
 		shadow_layers.append({"sprite":sprite,"texture":sprite.texture,"frame":sprite.frame,"rect":Rect2(-cell/2,cell),"source":Rect2(Vector2(sprite.frame_coords)*cell,cell)})
@@ -652,6 +658,31 @@ func apply_pose() -> void:
 			if data.mounted: apply_mounted_transform(VisualRules.resolve(layer, str(active_weapon.id)), data.sprite)
 			else: apply_layer_transform(layer, data.sprite)
 	rig_batch_active = false
+	if actor != null and visibility_changed:
+		_sync_sabers(not dead and active_weapon.get("type") == "melee")
+	if not energy_sabers.is_empty():
+		var swinging := actor.arsenal.melee_active()
+		if swinging:
+			var stage: Dictionary = actor.arsenal.current_stage()
+			var age: float = actor.arsenal.combo_age
+			swinging = age >= float(stage.get("hitStart", 0.2)) - 0.10 and age < float(stage.get("hitEnd", 0.4)) + 0.06
+		for key in energy_sabers:
+			energy_sabers[key].sample(clock, swinging)
+
+func _sync_sabers(drawn: bool) -> void:
+	if not energy_sabers.is_empty():
+		for key in energy_sabers.keys():
+			var saber: EnergySaber = energy_sabers[key]
+			if drawn and saber.sprite.visible and saber.sprite.frame == 1 and EnergySaber.supports(last_texture_paths[key]): continue
+			saber.detach()
+			energy_sabers.erase(key)
+	if not drawn: return
+	for layer in active_layers:
+		var key: String = layer.name
+		if energy_sabers.has(key) or not EnergySaber.supports(last_texture_paths[key]): continue
+		var sprite: Sprite2D = sprites[key]
+		if sprite.frame == 1 and sprite.hframes == 5:
+			energy_sabers[key] = EnergySaber.new(sprite, clock)
 
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	ensure_rig_pose()

@@ -85,6 +85,12 @@ func step(delta: float) -> void:
 				b = a + Vector2.DOWN * rect.size.y * 0.48
 			else:
 				continue
+			var saber = visual.energy_sabers.get(layer_name)
+			if saber != null:
+				if saber.shape.x < 0.06: continue
+				var curve: PackedVector2Array = saber.trail_curve()
+				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, 0.16, curve)
+				continue
 			if heat and a.distance_to(b) < 7:
 				b = a + Vector2.DOWN * 8
 			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
@@ -131,12 +137,14 @@ func _limb_trails(actor: WarCombatActor, stage: Dictionary, kick: bool) -> void:
 			_sample_edge(actor, bone, center-span, center+span, Color("c3edff"), 0.20)
 			break
 
-func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float) -> void:
+func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array()) -> void:
 	var key := "%d:%s:%d" % [actor.actor_id, name_key, actor.arsenal.serial]
 	if not records.has(key): records[key] = {"color": tint, "life": life, "samples": []}
 	var samples: Array = records[key].samples
 	if samples.is_empty() or a.distance_squared_to(samples[-1].a) + b.distance_squared_to(samples[-1].b) > 1:
-		samples.append({"a": a, "b": b, "time": clock})
+		var sample := {"a": a, "b": b, "time": clock}
+		if not curve.is_empty(): sample.curve = curve
+		samples.append(sample)
 		if samples.size() > 24: samples.pop_front()
 
 func _draw() -> void:
@@ -151,17 +159,28 @@ func _draw() -> void:
 		var tint: Color = record.color.lerp(Color.WHITE,0.08)
 		var life := float(record.life)
 		var physical := 1.0 if life < 0.3 else 0.0
-		var strength := 0.38 if life > 0.3 else 0.6
+		var curved: bool = samples[0].has("curve")
+		var stride: int = samples[0].curve.size() if curved else 2
+		if curved: physical = 0.0
+		var strength := 0.14 if curved else (0.38 if life > 0.3 else 0.6)
 		for sample in samples:
 			var fade := maxf(0,1-(clock-float(sample.time))/life)
 			var alpha := fade * fade * strength
+			if curved:
+				for j in stride:
+					var p: Vector2 = sample.curve[j]
+					vertices.append(Vector3(p.x, p.y, 0))
+					colors.append(Color(tint, alpha))
+					uvs.append(Vector2(0, float(j) / (stride - 1)))
+				continue
 			vertices.append(Vector3(sample.a.x,sample.a.y,0));vertices.append(Vector3(sample.b.x,sample.b.y,0))
 			colors.append(Color(tint,alpha));colors.append(Color(tint,alpha))
 			uvs.append(Vector2(physical,0));uvs.append(Vector2(physical,1))
 		for i in range(samples.size()-1):
-			var n := base+i*2
-			indices.append(n); indices.append(n+1); indices.append(n+3)
-			indices.append(n); indices.append(n+3); indices.append(n+2)
+			for j in stride - 1:
+				var n := base + i * stride + j
+				indices.append(n); indices.append(n+1); indices.append(n+stride+1)
+				indices.append(n); indices.append(n+stride+1); indices.append(n+stride)
 	ribbon.clear_surfaces()
 	if vertices.is_empty(): return
 	var arrays := [];arrays.resize(Mesh.ARRAY_MAX)

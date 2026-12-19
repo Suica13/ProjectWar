@@ -32,6 +32,8 @@ func run():
   fx.records.clear()
   for frame in 15:
    a.arsenal.combo_age=float(a.arsenal.current_stage().hitStart)-0.1+frame/60.0
+   # Mirror the visual clock advance performed by actor.tick before trail sampling.
+   a.visual.advance_animation(1.0/60)
    fx.step(1.0/60)
   if fx.records.is_empty():continue
   for key in fx.records:
@@ -40,5 +42,42 @@ func run():
  print("isolated trails=",isolated," attacks=",attacks)
  var scans:int=fx.runtime_scans-before
  print("BLADE CACHE layers=",layers," runtime_image_scans=",scans)
+ var energy_ok:=test_energy_saber(a,s)
+ print("ENERGY SABER draw, inertia, re-equip and pooled sprite cleanup=",energy_ok)
  w.queue_free();await process_frame;await process_frame
- quit(0 if layers>0 and scans==0 and isolated and attacks==4 else 1)
+ quit(0 if layers>0 and scans==0 and isolated and attacks==4 and energy_ok else 1)
+
+func test_energy_saber(a, session) -> bool:
+ a.configure(session.default_config("RX_79_G"))
+ a.entry_remaining=0;a.presentation_active=true
+ var visual=a.visual
+ var rifle:int=a.model.main_slots[1]
+ var blade:int=a.model.main_slots[0]
+ visual.weapon_slot=rifle;visual.update_pose(0.01)
+ if not visual.energy_sabers.is_empty():return false
+ visual.weapon_slot=blade;visual.update_pose(0.01)
+ if visual.energy_sabers.is_empty():return false
+ var saber=visual.energy_sabers.values()[0]
+ var sprite:Sprite2D=saber.sprite
+ if saber.shape.x!=0 or sprite.material==null:return false
+ visual.update_pose(0.075)
+ if not is_equal_approx(saber.shape.x,0.5):return false
+ visual.update_pose(0.08)
+ if saber.shape.x!=1:return false
+ for i in 7:
+  visual.rotation+=0.25;saber.sample(visual.clock+(i+1)/60.0,true)
+ if absf(saber.shape.y)<0.65 or absf(saber.shape.y)>saber.MAX_BEND:return false
+ if saber.centers[0]!=Vector2(0,12):return false
+ var length:=0.0
+ for i in range(1,saber.centers.size()):
+  if saber.centers[i].y>=saber.centers[i-1].y:return false
+  length+=saber.centers[i].distance_to(saber.centers[i-1])
+ if absf(length-47)>0.01 or not (absf(saber.centers[-1].x)>10 and absf(saber.centers[-1].x)<15):return false
+ saber.sample(visual.clock+0.3,false)
+ if saber.shape.y!=0:return false
+ visual.weapon_slot=rifle;visual.update_pose(0.01)
+ if sprite.material!=null or not visual.energy_sabers.is_empty():return false
+ visual.weapon_slot=blade;visual.update_pose(0.01)
+ if visual.energy_sabers.is_empty() or visual.energy_sabers.values()[0].shape.x!=0:return false
+ a.configure(session.default_config("MS_06F2"))
+ return visual.energy_sabers.is_empty() and sprite.material==null
