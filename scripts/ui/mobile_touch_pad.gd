@@ -21,7 +21,10 @@ func _draw() -> void:
  if icon!=null:
   var side:=minf(36,radius*0.8)
   draw_texture_rect(icon,Rect2(center-Vector2(side/2,side*0.85),Vector2.ONE*side),false)
- var lines := caption.split("\n")
+ var lines := tr(caption).split("\n")
  for i in range(lines.size()):
   var extent := get_theme_default_font().get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,13)
   draw_string(get_theme_default_font(),center+Vector2(-extent.x/2, (i-(lines.size()-1)*0.5)*17+4+(22 if icon!=null else 0)),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,13,tint)
+
+func _notification(what: int) -> void:
+ if what == NOTIFICATION_TRANSLATION_CHANGED: queue_redraw()

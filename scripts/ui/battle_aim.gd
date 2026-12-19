@@ -107,7 +107,7 @@ class Reticle extends Node2D:
   if overheated:
    bar.draw_rect(Rect2(-64,48,128,23),Color(0.35,0.03,0.03,warning_alpha))
    bar.draw_string(font,Vector2(-47,65),"OVERHEAT",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("ff5555"))
-  elif readiness >= 1: bar.draw_string(font,Vector2(-12,56),"就绪",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("a4f6ed"))
+  elif readiness >= 1: bar.draw_string(font,Vector2(-12,56),tr("就绪"),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("a4f6ed"))
 
 static func draw_tracking(screen):
  if screen.spectating: return

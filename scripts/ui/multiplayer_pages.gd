@@ -62,7 +62,9 @@ func refresh() -> void:
   for room in LobbyClient.rooms:
    var row:=HBoxContainer.new();row.custom_minimum_size.y=52;rows.add_child(row)
    for value in [room.name,"等待中" if room.state=="waiting" else "作战中","%d / %d" % [room.players,room.capacity]]:
-    var text=W.label(str(value),18);text.size_flags_stretch_ratio=1;row.add_child(text)
+    var text=W.label(str(value),18);text.size_flags_stretch_ratio=1
+    if row.get_child_count()==0:text.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
+    row.add_child(text)
    var join=W.button("加入房间",func():LobbyClient.join_room(int(room.id)));join.custom_minimum_size.x=150;join.disabled=int(room.players)>=int(room.capacity) or room.state!="waiting";row.add_child(join)
   call_deferred("align_table")
 func room_update() -> void:
@@ -81,7 +83,7 @@ func create_dialog() -> void:
  column.add_child(W.label("设置房间后点击确认创建，再邀请玩家或添加 AI。",15))
  column.add_child(W.label("房间名称",18))
  var title:=LineEdit.new();title.name="RoomName";title.max_length=48
- title.text=Session.pilot_name+"的房间";title.placeholder_text="请输入房间名称"
+ title.text=tr("%s的房间") % Session.pilot_name;title.placeholder_text="请输入房间名称"
  title.custom_minimum_size.y=42;column.add_child(title)
  var options:=HBoxContainer.new();options.add_theme_constant_override("separation",16);column.add_child(options)
  var counts:=VBoxContainer.new();counts.size_flags_horizontal=Control.SIZE_EXPAND_FILL;options.add_child(counts)

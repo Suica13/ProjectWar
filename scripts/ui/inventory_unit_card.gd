@@ -1,6 +1,6 @@
 extends Button
 const W = preload("res://scripts/ui/menu_widgets.gd")
-const CARD_WIDTH := 210
+const CARD_WIDTH := 183
 var inventory_index := 0
 var configuration: Dictionary = {}
 var show_pilot := true
@@ -18,8 +18,8 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 3)
 	add_child(column)
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.offset_left = 5
-	column.offset_right = -5
+	column.offset_left = 4
+	column.offset_right = -4
 	column.offset_top = 5
 	column.offset_bottom = -5
 
@@ -79,22 +79,22 @@ func _ready() -> void:
 	body.add_child(equipment)
 	var details := HBoxContainer.new()
 	details.name = "Details"
-	details.add_theme_constant_override("separation", 2)
+	details.add_theme_constant_override("separation", 1)
 	equipment.add_child(details)
 	var amount: int = Session.loadout_cost(config)
-	W.value_tag(details, str(amount), "COST", 10, "res://assets/ui/resources/unit_cost.svg")
-	W.value_tag(details, "%d秒" % (amount / 5), "CD", 10, "res://assets/ui/resources/respawn_time.svg")
+	W.value_tag(details, str(amount), "COST", 9, "res://assets/ui/resources/unit_cost.svg")
+	W.value_tag(details, "%d秒" % (amount / 5), "CD", 9, "res://assets/ui/resources/respawn_time.svg")
 	var terrain_row := HBoxContainer.new()
 	terrain_row.name = "Terrain"
-	terrain_row.add_theme_constant_override("separation", 3)
+	terrain_row.add_theme_constant_override("separation", 2)
 	equipment.add_child(terrain_row)
 	var terrain: Dictionary = model.unit.stats.get("adaptability", {})
 	for key in ["ground", "space"]:
 		var badge := PanelContainer.new()
 		badge.name = key
 		var badge_style = W.style("8e6340" if key == "ground" else "74516f", "426778")
-		badge_style.content_margin_left = 3
-		badge_style.content_margin_right = 3
+		badge_style.content_margin_left = 2
+		badge_style.content_margin_right = 2
 		badge_style.content_margin_top = 1
 		badge_style.content_margin_bottom = 1
 		badge.add_theme_stylebox_override("panel", badge_style)
@@ -114,7 +114,7 @@ func _ready() -> void:
 			var linked_index := int(placed.get("hangar_index", -1))
 			if linked_index == inventory_index or linked_index < 0 and Session.hangar_number(placed) == inventory_index + 1:
 				slots.append(str(i + 1))
-		var status := _label(details, "未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots), 10)
+		var status := _label(details, "未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots), 9)
 		status.name = "FormationStatus"
 		status.custom_minimum_size.x = 44
 		status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -123,7 +123,7 @@ func _ready() -> void:
 		var bar := ProgressBar.new()
 		bar.name = "MasteryProgress"
 		bar.custom_minimum_size = Vector2(36,18)
-		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		bar.max_value = 100
 		bar.value = float(progress.fraction) * 100
 		bar.tooltip_text = "机体练度 Lv.%d  " % progress.level + ("MAX" if progress.level >= 5 else "%d / %d EXP" % [progress.current,progress.required])
@@ -163,7 +163,7 @@ func _ready() -> void:
 func _fit_content() -> void:
 	if content == null:
 		return
-	custom_minimum_size = Vector2(maxf(CARD_WIDTH, content.get_combined_minimum_size().x + 10), maxf(100, content.get_combined_minimum_size().y + 10))
+	custom_minimum_size = Vector2(maxf(CARD_WIDTH, content.get_combined_minimum_size().x + 8), maxf(100, content.get_combined_minimum_size().y + 10))
 
 func _label(parent: Node, value: String, font_size: int) -> Label:
 	var node := Label.new()

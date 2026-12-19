@@ -8,6 +8,7 @@ func _ready() -> void:
  toggle=get_parent().get_node("ChatToggle")
  toggle.pressed.connect(open)
  chat.sent.connect(close)
+ preview.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
  toggle.add_child(preview)
  preview.position=Vector2(0,toggle.size.y+4)
  preview.size=Vector2(330,54)

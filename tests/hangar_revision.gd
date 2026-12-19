@@ -34,7 +34,10 @@ func run():
 	check(dialog.get_ok_button().disabled, "confirmation requires selection")
 	for item in picker.cards.values():
 		check(item.find_child("InventoryNumber", true, false) == null and item.find_child("Kit", true, false) == null and item.find_child("FormationStatus", true, false) != null, "compact card keeps status and omits inventory number and kit")
-		check(item.content.get_combined_minimum_size().x + 10 <= item.size.x + 1 and item.content.get_combined_minimum_size().y + 10 <= item.size.y + 1, "inventory content fits card")
+		check(item.content.get_combined_minimum_size().x <= item.content.size.x and item.content.get_combined_minimum_size().y <= item.content.size.y and item.get_global_rect().encloses(item.content.get_global_rect()), "inventory content fits within the actual card margins")
+		check(item.find_child("MasteryProgress",true,false).size.x == 36, "mastery bar stays compact")
+		var scroll = picker.grid.get_parent().get_parent()
+		check(item.get_global_rect().end.x <= scroll.get_v_scroll_bar().get_global_rect().position.x, "inventory card clears the scrollbar")
 		check(is_equal_approx(item.find_child("UnitPortrait", true, false).size.x, item.find_child("UnitPortrait", true, false).size.y), "unit portrait is square")
 		check(item.find_child("FormationStatus", true, false).get_parent().name == "Details", "formation status follows cooldown")
 		check(item.find_child("MasteryProgress",true,false).get_parent().name == "Terrain" and item.find_child("MasteryProgress",true,false).size.y >= 18 and item.find_child("MasteryLevel",true,false).size.x >= 32,"mastery bar fits next to terrain badges")

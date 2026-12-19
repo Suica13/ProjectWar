@@ -34,6 +34,7 @@ func _ready() -> void:
   for index in range(entries.size()):
    var row:Dictionary=entries[index]
    var frame=preload("res://scenes/battle/components/result_row.tscn").instantiate()
+   frame.get_node("Row/Player").auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
    fill_row(frame,[str(index+1),str(row.name),str(row.kills),str(row.deaths),str(row.assists),str(row.points)])
    if int(row.id)==player_id:frame.add_theme_stylebox_override("panel",Widgets.style("194b56","25414d"))
    column.get_node("Scroll/Rows").add_child(frame)

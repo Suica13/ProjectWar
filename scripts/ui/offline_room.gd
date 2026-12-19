@@ -173,7 +173,8 @@ func refresh():
    var row = seat.get_node("Margin/Row")
    row.get_node("Avatar").visible = occupied
    if occupied: row.get_node("Avatar").texture = preload("res://scripts/ui/avatar_picker.gd").portrait() if local else load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")
-   row.get_node("Info/Name").text = (Session.pilot_name + " · 房主" if local else "AI-Normal[%s%02d]" % ["A" if team == 0 else "B", index]) if occupied else ""
+   row.get_node("Info/Name").auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+   row.get_node("Info/Name").text = (tr("%s · 房主") % Session.pilot_name if local else "AI-Normal[%s%02d]" % ["A" if team == 0 else "B", index]) if occupied else ""
    row.get_node("Info/StatusRow/Status").text = ("★ 房主" if local else "✓ 已准备") if occupied else "+ 空席位"
    row.get_node("Info/StatusRow/Status").modulate = Color("9aeecc") if occupied else Color("7999a9")
    row.get_node("Remove").visible = occupied and not local
@@ -269,7 +270,8 @@ func refresh_online_controls():
    row.get_node("Avatar").texture=LobbyClient.room_portrait(str(member.get("portrait","")))
    row.get_node("Remove").visible = host and int(member.id)!=LobbyClient.peer_id and room.state=="waiting"
    var owner: bool = int(member.id)==int(room.host)
-   row.get_node("Info/Name").text = str(member.name) + (" · 房主" if owner else "")
+   row.get_node("Info/Name").auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+   row.get_node("Info/Name").text = tr("%s · 房主") % str(member.name) if owner else str(member.name)
    var status: Label = row.get_node("Info/StatusRow/Status")
    var connected: bool = member.get("connected", true)
    status.text = "★ 房主" if owner else ("连接中断" if not connected else ("✓ 已准备" if member.ready else "未准备"))

@@ -166,6 +166,8 @@ func configure(config: Dictionary) -> void:
 	kit.text = str(data.get("kit_name", data.kit)) if enabled else "选择格纳库单位"
 	kit.tooltip_text = kit.text; kit.disabled = not enabled
 	if customize: customize.disabled = not enabled
-	if pilot_name: pilot_name.text = str(config.get("pilot_name", Session.pilot_name)) if enabled else "未配属驾驶员"
+	if pilot_name:
+		pilot_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED if enabled else Node.AUTO_TRANSLATE_MODE_INHERIT
+		pilot_name.text = str(config.get("pilot_name", Session.pilot_name)) if enabled else "未配属驾驶员"
 func set_reasons(messages: Array[String]) -> void:
 	reasons.text = " / ".join(messages); reasons.tooltip_text = reasons.text; reasons.visible = not messages.is_empty()

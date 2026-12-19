@@ -1,4 +1,6 @@
-# ProjectWar 0.1.29
+# ProjectWar 0.1.29B
+
+Windows and Android client update for the 0.1.29 server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
 

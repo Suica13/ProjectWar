@@ -24,15 +24,22 @@ var settings := {"master": 1.0, "music": 0.25, "sfx": 1.0, "footsteps": 1.0, "pr
 	"graphicsQuality": "auto", "shadows": true, "particles": true, "rotationLock": false,
 	"performanceStats": false, "debug": false, "limitWorldPixels": false, "language": "zh", "touch": "auto", "fps": 60}
 
+var client_translations: Array[Translation] = []
+
+func _exit_tree() -> void:
+	# Detach scripted resources before the script runtime shuts down.
+	for translation in client_translations:
+		TranslationServer.remove_translation(translation)
+
 func _ready() -> void:
 	gm = JSON.parse_string(FileAccess.get_file_as_string("res://data/gm.json"))
 	city = JSON.parse_string(FileAccess.get_file_as_string("res://data/new_city.json"))
 	var terms: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/translations.json"))
-	for language in ["zh", "en", "ja"]:
-		var translation := Translation.new(); translation.locale = language
-		var column: int = ["zh", "en", "ja"].find(language)
-		for row in terms:
-			if row is Array and row.size() > column: translation.add_message(str(row[0]), str(row[column]))
+	terms.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://data/client_translations.json")))
+	for language in ["en", "ja"]:
+		var translation := preload("res://scripts/ui/client_translation.gd").new()
+		translation.configure(language, terms)
+		client_translations.append(translation)
 		TranslationServer.add_translation(translation)
 	reset_formation()
 	load_profile()
@@ -500,6 +507,7 @@ func save_profile() -> bool:
 func set_setting(key: String, value) -> void:
 	if not settings.has(key): return
 	settings[key] = value
+	if key == "language": TranslationServer.set_locale(str(value))
 	var file := FileAccess.open("user://settings.json", FileAccess.WRITE)
 	if file: file.store_string(JSON.stringify(settings, "\t"))
 	settings_changed.emit()

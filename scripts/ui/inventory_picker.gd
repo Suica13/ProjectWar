@@ -88,7 +88,7 @@ func refresh():
 			if wip_mode.selected == 0 and entry.get("wip",false) or wip_mode.selected == 1 and not entry.get("wip",false): continue
 		elif entry.get("wip", false) and not (wip.visible and wip.button_pressed): continue
 		if not preload("res://scripts/ui/unit_filters.gd").matches_era(entry,era): continue
-		if not search.text.is_empty() and not (str(entry.get("name", "")) + str(config.unit) + "#%03d" % (i + 1)).to_lower().contains(search.text.to_lower()): continue
+		if not search.text.is_empty() and not (str(entry.get("name", "")) + tr(str(entry.get("name", ""))) + str(config.unit) + "#%03d" % (i + 1)).to_lower().contains(search.text.to_lower()): continue
 		if not preload("res://scripts/core/faction_rules.gd").matches(entry.get("tags", []), str(faction.get_selected_metadata())): continue
 		if role.selected > 0 or terrain.selected > 0:
 			var model: Dictionary = Session.model(config)

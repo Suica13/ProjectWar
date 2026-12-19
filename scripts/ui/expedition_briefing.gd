@@ -156,6 +156,7 @@ func _add_member(member: Dictionary, online: bool):
 	column.add_theme_constant_override("separation", 3)
 	panel.add_child(column)
 	var player_name := Label.new()
+	player_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	player_name.text = str(member.name)
 	player_name.tooltip_text = str(member.name)
 	player_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

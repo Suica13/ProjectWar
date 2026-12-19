@@ -83,7 +83,7 @@ func refresh() -> void:
 	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or item.vehicle == kind or Stats.unit_meta(str(item.id)).role == kind)
 	if sorting == 1: entries.sort_custom(func(a, b): return a.cost < b.cost)
 	elif sorting == 2: entries.sort_custom(func(a, b): return a.cost > b.cost)
-	elif sorting == 3: entries.sort_custom(func(a, b): return str(a.name) < str(b.name))
+	elif sorting == 3: entries.sort_custom(func(a, b): return tr(str(a.name)) < tr(str(b.name)))
 	$Title.text = "单位列表 · 0079T1     %d / %d" % [entries.size(), Catalog.entries.size()]
 	_layout_rows()
 	pending = entries; pending_index = 0; loading = true

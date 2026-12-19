@@ -122,7 +122,7 @@ func _draw() -> void:
 		if editor_portrait != null:
 			var fitted := editor_portrait.get_size() * minf(size.x/editor_portrait.get_width(),size.y/editor_portrait.get_height()) * 0.8
 			draw_texture_rect(editor_portrait, Rect2((size-fitted)/2,fitted), false)
-		else: draw_string(get_theme_default_font(),Vector2(12,size.y/2),"单位预览 · 运行时绑定",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("a6d9e7"))
+		else: draw_string(get_theme_default_font(),Vector2(12,size.y/2),tr("单位预览 · 运行时绑定"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("a6d9e7"))
 		return
 	if background == null or visual == null: return
 
@@ -136,13 +136,13 @@ func _draw() -> void:
 	for index in range(2):
 		var key := "ground" if index == 0 else "space"
 		var active: bool = float(terrain.get(key, 0)) >= 90 or index == 0 and float(terrain.get("air", 0)) >= 90
-		var badge_width := 44.0 if context == 1 else 29.0
+		var badge_width := (60.0 if TranslationServer.get_locale().begins_with("en") else 44.0) if context == 1 else 29.0
 		var rect := Rect2(size - Vector2(5 + badge_width * (2 - index) + 3 * (1 - index), 28), Vector2(badge_width, 25))
 		var color := Color("9a612e") if index == 0 else Color("704775")
 		color.a = 0.95 if active else 0.25
 		draw_rect(rect, color); draw_rect(rect, Color("8ca8b8"), false)
 		var title := ("地面" if index == 0 else "宇宙") if context == 1 else ("地" if index == 0 else "宇")
-		draw_string(font, rect.position + Vector2(5, 18), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE if active else Color("72808d"))
+		draw_string(font, rect.position + Vector2(0, 18), tr(title), HORIZONTAL_ALIGNMENT_CENTER, badge_width, 13, Color.WHITE if active else Color("72808d"))
 
 func apply_preview_pose() -> void:
 	# Preview the authored standing pose rather than the rig binding pose.
@@ -150,3 +150,6 @@ func apply_preview_pose() -> void:
 	visual.last_layer_pose.clear()
 	visual.shield_visible = bool(config.get("shield", true))
 	visual.apply_pose()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED: queue_redraw()

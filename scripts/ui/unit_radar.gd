@@ -14,6 +14,9 @@ func _draw():
   draw_line(center, center + dir * radius, Color("315463"))
   polygon.append(center + dir * radius * float(values[i]) / 100.0)
   var point := center + dir * (radius + 20)
-  draw_string(font, point - Vector2(15, 2), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("83e6ee"))
+  draw_string(font, point - Vector2(35, 2), tr(names[i]), HORIZONTAL_ALIGNMENT_CENTER, 70, 11, Color("83e6ee"))
   draw_string(font, point + Vector2(-8, 13), str(int(values[i])), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("83e6ee"))
  draw_colored_polygon(polygon, Color(0.2, 0.8, 0.85, 0.24)); polygon.append(polygon[0]); draw_polyline(polygon, Color("79e5ed"), 1.5, true)
+
+func _notification(what: int) -> void:
+ if what == NOTIFICATION_TRANSLATION_CHANGED: queue_redraw()

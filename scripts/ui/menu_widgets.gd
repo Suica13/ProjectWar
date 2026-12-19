@@ -70,12 +70,12 @@ static func weapon_ammo_text(weapon: Dictionary) -> String:
 static func value_tag(parent: Node, text: String, kind: String, font_size := 11, icon_path := "") -> Label:
  var panel := PanelContainer.new(); panel.name = kind + "Tag"; panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
  var skin = style("51452c" if kind == "COST" else "214b60", "897341" if kind == "COST" else "467b94")
- skin.content_margin_left = 2 if font_size <= 10 else 5; skin.content_margin_right = skin.content_margin_left; skin.content_margin_top = 2; skin.content_margin_bottom = 2
+ skin.content_margin_left = 1 if font_size <= 9 else (2 if font_size <= 10 else 5); skin.content_margin_right = skin.content_margin_left; skin.content_margin_top = 2; skin.content_margin_bottom = 2
  panel.add_theme_stylebox_override("panel", skin); parent.add_child(panel)
  var value_parent: Control = panel
  if not icon_path.is_empty():
-  var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 2 if font_size <= 10 else 4); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; panel.add_child(row); value_parent = row
-  var symbol: TextureRect = icon(icon_path, Vector2(13,13)); symbol.name = "Symbol"; symbol.size_flags_vertical = Control.SIZE_SHRINK_CENTER; symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.add_child(symbol)
+  var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 1 if font_size <= 9 else (2 if font_size <= 10 else 4)); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; panel.add_child(row); value_parent = row
+  var symbol: TextureRect = icon(icon_path, Vector2(10,10) if font_size <= 9 else Vector2(13,13)); symbol.name = "Symbol"; symbol.size_flags_vertical = Control.SIZE_SHRINK_CENTER; symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.add_child(symbol)
  var value := Label.new(); value.text = text; value.add_theme_font_size_override("font_size", font_size); value.add_theme_color_override("font_color", Color("ffda88" if kind == "COST" else "b9e7fa")); value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; value.mouse_filter = Control.MOUSE_FILTER_IGNORE; value_parent.add_child(value)
  return value
 

@@ -68,7 +68,7 @@ func list_units(faction: String = "", query: String = "") -> Array:
 	var result: Array = []
 	for item in entries:
 		if not faction.is_empty() and not preload("res://scripts/core/faction_rules.gd").matches(item.tags, faction): continue
-		if not query.is_empty() and not query.to_lower() in (str(item.id) + str(item.name)).to_lower(): continue
+		if not query.is_empty() and not query.to_lower() in (str(item.id) + str(item.name) + tr(str(item.name))).to_lower(): continue
 		result.append(item)
 	return result
 

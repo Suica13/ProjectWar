@@ -91,10 +91,10 @@ func refresh() -> void:
 	else:
 		for entry in Catalog.entries:
 			if faction in entry.get("tags",[]) and not entry.get("wip",false) and units.size() < 12: units.append(str(entry.id))
-	units = units.filter(func(id): return query.text.is_empty() or (str(Catalog.index[id].name) + id).to_lower().contains(query.text.to_lower()))
+	units = units.filter(func(id): return query.text.is_empty() or (str(Catalog.index[id].name) + tr(str(Catalog.index[id].name)) + id).to_lower().contains(query.text.to_lower()))
 	if sorting.selected == 1: units.sort_custom(func(a,b): return int(Catalog.index[a].cost) < int(Catalog.index[b].cost))
 	elif sorting.selected == 2: units.sort_custom(func(a,b): return int(Catalog.index[a].cost) > int(Catalog.index[b].cost))
-	elif sorting.selected == 3: units.sort_custom(func(a,b): return str(Catalog.index[a].name) < str(Catalog.index[b].name))
+	elif sorting.selected == 3: units.sort_custom(func(a,b): return tr(str(Catalog.index[a].name)) < tr(str(Catalog.index[b].name)))
 	for id in units:
 		var card = preload("res://scripts/ui/contact_unit_card.gd").new(); card.unit_id = id; card.supply_preview = mode == "supply"; grid.add_child(card); card.view_requested.connect(func(unit_id): view_unit.emit(unit_id))
 func _build_tasks() -> void:

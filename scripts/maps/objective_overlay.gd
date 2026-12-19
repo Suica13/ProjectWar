@@ -14,7 +14,7 @@ func _draw()->void:
  if kind=="site":
   var color:=Color("6adbb3") if signature[0] else Color("ffcf80")
   draw_arc(Vector2.ZERO,310 if site_key=="hold" else 200,0,TAU,64,color,3)
-  draw_string(ThemeDB.fallback_font,Vector2(-170,-86),spec.name,HORIZONTAL_ALIGNMENT_CENTER,340,26,color)
+  draw_string(ThemeDB.fallback_font,Vector2(-170,-86),tr(spec.name),HORIZONTAL_ALIGNMENT_CENTER,340,26,color)
   return
  var owner:=int(spec.get("owner",-1))
  if kind=="hq":

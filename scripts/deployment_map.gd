@@ -129,7 +129,7 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			var tint:=Color("67d8a5") if done else (Color("7edaff") if key in ["entry0","entry1","supply"] else Color("ffca76"))
 			canvas.draw_circle(pos,12,Color("142631"))
 			canvas.draw_arc(pos,12,0,TAU,24,tint,2)
-			canvas.draw_string(get_theme_default_font(),pos+Vector2(-12,5),preload("res://scripts/maps/expedition.gd").SYMBOLS[key],HORIZONTAL_ALIGNMENT_CENTER,24,14,tint)
+			canvas.draw_string(get_theme_default_font(),pos+Vector2(-12,5),tr(preload("res://scripts/maps/expedition.gd").SYMBOLS[key]),HORIZONTAL_ALIGNMENT_CENTER,24,14,tint)
 	for point in map.bases + ([] if map.has("expedition") else points):
 		var position_2d := rect.position + Vector2(point.x, point.y) * factor
 		var owner := int(point.get("owner", -1))
@@ -166,10 +166,10 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			if is_base and briefing and not planned_counts.is_empty():
 				var box:=Rect2(position_2d+Vector2(-25,-37),Vector2(50,17))
 				canvas.draw_rect(box,Color("10232d"));canvas.draw_rect(box,color,false,1)
-				canvas.draw_string(get_theme_default_font(),box.position+Vector2(3,12),"预定 %d" % int(planned_counts.get(str(point.id),0)),HORIZONTAL_ALIGNMENT_CENTER,44,10,color)
+				canvas.draw_string(get_theme_default_font(),box.position+Vector2(3,12),tr("预定 %d") % int(planned_counts.get(str(point.id),0)),HORIZONTAL_ALIGNMENT_CENTER,44,10,color)
 		else:
 			canvas.draw_circle(position_2d, 7, color)
-			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), str(point.get("name", point.get("id", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
+			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(10, 5), tr(str(point.get("name", point.get("id", "")))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
 		if float(point.get("progress", 0)) > 0: canvas.draw_arc(position_2d, 12, -PI/2, -PI/2 + TAU * float(point.progress), 32, color, 3)
 	for index in range(spawn_choices.size()):
 		if map.has("expedition") and briefing:

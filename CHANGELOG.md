@@ -1,3 +1,9 @@
+## 0.1.29B - 2026-12-19
+
+- Localize client menus, equipment, missions, paint tools, multiplayer messages and battle displays in English and Japanese. Search by translated names, original names or unit IDs.
+- Restore the compact roster width and shorten the mastery bar while keeping the level and formation status visible.
+- Ship Windows and Android clients for the existing 0.1.29 server. The network protocol stays at 10.
+
 ## 0.1.29 - 2026-12-19
 
 - Default the desktop window to 1600 by 900. Prevent roll restarts during reconciliation and restore the guest airdrop after emergency return.

@@ -35,7 +35,7 @@ func _ready() -> void:
 	var locale = tabs.get_node("Language/Locale")
 	for title in ["简体中文", "English", "日本語"]: locale.add_item(title)
 	locale.select(["zh", "en", "ja"].find(Session.settings.language))
-	locale.item_selected.connect(func(index): Session.set_setting("language", ["zh", "en", "ja"][index]); TranslationServer.set_locale(["zh", "en", "ja"][index]))
+	locale.item_selected.connect(func(index): Session.set_setting("language", ["zh", "en", "ja"][index]))
 	var track = tabs.get_node("Sound/Track")
 	track.add_item("随机播放战斗音乐")
 	for index in range(Catalog.music.battle.size()): track.add_item("战斗音乐 %02d" % (index + 1))

@@ -40,7 +40,7 @@ func refresh() -> void:
 		summary.text="已持有零件 %d 种" % parts.size()
 	elif category == 3:
 		for spec in [["credits","资金","res://assets/ui/resources/credits.svg"],["materials","物资","res://assets/ui/resources/materials.svg"]]:
-			if not query.text.is_empty() and not str(spec[1]).contains(query.text): continue
+			if not query.text.is_empty() and not (str(spec[1]) + tr(str(spec[1]))).to_lower().contains(query.text.to_lower()): continue
 			var amount := int(Session.technology.get("resources",{}).get(spec[0],0))
 			var panel := PanelContainer.new(); panel.add_theme_stylebox_override("panel",W.style("102d39","527786")); panel.custom_minimum_size.y = 88; grid.add_child(panel)
 			var row := HBoxContainer.new(); panel.add_child(row); var image: TextureRect = W.icon(spec[2],Vector2(44,44)); row.add_child(image)

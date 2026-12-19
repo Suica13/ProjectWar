@@ -86,7 +86,7 @@ func refresh_roster():
 		var entry: Dictionary = Catalog.index.get(str(item.unit), {})
 		if not preload("res://scripts/ui/unit_filters.gd").matches_era(entry,era_filter): continue
 		if not preload("res://scripts/ui/unit_filters.gd").matches_terrain(Stats.unit_meta(str(item.unit)).adaptability,terrain_filter.selected): continue
-		if not query.is_empty() and not (str(entry.get("name", "")) + str(item.unit) + "#%03d" % (index + 1)).to_lower().contains(query): continue
+		if not query.is_empty() and not (str(entry.get("name", "")) + tr(str(entry.get("name", ""))) + str(item.unit) + "#%03d" % (index + 1)).to_lower().contains(query): continue
 		if not faction.is_empty() and not faction in entry.get("tags", []): continue
 		if not role_filter.is_empty() and Stats.unit_meta(str(item.unit)).get("role", "normal") != role_filter: continue
 		var button = preload("res://scripts/ui/inventory_unit_card.gd").new()
@@ -370,7 +370,8 @@ func _compact_width() -> void:
 func _update_roster_columns() -> void:
 	var rows: GridContainer = $Roster/Scroll/CenteredRows/Rows
 	var width := 2 * preload("res://scripts/ui/inventory_unit_card.gd").CARD_WIDTH + rows.get_theme_constant("h_separation")
-	rows.columns = 2 if $Roster/Scroll.size.x >= width + $Roster/Scroll.get_v_scroll_bar().get_combined_minimum_size().x + 4 else 1
+	var margins: float = $Roster/Scroll/CenteredRows/LeftSpace.custom_minimum_size.x + $Roster/Scroll/CenteredRows/RightSpace.custom_minimum_size.x
+	rows.columns = 2 if $Roster/Scroll.size.x >= width + $Roster/Scroll.get_v_scroll_bar().get_combined_minimum_size().x + margins else 1
 
 func _scroll_selected(index: int) -> void:
 	var card = roster_buttons.get(index)
