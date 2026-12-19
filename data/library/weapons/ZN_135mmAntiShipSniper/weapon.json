@@ -42,7 +42,7 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["BZ_Fire_1_S"],
+  "muzzleEffects": ["Sniper_Fire_135mm"],
   "nativePayload": {
     "ShellDamage": 9000,
     "DpDamage": 400,
@@ -79,8 +79,8 @@
       {
         "layer": "ZN_135mmAntiShipSniper_Attack",
         "point": {
-          "x": 2.222222222222223,
-          "y": -16.666666666666668
+          "x": 1,
+          "y": -42
         }
       }
     ]

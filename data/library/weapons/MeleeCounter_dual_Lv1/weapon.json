@@ -156,8 +156,6 @@
     }
   },
   "fireMode": "semi",
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
   "continuousFirePose": false,
   "combos": [
     {

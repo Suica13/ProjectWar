@@ -29,6 +29,21 @@ func run() -> void:
  world._apply_command(a,world.commands[a.actor_id])
  check(a.tackle_remaining>0 and a.boost_heat==a.motor.boost_capacity,"E command starts tackle and empties thruster")
  world.commands.clear()
+ a.visual.moving=true
+ a.visual.update_pose(0.45)
+ a.tackle_remaining=0
+ a.visual.update_pose(0.0)
+ check(a.visual.current_pose.LeftLeg.y==a.visual.current_pose.Body.y,"coasting does not replace tackle legs with a walk")
+ a.visual.moving=false
+ a.visual.update_pose(0.16)
+ var halfway:Dictionary=a.visual.current_pose
+ var idle:Dictionary=a.visual.pose_for("Common_Idle",a.visual.clock)
+ var push:Dictionary=a.visual.pose_for("Common_Push_A",0,false)
+ for bone in ["Body","Pelvis","LeftLeg","RightLeg","LeftFoot","RightFoot"]:
+  var mid_y:=lerpf(float(push[bone].y),float(idle[bone].y),0.5)
+  check(is_equal_approx(halfway[bone].y,mid_y),"halfway from tackle to animated idle for "+bone)
+ a.visual.update_pose(0.18)
+ check(a.visual.attack_clip.is_empty(),"recovery releases idle pose")
  a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))
  a.slot=0; b.slot=0; a.arsenal.trigger(0); b.arsenal.trigger(0)
  a.arsenal.combo_age=.2; b.arsenal.combo_age=.2
@@ -36,9 +51,12 @@ func run() -> void:
  check(a.position.distance_to(b.position)<60,"clash pulls both combatants into contact")
  a.visual.update_pose(0)
  check(a.visual.current_pose.get("Body",{}).get("dir",0)==-30.0,"clash forces dedicated pose")
+ var arm:float=a.visual.current_pose.RightArm.dir
  var fixed=a.position
  a.position+=Vector2(80,0); world.melee_system.step(.016)
  check(a.position.distance_to(fixed)<.01,"clash holds fixed position")
+ a.visual.update_pose(0)
+ check(absf(a.visual.current_pose.RightArm.dir-arm)>0.01 and absf(a.visual.current_pose.RightArm.dir-arm)<2.1,"clash vibrates only the weapon arm")
  var ai_progress_before:float=a.clash.record.progress
  for frame in range(60):world.melee_system.step(0.016)
  check(not a.clash.is_empty() and absf(a.clash.record.progress-ai_progress_before)<0.5,"AI clash presses are paced without instant victory")

@@ -100,8 +100,6 @@
     "lungeDuration": 0.35,
     "halfAngleDegrees": 30
   },
-  "boostSpeedPenalty": -15,
-  "turnSpeedPenalty": -5,
   "continuousFirePose": false,
   "combos": [
     {

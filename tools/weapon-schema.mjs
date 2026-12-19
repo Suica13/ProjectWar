@@ -1,8 +1,13 @@
 // Legacy imported distances were stored in sprite-local units.
 export const LEGACY_DISTANCE_TO_WORLD=2.6;
 const COORDINATE_ZERO_TOLERANCE=0.000000001;
+export function clearWeaponPenalties(w){
+ delete w.boostSpeedPenalty;
+ delete w.turnSpeedPenalty;
+}
 export function cleanWeapon(w){
  if(!w?.id||(!w.tuning&&!w.nativePayload))return w;
+ clearWeaponPenalties(w);
  for(const key of ['min','max','en','hitsPerShot','changeHeldWeapon','presentationFamily','editorOverrides'])delete w[key];
  if(w.parameters){
   const keep=new Set(['kind']);

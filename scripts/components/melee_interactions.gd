@@ -85,7 +85,7 @@ func step_tackles(only_actor=null) -> void:
 			if world.network!=null and world.network.melee.local_actor(actor):
 				world.network.melee.report_pair("tackle_hit",actor,victim)
 				actor.tackle_remaining=0
-				world.asset_effect("Cqb_Hit_1",victim.position,0,true)
+				world.asset_effect("Cqb_Hit_1",victim.position,0,true,true,{"shell_hit":1})
 			else:tackle_damage(actor,victim)
 			break
 func tackle_damage(actor,victim) -> void:

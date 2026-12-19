@@ -232,7 +232,7 @@ func step_script(delta: float) -> void:
 	if boost_impulse_pending: apply_start_impulse(direction, speed)
 	if channeling: actor.velocity = actor.velocity.move_toward(Vector2.ZERO, 525 * delta)
 	if not driving and actor.velocity.length() < 0.5: actor.velocity = Vector2.ZERO
-	if actor.abilities.evasion > 0: actor.velocity = actor.abilities.evade_direction * 300
+	if actor.abilities.evasion > 0: actor.velocity = evasion_velocity()
 	if actor.knockback.length_squared() > 1:
 		actor.velocity = actor.knockback; actor.knockback = actor.knockback.move_toward(Vector2.ZERO, 525 * delta)
 	if actor.has_meta("roof_exit"): actor.get_parent().city.update_roof_exit(actor)
@@ -264,6 +264,15 @@ func terrain_mobility() -> float:
 	if key == "ground":
 		key = actor.terrain_kind
 	return maxf(0, float(adaptability.get(key, 100))) * 0.01
+
+# An evade consumes the tank immediately, so the ordinary boost flag has
+# already cleared. Use the same equipped thrust table in both motor backends.
+func evasion_velocity() -> Vector2:
+	var direction: Vector2 = actor.abilities.evade_direction
+	var angle := absf(angle_difference(actor.facing, direction.angle()))
+	var bearing := 0 if angle < PI * 0.25 else (2 if angle > PI * 0.75 else 1)
+	var thrust := float(speeds[(9 if actor.shield_hp > 0 else 6) + bearing])
+	return direction * thrust * terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 
 func startup_active(age: float) -> bool:
 	return startup_accel > 0 and startup_ratio > 0 and age < startup_accel + startup_hold + startup_decel

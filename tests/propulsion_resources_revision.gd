@@ -18,6 +18,13 @@ func run():
  fx.step(0.04); fx.jet_tick = -1; fx._process(0)
  check(fx.jet_batch.visible_instance_count > 0, "shader jets render without legacy sprites")
  check(not fx.trails.is_empty(), "mounted trails still emit")
+ var flow = fx.exhausts[actor.actor_id]
+ flow.update(10.0, actor.position, Vector2.RIGHT, Vector2.RIGHT*400)
+ check(is_zero_approx(flow.bend), "straight flight has a stable exhaust")
+ flow.update(10.02, actor.position, Vector2.DOWN, Vector2.RIGHT*400)
+ check(flow.bend > 0.5, "turning trails retain the previous heading")
+ flow.update(11.0, actor.position, Vector2.DOWN, Vector2.DOWN*400)
+ check(is_zero_approx(flow.bend), "old trails reset after a gap")
  fx.burst(actor, "landing", 89)
  check(not fx.bursts.is_empty() and fx.bursts.back().count == 24, "geometric landing particles still emit")
  var first: Dictionary = fx.bursts.front()

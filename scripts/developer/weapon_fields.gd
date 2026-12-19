@@ -117,6 +117,15 @@ static func build(ui,id):
    for f in [["速度",["tuning","speed"],1500],["寿命 / 秒",["tuning","lifetime"],1],["跟随时间 / 秒",["projectile","trackingSeconds"],0],["转向速度 / 弧度每秒",["projectile","homingTurnRate"],0]]:
     var path:Array=f[1];ui.number(fields,f[0],s.effective_lifetime(w) if path==["tuning","lifetime"] else float(s.get_value(w,path,f[2])),func(value):s.change_bullet(id,bullet,path,value))
    ui.asset(body,str(w.get("projectile",{}).get("texture","")),func(path):s.change_bullet(id,bullet,["projectile","texture"],path),1)
+  if preload("res://scripts/components/beam_batch.gd").heavy_beam(w):
+   ui.label(body,"重型光束颜色",16)
+   var colors=["","Pink","Yellow","Blue","Green","Red"]
+   var tint=OptionButton.new()
+   tint.name="HeavyBeamColor"
+   for title in ["跟随射弹","粉色","黄色","蓝色","绿色","红色"]:tint.add_item(title)
+   tint.select(maxi(0,colors.find(w.get("beamColor",""))))
+   tint.item_selected.connect(func(index):s.change_weapon(id,["beamColor"],colors[index]))
+   body.add_child(tint)
   if not charged:
    explosion(ui,body,id,w,false)
    presentation(ui,body,id,w,true,false)

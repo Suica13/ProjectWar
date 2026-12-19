@@ -89,8 +89,8 @@
       {
         "layer": "ZN_LongRangeBeamSniperRifle",
         "point": {
-          "x": 2.500000000000001,
-          "y": -18.75
+          "x": -0.5,
+          "y": -37
         }
       }
     ]

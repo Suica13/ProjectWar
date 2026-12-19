@@ -35,6 +35,23 @@ func run() -> void:
   enemy.position = world.camera.position + Vector2(100, 0)
   world.effects.clear(); world.projectile_system.impact({"weapon": cannon, "position": enemy.position, "direction": Vector2.RIGHT, "owner": actor}, enemy, actor.position)
   check(not world.effects.is_empty() and world.effects.back().asset == "Explosion_Hit_1", "cannon enemy hit shows full explosion")
+  check(world.effects.back().attachment.get("cannon_contact", false) and world.effects.back().attachment.blast_size == 0, "direct hit does not invent area damage")
+  world.effects.clear()
+  var blade := {"type":"melee", "hitEffect":"Cqb_Hit_1"}
+  world._feedback(actor, "meleeSwing", {"weapon":blade, "effects":["Cqb_Fire_1_White_R","Cqb_Fire_2_Red_L"]})
+  check(world.effects.is_empty(), "no legacy melee swing overlays")
+  world.weapon_impact(blade, enemy.position, 0)
+  check(world.effects.size()==1 and world.effects[0].attachment.has("shell_hit"), "melee contact replaces the legacy sheet")
+  for reaction in ["daze", "stagger", "stun"]:
+   world._feedback(enemy, reaction, {})
+   var fx:Dictionary=world.effects.back()
+   check(fx.attachment.get("actor")==enemy.actor_id and fx.attachment.get("reaction")==reaction, reaction+" follows the affected actor")
+  for medium in [0, 1, 2]:
+   enemy.over_water = medium == 1
+   enemy.elevation = -1 if medium == 1 else 1
+   enemy.in_space = medium == 2
+   world._feedback(enemy, "explode", {})
+   check(world.effects.back().attachment.get("destruction")==medium, "destruction medium "+str(medium))
  else: check(false, "enemy spawned for cannon test")
  var audio = root.get_node("GameAudio")
  var sound = root.get_node("Catalog").audio.get("lock")

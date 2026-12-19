@@ -82,8 +82,6 @@
   ],
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
-  "boostSpeedPenalty": -15,
-  "turnSpeedPenalty": -5,
   "swingAnchor": "weapon",
   "damageProfile": {
     "direct": {

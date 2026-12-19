@@ -660,10 +660,10 @@
         ],
         "boostCapacity": 135.0,
         "mobility": {
-          "moveSpeed": 60.0,
-          "boostSpeed": 130.0,
-          "moveRotateSpeed": 100.0,
-          "boostRotateSpeed": 100.0,
+          "moveSpeed": 65.0,
+          "boostSpeed": 175.0,
+          "moveRotateSpeed": 125.0,
+          "boostRotateSpeed": 125.0,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1.0,
           "moveSideSpeedModifier": 0.9,
@@ -1597,10 +1597,10 @@
           ],
           "boostCapacity": 145.0,
           "mobility": {
-            "moveSpeed": 65.0,
-            "boostSpeed": 145.0,
-            "moveRotateSpeed": 125.0,
-            "boostRotateSpeed": 125.0
+            "moveSpeed": 70.0,
+            "boostSpeed": 190.0,
+            "moveRotateSpeed": 150.0,
+            "boostRotateSpeed": 150.0
           },
           "abilities": [
             {

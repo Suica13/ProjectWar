@@ -20,6 +20,25 @@ var jet_batch: MultiMesh
 var jet_drawer: MultiMeshInstance2D
 var jet_material: ShaderMaterial
 var cached_mounts: Dictionary = {}
+# Lag the gas in world space, leaving the root fixed to each animated nozzle.
+class Exhaust:
+ var direction: Vector2
+ var last_time := -INF
+ var position: Vector2
+ var bend := 0.0
+
+ func update(now: float, point: Vector2, axis: Vector2, velocity: Vector2) -> void:
+  var dt := now - last_time
+  var flow := -axis - velocity.limit_length(650) / 800.0
+  if dt < 0 or dt > 0.2 or point.distance_squared_to(position) > 22500:
+   direction = flow
+  else:
+   direction = direction.lerp(flow, 1.0 - exp(-dt * 9.0))
+  bend = clampf(direction.dot(Vector2(-axis.y, axis.x)), -1.0, 1.0)
+  position = point
+  last_time = now
+
+var exhausts: Dictionary = {}
 var jet_tick := -1
 var trail_high_water:=0
 var burst_high_water:=0
@@ -83,7 +102,7 @@ func burst(actor,event,height: float = 4.0):
  var stamp := fmod(effect_clock,GPU_TIME_PERIOD)
  for i in range(count):
   batch.set_instance_transform_2d(base+i,transform)
-  batch.set_instance_custom_data(base+i,Color(stamp,-2,i,intensity))
+  batch.set_instance_custom_data(base+i,Color(stamp,-2 if ignition else -3,i,intensity))
   batch.set_instance_color(base+i,Color.WHITE)
 
 func step(delta):
@@ -108,7 +127,7 @@ func step(delta):
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
-   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.abilities.flying or actor.motor.vehicle_type == "aircraft")
+   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or actor.abilities.flying or actor.motor.vehicle_type == "aircraft")
    if not active:
     last.erase(actor.actor_id); continue
    var positions: Array = last.get(actor.actor_id, [])
@@ -118,17 +137,21 @@ func step(delta):
    var angle := deg_to_rad(float(body.get("endDirOffset",0))+float(pose.get("dir",0)))
    var origin := Vector2(float(body.get("y",0))+float(pose.get("y",0)),float(body.get("x",0))+float(pose.get("x",0)))
    var facing := Vector2.from_angle(actor.facing)
-   var life := 0.625 if actor.in_space and not actor.boosting else 1.0
-   var tint := Color("ff6371") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("9bdbff")
-   tint.a = 0.32*(0.64 if actor.submerged else 1.0)*(0.65 if actor.in_space else 1.0)
+   var life := 0.32 if actor.in_space and not actor.boosting else 0.46
+   var tint := Color("ff4a37") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("459bff")
+   tint.a = 0.61*(0.64 if actor.submerged else 1.0)*(0.85 if actor.in_space else 1.0)
+   var axis := facing.rotated(angle)
+   var flow: Exhaust = exhausts.get(actor.actor_id)
+   var bend := flow.bend if flow != null else 0.0
    for i in range(nozzles.size()):
     var mount: Dictionary = nozzles[i]
     var local := origin + Vector2(float(mount.y),float(mount.x)).rotated(angle)*0.95
-    var p: Vector2 = actor.visual.to_global(local)
+    var scale := float(mount.get("size",1))
+    var p: Vector2 = actor.visual.to_global(local) + (-axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5)*scale
     var end: Vector2 = positions[i] if positions.size() > i and p.distance_squared_to(positions[i]) < 22500 else p-facing*15
     if i < positions.size(): positions[i] = p
     else: positions.append(p)
-    submit_trail(p, end, -facing*24, float(mount.get("size",1))*21.0, tint, life)
+    submit_trail(p, end, -axis*94, scale*16.0, tint, life)
    if positions.size() > nozzles.size(): positions.resize(nozzles.size())
    last[actor.actor_id] = positions
 
@@ -173,6 +196,11 @@ func _process(_delta: float) -> void:
   var reversed := actor.velocity.length_squared()>0.01 and actor.velocity.normalized().dot(Vector2.from_angle(actor.facing)) < -0.25
   var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or actor.in_space) and not actor.visual.boosting else 1.0)
   var red: bool = actor.abilities.active.get("type", "") in ["overdrive", "overboost"]
+  var exhaust: Exhaust = exhausts.get(actor.actor_id)
+  if exhaust == null:
+   exhaust = Exhaust.new()
+   exhausts[actor.actor_id] = exhaust
+  exhaust.update(world.elapsed, actor.position, visual.global_transform.x.normalized().rotated(angle), actor.velocity)
   for nozzle in mounts(actor):
    if count >= jet_batch.instance_count: break
    var factor := Vector2(0.84,1.375)*float(nozzle.get("size",1))
@@ -180,7 +208,7 @@ func _process(_delta: float) -> void:
    var transform := visual.global_transform*Transform2D(angle, factor, 0, origin+Vector2(nozzle.y,nozzle.x).rotated(angle)*0.95)
    transform.origin += transform.x*(-15.0)
    jet_batch.set_instance_transform_2d(count, transform)
-   jet_batch.set_instance_custom_data(count,Color(1 if red else 0,reach,0.5 if actor.in_space else 0.78,float(nozzle.x)*0.7))
+   jet_batch.set_instance_custom_data(count,Color(1 if red else 0,reach,0.63 if actor.in_space else 0.81,exhaust.bend))
    count += 1
  if jet_batch.visible_instance_count != count: jet_batch.visible_instance_count = count
 

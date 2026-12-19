@@ -264,6 +264,17 @@ func render_weapons():
  cost_input.size_flags_horizontal=SIZE_EXPAND_FILL;cost_row.add_child(cost_input)
  var confirm_cost=button(cost_row,"确认",func():v.cost=int(cost_input.value);session.touch_unit();render())
  confirm_cost.name="Confirm"
+ var adjustments=box(middle,true)
+ adjustments.name="KitMobility"
+ for field in [["boostSpeedDelta","套件推进速度 ±"],["turnSpeedDelta","套件转向速度 ±"]]:
+  var key:String=field[0]
+  var input=number(adjustments,field[1],float(v.get(key,0)),func(value):
+   v[key]=value
+   session.touch_unit()
+   radar.values=Stats.ratings(session.preview_model().unit)
+   radar.queue_redraw(),true,1)
+  input.name=key
+  input.get_parent().size_flags_horizontal=SIZE_EXPAND_FILL
  var sc=ScrollContainer.new();sc.name="WeaponList";sc.size_flags_vertical=SIZE_EXPAND_FILL
  sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
  sc.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_ALWAYS;middle.add_child(sc)

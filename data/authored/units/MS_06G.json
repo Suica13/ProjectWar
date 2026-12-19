@@ -707,10 +707,10 @@
         "pilotForms": [],
         "boostCapacity": 120.0,
         "mobility": {
-          "moveSpeed": 65.0,
-          "boostSpeed": 135.0,
-          "moveRotateSpeed": 150.0,
-          "boostRotateSpeed": 150.0,
+          "moveSpeed": 70.0,
+          "boostSpeed": 180.0,
+          "moveRotateSpeed": 175.0,
+          "boostRotateSpeed": 175.0,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1.0,
           "moveSideSpeedModifier": 0.9,
@@ -883,7 +883,7 @@
                   "layer": "ZN_4XMSL",
                   "point": {
                     "x": 0,
-                    "y": -17.77777777777778
+                    "y": -20
                   }
                 }
               ]
@@ -1971,7 +1971,7 @@
                     "layer": "ZN_4XMSL",
                     "point": {
                       "x": 0,
-                      "y": -17.77777777777778
+                      "y": -20
                     }
                   }
                 ]
@@ -2590,7 +2590,7 @@
                     "layer": "ZN_4XMSL",
                     "point": {
                       "x": 0,
-                      "y": -17.77777777777778
+                      "y": -20
                     }
                   }
                 ]

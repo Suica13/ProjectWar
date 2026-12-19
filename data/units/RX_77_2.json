@@ -562,10 +562,10 @@
           "animationSpace": "legacy-model"
         },
         "mobility": {
-          "moveSpeed": 65,
-          "boostSpeed": 135,
-          "moveRotateSpeed": 165,
-          "boostRotateSpeed": 165,
+          "moveSpeed": 70,
+          "boostSpeed": 180,
+          "moveRotateSpeed": 190,
+          "boostRotateSpeed": 190,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1,
           "moveSideSpeedModifier": 0.9,
@@ -602,17 +602,17 @@
             "muzzle": {
               "mounts": [
                 {
-                  "bone": "Body",
-                  "offset": {
-                    "x": 7,
-                    "y": 0
+                  "layer": "RX_77_2_Cannon",
+                  "point": {
+                    "x": 6,
+                    "y": -15
                   }
                 },
                 {
-                  "bone": "Body",
-                  "offset": {
-                    "x": -7,
-                    "y": 0
+                  "layer": "RX_77_2_Cannon",
+                  "point": {
+                    "x": -6,
+                    "y": -15
                   }
                 }
               ]

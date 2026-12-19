@@ -594,6 +594,17 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration: float = combat_fx.duration(id)
+	if attachment.has("destruction"):
+		duration = combat_fx.BeamBatch.DEATH_SECONDS
+	elif attachment.has("reaction"):
+		duration = combat_fx.BeamBatch.REACTION_SECONDS[attachment.reaction]
+	elif attachment.has("beam_end"):
+		duration = combat_fx.BeamBatch.impact_duration(attachment)
+	elif attachment.get("heavy", false) and attachment.has("bolt_tint"):
+		duration = combat_fx.BeamBatch.HEAVY_FLASH_SECONDS
+	elif attachment.has("shell_flash") or attachment.has("shell_hit"):
+		duration = combat_fx.BeamBatch.shell_duration(attachment)
+	if attachment.has("shield_block"): duration = maxf(duration, combat_fx.BeamBatch.BLOCK_SECONDS)
 	var item: Dictionary = effect_pool.pop_back() if not effect_pool.is_empty() else {}
 	item.asset = id
 	item.position = point
@@ -601,12 +612,20 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	item.life = duration
 	item.duration = duration
 	item.attachment = attachment
+	combat_fx.BeamBatch.prepare_pulse(item)
 	effects.append(item)
 	combat_fx.invalidate()
 
-func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false) -> void:
+func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false, visual: Dictionary = {}) -> void:
 	var blast: float = preload("res://scripts/core/weapon_distances.gd").outer(weapon)
-	asset_effect(str(weapon.get("hitEffect","Cqb_Hit_1" if weapon.get("type","")=="melee" else "Explosion_Hit_1")),point,angle,local_priority,not weapon.has("hitSound"))
+	var melee: bool = weapon.get("type") == "melee" or weapon.has("melee_stage")
+	# Keep the original contact audio. The attachment replaces the sheet on
+	# both the authority and clients with a single, short metal impact.
+	var contact := {"shell_hit":1} if melee else visual
+	var sound_source := str(weapon.get("hitEffect", "Cqb_Hit_1" if melee else "Explosion_Hit_1"))
+	if sound_source == "Explosion_Hit_1_S" and contact.get("cannon_contact", false):
+		sound_source = "Explosion_Hit_1"
+	asset_effect(sound_source, point, angle, local_priority, not weapon.has("hitSound"), contact)
 	if weapon.has("hitSound"):GameAudio.play_at(weapon.hitSound,point,player.position,"Sfx",1.0,local_priority)
 	if blast>0:
 		if weapon.has("explosionEffect"):asset_effect(str(weapon.explosionEffect),point,angle,local_priority,not weapon.has("explosionSound"))
@@ -624,7 +643,16 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event in ["chargeStart","chargeReady"]:
 		var weapon: Dictionary = actor.weapon_data(int(details.get("slot",actor.slot)))
 		var effect_key := "chargeEffect" if event=="chargeStart" else "chargeReadyEffect"
-		if weapon.has(effect_key):asset_effect(str(weapon[effect_key]),actor.visual.muzzle_position(int(details.get("slot",actor.slot))),actor.facing,actor==player)
+		if weapon.has(effect_key):
+			var effect := str(weapon[effect_key])
+			# The beam pass follows the live barrel from replicated charge state.
+			# Do not also broadcast a frozen copy at the initial world position.
+			if preload("res://scripts/components/beam_batch.gd").bolt_color(weapon).a > 0:
+				if not headless_worker:
+					for sound in Catalog.effects.get(effect, {}).get("sounds", []):
+						GameAudio.play_at(sound, actor.position, player.position, "Sfx", 1.0, actor == player)
+			else:
+				asset_effect(effect, actor.visual.muzzle_position(int(details.get("slot", actor.slot))), actor.facing, actor == player)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
 	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:
@@ -635,7 +663,11 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		GameAudio.play_at({"file":"res://assets/sounds/duel-BoostStart_1.ogg","volume":0.5},actor.position,player.position,"Propulsion",1.0,actor == player)
 	if event == "landing" and (actor.over_water or actor.in_space): return
 	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event,float(details.get("height",4.0)))
-	if event == "explode" and is_authority: asset_effect(("Explosion_Space_1" if actor.in_space else ("Explosion_Water_1" if actor.submerged else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1")))), actor.position)
+	if event == "explode" and is_authority:
+		var underwater: bool = actor.submerged or (actor.over_water and actor.elevation <= 0.0)
+		var medium := 2 if actor.in_space else 1 if underwater else 0
+		var asset := "Explosion_Space_1" if actor.in_space else "Explosion_Water_1" if underwater else str(actor.model.unit.get("presentation", {}).get("deathEffect", "Explosion_Ground_1"))
+		asset_effect(asset, actor.position + actor.visual.position, 0, actor == player, true, {"destruction":medium})
 	if event in ["ability", "systemStart"]:
 		GameAudio.play_at(details.get("sound"), actor.position, player.position, "Sfx", 1.0, actor == player)
 		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position, 0.0, actor == player)
@@ -653,11 +685,11 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	var sound = weapon_event_sound(actor,key,details)
 	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus, 1.0, actor == player)
 	const effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
-	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing, actor == player)
+	if is_authority and effects_by_event.has(event):
+		var attachment := {"actor":actor.actor_id, "reaction":event} if event in ["daze", "stagger", "stun"] else {}
+		asset_effect(effects_by_event[event], actor.position, actor.facing, actor == player, true, attachment)
 	if event == "meleeSwing":
-		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})
-		if float(components.get("meleeBeam",0)) <= 0 and float(components.get("beam",0)) <= 0:
-			for effect in details.get("effects", []): asset_effect(effect, actor.position + actor.visual.position + Vector2.from_angle(actor.facing) * 80, actor.facing, actor == player, true, {"actor":actor.actor_id,"offset":Vector2(80,0)})
+		# BladeTrails owns the swing. The stage metadata still identifies the striking limb.
 		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position, "Sfx", 1.0, actor == player)
 
 func _capture_occupants(point: Dictionary) -> Array:
@@ -781,18 +813,23 @@ func _headquarters_hit(id: String, team: int, damage: float, attacker) -> void:
 	if points>0:
 		stats_for(attacker).points+=points
 		combat_event.emit(attacker,"baseDamageScore",{"score":points,"base":id})
+	_deduct_hq_strength(team, 0.5 * damage / float(hq.max_hp))
+	score_changed.emit()
+	# Award destruction participation before saving results on a fatal hit.
+	if operation==null and gauge[team]<=0 and hq.hp>0:finish_match()
+
+func _deduct_hq_strength(team: int, fraction: float) -> void:
 	var count:int=Session.city.bases.filter(func(base):return int(base.owner)==team).size()
-	var loss:=damage/float(hq.max_hp)*Session.initial_strength()*preload("res://scripts/core/map_rules.gd").HQ_STRENGTH_SHARE/maxi(1,count)+float(hq_gauge_fraction[team])
+	var share := Session.initial_strength()*preload("res://scripts/core/map_rules.gd").HQ_STRENGTH_SHARE/maxi(1,count)
+	var loss:=fraction*share+float(hq_gauge_fraction[team])
 	var whole:=floori(loss+0.0000001)
 	hq_gauge_fraction[team]=maxf(0,loss-whole)
 	gauge[team]=maxi(0,int(gauge[team])-whole)
-	score_changed.emit()
-	# A fatal hit must award destruction participation before saving the result.
-	if operation==null and gauge[team]<=0 and hq.hp>0:finish_match()
 
 func _headquarters_destroyed(id: String, team: int, _attacker) -> void:
 	if not is_authority or ended or hq_rewards_paid.has(id):return
 	hq_rewards_paid[id]=true
+	_deduct_hq_strength(team, 0.5)
 	if _attacker == player: _task_event("kill","kills",null,"",1,"main_base")
 	var threshold:float=city.buildings[id].max_hp*HQ_ASSIST_PERCENT/100.0
 	for actor in actors:

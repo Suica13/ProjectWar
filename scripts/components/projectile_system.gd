@@ -1,5 +1,7 @@
 extends Node2D
 const LIMIT := 2400
+const BeamBatch = preload("res://scripts/components/beam_batch.gd")
+var bolts: BeamBatch
 var last_draw_clock := -INF
 var had_drawables := false
 var world: WarBattleWorld
@@ -24,7 +26,10 @@ class Shot:
 	var bomb_height: float
 	var flight: float
 	var trail_clock: float
+	var trail_anchor := Vector2.INF
 	var trail_style := -1
+	var trail_data: Dictionary
+	var exhaust_offset := 0.0
 	var ground: bool
 	var in_space: bool
 	var straight_flight: bool
@@ -36,8 +41,25 @@ class Shot:
 	var direct_building: Object
 	var client_confirmed: bool
 	var art: ShotArt
+	var bolt_tint := Color.TRANSPARENT
+	var bolt_scale := Vector2.ONE
+	var bolt_rifle := false
+	var bolt_heavy := false
+	var bolt_origin := Vector2.ZERO
+
+	func set_bolt(tint: Color, data: Dictionary, rifle: bool, origin: Vector2, heavy: bool = false) -> void:
+		bolt_heavy = heavy
+		bolt_origin = origin
+		bolt_rifle = rifle
+		bolt_tint = tint
+		if tint.a <= 0: return
+		var size := maxf(0.01, float(data.get("scale", 1.0)))
+		var stretch := BeamBatch.RIFLE_STRETCH if bolt_rifle else 1.0
+		bolt_scale = (BeamBatch.HEAVY_SCALE if heavy else Vector2(stretch, BeamBatch.WIDTH_SCALE)) * size
+		bolt_scale.x *= maxf(0.01, float(data.get("lengthScale", 1.0)))
 
 	func reset_optional() -> void:
+		trail_anchor = Vector2.INF
 		hit_actors.clear()
 		shield_hit = false
 		direct_building = null
@@ -167,6 +189,7 @@ var native_query: RefCounted
 var _query_roster: Array[WarCombatActor] = []
 var managed_styles := false
 var grenade_style := -1
+var rocket_style := -1
 var trail_points := PackedVector2Array()
 var trail_indices := PackedInt32Array()
 var trail_room := 0
@@ -189,6 +212,9 @@ var guidance_candidates: Array[WarCombatActor] = []
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	if not world.headless_worker:
+		bolts = BeamBatch.new()
+		add_child(bolts)
 	reuse_shields = not "--uncached-shields" in OS.get_cmdline_user_args()
 	const Backend = preload("res://scripts/core/battle_backend.gd")
 	var managed_trails := Backend.create("WarTrailBuffer", "--script-trails")
@@ -196,6 +222,7 @@ func _ready() -> void:
 		trails = managed_trails
 		managed_styles = true
 		grenade_style = trails.style_index(GRENADE_TRAIL)
+		rocket_style = trails.style_index(ROCKET_TRAIL)
 	native_query = Backend.create("WarProjectileQuery", "--script-projectiles")
 	if native_query != null:
 		native_query.bind_output(ray_candidates)
@@ -240,11 +267,21 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	var guidance = null
 	if float(data.get("trackingSeconds", 0)) > 0:
 		guidance = weapon.guidance_target if weapon.has("guidance_target") else actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))
-	var style: int = trails.style_index(data.trail) if managed_styles and data.has("trail") else -1
+	var tint := BeamBatch.bolt_color(weapon)
+	var shell_profile := BeamBatch.shell_profile(weapon)
+	var rifle := tint.a > 0 and BeamBatch.long_pulse(weapon)
+	var heavy := tint.a > 0 and BeamBatch.heavy_beam(weapon)
+	var tip := Vector2.ZERO
+	if tint.a > 0:
+		tip = BeamBatch.muzzle_tip(origin - Vector2(0, actor.elevation), bearing, weapon.id, weapon.category)
+	var exhaust := _exhaust_offset(data) if shell_profile == BeamBatch.ROCKET else 0.0
+	var trail := _flight_trail(data, tint, exhaust)
+	var style := _trail_style(trail, exhaust)
 	for unused in range(count):
 		var angle := bearing + deg_to_rad(rng.randf_range(-spread, spread))
 		var p: Shot = Shot.new() if pool.is_empty() else pool.pop_back()
 		p.reset_optional()
+		p.set_bolt(tint, data, rifle, tip, heavy)
 		p.position = origin
 		p.direction = Vector2.from_angle(angle)
 		p.owner = actor
@@ -261,7 +298,10 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.elevation = actor.elevation
 		p.initial_elevation = actor.elevation
 		p.trail_clock = 0.0
+		p.trail_anchor = origin - Vector2(0, actor.elevation)
 		p.trail_style = style
+		p.trail_data = trail
+		p.exhaust_offset = exhaust
 		p.hp = float(data.get("hp", 0))
 		p.ground = ground
 		p.straight_flight = not ground and guidance == null
@@ -293,7 +333,22 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		active.append(p)
 	if weapon.has("fireEffect"):world.asset_effect(str(weapon.fireEffect),origin,direction.angle(),actor==world.player,false)
 	else:
-		for effect in weapon.get("muzzleEffects", []): world.asset_effect(effect, origin, direction.angle(), actor == world.player)
+		for effect in weapon.get("muzzleEffects", []):
+			if tint.a > 0 and (str(effect).begins_with("Beam_Fire_1_") or heavy and str(effect).begins_with("Beam_Charge_")):
+				var flash := {"bolt_tint": tint}
+				if heavy: flash.heavy = true
+				world.asset_effect(effect, tip, bearing, actor == world.player, true, flash)
+			elif shell_profile > 0 and (str(effect).begins_with("MG_Fire_") or str(effect).begins_with("BZ_Fire_") or str(effect).begins_with("Mortar_Subdued_BZ_Fire_") or effect in ["Cannon_Fire_1", "Sniper_Fire_135mm"]):
+				var flash_point := origin - Vector2(0, actor.elevation)
+				var flash := {"shell_flash": shell_profile}
+				if weapon.get("category") in ["machine_gun", "he_machine_gun"]:
+					flash_point += Vector2.from_angle(bearing) * BeamBatch.MG_FLASH_ADVANCE
+					if BeamBatch.small_muzzle(weapon, effect): flash.small_muzzle = true
+				if shell_profile == BeamBatch.ROCKET:
+					flash_point = BeamBatch.rocket_flash_point(actor.visual, weapon, flash_point)
+				world.asset_effect(effect, flash_point, bearing, actor == world.player, true, flash)
+			else:
+				world.asset_effect(effect, origin, bearing, actor == world.player)
 	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 
 func find_target(actor, origin: Vector2, direction: Vector2):
@@ -405,6 +460,42 @@ func advance_flight(shot: Shot, delta: float, clear: bool = false) -> int:
 
 # Accumulate in emission order, including grenades. Crossing the language
 # boundary once per tick avoids constructing a managed wrapper per segment.
+const ROCKET_TRAIL := {"kind":"smoke", "texture":"res://assets/effects/trails/RocketTrailLine_1.png",
+	"lifetime":0.55, "alpha":0.88, "width":24.0}
+
+static func _exhaust_offset(data: Dictionary) -> float:
+	# Bazooka_1 ends four texels aft of its pivot. Rail shells have no motor.
+	if data.get("texture") != "res://assets/projectiles/Bazooka_1.png": return 0.0
+	return (4.0 * float(data.get("scale", 1)) * float(data.get("lengthScale", 1)) - float(data.get("forwardOffset", 0))) * 2.6
+
+const NO_TRAIL := {}
+
+func _flight_trail(data: Dictionary, tint: Color, exhaust: float) -> Dictionary:
+	if world.headless_worker or tint.a > 0 or not data.has("trail"): return NO_TRAIL
+	return ROCKET_TRAIL if exhaust > 0 else data.trail
+
+func _trail_style(trail: Dictionary, exhaust: float) -> int:
+	if not managed_styles or trail.is_empty(): return -1
+	return rocket_style if exhaust > 0 else trails.style_index(trail)
+
+func _shot_trail(p: Shot, previous: Vector2) -> void:
+	var trail := p.trail_data
+	var end := p.position
+	if p.exhaust_offset > 0:
+		var shift := p.direction * p.exhaust_offset
+		end -= shift
+		previous -= shift
+	if trail.get("kind") == "smoke":
+		# Trail sampling runs slower than physics. Join consecutive samples,
+		# but don't draw long lines when returning from offscreen.
+		end.y -= p.elevation
+		previous.y -= p.elevation
+		if p.trail_clock < 0.1 and p.trail_anchor.is_finite():
+			previous = p.trail_anchor
+		p.trail_anchor = end
+	p.trail_clock = 0
+	_queue_trail(previous, end, p.trail_style, trail)
+
 func _queue_trail(start: Vector2, end: Vector2, style: int, data: Dictionary) -> void:
 	if start.distance_squared_to(end) < 0.1: return
 	trail_room -= 1
@@ -435,7 +526,7 @@ func step(delta: float) -> void:
 	if world.is_authority: _intercept(delta)
 	var space := get_world_2d().direct_space_state if not active.is_empty() else null
 	exclusion_counts.fill(-1)
-	var particles: bool = Session.settings.particles and not active.is_empty()
+	var particles: bool = not world.headless_worker and Session.settings.particles and not active.is_empty()
 	if particles:
 		trail_room = TrailBuffer.CAPACITY - trails.size()
 		trail_view = world.render_rect.grow(200)
@@ -455,9 +546,8 @@ func step(delta: float) -> void:
 			var previous: Vector2 = p.position
 			flight = advance_flight(p, delta, snapshot_valid and open_segments[index] != 0)
 			if flight == 1:
-				if particles and p.trail_clock > 0.025 and trail_room > 0 and trail_view.has_point(p.position) and p.weapon.projectile.has("trail"):
-					p.trail_clock = 0
-					_queue_trail(previous, p.position, p.trail_style, p.weapon.projectile.trail)
+				if particles and p.trail_clock > 0.025 and trail_room > 0 and not p.trail_data.is_empty() and trail_view.has_point(p.position):
+					_shot_trail(p, previous)
 				continue
 		if p.life <= 0:
 			if p.weapon.get("type", "") != "melee": impact(p, null, p.position)
@@ -550,9 +640,8 @@ func step(delta: float) -> void:
 		p.position = start + direction * minf(best, travel)
 		p.remaining -= travel
 		p.trail_clock += delta
-		if particles and p.trail_clock > 0.025 and trail_room > 0 and trail_view.has_point(p.position) and data.has("trail"):
-			p.trail_clock = 0
-			_queue_trail(start, p.position, p.trail_style, data.trail)
+		if particles and p.trail_clock > 0.025 and trail_room > 0 and not p.trail_data.is_empty() and trail_view.has_point(p.position):
+			_shot_trail(p, start)
 		if victim != null or not terrain.is_empty():
 			if not terrain.is_empty() and victim == null:
 				p.direct_building = terrain.collider
@@ -578,9 +667,21 @@ func step(delta: float) -> void:
 
 func restore_snapshot(data: Dictionary) -> void:
 	var shot := Shot.from_record(data)
-	if managed_styles and shot.weapon.projectile.has("trail"):
-		shot.trail_style = trails.style_index(shot.weapon.projectile.trail)
+	_restore_bolt(shot, data)
+	# Reduced interest snapshots omit weapon type, but retain category and art.
+	if shot.weapon.get("category") == "bazooka" and shot.bolt_tint.a <= 0:
+		shot.exhaust_offset = _exhaust_offset(shot.weapon.projectile)
+	shot.trail_data = _flight_trail(shot.weapon.projectile, shot.bolt_tint, shot.exhaust_offset)
+	shot.trail_style = _trail_style(shot.trail_data, shot.exhaust_offset)
 	active.append(shot)
+
+func _restore_bolt(shot: Shot, data: Dictionary) -> void:
+	var tint: Color = data.bolt_tint if data.has("bolt_tint") else BeamBatch.bolt_color(shot.weapon)
+	if tint.a > 0:
+		var tip: Vector2 = data.bolt_origin if data.has("bolt_origin") else BeamBatch.muzzle_tip(
+			shot.start - Vector2(0, shot.initial_elevation), shot.direction.angle(), shot.id, shot.weapon.category)
+		shot.set_bolt(tint, shot.weapon.projectile, BeamBatch.long_pulse(shot.weapon), tip,
+			data.bolt_heavy if data.has("bolt_heavy") else BeamBatch.heavy_beam(shot.weapon))
 
 func remote_owner_shot(p: Shot) -> bool:
 	return world.network != null and world.is_authority and p.owner.owner_peer > 0 and p.owner.owner_peer != LobbyClient.peer_id and not p.client_confirmed
@@ -588,6 +689,7 @@ func remote_owner_shot(p: Shot) -> bool:
 func impact(record, victim, source: Vector2) -> void:
 	snapshot_valid = false
 	var p: Shot = Shot.from_record(record) if record is Dictionary else record
+	if record is Dictionary: _restore_bolt(p, record)
 	# Damage, splash and state changes may move or break a shield mid-volley.
 	shield_boxes.clear()
 	if not world.is_authority:
@@ -617,10 +719,57 @@ func impact(record, victim, source: Vector2) -> void:
 			if other.team == p.owner.team or other == victim and not weapon.has("explosionDamage"): continue
 			var factor := preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,other.position.distance_to(p.position),inner,outer)
 			other.apply_weapon_hit(scaled_splash(splash, factor, dp), p.position, p.owner)
-	world.weapon_impact(weapon,p.position,p.direction.angle(),p.owner==world.player)
+	play_impact(p, weapon, victim)
+
+func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
+	# Capture just the visual data before the live shot goes back into the pool.
+	# A piercing shot sparks on entry but keeps its body until the last hit.
+	var fx := {}
+	if p.bolt_tint.a > 0 and (p.bolt_heavy or str(weapon.get("hitEffect", "")).begins_with("Beam_Hit_")):
+		var head := p.position - Vector2(0, p.elevation)
+		var origin := p.bolt_origin if (head - p.bolt_origin).dot(p.direction) > 0 else head
+		var expired := not p.client_confirmed and (p.remaining <= 0 or p.life <= 0)
+		var stop := expired or victim == null or p.shield_hit or p.hit_ordinal + 1 >= int(weapon.get("penetrationCount", 1))
+		var speed := maxf(1.0, p.speed if p.speed > 0 else float(weapon.get("tuning", {}).get("speed", 1500)))
+		var span := minf(head.distance_to(origin), BeamBatch.REACH * p.bolt_scale.x)
+		fx = {"beam_end": origin, "tint": p.bolt_tint, "size": p.bolt_scale,
+			"elevation": p.elevation, "speed": speed, "age": p.age, "stop": stop,
+			"contact": victim != null or p.direct_building != null or p.shield_hit,
+			"drain": span / speed if stop else 0.0}
+		if p.bolt_heavy and stop:
+			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
+			# Direct-only heavy beams keep a contact flare without a damage ring.
+			fx.fireball = blast if blast > 0 else 150.0
+			# Ranged detonations are visible only if the weapon actually splashes.
+			fx.contact = fx.contact or blast > 0
+	else:
+		var profile := BeamBatch.shell_profile(weapon)
+		var hit := str(weapon.get("hitEffect", ""))
+		if profile > 0 and (hit.begins_with("MG_Hit_") or hit.begins_with("Explosion_Hit_") or hit.begins_with("Mortar_Subdued_Explosion_Hit_")):
+			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
+			fx = {"shell_hit": profile, "blast_size": blast, "elevation": p.elevation if not p.ground else 0.0}
+			if victim != null and weapon.get("category") == "cannon":
+				fx.cannon_contact = true
+	if p.shield_hit and not weapon.has("trueDamage"):
+		fx.shield_block = true
+		fx.elevation = p.elevation
+	world.weapon_impact(weapon, p.position, p.direction.angle(), p.owner == world.player, fx)
 
 func texture(file: String) -> Texture2D:
-	if not textures.has(file): textures[file] = load(file)
+	if textures.has(file): return textures[file]
+	if file == "res://assets/effects/trails/RocketTrailLine_1.png":
+		# Both trail backends draw horizontal segments. The stock strip is
+		# vertical and repeats its dark edges along the direction of flight.
+		var smoke := GradientTexture2D.new()
+		smoke.width = 2
+		smoke.height = 32
+		smoke.fill_to = Vector2.DOWN
+		smoke.gradient = Gradient.new()
+		smoke.gradient.offsets = PackedFloat32Array([0, 0.25, 0.5, 0.75, 1])
+		smoke.gradient.colors = PackedColorArray([Color(1,1,1,0), Color(1,1,1,0.18), Color(1,1,1,0.52), Color(1,1,1,0.18), Color(1,1,1,0)])
+		textures[file] = smoke
+	else:
+		textures[file] = load(file)
 	return textures[file]
 
 # Cache sheet geometry per flight. The pooled dictionary is replaced on
@@ -657,6 +806,7 @@ class ShotArt:
 		simple = not p.ground and not p.weapon.has("mortar") and p.weapon.get("parameters",{}).get("kind","") != "grenade"
 
 func _draw() -> void:
+	if bolts != null: bolts.begin(active.size())
 	var trail_bounds := world.render_rect.grow(80)
 	if not trails.is_empty(): trails.paint(self, trail_bounds)
 	for p: Shot in active:
@@ -669,6 +819,12 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, radius, 0, TAU, 32, Color(color, 0.5), 2)
 			draw_arc(Vector2.ZERO, radius * 0.88, -PI/2, -PI/2 + TAU * clampf(p.age / p.flight, 0, 1), 32, color, 2)
 			if p.life > 0.75: continue
+		if p.bolt_tint.a > 0 and bolts != null:
+			var head := p.position - Vector2(0, p.elevation)
+			if world.presentation_contains(head, BeamBatch.LINK_LIMIT * p.bolt_scale.x):
+				if (head - p.bolt_origin).dot(p.direction) > 0.0:
+					bolts.bolt(head, p.bolt_origin, p.age, p.bolt_scale, p.bolt_tint, Session.settings.particles, p.speed, 0.0, p.bolt_heavy)
+			continue
 		var art: ShotArt = p.art
 		if art == null:
 			var data: Dictionary = p.weapon.projectile
@@ -686,10 +842,13 @@ func _draw() -> void:
 			point = visual_position(p)
 			angle = visual_angle(p)
 		if not world.presentation_contains(point,art.radius): continue
+		if p.exhaust_offset > 0 and bolts != null:
+			bolts.rocket_jet(p.position - p.direction * p.exhaust_offset - Vector2(0, p.elevation), p.direction, age)
 		var frame := int(age * art.fps) % art.frames
 		draw_set_transform(point,angle)
 		if art.tracer > 0: draw_line(Vector2.ZERO,Vector2(0,art.tracer),Color("ffe8aa"),4)
 		draw_texture_rect_region(art.sheet,art.rect,Rect2(Vector2(frame*art.cell.x,0),art.cell),art.alpha if art.simple else projectile_tint(p))
+	if bolts != null: bolts.finish()
 	for tether in tethers:
 		var w: Dictionary = tether.weapon
 		var data: Dictionary = w.projectile

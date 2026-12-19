@@ -50,6 +50,8 @@ var hangar_units: Array = []
 var hangar_capacity := 30
 var hangar_emptied_by_sale := false
 var unit_experience: Dictionary = {}
+# Editor playtests get all kits and slots without changing saved experience.
+var editor_full_mastery := OS.has_feature("editor")
 var contact_trust: Dictionary = {"EFSF":0,"ZEON":0,"AEUG":0}
 var task_states: Dictionary = {}
 var task_progress: Dictionary = {}
@@ -214,6 +216,7 @@ func _grant_task_rewards(task: Dictionary,rewards: Array) -> void:
 const MASTERY_THRESHOLDS := [0, 2000, 4000, 6000, 10000]
 
 func mastery_experience(id: String) -> int:
+	if editor_full_mastery and Catalog.index.has(id): return MASTERY_THRESHOLDS.back()
 	return maxi(0, int(unit_experience.get(id, 0)))
 
 func mastery_level(id: String) -> int:

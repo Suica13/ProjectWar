@@ -286,6 +286,8 @@ static func strip_propulsion_textures(value, removed: Dictionary, used: Dictiona
 
 static func clean_weapon(w: Dictionary):
 	if not w.has("id") or not (w.has("tuning") or w.has("nativePayload")): return
+	w.erase("boostSpeedPenalty")
+	w.erase("turnSpeedPenalty")
 	for key in ["min","max","en","hitsPerShot","changeHeldWeapon","presentationFamily","editorOverrides"]: w.erase(key)
 	if w.get("parameters") is Dictionary:
 		var keep: Array = ["kind"]

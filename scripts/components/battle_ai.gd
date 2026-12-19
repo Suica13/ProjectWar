@@ -45,6 +45,7 @@ func think(actor: WarCombatActor) -> void:
 	state.retreat = retreat
 	if retreat:
 		destination = world.repair_destination(actor)
+	state.braking = false
 	var plan:Dictionary=Combat.plan(self,actor,state,target,destination,retreat,personality)
 	var aim:Vector2=plan.aim
 	var move:Vector2=plan.move
@@ -57,7 +58,11 @@ func think(actor: WarCombatActor) -> void:
 	destination=plan.destination
 	if not clear or retreat or target == null:
 		move = Navigation.follow(world, actor, state, destination)
-		if target == null: aim = move
+		if target == null:
+			aim = move
+			if actor.in_space:
+				# Counter-thrust may point backwards. Keep looking at the goal.
+				aim = actor.position.direction_to(destination) if actor.position.distance_to(destination) > 60 else Vector2.from_angle(actor.facing)
 	if target == null and not retreat and objective.hq:
 		StructureCombat.apply(self,actor,plan,destination)
 		if plan.clear:
@@ -90,8 +95,16 @@ func think(actor: WarCombatActor) -> void:
 	if wants_system: fire = false; secondary = false; guard = false
 	var fuel := float(actor.model.unit.get("boostCapacity", 100))
 	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
-	var needs_boost: bool = not plan.scoped and int(plan.artillery_slot)<0 and not repairing and move.length_squared() > 0.04 and (retreat or distance > 700 or melee_chase or danger.length_squared() > 0.1)
-	var boosting := update_boost(state, world.elapsed, needs_boost, actor.stun_remaining > 0 or actor.arsenal.action_locked() or actor.entry_remaining > 0 or actor.abilities.evasion > 0 or actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or repairing or move.length_squared() <= 0.04, actor.boost_heat <= fuel * 0.3)
+	if not actor.motor.vehicle.is_empty() and not move.is_zero_approx():
+		# Vehicles can only accelerate along their nose. Give them steering
+		# input while turning, without driving a large circle around the goal.
+		var facing_dot := Vector2.from_angle(actor.facing).dot(move.normalized())
+		if facing_dot < 0.85:
+			move = move.normalized() * maxf(0.04, move.length() * maxf(0.0, facing_dot) * 0.5)
+			state.braking = true
+	var braking: bool = state.braking
+	var needs_boost: bool = not braking and not plan.scoped and int(plan.artillery_slot)<0 and not repairing and move.length_squared() > 0.04 and (retreat or distance > 700 or melee_chase or danger.length_squared() > 0.1)
+	var boosting := update_boost(state, world.elapsed, needs_boost, braking or actor.stun_remaining > 0 or actor.arsenal.action_locked() or actor.entry_remaining > 0 or actor.abilities.evasion > 0 or actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or repairing or move.length_squared() <= 0.04, actor.boost_heat <= fuel * 0.3)
 	# Do not reverse a boost burst every decision when avoidance vectors fluctuate.
 	if boosting:
 		var previous: Vector2 = state.get("boost_direction", move)

@@ -532,10 +532,10 @@
           "staggerDuration": 2
         },
         "mobility": {
-          "moveSpeed": 65,
-          "boostSpeed": 140,
-          "moveRotateSpeed": 175,
-          "boostRotateSpeed": 175,
+          "moveSpeed": 70,
+          "boostSpeed": 185,
+          "moveRotateSpeed": 200,
+          "boostRotateSpeed": 200,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1,
           "moveSideSpeedModifier": 0.9,
@@ -766,7 +766,7 @@
       ],
       "main_slots": [
         0,
-        3
+        1
       ],
       "secondary_slots": [
         2
@@ -1280,7 +1280,7 @@
         "default_shield": "EF_EarlyStandardTypeShield_Red_B",
         "default_main": [
           "EF_BeamSaber_AF_A#1",
-          "EF_90mmMG",
+          "EF_BeamSprayGun",
           "Reserved_primary_3"
         ],
         "default_secondary": [

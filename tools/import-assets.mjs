@@ -1,3 +1,5 @@
+import {alignMobility} from './mobility-units.mjs';
+import {clearWeaponPenalties} from './weapon-schema.mjs';
 import {assetPath} from './asset-paths.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +18,7 @@ function copy(relative) {
   fs.mkdirSync(path.dirname(target), {recursive: true}); fs.writeFileSync(target, bytes);
   files.set(destination, {file: destination, sha256: crypto.createHash('sha256').update(bytes).digest('hex')});
 }
-const unit = structuredClone(data.unit);
+const unit = alignMobility(structuredClone(data.unit));
 const textures = {};
 for (const [key, value] of Object.entries(unit.materials.textures)) {
   const relative = value.startsWith('@/') ? value.slice(2) : path.posix.normalize('units/RGM_79/' + value);
@@ -33,6 +35,7 @@ const effects={};
 const needed=new Set(['Boost_Start','Explosion_Ground_1']);
 const weapons=data.weapons.slice(0,5).map(original=>{
  const w=structuredClone(original);
+ clearWeaponPenalties(w);
  w.damage=w.damagePerShot;
  w.sound=asset(w.sound?.file,'units/RGM_79/');
  w.icon=asset(w.icon);

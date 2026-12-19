@@ -63,7 +63,7 @@ func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool) -> void:
  var ordinal:int=projectile.get("hit_ordinal",0) if projectile is Dictionary else projectile.hit_ordinal
  queue(["hit",shot_id,pellet,victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit,ordinal])
  if is_instance_valid(victim):net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim.actor_id})
- net.world.weapon_impact(projectile.weapon,point,projectile.direction.angle(),true)
+ net.world.projectile_system.play_impact(projectile,projectile.weapon,victim)
 
 func _accept_hit(actor,event:Array) -> void:
  if not event.size() in [6,7] or not event[1] is int or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is bool:return
@@ -84,11 +84,20 @@ func _accept_hit(actor,event:Array) -> void:
   victim=net.world.actors[victim_id]
   if victim.team==actor.team or victim.awaiting_deployment or victim.exploded:return
  shot.used[hit_key]=true
+ var height:=1.0
  for index in range(net.world.projectiles.size()-1,-1,-1):
   var active=net.world.projectiles[index]
   if active.owner==actor and int(active.weapon.get("owner_event",-1))==int(event[1]) and int(active.pellet_index)==pellet:
+   height=active.elevation
    net.world.projectiles.remove_at(index);break
- var hit:Dictionary={"owner":actor,"weapon":weapon,"position":event[4],"direction":shot.direction,"shield_hit":bool(event[5]),"client_confirmed":true}
+ var hit:Dictionary={"owner":actor,"weapon":shot.weapon,"position":event[4],"direction":shot.direction,"shield_hit":bool(event[5]),"client_confirmed":true}
+ hit.id=weapon.id
+ hit.start=shot.origin
+ hit.initial_elevation=shot.get("elevation",1.0)
+ hit.speed=float(weapon.get("tuning",{}).get("speed",1000))
+ hit.age=Vector2(shot.origin).distance_to(event[4])/maxf(hit.speed,1.0)
+ hit.hit_ordinal=ordinal
+ hit.elevation=height
  if victim==null:
   for building in net.world.city.nearby_buildings(event[4],40):
    if building.hp<=0 or building.headquarters and building.owner==actor.team:continue
@@ -174,7 +183,7 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
     melee_hits[actor.actor_id]=cache;weapon.hit_ids=cache.hits
    actor.invulnerable=0
    var shot_key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(envelope[0])
-   shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"started":Time.get_ticks_msec(),"used":{}}
+   shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"elevation":actor.elevation,"started":Time.get_ticks_msec(),"used":{}}
    if shot_records.size()>1024:
     for old_key in shot_records.keys():
      if Time.get_ticks_msec()-int(shot_records[old_key].started)>5000:shot_records.erase(old_key)

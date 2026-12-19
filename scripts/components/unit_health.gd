@@ -38,7 +38,8 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 	if components.is_empty(): components = {weapon.get("type", "shell"): float(weapon.get("damage", 0))}
 	var bonuses: Dictionary = attacker.model.unit.get("attackBonuses", {}) if attacker != null else {}
 	var towards: Vector2 = actor.position.direction_to(source)
-	var melee_contact: bool = weapon.get("type", "") == "melee" and attacker != null and actor.get_parent().projectile_system.shield_ray(actor, source, actor.position) <= 1
+	var shield_fraction: float = actor.get_parent().projectile_system.shield_ray(actor, source, actor.position) if weapon.get("type", "") == "melee" and attacker != null else INF
+	var melee_contact := shield_fraction <= 1.0
 	var shielded: bool = not wreck and actor.shield_hp > 0 and (shield_hit or melee_contact) and not weapon.has("trueDamage")
 	var critical := 1.25 if not shielded and not weapon.get("areaDamage", false) and attacker != null and Vector2.from_angle(actor.facing).dot(towards) < 0 else 1.0
 	var defenses: Dictionary = unit.get("shield", {}).get("defenses", {}) if shielded else unit.get("defenses", {})
@@ -61,6 +62,10 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var spill := maxf(0, amount - actor.shield_hp)
 		actor.shield_hp = maxf(0, actor.shield_hp - amount)
 		actor.hp -= spill
+		if melee_contact:
+			var point := source.lerp(actor.position, shield_fraction)
+			actor.get_parent().asset_effect("MG_Hit_1", point, source.angle_to_point(actor.position), actor.is_player, false,
+				{"shield_block": true, "block_only": true, "elevation": actor.elevation})
 		actor.feedback.emit(actor, "shieldHit", {"damage": amount})
 		if actor.shield_hp == 0: actor.feedback.emit(actor, "shieldBreak", {})
 	else:

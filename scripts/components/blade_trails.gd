@@ -46,28 +46,99 @@ func step(delta: float) -> void:
 	for actor in world.actors:
 		if not actor.presentation_active or actor.hp <= 0 or not actor.arsenal.melee_active(): continue
 		var weapon: Dictionary = actor.weapon_data(actor.arsenal.combo_slot)
-		if float(weapon.get("damageComponents", {}).get("meleeBeam", 0)) <= 0 and float(weapon.get("damageComponents", {}).get("beam", 0)) <= 0: continue
+		var stage: Dictionary = actor.arsenal.current_stage()
+		var clip := str(stage.get("clip", ""))
+		if clip.begins_with("Common_Push"): continue
+		var damage: Dictionary = weapon.get("damageComponents", {})
+		var beam := float(damage.get("meleeBeam", 0)) > 0 or float(damage.get("beam", 0)) > 0
+		var heat := str(weapon.id).contains("Heat")
+		var kick := clip.contains("Kick")
+		# Keep short physical strikes out of windup and recovery.
+		if not beam and (actor.arsenal.combo_age < float(stage.get("hitStart",0.2))-0.115 or actor.arsenal.combo_age > float(stage.get("hitEnd",0.4))+0.035): continue
 		actor.visual.update_pose(0)
 		actor.visual.last_submit_tick = Engine.get_physics_frames()
-		for layer in actor.visual.blade_layers:
-			var held = layer.get("visibleWhen", {}).get("heldWeapon")
-			if held != null and not (weapon.id == held if held is String else weapon.id in held): continue
-			if held == null and not "Weapon" in str(layer.bone): continue
-			var sprite: Sprite2D = actor.visual.sprites[layer.name]
+		if kick or not beam and not heat:
+			_limb_trails(actor, stage, kick)
+			continue
+		# The binding is stable until the visual is rebuilt. Visibility, frame
+		# and painted bounds still come from the live sprite for every sample.
+		var visual := actor.visual
+		if not visual.blade_sources.has(weapon.id):
+			var sources := {}
+			for layer in visual.blade_layers:
+				if blade_owner(layer, weapon.id): sources[layer.name] = visual.sprites[layer.name]
+			visual.blade_sources[weapon.id] = sources
+		var sources: Dictionary = visual.blade_sources[weapon.id]
+		for layer_name in sources:
+			var sprite: Sprite2D = sources[layer_name]
 			if not sprite.visible: continue
 			var spec := bounds(sprite)
-			if spec.is_empty(): continue
-			var key := "%d:%s:%d" % [actor.actor_id, layer.name, actor.arsenal.serial]
-			if not records.has(key): records[key] = {"color": spec.color, "samples": []}
-			var samples: Array = records[key].samples
-			var a := sprite.to_global(spec.a); var b := sprite.to_global(spec.b)
-			if samples.is_empty() or a.distance_squared_to(samples[-1].a) + b.distance_squared_to(samples[-1].b) > 1:
-				samples.append({"a": a, "b": b, "time": clock})
-				if samples.size() > 24: samples.pop_front()
+			var a: Vector2
+			var b: Vector2
+			if not spec.is_empty():
+				a = spec.a
+				b = spec.b
+			elif heat:
+				# Unlit metal textures have no emissive pixels.
+				var rect := sprite.get_rect()
+				a = Vector2(rect.get_center().x, rect.position.y)
+				b = a + Vector2.DOWN * rect.size.y * 0.48
+			else:
+				continue
+			if heat and a.distance_to(b) < 7:
+				b = a + Vector2.DOWN * 8
+			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
+				Color("ff7928") if heat else spec.color, 0.23 if heat else 0.34)
 	for key in records.keys():
 		var samples: Array = records[key].samples
-		while not samples.is_empty() and clock - float(samples[0].time) > 0.34: samples.pop_front()
+		while not samples.is_empty() and clock - float(samples[0].time) > float(records[key].life): samples.pop_front()
 		if samples.size() < 1: records.erase(key)
+# A WeaponRoot can carry a stored gun or shield. Only sample layers explicitly
+# bound to the attacking weapon, before looking at any painted pixels.
+static func blade_owner(layer: Dictionary, weapon_id: String) -> bool:
+	var conditions: Dictionary = layer.get("visibleWhen", {})
+	if layer.has("shieldHitbox") or conditions.has("shieldVisible") or "NotUsing" in str(layer.name): return false
+	var held = conditions.get("heldWeapon")
+	if held != null: return weapon_id == held if held is String else weapon_id in held
+	var rule: Dictionary = layer.get("weaponVisual", {})
+	if not rule.is_empty(): return preload("res://scripts/core/weapon_visual_rules.gd").held(rule, weapon_id)
+	return weapon_id in layer.get("equipmentOwners", [])
+
+func _limb_trails(actor: WarCombatActor, stage: Dictionary, kick: bool) -> void:
+	var effects: Array = stage.get("swingEffects", [])
+	var left := effects.is_empty() and "_L" in str(stage.get("clip", ""))
+	var right := false
+	for effect in effects:
+		var code := str(effect).trim_suffix("_S")
+		left = left or code.ends_with("_L")
+		right = right or code.ends_with("_R")
+	right = right or not left
+	var strike := float(stage.get("hitStart", 0.2))
+	var phase := smoothstep(strike - 0.115, strike + 0.075, actor.arsenal.combo_age)
+	for side in ["Right", "Left"]:
+		if not (right if side == "Right" else left): continue
+		var bone: String = side + ("Foot" if kick else "Arm")
+		if not actor.visual.strike_limbs.has(bone): continue
+		for sprite: Sprite2D in actor.visual.strike_limbs[bone]:
+			if not sprite.visible: continue
+			var rect := sprite.get_rect()
+			# For held kick poses, sweep around the foot over the impact window.
+			var length := rect.size.y * sprite.global_transform.y.length()
+			var turn := (1.0 if side == "Right" else -1.0) * lerpf(1.24, -0.24, phase)
+			var radial := Vector2.from_angle(actor.facing + turn)
+			var center := sprite.to_global(rect.get_center()) + radial * length * 0.44
+			var span := radial * (12.0 if kick else 9.0)
+			_sample_edge(actor, bone, center-span, center+span, Color("c3edff"), 0.20)
+			break
+
+func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float) -> void:
+	var key := "%d:%s:%d" % [actor.actor_id, name_key, actor.arsenal.serial]
+	if not records.has(key): records[key] = {"color": tint, "life": life, "samples": []}
+	var samples: Array = records[key].samples
+	if samples.is_empty() or a.distance_squared_to(samples[-1].a) + b.distance_squared_to(samples[-1].b) > 1:
+		samples.append({"a": a, "b": b, "time": clock})
+		if samples.size() > 24: samples.pop_front()
+
 func _draw() -> void:
 	var vertices := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -78,11 +149,15 @@ func _draw() -> void:
 		if samples.size()<2: continue
 		var base := vertices.size()
 		var tint: Color = record.color.lerp(Color.WHITE,0.08)
+		var life := float(record.life)
+		var physical := 1.0 if life < 0.3 else 0.0
+		var strength := 0.38 if life > 0.3 else 0.6
 		for sample in samples:
-			var alpha := pow(maxf(0,1-(clock-float(sample.time))/0.34),2)*0.38
+			var fade := maxf(0,1-(clock-float(sample.time))/life)
+			var alpha := fade * fade * strength
 			vertices.append(Vector3(sample.a.x,sample.a.y,0));vertices.append(Vector3(sample.b.x,sample.b.y,0))
 			colors.append(Color(tint,alpha));colors.append(Color(tint,alpha))
-			uvs.append(Vector2(0,0));uvs.append(Vector2(0,1))
+			uvs.append(Vector2(physical,0));uvs.append(Vector2(physical,1))
 		for i in range(samples.size()-1):
 			var n := base+i*2
 			indices.append(n); indices.append(n+1); indices.append(n+3)

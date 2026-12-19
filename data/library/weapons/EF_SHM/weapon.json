@@ -114,8 +114,6 @@
       "dp": 1000
     }
   },
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
   "continuousFirePose": false,
   "damage": 30000
 }

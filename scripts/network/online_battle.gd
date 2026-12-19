@@ -341,7 +341,13 @@ func make_snapshot() -> Dictionary:
    var render_weapon:Dictionary=p.weapon.duplicate()
    render_weapon.erase("guidance_target");render_weapon.erase("hit_ids");render_weapon.erase("owner_event")
    render_weapons[render_key]=render_weapon.duplicate(true)
-  shots.append([p.owner.actor_id,p.id,p.position,p.direction,p.speed,p.age,p.life,p.elevation,p.ground,p.destination,p.flight,render_key,{"owner_event":p.weapon.get("owner_event",-1),"remaining":p.remaining,"hp":p.hp,"start":p.start,"initial_elevation":p.initial_elevation,"target":p.target.actor_id if is_instance_valid(p.target) else -1,"bomb_height":p.bomb_height}])
+  var extra={"owner_event":p.weapon.get("owner_event",-1),"remaining":p.remaining,"hp":p.hp,"start":p.start,"initial_elevation":p.initial_elevation,"target":p.target.actor_id if is_instance_valid(p.target) else -1,"bomb_height":p.bomb_height}
+  # Spread changes the projectile direction, but the beam starts on the barrel.
+  if p.bolt_tint.a>0:
+   extra.bolt_origin=p.bolt_origin
+   extra.bolt_tint=p.bolt_tint
+   if p.bolt_heavy:extra.bolt_heavy=true
+  shots.append([p.owner.actor_id,p.id,p.position,p.direction,p.speed,p.age,p.life,p.elevation,p.ground,p.destination,p.flight,render_key,extra])
  var flames:Array=[]
  for flame in world.projectile_system.flames:flames.append([flame.owner.actor_id,flame.weapon.id,flame.age,flame.position,flame.direction])
  var tethers:Array=[]

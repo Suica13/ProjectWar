@@ -577,10 +577,10 @@
         ],
         "boostCapacity": 115,
         "mobility": {
-          "moveSpeed": 65,
-          "boostSpeed": 155,
-          "moveRotateSpeed": 145,
-          "boostRotateSpeed": 145,
+          "moveSpeed": 70,
+          "boostSpeed": 200,
+          "moveRotateSpeed": 170,
+          "boostRotateSpeed": 170,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1,
           "moveSideSpeedModifier": 0.9,
@@ -645,8 +645,8 @@
                 {
                   "layer": "ZN_BeamBazooka",
                   "point": {
-                    "x": -0.9999999999999996,
-                    "y": -8
+                    "x": 0,
+                    "y": -31
                   }
                 }
               ]

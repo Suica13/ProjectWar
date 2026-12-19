@@ -4,8 +4,12 @@ static func indices(values: Array) -> Array:
 static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	var result := {"unit": variant.unit, "weapons": variant.weapons, "kit": variant.id, "kit_name": variant.get("name", variant.id), "cost": int(variant.unit.stats.cost) + int(variant.cost), "base_cost": int(variant.unit.stats.cost), "kit_cost": int(variant.cost), "main_slots": variant.main_slots, "secondary_slots": variant.secondary_slots, "skills": variant.skills}
 	if config.get("transformed", false) and variant.has("transformed"):
-		result.merge(variant.transformed, true); return preload("res://scripts/core/unit_weapon_mounts.gd").apply(result)
-	if not variant.has("loadout"): return preload("res://scripts/core/unit_weapon_mounts.gd").apply(result)
+		result.merge(variant.transformed, true)
+		result.unit = result.unit.duplicate()
+		return finish(result, variant, result.unit.get("shield", {}))
+	if not variant.has("loadout"):
+		result.unit = result.unit.duplicate()
+		return finish(result, variant, result.unit.get("shield", {}))
 	var spec: Dictionary = variant.loadout
 	result.unit = variant.unit.duplicate(true)
 	result.weapons = variant.weapons.duplicate(true)
@@ -77,16 +81,13 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	result.unit.layers = layers
 	result.unit.shield = {"id": shield_id, "hp": float(shield.get("hp", 0)), "defenses": shield.get("defenses", {})}
 	result["shield_id"] = shield_id; result["shields"] = spec.shields
-	var boost := float(shield.get("boostSpeedPenalty", 0)); var turn := float(shield.get("turnSpeedPenalty", 0))
-	var counted := {}
-	for key in active:
-		var index := int(spec.library[key].index)
-		if counted.has(index): continue
-		counted[index] = true
-		var weapon: Dictionary = result.weapons[index]
-		boost += float(weapon.get("boostSpeedPenalty", 0)); turn += float(weapon.get("turnSpeedPenalty", 0))
-	result.cost = int(result.unit.stats.cost) + int(variant.cost)
-	result.unit.equipmentBoostSpeedPenalty = boost; result.unit.equipmentTurnSpeedPenalty = turn
+	return finish(result, variant, shield)
+
+# Always overwrite precomputed totals from older imports. Only the selected
+# kit and its equipped shield contribute, independent of weapon count.
+static func finish(result: Dictionary, variant: Dictionary, shield: Dictionary) -> Dictionary:
+	result.unit.equipmentBoostSpeedPenalty = float(variant.get("boostSpeedDelta", 0)) + float(shield.get("boostSpeedPenalty", 0))
+	result.unit.equipmentTurnSpeedPenalty = float(variant.get("turnSpeedDelta", 0)) + float(shield.get("turnSpeedPenalty", 0))
 	return preload("res://scripts/core/unit_weapon_mounts.gd").apply(result)
 static func binding_available(key: String, shield: bool, spec: Dictionary, selected: Dictionary, shield_id: String, path: Dictionary) -> bool:
 	var ref := ("shield:" if shield else "weapon:") + key

@@ -1,0 +1,377 @@
+extends Node2D
+## One instanced draw per layer, with no nodes or trail segments per shot.
+const COLORS := {
+	"Pink": Color("ff78c7"), "Yellow": Color("ffe16b"), "Blue": Color("55ccff"),
+	"Green": Color("60ff97"), "Red": Color("ff4940"),
+}
+const STOCK := {
+	"res://assets/projectiles/Beam_1.png": Color("ff78c7"),
+	"res://assets/projectiles/Beam_1_Yellow.png": Color("ffe16b"),
+	"res://assets/projectiles/Beam_2.png": Color("ff78c7"),
+	"res://assets/projectiles/Beam_2_Yellow.png": Color("ffe16b"),
+	"res://assets/projectiles/Beam_2_Blue.png": Color("55ccff"),
+	"res://assets/projectiles/Beam_3.png": Color("ff78c7"),
+	"res://assets/projectiles/Beam_3_Yellow.png": Color("ffe16b"),
+}
+const FLASH_SECONDS := 0.20
+const HEAVY_FLASH_SECONDS := 0.28
+const FIREBALL_SECONDS := 0.72
+const HEAVY_SCALE := Vector2(1.6, 1.68)
+const BLOCK_SECONDS := 0.16
+const SHELL_HIT_SECONDS := 0.27
+const BLAST_SECONDS := 0.62
+# The stock barrel mounts were authored behind the sprite tip. Correct only
+# presentation, along the barrel axis, without moving the simulated shot.
+# World-space distances from authored firing points to the first opaque
+# barrel row, measured at equipment scale. No texture readbacks in combat.
+const BARREL_ADVANCE := {
+	"EF_RX_78_1_BR": 19.24, "EF_RX_78_2_BR": 19.24,
+	"EF_BeamSprayGun": 37.96, "EF_BeamGun": 26.65, "EF_BeamSprayGunF": 44.2,
+	"EF_GroundTypeBeamRifle": 39.0, "EF_GroundTypeBeamRifle_Blue": 39.0,
+	"EF_GroundTypeBeamRifle_LateType": 39.0, "EF_RX_77_2_BR": 0.0,
+	"EF_HyperBeamRifle": 14.82, "EF_RGM_79DO_BR": 7.8, "EF_RGM_79DO_BR_R": 7.8,
+	"ZN_ACT_Zaku_BR": 36.4, "ZN_MS_17_BR": 15.6,
+}
+const WIDTH_SCALE := 0.75
+const RIFLE_STRETCH := 1.72
+const REACH := 198.0
+const LINK_LIMIT := REACH * 2.0
+const HALF_HEIGHT := 24.0
+
+var batch := MultiMesh.new()
+var count := 0
+
+# Prefer explicit profiles, then recognise other beam weapons with a blast radius.
+static func heavy_beam(weapon: Dictionary) -> bool:
+	if weapon.get("template", "") == "beam_bazooka" or weapon.get("id", "") in ["ZN_BeamBazooka", "AEUG_HML"]:
+		return true
+	if str(weapon.get("hitEffect", "")).begins_with("Beam_Exp_"): return true
+	return weapon.get("type", "") == "beam" and preload("res://scripts/core/weapon_distances.gd").outer(weapon) > 0
+
+static func bolt_color(weapon: Dictionary) -> Color:
+	if weapon.get("category", "") not in ["beam_rifle", "beam_gun", "beam_shotgun", "sniper", "cannon", "bazooka"] and not heavy_beam(weapon):
+		return Color.TRANSPARENT
+	var data: Dictionary = weapon.get("projectile", {})
+	var path: String = data.get("texture", "")
+	if not STOCK.has(path) or data.has("tether") or data.get("groundTarget", false): return Color.TRANSPARENT
+	var trail: Dictionary = data.get("trail", {})
+	if not trail.is_empty() and trail.get("kind", "") != "beam": return Color.TRANSPARENT
+	# Some green/red variants reuse the uncoloured stock projectile.
+	var base: Color = STOCK[path]
+	if path.ends_with("Beam_1.png") or path.ends_with("Beam_2.png") or path.ends_with("Beam_3.png"):
+		var hit := str(weapon.get("hitEffect", ""))
+		if hit.begins_with("Beam_Hit_") or hit.begins_with("Beam_Exp_"):
+			base = COLORS.get(hit.get_slice("_", hit.get_slice_count("_") - 1), base)
+		if base == COLORS.Pink:
+			for effect in weapon.get("muzzleEffects", []):
+				if str(effect).begins_with("Beam_Fire_1_"):
+					base = COLORS.get(str(effect).get_slice("_", 3), base)
+					break
+	var tint := Color.from_string(trail.get("color", ""), base)
+	if tint == COLORS.Pink and base != COLORS.Pink: tint = base
+	if heavy_beam(weapon): tint = COLORS.get(weapon.get("beamColor", ""), tint)
+	return Color(tint, float(data.get("alpha", 1.0)))
+
+static func muzzle_tip(mount: Vector2, angle: float, id: String, category: String = "beam_gun") -> Vector2:
+	var fallback := 17.0 if category in ["beam_gun", "beam_rifle"] else 0.0
+	return mount + Vector2.from_angle(angle) * float(BARREL_ADVANCE.get(id, fallback))
+
+static func long_pulse(weapon: Dictionary) -> bool:
+	return weapon.get("category", "") in ["beam_rifle", "sniper", "cannon", "bazooka"]
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	batch.transform_format = MultiMesh.TRANSFORM_2D
+	batch.use_colors = true
+	batch.use_custom_data = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	batch.mesh = quad
+	batch.custom_aabb = AABB(Vector3(-256, -256, -1), Vector3(Session.city.width + 512, Session.city.height + 512, 2))
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/beam_bolt.gdshader")
+	material = mat
+
+func _draw() -> void:
+	draw_multimesh(batch, null)
+
+func begin(maximum: int) -> void:
+	count = 0
+	if maximum > batch.instance_count:
+		batch.instance_count = maxi(16, nearest_po2(maximum))
+		batch.visible_instance_count = 0
+		queue_redraw()
+
+func finish() -> void:
+	if count != batch.visible_instance_count:
+		batch.visible_instance_count = count
+
+func _emit(center: Vector2, axis: Vector2, size: Vector2, tint: Color, state: Color) -> void:
+	var side := Vector2(-axis.y, axis.x)
+	batch.set_instance_transform_2d(count, Transform2D(axis * size.x, side * size.y, center))
+	batch.set_instance_color(count, tint)
+	batch.set_instance_custom_data(count, state)
+	count += 1
+
+# A short persistence in seconds keeps the same fade timing at different
+# muzzle velocities. All distances here are local to the scaled beam.
+const WAKE_SECONDS := 0.085
+const IMPACT_SECONDS := 0.34
+
+static func wake_length(speed: float, stretch: float) -> float:
+	return minf(REACH, speed * WAKE_SECONDS / stretch)
+
+func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tint: Color,
+		particles: bool, speed: float, stopped_for: float = 0.0, heavy: bool = false) -> void:
+	var delta := head - origin
+	var distance := delta.length()
+	if distance < 0.01: return
+	var span := distance / scale_factor.x
+	# Until release, the tail stays at the muzzle. Once stopped, advance only
+	# the tail, leaving a fading trace of the section that has just passed.
+	var length := minf(span, REACH)
+	var velocity := speed / scale_factor.x
+	var shrink := stopped_for * velocity
+	var body := maxf(0.0, length - shrink)
+	var wake := wake_length(speed, scale_factor.x) if particles else 0.0
+	var trail_end := minf(span, length + wake - shrink)
+	if trail_end <= 0.0: return
+	var direction := delta / distance
+	var size := Vector2(trail_end + 18.0, HALF_HEIGHT * 2.0) * scale_factor
+	var center := head + direction * ((18.0 - trail_end) * 0.5 * scale_factor.x)
+	# Once the tail reaches the target the last trace must also lose intensity.
+	if shrink > length:
+		tint.a *= 1.0 - (shrink - length) / wake
+	# Negative extent selects the heavy profile, also with particles disabled.
+	_emit(center, direction, size, tint, Color(age, body, -trail_end if heavy else trail_end, -wake))
+
+static func impact_duration(data: Dictionary) -> float:
+	var burst := FIREBALL_SECONDS if data.has("fireball") and data.contact else IMPACT_SECONDS
+	return maxf(burst, data.drain + WAKE_SECONDS)
+
+func impact(point: Vector2, angle: float, age: float, data: Dictionary, particles: bool) -> void:
+	var tint: Color = data.tint
+	var scale_factor: Vector2 = data.size
+	var head := point - Vector2(0, data.elevation)
+	if data.stop:
+		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.has("fireball"))
+	if not data.contact: return
+	if data.has("fireball"):
+		if age < FIREBALL_SECONDS:
+			_emit(head, Vector2.from_angle(angle), Vector2.ONE * float(data.fireball) * 2.0, tint,
+				Color(age / FIREBALL_SECONDS, data.drain / FIREBALL_SECONDS, float(particles), 4.0))
+		return
+	if age >= IMPACT_SECONDS: return
+	var size := Vector2(152.0, 144.0) * scale_factor.y / WIDTH_SCALE
+	_emit(head, Vector2.from_angle(angle), size, tint, Color(age / IMPACT_SECONDS, data.drain / IMPACT_SECONDS, float(particles), 3.0))
+
+func flash(point: Vector2, angle: float, age: float, tint: Color, small: bool, particles: bool, heavy: bool = false) -> void:
+	scratch.flash(point, angle, tint, small, heavy)
+	submit_pulse(scratch, age, particles)
+
+# Physical rounds share the existing instanced effects layer. Profile 1 is
+# a compact discharge, 2 a cannon jet, 3 a paired howitzer and 4 a rocket tube.
+const ROCKET := 4
+const MISSILE := 5
+const ROCKET_FLASH_SECONDS := 0.26
+const ROCKET_SMOKE_SECONDS := 0.49
+const MG_FLASH_ADVANCE := 4.0
+# Stock sprite tip and old authored Y. Respect any user-edited barrel point.
+const ROCKET_TIPS := {
+	"EF_BalzacBazooka": Vector3(0.5, -28, -11.7647),
+	"EF_GroundTypeBazooka": Vector3(0, -35, -11.7647),
+	"EF_HypeBazooka": Vector3(-0.5, -33, -12.5),
+	"ZN_270mmBazooka": Vector3(1, -27, -15.78947),
+	"ZN_270mmBazookaEarly": Vector3(1, -27, -16.66667),
+	"ZN_380mmBazooka": Vector3(0.5, -30, -16.66667),
+}
+
+static func rocket_flash_point(visual, weapon: Dictionary, fallback: Vector2) -> Vector2:
+	var key := str(weapon.id).trim_suffix("_Lv2").trim_suffix("_ACE")
+	if not ROCKET_TIPS.has(key) or visual == null: return fallback
+	var muzzle: Dictionary = weapon.get("muzzle", {})
+	if not muzzle.get("mounts", []).is_empty(): muzzle = muzzle.mounts[0]
+	var tip: Vector3 = ROCKET_TIPS[key]
+	if absf(float(muzzle.get("point", {}).get("y", 0)) - tip.z) > 0.01: return fallback
+	var layer: String = visual.muzzle_layer(weapon, muzzle)
+	if not visual.sprites.has(layer): return fallback
+	return visual.sprites[layer].to_global(Vector2(tip.x, tip.y))
+
+static func shell_profile(weapon: Dictionary) -> int:
+	if weapon.get("type") != "shell": return 0
+	match weapon.get("category", ""):
+		"machine_gun", "he_machine_gun", "shell_shotgun", "sniper": return 1
+		"cannon": return 3 if weapon.get("parameters", {}).get("kind") == "shoulder_cannon" else 2
+		"mortar": return 3
+		"bazooka": return ROCKET
+		"missile": return MISSILE
+		"grenade", "bomb": return 2
+		"other": return 1
+	return 0
+
+static func small_muzzle(weapon: Dictionary, effect: String) -> bool:
+	return effect.ends_with("_S") or weapon.get("parameters", {}).get("kind") == "head_vulcan" \
+		or weapon.get("template") == "head_vulcan_burst" or str(weapon.get("id", "")).contains("Vulcan")
+
+static func shell_duration(data: Dictionary) -> float:
+	if data.has("shell_flash"):
+		if data.shell_flash == ROCKET: return ROCKET_SMOKE_SECONDS
+		if data.shell_flash == MISSILE: return 0.15
+		return 0.165 if data.shell_flash == 1 else 0.22
+	if data.get("blast_size", 0.0) <= 0: return SHELL_HIT_SECONDS
+	return BLAST_SECONDS * 1.25 if data.get("shell_hit") == ROCKET else BLAST_SECONDS
+
+# Fixed shots keep their local drawing plan in the pooled world effect.
+# Network events only carry the original attachment, never rendering state.
+class Pulse:
+	var transform: Transform2D
+	var bounds: Rect2
+	var kind: int
+	var profile: float
+	var tint: Color
+	var seconds: float
+
+	func configure(point: Vector2, angle: float, size: Vector2, mode: int, variant: float, duration: float, color: Color = Color.WHITE) -> void:
+		transform = Transform2D(angle, size, 0.0, point)
+		bounds = transform * Rect2(-0.5, -0.5, 1, 1)
+		kind = mode
+		profile = variant
+		seconds = duration
+		tint = color
+
+	func shell(point: Vector2, angle: float, data: Dictionary, duration: float) -> void:
+		if data.has("shell_flash"):
+			var size := Vector2(158, 130) if data.shell_flash == 1 else Vector2(296, 242)
+			if data.get("small_muzzle", false): size *= 0.52
+			if data.shell_flash == ROCKET: size = Vector2(186, 150)
+			if data.shell_flash == MISSILE: size = Vector2(92, 68)
+			configure(point, angle, size, 8, data.shell_flash, duration)
+		elif data.get("blast_size", 0.0) > 0:
+			configure(point, angle, Vector2.ONE * float(data.blast_size) * 2.0, 10, data.shell_hit, duration)
+		else:
+			var size := Vector2(210, 184) if data.get("cannon_contact", false) else Vector2(144, 124)
+			configure(point, angle, size, 9, data.shell_hit, duration)
+
+	func flash(point: Vector2, angle: float, color: Color, small: bool, heavy: bool) -> void:
+		if heavy:
+			configure(point, angle, Vector2(364, 298), 5, 0, HEAVY_FLASH_SECONDS, color)
+		else:
+			configure(point, angle, Vector2(245, 192) * (0.68 if small else 1.0), 1, 0, FLASH_SECONDS, color)
+
+var scratch := Pulse.new()
+
+static func prepare_pulse(item: Dictionary) -> void:
+	var data: Dictionary = item.attachment
+	var pulse: Pulse = item.get("pulse")
+	if pulse != null: pulse.kind = 0
+	# Attached strikes, multi-pass shield contacts and shrinking beams need live poses.
+	if data.is_empty() or data.has("shield_block") or data.has("actor") or data.has("beam_end"): return
+	if not (data.has("shell_flash") or data.has("shell_hit") or data.has("destruction") or data.has("bolt_tint")): return
+	if pulse == null:
+		pulse = Pulse.new()
+		item.pulse = pulse
+	if data.has("destruction"):
+		pulse.configure(item.position, 0, Vector2.ONE * 450, 17, data.destruction, DEATH_SECONDS)
+	elif data.has("bolt_tint"):
+		pulse.flash(item.position, item.angle, data.bolt_tint, item.asset.ends_with("_S"), data.get("heavy", false))
+	else:
+		pulse.shell(item.position - Vector2(0, data.get("elevation", 0)), item.angle, data, item.duration)
+
+func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
+	if age < 0 or age >= pulse.seconds: return
+	var t := age / pulse.seconds
+	if pulse.kind == 8 and pulse.profile == ROCKET:
+		if particles:
+			batch.set_instance_transform_2d(count, pulse.transform)
+			batch.set_instance_color(count, Color.WHITE)
+			batch.set_instance_custom_data(count, Color(t, 0, 0, 13))
+			count += 1
+		if age >= ROCKET_FLASH_SECONDS: return
+		t = age / ROCKET_FLASH_SECONDS
+	batch.set_instance_transform_2d(count, pulse.transform)
+	batch.set_instance_color(count, pulse.tint)
+	batch.set_instance_custom_data(count, Color(t, pulse.profile, float(particles), pulse.kind))
+	count += 1
+
+func shell(point: Vector2, angle: float, age: float, data: Dictionary, particles: bool) -> void:
+	scratch.shell(point, angle, data, shell_duration(data))
+	submit_pulse(scratch, age, particles)
+
+func rocket_jet(nozzle: Vector2, axis: Vector2, age: float) -> void:
+	var span := 74.0 * smoothstep(0.0, 0.055, age)
+	if span > 0.01:
+		_emit(nozzle - axis * span * 0.36, axis, Vector2(span, 41), Color.WHITE, Color(age, 0, 0, 16))
+
+const DEATH_SECONDS := 1.12
+const REACTION_SECONDS := {"daze":0.32, "stagger":0.55, "stun":0.24}
+
+func destruction(point: Vector2, t: float, medium: int, particles: bool) -> void:
+	_emit(point, Vector2.RIGHT, Vector2.ONE * 450, Color.WHITE, Color(t, medium, float(particles), 17))
+
+func electrical(point: Vector2, clock: float, dying: bool, particles: bool) -> void:
+	_emit(point, Vector2.RIGHT, Vector2.ONE * (176 if dying else 144), Color.WHITE, Color(clock, float(dying), float(particles), 18))
+
+func reaction(point: Vector2, t: float, event: String, particles: bool) -> void:
+	var strength := 2 if event == "stagger" else 1 if event == "daze" else 0
+	_emit(point, Vector2.RIGHT, Vector2.ONE * (154 + 53 * strength), Color.WHITE, Color(t, strength, float(particles), 19))
+
+func tackle(point: Vector2, angle: float, remaining: float, particles: bool) -> void:
+	var duration := preload("res://scripts/components/melee_interactions.gd").TACKLE_DURATION
+	var axis := Vector2.from_angle(angle)
+	_emit(point - axis*30, axis, Vector2(252, 204), Color.WHITE,
+		Color(1.0 - remaining/duration, 0, float(particles), 14.0))
+
+func clash(point: Vector2, angle: float, elapsed: float, particles: bool) -> void:
+	_emit(point, Vector2.from_angle(angle), Vector2(212, 212), Color.WHITE,
+		Color(elapsed, 0, float(particles), 15.0))
+
+func spill(point: Vector2, age: float) -> void:
+	if age < 0 or age >= FLASH_SECONDS: return
+	_emit(point, Vector2.RIGHT, Vector2(192, 192), Color.WHITE, Color(age / FLASH_SECONDS, 0, 0, 12.0))
+
+func block(point: Vector2, angle: float, age: float, particles: bool) -> void:
+	if age < 0 or age >= BLOCK_SECONDS: return
+	_emit(point, Vector2.from_angle(angle), Vector2(126, 116), Color.WHITE,
+		Color(age / BLOCK_SECONDS, 0.0, float(particles), 11.0))
+
+func gather(actor: WarCombatActor) -> void:
+	# Local jobs have precise timing. Remote presentation jobs only carry locks,
+	# so derive the same windup from the replicated attack animation there.
+	var job: Dictionary = actor.arsenal.jobs[0]
+	var slot := int(job.get("slot", actor.slot))
+	var weapon: Dictionary = job.payload if job.has("slot") else actor.weapon_data(slot)
+	if job.get("charge_elapsed", 0.0) > 0:
+		charge(actor, slot, job.charge_elapsed, weapon)
+		return
+	var tint := bolt_color(weapon)
+	if tint.a <= 0: return
+	var windup := float(weapon.get("tuning", {}).get("windup", 0))
+	if windup <= 0: return
+	if not job.has("remaining") and actor.visual.attack_clip != weapon.get("clip", ""): return
+	var remaining := float(job.get("remaining", windup - actor.visual.attack_time))
+	var progress := 1.0 - remaining / minf(0.24, windup)
+	if progress < 0 or progress >= 1: return
+	if slot == actor.arsenal.charge_slot or slot == actor.arsenal.secondary_charge_slot: return
+	if heavy_beam(weapon):
+		_at_barrel(actor, slot, weapon, Vector2(172, 172), tint, Color(progress * 0.24, progress, float(Session.settings.particles), 6.0))
+	else:
+		_at_barrel(actor, slot, weapon, Vector2(112, 112), tint, Color(progress, 0.0, float(Session.settings.particles), 2.0))
+
+func charge(actor: WarCombatActor, slot: int, elapsed: float, weapon: Dictionary) -> bool:
+	var tint := bolt_color(weapon)
+	if tint.a <= 0: return false
+	var seconds := maxf(0.01, float(weapon.get("chargeSeconds", 0)))
+	var progress := clampf(elapsed / seconds, 0, 1)
+	# Elapsed time continues beyond the ready threshold. No new emitter on loop.
+	var size := Vector2.ONE * (196.0 if heavy_beam(weapon) else 144.0)
+	_at_barrel(actor, slot, weapon, size, tint, Color(elapsed, progress, float(Session.settings.particles), 7.0 if progress < 1.0 else 6.0))
+	return true
+
+func _at_barrel(actor: WarCombatActor, slot: int, weapon: Dictionary, size: Vector2, tint: Color, state: Color) -> void:
+	var barrel := int(actor.arsenal.barrels[slot])
+	var muzzle: Dictionary = weapon.get("muzzle", {})
+	if not muzzle.get("mounts", []).is_empty():
+		muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
+	var angle := actor.facing + float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
+	var mount := actor.visual.muzzle_position(slot, barrel) - Vector2(0, actor.elevation)
+	_emit(muzzle_tip(mount, angle, weapon.id, weapon.category), Vector2.from_angle(angle), size, tint, state)

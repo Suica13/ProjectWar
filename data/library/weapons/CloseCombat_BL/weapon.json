@@ -77,8 +77,6 @@
   },
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
   "swingAnchor": "weapon",
   "cockpitBreakModifier": 1,
   "continuousFirePose": false,

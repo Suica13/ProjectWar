@@ -56,6 +56,7 @@ var _free_jobs: Array[Dictionary] = []
 var reserves: Array = []
 var capacities := PackedInt32Array()
 var simulated_slots := PackedInt32Array()
+var sensor_reach := 0.0
 var lock_seconds := PackedFloat32Array()
 var lock_candidates: Array[WarCombatActor] = []
 var active_weapons: Array[Dictionary] = []
@@ -112,6 +113,13 @@ func reset() -> void:
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
 		actor.ammo.append(0 if plan.has_heat else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
 		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
+	# Only an equipped sniper or mortar extends AI sight. Rebuild with the
+	# loadout, including form changes, rather than scanning it per target.
+	sensor_reach = 0.0
+	for index in simulated_slots:
+		var plan := plans[index]
+		if plan.sniper or active_weapons[index].has("mortar"):
+			sensor_reach = maxf(sensor_reach, plan.max_range)
 	switch_remaining = 0; channel_remaining = 0; artillery_slot = -1; artillery_age = 0
 	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
 	secondary_charge = 0; secondary_charge_slot = -1
@@ -273,6 +281,9 @@ func trigger(index: int, charged: bool = false) -> bool:
 		job.remaining = delay
 		job.slot = index
 		job.payload = shot
+		# Keep the last frame of a held charge lit until the queued shot emits.
+		if plan.charge > 0 and delay == plan.offsets[0]:
+			job.charge_elapsed = charge if index == charge_slot else secondary_charge
 		jobs.append(job)
 	weapon_ready[index] = maxf(plan.cooldown, channel_remaining)
 	var clip = shot.get("clip")

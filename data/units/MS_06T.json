@@ -604,10 +604,10 @@
           "animationSpace": "legacy-model"
         },
         "mobility": {
-          "moveSpeed": 55,
-          "boostSpeed": 110,
-          "moveRotateSpeed": 150,
-          "boostRotateSpeed": 150,
+          "moveSpeed": 60,
+          "boostSpeed": 155,
+          "moveRotateSpeed": 175,
+          "boostRotateSpeed": 175,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1,
           "moveSideSpeedModifier": 0.9,

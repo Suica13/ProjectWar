@@ -1,3 +1,11 @@
+## 0.1.27 - 2026-12-19
+
+- Add instanced beam bolts, charge and impact effects, rocket exhaust and smoke, shield hits, melee trails, propulsion, stagger and environment-specific unit explosions.
+- Cache fixed effect geometry, reject offscreen instances and skip transparent shader work. Reuse rocket trail styles, melee layer bindings and AI sensor ranges. See the [Windows measurements](docs/battle-effects-027.md).
+- Reduce AI orbiting and account for inertia in space. Scale emergency evasion with boost speed.
+- Adjust MS movement, boost and both turn rates by +5, +45 and +25 for each turn rate. Use shields and kit modifiers for equipment mobility. Correct the GM beam spray loadout and update weapon editing.
+- Split each HQ's strength cost evenly between effective damage and destruction. Preserve contribution rewards.
+
 ## 0.1.26 - 2026-12-19
 
 - Migrate the five custom WarKernel modules to C# for movement, pose solving, layer updates, projectile queries and trail rendering. Use Godot 4.7.2 .NET to build the client and server.

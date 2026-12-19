@@ -1,4 +1,6 @@
 extends Node2D
+const BeamBatch = preload("res://scripts/components/beam_batch.gd")
+var flashes: BeamBatch
 var ground_pass := false
 var systems: Array[WarCombatActor] = []
 var last_draw_clock := -INF
@@ -17,6 +19,9 @@ func _ready() -> void:
 	z_index = 0 if ground_pass else 400
 	# The top pass schedules both halves of the same overdrive effect.
 	if ground_pass: set_process(false)
+	elif not world.headless_worker:
+		flashes = BeamBatch.new()
+		add_child(flashes)
 func duration(id: String) -> float:
 	if not durations.has(id):
 		var data:Dictionary=Catalog.effects.get(id,{})
@@ -61,7 +66,7 @@ class EffectSpec:
 		tint.a = float(data.get("alpha",1))
 		cross_fade = data.get("crossFade",false)
 
-func render(id: String, point: Vector2, angle: float, age: float, opacity: float = 1.0) -> void:
+func render(id: String, point: Vector2, angle: float, age: float, opacity: float = 1.0, size_factor: float = 1.0) -> void:
 	var spec: EffectSpec = effect_specs.get(id)
 	if spec == null:
 		if not Catalog.effects.has(id): return
@@ -72,7 +77,7 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 		spec = EffectSpec.new(data,textures[path],duration(id))
 		effect_specs[id] = spec
 	if age < 0 or age >= spec.duration: return
-	var dimensions := spec.cell * lerpf(spec.scale_from,spec.scale_to,age/maxf(0.01,spec.duration)) * 2.6
+	var dimensions := spec.cell * size_factor * lerpf(spec.scale_from,spec.scale_to,age/maxf(0.01,spec.duration)) * 2.6
 	var center := point + Vector2(spec.forward + spec.drift*age,spec.lateral).rotated(angle)*2.6
 	if not world.presentation_contains(center, dimensions.length()/2): return
 	draw_set_transform(center,angle+spec.rotation,spec.mirror)
@@ -101,13 +106,46 @@ func _draw() -> void:
 		render(id,actor.position+actor.visual.position,actor.facing,fmod(actor.abilities.age,duration(id)),0.64 if actor.submerged else 1.0)
 	if ground_pass:
 		draw_set_transform(Vector2.ZERO); return
+	var particles := bool(Session.settings.particles)
+	var view := world.render_rect
 	for ignition in ignitions.values():
 		var actor = ignition.actor
 		if is_instance_valid(actor) and actor.hp > 0 and actor.presentation_active and not actor.silhouette:
-			render("Boost_Start", actor.position + actor.visual.position, actor.facing, world.elapsed - ignition.birth, 0.64 if actor.submerged else 1.0)
+			var age: float = world.elapsed - ignition.birth
+			var strength := (0.24 if actor.submerged else 0.38) * (1.0 - smoothstep(0.04, 0.22, age))
+			if strength > 0.0:
+				render("Boost_Start", actor.position + actor.visual.position - Vector2.from_angle(actor.facing)*12.0, actor.facing, age, strength, 0.64)
+	if flashes != null: flashes.begin(world.effects.size() * 3 + world.actors.size() * 4)
 	for effect: Dictionary in world.effects:
 		if effect.has("asset"):
+			var pulse: BeamBatch.Pulse = effect.get("pulse")
+			if pulse != null and pulse.kind != 0 and flashes != null:
+				if not view.has_area() or view.intersects(pulse.bounds):
+					flashes.submit_pulse(pulse, effect.duration - effect.life, particles)
+				continue
+			# Preserve the authored railgun and special launch animations.
+			if flashes != null and effect.asset in ["Railgun_Fire_1", "Railgun_Fire_1_Yellow"]:
+				flashes.spill(effect.position, effect.duration - effect.life)
 			if effect.has("attachment") and not effect.attachment.is_empty():
+				if flashes != null and effect.attachment.has("destruction"):
+					flashes.destruction(effect.position, 1.0 - effect.life / effect.duration, effect.attachment.destruction, particles)
+					continue
+				if flashes != null and effect.attachment.has("reaction"):
+					flashes.reaction(effect_pose(effect).origin, 1.0 - effect.life / effect.duration, effect.attachment.reaction, particles)
+					continue
+				if flashes != null and effect.attachment.has("shield_block"):
+					flashes.block(effect.position - Vector2(0, effect.attachment.get("elevation", 0)), effect.angle, effect.duration - effect.life, particles)
+					if effect.attachment.get("block_only", false): continue
+				if flashes != null and (effect.attachment.has("shell_flash") or effect.attachment.has("shell_hit")):
+					flashes.shell(effect.position - Vector2(0, effect.attachment.get("elevation", 0)), effect.angle, effect.duration - effect.life, effect.attachment, particles)
+					continue
+				if flashes != null and effect.attachment.has("beam_end"):
+					flashes.impact(effect.position, effect.angle, effect.duration - effect.life, effect.attachment, particles)
+					continue
+				if flashes != null and effect.attachment.has("bolt_tint"):
+					flashes.flash(effect.position, effect.angle, effect.duration - effect.life,
+						effect.attachment.bolt_tint, effect.asset.ends_with("_S"), particles, effect.attachment.get("heavy", false))
+					continue
 				var pose := effect_pose(effect)
 				render(effect.asset,pose.origin,pose.get_rotation(),effect.duration-effect.life)
 			else:
@@ -115,6 +153,13 @@ func _draw() -> void:
 	for actor in world.actors:
 		if not actor.presentation_active: continue
 		var point: Vector2 = actor.position + actor.visual.position
+		if flashes != null and actor.hp > 0 and not actor.silhouette:
+			if actor.tackle_remaining > 0:
+				flashes.tackle(point, actor.tackle_direction, actor.tackle_remaining, particles)
+			if not actor.clash.is_empty() and actor.clash.side == 1:
+				var pair: Dictionary = actor.clash.record
+				var other: Vector2 = pair.b.position + pair.b.visual.position
+				flashes.clash(point.lerp(other, 0.5), point.angle_to_point(other), pair.elapsed, particles)
 		if actor.emergency_return_remaining >= 0 and not actor.emergency_return_ready:
 			draw_set_transform(Vector2.ZERO)
 			var phase := actor.sim_time * 2.1
@@ -128,22 +173,27 @@ func _draw() -> void:
 		if actor.hp > 0:
 			if actor.invulnerable > 0: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
 			if actor.burn_remaining > 0 or actor.abilities.active.get("type", "") == "overboost": render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
-			if actor.stun_remaining > 0 and actor.visual.state_clip == "Common_Stun": render("Stun_1", point, 0, fmod(time, duration("Stun_1")))
+			if flashes != null and actor.stun_remaining > 0 and actor.visual.state_clip == "Common_Stun":
+				flashes.electrical(point, time + actor.actor_id, false, particles)
 			if actor.boost_exhausted: render("Smoke_1", point, 0, fmod(time, duration("Smoke_1")), 0.64 if actor.submerged else 1.0)
 			var low: Dictionary = actor.model.presentation.get("lowHp", {})
 			if actor.hp < actor.attributes.hp * float(low.get("threshold", 0.3)):
 				var id := str(low.get("effect", "Smoke_1")); render(id, point, 0, fmod(time, duration(id)))
-			if actor.arsenal.charge_slot < 0 and actor.arsenal.secondary_charge_slot < 0: continue
+			if flashes != null and not actor.arsenal.jobs.is_empty() and not actor.guarding and not actor.silhouette:
+				flashes.gather(actor)
+			if actor.silhouette or (actor.arsenal.charge_slot < 0 and actor.arsenal.secondary_charge_slot < 0): continue
 			for slot in [actor.arsenal.charge_slot, actor.arsenal.secondary_charge_slot]:
 				if slot < 0: continue
 				var weapon: Dictionary = actor.weapon_data(slot)
 				var elapsed: float = actor.arsenal.charge if slot == actor.arsenal.charge_slot else actor.arsenal.secondary_charge
+				if flashes != null and flashes.charge(actor, slot, elapsed, weapon): continue
 				var full: bool = elapsed >= float(weapon.get("chargeSeconds", 0)) and weapon.has("chargeFullEffect")
 				var id := str(weapon.get("chargeFullEffect" if full else "chargeEffect", ""))
 				var age := fmod(maxf(0, elapsed - float(weapon.get("chargeSeconds", 0))), duration(id)) if full else minf(2.999, elapsed / maxf(0.01, float(weapon.get("chargeSeconds", 1))) * 3)
 				render(id, actor.visual.muzzle_position(slot) - Vector2(0, actor.elevation), actor.facing, age)
-		elif not actor.exploded:
-			var id := str(actor.model.presentation.get("deathElectricEffect", "Stun_1")); render(id, point, 0, fmod(time, duration(id)))
+		elif flashes != null and not actor.exploded:
+			flashes.electrical(point, time + actor.actor_id, true, particles)
+	if flashes != null: flashes.finish()
 	for flame in world.projectile_system.flames:
 		var id := str(flame.weapon.flame.effect)
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.owner.facing, fmod(float(flame.age), duration(id)))

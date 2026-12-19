@@ -170,8 +170,6 @@
   },
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
-  "boostSpeedPenalty": -15,
-  "turnSpeedPenalty": -5,
   "continuousFirePose": false,
   "clashFinish": {
     "playOnFullBodyLayer": 0,

@@ -10,17 +10,17 @@
   "muzzle": {
     "mounts": [
       {
-        "bone": "Body",
-        "offset": {
-          "x": 8,
-          "y": -10
+        "layer": "RX_77_2_SML",
+        "point": {
+          "x": 9,
+          "y": -9
         }
       },
       {
-        "bone": "Body",
-        "offset": {
-          "x": -8,
-          "y": -10
+        "layer": "RX_77_2_SML",
+        "point": {
+          "x": -9,
+          "y": -9
         }
       }
     ]

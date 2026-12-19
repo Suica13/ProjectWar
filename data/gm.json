@@ -1327,10 +1327,10 @@
     },
     "balanceSource": "ProjectGreed",
     "mobility": {
-      "moveSpeed": 0.7708333333333334,
-      "boostSpeed": 1.6041666666666667,
-      "moveRotateSpeed": 120,
-      "boostRotateSpeed": 120,
+      "moveSpeed": 70,
+      "boostSpeed": 185,
+      "moveRotateSpeed": 200,
+      "boostRotateSpeed": 200,
       "moveAccelerationTime": 0.1,
       "moveFrontSpeedModifier": 1,
       "moveSideSpeedModifier": 0.9,
@@ -1338,17 +1338,16 @@
       "boostFrontSpeedModifier": 1,
       "boostSideSpeedModifier": 0.85,
       "boostBackSpeedModifier": 0.7,
-      "boostStartForceSpeed": 1.8666666666666665,
       "boostStartForceFromRest": 0,
       "boostStartForceAccelerationTime": 0.1,
       "boostStartForceHoldTime": 0.25,
       "boostStartForceDecelerationTime": 0.1,
-      "worldScale": 240,
       "shield": {
         "shieldMoveSpeedPerBuff": 0.95,
         "shieldBoostSpeedPerBuff": 0.95
       },
-      "source": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79/RGM_79.ini"
+      "source": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79/RGM_79.ini",
+      "units": "mod_panel"
     },
     "boostCapacity": 125,
     "combatRole": "general",
@@ -11594,8 +11593,6 @@
       },
       "boostLungeSpeedPercent": 50,
       "boostLungeHeat": 10,
-      "boostSpeedPenalty": -15,
-      "turnSpeedPenalty": -5,
       "mobilityModifierVersion": 1,
       "continuousFirePose": false,
       "combos": [

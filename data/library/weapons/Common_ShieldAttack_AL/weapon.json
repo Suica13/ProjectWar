@@ -101,8 +101,6 @@
   },
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
   "boundEquipment": ["shield:ZN_EMS_10_1_Shield"],
   "effectBone": "LeftArm",
   "swingAnchor": "weapon",

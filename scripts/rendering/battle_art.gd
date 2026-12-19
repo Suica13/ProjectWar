@@ -3,8 +3,8 @@ extends RefCounted
 ## imports together, before the atlas reads back any sheets. The world holds
 ## references until teardown so lazy load() calls also hit the resource cache.
 const Atlas := preload("res://scripts/rendering/unit_texture_atlas.gd")
-const COMMON := ["Boost_Start", "Daze_1", "Stagger_1", "Stun_1", "Smoke_1", "Protect_1", "Burned_1",
-	"Explosion_Hit_1", "Explosion_Ground_1", "Explosion_Water_1", "Cqb_Hit_1", "Light_75_NotAttached"]
+const COMMON := ["Boost_Start", "Smoke_1", "Protect_1", "Burned_1",
+	"Explosion_Hit_1", "Light_75_NotAttached"]
 
 static func prepare(world) -> void:
 	var models := {}
@@ -19,8 +19,6 @@ static func prepare(world) -> void:
 	var parts := {}
 	for id in COMMON:
 		_effect(paths, id)
-	if Session.city.get("environment", "") == "space":
-		_effect(paths, "Explosion_Space_1")
 	for model in models.values():
 		var textures: Dictionary = model.unit.materials.textures
 		for layer in model.unit.layers:
@@ -41,13 +39,9 @@ static func prepare(world) -> void:
 			paths[shot.get("texture", "")] = true
 			paths[shot.get("trail", {}).get("texture", "")] = true
 			for field in ["fireEffect", "hitEffect", "explosionEffect", "chargeEffect", "chargeFullEffect", "chargeReadyEffect"]:
-				if weapon.has(field): _effect(paths, weapon[field])
+				if weapon.get("type") != "melee" and weapon.has(field): _effect(paths, weapon[field])
 			for id in weapon.get("muzzleEffects", []):
 				_effect(paths, id)
-			var damage: Dictionary = weapon.get("damageComponents", {})
-			if float(damage.get("meleeBeam", 0)) <= 0 and float(damage.get("beam", 0)) <= 0:
-				for stage in weapon.get("combos", []):
-					for id in stage.get("swingEffects", []): _effect(paths, id)
 	var transition: Dictionary = world.player.model.presentation.get("deathTransition", {})
 	paths[transition.get("texture", "")] = true
 	var cracks: Array = transition.get("crackTextures", [])

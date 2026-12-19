@@ -250,7 +250,6 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 	W.stat(grid, "伤害", w.get("damage", 0)); W.stat(grid, "DP", w.get("nativePayload", {}).get("DpDamage", 0))
 	W.stat(grid, "绑定装备", _binding_name(Stats.menu_data().units.get(config.unit,{}).get("bindings", {}).get(w.id, "无")))
 	W.stat(grid, "副武器同时开火", "主武器开火时禁止" if w.get("blockWhilePrimaryFiring", false) else "允许")
-	W.stat(grid, "推进速度修正", w.get("boostSpeedPenalty", 0)); W.stat(grid, "普通 / 推进转向修正", str(w.get("turnSpeedPenalty", 0)))
 	W.stat(grid, "装备槽位", ("副武器 Q / Tab" if entry.key == "secondary_slots" else "主武器 %d" % (entry.place + 1)))
 	var tuning: Dictionary = w.get("tuning", {})
 	for pair in [["interval", "射击间隔"], ["range", "射程"], ["speed", "弹速"], ["reload", "换弹时间"]]:

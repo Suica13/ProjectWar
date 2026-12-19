@@ -18,6 +18,7 @@
     "spreadDegrees": 0,
     "spreadAngle": 0
   },
+  "muzzleEffects": ["Beam_Fire_1_Blue"],
   "hitEffect": "Beam_Hit_2_Blue",
   "sound": {
     "file": "res://assets/sounds/BeamCannon_2.ogg",

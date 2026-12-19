@@ -15,6 +15,12 @@ func run() -> void:
 	var catalog = root.get_node("Catalog")
 	session.save_path = "user://unit_mastery_sale_revision.json"
 	session.unit_experience.clear()
+	var alternate_id := "beam_spray" if session.default_kit_id("RGM_79") == "machine_gun" else "machine_gun"
+	if OS.has_feature("editor"):
+		check(session.mastery_level("RGM_79") == 5 and session.part_slot_unlocked("RGM_79", 3), "editor defaults to full mastery")
+		check(session.model(session.default_config("RGM_79", alternate_id)).kit == alternate_id, "editor unlocks alternate kits")
+		check(session.unit_experience.is_empty(), "editor preview leaves stored XP alone")
+	session.editor_full_mastery = false
 	session.hangar_emptied_by_sale = false
 	session.hangar_units = [session.default_config("RGM_79"), session.default_config("RGM_79"), session.default_config("RGM_79_G")]
 	session.technology = load("res://scripts/core/technology.gd").normalize({"resources": {"credits": 1000, "materials": 0}})
@@ -25,11 +31,11 @@ func run() -> void:
 	session.formation[1] = session.hangar_units[1].duplicate(true)
 	session.formation[1].hangar_index = 1
 	check(session.mastery_level("RGM_79") == 1 and session.mastery_level("RGM_79_G") == 1, "unit types start at level one")
-	var alternate: Dictionary = session.default_config("RGM_79", "machine_gun")
+	var alternate: Dictionary = session.default_config("RGM_79", alternate_id)
 	check(session.model(alternate).kit == session.default_kit_id("RGM_79"), "nondefault kit is blocked before level two")
 	check(session.part_slot_unlocked("RGM_79", 1) and not session.part_slot_unlocked("RGM_79", 2), "first two part slots available at level one")
 	check(session.set_unit_experience("RGM_79", 2000), "experience can be stored for a unit type")
-	check(session.mastery_level("RGM_79") == 2 and session.model(alternate).kit == "machine_gun", "level two unlocks nondefault kits for all copies")
+	check(session.mastery_level("RGM_79") == 2 and session.model(alternate).kit == alternate_id, "level two unlocks nondefault kits for all copies")
 	check(session.mastery_level(str(session.hangar_units[0].unit)) == session.mastery_level(str(session.hangar_units[1].unit)), "copies share mastery")
 	session.set_unit_experience("RGM_79", 4000)
 	check(session.mastery_level("RGM_79") == 3 and session.part_slot_unlocked("RGM_79", 2) and not session.part_slot_unlocked("RGM_79", 3), "level three unlocks third part slot")

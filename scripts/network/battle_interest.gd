@@ -30,7 +30,7 @@ func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
     shots.append(shot)
     if not weapons.has(shot[11]):
      var visual:Dictionary={}
-     for field in ["id","projectile","mortar","parameters","airBomb","tuning"]:
+     for field in ["id","category","projectile","mortar","parameters","airBomb","tuning"]:
       if snapshot.render_weapons[shot[11]].has(field):visual[field]=snapshot.render_weapons[shot[11]][field]
      weapons[shot[11]]=visual
   for event in snapshot.get("events",[]):

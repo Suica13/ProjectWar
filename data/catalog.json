@@ -4515,6 +4515,9 @@
     "Explosion_Hit_1_XS": {
       "$resource": "res://data/library/effects/Explosion_Hit_1_XS.json"
     },
+    "Sniper_Fire_135mm": {
+      "$resource": "res://data/library/effects/Sniper_Fire_135mm.json"
+    },
     "BZ_Fire_1_S": {
       "$resource": "res://data/library/effects/BZ_Fire_1_S.json"
     },

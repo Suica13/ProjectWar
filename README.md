@@ -1,4 +1,4 @@
-# ProjectWar 0.1.26
+# ProjectWar 0.1.27
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
 
@@ -175,7 +175,9 @@ Loadout slot lists use weapon IDs instead of numeric array offsets. `library.<eq
 
 Procedural propulsion uses `propulsion_effects.gd` and the jet/particle shaders. Legacy Boost sprite layers, their unused texture bindings, and the unused variant-level `exhausts` copies are stripped on import and editor save. Current vehicle nozzle overrides remain in `unit.vehicleController.exhausts`; `Boost_Start` remains a live ignition sprite effect. Resource filenames contain no content fingerprints. Import-only source aliases live in `tools/asset-paths.json`; checksum fields in the import manifest still verify file integrity. Godot-generated caches under `.godot` are managed by the engine.
 
-Movement attributes use `mobility.units: "mod_panel"`: the original MOD UI multiplies baseMoveSpeed / boostMoveSpeed / baseTurnSpeed by 100. RX-78-2 is 65 / 155 / 200. Import reads original INI scalars when present, otherwise retained sourceStats (inherited units or other-MOD reference units). The old +25/+50 speed and +25 turn bonuses are removed. `mobility_units.gd` owns the existing game coordinate conversion: 100 panel speed points map to 240 world units/second; 100 turn points map to 1 radian/second. This preserves the Godot project conversion convention, not a claim of full Rusted Warfare physics equivalence. Editor and UI show panel values; JSON no longer repeats worldScale or unused boostStartForceSpeed. Acceleration durations and directional/shield multipliers remain explicit gameplay settings.
+Movement attributes use `mobility.units = "mod_panel"`. Import converts the original MOD's movement, boost and turn rates to panel points by multiplying by 100. Units tagged `MS` receive 5 extra movement points, 45 extra boost points and 25 extra points for both turn rates once during conversion. RX-78-2 has base values of 70 / 200 / 225. Reopening or reimporting converted panel values preserves manual edits. The importer prefers original INI values and falls back to `sourceStats`. In `mobility_units.gd`, 100 speed points map to 240 world units per second and 100 turn points map to one radian per second. Only the equipped shield and the selected kit affect equipment mobility. Set signed panel points on the kit with `boostSpeedDelta` and `turnSpeedDelta`. Both default to zero. Legacy weapon penalties are ignored.
+
+Editor play sessions use full unit mastery for equipment and kit access. This leaves saved experience unchanged. Exported builds read each unit type's actual experience.
 
 Weapons share one definition per ID. A weapon reference may include `overrides` for unit-specific muzzle placement, required parts, animation bindings or explicit tuning. Loading merges those overrides into a private copy; changing one unit cannot mutate other users of the weapon.
 
@@ -189,6 +191,6 @@ Ground hover units accelerate through their existing hover inertia and no longer
 
 ### HQ strength and contribution scoring
 
-HQ durability uses the map-authored value, falling back to 50000 times the larger team size per base. Independently, all HQs together account for 50% of initial team strength, divided equally by HQ count. Effective HQ damage deducts that proportional share of initial strength; fractional losses accumulate rather than rounding each hit. Existing HQ 50% damage reduction and unit-loss strength costs remain in effect. Destroying an HQ does not apply another penalty, but losing every HQ sets remaining strength to zero and ends the battle.
+HQ durability uses the map-authored value, falling back to 50000 times the larger team size per base. Independently, all HQs together account for 50% of initial team strength, divided equally by HQ count. Effective damage deducts half of each HQ's share in proportion to lost HP. Destruction deducts the remaining half once. Fractional losses accumulate across both stages. Existing HQ 50% damage reduction and unit-loss strength costs remain in effect. Losing every HQ sets remaining strength to zero and ends the battle.
 
 Damage scoring is cumulative per actor and per enemy HQ: each full 1% of maximum HQ health awards 100 points. At destruction, every contributor with at least 10% earns an additional 2000 points, including the final attacker when eligible. Only effective damage counts, with overkill capped at remaining health. Contribution, fractional-loss and payout ledgers travel with authority recovery snapshots; the final destruction bonuses are awarded before match results are saved.

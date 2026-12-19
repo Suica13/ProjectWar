@@ -33,11 +33,21 @@ func run():
  var s=ui.session;var catalog=root.get_node("Catalog")
  check(s.weapon_templates.size()>300 and s.skill_templates.size()>8,"complete weapon and skill catalog")
  check(ui.toolbar.get_child_count()==6,"six requested toolbar actions")
- var edited_weapon_id=str(s.variant().weapons[int(s.variant().main_slots[0])].id)
+ s.load_unit("RGM_79")
+ ui.slot_kind="default_main";ui.slot_index=0;ui.selected_action="";ui.weapon_id=""
+ var ranged=s.variant().main_slots.filter(func(index):return s.variant().weapons[int(index)].get("type")!="melee")
+ var original_stats=s.preview_model().unit.duplicate(true)
+ var edited_weapon_id=str(s.variant().weapons[int(ranged[0])].id)
  s.change_weapon(edited_weapon_id,["boostSpeedPenalty"],-20)
  s.change_weapon(edited_weapon_id,["turnSpeedPenalty"],-10)
  var effective=s.preview_model().unit
- check(float(effective.get("equipmentBoostSpeedPenalty",0))<=-20 and float(effective.get("equipmentTurnSpeedPenalty",0))<=-10,"unsaved weapon slowdown reaches kit preview")
+ check(effective.equipmentBoostSpeedPenalty==original_stats.equipmentBoostSpeedPenalty and effective.equipmentTurnSpeedPenalty==original_stats.equipmentTurnSpeedPenalty,"weapon slowdown is ignored")
+ ui.page=1;ui.render()
+ var adjustments=ui.middle.get_node("KitMobility")
+ adjustments.find_child("boostSpeedDelta",true,false).value=25
+ adjustments.find_child("turnSpeedDelta",true,false).value=-10
+ effective=s.preview_model().unit
+ check(effective.equipmentBoostSpeedPenalty==original_stats.equipmentBoostSpeedPenalty+25 and effective.equipmentTurnSpeedPenalty==original_stats.equipmentTurnSpeedPenalty-10,"signed kit modifiers reach preview")
  ui.page=0;ui.render()
  var badges={}
  for item in ui.middle.find_children("EffectiveMobility","Label",true,false):badges[str(item.get_meta("field"))]=item
@@ -90,6 +100,7 @@ func run():
  var wid="Common_DoubleVulcan_MS";var bullet="DeveloperTestBullet";var fixture="DeveloperTestUnit"
  for path in [Store.ROOT+"/global_weapons/"+wid+".json",Store.ROOT+"/projectiles/"+bullet+".json",Store.ROOT+"/units/"+fixture+".json"]:protect(path)
  var doc=s.documents.RGM_79.duplicate(true);doc.id=fixture
+ doc.variants[0].boostSpeedDelta=25;doc.variants[0].turnSpeedDelta=-7
  for v in doc.variants:v.unit.id=fixture;v.unit.name="Developer test fixture"
  s.documents[fixture]=doc;s.current_unit=fixture;s.variant().unit.stats.hp=41234;s.variant().unit.tackleGrade=2;s.touch_unit()
  # Reproduce a legacy draft whose candidate arrays disagree with fixed kit slots.
@@ -110,6 +121,7 @@ func run():
  s.change_damage(wid,8123);s.change_dp(wid,222);s.change_bullet(wid,bullet,["tuning","speed"],1234);s.save_all()
  check(not s.pending(),"validated unit and shared weapon drafts saved")
  var saved=JSON.parse_string(FileAccess.get_file_as_string(Store.ROOT+"/units/"+fixture+".json"))
+ check(saved.variants[0].get("boostSpeedDelta")==25 and saved.variants[0].get("turnSpeedDelta")==-7,"kit modifiers survive save")
  check(saved.variants[0].main_slots==doc.variants[0].main_slots,"saved fixed slots round trip")
  check(not saved.variants[0].loadout.has("main_options"),"saved kit removes obsolete candidate data")
  check(catalog.definition(fixture).data.variants.size()==doc.variants.size(),"saving preserves all kits")

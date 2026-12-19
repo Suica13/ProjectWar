@@ -22,7 +22,7 @@ public partial class WarMotorKernel : RefCounted
 
     private static readonly StringName Active = "active", MoveLunge = "lunge_velocity",
         LungeFactor = "boost_lunge_multiplier", ChannelTarget = "channel_target",
-        EvadeDirection = "evade_direction", Knockback = "knockback", TurretAngles = "turret_angles",
+        EvasionVelocity = "evasion_velocity", Knockback = "knockback", TurretAngles = "turret_angles",
         TackleDirection = "tackle_direction", Facing = "facing", TransformSpec = "transform_spec",
         ApplyImpulse = "apply_start_impulse",
         BoostStart = "_motor_ignition", Commit = "_motor_commit", Roof = "roof_exit", CheckRoof = "_check_roof";
@@ -244,7 +244,7 @@ public partial class WarMotorKernel : RefCounted
         }
         if (channeling) velocity = velocity.MoveToward(Vector2.Zero, (float)(525 * delta));
         if (!driving && velocity.Length() < 0.5) velocity = Vector2.Zero;
-        if ((input & Input.Evading) != 0) velocity = _abilities.Get(EvadeDirection).AsVector2() * 300;
+        if ((input & Input.Evading) != 0) velocity = _motor.Call(EvasionVelocity).AsVector2();
         if (knockback.LengthSquared() > 1)
         {
             velocity = knockback;

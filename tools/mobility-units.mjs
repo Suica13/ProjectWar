@@ -27,9 +27,11 @@ export function alignMobility(document){
     const [significand,exponent='0']=String(x).split('e');
     return Number(significand+'e'+(Number(exponent)+Math.log10(PANEL_POINTS_PER_SOURCE_UNIT)));
    };
-   m.moveSpeed=points(n.baseMoveSpeed??s.walkSpeed);
-   m.boostSpeed=points(n.boostMoveSpeed??s.boostSpeed);
-   m.moveRotateSpeed=points(n.baseTurnSpeed??s.turnSpeed);
+   // Apply once at import. Already converted panel values stay directly editable.
+   const ms=value.unitTags?.includes('MS')===true;
+   m.moveSpeed=points(n.baseMoveSpeed??s.walkSpeed)+(ms?5:0);
+   m.boostSpeed=points(n.boostMoveSpeed??s.boostSpeed)+(ms?45:0);
+   m.moveRotateSpeed=points(n.baseTurnSpeed??s.turnSpeed)+(ms?25:0);
    m.boostRotateSpeed=m.moveRotateSpeed;m.units='mod_panel';
    for(const k of ['moveSpeed','boostSpeed','moveRotateSpeed'])if(!Number.isFinite(m[k]))throw Error('Missing native mobility for '+value.id);
    delete m.worldScale;delete m.boostStartForceSpeed;

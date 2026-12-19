@@ -1,12 +1,7 @@
 extends RefCounted
 const MAX_SENSOR_RANGE := 3600.0
 static func perception_radius(actor: WarCombatActor) -> float:
-	var reach:=1380.0
-	for index in actor.model.main_slots+actor.model.secondary_slots:
-		var weapon:Dictionary=actor.weapon_data(int(index))
-		if weapon.has("mortar") or weapon.get("category","")=="sniper" or str(weapon.get("template","")).begins_with("sniper_"):
-			reach=maxf(reach,float(weapon.get("mortar",weapon.get("tuning",{})).get("range",0)))
-	return minf(MAX_SENSOR_RANGE,reach)
+	return clampf(actor.arsenal.sensor_reach, 1380.0, MAX_SENSOR_RANGE)
 static func in_sight(actor: WarCombatActor, target: WarCombatActor) -> bool:
 	return in_range(actor,target,perception_radius(actor))
 static func in_range(actor:WarCombatActor,target:WarCombatActor,radius:float)->bool:

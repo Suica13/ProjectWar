@@ -11,6 +11,8 @@ var timed_transforms: Array[LayerTransform] = []
 var active_transforms: Array[LayerTransform] = []
 var batch_slots := PackedInt32Array()
 var blade_layers: Array = []
+var blade_sources := {}
+var strike_limbs := {}
 var hierarchical := false
 var rig_batch_active := false
 
@@ -214,6 +216,7 @@ func build_model() -> void:
 	layers.clear();shield_layers.clear();shadow_layers.clear();muzzle_layer_aliases.clear()
 	sprites.clear(); layer_specs.clear(); compiled.clear(); render_layers.clear(); active_layers.clear(); last_visibility.clear(); last_layer_pose.clear(); last_texture_paths.clear(); last_submit_tick = -1
 	active_transforms.clear(); blade_layers.clear(); last_art_key=-1
+	blade_sources.clear(); strike_limbs.clear()
 	attack_controls_visibility = false
 	mounted_variants.clear()
 	track_ammo = false
@@ -255,6 +258,9 @@ func build_model() -> void:
 		if battle_rig != null: sprite.scale = data.scale
 		if "Weapon" in str(layer.bone) or "Arm" in str(layer.bone) and layer.get("visibleWhen", {}).has("heldWeapon"):
 			blade_layers.append(layer)
+		if layer.bone in ["LeftArm", "RightArm", "LeftFoot", "RightFoot"] and not layer.has("shieldHitbox") and layer.get("equipmentOwners", []).is_empty():
+			if not strike_limbs.has(layer.bone): strike_limbs[layer.bone] = []
+			strike_limbs[layer.bone].append(sprite)
 		var conditions: Dictionary = layer.get("visibleWhen", {})
 		if conditions.has("heldAttacking"): attack_controls_visibility = true
 		for condition in conditions:
@@ -341,6 +347,13 @@ func warm_clip(clip: String, deadline: int) -> bool:
 	return cursor >= count
 
 # Advance authoritative animation time without submitting render transforms.
+const PUSH_HOLD := preload("res://scripts/components/melee_interactions.gd").TACKLE_DURATION
+const PUSH_RECOVERY := 0.32
+
+# Combo finishers also use Common_Push_A and have their own playback clock.
+func is_tackle_pose() -> bool:
+	return attack_clip == "Common_Push_A" and actor != null and actor.arsenal != null and not actor.arsenal.melee_active()
+
 func advance_animation(delta: float) -> void:
 	if actor != null and not actor.clash.is_empty(): return
 	if not state_clip.is_empty() and actor != null and actor.stun_remaining <= 0 and state_clip in ["Common_Daze", "Common_Stagger", "Common_Stun"]:
@@ -349,6 +362,17 @@ func advance_animation(delta: float) -> void:
 		state_clip = ""; pose_valid = false
 	clock += delta
 	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
+		if is_tackle_pose():
+			if actor.tackle_remaining > 0:
+				attack_time = minf(PUSH_HOLD, attack_time + delta)
+			else:
+				# A collision can finish the dash before its nominal duration.
+				attack_time = maxf(attack_time, PUSH_HOLD) + delta
+				if attack_time >= PUSH_HOLD + PUSH_RECOVERY:
+					attack_clip = ""
+					idle_hold_until = 0
+					idle_hold_pose = {}
+			return
 		attack_time += delta * attack_rate
 		if attack_clip == "QuitPilot" and actor != null and actor.emergency_return_remaining >= 0:
 			attack_time = minf(attack_time, float(model.animations.get("QuitPilot", {}).get("duration", 0.5)))
@@ -366,7 +390,20 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	advance_animation(delta)
 	if actor != null and not actor.clash.is_empty():
 		var custom: Dictionary = pose_for("Melee_Clash", float(actor.clash.record.elapsed))
-		current_pose = custom if not custom.is_empty() else clash_pose()
+		# Never write the tremor into a shared baked animation sample.
+		current_pose = custom.duplicate() if not custom.is_empty() else clash_pose()
+		var age := float(actor.clash.record.elapsed)
+		var shake := (sin(age*47.0) + 0.42*sin(age*69.0)) * float(actor.clash.side)
+		var parts: Array = actor.weapon_data(int(actor.clash.slot)).get("requiredParts", [])
+		var side := "Left" if "leftArm" in parts and "rightArm" not in parts else "Right"
+		for suffix in ["Arm", "Weapon", "Shoulder"]:
+			var bone: String = side + suffix
+			if not current_pose.has(bone): continue
+			var channel: Dictionary = current_pose[bone].duplicate()
+			var amplitude := shake * (0.4 if suffix == "Shoulder" else 1.0)
+			channel.y = float(channel.get("y", 0)) + 0.52*amplitude
+			channel.dir = float(channel.get("dir", 0)) + 1.4*amplitude
+			current_pose[bone] = channel
 		if apply_sprites: apply_pose()
 		return
 	var clip := "Common_Idle"
@@ -378,6 +415,15 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	elif moving:
 		clip = "OnMovingWalk"
 	if not state_clip.is_empty(): clip = state_clip
+	if is_tackle_pose() and not dead and state_clip.is_empty():
+		# Keep the pelvis, feet, shield and torso on one clock, even when the
+		# motor is still coasting. Blend directly into the next locomotion pose.
+		var push := pose_for(attack_clip, 0.0, false)
+		var weight := smoothstep(0.0, 0.085, attack_time) * (1.0 - smoothstep(PUSH_HOLD, PUSH_HOLD + PUSH_RECOVERY, attack_time))
+		current_pose = push if weight >= 1.0 else blend_native(pose_for(clip, clock), push, weight)
+		pose_valid = false
+		if apply_sprites: apply_pose()
+		return
 	if dead:
 		clip = "Common_Dead"
 	var reload_time := 0.0

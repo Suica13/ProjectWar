@@ -128,8 +128,6 @@
       "dp": 750
     }
   },
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
   "blockWhilePrimaryFiring": true,
   "throwRelease": 0.4,
   "continuousFirePose": false,

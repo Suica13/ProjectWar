@@ -20,8 +20,8 @@
   "muzzle": {
     "layer": "EF_GroundTypeMissileLauncher",
     "point": {
-      "x": 1.4285714285714284,
-      "y": 5
+      "x": 0.5,
+      "y": -8
     }
   },
   "requiredParts": ["rightArm"],

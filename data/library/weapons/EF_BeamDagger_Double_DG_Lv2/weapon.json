@@ -75,8 +75,6 @@
   ],
   "boostLungeSpeedPercent": 50,
   "boostLungeHeat": 10,
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
   "continuousFirePose": false,
   "combos": [
     {

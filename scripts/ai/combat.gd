@@ -101,8 +101,11 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	var offset:Vector2=target.position-actor.position
 	var distance:=offset.length();result.distance=distance
 	var slot:=select(ai,actor,state,target,distance,personality);result.slot=slot
-	var w:=actor.weapon_data(slot);var mortar:=w.has("mortar");var scoped:=sniper(w)
-	var melee:bool=not w.get("combos",[]).is_empty()
+	var w:=actor.weapon_data(slot)
+	var slot_plan := actor.arsenal.plans[slot]
+	var mortar:=w.has("mortar")
+	var scoped:=slot_plan.sniper
+	var melee:=not slot_plan.ranged
 	var visible:bool=ai.in_sight(actor,target)
 	var direct:bool=visible and ai.world.line_clear(actor.position,target.position)
 	var reacted:bool=ai.world.elapsed>=float(state.get("fire_after",0))
@@ -112,9 +115,9 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	var aim:Vector2=offset+target.velocity*seconds*(0.9 if scoped else 0.65)
 	aim=aim.rotated(deg_to_rad(SNIPER_AIM_ERROR_DEGREES if scoped else ORDINARY_AIM_ERROR_DEGREES)*sin(ai.world.elapsed*1.7+actor.actor_id*2.39))
 	result.aim=aim;result.target=actor.position+aim
-	var desired:=minf(950,reach(w)*(0.52 if personality==0 else 0.78 if personality==1 else 0.72)) if not melee else reach(w)*0.65
-	if scoped:desired=reach(w)*SNIPER_DISTANCE_RATIO
-	if mortar:desired=maxf(minimum_range(w)+100,reach(w)*ARTILLERY_DISTANCE_RATIO)
+	var desired:=minf(950,slot_plan.max_range*(0.52 if personality==0 else 0.78 if personality==1 else 0.72)) if not melee else slot_plan.max_range*0.65
+	if scoped:desired=slot_plan.max_range*SNIPER_DISTANCE_RATIO
+	if mortar:desired=maxf(minimum_range(w)+100,slot_plan.max_range*ARTILLERY_DISTANCE_RATIO)
 	result.scoped=scoped and direct and distance>400 and not retreat
 	if mortar:
 		var point:Vector2=target.position+target.velocity*minf(1.0,float(w.mortar.get("delay",1))*0.35)
@@ -134,9 +137,35 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	if not retreat:
 		result.destination=target.position
 		if result.clear:
-			if distance>desired+100:result.move=offset.normalized()
-			elif distance<desired-140 and not melee:result.move=-offset.normalized()
-			elif not scoped and not mortar:result.move=offset.normalized().orthogonal()*(1 if actor.actor_id%2 else -1)*0.65
+			var radial := offset.normalized()
+			var approach := distance
+			if actor.in_space:
+				var relative: Vector2 = target.velocity - actor.velocity
+				approach += relative.dot(radial) * minf(0.8, ai.Navigation.space_drag(actor))
+				# End the boost before crossing the desired firing range.
+				state.braking = absf(approach - desired) < maxf(140, actor.motor.speeds[6] * 0.4)
+			var vehicle := not actor.motor.vehicle.is_empty()
+			if melee:
+				# Close on the target, then shed transverse inertia. A permanent
+				# strafe here makes two melee units orbit one another indefinitely.
+				var hold := minf(desired, ai.melee_engage_range(w) * 0.55)
+				var gap := approach - hold
+				state.braking = gap < 160.0 or distance < hold + 55.0
+				if gap > 18.0 and distance > hold:
+					result.move = radial * clampf(gap / 100.0, 0.2, 1.0)
+			elif approach > desired + 100:
+				result.move = radial
+			elif approach < desired - 140 and not vehicle:
+				result.move = -radial
+			elif not vehicle and not scoped and not mortar and distance > 300:
+				# Reposition in short, alternating bursts between volleys.
+				var phase := fmod(ai.world.elapsed + actor.actor_id * 0.71, 5.0)
+				if fmod(phase, 2.5) < 0.8:
+					result.move = radial.orthogonal() * (0.65 if phase < 2.5 else -0.65)
+			if actor.in_space and not vehicle and (melee or distance <= 300):
+				var lateral := actor.velocity.slide(radial) if not radial.is_zero_approx() else actor.velocity
+				var correction := lateral / maxf(60, actor.motor.speeds[0])
+				result.move = (Vector2(result.move) - correction.limit_length(0.72)).limit_length()
 	if w.has("airBomb") and not retreat:Special.bombing_plan(ai,actor,target,w,result)
 	Special.counter_plan(actor,target,w,result)
 	if actor.arsenal.channeling() or result.artillery_slot>=0:result.move=Vector2.ZERO;result.fire=false;result.secondary=false
