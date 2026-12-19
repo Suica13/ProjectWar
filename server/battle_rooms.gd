@@ -235,6 +235,9 @@ func departure(id:int,rid:int):
  if not server.rooms.has(rid):return
  var room:Dictionary=server.rooms[rid]
  if server.clients.has(id) and server.clients[id].get("worker",false):
+  # stop_worker removes the record before shutdown. Ignore delayed disconnects
+  # from that process even if another battle has started in the same room.
+  if not workers.has(rid) or int(workers[rid].peer)!=id:return
   reset_room(rid,"\u670d\u52a1\u7aef\u6218\u6597\u8fdb\u7a0b\u8fde\u63a5\u4e2d\u65ad");return
  var candidates:Array=[]
  for member in room.members:
