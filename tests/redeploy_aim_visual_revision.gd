@@ -105,19 +105,18 @@ func run():
  check(a.visual.sprites.ZN_Panzerfaust_Unloaded.visible,"F2 keeps empty tube in hand after animation")
  a.visual.weapon_slot=int(a.model.main_slots[1]);a.visual.apply_pose()
  check(not a.visual.sprites.ZN_Panzerfaust_Unloaded.visible and a.visual.sprites.ZN_Panzerfaust_NotUsing_Unloaded.visible,"F2 holsters only after switching weapons")
- check(screen.hud.get_node("Thruster").get_theme_stylebox("fill").get_minimum_size().x==0,"boost fill has no artificial minimum remaining width")
+ check(screen.hud.get_node("Vitals/Thruster").step==0,"fuel bar allows fractional levels")
  for unit_id in ["RGM_79","MS_06F2","MS_09"]:
   for native in [false,true]:
    a.configure(session.default_config(unit_id));a.motor.use_native=native
    a.entry_remaining=0;a.stun_remaining=0;a.order_move=Vector2.RIGHT;a.order_boost=true
    a.boosting=true;a.motor.boost_held=true;a.boost_heat=a.motor.boost_capacity-25
-   screen.boost_display=-1
    var smooth:=true
    var previous:=25.0
    for frame in range(180):
-    a.awaiting_deployment=false;a.tick(1.0/60);screen._update_boost(1.0/60)
+    a.awaiting_deployment=false;a.tick(1.0/60);screen._update_ring(a)
     var remaining:float=a.motor.boost_capacity-a.boost_heat
-    if previous-remaining>0.5 or absf(screen.hud.get_node("Thruster").value-remaining)>0.5:smooth=false
+    if previous-remaining>0.5 or absf(screen.ring_remaining.y*a.motor.boost_capacity-remaining)>0.5 or screen.hud.get_node("Vitals/Thruster").value!=screen.ring_remaining.y:smooth=false
     if a.boost_exhausted:
      if previous>0.5:smooth=false
      break
@@ -148,17 +147,22 @@ func run():
   screen.touches={0:{"zone":"aim","origin":Vector2.ZERO,"position":Vector2(0,200)}}
   screen._update_stick_aim(0.1)
   check(screen.stick_aim_offset.y>0,"touch drag moves the reticle including scoped aim")
+  var offset:Vector2=screen.stick_aim_offset
   screen.touches.clear()
   screen._update_stick_aim(0.25)
   a.facing=1.1
-  for tick in 45:screen._update_stick_aim(1.0/60)
-  check(screen._aim_world_position().distance_to(a.position+Vector2.from_angle(a.facing)*screen.STICK_AIM_NEAR)<0.01,"released reticle returns in front of current facing within one second")
+  a.position+=Vector2(60,-25)
+  for tick in 120:screen._update_stick_aim(1.0/60)
+  check(screen._aim_world_position().distance_to(a.position+offset)<0.01,"touch reticle keeps relative offset while moving, scoped="+str(zoomed))
+  screen._clear_inputs()
+  check(screen.stick_aim_offset==offset,"clearing held buttons preserves touch aim")
  screen.scoped=false;screen.touch_mode=false
  a.configure(session.default_config("RGM_79"));screen.first_deployment=false;screen.deploying=true;screen.spectating=false;a.hp=0
  screen.ui_clock=1;screen._process(0.1)
- check(screen.hud.get_node("UnitIdentity").visible and screen.hud.get_node("Vitals").visible,"dead unit information remains visible during redeployment")
- screen._update_weapon_button(screen.weapons[1],int(a.model.main_slots[1]),"2")
- check(screen.weapons[1].get_node("Card/Top/Key").text=="[2]" and not screen.weapons[1].get_node("Card/Top/ID").text.begins_with("[2]"),"fixed left key is separate from scrolling weapon name")
+ check(screen.weapon_bar.visible and screen.hud.get_node("Vitals").visible,"dead unit instruments remain visible during redeployment")
+ a.slot=int(a.model.main_slots[1])
+ screen._update_instruments(0.01)
+ check(screen.primary_card.picture.texture!=null and screen.primary_card.ammo_label.text.contains("/"),"weapon icon with numeric ammo")
  for i in range(5):await process_frame
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw

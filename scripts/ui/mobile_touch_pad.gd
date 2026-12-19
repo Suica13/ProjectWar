@@ -1,30 +1,33 @@
 @tool
 extends Control
+const Art = preload("res://scripts/ui/battle_touch_art.gd")
 @export var caption := "":
- set(value): caption=value; queue_redraw()
-@export var icon: Texture2D
+	set(value): caption=value; queue_redraw()
 @export var joystick := false
 var pressed := false
 var stage_two := false
 var knob := Vector2.ZERO
+
 func _ready() -> void: mouse_filter=Control.MOUSE_FILTER_IGNORE
+
 func _draw() -> void:
- var center := size/2
- var radius := minf(size.x,size.y)/2-2
- var tint := Color("76edf0") if pressed else Color("a4ced8")
- draw_circle(center,radius,Color(0.025,0.12,0.17,0.56 if pressed else 0.32))
- draw_arc(center,radius,0,TAU,64,tint,2,true)
- if joystick:
-  draw_arc(center,radius*0.72,0,TAU,64,Color("eace70") if stage_two else Color(0.5,0.8,0.85,0.4),3 if stage_two else 1,true)
-  if stage_two: draw_arc(center,radius,0,TAU,64,Color("eace70"),4,true)
-  draw_circle(center+knob.limit_length()*radius*0.75,14,Color(0.55,0.9,0.95,0.65 if pressed else 0.25))
- if icon!=null:
-  var side:=minf(36,radius*0.8)
-  draw_texture_rect(icon,Rect2(center-Vector2(side/2,side*0.85),Vector2.ONE*side),false)
- var lines := tr(caption).split("\n")
- for i in range(lines.size()):
-  var extent := get_theme_default_font().get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,13)
-  draw_string(get_theme_default_font(),center+Vector2(-extent.x/2, (i-(lines.size()-1)*0.5)*17+4+(22 if icon!=null else 0)),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,13,tint)
+	if not joystick:
+		Art.action(self,str(name),caption,pressed)
+		return
+	var center := size/2
+	var radius := minf(center.x,center.y)-3
+	var tint := Art.AMBER if stage_two else Art.CYAN
+	draw_circle(center,radius,Color("04192350"))
+	Art.ring(self,center,radius,Art.ICE,2.2)
+	for i in 4:
+		draw_set_transform(center,i*PI/2)
+		var x := radius-12
+		Art.stroke(self,[Vector2(x-8,-8),Vector2(x,0),Vector2(x-8,8)],Art.ICE,2.6)
+	draw_set_transform(Vector2.ZERO,0)
+	var handle := center+knob.limit_length()*radius*0.54
+	draw_circle(handle,radius*0.46,Color("072333b0"))
+	Art.ring(self,handle,radius*0.46,tint,2.8)
+	Art.label(self,"推进" if stage_two else caption,handle,radius*0.84,17,Art.ICE)
 
 func _notification(what: int) -> void:
- if what == NOTIFICATION_TRANSLATION_CHANGED: queue_redraw()
+	if what == NOTIFICATION_TRANSLATION_CHANGED: queue_redraw()

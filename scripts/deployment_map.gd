@@ -69,7 +69,12 @@ func map_rect() -> Rect2:
 func _draw() -> void:
 	if selection_only and not Engine.is_editor_hint() and not DisplayServer.is_touchscreen_available():
 		pointer_position=get_local_mouse_position();pointer_visible=Rect2(Vector2.ZERO,size).has_point(pointer_position)
-	if radar: draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("71a7b7"), false, 2)
+	if radar:
+		draw_rect(Rect2(Vector2.ONE, size-Vector2.ONE*2), Color("a0c4d5"), false, 1.5)
+		for x in [-1,1]:
+			for y in [-1,1]:
+				var corner := size/2 + Vector2(x,y)*(size/2-Vector2.ONE*2)
+				draw_polyline(PackedVector2Array([corner-Vector2(x*19,0),corner,corner-Vector2(0,y*19)]),Color("60f6f2"),3,true)
 	_update_map_layout()
 	if markers == null: _paint_markers(self)
 	if interaction_overlay!=null:interaction_overlay.queue_redraw()

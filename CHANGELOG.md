@@ -1,3 +1,9 @@
+## 0.1.31 - 2026-12-20
+
+- Show remaining DP and thrust on the player ring. Keep both weapon cards visible and show overheat in red on the lower thruster gauge.
+- Separate mobile aiming and firing, keep stick boost independent of evasion, and open the tactical map from the radar. Expand battle chat.
+- Align the Efreet shotgun flash and boost ignition with the weapon and exhaust mounts. Refresh pink saber art, rifle impacts and heavy beam discharge.
+
 ## 0.1.30 - 2026-12-20
 
 - Run multiplayer battles on the room host. Reduce relay bandwidth with acknowledged snapshot deltas, compact remote motion and projectile data, and adaptive update intervals under load.

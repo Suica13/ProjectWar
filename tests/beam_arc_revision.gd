@@ -75,6 +75,11 @@ func run() -> void:
 	local.shield_hit = true
 	shots.play_impact(local, pierce, victim)
 	var end_fx: Dictionary = Codec.unpack(Codec.pack(world.effects.back().attachment))
+	check(end_fx.get("rifle_impact", false), "rifle impact profile survives network serialization")
+	var gun := pierce.duplicate(true)
+	gun.category = "beam_gun"
+	shots.play_impact(local, gun, victim)
+	check(not world.effects.back().attachment.has("rifle_impact"), "same beam texture on beam gun keeps original impact")
 	check(end_fx.stop and end_fx.contact and end_fx.beam_end == local.bolt_origin, "shield stops beam at contact")
 	check(is_equal_approx(end_fx.drain, 198.0 * 1.72 / local.speed), "drain follows length and speed")
 	local.position = point + Vector2(55, 0)

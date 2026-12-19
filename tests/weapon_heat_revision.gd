@@ -33,18 +33,34 @@ func run():
  a.arsenal.step_timers_script(3)
  check(not a.arsenal.locked[0],"cooled weapon becomes usable")
  var button=screen.weapon_bar.get_child(0)
- a.arsenal.heats[0]=50;a.arsenal.locked[0]=false
- screen._update_weapon_button(button,0,"1")
- check(button.get_node("HeatFill").visible and is_equal_approx(button.get_node("HeatFill").anchor_right,0.5),"weapon card fills left half at 50 percent heat")
- check(button.get_node("Card/Ammo").text.begins_with("50% ("),"heat card shows percentage and remaining ammunition")
- a.arsenal.locked[0]=true;screen._update_weapon_button(button,0,"1")
- check(button.get_node("HeatFill").color.g<0.2,"overheated card uses red fill")
- a.boost_heat=0;a.boost_exhausted=false
- for i in range(60):screen._update_boost(1.0/60)
- check(screen.hud.get_node("Thruster").modulate.a==0,"full thruster fades away")
- screen.boost_display=5
- a.boost_heat=float(a.model.unit.get("boostCapacity",100));a.boost_exhausted=true;screen._update_boost(1.0/144)
- check(screen.hud.get_node("Thruster").value==0,"exhaustion shows zero fuel immediately without smoothing lag")
- check(screen.hud.get_node("Thruster").get_child(0).text=="OVERHEAT" and screen.hud.get_node("Thruster").modulate.a>0,"thruster overheat reappears with English warning")
+ a.arsenal.heats[0]=35;a.arsenal.locked[0]=false
+ screen._update_instruments(0.01)
+ check(is_equal_approx(button.fill,0.65) and not button.recovering,"beam icon tracks heat headroom before lock")
+ check(button.ammo_label.text=="%d/%d"%[a.arsenal.reserves[0],a.arsenal.reserve_capacity(0)],"beam number tracks actual ammo")
+ a.arsenal.heats[0]=100;a.arsenal.locked[0]=true;screen._update_instruments(0.01)
+ check(button.recovering and button.fill==0.0,"overheat starts with fully red icon")
+ a.arsenal.step_timers_script(2.5);screen._update_instruments(0.01)
+ check(button.recovering and is_equal_approx(button.fill,0.5),"overheated weapon fills from the left while cooling")
+ a.arsenal.step_timers_script(2.5);screen._update_instruments(0.01)
+ check(not button.recovering and button.fill==1.0 and button.flash_left>0,"overheat completion flashes once")
+ a.arsenal.reserves[0]=0;screen._update_instruments(0.01)
+ check(button.fill==0.0 and button.flash_left==0,"a depleted beam weapon stays empty")
+ a.dp=0;a.boost_heat=0;a.boost_exhausted=false
+ screen._update_instruments(0.01)
+ check(screen.ring_remaining==Vector2.ONE,"full DP and fuel arcs")
+ a.dp=float(a.model.unit.get("duel",{}).get("dpMax",1000))*0.25
+ a.boost_heat=a.motor.boost_capacity*0.6
+ screen._update_instruments(0.01)
+ var levels:Vector2=screen.player_marker.material.get_shader_parameter("remaining")
+ check(is_equal_approx(screen.hud.get_node("Vitals/Thruster").value,levels.y),"blue bar tracks remaining fuel")
+ check(levels.is_equal_approx(Vector2(0.75,0.4)),"DP and boost are independent and normalized")
+ a.dp=1e6;a.boost_heat=a.motor.boost_capacity;a.boost_exhausted=true
+ screen._update_instruments(0.01)
+ check(screen.ring_remaining==Vector2.ZERO and screen.ring_material.get_shader_parameter("overheated"),"empty gauges and overheat reach the shader immediately")
+ check(screen.hud.get_node("Vitals/Thruster").value==0,"blue bar empties with the arc")
+ check(screen.secondary_card.visible and screen.secondary_card.disabled and screen.secondary_card.get_node("Empty").visible,"empty secondary keeps its panel")
+ a.dp=0;a.boost_heat=0;a.boost_exhausted=false
+ screen._update_instruments(0.01)
+ check(screen.hud.get_node("Vitals/Thruster").value==1 and screen.ring_remaining==Vector2.ONE and not screen.ring_material.get_shader_parameter("overheated"),"full gauges restored after overheat")
  screen.queue_free();await process_frame;await process_frame
  print("WEAPON HEAT failures=",failures);quit(failures)

@@ -740,6 +740,8 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 			"elevation": p.elevation, "speed": speed, "age": p.age, "stop": stop,
 			"contact": victim != null or p.direct_building != null or p.shield_hit,
 			"drain": span / speed if stop else 0.0}
+		if fx.contact and not p.bolt_heavy and weapon.get("category", "") == "beam_rifle":
+			fx.rifle_impact = true
 		if p.bolt_heavy and stop:
 			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 			# Direct-only heavy beams keep a contact flare without a damage ring.

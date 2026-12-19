@@ -324,6 +324,8 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_transform = command.get("transform", false) == true
 	actor.order_guard = command.get("guard", false) == true
 	actor.order_boost = command.get("boost", false) == true
+	if actor.order_boost and command.get("stick_boost", false):
+		actor.abilities.hold_stick_boost()
 	if command.get("evade",false) == true: actor.abilities.try_evade()
 	if actor.order_tackle and melee_system.try_tackle(actor): return
 	if actor.order_move.length_squared() > 0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost:

@@ -69,9 +69,9 @@ func run():
  check(w.commands[a.actor_id].get("secondary",false) and not w.commands[a.actor_id].get("guard",false),"Q remains secondary fire and does not defend")
  var release_q=q.duplicate();release_q.pressed=false;Input.parse_input_event(release_q);Input.flush_buffered_events()
  a.guarding=false;a.order_guard=false;a.order_move=Vector2.ZERO;a.supplying=true;screen._process(0.2)
- check(screen.hud.get_node("SupplyStatus").visible,"supply status displayed beside unit name")
- check(not screen.hud.has_node("UnitIdentity/PortraitFrame"),"identity row omits unit portrait")
- check(screen.hud.get_node("UnitIdentity").get_rect().end.x < screen.hud.get_node("Vitals").position.x,"identity and vitals occupy separate columns without overlap")
+ check(screen.hud.get_node("SupplyStatus").visible,"supply status displayed alongside gauges")
+ check(not screen.hud.has_node("UnitIdentity"),"no bottom unit identity panel")
+ check(not screen.hud.get_node("SupplyStatus").get_rect().intersects(screen.hud.get_node("Vitals").get_rect()),"supply label avoids durability bar")
  screen._show_warning("受阻");var warning=screen.hud.get_node("WarningCutin");warning.visible=true;warning._process(0.3)
  check(warning.modulate.a<1 and warning.ICON!=null and warning.text=="受阻","warning uses generated icon and breathing opacity")
  if DisplayServer.get_name()!="headless":

@@ -19,10 +19,10 @@ func run():
  var w=screen.world;w.set_physics_process(false);w.ai_enabled=false
  var a=w.player;a.configure(session.default_config("RGM_79_G"));a.invulnerable=0;a.entry_remaining=0
  screen.message_panel.hide();screen.tactical.hide();screen._layout()
- check(is_equal_approx(screen.hud.get_node("Vitals").get_rect().end.x-screen.hud.get_node("UnitIdentity").position.x,screen.weapon_bar.size.x),"combined identity and vitals panel matches weapon-panel width")
+ check(screen.hud.get_node("Vitals").size.x==screen.weapon_bar.size.x*1.5,"bottom panel is wider than compact weapons")
  a.dp=250;screen._process(0.2)
- check(screen.hud.get_node("Vitals/DP").value==750,"DP displays remaining capacity")
- check(screen.hud.get_node("Vitals/DP/DPText").get_theme_font_size("font_size")==screen.hud.get_node("Vitals/HP/HPText").get_theme_font_size("font_size"),"HP and DP use matching font sizes")
+ check(not screen.hud.has_node("Vitals/DP"),"DP omitted from compact HUD")
+ check(screen.hud.get_node("Vitals/HP").value==a.hp,"durability reflects HP independently of DP")
  check(load("res://assets/ui/generated/warning.png").get_width()==64,"warning texture imports at 64 pixels")
  var melee:int=a.model.main_slots[0];var weapon:Dictionary=a.arsenal.weapon(melee)
  var original_speed=weapon.get("boostLungeSpeedPercent",50);var original_heat=weapon.get("boostLungeHeat",10)

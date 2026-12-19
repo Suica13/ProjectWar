@@ -112,9 +112,10 @@ func _draw() -> void:
 		var actor = ignition.actor
 		if is_instance_valid(actor) and actor.hp > 0 and actor.presentation_active and not actor.silhouette:
 			var age: float = world.elapsed - ignition.birth
-			var strength := (0.24 if actor.submerged else 0.38) * (1.0 - smoothstep(0.04, 0.22, age))
+			var strength := (0.46 if actor.submerged else 0.78) * (1.0 - smoothstep(0.09, 0.48, age))
 			if strength > 0.0:
-				render("Boost_Start", actor.position + actor.visual.position - Vector2.from_angle(actor.facing)*12.0, actor.facing, age, strength, 0.64)
+				var nozzle: Transform2D = world.propulsion_fx.ignition_frame(actor)
+				render("Boost_Start", nozzle.origin, nozzle.get_rotation(), age, strength)
 	if flashes != null: flashes.begin(world.effects.size() * 3 + world.actors.size() * 4)
 	for effect: Dictionary in world.effects:
 		if effect.has("asset"):

@@ -1,4 +1,4 @@
-# ProjectWar 0.1.30
+# ProjectWar 0.1.31
 
 Windows and Android clients with a host-authoritative relay server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\build_managed.ps
 | 炮击 | 使用炮击武器后，在战术地图中选择射程内地点 |
 | 设置 / 触屏布局预览 | Esc / F9 |
 
-Android 使用双摇杆和独立攻击、推进、防御、装填、副武器及能力按钮；返回键与切后台会暂停。设置支持触屏显示方式、横屏锁定、音量分类、画质、帧率、阴影、特效和降低世界渲染分辨率。降低世界分辨率保留 HUD 清晰度和相同视野。
+Android 使用双摇杆和独立攻击、回避、防御、装填、副武器及能力按钮。按返回键或切到后台会暂停。设置支持触屏显示方式、横屏锁定、音量分类、画质、帧率、阴影、特效和降低世界渲染分辨率。降低世界分辨率保留 HUD 清晰度和相同视野。
 
 存档位于 Godot `user://offline_profile_v2.json`，设置位于 `user://settings.json`。设置页可导入、导出编组存档。
 
@@ -151,6 +151,10 @@ EXAM/HADES 保留各机体原始速度、伤害加成、25% 耐久恢复、持�
 多人房间统一由房主运行战斗和 AI，支持补满 AI 和房主离线移交。中心服务器按视野转发状态。详见 [服务端与网络边界](server/README.md)。
 
 ## 0.1.5 输入与补给
+
+手机触控在右半屏空白处按下即可呼出浮动瞄准摇杆。松手后准星随机体平移，保持原来的相对位置。右侧青色「主射」和金色「副射」分别使用主副武器，可同时移动、瞄准和开火。左侧移动摇杆内圈步行，外圈推进。快速连拉只会推进，紧急回避使用摇杆旁的专用按钮。点击小地图打开战术地图。
+
+对局聊天记录显示在左侧单位信息上方。电脑按 Enter 打开和发送消息，按 Esc 收起，按 Z 紧急归投。手机点小地图右侧的「聊天」或「紧急归投」。
 
 手柄使用左摇杆移动、右摇杆瞄准；RT 主攻击、LT 防御、LB 推进（双击紧急回避）、RB 副武器；X 装填、LT+X 副武器装填、Y 切换主武器、B 锁定、R3 冲撞、L3 切换副武器。方向键上/下/左/右分别为系统/推进系统/飞行/变形，Menu/Start 打开设置，View/Back 打开战术地图。界面使用方向键或左摇杆导航、A 确认、B 返回；部署时 LB/RB 切换基地，迫击炮地图使用左摇杆移动目标、A 确认。鼠标移动会切回键鼠，拔出手柄会清除其按键状态。
 

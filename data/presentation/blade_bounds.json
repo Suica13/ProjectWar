@@ -18,18 +18,18 @@
   "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:0": {},
   "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:1": {
     "a": [
-      -0.5,
-      -23.0
+      0.0,
+      -30.0
     ],
     "b": [
-      -0.5,
-      14.0
+      0.0,
+      11.0
     ],
     "color": [
-      0.998257100582123,
-      0.720831513404846,
-      0.883828461170197,
-      0.897000133991241
+      1.0,
+      0.444110304117203,
+      0.813163876533508,
+      0.787688076496124
     ]
   },
   "res://assets/shared/equipment/Common_ArmBeamSaber.png:5:2": {},
@@ -90,18 +90,18 @@
   "res://assets/shared/equipment/EF_BeamSaber.png:5:0": {},
   "res://assets/shared/equipment/EF_BeamSaber.png:5:1": {
     "a": [
-      0.5,
-      -26.0
+      0.0,
+      -30.0
     ],
     "b": [
-      0.5,
+      0.0,
       11.0
     ],
     "color": [
-      0.998257100582123,
-      0.720831513404846,
-      0.883828461170197,
-      0.897000133991241
+      1.0,
+      0.444110304117203,
+      0.813163876533508,
+      0.787688076496124
     ]
   },
   "res://assets/shared/equipment/EF_BeamSaber.png:5:2": {},

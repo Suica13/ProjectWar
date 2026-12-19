@@ -171,6 +171,22 @@ func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, ti
  trail_high_water=maxi(trail_high_water,trail_cursor+1)
  trail_cursor = (trail_cursor+1)%LIMIT
 
+func exhaust_frame(actor: WarCombatActor) -> Transform2D:
+ var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
+ var pose: Dictionary = actor.visual.current_pose.get("Body", {})
+ var angle := deg_to_rad(float(bone.get("endDirOffset",0))+float(pose.get("dir",0)))
+ var origin := Vector2(float(bone.get("y",0))+float(pose.get("y",0)),float(bone.get("x",0))+float(pose.get("x",0)))
+ return actor.visual.global_transform * Transform2D(angle, origin)
+
+func ignition_frame(actor: WarCombatActor) -> Transform2D:
+ var body := exhaust_frame(actor)
+ var outlets := mounts(actor)
+ if not outlets.is_empty():
+  var center := Vector2.ZERO
+  for nozzle in outlets: center += Vector2(nozzle.y, nozzle.x)
+  body.origin = body * (center * (0.95 / outlets.size()))
+ return body
+
 func _process(_delta: float) -> void:
  if uploaded_clock!=effect_clock:
   uploaded_clock=effect_clock;particle_material.set_shader_parameter("simulation_time",effect_clock)
@@ -188,11 +204,7 @@ func _process(_delta: float) -> void:
   var evading: bool = actor.abilities.evasion > 0
   var active := evading or permanent or actor.tackle_remaining > 0 or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
   if not active or (not evading and actor.tackle_remaining <= 0 and not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
-  var visual := actor.visual
-  var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
-  var pose: Dictionary = visual.current_pose.get("Body", {})
-  var angle := deg_to_rad(float(bone.get("endDirOffset",0))+float(pose.get("dir",0)))
-  var origin := Vector2(float(bone.get("y",0))+float(pose.get("y",0)),float(bone.get("x",0))+float(pose.get("x",0)))
+  var body := exhaust_frame(actor)
   var reversed := actor.velocity.length_squared()>0.01 and actor.velocity.normalized().dot(Vector2.from_angle(actor.facing)) < -0.25
   var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or actor.in_space) and not actor.visual.boosting else 1.0)
   var red: bool = actor.abilities.active.get("type", "") in ["overdrive", "overboost"]
@@ -200,12 +212,12 @@ func _process(_delta: float) -> void:
   if exhaust == null:
    exhaust = Exhaust.new()
    exhausts[actor.actor_id] = exhaust
-  exhaust.update(world.elapsed, actor.position, visual.global_transform.x.normalized().rotated(angle), actor.velocity)
+  exhaust.update(world.elapsed, actor.position, body.x.normalized(), actor.velocity)
   for nozzle in mounts(actor):
    if count >= jet_batch.instance_count: break
    var factor := Vector2(0.84,1.375)*float(nozzle.get("size",1))
    # Quad center is -15 in flame coordinates; its nozzle lies at local x=0.
-   var transform := visual.global_transform*Transform2D(angle, factor, 0, origin+Vector2(nozzle.y,nozzle.x).rotated(angle)*0.95)
+   var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*0.95)
    transform.origin += transform.x*(-15.0)
    jet_batch.set_instance_transform_2d(count, transform)
    jet_batch.set_instance_custom_data(count,Color(1 if red else 0,reach,0.63 if actor.in_space else 0.81,exhaust.bend))

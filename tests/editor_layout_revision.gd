@@ -17,9 +17,9 @@ func run():
  check(settings.has_node("Panel/Column/Footer/MainMenu"),"settings footer exists before ready")
  settings.free()
  var hud=load("res://scenes/battle/pages/battle_hud.tscn").instantiate()
- check(hud.has_node("WeaponBar/Weapon0/Card/Top/ID"),"weapon card contents exist before ready")
- check(hud.get_node("WeaponBar/Weapon0").scene_file_path.ends_with("weapon_card.tscn"),"weapon slots use reusable scene")
- check(hud.get_node("UnitIdentity").anchor_top==1 and hud.get_node("UnitIdentity").anchor_left==0.5,"bottom HUD uses saved anchors")
+ check(hud.has_node("WeaponBar/Primary/Icon") and hud.has_node("WeaponBar/Secondary/Ammo"),"weapon card contents exist before ready")
+ check(hud.get_node("WeaponBar/Primary").scene_file_path.ends_with("weapon_card.tscn"),"weapon slots use reusable scene")
+ check(hud.get_node("Vitals").anchor_top==1 and hud.get_node("Vitals").anchor_left==0.5,"bottom HUD uses saved anchors")
  hud.free()
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
  var menu=load("res://scenes/main_menu/menu.tscn").instantiate();root.add_child(menu);menu._launch_battle()

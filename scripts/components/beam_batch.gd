@@ -163,8 +163,10 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 				Color(age / FIREBALL_SECONDS, data.drain / FIREBALL_SECONDS, float(particles), 4.0))
 		return
 	if age >= IMPACT_SECONDS: return
-	var size := Vector2(152.0, 144.0) * scale_factor.y / WIDTH_SCALE
-	_emit(head, Vector2.from_angle(angle), size, tint, Color(age / IMPACT_SECONDS, data.drain / IMPACT_SECONDS, float(particles), 3.0))
+	var rifle: bool = data.get("rifle_impact", false)
+	var size := (Vector2(216, 204) if rifle else Vector2(152, 144)) * scale_factor.y / WIDTH_SCALE
+	_emit(head, Vector2.from_angle(angle), size, tint,
+		Color(age / IMPACT_SECONDS, data.drain / IMPACT_SECONDS, float(particles), 22.0 if rifle else 3.0))
 
 func flash(point: Vector2, angle: float, age: float, tint: Color, small: bool, particles: bool, heavy: bool = false) -> void:
 	scratch.flash(point, angle, tint, small, heavy)

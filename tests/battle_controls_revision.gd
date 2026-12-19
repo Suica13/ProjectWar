@@ -44,32 +44,34 @@ func run():
 	check(cache.revision==revision,"player marker does not force shared snapshot refresh")
 	for i in range(4):await process_frame
 	screen._layout()
-	for path in ["Vitals","WeaponBar","Thruster","UnitIdentity"]:
-		var node=screen.hud.get_node(path)
-		check(node.position.y>=screen.size.y-73 and node.size.y<=42,"compact bottom strip: "+path)
-	var left_bounds:Rect2=screen.hud.get_node("UnitIdentity").get_global_rect().merge(screen.hud.get_node("Vitals").get_global_rect())
-	check(is_equal_approx(left_bounds.size.x,screen.weapon_bar.size.x),"left and right HUD groups have equal width: %s / %s" % [left_bounds.size.x, screen.weapon_bar.size.x])
-	check(screen.weapon_bar.position.x-left_bounds.end.x>=260,"HUD center stays open")
-	check(screen.hud.get_node("Thruster").size.is_equal_approx(Vector2(220,16.5)),"boost width doubles and thickness is three quarters")
+	var hp:Rect2=screen.hud.get_node("Vitals/HP").get_global_rect()
+	var frame:Rect2=screen.hud.get_node("Vitals").get_global_rect()
+	var guns:Rect2=screen.weapon_bar.get_global_rect()
+	check(is_equal_approx(guns.get_center().x,screen.size.x/2) and guns.position.y>=screen.size.y-104 and guns.size.x<=224,"compact centered weapon strip")
+	check(guns.end.y<frame.position.y and frame.encloses(hp) and frame.end.y<screen.size.y,"weapons above framed durability")
+	var fuel:Rect2=screen.hud.get_node("Vitals/Thruster").get_global_rect()
+	check(frame.get_center().x==guns.get_center().x and frame.size.x==330 and hp.size.x==318,"durability is 50 percent wider, weapon cards stay compact")
+	check(frame.encloses(fuel) and fuel.position.y>hp.end.y and hp.size.x==fuel.size.x,"fuel bar sits below HP and spans the same width")
+	check(screen.primary_card.position.x<screen.secondary_card.position.x and screen.primary_card.size==screen.secondary_card.size,"fixed equal main and subweapon cards")
+	check(screen.weapon_bar.get_child_count()==2,"only two weapon controls")
 	root.get_node("Gamepad").reset()
 	var finger:=InputEventScreenTouch.new();finger.index=3;finger.position=Vector2(320,480);finger.pressed=true
 	screen._input(finger);screen._layout()
 	check(screen.touch_zones.move==finger.position,"floating stick center survives HUD refresh")
-	var drag:=InputEventScreenDrag.new();drag.index=3;drag.position=finger.position+Vector2(50,0);screen._input(drag)
+	var drag:=InputEventScreenDrag.new();drag.index=3;drag.position=finger.position+Vector2(60,0);screen._input(drag)
 	check(screen.move_input.x>0.7,"floating move stick responds to drag")
-	var action:=InputEventScreenTouch.new();action.index=4;action.position=screen.touch_zones.boost;action.pressed=true;screen._input(action)
+	check(not screen.touch_zones.has("boost"),"boost only uses the movement stick")
+	drag.position=finger.position+Vector2(90,0);screen._input(drag)
 	check(screen.boost_input and screen.move_input.x>0.7,"mobile boost and movement work together")
-	action.pressed=false;screen._input(action);finger.pressed=false;screen._input(finger)
+	finger.pressed=false;screen._input(finger)
 	check(not screen.boost_input and screen.move_input==Vector2.ZERO,"mobile release clears held controls")
 	await process_frame
-	for button in screen.weapons:
-		if button.visible: action.position=button.get_global_rect().get_center(); break
+	var action:=InputEventScreenTouch.new();action.index=4
+	action.position=screen.primary_card.get_global_rect().get_center()
 	action.pressed=true;screen._input(action)
 	check(screen.requested_slot>=0,"mobile main weapon card cycles weapon")
 	action.pressed=false;screen._input(action)
-	var role=screen.hud.get_node("UnitIdentity/Info/Stats/RoleCenter/Role")
-	var name_label=screen.hud.get_node("UnitIdentity/Info/UnitName")
-	check(role.get_global_rect().position.y>=name_label.get_global_rect().end.y,"role icon sits in second row below unit name")
+	check(not screen.hud.has_node("UnitIdentity"),"bottom HUD omits unit metadata")
 	var player=screen.world.player
 	player.configure(session.default_config("RX_75R"))
 	var mortar:int=player.model.weapons.find_custom(func(w):return w.has("mortar"))
@@ -79,9 +81,9 @@ func run():
 	check(sprites.Mortar_Body_Cannon.z_index>sprites.Mortar_Body.z_index and sprites.Mortar_Body_Cannon.z_index<sprites.Mortar_Body_2.z_index,"RX75R barrel above body and below cover %s / %s / %s" % [sprites.Mortar_Body_Cannon.z_index,sprites.Mortar_Body.z_index,sprites.Mortar_Body_2.z_index])
 	player.arsenal.artillery_slot=-1;player.visual.update_pose(0)
 	check(sprites.Body_Cannon.visible and not sprites.Mortar_Body_Cannon.visible,"RX75R restores normal barrel after artillery")
-	screen._update_weapon_button(screen.weapons[0],player.model.main_slots[0],"1")
-	check(screen.weapons[0].get_node("Card/Top/ID").text.contains(player.weapon_data(player.model.main_slots[0]).name),"weapon card displays weapon name")
-	check(screen.weapons[0].has_node("Card/Ammo"),"weapon card has separate ammo row")
+	screen._update_instruments(0.01)
+	check(screen.primary_card.tooltip_text==player.weapon_data(player.slot).name,"weapon name remains accessible on hover")
+	check(screen.primary_card.ammo_label.position.y>screen.primary_card.picture.position.y,"ammo is below the icon")
 	screen._open_settings();screen.settings_overlay.main_menu_requested.emit();await process_frame
 	check(menu.battle_screen==null and menu.current_page=="lobby","settings returns directly to main menu")
 	menu.queue_free();await process_frame

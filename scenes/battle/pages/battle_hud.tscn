@@ -1,15 +1,14 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/battle_touch_button.gd" id="touch_action"]
+
 [ext_resource type="PackedScene" path="res://scenes/battle/components/mobile_controls.tscn" id="mobile_controls"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="1_5bhg2"]
-[ext_resource type="Script" path="res://scripts/ui/vital_bar.gd" id="2_ktwod"]
 [ext_resource type="Script" path="res://scripts/ui/battle_chat.gd" id="13_m4rum"]
 [ext_resource type="PackedScene" path="res://scenes/battle/components/battle_chat.tscn" id="battle_chat"]
 [ext_resource type="Script" path="res://scripts/ui/editor_canvas.gd" id="editor_canvas"]
 [ext_resource type="Script" path="res://scripts/ui/screen_effects.gd" id="fx_screen"]
-[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="marquee"]
 [ext_resource type="Script" path="res://scripts/deployment_map.gd" id="radar"]
-[ext_resource type="Script" path="res://scripts/ui/role_badge.gd" id="role"]
 [ext_resource type="Script" path="res://scripts/ui/supply_tag.gd" id="supply"]
 [ext_resource type="Script" path="res://scripts/ui/system_status.gd" id="system_status"]
 [ext_resource type="Script" path="res://scripts/ui/warning_cutin.gd" id="warning"]
@@ -63,146 +62,6 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.6392157, 0.29803923, 0.34509805, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tkhu8"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ib2tk"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2fyrp"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.07450981, 0.14509805, 0.1764706, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.19215687, 0.33333334, 0.3882353, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ihp3c"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.8745098, 0.7607843, 0.39215687, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.25882354, 0.40784314, 0.4745098, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1isjk"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.07450981, 0.14509805, 0.1764706, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.19215687, 0.33333334, 0.3882353, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ht22h"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.36078432, 0.6117647, 0.6745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.25882354, 0.40784314, 0.4745098, 1)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ksdi4"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nhit5"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vqle3"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.078431375, 0.15294118, 0.1882353, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.19215687, 0.33333334, 0.3882353, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_705lg"]
-content_margin_left = 0
-content_margin_top = 7.0
-content_margin_right = 0
-content_margin_bottom = 7.0
-bg_color = Color(0.22352941, 0.70980394, 0.69411767, 1)
-border_width_left = 0
-border_width_top = 1
-border_width_right = 0
-border_width_bottom = 1
-border_color = Color(0.22352941, 0.70980394, 0.69411767, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clnqq"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xcxws"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hml2s"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dw5p"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h6lbh"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kkinp"]
 content_margin_left = 9.0
 content_margin_top = 7.0
@@ -227,18 +86,6 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.27058825, 0.7019608, 0.76862746, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4rxxm"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.09019608, 0.23137255, 0.28627452, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.39215687, 0.7411765, 0.8117647, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mwf6c"]
 content_margin_left = 9.0
 content_margin_top = 7.0
@@ -250,6 +97,43 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(1, 0.8784314, 0.47843137, 1)
+
+[sub_resource type="StyleBoxFlat" id="ZoomTrack"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.73, 0.88, 0.93, 1)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.03, 0.14, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="ZoomFill"]
+bg_color = Color(0.37, 0.98, 0.95, 1)
+
+[sub_resource type="StyleBoxFlat" id="vital_frame"]
+bg_color = Color(0.026, 0.076, 0.10, 0.70)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.60, 0.86, 0.93, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="gauge_track"]
+bg_color = Color(0.025, 0.042, 0.058, 0.48)
+
+[sub_resource type="StyleBoxFlat" id="durability"]
+bg_color = Color(0.19, 1, 0.54, 0.96)
+
+[sub_resource type="StyleBoxFlat" id="thruster_track"]
+resource_local_to_scene = true
+bg_color = Color(0.025, 0.042, 0.058, 0.48)
+
+[sub_resource type="StyleBoxFlat" id="thruster_fill"]
+resource_local_to_scene = true
+bg_color = Color(0.10, 0.61, 1, 0.98)
 
 [node name="HUD" type="Control" unique_id=2023649629]
 layout_mode = 3
@@ -271,6 +155,9 @@ offset_bottom = 56.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "设置"
+script = ExtResource("touch_action")
+symbol = "settings"
+caption = "设置"
 
 [node name="MapButton" type="Button" parent="." unique_id=207085732]
 layout_mode = 0
@@ -283,6 +170,9 @@ offset_bottom = 100.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "地图 [M]"
+script = ExtResource("touch_action")
+symbol = "map"
+caption = "地图"
 
 [node name="Status" type="Label" parent="." unique_id=1287672322]
 layout_mode = 0
@@ -353,208 +243,73 @@ theme_override_font_sizes/font_size = 12
 text = "队伍"
 horizontal_alignment = 1
 
-[node name="Vitals" type="VBoxContainer" parent="." unique_id=1519379329]
+[node name="Vitals" type="Panel" parent="."]
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -296.65
-offset_top = -53.25
-offset_right = -130.0
-offset_bottom = -12.0
-grow_horizontal = 0
+offset_left = -165.0
+offset_top = -42.0
+offset_right = 165.0
+offset_bottom = -8.0
+grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_styles/panel = SubResource("vital_frame")
 
-[node name="HP" type="ProgressBar" parent="Vitals" unique_id=745026888]
-custom_minimum_size = Vector2(0, 19.625)
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxEmpty_tkhu8")
-theme_override_styles/fill = SubResource("StyleBoxEmpty_ib2tk")
-value = 100.0
-show_percentage = false
-script = ExtResource("2_ktwod")
-
-[node name="HPText" type="Label" parent="Vitals/HP" unique_id=125657900]
-layout_mode = 0
+[node name="HP" type="ProgressBar" parent="Vitals"]
+layout_mode = 1
 anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 11
-text = "HP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Shield" type="ProgressBar" parent="Vitals" unique_id=1204736763]
-visible = false
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
+offset_left = 6.0
+offset_top = 4.0
+offset_right = -6.0
+offset_bottom = 20.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_1isjk")
-theme_override_styles/fill = SubResource("StyleBoxFlat_ht22h")
+theme_override_styles/background = SubResource("gauge_track")
+theme_override_styles/fill = SubResource("durability")
+step = 0.0
 value = 100.0
 show_percentage = false
 
-[node name="ShieldText" type="Label" parent="Vitals/Shield" unique_id=171885919]
-layout_mode = 0
+[node name="Thruster" type="ProgressBar" parent="Vitals"]
+layout_mode = 1
 anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 10
-text = "Shield"
-horizontal_alignment = 1
-
-[node name="DP" type="ProgressBar" parent="Vitals" unique_id=543996865]
-custom_minimum_size = Vector2(0, 19.625)
-layout_mode = 2
-size_flags_vertical = 3
+offset_left = 6.0
+offset_top = 22.0
+offset_right = -6.0
+offset_bottom = 30.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxEmpty_ksdi4")
-theme_override_styles/fill = SubResource("StyleBoxEmpty_nhit5")
-value = 100.0
+theme_override_styles/background = SubResource("thruster_track")
+theme_override_styles/fill = SubResource("thruster_fill")
+max_value = 1.0
+step = 0.0
+value = 1.0
 show_percentage = false
-script = ExtResource("2_ktwod")
-fill_color = Color(0.651, 0.42, 0.847, 1)
 
-[node name="DPText" type="Label" parent="Vitals/DP" unique_id=285878156]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 11
-text = "DP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Thruster" type="ProgressBar" parent="." unique_id=1244279001]
-custom_minimum_size = Vector2(0, 16.5)
+[node name="WeaponBar" type="HBoxContainer" parent="."]
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -110.0
-offset_top = -40.875
+offset_top = -97.0
 offset_right = 110.0
-offset_bottom = -24.375
-grow_horizontal = 0
+offset_bottom = -46.0
+grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_vqle3")
-theme_override_styles/fill = SubResource("StyleBoxFlat_705lg")
-value = 100.0
-show_percentage = false
-
-[node name="BoostText" type="Label" parent="Thruster" unique_id=748681866]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 12
-text = "Boost"
-horizontal_alignment = 1
-
-[node name="WeaponBar" type="HBoxContainer" parent="." unique_id=1483746439]
-layout_mode = 0
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = 130.0
-offset_top = -53.25
-offset_right = 460.0
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
 theme_override_constants/separation = 6
+alignment = 1
 
-[node name="Weapon0" type="Button" parent="WeaponBar" unique_id=1063397361 instance=ExtResource("weapon_card")]
-custom_minimum_size = Vector2(117.75, 41.25)
+[node name="Primary" parent="WeaponBar" instance=ExtResource("weapon_card")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme = ExtResource("1_5bhg2")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
 
-[node name="Weapon1" type="Button" parent="WeaponBar" unique_id=734715976 instance=ExtResource("weapon_card")]
-visible = false
-custom_minimum_size = Vector2(117.75, 41.25)
+[node name="Secondary" parent="WeaponBar" instance=ExtResource("weapon_card")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme = ExtResource("1_5bhg2")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
-
-[node name="Weapon2" type="Button" parent="WeaponBar" unique_id=1966091404 instance=ExtResource("weapon_card")]
-visible = false
-custom_minimum_size = Vector2(117.75, 41.25)
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_5bhg2")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
-
-[node name="Weapon3" type="Button" parent="WeaponBar" unique_id=1973200810 instance=ExtResource("weapon_card")]
-visible = false
-custom_minimum_size = Vector2(117.75, 41.25)
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_5bhg2")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
-
-[node name="Weapon4" type="Button" parent="WeaponBar" unique_id=190595325 instance=ExtResource("weapon_card")]
-visible = false
-custom_minimum_size = Vector2(117.75, 41.25)
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_5bhg2")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
-
-[node name="Secondary" type="Button" parent="WeaponBar" unique_id=843252927 instance=ExtResource("weapon_card")]
-custom_minimum_size = Vector2(117.75, 41.25)
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_5bhg2")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
 
 [node name="Feed" type="VBoxContainer" parent="." unique_id=1640972661]
 layout_mode = 0
@@ -734,34 +489,55 @@ mouse_filter = 2
 script = ExtResource("radar")
 radar = true
 
-[node name="MobileMapTools" type="PanelContainer" parent="."]
+[node name="MobileMapTools" type="Control" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 216.0
-offset_top = 16.0
-offset_right = 390.0
-offset_bottom = 166.0
+offset_left = 218.0
+offset_top = 12.0
+offset_right = 394.0
+offset_bottom = 138.0
+mouse_filter = 2
 
-[node name="Column" type="VBoxContainer" parent="MobileMapTools"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="ZoomLabel" type="Label" parent="MobileMapTools/Column"]
-layout_mode = 2
-text = "视角缩放"
+[node name="Column" type="Control" parent="MobileMapTools"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Zoom" type="HSlider" parent="MobileMapTools/Column"]
-custom_minimum_size = Vector2(150, 34)
-layout_mode = 2
+offset_left = 40.0
+offset_top = 0.0
+offset_right = 136.0
+offset_bottom = 48.0
+theme_override_styles/slider = SubResource("ZoomTrack")
+theme_override_styles/grabber_area = SubResource("ZoomFill")
+theme_override_styles/grabber_area_highlight = SubResource("ZoomFill")
 min_value = 0.4
 max_value = 1.5
 step = 0.01
 value = 0.5
 
+[node name="Minus" type="Button" parent="MobileMapTools/Column"]
+offset_right = 40.0
+offset_bottom = 48.0
+script = ExtResource("touch_action")
+symbol = "minus"
+
+[node name="Plus" type="Button" parent="MobileMapTools/Column"]
+offset_left = 136.0
+offset_right = 176.0
+offset_bottom = 48.0
+script = ExtResource("touch_action")
+symbol = "plus"
+
 [node name="Return" type="Button" parent="MobileMapTools/Column"]
-custom_minimum_size = Vector2(150, 44)
-layout_mode = 2
-text = "Z  紧急归投"
+offset_top = 60.0
+offset_right = 158.0
+offset_bottom = 116.0
+script = ExtResource("touch_action")
+symbol = "return"
+caption = "紧急归投"
 
 [node name="ScorePopup" type="Label" parent="." unique_id=396276453]
 layout_mode = 0
@@ -770,9 +546,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -220.0
-offset_top = -120.0
+offset_top = -229.0
 offset_right = 220.0
-offset_bottom = -70.0
+offset_bottom = -190.0
 theme_override_colors/font_color = Color(1, 0.87, 0.4, 1)
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
@@ -786,9 +562,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -190.0
-offset_top = -135.0
+offset_top = -179.0
 offset_right = 190.0
-offset_bottom = -92.0
+offset_bottom = -136.0
 mouse_filter = 2
 script = ExtResource("system_status")
 
@@ -812,67 +588,12 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -64.0
-offset_top = -200.0
+offset_top = -268.0
 offset_right = 64.0
-offset_bottom = -172.0
+offset_bottom = -240.0
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 script = ExtResource("warning")
-
-[node name="UnitIdentity" type="HBoxContainer" parent="." unique_id=354758580]
-layout_mode = 0
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -460.0
-offset_top = -53.25
-offset_right = -303.25
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Info" type="VBoxContainer" parent="UnitIdentity" unique_id=1159844102]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = 1
-
-[node name="UnitName" type="Control" parent="UnitIdentity/Info" unique_id=787859132]
-custom_minimum_size = Vector2(0, 19)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("marquee")
-font_size = 11
-
-[node name="Stats" type="HBoxContainer" parent="UnitIdentity/Info" unique_id=1174633480]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="RoleCenter" type="CenterContainer" parent="UnitIdentity/Info/Stats" unique_id=2102235991]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Role" type="Control" parent="UnitIdentity/Info/Stats/RoleCenter" unique_id=612555176]
-custom_minimum_size = Vector2(18, 18)
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("role")
-
-[node name="Cost" type="Label" parent="UnitIdentity/Info/Stats" unique_id=2008094898]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "COST 0"
-
-[node name="Cooldown" type="Label" parent="UnitIdentity/Info/Stats" unique_id=555569610]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "CD 0s"
 
 [node name="SupplyStatus" type="Label" parent="." unique_id=986399949]
 visible = false
@@ -896,20 +617,24 @@ vertical_alignment = 1
 script = ExtResource("supply")
 
 [node name="ChatToggle" type="Button" parent="." unique_id=950708155]
+visible = false
 layout_mode = 0
-offset_left = 20.0
-offset_top = 388.0
-offset_right = 130.0
-offset_bottom = 420.0
-text = "聊天 [Enter]"
+offset_left = 218.0
+offset_top = 142.0
+offset_right = 376.0
+offset_bottom = 198.0
+script = ExtResource("touch_action")
+symbol = "chat"
+caption = "聊天"
 
 [node name="BattleChat" type="PanelContainer" parent="." unique_id=710492166 instance=ExtResource("battle_chat")]
 visible = false
 layout_mode = 0
 offset_left = 20.0
-offset_top = 320.0
-offset_right = 360.0
-offset_bottom = 510.0
+anchor_bottom = 1.0
+offset_top = 388.0
+offset_right = 396.0
+offset_bottom = -66.0
 theme = ExtResource("1_5bhg2")
 script = ExtResource("13_m4rum")
 

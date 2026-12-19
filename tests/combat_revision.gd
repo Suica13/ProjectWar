@@ -76,10 +76,10 @@ func run():
  check(screen.hud.get_node("ScorePopup").visible and "475" in screen.hud.get_node("ScorePopup").text,"kill score presentation visible")
  screen._combat_event(a,"baseScore",{"score":10});screen._process(0.1)
  check("485" in screen.hud.get_node("ScorePopup").text,"base attack score accumulates")
- check(screen.hud.get_node("Thruster").visible,"bottom thruster HUD connected")
+ check(screen.player_marker.material==screen.ring_material and screen.hud.has_node("Vitals/Thruster"),"thruster shown on the ring and under HP")
  for i in range(4):await process_frame
  screen._layout()
- check(screen.weapon_bar.position.x>640 and screen.weapon_bar.get_global_rect().end.y<=720,"weapon panel aligns bottom right at 720p")
+ check(is_equal_approx(screen.weapon_bar.get_rect().get_center().x,screen.size.x/2) and screen.weapon_bar.get_rect().end.y<=720,"weapon panel aligns bottom center at 720p")
  a.configure(session.default_config("RGM_79"));b.configure(session.default_config("RGM_79"))
  a.position=Vector2(4000,3000);b.position=Vector2(4100,3000);a.facing=0;b.facing=PI;a.invulnerable=0;b.invulnerable=0
  a.slot=0;b.slot=0;a.arsenal.trigger(0);b.arsenal.trigger(0);a.arsenal.combo_age=0.2;b.arsenal.combo_age=0.2

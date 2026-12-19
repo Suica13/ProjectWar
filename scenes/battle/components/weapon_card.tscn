@@ -1,126 +1,81 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="1_f4shi"]
-[ext_resource type="Script" path="res://scripts/ui/scrolling_label.gd" id="2_xxirm"]
+[ext_resource type="Script" path="res://scripts/ui/weapon_card.gd" id="card"]
+[ext_resource type="Shader" path="res://scripts/ui/weapon_fill.gdshader" id="fill"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clnqq"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+[sub_resource type="StyleBoxFlat" id="frame"]
+bg_color = Color(0.026, 0.076, 0.10, 0.43)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+border_color = Color(0.60, 0.86, 0.93, 0.39)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xcxws"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(0.07, 0.25, 0.32, 0.56)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+border_color = Color(0.52, 0.93, 1, 0.77)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hml2s"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+[sub_resource type="ShaderMaterial" id="meter"]
+resource_local_to_scene = true
+shader = ExtResource("fill")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dw5p"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
+[node name="WeaponCard" type="Button"]
+custom_minimum_size = Vector2(96, 48)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("frame")
+theme_override_styles/hover = SubResource("focus")
+theme_override_styles/pressed = SubResource("focus")
+theme_override_styles/disabled = SubResource("frame")
+script = ExtResource("card")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h6lbh"]
-content_margin_left = 9.0
-content_margin_top = 0.0
-content_margin_right = 9.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.18039216, 0.22745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.29411766, 0.54509807, 0.6117647, 1)
-
-[node name="WeaponCard" type="Button" unique_id=894834906]
-custom_minimum_size = Vector2(117.75, 41.25)
-size_flags_horizontal = 3
-theme = ExtResource("1_f4shi")
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_clnqq")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xcxws")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hml2s")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_6dw5p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_h6lbh")
-toggle_mode = true
-
-[node name="HeatFill" type="ColorRect" parent="." unique_id=507142683]
-visible = false
-layout_mode = 0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Card" type="VBoxContainer" parent="." unique_id=2006485840]
-layout_mode = 0
+[node name="Icon" type="TextureRect" parent="."]
+texture_filter = 1
+material = SubResource("meter")
+layout_mode = 1
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 5.0
+offset_left = 8.0
 offset_top = 2.0
-offset_right = -5.0
-offset_bottom = -2.0
-mouse_filter = 2
-theme_override_constants/separation = 1
-
-[node name="Top" type="HBoxContainer" parent="Card" unique_id=653119617]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Key" type="Label" parent="Card/Top"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 10
-text = "[2]"
-
-[node name="Icon" type="TextureRect" parent="Card/Top" unique_id=1918022297]
-custom_minimum_size = Vector2(32, 17)
-layout_mode = 2
+offset_right = -8.0
+offset_bottom = 30.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ID" type="Control" parent="Card/Top" unique_id=699191543]
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Weapon"
+[node name="Ammo" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 28.0
+offset_bottom = -1.0
 mouse_filter = 2
-script = ExtResource("2_xxirm")
-text = "Weapon"
-font_size = 10
-
-[node name="Ammo" type="Label" parent="Card" unique_id=1326979645]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "30 / 150"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.025, 0.055, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Empty" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 2.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78, 0.87, 0.90, 0.85)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1

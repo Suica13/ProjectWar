@@ -60,7 +60,7 @@ func run():
  check(world.propulsion_fx.jet_batch.visible_instance_count>0 and world.propulsion_fx.trails.is_empty(),"particles off preserves engine flames but removes optional trails")
  var count:int=world.effects.size();world.camera.position=actor.position;world.asset_effect("Explosion_Hit_1",actor.position,0)
  check(world.effects.size()>count,"particles off preserves impact and explosion effects")
- check(screen.hud.get_node("Vitals/DP").get_script()==load("res://scripts/ui/vital_bar.gd"),"HP and DP use decorated bars")
+ check(screen.hud.get_node("Vitals/HP").get_theme_stylebox("fill").bg_color.g==1.0,"compact durability bar has green fill")
  world.gauge=[1234,0];world.finish_match()
  var ending=screen.hud.get_node("BattleResult");ending.set_process(false)
  check(not screen.message_panel.visible and not ending.panel.visible,"match ends in CUTIN instead of instant results")

@@ -119,6 +119,45 @@ vec3 impact_light(vec2 p, vec3 tint, float t, float drain, float detail) {
 	return light * (1.0 - smoothstep(0.45, 1.0, t)) * (1.0 - smoothstep(46.0, 70.0, r));
 }
 
+// Each angular sector contains one tapered shard. Cost is independent of shard count.
+float energy_shards(vec2 p, float t, float sectors) {
+	float r = length(p);
+	float sector = (atan(p.y, p.x + 0.00001) / TAU + 0.5) * sectors;
+	float seed = fract(floor(sector) * 0.618034 + 0.17);
+	float travel = 1.0 - (1.0 - t) * (1.0 - t);
+	float tip = (0.32 + 0.64 * seed) * (0.34 + travel * 0.85);
+	float tail = max(0.0, tip - (0.32 - 0.26 * t));
+	float side = abs(fract(sector) - 0.24 - 0.5 * fract(seed * 5.1)) * r * TAU / sectors;
+	float along = smoothstep(tail, tip, r);
+	float width = (0.009 + 0.024 * (1.0 - t) * seed) * (1.0 - 0.75 * along);
+	return (1.0 - smoothstep(width * 0.32, width + 0.006, side))
+		* smoothstep(tail, tail + 0.065, r) * (1.0 - along * along);
+}
+
+// The beam enters from -X. The white strike falls off quickly, then a second
+// pulse lands as the last of the beam drains into the armor.
+vec3 rifle_impact(vec2 p, vec3 tint, float t, float drain, float detail) {
+	float strike = exp(-t * 10.0);
+	float surge = 0.56 * exp(-abs(t - min(drain, 0.56)) * 17.0);
+	float feed = 1.0 - smoothstep(drain, drain + 0.22, t);
+	float power = strike + surge + 0.35 * feed;
+	float r = length(p);
+	float contact = length(p * vec2(1.65, 0.94));
+	float flare = exp(-abs(p.x) * 86.0 - abs(p.y) * 2.7);
+	float hot = exp(-contact * 12.0);
+	vec3 light = tint * (exp(-r * 5.6) * (0.55 + 3.4 * power) + flare * 3.0 * power);
+	light += vec3((hot * 4.4 + flare) * power);
+	float wave = 0.09 + 0.76 * (1.0 - exp(-t * 5.0));
+	float arc = abs(contact - wave);
+	light += (tint + vec3(0.28)) * (exp(-arc * 96.0) + 0.34 * exp(-arc * 19.0))
+		* (1.0 - smoothstep(0.04, 0.63, t)) * (0.45 + abs(p.y) / wave);
+	if (detail > 0.5) {
+		float spray = energy_shards(p, t, 23.0) * (1.0 - smoothstep(-0.35, 0.32, p.x));
+		light += (tint * 1.7 + vec3(0.85)) * spray * (1.0 - t);
+	}
+	return light * (1.0 - smoothstep(0.56, 1.0, t));
+}
+
 // Signed longitudinal coordinate is positive in front of the muzzle.
 vec3 discharge(vec2 p, vec3 tint, float t, float detail) {
 	float r = length(p);
@@ -138,6 +177,15 @@ vec3 discharge(vec2 p, vec3 tint, float t, float detail) {
 			vec2 q=p-d*clamp(dot(p,d),travel,travel+0.18*(1.0-t));
 			light+=(tint+vec3(0.38))*exp(-length(q)*76.0);
 		}
+	}
+	// A brief expanding sheet of energy separates from the persistent muzzle plume.
+	if (t < 0.52) {
+		float u = t / 0.52;
+		float front = 0.12 + 0.78 * (1.0 - (1.0 - u) * (1.0 - u));
+		float rim = abs(length(p * vec2(1.48, 1.0)) - front);
+		float shock = (exp(-rim * 56.0) + 0.36 * exp(-rim * 13.0)) * smoothstep(-0.07, 0.14, p.x);
+		float rays = detail > 0.5 ? energy_shards(p, u, 19.0) : 0.0;
+		light += (tint * 2.4 + vec3(0.78)) * (shock + rays * (0.42 + forward)) * (1.0 - u);
 	}
 	return light*fade*(1.0-smoothstep(0.64,0.99,r));
 }
@@ -268,6 +316,7 @@ void fragment() {
 		// Skip the transparent corners before evaluating noise and spark paths.
 		float edge = (state.w >= 9.5 && state.w <= 10.5) ? 1.0 : 0.99;
 		if (dot(local, local) >= edge * edge) rgb = vec3(0.0);
+		else if (state.w > 21.5) rgb = rifle_impact(local, tint, state.x, state.y, state.z);
 		else if (state.w > 20.5) {
 			float t = state.x;
 			float fade = (1.0 - t) * (1.0 - t);

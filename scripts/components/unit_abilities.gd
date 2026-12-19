@@ -55,6 +55,11 @@ func reset() -> void:
 	refresh_specs()
 	active = {}; age = 0; charging_id = ""; detonation_remaining = -1; detonation = {}; remaining = 0; cooldown = 0; charge = 0; held = false
 	flying = false; transformed = false; evasion = 0; boost_held = false; last_boost_tap = -10; flight_held = false; transform_held = false; form_cooldown = 0
+# A stick crossing the boost threshold is a hold, never a button tap.
+func hold_stick_boost() -> void:
+	boost_held = true
+	last_boost_tap = -10.0
+
 func try_evade() -> bool:
 	if actor.hp <= 0 or actor.entry_remaining > 0 or actor.sim_time < evade_until or evasion > 0 or actor.boost_exhausted or not has_passive("emergency_evasion") or actor.arsenal.action_locked(): return false
 	evade_until = actor.sim_time + EVASION_DURATION

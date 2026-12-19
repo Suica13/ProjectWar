@@ -128,6 +128,8 @@ func command(value:Dictionary):
  if pending.get("reload",false):value["reload_secondary"]=pending.get("reload_secondary",false)
  for key in ["fire","secondary","reload","cycle_secondary","evade","tackle","interact"]:
   if pending.get(key,false):value[key]=true
+ # Boost source belongs to the latest sample, not a latched action.
+ if value.has("boost"):pending.erase("stick_boost")
  pending.merge(value,true)
  if latched_return:pending.emergency_return=true
  if not latched_destination.is_empty() and not value.has("return_destination"):pending.return_destination=latched_destination
