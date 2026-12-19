@@ -238,6 +238,11 @@ static func clear_local(unit: String) -> void:
 			local_loaded.erase(key)
 			local_textures.erase(key)
 
+static func battle_texture(source: String, image: Image) -> ImageTexture:
+	var texture := ImageTexture.create_from_image(image)
+	preload("res://scripts/rendering/blade_bounds.gd").prepare_paint(texture, base_path(source), image)
+	return texture
+
 static func local_texture(unit: String, path: String, scheme: String = "default", layer: String = "") -> Texture2D:
 	if scheme == "none":
 		return null
@@ -253,7 +258,7 @@ static func local_texture(unit: String, path: String, scheme: String = "default"
 				for source in maps:
 					var image := render(str(source), maps[source])
 					if image != null:
-						local_textures[cache_key][source] = {"texture":ImageTexture.create_from_image(image)}
+						local_textures[cache_key][source] = {"texture":battle_texture(source, image)}
 	var textures: Dictionary = local_textures.get(cache_key, {})
 	return layer_texture(textures, path, layer)
 

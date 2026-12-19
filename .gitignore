@@ -7,14 +7,15 @@
 /Tester/
 /artifacts/
 
-# Native extension intermediates (the runtime DLL is intentionally distributable)
+# Local C# tooling and retired battle extension build products
+/.vs/
+/bin/
+/obj/
+*.csproj.user
 /native/.sconsign*
 /native/src/*.o
 /native/src/*.os
 /native/src/*.obj
-/native/bin/*.exp
-/native/bin/*.lib
-/native/bin/*.a
 /native/bin/*.TMP
 
 # Deployment-generated TURN credentials
@@ -23,6 +24,12 @@
 
 # Godot native extension reload temporaries
 /addons/**/*.TMP
+/addons/**/~*.dll
+/native/bin/~*.dll
+
+# Generated when Godot imports benchmark CSVs as translations
+/docs/*.csv.import
+/docs/*.translation
 
 # Unit editor local safety copies
 /data/authored/**/*.bak

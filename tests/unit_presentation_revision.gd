@@ -45,7 +45,55 @@ func check_held_pose(actor):
  actor.broken_parts.erase("probe")
  v.free()
 
+func check_baked_motion(v):
+ var rig=v.battle_rig
+ var before=v.current_pose
+ var sample=v.last_sample
+ var clock=v.clock
+ check(v.warm_clip("OnMovingWalk",Time.get_ticks_usec()+1000000),"walk pre-bake completes")
+ check(is_same(before,v.current_pose) and sample==v.last_sample and clock==v.clock,"pre-baking leaves active actor state intact")
+ v.pose_for("OnMovingWalk",0.25)
+ var count=rig.baked.size()
+ var walk=v._baked(v.last_sample)
+ check(rig.baked.size()==count and walk==v._baked(v.last_sample),"pre-baked frame reused")
+ v.pose_for("Common_Shoot_A",0.12,false)
+ var upper=v._baked(v.last_sample)
+ var combined=upper.pose.duplicate()
+ for id in rig.LEGS: combined[id]=walk.pose[id]
+ var result=rig.combine_legs(combined,upper,walk)
+ check(result!=null and result.values==rig.solve(combined,true,hash(combined)).values,"moving shot matches full skeleton solve")
+ var library=load("res://scripts/core/unit_rig.gd")
+ var socket_rig=library.compile_battle({"LeftFoot":{},"ExtraSocket":{"parent":"LeftFoot","x":2},"Child":{"parent":"ExtraSocket","y":3}})
+ var top=socket_rig.solve(upper.pose,true,hash(upper.pose))
+ var bottom=socket_rig.solve(walk.pose,true,hash(walk.pose))
+ var mixed=socket_rig.combine_legs(combined,top,bottom)
+ check(mixed!=null and mixed.values==socket_rig.solve(combined,true,hash(combined)).values,"nested sockets inherit the overridden leg transform")
+ var keyed=combined.duplicate()
+ keyed.ExtraSocket={"dir":25}
+ check(socket_rig.combine_legs(keyed,top,bottom)==null,"independently keyed sockets need full solver")
+ var local=rig.solve(upper.pose,false,hash(upper.pose))
+ check(rig.combine_legs(combined,local,walk)==null,"local-space tracks use full solver")
+ var bounded=library.compile_battle({"Tiny":{}})
+ for i in bounded.BAKED_LIMIT+4:
+  var key_pose={"Tiny":{"x":i}}
+  bounded.bake(key_pose,true,i)
+ check(bounded.baked.size()==bounded.BAKED_LIMIT and not bounded.baked.has(0),"pre-bake cache evicts oldest frames")
+
+func check_combat_updates():
+ var sampler=load("res://scripts/core/pose_sampler.gd")
+ var steps=[[0,0],[1,2],[1,4],[2,8]]
+ check(sampler.sample_curve(steps,1.0)==2.0 and sampler.sample_curve(steps,1.5)==6.0,"first endpoint wins at repeated curve times")
+ check(sampler.sample_curve([[0,1,null,null],[1,2,null,null]],0.8)==1.0,"stepped keys hold their value")
+ check(sampler.sample_curve([[0,3]],2.0)==3.0 and sampler.sample_curve(steps,3.0)==8.0,"short clips hold the final sample")
+ var items=[{"life":0.1},{"life":0.5,"id":1},{"life":0.25},{"life":1.0,"id":2}]
+ var world=load("res://scripts/battle_world.gd")
+ world.advance_lifetimes(items,0.25)
+ check(items==[{"life":0.25,"id":1},{"life":0.75,"id":2}],"batched effect expiry preserves alpha draw order")
+ world.advance_lifetimes(items,1.0)
+ check(items.is_empty(),"all expired trails retire")
+
 func run():
+ check_combat_updates()
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
  session.unit_experience["RGM_79"]=2000 # Unlock the alternate kits exercised below.
  var w=load("res://scripts/battle_world.gd").new();root.add_child(w);w.set_physics_process(false)
@@ -70,6 +118,7 @@ func run():
  check(shadow.size()==1,"one shared low-resolution shadow mask for the battle")
  check(w.city.z_index<shadow[0].z_index,"projected silhouettes render above terrain")
  a.configure({"unit":"RGM_79","kit":"machine_gun","enabled":true})
+ check_baked_motion(a.visual)
  a.visual.clock=1.37;a.visual.attack_clip=""
  for mode in ["idle","walk","boost","guard"]:
   a.visual.moving=mode in ["walk","boost"];a.visual.boosting=mode=="boost";a.visual.guarding=mode=="guard"
@@ -105,6 +154,17 @@ func run():
  if baked_sprite.texture!=null:
   trails.bounds(baked_sprite)
   check(trails.runtime_scans==scans_before,"authored beam blade bounds avoid runtime image readback")
+ var painted:=Image.create(40,6,false,Image.FORMAT_RGBA8)
+ painted.fill(Color.TRANSPARENT)
+ painted.fill_rect(Rect2i(9,0,1,5),Color.RED)
+ painted.fill_rect(Rect2i(18,0,4,1),Color.BLUE)
+ baked_sprite.texture=preload("res://scripts/network/unit_paints.gd").battle_texture("res://assets/shared/equipment/Common_ArmBeamSaber.png::test",painted)
+ var red:Dictionary=trails.bounds(baked_sprite)
+ baked_sprite.frame=2
+ var blue:Dictionary=trails.bounds(baked_sprite)
+ check(red.get("color")==Color.RED and blue.get("color")==Color.BLUE,"painted ribbon frames retain independent colors")
+ baked_sprite.frame=3
+ check(trails.bounds(baked_sprite).is_empty() and trails.runtime_scans==scans_before,"painted blank frame avoids GPU readback")
  baked_sprite.free()
  trails.free()
  print("CHECKS ",checks," FAILURES ",failures)

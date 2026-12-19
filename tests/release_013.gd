@@ -35,6 +35,8 @@ func run():
  var body:=StaticBody2D.new();body.position=Vector2(200,200);body.set_meta("building_id","test-melee");body.collision_layer=1
  var shape:=CollisionShape2D.new();var rect:=RectangleShape2D.new();rect.size=Vector2(60,60);shape.shape=rect;body.add_child(shape);w.city.add_child(body)
  w.city.buildings["test-melee"]={"hp":100000.0,"body":body,"wall":Rect2(170,170,60,60),"headquarters":false,"owner":-1,"index":0}
+ # Match map initialization so the melee query can find the synthetic wall.
+ w.city.index_building("test-melee", w.city.buildings["test-melee"].wall)
  await physics_frame
  a.position=Vector2(260,200);a.facing=PI
  var strike:Dictionary=weapon.duplicate(true);strike.hit_ids={};strike.melee_stage={"strikes":1,"maxTargets":2}
@@ -48,7 +50,7 @@ func run():
  check(not grenade.is_empty(),"grenade fixture present")
  a.position=Vector2(1500,1500);a.order_target=a.position+Vector2(300,0);w.camera.position=a.position;w.render_rect=Rect2(a.position-Vector2(800,450),Vector2(1600,900))
  w.projectile_system.fire(a,a.position,Vector2.RIGHT,grenade)
- var p:Dictionary=w.projectiles.back()
+ var p=w.projectiles.back()
  var half_flight:float=p.flight*0.5
  for tick in range(60):w.projectile_system.step(half_flight/60.0)
  check(w.projectile_system.visual_position(p).y<p.position.y-50 and not w.projectile_system.trails.is_empty(),"grenade flies in an arc with a visible trail")

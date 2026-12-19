@@ -7,6 +7,9 @@ class Channels:
 	var indices: Array[int] = []
 	var defaults := {}
 
+const Archive = preload("res://scripts/core/battle_motion_archive.gd")
+var clip_key := ""
+var baked_channels := PackedFloat64Array()
 var id: int
 var duration: float
 var template := {}
@@ -40,6 +43,10 @@ func _init(clip: Dictionary, clip_id: int) -> void:
 		track.bones.append(bone)
 		template[bone] = track.defaults
 	values.resize(curves.size())
+	if not Archive.disabled:
+		clip_key = Archive.digest(clip)
+		if not curves.is_empty():
+			baked_channels = Archive.read_track(clip_key, curves.size())
 
 static func constant_curve(points: Array) -> bool:
 	for i in range(1, points.size()):
@@ -51,16 +58,26 @@ static func constant_curve(points: Array) -> bool:
 			return false
 	return true
 
+# Only the battle player uses quantized frames. Editor curves remain continuous.
+func at_frame(frame: int) -> Dictionary:
+	var start := frame * curves.size()
+	if frame < 0 or baked_channels.is_empty() or start + curves.size() > baked_channels.size():
+		return sample(frame / 60.0)
+	return _channels(baked_channels, start)
+
 # Samples are immutable. Blenders copy the pose before replacing any bone.
 func sample(time: float) -> Dictionary:
 	if curves.is_empty(): return template
 	for i in curves.size():
 		values[i] = sample_curve(curves[i], time)
+	return _channels(values, 0)
+
+func _channels(source: PackedFloat64Array, start: int) -> Dictionary:
 	var result := template.duplicate()
 	for track in dynamic_tracks:
 		var data := track.defaults.duplicate()
 		for i in track.fields.size():
-			data[track.fields[i]] = values[track.indices[i]]
+			data[track.fields[i]] = source[start + track.indices[i]]
 		for bone in track.bones: result[bone] = data
 	return result
 
@@ -69,17 +86,23 @@ static func sample_curve(points: Array, time: float) -> float:
 		return 0.0
 	if time <= float(points[0][0]):
 		return float(points[0][1])
-	for index in range(points.size() - 1):
-		var a: Array = points[index]
-		var b: Array = points[index + 1]
-		if time <= float(b[0]):
-			var duration := float(b[0]) - float(a[0])
-			var t := (time - float(a[0])) / maxf(duration, 0.00001)
-			if a.size() >= 4 and b.size() >= 4:
-				if a[3] == null or b[2] == null:
-					return float(a[1])
-				var m := duration * float(a[3])
-				var n := duration * float(b[2])
-				return (2*t*t*t-3*t*t+1)*float(a[1]) + (t*t*t-2*t*t+t)*m + (-2*t*t*t+3*t*t)*float(b[1]) + (t*t*t-t*t)*n
-			return lerpf(float(a[1]), float(b[1]), t)
-	return float(points[-1][1])
+	# Long attack tracks can contain a key per animation frame. Locate the
+	# first endpoint at or after time, including exact and repeated keys.
+	var lo := 1
+	var hi := points.size() - 1
+	if hi == 0 or time > float(points[hi][0]): return float(points[hi][1])
+	while lo < hi:
+		var mid := (lo + hi) >> 1
+		if time <= float(points[mid][0]): hi = mid
+		else: lo = mid + 1
+	var a: Array = points[lo-1]
+	var b: Array = points[lo]
+	var duration := float(b[0]) - float(a[0])
+	var t := (time - float(a[0])) / maxf(duration, 0.00001)
+	if a.size() >= 4 and b.size() >= 4:
+		if a[3] == null or b[2] == null:
+			return float(a[1])
+		var m := duration * float(a[3])
+		var n := duration * float(b[2])
+		return (2*t*t*t-3*t*t+1)*float(a[1]) + (t*t*t-2*t*t+t)*m + (-2*t*t*t+3*t*t)*float(b[1]) + (t*t*t-t*t)*n
+	return lerpf(float(a[1]), float(b[1]), t)

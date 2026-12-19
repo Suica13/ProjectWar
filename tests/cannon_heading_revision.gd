@@ -18,7 +18,7 @@ func run():
   weapon.runtime_ground_target=origin+Vector2.from_angle(bearing)*500
   for shot in range(4):
    system.fire(actor,origin,Vector2.from_angle(bearing+0.25),weapon)
-   var projectile:Dictionary=system.active.back()
+   var projectile=system.active.back()
    var flight:Vector2=projectile.start.direction_to(projectile.destination)
    check(projectile.direction.is_equal_approx(flight),"cannon heading follows resolved path")
    check(absf(angle_difference(system.visual_angle(projectile)-PI/2,flight.angle()))<0.0001,"shell texture points along travel")

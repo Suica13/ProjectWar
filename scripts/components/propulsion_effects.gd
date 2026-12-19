@@ -151,7 +151,8 @@ func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, ti
 func _process(_delta: float) -> void:
  if uploaded_clock!=effect_clock:
   uploaded_clock=effect_clock;particle_material.set_shader_parameter("simulation_time",effect_clock)
- batch.visible_instance_count = (burst_high_water if not bursts.is_empty() else trail_high_water if not trails.is_empty() else 0) if Session.settings.particles else 0
+ var visible_count: int = (burst_high_water if not bursts.is_empty() else trail_high_water if not trails.is_empty() else 0) if Session.settings.particles else 0
+ if batch.visible_instance_count != visible_count: batch.visible_instance_count = visible_count
  # The retained draw command already references the MultiMesh; transforms and
  # shader time update on the render server without rebuilding CanvasItem commands.
  if world.is_authority and not world.suspended and jet_tick==Engine.get_physics_frames():return
@@ -181,7 +182,7 @@ func _process(_delta: float) -> void:
    jet_batch.set_instance_transform_2d(count, transform)
    jet_batch.set_instance_custom_data(count,Color(1 if red else 0,reach,0.5 if actor.in_space else 0.78,float(nozzle.x)*0.7))
    count += 1
- jet_batch.visible_instance_count = count
+ if jet_batch.visible_instance_count != count: jet_batch.visible_instance_count = count
 
 func retire_particle(p:Dictionary)->void:
  var slot:=int(p.get("gpu_slot",-1))

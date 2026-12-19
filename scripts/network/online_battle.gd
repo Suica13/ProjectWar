@@ -341,7 +341,7 @@ func make_snapshot() -> Dictionary:
    var render_weapon:Dictionary=p.weapon.duplicate()
    render_weapon.erase("guidance_target");render_weapon.erase("hit_ids");render_weapon.erase("owner_event")
    render_weapons[render_key]=render_weapon.duplicate(true)
-  shots.append([p.owner.actor_id,p.id,p.position,p.direction,p.speed,p.age,p.life,p.elevation,p.get("ground",false),p.get("destination",Vector2.ZERO),p.get("flight",1.0),render_key,{"owner_event":p.weapon.get("owner_event",-1),"remaining":p.get("remaining",p.speed*p.life),"hp":p.get("hp",0.0),"start":p.get("start",p.position),"initial_elevation":p.get("initial_elevation",p.elevation),"target":p.target.actor_id if is_instance_valid(p.get("target")) else -1,"bomb_height":p.get("bomb_height",0.0)}])
+  shots.append([p.owner.actor_id,p.id,p.position,p.direction,p.speed,p.age,p.life,p.elevation,p.ground,p.destination,p.flight,render_key,{"owner_event":p.weapon.get("owner_event",-1),"remaining":p.remaining,"hp":p.hp,"start":p.start,"initial_elevation":p.initial_elevation,"target":p.target.actor_id if is_instance_valid(p.target) else -1,"bomb_height":p.bomb_height}])
  var flames:Array=[]
  for flame in world.projectile_system.flames:flames.append([flame.owner.actor_id,flame.weapon.id,flame.age,flame.position,flame.direction])
  var tethers:Array=[]
@@ -497,7 +497,7 @@ func apply_snapshot(data:Dictionary):
   extra.merge({"owner":owner,"id":row[1],"weapon":weapon,"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"in_space":Session.city.get("environment", "")=="space"},true)
   extra.target=world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null
   extra.trail_clock=0.0
-  world.projectiles.append(extra)
+  world.projectile_system.restore_snapshot(extra)
  world.projectiles.append_array(predicted)
  world.projectile_system.flames.clear()
  for row in data.get("flames",[]):
@@ -581,9 +581,7 @@ func present(delta:float):
  world.projectile_system.step(delta)
  world.projectile_system.queue_redraw()
  world.blade_trails.step(delta);world.propulsion_fx.step(delta);world.environment_fx.step(delta)
- for i in range(world.effects.size()-1,-1,-1):
-  world.effects[i].life-=delta
-  if world.effects[i].life<=0:world.effects.remove_at(i)
+ WarBattleWorld.advance_lifetimes(world.effects,delta,world.effect_pool)
 
 func _connection_changed() -> void:
  if LobbyClient.state=="reconnecting":
@@ -607,7 +605,7 @@ func _restore_simulation(snapshot:Dictionary)->void:
   extra.merge({"owner":world.actors[int(row[0])],"id":row[1],"weapon":snapshot.render_weapons[row[11]],"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"trail_clock":0.0,"in_space":Session.city.get("environment", "")=="space","target":world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null},true)
   extra.weapon=extra.weapon.duplicate(true)
   if int(extra.get("owner_event",-1))>=0:extra.weapon.owner_event=int(extra.owner_event)
-  world.projectiles.append(extra)
+  world.projectile_system.restore_snapshot(extra)
  for flame in world.projectile_system.flames:
   flame.pulses=0;flame.hits={};flame.fx=0.0
  var recovery:Dictionary=snapshot.get("authority_state",{})

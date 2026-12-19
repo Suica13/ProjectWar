@@ -75,10 +75,10 @@ func paint() -> void:
   paint_actor(actor,detailed)
  painter.draw_set_transform_matrix(Transform2D.IDENTITY)
  paint_usec=Time.get_ticks_usec()-begin
-func eligible(actor)->bool:
+func eligible(actor: WarCombatActor)->bool:
  return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space
-func paint_actor(actor,detailed:bool)->void:
- var visual=actor.visual
+func paint_actor(actor: WarCombatActor,detailed:bool)->void:
+ var visual:=actor.visual
  if not detailed:
   painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position))
   painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
@@ -88,12 +88,16 @@ func paint_actor(actor,detailed:bool)->void:
  var origin:Vector2=actor.position+Vector2(visual.position.x,0)-Vector2.ONE*distance*sqrt(0.5)
  var projection:=Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)
  detailed_units+=1
+ var projected := shadow_transform*projection
+ if visual.native_shadows:
+  submitted_layers += int(visual.native_layers.paint_shadows(painter, projected))
+  return
  for caster in visual.shadow_layers:
   var sprite:Sprite2D=caster.sprite
   if not sprite.visible or sprite.texture==null:continue
   if caster.texture!=sprite.texture or caster.frame!=sprite.frame:
    var cell:=sprite.texture.get_size()/Vector2(sprite.hframes,sprite.vframes)
    caster.texture=sprite.texture;caster.frame=sprite.frame;caster.rect=Rect2(-cell/2,cell);caster.source=Rect2(Vector2(sprite.frame_coords)*cell,cell)
-  painter.draw_set_transform_matrix(shadow_transform*projection*sprite.transform)
+  painter.draw_set_transform_matrix(projected*sprite.transform)
   painter.draw_texture_rect_region(sprite.texture,caster.rect,caster.source,Color.BLACK)
   submitted_layers+=1

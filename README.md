@@ -1,4 +1,4 @@
-# ProjectWar 0.1.25
+# ProjectWar 0.1.26
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
 
@@ -6,7 +6,15 @@ Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40
 
 ## 运行与操作
 
-用 Godot 4.7.2 打开 `project.godot`，按 F5。进入「基地 → 编组」配置四个出击槽，在「整备」更换主副武器、预留槽和盾牌；进入「大厅 → 开始战斗 → 创建离线房间」，调整房间后由房主直接开始作战。地图决定席位：小型 9v9、中型 18v18、大型 25v25，空席可由 AI 填充。四个编组槽是驾驶员的轮换出击机体，不是同时跟随的僚机。
+使用 **Godot 4.7.2 .NET** 打开 `project.godot`。桌面项目目标为 .NET 8，Android 导出目标为 .NET 9。首次运行前在编辑器中生成 C# 项目，或在仓库根目录执行以下命令。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\build_managed.ps1
+```
+
+如果旧编辑器已经加载过 WarKernel 扩展，请保存编辑内容并重启编辑器。战斗模块、测试命令与性能数据见 [C# 战斗迁移记录](docs/battle-managed.md)。
+
+按 F5 开始游戏。进入「基地 → 编组」配置四个出击槽，在「整备」更换主副武器、预留槽和盾牌；进入「大厅 → 开始战斗 → 创建离线房间」，调整房间后由房主直接开始作战。地图决定席位：小型 9v9、中型 18v18、大型 25v25，空席可由 AI 填充。四个编组槽是驾驶员的轮换出击机体，不是同时跟随的僚机。
 
 | 操作 | Windows |
 |---|---|
@@ -66,18 +74,18 @@ Android 使用双摇杆和独立攻击、推进、防御、装填、副武器及
 ## 验证与导出
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/verify.ps1 -Stress
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/verify.ps1 -BattleOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/verify.ps1 -Stress
 ```
 
 检查资源 SHA-256、四种分辨率的菜单、战斗与再部署、特殊武器、客制化／接口／视野、11 个系统／3 个变形／2 个飞行能力、167 单位的 301 套配置与全部可触发武器，以及 100 单位持续模拟。Windows 原生画面脚本为 `tests/capture.gd`、`tests/capture_effects.gd`，音频检测为 `tests/audio_native.gd`。
 
-提供 Windows x86_64 和 Android arm64 导出预设。`build/windows/ProjectWar.pck` 是资源包，需用 Godot 加载，并非独立 EXE：
+Windows 客户端、服务器可分别执行以下测试构建，产物写入 `Tester`。请连同导出目录中的数据文件和 .NET 依赖一起分发。Android 发布包还需要匹配的导出模板、SDK、JDK 和签名配置。
 
 ```powershell
-Godot --main-pack build/windows/ProjectWar.pck
+python tools/build_clients.py --test --windows-only
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build_windows_server.ps1 -TestBuild
 ```
-
-本机尚无匹配的导出模板和 Android SDK，因此未生成或验证独立 EXE / APK。Godot 编辑器退出时可能报告 `export/android/shutdown_adb_on_exit` 设置错误；应同时检查资源包是否完成及独立加载结果，不能仅凭退出码判断。
 
 ## 可重复导入
 

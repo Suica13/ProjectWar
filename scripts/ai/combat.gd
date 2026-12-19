@@ -12,18 +12,27 @@ static func reach(w:Dictionary)->float:
 	return float(w.get("mortar",w.get("tuning",{})).get("range",150))
 static func minimum_range(w:Dictionary)->float:
 	return float(w.get("mortar",{}).get("minRange",maxf(MIN_ARTILLERY_DISTANCE,float(w.get("explosionRadius",0))*1.5))) if w.has("mortar") else 0.0
-static func operable(actor:WarCombatActor,index:int)->bool:
-	var w:=actor.weapon_data(index)
-	if w.get("disabled",false) or w.get("placeholder",false) or w.id=="none":return false
-	if not w.get("anyParts",[]).is_empty() and w.anyParts.all(func(part):return part in actor.broken_parts):return false
+static func operable(actor: WarCombatActor, index: int) -> bool:
+	var w := actor.arsenal.active_weapons[index]
+	if w.get("disabled",false) or w.get("placeholder",false) or w.id=="none": return false
+	if actor.broken_parts.is_empty(): return true
 	for part in w.get("requiredParts",[]):
-		if part in actor.broken_parts:return false
+		if part in actor.broken_parts: return false
+	if w.has("anyParts") and not w.anyParts.is_empty():
+		for part in w.anyParts:
+			if not part in actor.broken_parts: return true
+		return false
 	return true
-static func ready(actor:WarCombatActor,index:int)->bool:
-	if not operable(actor,index):return false
-	var w:=actor.weapon_data(index)
-	if actor.arsenal.locked[index] or actor.arsenal.reloads[index]>0:return false
-	return actor.arsenal.reserves[index]>0 if w.get("heat") is Dictionary else actor.capacity(index)==0 or actor.ammo[index]>0
+
+static func _has_round(actor: WarCombatActor, index: int) -> bool:
+	var weapons := actor.arsenal
+	if weapons.locked[index] or weapons.reloads[index] > 0: return false
+	if weapons.plans[index].has_heat: return weapons.reserves[index] > 0
+	return weapons.capacities[index] == 0 or actor.ammo[index] > 0
+
+static func ready(actor: WarCombatActor, index: int) -> bool:
+	return operable(actor, index) and _has_round(actor, index)
+
 static func aligned(actor:WarCombatActor,w:Dictionary,direction:Vector2,threshold:float)->bool:
 	var mount:Dictionary=w.get("muzzle",{})
 	if mount.has("mounts") and not mount.mounts.is_empty():mount=mount.mounts[0]
@@ -35,24 +44,25 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 	var ranged:bool=ai.has_ranged_ammo(actor)
 	var bomb_window:=-1
 	for raw in actor.model.main_slots:
-		var index:=int(raw);var w:=actor.weapon_data(index)
-		if not operable(actor,index):continue
+		var index := int(raw)
+		if not operable(actor,index): continue
+		var w := actor.arsenal.active_weapons[index]
+		var spec := actor.arsenal.plans[index]
 		if w.get("counter",{}).get("active",false) and not target.arsenal.melee_active():continue
-		var melee:bool=not w.get("combos",[]).is_empty()
-		var available:=ready(actor,index)
+		var melee := not spec.ranged
+		var available := _has_round(actor,index)
 		if not available and (melee or actor.ammo[index]+actor.arsenal.reserves[index]<=0):continue
 		if melee and ranged and distance>ai.melee_engage_range(w):continue
 		if w.has("mortar") and (distance<minimum_range(w) or target.elevation>15):continue
-		var damage:=maxf(float(w.get("damage",0)),float(w.get("explosionDamage",0)))
-		var value:=damage/maxf(0.2,float(w.get("tuning",{}).get("interval",1)))
+		var value := spec.damage_rate
 		if w.has("airBomb"):
 			if actor.elevation<=13 or target.elevation>15:continue
 			if available and Special.bombing_solution(actor,target,w,index).aligned:bomb_window=index
 		if not available:value*=0.001
 		if melee:value*= (5.0 if personality==0 else 1.6 if personality==1 else 2.6) if distance<=ai.melee_engage_range(w) else 0.01
-		elif not w.has("airBomb") and distance>reach(w):value*=0.05
+		elif not w.has("airBomb") and distance>spec.max_range:value*=0.05
 		elif personality==1:value*=1.35
-		if sniper(w) and distance<400:value*=0.35
+		if spec.sniper and distance<400:value*=0.35
 		if w.has("mortar"):value*=1.5 if distance>1000 else 0.5
 		if index==actor.slot:value*=1.2
 		if value>best:best=value;selected=index
@@ -68,9 +78,11 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 		state.weapon_until=ai.world.elapsed+maxf(0.8,float(next.get("tuning",{}).get("switchTime",0.2))+maxf(float(next.get("chargeSeconds",0)),float(next.get("lockSeconds",0)))+0.25)
 	return selected
 static func wants_fire(actor:WarCombatActor,index:int,clear:bool,distance:float,secondary:bool=false)->bool:
-	var w:=actor.weapon_data(index)
-	if not clear or not ready(actor,index) or distance>reach(w)+20:return false
-	var charging:=float(w.get("chargeSeconds",0))
+	if not clear or not ready(actor,index): return false
+	var spec := actor.arsenal.plans[index]
+	if distance > spec.max_range + 20: return false
+	var w := actor.arsenal.active_weapons[index]
+	var charging := spec.charge
 	var charge:float=actor.arsenal.secondary_charge if secondary else actor.arsenal.charge
 	if charging>0:return charge<charging
 	if float(w.get("lockSeconds",0))>0 and actor.arsenal.lock_progress[index]<1:return false

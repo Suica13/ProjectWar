@@ -61,7 +61,8 @@ func _ready() -> void:
 	_build_shell()
 	pages = Pages.new(self)
 	show_section("lobby")
-	if not FileAccess.file_exists(Session.save_path) and DisplayServer.get_name() != "headless": call_deferred("_ask_player_id")
+	if "--battle-benchmark" not in OS.get_cmdline_user_args() and not FileAccess.file_exists(Session.save_path) and DisplayServer.get_name() != "headless":
+		call_deferred("_ask_player_id")
 	resized.connect(_adapt_layout)
 	_adapt_layout()
 	if "--battle-benchmark" in OS.get_cmdline_user_args():

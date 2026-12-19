@@ -6,8 +6,13 @@ var buildings: Dictionary = {}
 const BUILDING_CELL:=512.0
 var building_cells:Dictionary={}
 var navigation_occupancy:=PackedInt32Array()
+# Conservative broad phase for collision layer 1. Keep cells occupied
+# after destruction: physics removes the corresponding bodies deferred.
+var shot_cells := PackedByteArray()
 var friendly_base_exclusions: Dictionary = {0: [], 1: []}
 var building_sprites: Dictionary = {}
+var use_prop_atlas := not "--loose-props" in OS.get_cmdline_user_args()
+var props := preload("res://scripts/rendering/map_prop_atlas.gd").new()
 signal building_destroyed(point)
 signal headquarters_hit(id, team, damage, attacker)
 signal headquarters_destroyed(id, team, attacker)
@@ -27,6 +32,7 @@ func _ready() -> void:
 	grid.jumping_enabled = Session.city.id in ["DENSE_FOREST", "DOANS_ISLAND"]
 	grid.update()
 	navigation_occupancy.resize(grid.region.size.x*grid.region.size.y);navigation_occupancy.fill(0)
+	shot_cells.resize(navigation_occupancy.size())
 	for chunk in Session.city.terrainChunks if LobbyClient.worker_ticket.is_empty() else []:
 		var sprite := Sprite2D.new()
 		sprite.texture = load("res://assets/" + chunk.file)
@@ -47,9 +53,14 @@ func _ready() -> void:
 		var id := "hq-" + str(base.id)
 		map_sprites.append({"file": "units/Medea/textures/Medea_Body_1.png" if base.id=="supply" else "maps/pvp/hq.png", "x": base.x, "y": base.y, "width": 540, "height": 540, "buildingId": id})
 		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": base.get("hp", 50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1)))), "headquarters": true, "owner": base.owner})
+	var batched_canopy := false
+	if LobbyClient.worker_ticket.is_empty() and DisplayServer.get_name() != "headless" and use_prop_atlas:
+		props.prepare(map_sprites)
+		batched_canopy = props.batch_canopy(self, map_sprites)
 	for item in map_sprites if LobbyClient.worker_ticket.is_empty() else []:
+		if batched_canopy and item.get("canopy", false): continue
 		var sprite := Sprite2D.new()
-		sprite.texture = load("res://assets/" + item.file)
+		sprite.texture = props.texture(item.file)
 		sprite.position = Vector2(item.x, item.y)
 		sprite.rotation = float(item.get("angle", 0))
 		if item.has("atlasCell"):
@@ -185,7 +196,7 @@ func _destroy_building(id: String) -> void:
 	if building_sprites.has(id):
 		var item: Dictionary = building_sprites[id]
 		if not str(item.destroyed).is_empty() and ResourceLoader.exists("res://assets/" + str(item.destroyed)):
-			item.sprite.texture = load("res://assets/" + str(item.destroyed))
+			item.sprite.texture = props.texture(str(item.destroyed))
 		else: item.sprite.modulate = Color(0.25, 0.25, 0.25)
 	# Overlapping clearances use reference counts: destruction touches only these cells.
 	for index in building.nav_cells:
@@ -215,6 +226,14 @@ func index_building(id:String,wall:Rect2)->void:
 			var cell:=Vector2i(x,y)
 			if not building_cells.has(cell):building_cells[cell]=[]
 			building_cells[cell].append(id)
+	# Each wall is an axis-aligned box. Include both endpoint cells and a
+	# small margin to cover boundaries at exact tile coordinates.
+	var bounds := wall.grow(1.0)
+	var cell_min := cell_for(bounds.position)
+	var cell_max := cell_for(bounds.end)
+	for y in range(cell_min.y, cell_max.y+1):
+		for x in range(cell_min.x, cell_max.x+1):
+			shot_cells[y*grid.region.size.x+x] = 1
 	var clearance:=wall.grow(42)
 	var first:=cell_for(clearance.position);var last:=cell_for(clearance.end)
 	var cells:=PackedInt32Array()

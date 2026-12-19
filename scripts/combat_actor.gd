@@ -52,6 +52,7 @@ var terrain_kind := "ground"
 var terrain_sample_position := Vector2.INF
 var environment_visual_height := NAN
 var terrain_water := false
+var variable_terrain := true
 var vertical_speed := 0.0
 var submerged := false
 var over_water := false
@@ -167,6 +168,12 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	form_weapon_state.clear();set_meta("authored_system_form",false)
 	terrain_cell = Vector2i(-2147483648, -2147483648)
 	terrain_sample_position = Vector2.INF
+	# City and training maps have no water, mountain or forest samples.
+	# A room has a fixed terrain definition until its next configuration.
+	var terrain: Dictionary = Session.city
+	variable_terrain = terrain.has("waterTileMask") or terrain.has("forestTileMask") or terrain.has("mountainTileMask") or not terrain.get("waterRegions", []).is_empty()
+	terrain_kind = "ground"
+	terrain_water = false
 	config = loadout.duplicate(true)
 	model = draft.duplicate(true) if not draft.is_empty() and OS.has_feature("editor") and Session.room.get("training",false) else Session.model(config)
 	attributes = Session.model_stats(model,config)
@@ -238,7 +245,7 @@ func try_fire() -> bool:
 func tick(delta: float) -> void:
 	if awaiting_deployment: return
 	sim_time += delta
-	if role_badge != null: role_badge.visible = hp > 0 and not silhouette
+	if role_badge != null and role_badge.visible != (hp > 0 and not silhouette): role_badge.visible = hp > 0 and not silhouette
 	flash = maxf(0, flash - delta)
 	invulnerable = maxf(0, invulnerable - delta)
 	if hp <= 0:
@@ -271,13 +278,16 @@ func tick(delta: float) -> void:
 		abilities.cooldown = maxf(0,abilities.cooldown-delta); abilities.update_system(delta,false)
 		UnitEnvironment.step(self,delta); return
 	abilities.step(delta)
-	UnitEnvironment.update_terrain(self)
+	if variable_terrain and terrain_sample_position != position: UnitEnvironment.update_terrain(self)
 	if hp <= 0: return
 	motor.step(delta)
+	var motor_heading := facing
 	if emergency_return_remaining >= 0: facing = emergency_return_facing
 	UnitEnvironment.step(self,delta)
 	arsenal.step(delta)
-	visual.rotation = facing + abilities.evasion_rotation()
+	# The motor applied this rotation unless an action changed the heading.
+	if facing != motor_heading or abilities.evasion > 0:
+		visual.rotation = facing + abilities.evasion_rotation()
 	visual.shield_visible = shield_hp > 0
 	visual.advance_animation(delta)
 

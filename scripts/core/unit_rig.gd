@@ -91,15 +91,119 @@ class BattleRig:
  var order: Array[int] = []
  var cursor := 0
 
+ # Keep reusable clip frames separate from short-lived blends. Each rig may
+ # bind the same clip to different sockets and rest angles.
+ const Archive = preload("res://scripts/core/battle_motion_archive.gd")
+ var skeleton_key := ""
+ var tracks := {}
+ var offline_frames := 0
+ var evaluated_frames := 0
+ var solver: RefCounted
+ var channels := PackedFloat64Array()
+ const BAKED_LIMIT := 768
+ var baked := {}
+ var warm_frames := {}
+ var baked_order: Array[int] = []
+ var baked_cursor := 0
+ const LEGS := ["LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]
+ var leg_indices: Array[int] = []
+ var leg_children: Array[String] = []
+
+ func _packed_frame(pose: Dictionary, legacy: bool, clip_key: String, frame: int) -> PoseFrame:
+  if clip_key.is_empty() or frame < 0 or Archive.disabled: return null
+  var track_key := ("M" if legacy else "L") + clip_key
+  var width := (bones.size() + 1) * 4
+  if not tracks.has(track_key):
+   if skeleton_key.is_empty(): skeleton_key = Archive.digest(skeleton)
+   if tracks.size() >= 64: tracks.clear()
+   tracks[track_key] = Archive.read_track(skeleton_key + track_key, width)
+  var track: PackedFloat64Array = tracks[track_key]
+  var start := frame * width
+  if start + width > track.size(): return null
+  var result := PoseFrame.new()
+  result.pose = pose
+  result.legacy = legacy
+  result.values = track.slice(start, start + width)
+  offline_frames += 1
+  return result
+
+ func bake(pose: Dictionary, legacy: bool, sample_id: int, clip_key := "", frame_index := -1) -> PoseFrame:
+  var hit: PoseFrame = baked.get(sample_id)
+  if hit != null and hit.legacy == legacy and is_same(hit.pose, pose): return hit
+  var frame := _packed_frame(pose, legacy, clip_key, frame_index)
+  if frame == null: frame = _evaluate(pose, legacy)
+  if hit == null:
+   if baked_order.size() < BAKED_LIMIT:
+    baked_order.append(sample_id)
+   else:
+    baked.erase(baked_order[baked_cursor])
+    baked_order[baked_cursor] = sample_id
+    baked_cursor = (baked_cursor + 1) % BAKED_LIMIT
+  baked[sample_id] = frame
+  return frame
+
+ # Legacy tracks are absolute model-space deltas. Copy only the four
+ # overridden bones and their unkeyed descendants. Independently keyed
+ # sockets need the ordinary solver to preserve the attack track.
+ func combine_legs(pose: Dictionary, upper: PoseFrame, lower: PoseFrame) -> PoseFrame:
+  if not upper.legacy or not lower.legacy: return null
+  for child in leg_children:
+   if pose.has(child) or lower.pose.has(child): return null
+  for id in LEGS:
+   if not lower.pose.has(id): return null
+  var frame := PoseFrame.new()
+  frame.pose = pose
+  frame.legacy = true
+  var values := upper.values.duplicate()
+  var legs := lower.values
+  for i in leg_indices:
+   values[i] = legs[i]
+   values[i+1] = legs[i+1]
+   values[i+2] = legs[i+2]
+   values[i+3] = legs[i+3]
+  frame.values = values
+  return frame
+
  func solve(pose: Dictionary, legacy: bool, key: int) -> PoseFrame:
   var hit: PoseFrame = poses.get(key)
   if hit != null and hit.legacy == legacy and (is_same(hit.pose, pose) or hit.pose == pose):
    return hit
+  var frame := _evaluate(pose, legacy)
+  if hit == null:
+   if order.size() < LIMIT:
+    order.append(key)
+   else:
+    poses.erase(order[cursor])
+    order[cursor] = key
+    cursor = (cursor + 1) % LIMIT
+  # Animation sampling replaces poses; no mutable sprite or actor state is shared.
+  poses[key] = frame
+  return frame
+
+ func numeric_channels(pose: Dictionary) -> PackedFloat64Array:
+  # Pack numeric channels once. Avoid one managed dictionary per keyed
+  # bone and preserve exact doubles when blending the two animation tracks.
+  channels.fill(NAN)
+  for id in pose:
+   var offset := int(offsets.get(id, 0))
+   if offset == 0: continue
+   var delta: Dictionary = pose[id]
+   channels[offset] = float(delta.get("x", 0))
+   channels[offset + 1] = float(delta.get("y", 0))
+   channels[offset + 2] = float(delta.get("dir", 0))
+   channels[offset + 3] = float(delta.get("height", 0))
+  return channels
+
+ func _evaluate(pose: Dictionary, legacy: bool) -> PoseFrame:
+  evaluated_frames += 1
   var frame := PoseFrame.new()
   frame.pose = pose
   frame.legacy = legacy
+  if solver != null:
+   frame.values = solver.evaluate(numeric_channels(pose), legacy)
+   return frame
   var result := PackedFloat64Array()
-  result.resize((bones.size()+1)*4)
+  result.resize((bones.size() + 1) * 4)
   var i := 4
   const ABSENT := {}
   for b in bones:
@@ -133,19 +237,14 @@ class BattleRig:
    result[i+2] = b.heading - b.rest_dir
    result[i+3] = b.height
    i += 4
-  if hit == null:
-   if order.size() < LIMIT:
-    order.append(key)
-   else:
-    poses.erase(order[cursor])
-    order[cursor] = key
-    cursor = (cursor + 1) % LIMIT
-  # Animation sampling replaces poses; no mutable sprite or actor state is shared.
   frame.values = result
-  poses[key] = frame
   return frame
 
 static var battle_rigs := {}
+
+# Match the engine's float sin/cos on every platform, including offline bakes.
+static func rotation_axis(radians: float) -> Vector2:
+ return Vector2.RIGHT.rotated(radians)
 
 static func compile_battle(skeleton: Dictionary) -> BattleRig:
  var key := hash(skeleton)
@@ -171,6 +270,25 @@ static func compile_battle(skeleton: Dictionary) -> BattleRig:
   by_id[id] = b
   rig.bones.append(b)
   rig.offsets[id] = rig.bones.size()*4
+  if id in BattleRig.LEGS: rig.leg_indices.append(rig.offsets[id])
+  elif parent_name(base) in BattleRig.LEGS or parent_name(base) in rig.leg_children:
+   rig.leg_children.append(id)
+   rig.leg_indices.append(rig.offsets[id])
+ var solver := preload("res://scripts/core/battle_backend.gd").create("WarPoseSolver", "--script-rigs")
+ if solver != null:
+  var parents := PackedInt32Array()
+  var rest := PackedFloat64Array()
+  for bone in rig.bones:
+   parents.append(int(rig.offsets.get(bone.parent.id, 0)) >> 2)
+   rest.append(bone.x)
+   rest.append(bone.y)
+   rest.append(bone.direction)
+   rest.append(bone.rest_x)
+   rest.append(bone.rest_y)
+   rest.append(bone.rest_dir)
+  if solver.configure(parents, rest, rotation_axis):
+   rig.solver = solver
+   rig.channels.resize((parents.size() + 1) * 4)
  if battle_rigs.size() >= 24: battle_rigs.erase(battle_rigs.keys()[0])
  battle_rigs[key] = rig
  return rig

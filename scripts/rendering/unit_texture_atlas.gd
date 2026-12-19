@@ -12,9 +12,11 @@ static func texture(file: String) -> Texture2D:
   if image!=null:return ImageTexture.create_from_image(image)
  if ResourceLoader.exists(file):return load(file)
  return null
-static func prepare(actors: Array) -> void:
+static func prepare(actors: Array, standby: Dictionary = {}) -> void:
  if "--no-unit-atlas" in OS.get_cmdline_user_args() or pages.size() >= MAX_PAGES: return
  var requested := {}
+ for path in standby:
+  if not regions.has(path) and ResourceLoader.exists(path): requested[path] = true
  for actor in actors:
   for layer in actor.visual.render_layers:
    var file: String = actor.model.unit.materials.textures.get(layer.texture, "")

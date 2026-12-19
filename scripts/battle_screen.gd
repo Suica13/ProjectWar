@@ -2,6 +2,14 @@ extends Control
 
 signal returned
 const Aim = preload("res://scripts/ui/battle_aim.gd")
+var reticle: Aim.Reticle
+var overlay_dynamic := false
+var effects_requested := true
+var last_effects_time := -INF
+var last_aim_tick := -1
+var last_aim_slot := -1
+var last_aim_secondary := -1
+var last_aim_dynamic := true
 const World = preload("res://scripts/battle_world.gd")
 var world
 var training_panel
@@ -134,6 +142,9 @@ func _ready() -> void:
 	hud.get_node("Notice").add_theme_color_override("font_color",Color("f2d27a"))
 	hud.get_node("Notice").add_theme_color_override("font_outline_color",Color.WHITE)
 	hud.get_node("Notice").add_theme_constant_override("outline_size",2)
+	reticle = Aim.Reticle.new()
+	hud.add_child(reticle)
+	hud.move_child(reticle, 0)
 	hud.draw.connect(_draw_overlay)
 	status = hud.find_child("Status", true, false)
 	message_panel = hud.find_child("MessagePanel", true, false)
@@ -141,6 +152,9 @@ func _ready() -> void:
 	resume_button = hud.find_child("ResumeButton", true, false)
 	pause_button = hud.find_child("PauseButton", true, false)
 	weapon_bar = hud.find_child("WeaponBar", true, false)
+	for panel in [hud.get_node("Vitals"), hud.get_node("UnitIdentity"), weapon_bar]:
+		panel.item_rect_changed.connect(hud.queue_redraw)
+	resized.connect(hud.queue_redraw)
 	pause_button.pressed.connect(toggle_pause)
 	resume_button.pressed.connect(toggle_pause)
 	hud.find_child("LeaveButton", true, false).pressed.connect(_return_to_room)
@@ -355,24 +369,32 @@ func _process(delta: float) -> void:
 	var target_zoom := 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
-	world.camera.zoom = Vector2.ONE*displayed_zoom*altitude_zoom/view_shrink
+	var next_zoom := Vector2.ONE*displayed_zoom*altitude_zoom/view_shrink
+	if world.camera.zoom != next_zoom: world.camera.zoom = next_zoom
 	var radar = hud.get_node("Radar")
 	var far_span: float = get_viewport_rect().size.x * view_shrink / maxf(0.01, 0.4)
 	if absf(radar.radar_world_span - far_span) > 1.0:
 		radar.radar_world_span = far_span
 		radar.queue_redraw()
-	hud.get_node("MobileMapTools/Column/Zoom").set_value_no_signal(zoom_level)
-	world.player.visual.scale = Vector2.ONE*2.6/altitude_zoom
+	var zoom_slider: Range = hud.get_node("MobileMapTools/Column/Zoom")
+	if zoom_slider.value != zoom_level: zoom_slider.set_value_no_signal(zoom_level)
+	var player_scale := Vector2.ONE*2.6/altitude_zoom
+	if world.player.visual.scale != player_scale: world.player.visual.scale = player_scale
 
 	impact = maxf(0, impact - delta * 1.7)
-	var weapon: Dictionary = world.player.weapon_data()
-	if weapon.get("category", "") != "sniper" and not str(weapon.get("template", "")).begins_with("sniper_"): scoped = false
-	var aim_offset: Vector2 = (aim_screen_position() - get_viewport_rect().size / 2) / (world.camera.zoom * view_shrink)
-	scope_pan = scope_pan.lerp(aim_offset * maxf(0,float(weapon.get("scopeViewMultiplier",0.8))) if scoped else Vector2.ZERO, minf(1, delta * 7))
+	var desired_pan := Vector2.ZERO
+	if scoped:
+		var weapon: Dictionary = world.player.weapon_data()
+		if weapon.get("category", "") != "sniper" and not str(weapon.get("template", "")).begins_with("sniper_"): scoped = false
+		else:
+			var offset: Vector2 = (aim_screen_position() - get_viewport_rect().size / 2) / (world.camera.zoom * view_shrink)
+			desired_pan = offset * maxf(0,float(weapon.get("scopeViewMultiplier",0.8)))
+	if scope_pan != desired_pan:
+		scope_pan = scope_pan.lerp(desired_pan, minf(1, delta * 7))
+	var camera_offset := scope_pan
 	if impact > 0 and not world.suspended:
-		world.camera.offset = Vector2(randf_range(-5, 5), randf_range(-5, 5)) * impact
-	else: world.camera.offset = Vector2.ZERO
-	world.camera.offset += scope_pan
+		camera_offset += Vector2(randf_range(-5, 5), randf_range(-5, 5)) * impact
+	if world.camera.offset != camera_offset: world.camera.offset = camera_offset
 	notice_age = maxf(0, notice_age - delta)
 	if intro_remaining > 0:
 		intro_remaining = maxf(0, intro_remaining - delta)
@@ -396,9 +418,15 @@ func _process(delta: float) -> void:
 	elif world.network != null and world.network.phase == "deployment":
 		hud.get_node("Notice").text = "作战开始"
 		hud.get_node("Notice").modulate.a = world.player.Entry.cutin_alpha(world.network.intro_age)
-	elif notice_age == 0:
+	elif notice_age == 0 and not hud.get_node("Notice").text.is_empty():
 		hud.get_node("Notice").text = ""; hud.get_node("Notice").modulate.a = 1.0
-	hud.get_node("ScreenEffects").queue_redraw()
+	# Boost, bubbles and hit overlays use simulation time. Death and intro
+	# fades use wall time, and clearing an old overlay needs one last draw.
+	var needs_fade: bool = world.network != null or intro_remaining > 0 or deploying or world.player.hp <= 0
+	if needs_fade or effects_requested or last_effects_time != world.elapsed:
+		hud.get_node("ScreenEffects").queue_redraw()
+		last_effects_time = world.elapsed
+		effects_requested = needs_fade
 	if deploying:
 		if first_deployment:
 			var deployment_map = deployment.find_child("Map", true, false)
@@ -450,10 +478,28 @@ func _process(delta: float) -> void:
 			aim_position = world.get_global_transform_with_canvas() * Aim.lead(world.player, lock_target) * view_shrink
 		warning.position = Vector2(clampf(aim_position.x - warning.size.x / 2, 0, maxf(0, size.x - warning.size.x)), clampf(aim_position.y + 75, 0, maxf(0, size.y - warning.size.y)))
 	score_age = maxf(0, score_age-delta)
-	hud.get_node("ScorePopup").visible = score_age > 0 and not deploying
-	hud.get_node("ScorePopup").modulate.a = minf(1,score_age*3)
-	hud.get_node("ScorePopup").scale = Vector2.ONE * (1+0.12*maxf(0,(score_age-2.2)/0.3))
-	hud.queue_redraw()
+	var popup: Control = hud.get_node("ScorePopup")
+	popup.visible = score_age > 0 and not deploying
+	if popup.visible:
+		popup.modulate.a = minf(1,score_age*3)
+		popup.scale = Vector2.ONE * (1+0.12*maxf(0,(score_age-2.2)/0.3))
+	# Retain the panel geometry between layout changes. Only the lock line,
+	# scope and transient score popup require per-frame background drawing.
+	# Cursor motion remains render-rate. Weapon charge, heat, ammo, cooldown
+	# and readiness only change on simulation ticks in local battles.
+	var aim_tick := Engine.get_physics_frames()
+	var dynamic_aim: bool = spectating or is_instance_valid(lock_target) or world.network != null or deploying
+	if dynamic_aim or last_aim_dynamic or aim_tick != last_aim_tick or world.player.slot != last_aim_slot or world.player.secondary_slot != last_aim_secondary:
+		Aim.refresh(self)
+		last_aim_tick = aim_tick
+		last_aim_slot = world.player.slot
+		last_aim_secondary = world.player.secondary_slot
+		last_aim_dynamic = dynamic_aim
+	else:
+		reticle.position = aim_screen_position()
+	var dynamic := scoped or score_age > 0 or is_instance_valid(lock_target)
+	if dynamic or overlay_dynamic: hud.queue_redraw()
+	overlay_dynamic = dynamic
 	ui_clock += delta
 	if ui_clock < 0.1: return
 	ui_clock = 0
@@ -899,7 +945,6 @@ func _scope_mask(radius: float) -> ArrayMesh:
 func _draw_overlay() -> void:
 	if world == null:
 		return
-	var font := get_theme_default_font()
 	var vitals: Control = hud.get_node("Vitals")
 	var left_panel := vitals.get_global_rect().merge(hud.get_node("UnitIdentity").get_global_rect())
 	for bounds in [left_panel, weapon_bar.get_global_rect()]:
@@ -917,7 +962,7 @@ func _draw_overlay() -> void:
 		var bounds: Rect2 = hud.get_node("ScorePopup").get_global_rect()
 		hud.draw_rect(bounds,Color(0.04,0.12,0.16,minf(0.8,score_age*2)))
 		hud.draw_line(bounds.position,Vector2(bounds.end.x,bounds.position.y),Color("eac765"),2)
-	Aim.draw(self)
+	Aim.draw_tracking(self)
 
 func _open_emergency_page() -> void:
 	emergency_choices = world.deployment_choices(world.player.team)
@@ -1123,8 +1168,8 @@ func _kill_feed(actor, attacker) -> void:
 	row.get_node("Victim").add_theme_color_override("font_color",team_color(actor.team))
 	var weapon: Dictionary=actor.defeat_weapon
 	var icon := str(weapon.get("icon",""))
-	if icon.begins_with("res://assets/") and icon.get_extension().to_lower() in ["png","webp","svg"] and ResourceLoader.exists(icon):
-		row.get_node("Weapon").texture=load(icon)
+	if icon.begins_with("res://assets/") and icon.get_extension().to_lower() in ["png","webp","svg"] and (world.textures.has(icon) or ResourceLoader.exists(icon)):
+		row.get_node("Weapon").texture=world.texture(icon)
 	row.tooltip_text=str(weapon.get("name",""))+" · "+str(weapon.get("id",""))
 	var list: VBoxContainer=hud.get_node("Feed")
 	list.add_child(row); list.move_child(row,0)
@@ -1229,14 +1274,17 @@ func _update_boost(delta: float) -> void:
 	if boost_display < 0: boost_display = target
 	# Consumption must never display fuel that the simulation has already spent.
 	boost_display = target if target < boost_display else lerpf(boost_display, target, 1.0 - exp(-delta / 0.07))
-	bar.step = 0.0; bar.max_value = maximum; bar.value = boost_display
+	if bar.step != 0: bar.step = 0.0
+	if bar.max_value != maximum: bar.max_value = maximum
+	if bar.value != boost_display: bar.value = boost_display
 	var tint := Color("ff3333") if observed.boost_exhausted else Color.WHITE
 	if tint != boost_tint:
 		boost_tint = tint
 		bar.get_child(0).text = "OVERHEAT" if observed.boost_exhausted else ""
 		bar.self_modulate = tint
 		bar.get_child(0).add_theme_color_override("font_color", tint)
-	bar.modulate.a = move_toward(bar.modulate.a, 0.0 if target >= maximum and not observed.boost_exhausted else 1.0, delta*3.0)
+	var alpha := 0.0 if target >= maximum and not observed.boost_exhausted else 1.0
+	if bar.modulate.a != alpha: bar.modulate.a = move_toward(bar.modulate.a, alpha, delta*3.0)
 
 func _exit_tree() -> void:
 	Gamepad.ui_enabled = true

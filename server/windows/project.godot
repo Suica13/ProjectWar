@@ -1,7 +1,8 @@
 config_version=5
 [application]
 config/name="ProjectWar Server"
-config/version="0.1.25"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+config/version="0.1.26"
 run/main_scene="res://server/standalone.tscn"
 run/flush_stdout_on_print=true
 run/max_fps=60
@@ -25,3 +26,6 @@ window/size/viewport_width=960
 window/size/viewport_height=720
 window/size/window_width_override=960
 window/size/window_height_override=720
+
+[dotnet]
+project/assembly_name="ProjectWar"

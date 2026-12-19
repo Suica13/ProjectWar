@@ -31,11 +31,15 @@ func think(actor: WarCombatActor) -> void:
 	var retreat: bool = state.get("retreat", false)
 	var ranged_empty := true
 	var has_ranged := false
-	for index in actor.arsenal.simulated_slots:
-		if actor.capacity(index) <= 0: continue
+	var weapons := actor.arsenal
+	for index in weapons.simulated_slots:
+		if weapons.capacities[index] <= 0: continue
 		has_ranged = true
-		if actor.ammo[index] > 0 or actor.arsenal.reserves[index] > 0: ranged_empty = false
-		if actor.ammo[index] == 0 and actor.arsenal.reserves[index] > 0: actor.arsenal.reload_weapon(index)
+		if actor.ammo[index] > 0 or weapons.reserves[index] > 0: ranged_empty = false
+		# Heat weapons always show an empty magazine. Do not attempt a
+		# conventional reload on them on every AI decision.
+		if actor.ammo[index] == 0 and weapons.reserves[index] > 0 and weapons.reloads[index] <= 0 and not weapons.plans[index].has_heat:
+			weapons.reload_weapon(index)
 	if actor.hp < actor.attributes.hp * (0.18 if personality == 0 else 0.3 if personality == 1 else 0.42) or has_ranged and ranged_empty: retreat = true
 	if actor.hp >= actor.attributes.hp * (0.85 if personality == 2 else 0.95) and not (has_ranged and ranged_empty): retreat = false
 	state.retreat = retreat
@@ -133,8 +137,10 @@ static func melee_engage_range(weapon: Dictionary) -> float:
 	return float(weapon.get("tuning", {}).get("range", 150)) + travel + 80.0
 
 static func has_ranged_ammo(actor: WarCombatActor) -> bool:
-	for index in actor.arsenal.simulated_slots:
-		if Combat.operable(actor,index) and actor.weapon_data(index).get("combos", []).is_empty() and actor.capacity(index) > 0 and actor.ammo[index] + actor.arsenal.reserves[index] > 0: return true
+	var weapons := actor.arsenal
+	for index in weapons.simulated_slots:
+		if weapons.capacities[index] <= 0 or not weapons.plans[index].ranged: continue
+		if actor.ammo[index] + weapons.reserves[index] > 0 and Combat.operable(actor,index): return true
 	return false
 
 # AI boost pulses must never resemble the player's 0.3 s double-tap dodge.

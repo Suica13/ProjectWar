@@ -10,6 +10,11 @@ var cursor := 0
 var local_cursor := 0
 var category := ""
 var enabled := DisplayServer.get_name() != "headless"
+const SoundBank := preload("res://scripts/core/combat_sound_bank.gd")
+var _bank := SoundBank.new()
+var _bank_task := -1
+var _pcm_gain := {}
+var _pcm := {}
 var sound_cache: Dictionary = {}
 var recent: Dictionary = {}
 var engines: Array[AudioStreamPlayer2D] = []
@@ -52,6 +57,8 @@ func _ready() -> void:
 	engine_distances.resize(engines.size()); engine_assignments.resize(engines.size())
 	Session.settings_changed.connect(apply_settings)
 	apply_settings()
+	if enabled and not "--stream-sfx" in OS.get_cmdline_user_args():
+		_bank_task = _bank.start()
 	play_music("menu")
 	if "--mute-audio" in OS.get_cmdline_user_args(): AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 
@@ -80,13 +87,13 @@ func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volu
 	if point.distance_squared_to(listener) > 2250000: return
 	listener_node.position = listener
 	var file: String = sound.get("file", "") if sound is Dictionary else str(sound)
-	if file.is_empty() or point.distance_squared_to(listener) > 2250000: return
+	if file.is_empty(): return
 	var now := Time.get_ticks_msec()
 	var key := file + str(Vector2i(point / 300)) + (":local" if local_priority else ":world")
 	if now - int(recent.get(key, -1000)) < 40: return
 	recent[key] = now
 	if recent.size() > 512: recent.clear()
-	if not sound_cache.has(file): sound_cache[file] = load(file); sound_loads += 1
+	if not _pcm.has(file) and not sound_cache.has(file): sound_cache[file] = load(file); sound_loads += 1
 	var start := 0 if local_priority else 12
 	var count := 12 if local_priority else pool.size() - 12
 	var next := local_cursor if local_priority else cursor
@@ -99,10 +106,10 @@ func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volu
 	if local_priority: local_cursor += 1
 	else: cursor += 1
 	voice.bus = bus
-	voice.stream = sound_cache[file]
+	voice.stream = _pcm[file] if _pcm.has(file) else sound_cache[file]
 	voice.position = point
 	var level: float = float(sound.get("volume", 0.5)) if sound is Dictionary else 0.5
-	voice.volume_db = linear_to_db(maxf(0.001, level * volume))
+	voice.volume_db = linear_to_db(maxf(0.001, level * volume) * float(_pcm_gain.get(file, 1.0)))
 	voice.play()
 
 func stop_battle() -> void:
@@ -159,6 +166,7 @@ func update_engines(actors: Array, listener: Vector2) -> void:
 			voice.stop(); engine_owners[index] = -1; continue
 		if not engine_streams.has(file):
 			if not sound_cache.has(file): sound_cache[file] = load(file); sound_loads += 1
+			# Engine loops use the source, including its exact loop length.
 			var stream: AudioStream = sound_cache[file].duplicate()
 			if stream is AudioStreamOggVorbis or stream is AudioStreamMP3: stream.loop = true
 			elif stream is AudioStreamWAV:
@@ -177,7 +185,17 @@ func attach_world(world: Node2D) -> void:
 
 func set_underwater(wet: bool) -> void:
 	underwater = wet
+func _exit_tree() -> void:
+	if _bank_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_bank_task)
+		_bank_task = -1
+
 func _process(delta: float) -> void:
+	if _bank_task >= 0 and WorkerThreadPool.is_task_completed(_bank_task):
+		WorkerThreadPool.wait_for_task_completion(_bank_task)
+		_bank_task = -1
+		_pcm = _bank.streams
+		_pcm_gain = _bank.gain
 	var target := 850.0 if underwater else 22000.0
 	if absf(water_filter.cutoff_hz-target) > 0.5:
 		var next := lerpf(water_filter.cutoff_hz,target,1-exp(-delta/0.12))

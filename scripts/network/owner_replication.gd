@@ -55,11 +55,13 @@ func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
  if not weapon.has("melee_stage"):
   var visual_weapon:Dictionary=weapon.duplicate(true);visual_weapon.owner_event=local_events;visual_weapon.client_authoritative=true
   net.world.projectile_system.fire(actor,origin,direction,visual_weapon)
-func queue_hit(actor,projectile:Dictionary,victim,point:Vector2,shield_hit:bool) -> void:
+func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool) -> void:
  if not local(actor) or not initialized or not point.is_finite():return
  var shot_id:int=int(projectile.weapon.get("owner_event",-1))
  if shot_id<0:return
- queue(["hit",shot_id,int(projectile.get("pellet_index",0)),victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit,int(projectile.get("hit_ordinal",0))])
+ var pellet:int=projectile.get("pellet_index",0) if projectile is Dictionary else projectile.pellet_index
+ var ordinal:int=projectile.get("hit_ordinal",0) if projectile is Dictionary else projectile.hit_ordinal
+ queue(["hit",shot_id,pellet,victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit,ordinal])
  if is_instance_valid(victim):net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim.actor_id})
  net.world.weapon_impact(projectile.weapon,point,projectile.direction.angle(),true)
 
@@ -83,8 +85,8 @@ func _accept_hit(actor,event:Array) -> void:
   if victim.team==actor.team or victim.awaiting_deployment or victim.exploded:return
  shot.used[hit_key]=true
  for index in range(net.world.projectiles.size()-1,-1,-1):
-  var active:Dictionary=net.world.projectiles[index]
-  if active.owner==actor and int(active.weapon.get("owner_event",-1))==int(event[1]) and int(active.get("pellet_index",0))==pellet:
+  var active=net.world.projectiles[index]
+  if active.owner==actor and int(active.weapon.get("owner_event",-1))==int(event[1]) and int(active.pellet_index)==pellet:
    net.world.projectiles.remove_at(index);break
  var hit:Dictionary={"owner":actor,"weapon":weapon,"position":event[4],"direction":shot.direction,"shield_hit":bool(event[5]),"client_confirmed":true}
  if victim==null:

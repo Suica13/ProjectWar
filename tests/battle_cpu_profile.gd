@@ -1,5 +1,5 @@
 extends SceneTree
-# godot --headless --fixed-fps 60 -s tests/battle_cpu_profile.gd [-- --100]
+# godot --headless --fixed-fps 60 -s tests/battle_cpu_profile.gd [-- --15 | --100]
 # Measures the synchronous world step and visible model callbacks, not render FPS.
 # Run the same script against both checkouts. Compare the traces before timings.
 const WARMUP := 60
@@ -23,8 +23,9 @@ func run() -> void:
 	session.settings.particles = true
 	session.settings.shadows = true
 	var team_size := 50 if "--100" in OS.get_cmdline_user_args() else 25
+	if "--15" in OS.get_cmdline_user_args(): team_size = 8
 	session.room.team_size = team_size
-	session.room.enemies = team_size
+	session.room.enemies = 7 if "--15" in OS.get_cmdline_user_args() else team_size
 	for mode in ["idle", "move", "combat"]:
 		seed(1818)
 		var world = load("res://scripts/battle_world.gd").new()
@@ -33,7 +34,7 @@ func run() -> void:
 		world.camera.zoom = Vector2.ONE*0.4
 		world.ai_enabled = mode == "combat"
 		world.set_physics_process(false)
-		if world.actors.size() != team_size*2:
+		if world.actors.size() != team_size+session.room.enemies:
 			push_error("Unexpected battle size")
 			quit(1)
 			return
@@ -82,6 +83,16 @@ func run() -> void:
 		print(JSON.stringify({"mode": mode, "units": world.actors.size(), "visible": float(visible)/SAMPLES,
 			"peak_projectiles": peak, "trace": trace, "geometry": geometry, "combined": statistics(combined),
 			"physics": statistics(step), "visual": statistics(poses), "physics_sections_ms": sections}))
+		var loaded := 0
+		var evaluated := 0
+		var rigs := {}
+		for actor in world.actors:
+			var rig = actor.visual.battle_rig
+			if rig == null or rigs.has(rig): continue
+			rigs[rig] = true
+			loaded += rig.offline_frames
+			evaluated += rig.evaluated_frames
+		print("MOTION cumulative offline=", loaded, " live=", evaluated, " native=", world.player.visual.native_layers != null)
 		world.queue_free()
 		await process_frame
 		await process_frame

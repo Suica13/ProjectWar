@@ -25,6 +25,7 @@ var spatial := Spatial.new()
 var projectiles: Array = []
 var projectile_pool: Array = []
 var effects: Array = []
+var effect_pool: Array[Dictionary] = []
 var score := [0, 0]
 var gauge := [0, 0]
 var remaining := 300.0
@@ -49,6 +50,10 @@ var audio_pool: Array = []
 var audio_cursor := 0
 var physics_usec := 0
 var peak_physics_usec := 0
+var _frame_sample_usec := 0
+var _frame_sample_tick := 0
+var _frame_sample_totals := {}
+var _next_slow_report_usec := 0
 var ai_updates := 0
 var paths_computed := 0
 var match_stats: Dictionary = {}
@@ -158,7 +163,8 @@ func _ready() -> void:
 			if actor.is_player:
 				player = actor
 	if player==null:player=actors[0]
-	if DisplayServer.get_name()!="headless":preload("res://scripts/rendering/unit_texture_atlas.gd").prepare(actors)
+	if DisplayServer.get_name() != "headless" and not headless_worker:
+		preload("res://scripts/rendering/battle_art.gd").prepare(self)
 	camera = Camera2D.new()
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.zoom = Vector2.ONE * 0.8
@@ -331,9 +337,56 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 			if actor.secondary_slot >= 0: actor.arsenal.reload_weapon(actor.secondary_slot)
 		else: actor.arsenal.reload_weapon(actor.slot)
 
+# Work through the roster once per clip. Only spend spare time during the
+# initial selection / arrival, never delay deployment for missing frames.
+const WARM_CLIPS := ["OnMovingWalk", "OnMoving", "Common_Shoot_A", "Common_Idle"]
+var _warm_actor := 0
+var _warm_clip := 0
+
+func _warm_poses() -> void:
+	if _warm_actor >= actors.size(): _warm_actor = 0
+	var deadline := Time.get_ticks_usec() + 450
+	while _warm_clip < WARM_CLIPS.size() and not actors.is_empty():
+		var visual := actors[_warm_actor].visual
+		if visual != null and not visual.warm_clip(WARM_CLIPS[_warm_clip], deadline): break
+		_warm_actor += 1
+		if _warm_actor >= actors.size():
+			_warm_actor = 0
+			_warm_clip += 1
+		if Time.get_ticks_usec() >= deadline: break
+
 func _process(delta:float) -> void:
 	if ended: return
+	if not headless_worker and elapsed < 2.5 and _warm_clip < WARM_CLIPS.size() and is_physics_processing():
+		_warm_poses()
 	if network!=null and not is_authority:network.present(minf(delta,0.1))
+	if OS.has_feature("editor") and is_authority and not headless_worker:
+		if Session.settings.performanceStats and not suspended:
+			_sample_editor_frame()
+		else:
+			_frame_sample_usec = 0
+
+# Include all catch-up physics steps between render frames. Wall time also
+# includes drawing and editor stalls, so report it separately from simulation.
+func _sample_editor_frame() -> void:
+	var now := Time.get_ticks_usec()
+	if now < _next_slow_report_usec: return
+	var tick := Engine.get_physics_frames()
+	var elapsed_usec := now - _frame_sample_usec
+	var target_fps := Engine.max_fps if Engine.max_fps > 0 else 60
+	if _frame_sample_usec > 0 and elapsed_usec > 1_250_000.0 / target_fps:
+		var section_ms := {}
+		for key in profile_totals:
+			section_ms[key] = (profile_totals[key] - _frame_sample_totals[key]) / 1000.0
+		print("[Battle slow frame] %.2f ms, ticks=%d units=%d shots=%d sections_ms=%s" % [
+			elapsed_usec / 1000.0, tick - _frame_sample_tick, actors.size(), projectiles.size(), section_ms])
+		_next_slow_report_usec = now + 2_000_000
+		_frame_sample_usec = 0
+		return
+	_frame_sample_usec = now
+	_frame_sample_tick = tick
+	for key in profile_totals:
+		_frame_sample_totals[key] = profile_totals[key]
 
 func _physics_process(delta: float) -> void:
 	if not is_authority:
@@ -418,14 +471,27 @@ func _physics_process(delta: float) -> void:
 		if not headless_worker: GameAudio.update_engines(actors, player.position)
 		objective_clock = 0
 	profile_totals.objectives += Time.get_ticks_usec() - mark
-	for index in range(effects.size() - 1, -1, -1):
-		effects[index].life -= delta
-		if effects[index].life <= 0:
-			effects.remove_at(index)
+	advance_lifetimes(effects, delta, effect_pool)
 	if operation==null and remaining <= 0:
 		finish_match()
 	physics_usec = Time.get_ticks_usec() - started
 	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
+
+# Preserve draw order while retiring a burst of trails/impacts in a single pass.
+static func advance_lifetimes(items: Array, delta: float, pool = null) -> void:
+	var kept := 0
+	for i in items.size():
+		var item: Dictionary = items[i]
+		var life := float(item.life) - delta
+		if life <= 0:
+			if pool != null and item.has("asset") and pool.size() < 256:
+				item.attachment = null
+				pool.append(item)
+			continue
+		item.life = life
+		if i != kept: items[kept] = item
+		kept += 1
+	if kept < items.size(): items.resize(kept)
 
 func _think(actor) -> void:
 	if actor.awaiting_deployment or operation!=null and actor.team==0:return
@@ -465,14 +531,15 @@ func _destroyed(actor, _attacker) -> void:
 	if not is_authority:return
 	if ended:
 		return
+	var cost := Session.loadout_cost(actor.config)
 	if ai_formations.has(actor.actor_id):
 		var formation: Dictionary = ai_formations[actor.actor_id]
-		formation.ready[int(formation.active)] = elapsed + Session.loadout_cost(actor.config) / 5.0
+		formation.ready[int(formation.active)] = elapsed + cost / 5.0
 	if operation!=null:operation.died(actor)
 	var victim_stats := stats_for(actor)
 	victim_stats.deaths += 1
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
-		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += Session.loadout_cost(actor.config)
+		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += cost
 		if _attacker == player:
 			var weapons: Array = _attacker.model.get("weapons",[])
 			var weapon_category := str(actor.defeat_weapon.get("category",""))
@@ -480,15 +547,15 @@ func _destroyed(actor, _attacker) -> void:
 			_task_event("kill","kills",actor,weapon_category)
 	for id in damage_contributors.get(actor.actor_id, {}):
 		if id < 0 or id >= actors.size() or actors[id] == _attacker or actors[id].team == actor.team: continue
-		var assist_points := roundi(Session.loadout_cost(actor.config) * 0.5)
+		var assist_points := roundi(cost * 0.5)
 		var assist_stats := stats_for(actors[id]); assist_stats.assists += 1; assist_stats.points += assist_points
 		combat_event.emit(actors[id], "assistScore", {"score": assist_points, "victim": actor.actor_id})
 		if actors[id] == player: _task_event("kill","kills_assists",actor)
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
-	gauge[actor.team] = maxi(0, gauge[actor.team] - Session.loadout_cost(actor.config))
+	gauge[actor.team] = maxi(0, gauge[actor.team] - cost)
 	kills += 1
-	combat_event.emit(_attacker, "killScore", {"score": Session.loadout_cost(actor.config), "name": actor.model.unit.name})
+	combat_event.emit(_attacker, "killScore", {"score": cost, "name": actor.model.unit.name})
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
 	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 	score_changed.emit()
@@ -526,9 +593,16 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 		for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
-	var duration := float(data.get("duration", (float(data.get("endFrame", 0)) - float(data.get("startFrame", 0)) + 1) / maxf(1, float(data.get("fps", 1)))))
-	effects.append({"asset": id, "position": point, "angle": angle, "life": duration, "duration": duration,"attachment":attachment})
-	if combat_fx != null: combat_fx.queue_redraw()
+	var duration: float = combat_fx.duration(id)
+	var item: Dictionary = effect_pool.pop_back() if not effect_pool.is_empty() else {}
+	item.asset = id
+	item.position = point
+	item.angle = angle
+	item.life = duration
+	item.duration = duration
+	item.attachment = attachment
+	effects.append(item)
+	combat_fx.invalidate()
 
 func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false) -> void:
 	var blast: float = preload("res://scripts/core/weapon_distances.gd").outer(weapon)
@@ -578,7 +652,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"
 	var sound = weapon_event_sound(actor,key,details)
 	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus, 1.0, actor == player)
-	var effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
+	const effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
 	if is_authority and effects_by_event.has(event) and not (event == "boostStart" and (actor.over_water or actor.in_space)): asset_effect(effects_by_event[event], actor.position, actor.facing, actor == player)
 	if event == "meleeSwing":
 		var components: Dictionary = details.get("weapon",{}).get("damageComponents",{})

@@ -90,7 +90,7 @@ func _cache_paint(owner: int, unit: String, key: String, raw_mapping: Dictionary
   paint_assets[owner]={}
  if not paint_assets[owner].has(unit):
   paint_assets[owner][unit]={}
- paint_assets[owner][unit][key]={"hash":PaintRules.mapping_hash(mapping),"texture":ImageTexture.create_from_image(image)}
+ paint_assets[owner][unit][key]={"hash":PaintRules.mapping_hash(mapping),"texture":PaintRules.battle_texture(source, image)}
  paint_changed.emit(owner,unit)
 
 func paint_texture(owner: int, unit: String, layer: String, path: String, scheme: String = "default") -> Texture2D:

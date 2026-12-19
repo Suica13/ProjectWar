@@ -1,15 +1,10 @@
 extends Node
 const MobilityUnits = preload("res://scripts/core/mobility_units.gd")
 var actor: WarCombatActor
-static var attempted_native_load := false
 var native_kernel: RefCounted
 var use_native := true
 func _ready() -> void:
-	if OS.get_name() == "Windows" and not "--script-motor" in OS.get_cmdline_user_args():
-		if not attempted_native_load and not ClassDB.class_exists("WarMotorKernel") and FileAccess.file_exists("res://native/war_kernel.gdextension"):
-			attempted_native_load = true
-			GDExtensionManager.load_extension("res://native/war_kernel.gdextension")
-		if ClassDB.class_exists("WarMotorKernel"): native_kernel = ClassDB.instantiate("WarMotorKernel")
+	native_kernel = preload("res://scripts/core/battle_backend.gd").create("WarMotorKernel", "--script-motor")
 
 var unit: Dictionary = {}
 var mobility: Dictionary = {}
@@ -79,14 +74,87 @@ var boost_age := 0.0
 var boost_cooldown := 0.0
 var foot_clock := 0.0
 
+# Bit positions match WarMotorKernel.Input. Gather hot state here so the
+# solver needs no per-flag GodotObject.Get calls back into the scene.
+enum InputFlag {
+	BOOSTING = 1 << 0,
+	EXHAUSTED = 1 << 1,
+	PRESSED = 1 << 2,
+	HELD = 1 << 3,
+	SPACE = 1 << 4,
+	FLYING = 1 << 5,
+	STUNNED = 1 << 6,
+	SYSTEM = 1 << 7,
+	BURNING = 1 << 8,
+	CHANNELING = 1 << 9,
+	SPECIAL = 1 << 10,
+	CLASH = 1 << 11,
+	TACKLING = 1 << 12,
+	ALLOWED = 1 << 13,
+	GUARD = 1 << 14,
+	MELEE = 1 << 15,
+	SHIELD = 1 << 16,
+	SCOPED = 1 << 17,
+	TRANSFORMED = 1 << 18,
+	PENDING = 1 << 19,
+	EVADING = 1 << 20,
+}
+
 func step(delta: float) -> void:
 	if actor.order_boost and not boost_held: boost_initial_speed = 0.0 if startup_from_rest else actor.velocity.length()
-	# The shared script path handles directionless boost for both platforms; the
-	# existing native kernel otherwise retains its fast movement path.
-	if native_kernel != null and use_native and actor.tackle_remaining <= 0 and not (tank and actor.boost_exhausted) and not (actor.order_boost and actor.order_move.is_zero_approx()):
-		native_kernel.step_motor(self, delta)
-	else:
+	if native_kernel == null or not use_native:
 		step_script(delta)
+		return
+	if unit.is_empty(): configure(actor.model)
+	var flags := 0
+	if actor.boosting: flags |= InputFlag.BOOSTING
+	if actor.boost_exhausted: flags |= InputFlag.EXHAUSTED
+	if actor.order_boost: flags |= InputFlag.PRESSED
+	if boost_held: flags |= InputFlag.HELD
+	if actor.in_space: flags |= InputFlag.SPACE
+	if actor.abilities.flying: flags |= InputFlag.FLYING
+	if actor.stun_remaining > 0: flags |= InputFlag.STUNNED
+	if not actor.abilities.active.is_empty(): flags |= InputFlag.SYSTEM
+	if actor.burn_remaining > 0: flags |= InputFlag.BURNING
+	if actor.arsenal.channeling(): flags |= InputFlag.CHANNELING
+	if not actor.arsenal.special_stage.is_empty(): flags |= InputFlag.SPECIAL
+	if not actor.clash.is_empty(): flags |= InputFlag.CLASH
+	if actor.tackle_remaining > 0: flags |= InputFlag.TACKLING
+	if boost_allowed: flags |= InputFlag.ALLOWED
+	if actor.order_guard and not actor.arsenal.attacking(): flags |= InputFlag.GUARD
+	if actor.arsenal.combo >= 0: flags |= InputFlag.MELEE
+	if actor.shield_hp > 0: flags |= InputFlag.SHIELD
+	if actor.order_scoped: flags |= InputFlag.SCOPED
+	if actor.abilities.transformed: flags |= InputFlag.TRANSFORMED
+	if boost_impulse_pending: flags |= InputFlag.PENDING
+	if actor.abilities.evasion > 0: flags |= InputFlag.EVADING
+	native_kernel.step_motor(delta, actor.order_move, actor.order_aim, actor.facing, actor.boost_heat,
+		boost_cooldown, boost_age, terrain_mobility(), actor.knockback, flags)
+
+func _motor_ignition(heat: float) -> void:
+	actor.boosting = true
+	boost_age = 0
+	boost_impulse_pending = true
+	actor.boost_heat = heat
+	actor.feedback.emit(actor, "boostStart", {})
+
+func _check_roof() -> void:
+	actor.get_parent().city.update_roof_exit(actor)
+
+func _motor_commit(boosting: bool, heat: float, exhausted: bool, guarding: bool, age: float,
+		cooldown: float, moving: bool, walking: bool, delta: float) -> void:
+	actor.boosting = boosting
+	actor.boost_heat = heat
+	actor.boost_exhausted = exhausted
+	actor.guarding = guarding
+	boost_held = actor.order_boost
+	boost_age = age
+	boost_cooldown = cooldown
+	actor.visual.rotation = actor.facing
+	actor.visual.boosting = boosting
+	actor.visual.guarding = guarding or actor.arsenal.counter_stance
+	actor.visual.moving = moving
+	_footsteps(delta, walking)
 
 func step_script(delta: float) -> void:
 	if unit.is_empty(): configure(actor.model)
@@ -176,7 +244,10 @@ func step_script(delta: float) -> void:
 	actor.visual.boosting = actor.boosting
 	actor.visual.guarding = actor.guarding or actor.arsenal.counter_stance
 	actor.visual.moving = actor.stun_remaining <= 0 and driving and actor.velocity.length_squared() > 25
-	if actor.visual.moving and not actor.in_space and not tank and not actor.boosting and not hover and actor.elevation <= 1.1 and vehicle_type not in ["aircraft", "ship"]:
+	_footsteps(delta, actor.visual.moving and not actor.in_space and not tank and not actor.boosting and not hover and vehicle_type not in ["aircraft", "ship"])
+
+func _footsteps(delta: float, walking: bool) -> void:
+	if walking and actor.elevation <= 1.1:
 		var previous_step := foot_clock; foot_clock += delta
 		for contact in foot_contacts:
 			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {"tank": tank})

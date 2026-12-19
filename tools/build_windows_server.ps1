@@ -12,11 +12,12 @@ $versionRoot=Join-Path $repo "$outputRoot/ProjectWar-$version"
 $out=Join-Path $versionRoot "ProjectWarServer-$version$Label-Windows-x64"
 New-Item -ItemType Directory -Force $stage,$out,"$stage/server","$stage/scripts/network","$stage/data/maps" | Out-Null
 Copy-Item "$repo/server/windows/project.godot","$repo/server/windows/export_presets.cfg" $stage
+Copy-Item "$repo/ProjectWar.csproj","$repo/ProjectWar.sln" $stage
 Copy-Item "$repo/server/*.gd","$repo/server/*.tscn" "$stage/server"
-foreach ($folder in @('scripts','resources','data','assets','shaders','scenes','native')) {
- Copy-Item "$repo/$folder" $stage -Recurse -Force
+foreach ($folder in @('scripts','resources','data','assets','shaders','scenes','addons')) {
+ Copy-Item "$repo/$folder" $stage -Recurse -Force -Exclude "~*","*.TMP"
 }
-# Include the same optional Windows movement kernel used by the client.
+& "$repo/tools/build_managed.ps1" -Godot $Godot -ProjectRoot $stage
 $ErrorActionPreference='Continue'
 & $Godot --headless --path $stage --editor --import
 $ErrorActionPreference='Stop'

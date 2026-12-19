@@ -406,6 +406,7 @@
     ]
   },
   "res://assets/shared/equipment/EF_SHM.png:1:0": {},
+  "res://assets/shared/equipment/MS_06K_Cannon_1.png:1:0": {},
   "res://assets/shared/equipment/ZN_105mmMG.png:1:0": {},
   "res://assets/shared/equipment/ZN_120mmMG.png:1:0": {},
   "res://assets/shared/equipment/ZN_120mmMG_AntiAir.png:1:0": {},
@@ -571,6 +572,22 @@
       0.977919101715088,
       0.817912340164185,
       0.27235472202301,
+      1.0
+    ]
+  },
+  "res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai_NotUsing.png:1:0": {
+    "a": [
+      -4.0,
+      13.0
+    ],
+    "b": [
+      -4.0,
+      15.0
+    ],
+    "color": [
+      0.709803879261017,
+      0.235294118523598,
+      0.235294118523598,
       1.0
     ]
   },
@@ -959,8 +976,10 @@
   "res://assets/units/MS_06F_MineLayer/textures/MS_06F_ArmR_1.png:1:0": {},
   "res://assets/units/MS_06G/textures/MS_06G_ArmL_1.png:1:0": {},
   "res://assets/units/MS_06G/textures/MS_06G_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06G/textures/ZN_4XMSL_Backpack.png:1:0": {},
   "res://assets/units/MS_06J/textures/MS_06J_ArmL_1.png:1:0": {},
   "res://assets/units/MS_06J/textures/MS_06J_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06J/textures/ZN_MagellaCannon_Backpack.png:1:0": {},
   "res://assets/units/MS_06JK/textures/MS_06JK_ArmL_1.png:1:0": {},
   "res://assets/units/MS_06JK/textures/MS_06JK_ArmR_1.png:1:0": {},
   "res://assets/units/MS_06K/textures/MS_06K_ArmL_1.png:1:0": {

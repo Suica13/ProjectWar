@@ -16,7 +16,7 @@ func run():
  var system=world.projectile_system
  var origin=Vector2(4000,3000);w.runtime_ground_target=origin+Vector2(300,0)
  system.fire(a,origin,Vector2.RIGHT,w)
- var p:Dictionary=system.active.back();var fuse:float=p.life
+ var p=system.active.back();var fuse:float=p.life
  check(p.life>p.flight,"fuse outlasts short throw flight")
  system.step(float(p.flight)+0.01)
  check(system.active.has(p) and p.position.is_equal_approx(p.destination) and p.life>0,"touchdown does not explode grenade")

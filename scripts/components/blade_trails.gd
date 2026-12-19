@@ -2,8 +2,7 @@ extends Node2D
 var world: WarBattleWorld
 var records: Dictionary = {}
 static var blade_cache: Dictionary = {}
-static var baked_loaded:=false
-static var baked_bounds:Dictionary={}
+const Bounds := preload("res://scripts/rendering/blade_bounds.gd")
 static var runtime_scans:=0
 var had_records:=false
 var ribbon: ArrayMesh
@@ -12,19 +11,21 @@ var last_draw_clock := -INF
 var last_particles_enabled := true
 func _ready() -> void:
 	if world.headless_worker: visible=false; set_process(false); return
+	Bounds.prepare()
 	ribbon=ArrayMesh.new()
 	var shader := ShaderMaterial.new(); shader.shader = preload("res://shaders/blade_ribbon.gdshader"); material = shader
 	z_index = 350
 func bounds(sprite: Sprite2D) -> Dictionary:
+	if sprite.texture.has_meta(&"painted_blade_bounds"):
+		var prepared: Dictionary = sprite.texture.get_meta(&"painted_blade_bounds")
+		if prepared.has(sprite.hframes): return prepared[sprite.hframes][sprite.frame]
 	var source_file: String = sprite.texture.get_meta("source_file",sprite.texture.resource_path)
 	var key := (source_file if not source_file.is_empty() else str(sprite.texture.get_instance_id())) + ":" + str(sprite.hframes) + ":" + str(sprite.frame)
 	if blade_cache.has(key): return blade_cache[key]
-	if not baked_loaded:
-		baked_loaded=true
-		baked_bounds=JSON.parse_string(FileAccess.get_file_as_string("res://data/presentation/blade_bounds.json"))
-	var authored_change:=OS.has_feature("editor") and not source_file.is_empty() and FileAccess.get_modified_time(source_file)>FileAccess.get_modified_time("res://data/presentation/blade_bounds.json")
-	if baked_bounds.has(key) and not authored_change:
-		var entry:Dictionary=baked_bounds[key]
+	Bounds.prepare()
+	var authored_change:=OS.has_feature("editor") and not source_file.is_empty() and FileAccess.get_modified_time(source_file)>FileAccess.get_modified_time(Bounds.FILE)
+	if Bounds.entries.has(key) and not authored_change:
+		var entry:Dictionary=Bounds.entries[key]
 		var baked:Dictionary={}
 		if not entry.is_empty():baked={"a":Vector2(entry.a[0],entry.a[1]),"b":Vector2(entry.b[0],entry.b[1]),"color":Color(entry.color[0],entry.color[1],entry.color[2],entry.color[3])}
 		blade_cache[key]=baked
@@ -34,21 +35,7 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 	var source := texture.get_image()
 	if source==null:return {}
 	if source.is_compressed() and source.decompress()!=OK:return {}
-	var width := source.get_width() / sprite.hframes
-	var height := source.get_height()
-	var first := Vector2(width, height); var last := Vector2(-1, -1)
-	var tint := Color(0, 0, 0, 0); var count := 0
-	for y in range(height):
-		for x in range(width):
-			var pixel := source.get_pixel(x + sprite.frame * width, y)
-			if pixel.a < 0.4 or maxf(pixel.r, maxf(pixel.g, pixel.b)) < 0.57 or maxf(pixel.r, maxf(pixel.g, pixel.b)) - minf(pixel.r, minf(pixel.g, pixel.b)) < 0.137: continue
-			first = first.min(Vector2(x, y)); last = last.max(Vector2(x, y)); tint += pixel; count += 1
-	var result := {}
-	if count >= 3:
-		var middle := (first + last) / 2
-		var offset := Vector2(width, height) / 2
-		result = {"a": Vector2(middle.x, first.y) - offset, "b": Vector2(middle.x, last.y) - offset, "color": tint / count}
-		if last.x - first.x > last.y - first.y: result.a = Vector2(first.x, middle.y) - offset; result.b = Vector2(last.x, middle.y) - offset
+	var result := Bounds.scan(source, sprite.hframes, sprite.frame)
 	blade_cache[key] = result
 	return result
 func step(delta: float) -> void:

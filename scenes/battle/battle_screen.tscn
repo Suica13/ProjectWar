@@ -24,6 +24,7 @@ mouse_filter = 2
 [node name="WorldViewport" type="SubViewport" parent="WorldView"]
 size = Vector2i(1280, 720)
 handle_input_locally = false
+disable_3d = true
 render_target_update_mode = 4
 [node name="World" type="Node2D" parent="WorldView/WorldViewport"]
 script = ExtResource("2")

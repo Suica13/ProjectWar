@@ -9,7 +9,7 @@ static func water_at(map: Dictionary, point: Vector2) -> bool:
   if Rect2(region.x,region.y,region.width,region.height).has_point(point): return true
  return false
 static func step(actor: WarCombatActor, delta: float) -> void:
- update_terrain(actor)
+ if actor.variable_terrain and actor.terrain_sample_position != actor.position: update_terrain(actor)
  actor.over_water = actor.terrain_water
  # Most grounded units are already at equilibrium. Terrain is still sampled after
  # movement, so shores, flight, boosting and landing enter the full transition path.

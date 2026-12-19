@@ -7,17 +7,33 @@ func run() -> void:
 	var session = root.get_node("Session")
 	session.reset_formation()
 	session.create_room()
-	var map_id := OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "NEWCITY_01"
+	var map_id := "NEWCITY_01"
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--"):
+			map_id = arg
+			break
 	session.select_map(map_id)
+	if session.city.id != map_id:
+		push_error("Unexpected stress map")
+		quit(1)
+		return
+	# Normal room capacity is map-dependent. The stress test needs 50 vs 50.
+	session.room.team_size = 50
+	session.room.enemies = 50
+	seed(1818)
 	session.room.target = 9999
 	session.room.duration = 600
 	var world = load("res://scripts/battle_world.gd").new()
 	root.add_child(world)
+	world.projectile_system.rng.seed = 1818
 	world.ai_formations[world.player.actor_id] = {"slots": world.ai.make_formation(0, 0), "ready": [0.0, 0.0, 0.0, 0.0], "active": 0}
 	world.player.is_player = false
 	var starts: Array = []
 	var unique := {}
 	for actor in world.actors:
+		# Without the deployment screen all units are parked off-map.
+		actor.position = actor.initial_position
+		actor.set_deployment_pending(false)
 		starts.append(actor.position)
 		unique[actor.position] = true
 	var samples: Array = []
@@ -46,6 +62,7 @@ func run() -> void:
 		"profile_totals_usec": world.profile_totals, "ai_updates": world.ai_updates, "paths_computed": world.paths_computed,
 		"wall_seconds": (Time.get_ticks_msec() - started) / 1000.0,
 		"renderer": DisplayServer.get_name(), "note": "CPU simulation measurement; not Android or GPU frame rate"}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://artifacts/verification"))
 	var file := FileAccess.open("res://artifacts/verification/stress-100-" + map_id + ".json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(report, "\t"))
 	file.close()

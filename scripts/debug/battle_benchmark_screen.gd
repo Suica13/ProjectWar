@@ -10,3 +10,11 @@ func _process(delta: float) -> void:
  var begin := Time.get_ticks_usec()
  super._process(delta)
  process_usec = Time.get_ticks_usec()-begin
+
+# A live cursor changes the player aim, facing and camera even with _input
+# disabled. Keep benchmark inputs deterministic without moving the OS cursor.
+func _aim_world_position() -> Vector2:
+ return world.player.position + Vector2.RIGHT * 600.0
+
+func aim_screen_position() -> Vector2:
+ return get_viewport_rect().size * 0.5

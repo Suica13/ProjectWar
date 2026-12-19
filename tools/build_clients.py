@@ -12,13 +12,15 @@ args=parser.parse_args()
 (root/"Tester").mkdir(exist_ok=True)
 (root/"Tester/.gdignore").touch()
 version=next(line.split('"')[1] for line in (root/'project.godot').read_text(encoding='utf-8').splitlines() if line.startswith('config/version='))
-stage=root/'Tester'/f'client-stage-{version}'
+stage=root/'Tester'/f'client-stage-managed-{version}'
 out=root/('Tester' if args.test else 'build')/f'ProjectWar-{version}'
 logs=root/'Tester/logs'
 for p in [stage,out,logs]:p.mkdir(parents=True,exist_ok=True)
-for folder in ['scripts','resources','data','assets','shaders','scenes','native']:
- shutil.copytree(root/folder,stage/folder,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.obj','*.os','*.o','*.a','*.lib','*.exp','.sconsign*','src'))
-for f in ['project.godot','export_presets.cfg','icon.svg','icon.svg.import']:shutil.copy2(root/f,stage/f)
+for folder in ['scripts','resources','data','assets','shaders','scenes','addons']:
+ shutil.copytree(root/folder,stage/folder,dirs_exist_ok=True,ignore=shutil.ignore_patterns('~*','*.TMP'))
+for f in ['project.godot','ProjectWar.csproj','ProjectWar.sln','export_presets.cfg','icon.svg','icon.svg.import']:shutil.copy2(root/f,stage/f)
+subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(root/'tools/build_managed.ps1'),
+                '-Godot',str(godot),'-ProjectRoot',str(stage)],check=True)
 # A separate APPDATA tree means exporting cannot overwrite the live editor's settings.
 env=os.environ.copy();config=root/'Tester/export-config';settings=config/'Godot';settings.mkdir(parents=True,exist_ok=True)
 env['APPDATA']=str(config);env['JAVA_HOME']=str(java);env['ANDROID_HOME']=str(sdk)

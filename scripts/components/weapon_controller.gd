@@ -1,5 +1,58 @@
 extends Node
+const Launcher = preload("res://scripts/core/launcher_rules.gd")
 var actor: WarCombatActor
+# Immutable for the lifetime of a loadout. Dynamic ammo, timers and heat
+# stay in the original arrays used by prediction, supply and the HUD.
+class SlotPlan:
+	var charge: float
+	var primary_repeat: bool
+	var secondary_repeat: bool
+	var has_heat: bool
+	var recovery: float
+	var hot_recovery: float
+	var reload_time: float
+	var ranged: bool
+	var damage_rate: float
+	var max_range: float
+	var sniper: bool
+	var reserve_limit: int
+	var cooldown: float
+	var offsets := PackedFloat64Array()
+
+	func _init(w: Dictionary, reserve: int) -> void:
+		reserve_limit = reserve
+		charge = float(w.get("chargeSeconds", 0))
+		primary_repeat = w.get("combos", []).is_empty() and Launcher.repeats(w)
+		secondary_repeat = Launcher.repeats(w, true)
+		has_heat = w.get("heat") is Dictionary
+		if has_heat:
+			recovery = float(w.heat.get("recovery", 7.5))
+			hot_recovery = float(w.heat.get("overheatRecovery", 7.5))
+		var tuning: Dictionary = w.get("tuning", {})
+		# Target selection reads this data several times per decision. Only
+		# equipment changes can alter the underlying tuning.
+		ranged = w.get("combos", []).is_empty()
+		var damage := maxf(float(w.get("damage", 0)), float(w.get("explosionDamage", 0)))
+		damage_rate = damage / maxf(0.2, float(tuning.get("interval", 1)))
+		max_range = float(w.get("mortar", tuning).get("range", 150))
+		sniper = w.get("category", "") == "sniper" or str(w.get("template", "")).begins_with("sniper_")
+		reload_time = 1.0 if w.get("parameters", {}).get("kind", "") == "head_vulcan" else maxf(0.1, float(tuning.get("reload", 2)))
+		var burst: Dictionary = w.get("mortar", w.get("volley", w.get("burst", {})))
+		var count := maxi(1, int(burst.get("count", 1)))
+		var interval := float(burst.get("interval", 0.1))
+		var windup := float(tuning.get("windup", 0))
+		var schedule: Array = burst.get("schedule", [])
+		offsets.resize(count)
+		for number in count:
+			var offset := number * interval
+			if number < schedule.size(): offset = float(schedule[number].get("time", offset))
+			offsets[number] = windup + offset
+		cooldown = maxf(float(tuning.get("interval", 0.5)), windup + (count - 1) * interval + float(w.get("burstRecovery", 0.05)))
+
+var plans: Array[SlotPlan] = []
+var reload_candidates := PackedInt32Array()
+var _free_jobs: Array[Dictionary] = []
+
 var reserves: Array = []
 var capacities := PackedInt32Array()
 var simulated_slots := PackedInt32Array()
@@ -12,7 +65,6 @@ var empty_notified: Array = []
 var lock_targets: Array = []
 var lock_progress: Array = []
 var switch_remaining := 0.0
-var heat_specs: Array = []
 var weapon_ready: Array = []
 var reloads: Array = []
 var heats: Array = []
@@ -40,23 +92,26 @@ var channel_target := Vector2.ZERO
 
 func reset() -> void:
 	var count: int = actor.model.weapons.size()
-	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; heat_specs = []; reserves = []; empty_notified = []; supply_elapsed = 0.0; supply_remainders.clear()
+	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; reserves = []; empty_notified = []; supply_elapsed = 0.0; supply_remainders.clear()
 	capacities.resize(count); lock_seconds.resize(count)
 	active_weapons.assign(actor.model.weapons)
+	plans.resize(count)
+	_free_jobs.clear()
 	simulated_slots.clear()
 	for slot in actor.model.main_slots + actor.model.secondary_slots:
 		activate_slot(int(slot))
 	for index in range(count):
-		var w := weapon(index)
+		var w := active_weapons[index]
 		if beam_reserve_limit(w) > 0 and not w.get("heat") is Dictionary:
 			var spec: Dictionary = w.get("parameters", {})
 			w.heat = {"perShot":float(spec.get("heat",30)),"recovery":float(spec.get("recovery",7.5)),"overheatRecovery":float(spec.get("overheatedRecovery",10))}
 		capacities[index] = magazine_capacity(w)
-		lock_seconds[index] = float(weapon(index).get("lockSeconds", 0))
+		lock_seconds[index] = float(w.get("lockSeconds", 0))
+		var plan := SlotPlan.new(w, initial_reserve(w))
+		plans[index] = plan
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
-		actor.ammo.append(0 if weapon(index).get("heat") is Dictionary else capacity(index)); reserves.append(reserve_capacity(index)); empty_notified.append(false)
-		weapon(index)["locksActions"] = bool(weapon(index).get("locksActions", weapon(index).has("mortar")))
-		heat_specs.append(weapon(index).get("heat"))
+		actor.ammo.append(0 if plan.has_heat else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
+		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
 	switch_remaining = 0; channel_remaining = 0; artillery_slot = -1; artillery_age = 0
 	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
 	secondary_charge = 0; secondary_charge_slot = -1
@@ -81,6 +136,7 @@ func attacking() -> bool:
 	return melee_active() or not jobs.is_empty() or charge_slot >= 0 or secondary_charge_slot >= 0
 func channeling() -> bool:
 	if channel_remaining > 0: return true
+	if jobs.is_empty(): return false
 	for job in jobs:
 		if job.payload.get("locksActions", false): return true
 	return false
@@ -105,11 +161,10 @@ func reload_weapon(index: int = -1) -> void:
 	if action_locked(): return
 	if index < 0: index = actor.slot
 	activate_slot(index)
-	var w := weapon(index)
-	if w.get("heat") is Dictionary: return
-	if capacity(index) <= 0 or actor.ammo[index] >= capacity(index) or reloads[index] > 0: return
+	if plans[index].has_heat or capacities[index] <= 0: return
+	if actor.ammo[index] >= capacities[index] or reloads[index] > 0: return
 	if reserves[index] <= 0: return
-	reloads[index] = 1.0 if w.get("parameters", {}).get("kind", "") == "head_vulcan" else maxf(0.1, float(w.tuning.get("reload", 2)))
+	reloads[index] = plans[index].reload_time
 	actor.feedback.emit(actor, "reloadStart", {"slot":index})
 
 func interrupt_artillery() -> void:
@@ -134,40 +189,43 @@ func step(delta: float) -> void:
 		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; special_stage = {}; counter_stance = false
 	else:
 		if melee_active(): _step_melee(delta)
-		for index in range(jobs.size() - 1, -1, -1):
-			jobs[index].remaining -= delta
-			if jobs[index].remaining <= 0:
-				_emit(jobs[index].slot, jobs[index].payload)
-				jobs.remove_at(index)
-		for slot_index in simulated_slots:
-			if actor.ammo[slot_index] <= 0 and reserves[slot_index] > 0 and capacity(slot_index) > 0 and not weapon(slot_index).get("heat") is Dictionary:
-				reload_weapon(slot_index)
+		if not jobs.is_empty():
+			for index in range(jobs.size() - 1, -1, -1):
+				var job: Dictionary = jobs[index]
+				job.remaining -= delta
+				if job.remaining <= 0:
+					_emit(job.slot, job.payload)
+					jobs.remove_at(index)
+					job.clear()
+					_free_jobs.append(job)
+		for i in reload_candidates:
+			if actor.ammo[i] <= 0 and reloads[i] <= 0 and reserves[i] > 0: reload_weapon(i)
 		if actor.order_fire or primary_held or charge_slot >= 0:
-			var w := weapon(actor.slot)
-			var charge_time := float(w.get("chargeSeconds", 0))
+			var plan := plans[actor.slot]
+			var charge_time := plan.charge
 			if charge_time > 0:
-				if actor.order_fire and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or w.get("heat") is Dictionary and reserves[actor.slot] > 0):
+				if actor.order_fire and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or plan.has_heat and reserves[actor.slot] > 0):
 					if charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.slot})
 					charge_slot = actor.slot; charge += delta
 					if charge >= charge_time and charge - delta < charge_time: actor.feedback.emit(actor, "chargeReady", {"slot":actor.slot})
 				elif not actor.order_fire and charge_slot >= 0:
 					trigger(charge_slot, charge >= charge_time)
 					charge_slot = -1; charge = 0
-			elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and w.get("combos", []).is_empty() and preload("res://scripts/core/launcher_rules.gd").repeats(w)):
+			elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and plan.primary_repeat):
 				if melee_active():
 					if not primary_held: combo_buffered = true
 				else: trigger(actor.slot)
 		if actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
-			var secondary := weapon(actor.secondary_slot)
-			var seconds := float(secondary.get("chargeSeconds", 0))
+			var secondary := plans[actor.secondary_slot]
+			var seconds := secondary.charge
 			if seconds > 0:
-				if actor.order_secondary and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.get("heat") is Dictionary and reserves[actor.secondary_slot] > 0):
+				if actor.order_secondary and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.has_heat and reserves[actor.secondary_slot] > 0):
 					if secondary_charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.secondary_slot})
 					secondary_charge_slot = actor.secondary_slot; secondary_charge += delta
 					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {"slot":actor.secondary_slot})
 				elif not actor.order_secondary and secondary_charge_slot >= 0:
 					trigger(secondary_charge_slot, secondary_charge >= seconds); secondary_charge_slot = -1; secondary_charge = 0
-			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and preload("res://scripts/core/launcher_rules.gd").repeats(secondary,true)): trigger(actor.secondary_slot)
+			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and secondary.secondary_repeat): trigger(actor.secondary_slot)
 	primary_held = actor.order_fire
 	secondary_held = actor.order_secondary
 	actor.cooldown = weapon_ready[actor.slot]
@@ -209,16 +267,14 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if actor.order_scoped and shot.get("projectile", {}).has("scopedSpreadAngle"):
 		if not charged: shot.projectile = shot.projectile.duplicate()
 		shot.projectile.spreadAngle = float(shot.projectile.scopedSpreadAngle)
-	var burst: Dictionary = w.get("mortar", w.get("volley", w.get("burst", {"count": 1, "interval": 0})))
-	var count := maxi(1, int(burst.get("count", 1)))
-	var interval := float(burst.get("interval", 0.1))
-	var windup := float(w.get("tuning", {}).get("windup", 0))
-	for number in range(count):
-		var offset := number * interval
-		if burst.has("schedule") and number < burst.schedule.size(): offset = float(burst.schedule[number].get("time", offset))
-		jobs.append({"remaining": windup + offset, "slot": index, "payload": shot})
-	weapon_ready[index] = maxf(float(w.get("tuning", {}).get("interval", 0.5)), windup + (count - 1) * interval + float(w.get("burstRecovery", 0.05)))
-	weapon_ready[index] = maxf(weapon_ready[index], channel_remaining)
+	var plan := plans[index]
+	for delay in plan.offsets:
+		var job: Dictionary = {} if _free_jobs.is_empty() else _free_jobs.pop_back()
+		job.remaining = delay
+		job.slot = index
+		job.payload = shot
+		jobs.append(job)
+	weapon_ready[index] = maxf(plan.cooldown, channel_remaining)
 	var clip = shot.get("clip")
 	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
 	return true
@@ -242,7 +298,10 @@ func _emit(index: int, payload: Dictionary) -> void:
 	barrels[index] += 1
 	payload["runtime_slot"] = index
 	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
-	if actor.ammo[index] == 0 and not payload.get("heat") is Dictionary: reload_weapon(index)
+	if actor.ammo[index] == 0 and not payload.get("heat") is Dictionary:
+		reload_weapon(index)
+		# A locking salvo can become reloadable only after its last job is removed.
+		if reloads[index] <= 0 and reserves[index] > 0: reload_candidates.append(index)
 
 func _begin_melee(index: int, number: int) -> void:
 	actor.invulnerable = 0
@@ -382,7 +441,7 @@ static func initial_reserve(w: Dictionary) -> int:
 	return magazine_capacity(w) * (3 if w.has("mortar") else 5)
 
 func reserve_capacity(index: int) -> int:
-	return initial_reserve(weapon(index))
+	return plans[index].reserve_limit if index >= 0 and index < plans.size() else initial_reserve(weapon(index))
 
 func resupply(delta: float) -> void:
 	supply_elapsed += delta
@@ -390,24 +449,35 @@ func resupply(delta: float) -> void:
 	if rounds <= 0: return
 	supply_elapsed = maxf(0, supply_elapsed - rounds * 5.0)
 	for index in range(reserves.size()):
-		var amount: float = float(supply_remainders.get(index,0.0)) + (reserve_capacity(index) / 5.0 if weapon(index).get("heat") is Dictionary else capacity(index)) * rounds * 2.0
+		var plan := plans[index]
+		var amount: float = float(supply_remainders.get(index,0.0)) + (plan.reserve_limit / 5.0 if plan.has_heat else capacities[index]) * rounds * 2.0
 		var whole := floori(amount + 0.000001)
-		reserves[index] = mini(reserve_capacity(index), int(reserves[index]) + whole)
-		supply_remainders[index] = 0.0 if reserves[index] == reserve_capacity(index) else amount - whole
+		reserves[index] = mini(plan.reserve_limit, int(reserves[index]) + whole)
+		supply_remainders[index] = 0.0 if reserves[index] == plan.reserve_limit else amount - whole
 
 func activate_slot(index: int) -> void:
 	if not simulated_slots.has(index): simulated_slots.append(index)
 
+# One visit per enabled slot, including weapons activated outside the loadout.
+# Do not cache the arrays across frames. Snapshot recovery can replace any one.
 func step_timers_script(delta: float) -> void:
-	for index in simulated_slots:
-		if weapon_ready[index] != 0: weapon_ready[index] = maxf(0, weapon_ready[index] - delta)
-		if reloads[index] > 0:
-			reloads[index] = maxf(0, reloads[index] - delta)
-			if reloads[index] == 0:
-				var transferred := mini(capacity(index) - int(actor.ammo[index]), int(reserves[index]))
-				actor.ammo[index] += transferred; reserves[index] -= transferred; empty_notified[index] = false
-				actor.feedback.emit(actor, "reloadEnd", {"slot":index})
-		var heat = heat_specs[index]
-		if heat is Dictionary and (heats[index] != 0 or locked[index]):
-			heats[index] = maxf(0, heats[index] - float(heat.get("overheatRecovery" if locked[index] else "recovery", 7.5)) * delta)
-			if heats[index] == 0: locked[index] = false
+	reload_candidates.clear()
+	var magazine := actor.ammo
+	for i in simulated_slots:
+		var plan := plans[i]
+		if weapon_ready[i] != 0: weapon_ready[i] = maxf(0, weapon_ready[i] - delta)
+		if reloads[i] > 0:
+			reloads[i] = maxf(0, reloads[i] - delta)
+			if reloads[i] == 0:
+				var transferred := mini(capacities[i] - int(magazine[i]), int(reserves[i]))
+				magazine[i] += transferred
+				reserves[i] -= transferred
+				empty_notified[i] = false
+				actor.feedback.emit(actor, "reloadEnd", {"slot":i})
+		if plan.has_heat:
+			if heats[i] != 0 or locked[i]:
+				var rate := plan.hot_recovery if locked[i] else plan.recovery
+				heats[i] = maxf(0, heats[i] - rate * delta)
+				if heats[i] == 0: locked[i] = false
+		elif magazine[i] <= 0 and capacities[i] > 0 and reloads[i] == 0 and reserves[i] > 0:
+			reload_candidates.append(i)

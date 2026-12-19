@@ -1,3 +1,10 @@
+## 0.1.26 - 2026-12-19
+
+- Migrate the five custom WarKernel modules to C# for movement, pose solving, layer updates, projectile queries and trail rendering. Use Godot 4.7.2 .NET to build the client and server.
+- Bake skeletal motion, batch sprite and shadow updates, and reuse map, combat audio and effect resources.
+- Cache weapon schedules and AI weapon data, consolidate timer updates and pool projectile state while preserving the network snapshot format.
+- Add battle regression tests and [Windows benchmark results](docs/battle-managed.md). Weapon updates are faster, but large battles still show frame-time regressions compared with the previous C++ modules.
+
 ## 0.1.25 - 2026-12-18
 
 - Share compiled animation curves and bone transforms across units. Skip redundant pose and layer updates while keeping independent sprite animations and weapon mounts in sync.
