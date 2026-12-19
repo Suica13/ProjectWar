@@ -28,6 +28,10 @@ func listen() -> Error:
  udp.packet_received.connect(func(id,packet):battles.handle(id,packet))
  error=udp.listen(self,bind_address,listener.get_local_port())
  if error!=OK:listener.stop()
+ elif DisplayServer.get_name()=="headless" or ProjectSettings.get_setting("application/run/server_only",false):
+  # Poll the shared UDP socket more often than the client's 60 Hz frame cap.
+  # This does not increase the 20 Hz battle snapshot rate.
+  Engine.max_fps=144
  return error
 func _process(_delta:float) -> void:
  battles.tick()
@@ -78,7 +82,7 @@ func fail(id:int,text:String) -> void:send(id,{"type":"error","message":text})
 func player_count() -> int:
  var count:=0
  for c in clients.values():
-  if not str(c.name).is_empty() and not c.get("worker",false) and not c.get("detached",false):count+=1
+  if not str(c.name).is_empty() and not c.get("detached",false):count+=1
  return count
 var portraits:Dictionary={}
 var paint_outbox:Dictionary={}
@@ -106,7 +110,6 @@ func clean_name(value,limit:int) -> String:
  return value.replace("\n"," ").replace("\r"," ").replace("\t"," ").strip_edges().left(limit)
 func handle(id:int,p:Dictionary) -> void:
  var c:Dictionary=clients[id];var kind=p.get("type","")
- if battles.authenticate(id,p):return
  if kind=="status":send(id,{"type":"status","name":server_name,"players":player_count(),"protocol":PROTOCOL});return
  if kind=="hello":
   if not str(c.name).is_empty():fail(id,"已经连接");return
@@ -190,11 +193,9 @@ func handle(id:int,p:Dictionary) -> void:
    var map_id=str(p.get("map","NEWCITY_01"))
    var capacity=preload("res://scripts/core/map_rules.gd").team_capacity(map_id)*2
    if capacity<=0:fail(id,"无效地图");return
-   var mode=p.get("authority_mode","host")
-   if not mode in ["host","server"]:fail(id,"无效权威模式");return
    var loadout=battles.formation(p.get("formation",[]))
    var rid:=next_room;next_room+=1
-   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":mode,"messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
+   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":"host","messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
    rooms[rid].members[0]["formation"]=loadout
    c.room=rid;paint_manifest(rid);room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
   "join":
@@ -325,7 +326,7 @@ func leave_room(id:int) -> void:
  var r:Dictionary=rooms[rid]
  r.members=r.members.filter(func(m):return int(m.id)!=id)
  var humans=r.members.filter(func(m):return not m.get("bot",false))
- if humans.is_empty():battles.stop_worker(rid);rooms.erase(rid);return
+ if humans.is_empty():battles.clear_stream(rid);rooms.erase(rid);return
  if int(r.host)==id:
   r.host=int(humans[0].id)
   for m in r.members:m.ready=m.get("bot",false)
@@ -334,10 +335,7 @@ func leave_room(id:int) -> void:
  publish_room(rid)
 func drop(id:int) -> void:
  if not clients.has(id):return
- if clients[id].get("worker",false):
-  var rid=int(clients[id].room)
-  battles.departure(id,rid)
- else:leave_room(id)
+ leave_room(id)
  paint_outbox.erase(id)
  clients[id].wire.close();clients.erase(id);broadcast_list()
 func _exit_tree() -> void:
@@ -353,7 +351,7 @@ func shutdown() -> void:
 func detach(id:int) -> void:
  if not clients.has(id):return
  var c:Dictionary=clients[id]
- if str(c.name).is_empty() or c.get("worker",false) or not c.has("token"):drop(id);return
+ if str(c.name).is_empty() or not c.has("token"):drop(id);return
  c.wire.close();c.detached=true;c.seen=Time.get_ticks_msec()
  var room_id:=int(c.room)
  if rooms.has(room_id):

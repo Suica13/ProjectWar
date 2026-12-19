@@ -1,4 +1,5 @@
 extends Node
+const MAX_CONVERGENCE := deg_to_rad(10.0)
 const Launcher = preload("res://scripts/core/launcher_rules.gd")
 var actor: WarCombatActor
 # Immutable for the lifetime of a loadout. Dynamic ammo, timers and heat
@@ -290,6 +291,25 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
 	return true
 
+# Range comes from the reticle, but yaw still follows the motor. Correct only
+# the lateral muzzle offset, before projectile spread and owner replication.
+static func converged_bearing(center: Vector2, muzzle: Vector2, target: Vector2, bearing: float) -> float:
+	var forward := Vector2.from_angle(bearing)
+	var aim := target - center
+	if not aim.is_finite() or forward.dot(aim) <= 0.0: return bearing
+	var ray := forward * aim.length() - (muzzle - center)
+	if forward.dot(ray) <= 0.0: return bearing
+	return bearing + clampf(forward.angle_to(ray), -MAX_CONVERGENCE, MAX_CONVERGENCE)
+
+# The actual emitting barrel determines the origin and the independent turret yaw.
+func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
+	var muzzle: Dictionary = weapon.get("muzzle", {})
+	if not muzzle.get("mounts", []).is_empty():
+		muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
+	var bearing := actor.facing + float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
+	if Launcher.independent_landing(weapon): return bearing
+	return converged_bearing(actor.position, origin, weapon.get("runtime_ground_target", actor.order_target), bearing)
+
 func _emit(index: int, payload: Dictionary) -> void:
 	if actor.hp <= 0 or actor.guarding or locked[index]: return
 	actor.invulnerable = 0
@@ -302,10 +322,7 @@ func _emit(index: int, payload: Dictionary) -> void:
 		heats[index] += float(heat.get("perShot", 30))
 		if heats[index] >= 100: heats[index] = 100; locked[index] = true
 	var origin: Vector2 = actor.visual.muzzle_position(index, barrels[index])
-	var angle: float = actor.facing
-	var muzzle: Dictionary = payload.get("muzzle", {})
-	if muzzle.has("mounts") and not muzzle.mounts.is_empty(): muzzle = muzzle.mounts[barrels[index] % muzzle.mounts.size()]
-	angle += float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
+	var angle := launch_bearing(origin, payload, barrels[index])
 	barrels[index] += 1
 	payload["runtime_slot"] = index
 	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)

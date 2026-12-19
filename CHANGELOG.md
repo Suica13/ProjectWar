@@ -1,3 +1,9 @@
+## 0.1.30 - 2026-12-20
+
+- Run multiplayer battles on the room host. Reduce relay bandwidth with acknowledged snapshot deltas, compact remote motion and projectile data, and adaptive update intervals under load.
+- Refresh the maintenance roster and balances when claiming mission rewards. Preserve separate copies of the same unit and roll back failed claims.
+- Correct muzzle parallax by up to 10 degrees per barrel, including turret weapons, charged beams and sustained flames. Preserve indirect fire and grenade trajectories.
+
 ## 0.1.29B - 2026-12-19
 
 - Localize client menus, equipment, missions, paint tools, multiplayer messages and battle displays in English and Japanese. Search by translated names, original names or unit IDs.

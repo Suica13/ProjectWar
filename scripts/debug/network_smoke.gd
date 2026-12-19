@@ -25,7 +25,8 @@ func run():
  var c=get_tree().root.get_node("LobbyClient");var session=get_tree().root.get_node("Session")
  var capacity=int(arg("capacity","18"))
  var humans=int(arg("humans","2"))
- var role=arg("role","host");var mode=arg("mode","host")
+ var role=arg("role","host");var mode="host"
+ var map_id: String={18:"DENSE_FOREST",36:"NEWCITY_01",50:"ORBITAL_FRONT_3BASE"}.get(capacity,"NEWCITY_01")
  session.settings.particles=arg("capture","")!="";session.settings.shadows=arg("capture","")!=""
  session.pilot_avatar="res://assets/pilots/Pilot_EFSF_0079_Common_2.png" if role=="host" else "res://assets/pilots/Pilot_ZEON_0079_Common_1.png"
  session.pilot_name="Network-"+role
@@ -33,11 +34,14 @@ func run():
  session.editor_full_mastery=role!="host"
  var kit=session.default_kit_id("RGM_79") if role=="host" else "bazooka"
  session.formation=[session.default_config("RGM_79",kit),session.default_config("MS_06F"),session.default_config("RGM_79_G"),session.default_config("MS_09")]
+ if capacity==50:
+  session.formation[2]=session.default_config("RGM_79")
+  session.formation[3]=session.default_config("MS_06F")
  c.problem.connect(func(message):print("NETWORK PROBLEM ",message))
  c.battle_closed.connect(func(reason):print("NETWORK CLOSED ",reason))
  c.connect_server(arg("endpoint","127.0.0.1:17778"),session.pilot_name)
  if not await until(func():return c.state=="connected"):check(false,"connection");get_tree().quit(1);return
- if role=="host":c.create_room("Battle-"+mode,capacity,mode)
+ if role=="host":c.create_room("Battle-"+mode,capacity,mode,map_id)
  else:
   if not await until(func():return not c.rooms.is_empty()):check(false,"room discovery");get_tree().quit(1);return
   c.join_room(int(c.rooms[0].id))
@@ -45,7 +49,7 @@ func run():
  var menu=load("res://scenes/main_menu/menu.tscn").instantiate();get_tree().root.add_child(menu)
  menu.show_page("multiplayer_room")
  if role=="host":
-  c.send({"type":"configure","settings":{"map":"NEWCITY_01" if capacity==36 else "DENSE_FOREST","duration":180,"faction":false}})
+  c.send({"type":"configure","settings":{"map":map_id,"duration":180,"faction":false}})
   await get_tree().create_timer(0.2).timeout
   if not await until(func():return c.room.members.filter(func(m):return not m.get("bot",false)).size()==humans,25):check(false,"all humans joined");get_tree().quit(1);return
   c.send({"type":"ai","action":"fill","team":0});c.send({"type":"ai","action":"fill","team":1})
@@ -62,7 +66,7 @@ func run():
   check(await until(func():return c.portraits.has(key)),"remote pilot portrait fetched separately from room state")
  check(world.actors.size()==capacity,"actors share authoritative roster")
  check(world.actors.filter(func(a):return a.owner_peer>0).size()==humans,"human owners excluded from AI")
- check(world.is_authority==(role=="host" and mode=="host"),"correct authority selection "+mode+"/"+role)
+ check(world.is_authority==(role=="host") and c.battle.mode=="host","correct authority selection "+mode+"/"+role)
  # The real UI countdown and authority exchange must release deployment automatically.
  if not await until(func():return world.network.phase=="playing" and not screen.deploying,25):check(false,"automatic synchronized deployment");get_tree().quit(1);return
  check(true,"automatic synchronized deployment")
@@ -129,6 +133,18 @@ func run():
   c.battle_send("battle_return")
   check(await until(func():return not is_instance_valid(menu.battle_screen)),"current host returns both clients to shared room")
  else:check(await until(func():return not is_instance_valid(menu.battle_screen),15),"guest receives authoritative match close")
- c.disconnect_server();menu.queue_free();await get_tree().process_frame
+ var menu_ref:WeakRef=weakref(menu)
+ c.disconnect_server();menu.queue_free()
+ check(await until(func():return c.departing_wire==null and menu_ref.get_ref()==null,3),"lobby connection and battle menu released")
+ # Let the test coroutine release scene references before tearing down Godot.
+ call_deferred("finish")
+
+func finish():
+ preload("res://scripts/core/unit_rig.gd").battle_rigs.clear()
+ if OS.has_feature("editor") and ClassDB.class_exists("CSharpScript") and FileAccess.file_exists("res://.godot/mono/temp/bin/Debug/ProjectWar.dll"):
+  var cleanup=load("res://scripts/debug/NetworkSmokeCleanup.cs")
+  if cleanup!=null and cleanup.can_instantiate():
+   cleanup.new().drain()
+   await get_tree().process_frame
  print("NETWORK BATTLE ",checks," checks, ",failures," failures")
  get_tree().quit(1 if failures else 0)

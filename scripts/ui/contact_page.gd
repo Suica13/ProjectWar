@@ -155,9 +155,10 @@ func _refresh_tasks() -> void:
 	if ready:
 		var tween := action.create_tween().set_loops(); tween.tween_property(action,"modulate",Color(1,1,1,0.62),0.7); tween.tween_property(action,"modulate",Color.WHITE,0.7)
 	action.pressed.connect(func():
-		if state == "available": Session.accept_task(id)
-		elif Session.task_ready(id): Session.complete_task(id)
-		_refresh_tasks())
+		var success := Session.accept_task(id) if state == "available" else Session.complete_task(id)
+		_refresh_tasks()
+		if not success and not Session.save_error.is_empty():
+			_task_section("任务奖励",Session.save_error))
 func _task_section(title: String, body: String, size: int = 15) -> void:
 	var panel := PanelContainer.new(); panel.add_theme_stylebox_override("panel",W.style("122f3d","456878")); task_detail.add_child(panel)
 	var column := VBoxContainer.new(); panel.add_child(column)

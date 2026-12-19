@@ -59,6 +59,7 @@ func _ready() -> void:
 	_update_scale()
 	_build_theme()
 	_build_shell()
+	Session.task_rewards_granted.connect(_refresh_balances)
 	pages = Pages.new(self)
 	show_section("lobby")
 	if "--battle-benchmark" not in OS.get_cmdline_user_args() and not FileAccess.file_exists(Session.save_path) and DisplayServer.get_name() != "headless":
@@ -151,10 +152,13 @@ func show_section(id: String) -> void:
 		page_buttons[page_id] = button
 	show_page(remembered_pages.get(id, SECTIONS[id].pages[0][0]))
 
-func show_page(id: String) -> void:
+func _refresh_balances() -> void:
 	for key in ["credits","materials"]:
 		var amount = find_child("Resource_" + key,true,false)
 		if amount: amount.text = str(Session.technology.get("resources",{}).get(key,0))
+
+func show_page(id: String) -> void:
+	_refresh_balances()
 	var online_titles={"create_battle":"创建对战","server_browser":"连接服务器","room_browser":"房间列表","multiplayer_room":"多人房间"}
 	if not page_buttons.has(id) and not online_titles.has(id):
 		return

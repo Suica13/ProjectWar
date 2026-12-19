@@ -128,6 +128,8 @@ signal problem(message:String)
 const PROTOCOL:=10
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 var wire
+var departing_wire
+var departure_deadline:=0
 var resume_token := ""
 var recoverable_sessions:Dictionary={}
 var reconnect_started := 0
@@ -191,8 +193,16 @@ func connect_server(address:String,player_name:String) -> bool:
 func disconnect_server(notify:bool=true) -> void:
  close_rtc()
  if wire!=null:
-  if state=="connected":wire.send({"type":"bye"});wire.poll()
-  wire.close();wire=null
+  if state=="connected":
+   # The server reserves seats on a broken TCP connection. Give an explicit
+   # goodbye time to drain even when the socket only accepts a partial write.
+   if departing_wire!=null:departing_wire.close()
+   departing_wire=wire
+   departure_deadline=Time.get_ticks_msec()+1000
+   departing_wire.send({"type":"bye"})
+   _poll_departure()
+  else:wire.close()
+  wire=null
  resume_token="";reconnect_started=0
  battle={}
  paint_uploads.clear();paint_requests.clear();paint_pending="";paint_assets.clear();paint_fingerprints.clear();pending_start=false
@@ -204,7 +214,7 @@ func send(packet:Dictionary) -> void:
 func refresh_rooms() -> void:send({"type":"list"});ping()
 func ping() -> void:
  last_ping=Time.get_ticks_msec();send({"type":"ping","stamp":last_ping})
-func create_room(title:String,capacity:int,authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":authority_mode,"formation":Session.submitted_formation()})
+func create_room(title:String,capacity:int,_authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":"host","formation":Session.submitted_formation()})
 func join_room(id:int) -> void:sync_paint();send({"type":"join","room_id":id,"formation":Session.submitted_formation()})
 func leave_room() -> void:send({"type":"leave"})
 func set_ready(value:bool) -> void:
@@ -229,7 +239,14 @@ func battle_send(kind:String,data:Dictionary={}) -> void:
  else:send({"type":kind,"battle_id":battle.id,"data":encoded})
 func set_team(value:int) -> void:send({"type":"team","team":value})
 func chat(text:String) -> void:send({"type":"chat","text":text})
+func _poll_departure()->void:
+ departing_wire.poll()
+ if departing_wire.failed or departing_wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()>=departure_deadline:
+  departing_wire.close()
+  departing_wire=null
+
 func _process(_delta:float) -> void:
+ if departing_wire!=null:_poll_departure()
  poll_probes()
  for peer in rtc_encoders:
   var output:String=rtc_encoders[peer].poll()
@@ -336,6 +353,7 @@ func poll_probes() -> void:
    probe.sent=true;probe.sent_at=Time.get_ticks_msec();channel.send({"type":"status"})
 func _exit_tree() -> void:
  disconnect_server(false)
+ if departing_wire!=null:departing_wire.close();departing_wire=null
  for probe in probes.values():probe.wire.close()
 
 func numeric(value) -> bool:return value is int or value is float

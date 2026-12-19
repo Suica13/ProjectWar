@@ -1,6 +1,7 @@
 extends Node
 signal settings_changed
 signal room_chat_changed
+signal task_rewards_granted
 const Factions = preload("res://scripts/core/faction_rules.gd")
 const PaintRules = preload("res://scripts/network/unit_paints.gd")
 var room_messages: Array[String] = []
@@ -99,17 +100,7 @@ func task_ready(id: String) -> bool:
 func accept_task(id: String) -> bool:
 	var task := TaskCatalog.by_id(id)
 	if task.is_empty() or task_state(id) != "available": return false
-	var previous_technology := technology.duplicate(true)
-	var previous_units := hangar_units.duplicate(true)
-	var previous_capacity := hangar_capacity
-	_grant_task_rewards(task,task.get("accept_rewards",[]))
-	task_states[id]="accepted"
-	if save_profile(): return true
-	technology = previous_technology
-	hangar_units = previous_units
-	hangar_capacity = previous_capacity
-	task_states.erase(id)
-	return false
+	return _claim_task_rewards(task,task.get("accept_rewards",[]),"accepted")
 func record_task_progress(id: String, objective_index: int, amount: int = 1) -> void:
 	if task_state(id) != "accepted" or amount <= 0: return
 	var progress: Dictionary = task_progress.get(id,{})
@@ -182,16 +173,28 @@ func record_task_event(event: Dictionary) -> void:
 func complete_task(id: String) -> bool:
 	if not task_ready(id): return false
 	var task := TaskCatalog.by_id(id)
+	return _claim_task_rewards(task,task.get("rewards",[]),"completed")
+
+func _claim_task_rewards(task: Dictionary, rewards: Array, next_state: String) -> bool:
+	# Never mark an unresolvable unit reward as claimed.
+	for reward in rewards:
+		if reward.get("kind") in ["unit_stock","unit_unlock"] and not Catalog.index.has(str(reward.get("id",""))):
+			save_error = tr("单位不存在") + " " + str(reward.get("id",""))
+			return false
 	var previous_technology := technology.duplicate(true)
 	var previous_units := hangar_units.duplicate(true)
 	var previous_capacity := hangar_capacity
+	var previous_empty_flag := hangar_emptied_by_sale
 	var previous_states := task_states.duplicate(true)
-	_grant_task_rewards(task,task.get("rewards",[]))
-	task_states[id]="completed"
-	if save_profile(): return true
+	_grant_task_rewards(task,rewards)
+	task_states[str(task.id)] = next_state
+	if save_profile():
+		if not rewards.is_empty(): task_rewards_granted.emit()
+		return true
 	technology = previous_technology
 	hangar_units = previous_units
 	hangar_capacity = previous_capacity
+	hangar_emptied_by_sale = previous_empty_flag
 	task_states = previous_states
 	return false
 func _grant_task_rewards(task: Dictionary,rewards: Array) -> void:
@@ -202,10 +205,11 @@ func _grant_task_rewards(task: Dictionary,rewards: Array) -> void:
 			"hangar_capacity": hangar_capacity += amount
 			"technology_points": technology.points[str(reward.get("faction",task.get("faction","EFSF")))] = int(technology.points.get(str(reward.get("faction",task.get("faction","EFSF"))),0)) + amount
 			"unit_stock":
-				for i in range(amount):
-					if Catalog.index.has(str(reward.get("id",""))):
-						if hangar_units.size() >= hangar_capacity: hangar_capacity += 1
-						hangar_units.append(default_config(str(reward.id)))
+				if amount <= 0: continue
+				ensure_hangar()
+				hangar_capacity = maxi(hangar_capacity,hangar_units.size()+amount)
+				for i in range(amount): hangar_units.append(default_config(str(reward.id)))
+				hangar_emptied_by_sale = false
 			"unit_unlock":
 				var unlocked: Array = technology.get("unlocked_units",[])
 				if str(reward.get("id","")) not in unlocked: unlocked.append(str(reward.get("id","")))

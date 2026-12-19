@@ -49,7 +49,7 @@ func _ready() -> void:
  var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;actions.add_child(spacer)
  actions.add_child(W.button("关闭控制台",close_console))
  status=W.label("尚未启动 · 请选择端口并点击启动服务器",18);column.add_child(status)
- stats=W.label("在线玩家 0    房间 0    作战房间 0    AI 0    战斗进程 0",18);column.add_child(stats)
+ stats=W.label("在线玩家 0    房间 0    作战房间 0    AI 0",18);column.add_child(stats)
  room_list=Tree.new();room_list.columns=5;room_list.hide_root=true;room_list.column_titles_visible=true
  for i in range(5):room_list.set_column_title(i,["房间名称","状态","玩家 / AI","权威模式","人数上限"][i])
  room_list.size_flags_vertical=Control.SIZE_EXPAND_FILL;room_list.custom_minimum_size.y=170;column.add_child(room_list)
@@ -86,7 +86,7 @@ func stop_server() -> void:
  if is_instance_valid(server):
   server.set_process(false);server.shutdown()
   server.listener.stop();server.queue_free();server=null
-  append_log("服务器已停止，玩家连接和战斗进程已关闭。")
+  append_log("服务器已停止，玩家连接已关闭。")
  status.text="已停止 · 可修改端口并重新启动";update_controls();refresh_stats()
 func update_controls() -> void:
  var running:=is_instance_valid(server)
@@ -97,10 +97,10 @@ func _process(delta:float) -> void:
  if elapsed<0.5:return
  elapsed=0;refresh_stats()
 func refresh_stats() -> void:
- var players:=0;var rooms:=0;var active:=0;var bots:=0;var workers:=0
+ var players:=0;var rooms:=0;var active:=0;var bots:=0
  room_list.clear();var root:=room_list.create_item()
  if is_instance_valid(server):
-  players=server.player_count();rooms=server.rooms.size();workers=server.battles.workers.size()
+  players=server.player_count();rooms=server.rooms.size()
   for room in server.rooms.values():
    var ai:=0;var humans:=0
    for member in room.members:
@@ -110,9 +110,9 @@ func refresh_stats() -> void:
    if room.state in ["loading","playing"]:active+=1
    var item:=room_list.create_item(root)
    var states:={"waiting":"等待中","loading":"部署中","playing":"作战中","finished":"已结束"}
-   var values:=[str(room.name),str(states.get(room.state,room.state)),"%d / %d" % [humans,ai],"房主权威" if room.get("authority_mode","host")=="host" else "服务端权威",str(room.capacity)]
+   var values:=[str(room.name),str(states.get(room.state,room.state)),"%d / %d" % [humans,ai],"房主权威",str(room.capacity)]
    for i in range(5):item.set_text(i,values[i])
- var summary:="在线玩家 %d    房间 %d    作战房间 %d    AI %d    战斗进程 %d" % [players,rooms,active,bots,workers]
+ var summary:="在线玩家 %d    房间 %d    作战房间 %d    AI %d" % [players,rooms,active,bots]
  stats.text=summary
  if is_instance_valid(server):stats.text+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]+"  UDP skipped %d" % server.udp.dropped_snapshots
  if summary!=last_summary:

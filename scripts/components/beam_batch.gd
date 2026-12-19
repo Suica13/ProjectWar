@@ -374,9 +374,7 @@ func charge(actor: WarCombatActor, slot: int, elapsed: float, weapon: Dictionary
 
 func _at_barrel(actor: WarCombatActor, slot: int, weapon: Dictionary, size: Vector2, tint: Color, state: Color) -> void:
 	var barrel := int(actor.arsenal.barrels[slot])
-	var muzzle: Dictionary = weapon.get("muzzle", {})
-	if not muzzle.get("mounts", []).is_empty():
-		muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
-	var angle := actor.facing + float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
-	var mount := actor.visual.muzzle_position(slot, barrel) - Vector2(0, actor.elevation)
+	var origin := actor.visual.muzzle_position(slot, barrel)
+	var angle := actor.arsenal.launch_bearing(origin, weapon, barrel)
+	var mount := origin - Vector2(0, actor.elevation)
 	_emit(muzzle_tip(mount, angle, weapon.id, weapon.category), Vector2.from_angle(angle), size, tint, state)

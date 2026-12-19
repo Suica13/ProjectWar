@@ -311,6 +311,9 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		if ground:
 			var target: Vector2 = weapon.get("runtime_ground_target", actor.order_target)
 			if target == Vector2.ZERO: target = origin + direction * distance
+			# Aimed shells use the cursor for fuse range, not a second yaw override.
+			if not preload("res://scripts/core/launcher_rules.gd").independent_landing(weapon):
+				target = origin + direction * origin.distance_to(target)
 			target = origin + (target - origin).limit_length(float(weapon.get("mortar", {}).get("range", weapon.tuning.get("range", 1500))))
 			if weapon.has("mortar"): target += Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * float(weapon.mortar.get("radius", 225))
 			p.destination = target
@@ -329,7 +332,8 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			p.direction = p.start.direction_to(p.destination)
 		if data.get("explodeAtTarget",false) and not ground:
 			var point:Vector2=weapon.get("runtime_ground_target",actor.order_target)
-			p.direction=origin.direction_to(point);p.remaining=minf(distance,origin.distance_to(point))
+			p.direction = direction
+			p.remaining = minf(distance, origin.distance_to(point))
 		active.append(p)
 	if weapon.has("fireEffect"):world.asset_effect(str(weapon.fireEffect),origin,direction.angle(),actor==world.player,false)
 	else:
@@ -953,7 +957,8 @@ func _step_flames(delta: float) -> void:
 			flames.remove_at(index); continue
 		flame.age += delta; flame.fx -= delta
 		flame.position = actor.visual.muzzle_position(int(w.get("runtime_slot", actor.slot)), 0)
-		flame.direction = Vector2.from_angle(actor.facing)
+		var bearing: float = actor.arsenal.launch_bearing(flame.position, w, 0)
+		flame.direction = Vector2.from_angle(bearing)
 		var count := mini(int(spec.pulses), ceili(float(flame.age) / (float(spec.duration) / float(spec.pulses))))
 		while flame.pulses < count:
 			flame.pulses += 1
@@ -961,7 +966,7 @@ func _step_flames(delta: float) -> void:
 			for target in world.spatial.nearby_damage(flame.position, float(spec.range) + 25):
 				if target.team == actor.team: continue
 				var offset: Vector2 = target.position - flame.position
-				if absf(wrapf(offset.angle() - actor.facing, -PI, PI)) > float(spec.halfAngle) + atan2(25, maxf(1, offset.length())): continue
+				if absf(wrapf(offset.angle() - bearing, -PI, PI)) > float(spec.halfAngle) + atan2(25, maxf(1, offset.length())): continue
 				if not world.line_clear(flame.position, target.position): continue
 				var modifier := float(w.nativePayload.get("ProjectileAttackTimesDamageModifier", 0.5)) if flame.hits.has(target.actor_id) else 1.0
 				flame.hits[target.actor_id] = true
@@ -975,7 +980,7 @@ func _step_flames(delta: float) -> void:
 				if building.hp <= 0: continue
 				var point: Vector2 = Vector2(flame.position).clamp(building.wall.position, building.wall.end)
 				var offset: Vector2 = point - flame.position
-				if offset.length() <= float(spec.range) and absf(wrapf(offset.angle() - actor.facing, -PI, PI)) <= float(spec.halfAngle): world.city.damage_building(building.body, w, actor)
+				if offset.length() <= float(spec.range) and absf(wrapf(offset.angle() - bearing, -PI, PI)) <= float(spec.halfAngle): world.city.damage_building(building.body, w, actor)
 
 func scaled_splash(weapon: Dictionary, factor: float, dp: float) -> Dictionary:
 	var result := weapon.duplicate()

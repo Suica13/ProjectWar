@@ -1,15 +1,17 @@
 extends RefCounted
 # Quantized view subscriptions share the same selection work across nearby peers.
 const FIELDS=preload("res://scripts/network/snapshot_schema.gd").ACTOR_FIELDS
-const CELL:=512.0
-const MARGIN:=512.0
+const Replica=preload("res://scripts/network/replica_codec.gd")
+const CELL:=192.0
+# unit_render_rect grows the viewport by 150 before its 1.25x zoom margin.
+const MARGIN:=288.0
 var views:Dictionary={}
 var groups:Dictionary={}
 func view(peer:int,value)->void:
  if not value is Rect2 or not value.position.is_finite() or not value.size.is_finite():return
  var size:Vector2=value.size.clamp(Vector2(640,360),Vector2(6000,4000))
  views[peer]=Rect2(value.position,size)
-func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
+func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictionary:
  var actors:Array=snapshot.actors
  var own:=-1;var center:=Vector2.ZERO
  var owners:Array=snapshot.get("active_owners",[])
@@ -19,15 +21,22 @@ func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
  area = Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
  var low:Vector2i=Vector2i(((area.position-Vector2.ONE*MARGIN)/CELL).floor())
  var high:Vector2i=Vector2i(((area.end+Vector2.ONE*MARGIN)/CELL).floor())
- var key:=[low,high]
+ compact=compact and snapshot.phase=="playing"
+ var key:=[low,high,compact]
  if not groups.has(key):
   var rect:=Rect2(Vector2(low)*CELL,Vector2(high-low+Vector2i.ONE)*CELL)
   var near:Array=[];var selected:Array=[];var near_ids:Dictionary={};var shots:Array=[];var weapons:Dictionary={};var events:Array=[]
   for row in actors:
    if rect.has_point(row[1]):near.append(int(row[0]));near_ids[int(row[0])]=true;selected.append(row)
-  for shot in snapshot.get("shots",[]):
+  var all_shots:Array=snapshot.get("shots",[])
+  for index in all_shots.size():
+   var shot:Array=all_shots[index]
    if rect.has_point(shot[2]):
-    shots.append(shot)
+    if compact:
+     var cache_key:=-1-index
+     if not groups.has(cache_key):groups[cache_key]=Replica.shot(shot,snapshot.render_weapons[shot[11]])
+     shots.append(groups[cache_key])
+    else:shots.append(shot)
     if not weapons.has(shot[11]):
      var visual:Dictionary={}
      for field in ["id","category","projectile","mortar","parameters","airBomb","tuning"]:
@@ -48,6 +57,14 @@ func select(snapshot:Dictionary,peer:int,coarse:bool)->Dictionary:
   result.actors=group.actors.duplicate()
   for row in actors:
    if int(row[0])==own:result.actors.append(row);break
+ if compact:
+  result.actors=result.actors.duplicate()
+  for i in result.actors.size():
+   var row:Array=result.actors[i]
+   var id:=int(row[0])
+   if id==own:continue
+   if not groups.has(id):groups[id]=Replica.actor(row)
+   result.actors[i]=groups[id]
  if coarse and not groups.has("map_actors"):
   var hp_index:=FIELDS.find("hp");var exploded_index:=FIELDS.find("exploded");var facing_index:=FIELDS.find("facing")
   groups["map_actors"]=actors.map(func(row):return [row[0],row[1],row[3][hp_index],row[3][exploded_index],row[3][facing_index]])

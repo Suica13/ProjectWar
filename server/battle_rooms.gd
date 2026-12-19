@@ -1,7 +1,6 @@
 extends RefCounted
 var server
 var serial:=0
-var workers:Dictionary={}
 const Codec=preload("res://scripts/network/battle_codec.gd")
 const Delta=preload("res://scripts/network/snapshot_delta.gd")
 const Encoder=preload("res://scripts/network/snapshot_encoder.gd")
@@ -101,13 +100,11 @@ func handle(id:int,p:Dictionary) -> bool:
     if m.get("bot",false):continue
     var issues=Session.formation_issues(m,room.settings)
     if not issues.is_empty():server.fail(id,str(m.name)+": "+" · ".join(issues));return true
-   if room.get("authority_mode","host")=="server" and workers.size()>=8:server.fail(id,"服务端模拟进程已满（8 场），请稍后重试或使用房主权威");return true
    serial+=1
-   room.battle={"id":serial,"authority":id,"mode":room.get("authority_mode","host"),"seed":randi(),"room":room.settings.duplicate(true),"members":room.members.duplicate(true),"capacity":room.capacity}
+   room.battle={"id":serial,"authority":id,"mode":"host","seed":randi(),"room":room.settings.duplicate(true),"members":room.members.duplicate(true),"capacity":room.capacity}
    room.state="loading";room.loaded=[];room.started_at=Time.get_ticks_msec()
    print("BATTLE START room=",rid," mode=",room.battle.mode)
-   if room.battle.mode=="server":spawn_worker(rid)
-   else:begin(rid,id)
+   begin(rid,id)
    server.publish_room(rid);server.broadcast_list()
   "battle_loaded","battle_input","battle_deploy":
    if not room.has("battle") or p.get("battle_id")!=room.battle.id:return true
@@ -126,26 +123,7 @@ func handle(id:int,p:Dictionary) -> bool:
    if not room.has("battle") or int(room.battle.authority)!=id or p.get("battle_id")!=room.battle.id:return true
    if not p.get("data") is String or p.data.length()>120000:return true
    var channel:Dictionary=stream(rid)
-   var snapshot:Dictionary=channel.source.decode(Codec.unpack(p.data),false)
-   if snapshot.is_empty():return true
-   channel.latest=snapshot;channel.count+=1;channel.interest.groups.clear()
-   for m in room.members:
-    var peer:int=int(m.id)
-    if peer<=0 or peer==id or not server.clients.has(peer) or server.clients[peer].get("detached",false):continue
-    if not channel.event_queues.has(peer):channel.event_queues[peer]=[]
-    for event in snapshot.get("events",[]):
-     if critical_event(event):channel.event_queues[peer].append(event)
-    # Skip obsolete snapshots before encoding; never queue seconds of stale combat.
-    if channel.event_queues[peer].size()>2048:
-     server.clients[peer].wire.failed=true;channel.event_queues[peer]=[];continue
-    if server.clients[peer].wire.outgoing.size()>65536:continue
-    if not channel.peers.has(peer):channel.peers[peer]=Encoder.new()
-    if channel.peers[peer].busy():continue
-    var visible:Dictionary=channel.interest.select(snapshot,peer,channel.count%20==0)
-    visible.events=visible.events.filter(func(event):return not critical_event(event))
-    visible.events.append_array(channel.event_queues[peer])
-    channel.event_queues[peer]=[]
-    channel.peers[peer].submit(visible,true,true)
+   queue_snapshot(channel,id,p)
   "battle_end":
    if room.has("battle") and int(room.battle.authority)==id and p.get("battle_id")==room.battle.id:
     room.state="finished";server.publish_room(rid);server.broadcast_list()
@@ -156,36 +134,70 @@ func handle(id:int,p:Dictionary) -> bool:
     server.send(id,{"type":"battle_closed","reason":""})
     server.leave_room(id);server.send(id,{"type":"left"});server.broadcast_list()
  return true
+# One decoder and one replaceable pending frame per room. Never accumulate
+# a playback backlog when several large worlds arrive on the same tick.
+func queue_snapshot(channel:Dictionary,id:int,p:Dictionary):
+ if channel.has("decoding"):
+  channel.pending=p
+  return
+ var job:={"authority":id,"battle_id":p.battle_id,"decoder":channel.source,"data":p.data}
+ channel.decoding=job
+ channel.task=WorkerThreadPool.add_task(decode_source.bind(job),true,"Decode battle state")
+
+static func decode_source(job:Dictionary):
+ var packet:=Codec.unpack(job.data)
+ job.snapshot=job.decoder.receive_stream(packet)
+ job.refresh=packet.has("retain")
+
+func reset_source(channel:Dictionary):
+ if channel.has("decoding"):
+  WorkerThreadPool.wait_for_task_completion(channel.task)
+  channel.erase("decoding")
+ channel.erase("pending")
+ channel.source.reset()
+
+func poll_source(rid:int,channel:Dictionary):
+ if not channel.has("decoding"):return
+ var job:Dictionary=channel.decoding
+ if not WorkerThreadPool.is_task_completed(channel.task):return
+ WorkerThreadPool.wait_for_task_completion(channel.task)
+ channel.erase("decoding")
+ var room:Dictionary=server.rooms[rid]
+ var id:int=job.authority
+ if channel.has("pending"):
+  var pending:Dictionary=channel.pending
+  channel.erase("pending")
+  queue_snapshot(channel,id,pending)
+ var snapshot:Dictionary=job.snapshot
+ if snapshot.is_empty() or room.battle.id!=job.battle_id or int(room.battle.authority)!=id:return
+ if job.refresh:server.udp.acknowledge(id,room.battle.id,snapshot.seq)
+ channel.latest=snapshot;channel.count+=1;channel.interest.groups.clear()
+ var now:=Time.get_ticks_msec()
+ var coarse:bool=now>=channel.get("map_due",0)
+ if coarse:channel.map_due=now+1000
+ for m in room.members:
+  var peer:int=int(m.id)
+  if peer<=0 or peer==id or not server.clients.has(peer) or server.clients[peer].get("detached",false):continue
+  if not channel.event_queues.has(peer):channel.event_queues[peer]=[]
+  for event in snapshot.get("events",[]):
+   if critical_event(event):channel.event_queues[peer].append(event)
+  # Skip obsolete snapshots before encoding; never queue seconds of stale combat.
+  if channel.event_queues[peer].size()>2048:
+   server.clients[peer].wire.failed=true;channel.event_queues[peer]=[];continue
+  if server.clients[peer].wire.outgoing.size()>65536:continue
+  if not channel.peers.has(peer):channel.peers[peer]=Encoder.new()
+  if channel.peers[peer].busy():continue
+  var visible:Dictionary=channel.interest.select(snapshot,peer,coarse,server.udp.compact_view(peer))
+  visible.events=visible.events.filter(func(event):return not critical_event(event))
+  visible.events.append_array(channel.event_queues[peer])
+  channel.event_queues[peer]=[]
+  server.udp.submit_snapshot(peer,room.battle.id,channel.peers[peer],visible)
+
 func begin(rid:int,authority:int):
  var room:Dictionary=server.rooms[rid];room.battle.authority=authority
  room.battle.transport="central_udp"
  for m in room.members:
   if int(m.id)>0:server.send(int(m.id),{"type":"battle_begin","battle":room.battle})
- if authority!=int(room.host):server.send(authority,{"type":"battle_begin","battle":room.battle})
-func spawn_worker(rid:int):
- var room:Dictionary=server.rooms[rid]
- var token=Crypto.new().generate_random_bytes(24).hex_encode()
- var path="user://workers/%d-%d.json" % [rid,room.battle.id]
- DirAccess.make_dir_recursive_absolute("user://workers")
- var file=FileAccess.open(path,FileAccess.WRITE)
- if file==null:reset_room(rid,"无法创建权威模拟进程配置");return
- file.store_string(JSON.stringify({"token":token,"room":rid,"port":server.listener.get_local_port()}));file.close()
- var args:PackedStringArray=["--headless","--log-file",ProjectSettings.globalize_path("user://workers/room-%d.log"%rid)]
- if OS.has_feature("editor"):args.append_array(["--path",ProjectSettings.globalize_path("res://"),"--script","res://server/worker_main.gd"])
- args.append_array(["--","--battle-worker="+ProjectSettings.globalize_path(path),"--mute-audio"])
- var pid=OS.create_process(OS.get_executable_path(),args,false)
- if pid<0:reset_room(rid,"无法启动权威模拟进程");return
- print("WORKER room=",rid," pid=",pid)
- workers[rid]={"pid":pid,"token":token,"path":path,"peer":0}
-func authenticate(id:int,p:Dictionary) -> bool:
- if p.get("type")!="worker":return false
- for rid in workers:
-  var worker:Dictionary=workers[rid]
-  if worker.peer!=0 or p.get("token")!=worker.token:continue
-  worker.peer=id;worker.token="";server.clients[id].room=rid;server.clients[id].name="[Simulation]";server.clients[id].worker=true
-  server.send(id,{"type":"welcome","peer_id":id,"name":server.server_name,"protocol":server.PROTOCOL})
-  begin(rid,id);return true
- server.fail(id,"无效模拟进程凭证");return true
 func reset_room(rid:int,reason:String):
  if not server.rooms.has(rid):return
  var room:Dictionary=server.rooms[rid]
@@ -196,17 +208,12 @@ func reset_room(rid:int,reason:String):
  clear_stream(rid)
  room.settings.erase("briefing");room.settings.erase("mission_seed")
  room.erase("battle");room.state="waiting"
- stop_worker(rid)
  server.publish_room(rid);server.broadcast_list()
-func stop_worker(rid:int):
- if not workers.has(rid):return
- var worker:Dictionary=workers[rid];workers.erase(rid)
- if OS.is_process_running(int(worker.pid)):OS.kill(int(worker.pid))
- if FileAccess.file_exists(worker.path):DirAccess.remove_absolute(worker.path)
 func critical_event(event:Array)->bool:
  return preload("res://scripts/network/battle_events.gd").critical(event)
 func clear_stream(rid:int):
  if not streams.has(rid):return
+ reset_source(streams[rid])
  if streams[rid].has("checkpoint"):streams[rid].checkpoint.queue_free()
  for encoder in streams[rid].peers.values():encoder.reset()
  streams.erase(rid)
@@ -214,28 +221,25 @@ func tick():
  for rid in streams.keys():
   if not server.rooms.has(rid) or not server.rooms[rid].has("battle"):clear_stream(rid);continue
   var channel:Dictionary=streams[rid]
+  poll_source(rid,channel)
   for peer in channel.peers.keys():
    var encoded:String=channel.peers[peer].poll()
    if not server.clients.has(peer) or server.clients[peer].get("detached",false):
     if not channel.peers[peer].busy():channel.peers.erase(peer)
     continue
-   if not encoded.is_empty():server.udp.send_packet(peer,{"type":"battle_snapshot","battle_id":server.rooms[rid].battle.id,"data":encoded},false)
+   if not encoded.is_empty():
+    # Only keyframes need a redundant chunk. An ordinary delta is superseded
+    # on the next tick and is never a prerequisite for the following frame.
+    server.udp.send_packet(peer,{"type":"battle_snapshot","battle_id":server.rooms[rid].battle.id,"data":encoded},false,not channel.peers[peer].independent_delta)
  for rid in server.rooms.keys():
   var room:Dictionary=server.rooms[rid]
-  if room.state=="loading" and Time.get_ticks_msec()-int(room.started_at)>60000:reset_room(rid,"玩家或模拟进程加载超时")
- for rid in workers.keys():
-  if not OS.is_process_running(int(workers[rid].pid)):reset_room(rid,"服务端模拟进程已停止")
+  if room.state=="loading" and Time.get_ticks_msec()-int(room.started_at)>60000:reset_room(rid,"玩家加载超时")
 func candidate_ping(member:Dictionary)->int:
  var ping:int=int(member.get("ping",-1))
  return ping if ping>=0 else 2147483647
 func departure(id:int,rid:int):
  if not server.rooms.has(rid):return
  var room:Dictionary=server.rooms[rid]
- if server.clients.has(id) and server.clients[id].get("worker",false):
-  # stop_worker removes the record before shutdown. Ignore delayed disconnects
-  # from that process even if another battle has started in the same room.
-  if not workers.has(rid) or int(workers[rid].peer)!=id:return
-  reset_room(rid,"\u670d\u52a1\u7aef\u6218\u6597\u8fdb\u7a0b\u8fde\u63a5\u4e2d\u65ad");return
  var candidates:Array=[]
  for member in room.members:
   var candidate:=int(member.id)
@@ -253,7 +257,10 @@ func departure(id:int,rid:int):
    room.host=next_host
    if is_host_authority:
     room.battle.authority=next_host
-    stream(rid).source.reset()
+    var channel:=stream(rid)
+    reset_source(channel)
+    for encoder in channel.peers.values():encoder.reset()
+    channel.peers.clear()
     for member in room.members:
      var recipient:=int(member.id)
      if recipient>0 and recipient!=id:server.send(recipient,{"type":"battle_authority","battle_id":room.battle.id,"authority":next_host})
@@ -284,12 +291,11 @@ func rejoined(peer:int,rid:int)->void:
  if channel.peers.has(peer):channel.peers[peer].reset();channel.peers.erase(peer)
  channel.event_queues.erase(peer)
  var authority:=int(room.battle.get("authority",0))
- if authority==peer:channel.source.reset()
+ if authority==peer:reset_source(channel)
  if authority>0 and authority!=peer:server.send(authority,{"type":"battle_peer_returned","battle_id":room.battle.id,"peer":peer})
 
 func shutdown():
  for rid in streams.keys():clear_stream(rid)
- for rid in workers.keys():stop_worker(rid)
 
 func checkpoint(rid:int):
  var channel:Dictionary=stream(rid)

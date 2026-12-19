@@ -196,7 +196,7 @@ func _draw() -> void:
 	if flashes != null: flashes.finish()
 	for flame in world.projectile_system.flames:
 		var id := str(flame.weapon.flame.effect)
-		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.owner.facing, fmod(float(flame.age), duration(id)))
+		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.direction.angle(), fmod(float(flame.age), duration(id)))
 	draw_set_transform(Vector2.ZERO)
 # Physics can flush CanvasItem updates before idle processing. Invalidate
 # here and submit once, after the last catch-up tick and network presentation.

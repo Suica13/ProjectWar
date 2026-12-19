@@ -95,7 +95,9 @@ func run():
  a.leave_room()
  check(await until(func():return a.room.is_empty() and int(b.room.host)==b.peer_id),"host departure migrates authority")
  b.disconnect_server()
+ check(b.state=="disconnected" and b.wire==null,"local disconnect is immediate")
  check(await until(func():return server.rooms.is_empty() and a.rooms.is_empty()),"last disconnect deletes room and refreshes list")
+ check(await until(func():return b.departing_wire==null),"goodbye connection released")
  # Exercise actual authored pages using a real server connection.
  var menu=load("res://scenes/main_menu/menu.tscn").instantiate();root.add_child(menu)
  menu.show_page("create_battle");await process_frame
@@ -114,9 +116,9 @@ func run():
  check(confirm.text=="确认创建" and cancel.text=="取消" and confirm.is_visible_in_tree(),"explicit create and cancel actions visible")
  var button_rect=confirm.get_global_rect()
  check(button_rect.position.y>=0 and button_rect.end.y<=dialog.size.y,"create button fits inside dialog")
- check(dialog.get_node("Form/Authority").get_global_rect().end.y<button_rect.position.y,"form does not overlap confirmation buttons")
+ check(dialog.find_child("Map",true,false).get_global_rect().end.y<button_rect.position.y,"form does not overlap confirmation buttons")
  check(dialog.position.y+button_rect.end.y<=root.size.y,"confirmation fits inside application viewport")
- check(dialog.get_node("Form/Authority").selected==0,"host authority selected by default")
+ check(not dialog.has_node("Form/Authority"),"no authority selector")
  dialog.get_node("Form/RoomName").text="   ";dialog.get_node("Form/RoomName").text_changed.emit("   ")
  check(confirm.disabled,"blank room name disables confirmation")
  dialog.get_node("Form/RoomName").text="UI创建的房间";dialog.get_node("Form/RoomName").text_changed.emit("UI创建的房间")

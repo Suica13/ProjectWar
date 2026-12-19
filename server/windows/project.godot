@@ -2,10 +2,10 @@ config_version=5
 [application]
 config/name="ProjectWar Server"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
-config/version="0.1.29"
+config/version="0.1.30"
 run/main_scene="res://server/standalone.tscn"
 run/flush_stdout_on_print=true
-run/max_fps=60
+run/max_fps=144
 run/server_only=true
 [rendering]
 renderer/rendering_method="gl_compatibility"
@@ -22,6 +22,7 @@ GameAudio="*res://scripts/core/game_audio.gd"
 LobbyClient="*res://scripts/network/lobby_client.gd"
 
 [display]
+window/vsync/vsync_mode=0
 window/size/viewport_width=960
 window/size/viewport_height=720
 window/size/window_width_override=960

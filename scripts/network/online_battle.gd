@@ -38,6 +38,7 @@ var slot_ready:Dictionary={}
 var active_slots:Dictionary={}
 var targets:Dictionary={}
 var target_age:=0.0
+var blend_time:=0.05
 var result_sent:=false
 var remote_ai_updates:=0
 var snapshot_bytes:=0
@@ -161,7 +162,7 @@ func receive(packet:Dictionary):
   apply_events(data.get("events",[]));return
  if kind=="battle_snapshot" and not authority:
   snapshot_bytes=str(packet.get("data","")).length()
-  var decoded:Dictionary=snapshot_receiver.decode(data,not data.has("full"))
+  var decoded:Dictionary=LobbyClient.udp.decode_snapshot(1,packet.battle_id,snapshot_receiver,data) if LobbyClient.udp!=null else snapshot_receiver.decode(data,not data.has("full"))
   if not decoded.is_empty():apply_snapshot(decoded)
  elif authority and kind=="battle_input":
   LobbyClient.rtc_interest.view(int(packet.get("peer",0)),data.get("view"))
@@ -226,6 +227,17 @@ func record_event(actor,event:String,details:Dictionary):
  if not is_instance_valid(actor):return
  var detail=details.duplicate();detail.erase("weapon")
  events.append(["event",actor.actor_id,event,Codec.clean(detail)])
+func _flush_critical_events()->void:
+ if events.is_empty():return
+ var reliable:Array=[]
+ var visual:Array=[]
+ for event in events:
+  if preload("res://scripts/network/battle_events.gd").critical(event):reliable.append(event)
+  else:visual.append(event)
+ if reliable.is_empty():return
+ LobbyClient.battle_send("battle_events",{"events":reliable})
+ events=visual
+
 func _physics_process(delta:float):
  var encoded:String=snapshot_encoder.poll()
  if authority and not encoded.is_empty() and not LobbyClient.battle.is_empty():
@@ -237,6 +249,7 @@ func _physics_process(delta:float):
  input_clock+=delta
  if input_clock>=0.05 and (authority or (LobbyClient.udp!=null and LobbyClient.udp.ready())):
   input_clock=0
+  if authority and LobbyClient.udp!=null and LobbyClient.udp.ready():_flush_critical_events()
   if not pending.is_empty() or not authority:
    sequence+=1
    if authority:
@@ -279,16 +292,15 @@ func _physics_process(delta:float):
   if actor.owner_peer>0 and Time.get_ticks_msec()-int(input_times.get(actor.owner_peer,0))>350:
    world._apply_command(actor,{})
  snapshot_clock+=delta
- if snapshot_clock>=(1.0 if phase=="finished" else 0.05) and not snapshot_encoder.busy() and LobbyClient.udp!=null and LobbyClient.udp.ready() and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
-  snapshot_clock=0
+ var interval:=0.05
+ if phase=="finished":interval=1.0
+ elif phase=="playing" and LobbyClient.udp!=null:interval=LobbyClient.udp.state_interval()
+ if snapshot_clock>=interval and not snapshot_encoder.busy() and LobbyClient.udp!=null and LobbyClient.udp.ready() and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
+  snapshot_clock=clampf(snapshot_clock-interval,0.0,delta*0.99)
+  _flush_critical_events()
   var snapshot=make_snapshot()
   snapshot_count+=1
-  if LobbyClient.udp!=null and LobbyClient.udp.ready():
-   var reliable_events:Array=snapshot.events.filter(func(event):return preload("res://scripts/network/battle_events.gd").critical(event))
-   if not reliable_events.is_empty():LobbyClient.battle_send("battle_events",{"events":reliable_events})
-   snapshot.events=snapshot.events.filter(func(event):return not preload("res://scripts/network/battle_events.gd").critical(event))
-   snapshot_encoder.submit(snapshot,true,true)
-  else:events.append_array(snapshot.events)
+  LobbyClient.udp.submit_snapshot(1,LobbyClient.battle.id,snapshot_encoder,snapshot)
   events.clear()
   if phase=="finished" and not result_sent:result_sent=true;LobbyClient.battle_send("battle_end")
 func values(node,keys:Array) -> Array:
@@ -373,6 +385,8 @@ func apply_snapshot(data:Dictionary):
  for row in data.actors:
   if not row is Array or row.size()!=10 or not row[1] is Vector2 or not row[2] is Dictionary or not row[3] is Array or row[3].size()!=ACTOR_FIELDS.size():return
  var melee_saved:Dictionary=melee.before_snapshot(data)
+ if received_sequence>=0 and int(data.seq)==received_sequence+1:
+  blend_time=clampf(float(data.time)-world.elapsed,0.05,0.1)
  received_sequence=int(data.seq);target_age=0;remote_ai_updates=int(data.get("ai_updates",0))
  interest_ids.clear()
  for id in data.get("interest",range(world.actors.size())):interest_ids[int(id)]=true
@@ -573,7 +587,7 @@ func present(delta:float):
  if LobbyClient.state=="reconnecting":return
  target_age+=delta
  if phase=="deployment":intro_age=minf(world.player.Entry.INTRO,intro_age+delta)
- var blend=clampf(target_age/0.05,0,1)
+ var blend=clampf(target_age/blend_time,0,1)
  spatial_clock+=delta
  world.render_rect=Rect2(world.camera.position+world.camera.offset-world.get_viewport_rect().size/world.camera.zoom/2,world.get_viewport_rect().size/world.camera.zoom)
  for a in world.actors:
@@ -582,7 +596,7 @@ func present(delta:float):
   var locally_driven:bool=owners.local(a) and owners.initialized and phase=="playing" and a.hp>0
   if not locally_driven and not melee.pending.has(a.actor_id) and targets.has(a.actor_id):
    a.position=targets[a.actor_id].from.lerp(targets[a.actor_id].to,blend)
-   if target_age>0.05 and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-0.05,0.15)
+   if target_age>blend_time and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-blend_time,0.15)
   a.presentation_active=not a.awaiting_deployment and interest_ids.has(a.actor_id) and world.unit_render_rect().has_point(a.position);a.visible=a.presentation_active
   if not a.presentation_active:continue
   if not locally_driven:a.visual.advance_animation(delta)

@@ -17,6 +17,7 @@ var entries: Array = []
 var kit_ids: Array = []
 var selected_tab := 0
 var roster_buttons: Dictionary = {}
+var roster_stamp := 0
 var era_filter: OptionButton
 var terrain_filter: OptionButton
 var read_only_config: Dictionary = {}
@@ -75,7 +76,16 @@ func select_tab(index: int):
 	$Main/Equipment.visible = index > 0
 	for i in range(4): $Main/Tabs.get_child(i).button_pressed = i == index
 	if index > 0: armament_tab = index - 1; chosen = 0; refresh_list()
+# Retaining this page preserves filters and selection. Another page can add
+# a second copy of the selected model without changing its existing config.
+func _roster_stamp() -> int:
+	return hash([Session.hangar_units, Session.inventory_capacity(), Session.formation, Session.unit_experience, Session.pilot_avatar])
+
+func resume_roster() -> void:
+	if roster_stamp != _roster_stamp(): refresh_roster()
+
 func refresh_roster():
+	roster_stamp = _roster_stamp()
 	W.clear($Roster/Scroll/CenteredRows/Rows); roster_buttons.clear()
 	var query: String = $Roster/Search.text.to_lower().strip_edges()
 	var faction: String = "" if $Roster/Filters/Faction.selected == 0 else $Roster/Filters/Faction.get_item_text($Roster/Filters/Faction.selected)

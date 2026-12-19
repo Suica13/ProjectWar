@@ -74,8 +74,9 @@ def udp_proxy(port,target,stop):
  finally:
   listener.close()
   for sock in clients:sock.close()
-for index,mode in enumerate(['host','server']):
- port=opts.port_base+index
+def run_host_battle():
+ mode='host'
+ port=opts.port_base
  handles=[];processes=[];stop=threading.Event();endpoint_port=port
  if opts.latency_ms>0 or opts.bandwidth_kbps>0:
   endpoint_port=port+20
@@ -99,7 +100,7 @@ for index,mode in enumerate(['host','server']):
   while any(p.poll() is None for _,p in clients) and time.monotonic()<deadline:time.sleep(.25)
   for role,p in clients:
    text=(logs/f'network-013-{mode}-{role}.log').read_text(encoding='utf-8',errors='replace')
-   if p.poll()!=0 or '0 failures' not in text or 'SCRIPT ERROR' in text or 'FAIL:' in text:raise RuntimeError(f'{mode}/{role} failed: '+text[-2500:])
+   if p.poll()!=0 or '0 failures' not in text or 'ERROR:' in text or 'FAIL:' in text:raise RuntimeError(f'{mode}/{role} failed: '+text[-2500:])
    print(mode+'/'+role+': '+text[text.rfind('NETWORK BATTLE'):].strip(),flush=True)
  finally:
   stop.set()
@@ -109,3 +110,5 @@ for index,mode in enumerate(['host','server']):
    try:process.wait(timeout=8)
    except subprocess.TimeoutExpired:process.kill()
   for h in handles:h.close()
+
+if __name__=='__main__':run_host_battle()

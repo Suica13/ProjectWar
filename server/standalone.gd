@@ -1,8 +1,5 @@
 extends Node
 func _ready():
- for value in OS.get_cmdline_user_args():
-  if value.begins_with("--battle-worker="):
-   add_child(load("res://server/battle_worker.gd").new());return
  if DisplayServer.get_name()!="headless":
   add_child(load("res://server/server_console.gd").new());return
  var server=preload("res://server/lobby_server.gd").new()

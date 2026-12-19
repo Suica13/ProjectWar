@@ -12,6 +12,26 @@ func frames(number:int,data:Dictionary)->Array:
  return result
 func run()->void:
  var transport=load("res://scripts/network/udp_battle_transport.gd").new()
+ transport.lobby={"battles":{"streams":{}}}
+ for i in 5:transport.lobby.battles.streams[i]={}
+ for i in 25:transport.budgets[i]={"mean":4000.0}
+ var guide:={}
+ transport._recommend(guide)
+ check(guide.is_empty() and transport.state_interval()==0.05,"five rooms keep 20 Hz")
+ for i in range(5,10):transport.lobby.battles.streams[i]={}
+ for i in range(25,50):transport.budgets[i]={"mean":4000.0}
+ transport._recommend(guide)
+ check(guide.interval>0.05 and guide.interval<0.1 and guide.upload>0,"busy relay suggests a bounded interval")
+ transport.reliable_rate=1500000.0
+ transport._recommend(guide)
+ check(guide.interval==0.1 and transport.state_budget()<transport.snapshot_budget_bytes,"reserve bandwidth for reliable events")
+ transport.streams[1]={"battle":8,"ack":-1}
+ guide.battle_id=8;guide.seq=7
+ transport._ack(1,guide)
+ check(transport.state_interval()==0.1,"host applies feedback")
+ transport._ack(1,{"battle_id":8,"seq":8})
+ check(transport.state_interval()==0.05,"clear feedback when room load drops")
+ transport.budgets.clear();transport.streams.clear();transport.reliable_rate=0
  var data:={"type":"battle_snapshot","data":"abcdef".repeat(900)}
  var packets:=frames(1,data)
  var result
@@ -30,6 +50,12 @@ func run()->void:
  check(transport.assemble(5,frames(1,{"data":"other"})[0]).data=="other","peer sequence spaces are independent")
  transport.server_mode=true;transport.connections={1:1};transport.snapshot_budget_bytes=1
  check(transport.allow_snapshot(1,131072) and not transport.allow_snapshot(1,131072),"snapshot bandwidth budget skips excess state")
+ check(not transport.allow_snapshot(2,131072),"different guests share a single egress budget")
+ transport.streams[1]={"battle":8,"ack":-1}
+ transport._ack(1,{"battle_id":7,"seq":42})
+ check(transport.streams[1].ack==-1,"stale battle ACK ignored")
+ transport._ack(1,{"battle_id":8,"seq":4})
+ check(transport.streams[1].ack==4,"matching link and battle ACK accepted")
  check(load("res://scripts/network/battle_events.gd").critical(["death",1,2]),"death stays on reliable event channel")
  check(not load("res://scripts/network/battle_events.gd").critical(["effect","spark",Vector2.ZERO,0,0]),"cosmetic effects may expire with snapshots")
  var compressed:=PackedByteArray()
@@ -45,6 +71,7 @@ func run()->void:
  var decoder=load("res://scripts/network/snapshot_delta.gd").new()
  var snapshot:={"seq":1,"actors":[]}
  check(decoder.decode({"full":snapshot},false)==snapshot and decoder.baseline.is_empty(),"independent full decode avoids retained deep copies")
+ check(transport.decode_snapshot(2,8,decoder,{"full":snapshot})==snapshot,"legacy leg accepts full state")
  var parity_frames:=frames(1,data)
  var recovery:=PackedByteArray();recovery.resize(1000)
  for frame in parity_frames:

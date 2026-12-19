@@ -1,4 +1,8 @@
 extends RefCounted
+# Throws, indirect fire and free-fall bombs resolve their own landing point.
+static func independent_landing(w:Dictionary)->bool:
+ return w.has("mortar") or w.has("airBomb") or w.get("category")=="grenade" or w.get("parameters",{}).get("kind")=="grenade"
+
 static func kind(w:Dictionary)->String:
  if w.has("weaponClass"):return str(w.weaponClass)
  if w.has("mortar"):return "mortar"

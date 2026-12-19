@@ -66,6 +66,7 @@ func show_page(id: String) -> void:
 			parent.move_child(child, index)
 		if id == "formation": _refresh_formation(active_nodes[0])
 		if id == "hangar": active_nodes[0].refresh()
+		if id == "customize": active_nodes[0].resume_roster()
 		return
 	var previous := parent.get_children()
 	match id:

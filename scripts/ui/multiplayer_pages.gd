@@ -74,7 +74,7 @@ func create_dialog() -> void:
  dialog.name="CreateRoomDialog";dialog.title="创建多人房间"
  dialog.transient=true;dialog.exclusive=true;dialog.unresizable=true
  var backdrop:=Panel.new();backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);backdrop.add_theme_stylebox_override("panel",W.style("102733","39bad6"));dialog.add_child(backdrop)
- dialog.min_size=Vector2i(580,480)
+ dialog.min_size=Vector2i(580,350)
  var column:=VBoxContainer.new();column.name="Form"
  column.add_theme_constant_override("separation",12)
  dialog.add_child(column);column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -92,11 +92,6 @@ func create_dialog() -> void:
  for map in Session.map_catalog:
   var seats:=preload("res://scripts/core/map_rules.gd").team_capacity(map.id)
   map_select.add_item("%s · %d vs %d" % [map.name,seats,seats])
- column.add_child(W.label("战斗与 AI 管理方式",18))
- var authority:=OptionButton.new();authority.name="Authority";authority.custom_minimum_size.y=42
- authority.add_item("房主权威（默认）");authority.add_item("服务端权威");column.add_child(authority)
- var hint=W.label("房主运行战斗与 AI，减轻服务端负担；房主离开会结束当前战斗。",15);column.add_child(hint)
- authority.item_selected.connect(func(index):hint.text="房主运行战斗与 AI，减轻服务端负担；房主离开会结束当前战斗。" if index==0 else "服务端启动独立战斗进程，负责战斗判定与 AI，消耗服务端计算资源。")
  var spacer:=Control.new();spacer.size_flags_vertical=Control.SIZE_EXPAND_FILL;column.add_child(spacer)
  var actions:=HBoxContainer.new();actions.alignment=BoxContainer.ALIGNMENT_END;actions.add_theme_constant_override("separation",12);column.add_child(actions)
  var cancel:=Button.new();cancel.name="Cancel";cancel.text="取消";actions.add_child(cancel)
@@ -106,10 +101,10 @@ func create_dialog() -> void:
  title.text_changed.connect(func(value):confirm.disabled=value.strip_edges().is_empty())
  confirm.pressed.connect(func():
   if title.text.strip_edges().is_empty():return
-  LobbyClient.create_room(title.text.strip_edges(),preload("res://scripts/core/map_rules.gd").team_capacity(Session.map_catalog[map_select.selected].id)*2,"host" if authority.selected==0 else "server",Session.map_catalog[map_select.selected].id)
+  LobbyClient.create_room(title.text.strip_edges(),preload("res://scripts/core/map_rules.gd").team_capacity(Session.map_catalog[map_select.selected].id)*2,"host",Session.map_catalog[map_select.selected].id)
   dialog.queue_free())
  cancel.pressed.connect(dialog.queue_free);dialog.close_requested.connect(dialog.queue_free)
- add_child(dialog);dialog.popup_centered(Vector2i(640,540));title.grab_focus()
+ add_child(dialog);dialog.popup_centered(Vector2i(640,390));title.grab_focus()
 
 func align_table() -> void:
  if page!="room_browser":return

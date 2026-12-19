@@ -1,8 +1,8 @@
-# ProjectWar 0.1.29B
+# ProjectWar 0.1.30
 
-Windows and Android client update for the 0.1.29 server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
+Windows and Android clients with a host-authoritative relay server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 
-Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及可选择房主权威/服务端权威的联网战斗与 AI 原型。
+Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及采用房主权威的联网战斗与 AI 原型。
 
 多人大厅使用说明见 [服务端原型](server/README.md)，可在本机或局域网运行。主要服务器为 `162.211.183.98:13450`；测试服务器暂未配置。
 
@@ -67,7 +67,7 @@ Android 使用双摇杆和独立攻击、推进、防御、装填、副武器及
 
 ## 架构与性能
 
-`battle_world.gd` 由本地、房主或服务端模拟进程运行；玩家和 AI 统一提交意图。`scripts/network/online_battle.gd` 负责联网权威适配、部署、快照与插值；`LobbyClient` 和独立大厅服务端负责房间控制与转发。
+`battle_world.gd` 由本地或联机房主运行；玩家和 AI 统一提交意图。`scripts/network/online_battle.gd` 负责联网权威适配、部署、快照与插值；`LobbyClient` 和独立大厅服务端负责房间控制与转发。
 
 单位由机动、武器、生命状态、能力、表现组件组成。模拟采用固定物理步进；AI 分摊到每帧最多 34 个决策，寻路每帧最多 4 次，使用共享空间索引和弹道威胁索引。动作采样缓存，炮口与盾牌逻辑姿态不要求刷新整机贴图；屏幕外单位保留战斗逻辑。投射物池上限 2400，拖尾和特效有容量限制；音频使用 48 个效果声源与 12 个推进声源。
 
@@ -148,7 +148,7 @@ EXAM/HADES 保留各机体原始速度、伤害加成、25% 耐久恢复、持�
 
 ### 联网战斗原型
 
-多人房间现支持创建时选择房主权威（默认）或服务端权威；房主可添加/补满 AI。两端复用同一战斗模拟，非权威客户端接收快照，不重复运行 AI。详见 [服务端与网络边界](server/README.md)。旧协议 1 大厅包需更新为协议 2。
+多人房间统一由房主运行战斗和 AI，支持补满 AI 和房主离线移交。中心服务器按视野转发状态。详见 [服务端与网络边界](server/README.md)。
 
 ## 0.1.5 输入与补给
 
