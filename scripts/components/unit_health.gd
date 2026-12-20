@@ -105,6 +105,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			burn_weapon = weapon_identity(weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
 	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker, amount, str(weapon.get("category","")))
+	elif amount == 0 and actor.get_parent().has_method("interrupt_ai_supply"): actor.get_parent().interrupt_ai_supply(actor, attacker)
 	actor.flash = 0.12
 	if actor.hp <= 0:
 		actor.defeat_weapon = weapon_identity(weapon)

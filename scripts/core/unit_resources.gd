@@ -168,7 +168,9 @@ static func prepare_visuals(value):
 					var layer: Dictionary = collection[index]
 					var label: String = str(layer.get("name", ""))
 					if layer.get("bodyMounted", false): continue
-					var weapon_layer: bool = label.begins_with("Armory_") or "_NotUsing" in label or not layer.get("equipmentOwners", []).is_empty() or layer.get("visibleWhen", {}).has("heldWeapon") or layer.has("weaponVisual")
+					# A negative visibility rule on a stowed body part has no weapon owner.
+					var held = layer.get("visibleWhen", {}).get("heldWeapon")
+					var weapon_layer: bool = label.begins_with("Armory_") or "_NotUsing" in label or not layer.get("equipmentOwners", []).is_empty() or held is String or held is Array or layer.has("weaponVisual")
 					for weapon in value.get("weapons", []):
 						if label == weapon.get("id", "") or label == weapon.get("muzzle", {}).get("layer", ""): weapon_layer = true
 					if not weapon_layer or not unit.materials.textures.has(layer.get("texture", "")): continue
@@ -266,6 +268,10 @@ static func strip_propulsion_layers(value, removed: Dictionary, used: Dictionary
 		if value.get("layers") is Array:
 			var kept: Array = []
 			for layer in value.layers:
+				# Loadout group variants store layer IDs, not sprite definitions.
+				if not layer is Dictionary:
+					kept.append(layer)
+					continue
 				if str(layer.get("name", "")).contains("Boost"):
 					if layer.has("texture"): removed[layer.texture] = true
 				else:

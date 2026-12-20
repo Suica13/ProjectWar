@@ -42,10 +42,37 @@ func run():
  print("isolated trails=",isolated," attacks=",attacks)
  var scans:int=fx.runtime_scans-before
  print("BLADE CACHE layers=",layers," runtime_image_scans=",scans)
+ var stowed_ok:=test_commander_boost(a,s)
+ print("COMMANDER SABER stowed during boost=",stowed_ok)
  var energy_ok:=test_energy_saber(a,s)
  print("ENERGY SABER draw, inertia, re-equip and pooled sprite cleanup=",energy_ok)
  w.queue_free();await process_frame;await process_frame
- quit(0 if layers>0 and scans==0 and isolated and attacks==4 and energy_ok else 1)
+ quit(0 if layers>0 and scans==0 and isolated and attacks==4 and energy_ok and stowed_ok else 1)
+
+func test_commander_boost(a,session) -> bool:
+ for kit in ["kit_0","kit_1","kit_2"]:
+  a.configure(session.default_config("RGM_79_Commander",kit))
+  a.entry_remaining=0;a.presentation_active=true
+  var v=a.visual
+  a.slot=a.model.main_slots[0];v.weapon_slot=a.slot
+  v.update_pose(0.01);v.update_pose(0.2)
+  if v.energy_sabers.size()!=2:return false
+  if v.sprites.Body_BeamSaberL.visible or v.sprites.Body_BeamSaberR.visible:return false
+  a.slot=a.model.main_slots[1];v.weapon_slot=a.slot
+  a.velocity=Vector2.from_angle(a.facing)*180
+  v.moving=true;v.boosting=true
+  for frame in 30:
+   v.update_pose(1.0/60)
+   if not v.energy_sabers.is_empty():return false
+   for layer in v.active_layers:
+    if v.last_texture_paths[layer.name].ends_with("/EF_BeamSaber.png"):return false
+  if not v.sprites.Body_BeamSaberL.visible or not v.sprites.Body_BeamSaberR.visible:return false
+  # An animation display index alone must never draw an unequipped pair.
+  var state:Dictionary=v.last_visibility.duplicate()
+  state.weaponDisplayIndex=2
+  for key in ["EF_BeamSaber_Double_AALDF","EF_BeamSaber_Double_AALDF_L"]:
+   if v.layer_visible(v.layer_specs[key],state):return false
+ return true
 
 func test_energy_saber(a, session) -> bool:
  a.configure(session.default_config("RX_79_G"))
@@ -73,8 +100,15 @@ func test_energy_saber(a, session) -> bool:
   if saber.centers[i].y>=saber.centers[i-1].y:return false
   length+=saber.centers[i].distance_to(saber.centers[i-1])
  if absf(length-47)>0.01 or not (absf(saber.centers[-1].x)>10 and absf(saber.centers[-1].x)<15):return false
- saber.sample(visual.clock+0.3,false)
- if saber.shape.y!=0:return false
+ a.stun_remaining=0.5
+ visual.update_pose(0.0)
+ if saber.shape.y!=0 or absf(saber.centers[-1].x)>0.01:return false
+ a.stun_remaining=0
+ visual.rotation+=0.25;saber.sample(visual.clock+0.02,true)
+ if is_zero_approx(saber.shape.y):return false
+ visual.dead=true
+ if sprite.material!=null or not visual.energy_sabers.is_empty():return false
+ visual.dead=false
  visual.weapon_slot=rifle;visual.update_pose(0.01)
  if sprite.material!=null or not visual.energy_sabers.is_empty():return false
  visual.weapon_slot=blade;visual.update_pose(0.01)

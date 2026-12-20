@@ -23,7 +23,8 @@ var pilot_avatar := "res://assets/pilots/Pilot_EFSF_0079_Common_1.png"
 var pilot_name := "驾驶员"
 var settings := {"master": 1.0, "music": 0.25, "sfx": 1.0, "footsteps": 1.0, "propulsion": 1.0,
 	"graphicsQuality": "auto", "shadows": true, "particles": true, "rotationLock": false,
-	"performanceStats": false, "debug": false, "limitWorldPixels": false, "language": "zh", "touch": "auto", "fps": 60}
+	"performanceStats": false, "debug": false, "limitWorldPixels": false, "language": "zh", "touch": "auto", "fps": 60,
+	"keyBindings": {}, "gamepadBindings": {}, "touchLayout": {}}
 
 var client_translations: Array[Translation] = []
 

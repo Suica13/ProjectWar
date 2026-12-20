@@ -15,7 +15,7 @@ func run():
     inputs[file+":"+str(frames)]={"file":file,"frames":frames}
  var result:Dictionary={}
  for input in inputs.values():
-  var tex:Texture2D=load(input.file)
+  var tex:Texture2D=preload("res://scripts/rendering/energy_saber.gd").source_texture(input.file)
   var image:=tex.get_image()
   if image==null:continue
   if image.is_compressed() and image.decompress()!=OK:continue

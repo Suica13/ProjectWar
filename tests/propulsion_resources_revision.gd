@@ -47,7 +47,10 @@ func run():
  check(fx.jet_batch.visible_instance_count > 0 and fx.trails.is_empty(), "particle toggle preserves main jet")
  check(root.get_node("Catalog").effects.has("Boost_Start"), "live ignition effect retained")
  var fixture = {"variants": [{"unit": {"layers": [{"name": "BoostLoop", "texture": "old.png"}, {"name": "Body", "texture": "body.png"}], "materials": {"textures": {"old.png": "old", "body.png": "body"}}, "vehicleController": {"exhausts": [{"x": 4, "y": -8}]}}, "weapons": [], "exhausts": [1]}]}
- Resources.clean_propulsion(fixture)
+ var groups = [{"variants": [{"layers": ["RX_77_2_Cannon"]}, {"layers": ["RX_77_2_SML"]}]}]
+ fixture.variants[0].loadout = {"groups": groups.duplicate(true)}
+ fixture = Resources.resolve(Resources.pack(fixture))
+ check(fixture.variants[0].loadout.groups == groups, "save and reload preserve equipment layer references")
  var unit = fixture.variants[0].unit
  check(unit.layers.size() == 1 and not unit.materials.textures.has("old.png") and unit.vehicleController.exhausts.size() == 1, "editor cleanup preserves current vehicle mount settings")
  world.queue_free(); await process_frame

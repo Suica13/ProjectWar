@@ -32,6 +32,7 @@ var remaining := 300.0
 var elapsed := 0.0
 var ended := false
 var suspended := false
+var pilots := preload("res://scripts/components/pilot_system.gd").new()
 var ai_cursor := 0
 var ai_decision_budget := 0.0
 var ai_enabled := true
@@ -58,9 +59,9 @@ var ai_updates := 0
 var paths_computed := 0
 var match_stats: Dictionary = {}
 var damage_contributors: Dictionary = {}
-const HQ_POINTS_PER_PERCENT := 100
+const HQ_POINTS_PER_PERCENT := 50
 const HQ_ASSIST_PERCENT := 10
-const HQ_DESTROY_BONUS := 2000
+const HQ_DESTROY_BONUS := 1000
 var hq_contributions: Dictionary = {}
 var hq_rewards_paid: Dictionary = {}
 var hq_gauge_fraction := [0.0, 0.0]
@@ -189,24 +190,109 @@ func _ready() -> void:
 	if not LobbyClient.battle.is_empty():
 		network=preload("res://scripts/network/online_battle.gd").new();network.world=self;add_child(network)
 
+# Active transports are owned by the simulation. Copy the target at launch so
+# capture, HQ destruction and replacement of snapshot dictionaries cannot reroute it.
+const REINFORCEMENT_SECONDS := 5.0
+var reinforcements: Dictionary = {}
+signal reinforcement_arrived(route: Dictionary)
+
 func deployment_choices(team: int) -> Array:
 	if operation!=null and team==0:return operation.choices()
 	var choices: Array = Session.city.bases.filter(func(base): return int(base.owner) == team and city.base_alive(base)).duplicate()
+	if choices.is_empty(): return []
 	for point in control_points:
 		if int(point.owner) == team: choices.append(point)
 	return choices
+
+func reinforcement_route(team: int, point: Dictionary) -> Dictionary:
+	if operation != null or point.is_empty() or int(point.get("owner",-1)) != team: return {}
+	var target := Vector2(point.x,point.y)
+	var origin := Vector2.ZERO
+	var distance := INF
+	var source_id := ""
+	for base in Session.city.bases:
+		if str(base.id) == str(point.id): return {}
+		if int(base.owner) != team or not city.base_alive(base): continue
+		var candidate := Vector2(base.x,base.y)
+		var length := candidate.distance_to(target)
+		if length < distance:
+			distance = length
+			origin = candidate
+			source_id = str(base.id)
+	if not is_finite(distance): return {}
+	return {"source":source_id,"origin":origin,"target":target,"duration":REINFORCEMENT_SECONDS,"id":str(point.id),"radius":float(point.get("radius",360))}
+
+func launch_reinforcement(actor: WarCombatActor, point: Dictionary, slot: int, returning := false) -> bool:
+	if reinforcements.has(actor.actor_id): return true
+	var route := reinforcement_route(actor.team,point)
+	if route.is_empty(): return false
+	if returning:
+		route.returning = true
+	else:
+		route.slot = slot
+	route.start = elapsed
+	reinforcements[actor.actor_id] = route
+	return true
+
+func _step_reinforcements() -> void:
+	if reinforcements.is_empty(): return
+	for id in reinforcements.keys():
+		var route: Dictionary = reinforcements[id]
+		if elapsed < route.start + route.duration: continue
+		reinforcements.erase(id)
+		var actor: WarCombatActor = actors[id]
+		var landing := reinforcement_landing(actor.spawn_index,route)
+		if route.get("returning",false):
+			if actor.emergency_return_ready and actor.awaiting_deployment:
+				_land_emergency_return(actor,landing)
+		elif actor.owner_peer > 0 and network != null:
+			network.complete_spawn(actor,int(route.slot),landing)
+		elif actor == player:
+			reinforcement_arrived.emit(route)
+		elif ai_formations.has(id):
+			_respawn_ai(actor,int(route.slot),landing)
+
+func reinforcement_landing(serial: int, route: Dictionary) -> Vector2:
+	var target: Vector2 = route.target
+	var toward: Vector2 = target.direction_to(route.origin)
+	if toward == Vector2.ZERO: toward = Vector2.LEFT
+	var radius: float = route.radius
+	var lateral := float((serial+3)%7-3)*66.0
+	# Measure from the objective centre, allowing half a grid diagonal for snapping.
+	var distance := 2.0 * (radius + 96.0)
+	var tolerance: float = city.grid.cell_size.length() * 0.5
+	for depth in [0,96,192,320,512]:
+		for shift in [0,96,-96,192,-192,320,-320,480,-480]:
+			var candidate: Vector2i = city.cell_for(target + toward*(distance+depth) + toward.orthogonal()*(lateral+shift))
+			if city.grid.is_point_solid(candidate): continue
+			var pos: Vector2 = city.grid.get_point_position(candidate)
+			if (pos-target).dot(toward) >= distance-tolerance: return pos
+	# Very short approaches or tight terrain may not fit the full offset.
+	var fallback: Vector2i = city.open_cell(target + toward*distance + toward.orthogonal()*lateral)
+	var landing: Vector2 = city.grid.get_point_position(fallback)
+	if not city.grid.is_point_solid(fallback) and (landing-target).dot(toward) > radius: return landing
+	return city.open_position(route.origin)
 
 func deployment_position(team: int, serial: int, point: Dictionary) -> Vector2:
 	var bases: Array = Session.city.bases.filter(func(base): return int(base.owner) == team)
 	for index in range(bases.size()):
 		if str(bases[index].id) == str(point.id): return spawn_position(team, serial, index)
+	var route := reinforcement_route(team,point)
+	if not route.is_empty(): return reinforcement_landing(serial,route)
 	var origin := Vector2(point.x, point.y)
 	var offset := Vector2.from_angle(serial * 2.399963) * (55.0 + (serial % 3) * 35.0)
 	return city.grid.get_point_position(city.open_cell(origin + offset))
 
 func ai_respawn_position(actor: WarCombatActor) -> Vector2:
+	var point := _ai_respawn_point(actor)
+	return actor.position if point.is_empty() else deployment_position(actor.team,actor.spawn_index,point)
+
+func _ai_respawn_point(actor: WarCombatActor) -> Dictionary:
 	var all_choices := deployment_choices(actor.team)
-	if all_choices.is_empty(): return actor.position
+	if all_choices.is_empty(): return {}
+	var defend_base: bool = elapsed < float(base_threat_until.get(actor.team,0))
+	if defend_base: all_choices = all_choices.filter(func(point): return point in Session.city.bases)
+	if all_choices.is_empty(): return {}
 	var threatened: Dictionary = {}
 	var pressure := 0
 	for point in all_choices:
@@ -215,17 +301,31 @@ func ai_respawn_position(actor: WarCombatActor) -> Vector2:
 		for enemy in actors:
 			if enemy.hp>0 and enemy.team!=actor.team and enemy.position.distance_squared_to(pos)<900.0*900.0: count+=1
 		if count>pressure: pressure=count;threatened=point
-	if not threatened.is_empty(): return deployment_position(actor.team,actor.spawn_index,threatened)
+	if not threatened.is_empty(): return threatened
+	if defend_base: return all_choices[actor.spawn_index % all_choices.size()]
 	for point in control_points:
 		if int(point.get("last_owner",-1))!=actor.team or elapsed-float(point.get("lost_at",-100))>30: continue
 		var destination:=Vector2(point.x,point.y)
 		var nearest:Dictionary=all_choices[0]
 		for choice in all_choices:
 			if Vector2(choice.x,choice.y).distance_squared_to(destination)<Vector2(nearest.x,nearest.y).distance_squared_to(destination):nearest=choice
-		return deployment_position(actor.team,actor.spawn_index,nearest)
+		return nearest
 	var choices: Array = control_points.filter(func(point): return int(point.owner) == actor.team)
 	if choices.is_empty(): choices=all_choices
-	return deployment_position(actor.team, actor.spawn_index, choices[randi_range(0, choices.size()-1)])
+	return choices[randi_range(0, choices.size()-1)]
+
+func _respawn_ai(actor: WarCombatActor, slot: int, landing: Vector2) -> void:
+	var formation: Dictionary = ai_formations[actor.actor_id]
+	formation.active = slot
+	actor.position = landing
+	# Even an identical loadout starts a new life. A late death event
+	# from the previous sortie must not kill the replica again.
+	if network != null: network.owners.spawned(actor)
+	actor.configure(formation.slots[slot])
+	actor.reset_physics_interpolation()
+	actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
+	actor.path = PackedVector2Array(); actor.path_refresh = 0
+	ai.memory.erase(actor.actor_id)
 
 func spawn_position(team: int, index: int, selected_base: int = -1) -> Vector2:
 	var key := team * 10000 + (selected_base + 1) * 100 + index
@@ -270,12 +370,18 @@ func _accept_command(actor_id: int, _sequence: int, command: Dictionary) -> void
 	commands[actor_id] = command.duplicate()
 
 func _finish_emergency_return(actor: WarCombatActor, destination_id: String) -> bool:
+	if not is_authority or ended or reinforcements.has(actor.actor_id): return false
 	if not actor.emergency_return_ready or not actor.awaiting_deployment: return false
 	var choice: Dictionary = {}
 	for point in deployment_choices(actor.team):
 		if str(point.id) == destination_id: choice = point; break
 	if choice.is_empty(): return false
-	actor.position = deployment_position(actor.team, actor.spawn_index, choice)
+	if launch_reinforcement(actor,choice,-1,true): return true
+	_land_emergency_return(actor,deployment_position(actor.team,actor.spawn_index,choice))
+	return true
+
+func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
+	actor.position = landing
 	actor.set_deployment_pending(false)
 	actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
 	actor.invulnerable = maxf(actor.invulnerable, actor.entry_remaining + 3.0)
@@ -286,9 +392,13 @@ func _finish_emergency_return(actor: WarCombatActor, destination_id: String) -> 
 	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 	city.allow_roof_exit(actor)
 	actor.reset_physics_interpolation()
-	return true
+	if actor == player:
+		camera.position = landing
+		camera.reset_smoothing()
 
 func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
+	if actor.exit_remaining > 0 or actor.parked_by >= 0 or actor.visual.attack_clip == "EnterPilot": return
+	if is_authority and command.has("pilot") and pilots.transfer(self, actor, command.pilot == "board"): return
 	if command.get("emergency_return", false): actor.begin_emergency_return()
 	if command.has("return_destination"):
 		_finish_emergency_return(actor, str(command.return_destination))
@@ -322,8 +432,11 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_flight = command.get("flight", false) == true
 	actor.order_tackle = command.get("tackle", false) == true
 	actor.order_transform = command.get("transform", false) == true
-	actor.order_guard = command.get("guard", false) == true
-	actor.order_boost = command.get("boost", false) == true
+	actor.order_guard = command.get("guard", false) == true and not actor.on_foot()
+	actor.order_boost = command.get("boost", false) == true and not actor.on_foot()
+	# Only human controllers use directionless boost to thrust along the nose.
+	if actor.order_boost and not actor.is_player and actor.owner_peer == 0 and actor.order_move.length_squared() <= 0.04:
+		actor.order_boost = false
 	if actor.order_boost and command.get("stick_boost", false):
 		actor.abilities.hold_stick_boost()
 	if command.get("evade",false) == true: actor.abilities.try_evade()
@@ -403,6 +516,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var started := Time.get_ticks_usec()
 	elapsed += delta
+	_step_reinforcements()
 	remaining = maxf(0, remaining - delta)
 	spatial.rebuild(actors)
 	path_budget = PATHS_PER_TICK
@@ -414,7 +528,7 @@ func _physics_process(delta: float) -> void:
 	for unused in range(decisions):
 		var actor = actors[ai_cursor % actors.size()]
 		ai_cursor += 1
-		if ai_enabled and not actor.is_player and actor.owner_peer==0 and actor.hp > 0:
+		if ai_enabled and actor.parked_by < 0 and not actor.is_player and actor.owner_peer==0 and actor.hp > 0:
 			_think(actor)
 	profile_totals.ai += Time.get_ticks_usec() - started
 	var actor_started := Time.get_ticks_usec()
@@ -430,21 +544,15 @@ func _physics_process(delta: float) -> void:
 		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
 			network.owners.step_remote(actor,delta)
 		else:actor.tick(delta)
-		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0:
+		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0 and not reinforcements.has(actor.actor_id):
 			var formation: Dictionary = ai_formations[actor.actor_id]
 			for offset in range(1, 5):
 				var next := (int(formation.active) + offset) % 4
 				if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
-				formation.active = next
-				actor.position = ai_respawn_position(actor)
-				# Even an identical loadout starts a new life. A late death event
-				# from the previous sortie must not kill the replica again.
-				if network != null: network.owners.spawned(actor)
-				actor.configure(formation.slots[next])
-				actor.reset_physics_interpolation()
-				actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
-				actor.path = PackedVector2Array(); actor.path_refresh = 0
-				ai.memory.erase(actor.actor_id)
+				var destination := _ai_respawn_point(actor)
+				if destination.is_empty(): break
+				if not launch_reinforcement(actor,destination,next):
+					_respawn_ai(actor,next,deployment_position(actor.team,actor.spawn_index,destination))
 				break
 		spatial.relocate(actor.actor_id)
 	camera.position = camera_target.position if is_instance_valid(camera_target) and camera_target.hp > 0 else player.position
@@ -559,13 +667,13 @@ func _destroyed(actor, _attacker) -> void:
 	if not is_authority:return
 	if ended:
 		return
+	pilots.on_death(actor)
 	var cost := Session.loadout_cost(actor.config)
 	if ai_formations.has(actor.actor_id):
 		var formation: Dictionary = ai_formations[actor.actor_id]
 		formation.ready[int(formation.active)] = elapsed + cost / 5.0
-	if operation!=null:operation.died(actor)
-	var victim_stats := stats_for(actor)
-	victim_stats.deaths += 1
+	if operation!=null and actor.parked_by < 0:operation.died(actor)
+	if actor.parked_by < 0: stats_for(actor).deaths += 1
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
 		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += cost
 		if _attacker == player or _attacker.owner_peer > 0:
@@ -595,12 +703,13 @@ func finish_match() -> void:
 	if ended:
 		return
 	ended = true
+	var participants := actors.filter(func(a): return a.parked_by < 0)
 	var result := {"score": score.duplicate(), "elapsed": elapsed,
 		"gauge": gauge.duplicate(), "winner": -1 if gauge[0] == gauge[1] else (0 if gauge[0] > gauge[1] else 1),
-		"participants": actors.size(), "initial_gauge": 5000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": actors.map(func(a): return stats_for(a).duplicate(true))}
+		"participants": participants.size(), "initial_gauge": 5000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": participants.map(func(a): return stats_for(a).duplicate(true))}
 	if operation!=null:
 		result.winner=0 if operation.state.won else 1
-		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":actors.filter(func(a):return a.team==0).size()}
+		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":participants.filter(func(a):return a.team==0).size()}
 	Session.last_result = result
 	Session.room.ready = false
 	match_finished.emit(result)
@@ -627,14 +736,12 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 		duration = 0.36
 	elif attachment.has("tackle_contact"):
 		duration = 0.32
-	elif attachment.has("destruction"):
-		duration = combat_fx.BeamBatch.DEATH_SECONDS
 	elif attachment.has("reaction"):
 		duration = combat_fx.BeamBatch.REACTION_SECONDS[attachment.reaction]
 	elif attachment.has("beam_end"):
 		duration = combat_fx.BeamBatch.impact_duration(attachment)
-	elif attachment.get("heavy", false) and attachment.has("bolt_tint"):
-		duration = combat_fx.BeamBatch.HEAVY_FLASH_SECONDS
+	elif attachment.has("bolt_tint"):
+		duration = combat_fx.BeamBatch.HEAVY_FLASH_SECONDS if attachment.get("heavy",false) else combat_fx.BeamBatch.FLASH_SECONDS
 	elif attachment.has("shell_flash") or attachment.has("shell_hit"):
 		duration = combat_fx.BeamBatch.shell_duration(attachment)
 	if attachment.has("shield_block"): duration = maxf(duration, combat_fx.BeamBatch.BLOCK_SECONDS)
@@ -655,13 +762,15 @@ func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_prior
 	# Preserve the authored sound while rendering the strike above the victim.
 	var contact := {"melee_contact":true} if melee else visual
 	var sound_source := str(weapon.get("hitEffect", "Cqb_Hit_1" if melee else "Explosion_Hit_1"))
+	var generated := visual.has("beam_end") or visual.has("shell_hit")
+	if generated and not Catalog.effects.has(sound_source): sound_source = "Explosion_Hit_1"
 	if melee and not Catalog.effects.has(sound_source): sound_source = "Cqb_Hit_1"
 	if sound_source == "Explosion_Hit_1_S" and contact.get("cannon_contact", false):
 		sound_source = "Explosion_Hit_1"
 	asset_effect(sound_source, point, angle, local_priority, not weapon.has("hitSound"), contact)
 	if weapon.has("hitSound"):GameAudio.play_at(weapon.hitSound,point,player.position,"Sfx",1.0,local_priority)
 	if blast>0:
-		if weapon.has("explosionEffect"):asset_effect(str(weapon.explosionEffect),point,angle,local_priority,not weapon.has("explosionSound"))
+		if weapon.has("explosionEffect") and not (generated and weapon.has("visualFx")):asset_effect(str(weapon.explosionEffect),point,angle,local_priority,not weapon.has("explosionSound"))
 		if weapon.has("explosionSound"):GameAudio.play_at(weapon.explosionSound,point,player.position,"Sfx",1.0,local_priority)
 
 func weapon_event_sound(actor, event: String, details: Dictionary):
@@ -703,7 +812,9 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		asset_effect(asset, actor.position + actor.visual.position, 0, actor == player, true, {"destruction":medium})
 	if event in ["ability", "systemStart"]:
 		GameAudio.play_at(details.get("sound"), actor.position, player.position, "Sfx", 1.0, actor == player)
-		if details.get("type", "") != "overdrive": asset_effect(str(details.get("effect", "")), actor.position, 0.0, actor == player)
+		if details.get("type", "") != "overdrive":
+			var flash := {"opacity": 0.5} if details.get("type", "") == "flight" else {}
+			asset_effect(str(details.get("effect", "")), actor.position, 0.0, actor == player, true, flash)
 	elif event == "selfDestruct" and is_authority:
 		asset_effect("Explosion_Hit_1",actor.position)
 		for target in spatial.nearby_damage(actor.position, float(details.get("radius", 150))):
@@ -728,7 +839,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 func _capture_occupants(point: Dictionary) -> Array:
 	var occupants: Array = []
 	for actor in spatial.nearby(Vector2(point.x,point.y),float(point.radius)):
-		if actor.hp > 0 and not actor.awaiting_deployment and not actor.exploded: occupants.append(actor)
+		if actor.parked_by < 0 and actor.hp > 0 and not actor.awaiting_deployment and not actor.exploded: occupants.append(actor)
 	return occupants
 func _step_objectives(delta: float) -> void:
 	if operation!=null:operation.step(delta)
@@ -767,13 +878,14 @@ func _step_objectives(delta: float) -> void:
 		if not supply_zones.has(team): supply_zones[team] = []
 		supply_zones[team].append({"center":Vector2(base.x, base.y), "range_squared":pow(base_radius(base), 2)})
 	for actor in actors:
-		var idle: bool = not actor.awaiting_deployment and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
+		var idle: bool = actor.parked_by < 0 and not actor.awaiting_deployment and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
 		if idle:
 			idle = false
 			for zone in supply_zones.get(actor.team, []):
 				if actor.position.distance_squared_to(zone.center) < zone.range_squared:
 					idle = true
 					break
+		if idle and ai.defending_supply(actor): idle = false
 		var previous := float(supply_idle.get(actor.actor_id, 0))
 		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
 		var active := maxf(0, float(supply_idle[actor.actor_id]) - 2) - maxf(0, previous - 2) if idle else 0.0
@@ -796,6 +908,7 @@ func base_radius(base: Dictionary) -> float:
 func repair_destination(actor) -> Vector2:
 	var result: Vector2 = spawn_origins[actor.team]
 	var distance := INF
+	var source_id := ""
 	for base in Session.city.bases:
 		if int(base.owner) != actor.team or not city.base_alive(base): continue
 		var point := Vector2(base.x, base.y)
@@ -808,8 +921,11 @@ func presentation_contains(point: Vector2, margin: float = 200.0) -> bool:
 
 func deployment_counts(local_base: int) -> Dictionary:
 	var counts := {}
+	var bases: Array = Session.city.bases.filter(func(b): return int(b.owner) == player.team)
+	if bases.is_empty(): return counts
+	for base in bases: counts[str(base.id)] = 0
 	for actor in actors:
-		var bases: Array = Session.city.bases.filter(func(b): return int(b.owner) == actor.team)
+		if actor.parked_by >= 0 or actor.team != player.team: continue
 		var index: int = actor.spawn_index % bases.size()
 		if network != null and actor.owner_peer > 0:
 			index = int(network.selections.get(actor.owner_peer, {}).get("base", 0))
@@ -822,8 +938,18 @@ func deployment_counts(local_base: int) -> Dictionary:
 func stats_for(actor) -> Dictionary:
 	if not match_stats.has(actor.actor_id):match_stats[actor.actor_id] = {"id":actor.actor_id,"name":actor.pilot_label(),"team":actor.team,"kills":0,"deaths":0,"assists":0,"points":0}
 	return match_stats[actor.actor_id]
+func interrupt_ai_supply(victim, attacker) -> void:
+	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team == victim.team: return
+	if victim.hp > 0 and not victim.is_player and victim.owner_peer == 0 and victim.parked_by < 0 and attacker is WarCombatActor:
+		if victim.supplying or supply_idle.get(victim.actor_id, 0.0) > 0.0 or ai.defending_supply(victim):
+			victim.supplying = false
+			supply_idle[victim.actor_id] = 0.0
+			victim.arsenal.supply_elapsed = 0.0
+			ai.interrupt_supply(victim, attacker)
+
 func record_damage(victim, attacker, damage: float = 0.0, weapon_category: String = "") -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==victim.team:return
+	if damage > 0: interrupt_ai_supply(victim, attacker)
 	if not damage_contributors.has(victim.actor_id):damage_contributors[victim.actor_id]={}
 	damage_contributors[victim.actor_id][attacker.actor_id]=weapon_category
 	if damage > 0: _task_event(attacker,"damage",victim,weapon_category,roundi(damage))

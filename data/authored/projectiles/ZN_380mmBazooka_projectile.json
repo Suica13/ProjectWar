@@ -1,0 +1,37 @@
+{
+  "projectile": {
+    "texture": "res://assets/projectiles/Bazooka_1.png",
+    "scale": 1.15,
+    "speed": 55.0,
+    "forwardOffset": -5.0,
+    "rotation": 0.0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.357,
+      "alpha": 0.45,
+      "width": 15.2,
+      "glow": 0.0
+    },
+    "spreadAngle": 5.0,
+    "groundTarget": false
+  },
+  "tuning": {
+    "speed": 1350.0,
+    "lifetime": 1.5
+  },
+  "damageComponents": {
+    "shell": 9500.0
+  },
+  "explicitLifetime": true,
+  "damage": 9500.0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 9500.0
+      }
+    }
+  },
+  "damagePerShot": 9500.0
+}

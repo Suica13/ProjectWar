@@ -110,18 +110,18 @@
   "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:0": {},
   "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:1": {
     "a": [
-      0.5,
-      -26.0
+      0.0,
+      -30.0
     ],
     "b": [
-      0.5,
+      0.0,
       11.0
     ],
     "color": [
-      0.960965752601624,
-      0.920091271400452,
-      0.344163239002228,
-      0.907300114631653
+      1.0,
+      0.954346477985382,
+      0.307784974575043,
+      0.793854236602783
     ]
   },
   "res://assets/shared/equipment/EF_BeamSaber_Yellow.png:5:2": {},

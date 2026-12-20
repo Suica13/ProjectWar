@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_BeamBazooka_ZN_BeamBazooka",
+    "texture": "ZN_BeamBazooka_ZN_BeamBazooka.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 6.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 3.0,
+      "y": 2.45
+    },
+    "visibleWhen": {
+      "kit": ["kit_2"],
+      "weaponDisplayIndex": 0.0
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_BeamBazooka"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_BeamBazooka.png"
+}

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ProjectWar"
-config/version="0.1.32"
+config/version="0.1.33"
 run/main_scene="res://scenes/main_menu/menu.tscn"
 config/features=PackedStringArray("4.7", "C#", "Mobile")
 config/icon="res://icon.svg"
@@ -40,6 +40,10 @@ window/handheld/orientation=6
 
 project/assembly_name="ProjectWar"
 
+[internationalization]
+
+locale/fallback="zh"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -53,7 +57,3 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method.windows="mobile"
 renderer/rendering_method.android="gl_compatibility"
-
-[internationalization]
-
-locale/fallback="zh"

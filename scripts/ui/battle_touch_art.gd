@@ -65,6 +65,9 @@ static func symbol(c: Control, key: String, p: Vector2, side: float, tint: Color
 				var x: int = [-6,6,-2][i]
 				stroke(c,[Vector2(-14,y),Vector2(14,y)],tint,2.5)
 				stroke(c,[Vector2(x,y-4),Vector2(x,y+4)],tint,4)
+		"pilot":
+			ring(c,Vector2(0,-7),6,tint,2.4)
+			stroke(c,[Vector2(-11,13),Vector2(-10,6),Vector2(-5,2),Vector2(5,2),Vector2(10,6),Vector2(11,13)],tint)
 		"return":
 			stroke(c,[Vector2(-14,5),Vector2(-14,12),Vector2(14,12),Vector2(14,5)],tint)
 			stroke(c,[Vector2(0,8),Vector2(0,-12)],tint,3)

@@ -148,7 +148,7 @@ func _draw() -> void:
 						effect.attachment.bolt_tint, effect.asset.ends_with("_S"), particles, effect.attachment.get("heavy", false))
 					continue
 				var pose := effect_pose(effect)
-				render(effect.asset,pose.origin,pose.get_rotation(),effect.duration-effect.life)
+				render(effect.asset,pose.origin,pose.get_rotation(),effect.duration-effect.life,effect.attachment.get("opacity",1.0))
 			else:
 				render(effect.asset,effect.position,effect.angle,effect.duration-effect.life)
 	for actor in world.actors:

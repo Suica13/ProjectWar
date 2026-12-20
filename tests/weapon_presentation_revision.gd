@@ -47,8 +47,57 @@ func run():
  check(world.weapon_event_sound(actor,"reloadStart",{"slot":other})=="","explicit silent reload overrides default")
  effects.clear();world._feedback(actor,"chargeStart",{"slot":actor.slot});world._feedback(actor,"chargeReady",{"slot":actor.slot})
  check(effects==["TestCharge","TestReady"],"charge events use weapon effects")
+ check_visual_editor(ui,world)
  world.queue_free();ui.queue_free();await process_frame
  print("PRESENTATION CHECKS ",checks," FAILURES ",failures);quit(failures)
+func pick(ui,name,text):
+ var node=ui.right.find_child(name,true,false)
+ if node!=null:
+  for i in node.item_count:
+   if node.get_item_text(i)==text:
+    node.select(i);node.item_selected.emit(i);return
+ check(false,"missing "+name+" option "+text)
+func check_visual_editor(ui,world):
+ var beam=load("res://scripts/components/beam_batch.gd")
+ ui.session.load_unit("MS_09R")
+ ui.session.kit_index=ui.session.documents.MS_09R.variants.find_custom(func(v):return v.id=="kit_0")
+ ui.page=1;ui.select_weapon_card("default_main",1)
+ var key="ZN_BeamBazooka"
+ var before=ui.session.weapon(key)
+ check(ui.weapon_id==key and ui.right.find_child("HeavyBeamColor",true,false)!=null,"Rick Dom loads the heavy profile")
+ pick(ui,"FlashStyle","重型光束迸发")
+ pick(ui,"ImpactStyle","步枪冲击")
+ pick(ui,"ShotStyle","光束枪")
+ pick(ui,"BeamColor","绿色")
+ var w=ui.session.weapon(key)
+ check(w.get("visualFx",{})=={"fire":"beam_rocket","impact":"beam_rifle","shot":"beam_gun"},"independent profiles survive editor rebuild")
+ check(w.tuning==before.tuning and w.damageComponents==before.damageComponents and w.projectile==before.projectile,"visual edits preserve gameplay and shared bullet")
+ var saved=JSON.parse_string(JSON.stringify(ui.session.weapon_changes[key]))
+ var shot_weapon=ui.session.Store.merge(before,saved)
+ var ps=world.projectile_system
+ var origin=world.camera.position
+ var old_count=world.effects.size()
+ ps.fire(world.player,origin,Vector2.RIGHT,shot_weapon)
+ var p=ps.active.back()
+ check(not p.bolt_heavy and not p.bolt_rifle and p.bolt_tint.is_equal_approx(beam.COLORS.Green),"serialized selection produces a green short pulse")
+ check(world.effects.size()==old_count+1 and world.effects.back().attachment.get("heavy",false),"single heavy flash for short pulse")
+ p.position+=Vector2(150,0)
+ ps.play_impact(p,p.weapon,world.actors[1])
+ check(world.effects.back().attachment.get("rifle_impact",false),"rifle impact independent of shot length")
+ pick(ui,"ShotStyle","火箭筒")
+ pick(ui,"FlashStyle","小口径")
+ pick(ui,"ImpactStyle","加农炮")
+ var rocket=ui.session.weapon(key)
+ ps.fire(world.player,origin,Vector2.RIGHT,rocket)
+ p=ps.active.back()
+ check(p.bolt_tint.a==0 and p.exhaust_offset>0 and p.weapon.projectile.texture.ends_with("Bazooka_1.png"),"shell preset uses rocket motor and body")
+ check(world.effects.back().attachment.get("small_muzzle",false),"shell flash profile selected")
+ ps.play_impact(p,p.weapon,world.actors[1])
+ check(world.effects.back().attachment.get("shell_hit")==2,"shell impact profile selected")
+ var charge=rocket.duplicate(true)
+ charge.fullCharge={"visualFx":{"shot":"beam_rifle","fire":"beam","impact":"beam_gun"},"beamColor":"Blue"}
+ var full=preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(charge)
+ check(beam.bolt_color(full)==beam.COLORS.Blue and beam.long_pulse(full) and beam.bolt_color(charge).a==0,"full charge can use separate presentation")
 func collect(node,out):
  for child in node.get_children():
   if child is Label:out.append(child.text)

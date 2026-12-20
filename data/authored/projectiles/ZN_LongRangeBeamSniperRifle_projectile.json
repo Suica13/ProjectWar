@@ -1,0 +1,38 @@
+{
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2_Yellow.png",
+    "scale": 1,
+    "speed": 125,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Yellow.png",
+      "color": "#ffe16b",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "scopedSpreadAngle": 1,
+    "spreadAngle": 15,
+    "groundTarget": false
+  },
+  "tuning": {
+    "speed": 3250.0,
+    "lifetime": 2.0
+  },
+  "damageComponents": {
+    "beam": 15000.0
+  },
+  "explicitLifetime": true,
+  "damage": 20000.0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 15000.0
+      }
+    }
+  },
+  "damagePerShot": 20000.0
+}

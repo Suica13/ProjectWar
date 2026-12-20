@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_MMP80MG_ZN_MMP80MG",
+    "texture": "ZN_MMP80MG_ZN_MMP80MG.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": 0.0,
+    "offset": {
+      "x": 5.0,
+      "y": 2.45
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": "ZN_MMP80MG"
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_MMP80MG"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_MMP80MG.png"
+}

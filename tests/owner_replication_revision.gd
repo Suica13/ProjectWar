@@ -81,7 +81,7 @@ func run():
  host.network.owners.consequences(target,"shieldBreak")
  target.abilities.evasion=0;target.boost_exhausted=false;target.boost_heat=0
  seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
- check(is_equal_approx(a.abilities.evasion,roll_time) and a.boost_exhausted,"a stale correction cannot erase an active roll")
+ check(is_equal_approx(a.abilities.evasion,roll_time) and a.boost_heat==100 and not a.boost_exhausted,"a stale correction preserves the active roll and remaining fuel")
  a.abilities.evasion=0;a.boost_exhausted=false;a.abilities.runtime_mechanics=true
  for i in 6:
   a.order_boost=bool(i%2);a.sim_time+=0.02;a.abilities.step(0.02)
@@ -130,6 +130,27 @@ func run():
  var drop:float=a.entry_remaining
  guest._physics_process(0.04)
  check(drop>0 and a.entry_remaining<drop and a.entry_remaining>0,"airdrop advances on guest")
+ # A live returning owner must not take the respawn path at the end of a trip.
+ c.peer_id=1
+ a.emergency_return_finished_msec-=10000 # Advance the wall-clock guard past the next 10 s preparation.
+ var point=host.control_points[0];point.owner=target.team
+ target.entry_remaining=0;target.hp-=100;target.ammo[0]=1
+ target.set_deployment_pending(true);target.emergency_return_ready=true;target.emergency_return_remaining=0.0
+ var retained_hp=target.hp
+ retained_ammo=target.ammo.duplicate()
+ var landing=host.deployment_position(target.team,target.spawn_index,point)
+ host.network.receive({"type":"battle_input","peer":2,"data":host.network.Codec.pack({"seq":1000,"command":{"return_destination":str(point.id)}})})
+ host._physics_process(0.016)
+ c.peer_id=2
+ seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
+ check(a.awaiting_deployment and guest.reinforcements.has(a.actor_id),"guest remains pending during return transport")
+ c.peer_id=1
+ point.owner=1-target.team
+ host.elapsed+=5;host._step_reinforcements()
+ c.peer_id=2
+ seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
+ check(not a.awaiting_deployment and a.entry_remaining>0 and a.position==landing,"guest receives return drop after point capture")
+ check(a.ammo==retained_ammo and a.hp==retained_hp and not guest.reinforcements.has(a.actor_id),"returning owner keeps ammo and HP")
  var forms:=0
  for entry in root.get_node("Catalog").entries:
   var config:Dictionary=session.default_config(entry.id)

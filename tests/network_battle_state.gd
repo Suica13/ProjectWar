@@ -41,9 +41,15 @@ func run():
   check(schema.actor_values(actor)==host.network.values(actor,host.network.ACTOR_FIELDS),"actor column layout matches schema")
   check(schema.arsenal_values(actor.arsenal)==host.network.values(actor.arsenal,host.network.ARSENAL_FIELDS),"weapon column layout matches schema")
   check(schema.visual_values(actor.visual)==host.network.values(actor.visual,host.network.VISUAL_FIELDS) and schema.ability_values(actor.abilities)==host.network.values(actor.abilities,host.network.ABILITY_FIELDS),"animation and skill columns match schema")
+ var record=host.stats_for(host.player)
+ record.points=1250;record.kills=4;record.assists=3;record.deaths=2
  var snapshot=host.network.make_snapshot()
+ var filtered=load("res://scripts/network/battle_interest.gd").new().select(snapshot,2,true)
+ check(not filtered.has("authority_state") and filtered.standings[host.player.actor_id]==[1250,4,3,2],"public score counters survive guest interest filtering")
  var codec=load("res://scripts/network/battle_codec.gd")
  guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
+ var standings=guest.stats_for(guest.actors[host.player.actor_id])
+ check(standings.points==1250 and standings.kills==4 and standings.assists==3 and standings.deaths==2,"guest scoreboard matches host")
  check(not guest.projectiles.is_empty() and guest.projectiles[0].weapon.projectile.scale==3.7,"projectile appearance survives owner loadout change")
  check(guest.actors[2].hp==target.hp and guest.actors[2].shield_hp==0,"damage and shield state replicate")
  check(guest.actors[2].boost_heat==38 and guest.actors[2].dp==200,"thruster and stagger state replicate")
@@ -90,7 +96,21 @@ func run():
  var point=host.control_points[0];point.owner=target.team
  target.hp=0;target.respawn_remaining=0;target.death_age=60
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0,"spawn_id":str(point.id)})})
- check(target.hp>0 and target.position==host.deployment_position(target.team,target.spawn_index,point),"authority resolves owned point ID rather than stale list index")
+ check(target.hp==0 and host.reinforcements.has(target.actor_id),"authority dispatches transport by owned point ID rather than stale list index")
+ var flight:Dictionary=host.reinforcements[target.actor_id]
+ var landing:Vector2=host.deployment_position(target.team,target.spawn_index,point)
+ snapshot=host.network.make_snapshot()
+ var routes_filter=preload("res://scripts/network/battle_interest.gd").new()
+ check(routes_filter.select(snapshot,2,false).reinforcements.has(target.actor_id),"owner receives its transport in filtered snapshots")
+ check(routes_filter.select(snapshot,1,false).reinforcements.is_empty(),"other players cannot see the route in filtered snapshots")
+ guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
+ check(guest.reinforcements.has(target.actor_id) and guest.reinforcements[target.actor_id].id==str(point.id),"in-flight trip replicated to owner")
+ point.owner=1-target.team
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
+ host.elapsed=flight.start+flight.duration-0.1;host._step_reinforcements()
+ check(target.hp==0,"second request cannot skip flight")
+ host.elapsed+=0.11;host._step_reinforcements()
+ check(target.hp>0 and target.position==landing and target.entry_remaining>0,"authority deploys after point loss using locked approach")
  target.hp=0;target.respawn_remaining=0;target.death_age=60;point.owner=1-target.team
  host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0,"spawn_id":str(point.id)})})
  check(target.hp==0,"authority rejects deployment after selected point is lost")

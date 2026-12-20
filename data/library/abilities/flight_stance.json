@@ -7,9 +7,9 @@
     "file": "res://assets/sounds/Fly_1.ogg",
     "volume": 0.6
   },
-  "key": "G",
+  "key": "T",
   "height": 30,
-  "heatPerSecond": 12,
+  "heatPerSecond": 1,
   "cooldown": 0.5,
   "icon": "res://assets/ui/abilities/FlyMode.png"
 }

@@ -6,12 +6,14 @@ New-Item -ItemType Directory -Force "$repo/Tester" | Out-Null
 New-Item -ItemType File -Force "$repo/Tester/.gdignore" | Out-Null
 $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
 $stage=Join-Path $repo "Tester/server-stage-$stamp"
-$version = (Select-String -Path "$repo/server/windows/project.godot" -Pattern '^config/version="([^"]+)"').Matches[0].Groups[1].Value
+$serverProject = Join-Path $repo "server/windows/project.godot.in"
+$version = (Select-String -LiteralPath $serverProject -Pattern '^config/version="([^"]+)"').Matches[0].Groups[1].Value
 $outputRoot = if ($TestBuild) { "Tester" } else { "build" }
 $versionRoot=Join-Path $repo "$outputRoot/ProjectWar-$version"
 $out=Join-Path $versionRoot "ProjectWarServer-$version$Label-Windows-x64"
 New-Item -ItemType Directory -Force $stage,$out,"$stage/server","$stage/scripts/network","$stage/data/maps" | Out-Null
-Copy-Item "$repo/server/windows/project.godot","$repo/server/windows/export_presets.cfg" $stage
+Copy-Item -LiteralPath $serverProject -Destination "$stage/project.godot"
+Copy-Item "$repo/server/windows/export_presets.cfg" $stage
 Copy-Item "$repo/ProjectWar.csproj","$repo/ProjectWar.sln" $stage
 Copy-Item "$repo/server/*.gd","$repo/server/*.tscn" "$stage/server"
 foreach ($folder in @('scripts','resources','data','assets','shaders','scenes','addons')) {

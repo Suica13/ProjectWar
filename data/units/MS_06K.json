@@ -710,11 +710,11 @@
       ],
       "main_slots": [
         0,
-        3
+        3,
+        5
       ],
       "secondary_slots": [
-        2,
-        5
+        2
       ],
       "skills": [],
       "loadout": {
@@ -1126,11 +1126,11 @@
         "default_shield": "",
         "default_main": [
           "Common_Cqb_A#1",
-          "ZN_MS_06K_BigGun"
+          "ZN_MS_06K_BigGun",
+          "Common_Mortar"
         ],
         "default_secondary": [
-          "Common_Cannon_NoStop",
-          "Common_Mortar"
+          "Common_Cannon_NoStop"
         ],
         "actions": [],
         "main_options": [
@@ -1141,14 +1141,14 @@
             "ZN_MS_06K_BigGun",
             "ZN_120mmMG_Common_Shoot_A",
             "ZN_120mmMG_Burst3_Common_Shoot_A"
+          ],
+          [
+            "Common_Mortar"
           ]
         ],
         "secondary_options": [
           [
             "Common_Cannon_NoStop"
-          ],
-          [
-            "Common_Mortar"
           ]
         ]
       }

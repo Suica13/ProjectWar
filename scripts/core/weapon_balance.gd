@@ -17,8 +17,5 @@ static func apply(model:Dictionary)->void:
     for key in profile.get("components",{}):profile.components[key]*=factor
   if weapon.has("mortar"):weapon.mortar.range=float(weapon.mortar.range)+200.0
   if str(weapon.get("id","")).begins_with("ZN_MS_06K_BigGun"):weapon.tuning.interval=float(weapon.tuning.get("interval",1))+2.0
-  if str(model.unit.id)=="RX_75R":
-   for combo in weapon.get("combos",[]):
-    combo.clip="Common_Push_A";combo.swingEffects=[]
   weapons.append(weapon)
  model.weapons=weapons

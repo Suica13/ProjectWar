@@ -1,6 +1,6 @@
 {
   "id": "ZN_HeatSword_MS_07H8_A",
-  "name": "热能剑 · H8 · A",
+  "name": "热能剑 · H8 · AF",
   "type": "melee",
   "slot": "secondary",
   "clip": "Common_Melee_A",
@@ -55,7 +55,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "热能剑_H8_A"
+      "name": "热能剑 · H8 · AF"
+    },
+    "en": {
+      "name": "Heat Sword · H8 · AF"
+    },
+    "ja": {
+      "name": "ヒート・ソード · H8 · AF"
     }
   },
   "requiredParts": ["rightArm"],
@@ -80,9 +86,10 @@
   "reloadEnergy": 0,
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
-  "template": "melee_A",
+  "template": "melee_A_F",
   "meleeEffects": [
-    ["Cqb_Fire_1_White_R"]
+    ["Cqb_Fire_1_White_R"],
+    ["Cqb_Fire_1_White_L"]
   ],
   "damageProfile": {
     "direct": {
@@ -132,6 +139,42 @@
       "dpDamage": 750,
       "swingEffects": ["Cqb_Fire_1_White_R"],
       "displayIndex": 11
+    },
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_F",
+      "sourceWindup": 0.30000000000000004,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.5599999999999998,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 6250,
+      "dpDamage": 750,
+      "swingEffects": ["Cqb_Fire_1_White_L"],
+      "displayIndex": 1
     }
   ],
   "clashFinish": {

@@ -519,8 +519,8 @@
           }
         ],
         "stats": {
-          "hp": 23500.0,
-          "cost": 250.0,
+          "hp": 17500.0,
+          "cost": 150.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -663,8 +663,8 @@
         "pilotForms": [],
         "boostCapacity": 115.0,
         "mobility": {
-          "moveSpeed": 70.0,
-          "boostSpeed": 150.0,
+          "moveSpeed": 65.0,
+          "boostSpeed": 130.0,
           "moveRotateSpeed": 180.0,
           "boostRotateSpeed": 180.0,
           "moveAccelerationTime": 0.1,

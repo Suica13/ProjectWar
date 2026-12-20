@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_HeatHawk_AF_Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2",
+    "texture": "ZN_HeatHawk_AF_Armory_ZN_HeatHawk_AF_ZN_HeatHawk.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 5.5,
+    "scale": 0.85,
+    "scaleX": 1.0,
+    "rotation": 25.0,
+    "offset": {
+      "x": 11.0,
+      "y": 6.45
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 11.0,
+      "heldWeapon": "ZN_HeatHawk_AF",
+      "kit": ["kit_0", "__preset_player", "__preset_ai_0"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_HeatHawk_AF"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatHawk.png"
+}

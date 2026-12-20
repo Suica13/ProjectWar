@@ -79,6 +79,10 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 fit_to_longest_item = false
 clip_text = true
+[node name="Rename" type="Button" parent="Margin/Layout/Body/Left/KitRow"]
+layout_mode = 2
+text = "改名"
+tooltip_text = "修改当前套件名称"
 [node name="Add" type="Button" parent="Margin/Layout/Body/Left/KitRow"]
 layout_mode = 2
 size_flags_horizontal = 3

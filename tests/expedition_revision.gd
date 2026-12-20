@@ -47,7 +47,14 @@ func run():
 	w.player.hp=0;op.died(w.player);op.step(0.1)
 	check(op.available(w.player)==1 and w.player.actor_id in op.state.rally,"loss consumes one slot and rallies squad")
 	w.player.hp=w.player.attributes.hp;op.state.rally.clear()
-	w.player.position=op.point("cargo");op.interact(w.player)
+	w.player.position=op.point("cargo")
+	var interact:=InputEventKey.new()
+	interact.physical_keycode=KEY_G
+	interact.pressed=true
+	screen._input(interact)
+	screen._physics_process(0.016)
+	w._apply_command(w.player,w.commands.get(w.player.actor_id,{}))
+	check(op.state.carrier==w.player.actor_id and not w.player.order_flight,"G interacts without flight")
 	w.player.position=op.point("delivery");op.interact(w.player)
 	check("cargo" in op.state.done,"carry and submit")
 	w.player.position=op.point("hold");op.step(29)

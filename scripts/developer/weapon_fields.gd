@@ -1,4 +1,6 @@
 extends RefCounted
+const Beam = preload("res://scripts/components/beam_batch.gd")
+const COLORS = {"":"跟随原配色","Pink":"粉色","Yellow":"黄色","Blue":"蓝色","Green":"绿色","Red":"红色"}
 const Launcher=preload("res://scripts/core/launcher_rules.gd")
 const Rules=preload("res://scripts/core/developer_weapon_rules.gd")
 static func grid(ui,parent,title):
@@ -36,6 +38,7 @@ static func selector(ui,parent,title,labels,values,current,changed):
  var option=OptionButton.new();option.fit_to_longest_item=false;option.size_flags_horizontal=Control.SIZE_EXPAND_FILL;column.add_child(option)
  for text in labels:option.add_item(text)
  option.select(maxi(0,values.find(current)));option.item_selected.connect(func(index):changed.call(values[index]))
+ return option
 static func build(ui,id):
  var s=ui.session;var w=s.weapon(id);var row=ui.box(ui.right,true)
  ui.asset(row,str(w.get("icon","")),func(path):s.change_weapon(id,["icon"],path),2)
@@ -116,16 +119,7 @@ static func build(ui,id):
    var bullet=str(w.get("projectile_id",id+"_projectile"))
    for f in [["速度",["tuning","speed"],1500],["寿命 / 秒",["tuning","lifetime"],1],["跟随时间 / 秒",["projectile","trackingSeconds"],0],["转向速度 / 弧度每秒",["projectile","homingTurnRate"],0]]:
     var path:Array=f[1];ui.number(fields,f[0],s.effective_lifetime(w) if path==["tuning","lifetime"] else float(s.get_value(w,path,f[2])),func(value):s.change_bullet(id,bullet,path,value))
-   ui.asset(body,str(w.get("projectile",{}).get("texture","")),func(path):s.change_bullet(id,bullet,["projectile","texture"],path),1)
-  if preload("res://scripts/components/beam_batch.gd").heavy_beam(w):
-   ui.label(body,"重型光束颜色",16)
-   var colors=["","Pink","Yellow","Blue","Green","Red"]
-   var tint=OptionButton.new()
-   tint.name="HeavyBeamColor"
-   for title in ["跟随射弹","粉色","黄色","蓝色","绿色","红色"]:tint.add_item(title)
-   tint.select(maxi(0,colors.find(w.get("beamColor",""))))
-   tint.item_selected.connect(func(index):s.change_weapon(id,["beamColor"],colors[index]))
-   body.add_child(tint)
+   visual_options(ui,body,id,w,false)
   if not charged:
    explosion(ui,body,id,w,false)
    presentation(ui,body,id,w,true,false)
@@ -148,16 +142,11 @@ static func sound_files(path,out):
   if name.get_extension() in ["ogg","wav","mp3"]:out.append(path+"/"+name)
  for dir in DirAccess.get_directories_at(path):sound_files(path+"/"+dir,out)
 static func presentation(ui,parent,id,w,bullet,full):
- var fields=grid(ui,parent,"子弹 · 命中表现" if bullet else "发射器 · 特效与音效")
+ var fields=grid(ui,parent,"命中与爆炸音效" if bullet else "发射器 · 音效")
  var write=func(key,value):
   if bullet and not full:bullet_value(ui.session,id,[key],value)
   else:ui.session.change_weapon(id,["fullCharge",key] if full else [key],value)
- var effects=ui.get_node("/root/Catalog").effects.keys()
  var sounds=[];sound_files("res://assets/sounds",sounds);sound_files("res://assets/effects",sounds)
- var effect_fields=[["命中特效","hitEffect"]] if bullet else [["开火特效","fireEffect"]]
- if bullet and preload("res://scripts/developer/projectile_catalog.gd").explosive(w):effect_fields.append(["爆炸特效","explosionEffect"])
- if not bullet and float(w.get("chargeSeconds",0))>0:effect_fields.append_array([["蓄力特效","chargeEffect"],["蓄力完成特效","chargeReadyEffect"]])
- for f in effect_fields:resource_choice(ui,fields,f[0],str(w.get(f[1],"")),effects,func(value):write.call(f[1],value))
  var sound_fields=[["命中音效","hitSound"]] if bullet else [["开火声音","sound"],["换弹音效","reloadSound"],["换弹完成音效","reloadEndSound"]]
  if bullet and preload("res://scripts/developer/projectile_catalog.gd").explosive(w):sound_fields.append(["爆炸音效","explosionSound"])
  for f in sound_fields:
@@ -205,15 +194,6 @@ static func bullet_picker(ui,parent,id,full):
  var keys=catalog.TYPES.keys()
  for key in keys:types.add_item(catalog.TYPES[key])
  types.select(maxi(0,keys.find(chosen)))
- var candidates=OptionButton.new();candidates.fit_to_longest_item=false;candidates.size_flags_horizontal=Control.SIZE_EXPAND_FILL;parent.add_child(candidates)
- var fill=func(category):
-  candidates.clear();candidates.add_item("选择此类子弹模板…");candidates.set_item_metadata(0,"")
-  for key in ui.session.weapon_templates:
-   var source=ui.session.weapon(key)
-   if catalog.kind(source)!=category or source.get("projectile",{}).is_empty() or not source.get("combos",[]).is_empty():continue
-   candidates.add_item(str(source.get("name",key))+" · "+str(key));candidates.set_item_metadata(candidates.item_count-1,key)
-   if key==spec.get("bulletSource",""):candidates.select(candidates.item_count-1)
- fill.call(chosen)
  types.item_selected.connect(func(index):
   var category=keys[index];var changed=spec.duplicate(true);changed.bulletKind=category
   var set_value=func(key,value):
@@ -226,10 +206,56 @@ static func bullet_picker(ui,parent,id,full):
    var shot=spec.get("projectile",{}).duplicate(true);shot.explodeAtTarget=true;shot.noCollision=true;shot.groundTarget=false
    set_value.call("projectile",shot)
   ui.render())
- candidates.item_selected.connect(func(index):
-  var source_id=str(candidates.get_item_metadata(index))
-  if source_id.is_empty():return
-  catalog.apply(ui.session,id,ui.session.weapon(source_id),full);ui.render())
+static func visual_options(ui,parent,id,w,full):
+ if w.has("flame") or w.get("projectile",{}).has("tether"):
+  ui.label(parent,"使用武器专用特效",14)
+  return
+ var fields=grid(ui,parent,"射击特效")
+ var fx:Dictionary=w.get("visualFx",{})
+ var resolved=Beam.resolved_style(w)
+ var energy=Beam.BEAM_STYLES.has(resolved) or resolved.is_empty() and w.get("type")=="beam"
+ var choices:Dictionary=Beam.BEAM_STYLES.duplicate()
+ choices.merge(Beam.SHELL_STYLES)
+ choices.grenade="手榴弹"
+ var defaults=w.duplicate()
+ defaults.erase("visualFx")
+ var original=choices.get(Beam.resolved_style(defaults),"专用")
+ var shots={"":"默认 · "+str(original)}
+ shots.merge(choices)
+ var prefix:Array=["fullCharge"] if full else []
+ var shot=selector(ui,fields,"射弹外观",shots.values(),shots.keys(),fx.get("shot",""),func(value):
+  var config:Dictionary=ui.session.get_value(ui.session.weapon(id),prefix+["visualFx"],{}).duplicate()
+  config.shot=value
+  var next_beam=Beam.BEAM_STYLES.has(value) if value!="" else Beam.bolt_color(defaults).a>0
+  if next_beam!=energy:
+   config.fire="";config.impact=""
+  ui.session.change_weapon(id,prefix+["visualFx"],config)
+  ui.render())
+ shot.name="ShotStyle"
+ shot.tooltip_text="只修改射弹外观，保留伤害、射程和弹道"
+ var flashes={"":"跟随射弹"}
+ if energy:
+  flashes.merge({"beam":"光束闪光","beam_rocket":"重型光束迸发"})
+ else:
+  flashes.small="小口径"
+  flashes.merge(Beam.SHELL_STYLES)
+ flashes.none="无"
+ var hits={"":"跟随射弹"}
+ if energy:hits.merge({"beam_gun":"光束灼击","beam_rifle":"步枪冲击","beam_rocket":"光束爆炸"})
+ else:hits.merge(Beam.SHELL_STYLES)
+ var fire=selector(ui,fields,"开火特效",flashes.values(),flashes.keys(),fx.get("fire",""),func(value):ui.session.change_weapon(id,prefix+["visualFx","fire"],value))
+ fire.name="FlashStyle"
+ var hit=selector(ui,fields,"命中特效",hits.values(),hits.keys(),fx.get("impact",""),func(value):ui.session.change_weapon(id,prefix+["visualFx","impact"],value))
+ hit.name="ImpactStyle"
+ if energy:
+  var tint=selector(ui,fields,"光束颜色",COLORS.values(),COLORS.keys(),w.get("beamColor",""),func(value):ui.session.change_weapon(id,prefix+["beamColor"],value))
+  tint.name="HeavyBeamColor" if resolved=="beam_rocket" else "BeamColor"
+  for i in range(1,COLORS.size()):
+   var swatch=GradientTexture2D.new()
+   swatch.width=18;swatch.height=18;swatch.gradient=Gradient.new()
+   var color:Color=Beam.COLORS[COLORS.keys()[i]]
+   swatch.gradient.colors=PackedColorArray([color,color])
+   tint.set_item_icon(i,swatch)
 static func charge_stage(ui,parent,id,full):
  var s=ui.session;var w=s.weapon(id)
  var spec=Rules.charged_weapon(w) if full else w
@@ -254,7 +280,7 @@ static func charge_stage(ui,parent,id,full):
  for f in [["子弹速度",["tuning","speed"],1500],["子弹寿命 / 秒",["tuning","lifetime"],2],["子弹跟随时间",["projectile","trackingSeconds"],0],["子弹转向速度",["projectile","homingTurnRate"],0]]:
   var path:Array=f[1]
   ui.number(fields,f[0],float(s.get_value(spec,path,f[2])),func(value):write.call(path,value);write.call(["explicitLifetime"],true))
- ui.asset(parent,str(spec.get("projectile",{}).get("texture","")),func(value):write.call(["projectile","texture"],value),1)
+ visual_options(ui,parent,id,spec,full)
  explosion(ui,parent,id,spec,full)
  presentation(ui,parent,id,spec,true,full)
 

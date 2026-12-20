@@ -27,20 +27,20 @@ func run() -> void:
 	a.position = Vector2(4000, 3000); b.position = Vector2(4500, 3000)
 	check(world.city.walls.size() == 93 and world.gauge == [5000, 5000], "original map and team strength")
 	a.order_move = Vector2.RIGHT; a.order_boost = true; a.motor.step(0.1)
-	check(a.boost_heat > 20 and a.energy == 800, "boost uses separate heat rather than EN")
+	check(is_equal_approx(a.boost_heat, a.motor.boost_start_use + a.motor.boost_use * 0.1) and a.energy == 0, "boost uses separate heat rather than EN")
 	a.order_move = Vector2.ZERO; a.order_boost = false; a.restore(); a.slot = 1
 	var emitted := [0]
 	a.fired.connect(func(_a,_b,_c,_d): emitted[0] += 1)
 	a.order_fire = true
 	for frame in range(120): a.arsenal.step(1.0 / 60)
 	check(emitted[0] == 1, "beam gun is semi automatic")
-	check(a.arsenal.heats[1] > 0 and a.energy == 800, "beam heat does not consume reload EN")
+	check(a.arsenal.heats[1] > 0 and a.energy == 0, "beam heat does not consume reload EN")
 	a.order_fire = false; a.arsenal.step(0.01); a.arsenal.reset()
 	var mg: int = a.weapon_ids.find("EF_90mmMG")
 	check(mg >= 0, "GM machine gun available")
 	if mg >= 0:
 		a.ammo[mg] = 0; a.arsenal.reload_weapon(mg)
-		check(a.energy == 800 and a.arsenal.reloads[mg] > 0, "machine gun reload consumes reserves instead of EN")
+		check(a.energy == 0 and a.arsenal.reloads[mg] > 0, "machine gun reload consumes reserves instead of EN")
 		for frame in range(160): a.arsenal.step(1.0 / 60)
 		check(a.ammo[mg] == 30, "magazine refills after reload")
 	a.restore(); emitted[0] = 0
@@ -70,7 +70,7 @@ func run() -> void:
 	b.health.step(0.5)
 	check(b.hp < before and b.burn_remaining > 0, "burn drains HP over time")
 	a.restore(); a.order_boost = true; a.abilities.step(0.01); a.order_boost = false; a.abilities.step(0.01); a.order_boost = true; a.abilities.step(0.01)
-	check(a.abilities.evasion > 0 and a.boost_exhausted, "double boost triggers emergency evasion")
+	check(a.abilities.evasion > 0 and a.boost_heat == 100 and not a.boost_exhausted, "double boost triggers emergency evasion for 100 fuel")
 	var building: Dictionary = world.city.buildings.values()[0]
 	world.city.damage_building(building.body, {"damageComponents": {"shell": 999999}})
 	check(building.hp <= 0 and world.city.walls[int(building.index)].size == Vector2.ZERO, "building destruction clears navigation obstacle")

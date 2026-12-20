@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_BeamSaber_A_EF_BeamSaber_A",
+    "texture": "EF_BeamSaber_A_EF_BeamSaber.png",
+    "bone": "RightWeapon",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": -16.0,
+    "frames": 5.0,
+    "frame": 1.0,
+    "offset": {
+      "x": 6.0,
+      "y": 22.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": "EF_BeamSaber_A",
+      "kit": ["kit_1", "kit_0", "kit_2", "kit_3", "kit_4"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_BeamSaber_A"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSaber.png"
+}

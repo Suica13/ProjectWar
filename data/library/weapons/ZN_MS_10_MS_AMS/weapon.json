@@ -1,6 +1,6 @@
 {
   "id": "ZN_MS_10_MS_AMS",
-  "name": "导弹发射器",
+  "name": "燃烧弹发射器",
   "slot": "primary",
   "clip": "Common_StandShoot_A",
   "category": "missile",
@@ -8,29 +8,29 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "陆战型导弹发射器"
+      "name": "燃烧弹发射器"
     },
     "en": {
-      "name": "Ground Type Missile Launcher"
+      "name": "Incendiary Launcher"
     },
     "ja": {
-      "name": "陸戦型ミサイル・ランチャー"
+      "name": "焼夷弾発射機"
     }
   },
   "muzzle": {
     "mounts": [
       {
-        "bone": "Body",
-        "offset": {
-          "x": -11,
-          "y": 22
+        "layer": "ZN_MS_10_MS_MS",
+        "point": {
+          "x": -13,
+          "y": -16.5
         }
       },
       {
-        "bone": "Body",
-        "offset": {
-          "x": 11,
-          "y": 22
+        "layer": "ZN_MS_10_MS_MS",
+        "point": {
+          "x": 13,
+          "y": -16.5
         }
       }
     ]

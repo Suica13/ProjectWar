@@ -132,21 +132,23 @@ public partial class WarMotorKernel : RefCounted
         bool channeling = (input & Input.Channeling) != 0;
         bool special = (input & Input.Special) != 0;
         bool pending = (input & Input.Pending) != 0;
-        double consumption = 1, speedBonus = 1;
+        double consumption = 1, recovery = 1, speedBonus = 1;
         bool unlimited = false;
         if ((input & Input.System) != 0)
         {
             using var active = _abilities.Get(Active).AsGodotDictionary();
             if (active.TryGetValue("type", out var id))
-                unlimited = id.AsString() is "overboost" or "fullboost" && !active.ContainsKey("selfDestruct");
+                unlimited = id.AsString() == "overboost" && !active.ContainsKey("selfDestruct");
             consumption = Number(active, "boostConsumptionMultiplier", 1);
+            recovery = Number(active, "boostRecoveryMultiplier", 1);
             speedBonus = Number(active, "speedMultiplier", 1);
         }
 
         bool previous = boosting;
         bool tackling = (input & Input.Tackling) != 0;
         bool allowed = (input & Input.Allowed) != 0;
-        bool locked = (input & (Input.Channeling | Input.Special | Input.Clash)) != 0;
+        bool evading = (input & Input.Evading) != 0;
+        bool locked = evading || (input & (Input.Channeling | Input.Special | Input.Clash)) != 0;
         cooldown = Math.Max(0, cooldown - delta);
         if (pressed && (input & Input.Held) == 0 && (!exhausted || unlimited) && cooldown == 0 && _capacity > 0 &&
             allowed && !stunned && !locked)
@@ -165,8 +167,8 @@ public partial class WarMotorKernel : RefCounted
         age += delta;
         double rate = boosting ? _consumption : -(exhausted ? _overheatRecovery : _recovery);
         if (rate > 0 && space) rate *= 0.75;
-        if (rate > 0) rate *= consumption;
-        if ((flying && !boosting) || tackling) rate = 0;
+        rate *= rate > 0 ? consumption : recovery;
+        if ((flying && !boosting) || tackling || evading) rate = 0;
         if ((input & Input.Burning) != 0 && rate < 0) rate *= 0.25;
         heat = Math.Clamp(heat + rate * delta, 0, _capacity);
         if (_capacity > 0 && heat >= _capacity && !unlimited)
@@ -244,7 +246,7 @@ public partial class WarMotorKernel : RefCounted
         }
         if (channeling) velocity = velocity.MoveToward(Vector2.Zero, (float)(525 * delta));
         if (!driving && velocity.Length() < 0.5) velocity = Vector2.Zero;
-        if ((input & Input.Evading) != 0) velocity = _motor.Call(EvasionVelocity).AsVector2();
+        if (evading) velocity = _motor.Call(EvasionVelocity).AsVector2();
         if (knockback.LengthSquared() > 1)
         {
             velocity = knockback;

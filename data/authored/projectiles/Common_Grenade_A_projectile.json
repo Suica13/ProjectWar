@@ -1,0 +1,33 @@
+{
+  "projectile": {
+    "texture": "res://assets/projectiles/Grenade_1.png",
+    "scale": 0.75,
+    "speed": 35.0,
+    "forwardOffset": -5.0,
+    "rotation": 0.0,
+    "alpha": 1.0,
+    "spreadAngle": 5.0,
+    "groundTarget": true
+  },
+  "tuning": {
+    "speed": 900.0,
+    "lifetime": 1.953125
+  },
+  "damageComponents": {
+    "shell": 5000.0
+  },
+  "explicitLifetime": true,
+  "damage": 5000.0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 5000.0
+      },
+      "dp": 350.0
+    }
+  },
+  "damagePerShot": 5000.0,
+  "nativePayload": {
+    "DpDamage": 350.0
+  }
+}

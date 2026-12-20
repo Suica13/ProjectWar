@@ -126,5 +126,9 @@
     "interval": 0,
     "cooldown": 0.13
   },
-  "damage": 900
+  "damage": 900,
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.23
+  }
 }

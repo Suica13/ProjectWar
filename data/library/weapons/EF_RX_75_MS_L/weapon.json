@@ -20,22 +20,22 @@
   "muzzle": {
     "mounts": [
       {
-        "bone": "RightArm",
-        "offset": {
-          "x": 3,
-          "y": 10
+        "layer": "ArmR",
+        "point": {
+          "x": 5.5,
+          "y": -17
         }
       },
       {
-        "bone": "LeftArm",
-        "offset": {
-          "x": -3,
-          "y": 10
+        "layer": "ArmL",
+        "point": {
+          "x": -5.5,
+          "y": -17
         }
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [],
   "icon": "res://assets/ui/weapon-icons/Missile_1.png",
   "availability": {
     "hidden": true,
@@ -126,22 +126,22 @@
   "infiniteAmmo": false,
   "volley": {
     "count": 10,
-    "interval": 0.06666666666666668,
+    "interval": 0.075,
     "schedule": [
       {
-        "time": 0,
+        "time": 0.0,
         "barrel": 0
       },
       {
-        "time": 0,
+        "time": 0.075,
         "barrel": 1
       },
       {
-        "time": 0.14999999999999997,
+        "time": 0.15,
         "barrel": 0
       },
       {
-        "time": 0.14999999999999997,
+        "time": 0.225,
         "barrel": 1
       },
       {
@@ -149,7 +149,7 @@
         "barrel": 0
       },
       {
-        "time": 0.3,
+        "time": 0.375,
         "barrel": 1
       },
       {
@@ -157,39 +157,39 @@
         "barrel": 0
       },
       {
-        "time": 0.45,
+        "time": 0.525,
         "barrel": 1
       },
       {
-        "time": 0.6000000000000001,
+        "time": 0.6,
         "barrel": 0
       },
       {
-        "time": 0.6000000000000001,
+        "time": 0.675,
         "barrel": 1
       }
     ]
   },
   "burst": {
     "count": 10,
-    "interval": 0.06666666666666668,
+    "interval": 0.075,
     "cooldown": 5
   },
   "fireCycle": [
     {
-      "time": 0,
+      "time": 0.0,
       "barrel": 0
     },
     {
-      "time": 0,
+      "time": 0.075,
       "barrel": 1
     },
     {
-      "time": 0.14999999999999997,
+      "time": 0.15,
       "barrel": 0
     },
     {
-      "time": 0.14999999999999997,
+      "time": 0.225,
       "barrel": 1
     },
     {
@@ -197,7 +197,7 @@
       "barrel": 0
     },
     {
-      "time": 0.3,
+      "time": 0.375,
       "barrel": 1
     },
     {
@@ -205,15 +205,15 @@
       "barrel": 0
     },
     {
-      "time": 0.45,
+      "time": 0.525,
       "barrel": 1
     },
     {
-      "time": 0.6000000000000001,
+      "time": 0.6,
       "barrel": 0
     },
     {
-      "time": 0.6000000000000001,
+      "time": 0.675,
       "barrel": 1
     }
   ],
@@ -226,5 +226,6 @@
   "disabled": true,
   "damage": 3500,
   "explosionRadius": 104,
-  "explosionInnerRadius": 104
+  "explosionInnerRadius": 104,
+  "anyParts": ["rightArm", "leftArm"]
 }

@@ -40,7 +40,7 @@ func _draw() -> void:
 	var down := held or is_pressed()
 	var tint := Art.CYAN if down else Art.ICE
 	match symbol:
-		"chat","return":
+		"chat","return","pilot":
 			Art.symbol(self,symbol,Vector2(24,size.y/2),31,tint)
 			Art.label(self,caption,Vector2(98,size.y/2),100,19,tint,HORIZONTAL_ALIGNMENT_LEFT)
 		"map","settings":

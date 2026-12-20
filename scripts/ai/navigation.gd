@@ -1,9 +1,16 @@
 extends RefCounted
+const WAYPOINT_RADIUS := 55.0
+
 static func follow(world, actor: WarCombatActor, state: Dictionary, destination: Vector2) -> Vector2:
 	if actor.in_space and world.line_clear(actor.position, destination):
 		actor.path.clear()
 		return space_approach(actor, state, destination)
-	var move := Vector2.ZERO
+	# A fast unit can cross a waypoint entirely between AI decisions.
+	var previous: Vector2 = state.get("nav_sample", actor.position)
+	if world.elapsed - float(state.get("nav_time", -INF)) > 0.6:
+		previous = actor.position
+	state.nav_sample = actor.position
+	state.nav_time = world.elapsed
 	if actor.path_refresh <= 0:
 		# A route to an unchanged objective remains valid while the unit advances.
 		# Replan moving goals, empty/distant routes and genuinely blocked units.
@@ -16,13 +23,18 @@ static func follow(world, actor: WarCombatActor, state: Dictionary, destination:
 		if goal_changed or stuck or route_missing or displaced:
 			if world.path_budget>0:
 				actor.path=world.city.route(actor.position,destination)
+				previous = actor.position
 				state.nav_goal=destination;state.nav_position=actor.position
 				actor.path_refresh=1.0+float(actor.actor_id%7)*0.1
 				world.path_budget-=1;world.paths_computed+=1
 		else:
 			state.nav_position=actor.position
 			actor.path_refresh=1.0+float(actor.actor_id%7)*0.1
-	while not actor.path.is_empty() and actor.position.distance_to(actor.path[0]) < 55: actor.path.remove_at(0)
+	while not actor.path.is_empty():
+		var waypoint := actor.path[0]
+		var closest := Geometry2D.get_closest_point_to_segment(waypoint, previous, actor.position)
+		if closest.distance_squared_to(waypoint) >= WAYPOINT_RADIUS * WAYPOINT_RADIUS: break
+		actor.path.remove_at(0)
 	if not actor.path.is_empty():
 		if actor.in_space:
 			# Look past short grid segments already crossed between decisions.
@@ -30,8 +42,27 @@ static func follow(world, actor: WarCombatActor, state: Dictionary, destination:
 			while index > 0 and not world.line_clear(actor.position, actor.path[index]):
 				index -= 1
 			return space_approach(actor, state, actor.path[index])
-		move = actor.position.direction_to(actor.path[0])
-	return move
+		var direction := actor.position.direction_to(actor.path[0])
+		# Leave one decision interval to coast before a corner or the end of a route.
+		var speed := maxf(actor.velocity.length(), actor.motor.speeds[6])
+		var stopping := WAYPOINT_RADIUS + 0.35 * speed
+		# A dense route may have several short segments left inside braking distance.
+		var goal_offset := actor.path[-1] - actor.position
+		var coast := 0.64 if actor.motor.hover else 0.32
+		var approach := stopping + coast * speed
+		if goal_offset.length_squared() < approach * approach:
+			state.braking = true
+			if actor.path.size() == 1 and actor.motor.vehicle.is_empty():
+				# Keep the current heading while gliding into the stop radius.
+				var remaining := goal_offset.length() - actor.velocity.dot(direction) * coast
+				if remaining <= WAYPOINT_RADIUS * 0.5: return Vector2.ZERO
+				return direction * minf(1.0, remaining / WAYPOINT_RADIUS)
+		elif actor.path.size() > 1 and actor.position.distance_squared_to(actor.path[0]) < stopping * stopping:
+			if direction.dot(actor.path[0].direction_to(actor.path[1])) < 0.8:
+				state.braking = true
+		return direction
+	state.braking = true
+	return Vector2.ZERO
 
 # The motor uses exponential drag. With no thrust the remaining displacement
 # is approximately velocity * tau. Steer the predicted stop point to the goal.

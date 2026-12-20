@@ -378,8 +378,8 @@
               "y": 0.0
             },
             "visibleWhen": {
-              "weaponDisplayIndex": {
-                "not": 2.0
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF"]
               }
             }
           },
@@ -393,46 +393,35 @@
               "y": 0.0
             },
             "visibleWhen": {
-              "weaponDisplayIndex": {
-                "not": [1.0, 2.0]
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF", "EF_BeamSaber_A", "EF_BeamSaber_AF_A"]
               }
             }
           },
           {
-            "name": "EF_BeamSaber_Double_AALDF",
-            "texture": "EF_BeamSaber.png",
-            "bone": "RightWeapon",
-            "order": 5.4,
-            "scale": 0.85,
-            "rotation": -16.0,
-            "frames": 5.0,
-            "frame": 1.0,
-            "offset": {
-              "x": 6.0,
-              "y": 22.0
-            },
-            "visibleWhen": {
-              "weaponDisplayIndex": 2.0
-            },
-            "requiredParts": ["rightArm"]
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                }
+              }
+            }
           },
           {
-            "name": "EF_BeamSaber_Double_AALDF_L",
-            "texture": "EF_BeamSaber.png",
-            "bone": "LeftWeapon",
-            "order": 5.4,
-            "scale": 0.85,
-            "scaleX": -1.0,
-            "rotation": 16.0,
-            "frames": 5.0,
-            "frame": 1.0,
-            "offset": {
-              "x": -6.0,
-              "y": 22.0
-            },
-            "requiredParts": ["leftArm"],
-            "visibleWhen": {
-              "weaponDisplayIndex": 2.0
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                }
+              }
             }
           },
           {
@@ -502,7 +491,7 @@
             "bone": "Head",
             "order": 7.0,
             "offset": {
-              "x": -0.5,
+              "x": 0.0,
               "y": 0.0
             },
             "visibleWhen": {
@@ -516,7 +505,7 @@
             "bone": "Head",
             "order": 7.0,
             "offset": {
-              "x": -0.5,
+              "x": 0.0,
               "y": 0.0
             },
             "visibleWhen": {
@@ -574,11 +563,14 @@
               "length": 62.0
             },
             "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
           }
         ],
         "stats": {
           "hp": 35500.0,
-          "cost": 350.0,
+          "cost": 375.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -877,9 +869,95 @@
             },
             "clip": "Common_Shoot_A"
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.3199999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 6250.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_R"],
+                "displayIndex": 1.0
+              },
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 6250.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
         }
       ],
-      "main_slots": [0.0, 1.0],
+      "main_slots": [8, 1.0],
       "secondary_slots": [5.0],
       "skills": [],
       "loadout": {
@@ -925,6 +1003,18 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_90mmMG_Burst3"
+          },
+          "EF_BeamSaber_AF_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_AF_A"
+          },
+          "EF_BeamSaber_Double_AALDF": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Double_AALDF"
           }
         },
         "layers": [
@@ -1073,8 +1163,8 @@
               "y": 0.0
             },
             "visibleWhen": {
-              "weaponDisplayIndex": {
-                "not": 2.0
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF"]
               }
             },
             "equipmentOwners": []
@@ -1089,50 +1179,39 @@
               "y": 0.0
             },
             "visibleWhen": {
-              "weaponDisplayIndex": {
-                "not": [1.0, 2.0]
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF", "EF_BeamSaber_A", "EF_BeamSaber_AF_A"]
               }
             },
             "equipmentOwners": []
           },
           {
-            "name": "EF_BeamSaber_Double_AALDF",
-            "texture": "EF_BeamSaber.png",
-            "bone": "RightWeapon",
-            "order": 5.4,
-            "scale": 0.85,
-            "rotation": -16.0,
-            "frames": 5.0,
-            "frame": 1.0,
-            "offset": {
-              "x": 6.0,
-              "y": 22.0
-            },
-            "visibleWhen": {
-              "weaponDisplayIndex": 2.0
-            },
-            "requiredParts": ["rightArm"],
-            "equipmentOwners": []
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                }
+              },
+              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+            }
           },
           {
-            "name": "EF_BeamSaber_Double_AALDF_L",
-            "texture": "EF_BeamSaber.png",
-            "bone": "LeftWeapon",
-            "order": 5.4,
-            "scale": 0.85,
-            "scaleX": -1.0,
-            "rotation": 16.0,
-            "frames": 5.0,
-            "frame": 1.0,
-            "offset": {
-              "x": -6.0,
-              "y": 22.0
-            },
-            "requiredParts": ["leftArm"],
-            "visibleWhen": {
-              "weaponDisplayIndex": 2.0
-            },
-            "equipmentOwners": []
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                }
+              },
+              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+            }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun.json",
@@ -1233,7 +1312,7 @@
             "bone": "Head",
             "order": 7.0,
             "offset": {
-              "x": -0.5,
+              "x": 0.0,
               "y": 0.0
             },
             "visibleWhen": {
@@ -1248,7 +1327,7 @@
             "bone": "Head",
             "order": 7.0,
             "offset": {
-              "x": -0.5,
+              "x": 0.0,
               "y": 0.0
             },
             "visibleWhen": {
@@ -1292,6 +1371,9 @@
               },
               "equipmentOwners": ["EF_90mmMG_Burst3"]
             }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
           }
         ],
         "groups": [],
@@ -1489,8 +1571,8 @@
                 "y": 0.0
               },
               "visibleWhen": {
-                "weaponDisplayIndex": {
-                  "not": 2.0
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF"]
                 }
               }
             },
@@ -1504,46 +1586,35 @@
                 "y": 0.0
               },
               "visibleWhen": {
-                "weaponDisplayIndex": {
-                  "not": [1.0, 2.0]
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF", "EF_BeamSaber_A", "EF_BeamSaber_AF_A"]
                 }
               }
             },
             {
-              "name": "EF_BeamSaber_Double_AALDF",
-              "texture": "EF_BeamSaber.png",
-              "bone": "RightWeapon",
-              "order": 5.4,
-              "scale": 0.85,
-              "rotation": -16.0,
-              "frames": 5.0,
-              "frame": 1.0,
-              "offset": {
-                "x": 6.0,
-                "y": 22.0
-              },
-              "visibleWhen": {
-                "weaponDisplayIndex": 2.0
-              },
-              "requiredParts": ["rightArm"]
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
             },
             {
-              "name": "EF_BeamSaber_Double_AALDF_L",
-              "texture": "EF_BeamSaber.png",
-              "bone": "LeftWeapon",
-              "order": 5.4,
-              "scale": 0.85,
-              "scaleX": -1.0,
-              "rotation": 16.0,
-              "frames": 5.0,
-              "frame": 1.0,
-              "offset": {
-                "x": -6.0,
-                "y": 22.0
-              },
-              "requiredParts": ["leftArm"],
-              "visibleWhen": {
-                "weaponDisplayIndex": 2.0
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
               }
             },
             {
@@ -1613,7 +1684,7 @@
               "bone": "Head",
               "order": 7.0,
               "offset": {
-                "x": -0.5,
+                "x": 0.0,
                 "y": 0.0
               },
               "visibleWhen": {
@@ -1627,7 +1698,7 @@
               "bone": "Head",
               "order": 7.0,
               "offset": {
-                "x": -0.5,
+                "x": 0.0,
                 "y": 0.0
               },
               "visibleWhen": {
@@ -1685,17 +1756,18 @@
                 "length": 62.0
               },
               "shieldId": "EF_EarlyStandardTypeShield_Red_B"
-            }
-          ],
-          "abilities": [
+            },
             {
-              "$resource": "res://data/library/abilities/tackle.json"
+              "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
           ],
+          "stats": {
+            "hp": 35000.0
+          },
           "equipmentBoostSpeedPenalty": -45.0,
           "equipmentTurnSpeedPenalty": -15.0
         },
-        "main_slots": [0.0, 4.0]
+        "main_slots": [8, 4.0]
       }
     },
     {
@@ -1845,8 +1917,8 @@
                 "y": 0.0
               },
               "visibleWhen": {
-                "weaponDisplayIndex": {
-                  "not": 2.0
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF"]
                 }
               }
             },
@@ -1860,46 +1932,35 @@
                 "y": 0.0
               },
               "visibleWhen": {
-                "weaponDisplayIndex": {
-                  "not": [1.0, 2.0]
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF", "EF_BeamSaber_A", "EF_BeamSaber_AF_A"]
                 }
               }
             },
             {
-              "name": "EF_BeamSaber_Double_AALDF",
-              "texture": "EF_BeamSaber.png",
-              "bone": "RightWeapon",
-              "order": 5.4,
-              "scale": 0.85,
-              "rotation": -16.0,
-              "frames": 5.0,
-              "frame": 1.0,
-              "offset": {
-                "x": 6.0,
-                "y": 22.0
-              },
-              "visibleWhen": {
-                "weaponDisplayIndex": 2.0
-              },
-              "requiredParts": ["rightArm"]
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
+              }
             },
             {
-              "name": "EF_BeamSaber_Double_AALDF_L",
-              "texture": "EF_BeamSaber.png",
-              "bone": "LeftWeapon",
-              "order": 5.4,
-              "scale": 0.85,
-              "scaleX": -1.0,
-              "rotation": 16.0,
-              "frames": 5.0,
-              "frame": 1.0,
-              "offset": {
-                "x": -6.0,
-                "y": 22.0
-              },
-              "requiredParts": ["leftArm"],
-              "visibleWhen": {
-                "weaponDisplayIndex": 2.0
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  }
+                }
               }
             },
             {
@@ -1978,7 +2039,7 @@
               "bone": "Head",
               "order": 7.0,
               "offset": {
-                "x": -0.5,
+                "x": 0.0,
                 "y": 0.0
               },
               "visibleWhen": {
@@ -1992,7 +2053,7 @@
               "bone": "Head",
               "order": 7.0,
               "offset": {
-                "x": -0.5,
+                "x": 0.0,
                 "y": 0.0
               },
               "visibleWhen": {
@@ -2050,17 +2111,15 @@
                 "length": 62.0
               },
               "shieldId": "EF_EarlyStandardTypeShield_Red_B"
-            }
-          ],
-          "abilities": [
+            },
             {
-              "$resource": "res://data/library/abilities/tackle.json"
+              "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
           ],
           "equipmentBoostSpeedPenalty": -60.0,
           "equipmentTurnSpeedPenalty": -20.0
         },
-        "main_slots": [0.0, 3.0],
+        "main_slots": [8, 3.0],
         "boostSpeedDelta": -15.0,
         "turnSpeedDelta": -30.0
       }
@@ -2069,5 +2128,6 @@
   "originalMod": {
     "unit": "RGM_79_Commander",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79/RGM_79_Commander.ini"
-  }
+  },
+  "defaultKit": "kit_2"
 }

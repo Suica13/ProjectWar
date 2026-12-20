@@ -18,6 +18,38 @@ func run():
  var a=w.player;a.configure(session.default_config("RGM_79"));a.entry_remaining=0
  var original:Rect2=screen.weapon_bar.get_rect()
  screen.touch_mode=true;screen._layout();screen._process(0.2)
+ var editor=load("res://scripts/ui/touch_layout_editor.gd").new()
+ root.add_child(editor)
+ await process_frame
+ for key in ["WeaponBar/Secondary","Vitals","WeaponBar/Primary"]:
+  var expected:Rect2=screen.hud.get_node(key).get_global_rect()
+  expected.position-=screen.hud.global_position
+  check(editor._fixed_area(key)==expected,"touch editor matches battle "+key)
+ editor.queue_free()
+ var layout=screen.touch_layout
+ layout.load_options({"aim":{"x":0.32,"y":0.45},"move":{"x":0.68,"y":0.45}})
+ screen._layout()
+ var left:Vector2=screen.hud.global_position+layout.bounds.aim.get_center()
+ var right:Vector2=screen.hud.global_position+layout.bounds.move.get_center()
+ touch(screen,11,left,true);touch(screen,12,right,true)
+ check(screen.touches[11].zone=="move" and screen.touches[12].zone=="aim","custom homes never override left/right halves")
+ drag(screen,11,right);drag(screen,12,left)
+ check(screen.move_input.x>0 and screen.touches[12].zone=="aim","crossing center keeps original stick ownership")
+ touch(screen,11,right,false);touch(screen,12,left,false)
+ layout.load_options({});screen._layout()
+ var form=screen.mobile_controls.get_node("Skills/Transform")
+ for flight in [true,false]:
+  a.abilities.flight_spec={"type":"flight"} if flight else {}
+  a.abilities.transform_spec={} if flight else {"type":"transform"}
+  screen._update_mobile_controls()
+  var point:Vector2=form.get_global_rect().get_center()
+  touch(screen,13,point,true)
+  screen._physics_process(0.016)
+  var form_cmd:Dictionary=w.commands[a.actor_id]
+  check(form.visible and form_cmd.flight==flight and form_cmd.transform!=flight,"single form control routes flight="+str(flight))
+  touch(screen,13,point,false)
+ a.abilities.refresh_specs()
+ screen._update_mobile_controls()
  var gauge:ProgressBar=screen.hud.get_node("Vitals/Thruster")
  var fill:StyleBoxFlat=gauge.get_theme_stylebox("fill")
  var track:StyleBoxFlat=gauge.get_theme_stylebox("background")
@@ -182,6 +214,7 @@ func run():
    var key:String=pads[i]
    var bounds:Rect2=screen.mobile_controls.get_node(key).get_global_rect()
    var clear:bool=screen.hud.get_global_rect().encloses(bounds) and not bounds.intersects(screen.weapon_bar.get_global_rect())
+   clear=clear and not bounds.intersects(screen.hud.get_node("Vitals/Skills").get_global_rect())
    for j in i:
     clear=clear and zones[key].distance_to(zones[pads[j]])>screen._touch_radius(key)+screen._touch_radius(pads[j])
    check(clear and bounds.get_center().is_equal_approx(zones[key]),str(dimensions)+" safe, separate touch zone "+key)

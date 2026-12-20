@@ -344,7 +344,6 @@ void fragment() {
 		}
 		else if (state.w > 18.5) rgb = armor_shock(local, state.x, state.y, state.z);
 		else if (state.w > 17.5) rgb = electrical_fault(local, state.x, state.y, state.z);
-		else if (state.w > 16.5) rgb = unit_destruction(local, state.x, state.y, state.z);
 		else if (state.w > 15.5) rgb = rocket_exhaust(local, state.x);
 		else if (state.w > 14.5) rgb = clash_contact(local, state.x, state.z);
 		else if (state.w > 13.5) rgb = tackle_wake(local, state.x, state.z);

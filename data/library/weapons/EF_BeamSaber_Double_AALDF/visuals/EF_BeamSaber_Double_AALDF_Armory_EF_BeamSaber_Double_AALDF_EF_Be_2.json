@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "EF_BeamSaber_Double_AALDF_Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber_Double_AALDF_L",
+    "texture": "EF_BeamSaber_Double_AALDF_Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber.png",
+    "bone": "LeftWeapon",
+    "order": 5.4,
+    "scale": 0.85,
+    "scaleX": -1.0,
+    "rotation": 16.0,
+    "frames": 5.0,
+    "frame": 1.0,
+    "offset": {
+      "x": -6.0,
+      "y": 22.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 2.0,
+      "heldWeapon": "EF_BeamSaber_Double_AALDF",
+      "kit": []
+    },
+    "requiredParts": ["leftArm"],
+    "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSaber.png"
+}

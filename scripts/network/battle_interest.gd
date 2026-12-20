@@ -50,6 +50,8 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictio
  var group:Dictionary=groups[key]
  var result:Dictionary=snapshot.duplicate()
  result.erase("authority_state")
+ var routes:Dictionary=snapshot.get("reinforcements",{})
+ if not routes.is_empty():result.reinforcements={own:routes[own]} if routes.has(own) else {}
  var near:Array=group.near.duplicate()
  if own>=0 and not own in near:near.append(own)
  result.actors=actors if snapshot.phase!="playing" else group.actors

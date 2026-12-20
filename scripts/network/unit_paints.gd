@@ -81,7 +81,7 @@ static func original(path: String) -> Image:
 	path = base_path(path)
 	if originals.has(path):
 		return originals[path]
-	var texture: Texture2D = load(path)
+	var texture: Texture2D = preload("res://scripts/rendering/energy_saber.gd").source_texture(path)
 	if texture == null:
 		return null
 	var image := texture.get_image()

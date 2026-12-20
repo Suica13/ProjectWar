@@ -14,7 +14,7 @@ static func minimum_range(w:Dictionary)->float:
 	return float(w.get("mortar",{}).get("minRange",maxf(MIN_ARTILLERY_DISTANCE,float(w.get("explosionRadius",0))*1.5))) if w.has("mortar") else 0.0
 static func operable(actor: WarCombatActor, index: int) -> bool:
 	var w := actor.arsenal.active_weapons[index]
-	if w.get("disabled",false) or w.get("placeholder",false) or w.id=="none": return false
+	if actor.arsenal.shield_blocked(index) or w.get("disabled",false) or w.get("placeholder",false) or w.id=="none": return false
 	if actor.broken_parts.is_empty(): return true
 	for part in w.get("requiredParts",[]):
 		if part in actor.broken_parts: return false
@@ -107,10 +107,17 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	var scoped:=slot_plan.sniper
 	var melee:=not slot_plan.ranged
 	var visible:bool=ai.in_sight(actor,target)
-	var direct:bool=visible and ai.world.line_clear(actor.position,target.position)
 	var reacted:bool=ai.world.elapsed>=float(state.get("fire_after",0))
 	result.perceived=visible and reacted
-	result.clear=visible and (mortar or direct) and reacted
+	var hit:Dictionary=ai.StructureCombat.obstacle(ai,actor,target.position) if visible else {}
+	var direct:bool=visible and hit.is_empty()
+	# An enemy behind its HQ remains the tactical target. Shoot the exposed
+	# wall until the line opens, without resetting the reaction timer.
+	if result.perceived and not retreat and not mortar and not w.has("airBomb") and ai.StructureCombat.hostile_hq(ai,actor,hit):
+		ai.StructureCombat.apply(ai,actor,result,hit.position,hit)
+		if result.clear:return result
+	var needs_path:bool=direct and (melee or distance>slot_plan.max_range) and not ai.world.line_clear(actor.position,target.position)
+	result.clear=result.perceived and (mortar or direct and not needs_path)
 	var seconds:=minf(0.6,distance/maxf(500,float(w.get("tuning",{}).get("speed",0))))
 	var aim:Vector2=offset+target.velocity*seconds*(0.9 if scoped else 0.65)
 	aim=aim.rotated(deg_to_rad(SNIPER_AIM_ERROR_DEGREES if scoped else ORDINARY_AIM_ERROR_DEGREES)*sin(ai.world.elapsed*1.7+actor.actor_id*2.39))

@@ -6,20 +6,65 @@ func check(ok: bool, title: String):
  if not ok: failures += 1
 func run():
  var session = root.get_node("Session")
- session.reset_formation(); session.create_room(); session.room.team_size = 3; session.room.enemies = 1
+ session.reset_formation(); session.create_room(); session.room.team_size = 3; session.room.enemies = 1; session.select_map("NEWCITY_01")
  var screen = load("res://scenes/battle/battle_screen.tscn").instantiate(); root.add_child(screen)
  screen.set_process(false); screen.set_physics_process(false)
  var w = screen.world; w.set_physics_process(false); w.ai_enabled = false
  screen.selection_remaining = 0; screen._deploy(); screen.intro_remaining = 0; w.suspended = false
  var a = w.player
+ for side in [0,1]:
+  var times: Array = []
+  for destination in w.control_points:
+   var owner = destination.owner
+   destination.owner = side
+   var route:Dictionary=w.reinforcement_route(side,destination)
+   times.append(route.duration)
+   var valid_landing:=true
+   for serial in 7:
+    var pos:Vector2=w.reinforcement_landing(serial,route)
+    var depth:float=(pos-route.target).dot(route.target.direction_to(route.origin))
+    if depth < 2*(route.radius+96)-w.city.grid.cell_size.length()*0.5 or w.city.grid.is_point_solid(w.city.cell_for(pos)):
+     valid_landing=false
+   check(valid_landing,"clear HQ-side landings for side %d at %s"%[side,destination.id])
+   destination.owner = owner
+  check(times == [5.0,5.0,5.0,5.0,5.0],"all owned points take five seconds on side %d"%side)
  var point = w.control_points[0]; point.owner = a.team
+ var source: String = w.reinforcement_route(a.team,point).source
+ var hq: Dictionary = w.city.buildings["hq-"+source]
+ var saved_hp = hq.hp
+ hq.hp = 0
+ check(w.reinforcement_route(a.team,point).source != source,"a destroyed HQ cannot dispatch a transport")
+ hq.hp = saved_hp
  screen._open_deployment(false); screen._refresh_spawns()
  var point_index: int = screen.spawn_choices.find(point)
  check(point_index >= 0, "owned point becomes selectable during deployment")
  screen.selected_base = point_index; screen.selected_formation = 1; screen.selection_remaining = 0
  var expected: Vector2 = w.deployment_position(a.team, a.spawn_index, point)
+ var control=screen.deployment.find_child("Map",true,false)
+ screen._update_deployment()
+ var confirm:Button=screen.deployment.find_child("Confirm",true,false)
+ var bottom=screen.deployment.get_node("Column/Bottom")
+ check(bottom.get_child(0).name=="ChatPanel" and bottom.get_child(1).name=="Future","chat left and placeholder right")
+ check("5.0" in confirm.text and not confirm.disabled,"sortie button previews five-second trip")
+ control.zoom=2;control.pan=Vector2(50,-120)
  screen._deploy()
- check(not screen.deploying and a.position == expected, "player actually deploys at selected captured point")
+ check(screen.deploying and w.reinforcements.has(a.actor_id),"captured point starts a transport")
+ var flight:Dictionary=w.reinforcements[a.actor_id]
+ check(confirm.disabled and "运输中" in confirm.text,"transport locks sortie button and displays ETA")
+ check(control.zoom==1 and control.pan==Vector2.ZERO,"transport restores full route visibility")
+ check(control.selection_locked and control.transport_route.has("start"),"deployment map locks in flight")
+ w.elapsed=flight.start+flight.duration*0.5
+ screen._update_deployment()
+ screen._select_deployment(0);screen._deploy()
+ check("2.5" in confirm.text and screen.deployment.find_child("Legend",true,false).visible,"button counts down while map keeps legend")
+ check(is_equal_approx(control.transport_progress,0.5) and screen.selected_base==point_index and w.reinforcements.size()==1,"halfway flight cannot be redirected or restarted")
+ point.owner=1-a.team
+ w.elapsed=flight.start+flight.duration-0.01;w._step_reinforcements()
+ check(screen.deploying,"no early deployment")
+ w.elapsed+=0.02;w._step_reinforcements()
+ check(not screen.deploying and a.position == expected and a.entry_remaining>0,"point loss in flight preserves landing and drop")
+ check((a.position-flight.target).dot(flight.target.direction_to(flight.origin))>=2*(point.radius+96)-w.city.grid.cell_size.length()*0.5,"double the original centre distance on the HQ side")
+ point.owner=a.team
  var bot = w.actors[1]
  check(w.ai_respawn_position(bot) == w.deployment_position(bot.team, bot.spawn_index, point), "AI prefers owned point")
  w.base_threat_until[bot.team] = w.elapsed + 15

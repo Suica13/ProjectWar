@@ -706,7 +706,7 @@
         "boostCapacity": 135.0,
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 180.0,
+          "boostSpeed": 175.0,
           "moveRotateSpeed": 200.0,
           "boostRotateSpeed": 200.0,
           "moveAccelerationTime": 0.1,

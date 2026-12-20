@@ -36,7 +36,7 @@ func run():
  a.configure(session.default_config("RX_75R"))
  check(a.motor.boost_allowed,"mass production Guntank enables thruster")
  for weapon in a.model.weapons:
-  for combo in weapon.get("combos",[]):check(combo.clip=="Common_Push_A","Guntank melee uses body ram")
+  for combo in weapon.get("combos",[]):check(str(combo.clip).begins_with("Common_Melee_"),"Guntank melee uses arm attack animations")
  var balance=load("res://scripts/core/weapon_balance.gd")
  var model={"unit":{"id":"test"},"weapons":[{"id":"mortar","damage":100.0,"explosionDamage":100.0,"mortar":{"range":1000.0},"damageComponents":{"shell":100.0},"damageProfile":{"area":{"components":{"shell":100.0}}}},{"id":"ZN_MS_06K_BigGun","damage":100.0,"tuning":{"interval":1.0}}]}
  balance.apply(model)

@@ -19,7 +19,7 @@ func run():
  var w=screen.world;w.set_physics_process(false);w.ai_enabled=false
  var a=w.player;a.configure(session.default_config("RGM_79_G"));a.invulnerable=0;a.entry_remaining=0
  screen.message_panel.hide();screen.tactical.hide();screen._layout()
- check(screen.hud.get_node("Vitals").size.x==screen.weapon_bar.size.x*1.5,"bottom panel is wider than compact weapons")
+ check(screen.hud.get_node("Vitals").size.x==330 and screen.weapon_bar.get_rect().encloses(screen.hud.get_node("Vitals").get_rect()),"durability centered between weapon cards")
  a.dp=250;screen._process(0.2)
  check(not screen.hud.has_node("Vitals/DP"),"DP omitted from compact HUD")
  check(screen.hud.get_node("Vitals/HP").value==a.hp,"durability reflects HP independently of DP")
@@ -61,7 +61,7 @@ func run():
  check(w.effects.size()>before and w.projectiles.is_empty(),"ordinary projectile expiry produces impact feedback and recycles")
  screen.first_deployment=true;screen.deploying=true;screen.selected_formation=0;screen.selected_base=1;screen.selection_remaining=0;screen._deploy()
  check(a.position==w.spawn_position(a.team,a.spawn_index,1),"player deployment uses AI open-grid allocator")
- check(w.deployment_counts(1).values().reduce(func(x,y):return x+y,0)==w.actors.size(),"base plans account for every actor")
+ check(w.deployment_counts(1).values().reduce(func(x,y):return x+y,0)==w.actors.filter(func(actor):return actor.team==w.player.team).size(),"base plans only count allies")
  screen.message_panel.hide();screen._process(a.Entry.DROP)
  check(w.suspended and screen.hud.get_node("Notice").modulate.a==0,"landing waits before battle CUTIN")
  screen._process(1.25)

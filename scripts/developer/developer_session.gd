@@ -112,6 +112,11 @@ func index_catalog():
  ready_catalog=true;load_unit(current_unit);loaded.emit()
  status.text="目录就绪 · %d 个单位 / %d 种通用武器" % [Catalog.entries.size(),weapon_templates.size()]
 func variant()->Dictionary:return documents[current_unit].variants[kit_index]
+func rename_kit(kit_name:String):
+ var title:=kit_name.strip_edges()
+ if title.is_empty() or title==str(variant().get("name","")):return
+ variant().name=title
+ touch_unit();changed.emit()
 func add_kit(kit_name:String):
  if kit_name.strip_edges().is_empty():return
  var variants:Array=documents[current_unit].variants

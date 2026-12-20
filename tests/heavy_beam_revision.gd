@@ -43,9 +43,22 @@ func run() -> void:
 	pooled.attachment = {"shield_block":true}
 	Beam.prepare_pulse(pooled)
 	check(pulse.kind == 0, "pooled shield contact discards old blast")
-	pooled.attachment = {"destruction":2}
-	Beam.prepare_pulse(pooled)
-	check(pooled.pulse == pulse and pulse.profile == 2 and pulse.seconds == Beam.DEATH_SECONDS, "reused pulse gets fresh lifetime and medium")
+	for medium in [2, 0, 1]:
+		pooled.attachment = {"destruction":medium}
+		pooled.duration = world.combat_fx.duration(Beam.DEATH_ASSETS[medium])
+		Beam.prepare_pulse(pooled)
+		var frames := 14 if medium == 1 else 10
+		check(pooled.pulse == pulse and pulse.profile == medium and is_equal_approx(pulse.seconds, frames / 9.0), "reused pulse uses authored frame count and medium")
+		layer.begin(1)
+		layer.submit_pulse(pulse, 1.5 / 9.0, false)
+		layer.finish()
+		check(layer.bursts.visible_instance_count == 1 and layer.count == 0, "one sprite replaces procedural unit explosion")
+		var animated: Color = layer.bursts.get_instance_custom_data(0)
+		check(is_equal_approx(animated.r, 1.5) and animated.g == medium and animated.b == frames, "fractional sheet frame and correct medium")
+		layer.begin(1)
+		layer.submit_pulse(pulse, pulse.seconds, true)
+		layer.finish()
+		check(layer.bursts.visible_instance_count == 0, "destruction expires without looping to ignition")
 	check(muzzle.position.distance_to(actor.visual.sprites.EF_HypeBazooka.to_global(Vector2(-0.5, -33))) < 0.1, "rocket light starts at barrel edge")
 	var projectile = shots.active.back()
 	check(is_equal_approx(projectile.exhaust_offset, 24.96), "rocket motor follows texture tail including forward offset")
@@ -85,6 +98,7 @@ func run() -> void:
 		["RGM_79_G_SP", "kit_2", "EF_LongRangeBeamSniperRifle"],
 		["EMS_10_1", "kit_2", "ZN_135mmAntiShipSniper"],
 		["MS_10", "kit_1", "ZN_BeamBazooka"],
+		["MS_09R", "kit_0", "ZN_BeamBazooka"],
 		["MS_09R_CharCustom", "kit_2", "ZN_BeamBazooka"],
 		["RX_77_2", "kit_2", "EF_RX_77_2_BR"],
 	]:
@@ -118,6 +132,12 @@ func run() -> void:
 			var edge: Vector2 = sprite.to_global(sprite.get_rect().position + Vector2((first + last + 1) * 0.5, y))
 			check(tip.distance_to(edge) < 0.1, "%s barrel edge scoped=%s" % [spec[2], scoped])
 		actor.order_scoped = false
+		if spec[0] == "MS_09R":
+			var origin: Vector2 = actor.visual.muzzle_position(slot)
+			shots.fire(actor,origin,Vector2.RIGHT,weapon)
+			var tip := origin - Vector2(0,actor.elevation)
+			check(shots.active.back().position.is_equal_approx(origin), "Rick Dom shot starts at animated muzzle")
+			check(shots.active.back().bolt_origin.is_equal_approx(tip) and world.effects.back().position.is_equal_approx(tip), "Rick Dom light and bolt share mounted barrel")
 		if spec[0] == "MS_09R_CharCustom":
 			for color in Beam.COLORS:
 				var recolored := weapon.duplicate(true)

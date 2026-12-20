@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 const TaskCatalog = preload("res://scripts/core/task_catalog.gd")
 const W = preload("res://scripts/ui/menu_widgets.gd")
 var tasks: Array = []
@@ -221,38 +221,53 @@ func _add()->void:
 func _delete()->void:
  if selected<0:return
  tasks.remove_at(selected);selected=mini(selected,tasks.size()-1);_mark();_render()
+func _task_error(task:Dictionary)->String:
+ var id:=str(task.get("id",""))
+ if task.get("objectives",[]).is_empty():
+  return id+" 至少需要一个目标"
+ for objective in task.objectives:
+  if int(objective.get("amount",0)) <= 0:
+   return id+" 目标数量必须大于0"
+ for reward in task.get("rewards",[])+task.get("accept_rewards",[]):
+  if int(reward.get("amount",0)) < 0:
+   return id+" 奖励数量无效"
+  if str(reward.get("kind","")) in ["unit_stock","unit_unlock"] and not Catalog.index.has(str(reward.get("id",""))):
+   return id+" 奖励单位不存在"
+ return ""
+
+func _prerequisite_error(task:Dictionary,ids:Dictionary)->String:
+ var pending:Array=task.get("requires",[]).duplicate()
+ for prerequisite in pending:
+  if not ids.has(str(prerequisite)) or str(prerequisite)==str(task.id):
+   return "前置任务不存在或指向自身"
+ if int(task.get("trust_level",1))<1 or int(task.get("trust_level",1))>3:
+  return "信赖等级必须为 1 至 3"
+ var seen:Dictionary={}
+ while not pending.is_empty():
+  var prerequisite_id:=str(pending.pop_back())
+  if prerequisite_id==str(task.id):
+   return "前置任务形成循环"
+  if not ids.has(prerequisite_id):
+   return "前置任务不存在或指向自身"
+  if seen.has(prerequisite_id):continue
+  seen[prerequisite_id]=true
+  pending.append_array(ids[prerequisite_id].get("requires",[]))
+ return ""
+
 func _save()->void:
  var ids:Dictionary={}
  for task in tasks:
   var id:=str(task.get("id",""))
   if id.is_empty() or ids.has(id):
    notice.text="保存失败：ID不能为空或重复";return
-  if task.get("objectives",[]).is_empty():
-   notice.text="保存失败："+id+" 至少需要一个目标";return
-  for objective in task.objectives:
-   if int(objective.get("amount",0)) <= 0:
-    notice.text="保存失败："+id+" 目标数量必须大于0";return
-  for reward in task.get("rewards",[])+task.get("accept_rewards",[]):
-   if int(reward.get("amount",0)) < 0:
-    notice.text="保存失败："+id+" 奖励数量无效";return
-   if str(reward.get("kind","")) in ["unit_stock","unit_unlock"] and not Catalog.index.has(str(reward.get("id",""))):
-    notice.text="保存失败："+id+" 奖励单位不存在";return
+  var problem:=_task_error(task)
+  if not problem.is_empty():
+   notice.text="保存失败："+problem;return
   ids[id]=task
  for task in tasks:
-  for prerequisite in task.get("requires",[]):
-   if not ids.has(str(prerequisite)) or str(prerequisite)==str(task.id):
-    notice.text="保存失败：前置任务不存在或指向自身";return
-  if int(task.get("trust_level",1))<1 or int(task.get("trust_level",1))>3:
-   notice.text="保存失败：信赖等级必须为 1 至 3";return
-  var pending:Array=task.get("requires",[]).duplicate()
-  var seen:Dictionary={}
-  while not pending.is_empty():
-   var prerequisite_id:=str(pending.pop_back())
-   if prerequisite_id==str(task.id):
-    notice.text="保存失败：前置任务形成循环";return
-   if seen.has(prerequisite_id):continue
-   seen[prerequisite_id]=true
-   pending.append_array(ids[prerequisite_id].get("requires",[]))
+  var problem:=_prerequisite_error(task,ids)
+  if not problem.is_empty():
+   notice.text="保存失败："+problem;return
  var file:=FileAccess.open(save_path,FileAccess.WRITE)
  if file==null:notice.text="保存失败";return
  file.store_string(JSON.stringify(tasks,"\t"));file.close();TaskCatalog.reload();dirty=false;notice.text="已保存 · data/tasks.json"

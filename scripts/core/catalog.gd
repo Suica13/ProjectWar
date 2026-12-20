@@ -4,6 +4,7 @@ const Definition = preload("res://scripts/core/unit_definition.gd")
 const Loadouts = preload("res://scripts/core/loadout_builder.gd")
 const MODEL_CACHE_LIMIT := 512
 var model_cache: Dictionary = {}
+var pilot_model: Dictionary = {}
 var model_keys: Array[String] = []
 var model_cursor := 0
 var index: Dictionary = {}
@@ -42,6 +43,9 @@ func definition(id: String) -> Resource:
 	return definitions[id]
 
 func model(config: Dictionary) -> Dictionary:
+	if config.get("unit") == "Pilot":
+		if pilot_model.is_empty(): pilot_model = preload("res://scripts/core/pilot_loadout.gd").build(self)
+		return pilot_model
 	var key := JSON.stringify(config)
 	if model_cache.has(key): return model_cache[key]
 	var resource = definition(str(config.get("unit", "RGM_79")))

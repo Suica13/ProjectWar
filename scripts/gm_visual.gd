@@ -125,7 +125,11 @@ const THRUST := 4
 const SUSTAINED := 8
 const LANDED := 16
 const ARTILLERY := 32
-const VISIBILITY_FLAGS := {"moving": MOVING, "thrustActive": THRUST, "sustainedThrust": SUSTAINED, "onLand": LANDED, "artilleryActive": ARTILLERY}
+const VISOR_CLOSED := 64
+const SensorFlash = preload("res://scripts/rendering/pilot_sensor_flash.gd")
+var sensor_flash: SensorFlash
+var pilot_exhaust: Sprite2D
+const VISIBILITY_FLAGS := {"visorClosed": VISOR_CLOSED, "moving": MOVING, "thrustActive": THRUST, "sustainedThrust": SUSTAINED, "onLand": LANDED, "artilleryActive": ARTILLERY}
 var visibility_mask := SHIELD
 var track_ammo := false
 var last_layer_pose: Dictionary = {}
@@ -139,7 +143,12 @@ var shield_visible := true
 var boosting := false
 var moving := false
 var guarding := false
-var dead := false
+var dead := false:
+	set(value):
+		if dead == value: return
+		dead = value
+		if dead and not energy_sabers.is_empty(): _sync_sabers(false)
+		last_flags = -1
 var attack_clip := ""
 var attack_time := 0.0
 var clock := 0.0
@@ -163,8 +172,14 @@ var distant_pose_interval:=DISTANT_POSE_INTERVAL
 var idle_hold_until := 0.0
 var idle_hold_pose: Dictionary = {}
 
+# An empty machine keeps its driver's paint without granting it input ownership.
+func _paint_owner() -> WarCombatActor:
+	if actor != null and actor.parked_by >= 0:
+		return actor.get_parent().actors[actor.parked_by]
+	return actor
+
 func _paint_changed(owner: int, unit: String) -> void:
-	if actor == null or actor.owner_peer != owner or str(actor.config.get("unit", "")) != unit:
+	if actor == null or _paint_owner().owner_peer != owner or str(actor.config.get("unit", "")) != unit:
 		return
 	refresh_layer_textures()
 
@@ -181,15 +196,61 @@ func _layer_texture(layer: String, path: String) -> Texture2D:
 		return paint_overrides[PaintRules.part_key(path, layer)]
 	if paint_overrides.has(path):
 		return paint_overrides[path]
-	if actor != null and (actor.is_player or actor.owner_peer > 0):
+	var owner_actor := _paint_owner()
+	if owner_actor != null and (owner_actor.is_player or owner_actor.owner_peer > 0):
 		var unit := str(actor.config.get("unit", ""))
 		var scheme := str(actor.config.get("paint_scheme", "default"))
-		var custom: Texture2D = PaintRules.local_texture(unit, path, scheme, layer) if actor.is_player else LobbyClient.paint_texture(actor.owner_peer, unit, layer, path, scheme)
+		var custom: Texture2D = PaintRules.local_texture(unit, path, scheme, layer) if owner_actor.is_player else LobbyClient.paint_texture(owner_actor.owner_peer, unit, layer, path, scheme)
+		# A mono-eye rig frequently shares the same head art for both states.
+		if custom == null and layer.ends_with("_Close"):
+			var open := layer.trim_suffix("_Close")
+			if last_texture_paths.get(open, "") == path:
+				custom = PaintRules.local_texture(unit, path, scheme, open) if owner_actor.is_player else LobbyClient.paint_texture(owner_actor.owner_peer, unit, open, path, scheme)
 		if custom != null:
 			return custom
 	return preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path)
 
+func _sensor_startup() -> float:
+	return SensorFlash.EYE_STARTUP if sprites.has("Eye") else SensorFlash.STARTUP
+
+func attach_pilot_exhaust(vent: Sprite2D) -> void:
+	_clear_pilot_exhaust()
+	pilot_exhaust = vent
+	add_child(vent)
+	_sync_pilot_exhaust()
+
+func _clear_pilot_exhaust() -> void:
+	if pilot_exhaust == null: return
+	pilot_exhaust.hide()
+	pilot_exhaust.queue_free()
+	pilot_exhaust = null
+
+func _sync_pilot_exhaust() -> void:
+	# Use the replicated animation clock so a late snapshot skips elapsed frames.
+	var age := attack_time if attack_clip == "EnterPilot" else clock
+	var frame := floori((age - SensorFlash.EXHAUST_START) * 10.0)
+	if dead or frame >= pilot_exhaust.hframes:
+		_clear_pilot_exhaust()
+		return
+	pilot_exhaust.visible = frame >= 0
+	if frame >= 0: pilot_exhaust.frame = frame
+
+func start_sensor_flash(board: bool) -> void:
+	_clear_sensor_flash()
+	sensor_flash = SensorFlash.new(_sensor_startup() if board and attack_clip == "EnterPilot" else 0.0)
+	add_child(sensor_flash)
+	update_pose(0.0, true)
+	reset_physics_interpolation()
+
+func _clear_sensor_flash() -> void:
+	if sensor_flash == null: return
+	sensor_flash.hide()
+	sensor_flash.queue_free()
+	sensor_flash = null
+
 func build_model() -> void:
+	_clear_sensor_flash()
+	_clear_pilot_exhaust()
 	hierarchical = model.unit.skeleton.values().any(func(b): return b.has("parent"))
 	battle_rig = Rig.compile_battle(model.unit.skeleton) if hierarchical and actor != null else null
 	native_layers = null
@@ -238,6 +299,23 @@ func build_model() -> void:
 		var file: String = model.unit.materials.textures.get(layer.texture, "")
 		if file.is_empty(): continue
 		drawable_layers[layer.name] = layer
+	# Some turret rigs export only the artillery condition for both head variants.
+	# Keep that condition and bind the extra visor rule on our own layer copy.
+	for head in ["Head", "Mortar_Head"]:
+		if not drawable_layers.has(head + "_Close"): continue
+		if drawable_layers.has(head) and drawable_layers[head + "_Close"].order != drawable_layers[head].order:
+			var closed: Dictionary = drawable_layers[head + "_Close"].duplicate()
+			closed.order = drawable_layers[head].order
+			drawable_layers[head + "_Close"] = closed
+		for key in [head, head + "_Close", head.replace("Head", "Eye")]:
+			if not drawable_layers.has(key): continue
+			var original: Dictionary = drawable_layers[key]
+			if original.get("visibleWhen", {}).has("visorClosed"): continue
+			var variant := original.duplicate()
+			var rules: Dictionary = original.get("visibleWhen", {}).duplicate()
+			rules.visorClosed = key == head + "_Close"
+			variant.visibleWhen = rules
+			drawable_layers[key] = variant
 	for layer in drawable_layers.values():
 		var file: String = model.unit.materials.textures[layer.texture]
 		var sprite:Sprite2D
@@ -413,13 +491,16 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if apply_sprites: apply_pose()
 		return
 	var clip := "Common_Idle"
+	var airborne := actor != null and (actor.in_space or actor.elevation > 2 or actor.abilities.flying)
 	var hover: bool = actor != null and actor.motor != null and actor.motor.hover and not actor.submerged and not actor.in_space
 	if guarding:
 		clip = "Guard"
-	elif boosting or moving and hover or actor != null and (actor.in_space or actor.elevation > 2):
+	elif boosting or moving and hover or airborne:
 		clip = "OnMovingReversing" if actor != null and actor.velocity.dot(Vector2.from_angle(actor.facing)) < -1 and model.animations.has("OnMovingReversing") else "OnMoving"
 	elif moving:
 		clip = "OnMovingWalk"
+	if actor != null and actor.parked_by >= 0 and model.animations.has("NoPilotIdle"):
+		clip = "NoPilotIdle"
 	if not state_clip.is_empty(): clip = state_clip
 	if is_tackle_pose() and not dead and state_clip.is_empty():
 		# Keep the pelvis, feet, shield and torso on one clock, even when the
@@ -461,7 +542,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if simple_attack:
 			pose_valid = false
 		else:
-			var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, actor.order_scoped, moving, boosting, guarding, dead, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
+			var key := hash([clock, attack_time, attack_clip, state_clip, weapon_slot, actor.order_scoped, moving, boosting, guarding, dead, airborne, actor.elevation, actor.velocity, actor.facing, actor.arsenal.combo_age, reload_time, actor.arsenal.switch_remaining, actor.abilities.age, actor.abilities.active.get("id", ""), actor.stun_remaining, actor.arsenal.counter_stance, actor.arsenal.combo, hash(actor.turret_angles), actor.arsenal.artillery_slot, actor.arsenal.artillery_age])
 			if pose_valid and evaluated_pose_key == key:
 				if apply_sprites: apply_pose()
 				return
@@ -484,7 +565,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		pose = pose_for(attack_clip, attack_time, false)
 		if moving and not (actor != null and (actor.tackle_remaining > 0 or actor.arsenal != null and actor.arsenal.melee_active())):
 			var upper := last_sample
-			var legs := pose_for("OnMoving" if boosting or hover or actor != null and actor.in_space else "OnMovingWalk", clock)
+			var legs := pose_for("OnMoving" if boosting or hover or airborne else "OnMovingWalk", clock)
 			if simple_attack and mixed_frame != null and upper == mixed_upper and last_sample == mixed_lower:
 				pose = mixed_frame.pose
 				battle_frame = mixed_frame
@@ -510,7 +591,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		var native: Dictionary = model.unit.get("godotMotion", {})
 		if moving and guarding:
 			pose = pose.duplicate()
-			var legs := pose_for("OnMoving" if boosting or hover or actor.in_space else "OnMovingWalk", clock)
+			var legs := pose_for("OnMoving" if boosting or hover or airborne else "OnMovingWalk", clock)
 			for bone in ["Pelvis", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]: pose[bone] = legs.get(bone, {})
 		if moving and (boosting or hover) and absf(actor.velocity.normalized().dot(Vector2.from_angle(actor.facing))) < 0.707:
 			var side := "right" if actor.velocity.dot(Vector2.from_angle(actor.facing).orthogonal()) >= 0 else "left"
@@ -590,6 +671,7 @@ func apply_pose() -> void:
 	var art_key := weapon_slot * 2 + int(attacking and uses_attack_art)
 	var display := display_index(active_weapon, attacking)
 	var flags := visibility_flags(visibility_mask)
+	var visor_changed := last_flags >= 0 and ((flags ^ last_flags) & VISOR_CLOSED) != 0
 	# Only construct the full rule dictionary when a layer's inputs change.
 	var visibility_changed: bool = flags != last_flags or art_key != last_art_key or last_visibility.weaponDisplayIndex != display \
 		or last_visibility.heldWeapon != active_weapon.id or last_visibility.kit != model.kit \
@@ -658,6 +740,14 @@ func apply_pose() -> void:
 			if data.mounted: apply_mounted_transform(VisualRules.resolve(layer, str(active_weapon.id)), data.sprite)
 			else: apply_layer_transform(layer, data.sprite)
 	rig_batch_active = false
+	# Newly visible layers still have the previous transform of the hidden sprite.
+	if visor_changed:
+		for key in ["Head", "Head_Close", "Eye", "Mortar_Head", "Mortar_Head_Close"]:
+			if sprites.has(key) and sprites[key].visible: sprites[key].reset_physics_interpolation()
+	if pilot_exhaust != null: _sync_pilot_exhaust()
+	if sensor_flash != null:
+		var age := attack_time if attack_clip in ["QuitPilot", "EnterPilot"] else clock
+		if not sensor_flash.sample_pose(self, age): _clear_sensor_flash()
 	if actor != null and visibility_changed:
 		_sync_sabers(not dead and active_weapon.get("type") == "melee")
 	if not energy_sabers.is_empty():
@@ -667,7 +757,7 @@ func apply_pose() -> void:
 			var age: float = actor.arsenal.combo_age
 			swinging = age >= float(stage.get("hitStart", 0.2)) - 0.10 and age < float(stage.get("hitEnd", 0.4)) + 0.06
 		for key in energy_sabers:
-			energy_sabers[key].sample(clock, swinging)
+			energy_sabers[key].sample(clock, swinging, dead or actor.stun_remaining > 0.0)
 
 func _sync_sabers(drawn: bool) -> void:
 	if not energy_sabers.is_empty():
@@ -738,11 +828,17 @@ func muzzle_layer(weapon: Dictionary, muzzle: Dictionary) -> String:
 	if declared.is_empty() or sprites.has(declared): return declared
 	var key := str(weapon.id) + "|" + declared
 	if muzzle_layer_aliases.has(key): return muzzle_layer_aliases[key]
+	# Imported kits can namespace a portable layer while keeping its original
+	# muzzle ID. Prefer the exact equipped copy over unrelated held layers.
+	var equipped := str(weapon.id) + "_" + declared
 	var candidates: Array[String] = []
 	for layer in render_layers:
-		if str(layer.name).contains("NotUsing"): continue
+		if str(layer.name).contains("NotUsing") or layer.get("hidden",false): continue
 		var rule: Dictionary = layer.get("weaponVisual", {})
 		if str(rule.get("mode", "inherit")) in ["hidden", "holstered"]: continue
+		if str(layer.name) == equipped and sprites.has(equipped):
+			muzzle_layer_aliases[key] = equipped
+			return equipped
 		var owner = layer.get("visibleWhen", {}).get("heldWeapon", "")
 		var matches: bool = str(weapon.id) in owner if owner is Array else owner is String and owner == str(weapon.id)
 		if str(rule.get("mode", "inherit")) in ["held", "mount"]:
@@ -826,11 +922,19 @@ func display_index(weapon: Dictionary, attacking: bool) -> int:
 	if attacking: index = int(weapon.get("displayIndex", index))
 	if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
 		index = int(actor.arsenal.current_stage().get("displayIndex", index))
+	elif actor == null and not attack_clip.is_empty():
+		# Editor previews play individual clips without a weapon controller.
+		for stage in weapon.get("combos", []):
+			if stage.get("clip", "") == attack_clip:
+				return int(stage.get("displayIndex", index))
 	return index
 
 func visibility_flags(mask: int) -> int:
 	var flags := SHIELD if shield_visible else 0
 	if mask == SHIELD: return flags
+	if mask & VISOR_CLOSED and actor != null:
+		if (actor.parked_by >= 0 and clock >= SensorFlash.DURATION) or (attack_clip == "EnterPilot" and attack_time < _sensor_startup()):
+			flags |= VISOR_CLOSED
 	if not dead:
 		if moving: flags |= MOVING | SUSTAINED
 		if boosting:
@@ -857,7 +961,7 @@ func visibility_state(include_ammo := true) -> Dictionary:
 
 func make_visibility(weapon: Dictionary, attacking: bool, display: int, flags: int, include_ammo: bool) -> Dictionary:
 	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": attacking, "weaponDisplayIndex": display,
-		"shieldVisible": bool(flags & SHIELD), "visorClosed": false, "moving": bool(flags & MOVING),
+		"shieldVisible": bool(flags & SHIELD), "visorClosed": bool(flags & VISOR_CLOSED), "moving": bool(flags & MOVING),
 		"thrustActive": bool(flags & THRUST), "sustainedThrust": bool(flags & SUSTAINED),
 		"onLand": bool(flags & LANDED), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": bool(flags & ARTILLERY)}
 	if include_ammo:

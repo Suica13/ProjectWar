@@ -177,6 +177,8 @@ func apply_counter(defender,attacker,counter:Dictionary) -> void:
 	attacker.visual.state_clip = "Common_Stagger"; attacker.health.knocked_down = true
 	defender.facing = defender.position.angle_to_point(attacker.position)
 	defender.arsenal.begin_special(defender.slot, counter.stage, attacker, 1, 1)
+const TACKLE_HEAT := 100.0
+
 func try_tackle(actor) -> bool:
 	if tackle_grade(actor) <= 0 and not (world.training!=null and world.training.force_tackle): return false
 	if actor.hp<=0 or actor.entry_remaining>0 or actor.stun_remaining>0 or actor.tackle_remaining>0 or actor.tackle_cooldown>0 or not actor.clash.is_empty() or actor.arsenal.action_locked() or actor.boost_exhausted: return false
@@ -186,8 +188,8 @@ func try_tackle(actor) -> bool:
 	actor.tackle_hits.clear()
 	actor.order_fire=false; actor.order_secondary=false; actor.order_guard=false; actor.order_boost=false
 	actor.arsenal.jobs.clear(); actor.arsenal.combo=-1
-	actor.boost_heat=actor.motor.boost_capacity
-	actor.boost_exhausted=true
+	actor.boost_heat = minf(actor.motor.boost_capacity, actor.boost_heat + TACKLE_HEAT)
+	actor.boost_exhausted = actor.boost_heat >= actor.motor.boost_capacity
 	actor.visual.play_attack("Common_Push_A")
 	actor.feedback.emit(actor,"boostStart",{})
 	if world.network!=null:world.network.melee.tackle_started(actor)

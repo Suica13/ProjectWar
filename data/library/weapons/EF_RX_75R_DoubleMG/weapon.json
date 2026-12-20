@@ -2,19 +2,26 @@
   "id": "EF_RX_75R_DoubleMG",
   "name": "机枪",
   "slot": "primary",
-  "clip": null,
+  "clip": "Common_StandShoot_A",
   "category": "machine_gun",
   "rangeRole": "short_secondary",
   "level": 1,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
-        "bone": "Turret_EF_RX_75R_Cannon_Fake",
-        "offset": {
-          "x": 14,
-          "y": 10
-        },
-        "alternatingOffsetX": -28
+        "layer": "ArmR",
+        "point": {
+          "x": 5.5,
+          "y": -17
+        }
+      },
+      {
+        "layer": "ArmL",
+        "point": {
+          "x": -5.5,
+          "y": -17
+        }
       }
     ]
   },

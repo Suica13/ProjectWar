@@ -93,10 +93,12 @@ func run():
  guest.camera.position=guest.player.position
  guest.network.present(0.06)
  check(replica.hp==bot.hp and not replica.visual.dead,"stale death cannot mark a redeployed AI as a wreck")
- check(replica.presentation_active and replica.role_badge.visible and not replica.silhouette,"enemy overhead UI returns with the AI")
- screen.touch_mode=true;screen.aim_input=Vector2.RIGHT;screen.lock_target=null
+ check(replica.presentation_active and not replica.plate_visible() and not replica.role_badge.visible and not replica.silhouette,"unlocked enemy respawns without nameplate")
+ screen.touch_mode=true;screen.stick_aim_offset=replica.position-guest.player.position;screen.lock_target=null
  screen._toggle_lock()
- check(screen.lock_target==replica,"guest locks on to the redeployed enemy")
+ check(screen.lock_target==replica and replica.plate_visible() and replica.role_badge.visible,"guest lock reveals the redeployed enemy")
+ screen._toggle_lock()
+ check(not replica.plate_visible() and not replica.role_badge.visible,"guest unlock hides badge, name and HP")
  # Progress is evaluated on the pilot's machine, even when the host has no tasks.
  c.peer_id=1
  host.network.events.clear()

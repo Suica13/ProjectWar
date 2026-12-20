@@ -100,9 +100,9 @@ func enemy_home(index:int) -> Vector2:
 func hint(actor) -> String:
 	if actor.actor_id in state.evacuated:return "已撤离 · 等待小队"
 	if state.timers.has(actor.actor_id):return "留在撤离区  %.1f 秒"%state.timers[actor.actor_id]
-	if state.done.size()==4:return "撤离区已开放 · 前往「撤」，按 F 等待 5 秒"
-	if state.carrier==actor.actor_id:return "携带物资 · 前往 3B 按 F 提交"
-	if state.carrier==-1 and not "cargo" in state.done and near(actor,"cargo"):return "按 F 拾取重要物资"
+	if state.done.size()==4:return "撤离区已开放 · 前往「撤」，按 G 等待 5 秒"
+	if state.carrier==actor.actor_id:return "携带物资 · 前往 3B 按 G 提交"
+	if state.carrier==-1 and not "cargo" in state.done and near(actor,"cargo"):return "按 G 拾取重要物资"
 	if not "hold" in state.done and near(actor,"hold",360):return "守住据点  %d / 30 秒"%int(state.hold)
 	if near(actor,"supply",400):return "米迪亚补给点 · 原地停留补给"
 	return "打开战术地图查看剩余目标"

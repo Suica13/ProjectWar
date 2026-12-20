@@ -1,0 +1,12 @@
+{
+  "name": "光束火箭筒",
+  "heat": {
+    "perShot": 75.0
+  },
+  "reserveAmmo": 15.0,
+  "projectile_id": "ZN_BeamBazooka_projectile",
+  "beamColor": "Yellow",
+  "tuning": {
+    "interval": 2.0
+  }
+}

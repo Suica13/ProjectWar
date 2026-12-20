@@ -9,9 +9,39 @@ const Arsenal = preload("res://scripts/components/weapon_controller.gd")
 const Health = preload("res://scripts/components/unit_health.gd")
 const Abilities = preload("res://scripts/components/unit_abilities.gd")
 const Entry = preload("res://scripts/components/unit_entry.gd")
+const BAR_WIDTH := 112.0
+const BAR_HEIGHT := 12.0
+var bar_top := -80.0
+static var plate_font: FontVariation
+const BAR_LEFT := -BAR_WIDTH / 2.0
+const BADGE_SIZE := BAR_HEIGHT + 2.0
+const PLATE_EDGE := Color("08131c")
+const PLATE_TRACK := Color("20313e")
+var plate: Node2D
 var role_badge: Control
+var viewer_locked := false
+# Optional durability fractions, negative when the unit lacks this defense.
+var field_fraction := -1.0
+var armor_fraction := -1.0
 var entry_remaining := 0.0
 var awaiting_deployment := false
+var parked_by := -1
+const EXIT_WALK_TIME := 0.5
+var exit_remaining := 0.0
+var exit_target := Vector2.ZERO
+
+func update_exit_visual() -> void:
+	# Keep the pilot above the parked sprite without adding a vertical bob.
+	var walking := exit_remaining > 0.0
+	visual.z_index = 200 if walking else 0
+	visual.position.y = -elevation
+	visual.moving = walking
+
+var hit_radius_squared := 1600.0
+
+func on_foot() -> bool:
+	return config.get("unit") == "Pilot"
+
 var emergency_return_remaining := -1.0
 var emergency_return_facing := 0.0
 var emergency_return_ready := false
@@ -32,7 +62,7 @@ func set_deployment_pending(pending: bool) -> void:
 		reset_physics_interpolation()
 
 func begin_emergency_return() -> bool:
-	if emergency_return_remaining >= 0 or emergency_return_ready or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked(): return false
+	if on_foot() or parked_by >= 0 or emergency_return_remaining >= 0 or emergency_return_ready or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked(): return false
 	emergency_return_remaining = 10.0
 	emergency_return_facing = facing
 	emergency_return_ready = false; emergency_return_anim_started = model.animations.has("QuitPilot")
@@ -62,6 +92,7 @@ var supplying := false
 var landing_peak := 1.0
 var elevation := 1.0
 const RADIUS := 30.0
+const PILOT_RADIUS := 11.0
 var team := 0
 var owner_peer:=0
 var network_name:=""
@@ -160,7 +191,22 @@ func _ready() -> void:
 	arsenal = Arsenal.new(); arsenal.name = "Arsenal"; arsenal.actor = self; add_child(arsenal)
 	health = Health.new(); health.name = "Durability"; health.actor = self; add_child(health)
 	abilities = load("res://scripts/components/unit_abilities.gd").new(); abilities.name = "Abilities"; abilities.actor = self; add_child(abilities)
-	role_badge = preload("res://scripts/ui/role_badge.gd").new(); role_badge.position = Vector2(-60,-82); role_badge.scale = Vector2.ONE * 0.75; add_child(role_badge)
+	plate = Node2D.new()
+	plate.name = "Nameplate"
+	plate.z_index = 512
+	plate.draw.connect(_draw_plate)
+	plate.hide()
+	add_child(plate)
+	role_badge = preload("res://scripts/ui/role_badge.gd").new()
+	if plate_font == null:
+		plate_font = FontVariation.new()
+		plate_font.base_font = ThemeDB.fallback_font
+		plate_font.variation_embolden = 0.65
+	role_badge.custom_minimum_size = Vector2.ONE * BADGE_SIZE
+	role_badge.size = role_badge.custom_minimum_size
+	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role_badge.hide()
+	plate.add_child(role_badge)
 	configure(config)
 
 var form_weapon_state:Dictionary={}
@@ -177,6 +223,11 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	config = loadout.duplicate(true)
 	model = draft.duplicate(true) if not draft.is_empty() and OS.has_feature("editor") and Session.room.get("training",false) else Session.model(config)
 	attributes = Session.model_stats(model,config)
+	bar_top = -34.0 if on_foot() else -80.0
+	role_badge.position = Vector2(BAR_LEFT - BADGE_SIZE - 2, bar_top + (BAR_HEIGHT - BADGE_SIZE) / 2.0)
+	plate.queue_redraw()
+	$BodyCollision.shape.radius = PILOT_RADIUS if on_foot() else RADIUS
+	hit_radius_squared = 14.0 * 14.0 if on_foot() else 40.0 * 40.0
 	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
 	motor.configure(model)
 	weapon_ids = model.weapons.map(func(item): return item.id)
@@ -197,6 +248,7 @@ func capacity(index: int) -> int:
 	return arsenal.capacity(index)
 
 func _spawn_weapon_slot() -> int:
+	if model.unit.id == "Pilot": return 0
 	# The numbers on the HUD index main_slots, not the weapon library.
 	var mains: Array = model.main_slots
 	for i in range(mini(2, mains.size()) - 1, -1, -1):
@@ -209,6 +261,9 @@ func _spawn_weapon_slot() -> int:
 	return 0
 
 func restore() -> void:
+	exit_remaining = 0.0
+	set_defense_bars(-1.0, -1.0)
+	visual.z_index = 0
 	form_weapon_state.clear()
 	defeat_weapon.clear()
 	emergency_return_remaining = -1.0; emergency_return_ready = false; emergency_return_anim_started = false
@@ -256,7 +311,6 @@ func try_fire() -> bool:
 func tick(delta: float) -> void:
 	if awaiting_deployment: return
 	sim_time += delta
-	if role_badge != null and role_badge.visible != (hp > 0 and not silhouette): role_badge.visible = hp > 0 and not silhouette
 	flash = maxf(0, flash - delta)
 	invulnerable = maxf(0, invulnerable - delta)
 	if hp <= 0:
@@ -287,6 +341,21 @@ func tick(delta: float) -> void:
 	tackle_remaining=maxf(0,tackle_remaining-delta)
 	health.step(delta)
 	if hp <= 0: return
+	if exit_remaining > 0:
+		# The initial position overlaps the parked hull. Follow the checked path
+		# without move_and_slide's overlap recovery until the pilot clears it.
+		position = position.lerp(exit_target, minf(delta / exit_remaining, 1.0))
+		exit_remaining = maxf(0.0, exit_remaining - delta)
+		if exit_remaining < 0.00001:
+			position = exit_target
+			exit_remaining = 0.0
+		update_exit_visual()
+		visual.advance_animation(delta)
+		return
+	if parked_by >= 0 or visual.attack_clip == "EnterPilot":
+		velocity = Vector2.ZERO
+		visual.advance_animation(delta)
+		return
 	if not clash.is_empty():
 		abilities.cooldown = maxf(0,abilities.cooldown-delta); abilities.update_system(delta,false)
 		UnitEnvironment.step(self,delta); return
@@ -319,7 +388,9 @@ func die(attacker) -> void:
 	arsenal.interrupt_artillery()
 	arsenal.jobs.clear(); arsenal.combo = -1
 	visual.dead = true; visual.clock = 0; visual.boosting = false
-	if role_badge != null: role_badge.hide()
+	if role_badge != null:
+		role_badge.hide()
+		plate.hide()
 	queue_redraw()
 	guarding = false; boosting = false; tackle_remaining = 0
 	respawn_remaining = 10
@@ -330,11 +401,13 @@ func explode() -> void:
 	if exploded: return
 	exploded = true
 	visual.hide()
-	if role_badge != null: role_badge.hide()
+	if role_badge != null:
+		role_badge.hide()
+		plate.hide()
 	queue_redraw()
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
-	feedback.emit(self, "explode", {})
+	if not on_foot(): feedback.emit(self, "explode", {})
 
 func shot_origin(_weapon_id: String) -> Vector2:
 	visual.rotation = facing
@@ -342,16 +415,62 @@ func shot_origin(_weapon_id: String) -> Vector2:
 	return visual.muzzle_position(slot)
 
 func pilot_label() -> String:
+	if parked_by >= 0: return tr("空机")
 	if not network_name.is_empty():return network_name
 	return Session.pilot_name if is_player else "AI-%02d" % (actor_id + 1)
 
+func set_viewer_lock(value: bool) -> void:
+	viewer_locked = value
+	_sync_plate()
+
+func _friendly() -> bool:
+	var world = get_parent()
+	return is_player or (world is WarBattleWorld and is_instance_valid(world.player) and team == world.player.team)
+
+func plate_visible() -> bool:
+	return hp > 0 and not silhouette and not awaiting_deployment and exit_remaining <= 0 and (_friendly() or viewer_locked)
+
+func _sync_plate() -> void:
+	var show_plate := plate_visible()
+	if role_badge != null and role_badge.visible != show_plate:
+		role_badge.visible = show_plate
+		plate.visible = show_plate
+		if show_plate: plate.queue_redraw()
+
+func set_defense_bars(field: float, armor: float) -> void:
+	if field_fraction == field and armor_fraction == armor: return
+	field_fraction = field
+	armor_fraction = armor
+	if plate != null: plate.queue_redraw()
+
+func _draw_meter(top: float, height: float, fraction: float, fill: Color, segments := 1) -> void:
+	plate.draw_rect(Rect2(BAR_LEFT, top, BAR_WIDTH, height), PLATE_EDGE)
+	var area := Rect2(BAR_LEFT + 1, top + 1, BAR_WIDTH - 2, height - 2)
+	plate.draw_rect(area, PLATE_TRACK)
+	var filled := area
+	filled.size.x *= clampf(fraction, 0, 1)
+	plate.draw_rect(filled, fill)
+	for i in range(1, segments):
+		plate.draw_rect(Rect2(area.position.x + roundf(area.size.x * i / segments), top, 1, height), PLATE_EDGE)
+
+func _draw_plate() -> void:
+	if plate_visible():
+		var friendly := _friendly()
+		var caption := pilot_label()
+		var origin := Vector2(-80, bar_top - 6)
+		var font := plate_font
+		plate.draw_string_outline(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
+		plate.draw_string(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if friendly else Color("ffccca"))
+		_draw_meter(bar_top, BAR_HEIGHT, hp / maxf(1, attributes.hp), Color("53e6ff") if friendly else Color("ff7475"))
+		var top := bar_top + BAR_HEIGHT + 1
+		if field_fraction >= 0:
+			_draw_meter(top, 6, field_fraction, Color("be9bff"), 8)
+			top += 7
+		if armor_fraction >= 0:
+			_draw_meter(top, 6, armor_fraction, Color("ffc358"), 4)
+
 func _draw() -> void:
-	if hp <= 0: return
-	if silhouette: return
-	var color := Color("69d6ef") if team == 0 else Color("f97879")
-	draw_string(ThemeDB.fallback_font, Vector2(-35,-73), pilot_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, color)
-	draw_rect(Rect2(-35, -65, 70, 4), Color("101c27"))
-	draw_rect(Rect2(-35, -65, 70 * hp / maxf(1, attributes.hp), 4), color)
+	if hp <= 0 or silhouette: return
 	if invulnerable > 0: draw_arc(Vector2.ZERO, 43, 0, TAU, 24, Color(0.6, 0.9, 1, 0.4), 2)
 	if Session.settings.debug: draw_circle(Vector2.ZERO, RADIUS, Color(0.2, 1, 0.2, 0.2))
 
@@ -389,8 +508,10 @@ var last_ui_invulnerable := false
 var last_ui_silhouette := false
 var last_ui_debug := false
 func _process(_delta: float) -> void:
-	if not presentation_active or hp <= 0: return
+	if not presentation_active: return
+	_sync_plate()
 	var shielded := invulnerable > 0
 	if hp != last_ui_hp or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
 		last_ui_hp = hp; last_ui_invulnerable = shielded; last_ui_silhouette = silhouette; last_ui_debug = Session.settings.debug
+		if plate.visible: plate.queue_redraw()
 		queue_redraw()

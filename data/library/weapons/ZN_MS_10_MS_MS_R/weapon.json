@@ -8,13 +8,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "陆战型导弹发射器"
+      "name": "导弹发射器"
     },
     "en": {
-      "name": "Ground Type Missile Launcher"
+      "name": "Missile Launcher"
     },
     "ja": {
-      "name": "陸戦型ミサイル・ランチャー"
+      "name": "ミサイル・ランチャー"
     }
   },
   "muzzle": {

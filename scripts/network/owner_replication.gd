@@ -129,6 +129,7 @@ func finite_tree(value) -> bool:
    if not finite_tree(item):return false
  return true
 func accept(actor,state:Dictionary):
+ if actor.exit_remaining>0:return
  if not valid(state) or int(state.get("epoch",-1))!=epoch(actor):return
  if actor.hp<=0 or actor.entry_remaining>0:
   _accept_events(actor,state,true,true)
@@ -174,7 +175,8 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
   if e.is_empty():continue
   if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
    var weapon:Dictionary=e[3]
-   if not actor.weapon_ids.has(weapon.get("id","")):continue
+   var weapon_index:int=actor.weapon_ids.find(weapon.get("id",""))
+   if weapon_index<0 or actor.arsenal.shield_blocked(weapon_index):continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
    if weapon.has("melee_stage"):
     var key=str(epoch(actor))+":"+str(weapon.get("attack_id",actor.arsenal.serial))

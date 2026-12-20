@@ -1,0 +1,1005 @@
+{
+  "id": "MS_07H8",
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_2.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_2.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_Shoot_A_L": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_L.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "kit_0",
+      "name": "标准套件",
+      "cost": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "MS_07H8",
+        "code": "MS_07H8",
+        "materials": {
+          "textures": {
+            "MS_07H8_Crotch_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_Crotch_1.png",
+            "MS_07H8_Body_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_Body_1.png",
+            "MS_07H8_ArmL_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_ArmL_1.png",
+            "MS_07H8_ArmR_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_ArmR_1.png",
+            "MS_07H8_ShoulderL_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_ShoulderL_1.png",
+            "MS_07H8_ShoulderR_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_ShoulderR_1.png",
+            "MS_07H8_Head_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_Head_1.png",
+            "MS_07H8_Eye_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_Eye_1.png",
+            "MS_07H8_FootL_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_FootL_1.png",
+            "MS_07H8_LegL_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_LegL_1.png",
+            "MS_07H8_FootR_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_FootR_1.png",
+            "MS_07H8_LegR_1.png": "res://assets/units/MS_07H8/textures/MS_07H8_LegR_1.png",
+            "MS_07H8.png": "res://assets/units/MS_07H8/textures/MS_07H8.png"
+          },
+          "icon": "res://assets/units/MS_07H8/textures/MS_07H8.png"
+        },
+        "skeleton": {
+          "Head": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmL_WeaponRoot": {
+            "parent": "LeftArm",
+            "x": -1.0,
+            "y": 11.55
+          },
+          "Body": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "Head_WeaponRoot": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "parent": "RightArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightLeg": {
+            "parent": "Pelvis",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "LeftLeg": {
+            "parent": "Pelvis",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftShoulder": {
+            "parent": "LeftArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Pelvis": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Backpack_WeaponRoot": {
+            "parent": "Backpack",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderR_WeaponRoot": {
+            "parent": "RightShoulder",
+            "x": 2.5,
+            "y": 0.0
+          },
+          "Body_WeaponRoot": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LegR_WeaponRoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmR_WeaponRoot": {
+            "parent": "RightArm",
+            "x": 1.0,
+            "y": 11.55
+          },
+          "Backpack": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightFoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Crotch_WeaponRoot": {
+            "parent": "Pelvis",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderL_WeaponRoot": {
+            "parent": "LeftShoulder",
+            "x": -2.5,
+            "y": 0.0
+          },
+          "LegL_WeaponRoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "parent": "ArmL_WeaponRoot",
+            "x": 10.0,
+            "y": -11.55
+          },
+          "RightWeapon": {
+            "parent": "ArmR_WeaponRoot",
+            "x": -10.0,
+            "y": -11.55
+          },
+          "Attachment12": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment13": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment15": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "MS_07H8_FootL_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "MS_07H8_FootR_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "MS_07H8_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "MS_07H8_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Crotch",
+            "texture": "MS_07H8_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "MS_07H8_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "MS_07H8_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "MS_07H8_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "MS_07H8_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "MS_07H8_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Head",
+            "texture": "MS_07H8_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "MS_07H8_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Eye",
+            "texture": "MS_07H8_Eye_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "scale": 1.5,
+            "offset": {
+              "x": 0.0,
+              "y": 2.5
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07H8_A/visuals/ZN_HeatSword_MS_07H8_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0.48,
+                "y": 11.59
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07H8_A/visuals/ZN_HeatSword_MS_07H8_A_Step2.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 7.52,
+                "y": 11.59
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_MS_07B3_Minigun/visuals/ZN_MS_07B3_Minigun_4.json",
+            "overrides": {
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -7.0,
+                "y": 15.45
+              }
+            }
+          }
+        ],
+        "stats": {
+          "hp": 37500.0,
+          "cost": 500.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 50.0,
+            "water": 75.0,
+            "air": 100.0,
+            "atmosphere": 0.0
+          }
+        },
+        "attackBonuses": {
+          "shooting": 20.0,
+          "melee": 20.0,
+          "shell": 0.0,
+          "beam": 0.0
+        },
+        "defenses": {
+          "shell": {
+            "percent": 5.0,
+            "flat": 25.0
+          },
+          "beam": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "melee": {
+            "percent": 5.0,
+            "flat": 50.0
+          },
+          "dp": {
+            "percent": 5.0,
+            "flat": 7.5
+          }
+        },
+        "shield": {
+          "id": "ZN_GattlingShield_Brown",
+          "hp": 10000.0,
+          "defenses": {
+            "beam": {
+              "flat": 0.0,
+              "percent": 0.0
+            },
+            "dp": {
+              "flat": 12.5,
+              "percent": 5.0
+            },
+            "melee": {
+              "flat": 75.0,
+              "percent": 2.5
+            },
+            "shell": {
+              "flat": 12.5,
+              "percent": 5.0
+            }
+          }
+        },
+        "sourceStats": {
+          "enBeforeReduction": 750.0,
+          "enCapacityMultiplier": 1.0,
+          "hp": 24500.0,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.25,
+          "turnSpeed": 1.6,
+          "reaction": 125.0,
+          "shooting": 120.0,
+          "melee": 120.0,
+          "nativeTags": ["MS_07H8", "Unit", "MS", "ZEON", "0079", "UC"],
+          "nativeSkills": ["FlyStyle"],
+          "accuracy": 110.0,
+          "partStructuralStrength": 120.0,
+          "unitLevel": 1450.0,
+          "tacticalMoveBeforeBonus": 4.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 25.0,
+            "water": 50.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 20.0,
+            "radar": 360.0,
+            "antiDetection": 0.0
+          },
+          "v17BaseHp": 24500.0,
+          "technologyEra": "0079T1",
+          "actionTurnSpeed": 1.6,
+          "mobilityMoveTarget": 5.0
+        },
+        "presentation": {
+          "shield": true,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "老虎飞行型",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T1"],
+        "localization": {
+          "zh": {
+            "name": "老虎飞行型",
+            "description": "飞行型老虎的解决方案之一"
+          },
+          "en": {
+            "name": "Gouf Flight Type",
+            "description": "One of the solutions for a flight-capable Zaku"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "FlyStyle",
+            "status": "adapted",
+            "name": "飞行姿态：部位完好时消耗1 AP起飞或降落，保留移动机会"
+          }
+        ],
+        "description": "飞行型老虎的解决方案之一",
+        "kitAliases": {
+          "kit_1": "kit_0"
+        },
+        "costBalance": {
+          "nativeLevel": 1450.0,
+          "levelMultiplier": 0.25,
+          "published": 375.0
+        },
+        "deferredWeapons": [],
+        "skills": [
+          {
+            "$resource": "res://data/library/skills/flight_stance.json"
+          }
+        ],
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "boostCapacity": 145.0,
+        "mobility": {
+          "moveSpeed": 70.0,
+          "boostSpeed": 185.0,
+          "moveRotateSpeed": 185.0,
+          "boostRotateSpeed": 185.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "combatRole": "raid",
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/flight_stance.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/tackle.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/assault_armor.json"
+          }
+        ],
+        "wip": false,
+        "abilityOptions": [
+          {
+            "id": "flight_stance",
+            "type": "flight",
+            "name": "飞行姿态",
+            "effect": "Light_75_NotAttached",
+            "sound": {
+              "file": "res://assets/sounds/Fly_1.ogg",
+              "volume": 0.6
+            },
+            "key": "T",
+            "height": 30.0,
+            "heatPerSecond": 1.0,
+            "cooldown": 0.5,
+            "icon": "res://assets/ui/abilities/FlyMode.png"
+          }
+        ],
+        "equipmentBoostSpeedPenalty": -15.0,
+        "equipmentTurnSpeedPenalty": -5.0,
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_4.json"
+        },
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ZN_HeatSword_MS_07H8_A/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MS_07B3_HandMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MS_07B3_Minigun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "main_slots": [0.0, 3.0, 1.0],
+      "secondary_slots": [],
+      "skills": [],
+      "loadout": {
+        "library": {
+          "ZN_HeatSword_MS_07H8_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_HeatSword_MS_07H8_A"
+          },
+          "ZN_MS_07B3_HandMG": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_MS_07B3_HandMG"
+          },
+          "none": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "none"
+          },
+          "ZN_MS_07B3_Minigun_Common_Shoot_A_L": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": ["shield:ZN_GattlingShield_Brown"],
+            "weapon": "ZN_MS_07B3_Minigun"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "MS_07H8_FootL_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightFoot",
+            "texture": "MS_07H8_FootR_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "MS_07H8_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightLeg",
+            "texture": "MS_07H8_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Crotch",
+            "texture": "MS_07H8_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmL",
+            "texture": "MS_07H8_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmR",
+            "texture": "MS_07H8_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Body",
+            "texture": "MS_07H8_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_MS_07B3_Minigun/visuals/ZN_MS_07B3_Minigun.json",
+            "overrides": {
+              "bone": "ArmL_WeaponRoot",
+              "offset": {
+                "x": -7.0,
+                "y": 15.45
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "MS_07H8_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "MS_07H8_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head",
+            "texture": "MS_07H8_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head_Close",
+            "texture": "MS_07H8_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "name": "Eye",
+            "texture": "MS_07H8_Eye_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "scale": 1.5,
+            "offset": {
+              "x": 0.0,
+              "y": 2.5
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07H8_A/visuals/ZN_HeatSword_MS_07H8_A.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0.48,
+                "y": 11.59
+              },
+              "visibleWhen": {
+                "kit": ["kit_0"]
+              },
+              "equipmentOwners": ["ZN_HeatSword_MS_07H8_A"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/ZN_HeatSword_MS_07H8_A/visuals/ZN_HeatSword_MS_07H8_A_Step2.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 7.52,
+                "y": 11.59
+              },
+              "visibleWhen": {
+                "kit": ["kit_0"]
+              },
+              "equipmentOwners": ["ZN_HeatSword_MS_07H8_A"]
+            }
+          }
+        ],
+        "groups": [],
+        "shields": {
+          "ZN_GattlingShield_Brown": {
+            "id": "ZN_GattlingShield_Brown",
+            "name": "ZN_GattlingShield_Brown",
+            "texture": "ZN_GattlingShield_Brown.png",
+            "textureHash": "90956df7337e02114d856458016ad09e68e3f878c083dccc40cd43e39bad0087",
+            "defenses": {
+              "beam": {
+                "flat": 0.0,
+                "percent": 0.0
+              },
+              "dp": {
+                "flat": 12.5,
+                "percent": 5.0
+              },
+              "melee": {
+                "flat": 75.0,
+                "percent": 2.5
+              },
+              "shell": {
+                "flat": 12.5,
+                "percent": 5.0
+              }
+            },
+            "hp": 10000.0,
+            "hitbox": {
+              "width": 14.0,
+              "length": 62.0
+            },
+            "boostSpeedPenalty": -15.0,
+            "turnSpeedPenalty": -5.0,
+            "weapons": ["ZN_MS_07B3_Minigun_Common_Shoot_A_L"],
+            "art": "res://assets/shared/equipment/ZN_GattlingShield_Brown.png",
+            "layer": {
+              "name": "ZN_MS_07B3_Minigun",
+              "texture": "ZN_GattlingShield_Brown.png",
+              "bone": "LeftArm",
+              "order": 5.5,
+              "scale": 1.0,
+              "rotation": 0.0,
+              "offset": {
+                "x": -8.0,
+                "y": 27.0
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"]
+            },
+            "category": "shield",
+            "bindings": []
+          }
+        },
+        "default_shield": "ZN_GattlingShield_Brown",
+        "actions": []
+      }
+    }
+  ],
+  "originalMod": {
+    "unit": "MS_07H8",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MS_07H8/MS_07H8.ini"
+  }
+}

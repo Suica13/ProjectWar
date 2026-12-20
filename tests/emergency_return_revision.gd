@@ -66,5 +66,37 @@ func run() -> void:
  check(not choices.is_empty() and world._finish_emergency_return(actor, str(choices[0].id)), "owned destination is accepted")
  check(not actor.awaiting_deployment and actor.emergency_return_remaining < 0 and actor.hp == old_hp and actor.ammo == old_ammo, "new spawn keeps current durability and ammo")
  check(actor.entry_remaining >= actor.Entry.DROP and actor.invulnerable > actor.Entry.DROP, "return redeploys by protected airdrop")
+ screen._process(0.016)
+ check(not screen.emergency_page.visible,"HQ selection closes immediately after landing")
+ actor.entry_remaining=0
+ actor.hp-=100
+ actor.ammo[0]=1
+ old_hp=actor.hp;old_ammo=actor.ammo.duplicate()
+ var point=world.control_points[0]
+ point.owner=actor.team
+ actor.emergency_return_ready=true;actor.emergency_return_remaining=0.0
+ actor.set_deployment_pending(true)
+ screen._process(0.016)
+ var point_index:int=screen.emergency_choices.find(point)
+ check(point_index>=0,"owned point shown on return map")
+ return_map.base_selected.emit(point_index)
+ check("5.0" in confirm.text and not confirm.disabled,"return previews the same five-second trip")
+ var landing:Vector2=world.deployment_position(actor.team,actor.spawn_index,point)
+ screen._confirm_emergency_return()
+ check(screen.emergency_page.visible and confirm.disabled and return_map.selection_locked,"return map stays locked during confirmation")
+ world._physics_process(0.016)
+ screen._process(0.016)
+ check(world.reinforcements.has(actor.actor_id) and actor.awaiting_deployment and "运输中" in confirm.text,"returning actor remains off map in transit")
+ point.owner=1-actor.team
+ check(not world._finish_emergency_return(actor,str(choices[0].id)),"another destination cannot interrupt transport")
+ world.elapsed+=2.5
+ screen._process(0.016)
+ check("2.5" in confirm.text and is_equal_approx(return_map.transport_progress,0.5),"return countdown matches map movement")
+ world.elapsed+=2.49;world._step_reinforcements()
+ check(actor.awaiting_deployment and actor.position.x<0,"unit does not arrive early")
+ world.elapsed+=0.02;world._step_reinforcements()
+ screen._process(0.016)
+ check(not screen.emergency_page.visible and actor.position==landing and actor.entry_remaining>0,"return drops at locked approach after capture")
+ check(actor.hp==old_hp and actor.ammo==old_ammo and not actor.emergency_return_ready,"point transport retains live HP and ammunition")
  screen.queue_free(); await process_frame; await process_frame
  print("EMERGENCY RETURN failures=", failures); quit(failures)

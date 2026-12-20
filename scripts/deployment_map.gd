@@ -17,6 +17,15 @@ var pointer_visible := false
 var selected_base := 0
 var radar_world_span := 2400.0
 var planned_counts: Dictionary = {}
+var transport_route: Dictionary = {}
+var transport_progress := 0.0
+var selection_locked := false
+const TRANSPORT_ICON := [
+	Vector2(14,0), Vector2(10,2.6), Vector2(4,2.6), Vector2(-3,12), Vector2(-6,12),
+	Vector2(-3,2.6), Vector2(-9,2), Vector2(-12,5), Vector2(-14,5), Vector2(-13,0),
+	Vector2(-14,-5), Vector2(-12,-5), Vector2(-9,-2), Vector2(-3,-2.6),
+	Vector2(-6,-12), Vector2(-3,-12), Vector2(4,-2.6), Vector2(10,-2.6), Vector2(14,0)
+]
 var map: Dictionary = {}
 var world
 var spawn_choices: Array = []
@@ -63,7 +72,8 @@ func map_rect() -> Rect2:
 				if actor.player: center = actor.position; break
 		var factor := size.x/maxf(1.0, radar_world_span)
 		return Rect2(size/2-center*factor,Vector2(map.width,map.height)*factor)
-	var scale_factor := minf(size.x / float(map.width), size.y / float(map.height)) * zoom
+	var available := size - Vector2(20,24) if briefing and not selection_only else size
+	var scale_factor := minf(available.x / float(map.width), available.y / float(map.height)) * zoom
 	var dimensions := Vector2(map.width, map.height) * scale_factor
 	return Rect2((size - dimensions) / 2 + pan, dimensions)
 func _draw() -> void:
@@ -89,8 +99,54 @@ func _draw() -> void:
 			draw_line(Vector2(rect.position.x,py),Vector2(rect.end.x,py),Color(0.3,0.8,0.8,0.25))
 			if y<9:draw_string(get_theme_default_font(),Vector2(rect.position.x+3,py+28),char(65+y),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("70dcdf"))
 
+func transport_label() -> String:
+	if transport_route.is_empty(): return ""
+	var rules = preload("res://scripts/core/map_rules.gd")
+	var source: String = rules.marker_label(map,{"id":transport_route.source})
+	var destination: String = rules.marker_label(map,{"id":transport_route.id})
+	return tr("主基地 %s  →  %s 号据点") % [source,destination]
+
+func draw_transport_status(button: Button) -> void:
+	if not transport_route.has("start"): return
+	var accent := Color("61f5d6")
+	button.draw_set_transform(Vector2(23,button.size.y * 0.5 - 2),0,Vector2.ONE*0.7)
+	_draw_aircraft(button,accent)
+	button.draw_set_transform(Vector2.ZERO)
+	var track := Rect2(8,button.size.y-7,button.size.x-16,4)
+	button.draw_rect(track,Color("2b4d5a"))
+	track.size.x *= transport_progress
+	button.draw_rect(track,accent)
+
+func _draw_aircraft(canvas: CanvasItem,tint: Color) -> void:
+	var plane := PackedVector2Array(TRANSPORT_ICON)
+	canvas.draw_polyline(plane,Color("04191f"),3,true)
+	plane.resize(plane.size()-1)
+	canvas.draw_colored_polygon(plane,tint)
+
+func _paint_transport() -> void:
+	var rect := map_rect()
+	var factor := rect.size / Vector2(map.width,map.height)
+	var start: Vector2 = rect.position + transport_route.origin * factor
+	var end: Vector2 = rect.position + transport_route.target * factor
+	var direction := start.direction_to(end)
+	var inset := minf(14.0,start.distance_to(end)*0.25)
+	start += direction*inset
+	end -= direction*inset
+	var location := start.lerp(end,transport_progress)
+	if location.distance_squared_to(end) > 1:
+		interaction_overlay.draw_dashed_line(location,end,Color("08222bd9"),4,5)
+		interaction_overlay.draw_dashed_line(location,end,Color("a1fbf4"),2,5)
+	if not transport_route.has("start"): return
+	if start.distance_squared_to(location) > 1:
+		interaction_overlay.draw_line(start,location,Color("082a39"),5,true)
+		interaction_overlay.draw_line(start,location,Color("52fadc"),2.5,true)
+	interaction_overlay.draw_set_transform(location,direction.angle())
+	_draw_aircraft(interaction_overlay,Color("eefaff"))
+	interaction_overlay.draw_set_transform(Vector2.ZERO)
+
 func _paint_interaction() -> void:
-	if (selection_only or briefing) and pointer_visible:
+	if briefing and not transport_route.is_empty(): _paint_transport()
+	if (selection_only or briefing) and pointer_visible and not selection_locked:
 		var tint:=Color("8fffe0")
 		interaction_overlay.draw_arc(pointer_position,10,0,TAU,32,tint,2,true)
 		for axis in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:interaction_overlay.draw_line(pointer_position+axis*5,pointer_position+axis*19,tint,2,true)
@@ -151,12 +207,25 @@ func _paint_markers(canvas: CanvasItem) -> void:
 						var reach:float=live.city.base_radius(point)*factor.x
 						canvas.draw_circle(position_2d,reach,Color(color,0.08))
 						canvas.draw_arc(position_2d,reach,0,TAU,64,Color(color,0.7),2,true)
-				var shape := PackedVector2Array([Vector2(-12,12),Vector2(12,12),Vector2(12,-5),Vector2(5,-5),Vector2(5,-14),Vector2(-5,-14),Vector2(-5,-5),Vector2(-12,-5)])
-				for n in range(shape.size()): shape[n] += position_2d
-				canvas.draw_colored_polygon(shape, color)
-			else: canvas.draw_circle(position_2d, radius, Color("29454f")); canvas.draw_arc(position_2d, radius, 0, TAU, 32, Color("b4c8ce"), 2)
+				if briefing and not selection_only:
+					var square := Rect2(position_2d-Vector2(13,13),Vector2(26,26))
+					canvas.draw_rect(square,Color("0c2029"))
+					canvas.draw_rect(square,Color(color,0.24))
+					canvas.draw_rect(square,color,false,2)
+				else:
+					var shape := PackedVector2Array([Vector2(-12,12),Vector2(12,12),Vector2(12,-5),Vector2(5,-5),Vector2(5,-14),Vector2(-5,-14),Vector2(-5,-5),Vector2(-12,-5)])
+					for n in range(shape.size()): shape[n] += position_2d
+					canvas.draw_colored_polygon(shape, color)
+			elif briefing and not selection_only:
+				var chosen := str(transport_route.get("id","")) == str(point.id)
+				var tint := Color("5effda") if chosen else color if owner>=0 else Color("b4c8ce")
+				canvas.draw_circle(position_2d,radius,Color("10534f") if chosen else Color("183441"))
+				canvas.draw_arc(position_2d,radius,0,TAU,32,tint,2,true)
+			else:
+				canvas.draw_circle(position_2d,radius,Color("29454f"))
+				canvas.draw_arc(position_2d,radius,0,TAU,32,Color("b4c8ce"),2)
 			var number := preload("res://scripts/core/map_rules.gd").marker_label(map, point)
-			canvas.draw_string(get_theme_default_font(), position_2d + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+			canvas.draw_string(get_theme_default_font(),position_2d+Vector2(-13,6),number,HORIZONTAL_ALIGNMENT_CENTER,26,17,Color.WHITE)
 			if is_base:
 				var ratio:=1.0
 				if not Engine.is_editor_hint():
@@ -168,7 +237,7 @@ func _paint_markers(canvas: CanvasItem) -> void:
 				canvas.draw_rect(bar,Color("101b23"))
 				canvas.draw_rect(Rect2(bar.position,Vector2(bar.size.x*ratio,bar.size.y)),Color("54bfff") if owner==0 else Color("ff6068"))
 				canvas.draw_rect(bar,Color("77919a"),false,1)
-			if is_base and briefing and not planned_counts.is_empty():
+			if is_base and briefing and planned_counts.has(str(point.id)) and is_instance_valid(world) and owner == world.player.team:
 				var box:=Rect2(position_2d+Vector2(-25,-37),Vector2(50,17))
 				canvas.draw_rect(box,Color("10232d"));canvas.draw_rect(box,color,false,1)
 				canvas.draw_string(get_theme_default_font(),box.position+Vector2(3,12),tr("预定 %d") % int(planned_counts.get(str(point.id),0)),HORIZONTAL_ALIGNMENT_CENTER,44,10,color)
@@ -227,7 +296,7 @@ func _process(_delta):
 	if cached_revision != cache.revision:
 		cached_revision = cache.revision; map = cache.map; queue_redraw(); if_markers_redraw()
 func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:
-	if map.is_empty() or spawn_choices.is_empty(): return -1
+	if selection_locked or map.is_empty() or spawn_choices.is_empty(): return -1
 	var rect := map_rect()
 	var nearest := -1
 	var distance := radius * radius
@@ -242,6 +311,13 @@ func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:
 	return nearest
 
 func _gui_input(event: InputEvent) -> void:
+	if briefing and selection_locked:
+		accept_event()
+		return
+	if briefing and not selection_only and event is InputEventScreenTouch and event.pressed and not event.canceled:
+		select_spawn_at(event.position,32)
+		accept_event()
+		return
 	if (selection_only or briefing) and (event is InputEventMouseMotion or event is InputEventScreenDrag or event is InputEventScreenTouch):
 		pointer_position = event.position
 		pointer_visible = true

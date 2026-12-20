@@ -44,6 +44,7 @@ func _ready():
  $Margin/Layout/Body/Left/KitRow/Kit.item_selected.connect(func(i):
   session.kit_index=$Margin/Layout/Body/Left/KitRow/Kit.get_meta("kit_order",[])[i];slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";session.ensure_loadout(session.variant());render())
  $Margin/Layout/Body/Left/KitRow/Add.pressed.connect(new_kit)
+ $Margin/Layout/Body/Left/KitRow/Rename.pressed.connect(_kit_name_dialog.bind(true))
  $Margin/Layout/Body/Left/KitRow/Delete.pressed.connect(func():
   if not session.ready_catalog:return
   reset_kit_selection();session.delete_kit())
@@ -85,14 +86,20 @@ func restore_editor_view():
 func _exit_tree():remember_editor_view()
 func reset_kit_selection():
  slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";skill_index=0;weapon_scroll=0
-func new_kit():
+func new_kit():_kit_name_dialog(false)
+func _kit_name_dialog(renaming:bool):
  if not session.ready_catalog:return
- var dialog=ConfirmationDialog.new();dialog.title="新增套件";dialog.ok_button_text="创建"
+ var dialog=ConfirmationDialog.new()
+ dialog.title="修改套件名称" if renaming else "新增套件"
+ dialog.ok_button_text="确认" if renaming else "创建"
  var content=VBoxContainer.new();dialog.add_child(content)
- label(content,"以当前套件为基础创建，可继续修改武器和 COST。",16)
- var name_edit=LineEdit.new();name_edit.text=str(session.variant().get("name","套件"))+"（副本）";content.add_child(name_edit)
+ label(content,"当前套件名称" if renaming else "以当前套件为基础创建，可继续修改武器和 COST。",16)
+ var name_edit=LineEdit.new();name_edit.text=str(session.variant().get("name","套件"))+("" if renaming else "（副本）");content.add_child(name_edit)
+ dialog.register_text_enter(name_edit)
  dialog.confirmed.connect(func():
-  reset_kit_selection();session.add_kit(name_edit.text);dialog.queue_free())
+  if renaming:session.rename_kit(name_edit.text)
+  else:reset_kit_selection();session.add_kit(name_edit.text)
+  dialog.queue_free())
  name_edit.text_changed.connect(func(value):dialog.get_ok_button().disabled=value.strip_edges().is_empty())
  dialog.canceled.connect(dialog.queue_free);add_child(dialog);dialog.popup_centered(Vector2i(480,140));name_edit.grab_focus();name_edit.select_all()
 func stop_animation_preview():
@@ -371,7 +378,7 @@ func render_skills():
  label(body,"技能 ID · "+str(skill.id),12)
  var controls={"emergency_evasion":"紧急回避键","tackle":"E / 冲撞","emergency_return":"Z / 紧急归投"}
  label(body,controls.get(str(skill.id),"操作键 · "+str(skill.key) if skill.has("key") else "按技能既定触发条件执行"),14)
- for field in [["duration","持续时间 / 秒"],["cooldown","冷却时间 / 秒"],["chargeSeconds","启动时间 / 秒"],["speedMultiplier","速度倍率"],["level","技能等级"],["heal","启动恢复耐久比例"],["hpDrain","每秒耐久消耗比例"],["minHp","最低启动耐久比例"],["stopHp","终止耐久比例"],["startDuration","发动演出时长"],["height","飞行高度"],["heatPerSecond","每秒推进器消耗"],["boostConsumptionMultiplier","推进器消耗倍率"]]:
+ for field in [["duration","持续时间 / 秒"],["cooldown","冷却时间 / 秒"],["chargeSeconds","启动时间 / 秒"],["speedMultiplier","速度倍率"],["level","技能等级"],["heal","启动恢复耐久比例"],["hpDrain","每秒耐久消耗比例"],["minHp","最低启动耐久比例"],["stopHp","终止耐久比例"],["startDuration","发动演出时长"],["height","飞行高度"],["heatPerSecond","每秒推进器消耗"],["boostConsumptionMultiplier","推进器消耗倍率"],["boostRecoveryMultiplier","推进器恢复倍率"]]:
   if skill.has(field[0]):
    var key=field[0];number(body,field[1],float(skill[key]),func(value):skill[key]=value;session.touch_unit())
  for field in [["attackBonus","melee","格斗加成 %"],["attackBonus","shooting","射击加成 %"],["selfDestruct","shellDamage","自爆伤害"],["selfDestruct","radius","自爆半径"],["selfDestruct","dp","自爆 DP"]]:

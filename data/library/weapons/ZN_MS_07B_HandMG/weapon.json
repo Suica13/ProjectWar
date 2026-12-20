@@ -6,12 +6,17 @@
   "category": "machine_gun",
   "rangeRole": "short_secondary",
   "level": 1,
+  "flashAdvance": 0,
   "muzzle": {
-    "bone": "LeftArm",
-    "offset": {
-      "x": -4,
-      "y": 18
-    }
+    "mounts": [
+      {
+        "layer": "ArmL",
+        "point": {
+          "x": -5,
+          "y": -16
+        }
+      }
+    ]
   },
   "localization": {
     "zh": {

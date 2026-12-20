@@ -33,13 +33,18 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	var shield: Dictionary = spec.shields.get(shield_id, {})
 	if not shield_id.is_empty() and not binding_available(shield_id, true, spec, selected_keys, shield_id, {}): shield = {}; shield_id = ""
 	var available := {}
+	var available_without_shield := {}
 	for key in spec.library:
 		var index := int(spec.library[key].index)
 		var valid := binding_available(key, false, spec, selected_keys, shield_id, {})
 		available[index] = valid or available.get(index, false)
+		if valid and not shield_id.is_empty() and binding_available(key, false, spec, selected_keys, "", {}):
+			available_without_shield[index] = true
 	for index in available:
 		if result.weapons[index].get("shieldLocked", false): result.weapons[index].disabled = not available[index]
 		result.weapons[index]["binding_unavailable"] = not available[index]
+		if available[index] and not shield_id.is_empty() and not available_without_shield.has(index):
+			result.weapons[index]["requiresIntactShield"] = true
 	for key in ["main_slots", "secondary_slots"]:
 		result[key] = result["edit_" + key].filter(func(index): return not result.weapons[index].get("placeholder", false) and not result.weapons[index].get("disabled", false) and not result.weapons[index].get("binding_unavailable", false))
 	var layers: Array = []

@@ -36,5 +36,20 @@ func run():
 			world.projectile_system.step(0.05)
 			var new_visual: Vector2 = world.projectile_system.visual_position(shell)
 			check(is_equal_approx(old_visual.x,new_visual.x) and new_visual.y > old_visual.y, "actual mortar descends vertically each simulation step")
+	for kit in ["machine_gun", "big_gun"]:
+		actor.configure(session.default_config("MS_06K", kit))
+		var main: Array = actor.model.main_slots
+		var secondary: Array = actor.model.secondary_slots
+		check(actor.model.kit == kit and main.size() == 3 and actor.weapon_data(main[2]).id == "Common_Mortar", kit + " mortar occupies main slot 3")
+		check(secondary.size() == 1 and actor.weapon_data(secondary[0]).id == "Common_Cannon", kit + " direct cannon remains available")
+		if main.size() < 3: continue
+		actor.position = Vector2(4000, 3000)
+		actor.switch_weapon(main[2])
+		for frame in range(90): actor.arsenal.step(1.0 / 60)
+		check(actor.slot == main[2] and actor.weapon_data(actor.slot).muzzle.layer == "MS_06K_Cannon", kit + " switches to shoulder mortar")
+		var before: int = world.projectile_system.active.size()
+		check(actor.arsenal.request_artillery(actor.slot, Vector2(4200, 3000)), kit + " accepts mortar target")
+		for frame in range(240): actor.arsenal.step(1.0 / 60)
+		check(world.projectile_system.active.size() > before, kit + " fires mortar salvo")
 	world.queue_free(); await process_frame; await process_frame
 	print("ARTILLERY failures=", failures); quit(failures)

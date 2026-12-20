@@ -25,6 +25,14 @@ func run():
  check(not screen.world.suspended,"opening CUTIN completion unlocks gameplay")
  for key in ["EN","Shield","DP"]:check(not screen.hud.has_node("Vitals/"+key),"HUD omits "+key)
  check(screen.hud.get_node("Vitals/HP").value==a.hp,"HUD displays durability")
+ var initial_hp:float=a.hp
+ var amount:Label=screen.hud.get_node("Vitals/HP/Amount")
+ for current in [initial_hp,initial_hp*0.5,0.4,-10.0]:
+  a.hp=current
+  screen._update_instruments(0.0)
+  check(amount.text=="%d / %d"%[maxi(0,ceili(current)),ceili(a.attributes.hp)],"HUD shows remaining and maximum durability for "+str(current))
+ a.hp=initial_hp
+ screen._update_instruments(0.0)
  check(screen.hud.get_node("Feed").position.x<100 and screen.hud.get_node("Feed").position.y>200,"kill feed below minimap")
  a.configure(session.default_config("RGM_79_G"));a.entry_remaining=a.Entry.DROP
  a.tick(a.Entry.DROP+0.01)
@@ -90,8 +98,9 @@ func run():
   a.secondary_slot=-1;screen.deploying=false;screen._process(0.2)
  check(screen.secondary_card.visible and screen.secondary_card.disabled and screen.secondary_card.picture.texture==null and screen.secondary_card.get_node("Empty").visible,"unequipped secondary panel persists with no stale icon or touch target")
  screen._layout()
- check(screen.hud.get_node("Vitals").size.x==screen.weapon_bar.size.x*1.5,"durability frame extends beyond the compact weapon panel")
- check(screen.hud.get_node("Vitals").position.y>screen.weapon_bar.get_rect().end.y,"weapons above durability")
+ var vitals=screen.hud.get_node("Vitals").get_global_rect()
+ check(screen.secondary_card.get_global_rect().end.x<vitals.position.x,"secondary left of durability")
+ check(screen.primary_card.get_global_rect().position.x>vitals.end.x,"primary right of durability")
  a.slot=0
  var blade:Dictionary=a.weapon_data(0)
  arsenal.weapon_ready[0]=0.5*float(blade.get("recovery",blade.get("tuning",{}).get("interval",0.75)))

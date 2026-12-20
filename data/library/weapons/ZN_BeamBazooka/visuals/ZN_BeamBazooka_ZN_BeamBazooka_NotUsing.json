@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_BeamBazooka_ZN_BeamBazooka_NotUsing",
+    "texture": "ZN_BeamBazooka_ZN_BeamBazooka.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 0.0,
+    "scale": 0.85,
+    "scaleY": -1.0,
+    "rotation": 90.0,
+    "offset": {
+      "x": -1.0,
+      "y": -9.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_2"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_BeamBazooka"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_BeamBazooka.png"
+}

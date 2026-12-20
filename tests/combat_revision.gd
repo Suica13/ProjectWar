@@ -73,9 +73,10 @@ func run():
  var p0:Dictionary=a.visual.pose_for("OnMovingWalk",0.1);var p1:Dictionary=a.visual.pose_for("OnMovingWalk",0.1+1.0/60)
  check(p0!=p1,"walk samples no longer quantized to 30 FPS")
  screen.selection_remaining=0;screen._deploy();screen.intro_remaining=0;world.suspended=false;screen._combat_event(a,"killScore",{"score":475});screen._process(0.1)
- check(screen.hud.get_node("ScorePopup").visible and "475" in screen.hud.get_node("ScorePopup").text,"kill score presentation visible")
+ var feed=screen.hud.get_node("ScorePopup")
+ check(feed.visible and feed.rows[0].text.ends_with("+475"),"kill score presentation visible")
  screen._combat_event(a,"baseScore",{"score":10});screen._process(0.1)
- check("485" in screen.hud.get_node("ScorePopup").text,"base attack score accumulates")
+ check(feed.rows.size()==2 and feed.rows[0].text.ends_with("+10") and feed.rows[1].text.ends_with("+475"),"separate awards scroll down")
  check(screen.player_marker.material==screen.ring_material and screen.hud.has_node("Vitals/Thruster"),"thruster shown on the ring and under HP")
  for i in range(4):await process_frame
  screen._layout()

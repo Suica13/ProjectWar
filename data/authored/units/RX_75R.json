@@ -14,7 +14,7 @@
       "$resource": "res://data/library/animations/Common_Stun.json"
     },
     "Common_Idle": {
-      "$resource": "res://data/library/animations/Common_Idle.json"
+      "$resource": "res://data/library/animations/Common_Idle_2.json"
     },
     "ImportedIdle": {
       "$resource": "res://data/library/animations/ImportedIdle.json"
@@ -51,6 +51,12 @@
     },
     "Common_Melee_A": {
       "$resource": "res://data/library/animations/Common_Melee_A.json"
+    },
+    "Common_Cannon_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+    },
+    "Common_StandShoot_A": {
+      "$resource": "res://data/library/animations/Common_StandShoot_A_2.json"
     }
   },
   "variants": [
@@ -169,11 +175,6 @@
             "x": 6.0,
             "y": 0.0,
             "endDirOffset": 8.0
-          },
-          "Turret_EF_RX_75R_Cannon_Fake": {
-            "x": 0.0,
-            "y": 0.0,
-            "endDirOffset": 0.0
           }
         },
         "layers": [
@@ -230,13 +231,13 @@
           },
           {
             "name": "ArmL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftArm",
             "texture": "RX_75R_ArmL_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -245,13 +246,13 @@
           },
           {
             "name": "ArmR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightArm",
             "texture": "RX_75R_ArmR_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -273,7 +274,7 @@
           },
           {
             "name": "Body",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Body_1.png",
             "order": 5.0,
             "scale": 1.0,
@@ -288,7 +289,7 @@
           },
           {
             "name": "Body_Cannon",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Cannon_1.png",
             "order": 5.2,
             "scale": 1.0,
@@ -303,13 +304,13 @@
           },
           {
             "name": "ShoulderL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftShoulder",
             "texture": "RX_75R_ShoulderL_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -318,13 +319,13 @@
           },
           {
             "name": "ShoulderR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightShoulder",
             "texture": "RX_75R_ShoulderR_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -333,7 +334,7 @@
           },
           {
             "name": "Head",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Head_1.png",
             "order": 7.0,
             "scale": 1.0,
@@ -348,7 +349,7 @@
           },
           {
             "name": "Head_Close",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Head_1_Close.png",
             "order": 7.0,
             "scale": 1.0,
@@ -395,7 +396,7 @@
           },
           {
             "name": "Mortar_Body_Cannon",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Cannon_1.png",
             "order": 5.2,
             "scale": 1.0,
@@ -423,13 +424,13 @@
           },
           {
             "name": "Mortar_ArmL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftArm",
             "texture": "Transform_RX_75R_ArmL_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -438,13 +439,13 @@
           },
           {
             "name": "Mortar_ArmR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightArm",
             "texture": "Transform_RX_75R_ArmR_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -466,7 +467,7 @@
           },
           {
             "name": "Mortar_Body",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Body_1.png",
             "order": 5.0,
             "scale": 1.0,
@@ -481,13 +482,13 @@
           },
           {
             "name": "Mortar_ShoulderL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftShoulder",
             "texture": "Transform_RX_75R_ShoulderL_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -496,13 +497,13 @@
           },
           {
             "name": "Mortar_ShoulderR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightShoulder",
             "texture": "Transform_RX_75R_ShoulderR_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -511,7 +512,7 @@
           },
           {
             "name": "Mortar_Body_2",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Body_2.png",
             "order": 6.0,
             "scale": 1.0,
@@ -526,7 +527,7 @@
           },
           {
             "name": "Mortar_Head",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Head_1.png",
             "order": 7.0,
             "scale": 1.0,
@@ -541,7 +542,7 @@
           },
           {
             "name": "Mortar_Head_Close",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Head_1_Close.png",
             "order": 7.0,
             "scale": 1.0,
@@ -557,7 +558,7 @@
         ],
         "stats": {
           "hp": 20000.0,
-          "cost": 300.0,
+          "cost": 250.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -1127,13 +1128,13 @@
           },
           {
             "name": "ArmL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftArm",
             "texture": "RX_75R_ArmL_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1143,13 +1144,13 @@
           },
           {
             "name": "ArmR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightArm",
             "texture": "RX_75R_ArmR_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1173,7 +1174,7 @@
           },
           {
             "name": "Body",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Body_1.png",
             "order": 5.0,
             "scale": 1.0,
@@ -1189,7 +1190,7 @@
           },
           {
             "name": "Body_Cannon",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Cannon_1.png",
             "order": 5.2,
             "scale": 1.0,
@@ -1205,13 +1206,13 @@
           },
           {
             "name": "ShoulderL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftShoulder",
             "texture": "RX_75R_ShoulderL_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1221,13 +1222,13 @@
           },
           {
             "name": "ShoulderR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightShoulder",
             "texture": "RX_75R_ShoulderR_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1237,7 +1238,7 @@
           },
           {
             "name": "Head",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Head_1.png",
             "order": 7.0,
             "scale": 1.0,
@@ -1253,7 +1254,7 @@
           },
           {
             "name": "Head_Close",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Head_1_Close.png",
             "order": 7.0,
             "scale": 1.0,
@@ -1303,7 +1304,7 @@
           },
           {
             "name": "Mortar_Body_Cannon",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "RX_75R_Cannon_1.png",
             "order": 5.2,
             "scale": 1.0,
@@ -1333,13 +1334,13 @@
           },
           {
             "name": "Mortar_ArmL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftArm",
             "texture": "Transform_RX_75R_ArmL_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1349,13 +1350,13 @@
           },
           {
             "name": "Mortar_ArmR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightArm",
             "texture": "Transform_RX_75R_ArmR_1.png",
             "order": 4.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1379,7 +1380,7 @@
           },
           {
             "name": "Mortar_Body",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Body_1.png",
             "order": 5.0,
             "scale": 1.0,
@@ -1395,13 +1396,13 @@
           },
           {
             "name": "Mortar_ShoulderL",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "LeftShoulder",
             "texture": "Transform_RX_75R_ShoulderL_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": -8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1411,13 +1412,13 @@
           },
           {
             "name": "Mortar_ShoulderR",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "RightShoulder",
             "texture": "Transform_RX_75R_ShoulderR_1.png",
             "order": 6.0,
             "scale": 1.0,
             "offset": {
-              "x": 8.0,
-              "y": -2.0
+              "x": 0.0,
+              "y": 0.0
             },
             "rotation": 0.0,
             "visibleWhen": {
@@ -1427,7 +1428,7 @@
           },
           {
             "name": "Mortar_Body_2",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Body_2.png",
             "order": 6.0,
             "scale": 1.0,
@@ -1443,7 +1444,7 @@
           },
           {
             "name": "Mortar_Head",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Head_1.png",
             "order": 7.0,
             "scale": 1.0,
@@ -1459,7 +1460,7 @@
           },
           {
             "name": "Mortar_Head_Close",
-            "bone": "Turret_EF_RX_75R_Cannon_Fake",
+            "bone": "Body",
             "texture": "Transform_RX_75R_Head_1_Close.png",
             "order": 7.0,
             "scale": 1.0,

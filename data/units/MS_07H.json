@@ -579,21 +579,7 @@
         ],
         "wip": true,
         "abilityOptions": [
-          {
-            "id": "flight_stance",
-            "type": "flight",
-            "name": "飞行姿态",
-            "effect": "Light_75_NotAttached",
-            "sound": {
-              "file": "sounds/Fly_1.ogg",
-              "volume": 0.6
-            },
-            "key": "G",
-            "height": 30,
-            "heatPerSecond": 12,
-            "cooldown": 0.5,
-            "icon": "ui/abilities/FlyMode.png"
-          }
+          {"$resource": "res://data/library/abilities/flight_stance.json"}
         ],
         "equipmentBoostSpeedPenalty": -15,
         "equipmentTurnSpeedPenalty": -5,

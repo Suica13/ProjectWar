@@ -8,10 +8,11 @@
     "volume": 0.5
   },
   "key": "F",
-  "duration": 60,
+  "duration": 15,
   "cooldown": 90,
-  "enCost": 100,
-  "speedMultiplier": 1.2,
   "hpDrain": 0,
-  "icon": "res://assets/ui/abilities/OverBoost.png"
+  "icon": "res://assets/ui/abilities/OverBoost.png",
+  "boostConsumptionMultiplier": 0.5,
+  "boostRecoveryMultiplier": 1.25,
+  "description": "持续15秒，推进器恢复速度提高25%，消耗量减半，紧急回避消耗不变。"
 }

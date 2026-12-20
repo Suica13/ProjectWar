@@ -3,5 +3,6 @@
   "type": "passive",
   "name": "紧急回避",
   "icon": "res://assets/ui/abilities/EmergencyEvasionController.png",
-  "description": "0.3 秒内双击推进键，耗尽推进器，解除硬直并清空 DP，沿输入方向回避。"
+  "boostCost": 100,
+  "description": "紧急回避固定消耗100点推进器，解除硬直并清空 DP。余量不足时仍可回避，耗尽后过热。"
 }

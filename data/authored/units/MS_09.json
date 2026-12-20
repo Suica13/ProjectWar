@@ -624,7 +624,7 @@
         },
         "mobility": {
           "moveSpeed": 65.0,
-          "boostSpeed": 185.0,
+          "boostSpeed": 180.0,
           "moveRotateSpeed": 200.0,
           "boostRotateSpeed": 200.0,
           "moveAccelerationTime": 0.1,
@@ -654,7 +654,7 @@
             "$resource": "res://data/library/abilities/hover_movement.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_105.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -1477,17 +1477,6 @@
             },
             {
               "$visual": "res://data/library/weapons/_attachments/visuals/ZN_HeatSaber_Holstered.json"
-            }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/assault_armor.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/hover_movement.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_106.json"
             }
           ],
           "equipmentBoostSpeedPenalty": -15.0,

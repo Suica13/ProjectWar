@@ -18,10 +18,26 @@ var formation_costs: Dictionary = {}
 var projectile_cells: Dictionary = {}
 var target_pressure: Dictionary = {}
 
+func _state(actor: WarCombatActor) -> Dictionary:
+	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0, "personality": actor.actor_id % 3, "next_tackle": world.elapsed + 20.0 + float(actor.actor_id % 13)}
+	return memory[actor.actor_id]
+
+func interrupt_supply(actor: WarCombatActor, attacker: WarCombatActor) -> void:
+	var state := _state(actor)
+	var responding := world.elapsed < float(state.get("defend_until", 0))
+	state.defend_until = world.elapsed + 4.0
+	state.next_decision = 0.0
+	if attacker.hp > 0 and not attacker.awaiting_deployment:
+		state.target = attacker
+		state.rethink = world.elapsed + 1.0
+		if not responding: state.fire_after = world.elapsed + 0.18
+
+func defending_supply(actor: WarCombatActor) -> bool:
+	return memory.has(actor.actor_id) and world.elapsed < float(memory[actor.actor_id].get("defend_until", 0))
+
 func think(actor: WarCombatActor) -> void:
 	world.ai_updates += 1
-	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0, "personality": actor.actor_id % 3, "next_tackle": world.elapsed + 20.0 + float(actor.actor_id % 13)}
-	var state: Dictionary = memory[actor.actor_id]
+	var state := _state(actor)
 	var personality: int = int(state.get("personality", actor.actor_id % 3)) # 0 melee, 1 ranged, 2 survival
 	if world.elapsed < float(state.get("next_decision", 0)): return
 	state.next_decision = world.elapsed + (0.18 if personality == 0 else 0.22 if personality == 1 else 0.32)
@@ -43,6 +59,8 @@ func think(actor: WarCombatActor) -> void:
 	if actor.hp < actor.attributes.hp * (0.18 if personality == 0 else 0.3 if personality == 1 else 0.42) or has_ranged and ranged_empty: retreat = true
 	if actor.hp >= actor.attributes.hp * (0.85 if personality == 2 else 0.95) and not (has_ranged and ranged_empty): retreat = false
 	state.retreat = retreat
+	# Keep the repair goal, but fight back until the base has been quiet for a while.
+	if defending_supply(actor): retreat = false
 	if retreat:
 		destination = world.repair_destination(actor)
 	state.braking = false
@@ -102,12 +120,14 @@ func think(actor: WarCombatActor) -> void:
 		if facing_dot < 0.85:
 			move = move.normalized() * maxf(0.04, move.length() * maxf(0.0, facing_dot) * 0.5)
 			state.braking = true
-	var braking: bool = state.braking
+	# Capping the turn rate while pursuing a point behind us creates an orbit.
+	# Cut thrust on sharp turns so walking / counter-thrust can change course.
+	var previous: Vector2 = state.get("boost_direction", Vector2.ZERO)
+	var braking: bool = state.braking or (not previous.is_zero_approx() and previous.normalized().dot(move.normalized()) < 0.5)
 	var needs_boost: bool = not braking and not plan.scoped and int(plan.artillery_slot)<0 and not repairing and move.length_squared() > 0.04 and (retreat or distance > 700 or melee_chase or danger.length_squared() > 0.1)
 	var boosting := update_boost(state, world.elapsed, needs_boost, braking or actor.stun_remaining > 0 or actor.arsenal.action_locked() or actor.entry_remaining > 0 or actor.abilities.evasion > 0 or actor.boost_exhausted or actor.boost_heat >= fuel * 0.85 or repairing or move.length_squared() <= 0.04, actor.boost_heat <= fuel * 0.3)
 	# Do not reverse a boost burst every decision when avoidance vectors fluctuate.
 	if boosting:
-		var previous: Vector2 = state.get("boost_direction", move)
 		var dt := clampf(world.elapsed - float(state.get("steer_time", world.elapsed)), 0.0, 0.2)
 		if previous.length_squared() > 0.01 and move.length_squared() > 0.01:
 			move = previous.normalized().rotated(clampf(previous.angle_to(move), -PI * dt, PI * dt)) * move.length()

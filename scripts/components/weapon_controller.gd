@@ -151,10 +151,13 @@ func channeling() -> bool:
 	return false
 func action_locked() -> bool:
 	return channeling() or not special_stage.is_empty() or not actor.clash.is_empty()
+func shield_blocked(index: int) -> bool:
+	return actor.shield_hp <= 0 and weapon(index).get("requiresIntactShield", false)
+
 func switch_to(index: int) -> void:
 	if action_locked() or actor.stun_remaining > 0: return
 	if index == actor.slot or index < 0 or index >= weapon_ready.size() or melee_active(): return
-	if weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
+	if shield_blocked(index) or weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
 	counter_stance = false
 	actor.slot = index
 	actor.visual.attack_clip = ""; actor.visual.attack_time = 0; actor.visual.attack_rate = 1
@@ -249,7 +252,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if action_locked(): return false
 	var w := weapon(index)
 	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
-	if w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
+	if shield_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
 	if capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
@@ -311,7 +314,7 @@ func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
 	return converged_bearing(actor.position, origin, weapon.get("runtime_ground_target", actor.order_target), bearing)
 
 func _emit(index: int, payload: Dictionary) -> void:
-	if actor.hp <= 0 or actor.guarding or locked[index]: return
+	if actor.hp <= 0 or actor.guarding or locked[index] or shield_blocked(index): return
 	actor.invulnerable = 0
 	if capacity(index) > 0:
 		if actor.ammo[index] > 0: actor.ammo[index] -= 1
@@ -345,8 +348,8 @@ func _begin_melee(index: int, number: int) -> void:
 	var lunge: bool = number == 0 and actor.boosting and not w.get("actionWeapon", false)
 	melee_payload["boost_lunge"] = lunge
 	if lunge:
-		actor.boost_heat = minf(actor.motor.boost_capacity, actor.boost_heat + float(w.get("boostLungeHeat", 10)))
-		if actor.boost_heat >= actor.motor.boost_capacity and not actor.abilities.active.get("type", "") in ["overboost", "fullboost"]:
+		actor.boost_heat = minf(actor.motor.boost_capacity, actor.boost_heat + actor.abilities.boost_action_cost(float(w.get("boostLungeHeat", 10))))
+		if actor.boost_heat >= actor.motor.boost_capacity and actor.abilities.active.get("type", "") != "overboost":
 			actor.boost_exhausted = true; actor.boosting = false; actor.motor.boost_cooldown = 0.1
 	actor.visual.attack_rate = float(stage.get("playbackRate", 1))
 	actor.visual.play_attack(stage.get("clip", w.get("clip", "Common_Melee_A")))
@@ -439,8 +442,8 @@ func guided_target(index: int):
 
 func cycle_secondary() -> void:
 	if action_locked() or actor.stun_remaining > 0: return
-	var choices: Array = actor.model.secondary_slots
-	if choices.size() < 2: return
+	var choices: Array = actor.model.secondary_slots.filter(func(i): return not shield_blocked(i))
+	if choices.is_empty() or (choices.size() == 1 and actor.secondary_slot == choices[0]): return
 	var next := (choices.find(actor.secondary_slot) + 1) % choices.size()
 	actor.secondary_slot = int(choices[next]); secondary_charge = 0; secondary_charge_slot = -1
 	jobs = jobs.filter(func(job): return int(job.slot) == actor.slot)

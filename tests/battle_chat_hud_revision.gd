@@ -35,6 +35,9 @@ func run():
 	var hud=screen.hud
 	var panel=screen.battle_chat
 	var tools=hud.get_node("MobileMapTools")
+	var feed: VBoxContainer = hud.get_node("Feed")
+	var radar: Control = hud.get_node("Radar")
+	for i in 7: screen._kill_feed(screen.world.actors[1], screen.world.player)
 	var history: RichTextLabel=panel.history
 	var input: LineEdit=panel.entry
 	session.room_messages.clear()
@@ -52,7 +55,9 @@ func run():
 		var bar=history.get_v_scroll_bar()
 		check(bar.value+bar.page>=bar.max_value-1.0,"newest wrapped message visible")
 		var bounds=panel.get_global_rect()
-		check(bounds.position.y>=hud.get_node("Feed").get_global_rect().end.y and bounds.end.y<hud.get_node("Vitals").get_global_rect().position.y,"chat between feed and unit")
+		check(bounds.position.y >= feed.get_global_rect().end.y + 12 and bounds.end.y<hud.get_node("Vitals").get_global_rect().position.y,"chat between feed and unit")
+		check(feed.position.x > radar.position.x and feed.position.y >= radar.get_rect().end.y + 20, "feed separated from radar")
+		check(feed.get_child_count() == 5 and feed.get_child(4).visible and feed.get_child(4).get_global_rect().end.y <= bounds.position.y - 12, "five whole desktop rows above chat")
 		check(history.mouse_filter==Control.MOUSE_FILTER_IGNORE,"passive log passes input through")
 		key(screen,KEY_ENTER)
 		await settle()
@@ -70,6 +75,9 @@ func run():
 		screen._process(0.1)
 		await settle()
 		check(panel.toggle.is_visible_in_tree() and tools.visible,"touch chat and return visible")
+		check(feed.get_child(2).visible, "touch feed retains latest rows")
+		for row in feed.get_children():
+			if row.visible: check(row.get_global_rect().end.y <= panel.get_global_rect().position.y - 12, "touch rows clear chat")
 		var zoom=tools.get_node("Column/Zoom")
 		zoom.value=0.9
 		tools.get_node("Column/Plus").pressed.emit()

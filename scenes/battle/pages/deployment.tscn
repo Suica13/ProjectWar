@@ -51,6 +51,17 @@ layout_mode = 2
 text = "战场地图"
 theme_override_font_sizes/font_size = 18
 
+[node name="Route" type="Label" parent="Column/Top/MapPanel/Column/Caption"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -10.0
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.40, 0.97, 0.87, 1)
+theme_override_font_sizes/font_size = 17
+
 [node name="Map" type="Control" parent="Column/Top/MapPanel/Column"]
 layout_mode = 2
 script = ExtResource("1")
@@ -337,6 +348,12 @@ size_flags_vertical = 3
 size_flags_stretch_ratio = 0.44
 theme_override_constants/separation = 14
 
+[node name="ChatPanel" type="PanelContainer" parent="Column/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RoomChat" parent="Column/Bottom/ChatPanel" instance=ExtResource("2")]
+
 [node name="Future" type="PanelContainer" parent="Column/Bottom"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -347,12 +364,6 @@ text = "开 发 中"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.35, 0.57, 0.65, 1)
-
-[node name="ChatPanel" type="PanelContainer" parent="Column/Bottom"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="RoomChat" parent="Column/Bottom/ChatPanel" instance=ExtResource("2")]
 
 [node name="Actions" type="HBoxContainer" parent="Column"]
 layout_mode = 2

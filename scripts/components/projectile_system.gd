@@ -248,6 +248,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 		return
 	if active.size() >= LIMIT or not weapon.has("projectile"): return
+	if weapon.has("visualFx"): weapon = BeamBatch.prepare_shot(weapon)
 	var data: Dictionary = weapon.projectile
 	if data.has("tether"):
 		tethers.append({"owner": actor, "weapon": weapon, "age": 0.0, "angle": direction.angle()})
@@ -335,25 +336,42 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			p.direction = direction
 			p.remaining = minf(distance, origin.distance_to(point))
 		active.append(p)
-	if weapon.has("fireEffect"):world.asset_effect(str(weapon.fireEffect),origin,direction.angle(),actor==world.player,false)
+	if weapon.has("visualFx") and (tint.a > 0 or shell_profile > 0 or weapon.visualFx.get("fire","") != ""):
+		_profile_flash(actor,weapon,origin,bearing,tip,tint,shell_profile,heavy)
+	elif weapon.has("fireEffect"):
+		world.asset_effect(str(weapon.fireEffect),origin,bearing,actor==world.player,false)
 	else:
 		for effect in weapon.get("muzzleEffects", []):
-			if tint.a > 0 and (str(effect).begins_with("Beam_Fire_1_") or heavy and str(effect).begins_with("Beam_Charge_")):
-				var flash := {"bolt_tint": tint}
-				if heavy: flash.heavy = true
-				world.asset_effect(effect, tip, bearing, actor == world.player, true, flash)
-			elif shell_profile > 0 and (str(effect).begins_with("MG_Fire_") or str(effect).begins_with("BZ_Fire_") or str(effect).begins_with("Mortar_Subdued_BZ_Fire_") or effect in ["Cannon_Fire_1", "Sniper_Fire_135mm"]):
-				var flash_point := origin - Vector2(0, actor.elevation)
-				var flash := {"shell_flash": shell_profile}
-				if weapon.get("category") in ["machine_gun", "he_machine_gun"]:
-					flash_point += Vector2.from_angle(bearing) * BeamBatch.MG_FLASH_ADVANCE
-					if BeamBatch.small_muzzle(weapon, effect): flash.small_muzzle = true
-				if shell_profile == BeamBatch.ROCKET:
-					flash_point = BeamBatch.rocket_flash_point(actor.visual, weapon, flash_point)
-				world.asset_effect(effect, flash_point, bearing, actor == world.player, true, flash)
+			var beam_flash: bool = tint.a > 0 and (str(effect).begins_with("Beam_Fire_1_") or heavy and str(effect).begins_with("Beam_Charge_"))
+			var shell_flash: bool = shell_profile > 0 and (str(effect).begins_with("MG_Fire_") or str(effect).begins_with("BZ_Fire_") or str(effect).begins_with("Mortar_Subdued_BZ_Fire_") or effect in ["Cannon_Fire_1", "Sniper_Fire_135mm"])
+			if beam_flash or shell_flash:
+				_profile_flash(actor,weapon,origin,bearing,tip,tint,shell_profile,heavy,effect)
 			else:
 				world.asset_effect(effect, origin, bearing, actor == world.player)
 	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
+
+func _profile_flash(actor, weapon: Dictionary, origin: Vector2, bearing: float, tip: Vector2, tint: Color, profile: int, heavy: bool, source := "") -> void:
+	# Authored events supply their original sound. Explicit presets render one
+	# procedural flash and use the weapon's firing sound.
+	var style: String = weapon.visualFx.get("fire","") if weapon.has("visualFx") else ""
+	if style == "none": return
+	var embedded := not source.is_empty()
+	if tint.a > 0:
+		if style in ["beam","beam_rocket"]: heavy = style == "beam_rocket"
+		if not embedded: source = "Beam_Fire_1_Pink"
+		world.asset_effect(source,tip,bearing,actor == world.player,embedded,{"bolt_tint":tint,"heavy":heavy})
+		return
+	if not embedded and style.is_empty() and weapon.get("category") in ["grenade","bomb"]: return
+	profile = BeamBatch.SHELL_IDS.get(style,1 if style == "small" else profile)
+	var point := origin - Vector2(0,actor.elevation)
+	var flash := {"shell_flash":profile}
+	if profile == 1 and (not embedded or weapon.get("category") in ["machine_gun","he_machine_gun"]):
+		point += Vector2.from_angle(bearing) * float(weapon.get("flashAdvance", BeamBatch.MG_FLASH_ADVANCE))
+		if style == "small" or style.is_empty() and BeamBatch.small_muzzle(weapon,source): flash.small_muzzle = true
+	elif profile == BeamBatch.ROCKET:
+		point = BeamBatch.rocket_flash_point(actor.visual,weapon,point)
+	if not embedded: source = "MG_Fire_1_S" if profile == 1 else "BZ_Fire_1"
+	world.asset_effect(source,point,bearing,actor == world.player,embedded,flash)
 
 func find_target(actor, origin: Vector2, direction: Vector2):
 	var target = null
@@ -475,8 +493,9 @@ static func _exhaust_offset(data: Dictionary) -> float:
 const NO_TRAIL := {}
 
 func _flight_trail(data: Dictionary, tint: Color, exhaust: float) -> Dictionary:
-	if world.headless_worker or tint.a > 0 or not data.has("trail"): return NO_TRAIL
-	return ROCKET_TRAIL if exhaust > 0 else data.trail
+	if world.headless_worker or tint.a > 0: return NO_TRAIL
+	if exhaust > 0: return ROCKET_TRAIL
+	return data.get("trail",NO_TRAIL)
 
 func _trail_style(trail: Dictionary, exhaust: float) -> int:
 	if not managed_styles or trail.is_empty(): return -1
@@ -518,6 +537,27 @@ func prepare_grid() -> void:
 		_query_roster.assign(grid.actors)
 		native_query.bind_actors(_query_roster)
 	native_query.prepare(grid.heads, grid.next_actor, grid.columns, grid.living.size(), grid.CELL_SIZE)
+
+# Shared by projectile simulation and AI. Consume immediately, as the rays are reused.
+func terrain_query(shooter: WarCombatActor, team: int, start: Vector2, end: Vector2) -> PhysicsRayQueryParameters2D:
+	var query: PhysicsRayQueryParameters2D = terrain_ray
+	var friendly: Array = world.city.friendly_base_rids(team)
+	if shooter.has_meta("roof_exit"):
+		ray_exclusions.assign(friendly)
+		for body in shooter.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
+		query.exclude = ray_exclusions
+	elif team == 0 or team == 1:
+		query = team_rays[team]
+		# HQ destruction can shorten this array during the same step.
+		if exclusion_counts[team] != friendly.size():
+			query.exclude = friendly
+			exclusion_counts[team] = friendly.size()
+	else:
+		query.exclude = friendly
+	query.from = start
+	query.to = end
+	query.collision_mask = 1
+	return query
 
 func step(delta: float) -> void:
 	for index in range(tethers.size() - 1, -1, -1):
@@ -604,23 +644,7 @@ func step(delta: float) -> void:
 		elif collide: world.spatial.query_into(ray_candidates, (start + end) / 2, travel / 2 + 80, true)
 		else: ray_candidates.clear()
 		if test_terrain:
-			var query: PhysicsRayQueryParameters2D = terrain_ray
-			var friendly: Array = world.city.friendly_base_rids(team)
-			if shooter.has_meta("roof_exit"):
-				ray_exclusions.assign(friendly)
-				for body in shooter.get_meta("roof_exit"): ray_exclusions.append(body.get_rid())
-				query.exclude = ray_exclusions
-			elif team == 0 or team == 1:
-				query = team_rays[team]
-				# HQ destruction can shorten this array during the same step.
-				if exclusion_counts[team] != friendly.size():
-					query.exclude = friendly
-					exclusion_counts[team] = friendly.size()
-			else:
-				query.exclude = friendly
-			query.from = start
-			query.to = end
-			query.collision_mask = 1
+			var query := terrain_query(shooter, team, start, end)
 			terrain = space.intersect_ray(query)
 		var best: float = start.distance_to(terrain.position) if not terrain.is_empty() else travel + 1
 		var victim = null
@@ -635,11 +659,12 @@ func step(delta: float) -> void:
 			var offset: Vector2 = start - candidate.position
 			var b: float = offset.dot(direction)
 			var squared := offset.length_squared()
-			var discriminant := b * b - squared + 40 * 40
+			var radius_squared: float = candidate.hit_radius_squared
+			var discriminant := b * b - squared + radius_squared
 			if discriminant < 0: continue
 			var chord := sqrt(discriminant)
 			var distance := maxf(0, -b - chord)
-			if distance <= travel and distance < best and (squared <= 1600 or -b + chord >= 0):
+			if distance <= travel and distance < best and (squared <= radius_squared or -b + chord >= 0):
 				best = distance; victim = candidate; p.shield_hit = false
 		p.position = start + direction * minf(best, travel)
 		p.remaining -= travel
@@ -673,7 +698,8 @@ func restore_snapshot(data: Dictionary) -> void:
 	var shot := Shot.from_record(data)
 	_restore_bolt(shot, data)
 	# Reduced interest snapshots omit weapon type, but retain category and art.
-	if shot.weapon.get("category") == "bazooka" and shot.bolt_tint.a <= 0:
+	var style := BeamBatch.shot_style(shot.weapon)
+	if (style == "rocket" or style.is_empty() and shot.weapon.get("category") == "bazooka") and shot.bolt_tint.a <= 0:
 		shot.exhaust_offset = _exhaust_offset(shot.weapon.projectile)
 	shot.trail_data = _flight_trail(shot.weapon.projectile, shot.bolt_tint, shot.exhaust_offset)
 	shot.trail_style = _trail_style(shot.trail_data, shot.exhaust_offset)
@@ -729,7 +755,8 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 	# Capture just the visual data before the live shot goes back into the pool.
 	# A piercing shot sparks on entry but keeps its body until the last hit.
 	var fx := {}
-	if p.bolt_tint.a > 0 and (p.bolt_heavy or str(weapon.get("hitEffect", "")).begins_with("Beam_Hit_")):
+	var style: String = weapon.get("visualFx",{}).get("impact","")
+	if p.bolt_tint.a > 0 and (weapon.has("visualFx") or p.bolt_heavy or str(weapon.get("hitEffect", "")).begins_with("Beam_Hit_")):
 		var head := p.position - Vector2(0, p.elevation)
 		var origin := p.bolt_origin if (head - p.bolt_origin).dot(p.direction) > 0 else head
 		var expired := not p.client_confirmed and (p.remaining <= 0 or p.life <= 0)
@@ -740,18 +767,24 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 			"elevation": p.elevation, "speed": speed, "age": p.age, "stop": stop,
 			"contact": victim != null or p.direct_building != null or p.shield_hit,
 			"drain": span / speed if stop else 0.0}
-		if fx.contact and not p.bolt_heavy and weapon.get("category", "") == "beam_rifle":
+		if not BeamBatch.BEAM_STYLES.has(style):
+			var shot_style := BeamBatch.shot_style(weapon)
+			if p.bolt_heavy: style = "beam_rocket"
+			elif shot_style == "beam_rifle" or (shot_style.is_empty() and weapon.get("category") == "beam_rifle"): style = "beam_rifle"
+			else: style = "beam_gun"
+		if fx.contact and style == "beam_rifle":
 			fx.rifle_impact = true
-		if p.bolt_heavy and stop:
+		if p.bolt_heavy != (style == "beam_rocket"): fx.heavy_body = p.bolt_heavy
+		if style == "beam_rocket" and stop:
 			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 			# Direct-only heavy beams keep a contact flare without a damage ring.
 			fx.fireball = blast if blast > 0 else 150.0
 			# Ranged detonations are visible only if the weapon actually splashes.
 			fx.contact = fx.contact or blast > 0
 	else:
-		var profile := BeamBatch.shell_profile(weapon)
+		var profile: int = BeamBatch.SHELL_IDS.get(style,BeamBatch.shell_profile(weapon))
 		var hit := str(weapon.get("hitEffect", ""))
-		if profile > 0 and (hit.begins_with("MG_Hit_") or hit.begins_with("Explosion_Hit_") or hit.begins_with("Mortar_Subdued_Explosion_Hit_")):
+		if profile > 0 and (weapon.has("visualFx") or hit.begins_with("MG_Hit_") or hit.begins_with("Explosion_Hit_") or hit.begins_with("Mortar_Subdued_Explosion_Hit_")):
 			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 			fx = {"shell_hit": profile, "blast_size": blast, "elevation": p.elevation if not p.ground else 0.0}
 			if victim != null and weapon.get("category") == "cannon":

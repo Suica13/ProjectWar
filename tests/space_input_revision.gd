@@ -7,7 +7,7 @@ func check(ok: bool, title: String):
 	if not ok: failures += 1
 func run():
 	var session = root.get_node("Session")
-	session.reset_formation(); session.create_room(); session.room.team_size=1; session.room.enemies=1
+	session.reset_formation(); session.create_room(); session.room.team_size=1; session.room.enemies=2
 	var screen=load("res://scenes/battle/battle_screen.tscn").instantiate(); root.add_child(screen)
 	var world=screen.world; var actor=world.player; var enemy=world.actors[1]
 	world.set_physics_process(false); world.ai_enabled=false
@@ -26,12 +26,36 @@ func run():
 	actor.velocity=Vector2(200,0); actor.in_space=true; actor.motor.step(0.2)
 	check(absf(actor.velocity.x-ground_speed)<0.01,"space braking time constant is twice ground")
 	actor.position=Vector2(4000,3000); enemy.position=actor.position+Vector2(350,0); enemy.hp=1000
+	var closer=world.actors[2]
+	closer.set_deployment_pending(false)
+	closer.position=actor.position+Vector2(215,0); closer.hp=1000
+	enemy.set_deployment_pending(false)
 	world.spatial.rebuild(world.actors)
-	screen.touch_mode=true; screen.aim_input=Vector2.RIGHT; screen.lock_target=null
-	screen._toggle_lock(); check(screen.lock_target==enemy,"mobile locks along aim direction without mouse")
-	screen._toggle_lock(); check(screen.lock_target==null,"mobile unlocks on second press")
+	screen.touch_mode=true; screen.lock_target=null; screen.displayed_zoom=0.5
+	screen._layout(); screen._update_mobile_controls()
+	screen.stick_aim_offset=Vector2(740,0)
+	screen._toggle_lock()
+	check(screen.lock_target==null,"touch lock ignores enemies outside the reticle radius")
+	screen.stick_aim_offset=enemy.position-actor.position
+	var tap=InputEventScreenTouch.new(); tap.position=screen.touch_zones.lock; tap.pressed=true
+	check(not enemy.plate_visible(),"enemy label hidden before lock")
+	screen._input(tap); tap.pressed=false; screen._input(tap)
+	check(screen.lock_target==enemy and enemy.plate_visible() and enemy.role_badge.visible and not closer.plate_visible(),"mobile lock selects the enemy under the reticle over a nearer one")
+	check(enemy.role_badge.size==Vector2.ONE*enemy.BADGE_SIZE and enemy.BADGE_SIZE>enemy.BAR_HEIGHT and enemy.role_badge.get_rect().get_center().y==enemy.bar_top+enemy.BAR_HEIGHT/2.0 and enemy.role_badge.get_rect().end.x<enemy.BAR_LEFT,"larger badge centered vertically beside durability")
+	check(enemy.BAR_LEFT+enemy.BAR_WIDTH/2.0==0,"durability centered below player ID")
+	screen._toggle_lock(); check(screen.lock_target==null and not enemy.plate_visible() and not enemy.role_badge.visible,"mobile unlock hides enemy label")
 	var event=InputEventJoypadButton.new(); event.button_index=JOY_BUTTON_B; event.pressed=true
-	screen._gamepad_event(event); check(screen.lock_target==enemy,"Xbox B locks target")
+	screen.touch_mode=false
+	var pad=root.get_node("Gamepad")
+	var motion=InputEventJoypadMotion.new(); motion.axis=JOY_AXIS_RIGHT_Y; motion.axis_value=1.0
+	pad.capture(motion); motion.axis_value=0.0; pad.capture(motion)
+	screen._input(event)
+	check(screen.lock_target==enemy,"Xbox B uses cursor instead of the last stick direction")
+	screen._toggle_lock()
+	screen.stick_aim_offset=Vector2(450,0); screen.displayed_zoom=1.5
+	screen._input(event)
+	check(screen.lock_target==null,"gamepad lock respects the zoomed reticle radius")
+	pad.reset()
 	check(world.ai.in_sight(actor,enemy),"AI sees nearby target")
 	enemy.position=actor.position+Vector2(1300,0)
 	check(not world.ai.in_sight(actor,enemy),"AI cannot engage outside fixed view")

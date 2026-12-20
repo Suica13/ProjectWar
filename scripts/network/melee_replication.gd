@@ -46,7 +46,7 @@ func accept(actor,event:Array):
   "tackle_start":
    if actor.hp<=0 or actor.awaiting_deployment or system.tackle_grade(actor)<=0:return
    actor.tackle_remaining=system.TACKLE_DURATION;actor.tackle_cooldown=system.TACKLE_COOLDOWN;actor.tackle_direction=actor.facing
-   actor.boost_heat=actor.motor.boost_capacity;actor.boost_exhausted=true
+   # The owner's motion snapshot already includes the tackle cost and overheat flag.
   "melee_hit":_accept_hit(actor,event)
   "melee_pair":
    if event.size()!=9 or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is Vector2:return

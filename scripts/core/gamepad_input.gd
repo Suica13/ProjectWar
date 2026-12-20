@@ -4,7 +4,6 @@ var active := false
 var device := -1
 var axes: Dictionary = {}
 var buttons: Dictionary = {}
-var aim := Vector2.RIGHT
 var ui_enabled := true
 const DEADZONE := 0.20
 func _ready() -> void:
@@ -27,8 +26,6 @@ func capture(event:InputEvent) -> void:
   if event is InputEventJoypadMotion:
    axes[event.axis]=event.axis_value
    if absf(event.axis_value)>DEADZONE:active=true
-   var right:=stick(JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y)
-   if right.length_squared()>0.01:aim=right.normalized()
   else:
    buttons[event.button_index]=event.pressed
    if event.pressed:active=true

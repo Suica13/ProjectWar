@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_ZN_Panzerfaust",
+    "texture": "ZN_Panzerfaust_ZN_Panzerfaust.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 1.5,
+      "y": 0.45
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 3.0,
+      "kit": ["kit_0"]
+    },
+    "requiredParts": ["rightArm"],
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "loaded",
+    "equipmentOwners": ["ZN_Panzerfaust"]
+  },
+  "texturePath": "res://assets/weapons/ZN_Panzerfaust@MS_06E3/ZN_Panzerfaust.png"
+}

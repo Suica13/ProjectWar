@@ -1,0 +1,6 @@
+{
+  "projectile_id": "EF_GroundTypeBeamRifle_projectile",
+  "heat": {
+    "perShot": 35.0
+  }
+}

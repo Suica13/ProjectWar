@@ -65,17 +65,17 @@
   "muzzle": {
     "mounts": [
       {
-        "bone": "Turret_EF_RX_75R_Cannon_Fake",
-        "offset": {
-          "x": 7,
-          "y": 25
+        "layer": "Mortar_Body_Cannon",
+        "point": {
+          "x": 6,
+          "y": -29.5
         }
       },
       {
-        "bone": "Turret_EF_RX_75R_Cannon_Fake",
-        "offset": {
-          "x": -7,
-          "y": 25
+        "layer": "Mortar_Body_Cannon",
+        "point": {
+          "x": -6,
+          "y": -29.5
         }
       }
     ]

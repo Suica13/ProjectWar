@@ -1,3 +1,12 @@
+## 0.1.33 - 2026-12-21
+
+- Add a live two-team scoreboard with independent scrolling and synchronized scores, kills, assists and deaths. Hold Tab to view it on PC. Secondary weapon cycling defaults to C.
+- Add configurable keyboard, controller and touch layouts. Use the reticle position for target locking across all three input methods.
+- Place weapon cards on either side of the durability gauge. Show system startup in the center and the active countdown on the skill icon.
+- Set tackle and emergency evasion costs to 100 thruster points each. Full Boost lasts 15 seconds, halves normal boost consumption and increases recovery by 25%.
+- Add pilot dismounting and boarding, outpost transport and deployment previews. Improve AI behavior around headquarters and supply zones.
+- Update mobile suit loadouts, melee animations, muzzle positions and combat effects. Add kit renaming to the developer editor.
+
 ## 0.1.32 - 2026-12-20
 
 - Extend pink beam sabers from the grip on equip. Preserve the original pixel art and painted colors as the blade flexes during a swing and straightens after it.

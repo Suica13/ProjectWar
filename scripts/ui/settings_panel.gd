@@ -4,6 +4,10 @@ signal closed
 signal main_menu_requested
 var importing := false
 var in_battle := false
+var bindings_panel: Control
+var gamepad_panel: Control
+var layout_editor: Control
+var default_help := ""
 @onready var tabs: TabContainer = $Panel/Column/Tabs
 
 func _ready() -> void:
@@ -28,7 +32,35 @@ func _ready() -> void:
 	var fullscreen = tabs.get_node("Visual/Switches/Fullscreen")
 	fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	fullscreen.toggled.connect(func(value): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if value else DisplayServer.WINDOW_MODE_WINDOWED))
-	var touch = tabs.get_node("Controls/Touch")
+	bindings_panel = preload("res://scripts/ui/key_bindings_panel.gd").new()
+	bindings_panel.name = "Bindings"
+	tabs.add_child(bindings_panel)
+	tabs.set_tab_title(bindings_panel.get_index(),"电脑操作按钮")
+	var mobile := VBoxContainer.new()
+	mobile.name = "MobileBindings"
+	tabs.add_child(mobile)
+	tabs.set_tab_title(mobile.get_index(),"手机操作按钮")
+	gamepad_panel = preload("res://scripts/ui/key_bindings_panel.gd").new(true)
+	gamepad_panel.name = "GamepadBindings"
+	tabs.add_child(gamepad_panel)
+	tabs.set_tab_title(gamepad_panel.get_index(),"手柄按钮")
+	var controls := tabs.get_node("Controls")
+	var edit := Button.new()
+	edit.name = "EditTouch"
+	edit.text = "修改自定义按键"
+	edit.custom_minimum_size.y = 44
+	mobile.add_child(edit)
+	var guide := Label.new()
+	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide.text = "左半屏滑动移动，拉到外圈推进。右半屏滑动瞄准，松手保持准星位置。"
+	mobile.add_child(guide)
+	edit.pressed.connect(_edit_touch)
+	default_help = controls.get_node("HelpScroll/Keys").text
+	Session.settings_changed.connect(_refresh_help)
+	_refresh_help()
+	var touch = controls.get_node("Touch")
+	touch.reparent(mobile)
+	mobile.move_child(touch,0)
 	for title in ["触屏操作：自动", "触屏操作：始终显示", "触屏操作：关闭"]: touch.add_item(title)
 	touch.select(["auto", "on", "off"].find(Session.settings.touch))
 	touch.item_selected.connect(func(index): Session.set_setting("touch", ["auto", "on", "off"][index]))
@@ -49,6 +81,23 @@ func _ready() -> void:
 	$Panel/Column/Footer/Hint.text = "设置即时生效 · 战斗继续运行" if in_battle else "设置即时生效 · 自动保存"
 	$Panel/Column/Footer/MainMenu.pressed.connect(func(): main_menu_requested.emit())
 	if Gamepad.active:$Panel/Column/Heading/Close.call_deferred("grab_focus")
+
+func _refresh_help() -> void:
+	var bindings = preload("res://scripts/core/battle_bindings.gd")
+	var help: Label = tabs.get_node("Controls/HelpScroll/Keys")
+	var parts := default_help.split("手柄",true,1)
+	var keyboard_help := parts[0] if bindings.load_keys(Session.settings.keyBindings) == bindings.DEFAULTS else tr("自定义按键已启用，请在电脑操作按钮页查看或修改。") + "\n"
+	var pad = preload("res://scripts/core/gamepad_bindings.gd")
+	var pad_help := "手柄" + parts[1] if pad.load_keys(Session.settings.gamepadBindings) == pad.DEFAULTS else tr("自定义手柄按键已启用，请在手柄按钮页查看或修改。")
+	help.text = keyboard_help + pad_help
+
+func _edit_touch() -> void:
+	if is_instance_valid(layout_editor): return
+	layout_editor = preload("res://scripts/ui/touch_layout_editor.gd").new()
+	layout_editor.name = "TouchEditor"
+	$Panel.hide()
+	layout_editor.tree_exited.connect($Panel.show)
+	add_child(layout_editor)
 
 func _profile_file(path: String) -> void:
 	var status = tabs.get_node("Controls/StorageStatus")
@@ -71,6 +120,13 @@ func _profile_file(path: String) -> void:
 		status.text = "存档已导出" if success else Session.save_error
 
 func close() -> void:
+	if is_instance_valid(layout_editor):
+		layout_editor.queue_free()
+		return
+	for panel in [bindings_panel, gamepad_panel]:
+		if panel != null and not panel.pending.is_empty():
+			panel.cancel_capture()
+			return
 	closed.emit()
 	queue_free()
 

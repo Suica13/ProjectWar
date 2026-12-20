@@ -31,7 +31,7 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 		blade_cache[key]=baked
 		return baked
 	runtime_scans+=1
-	var texture: Texture2D = load(source_file) if not source_file.is_empty() else sprite.texture
+	var texture: Texture2D = preload("res://scripts/rendering/energy_saber.gd").source_texture(source_file) if not source_file.is_empty() else sprite.texture
 	var source := texture.get_image()
 	if source==null:return {}
 	if source.is_compressed() and source.decompress()!=OK:return {}

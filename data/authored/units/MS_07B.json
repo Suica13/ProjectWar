@@ -471,7 +471,7 @@
         ],
         "stats": {
           "hp": 27500.0,
-          "cost": 250.0,
+          "cost": 300.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -668,7 +668,7 @@
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_104.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -959,8 +959,8 @@
           "$resource": "res://data/library/weapons/ZN_HeatSword_A/weapon.json"
         }
       ],
-      "main_slots": [0.0, 3.0],
-      "secondary_slots": [1.0],
+      "main_slots": [0.0, 1, 3],
+      "secondary_slots": [],
       "skills": [],
       "loadout": {
         "library": {

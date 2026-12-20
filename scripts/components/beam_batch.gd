@@ -1,8 +1,18 @@
 extends Node2D
-## One instanced draw per layer, with no nodes or trail segments per shot.
+## Instanced additive shots and alpha-blended death cels. No nodes per shot.
 const COLORS := {
 	"Pink": Color("ff78c7"), "Yellow": Color("ffe16b"), "Blue": Color("55ccff"),
 	"Green": Color("60ff97"), "Red": Color("ff4940"),
+}
+# These names are also the values stored by the weapon editor. The empty
+# selection leaves an imported weapon's appearance intact.
+const BEAM_STYLES := {"beam_gun":"光束枪", "beam_rifle":"光束步枪", "beam_rocket":"光束火箭筒"}
+const SHELL_STYLES := {"machine":"机枪", "cannon":"加农炮", "shell":"榴弹炮", "rocket":"火箭筒", "missile":"导弹"}
+const SHELL_IDS := {"machine":1, "cannon":2, "shell":3, "rocket":4, "missile":5}
+const SHELL_ART := {
+	"machine":["MG_1",0.25,-10.0], "cannon":["Cannon_1",0.75,-5.0],
+	"shell":["Cannon_1",1.0,-5.0], "rocket":["Bazooka_1",1.0,-5.0],
+	"missile":["Missile_3",0.65,-5.0], "grenade":["Grenade_1",0.75,-5.0]
 }
 const STOCK := {
 	"res://assets/projectiles/Beam_1.png": Color("ff78c7"),
@@ -41,24 +51,74 @@ const HALF_HEIGHT := 24.0
 
 var batch := MultiMesh.new()
 var count := 0
+var bursts := MultiMesh.new()
+var burst_count := 0
+var death_cells: Array[Vector2] = []
+
+static func shot_style(weapon: Dictionary) -> String:
+	# Filtered multiplayer snapshots keep projectile data but omit launcher settings.
+	if weapon.has("visualFx"): return weapon.visualFx.get("shot","")
+	if weapon.get("projectile") is Dictionary: return weapon.projectile.get("fxStyle","")
+	return ""
+
+static func prepare_shot(weapon: Dictionary) -> Dictionary:
+	var style := shot_style(weapon)
+	if style.is_empty(): return weapon
+	# Never mutate the shared template or change flight, collision or damage.
+	var result := weapon.duplicate()
+	var data: Dictionary = weapon.projectile.duplicate()
+	result.projectile = data
+	data.fxStyle = style
+	if SHELL_ART.has(style):
+		var art: Array = SHELL_ART[style]
+		data.texture = "res://assets/projectiles/" + art[0] + ".png"
+		data.scale = art[1]
+		data.forwardOffset = art[2]
+		data.frames = 1
+		data.rotation = 0.0
+		data.tracer = style == "machine"
+		data.spinDegreesPerSecond = 0.0
+		data.erase("trail")
+		data.erase("lengthScale")
+	elif BEAM_STYLES.has(style):
+		data.scale = 1.0
+		data.erase("lengthScale")
+	return result
+
+static func resolved_style(weapon: Dictionary) -> String:
+	var style := shot_style(weapon)
+	if not style.is_empty(): return style
+	if bolt_color(weapon).a > 0:
+		if heavy_beam(weapon): return "beam_rocket"
+		return "beam_rifle" if long_pulse(weapon) else "beam_gun"
+	if weapon.get("category") == "grenade": return "grenade"
+	var profile := shell_profile(weapon)
+	return str(SHELL_IDS.find_key(profile)) if profile > 0 else ""
 
 # Prefer explicit profiles, then recognise other beam weapons with a blast radius.
 static func heavy_beam(weapon: Dictionary) -> bool:
+	var style := shot_style(weapon)
+	if not style.is_empty(): return style == "beam_rocket"
 	if weapon.get("template", "") == "beam_bazooka" or weapon.get("id", "") in ["ZN_BeamBazooka", "AEUG_HML"]:
 		return true
 	if str(weapon.get("hitEffect", "")).begins_with("Beam_Exp_"): return true
 	return weapon.get("type", "") == "beam" and preload("res://scripts/core/weapon_distances.gd").outer(weapon) > 0
 
 static func bolt_color(weapon: Dictionary) -> Color:
-	if weapon.get("category", "") not in ["beam_rifle", "beam_gun", "beam_shotgun", "sniper", "cannon", "bazooka"] and not heavy_beam(weapon):
-		return Color.TRANSPARENT
+	var style := shot_style(weapon)
+	if not style.is_empty() and not BEAM_STYLES.has(style): return Color.TRANSPARENT
 	var data: Dictionary = weapon.get("projectile", {})
 	var path: String = data.get("texture", "")
-	if not STOCK.has(path) or data.has("tether") or data.get("groundTarget", false): return Color.TRANSPARENT
 	var trail: Dictionary = data.get("trail", {})
-	if not trail.is_empty() and trail.get("kind", "") != "beam": return Color.TRANSPARENT
+	if style.is_empty():
+		if weapon.get("category", "") not in ["beam_rifle", "beam_gun", "beam_shotgun", "sniper", "cannon", "bazooka"] and not heavy_beam(weapon):
+			return Color.TRANSPARENT
+		if not STOCK.has(path) or data.has("tether") or data.get("groundTarget", false): return Color.TRANSPARENT
+		if not trail.is_empty() and trail.get("kind", "") != "beam": return Color.TRANSPARENT
+	elif trail.get("kind","") != "beam":
+		trail = {}
 	# Some green/red variants reuse the uncoloured stock projectile.
-	var base: Color = STOCK[path]
+	var base: Color = STOCK.get(path,COLORS.Pink)
 	if path.ends_with("Beam_1.png") or path.ends_with("Beam_2.png") or path.ends_with("Beam_3.png"):
 		var hit := str(weapon.get("hitEffect", ""))
 		if hit.begins_with("Beam_Hit_") or hit.begins_with("Beam_Exp_"):
@@ -70,7 +130,7 @@ static func bolt_color(weapon: Dictionary) -> Color:
 					break
 	var tint := Color.from_string(trail.get("color", ""), base)
 	if tint == COLORS.Pink and base != COLORS.Pink: tint = base
-	if heavy_beam(weapon): tint = COLORS.get(weapon.get("beamColor", ""), tint)
+	tint = COLORS.get(weapon.get("beamColor", ""), tint)
 	return Color(tint, float(data.get("alpha", 1.0)))
 
 static func muzzle_tip(mount: Vector2, angle: float, id: String, category: String = "beam_gun") -> Vector2:
@@ -78,6 +138,8 @@ static func muzzle_tip(mount: Vector2, angle: float, id: String, category: Strin
 	return mount + Vector2.from_angle(angle) * float(BARREL_ADVANCE.get(id, fallback))
 
 static func long_pulse(weapon: Dictionary) -> bool:
+	var style := shot_style(weapon)
+	if not style.is_empty(): return style in ["beam_rifle","beam_rocket"]
 	return weapon.get("category", "") in ["beam_rifle", "sniper", "cannon", "bazooka"]
 
 func _ready() -> void:
@@ -93,17 +155,38 @@ func _ready() -> void:
 	mat.shader = preload("res://shaders/beam_bolt.gdshader")
 	material = mat
 
+	# Preserve the authored alpha of the explosion sheets, including dark smoke.
+	bursts.transform_format = MultiMesh.TRANSFORM_2D
+	bursts.use_custom_data = true
+	bursts.mesh = quad
+	bursts.custom_aabb = batch.custom_aabb
+	var layer := MultiMeshInstance2D.new()
+	layer.multimesh = bursts
+	var cel_material := ShaderMaterial.new()
+	cel_material.shader = preload("res://shaders/unit_destruction.gdshader")
+	for medium in DEATH_ASSETS.size():
+		var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
+		var sheet: Texture2D = load(data.texture)
+		cel_material.set_shader_parameter(DEATH_UNIFORMS[medium], sheet)
+		death_cells.append(Vector2(sheet.get_width() / int(data.frames), sheet.get_height()))
+	layer.material = cel_material
+	layer.show_behind_parent = true
+	add_child(layer)
+
 func _draw() -> void:
 	draw_multimesh(batch, null)
 
 func begin(maximum: int) -> void:
 	count = 0
+	burst_count = 0
 	if maximum > batch.instance_count:
 		batch.instance_count = maxi(16, nearest_po2(maximum))
 		batch.visible_instance_count = 0
 		queue_redraw()
 
 func finish() -> void:
+	if burst_count != bursts.visible_instance_count:
+		bursts.visible_instance_count = burst_count
 	if count != batch.visible_instance_count:
 		batch.visible_instance_count = count
 
@@ -155,7 +238,7 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 	var scale_factor: Vector2 = data.size
 	var head := point - Vector2(0, data.elevation)
 	if data.stop:
-		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.has("fireball"))
+		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.get("heavy_body",data.has("fireball")))
 	if not data.contact: return
 	if data.has("fireball"):
 		if age < FIREBALL_SECONDS:
@@ -201,6 +284,8 @@ static func rocket_flash_point(visual, weapon: Dictionary, fallback: Vector2) ->
 	return visual.sprites[layer].to_global(Vector2(tip.x, tip.y))
 
 static func shell_profile(weapon: Dictionary) -> int:
+	var style := shot_style(weapon)
+	if not style.is_empty(): return 2 if style == "grenade" else int(SHELL_IDS.get(style,0))
 	if weapon.get("type") != "shell": return 0
 	match weapon.get("category", ""):
 		"machine_gun", "he_machine_gun", "shell_shotgun", "sniper": return 1
@@ -278,7 +363,8 @@ static func prepare_pulse(item: Dictionary) -> void:
 	elif data.has("tackle_contact"):
 		pulse.configure(item.position, item.angle, Vector2(222, 202), 20, 0, item.duration)
 	elif data.has("destruction"):
-		pulse.configure(item.position, 0, Vector2.ONE * 450, 17, data.destruction, DEATH_SECONDS)
+		# Conservative bounds include the largest authored frame at its initial scale.
+		pulse.configure(item.position, 0, Vector2(600, 930), DEATH_KIND, data.destruction, item.duration)
 	elif data.has("bolt_tint"):
 		pulse.flash(item.position, item.angle, data.bolt_tint, item.asset.ends_with("_S"), data.get("heavy", false))
 	else:
@@ -287,6 +373,9 @@ static func prepare_pulse(item: Dictionary) -> void:
 func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 	if age < 0 or age >= pulse.seconds: return
 	var t := age / pulse.seconds
+	if pulse.kind == DEATH_KIND:
+		destruction(pulse.transform.origin, t, int(pulse.profile), particles)
+		return
 	if pulse.kind == 8 and pulse.profile == ROCKET:
 		if particles:
 			batch.set_instance_transform_2d(count, pulse.transform)
@@ -309,11 +398,25 @@ func rocket_jet(nozzle: Vector2, axis: Vector2, age: float) -> void:
 	if span > 0.01:
 		_emit(nozzle - axis * span * 0.36, axis, Vector2(span, 41), Color.WHITE, Color(age, 0, 0, 16))
 
-const DEATH_SECONDS := 1.12
+const DEATH_KIND := 17
+const DEATH_ASSETS := ["Explosion_Ground_1", "Explosion_Water_1", "Explosion_Space_1"]
+const DEATH_UNIFORMS := ["ground_sheet", "water_sheet", "space_sheet"]
 const REACTION_SECONDS := {"daze":0.32, "stagger":0.55, "stun":0.24}
 
-func destruction(point: Vector2, t: float, medium: int, particles: bool) -> void:
-	_emit(point, Vector2.RIGHT, Vector2.ONE * 450, Color.WHITE, Color(t, medium, float(particles), 17))
+func destruction(point: Vector2, t: float, medium: int, _particles: bool) -> void:
+	if t < 0.0 or t >= 1.0: return
+	# Resizing clears transforms. Reserve before the first submission only.
+	if burst_count == 0 and bursts.instance_count < batch.instance_count:
+		bursts.instance_count = batch.instance_count
+	medium = clampi(medium, 0, DEATH_ASSETS.size() - 1)
+	var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
+	var frame: float = float(data.startFrame) + t * (data.endFrame - data.startFrame + 1)
+	var opacity := float(data.alpha) * minf(1.0, data.endFrame + 1.0 - frame)
+	var dimensions := death_cells[medium] * lerpf(data.scaleFrom, data.scaleTo, t) * 2.6
+	var pose := Transform2D(deg_to_rad(data.rotation + 90.0), dimensions, 0, point)
+	bursts.set_instance_transform_2d(burst_count, pose)
+	bursts.set_instance_custom_data(burst_count, Color(minf(frame, data.endFrame), medium, data.frames, opacity))
+	burst_count += 1
 
 func electrical(point: Vector2, clock: float, dying: bool, particles: bool) -> void:
 	_emit(point, Vector2.RIGHT, Vector2.ONE * (176 if dying else 144), Color.WHITE, Color(clock, float(dying), float(particles), 18))
@@ -325,7 +428,7 @@ func reaction(point: Vector2, t: float, event: String, particles: bool) -> void:
 func tackle(point: Vector2, angle: float, remaining: float, particles: bool) -> void:
 	var duration := preload("res://scripts/components/melee_interactions.gd").TACKLE_DURATION
 	var axis := Vector2.from_angle(angle)
-	_emit(point - axis*30, axis, Vector2(252, 204), Color.WHITE,
+	_emit(point, axis, Vector2(252, 204), Color.WHITE,
 		Color(1.0 - remaining/duration, 0, float(particles), 14.0))
 
 func clash(point: Vector2, angle: float, elapsed: float, particles: bool) -> void:

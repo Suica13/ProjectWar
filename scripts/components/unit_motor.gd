@@ -40,7 +40,7 @@ func configure(model: Dictionary) -> void:
 	adaptability = unit.get("stats", {}).get("adaptability", unit.get("sourceStats", {}).get("adaptability", {}))
 	forced_injection = unit.get("abilities", []).any(func(ability): return ability.id == "forced_injection")
 	tank = unit.get("presentation", {}).get("movement", "") == "tank" or vehicle.get("type", "") == "tank" or str(unit.id).begins_with("RX_75") or unit.id in ["RMV_1", "RTX_440", "Type61"]
-	boost_allowed = not tank or str(unit.id) == "RX_75R"
+	boost_allowed = (not tank or unit.id in ["RX_75", "RX_75R"]) and unit.id != "Pilot"
 	hover = unit.get("abilities", []).any(func(ability): return ability.id == "hover_movement")
 	foot_cycle = 0.6 if tank else float(model.animations.get("OnMovingWalk", {}).get("duration", 0.95))
 	foot_contacts = [0.0] if tank else model.audio.get("footstep", {}).get("contacts", [0.25, 0.75])
@@ -162,24 +162,26 @@ func step_script(delta: float) -> void:
 	var previous: bool = actor.boosting
 	var tackling: bool = actor.tackle_remaining > 0
 	var system := actor.abilities.active
-	var unlimited: bool = not system.is_empty() and system.get("type", "") in ["overboost","fullboost"] and not system.has("selfDestruct")
+	var unlimited: bool = system.get("type", "") == "overboost" and not system.has("selfDestruct")
+	var evading := actor.abilities.evasion > 0
 	boost_cooldown = maxf(0, boost_cooldown - delta)
-	if actor.order_boost and not boost_held and (not actor.boost_exhausted or unlimited) and boost_cooldown == 0 and capacity > 0 and boost_allowed and actor.stun_remaining <= 0 and not actor.arsenal.action_locked():
+	if actor.order_boost and not boost_held and not evading and (not actor.boost_exhausted or unlimited) and boost_cooldown == 0 and capacity > 0 and boost_allowed and actor.stun_remaining <= 0 and not actor.arsenal.action_locked():
 		actor.boosting = true
 		boost_age = 0
 		boost_impulse_pending = true
 		actor.boost_heat = minf(capacity, actor.boost_heat + boost_start_use*float(system.get("boostConsumptionMultiplier",1)))
 		actor.feedback.emit(actor, "boostStart", {})
 	boost_held = actor.order_boost
-	if not actor.order_boost or actor.stun_remaining > 0 or actor.arsenal.action_locked():
+	if not actor.order_boost or evading or actor.stun_remaining > 0 or actor.arsenal.action_locked():
 		actor.boosting = false
 		if previous: boost_cooldown = 0.1
 	boost_age += delta
 	var rate := boost_use if actor.boosting else -(boost_overheat_recover if actor.boost_exhausted else boost_recover)
 	if rate > 0 and actor.in_space: rate *= 0.75
-	if rate > 0 and not actor.abilities.active.is_empty(): rate *= float(actor.abilities.active.get("boostConsumptionMultiplier", 1))
+	if not system.is_empty():
+		rate *= float(system.get("boostConsumptionMultiplier" if rate > 0 else "boostRecoveryMultiplier", 1))
 	if actor.abilities.flying and not actor.boosting: rate = 0
-	if tackling: rate = 0
+	if tackling or evading: rate = 0
 	if actor.burn_remaining > 0 and rate < 0: rate *= 0.25
 	actor.boost_heat = clampf(actor.boost_heat + rate * delta, 0, capacity)
 	if capacity > 0 and actor.boost_heat >= capacity and not unlimited:
@@ -247,7 +249,7 @@ func step_script(delta: float) -> void:
 	_footsteps(delta, actor.visual.moving and not actor.in_space and not tank and not actor.boosting and not hover and vehicle_type not in ["aircraft", "ship"])
 
 func _footsteps(delta: float, walking: bool) -> void:
-	if walking and actor.elevation <= 1.1:
+	if walking and actor.elevation <= 1.1 and not actor.on_foot():
 		var previous_step := foot_clock; foot_clock += delta
 		for contact in foot_contacts:
 			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {"tank": tank})
@@ -265,8 +267,7 @@ func terrain_mobility() -> float:
 		key = actor.terrain_kind
 	return maxf(0, float(adaptability.get(key, 100))) * 0.01
 
-# An evade consumes the tank immediately, so the ordinary boost flag has
-# already cleared. Use the same equipped thrust table in both motor backends.
+# A roll pays once and uses equipped thrust independently of ordinary boosting.
 func evasion_velocity() -> Vector2:
 	var direction: Vector2 = actor.abilities.evade_direction
 	var angle := absf(angle_difference(actor.facing, direction.angle()))

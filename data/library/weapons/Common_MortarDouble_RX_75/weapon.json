@@ -65,17 +65,17 @@
   "muzzle": {
     "mounts": [
       {
-        "bone": "Body",
-        "offset": {
-          "x": 7,
-          "y": 25
+        "layer": "Body_Cannon",
+        "point": {
+          "x": 6,
+          "y": -31.5
         }
       },
       {
-        "bone": "Body",
-        "offset": {
-          "x": -7,
-          "y": 25
+        "layer": "Body_Cannon",
+        "point": {
+          "x": -6,
+          "y": -31.5
         }
       }
     ]

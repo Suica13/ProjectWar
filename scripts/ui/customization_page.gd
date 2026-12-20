@@ -238,7 +238,7 @@ func select_equipment(index: int):
 			W.stat(grid, defense_names.get(key,"其他抗性"), "固定减免 %s\n比例减免 %s%%" % [W.number(defense.get("flat",0)),W.number(defense.get("percent",0))])
 	elif entry.kind == "skill":
 		details.add_child(W.label(str(d.get("description", ""))))
-		W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "双击推进" if d.get("id", "") == "emergency_evasion" else "被动" if d.get("type", "") == "passive" else "V / G / T")
+		W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "双击推进" if d.get("id", "") == "emergency_evasion" else "被动" if d.get("type", "") == "passive" else "F / B / T")
 		for key in ["duration", "cooldown", "hpCost", "chargeTime"]:
 			if d.has(key): W.stat(grid, {"duration":"持续时间", "cooldown":"冷却", "energyCost":"EN 消耗", "hpCost":"耐久消耗", "chargeTime":"准备时间"}[key], d[key])
 	else: details.add_child(W.label(str(d.description)))
@@ -267,7 +267,7 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 	W.stat(grid, "伤害", w.get("damage", 0)); W.stat(grid, "DP", w.get("nativePayload", {}).get("DpDamage", 0))
 	W.stat(grid, "绑定装备", _binding_name(Stats.menu_data().units.get(config.unit,{}).get("bindings", {}).get(w.id, "无")))
 	W.stat(grid, "副武器同时开火", "主武器开火时禁止" if w.get("blockWhilePrimaryFiring", false) else "允许")
-	W.stat(grid, "装备槽位", ("副武器 Q / Tab" if entry.key == "secondary_slots" else "主武器 %d" % (entry.place + 1)))
+	W.stat(grid, "装备槽位", ("副武器 Q / C" if entry.key == "secondary_slots" else "主武器 %d" % (entry.place + 1)))
 	var tuning: Dictionary = w.get("tuning", {})
 	for pair in [["interval", "射击间隔"], ["range", "射程"], ["speed", "弹速"], ["reload", "换弹时间"]]:
 		if tuning.has(pair[0]): W.stat(grid, pair[1], tuning[pair[0]])

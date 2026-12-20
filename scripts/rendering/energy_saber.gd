@@ -21,8 +21,33 @@ var shape := Vector2.ZERO
 var centers := PackedVector2Array()
 var points := PackedVector2Array()
 
+const PINK := "res://assets/shared/equipment/EF_BeamSaber.png"
+const YELLOW := "res://assets/shared/equipment/EF_BeamSaber_Yellow.png"
+static var yellow_sheet: ImageTexture
+
 static func supports(path: String) -> bool:
-	return path == "res://assets/shared/equipment/EF_BeamSaber.png" or path == "res://assets/shared/equipment/Common_ArmBeamSaber.png"
+	return path == PINK or path == YELLOW or path == "res://assets/shared/equipment/Common_ArmBeamSaber.png"
+
+# Resolve the legacy sheet before atlas packing and paint mapping. Both keep
+# the original resource ID and grip, but use the same blade profile and core.
+static func source_texture(path: String) -> Texture2D:
+	if path != YELLOW: return load(path)
+	if yellow_sheet != null: return yellow_sheet
+	var sheet_image := (load(path) as Texture2D).get_image()
+	var master := (load(PINK) as Texture2D).get_image()
+	if sheet_image.is_compressed(): sheet_image.decompress()
+	if master.is_compressed(): master.decompress()
+	sheet_image.convert(Image.FORMAT_RGBA8)
+	for y in int(LENGTH):
+		for x in range(20, 40):
+			var pixel := master.get_pixel(x, y)
+			var light := clampf((pixel.g - 0.388) / 0.612, 0.0, 1.0)
+			var yellow := Color("fff237").lerp(Color.WHITE, light)
+			yellow.a = pixel.a
+			sheet_image.set_pixel(x, y, yellow)
+	yellow_sheet = ImageTexture.create_from_image(sheet_image)
+	yellow_sheet.set_meta("source_file", path)
+	return yellow_sheet
 
 func _init(layer: Sprite2D, now: float) -> void:
 	sprite = layer
@@ -38,6 +63,8 @@ func _init(layer: Sprite2D, now: float) -> void:
 	sprite.material = grip_material
 	material.shader = SHADER
 	material.set_shader_parameter("strip", true)
+	# Desynchronize neighboring blades without touching simulation RNG.
+	material.set_shader_parameter("flow_phase", fposmod(float(sprite.get_instance_id() % 997) * 0.618034, 1.0))
 	strip.material = material
 	strip.hide()
 	strip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -54,6 +81,8 @@ func _bind_sheet() -> void:
 		strip.texture = sheet.atlas
 	else:
 		strip.texture = sheet
+	# Coordinates in the actual sheet, including the atlas placement.
+	material.set_shader_parameter("emitter", origin + Vector2(10.5, LENGTH))
 	var texcoords := PackedVector2Array()
 	for i in STEPS + 1:
 		var row := LENGTH * (1.0 - float(i) / STEPS)
@@ -67,17 +96,17 @@ func detach() -> void:
 	strip.hide()
 	strip.queue_free()
 
-func sample(now: float, swinging: bool) -> void:
+func sample(now: float, swinging: bool, interrupted := false) -> void:
 	if sprite.texture != sheet: _bind_sheet()
 	var dt := now - last_time
-	if dt <= 0.0: return
+	if dt <= 0.0 and not interrupted: return
 	var transform := sprite.global_transform
 	var next := -transform.y.normalized()
 	var extension := smoothstep(0.0, EXTEND_TIME, now - start)
 	var turn := axis.angle_to(next)
 	var bend := 0.0
 	# Ignore pose snaps and long gaps in off-screen animation.
-	if dt < 0.14 and absf(turn) < 1.65:
+	if not interrupted and dt < 0.14 and absf(turn) < 1.65:
 		var speed := absf(turn) / dt
 		var limit := MAX_BEND if swinging else 0.045
 		var target := -signf(turn * transform.determinant()) * limit * smoothstep(1.8, 11.0, speed)

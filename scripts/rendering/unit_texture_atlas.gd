@@ -10,7 +10,7 @@ static func texture(file: String) -> Texture2D:
  if file.begins_with("res://data/authored/assets/") and not FileAccess.file_exists(file+".import"):
   var image=Image.load_from_file(file)
   if image!=null:return ImageTexture.create_from_image(image)
- if ResourceLoader.exists(file):return load(file)
+ if ResourceLoader.exists(file):return preload("res://scripts/rendering/energy_saber.gd").source_texture(file)
  return null
 static func prepare(actors: Array, standby: Dictionary = {}) -> void:
  if "--no-unit-atlas" in OS.get_cmdline_user_args() or pages.size() >= MAX_PAGES: return
@@ -23,7 +23,7 @@ static func prepare(actors: Array, standby: Dictionary = {}) -> void:
    if not file.is_empty() and not regions.has(file): requested[file] = true
  var pending: Array = []
  for file in requested:
-  var original: Texture2D = load(file)
+  var original: Texture2D = preload("res://scripts/rendering/energy_saber.gd").source_texture(file)
   var picture := original.get_image()
   if picture == null: continue
   if picture.is_compressed() and picture.decompress() != OK: continue

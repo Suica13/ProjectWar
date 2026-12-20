@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_ZN_Panzerfaust_NotUsing_Unloaded",
+    "texture": "ZN_Panzerfaust_Panzerfaust_Unloaded.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 4.0,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "offset": {
+      "x": -8.0,
+      "y": 0.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 3.0
+      },
+      "kit": ["kit_0"]
+    },
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "empty",
+    "equipmentOwners": ["ZN_Panzerfaust"]
+  },
+  "texturePath": "res://assets/units/MS_06F2/textures/ZN_Panzerfaust_B.png"
+}
