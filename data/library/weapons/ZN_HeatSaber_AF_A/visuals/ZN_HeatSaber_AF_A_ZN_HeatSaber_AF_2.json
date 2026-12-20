@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_HeatSaber_AF_A_ZN_HeatSaber_AF",
+    "texture": "ZN_HeatSaber_AF_A_ZN_HeatSaber.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": -15.0,
+    "frames": 2.0,
+    "frame": 1.0,
+    "offset": {
+      "x": 0.5,
+      "y": 18.45
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": "ZN_HeatSaber_AF_A",
+      "kit": ["kit_1", "kit_0"]
+    },
+    "equipmentOwners": ["ZN_HeatSaber_AF_A"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_HeatSaber.png"
+}

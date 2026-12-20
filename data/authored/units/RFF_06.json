@@ -1,0 +1,1071 @@
+{
+  "id": "RFF_06",
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_2.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_2.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA_2.json"
+    },
+    "Common_Shoot_Two_Handed_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_Two_Handed_A_2.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
+    },
+    "Common_Shoot_A__Armory_EF_100mmMG_Burst3": {
+      "$resource": "res://data/library/animations/Common_Shoot_A__Armory_EF_100mmMG_Burst3.json"
+    },
+    "Common_Shoot_Two_Handed_A__Armory_EF_180mmCannon": {
+      "$resource": "res://data/library/animations/Common_Shoot_Two_Handed_A__Armory_EF_180mmCannon.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "kit_0",
+      "name": "100mm机枪套件",
+      "cost": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "RFF_06",
+        "code": "RFF_06",
+        "materials": {
+          "textures": {
+            "RFF_06_Crotch_1.png": "res://assets/units/RFF_06/textures/RFF_06_Crotch_1.png",
+            "RFF_06_Body_1.png": "res://assets/units/RFF_06/textures/RFF_06_Body_1.png",
+            "RFF_06_ArmL_1.png": "res://assets/units/RFF_06/textures/RFF_06_ArmL_1.png",
+            "RFF_06_ArmR_1.png": "res://assets/units/RFF_06/textures/RFF_06_ArmR_1.png",
+            "RFF_06_ShoulderL_1.png": "res://assets/units/RFF_06/textures/RFF_06_ShoulderL_1.png",
+            "RFF_06_ShoulderR_1.png": "res://assets/units/RFF_06/textures/RFF_06_ShoulderR_1.png",
+            "RFF_06_Head_1.png": "res://assets/units/RFF_06/textures/RFF_06_Head_1.png",
+            "RFF_06_Head_1_Close.png": "res://assets/units/RFF_06/textures/RFF_06_Head_1_Close.png",
+            "RFF_06_FootL_1.png": "res://assets/units/RFF_06/textures/RFF_06_FootL_1.png",
+            "RFF_06_LegL_1.png": "res://assets/units/RFF_06/textures/RFF_06_LegL_1.png",
+            "RFF_06_FootR_1.png": "res://assets/units/RFF_06/textures/RFF_06_FootR_1.png",
+            "RFF_06_LegR_1.png": "res://assets/units/RFF_06/textures/RFF_06_LegR_1.png",
+            "RFF_06.png": "res://assets/units/RFF_06/textures/RFF_06.png"
+          },
+          "icon": "res://assets/units/RFF_06/textures/RFF_06.png"
+        },
+        "skeleton": {
+          "Head": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmL_WeaponRoot": {
+            "parent": "LeftArm",
+            "x": -1.0,
+            "y": 11.55
+          },
+          "Body": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "Head_WeaponRoot": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "parent": "RightArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightLeg": {
+            "parent": "Pelvis",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "LeftLeg": {
+            "parent": "Pelvis",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftShoulder": {
+            "parent": "LeftArm",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Pelvis": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Backpack_WeaponRoot": {
+            "parent": "Backpack",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderR_WeaponRoot": {
+            "parent": "RightShoulder",
+            "x": 2.5,
+            "y": 0.0
+          },
+          "Body_WeaponRoot": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LegR_WeaponRoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ArmR_WeaponRoot": {
+            "parent": "RightArm",
+            "x": 1.0,
+            "y": 11.55
+          },
+          "Backpack": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightFoot": {
+            "parent": "RightLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Crotch_WeaponRoot": {
+            "parent": "Pelvis",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "ShoulderL_WeaponRoot": {
+            "parent": "LeftShoulder",
+            "x": -2.5,
+            "y": 0.0
+          },
+          "LegL_WeaponRoot": {
+            "parent": "LeftLeg",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "parent": "Head",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "parent": "ArmL_WeaponRoot",
+            "x": 10.0,
+            "y": -11.55
+          },
+          "RightWeapon": {
+            "parent": "ArmR_WeaponRoot",
+            "x": -10.0,
+            "y": -11.55
+          },
+          "Attachment12": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment13": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment15": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "layers": [
+          {
+            "$visual": "res://data/library/weapons/EF_RFF_06_Cannon/visuals/EF_RFF_06_Cannon_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "name": "LeftFoot",
+            "texture": "RFF_06_FootL_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RFF_06_FootR_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RFF_06_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RFF_06_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG/visuals/EF_100mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RFF_06_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RFF_06_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RFF_06_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "RFF_06_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG/visuals/EF_100mmMG.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1.0,
+                "y": 2.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_RFF_06_Cannon/visuals/EF_RFF_06_Cannon.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1.0,
+                "y": 0.45
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RFF_06_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RFF_06_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Head",
+            "texture": "RFF_06_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RFF_06_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Burst3_EF_100mmMG_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Burst3_EF_100mmMG.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1.0,
+                "y": 2.45
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/Armory_EF_180mmCannon_EF_180mmCannon_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot"
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/Armory_EF_180mmCannon_EF_180mmCannon.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0.0,
+                "y": 13.45
+              }
+            }
+          }
+        ],
+        "stats": {
+          "hp": 19800.0,
+          "cost": 150.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 75.0,
+            "air": 10.0,
+            "atmosphere": 0.0
+          }
+        },
+        "attackBonuses": {
+          "shooting": 0.0,
+          "melee": 0.0,
+          "shell": 0.0,
+          "beam": 0.0
+        },
+        "defenses": {
+          "shell": {
+            "percent": 7.5,
+            "flat": 50.0
+          },
+          "beam": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "melee": {
+            "percent": 2.5,
+            "flat": 0.0
+          },
+          "dp": {
+            "percent": 3.75,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 0.0,
+          "defenses": {}
+        },
+        "sourceStats": {
+          "enBeforeReduction": 750.0,
+          "enCapacityMultiplier": 1.0,
+          "hp": 13500.0,
+          "walkSpeed": 0.45,
+          "boostSpeed": 0.9,
+          "turnSpeed": 1.25,
+          "reaction": 85.0,
+          "shooting": 95.0,
+          "melee": 95.0,
+          "nativeTags": ["RFF_06", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeSkills": [],
+          "accuracy": 85.0,
+          "partStructuralStrength": 120.0,
+          "unitLevel": 400.0,
+          "tacticalMoveBeforeBonus": 3.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 50.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 18.0,
+            "radar": 324.0,
+            "antiDetection": 0.0
+          },
+          "v17BaseHp": 13500.0,
+          "technologyEra": "0079T1",
+          "actionTurnSpeed": 1.25,
+          "mobilityMoveTarget": 4.0
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "扎尼",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T1"],
+        "localization": {
+          "zh": {
+            "name": "扎尼",
+            "description": "联邦军捕获扎古后进行改修并利用的试验机"
+          },
+          "en": {
+            "name": "Zanny",
+            "description": "An experimental unit modified and utilized by the Federation after capturing a Zaku"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          }
+        ],
+        "description": "联邦军捕获扎古后进行改修并利用的试验机",
+        "skills": [],
+        "costBalance": {
+          "nativeLevel": 400.0,
+          "levelMultiplier": 0.25,
+          "published": 100.0
+        },
+        "deferredWeapons": [],
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "boostCapacity": 115.0,
+        "mobility": {
+          "moveSpeed": 50.0,
+          "boostSpeed": 135.0,
+          "moveRotateSpeed": 150.0,
+          "boostRotateSpeed": 150.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 1.0,
+            "shieldBoostSpeedPerBuff": 1.0
+          },
+          "units": "mod_panel"
+        },
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "combatRole": "support",
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "abilities": [],
+        "wip": false,
+        "abilityOptions": [],
+        "equipmentBoostSpeedPenalty": 30.0,
+        "equipmentTurnSpeedPenalty": 10.0,
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_4.json"
+        }
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
+          "overrides": {
+            "disabled": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "displayIndex": 0.0,
+            "readyDisplayIndex": 0.0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_RFF_06_Cannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "EF_RFF_06_Cannon",
+                  "point": {
+                    "x": 0,
+                    "y": -51.5
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_180mmCannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_primary_3/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
+          "overrides": {
+            "disabled": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "main_slots": [0.0, 3.0],
+      "secondary_slots": [],
+      "skills": [],
+      "loadout": {
+        "library": {
+          "Common_Cqb_A": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_Cqb_A#1"
+          },
+          "EF_100mmMG": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_100mmMG"
+          },
+          "none": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "none"
+          },
+          "EF_RFF_06_Cannon": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_RFF_06_Cannon"
+          },
+          "EF_100mmMG_Burst3": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_100mmMG_Burst3"
+          },
+          "EF_180mmCannon": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_180mmCannon"
+          },
+          "Reserved_primary_3": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_primary_3"
+          },
+          "Reserved_primary_2": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Reserved_primary_2"
+          }
+        },
+        "layers": [
+          {
+            "$visual": "res://data/library/weapons/EF_RFF_06_Cannon/visuals/EF_RFF_06_Cannon_NotUsing.json",
+            "overrides": {
+              "bone": "Crotch_WeaponRoot",
+              "visibleWhen": {
+                "kit": ["kit_1", "kit_0", "__preset_ai_1"]
+              },
+              "equipmentOwners": ["EF_RFF_06_Cannon"]
+            }
+          },
+          {
+            "name": "LeftFoot",
+            "texture": "RFF_06_FootL_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RFF_06_FootR_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RFF_06_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RFF_06_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG/visuals/EF_100mmMG_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["EF_100mmMG"]
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RFF_06_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmL",
+            "texture": "RFF_06_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ArmR",
+            "texture": "RFF_06_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Body",
+            "texture": "RFF_06_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG/visuals/EF_100mmMG.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1.0,
+                "y": 2.45
+              },
+              "equipmentOwners": ["EF_100mmMG"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_RFF_06_Cannon/visuals/EF_RFF_06_Cannon.json",
+            "overrides": {
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1.0,
+                "y": 0.45
+              },
+              "visibleWhen": {
+                "kit": ["kit_1", "kit_0", "__preset_ai_1"]
+              },
+              "equipmentOwners": ["EF_RFF_06_Cannon"]
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RFF_06_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RFF_06_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head",
+            "texture": "RFF_06_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RFF_06_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"],
+            "equipmentOwners": []
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Burst3_EF_100mmMG_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["EF_100mmMG_Burst3"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Burst3_EF_100mmMG.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": -1.0,
+                "y": 2.45
+              },
+              "equipmentOwners": ["EF_100mmMG_Burst3"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/Armory_EF_180mmCannon_EF_180mmCannon_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "Crotch_WeaponRoot",
+              "equipmentOwners": ["EF_180mmCannon"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_180mmCannon/visuals/Armory_EF_180mmCannon_EF_180mmCannon.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "bone": "ArmR_WeaponRoot",
+              "offset": {
+                "x": 0.0,
+                "y": 13.45
+              },
+              "equipmentOwners": ["EF_180mmCannon"]
+            }
+          }
+        ],
+        "groups": [],
+        "shields": {},
+        "default_shield": "",
+        "actions": []
+      }
+    },
+    {
+      "$variant": 0,
+      "id": "kit_1",
+      "overrides": {
+        "id": "kit_1",
+        "name": "加农炮套件",
+        "cost": 50.0,
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0
+      }
+    }
+  ],
+  "originalMod": {
+    "unit": "RFF_06",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RFF_06/RFF_06.ini"
+  }
+}

@@ -694,11 +694,11 @@
           },
           "units": "mod_panel"
         },
-        "boostCapacity": 100.0,
+        "boostCapacity": 110.0,
         "combatRole": "general",
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_107.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -1618,11 +1618,6 @@
                 },
                 "hidden": true
               }
-            }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_108.json"
             }
           ],
           "equipmentBoostSpeedPenalty": -30.0,

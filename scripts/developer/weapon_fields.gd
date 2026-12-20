@@ -61,7 +61,8 @@ static func build(ui,id):
     var key="volley" if w.has("volley") else "burst"
     s.change_weapon(id,[key],{"count":maxi(3,int(w.get(key,{}).get("count",3))),"interval":float(w.get(key,{}).get("interval",0.1))})
    ui.render())
- for f in [["攻击间隔 / 秒",["tuning","interval"],1],["射程",["tuning","range"],1000],["切换时间 / 秒",["tuning","switchTime"],0.5]]:ui.weapon_number(fields,id,f[0],f[1],f[2])
+ ui.weapon_number(fields,id,"攻击间隔 / 秒",["tuning","interval"],1,0.001)
+ for f in [["射程",["tuning","range"],1000],["切换时间 / 秒",["tuning","switchTime"],0.5]]:ui.weapon_number(fields,id,f[0],f[1],f[2])
  if not melee:
   if not charged:
    var motion=ui.box(fields);animation(ui,motion,"通用攻击动作",(str(w.clip) if w.get("clip")!=null else ""),func(value):s.change_weapon(id,["clip"],value))
@@ -102,7 +103,7 @@ static func build(ui,id):
   var burst="mortar" if w.has("mortar") else ("volley" if w.has("volley") else "burst")
   if Launcher.mode(w) in ["burst","salvo"] or Launcher.kind(w)=="mortar":
    ui.number(fields,"每轮发数",float(w.get(burst,{}).get("count",1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.count=maxi(1,int(value));spec.erase("schedule");s.change_weapon(id,[burst],spec),true,1)
-   ui.number(fields,"轮内间隔 / 秒",float(w.get(burst,{}).get("interval",0.1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.interval=value;spec.erase("schedule");s.change_weapon(id,[burst],spec))
+   ui.number(fields,"轮内间隔 / 秒",float(w.get(burst,{}).get("interval",0.1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.interval=value;spec.erase("schedule");s.change_weapon(id,[burst],spec),true,0.001)
   presentation(ui,body,id,w,false,false)
   body=panel(ui,outer,"子弹")
   fields=grid(ui,body,"子弹参数")

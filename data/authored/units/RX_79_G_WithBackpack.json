@@ -582,7 +582,7 @@
         ],
         "stats": {
           "hp": 50000.0,
-          "cost": 550.0,
+          "cost": 600.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -756,7 +756,7 @@
             }
           }
         ],
-        "boostCapacity": 130.0,
+        "boostCapacity": 140.0,
         "mobility": {
           "moveSpeed": 65.0,
           "boostSpeed": 155.0,

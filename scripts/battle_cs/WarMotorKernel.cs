@@ -18,7 +18,7 @@ public partial class WarMotorKernel : RefCounted
     private Turret[] _turrets = [];
     private Vector2 _bounds;
     private bool _hover, _vehicle, _aircraft, _ship, _canWalk;
-    private double _capacity, _startCost, _consumption, _recovery, _overheatRecovery, _inertia;
+    private double _flightBoostBonus, _capacity, _startCost, _consumption, _recovery, _overheatRecovery, _inertia;
 
     private static readonly StringName Active = "active", MoveLunge = "lunge_velocity",
         LungeFactor = "boost_lunge_multiplier", ChannelTarget = "channel_target",
@@ -37,6 +37,7 @@ public partial class WarMotorKernel : RefCounted
         _bounds = motor.Get("bounds").AsVector2();
         _turns = motor.Get("turns").AsFloat32Array();
         _speeds = motor.Get("speeds").AsFloat32Array();
+        _flightBoostBonus = motor.Get("flight_boost_bonus").AsDouble();
         _capacity = motor.Get("boost_capacity").AsDouble();
         _startCost = motor.Get("boost_start_use").AsDouble();
         _consumption = motor.Get("boost_use").AsDouble();
@@ -213,6 +214,7 @@ public partial class WarMotorKernel : RefCounted
         int bearing = relative < Math.PI * 0.25 ? 0 : relative > Math.PI * 0.75 ? 2 : 1;
         int index = (boosting ? 6 : 0) + ((input & Input.Shield) != 0 ? 3 : 0) + bearing;
         double speed = _speeds[index];
+        if (boosting && flying) speed += _flightBoostBonus;
         if ((input & Input.Scoped) != 0) speed *= 0.75;
         if (guarding && !boosting) speed *= 0.65;
         if (tackling) speed *= 1.5;

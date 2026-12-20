@@ -14,7 +14,7 @@ var sprite: Sprite2D
 var strip := Polygon2D.new()
 var material := ShaderMaterial.new()
 var sheet: Texture2D
-var start: float
+var extension_age := 0.0
 var last_time: float
 var axis: Vector2
 var shape := Vector2.ZERO
@@ -51,7 +51,6 @@ static func source_texture(path: String) -> Texture2D:
 
 func _init(layer: Sprite2D, now: float) -> void:
 	sprite = layer
-	start = now
 	last_time = now
 	axis = -layer.global_transform.y.normalized()
 	if grip_material == null:
@@ -99,14 +98,19 @@ func detach() -> void:
 func sample(now: float, swinging: bool, interrupted := false) -> void:
 	if sprite.texture != sheet: _bind_sheet()
 	var dt := now - last_time
-	if dt <= 0.0 and not interrupted: return
+	# Hit reactions and death restart the pose clock. Never rewind an equipped blade.
+	if dt < 0.0:
+		last_time = now
+		dt = 0.0
+	if dt == 0.0 and not interrupted: return
+	extension_age = minf(EXTEND_TIME, extension_age + dt)
 	var transform := sprite.global_transform
 	var next := -transform.y.normalized()
-	var extension := smoothstep(0.0, EXTEND_TIME, now - start)
+	var extension := smoothstep(0.0, EXTEND_TIME, extension_age)
 	var turn := axis.angle_to(next)
 	var bend := 0.0
 	# Ignore pose snaps and long gaps in off-screen animation.
-	if not interrupted and dt < 0.14 and absf(turn) < 1.65:
+	if not interrupted and dt > 0.0 and dt < 0.14 and absf(turn) < 1.65:
 		var speed := absf(turn) / dt
 		var limit := MAX_BEND if swinging else 0.045
 		var target := -signf(turn * transform.determinant()) * limit * smoothstep(1.8, 11.0, speed)

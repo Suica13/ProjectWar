@@ -54,6 +54,7 @@ func accept(actor,event:Array):
    if other_id<0 or other_id>=net.world.actors.size():return
    var other=net.world.actors[other_id]
    if actor.hp<=0 or other.hp<=0 or actor.team==other.team or other.awaiting_deployment or net.owners.epoch(other)!=int(event[3]):return
+   if not actor.UnitEnvironment.melee_contact(actor,other):return
    if not actor.clash.is_empty() or not other.clash.is_empty():
     if not actor.clash.is_empty() and not other.clash.is_empty() and actor.clash.record==other.clash.record:
      if not actor.clash.record.has("aliases"):actor.clash.record.aliases=[]
@@ -100,6 +101,7 @@ func _accept_hit(actor,event:Array):
   if victim_id>=net.world.actors.size():return
   var victim=net.world.actors[victim_id]
   if net.owners.epoch(victim)!=int(event[3]) or victim.team==actor.team or victim.awaiting_deployment or victim.exploded:return
+  if not actor.UnitEnvironment.melee_contact(actor,victim):return
   hits[target_key]=true
   actor.invulnerable=0
   victim.apply_weapon_hit(weapon,event[5],actor)

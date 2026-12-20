@@ -10,6 +10,17 @@ func run():
  create_timer(90).timeout.connect(func():quit(99))
  var ui=load("res://scenes/developer/developer.tscn").instantiate();root.add_child(ui)
  while ui.session==null or not ui.session.ready_catalog:await process_frame
+ var gatling="ZN_MS_07B3_Minigun"
+ ui.clear(ui.right)
+ load("res://scripts/developer/weapon_fields.gd").build(ui,gatling)
+ var found=false
+ for spin in ui.right.find_children("*","SpinBox",true,false):
+  if spin.step==0.001 and is_equal_approx(spin.value,0.075):
+   found=true
+   check(is_equal_approx(spin.custom_arrow_step,0.01),"interval arrow steps by a hundredth")
+   spin.value=0.085
+   check(is_equal_approx(ui.session.weapon(gatling).tuning.interval,0.085),"three decimal interval edits reach weapon data")
+ check(found,"Gatling editor retains 0.075")
  var id=""
  for key in ui.session.weapon_templates:
   var source=ui.session.weapon(key)
@@ -44,6 +55,24 @@ func run():
  for i in range(150):actor.arsenal.step(0.01)
  check(events.size()>9,"held burst repeats after recovery")
  check(not L.repeats({"fireMode":"salvo"},true) and L.repeats({"fireMode":"burst"},true),"secondary obeys same salvo and burst rules")
+ for suit in ["MS_07B3","MS_07H8"]:
+  actor.configure(session.default_config(suit))
+  actor.set_deployment_pending(false)
+  actor.entry_remaining=0
+  actor.slot=actor.weapon_ids.find(gatling)
+  check(actor.slot>=0 and is_equal_approx(actor.weapon_data().tuning.interval,0.075),suit+" Gatling interval")
+  for hz in [60,120]:
+   events.clear()
+   actor.arsenal.reset()
+   actor.order_fire=true
+   for tick in range(hz*3):actor.arsenal.step(1.0/hz)
+   check(events.size()==40,suit+" 3s at "+str(hz)+" Hz emits 40 shots, got "+str(events.size()))
+  actor.model=actor.model.duplicate(true)
+  actor.model.weapons[actor.slot].tuning.interval=0.01
+  actor.arsenal.reset()
+  events.clear()
+  for tick in range(13):actor.arsenal.step(1.0/60)
+  check(events.size()==19,suit+" 0.01s automatic interval preserves sub-tick fire rate, got "+str(events.size()))
  world.queue_free();ui.queue_free();await process_frame
  print("LAUNCHER CHECKS ",checks," FAILURES ",failures);quit(failures)
 func collect(node,out):

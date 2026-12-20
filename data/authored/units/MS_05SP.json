@@ -620,7 +620,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115.0,
+        "boostCapacity": 135.0,
         "mobility": {
           "moveSpeed": 55.0,
           "boostSpeed": 145.0,
@@ -665,7 +665,7 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_129.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -767,7 +767,7 @@
           }
         }
       ],
-      "main_slots": [0.0, 4.0, 5],
+      "main_slots": [0.0, 4.0, 5.0],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -1331,11 +1331,6 @@
                   }
                 }
               }
-            }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle_130.json"
             }
           ],
           "equipmentBoostSpeedPenalty": 0.0,

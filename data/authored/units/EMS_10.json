@@ -768,7 +768,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 125.0,
+        "boostCapacity": 135.0,
         "mobility": {
           "moveSpeed": 65.0,
           "boostSpeed": 165.0,
@@ -819,7 +819,7 @@
             "$resource": "res://data/library/abilities/assault_armor.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_102.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "wip": false,
@@ -2225,17 +2225,6 @@
               "shieldId": "ZN_EMS_10_Shield",
               "ammoWeapon": "ZN_Panzerfaust_Orange",
               "ammoState": "loaded"
-            }
-          ],
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/Common_OverBoost.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/assault_armor.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_103.json"
             }
           ]
         },

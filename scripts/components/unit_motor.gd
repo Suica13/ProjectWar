@@ -65,6 +65,7 @@ var boost_initial_speed := 0.0
 var startup_accel := 0.0
 var startup_hold := 0.0
 var startup_decel := 0.0
+var flight_boost_bonus := 50.0 * MobilityUnits.WORLD_SPEED_PER_SOURCE_UNIT / MobilityUnits.PANEL_POINTS_PER_SOURCE_UNIT
 var startup_bonus := 0.0
 var startup_from_rest := false
 var boost_impulse_pending := false
@@ -212,6 +213,7 @@ func step_script(delta: float) -> void:
 	var relative := wrapf(direction.angle() - actor.facing, -PI, PI)
 	var bearing := 0 if absf(relative) < PI / 4 else (2 if absf(relative) > PI * 0.75 else 1)
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
+	if actor.boosting and actor.abilities.flying: speed += flight_boost_bonus
 	if actor.order_scoped: speed *= 0.75
 	if actor.guarding and not actor.boosting: speed *= 0.65
 	if tackling: speed *= 1.5
@@ -273,6 +275,7 @@ func evasion_velocity() -> Vector2:
 	var angle := absf(angle_difference(actor.facing, direction.angle()))
 	var bearing := 0 if angle < PI * 0.25 else (2 if angle > PI * 0.75 else 1)
 	var thrust := float(speeds[(9 if actor.shield_hp > 0 else 6) + bearing])
+	if actor.abilities.flying: thrust += flight_boost_bonus
 	return direction * thrust * terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 
 func startup_active(age: float) -> bool:

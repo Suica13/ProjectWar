@@ -94,7 +94,6 @@
             "MS_11S_LegL_1.png": "res://assets/units/MS_11S/textures/MS_11S_LegL_1.png",
             "MS_11S_FootR_1.png": "res://assets/units/MS_11S/textures/MS_11S_FootR_1.png",
             "MS_11S_LegR_1.png": "res://assets/units/MS_11S/textures/MS_11S_LegR_1.png",
-            "ZN_HeatHawk_ACT.png": "res://assets/units/MS_11S/textures/ZN_HeatHawk_ACT.png",
             "MS_11S.png": "res://assets/units/MS_11S/textures/MS_11S.png"
           },
           "icon": "res://assets/units/MS_11S/textures/MS_11S.png"
@@ -584,7 +583,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 135.0,
+        "boostCapacity": 145.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 185.0,
@@ -647,7 +646,22 @@
         "wip": false,
         "abilityOptions": [
           {
-            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+            "id": "Common_FullBoost",
+            "type": "fullboost",
+            "name": "全力推进",
+            "effect": "Flash_1_N",
+            "sound": {
+              "file": "res://assets/sounds/Action_8.ogg",
+              "volume": 0.5
+            },
+            "key": "F",
+            "duration": 15.0,
+            "cooldown": 90.0,
+            "hpDrain": 0.0,
+            "icon": "res://assets/ui/abilities/OverBoost.png",
+            "boostConsumptionMultiplier": 0.5,
+            "boostRecoveryMultiplier": 1.25,
+            "description": "持续15秒，推进器恢复速度提高25%，消耗量减半，紧急回避消耗不变。"
           }
         ],
         "equipmentBoostSpeedPenalty": 0.0,
@@ -709,7 +723,7 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_ACT_Double/weapon.json"
         }
       ],
-      "main_slots": [4, 1.0, 0],
+      "main_slots": [4.0, 1.0, 0.0],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -1250,7 +1264,7 @@
             }
           ]
         },
-        "main_slots": [4, 3.0, 0]
+        "main_slots": [4.0, 3.0, 0.0]
       }
     }
   ],

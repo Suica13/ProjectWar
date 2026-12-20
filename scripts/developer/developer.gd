@@ -141,6 +141,7 @@ func scroll(parent):
 func number(parent,title,value,callback,editable=true,step=0.1):
  var column=box(parent);label(column,title,13)
  var item=SpinBox.new();item.min_value=-1000000;item.max_value=10000000;item.step=step;item.value=value;item.editable=editable;item.size_flags_horizontal=SIZE_EXPAND_FILL;column.add_child(item)
+ if step == 0.001: item.custom_arrow_step = 0.01
  if editable:item.value_changed.connect(callback)
  return item
 func text_field(parent,title,value,callback,multiline=false):

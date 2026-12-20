@@ -50,7 +50,14 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  var mask := 1 if actor.in_space else (2 if flying else 3)
  if actor.collision_mask != mask: actor.collision_mask = mask
 static func silhouette(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
- return actor != viewer and (actor.submerged != viewer.submerged or (not actor.in_space and actor.elevation >= 30 and viewer.elevation < 30))
+ return actor != viewer and actor.submerged != viewer.submerged
+
+# Boosting and hovering stay below the 15-unit ground targeting ceiling.
+static func airborne(actor: WarCombatActor) -> bool:
+ return not actor.in_space and (actor.abilities.flying or actor.elevation > 15.0 or (actor.motor.vehicle_type in ["aircraft","ship"] and actor.stun_remaining <= 0))
+
+static func melee_contact(a: WarCombatActor, b: WarCombatActor) -> bool:
+ return airborne(a) == airborne(b)
 
 static func mobility(actor: WarCombatActor) -> float:
  var key := "space" if actor.in_space else ("water" if actor.submerged else ("air" if actor.abilities.flying else "ground"))

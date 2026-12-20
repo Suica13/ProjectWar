@@ -1,0 +1,23 @@
+{
+  "tuning": {
+    "speed": 2500.0,
+    "lifetime": 1.0416666666666663
+  },
+  "damageComponents": {
+    "beam": 10000.0
+  },
+  "explicitLifetime": true,
+  "damage": 10000.0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 10000.0
+      },
+      "dp": 325.0
+    }
+  },
+  "damagePerShot": 10000.0,
+  "nativePayload": {
+    "DpDamage": 325.0
+  }
+}

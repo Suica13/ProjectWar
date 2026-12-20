@@ -73,8 +73,8 @@ func run():
  check(a.ammo[1]==2 and arsenal.reserves[1]==0,"partial reload cannot create ammunition")
  a.ammo[1]=0;arsenal.reload_weapon(1)
  check(arsenal.reloads[1]==0,"no reload without reserve")
- arsenal.resupply(10)
- check(arsenal.reserves[1]==cap*2,"base supply restores one magazine every five seconds")
+ arsenal.resupply(2)
+ check(arsenal.reserves[1]==cap*2,"base supply restores two magazines every two seconds")
  arsenal.jobs=[{"payload":{"volley":{"schedule":[]},"locksActions":false},"remaining":3,"slot":1}]
  check(not arsenal.action_locked(),"ordinary scheduled weapon does not lock movement")
  arsenal.jobs[0].payload.locksActions=true

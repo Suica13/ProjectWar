@@ -23,16 +23,16 @@
     "lifetime": 2.0
   },
   "damageComponents": {
-    "beam": 15000.0
+    "beam": 10000.0
   },
   "explicitLifetime": true,
-  "damage": 20000.0,
+  "damage": 15000.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "beam": 15000.0
+        "beam": 10000.0
       }
     }
   },
-  "damagePerShot": 20000.0
+  "damagePerShot": 15000.0
 }

@@ -53,6 +53,17 @@ func run():
  var after:float=rb.hp
  guest._fire(a,a.position,Vector2.RIGHT,payload);deliver()
  check(rb.hp==after,"same swing cannot damage target twice")
+ reset_pair();arm(a)
+ b.elevation=30
+ guest._fire(a,a.position,Vector2.RIGHT,a.arsenal.melee_payload)
+ check(not guest.network.owners.outbox.any(func(e):return e[1][0]=="melee_hit"),"guest skips air-ground hit prediction")
+ b.elevation=1
+ guest._fire(a,a.position,Vector2.RIGHT,a.arsenal.melee_payload)
+ guest.network.melee.report_pair("tackle_hit",a,b)
+ rb.elevation=30
+ var airborne_hp:float=rb.hp
+ deliver()
+ check(rb.hp==airborne_hp and rb.knockback.is_zero_approx(),"authority rejects cross-height melee and tackle after takeoff")
  # Two opposing owners can submit contact; the first encounter wins arbitration.
  reset_pair();arm(a);arm(b)
  check(guest.melee_system.try_clash(a,b),"clash engages immediately on owner")

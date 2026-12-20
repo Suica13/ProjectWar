@@ -55,13 +55,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束军刀"
+      "name": "近身格斗 · A"
     },
     "ja": {
-      "name": "ビーム・サーベル"
+      "name": "格闘 · A"
     },
     "en": {
-      "name": "Beam Saber"
+      "name": "Close Combat · A"
     }
   },
   "requiredParts": ["rightArm"],

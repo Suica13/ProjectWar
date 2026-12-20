@@ -42,6 +42,7 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 	var selected:=actor.slot
 	var best:float=-INF
 	var ranged:bool=ai.has_ranged_ammo(actor)
+	var melee_allowed := actor.UnitEnvironment.melee_contact(actor,target)
 	var bomb_window:=-1
 	for raw in actor.model.main_slots:
 		var index := int(raw)
@@ -50,6 +51,7 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 		var spec := actor.arsenal.plans[index]
 		if w.get("counter",{}).get("active",false) and not target.arsenal.melee_active():continue
 		var melee := not spec.ranged
+		if melee and not melee_allowed:continue
 		var available := _has_round(actor,index)
 		if not available and (melee or actor.ammo[index]+actor.arsenal.reserves[index]<=0):continue
 		if melee and ranged and distance>ai.melee_engage_range(w):continue
@@ -69,6 +71,7 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 	if bomb_window>=0:selected=bomb_window
 	var current:=actor.weapon_data()
 	var usable:=ready(actor,actor.slot)
+	if not melee_allowed and not actor.arsenal.plans[actor.slot].ranged:usable=false
 	if ranged and not current.get("combos",[]).is_empty() and distance>ai.melee_engage_range(current) and not actor.arsenal.melee_active():usable=false
 	if bomb_window>=0 and actor.slot!=bomb_window:usable=false
 	if current.has("mortar") and (distance<minimum_range(current) or target.elevation>15):usable=false
@@ -133,13 +136,13 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	else:
 		var alignment:bool=aligned(actor,w,aim,0.5 if melee else 0.995 if scoped else 0.92)
 		result.fire=wants_fire(actor,slot,result.clear and alignment,distance)
-		if melee:result.fire=ready(actor,slot) and result.clear and alignment and not actor.order_fire and distance<ai.melee_engage_range(w)
+		if melee:result.fire=actor.UnitEnvironment.melee_contact(actor,target) and ready(actor,slot) and result.clear and alignment and not actor.order_fire and distance<ai.melee_engage_range(w)
 	if actor.secondary_slot>=0:
 		var index:=actor.secondary_slot;var secondary:=actor.weapon_data(index)
 		if secondary.has("mortar"):
 			if result.artillery_slot<0 and visible and reacted and not retreat and distance>=minimum_range(secondary) and distance<=reach(secondary) and target.elevation<=15 and ready(actor,index) and actor.arsenal.weapon_ready[index]<=0 and not actor.arsenal.attacking() and artillery_safe(ai,actor,secondary,target.position):
 				result.artillery_slot=index;result.target=target.position;result.fire=false
-		else:result.secondary=wants_fire(actor,index,direct and reacted and aligned(actor,secondary,offset,0.92),distance,true)
+		elif actor.arsenal.plans[index].ranged or actor.UnitEnvironment.melee_contact(actor,target):result.secondary=wants_fire(actor,index,direct and reacted and aligned(actor,secondary,offset,0.92),distance,true)
 	result.guard=distance<(340 if personality==1 else 290) and target.arsenal.melee_active() and not actor.arsenal.melee_active()
 	if not retreat:
 		result.destination=target.position

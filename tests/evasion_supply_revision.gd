@@ -21,7 +21,7 @@ func run():
   a.model.weapons=[gun];a.model.main_slots=[0];a.model.secondary_slots=[];a.slot=0;a.secondary_slot=-1;a.arsenal.reset()
   if spec[1]=="beam":
    check(a.ammo[0]==0 and a.arsenal.reserves[0]==spec[3],"beam exact total reserve "+str(spec[3]))
-   a.arsenal.reserves[0]=0;a.arsenal.resupply(5)
+   a.arsenal.reserves[0]=0;a.arsenal.resupply(2)
    check(a.arsenal.reserves[0]==int(spec[3]*2/5),"supply restores two reserve rounds")
   else:check(a.ammo[0]==5 and a.arsenal.reserves[0]==25,"shell sniper five rounds plus five reserve magazines")
  a.presentation_active=true;a.in_space=false;a.over_water=false;a.motor.tank=false;a.elevation=1;session.settings.particles=true

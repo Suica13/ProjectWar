@@ -771,7 +771,7 @@
         "mechanics": [],
         "pilotForms": [],
         "availableFactions": ["ZEON", "NEO_ZEON"],
-        "boostCapacity": 120.0,
+        "boostCapacity": 130.0,
         "mobility": {
           "moveSpeed": 65.0,
           "boostSpeed": 150.0,

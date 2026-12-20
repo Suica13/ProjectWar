@@ -627,7 +627,7 @@
             }
           }
         ],
-        "boostCapacity": 145.0,
+        "boostCapacity": 155.0,
         "mobility": {
           "moveSpeed": 65.0,
           "boostSpeed": 170.0,

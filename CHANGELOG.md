@@ -1,3 +1,12 @@
+## 0.1.34 - 2026-12-21
+
+- Preserve millisecond precision for weapon timing and carry fractional cooldowns across combat ticks. Set the shield Gatling gun to 0.075 seconds per shot.
+- Add missing non-WIP units to existing test hangars while preserving duplicate units, paint and formation slots.
+- Give both Guntanks a single A strike and both Guncannon kits an A to F combo.
+- Fire the first mortar round on target confirmation. Replenish ammunition every two seconds while supplying.
+- Align the MS-06R-3S beam rifle with the ground rifle, adjust Guncannon charge damage and reduce sniper beam damage.
+- Separate airborne and ground melee, improve aircraft visibility, increase flight boost speed and keep equipped beam sabers lit through hit reactions and death.
+
 ## 0.1.33 - 2026-12-21
 
 - Add a live two-team scoreboard with independent scrolling and synchronized scores, kills, assists and deaths. Hold Tab to view it on PC. Secondary weapon cycling defaults to C.

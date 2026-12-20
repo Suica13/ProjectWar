@@ -19,6 +19,7 @@ class SlotPlan:
 	var reserve_limit: int
 	var cooldown: float
 	var offsets := PackedFloat64Array()
+	var artillery_start := 0.0
 
 	func _init(w: Dictionary, reserve: int) -> void:
 		reserve_limit = reserve
@@ -43,12 +44,19 @@ class SlotPlan:
 		var interval := float(burst.get("interval", 0.1))
 		var windup := float(tuning.get("windup", 0))
 		var schedule: Array = burst.get("schedule", [])
+		var recovery := float(w.get("burstRecovery", 0.05 if count > 1 else 0.0))
+		cooldown = maxf(0.01, maxf(float(tuning.get("interval", 0.5)), windup + (count - 1) * interval + recovery))
+		# Imported mortar clips and shell schedules share the source timeline.
+		# Start at the first discharge, even when a new port also sets tuning.windup.
+		if w.has("mortar"):
+			if w.get("locksActions", true): cooldown = maxf(cooldown, float(burst.get("channel", 3)))
+			windup = 0.0
+			if not schedule.is_empty(): artillery_start = maxf(0.0, float(schedule[0].get("time", 0)))
 		offsets.resize(count)
 		for number in count:
 			var offset := number * interval
-			if number < schedule.size(): offset = float(schedule[number].get("time", offset))
+			if number < schedule.size(): offset = float(schedule[number].get("time", artillery_start + offset)) - artillery_start
 			offsets[number] = windup + offset
-		cooldown = maxf(float(tuning.get("interval", 0.5)), windup + (count - 1) * interval + float(w.get("burstRecovery", 0.05)))
 
 var plans: Array[SlotPlan] = []
 var reload_candidates := PackedInt32Array()
@@ -61,6 +69,7 @@ var sensor_reach := 0.0
 var lock_seconds := PackedFloat32Array()
 var lock_candidates: Array[WarCombatActor] = []
 var active_weapons: Array[Dictionary] = []
+const AMMO_SUPPLY_INTERVAL := 2.0
 var supply_elapsed := 0.0
 var supply_remainders: Dictionary = {}
 var empty_notified: Array = []
@@ -196,6 +205,8 @@ func step(delta: float) -> void:
 	channel_remaining = maxf(0, channel_remaining - delta)
 	if lock_seconds[actor.slot] > 0: _update_lock(actor.slot, delta)
 	if actor.secondary_slot >= 0 and lock_seconds[actor.secondary_slot] > 0: _update_lock(actor.secondary_slot, delta)
+	var main_before: float = weapon_ready[actor.slot] if actor.order_fire and primary_held else 0.0
+	var sub_before: float = weapon_ready[actor.secondary_slot] if actor.secondary_slot >= 0 and actor.order_secondary and secondary_held else 0.0
 	step_timers_script(delta)
 	if actor.stun_remaining > 0:
 		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; special_stage = {}; counter_stance = false
@@ -226,7 +237,7 @@ func step(delta: float) -> void:
 			elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and plan.primary_repeat):
 				if melee_active():
 					if not primary_held: combo_buffered = true
-				else: trigger(actor.slot)
+				else: _fire_held(actor.slot, main_before, delta)
 		if actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
 			var secondary := plans[actor.secondary_slot]
 			var seconds := secondary.charge
@@ -237,7 +248,8 @@ func step(delta: float) -> void:
 					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {"slot":actor.secondary_slot})
 				elif not actor.order_secondary and secondary_charge_slot >= 0:
 					trigger(secondary_charge_slot, secondary_charge >= seconds); secondary_charge_slot = -1; secondary_charge = 0
-			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and secondary.secondary_repeat): trigger(actor.secondary_slot)
+			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and secondary.secondary_repeat):
+				_fire_held(actor.secondary_slot, sub_before, delta)
 	primary_held = actor.order_fire
 	secondary_held = actor.order_secondary
 	actor.cooldown = weapon_ready[actor.slot]
@@ -246,6 +258,20 @@ func step(delta: float) -> void:
 	actor.overheated = locked[actor.slot]
 	actor.burst_left = jobs.size()
 	actor.visual.weapon_slot = combo_slot if melee_active() else actor.slot
+
+# Preserve the fractional part of a held automatic weapon's cooldown across ticks.
+# Never accumulate shots while idle, switching weapons, or waiting for a reload.
+func _fire_held(index: int, previous: float, delta: float) -> void:
+	var plan := plans[index]
+	var carry := 0.0
+	if previous > 0.0 and previous <= plan.cooldown and plan.ranged and plan.offsets.size() == 1 and plan.offsets[0] == 0.0 and switch_remaining <= 0.0:
+		carry = clampf(delta - previous, 0.0, 0.1)
+	while trigger(index):
+		if carry <= 0.0 or weapon_ready[index] <= 0.0: return
+		var remaining: float = weapon_ready[index] - carry
+		weapon_ready[index] = maxf(0.0, remaining)
+		if remaining > 0.0: return
+		carry = -remaining
 
 func trigger(index: int, charged: bool = false) -> bool:
 	activate_slot(index)
@@ -267,11 +293,13 @@ func trigger(index: int, charged: bool = false) -> bool:
 	# Charged weapons already clone their full payload in charged_weapon().
 	var shot := w.duplicate()
 	shot["guidance_target"] = guided_target(index)
-	if w.has("mortar"):
-		artillery_slot = index; artillery_age = 0
+	var plan := plans[index]
+	var is_mortar := w.has("mortar")
+	if is_mortar:
+		artillery_slot = index; artillery_age = plan.artillery_start
 		actor.facing = actor.position.direction_to(actor.order_target).angle()
 		actor.order_aim = Vector2.from_angle(actor.facing)
-		channel_remaining = float(w.mortar.get("channel", 3)) if w.get("locksActions", false) else 0.0; channel_target = actor.order_target
+		channel_remaining = maxf(0.0, float(w.mortar.get("channel", 3)) - artillery_age) if w.get("locksActions", false) else 0.0; channel_target = actor.order_target
 		shot["runtime_ground_target"] = channel_target
 	channel_remaining = maxf(channel_remaining, float(w.get("stopToFireDuration", 0)))
 	if charged:
@@ -279,8 +307,13 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if actor.order_scoped and shot.get("projectile", {}).has("scopedSpreadAngle"):
 		if not charged: shot.projectile = shot.projectile.duplicate()
 		shot.projectile.spreadAngle = float(shot.projectile.scopedSpreadAngle)
-	var plan := plans[index]
+	weapon_ready[index] = maxf(plan.cooldown, channel_remaining)
+	var clip = shot.get("clip")
+	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
 	for delay in plan.offsets:
+		if is_mortar and delay <= 0.0:
+			_emit(index, shot)
+			continue
 		var job: Dictionary = {} if _free_jobs.is_empty() else _free_jobs.pop_back()
 		job.remaining = delay
 		job.slot = index
@@ -289,9 +322,6 @@ func trigger(index: int, charged: bool = false) -> bool:
 		if plan.charge > 0 and delay == plan.offsets[0]:
 			job.charge_elapsed = charge if index == charge_slot else secondary_charge
 		jobs.append(job)
-	weapon_ready[index] = maxf(plan.cooldown, channel_remaining)
-	var clip = shot.get("clip")
-	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
 	return true
 
 # Range comes from the reticle, but yaw still follows the motor. Correct only
@@ -476,9 +506,9 @@ func reserve_capacity(index: int) -> int:
 
 func resupply(delta: float) -> void:
 	supply_elapsed += delta
-	var rounds := int(floor((supply_elapsed + 0.000001) / 5.0))
+	var rounds := int(floor((supply_elapsed + 0.000001) / AMMO_SUPPLY_INTERVAL))
 	if rounds <= 0: return
-	supply_elapsed = maxf(0, supply_elapsed - rounds * 5.0)
+	supply_elapsed = maxf(0, supply_elapsed - rounds * AMMO_SUPPLY_INTERVAL)
 	for index in range(reserves.size()):
 		var plan := plans[index]
 		var amount: float = float(supply_remainders.get(index,0.0)) + (plan.reserve_limit / 5.0 if plan.has_heat else capacities[index]) * rounds * 2.0
@@ -496,7 +526,7 @@ func step_timers_script(delta: float) -> void:
 	var magazine := actor.ammo
 	for i in simulated_slots:
 		var plan := plans[i]
-		if weapon_ready[i] != 0: weapon_ready[i] = maxf(0, weapon_ready[i] - delta)
+		if weapon_ready[i] > 0: weapon_ready[i] = 0.0 if weapon_ready[i] <= delta + 0.0000001 else weapon_ready[i] - delta
 		if reloads[i] > 0:
 			reloads[i] = maxf(0, reloads[i] - delta)
 			if reloads[i] == 0:

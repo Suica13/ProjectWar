@@ -32,7 +32,7 @@ func run():
    for i in range(120):a.UnitEnvironment.step(a,1.0/60)
    check(a.submerged,"stagger does not freeze sinking")
    a.submerged=false;a.elevation=30;b.elevation=1
-   check(a.UnitEnvironment.silhouette(a,b),"high aircraft silhouette from below cloud deck")
+   check(not a.UnitEnvironment.silhouette(a,b),"ground viewer sees full aircraft model")
    a.stun_remaining=0;a.abilities.flying=true;a.elevation=1;a.UnitEnvironment.step(a,0.1)
    check(is_equal_approx(a.elevation,5.5),"flight ascends at original forty five units per second")
   if spec.environment=="space":

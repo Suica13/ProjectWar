@@ -1,0 +1,43 @@
+{
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 50.0,
+    "forwardOffset": -5.0,
+    "rotation": 0.0,
+    "homingTurnRate": 2.8,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0.0
+    },
+    "lockedSpreadAngle": 3.0,
+    "spreadAngle": 6.0,
+    "hp": 100.0
+  },
+  "tuning": {
+    "speed": 700.0,
+    "lifetime": 1.25
+  },
+  "nativePayload": {
+    "DpDamage": 150.0
+  },
+  "explicitLifetime": true,
+  "damageProfile": {
+    "direct": {
+      "dp": 150.0,
+      "components": {
+        "shell": 1500.0
+      }
+    }
+  },
+  "damageComponents": {
+    "shell": 1500.0
+  },
+  "damage": 1500.0,
+  "damagePerShot": 1500.0
+}

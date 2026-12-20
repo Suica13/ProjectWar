@@ -1,3 +1,10 @@
 {
-  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png"
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "tuning": {
+    "interval": 0.09999999997671694,
+    "magazine": 40
+  },
+  "ammoCapacity": 40,
+  "reserveAmmo": 160.0,
+  "projectile_id": "ZN_ACT_Zaku_MG_projectile"
 }

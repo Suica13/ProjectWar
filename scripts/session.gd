@@ -58,6 +58,8 @@ var technology: Dictionary = Technology.normalize({})
 var hangar_units: Array = []
 const TEST_HANGAR_CAPACITY := 50
 var hangar_capacity := TEST_HANGAR_CAPACITY
+var profile_kind := "test"
+var test_roster_ids := {}
 var hangar_emptied_by_sale := false
 var unit_experience: Dictionary = {}
 # Editor playtests get all kits and slots without changing saved experience.
@@ -348,9 +350,20 @@ func award_technology_points(faction: String, amount: int) -> bool:
 
 
 func ensure_hangar() -> void:
-	if hangar_emptied_by_sale or not hangar_units.is_empty(): return
+	if profile_kind != "test" or hangar_emptied_by_sale or not hangar_units.is_empty(): return
+	test_roster_ids.clear()
+	_complete_test_roster()
+
+# Append new releases without changing hangar indices or regranting sold units on reload.
+func _complete_test_roster() -> void:
+	var owned := {}
+	for item in hangar_units: owned[item.unit] = true
 	for entry in Catalog.entries:
-		if not entry.get("wip", false): hangar_units.append(default_config(str(entry.id)))
+		if entry.get("wip", false) or test_roster_ids.has(entry.id): continue
+		test_roster_ids[entry.id] = true
+		if not owned.has(entry.id): hangar_units.append(default_config(str(entry.id)))
+	if not hangar_units.is_empty(): hangar_emptied_by_sale = false
+	hangar_capacity = maxi(TEST_HANGAR_CAPACITY, inventory_capacity())
 
 func hangar_number(config: Dictionary) -> int:
 	ensure_hangar()
@@ -382,6 +395,7 @@ func reset_formation() -> void:
 
 func load_profile() -> void:
 	if not FileAccess.file_exists(save_path):
+		profile_kind = "test"
 		hangar_capacity = TEST_HANGAR_CAPACITY
 		ensure_hangar()
 		return
@@ -399,6 +413,12 @@ func load_profile() -> void:
 		if Catalog.index.has(str(id)): unit_experience[str(id)] = maxi(0, int(parsed.unit_experience[id]))
 	for item in parsed.get("hangar_units", []):
 		if item is Dictionary and Catalog.index.has(str(item.get("unit", ""))): hangar_units.append(item.duplicate(true))
+	profile_kind = str(parsed.get("profile_kind", "test"))
+	test_roster_ids.clear()
+	if profile_kind == "test":
+		if parsed.get("test_roster_ids") is Array:
+			for id in parsed.test_roster_ids: test_roster_ids[str(id)] = true
+		_complete_test_roster()
 	pilot_avatar = str(parsed.get("pilot_avatar", pilot_avatar))
 	pilot_name = str(parsed.get("pilot_name", "驾驶员")).left(24)
 	for index in range(mini(4, parsed.formation.size())):
@@ -505,7 +525,7 @@ func save_profile() -> bool:
 	if file == null:
 		save_error = "保存失败：" + error_string(FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify({"version": 4, "profile_kind": "test", "technology": technology, "hangar_capacity": hangar_capacity, "hangar_units": hangar_units, "hangar_emptied_by_sale": hangar_emptied_by_sale, "unit_experience": unit_experience, "contact_trust": contact_trust, "task_states": task_states, "task_progress": task_progress, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
+	file.store_string(JSON.stringify({"version": 4, "profile_kind": profile_kind, "test_roster_ids": test_roster_ids.keys(), "technology": technology, "hangar_capacity": hangar_capacity, "hangar_units": hangar_units, "hangar_emptied_by_sale": hangar_emptied_by_sale, "unit_experience": unit_experience, "contact_trust": contact_trust, "task_states": task_states, "task_progress": task_progress, "pilot_name": pilot_name, "pilot_avatar": pilot_avatar, "formation": formation, "formation_presets": formation_presets, "active_formation": active_formation}, "\t"))
 	save_error = "" if file.get_error() == OK else "保存失败，请检查存储空间"
 	return save_error.is_empty()
 

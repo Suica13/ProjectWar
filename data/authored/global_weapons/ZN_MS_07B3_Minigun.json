@@ -1,0 +1,9 @@
+{
+  "projectile_id": "ZN_MS_07B3_Minigun_projectile",
+  "ammoCapacity": 50,
+  "tuning": {
+    "magazine": 50,
+    "interval": 0.075
+  },
+  "reserveAmmo": 250.0
+}

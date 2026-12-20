@@ -552,7 +552,7 @@
         ],
         "stats": {
           "hp": 55000.0,
-          "cost": 500.0,
+          "cost": 550.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -695,7 +695,7 @@
             }
           }
         ],
-        "boostCapacity": 130.0,
+        "boostCapacity": 140.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 170.0,
@@ -2019,7 +2019,6 @@
             }
           }
         ],
-        "main_slots": [8.0, 9.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -3824,7 +3823,6 @@
             }
           }
         ],
-        "main_slots": [8.0, 9.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {
@@ -4734,7 +4732,6 @@
             }
           }
         ],
-        "main_slots": [8.0, 9.0],
         "loadout": {
           "library": {
             "EF_100mmMG": {

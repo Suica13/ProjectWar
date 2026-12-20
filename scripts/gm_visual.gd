@@ -147,7 +147,6 @@ var dead := false:
 	set(value):
 		if dead == value: return
 		dead = value
-		if dead and not energy_sabers.is_empty(): _sync_sabers(false)
 		last_flags = -1
 var attack_clip := ""
 var attack_time := 0.0
@@ -749,7 +748,7 @@ func apply_pose() -> void:
 		var age := attack_time if attack_clip in ["QuitPilot", "EnterPilot"] else clock
 		if not sensor_flash.sample_pose(self, age): _clear_sensor_flash()
 	if actor != null and visibility_changed:
-		_sync_sabers(not dead and active_weapon.get("type") == "melee")
+		_sync_sabers(active_weapon.get("type") == "melee")
 	if not energy_sabers.is_empty():
 		var swinging := actor.arsenal.melee_active()
 		if swinging:

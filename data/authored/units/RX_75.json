@@ -329,7 +329,7 @@
         ],
         "stats": {
           "hp": 45000.0,
-          "cost": 400.0,
+          "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
             "space": 85.0,
@@ -532,7 +532,7 @@
             "fireMode": "alternating"
           }
         ],
-        "boostCapacity": 110.0,
+        "boostCapacity": 120.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 145.0,
@@ -676,89 +676,10 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
-          "overrides": {
-            "disabled": {
-              "$delete": true
-            },
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Melee_A",
-                "sourceWindup": 0.6,
-                "hitStart": 0.24,
-                "hitEnd": 0.44,
-                "playbackRate": 1.25,
-                "animationDuration": 1.36,
-                "strikes": 1.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 5000.0,
-                "dpDamage": 750.0,
-                "swingEffects": ["Cqb_Fire_1_White_R"],
-                "displayIndex": 1.0
-              },
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Melee_F",
-                "sourceWindup": 0.30000000000000004,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.5599999999999998,
-                "strikes": 1.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 5000.0,
-                "dpDamage": 750.0,
-                "swingEffects": ["Cqb_Fire_1_White_L_S"],
-                "displayIndex": 1.0
-              }
-            ]
-          }
+          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
         }
       ],
-      "main_slots": [9.0, 4.0, 6.0],
+      "main_slots": [9, 4.0, 6.0],
       "secondary_slots": [1.0],
       "skills": [],
       "loadout": {

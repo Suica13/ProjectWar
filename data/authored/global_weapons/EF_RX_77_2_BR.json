@@ -1,0 +1,19 @@
+{
+  "projectile_id": "EF_RX_77_2_BR_projectile",
+  "fullCharge": {
+    "damage": 15000,
+    "damageComponents": {
+      "beam": 15000
+    }
+  },
+  "parameters": {
+    "damage2": 15000
+  },
+  "damageProfile": {
+    "charged": {
+      "components": {
+        "beam": 15000
+      }
+    }
+  }
+}

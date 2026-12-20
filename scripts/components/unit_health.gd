@@ -30,7 +30,10 @@ func step(delta: float) -> void:
 			if actor.hp == 0: actor.defeat_weapon = burn_weapon.duplicate(); actor.die(burn_owner)
 
 func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = false) -> void:
-	if attacker != null: actor.cancel_emergency_return()
+	if attacker != null:
+		if weapon.has("melee_stage") or (weapon.get("type") == "melee" and not weapon.get("projectile", {}).has("tether")):
+			if not actor.UnitEnvironment.melee_contact(actor, attacker): return
+		actor.cancel_emergency_return()
 	if actor.exploded or (actor.hp > 0 and actor.invulnerable > 0): return
 	var wreck: bool = actor.hp <= 0
 	var unit: Dictionary = actor.model.unit

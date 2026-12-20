@@ -1,0 +1,14 @@
+{
+  "damage": 10000,
+  "damagePerShot": 10000,
+  "damageComponents": {
+    "beam": 10000
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 10000
+      }
+    }
+  }
+}

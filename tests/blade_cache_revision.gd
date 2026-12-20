@@ -101,17 +101,24 @@ func test_energy_saber(a, session) -> bool:
   length+=saber.centers[i].distance_to(saber.centers[i-1])
  if absf(length-47)>0.01 or not (absf(saber.centers[-1].x)>10 and absf(saber.centers[-1].x)<15):return false
  a.stun_remaining=0.5
+ visual.clock=0;visual.state_clip="Common_Daze"
  visual.update_pose(0.0)
- if saber.shape.y!=0 or absf(saber.centers[-1].x)>0.01:return false
+ if not saber.strip.visible or saber.shape!=Vector2(1,0) or absf(saber.centers[-1].x)>0.01:return false
  a.stun_remaining=0
  visual.rotation+=0.25;saber.sample(visual.clock+0.02,true)
  if is_zero_approx(saber.shape.y):return false
- visual.dead=true
- if sprite.material!=null or not visual.energy_sabers.is_empty():return false
+ visual.dead=true;visual.clock=0;visual.update_pose(0)
+ if sprite.material==null or not saber.strip.visible or saber.shape!=Vector2(1,0):return false
  visual.dead=false
  visual.weapon_slot=rifle;visual.update_pose(0.01)
  if sprite.material!=null or not visual.energy_sabers.is_empty():return false
  visual.weapon_slot=blade;visual.update_pose(0.01)
  if visual.energy_sabers.is_empty() or visual.energy_sabers.values()[0].shape.x!=0:return false
+ var drawing=visual.energy_sabers.values()[0]
+ visual.update_pose(0.075)
+ a.stun_remaining=0.5;visual.clock=0;visual.update_pose(0)
+ if not is_equal_approx(drawing.shape.x,0.5) or not drawing.strip.visible:return false
+ visual.update_pose(0.08)
+ if drawing.shape!=Vector2(1,0):return false
  a.configure(session.default_config("MS_06F2"))
  return visual.energy_sabers.is_empty() and sprite.material==null

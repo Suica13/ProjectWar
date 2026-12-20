@@ -692,7 +692,7 @@
           },
           "units": "mod_panel"
         },
-        "boostCapacity": 100.0,
+        "boostCapacity": 110.0,
         "combatRole": "general",
         "abilities": [],
         "wip": false,

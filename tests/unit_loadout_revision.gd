@@ -277,7 +277,16 @@ func run():
   check(absf(angle_difference(start,arm.rotation))>0.5,id+" arm swing "+str([actor.visual.attack_clip,start,arm.rotation]))
   actor.arsenal.combo_buffered=true
   actor.arsenal.step(0.16)
-  check(actor.arsenal.combo==(1 if id=="RX_75" else 0),id+" combo "+str(actor.visual.attack_clip))
+  check(actor.weapon_data().id=="Common_Cqb_A" and actor.weapon_data().combos.size()==1 and actor.arsenal.combo==0,id+" single A attack")
+ for kit in ["kit_2","kit_4"]:
+  equip("RX_77_2",kit)
+  actor.slot=int(actor.model.main_slots[0])
+  var attack=actor.weapon_data()
+  check(actor.model.kit==kit and attack.id=="CloseCombat_AF" and attack.combos.size()==2,"Guncannon AF "+kit)
+  check(actor.arsenal.trigger(actor.slot) and actor.visual.attack_clip=="Common_Melee_A","Guncannon starts with A "+kit)
+  actor.arsenal.combo_buffered=true
+  actor.arsenal.step(0.6)
+  check(actor.arsenal.combo==1 and actor.visual.attack_clip=="Common_Melee_F","Guncannon follows with F "+kit)
  check_new_gear()
  check_dom_and_flight(world)
  world.queue_free()

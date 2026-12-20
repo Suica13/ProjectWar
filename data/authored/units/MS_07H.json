@@ -477,7 +477,7 @@
         ],
         "stats": {
           "hp": 31000.0,
-          "cost": 475.0,
+          "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -609,7 +609,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 135.0,
+        "boostCapacity": 145.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 170.0,

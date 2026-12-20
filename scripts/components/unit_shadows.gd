@@ -79,6 +79,14 @@ func eligible(actor: WarCombatActor)->bool:
  return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space
 func paint_actor(actor: WarCombatActor,detailed:bool)->void:
  var visual:=actor.visual
+ # Keep overlapping sprite layers from making a high-altitude shadow opaque.
+ if actor.UnitEnvironment.airborne(actor):
+  var altitude := clampf(actor.elevation / 30.0, 0.0, 1.0)
+  var radii := Vector2(1.4, 0.88) * SIMPLE_RADIUS
+  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position-Vector2.ONE*9.0))
+  painter.draw_texture_rect(soft_shadow,Rect2(-radii,radii*2),false,Color(1,1,1,lerpf(0.6,0.32,altitude)))
+  simplified_units+=1;submitted_layers+=1
+  return
  if not detailed:
   painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position))
   painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)

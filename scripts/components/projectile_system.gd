@@ -394,6 +394,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.90
 	for victim in world.spatial.nearby_damage(actor.position, reach + 40):
 		if victim.team == actor.team or hit_ids.has(victim.actor_id) or actor.position.distance_to(victim.position) > reach + 40 * 0.95: continue
+		if not actor.UnitEnvironment.melee_contact(actor, victim): continue
 		if actor.position.distance_to(victim.position) > 81 and direction.dot(actor.position.direction_to(victim.position)) < cos(1.2): continue
 		if not world.line_clear(actor.position, victim.position): continue
 		if hit_ids.size() >= int(stage.get("maxTargets", 2)): break

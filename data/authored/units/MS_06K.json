@@ -111,7 +111,7 @@
               "layer": "MS_06K_Cannon",
               "point": {
                 "x": -0.5,
-                "y": 0
+                "y": 0.0
               }
             },
             "clip": "Common_Cannon_Shoot_A"
@@ -132,7 +132,8 @@
             "MS_06K_LegL_1.png": "res://assets/units/MS_06K/textures/MS_06K_LegL_1.png",
             "MS_06K_LegR_1.png": "res://assets/units/MS_06K/textures/MS_06K_LegR_1.png",
             "MS_06K.png": "res://assets/units/MS_06K/textures/MS_06K.png",
-            "MS_06K_Eye_1.png": "res://assets/units/MS_06K/textures/MS_06K_Eye_1.png"
+            "MS_06K_Eye_1.png": "res://assets/units/MS_06K/textures/MS_06K_Eye_1.png",
+            "MS_06K_Cannon_1.png": "res://assets/shared/equipment/MS_06K_Cannon_1.png"
           },
           "icon": "res://assets/units/MS_06K/textures/MS_06K.png"
         },
@@ -501,11 +502,17 @@
             "requiredParts": ["head"]
           },
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/MS_06K_Cannon.json",
-            "overrides": {
-              "bodyMounted": true,
-              "bone": "Body_WeaponRoot"
-            }
+            "name": "MS_06K_Cannon",
+            "texture": "MS_06K_Cannon_1.png",
+            "bone": "Body_WeaponRoot",
+            "order": 7.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": 7.5,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "bodyMounted": true
           },
           {
             "name": "Eye",
@@ -657,7 +664,7 @@
         "hangars": [],
         "mechanics": [],
         "pilotForms": [],
-        "boostCapacity": 110.0,
+        "boostCapacity": 120.0,
         "mobility": {
           "moveSpeed": 60.0,
           "boostSpeed": 120.0,
@@ -1176,12 +1183,18 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/_attachments/visuals/MS_06K_Cannon.json",
-            "overrides": {
-              "bodyMounted": true,
-              "bone": "Body_WeaponRoot",
-              "equipmentOwners": []
-            }
+            "name": "MS_06K_Cannon",
+            "texture": "MS_06K_Cannon_1.png",
+            "bone": "Body_WeaponRoot",
+            "order": 7.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": 7.5,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "bodyMounted": true,
+            "equipmentOwners": []
           },
           {
             "name": "Eye",

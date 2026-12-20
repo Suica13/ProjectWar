@@ -35,7 +35,7 @@ func eligible(actor) -> bool:
 	var stage: Dictionary = weapon.combos[actor.arsenal.combo]
 	return actor.arsenal.combo_age >= maxf(0, float(stage.get("hitStart", 0.2)) - 0.22) and actor.arsenal.combo_age < float(stage.get("hitEnd", 0.4)) + 0.12
 func try_clash(a, b) -> bool:
-	if not eligible(a) or not eligible(b): return false
+	if not eligible(a) or not eligible(b) or not a.UnitEnvironment.melee_contact(a, b): return false
 	if absf(wrapf(a.facing - b.facing + PI, -PI, PI)) >= PI / 6: return false
 	var id := ""
 	if world.network != null and world.network.melee.local_actor(a):
@@ -78,6 +78,7 @@ func step_tackles(only_actor=null) -> void:
 		for victim in world.spatial.nearby(actor.position,WarCombatActor.RADIUS*2.5):
 			if victim==actor or victim.team==actor.team or victim.hp<=0 or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
 			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.5:continue
+			if not actor.UnitEnvironment.melee_contact(actor,victim):continue
 			actor.tackle_hits[victim.actor_id]=true
 			if world.training!=null and world.training.force_tackle:
 				_tackle_counter(actor,victim);break
@@ -113,7 +114,7 @@ func _step_clashes(delta:float,client:bool) -> void:
 	for record in clashes.duplicate():
 		var a=record.a;var b=record.b
 		if a.clash.is_empty() or b.clash.is_empty():clashes.erase(record);continue
-		if a.hp<=0 or b.hp<=0 or a.stun_remaining>0 or b.stun_remaining>0:
+		if a.hp<=0 or b.hp<=0 or a.stun_remaining>0 or b.stun_remaining>0 or not a.UnitEnvironment.melee_contact(a,b):
 			_release(a);_release(b);clashes.erase(record);continue
 		record.elapsed+=delta;record.spark+=delta
 		for actor in [a,b]:
@@ -165,6 +166,7 @@ func _resolve(record: Dictionary, winner) -> void:
 	loser.visual.state_clip = "Common_Daze"
 	world.combat_event.emit(winner, "clashWin", {})
 func try_counter(defender, attacker) -> bool:
+	if not defender.UnitEnvironment.melee_contact(defender,attacker): return false
 	var weapon: Dictionary = defender.weapon_data()
 	var counter: Dictionary = weapon.get("counter", {})
 	if not defender.arsenal.counter_stance or not counter.get("enabled", false) or not counter.get("active", false) or defender.stun_remaining > 0: return false

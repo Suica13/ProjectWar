@@ -657,7 +657,7 @@
             ]
           }
         ],
-        "boostCapacity": 150.0,
+        "boostCapacity": 160.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 185.0,
@@ -922,7 +922,7 @@
           }
         }
       ],
-      "main_slots": [9, 1.0],
+      "main_slots": [9.0, 1.0],
       "secondary_slots": [8.0],
       "skills": [],
       "loadout": {
@@ -1547,7 +1547,7 @@
           "equipmentBoostSpeedPenalty": 0.0,
           "equipmentTurnSpeedPenalty": 0.0
         },
-        "main_slots": [9, 3.0]
+        "main_slots": [9.0, 3.0]
       }
     },
     {
@@ -1819,7 +1819,7 @@
           "equipmentBoostSpeedPenalty": 0.0,
           "equipmentTurnSpeedPenalty": 0.0
         },
-        "main_slots": [9, 4.0, 6.0]
+        "main_slots": [9.0, 4.0, 6.0]
       }
     }
   ],

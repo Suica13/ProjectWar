@@ -12,6 +12,7 @@ func run():
  screen.set_process(false);screen.set_physics_process(false)
  var w=screen.world;w.set_physics_process(false);w.ai_enabled=false
  var a=w.player;a.configure(session.default_config("RGM_79_G"));a.entry_remaining=0;a.velocity=Vector2.ZERO;a.order_move=Vector2.ZERO;a.order_fire=false;a.order_secondary=false;a.boosting=false;a.stun_remaining=0
+ a.set_deployment_pending(false)
  var base:Dictionary=session.city.bases.filter(func(item):return int(item.owner)==a.team)[0]
  a.position=Vector2(base.x,base.y)+Vector2(w.base_radius(base)-30,0)
  a.hp=a.attributes.hp*0.5;a.arsenal.reserves.fill(0)
@@ -19,11 +20,15 @@ func run():
  check(not a.supplying and is_equal_approx(a.hp,a.attributes.hp*0.5),"no resupply before two idle seconds")
  w._step_objectives(0.1);w._step_objectives(1.0)
  check(a.supplying and is_equal_approx(a.hp,a.attributes.hp*0.55),"two-second threshold then five percent HP per second")
- check(a.arsenal.reserves[1]==0,"no partial spare magazine before five supply seconds")
- w._step_objectives(4.0)
- check(a.arsenal.reserves[1]==a.capacity(1),"one complete spare magazine at five-second pulse")
+ var gun:int=a.model.main_slots[1]
+ w._step_objectives(0.99)
+ check(a.capacity(gun)>0 and a.arsenal.reserves[gun]==0,"no spare magazine before two supply seconds")
+ w._step_objectives(0.01)
+ check(a.arsenal.reserves[gun]==2*a.capacity(gun),"two spare magazines after four idle seconds")
+ w._step_objectives(2.0)
+ check(a.arsenal.reserves[gun]==mini(4*a.capacity(gun),a.arsenal.reserve_capacity(gun)),"another pulse after two seconds")
  w._step_objectives(50.0)
- check(a.hp==a.attributes.hp and a.arsenal.reserves[1]==a.arsenal.reserve_capacity(1),"HP and spare ammunition clamp at maxima")
+ check(a.hp==a.attributes.hp and a.arsenal.reserves[gun]==a.arsenal.reserve_capacity(gun),"HP and spare ammunition clamp at maxima")
  w._apply_command(a,{"move":Vector2.RIGHT})
  check(not a.supplying and a.arsenal.supply_elapsed==0,"movement input immediately cancels supply")
  a.order_move=Vector2.ZERO;a.velocity=Vector2(3,0);w._step_objectives(3)

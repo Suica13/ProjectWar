@@ -428,13 +428,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSaber_AF_A/visuals/ZN_HeatSaber_AF_A_ZN_HeatSaber_AF.json",
-            "overrides": {
-              "offset": {
-                "x": 0.5,
-                "y": 18.45
-              }
-            }
+            "$visual": "res://data/library/weapons/ZN_HeatSaber_AF_A/visuals/ZN_HeatSaber_AF_A_ZN_HeatSaber_AF_2.json"
           },
           {
             "$visual": "res://data/library/weapons/ZN_MMP80MG/visuals/ZN_MMP80MG_ZN_MMP80MG_NotUsing.json"
@@ -445,7 +439,7 @@
         ],
         "stats": {
           "hp": 47500.0,
-          "cost": 500.0,
+          "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -573,7 +567,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 130.0,
+        "boostCapacity": 140.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 175.0,
@@ -1032,13 +1026,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatSaber_AF_A/visuals/ZN_HeatSaber_AF_A_ZN_HeatSaber_AF.json",
-            "overrides": {
-              "offset": {
-                "x": 0.5,
-                "y": 18.45
-              }
-            }
+            "$visual": "res://data/library/weapons/ZN_HeatSaber_AF_A/visuals/ZN_HeatSaber_AF_A_ZN_HeatSaber_AF_2.json"
           },
           {
             "$visual": "res://data/library/weapons/ZN_MMP80MG/visuals/ZN_MMP80MG_ZN_MMP80MG_NotUsing.json"

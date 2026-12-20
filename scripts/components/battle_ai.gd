@@ -135,7 +135,7 @@ func think(actor: WarCombatActor) -> void:
 	else:
 		state.erase("boost_direction")
 	state.steer_time = world.elapsed
-	var tackle: bool = world.elapsed >= float(state.get("next_tackle", 0)) and target != null and clear and not retreat and distance <= WarCombatActor.RADIUS * 3.0 and target.arsenal.melee_active() and actor.tackle_cooldown <= 0 and not actor.boost_exhausted and world.melee_system.tackle_grade(actor) > 0 and Vector2.from_angle(actor.facing).dot(actor.position.direction_to(target.position)) > 0.7 and randf() < 0.002
+	var tackle: bool = world.elapsed >= float(state.get("next_tackle", 0)) and target != null and clear and not retreat and distance <= WarCombatActor.RADIUS * 3.0 and target.arsenal.melee_active() and actor.UnitEnvironment.melee_contact(actor,target) and actor.tackle_cooldown <= 0 and not actor.boost_exhausted and world.melee_system.tackle_grade(actor) > 0 and Vector2.from_angle(actor.facing).dot(actor.position.direction_to(target.position)) > 0.7 and randf() < 0.002
 	if tackle: state.next_tackle = world.elapsed + 45.0 + float(actor.actor_id % 16)
 	if actor.arsenal.channeling() or int(plan.artillery_slot)>=0:move=Vector2.ZERO;boosting=false
 	var command:Dictionary={"tackle": tackle,"move": move, "aim": aim, "target": plan.target if int(plan.artillery_slot)>=0 else actor.position + aim if target != null else destination, "scoped":plan.scoped, "fire": fire and not guard,

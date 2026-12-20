@@ -644,7 +644,7 @@
           },
           "units": "mod_panel"
         },
-        "boostCapacity": 150.0,
+        "boostCapacity": 160.0,
         "combatRole": "support",
         "abilities": [
           {

@@ -781,7 +781,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 120.0,
+        "boostCapacity": 130.0,
         "mobility": {
           "moveSpeed": 60.0,
           "boostSpeed": 150.0,

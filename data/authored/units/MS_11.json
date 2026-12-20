@@ -66,6 +66,9 @@
     },
     "Common_Melee_F__Armory_ZN_HeatHawk_AF": {
       "$resource": "res://data/library/animations/Common_Melee_F__Armory_ZN_HeatHawk_AF.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A.json"
     }
   },
   "variants": [
@@ -586,7 +589,7 @@
         "hangars": [],
         "pilotForms": [],
         "availableFactions": ["ZEON", "AEUG", "TITANS", "NEO_ZEON"],
-        "boostCapacity": 130.0,
+        "boostCapacity": 140.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 175.0,
@@ -646,7 +649,22 @@
         "wip": false,
         "abilityOptions": [
           {
-            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+            "id": "Common_FullBoost",
+            "type": "fullboost",
+            "name": "全力推进",
+            "effect": "Flash_1_N",
+            "sound": {
+              "file": "res://assets/sounds/Action_8.ogg",
+              "volume": 0.5
+            },
+            "key": "F",
+            "duration": 15.0,
+            "cooldown": 90.0,
+            "hpDrain": 0.0,
+            "icon": "res://assets/ui/abilities/OverBoost.png",
+            "boostConsumptionMultiplier": 0.5,
+            "boostRecoveryMultiplier": 1.25,
+            "description": "持续15秒，推进器恢复速度提高25%，消耗量减半，紧急回避消耗不变。"
           }
         ],
         "equipmentBoostSpeedPenalty": 0.0,
@@ -658,7 +676,87 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.3199999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_R"],
+                "displayIndex": 11.0
+              },
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 5625.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_White_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_ACT_Zaku_MG/weapon.json",
