@@ -44,7 +44,7 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 		if result.weapons[index].get("shieldLocked", false): result.weapons[index].disabled = not available[index]
 		result.weapons[index]["binding_unavailable"] = not available[index]
 		if available[index] and not shield_id.is_empty() and not available_without_shield.has(index):
-			result.weapons[index]["requiresIntactShield"] = true
+			result.weapons[index]["requiresIntactShield"] = result.weapons[index].id not in shield.get("operableAfterBreak", [])
 	for key in ["main_slots", "secondary_slots"]:
 		result[key] = result["edit_" + key].filter(func(index): return not result.weapons[index].get("placeholder", false) and not result.weapons[index].get("disabled", false) and not result.weapons[index].get("binding_unavailable", false))
 	var layers: Array = []
@@ -81,6 +81,9 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 			layer.name = str(layer.get("name", "EquippedShield")); layer.texture = "Shield_" + shield_id
 			layer.visibleWhen = {"shieldVisible": true}; layer.hidden = false; layer.shieldHitbox = shield.get("hitbox", {"width": 14, "length": 62})
 			if not result.unit.skeleton.has(layer.bone): layer.bone = "LeftArm" if result.unit.skeleton.has("LeftArm") else "Body"
+			if shield.has("damagedArt"):
+				layer.damagedTexture = layer.texture + "_Damaged"
+				result.unit.materials.textures[layer.damagedTexture] = shield.damagedArt
 			layers.append(layer)
 			result.unit.materials.textures[layer.texture] = shield.art
 	result.unit.layers = layers

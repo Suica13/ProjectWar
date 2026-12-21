@@ -35,7 +35,8 @@
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [],
+  "anyParts": ["leftLeg", "rightLeg"],
   "icon": "res://assets/ui/weapon-icons/Missile_1.png",
   "availability": {
     "hidden": true,

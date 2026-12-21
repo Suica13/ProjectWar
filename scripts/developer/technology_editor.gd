@@ -60,9 +60,6 @@ func refresh():
 		var overlay = button.get_node_or_null("LockedOverlay")
 		if overlay: button.remove_child(overlay); overlay.queue_free()
 		button.gui_input.connect(func(event): _drag_node(id,event))
-	var extent := Vector2(990,435)
-	for item in canvas.projects: extent = extent.max(Vector2(item.position[0],item.position[1]) + Vector2(245,150))
-	canvas.custom_minimum_size = extent
 func _drag_node(id: String, event: InputEvent):
 	if operation != "move": return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -188,7 +185,7 @@ func _refresh_unlock_cards(parent: Node, selected: Dictionary):
 	W.clear(parent)
 	if selected.is_empty(): parent.add_child(_label("尚未选择解锁单位",12))
 	for id in selected:
-		var card = preload("res://scripts/ui/inventory_unit_card.gd").new(); card.configuration = Session.default_config(id); card.show_pilot = false; parent.add_child(card)
+		_result_card(parent, str(id))
 		var remove := Button.new(); remove.text = "移除 " + str(Catalog.index.get(id, {}).get("name",id)); parent.add_child(remove)
 		remove.pressed.connect(func(): selected.erase(id); _refresh_unlock_cards(parent,selected))
 func _choose_unlock_units(owner: Window, cards: Node, selected: Dictionary):
@@ -196,7 +193,8 @@ func _choose_unlock_units(owner: Window, cards: Node, selected: Dictionary):
 	var picker = preload("res://scripts/ui/inventory_picker.gd").new(); picker.name = "Picker"; picker.catalog_mode = true; picker.multi_select = true; picker.initial_units = selected.keys(); dialog.add_child(picker)
 	dialog.get_ok_button().hide(); dialog.get_cancel_button().hide()
 	picker.confirm_requested.connect(func():
-		selected.clear()
+		for id in selected.keys():
+			if Catalog.index.has(id): selected.erase(id)
 		for id in picker.selected_unit_ids(): selected[id] = true
 		_refresh_unlock_cards(cards,selected); dialog.queue_free())
 	picker.cancel_requested.connect(dialog.queue_free); dialog.canceled.connect(dialog.queue_free)

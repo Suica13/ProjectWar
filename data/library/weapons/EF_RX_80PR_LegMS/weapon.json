@@ -35,7 +35,8 @@
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [],
+  "anyParts": ["leftLeg", "rightLeg"],
   "icon": "res://assets/ui/weapon-icons/Missile_1.png",
   "mergedPositions": ["EF_RX_80PR_LegMS", "EF_RX_80PR_LegMS_L"],
   "switchAnimation": false,

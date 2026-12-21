@@ -147,6 +147,7 @@ var dead := false:
 	set(value):
 		if dead == value: return
 		dead = value
+		if dead: _clear_sensor_flash()
 		last_flags = -1
 var attack_clip := ""
 var attack_time := 0.0
@@ -350,6 +351,7 @@ func build_model() -> void:
 		if layer.has("ammoWeapon") or layer.get("visibleWhen", {}).has("ammo_ready"): track_ammo = true
 		if not layer.get("hidden",false): render_layers.append(layer)
 		else: sprite.hide()
+	if actor != null: actor.parts.bind(actor)
 	update_pose(0.0)
 	for layer in render_layers:
 		if not layer.get("shadowCaster",true) or layer.has("frameFps") or str(layer.name).contains("Boost"):continue
@@ -490,7 +492,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if apply_sprites: apply_pose()
 		return
 	var clip := "Common_Idle"
-	var airborne := actor != null and (actor.in_space or actor.elevation > 2 or actor.abilities.flying)
+	var airborne := actor != null and (actor.in_space or actor.elevation > 2 or actor.abilities.flying or actor.parts.boost_pose)
 	var hover: bool = actor != null and actor.motor != null and actor.motor.hover and not actor.submerged and not actor.in_space
 	if guarding:
 		clip = "Guard"
@@ -702,6 +704,7 @@ func apply_pose() -> void:
 					data.last_x = INF
 					compiled[layer.name] = data
 			var key: String = active_weapon.get("attackTextures", {}).get(layer.name, shown.texture) if attacking else str(shown.texture)
+			if not shield_visible and layer.has("damagedTexture"): key = layer.damagedTexture
 			var path: String = model.unit.materials.textures.get(key, "")
 			if not path.is_empty() and last_texture_paths.get(layer.name, "") != path:
 				sprite.texture = _layer_texture(str(layer.name), path)
@@ -724,7 +727,7 @@ func apply_pose() -> void:
 	elif not uses_attack_art:
 		last_visibility.heldAttacking = attacking
 	if battle_rig != null:
-		var walking := moving and not dead and not actor.in_space and not actor.abilities.flying
+		var walking := moving and not dead and not actor.in_space and not actor.abilities.flying and not actor.parts.boost_pose
 		var values := battle_frame.values
 		# A held pose can still have animated tracks (treads, rotors).
 		var unchanged: bool = not visibility_changed and submitted_frame == battle_frame
@@ -792,11 +795,11 @@ func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 		if submitted_frame != battle_frame: submitted_frame = null
 		# Native submissions bypass the single-layer script cache.
 		if native_layers != null: data.last_x = INF
-		data.submit(battle_frame.values, clock, moving and not dead and not actor.in_space and not actor.abilities.flying)
+		data.submit(battle_frame.values, clock, moving and not dead and not actor.in_space and not actor.abilities.flying and not actor.parts.boost_pose)
 		return
 	var p := bone_delta(layer.bone)
 	var frame := int(clock * data.fps) % sprite.hframes if data.animated else data.frame
-	if data.movement_only and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying)):
+	if data.movement_only and (not moving or dead or actor != null and (actor.in_space or actor.abilities.flying or actor.parts.boost_pose)):
 		frame = 0
 	if sprite.frame != frame: sprite.frame = frame
 	if last_layer_pose.get(layer.name) == p: return
@@ -876,7 +879,9 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 	if layer.get("hidden", false): return false
 	if layer.get("shieldMounted", false) and not shield_visible: return false
+	if dead and layer.name in ["Eye", "Mortar_Eye"]: return false
 	if actor != null and not actor.broken_parts.is_empty():
+		if actor.broken_parts.has(actor.parts.layers.get(layer.name, "")): return false
 		for part in layer.get("requiredParts", []):
 			if actor.broken_parts.has(part): return false
 	if layer.has("ammoWeapon"):
@@ -892,6 +897,8 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 	if str(layer.name).contains("Boost") and not boosting: return false
 	if not layer.has("visibleWhen"): return true
 	for key in layer.visibleWhen:
+		# A surviving shield weapon keeps its original bone and muzzle after armor loss.
+		if key == "shieldVisible" and layer.has("damagedTexture"): continue
 		if ammo_mount and key == "weaponDisplayIndex":continue
 		if visual_mode != "inherit" and key in ["heldWeapon","weaponDisplayIndex","heldAttacking"]: continue
 		var expected = layer.visibleWhen[key]
@@ -931,8 +938,8 @@ func display_index(weapon: Dictionary, attacking: bool) -> int:
 func visibility_flags(mask: int) -> int:
 	var flags := SHIELD if shield_visible else 0
 	if mask == SHIELD: return flags
-	if mask & VISOR_CLOSED and actor != null:
-		if (actor.parked_by >= 0 and clock >= SensorFlash.DURATION) or (attack_clip == "EnterPilot" and attack_time < _sensor_startup()):
+	if mask & VISOR_CLOSED:
+		if dead or (actor != null and ((actor.parked_by >= 0 and clock >= SensorFlash.DURATION) or (attack_clip == "EnterPilot" and attack_time < _sensor_startup()))):
 			flags |= VISOR_CLOSED
 	if not dead:
 		if moving: flags |= MOVING | SUSTAINED

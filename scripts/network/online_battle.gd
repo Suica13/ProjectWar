@@ -3,6 +3,8 @@ const Codec=preload("res://scripts/network/battle_codec.gd")
 const Schema=preload("res://scripts/network/snapshot_schema.gd")
 const ACTOR_FIELDS=Schema.ACTOR_FIELDS
 const ARSENAL_FIELDS=Schema.ARSENAL_FIELDS
+static var parts_field := ACTOR_FIELDS.find("broken_parts")
+static var shield_field := ACTOR_FIELDS.find("shield_hp")
 const VISUAL_FIELDS=Schema.VISUAL_FIELDS
 const ABILITY_FIELDS=Schema.ABILITY_FIELDS
 var world
@@ -463,6 +465,15 @@ func apply_snapshot(data:Dictionary):
   if new_life or (a.config!=row[2] and not preserve):a.configure(row[2])
   if str(a.abilities.active.get("id",""))!=str(row[7]):
    a.abilities._system_visual(a.abilities.by_id.get(str(row[7]),{}))
+  # Capture newly lost layers before the authoritative pose hides them.
+  # Repeated snapshots, late joins and parked-machine transfers never replay debris.
+  var changed_parts:bool=a.broken_parts!=row[3][parts_field]
+  var lost_shield:bool=a.shield_hp>0 and row[3][shield_field]<=0
+  var present_loss:bool=not new_life and targets.has(id) and not a.exploded and not a.awaiting_deployment
+  if present_loss and (changed_parts or lost_shield):
+   var incoming:Dictionary=row[3][parts_field]
+   for part in incoming:
+    if not a.broken_parts.has(part):a.parts.scatter(a,part)
   assign_values(a,ACTOR_FIELDS,row[3]);assign_values(a.arsenal,ARSENAL_FIELDS,row[4]);assign_values(a.visual,VISUAL_FIELDS,row[5]);assign_values(a.abilities,ABILITY_FIELDS,row[6])
   if same_life and local_return_pending and not a.awaiting_deployment and a.entry_remaining>0:
    # This drop keeps ammo and HP, but its position and entry pose belong to the server.
@@ -529,10 +540,13 @@ func apply_snapshot(data:Dictionary):
   a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","countdown"]
   if a.awaiting_deployment:
    a.visible=false;a.presentation_active=false
+  if changed_parts:a.parts.refresh(a)
+  elif lost_shield:a.arsenal.cancel_broken_weapons()
+  a.visual.shield_visible=a.shield_hp>0
+  if present_loss and a.exploded:a.parts.scatter(a)
   a.visual.visible=not a.exploded;a.collision_layer=0 if a.exploded else 2;a.collision_mask=0
   if owned and a.hp>0:
    a.collision_layer=2;a.collision_mask=1 if a.in_space else 3
-  a.visual.shield_visible=a.shield_hp>0
   if a.awaiting_deployment:
    a.collision_layer=0;a.collision_mask=0
    a.set_deferred("collision_layer",0);a.set_deferred("collision_mask",0)

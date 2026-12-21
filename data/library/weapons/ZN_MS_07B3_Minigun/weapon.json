@@ -69,7 +69,7 @@
   "muzzleEffects": ["MG_Fire_1"],
   "nativePayload": {
     "ShellDamage": 900,
-    "DpDamage": 75,
+    "DpDamage": 50,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
     "PilotDamageModifier": 1,

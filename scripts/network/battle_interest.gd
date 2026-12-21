@@ -31,7 +31,8 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictio
   var all_shots:Array=snapshot.get("shots",[])
   for index in all_shots.size():
    var shot:Array=all_shots[index]
-   if rect.has_point(shot[2]):
+   # Keep the warning ring visible before a distant mortar enters the view.
+   if rect.has_point(shot[2]) or (shot[8] and rect.has_point(shot[9]) and snapshot.render_weapons[shot[11]].has("mortar")):
     if compact:
      var cache_key:=-1-index
      if not groups.has(cache_key):groups[cache_key]=Replica.shot(shot,snapshot.render_weapons[shot[11]])

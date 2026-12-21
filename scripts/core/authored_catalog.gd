@@ -47,6 +47,9 @@ static func register(catalog)->void:
   if not data.get("variants") is Array or data.variants.is_empty():continue
   if not validate(data).is_empty():push_warning("Skipping invalid authored unit: "+path);continue
   var item=entry(data,path)
+  var price:Dictionary=catalog.production_prices.get(item.id,{})
+  for field in ["purchasePrice","purchaseMaterials"]:
+   if not data.has(field) and price.has(field):item[field]=price[field]
   catalog.entries=catalog.entries.filter(func(old):return old.id!=item.id)
   catalog.index.erase(item.id)
   if item.wip and not OS.has_feature("editor"):continue

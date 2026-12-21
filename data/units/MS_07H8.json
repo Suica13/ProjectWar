@@ -322,7 +322,7 @@
           }
         ],
         "stats": {
-          "hp": 37800,
+          "hp": 46800,
 
           "cost": 250,
           "adaptability": {
@@ -880,6 +880,8 @@
               "ZN_MS_07B3_Minigun_Common_Shoot_A_L"
             ],
             "art": "res://assets/shared/equipment/ZN_GattlingShield_Brown.png",
+            "damagedArt": "res://assets/shared/equipment/ZN_GattlingShield_Brown_Damaged.png",
+            "operableAfterBreak": ["ZN_MS_07B3_Minigun"],
             "layer": {
               "name": "ZN_MS_07B3_Minigun",
               "texture": "ZN_GattlingShield_Brown.png",

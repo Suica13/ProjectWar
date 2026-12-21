@@ -7,6 +7,7 @@ var training
 var network
 var is_authority:=true
 var headless_worker:=false
+var part_debris := preload("res://scripts/components/part_debris.gd").new()
 signal match_finished(result)
 signal score_changed
 signal combat_event(actor, event, details)
@@ -89,6 +90,8 @@ func _ready() -> void:
 		is_authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
 	if Session.room.get("submode")=="expedition":operation=preload("res://scripts/components/expedition_rules.gd").new(self)
 	city = City.new()
+	part_debris.z_index = -1
+	add_child(part_debris)
 	city.z_index = -100
 	add_child(city)
 	city.headquarters_hit.connect(_headquarters_hit)
@@ -831,7 +834,8 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	const effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
 	if is_authority and effects_by_event.has(event):
 		var attachment := {"actor":actor.actor_id, "reaction":event} if event in ["daze", "stagger", "stun"] else {}
-		asset_effect(effects_by_event[event], actor.position, actor.facing, actor == player, true, attachment)
+		var point: Vector2 = actor.parts.shield_position(actor) if event == "shieldBreak" else actor.position
+		asset_effect(effects_by_event[event], point, actor.facing, actor == player, true, attachment)
 	if event == "meleeSwing":
 		# BladeTrails owns the swing. The stage metadata still identifies the striking limb.
 		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position, "Sfx", 1.0, actor == player)

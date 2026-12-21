@@ -35,7 +35,8 @@
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [],
+  "anyParts": ["leftLeg", "rightLeg"],
   "icon": "res://assets/ui/weapon-icons/Missile_1.png",
   "mergedPositions": ["ZN_MS_08TX_Kai_LegMS", "ZN_MS_08TX_Kai_LegMS_L"],
   "switchAnimation": false,

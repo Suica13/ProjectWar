@@ -12,6 +12,7 @@ var current_slot := -1
 var weapon_id := ""
 var fill := -1.0
 var recovering := false
+var unavailable := false
 var flash_left := 0.0
 var last_rounds := -1
 var last_reserve := -1
@@ -77,8 +78,13 @@ func update_weapon(actor, slot: int, delta: float) -> void:
 		last_rounds = rounds
 		last_reserve = reserve
 
+	var was_unavailable := unavailable
+	unavailable = arsenal.damage_blocked(slot)
+	if unavailable:
+		progress = 0.0
+		busy = true
 	var flashing := flash_left > 0.0
-	if changed or busy or (not melee and fired):
+	if changed or busy or was_unavailable or (not melee and fired):
 		flash_left = 0.0
 	elif recovering and progress >= 1.0:
 		flash_left = FLASH_SECONDS

@@ -14,15 +14,7 @@ static func minimum_range(w:Dictionary)->float:
 	return float(w.get("mortar",{}).get("minRange",maxf(MIN_ARTILLERY_DISTANCE,float(w.get("explosionRadius",0))*1.5))) if w.has("mortar") else 0.0
 static func operable(actor: WarCombatActor, index: int) -> bool:
 	var w := actor.arsenal.active_weapons[index]
-	if actor.arsenal.shield_blocked(index) or w.get("disabled",false) or w.get("placeholder",false) or w.id=="none": return false
-	if actor.broken_parts.is_empty(): return true
-	for part in w.get("requiredParts",[]):
-		if part in actor.broken_parts: return false
-	if w.has("anyParts") and not w.anyParts.is_empty():
-		for part in w.anyParts:
-			if not part in actor.broken_parts: return true
-		return false
-	return true
+	return not (actor.arsenal.damage_blocked(index) or w.get("disabled",false) or w.get("placeholder",false) or w.id=="none")
 
 static func _has_round(actor: WarCombatActor, index: int) -> bool:
 	var weapons := actor.arsenal

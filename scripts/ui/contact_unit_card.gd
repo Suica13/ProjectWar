@@ -1,5 +1,6 @@
 extends PanelContainer
 signal view_requested(id: String)
+signal selected(id: String)
 const W = preload("res://scripts/ui/menu_widgets.gd")
 var unit_id := ""
 var supply_preview := false
@@ -72,7 +73,7 @@ func _ready() -> void:
 		price.name = "Price"
 		var credits := int(entry.get("purchasePrice",0))
 		var materials := int(entry.get("purchaseMaterials",0))
-		price.text = "资金 %d  ·  物资 %d" % [credits,materials] if credits + materials > 0 else "价格未设定"
+		price.text = tr("资金") + " %d\n" % credits + tr("物资") + " %d" % materials if credits + materials > 0 else "价格未设定"
 		price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		price.add_theme_font_size_override("font_size", 11)
 		actions.add_child(price)
@@ -86,3 +87,26 @@ func _ready() -> void:
 	view.custom_minimum_size.x = 52
 	actions.add_child(view)
 	view.pressed.connect(func(): view_requested.emit(unit_id))
+	if not supply_preview:
+		if unit_id not in Session.technology.unlocked_units:
+			var lock := Label.new()
+			lock.text = "未解锁"
+			lock.modulate = Color("ffca80")
+			lock.add_theme_font_size_override("font_size", 11)
+			terrain_row.add_child(lock)
+			portrait.modulate = Color(0.62,0.62,0.62)
+		_pass_clicks(column)
+		focus_mode = Control.FOCUS_ALL
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		gui_input.connect(func(event):
+			if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and Rect2(Vector2.ZERO,size).has_point(event.position)) or event.is_action_pressed("ui_accept"):
+				selected.emit(unit_id)
+				accept_event())
+
+func _pass_clicks(node: Node) -> void:
+	if node is Button: return
+	if node is Control: node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children(): _pass_clicks(child)
+
+func highlight(active: bool) -> void:
+	add_theme_stylebox_override("panel", W.style("18495d" if active else "102d39", "83ddff" if active else "527786"))

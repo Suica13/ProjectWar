@@ -107,6 +107,7 @@ func heal_player():
 		actor.restore();actor.set_deployment_pending(false)
 		screen.deploying=false;screen.deployment.hide();screen.spectating=false;world.camera_target=null
 	actor.hp=actor.attributes.hp;actor.shield_hp=actor.attributes.shield
+	actor.parts.reset(actor)
 	actor.visual.shield_visible=actor.shield_hp>0;actor.visual.pose_valid=false
 	status.text="耐久和盾牌已补满"
 func refill_ammo():
@@ -116,6 +117,7 @@ func refill_ammo():
 	status.text="弹匣、备弹已补满，武器过热已清除"
 func reset_units():
 	world.melee_system.clashes.clear();world.commands.clear()
+	world.part_debris.pieces.clear();world.part_debris.queue_redraw()
 	for actor in world.actors:
 		actor.restore();actor.set_deployment_pending(false);actor.invulnerable=0
 	for array in [world.projectile_system.active,world.projectile_system.trails,world.projectile_system.flames,world.projectile_system.tethers]:array.clear()

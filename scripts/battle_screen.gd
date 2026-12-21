@@ -21,6 +21,7 @@ var altitude_zoom := 1.0
 var displayed_zoom := 0.5
 var water_material: ShaderMaterial
 var water_filter_active := false
+var damaged_sensor := false
 var ring_material := ShaderMaterial.new()
 var scope_mask: ArrayMesh
 var scope_mask_radius := 0.0
@@ -405,7 +406,7 @@ func _physics_process(_delta: float) -> void:
 	var mortar_slot: int = world.player.slot if command.fire else (world.player.secondary_slot if command.secondary else -1)
 	if not command.has("artillery_slot") and mortar_slot >= 0 and world.player.weapon_data(mortar_slot).has("mortar"):
 		command.fire = false; command.secondary = false
-		if world.player.arsenal.weapon_ready[mortar_slot] <= 0 and world.player.arsenal.channel_remaining <= 0:
+		if not world.player.arsenal.damage_blocked(mortar_slot) and world.player.arsenal.weapon_ready[mortar_slot] <= 0 and world.player.arsenal.channel_remaining <= 0:
 			_open_artillery(mortar_slot); return
 	if requested_slot >= 0:
 		command.slot = requested_slot
@@ -422,7 +423,18 @@ func _physics_process(_delta: float) -> void:
 	world.submit_command(world.player.actor_id, command)
 
 var selection_send_clock := 0.0
+func _update_view_filter() -> void:
+	var player = world.player
+	var damaged: bool = player.broken_parts.has("head") and player.hp > 0 and not player.awaiting_deployment and not deploying and not spectating and not world.ended
+	if water_filter_active == player.submerged and damaged_sensor == damaged: return
+	water_filter_active = player.submerged
+	damaged_sensor = damaged
+	water_material.set_shader_parameter("wet", float(water_filter_active))
+	water_material.set_shader_parameter("damaged_sensor", damaged_sensor)
+	$WorldView.material = water_material if water_filter_active or damaged_sensor else null
+
 func _process(delta: float) -> void:
+	_update_view_filter()
 	if scoreboard.visible and (world.ended or tactical.visible or emergency_page.visible or message_panel.visible): scoreboard.hide()
 	_update_mobile_controls()
 	_update_stick_aim(delta)
@@ -465,10 +477,7 @@ func _process(delta: float) -> void:
 		emergency_page.hide()
 		hud.get_node("ScreenEffects").queue_redraw()
 		return
-	# Dry scenes can use the viewport's default blit. No full-screen distortion math.
-	if water_filter_active != world.player.submerged:
-		water_filter_active = world.player.submerged
-		$WorldView.material = water_material if water_filter_active else null
+
 	GameAudio.set_underwater(world.player.submerged)
 	_update_entry_camera()
 	var target_zoom := 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)

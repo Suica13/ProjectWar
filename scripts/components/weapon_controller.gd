@@ -163,10 +163,48 @@ func action_locked() -> bool:
 func shield_blocked(index: int) -> bool:
 	return actor.shield_hp <= 0 and weapon(index).get("requiresIntactShield", false)
 
+# Physical damage prevents use, not selection. All firing paths use this check,
+# including shots queued before an arm or a shield was lost.
+func damage_blocked(index: int) -> bool:
+	if shield_blocked(index): return true
+	if actor.broken_parts.is_empty(): return false
+	var w := weapon(index)
+	for part in w.get("requiredParts", []):
+		if actor.broken_parts.has(part): return true
+	var alternatives: Array = w.get("anyParts", [])
+	for part in alternatives:
+		if not actor.broken_parts.has(part): return false
+	return not alternatives.is_empty()
+
+func cancel_broken_weapons() -> void:
+	if artillery_slot >= 0 and damage_blocked(artillery_slot): interrupt_artillery()
+	for i in range(jobs.size() - 1, -1, -1):
+		if jobs[i].has("slot") and damage_blocked(jobs[i].slot): jobs.remove_at(i)
+	if charge_slot >= 0 and damage_blocked(charge_slot):
+		charge_slot = -1
+		charge = 0.0
+	if secondary_charge_slot >= 0 and damage_blocked(secondary_charge_slot):
+		secondary_charge_slot = -1
+		secondary_charge = 0.0
+	if melee_active() and damage_blocked(combo_slot):
+		combo = -1
+		special_stage = {}
+		combo_buffered = false
+		actor.visual.attack_rate = 1.0
+	if damage_blocked(actor.slot):
+		counter_stance = false
+		actor.visual.attack_clip = ""
+		channel_remaining = 0.0
+	for index in simulated_slots:
+		if damage_blocked(index):
+			lock_progress[index] = 0.0
+			lock_targets[index] = null
+			reloads[index] = 0.0
+
 func switch_to(index: int) -> void:
 	if action_locked() or actor.stun_remaining > 0: return
 	if index == actor.slot or index < 0 or index >= weapon_ready.size() or melee_active(): return
-	if shield_blocked(index) or weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
+	if weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
 	counter_stance = false
 	actor.slot = index
 	actor.visual.attack_clip = ""; actor.visual.attack_time = 0; actor.visual.attack_rate = 1
@@ -182,7 +220,7 @@ func reload_weapon(index: int = -1) -> void:
 	if action_locked(): return
 	if index < 0: index = actor.slot
 	activate_slot(index)
-	if plans[index].has_heat or capacities[index] <= 0: return
+	if damage_blocked(index) or plans[index].has_heat or capacities[index] <= 0: return
 	if actor.ammo[index] >= capacities[index] or reloads[index] > 0: return
 	if reserves[index] <= 0: return
 	reloads[index] = plans[index].reload_time
@@ -227,7 +265,7 @@ func step(delta: float) -> void:
 			var plan := plans[actor.slot]
 			var charge_time := plan.charge
 			if charge_time > 0:
-				if actor.order_fire and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or plan.has_heat and reserves[actor.slot] > 0):
+				if actor.order_fire and not damage_blocked(actor.slot) and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or plan.has_heat and reserves[actor.slot] > 0):
 					if charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.slot})
 					charge_slot = actor.slot; charge += delta
 					if charge >= charge_time and charge - delta < charge_time: actor.feedback.emit(actor, "chargeReady", {"slot":actor.slot})
@@ -242,7 +280,7 @@ func step(delta: float) -> void:
 			var secondary := plans[actor.secondary_slot]
 			var seconds := secondary.charge
 			if seconds > 0:
-				if actor.order_secondary and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.has_heat and reserves[actor.secondary_slot] > 0):
+				if actor.order_secondary and not damage_blocked(actor.secondary_slot) and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.has_heat and reserves[actor.secondary_slot] > 0):
 					if secondary_charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.secondary_slot})
 					secondary_charge_slot = actor.secondary_slot; secondary_charge += delta
 					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {"slot":actor.secondary_slot})
@@ -278,7 +316,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if action_locked(): return false
 	var w := weapon(index)
 	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
-	if shield_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
+	if damage_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
 	if capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
@@ -287,8 +325,6 @@ func trigger(index: int, charged: bool = false) -> bool:
 		counter_stance = true; actor.visual.state_clip = "Common_Guard_A_L"; return true
 	if not w.get("combos", []).is_empty():
 		_begin_melee(index, 0); return true
-	for part in w.get("requiredParts", []):
-		if actor.broken_parts.has(part): return false
 	# Per-shot keys live on the payload. Only copy nested specs that we edit.
 	# Charged weapons already clone their full payload in charged_weapon().
 	var shot := w.duplicate()
@@ -344,7 +380,7 @@ func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
 	return converged_bearing(actor.position, origin, weapon.get("runtime_ground_target", actor.order_target), bearing)
 
 func _emit(index: int, payload: Dictionary) -> void:
-	if actor.hp <= 0 or actor.guarding or locked[index] or shield_blocked(index): return
+	if actor.hp <= 0 or actor.guarding or locked[index] or damage_blocked(index): return
 	actor.invulnerable = 0
 	if capacity(index) > 0:
 		if actor.ammo[index] > 0: actor.ammo[index] -= 1
@@ -354,6 +390,13 @@ func _emit(index: int, payload: Dictionary) -> void:
 	if heat is Dictionary:
 		heats[index] += float(heat.get("perShot", 30))
 		if heats[index] >= 100: heats[index] = 100; locked[index] = true
+	if not actor.broken_parts.is_empty() and not payload.get("anyParts", []).is_empty():
+		var mounts: Array = payload.get("muzzle", {}).get("mounts", [])
+		for attempt in mounts.size():
+			var mount: Dictionary = mounts[barrels[index] % mounts.size()]
+			var part := actor.parts.mount_part(mount, payload.anyParts)
+			if not actor.broken_parts.has(part): break
+			barrels[index] += 1
 	var origin: Vector2 = actor.visual.muzzle_position(index, barrels[index])
 	var angle := launch_bearing(origin, payload, barrels[index])
 	barrels[index] += 1
@@ -387,6 +430,9 @@ func _begin_melee(index: int, number: int) -> void:
 
 func _step_melee(delta: float) -> void:
 	if not melee_active(): return
+	if damage_blocked(combo_slot):
+		cancel_broken_weapons()
+		return
 	actor.invulnerable = 0
 	combo_age += delta
 	var w := weapon(combo_slot)
@@ -444,7 +490,7 @@ func _update_lock(index: int, delta: float) -> void:
 	var duration := float(lock_seconds[index])
 	if duration <= 0: return
 	var w := weapon(index)
-	if actor.guarding or actor.stun_remaining > 0 or reloads[index] > 0 or index == actor.slot and switch_remaining > 0:
+	if damage_blocked(index) or actor.guarding or actor.stun_remaining > 0 or reloads[index] > 0 or index == actor.slot and switch_remaining > 0:
 		lock_targets[index] = null; lock_progress[index] = 0.0; return
 	var world = actor.get_parent()
 	if not "spatial" in world: return
@@ -472,7 +518,7 @@ func guided_target(index: int):
 
 func cycle_secondary() -> void:
 	if action_locked() or actor.stun_remaining > 0: return
-	var choices: Array = actor.model.secondary_slots.filter(func(i): return not shield_blocked(i))
+	var choices: Array = actor.model.secondary_slots
 	if choices.is_empty() or (choices.size() == 1 and actor.secondary_slot == choices[0]): return
 	var next := (choices.find(actor.secondary_slot) + 1) % choices.size()
 	actor.secondary_slot = int(choices[next]); secondary_charge = 0; secondary_charge_slot = -1

@@ -1,4 +1,5 @@
 extends VBoxContainer
+signal developed
 const Tech = preload("res://scripts/core/technology.gd")
 const W = preload("res://scripts/ui/menu_widgets.gd")
 const Role = preload("res://scripts/ui/role_badge.gd")
@@ -13,6 +14,7 @@ var amount_dialog: ConfirmationDialog
 var status: Label
 func _ready() -> void:
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json")).units: raw_units[item.id] = item
+	raw_units.merge(Tech.data().get("reserved_units", {}))
 	var header := PanelContainer.new(); header.add_theme_stylebox_override("panel", W.style("204451", "426778")); add_child(header)
 	var row := HBoxContainer.new(); header.add_child(row); row.add_child(_label("技术开发", 20))
 	balance = _label("", 18); balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; row.add_child(balance)
@@ -36,7 +38,9 @@ func refresh() -> void:
 	for key in faction_buttons: faction_buttons[key].button_pressed = key == faction
 	for child in canvas.get_children(): canvas.remove_child(child); child.queue_free()
 	project_buttons.clear(); canvas.projects = Tech.data().projects.filter(func(item): return item.faction == faction); canvas.queue_redraw()
+	canvas.custom_minimum_size = Vector2(990, 435)
 	for item in canvas.projects:
+		canvas.custom_minimum_size = canvas.custom_minimum_size.max(Vector2(item.position[0],item.position[1]) + Vector2(245,150))
 		var complete := Tech.completed(Session.technology, item.id)
 		var prerequisites := true
 		for parent in item.requires:
@@ -105,7 +109,6 @@ func open_project(id: String) -> void:
 	var left := VBoxContainer.new(); left.custom_minimum_size.x = 255; body.add_child(left)
 	var overview := _frame(left, "")
 	var heading := HBoxContainer.new(); overview.add_child(heading)
-	var first: Dictionary = Catalog.index.get(item.units[0], raw_units.get(item.units[0], {})) if not item.units.is_empty() else {}
 	var project_icon = preload("res://scripts/ui/technology_emblem.gd").new(); project_icon.kind = str(item.get("emblem","production")); project_icon.icon_path = str(item.get("icon","")); project_icon.custom_minimum_size = Vector2(58,58); project_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER; heading.add_child(project_icon)
 	var summary := VBoxContainer.new(); summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL; heading.add_child(summary)
 	var name_label := _label(str(item.name), 17); name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; summary.add_child(name_label)
@@ -129,11 +132,36 @@ func open_project(id: String) -> void:
 	develop.pressed.connect(func():
 		var result: Dictionary = Session.develop_technology(id)
 		if not result.ok: hint.text = str(result.message); develop.disabled = not Tech.can_develop(Session.technology, id, Session.hangar_units); return
+		developed.emit()
 		refresh(); open_project(id))
 	var close := Button.new(); close.name = "ClosePanel"; close.text = "关闭"; close.custom_minimum_size.x = 80; footer.add_child(close); close.pressed.connect(dialog.queue_free)
 	var target := Vector2i(minf(960, get_viewport_rect().size.x - 40), minf(520, get_viewport_rect().size.y - 60))
 	dialog.popup_centered(target); dialog.set_deferred("size", target); dialog.set_deferred("position", Vector2i((get_viewport_rect().size - Vector2(target)) * 0.5))
 func _result_card(parent: Node, id: String):
+	var entry: Dictionary = Catalog.index.get(id, raw_units.get(id, {}))
+	if not Catalog.index.has(id) or entry.get("wip", false):
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", W.style("102936", "425e69"))
+		frame.custom_minimum_size.y = 84
+		frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		parent.add_child(frame)
+		var row := HBoxContainer.new()
+		frame.add_child(row)
+		var icon := str(entry.get("icon", ""))
+		if not icon.is_empty() and ResourceLoader.exists(icon):
+			row.add_child(W.unit_icon(icon, Vector2(52,52)))
+		var info := VBoxContainer.new()
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		var title := _label(str(entry.get("name", id)), 13)
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title.tooltip_text = id
+		info.add_child(title)
+		var note := _label("预留机体", 11)
+		note.modulate = Color("8eb0c0")
+		info.add_child(note)
+		return
 	var card = preload("res://scripts/ui/inventory_unit_card.gd").new()
 	card.show_pilot = false; card.configuration = Session.default_config(id); card.mouse_filter = Control.MOUSE_FILTER_IGNORE; card.focus_mode = Control.FOCUS_NONE
 	parent.add_child(card)

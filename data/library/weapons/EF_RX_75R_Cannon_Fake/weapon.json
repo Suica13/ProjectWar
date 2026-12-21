@@ -35,7 +35,7 @@
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": ["backpack"],
   "icon": "res://assets/ui/weapon-icons/ShellCannon_2.png",
   "availability": {
     "hidden": true,

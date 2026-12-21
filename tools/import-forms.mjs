@@ -27,6 +27,7 @@ for(const entry of JSON.parse(fs.readFileSync(root+'/data/catalog.json')).units)
   variant.unit.abilities=media(variant.unit.abilities||[],base);
   if(!variant.unit.abilities.some(a=>a.type==='transform'))continue;
   const m=unitData(original,{unitId:entry.id,kit:variant.id,transformed:true}),u=structuredClone(m.unit);
+  u.stats.hp=variant.transformed?.unit?.stats.hp ?? variant.unit.stats.hp;
   u.materials.textures=Object.fromEntries(Object.entries(u.materials.textures).map(([k,v])=>[k,asset(v,base)]));u.materials.icon=variant.unit.materials.icon;u.abilities=variant.unit.abilities;
   const weapons=m.weapons.map(w=>{const x=media(w,base);if(x.projectile?.texture)x.projectile.texture=asset(x.projectile.texture,base);if(x.projectile?.trail?.texture)x.projectile.trail.texture=asset(x.projectile.trail.texture,base);x.damage=w.damagePerShot??0;return x;});
   variant.transformed={unit:u,weapons,main_slots:mainSlots(m,variant.id),secondary_slots:secondarySlots(m,variant.id),animations:m.animations};forms++;

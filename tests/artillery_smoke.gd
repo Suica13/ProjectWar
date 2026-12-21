@@ -24,7 +24,7 @@ func run():
 	check(slot >= 0, "source mortar loadout available")
 	if slot >= 0:
 		actor.position = Vector2(4000, 3000); actor.invulnerable = 0
-		var target := Vector2(4200, 3000)
+		var target := Vector2(5200, 3000)
 		check(not actor.arsenal.request_artillery(slot, Vector2(-1, -1)), "reject off-map artillery target")
 		check(actor.arsenal.request_artillery(slot, target), "accept legal artillery target")
 		check(world.projectile_system.active.size() == 1, "first tank shell fires on target confirmation")
@@ -40,12 +40,21 @@ func run():
 		if world.projectile_system.active.size() > 0:
 			var shell = world.projectile_system.active[0]
 			check(shell.weapon.runtime_ground_target == target, "salvo retains confirmed map target")
-			check(shell.ground and shell.life > 0 and shell.position == shell.destination, "shell uses delayed ground impact")
-			check(shell.direction == Vector2.DOWN and shell.speed == 0, "actual mortar shell has vertical orientation and no horizontal velocity")
-			var old_visual: Vector2 = world.projectile_system.visual_position(shell)
-			world.projectile_system.step(0.05)
-			var new_visual: Vector2 = world.projectile_system.visual_position(shell)
-			check(is_equal_approx(old_visual.x,new_visual.x) and new_visual.y > old_visual.y, "actual mortar descends vertically each simulation step")
+			var system = world.projectile_system
+			var first: Vector2 = system.visual_position(shell)
+			var landing: Vector2 = shell.destination
+			var span: Vector2 = landing - first
+			check(shell.ground and shell.position == shell.start and first == shell.start - Vector2.DOWN * actor.elevation, "shell starts at visible muzzle")
+			check(shell.start.distance_to(actor.position) < 200 and shell.start != system.active[1].start, "paired barrels launch from distinct mounts")
+			check(shell.speed > 0 and shell.direction.dot(span.normalized()) > 0.9 and landing.distance_to(target) <= shell.weapon.mortar.radius, "forward flight respects target scatter")
+			var launch_angle: float = system.visual_angle(shell)
+			system.step(shell.flight * 0.5)
+			var mid: Vector2 = system.visual_position(shell)
+			var rise := mid.distance_to(first.lerp(landing, 0.5))
+			check(rise > 0 and rise < span.length() * 0.08 and mid.y < first.lerp(landing, 0.5).y, "shallow arc over midpoint")
+			check(not is_equal_approx(launch_angle, system.visual_angle(shell)), "shell turns along trajectory")
+			system.step(shell.life + 0.01)
+			check(system.active.is_empty() and system.visual_position(shell) == landing, "all shells impact their fixed targets on schedule")
 	actor.configure(session.default_config("RX_75R"))
 	actor.position = Vector2(4000, 3000)
 	actor.slot = actor.model.main_slots[2]

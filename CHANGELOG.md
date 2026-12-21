@@ -1,3 +1,12 @@
+## 0.1.35 - 2026-12-22
+
+- Add synchronized component damage, detached parts and damage effects. Disabled weapons remain selectable and show a red icon.
+- Increase existing unit durability by 9,000 and round newly imported durability to the nearest 500.
+- Keep the Gouf Custom and Gouf Flight Type Gatling guns usable after shield loss, with damaged shield art, 900 damage and 50 DP per shot.
+- Launch mortar shells from each barrel on a shallow arc and preserve landing warnings for distant defenders.
+- Show formation restrictions over the unit preview without changing card size.
+- Add the UC 0079 T1 research trees, reserved unit previews and faction procurement with ProjectGreed production prices.
+
 ## 0.1.34 - 2026-12-21
 
 - Preserve millisecond precision for weapon timing and carry fractional cooldowns across combat ticks. Set the shield Gatling gun to 0.075 seconds per shot.

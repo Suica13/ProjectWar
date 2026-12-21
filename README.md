@@ -1,4 +1,4 @@
-# ProjectWar 0.1.34
+# ProjectWar 0.1.35
 
 Windows and Android clients with a host-authoritative relay server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 
@@ -100,6 +100,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build_windows_serv
 ```
 
 ## 可重复导入
+
+新单位的基础耐久取 MOD 的 `maxHp`，缺失时取 `sourceStats.hp`。将原值乘以 1.5 再加 10,000，四舍五入到最接近的 500。已有单位沿用本项目保存的耐久，本轮在旧值上一次性增加 9,000。重新移植、编辑器保存和进入战斗均不重复加值，盾牌和炮塔单独计值。
 
 导入工具读取 `F:/ProjectWar/public/assets` 和原项目数据编译函数，写入本项目资源；按顺序运行：
 

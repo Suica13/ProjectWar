@@ -312,7 +312,7 @@
           }
         ],
         "stats": {
-          "hp": 91000,
+          "hp": 100000,
 
           "cost": 750,
           "adaptability": {

@@ -1,5 +1,9 @@
 extends VBoxContainer
 signal view_unit(id: String)
+signal purchased
+var selected_unit := ""
+var buy: Button
+var purchase_hint: Label
 const W = preload("res://scripts/ui/menu_widgets.gd")
 @export_enum("tasks", "procurement", "supply") var mode := "tasks"
 var faction := "EFSF"
@@ -65,9 +69,28 @@ func _build_market() -> void:
 		var hint := Label.new(); hint.text = "补给池预览 · 概率与价格待定"; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL; footer.add_child(hint)
 		for caption in ["补给 ×1","补给 ×10"]:
 			var draw := Button.new(); draw.text = caption; draw.disabled = true; draw.tooltip_text = "抽取规则待定"; footer.add_child(draw)
-	grid = GridContainer.new(); grid.name = "Grid"; grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",6); grid.add_theme_constant_override("v_separation",6); scroll.add_child(grid)
+	grid = GridContainer.new(); grid.name = "Grid"; grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",6); grid.add_theme_constant_override("v_separation",6)
+	var content := MarginContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("margin_right", 12)
+	scroll.add_child(content)
+	content.add_child(grid)
+	scroll.resized.connect(func(): grid.columns = clampi(int((scroll.size.x - 26) / 265.0), 1, 3))
 	var buy_row := HBoxContainer.new(); buy_row.name = "BuyRow"; buy_row.alignment = BoxContainer.ALIGNMENT_CENTER; add_child(buy_row)
-	var buy := Button.new(); buy.name = "Buy"; buy.text = "购买"; buy.custom_minimum_size = Vector2(180, 40); buy.disabled = true; buy.tooltip_text = "采购价格与获取规则待定"; buy_row.add_child(buy)
+	buy = Button.new(); buy.name = "Buy"; buy.text = "购买"; buy.custom_minimum_size = Vector2(180, 40); buy.disabled = true; buy_row.add_child(buy)
+	buy.pressed.connect(_confirm_purchase)
+	purchase_hint = _text("", 13)
+	purchase_hint.modulate = Color("ffcc88")
+	purchase_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	purchase_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	purchase_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	purchase_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	buy_row.add_child(purchase_hint)
+	buy_row.move_child(buy, 1)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buy_row.add_child(spacer)
+	Session.ensure_hangar()
 func refresh() -> void:
 	for key in contact_buttons:
 		contact_buttons[key].add_theme_stylebox_override("normal",W.style("0a4b61" if key == faction else "1b3b48","76c9e3" if key == faction else "456878"))
@@ -79,6 +102,10 @@ func refresh() -> void:
 	for i in range(4): get_node("Categories/Category%d" % i).set_pressed_no_signal(i == category)
 	query.placeholder_text = ["搜索单位名称 / 编号","搜索零件名称","搜索道具名称","搜索材料名称"][category]
 	W.clear(grid)
+	selected_unit = ""
+	buy.disabled = true
+	purchase_hint.text = ""
+	purchase_hint.tooltip_text = ""
 	if mode == "supply": _refresh_pools()
 	if category != 0:
 		for offer in OFFERS.get(category, []):
@@ -86,8 +113,12 @@ func refresh() -> void:
 		return
 	var units: Array = []
 	if mode == "procurement":
-		for id in Session.technology.get("unlocked_units",[]):
-			if Catalog.index.has(str(id)) and str(id) not in units and faction in Catalog.index[str(id)].get("tags",[]): units.append(str(id))
+		var locked: Array = []
+		for entry in Catalog.entries:
+			if entry.get("wip",false) or faction not in entry.tags: continue
+			if entry.id in Session.technology.unlocked_units: units.append(entry.id)
+			else: locked.append(entry.id)
+		units.append_array(locked)
 	else:
 		for entry in Catalog.entries:
 			if faction in entry.get("tags",[]) and not entry.get("wip",false) and units.size() < 12: units.append(str(entry.id))
@@ -97,6 +128,42 @@ func refresh() -> void:
 	elif sorting.selected == 3: units.sort_custom(func(a,b): return tr(str(Catalog.index[a].name)) < tr(str(Catalog.index[b].name)))
 	for id in units:
 		var card = preload("res://scripts/ui/contact_unit_card.gd").new(); card.unit_id = id; card.supply_preview = mode == "supply"; grid.add_child(card); card.view_requested.connect(func(unit_id): view_unit.emit(unit_id))
+		card.selected.connect(_select_unit)
+
+func _select_unit(id: String) -> void:
+	selected_unit = id
+	for card in grid.get_children(): card.highlight(card.unit_id == id)
+	var reason := Session.purchase_blocker(id, faction)
+	buy.disabled = not reason.is_empty()
+	purchase_hint.text = reason if not reason.is_empty() else tr(str(Catalog.index[id].name))
+	purchase_hint.tooltip_text = purchase_hint.text
+
+func _confirm_purchase() -> void:
+	if selected_unit.is_empty() or buy.disabled: return
+	var id := selected_unit
+	var seller := faction
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "ConfirmPurchase"
+	dialog.title = "确认购买"
+	dialog.dialog_text = "%s × 1\n%s %d   ·   %s %d" % [tr(str(Catalog.index[id].name)),tr("资金"),Session.unit_purchase_price(id),tr("物资"),Catalog.index[id].get("purchaseMaterials",0)]
+	dialog.ok_button_text = "购买"
+	dialog.cancel_button_text = "取消"
+	add_child(dialog)
+	dialog.confirmed.connect(func():
+		var result := Session.purchase_unit(id, seller)
+		if result.ok:
+			purchased.emit()
+			buy.disabled = true
+			purchase_hint.text = tr("已入库") + " · " + tr(str(Catalog.index[id].name))
+			selected_unit = ""
+			for card in grid.get_children(): card.highlight(false)
+		else:
+			_select_unit(id)
+			purchase_hint.text = str(result.message)
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(360,155))
+
 func _build_tasks() -> void:
 	var body := HBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; add_child(body)
 	var left := PanelContainer.new(); left.custom_minimum_size.x = 205; left.add_theme_stylebox_override("panel",W.style("102c37","456878")); body.add_child(left)

@@ -226,18 +226,36 @@ func run():
   var i=actor.weapon_ids.find("ZN_Panzerfaust_Orange" if id=="EMS_10" else "ZN_MS_07B3_Minigun")
   var a=actor.arsenal
   check(i>=0 and actor.shield_hp>0 and a.trigger(i),id+" live shield permits fire")
+  var layer=actor.parts.shield_layer
+  var path=actor.visual.last_texture_paths[layer]
+  var muzzle=actor.visual.muzzle_position(i)
   actor.shield_hp=0
+  actor.visual.shield_visible=false
+  actor.visual.update_pose(0)
+  if id!="EMS_10":
+   var shot=actor.weapon_data(i)
+   check(shot.damageComponents.shell==900 and shot.damageProfile.direct.dp==50 and is_equal_approx(shot.tuning.interval,0.075),id+" 900 shell / 50 DP / 0.075")
+   check(actor.visual.sprites[layer].visible and actor.visual.last_texture_paths[layer]==path.get_basename()+"_Damaged.png",id+" damaged shield texture")
+   check(muzzle.is_equal_approx(actor.visual.muzzle_position(i)),id+" unchanged muzzle")
+   var before=actor.ammo[i]
+   a.step(0.8);a.weapon_ready[i]=0
+   check(shots.size()==1 and actor.ammo[i]==before-1 and a.trigger(i) and load("res://scripts/ai/combat.gd").operable(actor,i),id+" broken shield permits queued shots, new shots and AI")
+   actor.restore();actor.visual.update_pose(0)
+   check(actor.visual.last_texture_paths[layer]==path and actor.shield_hp>0,id+" intact shield restored")
+   continue
   var ammo=actor.ammo[i]
   a.step(0.8);a.weapon_ready[i]=0
   check(shots.is_empty() and actor.ammo[i]==ammo and not a.trigger(i) and not load("res://scripts/ai/combat.gd").operable(actor,i),id+" broken shield blocks queued shots and AI")
   actor.slot=0;a.switch_to(i)
-  check(actor.slot==0,id+" cannot switch to broken weapon")
+  check(actor.slot==i and a.damage_blocked(i),id+" can select but cannot use broken weapon")
   var old_slots=actor.model.secondary_slots
   var fallback=actor.model.main_slots.filter(func(slot):return not a.shield_blocked(slot))[0]
   actor.model.secondary_slots=[i,fallback]
   actor.secondary_slot=i
   a.cycle_secondary()
   check(actor.secondary_slot==fallback,id+" switch away from broken secondary")
+  a.cycle_secondary()
+  check(actor.secondary_slot==i,id+" can reselect broken secondary")
   actor.model.secondary_slots=old_slots
   actor.restore()
   check(not a.shield_blocked(i),id+" redeploy")

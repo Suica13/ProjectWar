@@ -39,7 +39,10 @@ func refresh_weapons():pass
 func load_unit(id:String):
  if not Catalog.index.has(id):return
  current_unit=id;kit_index=0
- if not documents.has(id):documents[id]=Store.resolve(Store.read(Catalog.index[id].file))
+ if not documents.has(id):
+  documents[id]=Store.resolve(Store.read(Catalog.index[id].file))
+  for field in ["purchasePrice","purchaseMaterials"]:
+   if not documents[id].has(field) and Catalog.index[id].has(field):documents[id][field]=Catalog.index[id][field]
  var default_id=str(documents[id].get("defaultKit",documents[id].variants[0].id))
  for i in range(documents[id].variants.size()):
   if str(documents[id].variants[i].id)==default_id:kit_index=i;break

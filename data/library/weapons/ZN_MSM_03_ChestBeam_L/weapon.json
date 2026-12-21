@@ -103,7 +103,7 @@
       }
     ]
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": ["backpack"],
   "tuning": {
     "magazine": 0,
     "reload": 0,

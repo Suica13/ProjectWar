@@ -35,7 +35,12 @@ for(const entry of catalog.units){
   }
   const layers=base.unit.layers.map(layer=>({...structuredClone(layer),equipmentOwners:Object.entries(base.loadoutLibrary).filter(([,e])=>e.portable&&(e.layers.includes(layer.name)||layer.visibleWhen?.heldWeapon?.not===e.weapon.id||layer.name===e.weapon.id+'_NotUsing')).map(([k])=>k)}));
   const shields={};
-  for(const key of new Set([base.shieldEquipment?.default,...(base.shieldEquipment?.candidates||[])].filter(Boolean))){let shield=base.shieldLibrary[key];shields[key]={...structuredClone(shield),...equipmentPenalties(shield),art:asset(shield.art,folder),bindings:boundEquipment(base,key,true)};}
+  for(const key of new Set([base.shieldEquipment?.default,...(base.shieldEquipment?.candidates||[])].filter(Boolean))){let shield=base.shieldLibrary[key];shields[key]={...structuredClone(shield),...equipmentPenalties(shield),art:asset(shield.art,folder),bindings:boundEquipment(base,key,true)};
+   if(['ZN_GattlingShield_Blue','ZN_GattlingShield_Brown'].includes(key)){
+    shields[key].damagedArt=shields[key].art.replace(/\.png$/,'_Damaged.png');
+    shields[key].operableAfterBreak=['ZN_MS_07B3_Minigun'];
+   }
+  }
   const indices=keys=>keys.map(k=>library[k]?.index).filter(i=>i!=null);
   variant.loadout={library,layers,groups:base.equipmentVisualGroups||[],shields,default_shield:spec.shield||'',default_main:indices(spec.keys),default_secondary:indices(spec.defaults.secondary),actions:spec.defaults.actions,
    main_options:spec.defaults.main.map((key,i)=>indices(replacementKeys(base,key,i,spec.defaults.mainOrders?.[i]??i+1))),

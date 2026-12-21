@@ -316,12 +316,20 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			if not preload("res://scripts/core/launcher_rules.gd").independent_landing(weapon):
 				target = origin + direction * origin.distance_to(target)
 			target = origin + (target - origin).limit_length(float(weapon.get("mortar", {}).get("range", weapon.tuning.get("range", 1500))))
-			if weapon.has("mortar"): target += Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * float(weapon.mortar.get("radius", 225))
+			if weapon.has("mortar"):
+				# The firing client and host must resolve the same scatter for this shell.
+				var scatter := rng
+				if weapon.has("owner_event"):
+					scatter = RandomNumberGenerator.new()
+					scatter.seed = hash([actor.actor_id, int(weapon.owner_event), unused])
+				target += Vector2.from_angle(scatter.randf() * TAU) * sqrt(scatter.randf()) * float(weapon.mortar.get("radius", 225))
 			p.destination = target
 			p.flight = maxf(0.1, float(weapon.get("mortar", {}).get("delay", origin.distance_to(target) / maxf(1, p.speed))))
 			# Grenade fuse is independent of touchdown; other ground shots retain impact timing.
 			if weapon.get("parameters", {}).get("kind", "") != "grenade": p.life = p.flight
-			if weapon.has("mortar"): p.start = target; p.position = target; p.direction = Vector2.DOWN; p.speed = 0.0; p.elevation = p.life * 700.0
+			if weapon.has("mortar"):
+				p.speed = origin.distance_to(target) / p.flight
+				_place_mortar(p)
 		if weapon.has("airBomb"):
 			var height := maxf(0, actor.elevation - 3)
 			var gravity := float(weapon.airBomb.get("gravity", 50))
@@ -560,6 +568,21 @@ func terrain_query(shooter: WarCombatActor, team: int, start: Vector2, end: Vect
 	query.collision_mask = 1
 	return query
 
+# Keep the original launch point and landing time even if the shooter moves.
+# Bend toward screen-up, with a sideways arc for shots along the vertical axis.
+static func _place_mortar(p: Shot) -> void:
+	var t := 1.0 if p.life <= 0.0 else clampf(p.age / p.flight, 0.0, 1.0)
+	var span := p.destination - p.start
+	var bend := (span.orthogonal() * 0.075).limit_length(100.0)
+	if bend.y > 0.0: bend = -bend
+	var arc := 4.0 * t * (1.0 - t)
+	p.position = p.start.lerp(p.destination, t) if t < 1.0 else p.destination
+	p.position.x += bend.x * arc
+	p.elevation = p.initial_elevation * (1.0 - t) - bend.y * arc
+	var tangent := span + Vector2.DOWN * p.initial_elevation + bend * (4.0 - 8.0 * t)
+	if not tangent.is_zero_approx(): p.direction = tangent.normalized()
+	p.remaining = maxf(0.0, p.life) * p.speed
+
 func step(delta: float) -> void:
 	for index in range(tethers.size() - 1, -1, -1):
 		var tether: Dictionary = tethers[index]
@@ -604,14 +627,15 @@ func step(delta: float) -> void:
 		p.age += delta; p.life -= delta
 		if p.ground:
 			var previous_visual := visual_position(p)
-			if p.in_space and weapon.get("parameters", {}).get("kind", "") == "grenade":
+			if weapon.has("mortar"):
+				_place_mortar(p)
+			elif p.in_space and weapon.get("parameters", {}).get("kind", "") == "grenade":
 				p.position += p.direction * p.speed * 0.5 * delta
 			else:
 				p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
 			if weapon.get("parameters", {}).get("kind", "") == "grenade":
 				if particles and trail_room > 0 and trail_view.has_point(p.position):
 					_queue_trail(previous_visual, visual_position(p), grenade_style, GRENADE_TRAIL)
-			if weapon.has("mortar"): p.elevation = maxf(0, p.life * 700.0)
 			if weapon.has("airBomb"): p.elevation = maxf(0, float(p.bomb_height) - 0.5 * float(weapon.airBomb.get("gravity", 50)) * p.age * p.age)
 			if p.life <= 0:
 				impact(p, null, p.start)
@@ -858,7 +882,6 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, radius, Color(color, 0.05))
 			draw_arc(Vector2.ZERO, radius, 0, TAU, 32, Color(color, 0.5), 2)
 			draw_arc(Vector2.ZERO, radius * 0.88, -PI/2, -PI/2 + TAU * clampf(p.age / p.flight, 0, 1), 32, color, 2)
-			if p.life > 0.75: continue
 		if p.bolt_tint.a > 0 and bolts != null:
 			var head := p.position - Vector2(0, p.elevation)
 			if world.presentation_contains(head, BeamBatch.LINK_LIMIT * p.bolt_scale.x):
@@ -1031,7 +1054,7 @@ func visual_position(record) -> Vector2:
 	var data: Dictionary = p.weapon.projectile
 	var elevation := float(p.elevation)
 	if p.weapon.has("mortar"):
-		return p.destination - Vector2(0, maxf(0, float(p.life)) * 700.0)
+		return p.position - Vector2(0, elevation)
 	if p.ground and not p.in_space and p.weapon.get("parameters", {}).get("kind", "") == "grenade" and not p.weapon.has("airBomb"):
 		elevation += sin(clampf(float(p.age)/maxf(0.01,float(p.flight)),0,1)*PI)*100
 		var landed_age := float(p.age) - float(p.flight)
@@ -1042,7 +1065,6 @@ func visual_position(record) -> Vector2:
 func visual_angle(record) -> float:
 	var p: Shot = Shot.from_record(record) if record is Dictionary else record
 	var data: Dictionary = p.weapon.projectile
-	if p.weapon.has("mortar"): return PI + deg_to_rad(float(data.get("rotation",0)))
 	return p.direction.angle()+PI/2+deg_to_rad(float(data.get("rotation",0))+float(data.get("spinDegreesPerSecond",0))*float(p.age))
 
 func _process(_delta: float) -> void:

@@ -24,22 +24,22 @@
     "lifetime": 1.0416666666666667
   },
   "damageComponents": {
-    "shell": 1350.0,
+    "shell": 900.0,
     "melee": 0.0
   },
   "explicitLifetime": true,
-  "damage": 1350.0,
+  "damage": 900.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "shell": 1350.0,
+        "shell": 900.0,
         "melee": 0.0
       },
-      "dp": 55.0
+      "dp": 50.0
     }
   },
-  "damagePerShot": 1350.0,
+  "damagePerShot": 900.0,
   "nativePayload": {
-    "DpDamage": 55.0
+    "DpDamage": 50.0
   }
 }

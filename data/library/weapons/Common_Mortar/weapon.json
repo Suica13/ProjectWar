@@ -84,7 +84,7 @@
       "name": "Single Head Vulcans"
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": ["backpack"],
   "tuning": {
     "magazine": 3,
     "reload": 3,

@@ -78,7 +78,10 @@ func show_page(id: String) -> void:
 		"catalog": catalog(parent)
 		"weapons": weapon_catalog(parent)
 		"settings": menu.open_settings()
-		"development": parent.add_child(Registry.create("development"))
+		"development":
+			var development = Registry.create("development")
+			development.developed.connect(menu._refresh_balances)
+			parent.add_child(development)
 		"facilities": facilities(parent)
 		"warehouse": inventory(parent)
 		"tasks", "procurement": contact_page(parent,id)
@@ -272,3 +275,4 @@ func _formation_dialog(panel: Control) -> void:
 func contact_page(parent: Control, id: String) -> void:
 	var page = Registry.create(id); parent.add_child(page)
 	page.view_unit.connect(func(unit_id): inspected_unit = unit_id; unit_detail(parent,unit_id,id))
+	page.purchased.connect(menu._refresh_balances)

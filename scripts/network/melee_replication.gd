@@ -64,6 +64,7 @@ func accept(actor,event:Array):
    if kind=="clash":
     var sa:int=int(event[6]);var sb:int=int(event[7])
     if sa<0 or sa>=actor.model.weapons.size() or sb<0 or sb>=other.model.weapons.size():return
+    if actor.arsenal.damage_blocked(sa) or other.arsenal.damage_blocked(sb):return
     if not actor.weapon_data(sa).has("clashFinish") or not other.weapon_data(sb).has("clashFinish"):return
     actor.position=event[4];other.position=event[5]
     system.start_clash(actor,other,sa,sb,str(event[8]))
@@ -74,7 +75,7 @@ func accept(actor,event:Array):
    elif kind=="counter":
     # The attacking owner observed an active counter stance before contact.
     var counter:Dictionary=other.weapon_data().get("counter",{})
-    if counter.get("enabled",false) and counter.get("active",false):
+    if not other.arsenal.damage_blocked(other.slot) and counter.get("enabled",false) and counter.get("active",false):
      actor.position=event[4];other.position=event[5]
      system.apply_counter(other,actor,counter)
   "clash_press":
@@ -90,7 +91,8 @@ func accept(actor,event:Array):
 func _accept_hit(actor,event:Array):
  if event.size()!=8 or not event[7] is Dictionary or not event[5] is Vector2 or not event[6] is Vector2:return
  var weapon:Dictionary=event[7]
- if not actor.weapon_ids.has(weapon.get("id","")) or not weapon.has("melee_stage"):return
+ var slot:int=actor.weapon_ids.find(weapon.get("id",""))
+ if slot<0 or actor.arsenal.damage_blocked(slot) or not weapon.has("melee_stage"):return
  var attack:int=int(event[1]);var victim_id:int=int(event[2]);var building_id:int=int(event[4])
  var key:=str(actor.actor_id)+":"+str(net.owners.epoch(actor))+":"+str(attack)
  if not accepted_hits.has(key):accepted_hits[key]={"at":Time.get_ticks_msec(),"targets":{}}

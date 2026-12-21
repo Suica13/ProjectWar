@@ -17,7 +17,7 @@ func run() -> void:
 	check(session.save_profile(), "profile saves")
 	session.reset_formation(); session.load_profile()
 	check(session.formation[0].main_slots == [0, 1], "custom equipment survives reload")
-	check(session.stats(session.formation[0]).hp == 30000, "GM uses original 30000 HP")
+	check(session.stats(session.formation[0]).hp == 39000, "GM uses adjusted 39000 HP")
 	session.create_room(); session.room.team_size = 1; session.room.enemies = 1
 	world = load("res://scripts/battle_world.gd").new(); root.add_child(world)
 	world.ai_enabled = false; world.set_physics_process(false)

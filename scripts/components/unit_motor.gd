@@ -60,6 +60,18 @@ func configure(model: Dictionary) -> void:
 	startup_decel = maxf(0, float(mobility.get("boostStartForceDecelerationTime", 0)))
 	startup_bonus = (75.0 if forced_injection else 50.0) * MobilityUnits.WORLD_SPEED_PER_SOURCE_UNIT / MobilityUnits.PANEL_POINTS_PER_SOURCE_UNIT
 	startup_from_rest = bool(mobility.get("boostStartForceFromRest", false))
+	var legs := int(actor.broken_parts.has("leftLeg")) + int(actor.broken_parts.has("rightLeg"))
+	var arms := int(actor.broken_parts.has("leftArm")) + int(actor.broken_parts.has("rightArm"))
+	actor.parts.boost_pose = boost_allowed and legs > 0
+	var walk_factor := 1.0 - legs * 0.10
+	var turn_factor := walk_factor - arms * 0.05
+	for i in turns.size(): turns[i] *= turn_factor
+	var thrust_factor := 0.75 if actor.broken_parts.has("backpack") else 1.0
+	for i in speeds.size(): speeds[i] *= walk_factor if i < 6 else thrust_factor
+	boost_recover *= thrust_factor
+	boost_overheat_recover *= thrust_factor
+	startup_bonus *= thrust_factor
+	flight_boost_bonus = 50.0 * MobilityUnits.WORLD_SPEED_PER_SOURCE_UNIT / MobilityUnits.PANEL_POINTS_PER_SOURCE_UNIT * thrust_factor
 	if native_kernel != null: native_kernel.configure_motor(self)
 var boost_initial_speed := 0.0
 var startup_accel := 0.0
@@ -251,7 +263,7 @@ func step_script(delta: float) -> void:
 	_footsteps(delta, actor.visual.moving and not actor.in_space and not tank and not actor.boosting and not hover and vehicle_type not in ["aircraft", "ship"])
 
 func _footsteps(delta: float, walking: bool) -> void:
-	if walking and actor.elevation <= 1.1 and not actor.on_foot():
+	if walking and not actor.parts.boost_pose and actor.elevation <= 1.1 and not actor.on_foot():
 		var previous_step := foot_clock; foot_clock += delta
 		for contact in foot_contacts:
 			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {"tank": tank})

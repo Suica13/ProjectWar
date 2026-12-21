@@ -418,8 +418,9 @@ func destruction(point: Vector2, t: float, medium: int, _particles: bool) -> voi
 	bursts.set_instance_custom_data(burst_count, Color(minf(frame, data.endFrame), medium, data.frames, opacity))
 	burst_count += 1
 
-func electrical(point: Vector2, clock: float, dying: bool, particles: bool) -> void:
-	_emit(point, Vector2.RIGHT, Vector2.ONE * (176 if dying else 144), Color.WHITE, Color(clock, float(dying), float(particles), 18))
+func electrical(point: Vector2, clock: float, dying: bool, particles: bool, backpack := false) -> void:
+	var diameter := 84 if backpack else (176 if dying else 144)
+	_emit(point, Vector2.RIGHT, Vector2.ONE * diameter, Color.WHITE, Color(clock, float(dying), float(particles), 18))
 
 func reaction(point: Vector2, t: float, event: String, particles: bool) -> void:
 	var strength := 2 if event == "stagger" else 1 if event == "daze" else 0

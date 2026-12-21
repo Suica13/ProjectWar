@@ -3,52 +3,573 @@
     "EFSF": "地球联邦军",
     "ZEON": "吉翁公国军"
   },
+  "reserved_units": {
+    "RX_80PR_2": {
+      "name": "苍白骑兵",
+      "icon": "res://assets/ui/technology/RX_80PR_2.png",
+      "wip": true
+    }
+  },
   "projects": [
     {
+      "id": "efsf_early",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "基础科技",
+      "description": "解锁地球联邦军基础单位",
+      "initial": true,
+      "requires": [],
       "conditions": [],
       "cost": 0,
       "costs": {
         "credits": 0,
         "materials": 0
       },
-      "description": "基础科技",
-      "emblem": "production",
-      "era": "UC0079",
-      "faction": "EFSF",
-      "id": "efsf_early",
-      "name": "基础科技",
       "position": [
-        15.0,
-        160.0
+        15,
+        160
       ],
-      "requires": [],
+      "emblem": "production",
       "units": [
-        "RGM_79_E"
-      ],
-      "initial": true
+        "Army_Squad_EFSF_0079_N_G_A",
+        "Type61",
+        "Type74",
+        "AntiZakuTank",
+        "FanFan",
+        "EF_Heli",
+        "FF_4",
+        "FF_B2",
+        "FF_6",
+        "FF_S3",
+        "RFF_06",
+        "Medea",
+        "EF_TorpedoBoat",
+        "BurkeClass",
+        "U_Type_Submarine",
+        "HimalayaClass",
+        "SalamisClass",
+        "ColumbusClass",
+        "RGM_79T"
+      ]
     },
     {
+      "id": "Tech_EFSF_0079_AntiMSPlan",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "反MS计划",
+      "description": "解锁反MS单位",
+      "initial": false,
+      "requires": [
+        "efsf_early"
+      ],
+      "conditions": [],
+      "cost": 1200,
+      "costs": {
+        "credits": 3000,
+        "materials": 1000
+      },
+      "position": [
+        280,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/RGM_79_E/textures/RGM_79_E.png",
+      "units": [
+        "RGM_79_E",
+        "MissileCar",
+        "Type61A5",
+        "Type74Kai",
+        "Type61_SPG",
+        "AMS_Squad",
+        "EF_MinigunAPC",
+        "DEPP_ROG",
+        "DonEscargot",
+        "Dash",
+        "RB_79",
+        "RB_79K",
+        "M_Type_Submarine",
+        "MiniTrayClass",
+        "MS_06F_EFSF"
+      ]
+    },
+    {
+      "id": "Tech_EFSF_0079_EarlyTypeMSDevelopmentPlan",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "先期量产型MS开发计划",
+      "description": "解锁先期量产型MS",
+      "initial": false,
+      "requires": [
+        "Tech_EFSF_0079_AntiMSPlan"
+      ],
+      "conditions": [],
+      "cost": 3600,
+      "costs": {
+        "credits": 6000,
+        "materials": 2000
+      },
+      "position": [
+        545,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/RX_79_G/textures/RX_79_G.png",
+      "units": [
+        "RX_79_G",
+        "RX_79_G_WithBackpack",
+        "RX_75R",
+        "RGM_79_G",
+        "RGM_79_G_WithBackpack",
+        "RGM_79_G_SPACE",
+        "RGM_79_G_SP",
+        "RB_79N",
+        "RB_79M",
+        "BigTrayClass",
+        "MagellanClass"
+      ]
+    },
+    {
+      "id": "Tech_EFSF_0079_OperationVDataRecoveryProject",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "V计划数据回收计划",
+      "description": "解锁V计划单位",
+      "initial": false,
+      "requires": [
+        "Tech_EFSF_0079_EarlyTypeMSDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 6000,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        810,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/RX_78_2/textures/RX_78_2.png",
+      "units": [
+        "RX_78_2",
+        "RX_78_1",
+        "RX_77_2",
+        "RX_75",
+        "FF_X7",
+        "FF_X7Bst",
+        "FFB_7Bst",
+        "Gunperry",
+        "PegasusClass",
+        "MagellanClass_Green"
+      ]
+    },
+    {
+      "id": "Tech_EFSF_0079_GMDevelopmentPlan",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "吉姆开发计划",
+      "description": "解锁吉姆",
+      "initial": false,
+      "requires": [
+        "Tech_EFSF_0079_OperationVDataRecoveryProject"
+      ],
+      "conditions": [],
+      "cost": 8400,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        1075,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/RGM_79/textures/RGM_79.png",
+      "units": [
+        "RGM_79",
+        "RGM_79_Commander",
+        "MedeaKai"
+      ]
+    },
+    {
+      "id": "Tech_EFSF_0079_BlueDestinyProject",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "苍蓝宿命计划",
+      "description": "解锁苍蓝宿命一号机",
+      "initial": false,
+      "requires": [
+        "Tech_EFSF_0079_EarlyTypeMSDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 4800,
+      "costs": {
+        "credits": 6000,
+        "materials": 2000
+      },
+      "position": [
+        810,
+        12
+      ],
+      "emblem": "research",
+      "icon": "res://assets/units/RX_79_BD_1/textures/RX_79_BD_1.png",
+      "units": [
+        "RX_79_BD_1",
+        "RX_80PR",
+        "HeavyForkClass"
+      ]
+    },
+    {
+      "id": "Tech_EFSF_0079_PaleRiderProject",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "苍白骑士计划",
+      "description": "解锁苍白骑士",
+      "initial": false,
+      "requires": [
+        "Tech_EFSF_0079_BlueDestinyProject"
+      ],
+      "conditions": [],
+      "cost": 9600,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        1075,
+        12
+      ],
+      "emblem": "research",
+      "icon": "res://assets/units/RX_80PR_GroundType/textures/RX_80PR_GroundType.png",
+      "units": [
+        "RX_80PR_GroundType",
+        "RX_80PR_2",
+        "RX_79_BD_2",
+        "RGM_79DO"
+      ]
+    },
+    {
+      "id": "Tech_EFSF_0079_HeavyGuncannonPlan",
+      "faction": "EFSF",
+      "era": "UC0079",
+      "name": "重型钢加农开发计划",
+      "description": "解锁重型钢加农",
+      "initial": false,
+      "requires": [
+        "Tech_EFSF_0079_OperationVDataRecoveryProject"
+      ],
+      "conditions": [],
+      "cost": 7200,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        1075,
+        308
+      ],
+      "emblem": "special",
+      "icon": "res://assets/units/RX_77_3/textures/RX_77_3.png",
+      "units": [
+        "RX_77_3",
+        "RX_77_3D",
+        "RX_78XX",
+        "RTX_440",
+        "RMV_1"
+      ]
+    },
+    {
+      "id": "zeon_early",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "基础科技",
+      "description": "解锁吉翁公国军基础单位",
+      "initial": true,
+      "requires": [],
       "conditions": [],
       "cost": 0,
       "costs": {
         "credits": 0,
         "materials": 0
       },
-      "description": "推进扎古开发计划，完成研发后解锁对应机体。",
-      "emblem": "production",
-      "era": "UC0079",
-      "faction": "ZEON",
-      "id": "zeon_early",
-      "name": "扎古开发计划",
       "position": [
-        15.0,
-        160.0
+        15,
+        160
       ],
-      "requires": [],
+      "emblem": "production",
       "units": [
-        "MS_05"
+        "Army_Squad_ZEON_0079_N_G_A",
+        "MTank",
+        "SamsonGroundTransportTruck",
+        "ZN_APC",
+        "Wappa",
+        "ZN_Heli",
+        "FatUncle",
+        "Dopp",
+        "DodaiYS",
+        "MS_05",
+        "MS_06C",
+        "MS_06F",
+        "MS_06S",
+        "Gattle",
+        "JiccoClass",
+        "U_Type_Submarine_ZEON",
+        "MusaiClass",
+        "PapuaClass",
+        "MS_05S",
+        "MS_06T"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_GroundTypeZakuDevelopmentPlan",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "陆地用扎古开发计划",
+      "description": "解锁陆地用扎古",
+      "initial": false,
+      "requires": [
+        "zeon_early"
       ],
-      "initial": true
+      "conditions": [],
+      "cost": 1200,
+      "costs": {
+        "credits": 3000,
+        "materials": 1000
+      },
+      "position": [
+        280,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/MS_07B/textures/MS_07B.png",
+      "units": [
+        "MS_06J",
+        "MS_07B",
+        "MS_06K",
+        "MS_06M",
+        "MS_06R_1",
+        "MS_06F_MineLayer",
+        "Luggun",
+        "Cui",
+        "ZN_APC_WithMS",
+        "MSM_03",
+        "M_Type_Submarine_ZEON",
+        "FalmerClass"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_GroundTypeMSDevelopmentPlan",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "陆地用MS开发计划",
+      "description": "解锁陆地用MS",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_GroundTypeZakuDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 3600,
+      "costs": {
+        "credits": 6000,
+        "materials": 2000
+      },
+      "position": [
+        545,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/MS_07B3/textures/MS_07B3.png",
+      "units": [
+        "MS_07B3",
+        "MS_06G",
+        "MS_06E",
+        "MTank_Eins",
+        "MS_06R_1A",
+        "MS_06D",
+        "MS_06V",
+        "MSM_04",
+        "DabudeClass",
+        "ChivvayClass"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_NewGroundTypeMSDevelopmentPlan",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "新型陆地用MS开发计划",
+      "description": "解锁新型陆地用MS",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_GroundTypeMSDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 6000,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        810,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/MS_09/textures/MS_09.png",
+      "units": [
+        "MS_09",
+        "MS_09R",
+        "MS_07A",
+        "MAX_03",
+        "GawClass",
+        "GallopClass",
+        "ZanzibarClass",
+        "GwazineClass"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_ZakuIILateTypeDevelopmentPlan",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "扎古2后期型开发计划",
+      "description": "解锁扎古2后期型",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_NewGroundTypeMSDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 8400,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        1075,
+        160
+      ],
+      "emblem": "production",
+      "icon": "res://assets/units/MS_06F2/textures/MS_06F2.png",
+      "units": [
+        "MS_06F2",
+        "MS_06F2_Commander",
+        "MS_05SP",
+        "MS_06JK",
+        "MS_09D",
+        "FatUncleKai",
+        "MS_06R_3S"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_603TestTeam",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "603测试部队",
+      "description": "解锁603测试部队的单位",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_GroundTypeMSDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 4800,
+      "costs": {
+        "credits": 6000,
+        "materials": 2000
+      },
+      "position": [
+        810,
+        12
+      ],
+      "emblem": "research",
+      "icon": "res://assets/units/EMS_10/textures/EMS_10.png",
+      "units": [
+        "EMS_10",
+        "EMS_10_1",
+        "YMT_05",
+        "MP_02A",
+        "JotunheimClass"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_PezunProject",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "培曾计划",
+      "description": "解锁培曾计划单位",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_603TestTeam"
+      ],
+      "conditions": [],
+      "cost": 9600,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        1075,
+        12
+      ],
+      "emblem": "research",
+      "icon": "res://assets/units/MS_11/textures/MS_11.png",
+      "units": [
+        "MS_10",
+        "MS_11",
+        "MS_11S",
+        "MS_12"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_GoufFlightTypeDevelopmentPlan",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "老虎飞行型开发计划",
+      "description": "解锁老虎飞行型",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_GroundTypeMSDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 4800,
+      "costs": {
+        "credits": 6000,
+        "materials": 2000
+      },
+      "position": [
+        810,
+        308
+      ],
+      "emblem": "special",
+      "icon": "res://assets/units/MS_08TX/textures/MS_08TX.png",
+      "units": [
+        "MS_08TX",
+        "MS_07H",
+        "MS_08TX_Kai"
+      ]
+    },
+    {
+      "id": "Tech_ZEON_0079_ApsarasDevelopmentPlan",
+      "faction": "ZEON",
+      "era": "UC0079",
+      "name": "阿普萨拉斯开发计划",
+      "description": "解锁阿普萨拉斯II",
+      "initial": false,
+      "requires": [
+        "Tech_ZEON_0079_GoufFlightTypeDevelopmentPlan"
+      ],
+      "conditions": [],
+      "cost": 9600,
+      "costs": {
+        "credits": 9000,
+        "materials": 3000
+      },
+      "position": [
+        1075,
+        308
+      ],
+      "emblem": "special",
+      "icon": "res://assets/units/ApsarasII/textures/ApsarasII.png",
+      "units": [
+        "ApsarasII",
+        "MS_07H8"
+      ]
     }
   ]
 }

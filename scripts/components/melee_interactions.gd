@@ -114,7 +114,7 @@ func _step_clashes(delta:float,client:bool) -> void:
 	for record in clashes.duplicate():
 		var a=record.a;var b=record.b
 		if a.clash.is_empty() or b.clash.is_empty():clashes.erase(record);continue
-		if a.hp<=0 or b.hp<=0 or a.stun_remaining>0 or b.stun_remaining>0 or not a.UnitEnvironment.melee_contact(a,b):
+		if a.hp<=0 or b.hp<=0 or a.stun_remaining>0 or b.stun_remaining>0 or not a.UnitEnvironment.melee_contact(a,b) or a.arsenal.damage_blocked(a.clash.slot) or b.arsenal.damage_blocked(b.clash.slot):
 			_release(a);_release(b);clashes.erase(record);continue
 		record.elapsed+=delta;record.spark+=delta
 		for actor in [a,b]:
@@ -169,7 +169,7 @@ func try_counter(defender, attacker) -> bool:
 	if not defender.UnitEnvironment.melee_contact(defender,attacker): return false
 	var weapon: Dictionary = defender.weapon_data()
 	var counter: Dictionary = weapon.get("counter", {})
-	if not defender.arsenal.counter_stance or not counter.get("enabled", false) or not counter.get("active", false) or defender.stun_remaining > 0: return false
+	if defender.arsenal.damage_blocked(defender.slot) or not defender.arsenal.counter_stance or not counter.get("enabled", false) or not counter.get("active", false) or defender.stun_remaining > 0: return false
 	if world.network!=null and world.network.melee.local_actor(attacker):world.network.melee.report_pair("counter",attacker,defender)
 	apply_counter(defender,attacker,counter)
 	return true
@@ -202,8 +202,11 @@ func _tackle_counter(winner, loser) -> bool:
 	for raw in winner.model.main_slots:
 		var index:=int(raw)
 		if winner.weapon_data(index).get("type","")=="melee" and winner.weapon_data(index).has("clashFinish"):
+			if winner.arsenal.damage_blocked(index): continue
 			slot=index;break
-	if slot<0: slot=winner.slot
+	if slot<0:
+		if winner.arsenal.damage_blocked(winner.slot): return false
+		slot=winner.slot
 	if world.network!=null and world.network.melee.local_actor(winner):world.network.melee.report_pair("tackle_counter",winner,loser)
 	_align_pair(winner,loser)
 	winner.tackle_remaining=0

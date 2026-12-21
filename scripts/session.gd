@@ -293,6 +293,38 @@ func unit_purchase_price(id: String) -> int:
 	var entry: Dictionary = Catalog.index.get(id, {})
 	return maxi(0, int(entry.get("purchasePrice", entry.get("price", 0))))
 
+func purchase_blocker(id: String, faction: String) -> String:
+	var entry: Dictionary = Catalog.index.get(id, {})
+	if entry.is_empty() or entry.get("wip", false) or faction not in ["EFSF", "ZEON"] or faction not in entry.tags:
+		return "单位未上架"
+	if id not in technology.unlocked_units:
+		for project in Technology.data().projects:
+			if project.faction == faction and id in project.units: return tr("需要研发") + " · " + tr(str(project.name))
+		return "尚未解锁"
+	var credits := unit_purchase_price(id)
+	var materials := maxi(0, int(entry.get("purchaseMaterials", 0)))
+	if credits + materials == 0: return "价格未设定"
+	if hangar_units.size() >= hangar_capacity: return "格纳库已满"
+	if technology.resources.credits < credits: return "资金不足"
+	if technology.resources.materials < materials: return "物资不足"
+	return ""
+
+func purchase_unit(id: String, faction: String) -> Dictionary:
+	ensure_hangar()
+	var reason := purchase_blocker(id, faction)
+	if not reason.is_empty(): return {"ok": false, "message": reason}
+	var previous: Dictionary = technology.resources.duplicate()
+	var emptied := hangar_emptied_by_sale
+	technology.resources.credits -= unit_purchase_price(id)
+	technology.resources.materials -= maxi(0, int(Catalog.index[id].get("purchaseMaterials", 0)))
+	hangar_units.append(default_config(id))
+	hangar_emptied_by_sale = false
+	if save_profile(): return {"ok": true, "unit": id}
+	hangar_units.pop_back()
+	hangar_emptied_by_sale = emptied
+	technology.resources = previous
+	return {"ok": false, "message": save_error}
+
 func sell_hangar_unit(index: int) -> Dictionary:
 	ensure_hangar()
 	if index < 0 or index >= hangar_units.size(): return {"ok": false, "message": "单位不存在"}
@@ -336,7 +368,7 @@ func develop_technology(id: String) -> Dictionary:
 	ensure_hangar()
 	var inventory := hangar_units.duplicate(true)
 	for unit in result.unlocked:
-		if Catalog.index.has(unit) and not hangar_units.any(func(item): return item.unit == unit): hangar_units.append(default_config(unit)); hangar_emptied_by_sale = false
+		if Catalog.index.has(unit) and not Catalog.index[unit].get("wip", false) and not hangar_units.any(func(item): return item.unit == unit): hangar_units.append(default_config(unit)); hangar_emptied_by_sale = false
 	if not save_profile():
 		technology = previous; hangar_units = inventory; hangar_emptied_by_sale = previous_empty_flag
 		return {"ok": false, "message": save_error}

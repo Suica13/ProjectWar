@@ -569,7 +569,7 @@
           }
         ],
         "stats": {
-          "hp": 35500.0,
+          "hp": 44500.0,
           "cost": 375.0,
           "adaptability": {
             "ground": 100.0,
@@ -1762,7 +1762,7 @@
             }
           ],
           "stats": {
-            "hp": 35000.0
+            "hp": 44000.0
           },
           "equipmentBoostSpeedPenalty": -45.0,
           "equipmentTurnSpeedPenalty": -15.0

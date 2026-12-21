@@ -174,7 +174,10 @@ func _draw() -> void:
 		if actor.hp > 0:
 			if actor.invulnerable > 0: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
 			if actor.burn_remaining > 0 or actor.abilities.active.get("type", "") == "overboost": render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
-			if flashes != null and actor.stun_remaining > 0 and actor.visual.state_clip == "Common_Stun":
+			if flashes != null and not actor.silhouette and actor.broken_parts.has("backpack"):
+				var rear := point - Vector2.from_angle(actor.facing) * 19.0
+				flashes.electrical(rear, time + actor.actor_id, false, particles, true)
+			elif flashes != null and actor.stun_remaining > 0 and actor.visual.state_clip == "Common_Stun":
 				flashes.electrical(point, time + actor.actor_id, false, particles)
 			if actor.boost_exhausted: render("Smoke_1", point, 0, fmod(time, duration("Smoke_1")), 0.64 if actor.submerged else 1.0)
 			var low: Dictionary = actor.model.presentation.get("lowHp", {})

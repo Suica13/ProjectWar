@@ -29,7 +29,7 @@ func run():
 	var procurement = menu.pages.active_nodes[0]
 	check(procurement.mode == "procurement" and procurement.grid.get_child_count() > 0,"initial technology units available for procurement")
 	var card = procurement.grid.get_child(0)
-	check(procurement.get_node("BuyRow/Buy").disabled and card.find_child("Purchase",true,false) == null,"purchase action is centered below the list and pending prices")
+	check(procurement.get_node("BuyRow/Buy").disabled and card.find_child("Purchase",true,false) == null,"purchase is centered and disabled before selection")
 	check(card.find_child("Price",true,false) != null and card.find_child("View",true,false).text == "图鉴","procurement shows price and catalog action")
 	check(procurement.find_child("Status",true,false) == null,"procurement omits unlocked-count footer")
 	check(card.find_child("Parts",true,false) == null and card.find_child("FormationStatus",true,false) == null,"procurement omits part slots and formation state")

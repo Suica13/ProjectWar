@@ -1,14 +1,19 @@
 extends Control
 var kind := "production"
-var icon_path := ""
+var texture: Texture2D
+var icon_path := "":
+	set(value):
+		if icon_path == value: return
+		icon_path = value
+		texture = null
+		queue_redraw()
 func _ready():
 	custom_minimum_size = custom_minimum_size.max(Vector2(38,38))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 func _draw():
 	if not icon_path.is_empty():
-		var texture: Texture2D
-		if ResourceLoader.exists(icon_path): texture = load(icon_path)
-		elif FileAccess.file_exists(icon_path):
+		if not texture and ResourceLoader.exists(icon_path): texture = load(icon_path)
+		elif not texture and FileAccess.file_exists(icon_path):
 			var image := Image.load_from_file(icon_path)
 			if image and not image.is_empty(): texture = ImageTexture.create_from_image(image)
 		if texture:

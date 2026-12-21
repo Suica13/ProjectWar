@@ -34,7 +34,7 @@ func spawned(actor):
  for key in shot_records.keys():
   if str(key).begins_with(str(actor.actor_id)+":"):shot_records.erase(key)
 func consequences(actor,event:String):
- if event in ["stagger","daze","stun","clash","clashWin","shieldBreak","death"]:revisions[actor.actor_id]=revision(actor)+1
+ if event in ["stagger","daze","stun","clash","clashWin","shieldBreak","partBreak","death"]:revisions[actor.actor_id]=revision(actor)+1
 func record(actor,event:String,detail:Dictionary):
  if receiving or not local(actor) or not initialized or not event in FEEDBACK:return
  queue(["fx",event,net.Codec.clean(detail)])
@@ -176,7 +176,7 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
   if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
    var weapon:Dictionary=e[3]
    var weapon_index:int=actor.weapon_ids.find(weapon.get("id",""))
-   if weapon_index<0 or actor.arsenal.shield_blocked(weapon_index):continue
+   if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index):continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
    if weapon.has("melee_stage"):
     var key=str(epoch(actor))+":"+str(weapon.get("attack_id",actor.arsenal.serial))

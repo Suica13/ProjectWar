@@ -91,7 +91,7 @@
       "name": "二連装迫撃砲砲撃"
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": ["backpack"],
   "tuning": {
     "magazine": 8,
     "reload": 3,

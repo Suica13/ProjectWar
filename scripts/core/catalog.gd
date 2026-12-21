@@ -10,6 +10,7 @@ var model_cursor := 0
 var index: Dictionary = {}
 var entries: Array = []
 var definitions: Dictionary = {}
+var production_prices: Dictionary = {}
 var effects: Dictionary = {}
 var audio: Dictionary = {}
 var presentation: Dictionary = {}
@@ -18,6 +19,7 @@ var ui: Dictionary = {}
 
 func _ready() -> void:
 	var data: Dictionary = preload("res://scripts/core/unit_resources.gd").resolve(JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json")))
+	production_prices = JSON.parse_string(FileAccess.get_file_as_string("res://data/production_prices.json"))
 	entries = data.units.filter(func(item): return OS.has_feature("editor") or not item.get("wip", false))
 	effects = data.effects
 	audio = data.audio
@@ -25,6 +27,7 @@ func _ready() -> void:
 	music = data.music
 	ui = data.ui
 	for entry in entries:
+		entry.merge(production_prices.get(entry.id, {}))
 		index[entry.id] = entry
 	preload("res://scripts/core/authored_catalog.gd").register(self)
 

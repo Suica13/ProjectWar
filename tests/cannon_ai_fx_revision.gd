@@ -36,13 +36,17 @@ func run():
  check(system.visual_position(shell)==Vector2(400,399),"ordinary cannon has no artificial arc")
  shell.weapon.parameters.kind="grenade"
  check(system.visual_position(shell).y<350,"grenades retain their own arc")
- shell.weapon.mortar={"delay":2};shell.destination=Vector2(500,600)
- var first:Vector2=system.visual_position(shell);shell.life=0.25;var next:Vector2=system.visual_position(shell)
- check(first.x==500 and next.x==500 and next.y>first.y,"mortar falls vertically at fixed impact X")
- shell.life=0
- check(system.visual_position(shell)==shell.destination,"mortar reaches exact ground impact location")
- var angle:float=system.visual_angle(shell);shell.direction=Vector2.LEFT
- check(is_equal_approx(system.visual_angle(shell),angle),"mortar orientation independent of shooter bearing")
+ shell.weapon.parameters.kind="cannon"
+ shell.weapon.mortar={"delay":1};shell.start=shell.position
+ for offset in [Vector2(600,0),Vector2(-600,0),Vector2(0,-1200),Vector2(0,3200),Vector2.ZERO]:
+  shell.destination=shell.start+offset
+  var round_shot=system.Shot.from_record(shell)
+  system._place_mortar(round_shot)
+  var midpoint:Vector2=shell.start.lerp(shell.destination,0.5)-Vector2.DOWN*0.5
+  check(is_equal_approx(system.visual_position(round_shot).distance_to(midpoint),minf(100,offset.length()*0.075)),"mortar arc scales with distance and stays bounded "+str(offset))
+  round_shot.life=0;round_shot.age=1.01
+  system._place_mortar(round_shot)
+  check(system.visual_position(round_shot)==shell.destination and is_finite(system.visual_angle(round_shot)),"mortar reaches exact impact location "+str(offset))
  session.settings.particles=false;world.propulsion_fx.step(0.1)
  check(world.propulsion_fx.trails.is_empty(),"disabled particles do not keep emitting invisible trails")
  check(world.propulsion_fx.batch.instance_count==500 + 64 * 24,"propulsion batch has bounded instance capacity")

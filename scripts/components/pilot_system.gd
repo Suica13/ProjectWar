@@ -176,6 +176,7 @@ func restore_state(actor, config: Dictionary, state: Dictionary) -> void:
 			"cooldown": actor.abilities.cooldown = state[field]
 			"burn_owner","burn_weapon": actor.health.set(field,state[field])
 			_: actor.set(field,state[field])
+	if not actor.broken_parts.is_empty(): actor.parts.refresh(actor)
 	actor.visual.position.y = -actor.elevation
 	actor.visual.weapon_slot = actor.slot
 	actor.visual.shield_visible = actor.shield_hp > 0

@@ -144,6 +144,7 @@ var dp := 0.0
 var stun_remaining := 0.0
 var burn_remaining := 0.0
 var broken_parts: Dictionary = {}
+var parts := preload("res://scripts/components/unit_parts.gd").new()
 var turret_angles: Dictionary = {}
 var order_move := Vector2.ZERO
 var order_aim := Vector2.RIGHT
@@ -286,7 +287,8 @@ func restore() -> void:
 	reload_remaining = 0; reload_slot = -1; respawn_remaining = 0; dp = 0; stun_remaining = 0; burn_remaining = 0
 	invulnerable = 3.0
 	render_accumulator = fmod(actor_id * 0.013, 1.0 / 30.0)
-	broken_parts.clear(); turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0; tackle_remaining = 0; tackle_cooldown = 0; tackle_hits.clear()
+	parts.reset(self)
+	turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0; tackle_remaining = 0; tackle_cooldown = 0; tackle_hits.clear()
 	slot = _spawn_weapon_slot()
 	visual.weapon_slot = slot
 	arsenal.reset()
@@ -399,6 +401,9 @@ func die(attacker) -> void:
 
 func explode() -> void:
 	if exploded: return
+	if shield_hp > 0 and get_parent().is_authority:
+		get_parent().asset_effect("Explosion_Hit_1", parts.shield_position(self), facing, is_player)
+	parts.scatter(self)
 	exploded = true
 	visual.hide()
 	if role_badge != null:

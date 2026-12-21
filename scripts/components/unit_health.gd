@@ -52,6 +52,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var defense: Dictionary = defenses.get(group, {})
 		var attack := float(bonuses.get("melee" if weapon.get("type", "") == "melee" else "shooting", 0))
 		if attacker != null: attack += attacker.abilities.attack_bonus("melee" if weapon.get("type", "") == "melee" else "shooting")
+		if attacker is WarCombatActor: attack *= attacker.parts.attack_factor
 		var value := float(components[kind]) * (1.0 + attack / 100.0)
 		amount += maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
 	amount = float(weapon.get("trueDamage", roundf(amount * critical * (0.75 if actor.guarding else 1.0))))
@@ -61,6 +62,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		actor.hp -= amount
 		if actor.hp <= -actor.attributes.hp * 0.25: actor.explode()
 		return
+	var hp_before := actor.hp
 	if shielded:
 		var spill := maxf(0, amount - actor.shield_hp)
 		actor.shield_hp = maxf(0, actor.shield_hp - amount)
@@ -70,7 +72,10 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.get_parent().asset_effect("MG_Hit_1", point, source.angle_to_point(actor.position), actor.is_player, false,
 				{"shield_block": true, "block_only": true, "elevation": actor.elevation})
 		actor.feedback.emit(actor, "shieldHit", {"damage": amount})
-		if actor.shield_hp == 0: actor.feedback.emit(actor, "shieldBreak", {})
+		if actor.shield_hp == 0:
+			actor.visual.shield_visible = false
+			actor.arsenal.cancel_broken_weapons()
+			actor.feedback.emit(actor, "shieldBreak", {})
 	else:
 		actor.hp -= amount
 		var dp_damage := float(weapon.get("damageProfile", {}).get("direct", {}).get("dp", weapon.get("nativePayload", {}).get("DpDamage", 0)))
@@ -79,7 +84,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var dp_defense: Dictionary = unit.get("defenses", {}).get("dp", {})
 		if actor.boosting and actor.abilities.has_passive("assault_armor"): dp_damage *= 0.75
 		if actor.arsenal.melee_active() and actor.abilities.has_passive("melee_combo_control"): dp_damage *= 0.75
-		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) / 100) - float(dp_defense.get("flat", 0))) * (0.5 if actor.tackle_remaining > 0 else 1.0) * (0.5 if actor.abilities.evasion > 0 else 1.0)
+		actor.dp += maxf(0, dp_damage * (1 - float(dp_defense.get("percent", 0)) * actor.parts.dp_factor / 100) - float(dp_defense.get("flat", 0)) * actor.parts.dp_factor) * (0.5 if actor.tackle_remaining > 0 else 1.0) * (0.5 if actor.abilities.evasion > 0 else 1.0)
 		dp_delay = float(unit.get("duel", {}).get("dpRecoveryDelay", 3))
 		var duel: Dictionary = unit.get("duel", {})
 		var maximum := float(duel.get("dpMax", 1000))
@@ -107,6 +112,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			burn_owner = attacker
 			burn_weapon = weapon_identity(weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
+	if actor.hp < hp_before: actor.parts.on_hit(actor, weapon, hp_before - actor.hp, hp_before)
 	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker, amount, str(weapon.get("category","")))
 	elif amount == 0 and actor.get_parent().has_method("interrupt_ai_supply"): actor.get_parent().interrupt_ai_supply(actor, attacker)
 	actor.flash = 0.12

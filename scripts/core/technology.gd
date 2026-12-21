@@ -22,6 +22,7 @@ static func normalize(raw: Dictionary) -> Dictionary:
 	for item in data().projects:
 		if item.get("initial", false):
 			if not item.id in state.completed: state.completed.append(item.id)
+		if item.id in state.completed:
 			for unit in item.units:
 				if not unit in state.unlocked_units: state.unlocked_units.append(unit)
 	for id in raw.get("unlocked_units", []):
