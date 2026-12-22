@@ -448,7 +448,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_tackle = command.get("tackle", false) == true
 	actor.order_transform = command.get("transform", false) == true
 	actor.order_guard = command.get("guard", false) == true and not actor.on_foot()
-	actor.order_boost = command.get("boost", false) == true and not actor.on_foot()
+	actor.order_boost = command.get("boost", false) == true
 	# Only human controllers use directionless boost to thrust along the nose.
 	if actor.order_boost and not actor.is_player and actor.owner_peer == 0 and actor.order_move.length_squared() <= 0.04:
 		actor.order_boost = false
@@ -630,8 +630,15 @@ func line_clear(from: Vector2, to: Vector2) -> bool:
 	line_query.from = from; line_query.to = to; line_query.collision_mask = 1
 	return get_world_2d().direct_space_state.intersect_ray(line_query).is_empty()
 
+const Welder = preload("res://scripts/components/pilot_welder.gd")
 func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
 	if ended or actor.hp <= 0: return
+	if weapon_data.get("id") == Welder.ID:
+		if network != null and not is_authority:
+			if not network.owners.local(actor): return
+			network.owners.queue(["weld"])
+		Welder.pulse(self,actor)
+		return
 	if network!=null and not is_authority:
 		if network.owners.local(actor):network.owners.shot(actor,origin,direction,weapon_data)
 		return
@@ -811,7 +818,9 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 			else:
 				asset_effect(effect, actor.visual.muzzle_position(int(details.get("slot", actor.slot))), actor.facing, actor == player)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
-	if event=="networkShot" and not is_authority:GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
+	if event=="networkShot" and not is_authority:
+		if details.has("weld"): Welder.present(self,actor,details.weld)
+		else: GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:
 		environment_fx.splash(actor.position)
 		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position,"Sfx",1.0,actor == player)
@@ -833,7 +842,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	elif event == "selfDestruct" and is_authority:
 		asset_effect("Explosion_Hit_1",actor.position)
 		for target in spatial.nearby_damage(actor.position, float(details.get("radius", 150))):
-			if target.team != actor.team: target.apply_weapon_hit({"damageComponents": {"shell": details.get("shellDamage", 6000)}, "nativePayload": {"DpDamage": details.get("dp", 500)}}, actor.position, actor)
+			if target.team != actor.team: target.apply_weapon_hit({"type":"tackle", "damageComponents": {"shell": details.get("shellDamage", 6000)}, "nativePayload": {"DpDamage": details.get("dp", 500)}}, actor.position, actor)
 	var key := event
 	var bus := "Sfx"
 	if event == "footstep":
@@ -977,9 +986,20 @@ func interrupt_ai_supply(victim, attacker) -> void:
 			victim.arsenal.supply_elapsed = 0.0
 			ai.interrupt_supply(victim, attacker)
 
-func record_damage(victim, attacker, damage: float = 0.0, weapon_category: String = "") -> void:
+# Confirm applied damage once per burst, including splash, shields and HQ hits.
+var last_confirm := {}
+func confirm_hit(attacker, weapon: Dictionary, victim_id: int) -> void:
+	if not attacker.is_player and attacker.owner_peer <= 0: return
+	if elapsed - float(last_confirm.get(attacker.actor_id, -1.0)) < 0.055: return
+	last_confirm[attacker.actor_id] = elapsed
+	var silent := str(weapon.get("type","")) in ["melee","tackle"] or weapon.has("melee_stage")
+	combat_event.emit(attacker, "hitConfirm", {"victim":victim_id, "silent":silent})
+
+func record_damage(victim, attacker, damage: float = 0.0, weapon_category: String = "", weapon: Dictionary = {}) -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==victim.team:return
-	if damage > 0: interrupt_ai_supply(victim, attacker)
+	if damage > 0:
+		interrupt_ai_supply(victim, attacker)
+		if not weapon.is_empty(): confirm_hit(attacker, weapon, victim.actor_id)
 	if not damage_contributors.has(victim.actor_id):damage_contributors[victim.actor_id]={}
 	damage_contributors[victim.actor_id][attacker.actor_id]=weapon_category
 	if damage > 0: _task_event(attacker,"damage",victim,weapon_category,roundi(damage))
@@ -988,8 +1008,9 @@ func unit_render_rect() -> Rect2:
 	var area := render_rect.grow(150)
 	return Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
 
-func _headquarters_hit(id: String, team: int, damage: float, attacker) -> void:
+func _headquarters_hit(id: String, team: int, damage: float, attacker, weapon: Dictionary = {}) -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==team:return
+	if damage > 0: confirm_hit(attacker, weapon, -1)
 	base_threat_until[team]=elapsed+15.0
 	if damage > 0: _task_event(attacker,"damage",null,str(attacker.weapon_data().get("category","")),roundi(damage),"main_base")
 	var hq:Dictionary=city.buildings[id]

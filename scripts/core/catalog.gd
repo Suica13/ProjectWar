@@ -47,7 +47,9 @@ func definition(id: String) -> Resource:
 
 func model(config: Dictionary) -> Dictionary:
 	if config.get("unit") == "Pilot":
-		if pilot_model.is_empty(): pilot_model = preload("res://scripts/core/pilot_loadout.gd").build(self)
+		if pilot_model.is_empty():
+			pilot_model = preload("res://scripts/core/pilot_loadout.gd").build(self)
+			preload("res://scripts/core/unit_balance.gd").apply(pilot_model)
 		return pilot_model
 	var key := JSON.stringify(config)
 	if model_cache.has(key): return model_cache[key]
@@ -63,6 +65,7 @@ func model(config: Dictionary) -> Dictionary:
 	if config.has("authored_form"):
 		for spec in variant.unit.get("abilities",[]):
 			if spec.get("id")==config.authored_form and spec.get("permanent",false):result=preload("res://scripts/core/unit_form.gd").apply(result,spec.get("form",{}));break
+	preload("res://scripts/core/unit_balance.gd").apply(result)
 	if model_keys.size() < MODEL_CACHE_LIMIT:
 		model_keys.append(key)
 	else:

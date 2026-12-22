@@ -70,7 +70,7 @@ func run() -> void:
 	b.health.step(0.5)
 	check(b.hp < before and b.burn_remaining > 0, "burn drains HP over time")
 	a.restore(); a.order_boost = true; a.abilities.step(0.01); a.order_boost = false; a.abilities.step(0.01); a.order_boost = true; a.abilities.step(0.01)
-	check(a.abilities.evasion > 0 and a.boost_heat == 100 and not a.boost_exhausted, "double boost triggers emergency evasion for 100 fuel")
+	check(a.abilities.evasion > 0 and a.boost_heat == 125 and not a.boost_exhausted, "double boost triggers emergency evasion for 125 fuel")
 	var building: Dictionary = world.city.buildings.values()[0]
 	world.city.damage_building(building.body, {"damageComponents": {"shell": 999999}})
 	check(building.hp <= 0 and world.city.walls[int(building.index)].size == Vector2.ZERO, "building destruction clears navigation obstacle")

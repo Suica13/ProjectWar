@@ -179,7 +179,7 @@ func apply_counter(defender,attacker,counter:Dictionary) -> void:
 	attacker.visual.state_clip = "Common_Stagger"; attacker.health.knocked_down = true
 	defender.facing = defender.position.angle_to_point(attacker.position)
 	defender.arsenal.begin_special(defender.slot, counter.stage, attacker, 1, 1)
-const TACKLE_HEAT := 100.0
+const TACKLE_HEAT := preload("res://scripts/core/unit_balance.gd").ACTION_HEAT
 
 func try_tackle(actor) -> bool:
 	if tackle_grade(actor) <= 0 and not (world.training!=null and world.training.force_tackle): return false

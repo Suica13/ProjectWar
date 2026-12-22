@@ -72,7 +72,7 @@ func mounts(actor: WarCombatActor) -> Array:
  if cached_mounts.has(actor.model.unit.id): return cached_mounts[actor.model.unit.id]
  var vehicle: Dictionary = actor.model.unit.get("vehicleController", {})
  if actor.motor.tank: return []
- var defaults := {"FF_B2":[{"x":-3,"y":-20,"size":1},{"x":3,"y":-20,"size":1}],"FF_S3":[{"x":-5,"y":-19,"size":1},{"x":5,"y":-19,"size":1}],"SalamisClass":[{"x":0,"y":-142,"size":4.5}],"MusaiClass":[{"x":-51,"y":-103,"size":3.75},{"x":51,"y":-103,"size":3.75}]}
+ var defaults := {"Pilot":[{"x":-1.8,"y":-4,"size":0.28},{"x":1.8,"y":-4,"size":0.28}],"FF_B2":[{"x":-3,"y":-20,"size":1},{"x":3,"y":-20,"size":1}],"FF_S3":[{"x":-5,"y":-19,"size":1},{"x":5,"y":-19,"size":1}],"SalamisClass":[{"x":0,"y":-142,"size":4.5}],"MusaiClass":[{"x":-51,"y":-103,"size":3.75},{"x":51,"y":-103,"size":3.75}]}
  var result: Array = vehicle.get("exhausts", defaults.get(actor.model.unit.id,[{"x":-5,"y":-7,"size":1},{"x":5,"y":-7,"size":1}]))
  cached_mounts[actor.model.unit.id] = result
  return result

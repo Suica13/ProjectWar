@@ -15,6 +15,7 @@ var seen_events:Dictionary={}
 var remote_age:Dictionary={}
 var melee_hits:Dictionary={}
 var shot_records:Dictionary={}
+var next_weld:Dictionary={}
 var receiving:=false
 var combat_signatures:Dictionary={}
 func refresh_consequences(actor):
@@ -62,7 +63,6 @@ func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool) -> void:
  var pellet:int=projectile.get("pellet_index",0) if projectile is Dictionary else projectile.pellet_index
  var ordinal:int=projectile.get("hit_ordinal",0) if projectile is Dictionary else projectile.hit_ordinal
  queue(["hit",shot_id,pellet,victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit,ordinal])
- if is_instance_valid(victim):net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim.actor_id})
  net.world.projectile_system.play_impact(projectile,projectile.weapon,victim)
 
 static func _hit_window(weapon: Dictionary) -> float:
@@ -179,10 +179,18 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
   if int(envelope[0])<=int(seen_events.get(actor.actor_id,-1)):continue
   seen_events[actor.actor_id]=int(envelope[0]);var e:Array=envelope[1]
   if e.is_empty():continue
+  if e[0]=="weld" and not locked and not combat_only and actor.on_foot() and actor.weapon_data().id=="Pilot_Welder":
+   # Allow delayed pulses in a single packet, never a client-specified heal or target.
+   var now:float=net.world.elapsed
+   var due:=maxf(float(next_weld.get(actor.actor_id,now)),now-0.2)
+   if due<=now+0.001:
+    next_weld[actor.actor_id]=due+preload("res://scripts/components/pilot_welder.gd").PERIOD
+    net.world._fire(actor,actor.position,Vector2.ZERO,actor.weapon_data())
+   continue
   if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
    var weapon:Dictionary=e[3]
    var weapon_index:int=actor.weapon_ids.find(weapon.get("id",""))
-   if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index):continue
+   if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index) or weapon.get("id")=="Pilot_Welder":continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
    if weapon.has("melee_stage"):
     var key=str(epoch(actor))+":"+str(weapon.get("attack_id",actor.arsenal.serial))

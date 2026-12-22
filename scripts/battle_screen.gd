@@ -1434,6 +1434,11 @@ func _toggle_map() -> void:
 
 func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if actor != world.player: return
+	if event == "hitConfirm" and reticle != null:
+		reticle.confirm_hit()
+		if not details.get("silent",false):
+			GameAudio.play_at({"file":"res://assets/sounds/Reticle_Hit.wav","volume":0.42},actor.position,actor.position,"Sfx",1.0,true)
+		return
 	if ScorePopup.TITLES.has(event) and details.has("score"):
 		score_popup.add_score(event, details.score)
 	if event in ["stagger", "daze", "stun"]: _close_tactical()

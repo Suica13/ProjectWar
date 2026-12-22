@@ -40,7 +40,7 @@ func configure(model: Dictionary) -> void:
 	adaptability = unit.get("stats", {}).get("adaptability", unit.get("sourceStats", {}).get("adaptability", {}))
 	forced_injection = unit.get("abilities", []).any(func(ability): return ability.id == "forced_injection")
 	tank = unit.get("presentation", {}).get("movement", "") == "tank" or vehicle.get("type", "") == "tank" or str(unit.id).begins_with("RX_75") or unit.id in ["RMV_1", "RTX_440", "Type61"]
-	boost_allowed = (not tank or unit.id in ["RX_75", "RX_75R"]) and unit.id != "Pilot"
+	boost_allowed = not tank or unit.id in ["RX_75", "RX_75R"]
 	hover = unit.get("abilities", []).any(func(ability): return ability.id == "hover_movement")
 	foot_cycle = 0.6 if tank else float(model.animations.get("OnMovingWalk", {}).get("duration", 0.95))
 	foot_contacts = [0.0] if tank else model.audio.get("footstep", {}).get("contacts", [0.25, 0.75])

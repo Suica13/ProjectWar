@@ -21,7 +21,7 @@ func run() -> void:
  check(world.melee_system.tackle_grade(a)==2,"Guntank has source MOD level-two tackle")
  a.entry_remaining=0; a.stun_remaining=0; a.boost_exhausted=false
  a.boost_heat=a.motor.boost_capacity-50
- check(world.melee_system.try_tackle(a) and a.boost_heat==a.motor.boost_capacity and a.boost_exhausted,"tackle with less than 100 remaining overheats")
+ check(world.melee_system.try_tackle(a) and a.boost_heat==a.motor.boost_capacity and a.boost_exhausted,"tackle with less than 125 remaining overheats")
  a.configure(session.default_config("Type61"))
  check(world.melee_system.tackle_grade(a)==0 and not world.melee_system.try_tackle(a),"tank without melee cannot tackle")
  a.configure(session.default_config("RGM_79")); a.set_deployment_pending(false)
@@ -29,7 +29,7 @@ func run() -> void:
  world.submit_command(a.actor_id,{"tackle":true})
  check(world.commands.get(a.actor_id,{}).get("tackle",false),"local transport preserves E tackle command")
  world._apply_command(a,world.commands[a.actor_id])
- check(a.tackle_remaining>0 and a.boost_heat==105 and not a.boost_exhausted,"E command spends 100 thruster points")
+ check(a.tackle_remaining>0 and a.boost_heat==130 and not a.boost_exhausted,"E command spends 125 thruster points")
  world.commands.clear()
  a.visual.moving=true
  a.visual.update_pose(0.45)

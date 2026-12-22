@@ -5,5 +5,5 @@
   "key": "E",
   "level": 1,
   "icon": "res://assets/ui/abilities/AssaultArmor.png",
-  "description": "按 E 冲撞，消耗100点推进器。命中格斗中的敌人触发反击。"
+  "description": "按 E 冲撞，消耗125点推进器。命中格斗中的敌人触发反击。"
 }

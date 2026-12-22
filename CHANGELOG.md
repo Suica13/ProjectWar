@@ -1,3 +1,11 @@
+## 0.1.38 - 2026-12-23
+
+- Equip dismounted pilots with thrusters and a shared weapon grip. Match machine-gun visuals to head vulcans.
+- Add a short-range welding torch in slot 3. It repairs friendly units for 1,000 HP/s or deals 100 damage/s to enemies.
+- Confirm weapon hits on the reticle after damage resolves. Ranged hits play a short cue and melee hits use the marker alone.
+- Favor low and medium COST AI units, allowing at most one unit costing 400 or more per formation.
+- Charge 125 thruster heat for dodges and tackles. Add 10 points to beam and ballistic attack bonuses and all percentage resistances on resolved units.
+
 ## 0.1.37 - 2026-12-23
 
 - Add faction deployment cards, COST-based sortie budgets, capture credit for allies in the zone and settlement receipts.

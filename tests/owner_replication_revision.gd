@@ -81,7 +81,7 @@ func run():
  host.network.owners.consequences(target,"shieldBreak")
  target.abilities.evasion=0;target.boost_exhausted=false;target.boost_heat=0
  seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
- check(is_equal_approx(a.abilities.evasion,roll_time) and a.boost_heat==100 and not a.boost_exhausted,"a stale correction preserves the active roll and remaining fuel")
+ check(is_equal_approx(a.abilities.evasion,roll_time) and a.boost_heat==125 and not a.boost_exhausted,"a stale correction preserves the active roll and remaining fuel")
  a.abilities.evasion=0;a.boost_exhausted=false;a.abilities.runtime_mechanics=true
  for i in 6:
   a.order_boost=bool(i%2);a.sim_time+=0.02;a.abilities.step(0.02)

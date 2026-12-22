@@ -101,7 +101,7 @@ func run():
  check(ra.clash.is_empty() and not ra.arsenal.special_stage.is_empty(),"authority resolves the same finisher from discrete presses")
  reset_pair();arm(b)
  a.boost_heat=5
- check(guest.melee_system.try_tackle(a) and a.boost_heat==105 and not a.boost_exhausted,"local tackle spends 100 points")
+ check(guest.melee_system.try_tackle(a) and a.boost_heat==130 and not a.boost_exhausted,"local tackle spends 125 points")
  guest.melee_system.step_client(.016)
  check(a.tackle_remaining==0 and not a.arsenal.special_stage.is_empty() and b.stun_remaining>0,"local tackle counter starts immediately with aligned target")
  var counter_pos:Vector2=a.position
@@ -109,7 +109,7 @@ func run():
  check(not a.arsenal.special_stage.is_empty() and a.position.distance_to(counter_pos)<.01,"stale snapshot does not cancel predicted tackle counter")
  rb.arsenal.combo=-1;rb.position+=Vector2(1000,0)
  deliver()
- check(ra.boost_heat==105 and not ra.boost_exhausted,"host accepts the owner's tackle cost exactly once")
+ check(ra.boost_heat==130 and not ra.boost_exhausted,"host accepts the owner's tackle cost exactly once")
  check(not ra.arsenal.special_stage.is_empty() and rb.stun_remaining>0,"delayed tackle counter remains valid after remote attack window ends")
  check(ra.position.distance_to(rb.position)<60 and absf(angle_difference(ra.facing,ra.position.angle_to_point(rb.position)))<.001,"counter aligns both position and facing")
  snapshot()

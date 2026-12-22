@@ -1,4 +1,7 @@
 extends RefCounted
+# Use the deployed COST (including the kit), not just the chassis cost.
+const HIGH_COST := 400
+
 static func make_formation(ai, team: int, serial: int) -> Array:
 	if not ai.formation_choices.has(team):
 		var choices: Array = []
@@ -21,16 +24,49 @@ static func make_formation(ai, team: int, serial: int) -> Array:
 	random.seed = 79000 + serial * 101 + team * 7
 	var choices: Array = ai.formation_choices[team]
 	var costs: PackedInt32Array = ai.formation_costs[team]
-	for slot in range(4):
-		var selected := -1
-		if int(Session.room.get("formation_cost_limit",0)) <= 0:
-			if not choices.is_empty(): selected = random.randi_range(0,choices.size()-1)
+	var standard := PackedInt32Array()
+	var high := PackedInt32Array()
+	var cheapest := 2147483647
+	for i in costs.size():
+		if costs[i] > budget: continue
+		if costs[i] >= HIGH_COST: high.append(i)
 		else:
-			var eligible := PackedInt32Array()
-			for index in range(choices.size()):
-				if costs[index] <= budget: eligible.append(index)
-			if not eligible.is_empty(): selected = eligible[random.randi_range(0,eligible.size()-1)]
-		if selected < 0: result.append({}); continue
-		budget -= costs[selected]; result.append(choices[selected].duplicate(true))
-	if result[0].is_empty() and not choices.is_empty(): result[0] = choices[0].duplicate(true)
+			standard.append(i)
+			cheapest = mini(cheapest, costs[i])
+	# Reserve three fieldable slots before drawing the one expensive pick.
+	# If only high-tier units are legal, use a single one rather than four.
+	var premium := -1
+	if not high.is_empty():
+		var reserve := 0 if standard.is_empty() else 3 * cheapest
+		var affordable := PackedInt32Array()
+		for i in high:
+			if costs[i] + reserve <= budget: affordable.append(i)
+		if not affordable.is_empty():
+			premium = affordable[random.randi_range(0, affordable.size()-1)]
+			budget -= costs[premium]
+	var slots := 3 if premium >= 0 else 4
+	if not standard.is_empty() and cheapest > 0: slots = mini(slots, floori(float(budget) / cheapest))
+	var used := {}
+	for slot in slots:
+		if standard.is_empty(): break
+		var limit := budget - (slots - slot - 1) * cheapest
+		var eligible := PackedInt32Array()
+		var fresh := PackedInt32Array()
+		for i in standard:
+			if costs[i] > limit: continue
+			eligible.append(i)
+			if not used.has(choices[i].unit): fresh.append(i)
+		if not fresh.is_empty(): eligible = fresh
+		if eligible.is_empty(): break
+		# Bias towards cheaper choices without excluding mid-tier machines.
+		var a := eligible[random.randi_range(0,eligible.size()-1)]
+		var b := eligible[random.randi_range(0,eligible.size()-1)]
+		var selected := a if costs[a] <= costs[b] else b
+		used[choices[selected].unit] = true
+		budget -= costs[selected]
+		result.append(choices[selected].duplicate(true))
+	if premium >= 0:
+		# Stagger the high-cost slot across bots instead of synchronizing waves.
+		result.insert(random.randi_range(0,result.size()),choices[premium].duplicate(true))
+	while result.size() < 4: result.append({})
 	return result

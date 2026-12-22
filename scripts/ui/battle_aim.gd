@@ -48,6 +48,8 @@ class Ring extends Node2D:
 
 class Reticle extends Node2D:
  var rings: Array[Ring] = []
+ var hit := Node2D.new()
+ var hit_remaining := 0.0
  var marks := Node2D.new()
  var bar := Node2D.new()
  var font: Font
@@ -72,6 +74,31 @@ class Reticle extends Node2D:
    rings.append(ring)
   add_child(bar)
   bar.draw.connect(_draw_bar)
+  add_child(hit)
+  hit.draw.connect(_draw_hit)
+  hit.hide()
+  set_process(false)
+
+ func confirm_hit() -> void:
+  hit_remaining = 0.16
+  hit.scale = Vector2.ONE * 1.24
+  hit.modulate.a = 1.0
+  hit.show()
+  set_process(true)
+
+ func _process(delta: float) -> void:
+  hit_remaining = maxf(0.0,hit_remaining-delta)
+  hit.scale = Vector2.ONE * (1.0 + 0.24 * pow(hit_remaining / 0.16, 3))
+  hit.modulate.a = minf(1.0,hit_remaining / 0.09)
+  if hit_remaining <= 0.0:
+   hit.hide()
+   set_process(false)
+
+ func _draw_hit() -> void:
+  for i in 4:
+   var d := Vector2.from_angle(PI/4 + i*PI/2)
+   hit.draw_line(d*8,d*21,Color(0.02,0.05,0.09,0.9),5,true)
+   hit.draw_line(d*9,d*20,Color.WHITE,2.6,true)
 
  func set_marks(next: Color, is_beam: bool, charged: bool, value: float, shade: Color) -> void:
   if color == next and beam == is_beam and full == charged and heat == value and tint == shade: return

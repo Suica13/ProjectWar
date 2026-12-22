@@ -23,7 +23,6 @@ func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:int=-1):
  payload.erase("hit_ids");payload.erase("guidance_target")
  var target:int=victim.actor_id if is_instance_valid(victim) else -1
  net.owners.queue(["melee_hit",int(weapon.get("attack_id",actor.arsenal.serial)),target,net.owners.epoch(victim) if target>=0 else -1,building_id,actor.position,point,payload])
- if target>=0:net.world.combat_event.emit(actor,"hitConfirm",{"victim":target})
  net.world.weapon_impact(weapon,point,0,true)
 func tackle_started(actor):
  if not local_actor(actor):return
@@ -110,7 +109,6 @@ func _accept_hit(actor,event:Array):
   if float(weapon.get("clash_knockback",0))>0:
    victim.knockback=Vector2(event[5]).direction_to(event[6])*float(weapon.clash_knockback)
    net.events.append(["impulse",victim.actor_id,victim.knockback])
-  net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim_id})
  else:
   for building in net.world.city.nearby_buildings(event[6],80):
    if int(building.body.get_meta("building_id"))!=building_id or building.hp<=0 or building.headquarters and building.owner==actor.team:continue

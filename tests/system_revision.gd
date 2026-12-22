@@ -44,14 +44,14 @@ func check_full_boost(a,session):
   a.entry_remaining=0;a.boost_heat=5;a.order_boost=true
   check(a.abilities.try_evade(),backend+"evade while boost pressed")
   a.motor.step(0.1)
-  check(a.boost_heat==105 and not a.boost_exhausted,backend+"roll costs 100 without extra ignition")
-  a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-100
+  check(a.boost_heat==130 and not a.boost_exhausted,backend+"roll costs 125 without extra ignition")
+  a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-125
   check(a.abilities.try_evade() and a.boost_exhausted,backend+"exactly empty roll overheats")
   a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-15
   check(a.abilities.try_evade() and a.boost_heat==a.motor.boost_capacity and a.boost_exhausted,backend+"low fuel roll clamps consumption and overheats")
   a.restore();a.entry_remaining=0;a.order_boost=false
   a.abilities.active=full_boost
-  check(a.abilities.try_evade() and a.boost_heat==100 and not a.boost_exhausted,backend+"full boost does not discount evasion")
+  check(a.abilities.try_evade() and a.boost_heat==125 and not a.boost_exhausted,backend+"full boost does not discount evasion")
   a.restore();a.entry_remaining=0;a.abilities.active=full_boost;a.boost_heat=a.motor.boost_capacity-75
   check(a.abilities.try_evade() and a.boost_exhausted and a.boost_heat==a.motor.boost_capacity,backend+"full boost still overheats on low fuel roll")
  a.motor.use_native=true
@@ -99,7 +99,7 @@ func run():
  enemy.invulnerable=0;enemy.shield_hp=0;enemy.guarding=false;enemy.model=enemy.model.duplicate(true);enemy.model.unit.defenses={}
  var hp:float=enemy.hp
  enemy.apply_weapon_hit({"type":"shell","areaDamage":true,"damageComponents":{"shell":1000}},a.position,a)
- var expected:float=roundf(1000*(1+(float(a.model.unit.get("attackBonuses",{}).get("shooting",0))+30)/100))
+ var expected:float=roundf(1000*(1+(float(a.model.unit.get("attackBonuses",{}).get("shooting",0))+float(a.model.unit.attackBonuses.shell)+30)/100))
  check(is_equal_approx(hp-enemy.hp,expected),"EXAM bonus reaches actual weapon damage resolution")
  check(events.count("systemStart")==1,"one startup event for sound and presentation")
  a.abilities.step(1)

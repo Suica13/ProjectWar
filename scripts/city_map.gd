@@ -14,7 +14,7 @@ var building_sprites: Dictionary = {}
 var use_prop_atlas := not "--loose-props" in OS.get_cmdline_user_args()
 var props := preload("res://scripts/rendering/map_prop_atlas.gd").new()
 signal building_destroyed(point)
-signal headquarters_hit(id, team, damage, attacker)
+signal headquarters_hit(id, team, damage, attacker, weapon)
 signal headquarters_destroyed(id, team, attacker)
 
 const CELL := 80.0
@@ -165,15 +165,19 @@ func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 	if building.hp <= 0: return
 	if building.headquarters and (attacker == null or attacker.team == building.owner): return
 	var damage := 0.0
-	for value in weapon.get("damageComponents", {}).values(): damage += float(value)
-	if attacker != null:
-		var kind := "melee" if weapon.get("type", "") == "melee" else "shooting"
-		damage *= 1 + (float(attacker.model.unit.get("attackBonuses", {}).get(kind, 0)) + attacker.abilities.attack_bonus(kind)) / 100.0
+	var bonuses: Dictionary = attacker.model.unit.get("attackBonuses", {}) if attacker != null else {}
+	var kind := "melee" if weapon.get("type", "") == "melee" else "shooting"
+	var common := float(bonuses.get(kind, 0))
+	if attacker != null: common += attacker.abilities.attack_bonus(kind)
+	var components: Dictionary = weapon.get("damageComponents", {})
+	for component in components:
+		var bonus := preload("res://scripts/core/unit_balance.gd").material_bonus(bonuses, component)
+		damage += float(components[component]) * (1.0 + (common + bonus) / 100.0)
 	if building.headquarters: damage *= 0.5
 	damage = clampf(damage, 0, building.hp)
 	if damage <= 0: return
 	building.hp -= damage
-	if building.headquarters: headquarters_hit.emit(id, building.owner, damage, attacker)
+	if building.headquarters: headquarters_hit.emit(id, building.owner, damage, attacker, weapon)
 	coverage.queue_redraw()
 	if building.hp > 0: return
 	_destroy_building(id)

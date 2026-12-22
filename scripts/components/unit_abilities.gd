@@ -66,7 +66,7 @@ func boost_action_cost(amount: float) -> float:
 func try_evade() -> bool:
 	if actor.hp <= 0 or actor.entry_remaining > 0 or actor.sim_time < evade_until or evasion > 0 or actor.boost_exhausted or not has_passive("emergency_evasion") or actor.arsenal.action_locked(): return false
 	var capacity := actor.motor.boost_capacity
-	var cost := float(by_id.emergency_evasion.get("boostCost", 100.0))
+	var cost := preload("res://scripts/core/unit_balance.gd").ACTION_HEAT
 	if capacity <= 0: return false
 	evade_until = actor.sim_time + EVASION_DURATION
 	last_boost_tap = -10.0

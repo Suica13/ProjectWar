@@ -47,13 +47,16 @@ func update_weapon(actor, slot: int, delta: float) -> void:
 		_set_icon(str(data.get("icon", "")))
 
 	var plan = arsenal.plans[slot]
+	var tool: bool = data.get("type") == "welder"
 	var melee: bool = not plan.ranged or data.get("type", "") == "melee"
 	var rounds := int(actor.ammo[slot])
 	var reserve := int(arsenal.reserves[slot])
 	var capacity := maxi(1, actor.capacity(slot))
 	var progress := 1.0
 	var busy := false
-	if melee:
+	if tool:
+		progress = 1.0
+	elif melee:
 		var remaining := float(arsenal.weapon_ready[slot])
 		# Equipping a weapon also writes its switch delay into weapon_ready.
 		busy = remaining > 0.0 and (slot != actor.slot or remaining > arsenal.switch_remaining)
@@ -74,7 +77,7 @@ func update_weapon(actor, slot: int, delta: float) -> void:
 
 	var fired := rounds < last_rounds
 	if changed or rounds != last_rounds or reserve != last_reserve:
-		ammo_label.text = "∞" if melee else "%d/%d" % [rounds, reserve]
+		ammo_label.text = "∞" if melee or tool else "%d/%d" % [rounds, reserve]
 		last_rounds = rounds
 		last_reserve = reserve
 

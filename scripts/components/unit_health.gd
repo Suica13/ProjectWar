@@ -52,6 +52,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		var defense: Dictionary = defenses.get(group, {})
 		var attack := float(bonuses.get("melee" if weapon.get("type", "") == "melee" else "shooting", 0))
 		if attacker != null: attack += attacker.abilities.attack_bonus("melee" if weapon.get("type", "") == "melee" else "shooting")
+		attack += preload("res://scripts/core/unit_balance.gd").material_bonus(bonuses, kind)
 		if attacker is WarCombatActor: attack *= attacker.parts.attack_factor
 		var value := float(components[kind]) * (1.0 + attack / 100.0)
 		amount += maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
@@ -113,7 +114,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			burn_weapon = weapon_identity(weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
 	if actor.hp < hp_before: actor.parts.on_hit(actor, weapon, hp_before - actor.hp, hp_before)
-	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker, amount, str(weapon.get("category","")))
+	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker, amount, str(weapon.get("category","")), weapon)
 	elif amount == 0 and actor.get_parent().has_method("interrupt_ai_supply"): actor.get_parent().interrupt_ai_supply(actor, attacker)
 	actor.flash = 0.12
 	if actor.hp <= 0:

@@ -142,7 +142,7 @@ func weapon(index: int) -> Dictionary:
 func capacity(index: int) -> int:
 	return capacities[clampi(index, 0, capacities.size() - 1)] if not capacities.is_empty() else magazine_capacity(weapon(index))
 static func magazine_capacity(w: Dictionary) -> int:
-	if w.get("type", "") == "melee" or w.get("id", "") == "none": return 0
+	if w.get("type", "") in ["melee", "welder"] or w.get("id", "") == "none": return 0
 	if w.has("ammoCapacity"):return maxi(1,int(w.ammoCapacity))
 	if w.get("category", "") == "sniper" or str(w.get("template", "")).begins_with("sniper_"):
 		return 15 if w.get("type", "") == "beam" else 5
@@ -367,7 +367,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 	var clip = shot.get("clip")
 	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
 	for delay in plan.offsets:
-		if is_mortar and delay <= 0.0:
+		if (is_mortar or w.get("type") == "welder") and delay <= 0.0:
 			_emit(index, shot)
 			continue
 		var job: Dictionary = {} if _free_jobs.is_empty() else _free_jobs.pop_back()
@@ -396,7 +396,7 @@ func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
 	if not muzzle.get("mounts", []).is_empty():
 		muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
 	var bearing := actor.facing + float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
-	if Launcher.independent_landing(weapon): return bearing
+	if weapon.get("type") == "welder" or Launcher.independent_landing(weapon): return bearing
 	return converged_bearing(actor.position, origin, weapon.get("runtime_ground_target", actor.order_target), bearing)
 
 func _emit(index: int, payload: Dictionary) -> void:
@@ -422,7 +422,7 @@ func _emit(index: int, payload: Dictionary) -> void:
 	barrels[index] += 1
 	payload["runtime_slot"] = index
 	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
-	if actor.ammo[index] == 0 and not payload.get("heat") is Dictionary:
+	if capacity(index) > 0 and actor.ammo[index] == 0 and not payload.get("heat") is Dictionary:
 		reload_weapon(index)
 		# A locking salvo can become reloadable only after its last job is removed.
 		if reloads[index] <= 0 and reserves[index] > 0: reload_candidates.append(index)

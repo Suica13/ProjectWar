@@ -429,7 +429,6 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 			victim.knockback = actor.position.direction_to(victim.position) * float(weapon.clash_knockback)
 			if world.network != null: world.network.events.append(["impulse", victim.actor_id, victim.knockback])
 		world.weapon_impact(weapon,victim.position,0.0,actor==world.player)
-		world.combat_event.emit(actor, "hitConfirm", {"victim": victim.actor_id})
 	for building in world.city.nearby_buildings(actor.position,reach):
 		var key := "building:" + str(building.body.get_meta("building_id"))
 		if building.hp <= 0 or hit_ids.has(key) or (building.headquarters and building.owner == actor.team): continue
@@ -779,7 +778,6 @@ func impact(record, victim, source: Vector2) -> void:
 	if ground_only and victim != null and victim.UnitEnvironment.airborne(victim): victim = null
 	if victim != null:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.shield_hit)
-		world.combat_event.emit(p.owner, "hitConfirm", {"victim": victim.actor_id})
 	var native: Dictionary = weapon.get("nativePayload", {})
 	var inner := preload("res://scripts/core/weapon_distances.gd").inner(weapon)
 	var outer := preload("res://scripts/core/weapon_distances.gd").outer(weapon)

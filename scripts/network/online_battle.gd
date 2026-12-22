@@ -651,7 +651,7 @@ func apply_events(batch:Array)->void:
    if life==owners.epoch(victim):notify_death(victim,attacker,life)
   elif event[0]=="event":
    var source=world.actors[int(event[1])]
-   if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2] in ["networkShot","hitConfirm"])):
+   if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2]=="networkShot")):
     owners.receiving=true;world._feedback(source,event[2],event[3]);owners.receiving=false
 
 func present(delta:float):
