@@ -6,6 +6,8 @@
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
 [node name="Customization" type="HBoxContainer"]
+offset_right = 1100.0
+offset_bottom = 580.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("editor_theme")
@@ -37,6 +39,19 @@ fit_to_longest_item = false
 [node name="Role" type="OptionButton" parent="Roster/Filters"]
 size_flags_horizontal = 3
 fit_to_longest_item = false
+
+
+[node name="ExtraFilters" type="HBoxContainer" parent="Roster"]
+layout_mode = 2
+
+
+[node name="Era" type="OptionButton" parent="Roster/ExtraFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Terrain" type="OptionButton" parent="Roster/ExtraFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Scroll" type="ScrollContainer" parent="Roster"]
 size_flags_vertical = 3
@@ -86,6 +101,18 @@ theme_override_font_sizes/font_size = 20
 
 [node name="Era" type="Label" parent="Main/Header"]
 theme_override_font_sizes/font_size = 12
+
+
+[node name="PaintUnit" type="Button" parent="Main/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(78, 34)
+text = "涂装"
+
+[node name="SellUnit" type="Button" parent="Main/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 34)
+text = "出售单位"
+theme_type_variation = &"DangerButton"
 
 [node name="Tabs" type="HBoxContainer" parent="Main"]
 

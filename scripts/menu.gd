@@ -1,7 +1,7 @@
 @tool
 extends Control
 
-@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "development", "facilities", "catalog", "weapons", "dorm", "warehouse", "tasks", "procurement") var editor_page := "formation":
+@export_enum("lobby", "create_battle", "server_browser", "room_browser", "room", "formation", "customize", "development", "facilities", "catalog", "weapons", "dorm", "warehouse", "tasks", "procurement") var editor_page := "lobby":
 	set(value):
 		editor_page = value
 		if Engine.is_editor_hint() and is_inside_tree(): call_deferred("_preview_page")
@@ -40,9 +40,12 @@ var authored_brand_font := 22
 @export var compact_breakpoint := 700.0
 var battle_screen
 const Pages = preload("res://scripts/menu_pages.gd")
-const Battle = preload("res://scenes/battle/battle_screen.tscn")
+const BATTLE_PATH := "res://scenes/battle/battle_screen.tscn"
+const Loading = preload("res://scenes/battle/pages/battle_loading.tscn")
+var loading_screen
 
 func _ready() -> void:
+	find_child("Version", true, false).text = "VER.  " + str(ProjectSettings.get_setting("application/config/version", ""))
 	if Engine.is_editor_hint():
 		set_deferred("size", editor_canvas_size)
 		call_deferred("_preview_page")
@@ -69,18 +72,6 @@ func _ready() -> void:
 	if "--battle-benchmark" in OS.get_cmdline_user_args():
 		outer.hide()
 		add_child(load("res://scripts/debug/battle_benchmark.gd").new())
-
-func _style(background: String, border: String) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(background)
-	style.border_color = Color(border)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	return style
 
 func _build_theme() -> void:
 	if theme == null: theme = preload("res://assets/ui/themes/project_war.tres")
@@ -112,18 +103,17 @@ func _build_shell() -> void:
 	authored_brand_font = brand.get_theme_font_size("font_size")
 	for i in range(4): authored_margins[i] = outer.get_theme_constant("margin_" + ["left","top","right","bottom"][i])
 	settings_button.pressed.connect(open_settings)
-	var old_resources = find_child("Resources",true,false); old_resources.hide()
-	var resources := HBoxContainer.new(); old_resources.get_parent().add_child(resources); old_resources.get_parent().move_child(resources,0)
-	for key in ["credits","materials"]:
-		var icon := TextureRect.new(); icon.texture = load("res://assets/ui/resources/"+key+".svg"); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size = Vector2(20,20); resources.add_child(icon)
-		var amount := Label.new(); amount.name = "Resource_" + key; amount.text = str(Session.technology.get("resources",{}).get(key,0)); amount.tooltip_text = "资金" if key == "credits" else "物资"; resources.add_child(amount)
+	_refresh_balances()
 	var identity = find_child("PilotName", true, false)
 	var avatar: Button = find_child("PilotAvatar", true, false)
 	avatar.text = ""
 	avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait()
 	avatar.pressed.connect(func():
 		var picker = preload("res://scripts/ui/avatar_picker.gd").new(); add_child(picker)
-		picker.selected.connect(func(_path): avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait())
+		picker.selected.connect(func(_path):
+			avatar.icon = preload("res://scripts/ui/avatar_picker.gd").portrait()
+			if current_page == "dorm":
+				pages.active_nodes[0].get_node("Panel/Column/Avatar").texture = avatar.icon)
 		picker.popup_centered())
 	identity.text = Session.pilot_name
 	identity.text_changed.connect(func(value): Session.pilot_name = value; Session.save_profile())
@@ -147,10 +137,20 @@ func show_section(id: String) -> void:
 		var page_id: String = entry[0]
 		var button := _button(entry[1], func(): show_page(page_id))
 		button.toggle_mode = true
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_decorate_navigation(button, page_id)
 		nav.add_child(button)
 		page_buttons[page_id] = button
 	show_page(remembered_pages.get(id, SECTIONS[id].pages[0][0]))
+
+func _decorate_navigation(button: Button, page: String) -> void:
+	var file := "res://assets/ui/bridge/" + page + ".svg"
+	if ResourceLoader.exists(file):
+		button.icon = load(file)
+	if page in ["lobby", "room"]:
+		button.custom_minimum_size.y = 68
+		button.add_theme_font_size_override("font_size", 13)
+	button.clip_text = true
+	button.tooltip_text = button.text
 
 func _refresh_balances() -> void:
 	for key in ["credits","materials"]:
@@ -184,7 +184,7 @@ func _adapt_layout() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint(): return
-	if is_instance_valid(battle_screen):
+	if is_instance_valid(battle_screen) or is_instance_valid(loading_screen):
 		return
 	if event.is_action_pressed("ui_cancel"):
 		back_from_page()
@@ -192,7 +192,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if Engine.is_editor_hint(): return
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(battle_screen):
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(battle_screen) and not is_instance_valid(loading_screen):
 		if not get_tree().has_group("paint_editors"): back_from_page()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		get_tree().quit()
@@ -201,23 +201,76 @@ func _update_scale() -> void:
 	preload("res://scripts/ui/ui_layout.gd").configure(get_window())
 
 func start_online_battle() -> void:
-	if is_instance_valid(battle_screen):return
+	if is_instance_valid(battle_screen) or is_instance_valid(loading_screen):return
 	preload("res://scripts/network/online_battle.gd").configure_session()
-	_launch_battle()
+	await _prepare_battle()
 
 func start_battle() -> void:
-	if LobbyClient.state=="connected" or not Session.can_start() or is_instance_valid(battle_screen):
+	if LobbyClient.state=="connected" or not Session.can_start() or is_instance_valid(battle_screen) or is_instance_valid(loading_screen):
 		return
-	_launch_battle()
+	await _prepare_battle()
 
-func _launch_battle() -> void:
+func _end_loading() -> void:
+	if is_instance_valid(loading_screen):
+		loading_screen.queue_free()
+		loading_screen = null
+
+func _prepare_battle() -> void:
+	var match_id := int(LobbyClient.battle.get("id",-1))
+	outer.process_mode = Node.PROCESS_MODE_DISABLED
+	loading_screen = Loading.instantiate()
+	add_child(loading_screen)
+	var progress: Array = []
+	var request := ResourceLoader.load_threaded_request(BATTLE_PATH,"PackedScene")
+	var packed: PackedScene
+	while request == OK:
+		await get_tree().process_frame
+		var status := ResourceLoader.load_threaded_get_status(BATTLE_PATH,progress)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			packed = ResourceLoader.load_threaded_get(BATTLE_PATH)
+			break
+		if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS: break
+		if not progress.is_empty(): loading_screen.update_stage(int(55 * progress[0]), "正在加载战场")
+	if packed:
+		loading_screen.update_stage(55, "正在初始化部队")
+		await get_tree().process_frame
+	if not packed or match_id != int(LobbyClient.battle.get("id",-1)):
+		_end_loading()
+		outer.process_mode = Node.PROCESS_MODE_INHERIT
+		if not packed:
+			if match_id >= 0: LobbyClient.battle_send("battle_return")
+			LobbyClient.report(tr("战场加载失败"))
+		show_page("room" if match_id < 0 or LobbyClient.state=="connected" else "server_browser")
+		return
+
+	_launch_battle(packed)
+	loading_screen.update_stage(90,"正在同步部署信息")
+	await get_tree().process_frame
+	if not is_instance_valid(loading_screen):return
+	var net = battle_screen.world.network
+	loading_screen.update_stage(100, "准备部署" if net == null else "本机已就绪，等待其他玩家")
+	if net != null: LobbyClient.confirm_loaded()
+	# Keep the world and input frozen. LobbyClient still pumps the reliable control stream.
+	# Legacy relays only notify the host, so a guest may also leave on its first countdown snapshot.
+	while true:
+		await get_tree().process_frame
+		if not is_instance_valid(loading_screen):return
+		if net == null or LobbyClient.battle.get("released",false):break
+		if not LobbyClient.battle.has("loading_progress") and net.phase != "loading":break
+	battle_screen.process_mode = Node.PROCESS_MODE_INHERIT
+	_end_loading()
+
+func _launch_battle(packed: PackedScene = null) -> void:
 	var online_match:=not LobbyClient.battle.is_empty()
 	outer.hide()
 	outer.process_mode = Node.PROCESS_MODE_DISABLED
 	GameAudio.play_music("battle")
-	battle_screen = Battle.instantiate()
+	if not packed: packed = load(BATTLE_PATH)
+	battle_screen = packed.instantiate()
+	if is_instance_valid(loading_screen): battle_screen.process_mode = Node.PROCESS_MODE_DISABLED
 	battle_screen.theme = theme
 	battle_screen.returned.connect(func():
+		_end_loading()
 		var main_requested: bool = battle_screen.return_to_main
 		battle_screen = null
 		outer.show()
@@ -275,10 +328,15 @@ func _preview_page() -> void:
 	var navigation = find_child("Nav", true, false)
 	for child in navigation.get_children(): navigation.remove_child(child); child.queue_free()
 	var section := "lobby"
+	var online := editor_page in ["create_battle", "server_browser", "room_browser"]
+	find_child("Sidebar", true, false).visible = not online
 	for key in SECTIONS:
 		for item in SECTIONS[key].pages:
 			if item[0] == editor_page: section = key
+	for key in ["lobby", "base", "contact", "catalog"]:
+		find_child("Primary_" + key, true, false).set_pressed_no_signal(section == key)
 	for item in SECTIONS[section].pages:
 		var button = load("res://scenes/main_menu/components/navigation_button.tscn").instantiate()
 		button.text = item[1]; button.button_pressed = item[0] == editor_page
+		_decorate_navigation(button, item[0])
 		navigation.add_child(button)

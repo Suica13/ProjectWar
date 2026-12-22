@@ -601,20 +601,21 @@
         },
         "weaponMounts": {
           "shoulder_cannon_pair": {
+            "clipAtMuzzle": true,
             "muzzle": {
               "mounts": [
                 {
                   "layer": "RX_77_2_Cannon",
                   "point": {
                     "x": 6,
-                    "y": -15
+                    "y": -14
                   }
                 },
                 {
                   "layer": "RX_77_2_Cannon",
                   "point": {
                     "x": -6,
-                    "y": -15
+                    "y": -14
                   }
                 }
               ]
@@ -655,6 +656,7 @@
         {
           "$resource": "res://data/library/weapons/Common_MortarDouble/weapon.json",
           "overrides": {
+            "unitMount": "shoulder_cannon_pair",
             "shieldLocked": {
               "$delete": true
             },

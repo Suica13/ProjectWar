@@ -15,19 +15,15 @@ var status: Label
 func _ready() -> void:
 	for item in JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json")).units: raw_units[item.id] = item
 	raw_units.merge(Tech.data().get("reserved_units", {}))
-	var header := PanelContainer.new(); header.add_theme_stylebox_override("panel", W.style("204451", "426778")); add_child(header)
-	var row := HBoxContainer.new(); header.add_child(row); row.add_child(_label("技术开发", 20))
-	balance = _label("", 18); balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; row.add_child(balance)
-	var tabs := HBoxContainer.new(); tabs.name = "Factions"; add_child(tabs)
+	balance = $Header/Row/Balance
+	var tabs := $Factions
 	for key in Tech.data().factions:
 		var button := Button.new(); button.text = str(Tech.data().factions[key]); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.toggle_mode = true; button.custom_minimum_size.y = 38; tabs.add_child(button); faction_buttons[key] = button
 		button.pressed.connect(func(): faction = key; refresh())
 	var era := OptionButton.new(); era.add_item("UC0079"); era.custom_minimum_size.x = 130; tabs.add_child(era)
-	var frame := PanelContainer.new(); frame.size_flags_vertical = Control.SIZE_EXPAND_FILL; frame.add_theme_stylebox_override("panel", W.style("0b222c", "426778")); add_child(frame)
-	var scroll := ScrollContainer.new(); scroll.name = "RoutesScroll"; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS; scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO; frame.add_child(scroll)
-	canvas = preload("res://scripts/ui/technology_routes.gd").new(); canvas.custom_minimum_size = Vector2(990, 435); scroll.add_child(canvas)
-	var footer := HBoxContainer.new(); add_child(footer)
-	status = _label("已开发   ·   可研发   ·   条件未满足", 12); footer.add_child(status)
+	canvas = $Routes/RoutesScroll/Canvas
+	var footer := $Footer
+	status = $Footer/Status
 	if OS.has_feature("editor"):
 		var debug := Button.new(); debug.name = "AddTestPoints"; debug.text = "补充测试科技点"; footer.add_child(debug); debug.pressed.connect(func(): open_amount("", true))
 	refresh()
@@ -58,7 +54,7 @@ func refresh() -> void:
 		var margin := MarginContainer.new(); button.add_child(margin); margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		for edge in ["left","right","top","bottom"]: margin.add_theme_constant_override("margin_" + edge, 6)
 		var column := VBoxContainer.new(); column.add_theme_constant_override("separation", 4); margin.add_child(column)
-		var title_frame := PanelContainer.new(); var title_skin = W.style("204451", "204451"); title_skin.content_margin_top = 2; title_skin.content_margin_bottom = 2; title_frame.add_theme_stylebox_override("panel", title_skin); column.add_child(title_frame)
+		var title_frame := PanelContainer.new(); var title_skin = W.frame("StripPanel"); title_skin.content_margin_top = 2; title_skin.content_margin_bottom = 2; title_frame.add_theme_stylebox_override("panel", title_skin); column.add_child(title_frame)
 		var heading := HBoxContainer.new(); title_frame.add_child(heading)
 		var title := _label(str(item.name), 13); title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; heading.add_child(title)
 		if complete:
@@ -66,7 +62,7 @@ func refresh() -> void:
 		var body := HBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; column.add_child(body)
 		var emblem = preload("res://scripts/ui/technology_emblem.gd").new(); emblem.kind = str(item.get("emblem", "production")); emblem.icon_path = str(item.get("icon", "")); emblem.custom_minimum_size = Vector2(52,52); emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER; body.add_child(emblem)
 		var description := _label(str(item.get("description", "")), 11); description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; description.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; body.add_child(description)
-		var costs := PanelContainer.new(); costs.name = "Costs"; var skin = W.style("092630", "365c69"); skin.content_margin_left = 4; skin.content_margin_right = 4; skin.content_margin_top = 3; skin.content_margin_bottom = 3; costs.add_theme_stylebox_override("panel", skin); column.add_child(costs)
+		var costs := PanelContainer.new(); costs.name = "Costs"; var skin = W.frame("InsetPanel"); skin.content_margin_left = 4; skin.content_margin_right = 4; skin.content_margin_top = 3; skin.content_margin_bottom = 3; costs.add_theme_stylebox_override("panel", skin); column.add_child(costs)
 		var prices := HBoxContainer.new(); costs.add_child(prices)
 		for value in [["科技", int(item.cost)], ["○", int(item.get("costs", {}).get("credits", 0))], ["□", int(item.get("costs", {}).get("materials", 0))]]:
 			var price := _label("%s %d" % value, 10); price.modulate = Color("ffcf79") if value[0] != "□" else Color("b4d0dc"); prices.add_child(price)
@@ -82,7 +78,7 @@ func _ignore_mouse(node: Node) -> void:
 	if node is Control: node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for child in node.get_children(): _ignore_mouse(child)
 func _frame(parent: Node, title: String) -> VBoxContainer:
-	var panel := PanelContainer.new(); panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL; panel.add_theme_stylebox_override("panel", W.style("102e39", "426778")); parent.add_child(panel)
+	var panel := PanelContainer.new(); panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL; panel.add_theme_stylebox_override("panel", W.frame("ListPanel")); parent.add_child(panel)
 	var column := VBoxContainer.new(); panel.add_child(column)
 	if not title.is_empty():
 		var heading := _label(title, 13); heading.modulate = Color("b6dfeb"); column.add_child(heading)
@@ -141,7 +137,7 @@ func _result_card(parent: Node, id: String):
 	var entry: Dictionary = Catalog.index.get(id, raw_units.get(id, {}))
 	if not Catalog.index.has(id) or entry.get("wip", false):
 		var frame := PanelContainer.new()
-		frame.add_theme_stylebox_override("panel", W.style("102936", "425e69"))
+		frame.add_theme_stylebox_override("panel", W.frame("InsetPanel"))
 		frame.custom_minimum_size.y = 84
 		frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		parent.add_child(frame)
@@ -181,6 +177,6 @@ func open_amount(_project_id: String, debug := false) -> void:
 
 func _style_dialog(dialog: Window) -> void:
 	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate()
-	skin.set_stylebox("panel", "AcceptDialog", W.style("12313e", "527e8f"))
-	var border = W.style("204451", "527e8f"); border.content_margin_top = 30; border.expand_margin_top = 30
+	skin.set_stylebox("panel", "AcceptDialog", W.frame("SettingsPanel"))
+	var border = W.frame("StripPanel"); border.content_margin_top = 30; border.expand_margin_top = 30
 	skin.set_stylebox("embedded_border", "Window", border); dialog.theme = skin

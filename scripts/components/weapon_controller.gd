@@ -334,6 +334,8 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if is_mortar:
 		artillery_slot = index; artillery_age = plan.artillery_start
 		actor.facing = actor.position.direction_to(actor.order_target).angle()
+		# The first salvo queries sprite transforms before the next motor tick.
+		actor.visual.rotation = actor.facing
 		actor.order_aim = Vector2.from_angle(actor.facing)
 		channel_remaining = maxf(0.0, float(w.mortar.get("channel", 3)) - artillery_age) if w.get("locksActions", false) else 0.0; channel_target = actor.order_target
 		shot["runtime_ground_target"] = channel_target

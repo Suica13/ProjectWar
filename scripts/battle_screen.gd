@@ -152,6 +152,7 @@ var result_shown := false
 var death_elapsed := 0.0
 var entry_zoom_active := false
 var spectating := false
+var spectator_bar: PanelContainer
 var interact_requested := false
 var mission_action:Button
 var ready_at := [0.0, 0.0, 0.0, 0.0]
@@ -190,6 +191,9 @@ func _ready() -> void:
 	for actor in world.actors: actor.destroyed.connect(_kill_feed)
 	hud = $Layer/HUD
 	hud.add_child(scoreboard)
+	spectator_bar = hud.get_node("Spectator")
+	spectator_bar.get_node("Bar/Previous").pressed.connect(_cycle_spectator.bind(-1))
+	spectator_bar.get_node("Bar/Next").pressed.connect(_cycle_spectator.bind(1))
 	hud.get_node("ScoreButton").pressed.connect(_open_scoreboard.bind("touch"))
 	if world.operation!=null:
 		mission_action=Button.new()
@@ -274,11 +278,10 @@ func _ready() -> void:
 	var widgets = preload("res://scripts/ui/menu_widgets.gd")
 	for i in range(4):
 		var card = deployment.find_child("Slot%d" % i, true, false)
-		card.add_theme_stylebox_override("normal", widgets.style("102d39", "416472"))
-		card.add_theme_stylebox_override("pressed", widgets.style("174855", "63dadd"))
-		card.add_theme_stylebox_override("disabled", widgets.style("12232c", "35414a"))
+		card.add_theme_stylebox_override("normal", widgets.frame("ListPanel"))
+		card.add_theme_stylebox_override("pressed", widgets.frame("SelectedPanel"))
 	for label in ["Title", "Caption"]:
-		for node in deployment.find_children(label, "Label", true, false): node.add_theme_stylebox_override("normal", widgets.style("173d4b", "386575"))
+		for node in deployment.find_children(label, "Label", true, false): node.theme_type_variation = &"SectionTitle"
 	for index in range(4):
 		deployment.find_child("Slot%d" % index, true, false).pressed.connect(func():
 			selected_formation = index
@@ -554,8 +557,6 @@ func _process(delta: float) -> void:
 				_cycle_spectator(0)
 			if spectating and (not is_instance_valid(world.camera_target) or world.camera_target.hp <= 0): _cycle_spectator(0)
 			selection_remaining = maxf(0, transition + 11.0 - death_elapsed)
-			if spectating and selection_remaining > 0:
-				hud.get_node("Notice").text = "\u89c2\u6218  %.0f \u79d2  \u00b7 \u5de6\u952e\u4e0b\u4e00\u4f4d / \u53f3\u952e\u4e0a\u4e00\u4f4d" % ceili(maxf(0,transition+10.0-death_elapsed))
 		else:
 			selection_remaining = maxf(0, selection_remaining - delta) if world.network==null else selection_remaining
 		deployment.visible = first_deployment or selection_remaining <= 0
@@ -566,6 +567,15 @@ func _process(delta: float) -> void:
 			if selected_formation>=0:
 				selection_remaining=0;_deploy();world.operation.state.rally.clear()
 		if world.network==null and first_deployment and selection_remaining <= 0: _deploy()
+	spectator_bar.visible = spectating and not deployment.visible and not tactical.visible and not world.ended and not is_instance_valid(settings_overlay)
+	if spectator_bar.visible:
+		var observed = world.camera_target
+		var has_target := is_instance_valid(observed)
+		spectator_bar.get_node("Bar/Observer/Pilot").text = observed.pilot_label() if has_target else tr("暂无观战目标")
+		spectator_bar.get_node("Bar/Previous").disabled = not has_target
+		spectator_bar.get_node("Bar/Next").disabled = not has_target
+		spectator_bar.get_node("Bar/Timer").visible = deploying
+		spectator_bar.get_node("Bar/Timer").text = "%02d s" % ceili(maxf(0, selection_remaining - 1.0))
 	hud.get_node("Notice").visible = not hud.get_node("Notice").text.is_empty()
 	warning_age = maxf(0, warning_age-delta)
 	if world.player.emergency_return_remaining >= 0 and not world.player.emergency_return_ready:
@@ -610,7 +620,7 @@ func _process(delta: float) -> void:
 	ui_clock += delta
 	if ui_clock < 0.1: return
 	ui_clock = 0
-	for node in [status, hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
+	for node in [status, hud.get_node("MatchFrame"), hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
 		node.visible = not deploying or spectating or not first_deployment
 	var player = _hud_actor()
 	hud.get_node("SupplyStatus").visible = player.supplying and not deploying
@@ -644,7 +654,7 @@ func _process(delta: float) -> void:
 	for index in range(2):
 		var bar: ProgressBar = hud.get_node("TeamA" if index == 0 else "TeamB")
 		bar.max_value = 5000 * maxi(int(Session.room.team_size), int(Session.room.enemies)); bar.value = world.gauge[index]
-		bar.get_child(0).text = "%s  %d / %d" % ["队伍 A" if index == 0 else "队伍 B", world.gauge[index], bar.max_value]
+		bar.get_child(0).text = "%s    %d / %d" % ["A" if index == 0 else "B", world.gauge[index], bar.max_value]
 
 	if world.operation!=null:
 		hud.get_node("Gauge").hide();hud.get_node("TeamB").hide()
@@ -787,6 +797,7 @@ func _input(event: InputEvent) -> void:
 		_close_tactical(); get_viewport().set_input_as_handled(); return
 	if deploying and not first_deployment:
 		if spectating and not deployment.visible and event is InputEventMouseButton and event.pressed:
+			if spectator_bar.get_global_rect().has_point(event.position) or get_viewport().gui_get_hovered_control() is BaseButton: return
 			if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 				_cycle_spectator(1 if event.button_index == MOUSE_BUTTON_LEFT else -1)
 				get_viewport().set_input_as_handled()
@@ -1041,10 +1052,11 @@ func _show_result(result: Dictionary) -> void:
 	for index in range(2):
 		var bar:ProgressBar=hud.get_node("TeamA" if index==0 else "TeamB")
 		bar.value=world.gauge[index]
-		bar.get_child(0).text="%s  %d / %d" % ["队伍 A" if index==0 else "队伍 B",world.gauge[index],bar.max_value]
+		bar.get_child(0).text = "%s    %d / %d" % ["A" if index == 0 else "B", world.gauge[index], bar.max_value]
 	_clear_inputs()
 	deploying = false
 	spectating = false
+	spectator_bar.hide()
 	intro_remaining = 0
 	warning_age = 0
 	impact = 0
@@ -1120,7 +1132,6 @@ func _scope_mask(radius: float) -> ArrayMesh:
 func _draw_overlay() -> void:
 	if world == null:
 		return
-	hud.draw_rect(Rect2(size.x/2-195,16,390,58),Color(0.04,0.12,0.16,0.9))
 
 	if scoped and not deploying:
 		var center_scope := aim_screen_position()
@@ -1542,7 +1553,7 @@ func _leave_to_main() -> void:
 func _update_cursor() -> void:
 	var ui_open: bool = (is_instance_valid(training_panel) and training_panel.visible) or is_instance_valid(settings_overlay) or deployment.visible or tactical.visible or message_panel.visible or battle_chat.editing or world.ended
 	Gamepad.ui_enabled = ui_open and not scoreboard.visible
-	var mode := Input.MOUSE_MODE_VISIBLE if ui_open or scoreboard.visible else Input.MOUSE_MODE_HIDDEN
+	var mode := Input.MOUSE_MODE_VISIBLE if ui_open or scoreboard.visible or spectating else Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != mode: Input.mouse_mode = mode
 
 func _update_ring(actor) -> void:

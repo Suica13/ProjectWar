@@ -118,6 +118,7 @@ func handle(id:int,p:Dictionary) -> void:
    resume_session(id,p);return
   var name:=clean_name(p.get("name"),24)
   if name.is_empty():fail(id,"玩家名称不能为空");return
+  c.loading_progress=p.get("loading_progress",false)==true
   c.name=name;c.token=Crypto.new().generate_random_bytes(32).hex_encode()
   send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL,"token":c.token});broadcast_list();return
  if str(c.name).is_empty():fail(id,"请先连接服务器");return
@@ -371,6 +372,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   var old:Dictionary=clients[old_id]
   if old.get("token","")!=token:continue
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
+  old.loading_progress=p.get("loading_progress",false)==true
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
   paint_outbox.erase(new_id)
   clients.erase(new_id)

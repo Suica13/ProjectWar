@@ -851,6 +851,7 @@ class ShotArt:
 	var rotation: float
 	var spin: float
 	var simple: bool
+	var clip_at_muzzle: bool
 
 	func _init(p: Shot, data: Dictionary, tex: Texture2D) -> void:
 		sheet = tex
@@ -865,6 +866,7 @@ class ShotArt:
 			tracer = minf(65, p.speed*0.035)
 		alpha = Color(1,1,1,float(data.get("alpha",1)))
 		forward = float(data.get("forwardOffset",0))
+		clip_at_muzzle = data.get("clipAtMuzzle", false)
 		rotation = float(data.get("rotation",0))
 		spin = float(data.get("spinDegreesPerSecond",0))
 		simple = not p.ground and not p.weapon.has("mortar") and p.weapon.get("parameters",{}).get("kind","") != "grenade"
@@ -910,7 +912,16 @@ func _draw() -> void:
 		var frame := int(age * art.fps) % art.frames
 		draw_set_transform(point,angle)
 		if art.tracer > 0: draw_line(Vector2.ZERO,Vector2(0,art.tracer),Color("ffe8aa"),4)
-		draw_texture_rect_region(art.sheet,art.rect,Rect2(Vector2(frame*art.cell.x,0),art.cell),art.alpha if art.simple else projectile_tint(p))
+		var rect := art.rect
+		var source := Rect2(Vector2(frame*art.cell.x,0),art.cell)
+		if art.clip_at_muzzle:
+			# The long shell sprite is centered on the projectile. Reveal its tail
+			# only as it clears the original barrel, including during indirect fire.
+			var muzzle := p.start - Vector2.DOWN * p.initial_elevation
+			var visible_length := clampf((point - muzzle).dot(p.direction) - rect.position.y, 0.0, rect.size.y)
+			source.size.y *= visible_length / rect.size.y
+			rect.size.y = visible_length
+		draw_texture_rect_region(art.sheet,rect,source,art.alpha if art.simple else projectile_tint(p))
 	if bolts != null: bolts.finish()
 	for tether in tethers:
 		var w: Dictionary = tether.weapon

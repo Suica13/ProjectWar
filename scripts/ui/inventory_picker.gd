@@ -42,7 +42,7 @@ func _ready():
 		wip_mode.item_selected.connect(func(_value): page_index = 0; refresh())
 	var close := Button.new(); close.name = "Close"; close.text = "×"; close.custom_minimum_size = Vector2(34,30); close.add_theme_stylebox_override("normal", W.style("853c48", "bb6571")); close.add_theme_stylebox_override("hover", W.style("a34b59", "e18b97")); close.add_theme_stylebox_override("pressed", W.style("632b36", "bb6571")); close.add_theme_color_override("font_color", Color("fff0f2")); heading.add_child(close); close.pressed.connect(func(): cancel_requested.emit())
 	var filters := _panel(self, "0b2631")
-	search = LineEdit.new(); search.name = "Search"; search.placeholder_text = "搜索单位名称 / 编号"; search.clear_button_enabled = true; search.size_flags_horizontal = Control.SIZE_EXPAND_FILL; search.custom_minimum_size = Vector2(200,40); search.add_theme_stylebox_override("normal", W.style("081e27", "426778")); filters.add_child(search)
+	search = LineEdit.new(); search.name = "Search"; search.placeholder_text = "搜索单位名称 / 编号"; search.clear_button_enabled = true; search.size_flags_horizontal = Control.SIZE_EXPAND_FILL; search.custom_minimum_size = Vector2(200,40); filters.add_child(search)
 	faction = OptionButton.new(); faction.name = "Faction"; filters.add_child(faction)
 	for entry in preload("res://scripts/core/faction_rules.gd").options(): faction.add_item(entry.name); faction.set_item_metadata(faction.item_count - 1, entry.id)
 	role = OptionButton.new(); role.name = "Role"; filters.add_child(role)
@@ -51,9 +51,9 @@ func _ready():
 	for text in ["全部适性", "地面适性", "宇宙适性", "地宇双适性"]: terrain.add_item(text)
 	era = OptionButton.new(); era.name = "Era"; filters.add_child(era); preload("res://scripts/ui/unit_filters.gd").fill_eras(era)
 	for filter in [faction, role, terrain, era]:
-		filter.custom_minimum_size = Vector2(105,40); filter.add_theme_stylebox_override("normal", W.style("204451", "527b8b")); filter.item_selected.connect(func(_value): page_index = 0; refresh())
+		filter.custom_minimum_size = Vector2(105,40); filter.add_theme_stylebox_override("normal", W.frame("StripPanel")); filter.item_selected.connect(func(_value): page_index = 0; refresh())
 	search.text_changed.connect(func(_value): page_index = 0; refresh())
-	var list_frame := PanelContainer.new(); list_frame.name = "UnitsFrame"; list_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL; list_frame.add_theme_stylebox_override("panel", W.style("0b2631", "426778")); add_child(list_frame)
+	var list_frame := PanelContainer.new(); list_frame.name = "UnitsFrame"; list_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL; list_frame.add_theme_stylebox_override("panel", W.frame("InsetPanel")); add_child(list_frame)
 	var list_column := VBoxContainer.new(); list_frame.add_child(list_column)
 	empty_label = Label.new(); empty_label.text = "没有符合筛选条件的单位"; empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; list_column.add_child(empty_label)
 	var scroll := ScrollContainer.new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; list_column.add_child(scroll)
@@ -73,7 +73,7 @@ func _ready():
 		previous_page = Button.new(); previous_page.text = "‹"; footer.add_child(previous_page); previous_page.pressed.connect(func(): page_index -= 1; refresh())
 		page_label = Label.new(); footer.add_child(page_label)
 		next_page = Button.new(); next_page.text = "›"; footer.add_child(next_page); next_page.pressed.connect(func(): page_index += 1; refresh())
-	var cancel := Button.new(); cancel.name = "Cancel"; cancel.text = "取消"; cancel.custom_minimum_size = Vector2(90,42); cancel.add_theme_stylebox_override("normal", W.style("204451", "527b8b")); footer.add_child(cancel); cancel.pressed.connect(func(): cancel_requested.emit())
+	var cancel := Button.new(); cancel.name = "Cancel"; cancel.text = "取消"; cancel.custom_minimum_size = Vector2(90,42); cancel.add_theme_stylebox_override("normal", W.frame("StripPanel")); footer.add_child(cancel); cancel.pressed.connect(func(): cancel_requested.emit())
 	confirm_button = Button.new(); confirm_button.name = "Confirm"; confirm_button.text = "确认"; confirm_button.custom_minimum_size = Vector2(110,42); confirm_button.disabled = true; confirm_button.add_theme_stylebox_override("normal", W.style("19566a", "78bdd2")); footer.add_child(confirm_button); confirm_button.pressed.connect(func(): confirm_requested.emit())
 
 	remove_button.visible = not catalog_mode
@@ -126,7 +126,7 @@ func selected_unit_ids() -> Array:
 func highlight():
 	for i in cards:
 		var active: bool = selected_indices.has(i) if multi_select else i == selected
-		cards[i].add_theme_stylebox_override("normal", W.style("1a4a5c" if active else "122d39", "8edbed" if active else "3c6576"))
+		W.select_card(cards[i], active)
 
 func _panel(parent: Node, color: String) -> HBoxContainer:
 	var frame := PanelContainer.new(); frame.add_theme_stylebox_override("panel", W.style(color, "426778")); parent.add_child(frame)

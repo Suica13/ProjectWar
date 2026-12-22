@@ -5,7 +5,7 @@ const ACCENTS := [Color("6ce4ff"), Color("ff9589")]
 const ROW_HEIGHT := 34
 var scrolls: Array[ScrollContainer] = []
 var tables: Array[Control] = []
-var frames: Array[StyleBoxFlat] = []
+var frames: Array[StyleBoxTexture] = []
 var titles: Array[Label] = []
 var gauges: Array[Label] = []
 var hint := Label.new()
@@ -34,7 +34,7 @@ class Table extends Control:
 			var y := i * ROW_HEIGHT
 			var values: Array
 			var tint := Color("adc5d0")
-			var bg := Color("1a3443")
+			var bg := Color("182e46")
 			if header:
 				values = [tr("排名"), tr("驾驶员"), tr("击破"), tr("助攻"), tr("阵亡"), tr("积分")]
 			else:
@@ -42,7 +42,7 @@ class Table extends Control:
 				var own: bool = row.id == local_id
 				values = [str(i+1), row.name, str(row.kills), str(row.assists), str(row.deaths), str(row.points)]
 				tint = Color.WHITE if own else Color("deebf1")
-				bg = Color("155974") if own else (Color("102634") if i % 2 == 0 else Color("0d202d"))
+				bg = Color("11526b") if own else (Color("102037") if i % 2 == 0 else Color("0c192b"))
 			draw_rect(Rect2(0, y, size.x, ROW_HEIGHT - 1), bg)
 			if not header and rows[i].id == local_id:
 				draw_rect(Rect2(0, y, 4, ROW_HEIGHT - 1), accent)
@@ -67,7 +67,7 @@ func _ready() -> void:
 	content.offset_bottom = -18
 	content.add_theme_constant_override("separation", 9)
 	var top := PanelContainer.new()
-	var skin_top: StyleBoxFlat = Widgets.style("102a38","315363")
+	var skin_top := Widgets.frame(&"StripPanel")
 	skin_top.content_margin_top = 2
 	skin_top.content_margin_bottom = 2
 	top.add_theme_stylebox_override("panel",skin_top)
@@ -84,6 +84,7 @@ func _ready() -> void:
 	bar.add_child(hint)
 	var close := Button.new()
 	close.text = "关闭"
+	close.theme_type_variation = &"DangerButton"
 	close.custom_minimum_size = Vector2(100,46)
 	close.focus_mode = FOCUS_NONE
 	close.pressed.connect(hide)
@@ -91,7 +92,7 @@ func _ready() -> void:
 	for side in 2:
 		var frame := PanelContainer.new()
 		frame.size_flags_vertical = SIZE_EXPAND_FILL
-		var skin: StyleBoxFlat = Widgets.style("091823f5", "375263")
+		var skin := Widgets.frame(&"RoomTeamA" if side == 0 else &"RoomTeamB")
 		frames.append(skin)
 		frame.add_theme_stylebox_override("panel", skin)
 		content.add_child(frame)
@@ -155,7 +156,7 @@ func select_side(side: int) -> void:
 	selected = side
 	scroll_fraction = 0
 	for i in 2:
-		frames[i].border_color = ACCENTS[i] if i == selected and source == "pad" else ACCENTS[i].darkened(0.55)
+		frames[i].modulate_color = Color("97a8bb") if source == "pad" and i != selected else Color.WHITE
 
 static func _higher(a: Dictionary, b: Dictionary) -> bool:
 	if a.points != b.points: return a.points > b.points

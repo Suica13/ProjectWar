@@ -1121,6 +1121,7 @@ layout_mode = 2
 text = "确认编组"
 
 [node name="Start" type="Button" parent="Actions" unique_id=2073988811]
+theme_type_variation = &"DeployButton"
 custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 text = "开始作战"

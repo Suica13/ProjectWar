@@ -1,4 +1,5 @@
 extends RefCounted
+const DAMAGE_TYPES := {"shell":"实弹", "beam":"光束", "melee":"格斗", "meleeShell":"格斗实弹", "meleeBeam":"格斗光束", "explosion":"爆炸"}
 const Marquee = preload("res://scripts/ui/scrolling_label.gd")
 static func mastery_style(bar: ProgressBar, caption: Label) -> void:
  bar.show_percentage = false
@@ -25,6 +26,15 @@ static func marquee(text: String, font_size := 16):
 static func button(text: String, action: Callable):
  var node := Button.new(); node.text = text; node.custom_minimum_size.y = 36
  node.pressed.connect(action); return node
+# Duplicate only when a runtime control needs its own insets or tint.
+static func frame(role: StringName) -> StyleBoxTexture:
+ return preload("res://assets/ui/themes/project_war.tres").get_stylebox("panel", role).duplicate()
+
+static func select_card(card: Button, active: bool) -> void:
+ var skin := preload("res://assets/ui/themes/project_war.tres")
+ card.add_theme_stylebox_override("normal", skin.get_stylebox("panel", &"SelectedPanel" if active else &"ListPanel"))
+ card.add_theme_stylebox_override("hover", skin.get_stylebox("panel", &"SelectedPanel"))
+
 static func style(color := "102733", border := "3c6576"):
  var box := StyleBoxFlat.new(); box.bg_color = Color(color); box.border_color = Color(border); box.set_border_width_all(1)
  box.content_margin_left = 9; box.content_margin_right = 9; box.content_margin_top = 7; box.content_margin_bottom = 7

@@ -23,5 +23,40 @@ func run():
    check(projectile.direction.is_equal_approx(flight),"cannon heading follows resolved path")
    check(absf(angle_difference(system.visual_angle(projectile)-PI/2,flight.angle()))<0.0001,"shell texture points along travel")
    system.active.erase(projectile);system.pool.append(projectile)
+ var flashes:Array[Vector2]=[]
+ world.visual_effect.connect(func(_id,point,_angle,attachment):
+  if attachment.has("shell_flash"):flashes.append(point))
+ for indirect in [false,true]:
+  for angle in [0.0,-PI/2,2.37]:
+   actor.configure(session.default_config("RX_77_2","kit_2"))
+   actor.set_deployment_pending(false)
+   actor.entry_remaining=0
+   actor.position=Vector2(4000,3000)
+   actor.facing=angle+PI/2 if indirect else angle
+   actor.visual.rotation=actor.facing
+   actor.order_target=actor.position+Vector2.from_angle(angle)*1000
+   var slot=actor.weapon_ids.find("Common_MortarDouble" if indirect else "Common_DoubleCannon")
+   system.active.clear()
+   flashes.clear()
+   if indirect:
+    actor.slot=slot
+    check(actor.arsenal.request_artillery(slot,actor.order_target),"Guncannon requests mortar while turning")
+   else:
+    check(actor.arsenal.trigger(slot),"Guncannon fires shoulder cannon")
+    actor.arsenal.step(0.36)
+   for pair in range(3 if indirect else 1):
+    if pair>0:actor.arsenal.step(1.25)
+    var end=(pair+1)*2
+    check(system.active.size()==end and flashes.size()==end,"both Guncannon barrels discharge")
+    if system.active.size()!=end or flashes.size()!=end:break
+    var sprite=actor.visual.sprites.RX_77_2_Cannon
+    check(absf(angle_difference(actor.visual.rotation,angle))<0.001,"launch uses current hull orientation")
+    for i in range(end-2,end):
+     var shot=system.active[i]
+     # Row 17 is a nearly transparent fringe. The solid barrel starts at row 18.
+     var tip=sprite.to_global(Vector2(6 if i%2==0 else -6,-14))
+     check((shot.start-Vector2.DOWN*actor.elevation).distance_to(tip)<0.01,"Guncannon launch at physical muzzle")
+     check(system.visual_position(shot).distance_to(tip)<0.01 and shot.weapon.projectile.get("clipAtMuzzle",false),"Guncannon shell starts at muzzle without overlap")
+     check(flashes[i].distance_to(tip)<0.01,"Guncannon flash at muzzle")
  world.queue_free();await process_frame;await process_frame
  print("CANNON HEADING failures=",failures);quit(failures)

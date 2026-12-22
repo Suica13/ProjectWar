@@ -8,7 +8,7 @@ var supply_preview := false
 func _ready() -> void:
 	custom_minimum_size = Vector2(210, 112)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_theme_stylebox_override("panel", W.style("102d39", "527786"))
+	theme_type_variation = &"ListPanel"
 	var entry: Dictionary = Catalog.index.get(unit_id, {})
 	if entry.is_empty(): return
 	var config: Dictionary = Session.default_config(unit_id)
@@ -109,4 +109,4 @@ func _pass_clicks(node: Node) -> void:
 	for child in node.get_children(): _pass_clicks(child)
 
 func highlight(active: bool) -> void:
-	add_theme_stylebox_override("panel", W.style("18495d" if active else "102d39", "83ddff" if active else "527786"))
+	theme_type_variation = &"SelectedPanel" if active else &"ListPanel"

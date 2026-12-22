@@ -13,6 +13,7 @@ offset_right = 1100.0
 offset_bottom = 580.0
 
 [node name="Title" type="Label" parent="."]
+theme_type_variation = &"SectionTitle"
 layout_mode = 2
 text = "单位列表"
 theme_override_font_sizes/font_size = 19
@@ -25,7 +26,8 @@ custom_minimum_size = Vector2(0, 36)
 
 [node name="Filters" type="GridContainer" parent="."]
 layout_mode = 2
-columns = 2
+columns = 4
+theme_override_constants/h_separation = 8
 
 [node name="Faction" type="OptionButton" parent="Filters"]
 layout_mode = 2
@@ -58,5 +60,7 @@ horizontal_scroll_mode = 0
 size_flags_vertical = 3
 
 [node name="Rows" type="GridContainer" parent="Scroll"]
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 7
 layout_mode = 2
 size_flags_horizontal = 3

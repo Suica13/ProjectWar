@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+
+[node name="CreateRoomDialog" type="Window"]
+title = "创建多人房间"
+size = Vector2i(640, 390)
+min_size = Vector2i(580, 350)
+visible = false
+unresizable = true
+transient = true
+exclusive = true
+theme = ExtResource("theme")
+
+[node name="Backdrop" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Form" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = -20.0
+offset_top = 20.0
+offset_bottom = -20.0
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Form"]
+text = "创建多人房间"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.48,0.9,1,1)
+
+[node name="Details" type="Label" parent="Form"]
+text = "设置房间后点击确认创建，再邀请玩家或添加 AI。"
+autowrap_mode = 2
+
+[node name="Title" type="Label" parent="Form"]
+text = "房间名称"
+
+[node name="RoomName" type="LineEdit" parent="Form"]
+max_length = 48
+placeholder_text = "请输入房间名称"
+custom_minimum_size = Vector2(0,42)
+
+[node name="MapTitle" type="Label" parent="Form"]
+text = "地图 / 玩家与 AI 席位"
+
+[node name="Map" type="OptionButton" parent="Form"]
+custom_minimum_size = Vector2(0,42)
+
+[node name="Spacer" type="Control" parent="Form"]
+size_flags_vertical = 3
+
+[node name="Actions" type="HBoxContainer" parent="Form"]
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="Cancel" type="Button" parent="Form/Actions"]
+custom_minimum_size = Vector2(150,46)
+text = "取消"
+
+[node name="Confirm" type="Button" parent="Form/Actions"]
+custom_minimum_size = Vector2(150,46)
+theme_type_variation = &"DeployButton"
+text = "确认创建"

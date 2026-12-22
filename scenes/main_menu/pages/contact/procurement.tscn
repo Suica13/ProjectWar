@@ -11,3 +11,99 @@ offset_bottom = 580.0
 theme = ExtResource("2")
 script = ExtResource("1")
 mode = "procurement"
+theme_override_constants/separation = 9
+
+[node name="Contacts" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Categories" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+
+[node name="Category0" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "单位"
+toggle_mode = true
+
+[node name="Category1" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "零件"
+toggle_mode = true
+
+[node name="Category2" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "道具"
+toggle_mode = true
+
+[node name="Category3" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "材料"
+toggle_mode = true
+
+[node name="Filters" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+
+[node name="Search" type="LineEdit" parent="Filters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+clear_button_enabled = true
+placeholder_text = "搜索单位名称 / 编号"
+
+[node name="Sort" type="OptionButton" parent="Filters"]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 0)
+
+[node name="MarketArea" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="MarketArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="MarginContainer" parent="MarketArea/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 12
+
+[node name="Grid" type="GridContainer" parent="MarketArea/Scroll/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="BuyRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+alignment = 1
+
+[node name="Hint" type="Label" parent="BuyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.54, 1)
+
+[node name="Buy" type="Button" parent="BuyRow"]
+layout_mode = 2
+theme_type_variation = &"DeployButton"
+text = "购买"
+custom_minimum_size = Vector2(192, 42)
+disabled = true
+
+[node name="Spacer" type="Control" parent="BuyRow"]
+layout_mode = 2
+size_flags_horizontal = 3

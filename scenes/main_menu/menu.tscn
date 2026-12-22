@@ -4,6 +4,15 @@
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
 
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/emblem.svg" id="emblem"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/lobby.svg" id="lobby"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/base.svg" id="base"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/contact.svg" id="contact"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/catalog.svg" id="catalog"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/settings.svg" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/resources/credits.svg" id="credits"]
+[ext_resource type="Texture2D" path="res://assets/ui/resources/materials.svg" id="materials"]
+
 [node name="Menu" type="Control"]
 layout_mode = 1
 anchors_preset = 15
@@ -21,7 +30,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.043, 0.075, 0.102, 1)
+color = Color(0.02745, 0.05098, 0.09019, 1)
 mouse_filter = 2
 
 [node name="Outer" type="MarginContainer" parent="."]
@@ -43,50 +52,102 @@ theme_override_constants/separation = 8
 
 [node name="Header" type="HBoxContainer" parent="Outer/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 62)
 
-[node name="Brand" type="Label" parent="Outer/Column/Header"]
+[node name="Identity" type="HBoxContainer" parent="Outer/Column/Header"]
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
-text = "PROJECT WAR\n战术作战"
-theme_override_font_sizes/font_size = 22
+custom_minimum_size = Vector2(166, 0)
+theme_override_constants/separation = 6
+
+[node name="Emblem" type="TextureRect" parent="Outer/Column/Header/Identity"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+texture = ExtResource("emblem")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Brand" type="Label" parent="Outer/Column/Header/Identity"]
+layout_mode = 2
+text = "PROJECT\nWAR"
+theme_override_font_sizes/font_size = 19
+theme_override_constants/line_spacing = -3
+theme_override_colors/font_color = Color(0.83, 0.94, 1, 1)
 
 [node name="Primary_lobby" type="Button" parent="Outer/Column/Header"]
+icon = ExtResource("lobby")
+theme_override_constants/h_separation = 10
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 60)
+custom_minimum_size = Vector2(130, 56)
 toggle_mode = true
 text = "大厅\nBATTLE LOBBY"
 
 [node name="Primary_base" type="Button" parent="Outer/Column/Header"]
+icon = ExtResource("base")
+theme_override_constants/h_separation = 10
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 60)
+custom_minimum_size = Vector2(130, 56)
 toggle_mode = true
 text = "基地\nBASE FACILITIES"
 
 [node name="Primary_contact" type="Button" parent="Outer/Column/Header"]
+icon = ExtResource("contact")
+theme_override_constants/h_separation = 10
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 60)
+custom_minimum_size = Vector2(130, 56)
 toggle_mode = true
 text = "联络\nCONTACT CENTER"
 
 [node name="Primary_catalog" type="Button" parent="Outer/Column/Header"]
+icon = ExtResource("catalog")
+theme_override_constants/h_separation = 10
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 60)
+custom_minimum_size = Vector2(130, 56)
 toggle_mode = true
 text = "图鉴\nUNIT CATALOG"
 
 [node name="Profile" type="VBoxContainer" parent="Outer/Column/Header"]
 layout_mode = 2
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(152, 0)
 
-[node name="Resources" type="Label" parent="Outer/Column/Header/Profile"]
+[node name="Resources" type="HBoxContainer" parent="Outer/Column/Header/Profile"]
 layout_mode = 2
-text = "资金  0    物资  0"
-theme_override_font_sizes/font_size = 12
+theme_override_constants/separation = 5
+
+[node name="creditsIcon" type="TextureRect" parent="Outer/Column/Header/Profile/Resources"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+texture = ExtResource("credits")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resource_credits" type="Label" parent="Outer/Column/Header/Profile/Resources"]
+layout_mode = 2
+text = "0"
+tooltip_text = "资金"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.84, 0.5, 1)
+theme_override_font_sizes/font_size = 13
+
+
+[node name="materialsIcon" type="TextureRect" parent="Outer/Column/Header/Profile/Resources"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+texture = ExtResource("materials")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resource_materials" type="Label" parent="Outer/Column/Header/Profile/Resources"]
+layout_mode = 2
+text = "0"
+tooltip_text = "物资"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.49, 0.93, 0.73, 1)
+theme_override_font_sizes/font_size = 13
 
 [node name="PilotName" type="LineEdit" parent="Outer/Column/Header/Profile"]
 layout_mode = 2
@@ -104,20 +165,28 @@ text = "头像"
 tooltip_text = "选择玩家头像"
 
 [node name="SettingsButton" type="Button" parent="Outer/Column/Header"]
+icon = ExtResource("settings")
 layout_mode = 2
 text = "设置"
 custom_minimum_size = Vector2(60, 44)
 size_flags_vertical = 4
 
 [node name="Body" type="BoxContainer" parent="Outer/Column"]
+theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Sidebar" type="PanelContainer" parent="Outer/Column/Body"]
+theme_type_variation = &"InsetPanel"
 layout_mode = 2
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(152, 0)
 
-[node name="Nav" type="VBoxContainer" parent="Outer/Column/Body/Sidebar"]
+[node name="Dock" type="VBoxContainer" parent="Outer/Column/Body/Sidebar"]
+layout_mode = 2
+
+[node name="Nav" type="VBoxContainer" parent="Outer/Column/Body/Sidebar/Dock"]
+size_flags_vertical = 3
+theme_override_constants/separation = 5
 layout_mode = 2
 
 [node name="Content" type="PanelContainer" parent="Outer/Column/Body"]
@@ -144,3 +213,15 @@ visible = false
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_horizontal = 3
+
+[node name="Divider" type="HSeparator" parent="Outer/Column/Body/Sidebar/Dock"]
+layout_mode = 2
+
+
+[node name="Version" type="Label" parent="Outer/Column/Body/Sidebar/Dock"]
+layout_mode = 2
+text = "PROJECT WAR"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.5, 0.65, 0.79, 1)
+custom_minimum_size = Vector2(0, 30)

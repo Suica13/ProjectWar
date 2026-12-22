@@ -58,8 +58,6 @@ func _input(event: InputEvent) -> void:
 
 func _ready() -> void:
 	var popup = $Filters/Faction.get_popup()
-	popup.add_theme_stylebox_override("panel", preload("res://scripts/ui/menu_widgets.gd").style("0c1c26", "557887"))
-	popup.add_theme_stylebox_override("hover", preload("res://scripts/ui/menu_widgets.gd").style("154052", "6cd5ec"))
 	popup.add_theme_color_override("font_color", Color("d9edf7"))
 	popup.add_theme_constant_override("v_separation", 14)
 	for choice in preload("res://scripts/core/faction_rules.gd").options():
@@ -75,6 +73,7 @@ func _ready() -> void:
 	refresh()
 
 func _layout_rows() -> void:
+	$Filters.columns = 4 if size.x >= 800 else 2
 	$Scroll/Rows.columns = 2 if size.x >= 620 else 1
 
 func refresh() -> void:
@@ -131,7 +130,7 @@ func _create_row(entry) -> void:
 
 func _style_row(row, role:String, terrain:Dictionary) -> void:
 	var widgets=preload("res://scripts/ui/menu_widgets.gd")
-	var style=widgets.style("112b36","456c7b");style.set_content_margin_all(6);row.add_theme_stylebox_override("panel",style)
+	var style=widgets.frame("ListPanel");style.set_content_margin_all(6);row.add_theme_stylebox_override("panel",style)
 	var info=row.get_node("Row/Info");info.add_theme_constant_override("separation",3)
 	var title=info.get_node("Title");var cost=info.get_node("Cost")
 	var heading:=HBoxContainer.new();heading.mouse_filter=Control.MOUSE_FILTER_IGNORE;info.add_child(heading);info.move_child(heading,0)

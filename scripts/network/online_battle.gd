@@ -80,7 +80,8 @@ func _ready():
  world.combat_event.connect(owners.record)
  if world.operation!=null:countdown=0.1
  if authority:_enable_authority()
- LobbyClient.battle_send("battle_loaded")
+ for peer in LobbyClient.battle.get("departed",[]):release_peer(int(peer))
+ if LobbyClient.battle.get("released",false):phase="countdown"
 func _enable_authority()->void:
  for actor in world.actors:
   if not actor.destroyed.is_connected(record_death):actor.destroyed.connect(record_death)
@@ -159,7 +160,7 @@ func receive(packet:Dictionary):
   return
  if kind=="battle_peer_left":release_peer(int(packet.peer));return
  if kind=="battle_peer_returned":restore_peer(int(packet.peer));return
- if kind=="battle_go" and authority:
+ if kind=="battle_go":
   if phase=="loading":phase="countdown"
   return
  var data=Codec.unpack(packet.get("data",""))
@@ -681,6 +682,7 @@ func _connection_changed() -> void:
   for actor in world.actors:
    if actor.owner_peer>0:world._apply_command(actor,{})
  elif LobbyClient.state=="connected":
+  if phase=="loading" and LobbyClient.battle.get("released",false):phase="countdown"
   authority=int(LobbyClient.battle.get("authority",0))==LobbyClient.peer_id
   world.is_authority=authority
   if authority:_enable_authority()

@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+
+[node name="WeaponSummary" type="PanelContainer"]
+theme = ExtResource("theme")
+theme_type_variation = &"ListPanel"
+offset_right = 525.0
+offset_bottom = 134.0
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SectionTitle"
+theme_override_font_sizes/font_size = 16
+text_overrun_behavior = 3
+text = "武器"
+
+[node name="Row" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Art" type="TextureRect" parent="Column/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(102, 80)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stats" type="GridContainer" parent="Column/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="Damage" type="VBoxContainer" parent="Column/Row/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Column/Row/Stats/Damage"]
+layout_mode = 2
+text = "伤害"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.59, 0.74, 0.87, 1)
+
+[node name="Value" type="Label" parent="Column/Row/Stats/Damage"]
+layout_mode = 2
+text = "—"
+theme_override_font_sizes/font_size = 15
+
+[node name="DP" type="VBoxContainer" parent="Column/Row/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Column/Row/Stats/DP"]
+layout_mode = 2
+text = "DP"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.59, 0.74, 0.87, 1)
+
+[node name="Value" type="Label" parent="Column/Row/Stats/DP"]
+layout_mode = 2
+text = "—"
+theme_override_font_sizes/font_size = 15
+
+[node name="Range" type="VBoxContainer" parent="Column/Row/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Column/Row/Stats/Range"]
+layout_mode = 2
+text = "射程"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.59, 0.74, 0.87, 1)
+
+[node name="Value" type="Label" parent="Column/Row/Stats/Range"]
+layout_mode = 2
+text = "—"
+theme_override_font_sizes/font_size = 15
+
+[node name="Interval" type="VBoxContainer" parent="Column/Row/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Column/Row/Stats/Interval"]
+layout_mode = 2
+text = "射击间隔"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.59, 0.74, 0.87, 1)
+
+[node name="Value" type="Label" parent="Column/Row/Stats/Interval"]
+layout_mode = 2
+text = "—"
+theme_override_font_sizes/font_size = 15
+
+[node name="Magazine" type="VBoxContainer" parent="Column/Row/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Column/Row/Stats/Magazine"]
+layout_mode = 2
+text = "弹匣容量"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.59, 0.74, 0.87, 1)
+
+[node name="Value" type="Label" parent="Column/Row/Stats/Magazine"]
+layout_mode = 2
+text = "—"
+theme_override_font_sizes/font_size = 15
+
+[node name="Reload" type="VBoxContainer" parent="Column/Row/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Column/Row/Stats/Reload"]
+layout_mode = 2
+text = "换弹时间"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.59, 0.74, 0.87, 1)
+
+[node name="Value" type="Label" parent="Column/Row/Stats/Reload"]
+layout_mode = 2
+text = "—"
+theme_override_font_sizes/font_size = 15
+
+[node name="Types" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.99, 0.81, 0.48, 1)

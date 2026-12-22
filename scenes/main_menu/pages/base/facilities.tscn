@@ -4,173 +4,230 @@
 [ext_resource type="Script" path="res://scripts/ui/facility_art.gd" id="2"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
-[node name="Facilities" type="ScrollContainer"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/base_overlook.png" id="port"]
+
+[node name="Facilities" type="VBoxContainer"]
 size_flags_vertical = 3
 size_flags_horizontal = 3
-horizontal_scroll_mode = 0
+theme_override_constants/separation = 14
 script = ExtResource("1")
 theme = ExtResource("editor_theme")
 offset_right = 1100.0
 offset_bottom = 580.0
 
+
+[node name="Overlook" type="TextureRect" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 120)
+texture = ExtResource("port")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Caption" type="VBoxContainer" parent="Overlook"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 30.0
+offset_top = -40.0
+offset_right = 360.0
+offset_bottom = 40.0
+
+[node name="Code" type="Label" parent="Overlook/Caption"]
+layout_mode = 2
+text = "BASE   /   FACILITIES"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.32, 0.87, 1, 1)
+
+[node name="Title" type="Label" parent="Overlook/Caption"]
+layout_mode = 2
+text = "设施"
+theme_override_font_sizes/font_size = 36
+
 [node name="Cards" type="GridContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
-columns = 4
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
+columns = 5
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 9
 [node name="hq" type="PanelContainer" parent="Cards"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(210, 300)
+custom_minimum_size = Vector2(164, 320)
 [node name="Column" type="VBoxContainer" parent="Cards/hq"]
 layout_mode = 2
 [node name="Title" type="Label" parent="Cards/hq/Column"]
+theme_type_variation = &"SectionTitle"
+text_overrun_behavior = 3
 layout_mode = 2
 text = "HQ · 1 级"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 [node name="Art" type="Control" parent="Cards/hq/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 204)
 texture_filter = 1
 script = ExtResource("2")
 facility_id = "hq"
 [node name="Description" type="Label" parent="Cards/hq/Column"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 text = "其他设施等级上限 1"
 autowrap_mode = 3
 [node name="Actions" type="HBoxContainer" parent="Cards/hq/Column"]
 layout_mode = 2
 [node name="Info" type="Button" parent="Cards/hq/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "信息"
 custom_minimum_size = Vector2(50, 36)
 [node name="Upgrade" type="Button" parent="Cards/hq/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "升级"
 custom_minimum_size = Vector2(50, 36)
 [node name="factory" type="PanelContainer" parent="Cards"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(210, 300)
+custom_minimum_size = Vector2(164, 320)
 [node name="Column" type="VBoxContainer" parent="Cards/factory"]
 layout_mode = 2
 [node name="Title" type="Label" parent="Cards/factory/Column"]
+theme_type_variation = &"SectionTitle"
+text_overrun_behavior = 3
 layout_mode = 2
 text = "工厂 · 1 级"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 [node name="Art" type="Control" parent="Cards/factory/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 204)
 texture_filter = 1
 script = ExtResource("2")
 facility_id = "factory"
 [node name="Description" type="Label" parent="Cards/factory/Column"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 text = "单位格纳库 60 格"
 autowrap_mode = 3
 [node name="Actions" type="HBoxContainer" parent="Cards/factory/Column"]
 layout_mode = 2
 [node name="Info" type="Button" parent="Cards/factory/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "信息"
 custom_minimum_size = Vector2(50, 36)
 [node name="Upgrade" type="Button" parent="Cards/factory/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "升级"
 custom_minimum_size = Vector2(50, 36)
 [node name="giantFactory" type="PanelContainer" parent="Cards"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(210, 300)
+custom_minimum_size = Vector2(164, 320)
 [node name="Column" type="VBoxContainer" parent="Cards/giantFactory"]
 layout_mode = 2
 [node name="Title" type="Label" parent="Cards/giantFactory/Column"]
+theme_type_variation = &"SectionTitle"
+text_overrun_behavior = 3
 layout_mode = 2
 text = "巨型工厂 · 1 级"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 [node name="Art" type="Control" parent="Cards/giantFactory/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 204)
 texture_filter = 1
 script = ExtResource("2")
 facility_id = "giantFactory"
 [node name="Description" type="Label" parent="Cards/giantFactory/Column"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 text = "舰船格纳库 6 格 · 当前无舰船"
 autowrap_mode = 3
 [node name="Actions" type="HBoxContainer" parent="Cards/giantFactory/Column"]
 layout_mode = 2
 [node name="Info" type="Button" parent="Cards/giantFactory/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "信息"
 custom_minimum_size = Vector2(50, 36)
 [node name="Upgrade" type="Button" parent="Cards/giantFactory/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "升级"
 custom_minimum_size = Vector2(50, 36)
 [node name="beacon" type="PanelContainer" parent="Cards"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(210, 300)
+custom_minimum_size = Vector2(164, 320)
 [node name="Column" type="VBoxContainer" parent="Cards/beacon"]
 layout_mode = 2
 [node name="Title" type="Label" parent="Cards/beacon/Column"]
+theme_type_variation = &"SectionTitle"
+text_overrun_behavior = 3
 layout_mode = 2
 text = "信标 · 1 级"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 [node name="Art" type="Control" parent="Cards/beacon/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 204)
 texture_filter = 1
 script = ExtResource("2")
 facility_id = "beacon"
 [node name="Description" type="Label" parent="Cards/beacon/Column"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 text = "驾驶员招募未开放"
 autowrap_mode = 3
 [node name="Actions" type="HBoxContainer" parent="Cards/beacon/Column"]
 layout_mode = 2
 [node name="Info" type="Button" parent="Cards/beacon/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "信息"
 custom_minimum_size = Vector2(50, 36)
 [node name="Upgrade" type="Button" parent="Cards/beacon/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "升级"
 custom_minimum_size = Vector2(50, 36)
 [node name="academy" type="PanelContainer" parent="Cards"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(210, 300)
+custom_minimum_size = Vector2(164, 320)
 [node name="Column" type="VBoxContainer" parent="Cards/academy"]
 layout_mode = 2
 [node name="Title" type="Label" parent="Cards/academy/Column"]
+theme_type_variation = &"SectionTitle"
+text_overrun_behavior = 3
 layout_mode = 2
 text = "士官学院 · 1 级"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 [node name="Art" type="Control" parent="Cards/academy/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 204)
 texture_filter = 1
 script = ExtResource("2")
 facility_id = "academy"
 [node name="Description" type="Label" parent="Cards/academy/Column"]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 text = "驾驶员培养未开放"
 autowrap_mode = 3
 [node name="Actions" type="HBoxContainer" parent="Cards/academy/Column"]
 layout_mode = 2
 [node name="Info" type="Button" parent="Cards/academy/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "信息"
 custom_minimum_size = Vector2(50, 36)
 [node name="Upgrade" type="Button" parent="Cards/academy/Column/Actions"]
+size_flags_horizontal = 3
 layout_mode = 2
 text = "升级"
 custom_minimum_size = Vector2(50, 36)

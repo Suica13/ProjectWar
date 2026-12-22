@@ -18,10 +18,6 @@ func label(text: String, font_size: int = 16) -> Label:
 	return node
 func button(text: String, action: Callable) -> Button:
 	return menu._button(text, action)
-func card(parent: Control, title: String) -> VBoxContainer:
-	var panel := PanelContainer.new(); parent.add_child(panel)
-	var column := VBoxContainer.new(); panel.add_child(column)
-	column.add_child(label(title, 20)); return column
 func select(parent: Control, title: String, choices: Array, selected: int, changed: Callable) -> OptionButton:
 	parent.add_child(label(title, 14))
 	var option := OptionButton.new(); option.custom_minimum_size.y = 40
@@ -43,7 +39,7 @@ func show_page(id: String) -> void:
 	var parent: Control = menu.page_content
 	if active_page in Registry.RETAINED and not active_nodes.is_empty():
 		retained[active_page] = active_nodes.duplicate()
-		if active_page != "weapons": signatures[active_page] = _signature(active_page)
+		signatures[active_page] = _signature(active_page)
 		if active_page == "customize":
 			var editor = active_nodes[0]
 			signatures[active_page] = str(editor.slot) + ":" + str(editor.hangar_index) + JSON.stringify(Session.hangar_units[editor.hangar_index] if editor.hangar_index >= 0 else Session.formation[editor.slot])
@@ -65,6 +61,9 @@ func show_page(id: String) -> void:
 			child.show(); child.process_mode = Node.PROCESS_MODE_INHERIT
 			parent.move_child(child, index)
 		if id == "formation": _refresh_formation(active_nodes[0])
+		if id == "lobby": _refresh_squad(active_nodes[0])
+		if id == "warehouse": active_nodes[0].refresh()
+		if id == "dorm": active_nodes[0].get_node("Panel/Column/Avatar").texture = preload("res://scripts/ui/avatar_picker.gd").portrait()
 		if id == "hangar": active_nodes[0].refresh()
 		if id == "customize": active_nodes[0].resume_roster()
 		return
@@ -94,15 +93,34 @@ func show_page(id: String) -> void:
 func _signature(id: String) -> String:
 	if id == "customize": return str(custom_slot) + ":" + str(custom_hangar) + JSON.stringify(Session.hangar_units[custom_hangar] if custom_hangar >= 0 and custom_hangar < Session.hangar_units.size() else Session.formation[custom_slot])
 	if id == "weapons": return inspected_unit
-	if id == "dorm": return Session.pilot_name
+	if id == "dorm": return Session.pilot_name + ":" + Session.pilot_avatar
 	return ""
 
 func lobby(parent: Control) -> void:
 	var page := Registry.create("lobby"); parent.add_child(page)
+	_refresh_squad(page)
+	page.get_node("Brief/Formation/Column/Change").pressed.connect(func(): menu.show_section("base"); menu.show_page("formation"))
 	page.get_node("StartPanel/Start").pressed.connect(func(): menu.show_page("create_battle"))
 	page.get_node("Training").pressed.connect(func():
 		preload("res://scripts/training/training_session.gd").prepare()
 		menu.start_battle())
+
+func _refresh_squad(page: Control) -> void:
+	var panel := page.get_node("Brief/Formation/Column")
+	var total := 0
+	for row in panel.get_node("Units").get_children():
+		var index: int = row.get_index()
+		var config: Dictionary = Session.formation[index] if index < Session.formation.size() else {}
+		var enabled := bool(config.get("enabled", false))
+		var cost: int = Session.loadout_cost(config) if enabled else 0
+		total += cost
+		row.get_node("Number").text = "%02d" % (index + 1)
+		row.get_node("Unit").text = str(Session.model(config).unit.name) if enabled else "未配属"
+		row.get_node("Cost").text = str(cost) if enabled else "—"
+		var path := str(Catalog.index.get(config.get("unit", ""), {}).get("icon", ""))
+		row.get_node("Portrait").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path) if enabled and not path.is_empty() else null
+		row.modulate.a = 1.0 if enabled else 0.5
+	panel.get_node("Header/Cost").text = "COST   %d" % total
 
 func online_page(parent:Control,id:String) -> void:
 	if id=="multiplayer_room":
@@ -138,7 +156,7 @@ func formation(parent: Control) -> void:
 
 func _pick_hangar(panel: Control, slot: int) -> void:
 	var dialog := ConfirmationDialog.new(); dialog.title = "更换编组单位"; dialog.ok_button_text = "确认"; dialog.cancel_button_text = "取消"; dialog.borderless = true; panel.add_child(dialog)
-	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate(); skin.set_stylebox("panel", "AcceptDialog", preload("res://scripts/ui/menu_widgets.gd").style("102c37", "6c9bab")); dialog.theme = skin
+	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate(); skin.set_stylebox("panel", "AcceptDialog", preload("res://scripts/ui/menu_widgets.gd").frame("SettingsPanel")); dialog.theme = skin
 	var overlay := CanvasLayer.new(); overlay.name = "FormationPickerBackdrop"; overlay.layer = 90; panel.add_child(overlay)
 	var shade := ColorRect.new(); shade.color = Color(0,0,0,0.62); shade.mouse_filter = Control.MOUSE_FILTER_STOP; overlay.add_child(shade); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog.visibility_changed.connect(func(): overlay.visible = dialog.visible)
@@ -221,16 +239,45 @@ func unit_detail(parent: Control, id: String, return_page := "catalog") -> void:
 	for index in range(active_nodes.size()): parent.move_child(active_nodes[index], index)
 func weapon_catalog(parent: Control) -> void:
 	var root := Registry.create("weapons"); parent.add_child(root)
-	var selector: OptionButton = root.get_node("Scroll/Column/Unit")
+	var selector: OptionButton = root.get_node("Picker/Unit")
 	for item in Catalog.entries: selector.add_item(item.name)
 	selector.select(Catalog.entries.find(Catalog.index[inspected_unit]))
-	selector.item_selected.connect(func(index): inspected_unit = Catalog.entries[index].id; show_page("weapons"))
-	var column: VBoxContainer = root.get_node("Scroll/Column/Items")
+	selector.item_selected.connect(func(index):
+		inspected_unit = Catalog.entries[index].id
+		_refresh_weapons(root))
+	preload("res://scripts/ui/drag_scroll.gd").install(root.get_node("Scroll"))
+	_refresh_weapons(root)
+
+func _refresh_weapons(page: Control) -> void:
+	var grid: GridContainer = page.get_node("Scroll/Content/Items")
+	var widgets = preload("res://scripts/ui/menu_widgets.gd")
+	widgets.clear(grid)
+	page.get_node("Scroll").scroll_vertical = 0
 	var data: Dictionary = Session.model(Session.default_config(inspected_unit))
 	for w in data.weapons:
 		if w.get("disabled", false) or w.id == "none": continue
-		var group := card(column, w.name)
-		group.add_child(label("伤害 %d · 射程 %.0f · 弹匣 %d · 换弹 %.1fs\n间隔 %.3fs · 副作用/属性 %s" % [w.get("damage", 0), w.get("tuning", {}).get("range", 0), w.get("tuning", {}).get("magazine", 0), w.get("tuning", {}).get("reload", 0), w.get("tuning", {}).get("interval", 0), str(w.get("damageComponents", {}))], 14))
+		var card := preload("res://scenes/main_menu/components/weapon_summary.tscn").instantiate()
+		grid.add_child(card)
+		card.get_node("Column/Title").text = w.name
+		card.get_node("Column/Title").tooltip_text = w.name
+		var art := str(w.get("icon", w.get("art", "")))
+		if not art.is_empty():
+			card.get_node("Column/Row/Art").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(art)
+		var tuning: Dictionary = w.get("tuning", {})
+		var capacity := preload("res://scripts/components/weapon_controller.gd").magazine_capacity(w)
+		var stats := {
+			"Damage": w.get("damage", 0), "DP": w.get("nativePayload", {}).get("DpDamage", 0),
+			"Range": tuning.get("range", "—"), "Interval": "%.3f s" % tuning.get("interval", 0),
+			"Magazine": str(capacity) if capacity > 0 else "—",
+			"Reload": "%.1f s" % tuning.reload if tuning.get("reload", 0) > 0 else "—",
+		}
+		for key in stats:
+			card.get_node("Column/Row/Stats/" + key + "/Value").text = widgets.number(stats[key])
+		var components := PackedStringArray()
+		for key in w.get("damageComponents", {}):
+			components.append("%s  %s" % [tr(widgets.DAMAGE_TYPES.get(key, key)), widgets.number(w.damageComponents[key])])
+		card.get_node("Column/Types").text = "     /     ".join(components)
+
 func facilities(parent: Control) -> void:
 	parent.add_child(Registry.create("facilities"))
 func inventory(parent: Control) -> void:
@@ -239,6 +286,7 @@ func inventory(parent: Control) -> void:
 func dorm(parent: Control) -> void:
 	var page := Registry.create("dorm"); parent.add_child(page)
 	page.get_node("Panel/Column/Pilot").text = Session.pilot_name
+	page.get_node("Panel/Column/Avatar").texture = preload("res://scripts/ui/avatar_picker.gd").portrait()
 	page.get_node("Panel/Column/Formation").pressed.connect(func(): menu.show_page("formation"))
 
 func _save() -> void:

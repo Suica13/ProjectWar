@@ -22,12 +22,12 @@ var invalid_overlay: ColorRect
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_stylebox_override("panel", W.style("122d39", "477b8d"))
+	theme_type_variation = &"FormationSlot"
 	var column := VBoxContainer.new(); column.name = "Column"; add_child(column)
 	column.add_theme_constant_override("separation", 5)
 	var heading := HBoxContainer.new()
 	if mode == "formation":
-		var header := PanelContainer.new(); header.add_theme_stylebox_override("panel", W.style("204451", "204451")); column.add_child(header); header.add_child(heading)
+		var header := PanelContainer.new(); header.theme_type_variation = &"StripPanel"; column.add_child(header); header.add_child(heading)
 	else: column.add_child(heading)
 	inventory_number = _label("", 11); inventory_number.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING; heading.add_child(inventory_number)
 	role = preload("res://scripts/ui/role_badge.gd").new(); role.custom_minimum_size = Vector2(22, 22); heading.add_child(role)
@@ -99,7 +99,7 @@ func _build_formation(column: VBoxContainer) -> void:
 	var parts := HBoxContainer.new(); parts.name = "Parts"; parts.size_flags_vertical = Control.SIZE_EXPAND_FILL; right.add_child(parts)
 	for i in range(4):
 		var part := PanelContainer.new(); part.name = "Part%d" % i; part.size_flags_horizontal = Control.SIZE_EXPAND_FILL; part.custom_minimum_size = Vector2(20, 36)
-		part.tooltip_text = "零件槽 %d · 预留" % (i + 1); part.add_theme_stylebox_override("panel", W.style("102f3a", "416373")); parts.add_child(part)
+		part.tooltip_text = "零件槽 %d · 预留" % (i + 1); part.add_theme_stylebox_override("panel", W.frame("ListPanel")); parts.add_child(part)
 		var icon := _label("+", 17); icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; icon.modulate = Color("6b8d9b"); part.add_child(icon)
 	var pilot := _frame(right, "Pilot"); var pilot_row := HBoxContainer.new(); pilot.add_child(pilot_row)
 	var portrait := TextureRect.new(); portrait.texture = preload("res://scripts/ui/avatar_picker.gd").portrait()
@@ -118,7 +118,7 @@ func _build_formation(column: VBoxContainer) -> void:
 	_add_invalid_overlay()
 func _frame(parent: Control, node_name: String) -> VBoxContainer:
 	var panel := PanelContainer.new(); panel.name = node_name; panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL; parent.add_child(panel)
-	var style = W.style("102c37", "3c6272"); style.content_margin_left = 5; style.content_margin_right = 5; style.content_margin_top = 3; style.content_margin_bottom = 3
+	var style = W.frame("ListPanel"); style.content_margin_left = 5; style.content_margin_right = 5; style.content_margin_top = 3; style.content_margin_bottom = 3
 	panel.add_theme_stylebox_override("panel", style)
 	var contents := VBoxContainer.new(); contents.add_theme_constant_override("separation", 4); panel.add_child(contents); return contents
 func _section_label(text: String) -> Label:

@@ -20,7 +20,7 @@ func run():
  room.get_node("Actions/RemoveAI").pressed.emit()
  check(session.room_count(0) == 1 and session.room_count(1) == 0, "remove AI preserves only player")
  session.room.capacity = 18; room.team_column(1).get_node("Head/Fill").pressed.emit()
- check(session.room_count(1) == 18 and session.initial_strength() == 36000, "fill and strength use actual population")
+ check(session.room_count(1) == 18 and session.initial_strength() == 18 * 5000, "fill and strength use actual population")
  room.team_column(1).get_node("Pagination/Next").pressed.emit()
  check(room.pages[1] == 1 and "B06" in room.team_column(1).get_node("Seats/Seat0/Margin/Row/Info/Name").text, "six seats per page")
  room.team_column(1).get_node("Seats/Seat0/Margin/Row/Remove").pressed.emit()
@@ -37,7 +37,7 @@ func run():
  check("room interaction test" in chat.get_node("History").text and chat.get_node("Compose/Input").text.is_empty(), "local chat sends and clears input")
  room.get_node("Actions/Formation").pressed.emit()
  check(session.can_start(), "confirm formation enables start")
- menu.start_battle(); var screen = menu.battle_screen
+ await menu.start_battle(); var screen = menu.battle_screen
  screen.set_physics_process(false); screen.world.set_physics_process(false)
  check(screen.world.actors.size() == 1 and screen.world.player.team == 1, "battle spawns only occupied seats with B player")
  check("room interaction test" in screen.deployment.find_child("RoomChat", true, false).get_node("History").text, "deployment shares room chat")

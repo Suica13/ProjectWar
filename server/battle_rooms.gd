@@ -32,7 +32,7 @@ func formation(value) -> Array:
  return result
 func handle(id:int,p:Dictionary) -> bool:
  var kind=p.get("type","")
- if not kind in ["ai","kick","loadout","start","battle_loaded","battle_input","battle_deploy","battle_snapshot","battle_events","rtc_signal","battle_end","battle_return"]:return false
+ if not kind in ["ai","kick","loadout","start","battle_progress","battle_loaded","battle_input","battle_deploy","battle_snapshot","battle_events","rtc_signal","battle_end","battle_return"]:return false
  var rid=int(server.clients[id].room)
  if not server.rooms.has(rid):server.fail(id,"尚未加入房间");return true
  var room:Dictionary=server.rooms[rid]
@@ -101,18 +101,23 @@ func handle(id:int,p:Dictionary) -> bool:
     var issues=Session.formation_issues(m,room.settings)
     if not issues.is_empty():server.fail(id,str(m.name)+": "+" · ".join(issues));return true
    serial+=1
-   room.battle={"id":serial,"authority":id,"mode":"host","seed":randi(),"room":room.settings.duplicate(true),"members":room.members.duplicate(true),"capacity":room.capacity}
+   room.battle={"loading_progress":{},"id":serial,"authority":id,"mode":"host","seed":randi(),"room":room.settings.duplicate(true),"members":room.members.duplicate(true),"capacity":room.capacity}
    room.state="loading";room.loaded=[];room.started_at=Time.get_ticks_msec()
    print("BATTLE START room=",rid," mode=",room.battle.mode)
    begin(rid,id)
    server.publish_room(rid);server.broadcast_list()
-  "battle_loaded","battle_input","battle_deploy":
+  "battle_progress","battle_loaded","battle_input","battle_deploy":
    if not room.has("battle") or p.get("battle_id")!=room.battle.id:return true
-   if kind=="battle_loaded":
-    if not id in room.loaded:room.loaded.append(id)
-    var humans=room.members.filter(func(m):return not m.get("bot",false) and m.get("connected",true))
-    if humans.all(func(m):return int(m.id) in room.loaded):
-     room.state="playing";server.send(int(room.battle.authority),{"type":"battle_go","battle_id":room.battle.id});server.publish_room(rid);server.broadcast_list()
+   if kind in ["battle_progress","battle_loaded"]:
+    if room.state!="loading" or id in room.loaded:return true
+    if kind=="battle_loaded":
+     room.loaded.append(id)
+     publish_progress(room,id,100)
+     release_if_ready(room,rid)
+    elif (p.get("progress") is int or p.get("progress") is float):
+     # Intermediate milestones cannot open the barrier. Limit fan-out to 5% steps.
+     var percent:=clampi(int(p.progress),0,99)
+     if percent>=int(room.battle.loading_progress.get(str(id),0))+5:publish_progress(room,id,percent)
    else:
     if not p.get("data") is String or p.data.length()>16000:return true
     if kind=="battle_input":
@@ -193,6 +198,23 @@ func poll_source(rid:int,channel:Dictionary):
   channel.event_queues[peer]=[]
   server.udp.submit_snapshot(peer,room.battle.id,channel.peers[peer],visible)
 
+func publish_progress(room:Dictionary,peer:int,percent:int):
+ room.battle.loading_progress[str(peer)]=percent
+ for m in room.members:
+  if int(m.id)!=peer and server.clients.get(int(m.id),{}).get("loading_progress",false):
+   server.send(int(m.id),{"type":"battle_progress","battle_id":room.battle.id,"peer":peer,"progress":percent})
+
+func release_if_ready(room:Dictionary,rid:int)->bool:
+ if room.state!="loading":return false
+ # departure runs before leave_room removes the seat. Also exclude disconnected seats.
+ var humans:Array=room.members.filter(func(m):return not m.get("bot",false) and m.get("connected",true) and not int(m.id) in room.battle.get("departed",[]))
+ if humans.is_empty() or not humans.all(func(m):return int(m.id) in room.loaded):return false
+ room.state="playing"
+ room.battle.released=true
+ for m in humans:server.send(int(m.id),{"type":"battle_go","battle_id":room.battle.id})
+ server.publish_room(rid);server.broadcast_list()
+ return true
+
 func begin(rid:int,authority:int):
  var room:Dictionary=server.rooms[rid];room.battle.authority=authority
  room.battle.transport="central_udp"
@@ -270,12 +292,8 @@ func departure(id:int,rid:int):
   var authority:=int(room.battle.get("authority",0))
   if authority>0 and authority!=id:server.send(authority,{"type":"battle_peer_left","battle_id":room.battle.id,"peer":id})
   if room.state=="loading":
-   var loading_humans:Array=room.members.filter(func(m):return not m.get("bot",false) and m.get("connected",true))
-   if loading_humans.all(func(m):return int(m.id) in room.loaded):
-    room.state="playing"
-    var loading_authority:=int(room.battle.authority)
-    server.send(loading_authority,{"type":"battle_go","battle_id":room.battle.id})
-    server.broadcast_list()
+   publish_progress(room,id,-1)
+   if release_if_ready(room,rid):return
   server.publish_room(rid);server.broadcast_list()
  elif int(room.host)==id and not candidates.is_empty():
   room.host=int(candidates[0].id)
@@ -287,6 +305,7 @@ func rejoined(peer:int,rid:int)->void:
  var room:Dictionary=server.rooms[rid]
  if not room.has("battle"):return
  room.battle.departed=room.battle.get("departed",[]).filter(func(value):return int(value)!=peer)
+ if room.state=="loading":publish_progress(room,peer,100 if peer in room.loaded else 0)
  var channel:=stream(rid)
  if channel.peers.has(peer):channel.peers[peer].reset();channel.peers.erase(peer)
  channel.event_queues.erase(peer)

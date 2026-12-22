@@ -3,29 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/weapon_card.gd" id="card"]
 [ext_resource type="Shader" path="res://scripts/ui/weapon_fill.gdshader" id="fill"]
 
-[sub_resource type="StyleBoxFlat" id="frame"]
-bg_color = Color(0.026, 0.076, 0.10, 0.43)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.60, 0.86, 0.93, 0.39)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-
-[sub_resource type="StyleBoxFlat" id="focus"]
-bg_color = Color(0.07, 0.25, 0.32, 0.56)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.52, 0.93, 1, 0.77)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
+[ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
 
 [sub_resource type="ShaderMaterial" id="meter"]
 resource_local_to_scene = true
@@ -35,10 +13,8 @@ shader = ExtResource("fill")
 custom_minimum_size = Vector2(96, 48)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("frame")
-theme_override_styles/hover = SubResource("focus")
-theme_override_styles/pressed = SubResource("focus")
-theme_override_styles/disabled = SubResource("frame")
+theme = ExtResource("theme")
+theme_type_variation = &"WeaponCard"
 script = ExtResource("card")
 
 [node name="Icon" type="TextureRect" parent="."]

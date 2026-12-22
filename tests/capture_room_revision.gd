@@ -19,7 +19,7 @@ func run():
  var click = InputEventMouseButton.new(); click.button_index = MOUSE_BUTTON_LEFT; click.position = option.get_global_rect().get_center(); click.pressed = true; root.push_input(click, true)
  click = click.duplicate(); click.pressed = false; root.push_input(click, true)
  await capture("factions"); option.get_popup().hide()
- session.room.ready = true; menu.start_battle()
+ session.room.ready = true; await menu.start_battle()
  menu.battle_screen.set_physics_process(false); menu.battle_screen.selection_remaining = 8; menu.battle_screen._update_deployment()
  await capture("deployment")
  root.size = Vector2i(1280, 720); await capture("deployment-720")

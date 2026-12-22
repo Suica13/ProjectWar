@@ -5,30 +5,6 @@
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 [ext_resource type="PackedScene" path="res://scenes/shared/volume_steps.tscn" id="volume_steps"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_51dox"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.08627451, 0.18431373, 0.23529412, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.21176471, 0.33333334, 0.39607844, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slpjt"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.078431375, 0.3372549, 0.41960785, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4, 0.84313726, 0.90588236, 1)
-
 [node name="Settings" type="Control" unique_id=1401397026]
 layout_mode = 3
 anchors_preset = 15
@@ -71,6 +47,7 @@ theme_override_font_sizes/font_size = 24
 text = "设置"
 
 [node name="Close" type="Button" parent="Panel/Column/Heading" unique_id=351489017]
+theme_type_variation = &"DangerButton"
 custom_minimum_size = Vector2(80, 44)
 layout_mode = 2
 text = "关闭"
@@ -78,9 +55,7 @@ text = "关闭"
 [node name="Tabs" type="TabContainer" parent="Panel/Column" unique_id=1528852521]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 16
-theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_51dox")
-theme_override_styles/tab_selected = SubResource("StyleBoxFlat_slpjt")
+theme_override_font_sizes/font_size = 15
 current_tab = 0
 
 [node name="Visual" type="VBoxContainer" parent="Panel/Column/Tabs" unique_id=188274856]
@@ -122,21 +97,25 @@ theme_override_constants/v_separation = 12
 columns = 2
 
 [node name="shadows" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=863261336]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "动态阴影"
 
 [node name="particles" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=207307673]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "粒子特效"
 
 [node name="limitWorldPixels" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=558905031]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "降低高分屏战场分辨率"
 
 [node name="Fullscreen" type="CheckButton" parent="Panel/Column/Tabs/Visual/Switches" unique_id=1818815497]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "全屏"

@@ -1,27 +1,54 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/base_overlook.png" id="port"]
+
 [node name="Dorm" type="VBoxContainer"]
 offset_right = 1100.0
 offset_bottom = 580.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("theme")
+
+[node name="Overlook" type="TextureRect" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("port")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 2
 [node name="Column" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 [node name="Title" type="Label" parent="Panel/Column"]
+theme_type_variation = &"SectionTitle"
+theme_override_font_sizes/font_size = 18
 layout_mode = 2
 text = "宿舍 · 驾驶员"
+
+[node name="Avatar" type="TextureRect" parent="Panel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(74,74)
+size_flags_horizontal = 4
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Pilot" type="Label" parent="Panel/Column"]
+horizontal_alignment = 1
+auto_translate_mode = 2
+text_overrun_behavior = 3
 layout_mode = 2
 text = "驾驶员名称"
 theme_override_font_sizes/font_size = 22
 [node name="Description" type="Label" parent="Panel/Column"]
+horizontal_alignment = 1
 layout_mode = 2
 text = "出击编组中的驾驶员由本机玩家控制。"
 [node name="Formation" type="Button" parent="Panel/Column"]
+size_flags_horizontal = 4
 layout_mode = 2
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(264, 46)
 text = "出击编组"

@@ -1,5 +1,6 @@
 extends Node
 signal battle_started
+signal loading_changed
 signal battle_packet(packet:Dictionary)
 signal battle_closed(reason:String)
 var battle:Dictionary={}
@@ -228,6 +229,18 @@ func kick_member(id:int) -> void:send({"type":"kick","id":id})
 func start_battle() -> void:
  sync_paint()
  pending_start = true
+func loading_progress(percent:int) -> void:
+ if battle.is_empty() or not battle.has("loading_progress") or battle.get("released",false):return
+ var step:=clampi(percent,0,99)
+ if step<int(battle.loading_progress.get(str(peer_id),0))+5:return
+ battle.loading_progress[str(peer_id)]=step
+ send({"type":"battle_progress","battle_id":battle.id,"progress":step})
+
+func confirm_loaded() -> void:
+ if battle.is_empty():return
+ battle.local_ready=true
+ battle_send("battle_loaded")
+
 func battle_send(kind:String,data:Dictionary={}) -> void:
  if battle.is_empty():return
  var encoded=preload("res://scripts/network/battle_codec.gd").pack(data)
@@ -277,7 +290,7 @@ func _process(_delta:float) -> void:
    state="reconnecting";reconnect_next=now+1000;last_error="连接中断，正在自动重连…";changed.emit();return
   var was_connecting:=state=="connecting";disconnect_server();report("连接失败或超时，请检查地址与服务端" if was_connecting else "与服务器的连接已断开，请重新连接");return
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
-  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token})
+  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true})
  if state=="connected" and now-last_ping>=3000:ping()
 func receive(p:Dictionary) -> void:
  if not valid_packet(p):
@@ -291,11 +304,19 @@ func receive(p:Dictionary) -> void:
     battle=p.battle;setup_rtc();battle_started.emit()
    else:
     var previous_authority:int=int(battle.authority)
+    var ready_before_disconnect:bool=battle.get("local_ready",false)
     battle=p.battle;setup_rtc()
+    if ready_before_disconnect and not battle.get("released",false):confirm_loaded()
     if previous_authority!=int(battle.authority):battle_packet.emit({"type":"battle_authority","battle_id":battle.id,"authority":int(battle.authority)})
+   loading_changed.emit()
    changed.emit()
+  "battle_progress":
+   if battle.has("loading_progress") and p.battle_id==battle.id:
+    battle.loading_progress[str(int(p.peer))]=int(p.progress)
+    loading_changed.emit()
   "battle_go","battle_input","battle_deploy","battle_snapshot","battle_events","battle_authority","battle_takeover","battle_peer_left","battle_peer_returned":
    if not battle.is_empty() and p.get("battle_id")==battle.id:
+    if p.type=="battle_go":battle.released=true
     if p.type=="battle_authority":
      battle.authority=int(p.authority)
      # Central UDP endpoint does not change when simulation ownership changes.
@@ -361,6 +382,7 @@ func valid_packet(p:Dictionary) -> bool:
  match p.get("type"):
   "battle_begin","battle_resume":return p.get("battle") is Dictionary and p.battle.get("members") is Array and p.battle.get("room") is Dictionary and numeric(p.battle.get("authority")) and numeric(p.battle.get("id"))
   "battle_closed","server_shutdown":return p.get("reason") is String
+  "battle_progress":return numeric(p.get("battle_id")) and numeric(p.get("peer")) and numeric(p.get("progress"))
   "battle_go":return numeric(p.get("battle_id"))
   "ping_probe":return numeric(p.get("stamp"))
   "battle_input","battle_deploy","battle_snapshot","battle_events":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000

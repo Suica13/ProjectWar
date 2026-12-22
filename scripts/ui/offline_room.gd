@@ -169,7 +169,7 @@ func refresh():
    var seat = column.get_node("Seats/Seat%d" % i); var index: int = pages[team] * 6 + i
    seat.visible = index < capacity
    var occupied := index < count; var local := occupied and team == player_team and index == 0
-   seat.add_theme_stylebox_override("normal", W.style(("154052" if team == 0 else "51333f") if occupied else ("0e303e" if team == 0 else "36242e"), "427081" if team == 0 else "805764"))
+   seat.theme_type_variation = (&"AllySeat" if team == 0 else &"EnemySeat") if occupied else &""
    var row = seat.get_node("Margin/Row")
    row.get_node("Avatar").visible = occupied
    if occupied: row.get_node("Avatar").texture = preload("res://scripts/ui/avatar_picker.gd").portrait() if local else load("res://assets/pilots/Pilot_EFSF_0079_Common_1.png")

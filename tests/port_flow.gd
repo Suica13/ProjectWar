@@ -15,7 +15,7 @@ func run() -> void:
 	var browser = menu.page_content.get_child(0).get_node("Body/UnitBrowser")
 	while browser.loading: await process_frame
 	check(menu.page_content.find_child("Rows", true, false).get_child_count() == 167, "all 0079T1 units listed")
-	menu.start_battle(); check(menu.battle_screen != null, "host starts without ready confirmation")
+	await menu.start_battle(); check(menu.battle_screen != null, "host starts without ready confirmation")
 
 	var screen = menu.battle_screen; var world = screen.world
 	world.ai_enabled = false; world.set_physics_process(false); screen.set_physics_process(false)

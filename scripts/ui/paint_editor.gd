@@ -81,7 +81,7 @@ func _ready():
 	add_to_group("paint_editors")
 	theme = preload("res://assets/ui/themes/project_war.tres")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_theme_stylebox_override("panel",_style("081f2a","355a69"))
+	add_theme_stylebox_override("panel",_compact_panel("InsetPanel"))
 	draft.collect(config.unit)
 	resized.connect(_safe_area)
 	_safe_area()
@@ -191,8 +191,8 @@ func _safe_area():
 	var box = get_theme_stylebox("panel")
 	for i in 4: box.set_content_margin(i,maxf(4,safe[i]))
 
-func _style(bg,border):
-	var box = W.style(bg,border)
+func _compact_panel(role: StringName):
+	var box = W.frame(role)
 	box.set_content_margin_all(4)
 	return box
 
@@ -210,7 +210,7 @@ func _column(parent,ratio) -> VBoxContainer:
 	parent.add_child(frame)
 	frame.size_flags_horizontal = SIZE_EXPAND_FILL
 	frame.size_flags_stretch_ratio = ratio
-	frame.add_theme_stylebox_override("panel",_style("0d2935","416979"))
+	frame.add_theme_stylebox_override("panel",_compact_panel("InsetPanel"))
 	var box := VBoxContainer.new()
 	frame.add_child(box)
 	box.add_theme_constant_override("separation",4)
@@ -250,10 +250,7 @@ func _button(parent,value,callback) -> Button:
 	return b
 
 func _mark(b,active):
-	var box = _style("135068" if active else "102e3b","6de8ff" if active else "385e70")
-	if active: box.set_border_width_all(2)
-	b.add_theme_stylebox_override("normal",box)
-	b.add_theme_stylebox_override("hover",box if active else _style("1c4657","75b8ca"))
+	W.select_card(b, active)
 
 func _parts():
 	var sections := {}
@@ -262,7 +259,7 @@ func _parts():
 		if index>=0 and not sections.has(part.scope):
 			var section := _column(part_box,1)
 			var title := _text(section,"单位本体" if part.scope=="unit" else "武器")
-			title.add_theme_stylebox_override("normal",_style("1b4352","416979"))
+			title.add_theme_stylebox_override("normal",_compact_panel("StripPanel"))
 			title.add_theme_color_override("font_color",Color("bde8f2"))
 			sections[part.scope] = section
 		var row := _bar(part_box if index<0 else sections[part.scope])
@@ -345,7 +342,7 @@ func _rows():
 			if groups.is_empty(): continue
 			var section := _column(color_rows,1)
 			var header := _text(section,"单位本体" if scope=="unit" else "武器")
-			header.add_theme_stylebox_override("normal",_style("1b4352","416979"))
+			header.add_theme_stylebox_override("normal",_compact_panel("StripPanel"))
 			header.add_theme_color_override("font_color",Color("bde8f2"))
 			for group in groups: _row(section,scope,group)
 	elif not draft.parts.is_empty():
@@ -706,7 +703,8 @@ func _build_palette():
 func _chip(i):
 	var b = palette_grid.get_child(i)
 	var active: bool = i==palette_index and palette_colors[i]==mix.to_html(false)
-	var style = _style(palette_colors[i],"ffffff" if active else "52717b")
+	var style = W.style(palette_colors[i],"ffffff" if active else "52717b")
+	style.set_content_margin_all(4)
 	style.set_border_width_all(3 if active else 1)
 	for key in ["normal","hover","pressed","focus"]: b.add_theme_stylebox_override(key,style)
 	b.text = "✓" if active else ""

@@ -31,9 +31,17 @@ func run():
  screen._process(screen.death_transition_duration()+.01)
  check(screen.spectating and screen.selection_remaining > 10.9 and not screen.deployment.visible, "ten second spectator gate starts after transition")
  check(is_instance_valid(w.camera_target) and w.camera_target != a, "camera follows nearest living teammate")
- var target = w.camera_target; screen._cycle_spectator(1)
+ var target = w.camera_target
+ await process_frame
+ await process_frame
+ check(screen.spectator_bar.visible and screen.spectator_bar.get_node("Bar/Observer/Pilot").text==target.pilot_label(),"observer strip identifies teammate")
+ press_button(screen.spectator_bar.get_node("Bar/Next"))
  check(w.camera_target != target, "next teammate selected")
- screen._cycle_spectator(-1); check(w.camera_target == target, "previous teammate selected")
+ press_button(screen.spectator_bar.get_node("Bar/Previous"))
+ check(w.camera_target == target, "previous teammate selected")
+ screen._cycle_spectator(1)
+ check(w.camera_target!=target,"spectator key cycling preserved")
+ screen._cycle_spectator(-1)
  screen._process(9.8); check(not screen.deployment.visible, "deployment still hidden before ten seconds")
  screen._process(1.3); check(screen.deployment.visible and screen.selection_remaining == 0, "deployment appears at one-second blackout after spectating")
  for other in w.actors:
@@ -43,6 +51,16 @@ func run():
  a.apply_weapon_hit({"trueDamage":a.attributes.hp+1,"damage":1}, a.position, null)
  screen._process(1)
  check(w.ended and not screen.deploying and screen.hud.has_node("BattleResult"), "zero gauge death shows result without reopening deployment")
+ check(not screen.spectator_bar.visible,"observer controls close with match")
  check(not screen.resume_button.visible, "result cannot resume finished battle")
  print("CHECKS ",checks," FAILURES ",failures)
  quit(1 if failures else 0)
+
+func press_button(button: Button):
+ var event:=InputEventMouseButton.new()
+ event.position=button.get_global_rect().get_center()
+ event.button_index=MOUSE_BUTTON_LEFT
+ event.pressed=true
+ root.push_input(event,true)
+ event.pressed=false
+ root.push_input(event,true)

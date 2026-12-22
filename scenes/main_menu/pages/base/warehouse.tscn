@@ -10,3 +10,72 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2")
 script = ExtResource("1")
+theme_override_constants/separation = 9
+
+[node name="Heading" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"StripPanel"
+
+[node name="HeaderRow" type="HBoxContainer" parent="Heading"]
+layout_mode = 2
+
+
+[node name="Title" type="Label" parent="Heading/HeaderRow"]
+layout_mode = 2
+text = "仓库"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+
+[node name="Capacity" type="Label" parent="Heading/HeaderRow"]
+theme_override_colors/font_color = Color(0.66, 0.79, 0.95, 1)
+layout_mode = 2
+
+
+[node name="Categories" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+
+[node name="Category1" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "零件"
+toggle_mode = true
+
+[node name="Category2" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "道具"
+toggle_mode = true
+
+[node name="Category3" type="Button" parent="Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "材料"
+toggle_mode = true
+
+[node name="Search" type="LineEdit" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+placeholder_text = "搜索仓库内容"
+clear_button_enabled = true
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 14
+
+[node name="Grid" type="GridContainer" parent="Scroll/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8

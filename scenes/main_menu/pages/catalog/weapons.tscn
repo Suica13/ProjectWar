@@ -11,19 +11,37 @@ offset_right = 1100.0
 offset_bottom = 580.0
 
 
+
+[node name="Picker" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+
+[node name="Caption" type="Label" parent="Picker"]
+layout_mode = 2
+text = "武器总览"
+theme_type_variation = &"SectionTitle"
+theme_override_font_sizes/font_size = 19
+custom_minimum_size = Vector2(200, 44)
+
+[node name="Unit" type="OptionButton" parent="Picker"]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
 [node name="Scroll" type="ScrollContainer" parent="."]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
-[node name="Column" type="VBoxContainer" parent="Scroll"]
+
+[node name="Content" type="MarginContainer" parent="Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-[node name="Caption" type="Label" parent="Scroll/Column"]
-layout_mode = 2
-text = "单位"
-[node name="Unit" type="OptionButton" parent="Scroll/Column"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 40)
-[node name="Items" type="VBoxContainer" parent="Scroll/Column"]
+theme_override_constants/margin_right = 13
+
+[node name="Items" type="GridContainer" parent="Scroll/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 9

@@ -49,6 +49,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
 
 [node name="Table" type="PanelContainer" parent="."]
+theme_type_variation = &"InsetPanel"
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -110,6 +111,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Create" type="Button" parent="Actions"]
+theme_type_variation = &"DeployButton"
 layout_mode = 2
 text = "创建房间"
 custom_minimum_size = Vector2(190, 46)

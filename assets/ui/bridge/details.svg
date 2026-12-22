@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 48" width="192" height="48">
+  <defs>
+    <linearGradient id="slimCardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111E30" />
+      <stop offset="100%" stop-color="#0B1422" />
+    </linearGradient>
+    <linearGradient id="slimCardActiveBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0B1422" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="headerBarBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D334D" />
+      <stop offset="100%" stop-color="#0E1A2B" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(0,0)">
+    <polygon points="3,1 47,1 47,45 45,47 1,47 1,3" fill="url(#slimCardBg)" stroke="#1E314A" stroke-width="1" />
+    <line x1="4" y1="2" x2="46" y2="2" stroke="#2D4769" stroke-width="0.75" opacity="0.6" />
+    <line x1="2" y1="46" x2="44" y2="46" stroke="#2A4466" stroke-width="1" />
+  </g>
+  <g transform="translate(48,0)">
+    <polygon points="1,1 45,1 47,3 47,47 1,47" fill="#0B1422" />
+    <polygon points="1,1 45,1 47,3 47,47 1,47" fill="url(#slimCardActiveBg)" stroke="#00E5FF" stroke-width="1" stroke-opacity="0.55" />
+    <rect x="1" y="1" width="3" height="46" fill="#00E5FF" />
+    <rect x="6" y="3" width="3" height="1" fill="#00E5FF" opacity="0.9" />
+    <rect x="6" y="44" width="3" height="1" fill="#00E5FF" opacity="0.9" />
+    <path d="M41,1 L45,1 L47,3 L47,7" fill="none" stroke="#00E5FF" stroke-width="1.2" />
+  </g>
+  <g transform="translate(96,0)">
+    <polygon points="5,1 47,1 47,43 43,47 1,47 1,5" fill="#060E1A" fill-opacity="0.62" stroke="#35557A" stroke-width="0.75" stroke-opacity="0.7" />
+    <path d="M1,8 L1,5 L5,1 L8,1" fill="none" stroke="#6293C7" stroke-width="1.2" stroke-opacity="0.9" />
+    <path d="M40,1 L47,1 L47,8" fill="none" stroke="#6293C7" stroke-width="1.2" stroke-opacity="0.9" />
+    <path d="M47,40 L47,43 L43,47 L40,47" fill="none" stroke="#6293C7" stroke-width="1.2" stroke-opacity="0.9" />
+    <path d="M8,47 L1,47 L1,40" fill="none" stroke="#6293C7" stroke-width="1.2" stroke-opacity="0.9" />
+  </g>
+  <g transform="translate(144,0)">
+    <polygon points="1,1 45,1 47,3 47,47 1,47" fill="url(#headerBarBg)" />
+    <rect x="1" y="1" width="3" height="46" fill="#00E5FF" />
+    <line x1="1" y1="46.5" x2="47" y2="46.5" stroke="#3A5F8C" stroke-width="1" />
+    <line x1="1" y1="46" x2="9" y2="46" stroke="#00E5FF" stroke-width="1.5" />
+    <polygon points="43,1 45,1 47,3 47,5" fill="#4A74A3" opacity="0.8" />
+  </g>
+</svg>

@@ -11,7 +11,7 @@ func capture(name):
 func run():
  root.size = Vector2i(1280, 864)
  var session = root.get_node("Session"); session.reset_formation(); session.create_room(); session.room.team_size = 1; session.room.enemies = 1
- var menu = load("res://scenes/main_menu/menu.tscn").instantiate(); root.add_child(menu); session.room.ready = true; menu.start_battle()
+ var menu = load("res://scenes/main_menu/menu.tscn").instantiate(); root.add_child(menu); session.room.ready = true; await menu.start_battle()
  var screen = menu.battle_screen; screen.selection_remaining = 0; screen._deploy(); screen.intro_remaining = 0; screen.world.suspended = false
  screen.set_physics_process(false); screen.set_process(false)
  var world = screen.world; world.set_physics_process(false); world.ai_enabled = false

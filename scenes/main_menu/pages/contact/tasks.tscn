@@ -11,3 +11,82 @@ offset_bottom = 580.0
 theme = ExtResource("2")
 script = ExtResource("1")
 mode = "tasks"
+theme_override_constants/separation = 9
+
+[node name="Contacts" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Body" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="List" type="PanelContainer" parent="Body"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+custom_minimum_size = Vector2(278, 0)
+
+[node name="Sidebar" type="VBoxContainer" parent="Body/List"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Filters" type="GridContainer" parent="Body/List/Sidebar"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 5
+
+[node name="Filter0" type="Button" parent="Body/List/Sidebar/Filters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+text = "全部"
+toggle_mode = true
+
+[node name="Filter1" type="Button" parent="Body/List/Sidebar/Filters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+text = "可接取"
+toggle_mode = true
+
+[node name="Filter2" type="Button" parent="Body/List/Sidebar/Filters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+text = "进行中"
+toggle_mode = true
+
+[node name="Filter3" type="Button" parent="Body/List/Sidebar/Filters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+text = "已完成"
+toggle_mode = true
+
+[node name="Scroll" type="ScrollContainer" parent="Body/List/Sidebar"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TaskList" type="VBoxContainer" parent="Body/List/Sidebar/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Report" type="PanelContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InsetPanel"
+
+[node name="Scroll" type="ScrollContainer" parent="Body/Report"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TaskDetail" type="VBoxContainer" parent="Body/Report/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 7

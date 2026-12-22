@@ -334,7 +334,8 @@ func _run():
 	editor.queue_free()
 	await settle()
 	var large = load("res://scripts/ui/paint_editor.gd").new()
-	large.config = session.default_config("RGM_79F")
+	# The current RGM_79F has 139 distinct colors. Exercise the longer two-section list.
+	large.config = session.default_config("RX_79_G")
 	large.config.paint_scheme = "none"
 	root.add_child(large)
 	large._select(-1)

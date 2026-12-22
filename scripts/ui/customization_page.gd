@@ -27,7 +27,6 @@ var paint_button: Button
 var paint_lock: ImageTexture
 func _ready():
 	Session.ensure_hangar()
-	for panel in [$Main/Performance/Top/RadarFrame, $Main/Performance/Summary/Costs/Cost, $Main/Performance/Summary/Costs/Cooldown, $Main/Performance/Summary/Mastery, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: panel.add_theme_stylebox_override("panel", W.style("102c37", "426778"))
 	for section in [$Main/Performance/Top/RadarFrame, $Main/Performance/Bottom/Performance, $Main/Performance/Bottom/Bonuses]: section.get_node("Column/Title").add_theme_color_override("font_color", Color("b6ecff"))
 	$Main/Performance/Summary/Mastery/Column/Experience.tooltip_text = "机体型号共享练度"
 	W.mastery_style($Main/Performance/Summary/Mastery/Column/Experience, $Main/Performance/Summary/Mastery/Column/Experience/Text)
@@ -36,18 +35,12 @@ func _ready():
 	preview_tags.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	preview_tags.position = Vector2(6, 6)
 	$Main/Header/Era.hide()
-	sell_button = Button.new(); sell_button.name = "SellUnit"; sell_button.text = "出售单位"; sell_button.custom_minimum_size = Vector2(92, 28); sell_button.add_theme_stylebox_override("normal", W.style("53343b", "ae6771")); $Main/Header.add_child(sell_button)
+	sell_button = $Main/Header/SellUnit
 	sell_button.pressed.connect(_confirm_sale)
 	var lock_image := Image.new()
 	lock_image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 16 18"><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#d1e7eb" stroke-width="2"/><rect x="1" y="7" width="14" height="10" rx="2" fill="#d1e7eb"/><path d="M8 10v4" stroke="#163541" stroke-width="2"/></svg>')
 	paint_lock = ImageTexture.create_from_image(lock_image)
-	paint_button = Button.new()
-	paint_button.name = "PaintUnit"
-	paint_button.text = "涂装"
-	paint_button.custom_minimum_size = Vector2(76, 28)
-	paint_button.add_theme_stylebox_override("normal", W.style("205165", "70b4c9"))
-	$Main/Header.add_child(paint_button)
-	$Main/Header.move_child(paint_button, sell_button.get_index())
+	paint_button = $Main/Header/PaintUnit
 	paint_button.pressed.connect(_open_paint)
 	$Main/Equipment/Content/List/Rows/Kit.item_selected.connect(select_kit)
 	for i in range(4): $Main/Tabs.get_child(i).pressed.connect(func(): select_tab(i))
@@ -56,9 +49,9 @@ func _ready():
 	$Roster/Search.text_changed.connect(func(_value): refresh_roster())
 	$Roster/Filters/Faction.item_selected.connect(func(_value): refresh_roster())
 	$Roster/Filters/Role.item_selected.connect(func(_value): refresh_roster())
-	var extra := HBoxContainer.new(); $Roster.add_child(extra); $Roster.move_child(extra,$Roster/Filters.get_index()+1)
-	era_filter = OptionButton.new(); era_filter.name = "Era"; extra.add_child(era_filter); preload("res://scripts/ui/unit_filters.gd").fill_eras(era_filter)
-	terrain_filter = OptionButton.new(); terrain_filter.name = "Terrain"; extra.add_child(terrain_filter)
+	era_filter = $Roster/ExtraFilters/Era
+	preload("res://scripts/ui/unit_filters.gd").fill_eras(era_filter)
+	terrain_filter = $Roster/ExtraFilters/Terrain
 	for title in ["全部适性","地面适性","宇宙适性","地宇双适性"]: terrain_filter.add_item(title)
 	for picker in [era_filter,terrain_filter]: picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL; picker.item_selected.connect(func(_value): refresh_roster())
 	preload("res://scripts/ui/drag_scroll.gd").install($Roster/Scroll)
@@ -115,13 +108,13 @@ func highlight_roster():
 	var selected := _inventory_index()
 	for i in roster_buttons:
 		var active: bool = i == selected
-		roster_buttons[i].add_theme_stylebox_override("normal", W.style("1a4a5c" if active else "122d39", "8edbed" if active else "3c6576"))
+		W.select_card(roster_buttons[i], active)
 		roster_buttons[i].set_meta("selected_unit", active)
 		if active: call_deferred("_scroll_selected", i)
 func add_unit_dialog():
 	if not OS.has_feature("editor"): return
 	var dialog := ConfirmationDialog.new(); dialog.borderless = true; dialog.title = "添加已持有单位"; add_child(dialog)
-	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate(); skin.set_stylebox("panel", "AcceptDialog", W.style("102c37", "6c9bab")); dialog.theme = skin
+	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate(); skin.set_stylebox("panel", "AcceptDialog", W.frame("SettingsPanel")); dialog.theme = skin
 	var overlay := CanvasLayer.new(); overlay.layer = 90; add_child(overlay)
 	var shade := ColorRect.new(); shade.color = Color(0,0,0,0.62); overlay.add_child(shade); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog.tree_exiting.connect(overlay.queue_free)
@@ -222,9 +215,9 @@ func refresh_list():
 func select_equipment(index: int):
 	chosen = index; W.clear(details)
 	for i in range(list.get_child_count()):
-		list.get_child(i).add_theme_stylebox_override("normal", W.style("164052" if i == index else "122d39", "65d9ec" if i == index else "3c6576"))
+		list.get_child(i).add_theme_stylebox_override("normal", W.frame("SelectedPanel" if i == index else "ListPanel"))
 	var entry: Dictionary = entries[index]; var d: Dictionary = entry.data
-	var art = W.icon(str(d.get("icon", d.get("art", ""))), Vector2(0, 94)); art.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var frame := PanelContainer.new(); frame.add_theme_stylebox_override("panel", W.style("143b46", "58c2d3")); frame.add_child(art); details.add_child(frame)
+	var art = W.icon(str(d.get("icon", d.get("art", ""))), Vector2(0, 94)); art.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var frame := PanelContainer.new(); frame.add_theme_stylebox_override("panel", W.frame("InsetPanel")); frame.add_child(art); details.add_child(frame)
 	details.add_child(W.marquee(("盾牌" if not d.is_empty() else "未装备盾牌") if entry.kind == "shield" else str(d.get("name", "")), 20))
 	var grid := GridContainer.new(); grid.columns = 2; details.add_child(grid)
 	if entry.kind == "weapon":
@@ -277,7 +270,7 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 	var capacity := preload("res://scripts/components/weapon_controller.gd").magazine_capacity(w)
 	if capacity > 0:
 		W.stat(grid, "弹匣容量", capacity); W.stat(grid, "备用弹药", capacity * 5)
-	var types := {"shell":"实弹", "beam":"光束", "melee":"格斗", "meleeShell":"格斗实弹", "meleeBeam":"格斗光束", "explosion":"爆炸"}
+	var types := W.DAMAGE_TYPES
 	for key in w.get("damageComponents", {}):
 		if float(w.damageComponents[key]) > 0: W.stat(grid, "命中 · " + str(types.get(key, key)), w.damageComponents[key])
 	for group in ["area", "charged"]:

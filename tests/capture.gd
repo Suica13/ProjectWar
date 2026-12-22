@@ -33,7 +33,7 @@ func run() -> void:
 	menu.show_page("room")
 	await capture("room-50v50")
 	session.room.ready = true
-	menu.start_battle()
+	await menu.start_battle()
 	await capture("deployment")
 	menu.battle_screen.selection_remaining = 0
 	menu.battle_screen._deploy()

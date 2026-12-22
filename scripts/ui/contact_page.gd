@@ -18,7 +18,7 @@ var query: LineEdit
 var sorting: OptionButton
 var grid: GridContainer
 var status: Label
-var task_filters: HBoxContainer
+var task_filters: GridContainer
 var task_list: VBoxContainer
 var task_detail: VBoxContainer
 const CONTACTS = [
@@ -32,12 +32,11 @@ var trust_labels: Dictionary = {}
 var trust_values: Dictionary = {}
 const OFFERS = {}
 func _ready() -> void:
-	add_theme_constant_override("separation", 8)
-	contacts = HBoxContainer.new(); contacts.name = "Contacts"; contacts.add_theme_constant_override("separation", 6); add_child(contacts)
+	contacts = $Contacts
 	for person in CONTACTS:
-		var button := Button.new(); button.name = str(person.id); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.custom_minimum_size = Vector2(148,76); contacts.add_child(button)
+		var button := Button.new(); button.toggle_mode = true; button.name = str(person.id); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.custom_minimum_size = Vector2(148,76); contacts.add_child(button)
 		var row := HBoxContainer.new(); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; button.add_child(row); row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); row.offset_left = 7; row.offset_right = -7; row.offset_top = 7; row.offset_bottom = -7
-		var frame := PanelContainer.new(); frame.custom_minimum_size = Vector2(50,50); frame.add_theme_stylebox_override("panel",W.style("102d39","527786")); row.add_child(frame)
+		var frame := PanelContainer.new(); frame.custom_minimum_size = Vector2(50,50); frame.theme_type_variation = &"InsetPanel"; row.add_child(frame)
 		var avatar: TextureRect = W.icon(str(person.icon),Vector2(46,46)); frame.add_child(avatar)
 		var details := VBoxContainer.new(); details.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(details)
 		var name_label := Label.new(); name_label.text = str(person.name); name_label.add_theme_font_size_override("font_size",14); details.add_child(name_label)
@@ -46,22 +45,20 @@ func _ready() -> void:
 		var value_label := Label.new(); value_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE; value_label.add_theme_font_size_override("font_size",10); trust_bar.add_child(value_label); trust_values[person.id] = value_label
 		contact_buttons[person.id] = button
 		button.pressed.connect(func(): faction = str(person.id); refresh())
-	add_child(HSeparator.new())
 	if mode == "tasks": _build_tasks()
 	else: _build_market()
 	refresh()
 func _build_market() -> void:
-	var categories := HBoxContainer.new(); categories.name = "Categories"; add_child(categories)
-	for i in range(4):
-		var button := Button.new(); button.text = ["单位","零件","道具","材料"][i]; button.name = "Category%d" % i; button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.toggle_mode = true; categories.add_child(button)
-		button.pressed.connect(func(): category = i; refresh())
-	var search_row := HBoxContainer.new(); add_child(search_row)
-	query = LineEdit.new(); query.name = "Search"; query.clear_button_enabled = true; query.size_flags_horizontal = Control.SIZE_EXPAND_FILL; search_row.add_child(query); query.text_changed.connect(func(_text): refresh())
-	sorting = OptionButton.new(); sorting.name = "Sort"
+	for i in 4:
+		$Categories.get_child(i).pressed.connect(func(): category = i; refresh())
+	query = $Filters/Search
+	query.text_changed.connect(func(_text): refresh())
+	sorting = $Filters/Sort
 	for title in ["默认排序", "COST 从低到高", "COST 从高到低", "名称"]: sorting.add_item(title)
-	search_row.add_child(sorting); sorting.item_selected.connect(func(_index): refresh())
-	var area := HBoxContainer.new(); area.name = "MarketArea"; area.size_flags_vertical = Control.SIZE_EXPAND_FILL; add_child(area)
-	var scroll := ScrollContainer.new(); scroll.name = "Scroll"; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; area.add_child(scroll); preload("res://scripts/ui/drag_scroll.gd").install(scroll)
+	sorting.item_selected.connect(func(_index): refresh())
+	var area := $MarketArea
+	var scroll := $MarketArea/Scroll
+	preload("res://scripts/ui/drag_scroll.gd").install(scroll)
 	if mode == "supply":
 		var pools := PanelContainer.new(); pools.name = "Pools"; pools.custom_minimum_size.x = 190; pools.add_theme_stylebox_override("panel",W.style("102c37","456878")); area.add_child(pools)
 		pool_list = VBoxContainer.new(); pool_list.name = "PoolList"; pools.add_child(pool_list)
@@ -69,31 +66,15 @@ func _build_market() -> void:
 		var hint := Label.new(); hint.text = "补给池预览 · 概率与价格待定"; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL; footer.add_child(hint)
 		for caption in ["补给 ×1","补给 ×10"]:
 			var draw := Button.new(); draw.text = caption; draw.disabled = true; draw.tooltip_text = "抽取规则待定"; footer.add_child(draw)
-	grid = GridContainer.new(); grid.name = "Grid"; grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",6); grid.add_theme_constant_override("v_separation",6)
-	var content := MarginContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("margin_right", 12)
-	scroll.add_child(content)
-	content.add_child(grid)
-	scroll.resized.connect(func(): grid.columns = clampi(int((scroll.size.x - 26) / 265.0), 1, 3))
-	var buy_row := HBoxContainer.new(); buy_row.name = "BuyRow"; buy_row.alignment = BoxContainer.ALIGNMENT_CENTER; add_child(buy_row)
-	buy = Button.new(); buy.name = "Buy"; buy.text = "购买"; buy.custom_minimum_size = Vector2(180, 40); buy.disabled = true; buy_row.add_child(buy)
+	grid = $MarketArea/Scroll/Content/Grid
+	scroll.resized.connect(func(): grid.columns = clampi(int((scroll.size.x - 26) / 265.0), 1, 4))
+	buy = $BuyRow/Buy
 	buy.pressed.connect(_confirm_purchase)
-	purchase_hint = _text("", 13)
-	purchase_hint.modulate = Color("ffcc88")
-	purchase_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	purchase_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	purchase_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	purchase_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-	buy_row.add_child(purchase_hint)
-	buy_row.move_child(buy, 1)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buy_row.add_child(spacer)
+	purchase_hint = $BuyRow/Hint
 	Session.ensure_hangar()
 func refresh() -> void:
 	for key in contact_buttons:
-		contact_buttons[key].add_theme_stylebox_override("normal",W.style("0a4b61" if key == faction else "1b3b48","76c9e3" if key == faction else "456878"))
+		contact_buttons[key].set_pressed_no_signal(key == faction)
 		var progress: Dictionary = Session.trust_progress(str(key))
 		trust_labels[key].text = "信赖度 Lv.%d" % progress.level
 		trust_values[key].text = "MAX" if int(progress.level) >= 3 else "%d/%d" % [progress.current,progress.required]
@@ -165,20 +146,18 @@ func _confirm_purchase() -> void:
 	dialog.popup_centered(Vector2i(360,155))
 
 func _build_tasks() -> void:
-	var body := HBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; add_child(body)
-	var left := PanelContainer.new(); left.custom_minimum_size.x = 205; left.add_theme_stylebox_override("panel",W.style("102c37","456878")); body.add_child(left)
-	var sidebar := VBoxContainer.new(); left.add_child(sidebar)
-	task_filters = HBoxContainer.new(); task_filters.name = "Filters"; sidebar.add_child(task_filters)
-	for i in range(4):
-		var filter := Button.new(); filter.name = "Filter%d" % i; filter.text = ["全部","可接取","进行中","已完成"][i]; filter.add_theme_font_size_override("font_size",10); filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL; task_filters.add_child(filter)
-		filter.pressed.connect(func(): task_filter = i; _refresh_tasks())
-	task_list = VBoxContainer.new(); task_list.name = "TaskList"; sidebar.add_child(task_list)
-	var right := PanelContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; right.add_theme_stylebox_override("panel",W.style("102c37","456878")); body.add_child(right)
-	var scroll := ScrollContainer.new(); scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; right.add_child(scroll)
-	task_detail = VBoxContainer.new(); task_detail.name = "TaskDetail"; task_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL; task_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.add_child(task_detail)
+	task_filters = $Body/List/Sidebar/Filters
+	for i in 4:
+		task_filters.get_child(i).pressed.connect(func(): task_filter = i; task_index = 0; _refresh_tasks())
+	task_list = $Body/List/Sidebar/Scroll/TaskList
+	task_detail = $Body/Report/Scroll/TaskDetail
+	for scroll in [$Body/List/Sidebar/Scroll, $Body/Report/Scroll]:
+		preload("res://scripts/ui/drag_scroll.gd").install(scroll)
+
 func _refresh_tasks() -> void:
 	W.clear(task_list); W.clear(task_detail)
-	for i in range(4): task_filters.get_node("Filter%d" % i).add_theme_stylebox_override("normal",W.style("0b5067" if i == task_filter else "1b3b48","6fb8cd" if i == task_filter else "456878"))
+	for i in 4: task_filters.get_child(i).set_pressed_no_signal(i == task_filter)
+	$Body/Report/Scroll.scroll_vertical = 0
 	var entries: Array = TaskCatalog.all().filter(func(task): return str(task.get("faction","EFSF")) == faction)
 	var wanted: String = ["","available","accepted","completed"][task_filter]
 	if not wanted.is_empty(): entries = entries.filter(func(task): return Session.task_state(str(task.id)) == wanted)
@@ -188,7 +167,16 @@ func _refresh_tasks() -> void:
 	for i in range(entries.size()):
 		var task: Dictionary = entries[i]
 		var state := _task_state_label(Session.task_state(str(task.id)))
-		var button := Button.new(); button.text = str(task.title) + "     " + state; button.custom_minimum_size.y = 58; button.alignment = HORIZONTAL_ALIGNMENT_LEFT; button.add_theme_stylebox_override("normal",W.style("0b5067" if i == task_index else "1b3b48","6fb8cd" if i == task_index else "456878")); task_list.add_child(button); button.pressed.connect(func(): task_index = i; _refresh_tasks())
+		var button := Button.new()
+		button.text = str(task.title) + "     " + state
+		button.tooltip_text = button.text
+		button.clip_text = true
+		button.custom_minimum_size.y = 54
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.toggle_mode = true
+		button.set_pressed_no_signal(i == task_index)
+		task_list.add_child(button)
+		button.pressed.connect(func(): task_index = i; _refresh_tasks())
 	var task: Dictionary = entries[task_index]
 	var id := str(task.id)
 	_task_section(str(task.title) + "  (" + _task_state_label(Session.task_state(id)) + ")", "", 18)
@@ -227,10 +215,16 @@ func _refresh_tasks() -> void:
 		if not success and not Session.save_error.is_empty():
 			_task_section("任务奖励",Session.save_error))
 func _task_section(title: String, body: String, size: int = 15) -> void:
-	var panel := PanelContainer.new(); panel.add_theme_stylebox_override("panel",W.style("122f3d","456878")); task_detail.add_child(panel)
-	var column := VBoxContainer.new(); panel.add_child(column)
-	column.add_child(_text(title,size))
-	if not body.is_empty(): column.add_child(_text(body,13))
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"StripPanel" if body.is_empty() else &"ListPanel"
+	task_detail.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	panel.add_child(column)
+	var heading := _text(title,size)
+	heading.add_theme_color_override("font_color", Color("99e5ff") if not body.is_empty() else Color.WHITE)
+	column.add_child(heading)
+	if not body.is_empty(): column.add_child(_text(body,14))
 func _task_state_label(state: String) -> String:
 	return {"locked":"未解锁","available":"可接取","accepted":"进行中","completed":"已完成"}.get(state,state)
 func _text(value: String, font_size: int) -> Label:

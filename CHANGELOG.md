@@ -1,3 +1,11 @@
+## 0.1.36 - 2026-12-22
+
+- Refresh menus, loadouts, research, contacts and the unit catalog with editable Godot scenes and a shared nine-slice theme.
+- Add separate lobby and battle loading backgrounds, team loading rosters and a local progress bar. Wait for all connected human players before deployment.
+- Update the relay and client together for live loading progress. Keep the existing protocol and the 60-second loading timeout.
+- Refresh spectator controls, team gauges, score notifications, standings and tactical support cards.
+- Align the Guncannon twin cannon and mortar launch positions with the barrels, including the first salvo.
+
 ## 0.1.35 - 2026-12-22
 
 - Add synchronized component damage, detached parts and damage effects. Disabled weapons remain selectable and show a red icon.

@@ -4,6 +4,8 @@
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
 
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/base_overlook.png" id="port"]
+
 [node name="Page" type="VBoxContainer"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -14,34 +16,49 @@ theme = ExtResource("editor_theme")
 offset_right = 1100.0
 offset_bottom = 580.0
 
+
+[node name="Network" type="TextureRect" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 100)
+texture = ExtResource("port")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
 text = "连接服务器"
 theme_override_font_sizes/font_size = 26
 size_flags_horizontal = 3
 
-[node name="Servers" type="VBoxContainer" parent="."]
+[node name="Servers" type="HBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Primary" type="Button" parent="Servers"]
+size_flags_horizontal = 3
+clip_text = true
 layout_mode = 2
 text = "主要服务器　未配置"
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(150, 46)
 
 [node name="Test" type="Button" parent="Servers"]
+size_flags_horizontal = 3
+clip_text = true
 layout_mode = 2
 text = "测试服务器　未配置"
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(150, 46)
 
 [node name="Refresh" type="Button" parent="Servers"]
 layout_mode = 2
 text = "刷新状态"
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(150, 46)
 
 [node name="Custom" type="VBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
+
 
 [node name="Title" type="Label" parent="Custom"]
 layout_mode = 2
@@ -53,7 +70,7 @@ size_flags_horizontal = 3
 layout_mode = 2
 placeholder_text = "服务器 IP : 端口，例如 127.0.0.1:13450"
 max_length = 255
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(150, 46)
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 2
@@ -62,15 +79,12 @@ autowrap_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
 
-[node name="Space" type="Control" parent="."]
-layout_mode = 2
-size_flags_vertical = 3
-
 [node name="Actions" type="HBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Connect" type="Button" parent="Actions"]
+theme_type_variation = &"DeployButton"
 layout_mode = 2
 text = "连接服务器"
 custom_minimum_size = Vector2(200, 46)

@@ -13,6 +13,9 @@ static func apply(model:Dictionary)->Dictionary:
   weapon.disabled=binding.is_empty()
   if binding.is_empty():continue
   weapon.muzzle=binding.muzzle.duplicate(true)
+  if binding.get("clipAtMuzzle",false) and weapon.has("projectile"):
+   weapon.projectile.clipAtMuzzle=true
+   weapon.projectile.forwardOffset=0.0
   weapon.clip=binding.get("clip",null)
  for layer in model.unit.get("layers",[]):
   if not layer.get("bodyMounted",false):continue

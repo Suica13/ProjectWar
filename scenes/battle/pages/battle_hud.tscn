@@ -16,53 +16,17 @@
 [ext_resource type="Script" path="res://scripts/ui/warning_cutin.gd" id="warning"]
 [ext_resource type="PackedScene" path="res://scenes/battle/components/weapon_card.tscn" id="weapon_card"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cqyjn"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.078431375, 0.15294118, 0.1882353, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.19215687, 0.33333334, 0.3882353, 1)
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/rank.svg" id="rank"]
+[ext_resource type="Texture2D" path="res://assets/ui/bridge/watch.svg" id="watch"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boweb"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.15294118, 0.49411765, 0.6039216, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.15294118, 0.49411765, 0.6039216, 1)
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.018,0.052,0.095,0.9)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m4rum"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.078431375, 0.15294118, 0.1882353, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.19215687, 0.33333334, 0.3882353, 1)
+[sub_resource type="StyleBoxFlat" id="Allies"]
+bg_color = Color(0.28,0.84,1,1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gemhx"]
-content_margin_left = 9.0
-content_margin_top = 7.0
-content_margin_right = 9.0
-content_margin_bottom = 7.0
-bg_color = Color(0.6392157, 0.29803923, 0.34509805, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.6392157, 0.29803923, 0.34509805, 1)
+[sub_resource type="StyleBoxFlat" id="Opposition"]
+bg_color = Color(1,0.36,0.36,1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kkinp"]
 content_margin_left = 9.0
@@ -110,18 +74,6 @@ border_color = Color(0.03, 0.14, 0.2, 1)
 
 [sub_resource type="StyleBoxFlat" id="ZoomFill"]
 bg_color = Color(0.37, 0.98, 0.95, 1)
-
-[sub_resource type="StyleBoxFlat" id="vital_frame"]
-bg_color = Color(0.026, 0.076, 0.10, 0.70)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.60, 0.86, 0.93, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
 
 [sub_resource type="StyleBoxFlat" id="system_fill"]
 bg_color = Color(1, 1, 1, 0.8)
@@ -196,61 +148,126 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 13
 text = "新都市"
 
-[node name="Gauge" type="Label" parent="." unique_id=712216979]
-layout_mode = 0
+[node name="MatchFrame" type="Panel" parent="."]
+mouse_filter = 2
+theme_type_variation = &"VitalsPanel"
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -185.0
-offset_top = 20.0
-offset_right = -95.0
-offset_bottom = 65.0
-theme_override_font_sizes/font_size = 24
+offset_left = -231.0
+offset_right = 231.0
+offset_top = 12.0
+offset_bottom = 64.0
+
+[node name="Gauge" type="Label" parent="." unique_id=712216979]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -48.0
+offset_top = 12.0
+offset_right = 48.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 23
+theme_override_constants/outline_size = 4
 text = "10:00"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="TeamA" type="ProgressBar" parent="." unique_id=1157352486]
-layout_mode = 0
+[node name="TeamA" type="ProgressBar" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -90.0
-offset_top = 22.0
-offset_right = 185.0
-offset_bottom = 42.0
+offset_left = -219.0
+offset_top = 45.0
+offset_right = -50.0
+offset_bottom = 53.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_cqyjn")
-theme_override_styles/fill = SubResource("StyleBoxFlat_boweb")
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Allies")
+fill_mode = 1
 value = 100.0
 show_percentage = false
 
-[node name="TeamAText" type="Label" parent="TeamA" unique_id=6589413]
-layout_mode = 0
+[node name="TeamAText" type="Label" parent="TeamA"]
 anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 12
-text = "队伍"
-horizontal_alignment = 1
+offset_top = -26.0
+offset_bottom = -3.0
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+text = "队伍 A"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="TeamB" type="ProgressBar" parent="." unique_id=1323880413]
-layout_mode = 0
+[node name="TeamB" type="ProgressBar" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -90.0
-offset_top = 46.0
-offset_right = 185.0
-offset_bottom = 66.0
+offset_left = 50.0
+offset_top = 45.0
+offset_right = 219.0
+offset_bottom = 53.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_m4rum")
-theme_override_styles/fill = SubResource("StyleBoxFlat_gemhx")
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Opposition")
+fill_mode = 0
 value = 100.0
 show_percentage = false
 
-[node name="TeamBText" type="Label" parent="TeamB" unique_id=631105287]
-layout_mode = 0
+[node name="TeamBText" type="Label" parent="TeamB"]
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -3.0
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+text = "队伍 B"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Spectator" type="PanelContainer" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -221.0
+offset_right = 221.0
+offset_top = 79.0
+offset_bottom = 141.0
+theme_type_variation = &"GlassPanel"
+
+[node name="Bar" type="HBoxContainer" parent="Spectator"]
+theme_override_constants/separation = 12
+
+[node name="Previous" type="Button" parent="Spectator/Bar"]
+focus_mode = 0
+text = "◀"
+tooltip_text = "上一位"
+custom_minimum_size = Vector2(56,44)
+
+[node name="Watch" type="TextureRect" parent="Spectator/Bar"]
+texture = ExtResource("watch")
+stretch_mode = 5
+
+[node name="Observer" type="VBoxContainer" parent="Spectator/Bar"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Caption" type="Label" parent="Spectator/Bar/Observer"]
+text = "观战"
 theme_override_font_sizes/font_size = 12
-text = "队伍"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.4,0.9,1,1)
+
+[node name="Pilot" type="Label" parent="Spectator/Bar/Observer"]
+text = "PILOT"
+auto_translate_mode = 2
+clip_text = true
+theme_override_font_sizes/font_size = 18
+
+[node name="Timer" type="Label" parent="Spectator/Bar"]
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1,0.81,0.36,1)
+text = "10 s"
+
+[node name="Next" type="Button" parent="Spectator/Bar"]
+focus_mode = 0
+text = "▶"
+tooltip_text = "下一位"
+custom_minimum_size = Vector2(56,44)
 
 [node name="Vitals" type="Panel" parent="."]
 layout_mode = 0
@@ -265,7 +282,7 @@ offset_bottom = -17.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("vital_frame")
+theme_type_variation = &"VitalsPanel"
 
 [node name="Skills" type="HBoxContainer" parent="Vitals"]
 layout_mode = 1
@@ -619,7 +636,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("vital_frame")
+theme_type_variation = &"SystemTrack"
 theme_override_styles/fill = SubResource("system_fill")
 step = 0.0
 show_percentage = false
@@ -676,6 +693,8 @@ vertical_alignment = 1
 script = ExtResource("supply")
 
 [node name="ScoreButton" type="Button" parent="."]
+icon = ExtResource("rank")
+theme_override_constants/icon_max_width = 22
 visible = false
 layout_mode = 1
 anchor_left = 0.5
