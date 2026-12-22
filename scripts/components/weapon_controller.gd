@@ -96,6 +96,7 @@ var melee_payload: Dictionary = {}
 var serial := 0
 var special_stage: Dictionary = {}
 var counter_stance := false
+var aiming_artillery := -1
 var artillery_slot := -1
 var artillery_age := 0.0
 var channel_remaining := 0.0
@@ -130,7 +131,7 @@ func reset() -> void:
 		var plan := plans[index]
 		if plan.sniper or active_weapons[index].has("mortar"):
 			sensor_reach = maxf(sensor_reach, plan.max_range)
-	switch_remaining = 0; channel_remaining = 0; artillery_slot = -1; artillery_age = 0
+	switch_remaining = 0; channel_remaining = 0; aiming_artillery = -1; artillery_slot = -1; artillery_age = 0
 	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
 	secondary_charge = 0; secondary_charge_slot = -1
 	jobs.clear(); special_stage = {}; counter_stance = false; combo = -1; charge = 0; charge_slot = -1; primary_held = false; secondary_held = false
@@ -159,7 +160,7 @@ func channeling() -> bool:
 		if job.payload.get("locksActions", false): return true
 	return false
 func action_locked() -> bool:
-	return channeling() or not special_stage.is_empty() or not actor.clash.is_empty()
+	return aiming_artillery >= 0 or channeling() or not special_stage.is_empty() or not actor.clash.is_empty()
 func shield_blocked(index: int) -> bool:
 	return actor.shield_hp <= 0 and weapon(index).get("requiresIntactShield", false)
 
@@ -227,6 +228,7 @@ func reload_weapon(index: int = -1) -> void:
 	actor.feedback.emit(actor, "reloadStart", {"slot":index})
 
 func interrupt_artillery() -> void:
+	aiming_artillery = -1
 	if artillery_slot < 0: return
 	artillery_slot = -1; artillery_age = 0; channel_remaining = 0; jobs.clear()
 	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
@@ -246,6 +248,9 @@ func step(delta: float) -> void:
 	var main_before: float = weapon_ready[actor.slot] if actor.order_fire and primary_held else 0.0
 	var sub_before: float = weapon_ready[actor.secondary_slot] if actor.secondary_slot >= 0 and actor.order_secondary and secondary_held else 0.0
 	step_timers_script(delta)
+	if aiming_artillery >= 0:
+		_turn_artillery(delta)
+		return
 	if actor.stun_remaining > 0:
 		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; special_stage = {}; counter_stance = false
 	else:
@@ -321,6 +326,19 @@ func trigger(index: int, charged: bool = false) -> bool:
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
 		return false
+	if w.has("mortar"):
+		var target: Vector2 = actor.order_target
+		if not _legal_artillery_target(w.mortar, target): return false
+		var heading := actor.position.angle_to_point(target)
+		if absf(angle_difference(actor.facing, heading)) > 0.001:
+			aiming_artillery = index
+			channel_target = target
+			actor.order_move = Vector2.ZERO
+			actor.order_aim = Vector2.from_angle(actor.facing)
+			actor.order_boost = false
+			actor.order_fire = false
+			actor.order_secondary = false
+			return true
 	if w.get("counter", {}).get("enabled", false) and w.get("counter", {}).get("active", false):
 		counter_stance = true; actor.visual.state_clip = "Common_Guard_A_L"; return true
 	if not w.get("combos", []).is_empty():
@@ -529,11 +547,35 @@ func cycle_secondary() -> void:
 	lock_targets[actor.secondary_slot] = null; lock_progress[actor.secondary_slot] = 0.0
 	actor.feedback.emit(actor, "switchRanged", {})
 
+func _legal_artillery_target(spec: Dictionary, target: Vector2) -> bool:
+	if not target.is_finite() or target.x < 0 or target.y < 0 or target.x > Session.city.width or target.y > Session.city.height: return false
+	return preload("res://scripts/core/launcher_rules.gd").mortar_in_range(spec, actor.position.distance_to(target))
+
+# Turn with the damaged/equipped hull's actual rotation rate. No ammunition,
+# cooldown or recoil is started until the barrel is lined up.
+func _turn_artillery(delta: float) -> void:
+	var index := aiming_artillery
+	if actor.hp <= 0 or actor.stun_remaining > 0 or damage_blocked(index) or not _legal_artillery_target(weapon(index).mortar, channel_target):
+		interrupt_artillery()
+		return
+	var goal := actor.position.angle_to_point(channel_target)
+	var rate: float = actor.motor.turns[0] * (1.25 if actor.in_space else 1.0)
+	if rate <= 0:
+		interrupt_artillery()
+		return
+	actor.facing = rotate_toward(actor.facing, goal, rate * delta)
+	actor.visual.rotation = actor.facing
+	actor.order_aim = Vector2.from_angle(actor.facing)
+	if absf(angle_difference(actor.facing, goal)) > 0.001: return
+	aiming_artillery = -1
+	actor.order_target = channel_target
+	trigger(index)
+
 func request_artillery(index: int, target: Vector2) -> bool:
 	if index < 0 or index >= actor.weapon_ids.size(): return false
 	var w := weapon(index)
 	if not w.has("mortar") or not (index in actor.model.main_slots or index in actor.model.secondary_slots): return false
-	if not target.is_finite() or target.x < 0 or target.y < 0 or target.x > Session.city.width or target.y > Session.city.height or actor.position.distance_to(target) > float(w.mortar.range): return false
+	if action_locked() or not _legal_artillery_target(w.mortar, target): return false
 	actor.order_target = target
 	return trigger(index)
 

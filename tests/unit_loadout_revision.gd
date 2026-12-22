@@ -92,7 +92,8 @@ func check_new_gear():
   for j in 2:check_mount(actor.secondary_slot,j,"Body_Cannon",Vector2(-6 if j==0 else 6,tip))
   select_main(2)
   actor.position=Vector2(4000,3000)
-  check(actor.arsenal.request_artillery(actor.slot,actor.position+Vector2(200,0)),id+" deploy mortar")
+  actor.facing=0
+  check(actor.arsenal.request_artillery(actor.slot,actor.position+Vector2(1200,0)),id+" deploy mortar")
   actor.arsenal.artillery_age=2.4
   actor.visual.update_pose(0)
   for j in 2:check_mount(actor.slot,j,"Mortar_Body_Cannon" if mass else "Body_Cannon",Vector2(6 if j==0 else -6,tip))

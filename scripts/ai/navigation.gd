@@ -71,7 +71,7 @@ static func space_drag(actor: WarCombatActor) -> float:
 	var tau := motor.vehicle_inertia if motor.vehicle_inertia >= 0 else 0.32
 	if motor.vehicle_type == "aircraft": return tau * 3.75
 	if motor.vehicle_type == "ship": return tau * 2.2
-	return tau * (2.5 if actor.abilities.flying else 2.0)
+	return tau * 2.0
 
 static func space_approach(actor: WarCombatActor, state: Dictionary, goal: Vector2) -> Vector2:
 	var offset := goal - actor.position

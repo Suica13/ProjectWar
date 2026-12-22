@@ -44,10 +44,8 @@ func on_foot() -> bool:
 
 var emergency_return_remaining := -1.0
 var emergency_return_facing := 0.0
+var emergency_return_destination := ""
 var emergency_return_ready := false
-var emergency_return_anim_started := false
-var emergency_return_started_msec := 0
-var emergency_return_finished_msec := 0
 var initial_position := Vector2.ZERO
 func set_deployment_pending(pending: bool) -> void:
 	awaiting_deployment = pending
@@ -61,19 +59,23 @@ func set_deployment_pending(pending: bool) -> void:
 	else:
 		reset_physics_interpolation()
 
-func begin_emergency_return() -> bool:
-	if on_foot() or parked_by >= 0 or emergency_return_remaining >= 0 or emergency_return_ready or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked(): return false
+func can_emergency_return() -> bool:
+	return not (on_foot() or parked_by >= 0 or emergency_return_remaining >= 0 or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked())
+
+func begin_emergency_return(destination := "") -> bool:
+	if destination.is_empty() or not can_emergency_return(): return false
+	emergency_return_destination = destination
 	emergency_return_remaining = 10.0
 	emergency_return_facing = facing
-	emergency_return_ready = false; emergency_return_anim_started = model.animations.has("QuitPilot")
-	if emergency_return_anim_started: visual.play_attack("QuitPilot")
-	emergency_return_started_msec = Time.get_ticks_msec()
+	if model.animations.has("QuitPilot"): visual.play_attack("QuitPilot")
 	order_move = Vector2.ZERO; order_fire = false; order_secondary = false; order_boost = false
 	return true
 
 func cancel_emergency_return() -> void:
-	if emergency_return_remaining < 0 or emergency_return_ready: return
-	emergency_return_remaining = -1.0; emergency_return_anim_started = false; emergency_return_started_msec = 0
+	if emergency_return_remaining < 0: return
+	emergency_return_destination = ""
+	emergency_return_ready = false
+	emergency_return_remaining = -1.0
 	if visual.attack_clip == "QuitPilot": visual.attack_clip = ""; visual.pose_valid = false
 
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
@@ -267,8 +269,9 @@ func restore() -> void:
 	visual.z_index = 0
 	form_weapon_state.clear()
 	defeat_weapon.clear()
-	emergency_return_remaining = -1.0; emergency_return_ready = false; emergency_return_anim_started = false
-	emergency_return_started_msec = 0; emergency_return_finished_msec = 0
+	emergency_return_destination = ""
+	emergency_return_remaining = -1.0; emergency_return_ready = false
+	emergency_return_destination = ""
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
 	order_move = Vector2.ZERO; order_aim = Vector2.from_angle(facing); order_target = position
@@ -334,10 +337,8 @@ func tick(delta: float) -> void:
 	if emergency_return_remaining >= 0:
 		emergency_return_remaining = maxf(0, emergency_return_remaining - delta)
 		if emergency_return_remaining <= 0:
-			# Wait for the authoritative departure before opening the destination map.
-			if get_parent().get("network") != null and not get_parent().is_authority: return
-			emergency_return_ready = true
-			set_deployment_pending(true)
+			# Stay on the field until the authority has revalidated the chosen HQ.
+			if get_parent().is_authority: get_parent()._finish_emergency_return(self)
 			return
 	tackle_cooldown=maxf(0,tackle_cooldown-delta)
 	tackle_remaining=maxf(0,tackle_remaining-delta)
@@ -481,6 +482,10 @@ func _draw() -> void:
 
 func change_form(value: bool) -> void:
 	config["transformed"] = value
+	if in_space and not abilities.flight_spec.is_empty() and value:
+		config["flight_weapons"] = true
+	else:
+		config.erase("flight_weapons")
 	apply_runtime_model(Session.model(config))
 
 func apply_runtime_model(next:Dictionary) -> void:

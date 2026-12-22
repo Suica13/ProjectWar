@@ -1,3 +1,10 @@
+## 0.1.37 - 2026-12-23
+
+- Add faction deployment cards, COST-based sortie budgets, capture credit for allies in the zone and settlement receipts.
+- Refresh the two-team scoreboard, results and emergency return flow.
+- Give mortars a configurable minimum range, turn before firing, use slower ballistic shells and leave a billowing smoke trail.
+- Exclude airborne targets from grenade and mortar damage. Keep space flight mode limited to alternate armament.
+
 ## 0.1.36 - 2026-12-22
 
 - Refresh menus, loadouts, research, contacts and the unit catalog with editable Godot scenes and a shared nine-slice theme.

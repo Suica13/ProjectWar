@@ -29,6 +29,7 @@ var effects: Array = []
 var effect_pool: Array[Dictionary] = []
 var score := [0, 0]
 var gauge := [0, 0]
+var economy := preload("res://scripts/core/battle_budget.gd").new()
 var remaining := 300.0
 var elapsed := 0.0
 var ended := false
@@ -167,6 +168,7 @@ func _ready() -> void:
 			if actor.is_player:
 				player = actor
 	if player==null:player=actors[0]
+	economy.setup(Session.room, actors)
 	if DisplayServer.get_name() != "headless" and not headless_worker:
 		preload("res://scripts/rendering/battle_art.gd").prepare(self)
 	camera = Camera2D.new()
@@ -199,9 +201,12 @@ const REINFORCEMENT_SECONDS := 5.0
 var reinforcements: Dictionary = {}
 signal reinforcement_arrived(route: Dictionary)
 
+func recall_bases(team: int) -> Array:
+	return Session.city.bases.filter(func(base): return int(base.owner) == team and city.base_alive(base))
+
 func deployment_choices(team: int) -> Array:
 	if operation!=null and team==0:return operation.choices()
-	var choices: Array = Session.city.bases.filter(func(base): return int(base.owner) == team and city.base_alive(base)).duplicate()
+	var choices := recall_bases(team)
 	if choices.is_empty(): return []
 	for point in control_points:
 		if int(point.owner) == team: choices.append(point)
@@ -225,14 +230,11 @@ func reinforcement_route(team: int, point: Dictionary) -> Dictionary:
 	if not is_finite(distance): return {}
 	return {"source":source_id,"origin":origin,"target":target,"duration":REINFORCEMENT_SECONDS,"id":str(point.id),"radius":float(point.get("radius",360))}
 
-func launch_reinforcement(actor: WarCombatActor, point: Dictionary, slot: int, returning := false) -> bool:
+func launch_reinforcement(actor: WarCombatActor, point: Dictionary, slot: int) -> bool:
 	if reinforcements.has(actor.actor_id): return true
 	var route := reinforcement_route(actor.team,point)
 	if route.is_empty(): return false
-	if returning:
-		route.returning = true
-	else:
-		route.slot = slot
+	route.slot = slot
 	route.start = elapsed
 	reinforcements[actor.actor_id] = route
 	return true
@@ -245,10 +247,7 @@ func _step_reinforcements() -> void:
 		reinforcements.erase(id)
 		var actor: WarCombatActor = actors[id]
 		var landing := reinforcement_landing(actor.spawn_index,route)
-		if route.get("returning",false):
-			if actor.emergency_return_ready and actor.awaiting_deployment:
-				_land_emergency_return(actor,landing)
-		elif actor.owner_peer > 0 and network != null:
+		if actor.owner_peer > 0 and network != null:
 			network.complete_spawn(actor,int(route.slot),landing)
 		elif actor == player:
 			reinforcement_arrived.emit(route)
@@ -372,15 +371,30 @@ func _accept_command(actor_id: int, _sequence: int, command: Dictionary) -> void
 	# All human/AI controllers submit intentions. Only this world changes combat state.
 	commands[actor_id] = command.duplicate()
 
-func _finish_emergency_return(actor: WarCombatActor, destination_id: String) -> bool:
+func _recall_base(team: int, destination: String) -> Dictionary:
+	for base in recall_bases(team):
+		if str(base.id) == destination: return base
+	return {}
+
+func _begin_emergency_return(actor: WarCombatActor, destination: String) -> bool:
 	if not is_authority or ended or reinforcements.has(actor.actor_id): return false
-	if not actor.emergency_return_ready or not actor.awaiting_deployment: return false
-	var choice: Dictionary = {}
-	for point in deployment_choices(actor.team):
-		if str(point.id) == destination_id: choice = point; break
-	if choice.is_empty(): return false
-	if launch_reinforcement(actor,choice,-1,true): return true
-	_land_emergency_return(actor,deployment_position(actor.team,actor.spawn_index,choice))
+	if destination == economy.RETURN_TO_BASE:
+		if not economy.accounts.has(actor.actor_id): return false
+	elif _recall_base(actor.team, destination).is_empty(): return false
+	return actor.begin_emergency_return(destination)
+
+func _finish_emergency_return(actor: WarCombatActor) -> bool:
+	if not is_authority or ended or actor.hp <= 0 or actor.awaiting_deployment or actor.emergency_return_remaining != 0.0: return false
+	var destination := actor.emergency_return_destination
+	actor.cancel_emergency_return()
+	if destination == economy.RETURN_TO_BASE:
+		if not economy.recall(actor.actor_id): return false
+		damage_contributors.erase(actor.actor_id)
+		actor.set_deployment_pending(true)
+		return true
+	var base := _recall_base(actor.team, destination)
+	if base.is_empty(): return false
+	_land_emergency_return(actor, deployment_position(actor.team, actor.spawn_index, base))
 	return true
 
 func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
@@ -389,7 +403,6 @@ func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
 	actor.entry_remaining = actor.Entry.DROP + actor.Entry.SETTLE
 	actor.invulnerable = maxf(actor.invulnerable, actor.entry_remaining + 3.0)
 	actor.emergency_return_remaining = -1.0; actor.emergency_return_ready = false
-	actor.emergency_return_finished_msec = Time.get_ticks_msec()
 	actor.velocity = Vector2.ZERO; actor.knockback = Vector2.ZERO
 	actor.order_move = Vector2.ZERO; actor.order_fire = false; actor.order_secondary = false; actor.order_boost = false
 	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
@@ -402,9 +415,8 @@ func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
 func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	if actor.exit_remaining > 0 or actor.parked_by >= 0 or actor.visual.attack_clip == "EnterPilot": return
 	if is_authority and command.has("pilot") and pilots.transfer(self, actor, command.pilot == "board"): return
-	if command.get("emergency_return", false): actor.begin_emergency_return()
 	if command.has("return_destination"):
-		_finish_emergency_return(actor, str(command.return_destination))
+		_begin_emergency_return(actor, str(command.return_destination))
 		return
 	if operation!=null and command.get("interact",false) and is_authority:operation.interact(actor)
 	if actor.awaiting_deployment: return
@@ -678,7 +690,8 @@ func _destroyed(actor, _attacker) -> void:
 	if operation!=null and actor.parked_by < 0:operation.died(actor)
 	if actor.parked_by < 0: stats_for(actor).deaths += 1
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
-		var killer_stats := stats_for(_attacker); killer_stats.kills += 1; killer_stats.points += cost
+		stats_for(_attacker).kills += 1
+		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": actor.model.unit.name})
 		if _attacker == player or _attacker.owner_peer > 0:
 			var weapons: Array = _attacker.model.get("weapons",[])
 			var weapon_category := str(actor.defeat_weapon.get("category",""))
@@ -686,15 +699,13 @@ func _destroyed(actor, _attacker) -> void:
 			_task_event(_attacker,"kills",actor,weapon_category)
 	for id in damage_contributors.get(actor.actor_id, {}):
 		if id < 0 or id >= actors.size() or actors[id] == _attacker or actors[id].team == actor.team: continue
-		var assist_points := roundi(cost * 0.5)
-		var assist_stats := stats_for(actors[id]); assist_stats.assists += 1; assist_stats.points += assist_points
-		combat_event.emit(actors[id], "assistScore", {"score": assist_points, "victim": actor.actor_id})
+		stats_for(actors[id]).assists += 1
+		_award_score(actors[id], "assistScore", cost, {"victim": actor.actor_id})
 		_task_event(actors[id],"kills_assists",actor,str(damage_contributors[actor.actor_id][id]))
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
 	gauge[actor.team] = maxi(0, gauge[actor.team] - cost)
 	kills += 1
-	combat_event.emit(_attacker, "killScore", {"score": cost, "name": actor.model.unit.name})
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
 	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 	score_changed.emit()
@@ -713,6 +724,7 @@ func finish_match() -> void:
 	if operation!=null:
 		result.winner=0 if operation.state.won else 1
 		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":participants.filter(func(a):return a.team==0).size()}
+	result.budgets = economy.settle(int(result.winner), actors)
 	Session.last_result = result
 	Session.room.ready = false
 	match_finished.emit(result)
@@ -842,9 +854,15 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 
 func _capture_occupants(point: Dictionary) -> Array:
 	var occupants: Array = []
-	for actor in spatial.nearby(Vector2(point.x,point.y),float(point.radius)):
-		if actor.parked_by < 0 and actor.hp > 0 and not actor.awaiting_deployment and not actor.exploded: occupants.append(actor)
+	var center := Vector2(point.x, point.y)
+	var radius_squared := float(point.radius) * float(point.radius)
+	# Sample all live positions on the 10 Hz objective tick. Contact resolution
+	# and network corrections may move actors after the spatial grid was updated.
+	for actor in actors:
+		if actor.parked_by >= 0 or actor.hp <= 0 or actor.awaiting_deployment or actor.exploded: continue
+		if center.distance_squared_to(actor.position) <= radius_squared: occupants.append(actor)
 	return occupants
+
 func _step_objectives(delta: float) -> void:
 	if operation!=null:operation.step(delta)
 	for point in control_points:
@@ -871,8 +889,7 @@ func _step_objectives(delta: float) -> void:
 				point.owner = owner
 				for participant in occupants:
 					if participant.team != owner: continue
-					stats_for(participant).points += 200
-					combat_event.emit(participant, "captureScore", {"score": 200, "point": str(point.id)})
+					_award_score(participant, "captureScore", economy.CAPTURE_POINTS, {"point": str(point.id)})
 					_task_event(participant,"capture")
 	# Resolve dynamic HQ state once per objective tick, not once per unit.
 	var supply_zones := {}
@@ -939,6 +956,15 @@ func deployment_counts(local_base: int) -> Dictionary:
 		counts[id] = int(counts.get(id,0)) + 1
 	return counts
 
+func _award_score(actor: WarCombatActor, event: String, points: float, details: Dictionary) -> void:
+	if not is_authority or ended or points <= 0: return
+	var stats := stats_for(actor)
+	stats.points += points
+	economy.record_score(actor.actor_id, stats.points)
+	# The event codec preserves String keys. Dot assignment creates a StringName.
+	details["score"] = points
+	combat_event.emit(actor, event, details)
+
 func stats_for(actor) -> Dictionary:
 	if not match_stats.has(actor.actor_id):match_stats[actor.actor_id] = {"id":actor.actor_id,"name":actor.pilot_label(),"team":actor.team,"kills":0,"deaths":0,"assists":0,"points":0}
 	return match_stats[actor.actor_id]
@@ -975,8 +1001,7 @@ func _headquarters_hit(id: String, team: int, damage: float, attacker) -> void:
 	var after_percent:=floori(total/float(hq.max_hp)*100+0.0000001)
 	var points:=(after_percent-before_percent)*HQ_POINTS_PER_PERCENT
 	if points>0:
-		stats_for(attacker).points+=points
-		combat_event.emit(attacker,"baseDamageScore",{"score":points,"base":id})
+		_award_score(attacker, "baseDamageScore", points, {"base": id})
 	_deduct_hq_strength(team, 0.5 * damage / float(hq.max_hp))
 	score_changed.emit()
 	# Award destruction participation before saving results on a fatal hit.
@@ -999,8 +1024,7 @@ func _headquarters_destroyed(id: String, team: int, _attacker) -> void:
 	for actor in actors:
 		if actor.team==team:continue
 		if float(hq_contributions.get(id,{}).get(actor.actor_id,0.0))+0.0000001<threshold:continue
-		stats_for(actor).points+=HQ_DESTROY_BONUS
-		combat_event.emit(actor,"baseScore",{"score":HQ_DESTROY_BONUS,"base":id})
+		_award_score(actor, "baseScore", HQ_DESTROY_BONUS, {"base": id})
 	if not Session.city.bases.any(func(base):return int(base.owner)==team and city.base_alive(base)):
 		gauge[team]=0
 	score_changed.emit()

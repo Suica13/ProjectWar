@@ -3,6 +3,18 @@ static func indices(values: Array) -> Array:
 	return values.map(func(value): return int(value))
 static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	var result := {"unit": variant.unit, "weapons": variant.weapons, "kit": variant.id, "kit_name": variant.get("name", variant.id), "cost": int(variant.unit.stats.cost) + int(variant.cost), "base_cost": int(variant.unit.stats.cost), "kit_cost": int(variant.cost), "main_slots": variant.main_slots, "secondary_slots": variant.secondary_slots, "skills": variant.skills}
+	# Flight in space may exchange the armament, but must retain the base
+	# hull, drive, shield, ability list and terrain handling.
+	var alternate: Dictionary = variant.get("transformed", {})
+	result["flight_armament"] = alternate.has("weapons") and (alternate.weapons != variant.weapons or alternate.get("main_slots", variant.main_slots) != variant.main_slots or alternate.get("secondary_slots", variant.secondary_slots) != variant.secondary_slots)
+	if config.get("flight_weapons", false) and result.flight_armament:
+		var base := config.duplicate()
+		base.erase("flight_weapons")
+		base.erase("transformed")
+		var armed := build(variant, base)
+		for key in ["weapons", "main_slots", "secondary_slots"]:
+			if alternate.has(key): armed[key] = alternate[key]
+		return armed
 	if config.get("transformed", false) and variant.has("transformed"):
 		result.merge(variant.transformed, true)
 		result.unit = result.unit.duplicate()

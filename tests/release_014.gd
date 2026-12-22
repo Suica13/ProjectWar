@@ -14,11 +14,12 @@ func run():
  session.formation[1]=session.default_config("RX_75R");menu.show_page("formation")
  for i in range(5):await process_frame
  var formation=menu.page_content.get_child(0)
- var preview_a=formation.get_node("Body/Cards/Slot0/Column/Preview");var preview_b=formation.get_node("Body/Cards/Slot1/Column/Preview")
+ var preview_a=formation.get_node("Body/Cards/Slot0").preview;var preview_b=formation.get_node("Body/Cards/Slot1").preview
  check(preview_a.viewport.world_2d!=preview_b.viewport.world_2d,"formation viewports isolate unit transforms and canvas rendering")
  check(menu.find_child("PilotAvatar",true,false).icon!=null,"pilot portrait is adjacent to identity")
  check(not catalog.index.MS_09R.wip,"standard Rick Dom is available outside WIP")
- check(formation.get_node("Body/Cards/Slot0/Column/Stats/Equipment")!=null,"formation cost and equipment share compact metadata row")
+ var first_card=formation.get_node("Body/Cards/Slot0")
+ check(first_card.cost.get_parent().get_parent()==first_card.cooldown.get_parent().get_parent() and first_card.kit.is_visible_in_tree(),"formation shows a compact cost and cooldown row alongside the kit")
  var avatar=load("res://scripts/ui/avatar_picker.gd").new();menu.add_child(avatar)
  check(avatar.NAMES.all(func(n):return ResourceLoader.exists("res://assets/pilots/"+n)),"all five original pilot avatars are imported")
  avatar.choose("res://assets/pilots/Pilot_ZEON_0079_Common_1.png");session.load_profile()
@@ -45,8 +46,10 @@ func run():
    actor.visual.moving=true;actor.visual.update_pose(0);check(actor.visual.sprites[layer.name].frame==2,id+" moving track advances")
    actor.visual.moving=false
  actor.configure(session.default_config("RX_75R"));actor.invulnerable=0;actor.entry_remaining=0
- var slot:int=actor.model.weapons.find_custom(func(w):return w.has("mortar"));actor.slot=slot
- check(actor.arsenal.request_artillery(slot,actor.position+Vector2(200,0)),"mortar request starts original channel")
+ actor.position=Vector2(4000,3000);actor.set_deployment_pending(false)
+ var slot:int=actor.model.main_slots[2];actor.slot=slot
+ actor.facing=0
+ check(actor.arsenal.request_artillery(slot,actor.position+Vector2(1200,0)),"mortar request starts original channel")
  actor.arsenal.artillery_age=2.4;actor.visual.update_pose(0)
  check(actor.visual.visibility_state().artilleryActive and actor.visual.sprites.Mortar_Body.visible and not actor.visual.sprites.Body.visible,"mortar swaps to deployed chassis and body layers")
  var expected:Dictionary=actor.visual.pose_for("RX75R_Mortar_Recoil",0.3,false)

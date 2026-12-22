@@ -107,21 +107,21 @@ func run():
  check(host.network.owners.remote(target),"authority uses guest simulation path")
  target.order_fire=false;target.order_move=Vector2.ZERO;target.order_boost=false;target.order_secondary=false
  target.arsenal.reset()
- host._apply_command(target,{"emergency_return":true})
- check(target.emergency_return_remaining>0,"remote emergency return starts its countdown")
- target.emergency_return_remaining=0.04
- host._physics_process(0.05)
- check(target.awaiting_deployment and target.emergency_return_ready,"remote countdown reaches destination selection")
- c.peer_id=2
- seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
- var destination=str(host.deployment_choices(target.team)[0].id)
+ var destination=str(host.recall_bases(target.team)[0].id)
  var retained_ammo=target.ammo.duplicate()
+ c.peer_id=2
  guest.network.command({"return_destination":destination})
- guest._physics_process(0.016)
- check(a.awaiting_deployment and a.entry_remaining==0,"guest waits for authority instead of dropping twice")
+ check(a.emergency_return_remaining<0,"guest waits for authority before countdown")
  c.peer_id=1
  host.network.receive({"type":"battle_input","peer":2,"data":host.network.Codec.pack({"seq":999,"command":{"return_destination":destination}})})
  host._physics_process(0.016)
+ c.peer_id=2
+ seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
+ check(target.emergency_return_remaining>0 and not target.awaiting_deployment,"authority starts countdown in the field")
+ check(a.emergency_return_remaining>0 and a.emergency_return_destination==destination,"guest receives selected HQ before landing")
+ c.peer_id=1
+ target.emergency_return_remaining=0.04
+ host._physics_process(0.05)
  c.peer_id=2
  seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
  guest.network.present(0.016)
@@ -130,27 +130,13 @@ func run():
  var drop:float=a.entry_remaining
  guest._physics_process(0.04)
  check(drop>0 and a.entry_remaining<drop and a.entry_remaining>0,"airdrop advances on guest")
- # A live returning owner must not take the respawn path at the end of a trip.
  c.peer_id=1
- a.emergency_return_finished_msec-=10000 # Advance the wall-clock guard past the next 10 s preparation.
  var point=host.control_points[0];point.owner=target.team
- target.entry_remaining=0;target.hp-=100;target.ammo[0]=1
- target.set_deployment_pending(true);target.emergency_return_ready=true;target.emergency_return_remaining=0.0
- var retained_hp=target.hp
- retained_ammo=target.ammo.duplicate()
- var landing=host.deployment_position(target.team,target.spawn_index,point)
+ target.entry_remaining=0
  host.network.receive({"type":"battle_input","peer":2,"data":host.network.Codec.pack({"seq":1000,"command":{"return_destination":str(point.id)}})})
  host._physics_process(0.016)
+ check(target.emergency_return_remaining<0 and not host.reinforcements.has(target.actor_id),"authority rejects outpost even when allied")
  c.peer_id=2
- seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
- check(a.awaiting_deployment and guest.reinforcements.has(a.actor_id),"guest remains pending during return transport")
- c.peer_id=1
- point.owner=1-target.team
- host.elapsed+=5;host._step_reinforcements()
- c.peer_id=2
- seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
- check(not a.awaiting_deployment and a.entry_remaining>0 and a.position==landing,"guest receives return drop after point capture")
- check(a.ammo==retained_ammo and a.hp==retained_hp and not guest.reinforcements.has(a.actor_id),"returning owner keeps ammo and HP")
  var forms:=0
  for entry in root.get_node("Catalog").entries:
   var config:Dictionary=session.default_config(entry.id)

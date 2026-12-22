@@ -261,19 +261,25 @@ func participation_units(slots: Array, rules: Dictionary, team: int) -> Array[St
 	return ids
 
 func award_participation(ids: Array[String], team: int, winner: int) -> Dictionary:
+	return settle_match(ids, team, winner, 0).awards
+
+# XP and credits belong to the same match and must survive or roll back together.
+func settle_match(ids: Array[String], team: int, winner: int, credits: int) -> Dictionary:
 	var awards := {}
-	if winner not in [0, 1] or team not in [0, 1]: return awards
-	for id in ids:
-		if Catalog.index.has(id):
-			awards[id] = int(awards.get(id, 0)) + (1000 if winner == team else 500)
-	if awards.is_empty(): return awards
-	# Editor unlocks affect the display only. Accumulate from persisted XP.
+	if winner in [0, 1] and team in [0, 1]:
+		for id in ids:
+			if Catalog.index.has(id):
+				awards[id] = int(awards.get(id, 0)) + (1000 if winner == team else 500)
+	if awards.is_empty() and credits <= 0: return {"saved": true, "awards": {}}
 	var previous := unit_experience.duplicate()
+	var funds := int(technology.resources.get("credits", 0))
 	for id in awards:
 		unit_experience[id] = int(unit_experience.get(id, 0)) + awards[id]
-	if save_profile(): return awards
+	technology.resources.credits = funds + maxi(credits, 0)
+	if save_profile(): return {"saved": true, "awards": awards}
 	unit_experience = previous
-	return {}
+	technology.resources.credits = funds
+	return {"saved": false, "awards": {}}
 
 func set_unit_experience(id: String, amount: int) -> bool:
 	if not Catalog.index.has(id): return false
@@ -636,6 +642,31 @@ func team_count() -> int:
 func loadout_cost(config: Dictionary) -> int:
 	var data: Dictionary = model(config)
 	return int(data.cost)
+
+const PERSONAL_SLOTS := 4
+const FACTION_SLOTS := 2
+
+func has_faction_units(rules: Dictionary) -> bool:
+	return not rules.get("training", false) and rules.get("submode", "order") != "expedition"
+
+# These loans are resolved from team membership, never from the client loadout.
+# Each has its own sortie timer, and neither consumes the player's formation budget.
+func deployment_roster(slots: Array, rules: Dictionary, team: int, submitted := false) -> Dictionary:
+	var result := formation_eligibility(slots, rules, team, submitted)
+	result.configs = slots.duplicate()
+	if slots.size() != PERSONAL_SLOTS or not has_faction_units(rules): return result
+	var unit := "RGM_79" if team == 0 else "MS_06F2"
+	var config := default_config(unit, "machine_gun")
+	var loan_rules := rules.duplicate()
+	loan_rules.formation_cost_limit = 0
+	var check: Dictionary = formation_eligibility([config], loan_rules, team, true).entries[0]
+	for index in FACTION_SLOTS:
+		var entry := check.duplicate(true)
+		entry.index = PERSONAL_SLOTS + index
+		result.configs.append(config.duplicate())
+		result.entries.append(entry)
+		if entry.allowed: result.available.append(entry)
+	return result
 
 func formation_eligibility(slots: Array, rules: Dictionary, team: int, submitted := false) -> Dictionary:
 	var entries: Array = []

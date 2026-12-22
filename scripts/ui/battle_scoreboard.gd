@@ -1,14 +1,20 @@
 extends ColorRect
 
 const Widgets = preload("res://scripts/ui/menu_widgets.gd")
-const ACCENTS := [Color("6ce4ff"), Color("ff9589")]
+const ACCENTS := [Color("4cc3e0"), Color("f06464")]
+const GOLD := Color("f5b942")
+const Budget = preload("res://scripts/core/battle_budget.gd")
+@export var embedded := false
+var personal_rank: Label
+var personal_score: Label
+var strengths: Array[ProgressBar] = []
 const ROW_HEIGHT := 34
 var scrolls: Array[ScrollContainer] = []
 var tables: Array[Control] = []
 var frames: Array[StyleBoxTexture] = []
 var titles: Array[Label] = []
 var gauges: Array[Label] = []
-var hint := Label.new()
+var hint: Label
 var selected := 0
 var elapsed := 0.0
 var source := ""
@@ -23,49 +29,68 @@ class Table extends Control:
 	var local_id := -1
 	var accent: Color
 	var body: Control
+	var row_height := ROW_HEIGHT
 
 	func _draw() -> void:
 		var width := body.size.x if header else size.x
 		var font := get_theme_default_font()
-		var font_size := 15 if header else 17
-		var base := roundf((ROW_HEIGHT + font.get_ascent(font_size) - font.get_descent(font_size)) / 2)
-		var edges := [0.0, 0.09, 0.48, 0.60, 0.72, 0.84, 1.0]
-		for i in (1 if header else rows.size()):
-			var y := i * ROW_HEIGHT
+		var font_size := 13 if header else (15 if row_height < ROW_HEIGHT else 17)
+		var base := roundf((row_height + font.get_ascent(font_size) - font.get_descent(font_size)) / 2)
+		var edges := [0.0, 0.08, 0.42, 0.54, 0.66, 0.78, 1.0]
+		var start_row := 0 if header else maxi(0, floori(-position.y / row_height))
+		var last := 1 if header else mini(rows.size(), start_row + ceili(get_parent().size.y / row_height) + 1)
+		for i in range(start_row, last):
+			var y := i * row_height
+			var own: bool = not header and rows[i].id == local_id
 			var values: Array
-			var tint := Color("adc5d0")
-			var bg := Color("182e46")
 			if header:
 				values = [tr("排名"), tr("驾驶员"), tr("击破"), tr("助攻"), tr("阵亡"), tr("积分")]
 			else:
 				var row: Dictionary = rows[i]
-				var own: bool = row.id == local_id
-				values = [str(i+1), row.name, str(row.kills), str(row.assists), str(row.deaths), str(row.points)]
-				tint = Color.WHITE if own else Color("deebf1")
-				bg = Color("11526b") if own else (Color("102037") if i % 2 == 0 else Color("0c192b"))
-			draw_rect(Rect2(0, y, size.x, ROW_HEIGHT - 1), bg)
-			if not header and rows[i].id == local_id:
-				draw_rect(Rect2(0, y, 4, ROW_HEIGHT - 1), accent)
+				values = [str(i+1), row.name, str(row.kills), str(row.assists), str(row.deaths), Budget.amount_text(row.points)]
+			var bg := Color("102037") if i % 2 == 0 else Color("0b1626")
+			if header: bg = Color("132841")
+			elif own: bg = Color("163b54")
+			draw_rect(Rect2(0, y, size.x, row_height - 1), bg)
+			draw_rect(Rect2(roundf(width * edges[5]), y, width * 0.22, row_height - 1), Color("4cc3e010"))
+			if own: draw_rect(Rect2(0, y, 3, row_height - 1), GOLD)
 			for col in values.size():
-				var start := roundf(edges[col] * width) + 6
-				var span := roundf(edges[col+1] * width) - start - 6
-				var alignment := HORIZONTAL_ALIGNMENT_LEFT if col == 1 else HORIZONTAL_ALIGNMENT_CENTER
-				var ink := accent if col == 5 or (col == 0 and not header and i < 3) else tint
-				draw_string(font, Vector2(start, y + base), values[col], alignment, span, font_size, ink)
+				var start := roundf(edges[col] * width) + 10
+				var span := roundf(edges[col+1] * width) - start - 10
+				var alignment := HORIZONTAL_ALIGNMENT_LEFT if col == 1 else HORIZONTAL_ALIGNMENT_RIGHT
+				if col == 0: alignment = HORIZONTAL_ALIGNMENT_CENTER
+				var ink := Color("92acc6") if header else Color("deebf1")
+				if col == 5: ink = ACCENTS[0] if not own else Color("86edff")
+				elif own: ink = GOLD if col == 0 else Color.WHITE
+				elif not header and col == 0 and i < 3: ink = accent
+				var at := Vector2(start, y + base)
+				if own and col in [1,5]: draw_string_outline(font, at, values[col], alignment, span, font_size, 1, ink)
+				draw_string(font, at, values[col], alignment, span, font_size, ink)
 
 func _ready() -> void:
-	name = "Scoreboard"
-	color = Color("02090eb8")
-	z_index = 180
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var content := VBoxContainer.new()
 	add_child(content)
 	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	content.anchor_left = 0.13
-	content.anchor_right = 0.87
-	content.offset_top = 14
-	content.offset_bottom = -18
-	content.add_theme_constant_override("separation", 9)
+	content.add_theme_constant_override("separation", 10)
+	if embedded:
+		color = Color.TRANSPARENT
+	else:
+		name = "Scoreboard"
+		color = Color("02090eb8")
+		z_index = 180
+		set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		content.anchor_left = 0.10
+		content.anchor_right = 0.90
+		content.offset_top = 16
+		content.offset_bottom = -16
+		_build_title(content)
+		hide()
+	for side in 2: _build_team(content, side)
+
+func _build_title(content: VBoxContainer) -> void:
+	personal_rank = Label.new()
+	personal_score = Label.new()
+	hint = Label.new()
 	var top := PanelContainer.new()
 	var skin_top := Widgets.frame(&"StripPanel")
 	skin_top.content_margin_top = 2
@@ -76,62 +101,96 @@ func _ready() -> void:
 	top.add_child(bar)
 	var heading := Label.new()
 	heading.text = "积分榜"
-	heading.add_theme_font_size_override("font_size", 25)
+	heading.add_theme_font_size_override("font_size", 23)
 	bar.add_child(heading)
+	bar.add_theme_constant_override("separation", 18)
+	for value in [personal_rank, personal_score]:
+		var divider := ColorRect.new()
+		divider.color = Color("33506b")
+		divider.custom_minimum_size = Vector2(1, 26)
+		divider.size_flags_vertical = SIZE_SHRINK_CENTER
+		bar.add_child(divider)
+		value.add_theme_color_override("font_color", GOLD if value == personal_rank else ACCENTS[0])
+		value.add_theme_font_size_override("font_size", 19)
+		bar.add_child(value)
+	hint.clip_text = true
+	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hint.add_theme_font_size_override("font_size", 13)
 	hint.size_flags_horizontal = SIZE_EXPAND_FILL
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.modulate = Color("bcd5e2")
 	bar.add_child(hint)
 	var close := Button.new()
 	close.text = "关闭"
-	close.theme_type_variation = &"DangerButton"
+	close.theme_type_variation = &"ResultReturn"
 	close.custom_minimum_size = Vector2(100,46)
 	close.focus_mode = FOCUS_NONE
 	close.pressed.connect(hide)
 	bar.add_child(close)
-	for side in 2:
-		var frame := PanelContainer.new()
-		frame.size_flags_vertical = SIZE_EXPAND_FILL
-		var skin := Widgets.frame(&"RoomTeamA" if side == 0 else &"RoomTeamB")
-		frames.append(skin)
-		frame.add_theme_stylebox_override("panel", skin)
-		content.add_child(frame)
-		var stack := VBoxContainer.new()
-		stack.add_theme_constant_override("separation", 2)
-		frame.add_child(stack)
-		var strip := HBoxContainer.new()
-		stack.add_child(strip)
-		var title := Label.new()
-		title.size_flags_horizontal = SIZE_EXPAND_FILL
-		title.add_theme_font_size_override("font_size", 19)
-		title.modulate = ACCENTS[side]
-		titles.append(title)
-		strip.add_child(title)
-		var gauge := Label.new()
-		gauge.add_theme_font_size_override("font_size", 18)
-		gauges.append(gauge)
-		strip.add_child(gauge)
-		var table := Table.new()
-		var header := Table.new()
-		header.header = true
-		header.body = table
-		header.accent = ACCENTS[side]
-		header.custom_minimum_size.y = ROW_HEIGHT
-		stack.add_child(header)
-		table.resized.connect(header.queue_redraw)
-		var scroll := ScrollContainer.new()
-		scroll.size_flags_vertical = SIZE_EXPAND_FILL
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.get_v_scroll_bar().custom_minimum_size.x = 16
-		scroll.scroll_deadzone = 6
-		stack.add_child(scroll)
-		scrolls.append(scroll)
-		table.accent = ACCENTS[side]
-		table.mouse_filter = MOUSE_FILTER_IGNORE
-		table.size_flags_horizontal = SIZE_EXPAND_FILL
-		scroll.add_child(table)
-		tables.append(table)
-	hide()
+
+func _build_team(content: VBoxContainer, side: int) -> void:
+	var frame := PanelContainer.new()
+	frame.size_flags_vertical = SIZE_EXPAND_FILL
+	var skin := Widgets.frame(&"ListPanel")
+	frames.append(skin)
+	frame.add_theme_stylebox_override("panel", skin)
+	content.add_child(frame)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 2)
+	frame.add_child(stack)
+	var strip := HBoxContainer.new()
+	stack.add_child(strip)
+	var marker := ColorRect.new()
+	marker.custom_minimum_size.x = 4
+	marker.color = ACCENTS[side]
+	strip.add_child(marker)
+	var title := Label.new()
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 16)
+	title.modulate = ACCENTS[side]
+	titles.append(title)
+	strip.add_child(title)
+	var strength := ProgressBar.new()
+	strength.show_percentage = false
+	strength.size_flags_vertical = SIZE_SHRINK_CENTER
+	strength.custom_minimum_size = Vector2(166 if embedded else 220, 7)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("233c55")
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = ACCENTS[side]
+	strength.add_theme_stylebox_override("background", track)
+	strength.add_theme_stylebox_override("fill", fill)
+	strip.add_child(strength)
+	strengths.append(strength)
+	var gauge := Label.new()
+	gauge.add_theme_font_size_override("font_size", 16)
+	gauges.append(gauge)
+	strip.add_child(gauge)
+	var table := Table.new()
+	var header := Table.new()
+	header.header = true
+	header.body = table
+	header.accent = ACCENTS[side]
+	header.row_height = 24
+	header.custom_minimum_size.y = header.row_height
+	table.row_height = 27 if embedded else ROW_HEIGHT
+	stack.add_child(header)
+	table.resized.connect(header.queue_redraw)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.get_v_scroll_bar().custom_minimum_size.x = 16
+	scroll.scroll_deadzone = 6
+	scroll.focus_mode = FOCUS_ALL if embedded else FOCUS_NONE
+	scroll.get_v_scroll_bar().value_changed.connect(func(_v): table.queue_redraw())
+	scroll.resized.connect(table.queue_redraw)
+	stack.add_child(scroll)
+	scrolls.append(scroll)
+	table.accent = ACCENTS[side]
+	table.mouse_filter = MOUSE_FILTER_IGNORE
+	table.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(table)
+	tables.append(table)
 
 func open(battle, device: String) -> void:
 	world = battle
@@ -148,8 +207,8 @@ func open(battle, device: String) -> void:
 func _center_player() -> void:
 	if not visible: return
 	for i in tables[0].rows.size():
-		if tables[0].rows[i].id == world.player.actor_id:
-			scrolls[0].scroll_vertical = maxi(0, (i+1) * ROW_HEIGHT - int(scrolls[0].size.y/2))
+		if tables[0].rows[i].id == tables[0].local_id:
+			scrolls[0].scroll_vertical = maxi(0, (i+1) * tables[0].row_height - int(scrolls[0].size.y/2))
 			break
 
 func select_side(side: int) -> void:
@@ -173,20 +232,37 @@ func refresh() -> void:
 		var side := 0 if actor.team == world.player.team else 1
 		teams[side].append({"id":actor.actor_id, "name":actor.pilot_label(), "points":stats.get("points",0),
 			"kills":stats.get("kills",0), "assists":stats.get("assists",0), "deaths":stats.get("deaths",0)})
+	_populate(teams, world.player.team, world.player.actor_id, world.gauge, Session.initial_strength())
+
+func show_result(result: Dictionary, team: int, id: int) -> void:
+	var teams := [[], []]
+	for row in result.get("rows", []):
+		teams[0 if int(row.team) == team else 1].append(row)
+	_populate(teams, team, id, result.gauge, int(result.get("initial_gauge", 1)))
+
+func _populate(teams: Array, local_team: int, id: int, gauge: Array, initial: int) -> void:
 	for side in 2:
-		var team: int = world.player.team if side == 0 else 1 - world.player.team
+		var team := local_team if side == 0 else 1 - local_team
 		teams[side].sort_custom(_higher)
-		titles[side].text = "  %s    /    %s    ·    %d" % [tr("我方") if side == 0 else tr("敌方"), tr("队伍 A") if team == 0 else tr("队伍 B"), teams[side].size()]
-		gauges[side].text = "%s   %d   " % [tr("战力"), world.gauge[team]]
+		var name_text := tr("队伍 A") if team == 0 else tr("队伍 B")
+		titles[side].text = "  %s   /   %s    ·    %d" % [tr("我方") if side == 0 else tr("敌方"), name_text, teams[side].size()]
+		strengths[side].max_value = maxi(initial, 1)
+		strengths[side].value = gauge[team]
+		gauges[side].text = "  %s   %d   " % [tr("战力"), gauge[team]]
+		if embedded: gauges[side].text = "  %s   %d / %d  " % [tr("战力"), gauge[team], initial]
 		var table = tables[side]
-		if table.rows != teams[side] or table.local_id != world.player.actor_id:
+		if table.rows != teams[side] or table.local_id != id:
 			table.rows = teams[side]
-			table.local_id = world.player.actor_id
-			table.custom_minimum_size.y = table.rows.size() * ROW_HEIGHT
+			table.local_id = id
+			table.custom_minimum_size.y = table.rows.size() * table.row_height
 			table.queue_redraw()
+			if side == 0 and not embedded:
+				var rank: int = table.rows.find_custom(func(row): return row.id == id)
+				personal_rank.text = tr("排名") + "  #" + str(rank + 1) if rank >= 0 else ""
+				personal_score.text = tr("战斗积分") + "  " + Budget.amount_text(table.rows[rank].points) if rank >= 0 else ""
 
 func _process(delta: float) -> void:
-	if not visible: return
+	if embedded or not visible: return
 	elapsed += delta
 	if elapsed >= 0.35:
 		elapsed = 0

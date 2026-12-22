@@ -82,7 +82,7 @@ func run():
 	hull.visual.update_pose(0.0,true)
 	check(hull.visual.attack_clip.is_empty() and hull.visual.sprites.Head_Close.visible,"inactive idle after exit")
 	check((hull.visual.sprites.Head_Close.position-hull.visual.sprites.Body.position).is_equal_approx(head_offset),"parked head stays aligned")
-	check(not driver.begin_emergency_return(), "no on-foot emergency return")
+	check(not driver.begin_emergency_return("@base"), "no on-foot emergency return")
 	for slot in 2:
 		driver.switch_weapon(slot)
 		driver.tick(0.4)

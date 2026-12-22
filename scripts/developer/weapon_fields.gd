@@ -70,7 +70,7 @@ static func build(ui,id):
   if Launcher.kind(w)=="guided":ui.weapon_number(fields,id,"完整锁定时间 / 秒（越小越快）",["lockSeconds"],1)
   if Launcher.kind(w)=="sniper":ui.weapon_number(fields,id,"狙击视野偏移倍率",["scopeViewMultiplier"],0.8)
   if Launcher.kind(w)=="mortar":
-   for f in [["选点范围","range",1800],["炮击散布半径","radius",225],["落弹延迟 / 秒","delay",1],["炮击动作时长 / 秒","channel",3]]:ui.weapon_number(fields,id,f[0],["mortar",f[1]],f[2])
+   for f in [["选点范围","range",1800],["最小射程","minRange",Launcher.DEFAULT_MORTAR_MIN],["炮击散布半径","radius",225],["落弹延迟 / 秒","delay",1],["炮击动作时长 / 秒","channel",3]]:ui.weapon_number(fields,id,f[0],["mortar",f[1]],f[2])
    toggle(ui,fields,id,"炮击期间锁定行动",["locksActions"],true)
   var bullet=str(w.get("projectile_id",id+"_projectile"))
   for f in [["散布角度","spreadAngle"],["开镜散布角度","scopedSpreadAngle"]]:

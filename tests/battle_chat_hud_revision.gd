@@ -68,8 +68,8 @@ func run():
 		await settle()
 		check(not panel.editing and history.text.contains("chat test "+str(dims)) and bar.value+bar.page>=bar.max_value-1.0,"enter sends and returns to latest message")
 		key(screen,KEY_Z)
-		check(screen.requested_emergency_return,"keyboard return shortcut")
-		screen.requested_emergency_return=false
+		check(screen.emergency_page.visible,"keyboard return shortcut")
+		screen._cancel_emergency_page()
 		screen.touch_mode=true
 		screen._layout()
 		screen._process(0.1)

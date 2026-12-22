@@ -41,6 +41,12 @@ func run():
    if indirect:
     actor.slot=slot
     check(actor.arsenal.request_artillery(slot,actor.order_target),"Guncannon requests mortar while turning")
+    check(system.active.is_empty() and actor.arsenal.weapon_ready[slot]==0,"no discharge before facing target")
+    actor.arsenal.step(0.016)
+    check(system.active.is_empty() and absf(angle_difference(actor.facing,angle))<PI/2,"gradual turn toward target")
+    for tick in 180:
+     if actor.arsenal.aiming_artillery<0:break
+     actor.arsenal.step(1.0/60)
    else:
     check(actor.arsenal.trigger(slot),"Guncannon fires shoulder cannon")
     actor.arsenal.step(0.36)

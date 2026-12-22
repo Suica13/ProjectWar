@@ -25,6 +25,9 @@ func run():
 	if slot >= 0:
 		actor.position = Vector2(4000, 3000); actor.invulnerable = 0
 		var target := Vector2(5200, 3000)
+		actor.facing=0
+		check(not actor.arsenal.request_artillery(slot, actor.position+Vector2(999,0)), "reject inside default minimum")
+		check(world.projectile_system.active.is_empty() and actor.arsenal.weapon_ready[slot]==0, "invalid range consumes no shot or cooldown")
 		check(not actor.arsenal.request_artillery(slot, Vector2(-1, -1)), "reject off-map artillery target")
 		check(actor.arsenal.request_artillery(slot, target), "accept legal artillery target")
 		check(world.projectile_system.active.size() == 1, "first tank shell fires on target confirmation")
@@ -43,22 +46,26 @@ func run():
 			var system = world.projectile_system
 			var first: Vector2 = system.visual_position(shell)
 			var landing: Vector2 = shell.destination
+			check(is_equal_approx(shell.flight * 0.75, float(shell.weapon.mortar.delay)), "mortar takes 4/3 of original flight time")
+			check(is_equal_approx(shell.speed, shell.start.distance_to(landing) * 0.75 / shell.weapon.mortar.delay), "actual ground speed reduced by 25 percent")
+			check(load("res://scripts/network/owner_replication.gd")._hit_window(shell.weapon) >= shell.flight + 2.0, "owner hit window accounts for longer flight")
 			var span: Vector2 = landing - first
 			check(shell.ground and shell.position == shell.start and first == shell.start - Vector2.DOWN * actor.elevation, "shell starts at visible muzzle")
 			check(shell.start.distance_to(actor.position) < 200 and shell.start != system.active[1].start, "paired barrels launch from distinct mounts")
-			check(shell.speed > 0 and shell.direction.dot(span.normalized()) > 0.9 and landing.distance_to(target) <= shell.weapon.mortar.radius, "forward flight respects target scatter")
+			check(shell.speed > 0 and shell.direction.dot(span.normalized()) > 0.0 and shell.direction.y < span.normalized().y and landing.distance_to(target) <= shell.weapon.mortar.radius, "forward flight respects target scatter")
 			var launch_angle: float = system.visual_angle(shell)
 			system.step(shell.flight * 0.5)
 			var mid: Vector2 = system.visual_position(shell)
 			var rise := mid.distance_to(first.lerp(landing, 0.5))
-			check(rise > 0 and rise < span.length() * 0.08 and mid.y < first.lerp(landing, 0.5).y, "shallow arc over midpoint")
+			check(is_equal_approx(rise, system.MORTAR_GRAVITY * shell.flight * shell.flight / 8.0) and mid.y < first.lerp(landing, 0.5).y, "ballistic height at half flight")
+			check(shell.position.is_equal_approx(shell.start.lerp(landing, 0.5)), "shadow follows ground track")
 			check(not is_equal_approx(launch_angle, system.visual_angle(shell)), "shell turns along trajectory")
 			system.step(shell.life + 0.01)
 			check(system.active.is_empty() and system.visual_position(shell) == landing, "all shells impact their fixed targets on schedule")
 	actor.configure(session.default_config("RX_75R"))
-	actor.position = Vector2(4000, 3000)
+	actor.position = Vector2(4000, 3000); actor.facing=0
 	actor.slot = actor.model.main_slots[2]
-	check(actor.arsenal.request_artillery(actor.slot, Vector2(4200, 3000)), "mass-production tank accepts target")
+	check(actor.arsenal.request_artillery(actor.slot, Vector2(5200, 3000)), "mass-production tank accepts target")
 	actor.visual.update_pose(0)
 	check(actor.visual.sprites.Mortar_Body.visible and actor.visual.current_pose == actor.visual.pose_for("RX75R_Mortar_Recoil", 0.15, false), "mass-production tank begins on deployed recoil frame")
 	for kit in ["machine_gun", "big_gun"]:
@@ -68,12 +75,12 @@ func run():
 		check(actor.model.kit == kit and main.size() == 3 and actor.weapon_data(main[2]).id == "Common_Mortar", kit + " mortar occupies main slot 3")
 		check(secondary.size() == 1 and actor.weapon_data(secondary[0]).id == "Common_Cannon", kit + " direct cannon remains available")
 		if main.size() < 3: continue
-		actor.position = Vector2(4000, 3000)
+		actor.position = Vector2(4000, 3000); actor.facing=0
 		actor.switch_weapon(main[2])
 		for frame in range(90): actor.arsenal.step(1.0 / 60)
 		check(actor.slot == main[2] and actor.weapon_data(actor.slot).muzzle.layer == "MS_06K_Cannon", kit + " switches to shoulder mortar")
 		var before: int = world.projectile_system.active.size()
-		check(actor.arsenal.request_artillery(actor.slot, Vector2(4200, 3000)), kit + " accepts mortar target")
+		check(actor.arsenal.request_artillery(actor.slot, Vector2(5200, 3000)), kit + " accepts mortar target")
 		check(world.projectile_system.active.size() == before + 1, kit + " fires immediately")
 		actor.arsenal.step(1.24)
 		check(world.projectile_system.active.size() == before + 1, kit + " retains salvo spacing")

@@ -19,11 +19,32 @@ func run():
  if capture:
   await RenderingServer.frame_post_draw
   root.get_texture().get_image().save_png("res://artifacts/verification/deployment-layout.png")
+ var original_view:Rect2=map.get_global_rect()
+ var wheel:=InputEventMouseButton.new()
+ wheel.button_index=MOUSE_BUTTON_WHEEL_UP
+ wheel.pressed=true
+ map._gui_input(wheel)
+ var drag:=InputEventMouseMotion.new()
+ drag.button_mask=MOUSE_BUTTON_MASK_RIGHT
+ var target_index:int=map.spawn_choices.size()-1
+ var target:Dictionary=map.spawn_choices[target_index]
+ var rect:Rect2=map.map_rect()
+ drag.relative=map.size/2-rect.position-rect.size*Vector2(target.x,target.y)/Vector2(map.map.width,map.map.height)
+ map._gui_input(drag)
+ var click:=InputEventMouseButton.new()
+ click.button_index=MOUSE_BUTTON_LEFT
+ click.position=map.size/2
+ click.pressed=true
+ map._gui_input(click)
+ check(map.zoom>1 and not map.pan.is_zero_approx() and screen.selected_base==target_index,"deployment picks the HQ after zoom and pan")
+ check(map.get_global_rect()==original_view,"zoom leaves the decorative frames outside the viewport")
  screen.deployment.hide();screen.deploying=false;screen._toggle_map()
  var tactical=screen.tactical
  check(tactical.visible,"M map opens")
  check(tactical.find_child("Map",true,false).tactical_grid,"tactical grid enabled")
- check(tactical.find_child("Support",true,false).get_children().filter(func(n):return n is Button and n.disabled).size()==6,"six support placeholders cannot activate")
+ var support=tactical.find_child("Support",true,false)
+ var slots=support.find_children("Support?","PanelContainer",false,false)
+ check(slots.size()==6 and slots.all(func(slot):return slot.get_script()==null and slot.get_signal_connection_list("gui_input").is_empty()) and support.find_children("*","BaseButton",true,false).is_empty(),"six static support panels cannot activate")
  for i in range(6):await process_frame
  if capture:
   await RenderingServer.frame_post_draw

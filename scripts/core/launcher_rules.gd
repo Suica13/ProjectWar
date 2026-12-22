@@ -3,6 +3,21 @@ extends RefCounted
 static func independent_landing(w:Dictionary)->bool:
  return w.has("mortar") or w.has("airBomb") or w.get("category")=="grenade" or w.get("parameters",{}).get("kind")=="grenade"
 
+const DEFAULT_MORTAR_MIN := 1000.0
+const MORTAR_SPEED_SCALE := 0.75
+
+static func mortar_duration(spec:Dictionary, fallback:float = 1.0)->float:
+ return maxf(0.1, float(spec.get("delay", fallback))) / MORTAR_SPEED_SCALE
+
+static func mortar_min(spec:Dictionary)->float:
+ return maxf(0.0, float(spec.get("minRange", DEFAULT_MORTAR_MIN)))
+
+static func mortar_in_range(spec:Dictionary, distance:float)->bool:
+ return distance + 0.001 >= mortar_min(spec) and distance <= float(spec.range) + 0.001
+
+static func ground_only(w:Dictionary)->bool:
+ return w.has("mortar") or (not w.has("airBomb") and (w.get("category")=="grenade" or w.get("parameters",{}).get("kind")=="grenade"))
+
 static func kind(w:Dictionary)->String:
  if w.has("weaponClass"):return str(w.weaponClass)
  if w.has("mortar"):return "mortar"
@@ -25,7 +40,7 @@ static func normalize(source:Dictionary)->Dictionary:
   var category=kind(w)
   if category!="mortar":w.erase("mortar");w.locksActions=false
   else:
-   var defaults={"range":1800.0,"radius":225.0,"delay":1.0,"channel":3.0,"count":3,"interval":0.3}
+   var defaults={"range":1800.0,"minRange":DEFAULT_MORTAR_MIN,"radius":225.0,"delay":1.0,"channel":3.0,"count":3,"interval":0.3}
    defaults.merge(w.get("mortar",{}),true);w.mortar=defaults
    if not w.has("locksActions"):w.locksActions=true
   if category=="sniper":w.category="sniper"

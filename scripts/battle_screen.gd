@@ -117,6 +117,8 @@ var pause_button: Button
 var weapon_bar: Control
 var ui_clock := 0.0
 var deployment: Control
+var deployment_info: Control
+var base_button: Button
 var selected_formation := 0
 var selected_base := 0
 var selection_remaining := 0.0
@@ -126,11 +128,11 @@ var system_input := false
 var form_input := false
 var artillery_slot := -1
 var pending_artillery: Dictionary = {}
+var artillery_wait_release := false
 var tactical: Control
 var emergency_page: Control
 var emergency_choices: Array = []
 var emergency_selected := 0
-var requested_emergency_return := false
 var return_cutin_active := false
 var mobile_zoom_touch := -1
 var return_request_until := 0
@@ -144,7 +146,7 @@ var warning_age := 0.0
 var first_deployment := true
 var entry_landed := false
 var deployed_slot := 0
-var deployment_models: Dictionary = {}
+var deployment_cards: Array = []
 var deployment_eligibility: Dictionary = {}
 var deployment_rules_key := ""
 var participation: Array[String] = []
@@ -245,7 +247,7 @@ func _ready() -> void:
 	mobile_zoom.value_changed.connect(func(value): zoom_level = clampf(value, MIN_BATTLE_ZOOM, MAX_BATTLE_ZOOM))
 	hud.get_node("MobileMapTools/Column/Minus").pressed.connect(func(): mobile_zoom.value -= 0.1)
 	hud.get_node("MobileMapTools/Column/Plus").pressed.connect(func(): mobile_zoom.value += 0.1)
-	hud.get_node("MobileMapTools/Column/Return").pressed.connect(func(): if not deploying and not tactical.visible and not emergency_page.visible: requested_emergency_return = true)
+	hud.get_node("MobileMapTools/Column/Return").pressed.connect(func(): if not deploying and not tactical.visible and not emergency_page.visible: _open_emergency_page())
 	for pair in [["System", "system"], ["Transform", "form"]]:
 		var button: Button = hud.get_node("Abilities/" + str(pair[0]))
 		button.button_down.connect(func(): set(str(pair[1]) + "_input", true))
@@ -269,21 +271,27 @@ func _ready() -> void:
 	return_map.base_selected.connect(func(index):
 		emergency_selected = index
 		_update_emergency_page())
-	return_confirm.draw.connect(return_map.draw_transport_status.bind(return_confirm))
+	emergency_page.get_node("Column/Header/Cancel").pressed.connect(_cancel_emergency_page)
 	return_confirm.pressed.connect(_confirm_emergency_return)
+	base_button = emergency_page.get_node("Column/Actions/Base")
+	base_button.visible = world.economy.accounts.has(world.player.actor_id)
+	base_button.pressed.connect(_return_to_base)
 	emergency_page.hide()
 	message_panel.hide()
 	deployment = $Layer/HUD/Deployment
+	deployment_info = $Layer/HUD/Deployment/Column/Workspace/Left/MapPanel/Column/MapFrame
 	_apply_settings()
-	var widgets = preload("res://scripts/ui/menu_widgets.gd")
-	for i in range(4):
-		var card = deployment.find_child("Slot%d" % i, true, false)
-		card.add_theme_stylebox_override("normal", widgets.frame("ListPanel"))
-		card.add_theme_stylebox_override("pressed", widgets.frame("SelectedPanel"))
 	for label in ["Title", "Caption"]:
 		for node in deployment.find_children(label, "Label", true, false): node.theme_type_variation = &"SectionTitle"
-	for index in range(4):
-		deployment.find_child("Slot%d" % index, true, false).pressed.connect(func():
+	var faction_count := Session.FACTION_SLOTS if Session.has_faction_units(Session.room) else 0
+	deployment.get_node("Column/Workspace/Right").setup(faction_count, world.player.team)
+	var slot_count := Session.PERSONAL_SLOTS + faction_count
+	ready_at.resize(slot_count)
+	ready_at.fill(0.0)
+	for index in slot_count:
+		var card = deployment.find_child("Slot%d" % index, true, false)
+		deployment_cards.append(card)
+		card.pressed.connect(func():
 			selected_formation = index
 			_update_deployment())
 	var spawn = deployment.find_child("Spawn", true, false)
@@ -354,12 +362,15 @@ static func scope_capable(weapon: Dictionary) -> bool:
 	return weapon.get("category", "") == "sniper" or str(weapon.get("template", "")).begins_with("sniper_")
 
 func _physics_process(_delta: float) -> void:
+	# A neutral input must not overwrite the request before the authority consumes it.
+	if emergency_page.visible: return
+	if return_request_until > 0:
+		if world.player.emergency_return_remaining < 0 and Time.get_ticks_msec() < return_request_until: return
+		return_request_until = 0
 	if scoreboard.visible:
 		if not deploying and not world.suspended and not world.ended:
 			world.submit_command(world.player.actor_id, {"move": Vector2.ZERO, "fire": false, "boost": false, "guard": false, "secondary": false})
 		return
-	# Leave the destination command intact until the authority consumes it.
-	if emergency_page.visible: return
 	if is_instance_valid(settings_overlay) or battle_chat.editing or get_viewport().gui_get_focus_owner() is LineEdit:
 		_clear_inputs(); world.submit_command(world.player.actor_id, {}); return
 	if world == null or world.ended or world.suspended or deploying or intro_remaining > 0 or tactical.visible or message_panel.visible:
@@ -405,11 +416,16 @@ func _physics_process(_delta: float) -> void:
 	if requested_cycle_secondary:command.cycle_secondary=true;requested_cycle_secondary=false
 	if requested_evade: command.evade=true; requested_evade=false
 	if requested_tackle: command.tackle=true; requested_tackle=false
+	# A map confirmation also holds the fire binding for several physics ticks.
+	if artillery_wait_release:
+		artillery_wait_release = command.fire or command.secondary
+		command.fire = false
+		command.secondary = false
 	if not pending_artillery.is_empty(): command.merge(pending_artillery, true); pending_artillery = {}
 	var mortar_slot: int = world.player.slot if command.fire else (world.player.secondary_slot if command.secondary else -1)
 	if not command.has("artillery_slot") and mortar_slot >= 0 and world.player.weapon_data(mortar_slot).has("mortar"):
 		command.fire = false; command.secondary = false
-		if not world.player.arsenal.damage_blocked(mortar_slot) and world.player.arsenal.weapon_ready[mortar_slot] <= 0 and world.player.arsenal.channel_remaining <= 0:
+		if not world.player.arsenal.action_locked() and not world.player.arsenal.damage_blocked(mortar_slot) and world.player.arsenal.weapon_ready[mortar_slot] <= 0:
 			_open_artillery(mortar_slot); return
 	if requested_slot >= 0:
 		command.slot = requested_slot
@@ -419,10 +435,6 @@ func _physics_process(_delta: float) -> void:
 		command.reload_secondary = command.guard
 		command.secondary = false
 		requested_reload = false
-	if requested_emergency_return:
-		command.move = Vector2.ZERO; command.fire = false; command.secondary = false; command.boost = false; command.tackle = false
-		command.emergency_return = requested_emergency_return
-		requested_emergency_return = false
 	world.submit_command(world.player.actor_id, command)
 
 var selection_send_clock := 0.0
@@ -460,22 +472,22 @@ func _process(delta: float) -> void:
 			elif net.phase=="countdown":
 				# Network selection traffic must not scale with the client's render FPS.
 				selection_send_clock += delta
-				if selection_send_clock >= 0.25 and not spawn_choices.is_empty() and Session.formation_eligibility(Session.formation, Session.room, int(Session.room.get("player_team", 0))).entries[selected_formation].allowed:
+				if selection_send_clock >= 0.25 and not spawn_choices.is_empty() and _slot_available(selected_formation):
 					selection_send_clock = 0.0
 					net.deploy(selected_formation,selected_base,str(spawn_choices[clampi(selected_base,0,spawn_choices.size()-1)].id))
-		elif deploying and world.player.hp>0 and net.phase=="playing":
+		elif deploying and world.player.hp>0 and not world.player.awaiting_deployment and net.phase=="playing":
 			if deployment.find_child("Map",true,false).transport_route.has("start"): _show_warning(tr("部署完成"))
 			_clear_inputs(true)
 			deploying=false;deployment.hide();world.camera_target=null;spectating=false
 		if net.slot_ready.has(LobbyClient.peer_id):ready_at.assign(net.slot_ready[LobbyClient.peer_id])
 		if net.active_slots.has(LobbyClient.peer_id):deployed_slot=int(net.active_slots[LobbyClient.peer_id])
-	if world.player.emergency_return_ready and not world.ended:
-		if emergency_page.visible: _update_emergency_page()
-		else: _open_emergency_page()
-	elif emergency_page.visible:
-		if emergency_page.find_child("Map",true,false).transport_route.has("start") and not world.ended:
-			_show_warning(tr("部署完成"))
-		emergency_page.hide()
+	var in_base: bool = world.economy.at_base(world.player.actor_id)
+	if in_base and not deploying and not world.ended:
+		_open_deployment(false)
+	if emergency_page.visible:
+		if deploying or world.ended or world.player.awaiting_deployment or world.player.hp <= 0 or world.player.emergency_return_remaining >= 0:
+			emergency_page.hide()
+		else: _update_emergency_page()
 	if world.ended:
 		emergency_page.hide()
 		hud.get_node("ScreenEffects").queue_redraw()
@@ -549,7 +561,9 @@ func _process(delta: float) -> void:
 			var deployment_map = deployment.find_child("Map", true, false)
 			var counts: Dictionary = world.deployment_counts(selected_base)
 			if deployment_map.planned_counts != counts: deployment_map.planned_counts = counts; deployment_map.queue_redraw(); deployment_map.if_markers_redraw()
-		if not first_deployment:
+		if in_base:
+			selection_remaining = 0.0
+		elif not first_deployment:
 			death_elapsed += delta
 			var transition := death_transition_duration()
 			if death_elapsed >= death_black_time() and not spectating:
@@ -588,7 +602,7 @@ func _process(delta: float) -> void:
 			return_label.add_theme_color_override("font_color", Color("8be4ff"))
 			return_label.size = Vector2(158, 28)
 			return_cutin_active = true
-		return_label.text = "紧急归投:%.0f秒" % ceili(world.player.emergency_return_remaining)
+		return_label.text = tr("返回基地:%.0f秒" if world.player.emergency_return_destination == world.economy.RETURN_TO_BASE else "紧急归投:%.0f秒") % ceili(world.player.emergency_return_remaining)
 		warning_age = 0.2
 	elif return_cutin_active:
 		return_cutin_active = false
@@ -761,6 +775,18 @@ func _input(event: InputEvent) -> void:
 	var code := Bindings.event_code(event)
 	if code < 0 and event.is_pressed() and (touch_mode or get_viewport().gui_get_hovered_control() is BaseButton): code = 0
 	var action: String = key_actions.get(code, "")
+	if emergency_page != null and emergency_page.visible:
+		if not event.is_pressed() or event.is_echo(): return
+		if action == "recall" or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B):
+			_cancel_emergency_page()
+		elif event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER] and not emergency_choices.is_empty():
+			var step := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+			emergency_selected = posmod(emergency_selected + step, emergency_choices.size()) if emergency_selected >= 0 else 0
+			_update_emergency_page()
+			emergency_page.get_node("Column/Actions/Confirm").grab_focus()
+		else: return
+		get_viewport().set_input_as_handled()
+		return
 	if action == "pilot":
 		if not event.pressed: _pilot_released()
 		elif not deploying and not tactical.visible and not emergency_page.visible and not world.suspended and not world.ended and not battle_chat.editing and not is_instance_valid(settings_overlay) and not get_viewport().gui_get_focus_owner() is LineEdit:
@@ -787,7 +813,6 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
 		_open_settings()
 		get_viewport().set_input_as_handled(); return
-	if emergency_page != null and emergency_page.visible: return
 	if world != null and world.ended: return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
@@ -813,7 +838,7 @@ func _input(event: InputEvent) -> void:
 			"tackle":
 				if not deploying and not tactical.visible: requested_tackle = true
 			"recall":
-				if not deploying and not tactical.visible: requested_emergency_return = true
+				if not event.is_echo(): _open_emergency_page()
 			"interact":
 				if world.operation!=null and not deploying and not tactical.visible and not world.suspended and not message_panel.visible:interact_requested=true
 			"lock", "zoom_in", "zoom_out":
@@ -856,7 +881,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			if not world.player.on_foot() and hud.get_node("MobileMapTools/Column/Return").get_global_rect().has_point(event.position):
-				requested_emergency_return = true
+				_open_emergency_page()
 				get_viewport().set_input_as_handled(); return
 		if event.pressed and not event.canceled:
 			# Cards and skill buttons accept independent fingers while either stick is held.
@@ -949,6 +974,7 @@ func _update_mobile_controls() -> void:
 	var form = skills.get_node("Transform")
 	var flight: bool = not player.abilities.flight_spec.is_empty()
 	var available: bool = (player.abilities.flying or not player.boost_exhausted) if flight else not player.abilities.transform_spec.is_empty()
+	if flight and player.in_space: available = player.model.get("flight_armament", false)
 	form.visible = available and player.stun_remaining <= 0 and player.abilities.form_cooldown <= 0
 	form.held = form_input
 	var symbol := "Flight" if flight else "Transform"
@@ -1047,7 +1073,9 @@ func toggle_pause() -> void:
 func _show_result(result: Dictionary) -> void:
 	if result_shown: return
 	result_shown = true
-	var awards := Session.award_participation(participation, world.player.team, int(result.winner))
+	var receipt: Dictionary = result.get("budgets", {}).get(world.player.actor_id, {}) if world.player.is_player else {}
+	var settlement := Session.settle_match(participation, world.player.team, int(result.winner), int(receipt.get("total", 0)))
+	var awards: Dictionary = settlement.awards
 	world.gauge.assign(result.gauge)
 	for index in range(2):
 		var bar:ProgressBar=hud.get_node("TeamA" if index==0 else "TeamB")
@@ -1073,9 +1101,11 @@ func _show_result(result: Dictionary) -> void:
 	result_ui.name = "BattleResult"; result_ui.result = result; result_ui.player_team = world.player.team; result_ui.player_id = world.player.actor_id
 	hud.add_child(result_ui); result_ui.returned.connect(_return_to_room)
 	var caption: Label = result_ui.get_node("Panel/Column/Caption")
+	if not receipt.is_empty() and settlement.saved:
+		result_ui.show_receipt(receipt)
 	if not awards.is_empty():
-		caption.text += "  ·  机体练度 +%d × %d" % [1000 if result.winner == world.player.team else 500, participation.size()]
-	elif not participation.is_empty() and int(result.winner) >= 0:
+		caption.text += "  ·  " + tr("机体练度 +%d × %d") % [1000 if result.winner == world.player.team else 500, participation.size()]
+	elif not settlement.saved:
 		caption.text += "  ·  " + Session.save_error
 
 func _online_closed(reason:String) -> void:
@@ -1141,40 +1171,43 @@ func _draw_overlay() -> void:
 	Aim.draw_tracking(self)
 
 func _open_emergency_page() -> void:
-	return_request_until = 0
+	if deploying or tactical.visible or emergency_page.visible or message_panel.visible or world.ended or world.suspended: return
+	if not world.player.can_emergency_return() or return_request_until > Time.get_ticks_msec(): return
+	_clear_inputs()
 	emergency_selected = -1
 	emergency_choices = []
 	emergency_page.show()
-	_clear_inputs()
 	_update_emergency_page()
+	if Gamepad.active: emergency_page.get_node("Column/Header/Cancel").grab_focus()
+
+func _cancel_emergency_page() -> void:
+	emergency_page.hide()
+	_clear_inputs()
 
 func _update_emergency_page() -> void:
-	var map = emergency_page.find_child("Map",true,false)
-	var confirm: Button = emergency_page.find_child("Confirm",true,false)
-	var route: Dictionary = world.reinforcements.get(world.player.actor_id,{})
-	if not route.is_empty(): return_request_until = 0
-	var waiting := return_request_until > Time.get_ticks_msec()
-	if route.is_empty() and not waiting:
-		var previous := str(emergency_choices[emergency_selected].id) if emergency_selected >= 0 and emergency_selected < emergency_choices.size() else ""
-		emergency_choices = world.deployment_choices(world.player.team)
-		emergency_selected = emergency_choices.find_custom(func(point): return str(point.id) == previous)
+	var map = emergency_page.get_node("Column/Map")
+	var previous := str(emergency_choices[emergency_selected].id) if emergency_selected >= 0 and emergency_selected < emergency_choices.size() else ""
+	emergency_choices = world.recall_bases(world.player.team)
+	emergency_selected = emergency_choices.find_custom(func(point): return str(point.id) == previous)
+	if map.spawn_choices != emergency_choices or map.selected_base != emergency_selected:
 		map.spawn_choices = emergency_choices
-		if map.selected_base != emergency_selected:
-			map.selected_base = emergency_selected
-			map.if_markers_redraw()
-		if emergency_selected >= 0:
-			route = world.reinforcement_route(world.player.team,emergency_choices[emergency_selected])
-	confirm.disabled = emergency_selected < 0
-	_update_transport(map,confirm,route,waiting,"从选定地点出击")
-	emergency_page.find_child("Title",true,false).text = "紧急归投 / 点击地图选择出击地点" if route.is_empty() else tr("紧急归投") + " / " + map.transport_label()
+		map.selected_base = emergency_selected
+		map.if_markers_redraw()
+	base_button.disabled = not world.player.can_emergency_return()
+	emergency_page.get_node("Column/Actions/Confirm").disabled = emergency_selected < 0 or base_button.disabled
+
+func _request_emergency_return(destination: String) -> void:
+	if not emergency_page.visible or world.ended or not world.player.can_emergency_return(): return
+	return_request_until = Time.get_ticks_msec() + 1500
+	emergency_page.hide()
+	world.submit_command(world.player.actor_id, {"return_destination": destination})
+
+func _return_to_base() -> void:
+	if base_button.visible: _request_emergency_return(world.economy.RETURN_TO_BASE)
 
 func _confirm_emergency_return() -> void:
-	if not emergency_page.visible or not world.player.emergency_return_ready or world.ended: return
-	if return_request_until > Time.get_ticks_msec() or world.reinforcements.has(world.player.actor_id): return
-	if emergency_selected < 0 or emergency_selected >= emergency_choices.size(): return
-	return_request_until = Time.get_ticks_msec() + 2000
-	world.submit_command(world.player.actor_id,{"return_destination":str(emergency_choices[emergency_selected].id)})
-	_update_emergency_page()
+	if emergency_selected >= 0 and emergency_selected < emergency_choices.size():
+		_request_emergency_return(str(emergency_choices[emergency_selected].id))
 
 func _update_transport(map, confirm: Button, route: Dictionary, waiting: bool, idle_text: String) -> void:
 	var flying := route.has("start")
@@ -1220,16 +1253,19 @@ func _open_deployment(first: bool) -> void:
 		deployment.find_child("Map", true, false).planned_counts = {}
 		deployment.find_child("Map", true, false).queue_redraw()
 	_refresh_spawns()
-	if not first:
+	var in_base: bool = world.economy.at_base(world.player.actor_id)
+	if in_base:
+		selection_remaining = 0.0
+	elif not first:
 		ready_at[deployed_slot] = 1e12 if world.operation!=null else world.elapsed + world.pilots.sortie_cost(world.player) * 0.2
 	if first and world.network==null:
 		world.suspended = true
 	_clear_inputs()
-	deployment.visible = first
-	if Gamepad.active and first:Gamepad.focus_first(deployment)
+	deployment.visible = first or in_base
+	if Gamepad.active and deployment.visible:Gamepad.focus_first(deployment)
 	_update_deployment_rules()
-	for index in range(4):
-		if deployment_eligibility.entries[index].allowed and float(ready_at[index]) <= world.elapsed:
+	for index in deployment_cards.size():
+		if _slot_available(index):
 			selected_formation = index
 			break
 	_update_deployment()
@@ -1238,7 +1274,17 @@ func _update_deployment_rules() -> void:
 	var key := str(hash(Session.formation)) + ":" + str(Session.room.get("unit_cost_limit", 0)) + ":" + str(Session.room.get("formation_cost_limit", 0)) + ":" + str(Session.room.get("faction", false)) + ":" + str(Session.room.get("submode", "order")) + ":" + str(Session.room.get("player_team", 0))
 	if key == deployment_rules_key and not deployment_eligibility.is_empty(): return
 	deployment_rules_key = key
-	deployment_eligibility = Session.formation_eligibility(Session.formation, Session.room, int(Session.room.get("player_team", 0)))
+	deployment_eligibility = Session.deployment_roster(Session.formation, Session.room, world.player.team)
+	for index in deployment_cards.size():
+		var entry: Dictionary = deployment_eligibility.entries[index]
+		var fee: int = world.economy.price(index, entry.cost) if world.economy.accounts.has(world.player.actor_id) else 0
+		deployment_cards[index].configure(deployment_eligibility.configs[index], entry, index, fee)
+
+func _slot_available(index: int) -> bool:
+	return index >= 0 and index < ready_at.size() and index < deployment_eligibility.entries.size() and deployment_eligibility.entries[index].allowed and float(ready_at[index]) <= world.elapsed and _affordable(index)
+
+func _affordable(index: int) -> bool:
+	return world.economy.affordable(world.player.actor_id, index, deployment_eligibility.entries[index].cost)
 
 func _select_deployment(index: int) -> void:
 	var map = deployment.find_child("Map",true,false)
@@ -1251,7 +1297,8 @@ func _select_deployment(index: int) -> void:
 	_update_deployment()
 
 func _update_deployment() -> void:
-	var map = deployment.find_child("Map",true,false)
+	deployment_info.update_status(world)
+	var map = deployment_info.get_node("Map")
 	var route: Dictionary = world.reinforcements.get(world.player.actor_id,{})
 	var flying := not route.is_empty()
 	if flying: deploy_request_until = 0
@@ -1267,33 +1314,15 @@ func _update_deployment() -> void:
 	elif not first_deployment and not spawn_choices.is_empty():
 		route = world.reinforcement_route(world.player.team,spawn_choices[selected_base])
 	if world.operation!=null:deployment.find_child("Countdown",true,false).text="选择队友或已完成的事件重新部署"
-	for index in range(4):
-		var button = deployment.find_child("Slot%d" % index, true, false)
-		var config: Dictionary = Session.formation[index]
-		var eligibility: Dictionary = deployment_eligibility.entries[index]
-		button.disabled = locked or not eligibility.allowed or float(ready_at[index]) > world.elapsed
-		button.set_pressed_no_signal(index == selected_formation)
-		var key := hash(config)
-		if not deployment_models.has(index) or deployment_models[index].key != key:
-			deployment_models[index] = {"key":key,"data":Session.model(config)}
-			var portrait: TextureRect = button.get_node("Margin/Row/Icon")
-			portrait.texture = load(str(deployment_models[index].data.unit.materials.icon))
-			preload("res://scripts/ui/unit_portrait_frame.gd").apply(portrait)
-		var data: Dictionary = deployment_models[index].data
-		button.text = ""
-		var info = button.get_node("Margin/Row/Info")
-		info.get_node("Name").text = data.unit.name if config.enabled else "未编入"
-		info.get_node("Cost").text = "⬡ %d  ◷ %d秒" % [int(data.cost), int(data.cost) / 5]
-		info.get_node("Equipment").text = str(data.get("kit_name", data.kit))
-		var blocked_reasons: Array[String] = []
-		if not eligibility.allowed:
-			for reason in eligibility.reasons:
-				if reason != "formation" or eligibility.budget_disabled: blocked_reasons.append(Session.formation_reason_text(reason, eligibility))
-		info.get_node("Status").text = "已损毁" if world.operation!=null and ready_at[index]>=1e11 else  "未配属" if not config.enabled else " / ".join(blocked_reasons) if not eligibility.allowed else "再出击 %.0f秒" % (float(ready_at[index]) - world.elapsed) if float(ready_at[index]) > world.elapsed else "状态良好"
-		button.tooltip_text = " / ".join(blocked_reasons) if not eligibility.allowed else ""
-		button.get_node("Margin").modulate.a = 0.45 if button.disabled and not (flying and index == selected_formation) else 1.0
+	for index in deployment_cards.size():
+		var card = deployment_cards[index]
+		if index >= ready_at.size():
+			card.hide()
+			continue
+		var lost: bool = world.operation != null and ready_at[index] >= 1e11
+		card.refresh(index == selected_formation, locked, float(ready_at[index]) - world.elapsed, lost, not _affordable(index))
 	var confirm: Button = deployment.find_child("Confirm",true,false)
-	confirm.disabled = spawn_choices.is_empty() or selection_remaining > 0 or not deployment_eligibility.entries[selected_formation].allowed or float(ready_at[selected_formation]) > world.elapsed
+	confirm.disabled = spawn_choices.is_empty() or selection_remaining > 0 or not _slot_available(selected_formation)
 	var idle_text := "开始前 %d 秒" % ceili(selection_remaining) if selection_remaining > 0 else "确认出击"
 	_update_transport(map,confirm,route,waiting,idle_text)
 	deployment.find_child("Route",true,false).text = map.transport_label()
@@ -1305,7 +1334,7 @@ func _deploy() -> void:
 	_refresh_spawns()
 	if spawn_choices.is_empty() or (not first_deployment and requested != str(spawn_choices[selected_base].id)): return
 	_update_deployment_rules()
-	if not deployment_eligibility.entries[selected_formation].allowed or not Session.formation[selected_formation].enabled or float(ready_at[selected_formation]) > world.elapsed: return
+	if not _slot_available(selected_formation): return
 	var base: Dictionary = spawn_choices[selected_base]
 	if world.network!=null:
 		deploy_request_until = Time.get_ticks_msec() + 2000
@@ -1324,14 +1353,17 @@ func _local_arrival(route: Dictionary) -> void:
 	_finish_local_deployment(world.reinforcement_landing(world.player.spawn_index,route))
 
 func _finish_local_deployment(landing: Vector2) -> void:
+	var loadout: Dictionary = deployment_eligibility.configs[selected_formation]
+	if not world.economy.deploy(world.player.actor_id, selected_formation, deployment_eligibility.entries[selected_formation].cost): return
 	deployed_slot = selected_formation
 	if world.operation!=null:world.operation.state.active[world.player.actor_id]=deployed_slot
 	world.camera_target = null
 	spectating = false
-	if world.player.config == Session.formation[selected_formation]:
+	if world.player.config == loadout:
 		world.player.restore()
 	else:
-		world.player.configure(Session.formation[selected_formation])
+		world.player.configure(loadout)
+	if not first_deployment: world.player.set_deployment_pending(false)
 	if first_deployment:
 		for actor in world.actors:
 			actor.position = actor.initial_position; actor.set_deployment_pending(false)
@@ -1386,6 +1418,7 @@ func _refresh_spawns() -> void:
 	map.spawn_choices = spawn_choices; map.selected_base = selected_base; map.queue_redraw();map.if_markers_redraw()
 
 func _close_tactical() -> void:
+	if artillery_slot >= 0: artillery_wait_release = true
 	tactical.hide(); artillery_slot = -1; pending_artillery.clear()
 	tactical.find_child("Map", true, false).artillery_spec = {}
 	_clear_inputs()
@@ -1401,8 +1434,8 @@ func _toggle_map() -> void:
 
 func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if actor != world.player: return
-	if ScorePopup.TITLES.has(event):
-		score_popup.add_score(event, int(details.score))
+	if ScorePopup.TITLES.has(event) and details.has("score"):
+		score_popup.add_score(event, details.score)
 	if event in ["stagger", "daze", "stun"]: _close_tactical()
 	if event in ["stagger", "daze", "stun", "shieldBreak"]:
 		impact = 1.0 if event == "stagger" else 0.6
@@ -1505,9 +1538,10 @@ func _artillery_target(point: Vector2) -> void:
 	if world.player.hp <= 0 or world.player.stun_remaining > 0: _close_tactical(); return
 	if artillery_slot < 0: return
 	var spec: Dictionary = world.player.weapon_data(artillery_slot).mortar
-	if point.x < 0 or point.y < 0 or point.x > Session.city.width or point.y > Session.city.height or world.player.position.distance_to(point) > float(spec.range): return
-	pending_artillery = {"target": point, "artillery_slot": artillery_slot, "move": Vector2.ZERO, "fire": false, "secondary": false}
-	tactical.hide(); artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
+	if point.x < 0 or point.y < 0 or point.x > Session.city.width or point.y > Session.city.height or not preload("res://scripts/core/launcher_rules.gd").mortar_in_range(spec, world.player.position.distance_to(point)): return
+	var confirmed_slot := artillery_slot
+	_close_tactical()
+	pending_artillery = {"target": point, "artillery_slot": confirmed_slot, "move": Vector2.ZERO, "fire": false, "secondary": false}
 
 func death_black_time() -> float:
 	var config: Dictionary = world.player.model.presentation.get("deathTransition", {})
@@ -1641,6 +1675,7 @@ func _pad_action(action: String) -> bool:
 			if world.operation != null: interact_requested = true
 			elif not get_viewport().gui_get_focus_owner() is LineEdit: _pilot_pressed()
 		"reload": requested_reload = true
+		"recall": _open_emergency_page()
 		"next": _cycle_main_card()
 		"lock": _toggle_lock()
 		"cycle": requested_cycle_secondary = true

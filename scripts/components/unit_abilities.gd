@@ -95,7 +95,13 @@ func step(delta: float) -> void:
 	if actor.stun_remaining > 0: charge = 0; flying = false; return
 	if actor.arsenal.action_locked(): charge = 0; return
 	var flight := flight_spec
-	if actor.order_flight and not flight_held and not flight.is_empty() and form_cooldown == 0 and not actor.boost_exhausted:
+	if actor.in_space:
+		flying = false
+		if actor.order_flight and not flight_held and not flight.is_empty() and form_cooldown == 0 and actor.model.get("flight_armament", false) and not actor.arsenal.attacking():
+			transformed = not transformed
+			actor.change_form(transformed)
+			form_cooldown = float(flight.get("cooldown", 0.5))
+	elif actor.order_flight and not flight_held and not flight.is_empty() and form_cooldown == 0 and not actor.boost_exhausted:
 		flying = not flying; form_cooldown = float(flight.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", flight)
 	flight_held = actor.order_flight
 	if flying:

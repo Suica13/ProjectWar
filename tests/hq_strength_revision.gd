@@ -29,6 +29,7 @@ func run():
  hit(w,id,hp*0.301,allies[2])
  check(w.gauge[1]==s.initial_strength()-floori(s.initial_strength()*0.25/ids.size()*0.5),"half HP costs one quarter of the HQ share")
  hit(w,id,hp*5,allies[2])
+ check(w.economy.accounts[allies[0].actor_id].income==1500,"base damage and destruction both credit budget")
  check(w.stats_for(allies[0]).points==1500,"ten-percent participant gets 1000 destruction bonus")
  check(w.stats_for(allies[1]).points==450,"below ten percent receives no destruction bonus")
  check(w.stats_for(allies[2]).points==5000,"overkill is capped at actual remaining health")

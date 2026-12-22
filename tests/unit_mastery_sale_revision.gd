@@ -95,8 +95,14 @@ func run() -> void:
 	check(menu.find_child("Resource_credits", true, false).text == "1250", "sale refreshes displayed credits")
 	check(not session.formation[0].enabled and int(session.formation[1].hangar_index) == 0, "sale clears assigned slot and shifts later inventory indices")
 	check(session.mastery_level("RGM_79") == 5, "sale does not reset type mastery")
+	# The live ground GM now has a production price. Isolate the missing-price case.
+	var original_entry: Dictionary = catalog.index["RGM_79_G"]
+	catalog.index["RGM_79_G"] = original_entry.duplicate()
+	catalog.index["RGM_79_G"].erase("purchasePrice")
+	catalog.index["RGM_79_G"].erase("price")
 	check(session.unit_purchase_price("RGM_79_G") == 0, "unpriced unit has zero sale base")
 	var free_sale: Dictionary = session.sell_hangar_unit(1)
+	catalog.index["RGM_79_G"] = original_entry
 	check(free_sale.ok and free_sale.credits == 0 and session.technology.resources.credits == 1250, "unpriced unit sells for zero")
 	var last_sale: Dictionary = session.sell_hangar_unit(0)
 	session.ensure_hangar()

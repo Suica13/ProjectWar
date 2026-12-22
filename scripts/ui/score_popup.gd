@@ -14,9 +14,9 @@ const SLIDE := 0.18
 const FADE := 0.4
 var rows: Array[Dictionary] = []
 
-func add_score(event: String, points: int) -> void:
+func add_score(event: String, points: float) -> void:
 	var title := tr(TITLES[event])
-	var value := "+%d" % points
+	var value := "+" + preload("res://scripts/core/battle_budget.gd").amount_text(points)
 	rows.push_front({"text": title + "  " + value, "title": title, "value": value, "age": 0.0})
 	if rows.size() > SIZES.size(): rows.pop_back()
 	queue_redraw()

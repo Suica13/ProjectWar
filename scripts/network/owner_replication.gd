@@ -65,6 +65,12 @@ func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool) -> void:
  if is_instance_valid(victim):net.world.combat_event.emit(actor,"hitConfirm",{"victim":victim.actor_id})
  net.world.projectile_system.play_impact(projectile,projectile.weapon,victim)
 
+static func _hit_window(weapon: Dictionary) -> float:
+ var lifetime := float(weapon.get("tuning",{}).get("lifetime",1.0))
+ if weapon.has("mortar"):
+  lifetime = maxf(lifetime, preload("res://scripts/core/launcher_rules.gd").mortar_duration(weapon.mortar))
+ return maxf(4.0,lifetime+2.0)
+
 func _accept_hit(actor,event:Array) -> void:
  if not event.size() in [6,7] or not event[1] is int or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is bool:return
  var key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(event[1])
@@ -76,7 +82,7 @@ func _accept_hit(actor,event:Array) -> void:
  if pellet<0 or pellet>=maxi(1,int(weapon.get("pellets",1))) or ordinal<0 or ordinal>=maxi(1,int(weapon.get("penetrationCount",1))) or shot.used.has(hit_key):return
  weapon=preload("res://scripts/core/developer_weapon_rules.gd").attenuate(weapon,ordinal)
  var age:float=(Time.get_ticks_msec()-int(shot.started))/1000.0
- if age>maxf(4.0,float(weapon.get("tuning",{}).get("lifetime",1.0))+2.0):return
+ if age>_hit_window(weapon):return
  if Vector2(event[4]).distance_to(shot.origin)>float(weapon.get("tuning",{}).get("range",1500))*1.8+300.0:return
  var victim_id:int=int(event[3]);var victim=null
  if victim_id>=0:
@@ -153,7 +159,7 @@ func accept(actor,state:Dictionary):
  if actor.emergency_return_remaining >= 0 and (actor.order_move.length_squared()>0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost):actor.cancel_emergency_return()
  if state.has("motor"):net.assign_values(actor.motor,MOTOR,state.motor)
  net.assign_values(actor.arsenal,WEAPONS,state.weapons)
- if actor.clash.is_empty():net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)
+ if actor.clash.is_empty() and actor.emergency_return_remaining<0:net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)
  net.assign_values(actor.abilities,SKILLS,state.skills)
  actor.abilities.active=actor.abilities.by_id.get(str(state.get("system","")),{})
  if previous_system!=str(actor.abilities.active.get("id","")):
@@ -188,7 +194,8 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"elevation":actor.elevation,"started":Time.get_ticks_msec(),"used":{}}
    if shot_records.size()>1024:
     for old_key in shot_records.keys():
-     if Time.get_ticks_msec()-int(shot_records[old_key].started)>5000:shot_records.erase(old_key)
+     var old:Dictionary=shot_records[old_key]
+     if Time.get_ticks_msec()-int(old.started)>maxf(5000.0,1000.0*_hit_window(old.weapon)):shot_records.erase(old_key)
    net.world._fire(actor,e[1],e[2],weapon)
   elif e[0] in ["melee_hit","melee_pair","tackle_start","clash_press","clash_finish"]:
    net.melee.accept(actor,e);net.snapshot_clock=maxf(net.snapshot_clock,0.1)

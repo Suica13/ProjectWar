@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/room_chat.gd" id="5_yhjb3"]
 [ext_resource type="PackedScene" path="res://scenes/shared/room_chat.tscn" id="chat"]
-[ext_resource type="PackedScene" path="res://scenes/battle/components/result_row.tscn" id="row"]
+[ext_resource type="Script" path="res://scripts/ui/battle_scoreboard.gd" id="board"]
 [ext_resource type="Script" path="res://scripts/ui/battle_result.gd" id="script"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
 
@@ -44,11 +44,11 @@ theme_type_variation = &"ResultPanel"
 
 [node name="Column" type="VBoxContainer" parent="Panel" unique_id=1875298877]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
 [node name="Caption" type="Label" parent="Panel/Column" unique_id=935841420]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 13
 text = "B A T T L E   R E S U L T"
 horizontal_alignment = 1
 
@@ -58,7 +58,7 @@ layout_mode = 2
 [node name="TeamA" type="Label" parent="Panel/Column/Heading" unique_id=394975454]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 text = "A · 守序    2000 / 2000"
 horizontal_alignment = 1
 
@@ -66,79 +66,32 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.8784314, 0.5882353, 1)
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 36
 text = "胜 利"
 horizontal_alignment = 1
 
 [node name="TeamB" type="Label" parent="Panel/Column/Heading" unique_id=1551471451]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 text = "B · 反抗    0 / 2000"
 horizontal_alignment = 1
 
 [node name="Body" type="HBoxContainer" parent="Panel/Column" unique_id=1617484148]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="TeamA" type="PanelContainer" parent="Panel/Column/Body" unique_id=1163294956]
+[node name="Standings" type="ColorRect" parent="Panel/Column/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.5
-theme_type_variation = &"RoomTeamA"
-
-[node name="Column" type="VBoxContainer" parent="Panel/Column/Body/TeamA" unique_id=804771131]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Panel/Column/Body/TeamA/Column" unique_id=761976060]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "A · 守序"
-
-[node name="Header" type="PanelContainer" parent="Panel/Column/Body/TeamA/Column" unique_id=31748310 instance=ExtResource("row")]
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("theme")
-
-[node name="Scroll" type="ScrollContainer" parent="Panel/Column/Body/TeamA/Column" unique_id=1409147227]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Rows" type="VBoxContainer" parent="Panel/Column/Body/TeamA/Column/Scroll" unique_id=1463979367]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="TeamB" type="PanelContainer" parent="Panel/Column/Body" unique_id=1049619324]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.5
-theme_type_variation = &"RoomTeamB"
-
-[node name="Column" type="VBoxContainer" parent="Panel/Column/Body/TeamB" unique_id=920130462]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Panel/Column/Body/TeamB/Column" unique_id=127275020]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "B · 反抗"
-
-[node name="Header" type="PanelContainer" parent="Panel/Column/Body/TeamB/Column" unique_id=1980200754 instance=ExtResource("row")]
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("theme")
-
-[node name="Scroll" type="ScrollContainer" parent="Panel/Column/Body/TeamB/Column" unique_id=1478947120]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Rows" type="VBoxContainer" parent="Panel/Column/Body/TeamB/Column/Scroll" unique_id=542827378]
-layout_mode = 2
-size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.6
+color = Color(0, 0, 0, 0)
+script = ExtResource("board")
+embedded = true
 
 [node name="ChatPanel" type="PanelContainer" parent="Panel/Column/Body" unique_id=1722853687]
+theme_type_variation = &"ListPanel"
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -151,14 +104,190 @@ script = ExtResource("5_yhjb3")
 
 [node name="Footer" type="HBoxContainer" parent="Panel/Column" unique_id=1230407691]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="Hint" type="Label" parent="Panel/Column/Footer" unique_id=1193148406]
+[node name="Payout" type="PanelContainer" parent="Panel/Column/Footer"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-text = "BATTLE RESULT"
+custom_minimum_size = Vector2(0, 92)
+theme_type_variation = &"ListPanel"
+
+[node name="GoldLine" type="ColorRect" parent="Panel/Column/Footer/Payout"]
+layout_mode = 2
+size_flags_vertical = 0
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.961, 0.725, 0.259, 1)
+
+[node name="Terms" type="HBoxContainer" parent="Panel/Column/Footer/Payout"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Opening" type="VBoxContainer" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Footer/Payout/Terms/Opening"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "初始预算"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="Panel/Column/Footer/Payout/Terms/Opening"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 23
+text = "0"
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 34)
+vertical_alignment = 1
+
+[node name="BeforeScore" type="Label" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.3, 0.78, 0.9, 1)
+theme_override_font_sizes/font_size = 22
+text = "+"
+
+[node name="Score" type="VBoxContainer" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Footer/Payout/Terms/Score"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "战斗积分"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="Panel/Column/Footer/Payout/Terms/Score"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.78, 0.9, 1)
+theme_override_font_sizes/font_size = 23
+text = "0"
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 34)
+vertical_alignment = 1
+
+[node name="BeforeCost" type="Label" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.48, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+text = "−"
+
+[node name="Cost" type="VBoxContainer" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Footer/Payout/Terms/Cost"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "出击净支出"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="Panel/Column/Footer/Payout/Terms/Cost"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.48, 0.45, 1)
+theme_override_font_sizes/font_size = 23
+text = "0"
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 34)
+vertical_alignment = 1
+
+[node name="BeforeBonus" type="Label" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.36, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 22
+text = "+"
+
+[node name="Bonus" type="VBoxContainer" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Footer/Payout/Terms/Bonus"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "胜负奖励"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="Panel/Column/Footer/Payout/Terms/Bonus"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 23
+text = "0"
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 34)
+vertical_alignment = 1
+
+[node name="BeforeTotal" type="Label" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96, 0.73, 0.26, 1)
+theme_override_font_sizes/font_size = 22
+text = "="
+
+[node name="Total" type="VBoxContainer" parent="Panel/Column/Footer/Payout/Terms"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Footer/Payout/Terms/Total"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "最终收入"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="Panel/Column/Footer/Payout/Terms/Total"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.73, 0.26, 1)
+theme_override_font_sizes/font_size = 27
+text = "0"
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 34)
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Panel/Column/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Return" type="Button" parent="Panel/Column/Footer" unique_id=767924066]
-custom_minimum_size = Vector2(180, 36)
+custom_minimum_size = Vector2(202, 56)
+size_flags_vertical = 4
 layout_mode = 2
 theme_type_variation = &"ResultReturn"
 text = "回到房间"

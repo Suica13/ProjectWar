@@ -125,7 +125,7 @@ func step(delta: float) -> void:
 	if actor.order_boost: flags |= InputFlag.PRESSED
 	if boost_held: flags |= InputFlag.HELD
 	if actor.in_space: flags |= InputFlag.SPACE
-	if actor.abilities.flying: flags |= InputFlag.FLYING
+	if actor.abilities.flying and not actor.in_space: flags |= InputFlag.FLYING
 	if actor.stun_remaining > 0: flags |= InputFlag.STUNNED
 	if not actor.abilities.active.is_empty(): flags |= InputFlag.SYSTEM
 	if actor.burn_remaining > 0: flags |= InputFlag.BURNING
@@ -138,7 +138,7 @@ func step(delta: float) -> void:
 	if actor.arsenal.combo >= 0: flags |= InputFlag.MELEE
 	if actor.shield_hp > 0: flags |= InputFlag.SHIELD
 	if actor.order_scoped: flags |= InputFlag.SCOPED
-	if actor.abilities.transformed: flags |= InputFlag.TRANSFORMED
+	if actor.abilities.transformed and not actor.config.get("flight_weapons",false): flags |= InputFlag.TRANSFORMED
 	if boost_impulse_pending: flags |= InputFlag.PENDING
 	if actor.abilities.evasion > 0: flags |= InputFlag.EVADING
 	native_kernel.step_motor(delta, actor.order_move, actor.order_aim, actor.facing, actor.boost_heat,
@@ -193,7 +193,7 @@ func step_script(delta: float) -> void:
 	if rate > 0 and actor.in_space: rate *= 0.75
 	if not system.is_empty():
 		rate *= float(system.get("boostConsumptionMultiplier" if rate > 0 else "boostRecoveryMultiplier", 1))
-	if actor.abilities.flying and not actor.boosting: rate = 0
+	if actor.abilities.flying and not actor.in_space and not actor.boosting: rate = 0
 	if tackling or evading: rate = 0
 	if actor.burn_remaining > 0 and rate < 0: rate *= 0.25
 	actor.boost_heat = clampf(actor.boost_heat + rate * delta, 0, capacity)
@@ -225,12 +225,12 @@ func step_script(delta: float) -> void:
 	var relative := wrapf(direction.angle() - actor.facing, -PI, PI)
 	var bearing := 0 if absf(relative) < PI / 4 else (2 if absf(relative) > PI * 0.75 else 1)
 	var speed := float(speeds[(6 if actor.boosting else 0) + (3 if actor.shield_hp > 0 else 0) + bearing])
-	if actor.boosting and actor.abilities.flying: speed += flight_boost_bonus
+	if actor.boosting and actor.abilities.flying and not actor.in_space: speed += flight_boost_bonus
 	if actor.order_scoped: speed *= 0.75
 	if actor.guarding and not actor.boosting: speed *= 0.65
 	if tackling: speed *= 1.5
 	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
-	if actor.abilities.transformed and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
+	if actor.abilities.transformed and not actor.config.get("flight_weapons",false) and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
 	var target_velocity := direction * speed
 	if not vehicle.is_empty(): target_velocity = Vector2.from_angle(actor.facing) * direction.length() * speed
 	var lunge := 1.0
@@ -242,7 +242,7 @@ func step_script(delta: float) -> void:
 	var tau := vehicle_inertia if vehicle_inertia >= 0 else ((0.48 if driving else 0.64) if hover and not actor.in_space else (0.24 if driving else 0.32))
 	if tackling: tau = 0.025
 	if vehicle_type == "aircraft": tau *= 1.5
-	elif actor.abilities.flying and vehicle_type != "ship": tau *= 1.25
+	elif actor.abilities.flying and not actor.in_space and vehicle_type != "ship": tau *= 1.25
 	if actor.in_space: tau *= 2.0 * (1.25 if vehicle_type == "aircraft" else (1.1 if vehicle_type == "ship" else 1.0))
 	actor.velocity = target_velocity if lunge > 1.0 and direction.length_squared() > 0.001 and actor.stun_remaining <= 0 else actor.velocity.lerp(target_velocity, 1 - exp(-delta / maxf(0.025, tau)))
 	if boost_impulse_pending: apply_start_impulse(direction, speed)
@@ -287,7 +287,7 @@ func evasion_velocity() -> Vector2:
 	var angle := absf(angle_difference(actor.facing, direction.angle()))
 	var bearing := 0 if angle < PI * 0.25 else (2 if angle > PI * 0.75 else 1)
 	var thrust := float(speeds[(9 if actor.shield_hp > 0 else 6) + bearing])
-	if actor.abilities.flying: thrust += flight_boost_bonus
+	if actor.abilities.flying and not actor.in_space: thrust += flight_boost_bonus
 	return direction * thrust * terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 
 func startup_active(age: float) -> bool:

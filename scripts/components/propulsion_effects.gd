@@ -127,7 +127,7 @@ func step(delta):
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
-   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or actor.abilities.flying or actor.motor.vehicle_type == "aircraft")
+   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
    if not active:
     last.erase(actor.actor_id); continue
    var positions: Array = last.get(actor.actor_id, [])

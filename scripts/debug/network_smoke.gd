@@ -59,6 +59,11 @@ func run():
   await get_tree().create_timer(0.6).timeout;c.set_ready(true)
  if not await until(func():return is_instance_valid(menu.battle_screen),30):check(false,"battle UI launch "+c.last_error);get_tree().quit(1);return
  var screen=menu.battle_screen;var world=screen.world
+ var faction_test:=OS.get_environment("PROJECTWAR_TEST_FACTION")=="1"
+ var loan_slot:=4 if role=="host" else 5
+ if faction_test:
+  screen.deployment_cards[loan_slot].pressed.emit()
+  kit="machine_gun"
  var other_members:Array=c.room.members.filter(func(m):return int(m.id)!=c.peer_id and not m.get("bot",false))
  check(other_members.size()==humans-1 and not str(other_members[0].get("portrait","")).is_empty(),"remote pilot portrait key synced to room")
  if not other_members.is_empty():
@@ -70,11 +75,19 @@ func run():
  # The real UI countdown and authority exchange must release deployment automatically.
  if not await until(func():return world.network.phase=="playing" and not screen.deploying,25):check(false,"automatic synchronized deployment");get_tree().quit(1);return
  check(true,"automatic synchronized deployment")
+ if faction_test:
+  check(world.network.active_slots[c.peer_id]==loan_slot and world.player.config.unit==("RGM_79" if world.player.team==0 else "MS_06F2"),"selected faction unit deployed on its own slot")
  check(world.player.config.kit==kit and world.player.model.kit==kit and world.player.slot==world.player.model.main_slots[1],"selected kit starts with its second main before input")
  for member in other_members:
   var remote=world.network.actor_for(int(member.id))
   var remote_kit=world.network.member_for(int(member.id)).formation[0].kit
+  if faction_test:
+   remote_kit="machine_gun"
+   check(world.network.active_slots[int(member.id)]>=4 and remote.config.unit==("RGM_79" if remote.team==0 else "MS_06F2"),"remote faction unit matches its team")
   check(remote.config.kit==remote_kit and remote.model.kit==remote_kit and remote.slot==remote.model.main_slots[1],"remote pilot starts with the submitted kit weapon")
+ if OS.get_environment("PROJECTWAR_TEST_BUDGET")=="1":
+  await test_budget(screen,session,c,menu)
+  return
  # Submit through the actual battle UI and wait for the server echo on both peers.
  var panel=screen.battle_chat
  panel.toggle.pressed.emit()
@@ -137,6 +150,57 @@ func run():
  c.disconnect_server();menu.queue_free()
  check(await until(func():return c.departing_wire==null and menu_ref.get_ref()==null,3),"lobby connection and battle menu released")
  # Let the test coroutine release scene references before tearing down Godot.
+ call_deferred("finish")
+
+func test_budget(screen,session,c,menu):
+ var world=screen.world
+ var actor=world.player
+ var id:int=actor.actor_id
+ var start:int=session.technology.resources.credits
+ session.save_path="user://budget_smoke_%d.json"%c.peer_id
+ screen.set_physics_process(false)
+ var paid:int=actor.model.cost*4
+ var refunded:float=5000-paid*0.5
+ check(world.economy.balance(id)==5000-paid,"authority charges initial card COST x4")
+ if world.is_authority:world.ai_enabled=false
+ check(await until(func():return actor.can_emergency_return(),6),"ready to recall after entry")
+ screen._open_emergency_page()
+ check(screen.emergency_page.visible and actor.emergency_return_remaining<0,"map opens before countdown")
+ screen.base_button.pressed.emit()
+ check(await until(func():return actor.emergency_return_remaining>0 and actor.emergency_return_destination=="@base",4),"base recall destination replicated")
+ check(await until(func():return screen.deploying and screen.deployment.visible,16),"base recall reopens deployment")
+ check(world.economy.balance(id)==refunded and actor.awaiting_deployment,"refund arrives from authority")
+ screen.deployment_cards[4].pressed.emit()
+ screen._deploy()
+ check(await until(func():return not screen.deploying and not actor.awaiting_deployment,6),"free deployment after recall")
+ check(world.economy.accounts[id].paid==0 and world.economy.accounts[id].spent==paid*0.5 and world.network.active_slots[c.peer_id]==4,"no additional charge for faction machines")
+ if world.is_authority:
+  check(await until(func():return world.network.active_slots.values().all(func(slot):return slot==4),5),"both pilots redeployed")
+  # Place each human and two teammates in the circle for the authoritative completion tick.
+  for team in 2:
+   var point:Dictionary=world.control_points[team]
+   var squad:Array=world.actors.filter(func(unit):return unit.team==team and unit.owner_peer>0)
+   if squad.is_empty():continue
+   squad.append_array(world.actors.filter(func(unit):return unit.team==team and unit.owner_peer==0).slice(0,2))
+   var previous:Array=squad.map(func(unit):return unit.position)
+   for i in squad.size():squad[i].position=Vector2(point.x+i*40,point.y)
+   point.capturing=team;point.owner=-1;point.progress=0.99
+   world._step_objectives(0.1)
+   check(squad.all(func(unit):return world.stats_for(unit).points==1000),"full capture score for each teammate")
+   for i in squad.size():squad[i].position=previous[i]
+ check(await until(func():return world.stats_for(actor).points==1000 and world.economy.balance(id)==refunded+1000 and screen.score_popup.rows.any(func(row):return row.value=="+1000"),5),"capture credits, standings and popup agree")
+ if world.is_authority:
+  await get_tree().create_timer(0.6).timeout
+  world.gauge=[5000,1000]
+  world.finish_match()
+ check(await until(func():return screen.result_shown,8),"host settlement reaches both clients")
+ var expected:=roundi(refunded)+1000+(5000 if actor.team==0 else 2500)
+ check(session.technology.resources.credits==start+expected,"only own receipt is credited")
+ await get_tree().create_timer(2.5 if world.is_authority else 0.5).timeout
+ check(session.technology.resources.credits==start+expected,"repeat snapshots cannot double credit")
+ c.disconnect_server()
+ menu.queue_free()
+ await get_tree().process_frame
  call_deferred("finish")
 
 func finish():

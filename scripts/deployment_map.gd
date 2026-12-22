@@ -1,5 +1,6 @@
 @tool
 extends Control
+const BRIEFING_INSET := Vector2(2, 7)
 @export var briefing := false
 @export var selection_only := false
 @export var radar := false
@@ -72,7 +73,7 @@ func map_rect() -> Rect2:
 				if actor.player: center = actor.position; break
 		var factor := size.x/maxf(1.0, radar_world_span)
 		return Rect2(size/2-center*factor,Vector2(map.width,map.height)*factor)
-	var available := size - Vector2(20,24) if briefing and not selection_only else size
+	var available := size - BRIEFING_INSET * 2 if briefing and not selection_only else size
 	var scale_factor := minf(available.x / float(map.width), available.y / float(map.height)) * zoom
 	var dimensions := Vector2(map.width, map.height) * scale_factor
 	return Rect2((size - dimensions) / 2 + pan, dimensions)
@@ -155,7 +156,12 @@ func _paint_interaction() -> void:
 		var factor:=rect.size/Vector2(map.width,map.height)
 		var origin: Vector2 = rect.position + world.player.position * factor
 		interaction_overlay.draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
-		var valid: bool = world.player.position.distance_to(target_cursor) <= float(artillery_spec.range)
+		var rules = preload("res://scripts/core/launcher_rules.gd")
+		var excluded: float = rules.mortar_min(artillery_spec) * factor.x
+		if excluded > 0:
+			interaction_overlay.draw_circle(origin, excluded, Color("f0646420"))
+			interaction_overlay.draw_arc(origin, excluded, 0, TAU, 64, Color("f06464"), 2)
+		var valid: bool = rules.mortar_in_range(artillery_spec, world.player.position.distance_to(target_cursor))
 		interaction_overlay.draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
 
 func if_markers_redraw() -> void:
@@ -326,6 +332,11 @@ func _gui_input(event: InputEvent) -> void:
 		select_spawn_at(event.position); accept_event(); return
 	if selection_only and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		select_spawn_at(event.position); accept_event(); return
+	if event is InputEventScreenTouch and event.pressed and not event.canceled and not artillery_spec.is_empty():
+		var rect := map_rect()
+		target_selected.emit((event.position - rect.position) / rect.size * Vector2(map.width, map.height))
+		accept_event()
+		return
 	if (event is InputEventMouseMotion or event is InputEventScreenDrag) and not artillery_spec.is_empty():
 		var rect := map_rect()
 		target_cursor = (event.position - rect.position) / rect.size * Vector2(map.width, map.height)

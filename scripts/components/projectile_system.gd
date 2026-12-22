@@ -31,6 +31,7 @@ class Shot:
 	var trail_data: Dictionary
 	var exhaust_offset := 0.0
 	var ground: bool
+	var ground_only: bool
 	var in_space: bool
 	var straight_flight: bool
 	var target: WarCombatActor
@@ -77,6 +78,7 @@ class Shot:
 		p.owner = data.get("owner")
 		p.id = data.get("id", "")
 		p.weapon = data.get("weapon", {})
+		p.ground_only = preload("res://scripts/core/launcher_rules.gd").ground_only(p.weapon)
 		p.position = data.position
 		p.direction = data.direction
 		p.speed = data.get("speed", 0.0)
@@ -291,6 +293,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.life = lifetime
 		p.age = 0.0
 		p.weapon = weapon
+		p.ground_only = preload("res://scripts/core/launcher_rules.gd").ground_only(weapon)
 		p.hit_ordinal = 0
 		p.id = weapon.id
 		p.pellet_index = unused
@@ -324,7 +327,9 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 					scatter.seed = hash([actor.actor_id, int(weapon.owner_event), unused])
 				target += Vector2.from_angle(scatter.randf() * TAU) * sqrt(scatter.randf()) * float(weapon.mortar.get("radius", 225))
 			p.destination = target
-			p.flight = maxf(0.1, float(weapon.get("mortar", {}).get("delay", origin.distance_to(target) / maxf(1, p.speed))))
+			p.flight = maxf(0.1, origin.distance_to(target) / maxf(1, p.speed))
+			if weapon.has("mortar"):
+				p.flight = Launcher.mortar_duration(weapon.mortar, p.flight)
 			# Grenade fuse is independent of touchdown; other ground shots retain impact timing.
 			if weapon.get("parameters", {}).get("kind", "") != "grenade": p.life = p.flight
 			if weapon.has("mortar"):
@@ -568,22 +573,30 @@ func terrain_query(shooter: WarCombatActor, team: int, start: Vector2, end: Vect
 	query.collision_mask = 1
 	return query
 
-# Keep the original launch point and landing time even if the shooter moves.
-# Bend toward screen-up, with a sideways arc for shots along the vertical axis.
+# z(t) = z0 + vz*t - g*t²/2. Solve vz from the authored time of flight
+# so the shell lands on the confirmed point without changing salvo timing.
+const Launcher = preload("res://scripts/core/launcher_rules.gd")
+# Stretch time without changing the arc or the barrel's launch angle.
+const MORTAR_GRAVITY := 160.0 * Launcher.MORTAR_SPEED_SCALE * Launcher.MORTAR_SPEED_SCALE
+
+static func _mortar_height(p: Shot, seconds: float) -> float:
+	return (p.flight - seconds) * (p.initial_elevation / p.flight + 0.5 * MORTAR_GRAVITY * seconds)
+
 static func _place_mortar(p: Shot) -> void:
-	var t := 1.0 if p.life <= 0.0 else clampf(p.age / p.flight, 0.0, 1.0)
+	var seconds := p.flight if p.life <= 0.0 else clampf(p.age, 0.0, p.flight)
 	var span := p.destination - p.start
-	var bend := (span.orthogonal() * 0.075).limit_length(100.0)
-	if bend.y > 0.0: bend = -bend
-	var arc := 4.0 * t * (1.0 - t)
-	p.position = p.start.lerp(p.destination, t) if t < 1.0 else p.destination
-	p.position.x += bend.x * arc
-	p.elevation = p.initial_elevation * (1.0 - t) - bend.y * arc
-	var tangent := span + Vector2.DOWN * p.initial_elevation + bend * (4.0 - 8.0 * t)
+	p.position = p.start.lerp(p.destination, seconds / p.flight) if seconds < p.flight else p.destination
+	p.elevation = _mortar_height(p, seconds)
+	var vz := MORTAR_GRAVITY * (0.5 * p.flight - seconds) - p.initial_elevation / p.flight
+	var tangent := span / p.flight + Vector2.UP * vz
 	if not tangent.is_zero_approx(): p.direction = tangent.normalized()
 	p.remaining = maxf(0.0, p.life) * p.speed
 
 func step(delta: float) -> void:
+	for i in range(fading_smoke.size() - 1, -1, -1):
+		var remnant := fading_smoke[i]
+		remnant.age += delta
+		if remnant.age >= remnant.flight + SMOKE_LIFETIME: fading_smoke.remove_at(i)
 	for index in range(tethers.size() - 1, -1, -1):
 		var tether: Dictionary = tethers[index]
 		tether.age += delta
@@ -638,6 +651,15 @@ func step(delta: float) -> void:
 					_queue_trail(previous_visual, visual_position(p), grenade_style, GRENADE_TRAIL)
 			if weapon.has("airBomb"): p.elevation = maxf(0, float(p.bomb_height) - 0.5 * float(weapon.airBomb.get("gravity", 50)) * p.age * p.age)
 			if p.life <= 0:
+				if weapon.has("mortar") and particles and world.presentation_contains(p.destination, 390):
+					# The live Shot is pooled immediately after impact.
+					var remnant := Shot.new()
+					remnant.start = p.start
+					remnant.destination = p.destination
+					remnant.initial_elevation = p.initial_elevation
+					remnant.flight = p.flight
+					remnant.age = p.age
+					fading_smoke.append(remnant)
 				impact(p, null, p.start)
 				active.remove_at(index); pool.append(p)
 			continue
@@ -677,6 +699,7 @@ func step(delta: float) -> void:
 		var hits: Dictionary = p.hit_actors
 		for candidate in ray_candidates:
 			if candidate.exploded or candidate.team == team or hits.has(candidate.actor_id): continue
+			if p.ground_only and candidate.UnitEnvironment.airborne(candidate): continue
 			if candidate.shield_hp > 0 and not candidate.visual.shield_layers.is_empty():
 				var shield_fraction := shield_ray(candidate, start, end, reuse_shields)
 				if shield_fraction <= 1 and shield_fraction * travel < best:
@@ -752,6 +775,8 @@ func impact(record, victim, source: Vector2) -> void:
 		return
 	if remote_owner_shot(p): return
 	var weapon: Dictionary = preload("res://scripts/core/developer_weapon_rules.gd").attenuate(p.weapon,int(p.hit_ordinal))
+	var ground_only := p.ground_only
+	if ground_only and victim != null and victim.UnitEnvironment.airborne(victim): victim = null
 	if victim != null:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.shield_hit)
 		world.combat_event.emit(p.owner, "hitConfirm", {"victim": victim.actor_id})
@@ -772,6 +797,7 @@ func impact(record, victim, source: Vector2) -> void:
 			world.city.damage_building(building.body, scaled_splash(splash, preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,distance,inner,outer), dp), p.owner)
 		for other in world.spatial.nearby_damage(p.position, outer):
 			if other.team == p.owner.team or other == victim and not weapon.has("explosionDamage"): continue
+			if ground_only and other.UnitEnvironment.airborne(other): continue
 			var factor := preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,other.position.distance_to(p.position),inner,outer)
 			other.apply_weapon_hit(scaled_splash(splash, factor, dp), p.position, p.owner)
 	play_impact(p, weapon, victim)
@@ -871,19 +897,99 @@ class ShotArt:
 		spin = float(data.get("spinDegreesPerSecond",0))
 		simple = not p.ground and not p.weapon.has("mortar") and p.weapon.get("parameters",{}).get("kind","") != "grenade"
 
+const MORTAR_TEXTURE := preload("res://assets/projectiles/mortar_top.png")
+static var mortar_dashes := PackedVector2Array()
+static var mortar_pixels: CanvasTexture
+static var smoke_clouds: Array[Texture2D] = []
+const SMOKE_LIFETIME := 0.95
+var fading_smoke: Array[Shot] = []
+
+# Small, shared alpha stamps. A bright upper rim and cool underside give the
+# plume volume over light and dark maps without a separate particle node.
+static func _prepare_mortar_art() -> void:
+	if mortar_pixels != null: return
+	mortar_pixels = CanvasTexture.new()
+	mortar_pixels.diffuse_texture = MORTAR_TEXTURE
+	mortar_pixels.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for variant in 3:
+		var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		for y in 32:
+			for x in 32:
+				var v := (Vector2(x,y) - Vector2(15.5,15.5)) / 16.0
+				var a := v.angle() + variant * 1.3
+				var r := v.length() + sin(5.0*a)*0.082 + sin(8.0*a+variant)*0.052
+				var opacity := 1.0 - smoothstep(0.47, 0.88, r)
+				var light := clampf(0.72 - v.y*0.64 - 0.26*r + 0.12*sin(v.x*11.0+variant), 0, 1)
+				var shade := Color("94a2b5").lerp(Color.WHITE,light)
+				image.set_pixel(x,y,Color(shade,opacity))
+		smoke_clouds.append(ImageTexture.create_from_image(image))
+
+func _draw_mortar(p: Shot) -> void:
+	var radius := preload("res://scripts/core/weapon_distances.gd").outer(p.weapon)
+	if radius <= 0: radius = float(p.weapon.mortar.get("blastRadius", 100))
+	var t := clampf(p.age / p.flight, 0, 1)
+	if radius > 0 and world.presentation_contains(p.destination, radius):
+		var tint := Color("ffcc74") if p.owner.team == world.player.team else Color("ff7670")
+		var pulse := 0.0 if p.flight - p.age > 0.25 else sin((1.0 - (p.flight - p.age) * 4.0) * PI)
+		if mortar_dashes.is_empty():
+			for i in 24:
+				mortar_dashes.append(Vector2.from_angle(TAU * i / 24.0))
+				mortar_dashes.append(Vector2.from_angle(TAU * (i + 0.6) / 24.0))
+		draw_set_transform(p.destination, 0, Vector2.ONE * radius)
+		draw_circle(Vector2.ZERO, 1.0, Color(tint, 0.08 + 0.07 * pulse))
+		draw_multiline(mortar_dashes, Color(tint, 0.7 + 0.3 * pulse), 2.0 / radius)
+		draw_arc(Vector2.ZERO, maxf(0.01, 1.0 - t), 0, TAU, 40, Color(tint, 0.65), 1.5 / radius)
+	var arc := 4.0 * t * (1.0 - t)
+	var angle := p.direction.angle()
+	if not p.in_space and world.presentation_contains(p.position, 18):
+		draw_set_transform(p.position, (p.destination - p.start).angle(), Vector2(14, 5))
+		draw_circle(Vector2.ZERO, 1, Color(0, 0, 0, 0.45 - 0.30 * arc))
+	var tip := visual_position(p)
+	if not world.presentation_contains(tip, 390): return
+	_prepare_mortar_art()
+	var size := 2.0 * (1.0 + 0.35 * arc)
+	_draw_mortar_trail(p)
+	draw_set_transform(tip, angle, Vector2.ONE * size)
+	draw_texture_rect(mortar_pixels, Rect2(-8, -3.5, 16, 7), false)
+
+# Anchor each puff to a fixed time along the ballistic path. It expands and
+# drifts in place as the shell leaves it behind, including after a snapshot.
+func _draw_mortar_trail(p: Shot) -> void:
+	var velocity := (p.destination - p.start) / p.flight
+	var speed := velocity.length()
+	var duration := minf(SMOKE_LIFETIME, 310.0 / maxf(speed, 1.0))
+	var spacing := maxf(duration / 36.0, 8.0 / maxf(1.0, speed + 0.22 * MORTAR_GRAVITY * p.flight))
+	var phase := p.start.x * 0.117 + p.start.y * 0.31
+	var side := velocity.normalized().orthogonal()
+	var first := maxi(0, ceili((p.age - duration) / spacing))
+	var last := floori(minf(p.age, p.flight) / spacing)
+	draw_set_transform(Vector2.ZERO)
+	for i in range(first, last + 1):
+		var seconds := i * spacing
+		var age := (p.age - seconds) / duration
+		var swirl := phase + i * 1.13
+		var center := p.start + velocity * seconds + Vector2.UP * _mortar_height(p, seconds)
+		center += side * (sin(swirl) * 9.0 + sin(swirl * 0.42) * 13.0) * age
+		center.y -= 13.0 * age * age
+		var radius := (6.4 + 24.0 * sqrt(age) + 8.0 * age) * (1.0 + 0.19 * sin(swirl * 1.7))
+		var alpha := (1.0 - age) * (1.0 - age) * 0.89
+		var extent := Vector2(radius, radius)
+		draw_texture_rect(smoke_clouds[i % 3], Rect2(center - extent, extent * 2), false, Color(1, 1, 1, alpha))
+		if Session.settings.particles and i % 3 == 0:
+			var wisp := center + side * radius * sin(swirl + age * 2.0) * 0.84
+			draw_texture_rect(smoke_clouds[(i+1) % 3], Rect2(wisp - extent * 0.52, extent * 1.04), false, Color(1, 1, 1, alpha * 0.65))
+
 func _draw() -> void:
 	if bolts != null: bolts.begin(active.size())
 	var trail_bounds := world.render_rect.grow(80)
 	if not trails.is_empty(): trails.paint(self, trail_bounds)
+	if not fading_smoke.is_empty():
+		_prepare_mortar_art()
+		for remnant in fading_smoke: _draw_mortar_trail(remnant)
 	for p: Shot in active:
 		if p.weapon.has("mortar"):
-			var radius := float(p.weapon.mortar.get("blastRadius", 100))
-			var color := Color("c9b780") if p.owner.team == world.player.team else Color("d97875")
-			if not world.presentation_contains(p.destination, radius) and not world.presentation_contains(visual_position(p), 240): continue
-			draw_set_transform(p.destination)
-			draw_circle(Vector2.ZERO, radius, Color(color, 0.05))
-			draw_arc(Vector2.ZERO, radius, 0, TAU, 32, Color(color, 0.5), 2)
-			draw_arc(Vector2.ZERO, radius * 0.88, -PI/2, -PI/2 + TAU * clampf(p.age / p.flight, 0, 1), 32, color, 2)
+			_draw_mortar(p)
+			continue
 		if p.bolt_tint.a > 0 and bolts != null:
 			var head := p.position - Vector2(0, p.elevation)
 			if world.presentation_contains(head, BeamBatch.LINK_LIMIT * p.bolt_scale.x):
@@ -1076,10 +1182,11 @@ func visual_position(record) -> Vector2:
 func visual_angle(record) -> float:
 	var p: Shot = Shot.from_record(record) if record is Dictionary else record
 	var data: Dictionary = p.weapon.projectile
+	if p.weapon.has("mortar"): return p.direction.angle()
 	return p.direction.angle()+PI/2+deg_to_rad(float(data.get("rotation",0))+float(data.get("spinDegreesPerSecond",0))*float(p.age))
 
 func _process(_delta: float) -> void:
-	var content: bool = not active.is_empty() or not trails.is_empty() or not tethers.is_empty()
+	var content: bool = not active.is_empty() or not fading_smoke.is_empty() or not trails.is_empty() or not tethers.is_empty()
 	if content != had_drawables or content and last_draw_clock != world.elapsed:
 		last_draw_clock = world.elapsed
 		had_drawables = content

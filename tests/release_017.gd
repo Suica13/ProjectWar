@@ -43,8 +43,8 @@ func run():
  var control=screen.deployment.find_child("Map",true,false)
  screen._update_deployment()
  var confirm:Button=screen.deployment.find_child("Confirm",true,false)
- var bottom=screen.deployment.get_node("Column/Bottom")
- check(bottom.get_child(0).name=="ChatPanel" and bottom.get_child(1).name=="Future","chat left and placeholder right")
+ var workspace=screen.deployment.get_node("Column/Workspace")
+ check(workspace.has_node("Left/ChatPanel") and workspace.has_node("Right/Faction"),"chat left and faction units right")
  check("5.0" in confirm.text and not confirm.disabled,"sortie button previews five-second trip")
  control.zoom=2;control.pan=Vector2(50,-120)
  screen._deploy()
@@ -56,7 +56,7 @@ func run():
  w.elapsed=flight.start+flight.duration*0.5
  screen._update_deployment()
  screen._select_deployment(0);screen._deploy()
- check("2.5" in confirm.text and screen.deployment.find_child("Legend",true,false).visible,"button counts down while map keeps legend")
+ check("2.5" in confirm.text and screen.deployment.find_child("Legend",true,false) == null,"button counts down without a map legend")
  check(is_equal_approx(control.transport_progress,0.5) and screen.selected_base==point_index and w.reinforcements.size()==1,"halfway flight cannot be redirected or restarted")
  point.owner=1-a.team
  w.elapsed=flight.start+flight.duration-0.01;w._step_reinforcements()
@@ -101,7 +101,8 @@ func run():
  a.feedback.emit(a,"daze",{})
  check(not screen.tactical.visible,"stagger closes mortar targeting")
  a.position=Vector2(4000,3000); a.stun_remaining=0; a.entry_remaining=0; a.order_guard=false; a.guarding=false
- check(a.arsenal.request_artillery(mortar,Vector2(4200,3000)),"mortar starts")
+ a.facing=0
+ check(a.arsenal.request_artillery(mortar,Vector2(5200,3000)),"mortar starts")
  a.feedback.emit(a,"stagger",{})
  check(a.arsenal.artillery_slot==-1 and a.arsenal.channel_remaining==0 and a.arsenal.jobs.is_empty(),"stagger immediately cancels entire mortar sequence")
  screen._open_artillery(mortar); a.die(null)

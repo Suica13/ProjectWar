@@ -43,7 +43,7 @@ func run():
   var round_shot=system.Shot.from_record(shell)
   system._place_mortar(round_shot)
   var midpoint:Vector2=shell.start.lerp(shell.destination,0.5)-Vector2.DOWN*0.5
-  check(is_equal_approx(system.visual_position(round_shot).distance_to(midpoint),minf(100,offset.length()*0.075)),"mortar arc scales with distance and stays bounded "+str(offset))
+  check(system.visual_position(round_shot).is_equal_approx(midpoint+Vector2.UP*11.25) and is_equal_approx(round_shot.elevation,11.75),"one-second mortar rises under gravity in any direction "+str(offset))
   round_shot.life=0;round_shot.age=1.01
   system._place_mortar(round_shot)
   check(system.visual_position(round_shot)==shell.destination and is_finite(system.visual_angle(round_shot)),"mortar reaches exact impact location "+str(offset))
