@@ -389,6 +389,7 @@ func _finish_emergency_return(actor: WarCombatActor) -> bool:
 	actor.cancel_emergency_return()
 	if destination == economy.RETURN_TO_BASE:
 		if not economy.recall(actor.actor_id): return false
+		pilots.clear_sortie(self,actor)
 		damage_contributors.erase(actor.actor_id)
 		actor.set_deployment_pending(true)
 		return true
@@ -689,8 +690,12 @@ func _destroyed(actor, _attacker) -> void:
 	if not is_authority:return
 	if ended:
 		return
-	pilots.on_death(actor)
-	var cost := Session.loadout_cost(actor.config)
+	var loss := pilots.on_death(self,actor)
+	if loss.is_empty():
+		damage_contributors.erase(actor.actor_id)
+		return
+	var target = loss.target
+	var cost := int(loss.cost)
 	if ai_formations.has(actor.actor_id):
 		var formation: Dictionary = ai_formations[actor.actor_id]
 		formation.ready[int(formation.active)] = elapsed + cost / 5.0
@@ -698,20 +703,20 @@ func _destroyed(actor, _attacker) -> void:
 	if actor.parked_by < 0: stats_for(actor).deaths += 1
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
 		stats_for(_attacker).kills += 1
-		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": actor.model.unit.name})
+		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": target.model.unit.name})
 		if _attacker == player or _attacker.owner_peer > 0:
 			var weapons: Array = _attacker.model.get("weapons",[])
 			var weapon_category := str(actor.defeat_weapon.get("category",""))
 			if weapon_category.is_empty() and _attacker.slot >= 0 and _attacker.slot < weapons.size(): weapon_category = str(weapons[_attacker.slot].get("category",""))
-			_task_event(_attacker,"kills",actor,weapon_category)
+			_task_event(_attacker,"kills",target,weapon_category)
 	for id in damage_contributors.get(actor.actor_id, {}):
 		if id < 0 or id >= actors.size() or actors[id] == _attacker or actors[id].team == actor.team: continue
 		stats_for(actors[id]).assists += 1
 		_award_score(actors[id], "assistScore", cost, {"victim": actor.actor_id})
-		_task_event(actors[id],"kills_assists",actor,str(damage_contributors[actor.actor_id][id]))
+		_task_event(actors[id],"kills_assists",target,str(damage_contributors[actor.actor_id][id]))
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
-	gauge[actor.team] = maxi(0, gauge[actor.team] - cost)
+	if loss.debit: gauge[actor.team] = maxi(0, gauge[actor.team] - cost)
 	kills += 1
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
 	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)

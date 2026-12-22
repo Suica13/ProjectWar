@@ -1,3 +1,9 @@
+## 0.1.39 - 2026-12-23
+
+- Start repairs and settle the deployed machine's full COST when its dismounted pilot is killed.
+- Leave damaged hulls in the field for enemy pilots to capture. Synchronize ownership across respawns and avoid charging either team's gauge twice.
+- Give infantry a single small rear thruster flame rendered beneath the pilot.
+
 ## 0.1.38 - 2026-12-23
 
 - Equip dismounted pilots with thrusters and a shared weapon grip. Match machine-gun visuals to head vulcans.

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Keep the player's actor ID stable across vehicle changes. Each driver can
-## leave one attackable hull. Reuse its ID on later sorties for network peers.
+## leave a hull behind. An abandoned hull can outlive the sortie that paid for it.
 const PILOT := {"unit":"Pilot", "kit":"standard"}
 const VENT := preload("res://assets/pilots/infantry/Effect_ExhaustGas_Double_1.png")
 const START_SOUND := "res://assets/pilots/infantry/MS_Start_1.ogg"
@@ -11,6 +11,83 @@ var drivers: Array = []
 var hulls: Dictionary = {}
 var infantry: Dictionary = {}
 var next_action: Dictionary = {}
+# Actor IDs never change. Reserved hulls, abandoned hulls and their current
+# occupants have separate lifetimes, including after the owner redeploys.
+var abandoned := {} # hull ID -> team of last operator
+var captured := {} # current driver ID -> stowed, already paid hull ID
+var sortie_costs := {} # original deployment, never the infantry or captured loadout
+
+func snapshot() -> Dictionary:
+	if drivers.is_empty(): return {}
+	var reserved := {}
+	for id in hulls: reserved[id] = hulls[id].actor_id
+	return {"reserved":reserved,"abandoned":abandoned.duplicate(),"captured":captured.duplicate(),"costs":sortie_costs.duplicate()}
+
+func sync_state(world, data: Dictionary) -> void:
+	if data.is_empty(): return
+	hulls.clear()
+	for id in data.reserved:
+		var index := int(data.reserved[id])
+		if index >= 0 and index < world.actors.size() and world.actors[index].parked_by == int(id):
+			hulls[int(id)] = world.actors[index]
+			world.actors[index].team = world.actors[int(id)].team
+	abandoned.clear()
+	for index in data.abandoned:
+		if index is int and index >= 0 and index < world.actors.size() and world.actors[index].parked_by >= 0:
+			abandoned[index] = int(data.abandoned[index])
+			world.actors[index].team = abandoned[index]
+	captured = data.captured.duplicate()
+	sortie_costs = data.costs.duplicate()
+
+func boarding_target(world, driver):
+	var best = null
+	var distance := BOARD_RANGE * BOARD_RANGE
+	var options := []
+	if hulls.has(driver.actor_id): options.append(hulls[driver.actor_id])
+	for index in abandoned:
+		var candidate = world.actors[index]
+		# A seized machine remains available to the capturing side on later exits.
+		if driver.team != world.actors[candidate.parked_by].team:
+			options.append(candidate)
+	for hull in options:
+		if hull.hp <= 0 or hull.awaiting_deployment or hull.stun_remaining > 0: continue
+		var d: float = driver.position.distance_squared_to(hull.position)
+		if d > distance or not world.line_clear(driver.position,hull.position): continue
+		distance = d
+		best = hull
+	return best
+
+func reserve_hull(world, driver):
+	# A driver can leave another machine while their previous one is still in play.
+	for i in drivers.size():
+		if drivers[i] != driver.actor_id: continue
+		var candidate = world.actors[world.actors.size()-drivers.size()+i]
+		if not (candidate.awaiting_deployment or candidate.exploded) or captured.values().has(candidate.actor_id): continue
+		abandoned.erase(candidate.actor_id)
+		candidate.team = driver.team
+		hulls[driver.actor_id] = candidate
+		return candidate
+	return allocate(world,driver)
+
+func clear_sortie(world, actor) -> void:
+	sortie_costs.erase(actor.actor_id)
+	_retire_hulls(world,actor)
+
+func _retire_hulls(world, actor) -> void:
+	var id: int = actor.actor_id
+	if captured.has(id):
+		abandoned.erase(captured[id])
+		captured.erase(id)
+	# If a driver was in a captured vehicle, recover their unmanned original
+	# when the sortie ends. It cannot be deployed and left in play at once.
+	if hulls.has(id):
+		var hull = hulls[id]
+		if hull.hp > 0:
+			world.damage_contributors.erase(hull.actor_id)
+			stow(hull)
+		hulls.erase(id)
+	infantry.erase(id)
+	next_action.erase(id)
 
 func allocate(world, driver) -> WarCombatActor:
 	var hull := WarCombatActor.new()
@@ -37,15 +114,14 @@ func stow(hull) -> void:
 
 func sync_drivers(world, ids: Array) -> bool:
 	var initial: int = world.actors.size() - drivers.size()
-	if ids.size() > initial or ids.size() < drivers.size(): return false
+	if ids.size() > 2048 or ids.size() < drivers.size(): return false
 	for i in ids.size():
 		var id := int(ids[i])
 		if id < 0 or id >= initial: return false
 		if i < drivers.size():
 			if drivers[i] != id: return false
-		elif not hulls.has(id):
+		else:
 			allocate(world, world.actors[id])
-		else: return false
 	return true
 
 func exit_point(world, actor) -> Vector2:
@@ -80,8 +156,11 @@ func transfer(world, driver, board: bool) -> bool:
 	if driver.arsenal.attacking() or driver.arsenal.action_locked() or driver.abilities.transformed or not driver.abilities.active.is_empty(): return false
 	var hull = hulls.get(id)
 	if board:
-		if hull == null or hull.hp <= 0 or hull.awaiting_deployment or hull.stun_remaining > 0: return false
-		if driver.position.distance_to(hull.position) > BOARD_RANGE or not world.line_clear(driver.position, hull.position): return false
+		hull = boarding_target(world,driver)
+		if hull == null: return false
+		if abandoned.has(hull.actor_id):
+			captured[id] = hull.actor_id
+			world.damage_contributors.erase(hull.actor_id)
 		infantry[id] = save_state(driver)
 		# Retire the old collider before enlarging the pilot at the machine's anchor.
 		var machine := save_state(hull)
@@ -95,7 +174,14 @@ func transfer(world, driver, board: bool) -> bool:
 		if driver.motor.vehicle_type in ["aircraft", "ship"] or driver.boosting: return false
 		var p := exit_point(world, driver)
 		if not p.is_finite(): return false
-		if hull == null: hull = allocate(world,driver)
+		if captured.has(id):
+			hull = world.actors[captured[id]]
+			captured.erase(id)
+			abandoned[hull.actor_id] = driver.team
+			hull.team = driver.team
+		else:
+			sortie_costs[id] = Session.loadout_cost(driver.config)
+			if hull == null: hull = reserve_hull(world,driver)
 		hull.position = driver.position
 		hull.facing = driver.facing
 		restore_state(hull, driver.config, save_state(driver))
@@ -182,13 +268,32 @@ func restore_state(actor, config: Dictionary, state: Dictionary) -> void:
 	actor.visual.shield_visible = actor.shield_hp > 0
 
 func sortie_cost(actor) -> int:
-	# Leaving a machine cannot shorten its formation cooldown to the infantry CD.
-	if actor.on_foot() and hulls.has(actor.actor_id):
-		return Session.loadout_cost(hulls[actor.actor_id].config)
+	if sortie_costs.has(actor.actor_id): return int(sortie_costs[actor.actor_id])
 	return Session.loadout_cost(actor.config)
 
-func on_death(actor) -> void:
+func on_death(world, actor) -> Dictionary:
 	var id: int = actor.actor_id
+	var loss := {"target":actor,"cost":Session.loadout_cost(actor.config),"debit":true}
+	if actor.parked_by >= 0:
+		# Only a reserved hull is worth points. Do not charge for a wreck twice.
+		if abandoned.has(id):
+			abandoned.erase(id)
+			return {}
+		return loss
 	infantry.erase(id)
-	if actor.on_foot() and hulls.has(id) and hulls[id].hp > 0:
-		stow(hulls[id])
+	if captured.has(id):
+		# Keep the original repair price until the deployment screen and host read it.
+		_retire_hulls(world,actor)
+		loss.debit = false
+	elif actor.on_foot() and hulls.has(id):
+		var hull = hulls[id]
+		hulls.erase(id)
+		if hull.hp > 0:
+			loss.target = hull
+			loss.cost = sortie_cost(actor)
+			abandoned[hull.actor_id] = actor.team
+			world.damage_contributors.erase(hull.actor_id)
+		else:
+			# The empty vehicle was already destroyed while its pilot was alive.
+			loss.debit = false
+	return loss

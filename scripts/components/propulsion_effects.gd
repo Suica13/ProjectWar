@@ -16,6 +16,7 @@ var trail_cursor := 0
 var burst_cursor := 0
 var effect_clock := 0.0
 var particle_material: ShaderMaterial
+var pilot_jets: MultiMesh
 var jet_batch: MultiMesh
 var jet_drawer: MultiMeshInstance2D
 var jet_material: ShaderMaterial
@@ -57,6 +58,21 @@ func _ready():
  jet_drawer = MultiMeshInstance2D.new(); jet_drawer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; jet_drawer.multimesh = jet_batch; jet_drawer.z_index = 39
  jet_material = ShaderMaterial.new(); jet_material.shader = preload("res://shaders/propulsion_jet.gdshader")
  jet_drawer.material = jet_material; add_child(jet_drawer)
+ # Infantry exhaust shares the jet shader, but must pass behind the pilot's body.
+ pilot_jets = MultiMesh.new()
+ pilot_jets.transform_format = MultiMesh.TRANSFORM_2D
+ pilot_jets.use_custom_data = true
+ pilot_jets.mesh = jet_quad
+ pilot_jets.instance_count = 64
+ pilot_jets.visible_instance_count = 0
+ var rear := MultiMeshInstance2D.new()
+ rear.name = "PilotJets"
+ rear.multimesh = pilot_jets
+ rear.material = jet_material
+ rear.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+ rear.z_as_relative = false
+ rear.z_index = -1
+ add_child(rear)
 
  batch = MultiMesh.new(); batch.transform_format = MultiMesh.TRANSFORM_2D; batch.use_colors = true; batch.use_custom_data = true
  var quad := QuadMesh.new(); quad.size = Vector2.ONE; batch.mesh = quad
@@ -72,7 +88,7 @@ func mounts(actor: WarCombatActor) -> Array:
  if cached_mounts.has(actor.model.unit.id): return cached_mounts[actor.model.unit.id]
  var vehicle: Dictionary = actor.model.unit.get("vehicleController", {})
  if actor.motor.tank: return []
- var defaults := {"Pilot":[{"x":-1.8,"y":-4,"size":0.28},{"x":1.8,"y":-4,"size":0.28}],"FF_B2":[{"x":-3,"y":-20,"size":1},{"x":3,"y":-20,"size":1}],"FF_S3":[{"x":-5,"y":-19,"size":1},{"x":5,"y":-19,"size":1}],"SalamisClass":[{"x":0,"y":-142,"size":4.5}],"MusaiClass":[{"x":-51,"y":-103,"size":3.75},{"x":51,"y":-103,"size":3.75}]}
+ var defaults := {"Pilot":[{"x":0,"y":-4,"size":0.25}],"FF_B2":[{"x":-3,"y":-20,"size":1},{"x":3,"y":-20,"size":1}],"FF_S3":[{"x":-5,"y":-19,"size":1},{"x":5,"y":-19,"size":1}],"SalamisClass":[{"x":0,"y":-142,"size":4.5}],"MusaiClass":[{"x":-51,"y":-103,"size":3.75},{"x":51,"y":-103,"size":3.75}]}
  var result: Array = vehicle.get("exhausts", defaults.get(actor.model.unit.id,[{"x":-5,"y":-7,"size":1},{"x":5,"y":-7,"size":1}]))
  cached_mounts[actor.model.unit.id] = result
  return result
@@ -82,7 +98,7 @@ static func landing_count(height: float) -> int:
  return 8 + 4 * roundi(4.0 * landing_intensity(height))
 func burst(actor,event,height: float = 4.0):
  if world.headless_worker:return
- if actor.over_water or actor.in_space: return
+ if actor.on_foot() or actor.over_water or actor.in_space: return
  if not actor.presentation_active or not Session.settings.particles or actor.motor.tank: return
  var ignition: bool = event == "boostStart"
  var ground_height := float(actor.model.unit.get("duel", {}).get("groundHeight", 1))
@@ -128,7 +144,7 @@ func step(delta):
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
    var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
-   if not active:
+   if not active or actor.on_foot():
     last.erase(actor.actor_id); continue
    var positions: Array = last.get(actor.actor_id, [])
    var nozzles := mounts(actor)
@@ -197,6 +213,7 @@ func _process(_delta: float) -> void:
  if world.is_authority and not world.suspended and jet_tick==Engine.get_physics_frames():return
  jet_tick=Engine.get_physics_frames()
  var count := 0
+ var pilot_count := 0
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
  for actor in world.actors:
   if not actor.presentation_active or actor.hp <= 0 or actor.motor.tank or actor.silhouette: continue
@@ -213,15 +230,20 @@ func _process(_delta: float) -> void:
    exhaust = Exhaust.new()
    exhausts[actor.actor_id] = exhaust
   exhaust.update(world.elapsed, actor.position, body.x.normalized(), actor.velocity)
+  var pilot: bool = actor.on_foot()
+  var jets := pilot_jets if pilot else jet_batch
   for nozzle in mounts(actor):
-   if count >= jet_batch.instance_count: break
+   var index := pilot_count if pilot else count
+   if index >= jets.instance_count: break
    var factor := Vector2(0.84,1.375)*float(nozzle.get("size",1))
    # Quad center is -15 in flame coordinates; its nozzle lies at local x=0.
    var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*0.95)
    transform.origin += transform.x*(-15.0)
-   jet_batch.set_instance_transform_2d(count, transform)
-   jet_batch.set_instance_custom_data(count,Color(1 if red else 0,reach,0.63 if actor.in_space else 0.81,exhaust.bend))
-   count += 1
+   jets.set_instance_transform_2d(index, transform)
+   jets.set_instance_custom_data(index,Color(1 if red else 0,reach,0.63 if actor.in_space else 0.81,exhaust.bend))
+   if pilot: pilot_count += 1
+   else: count += 1
+ if pilot_jets.visible_instance_count != pilot_count: pilot_jets.visible_instance_count = pilot_count
  if jet_batch.visible_instance_count != count: jet_batch.visible_instance_count = count
 
 func retire_particle(p:Dictionary)->void:

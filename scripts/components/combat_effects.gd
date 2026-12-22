@@ -12,7 +12,7 @@ var durations:Dictionary={}
 var ignitions: Dictionary = {}
 func ignite(actor) -> void:
 	if world.headless_worker:return
-	if actor.motor.tank or actor.motor.vehicle_type in ["aircraft", "ship"] or actor.hp <= 0: return
+	if actor.on_foot() or actor.motor.tank or actor.motor.vehicle_type in ["aircraft", "ship"] or actor.hp <= 0: return
 	ignitions[actor.actor_id] = {"actor":actor,"birth":world.elapsed}
 	invalidate()
 func _ready() -> void:

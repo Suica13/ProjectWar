@@ -221,6 +221,7 @@
   ["登机", "Board", "搭乗"],
   ["空机", "Unmanned", "無人機"],
   ["驾驶员阵亡", "Pilot down", "パイロット戦死"],
+  ["请靠近自己的机体或敌方遗弃机体", "Approach your unit or an abandoned enemy unit", "自機または敵の放棄機体に接近してください"],
   ["请靠近自己的机体", "Move closer to your unit", "自機に接近してください"],
   ["驾驶员机枪", "Pilot Machine Gun", "携帯マシンガン"],
   ["驾驶员火箭筒", "Pilot Bazooka", "携帯バズーカ"],

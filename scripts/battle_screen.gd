@@ -50,12 +50,8 @@ func _pilot_released(canceled := false) -> void:
 	pilot_hold = -1.0
 	pilot_touch = -1
 	if board and world.player.on_foot():
-		var hull = world.pilots.hulls.get(world.player.actor_id)
-		if hull == null or hull.hp <= 0:
-			_show_warning("机体损毁", true)
-			return
-		if world.player.position.distance_to(hull.position) > world.pilots.BOARD_RANGE:
-			_show_warning("请靠近自己的机体", false)
+		if world.pilots.boarding_target(world,world.player) == null:
+			_show_warning("请靠近自己的机体或敌方遗弃机体", false)
 			return
 		pilot_request = "board"
 
@@ -1355,6 +1351,7 @@ func _local_arrival(route: Dictionary) -> void:
 func _finish_local_deployment(landing: Vector2) -> void:
 	var loadout: Dictionary = deployment_eligibility.configs[selected_formation]
 	if not world.economy.deploy(world.player.actor_id, selected_formation, deployment_eligibility.entries[selected_formation].cost): return
+	world.pilots.clear_sortie(world,world.player)
 	deployed_slot = selected_formation
 	if world.operation!=null:world.operation.state.active[world.player.actor_id]=deployed_slot
 	world.camera_target = null
