@@ -42,7 +42,7 @@ func show_page(id: String) -> void:
 		signatures[active_page] = _signature(active_page)
 		if active_page == "customize":
 			var editor = active_nodes[0]
-			signatures[active_page] = str(editor.slot) + ":" + str(editor.hangar_index) + JSON.stringify(Session.hangar_units[editor.hangar_index] if editor.hangar_index >= 0 else Session.formation[editor.slot])
+			signatures[active_page] = str(editor.slot) + ":" + str(editor.hangar_index) + JSON.stringify(Session.hangar_units[editor.hangar_index] if editor.hangar_index >= 0 and editor.hangar_index < Session.hangar_units.size() else Session.formation[editor.slot])
 		for child in active_nodes:
 			child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
 	else:
@@ -51,6 +51,13 @@ func show_page(id: String) -> void:
 	active_nodes = []
 	active_page = id
 	menu.content_hint.hide()
+	if id == "customize" and retained.has(id) and signatures.get(id,"") != _signature(id):
+		var editor = retained[id][0]
+		editor.slot = custom_slot
+		editor.hangar_index = custom_hangar
+		editor.chosen = 0
+		editor.refresh()
+		signatures[id] = _signature(id)
 	if retained.has(id) and signatures.get(id, "") != _signature(id):
 		for child in retained[id]: parent.remove_child(child); child.queue_free()
 		retained.erase(id)
@@ -92,6 +99,7 @@ func show_page(id: String) -> void:
 
 func _signature(id: String) -> String:
 	if id == "customize": return str(custom_slot) + ":" + str(custom_hangar) + JSON.stringify(Session.hangar_units[custom_hangar] if custom_hangar >= 0 and custom_hangar < Session.hangar_units.size() else Session.formation[custom_slot])
+	if id == "development": return str(hash([Session.technology,Session.hangar_units]))
 	if id == "weapons": return inspected_unit
 	if id == "dorm": return Session.pilot_name + ":" + Session.pilot_avatar
 	return ""
@@ -114,11 +122,11 @@ func _refresh_squad(page: Control) -> void:
 		var enabled := bool(config.get("enabled", false))
 		var cost: int = Session.loadout_cost(config) if enabled else 0
 		total += cost
-		row.get_node("Number").text = "%02d" % (index + 1)
-		row.get_node("Unit").text = str(Session.model(config).unit.name) if enabled else "未配属"
-		row.get_node("Cost").text = str(cost) if enabled else "—"
+		row.get_node("Content/Number").text = "%02d" % (index + 1)
+		row.get_node("Content/Unit").text = str(Session.model(config).unit.name) if enabled else "未配属"
+		row.get_node("Content/Cost").text = str(cost) if enabled else "—"
 		var path := str(Catalog.index.get(config.get("unit", ""), {}).get("icon", ""))
-		row.get_node("Portrait").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path) if enabled and not path.is_empty() else null
+		row.get_node("Content/Portrait").texture = preload("res://scripts/rendering/unit_texture_atlas.gd").texture(path) if enabled and not path.is_empty() else null
 		row.modulate.a = 1.0 if enabled else 0.5
 	panel.get_node("Header/Cost").text = "COST   %d" % total
 
@@ -155,31 +163,65 @@ func formation(parent: Control) -> void:
 	_refresh_formation(panel)
 
 func _pick_hangar(panel: Control, slot: int) -> void:
-	var dialog := ConfirmationDialog.new(); dialog.title = "更换编组单位"; dialog.ok_button_text = "确认"; dialog.cancel_button_text = "取消"; dialog.borderless = true; panel.add_child(dialog)
-	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate(); skin.set_stylebox("panel", "AcceptDialog", preload("res://scripts/ui/menu_widgets.gd").frame("SettingsPanel")); dialog.theme = skin
-	var overlay := CanvasLayer.new(); overlay.name = "FormationPickerBackdrop"; overlay.layer = 90; panel.add_child(overlay)
-	var shade := ColorRect.new(); shade.color = Color(0,0,0,0.62); shade.mouse_filter = Control.MOUSE_FILTER_STOP; overlay.add_child(shade); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dialog.visibility_changed.connect(func(): overlay.visible = dialog.visible)
-	dialog.tree_exiting.connect(overlay.queue_free)
-	var picker = preload("res://scripts/ui/inventory_picker.gd").new(); picker.name = "InventoryPicker"; dialog.add_child(picker)
+	var dialog: ConfirmationDialog = panel.get_node_or_null("HangarDialog")
+	if dialog == null:
+		dialog = _hangar_dialog(panel)
+	elif dialog.visible:
+		return
+	else:
+		dialog.get_node("InventoryPicker").reopen()
+	dialog.set_meta("slot",slot)
+	dialog.get_node("InventoryPicker").remove_button.disabled = not Session.formation[slot].get("enabled",false)
+	var overlay := CanvasLayer.new()
+	overlay.name = "FormationPickerBackdrop"
+	overlay.layer = 90
+	panel.add_child(overlay)
+	var shade := ColorRect.new()
+	shade.color = Color(0,0,0,0.62)
+	overlay.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog.popup_centered(Vector2i(menu.get_viewport_rect().size * Vector2(0.94,0.85)))
+
+func _hangar_dialog(panel: Control) -> ConfirmationDialog:
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "HangarDialog"
+	dialog.title = "更换编组单位"
+	dialog.borderless = true
+	panel.add_child(dialog)
+	var skin: Theme = preload("res://assets/ui/themes/project_war.tres").duplicate()
+	skin.set_stylebox("panel","AcceptDialog",preload("res://scripts/ui/menu_widgets.gd").frame("SettingsPanel"))
+	dialog.theme = skin
+	var picker = preload("res://scripts/ui/inventory_picker.gd").new()
+	picker.name = "InventoryPicker"
+	dialog.add_child(picker)
 	dialog.get_ok_button().disabled = true
+	dialog.get_ok_button().hide()
+	dialog.get_cancel_button().hide()
 	picker.selection_changed.connect(func(index): dialog.get_ok_button().disabled = index < 0)
 	picker.confirm_requested.connect(func(): dialog.confirmed.emit())
 	picker.cancel_requested.connect(func(): dialog.canceled.emit())
 	picker.remove_requested.connect(func(): dialog.custom_action.emit("remove"))
-	dialog.get_ok_button().hide(); dialog.get_cancel_button().hide()
+	dialog.visibility_changed.connect(func():
+		var overlay = panel.get_node_or_null("FormationPickerBackdrop")
+		if not dialog.visible and overlay: overlay.queue_free())
 	dialog.confirmed.connect(func():
-		if picker.selected < 0: return
+		if picker.selected < 0 or picker.selected >= Session.hangar_units.size(): return
+		var slot: int = dialog.get_meta("slot")
+		GameAudio.cue("squad")
 		Session.formation[slot] = Session.hangar_units[picker.selected].duplicate(true)
 		Session.formation[slot].enabled = true
 		Session.formation[slot].hangar_index = picker.selected
-		_save(); _refresh_formation(panel); dialog.queue_free())
-	var remove = picker.remove_button
-	remove.disabled = not Session.formation[slot].get("enabled", false)
+		_save()
+		_refresh_formation(panel)
+		dialog.hide())
 	dialog.custom_action.connect(func(action):
-		if action == "remove": Session.formation[slot].enabled = false; _save(); _refresh_formation(panel); dialog.queue_free())
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(menu.get_viewport_rect().size * Vector2(0.94, 0.85)))
+		if action != "remove": return
+		Session.formation[dialog.get_meta("slot")].enabled = false
+		_save()
+		_refresh_formation(panel)
+		dialog.hide())
+	dialog.canceled.connect(dialog.hide)
+	return dialog
 
 func _choose_formation_kit(panel:Control,index:int)->void:
 	var config:Dictionary=Session.formation[index]
@@ -194,6 +236,7 @@ func _choose_formation_kit(panel:Control,index:int)->void:
 		popup.set_item_disabled(i,Session.mastery_level(str(config.unit)) < 2 and str(kit.id) != Session.default_kit_id(str(config.unit)))
 	popup.id_pressed.connect(func(i):
 		if popup.is_item_disabled(i): return
+		GameAudio.cue("kit")
 		config.kit=str(variants[i].id)
 		for key in ["main_slots","secondary_slots","shield_id","shield","ai_preset"]:config.erase(key)
 		_save();_refresh_formation(panel))

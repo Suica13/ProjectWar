@@ -18,6 +18,8 @@ var kit_ids: Array = []
 var selected_tab := 0
 var roster_buttons: Dictionary = {}
 var roster_stamp := 0
+var roster_pool := {}
+var selection_card: Button
 var era_filter: OptionButton
 var terrain_filter: OptionButton
 var read_only_config: Dictionary = {}
@@ -61,7 +63,10 @@ func _ready():
 	$Roster/Capacity.add_theme_stylebox_override("background",capacity_background); $Roster/Capacity.add_theme_stylebox_override("fill",capacity_fill)
 	$Roster/Heading/AddUnit.visible = OS.has_feature("editor")
 	$Roster/Heading/AddUnit.pressed.connect(add_unit_dialog)
-	refresh(); refresh_roster()
+	refresh()
+	if read_only_config.is_empty():
+		$Roster/Scroll.get_v_scroll_bar().value_changed.connect(_show_roster_rows)
+		refresh_roster()
 	resized.connect(_compact_width); $Roster/Scroll.resized.connect(_update_roster_columns); _compact_width(); _update_roster_columns()
 func select_tab(index: int):
 	selected_tab = index
@@ -79,7 +84,12 @@ func resume_roster() -> void:
 
 func refresh_roster():
 	roster_stamp = _roster_stamp()
-	W.clear($Roster/Scroll/CenteredRows/Rows); roster_buttons.clear()
+	roster_buttons.clear()
+	for i in roster_pool.keys():
+		if i >= Session.hangar_units.size():
+			roster_pool[i].hide()
+			roster_pool[i].queue_free()
+			roster_pool.erase(i)
 	var query: String = $Roster/Search.text.to_lower().strip_edges()
 	var faction: String = "" if $Roster/Filters/Faction.selected == 0 else $Roster/Filters/Faction.get_item_text($Roster/Filters/Faction.selected)
 	var roles := ["", "raid", "general", "support", "normal"]
@@ -87,18 +97,55 @@ func refresh_roster():
 	for index in range(Session.hangar_units.size()):
 		var item: Dictionary = Session.hangar_units[index]
 		var entry: Dictionary = Catalog.index.get(str(item.unit), {})
-		if not preload("res://scripts/ui/unit_filters.gd").matches_era(entry,era_filter): continue
-		if not preload("res://scripts/ui/unit_filters.gd").matches_terrain(Stats.unit_meta(str(item.unit)).adaptability,terrain_filter.selected): continue
-		if not query.is_empty() and not (str(entry.get("name", "")) + tr(str(entry.get("name", ""))) + str(item.unit) + "#%03d" % (index + 1)).to_lower().contains(query): continue
-		if not faction.is_empty() and not faction in entry.get("tags", []): continue
-		if not role_filter.is_empty() and Stats.unit_meta(str(item.unit)).get("role", "normal") != role_filter: continue
-		var button = preload("res://scripts/ui/inventory_unit_card.gd").new()
-		button.inventory_index = index
-		$Roster/Scroll/CenteredRows/Rows.add_child(button); roster_buttons[index] = button
-		button.pressed.connect(func(): hangar_index = index; roster_selection_changed.emit(index); chosen = 0; refresh(); highlight_roster())
+		var matches := preload("res://scripts/ui/unit_filters.gd").matches_era(entry,era_filter)
+		if matches and (terrain_filter.selected > 0 or not role_filter.is_empty()):
+			var unit: Dictionary = preload("res://scripts/ui/inventory_unit_card.gd").summary(item).unit
+			matches = preload("res://scripts/ui/unit_filters.gd").matches_terrain(unit.stats.get("adaptability",{}),terrain_filter.selected)
+			if not role_filter.is_empty() and unit.get("combatRole","normal") != role_filter: matches = false
+		if not query.is_empty() and not (str(entry.get("name", "")) + tr(str(entry.get("name", ""))) + str(item.unit) + "#%03d" % (index + 1)).to_lower().contains(query): matches = false
+		if not faction.is_empty() and not faction in entry.get("tags", []): matches = false
+		var button = roster_pool.get(index)
+		if not matches:
+			if button != null: button.hide()
+			continue
+		if button == null:
+			button = preload("res://scripts/ui/inventory_unit_card.gd").new()
+			button.inventory_index = index
+			button.lazy = true
+			var grid = $Roster/Scroll/CenteredRows/Rows
+			grid.add_child(button)
+			roster_pool[index] = button
+			button.pressed.connect(_choose_hangar.bind(index))
+		else:
+			button.show()
+		roster_buttons[index] = button
 	$Roster/Count.text = "测试存档 · %d / %d 台 · 剩余 %d 空位" % [Session.hangar_units.size(), Session.inventory_capacity(), Session.inventory_capacity() - Session.hangar_units.size()]
 	$Roster/Capacity.max_value = Session.inventory_capacity(); $Roster/Capacity.value = Session.hangar_units.size()
+	_show_roster_rows($Roster/Scroll.scroll_vertical,true)
 	highlight_roster()
+
+# The grid keeps full-size buttons for stable focus, scrolling and index
+# lookups. Only populate the visible rows and one extra row on each side.
+func _show_roster_rows(top: float, changed := false) -> void:
+	var grid: GridContainer = $Roster/Scroll/CenteredRows/Rows
+	var step := 100 + grid.get_theme_constant("v_separation")
+	var first := maxi(0, floori(top/step)-1)*grid.columns
+	var end := (ceili((top+maxf(360,$Roster/Scroll.size.y))/step)+1)*grid.columns
+	var offset := 0
+	for button in roster_buttons.values():
+		if offset >= first and offset < end:
+			button.refresh_data()
+		elif changed and button.content != null:
+			button.refresh_data()
+		offset += 1
+
+func _choose_hangar(index: int) -> void:
+	if hangar_index == index: return
+	hangar_index = index
+	roster_selection_changed.emit(index)
+	chosen = 0
+	refresh()
+
 func _inventory_index() -> int:
 	if not read_only_config.is_empty() or Session.hangar_units.is_empty(): return -1
 	if hangar_index >= 0: return hangar_index
@@ -106,11 +153,15 @@ func _inventory_index() -> int:
 
 func highlight_roster():
 	var selected := _inventory_index()
-	for i in roster_buttons:
-		var active: bool = i == selected
-		W.select_card(roster_buttons[i], active)
-		roster_buttons[i].set_meta("selected_unit", active)
-		if active: call_deferred("_scroll_selected", i)
+	if is_instance_valid(selection_card) and selection_card != roster_buttons.get(selected):
+		W.select_card(selection_card, false)
+		selection_card.set_meta("selected_unit", false)
+	selection_card = roster_buttons.get(selected)
+	if selection_card != null:
+		W.select_card(selection_card, true)
+		selection_card.refresh_data()
+		selection_card.set_meta("selected_unit", true)
+		call_deferred("_scroll_selected", selected)
 func add_unit_dialog():
 	if not OS.has_feature("editor"): return
 	var dialog := ConfirmationDialog.new(); dialog.borderless = true; dialog.title = "添加已持有单位"; add_child(dialog)
@@ -150,31 +201,60 @@ func refresh():
 	paint_button.icon = paint_lock if paint_button.disabled else null
 	paint_button.tooltip_text = "机体练度达到 5 级后解锁涂装" if paint_button.disabled else ""
 	_refresh_mastery()
-	$Main/Performance/Summary/Costs/Cost/Column/Value.text = str(Session.loadout_cost(config))
-	$Main/Performance/Summary/Costs/Cooldown/Column/Value.text = "%d秒" % (Session.loadout_cost(config) / 5)
+	$Main/Performance/Summary/Costs/Cost/Column/Value.text = str(model.cost)
+	$Main/Performance/Summary/Costs/Cooldown/Column/Value.text = "%d秒" % (int(model.cost) / 5)
 	$Main/Performance/Top/Preview.configure(config)
 	$Main/Performance/Top/RadarFrame/Column/Radar.values = Stats.ratings(model.unit); $Main/Performance/Top/RadarFrame/Column/Radar.queue_redraw()
-	var baseline: Dictionary = model.duplicate(true)
+	var baseline := {"unit":model.unit.duplicate(), "cost":model.cost}
 	baseline.unit.equipmentBoostSpeedPenalty = 0
 	baseline.unit.equipmentTurnSpeedPenalty = 0
-	baseline.cost = model.cost # COST is a price, not a performance bonus.
 	_stat_rows($Main/Performance/Bottom/Performance/Column/Scroll/Rows, Stats.performance(model), Stats.performance(baseline))
 	_stat_rows($Main/Performance/Bottom/Bonuses/Column/Scroll/Rows, Stats.bonuses(model.unit))
-	select_tab(selected_tab); refresh_list(); highlight_roster()
+	select_tab(selected_tab)
+	highlight_roster()
 func _stat_rows(parent, rows: Array, baseline: Array = []):
-	W.clear(parent)
-	for values in rows:
-		var line := HBoxContainer.new(); line.set_meta("attribute", str(values[0])); parent.add_child(line)
-		var name_label = W.label(values[0], 13); line.add_child(name_label)
-		var value_label = W.label(W.number(values[1]) + values[3], 13); value_label.name = "Value"; value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; line.add_child(value_label)
-		for original in baseline:
-			if original[0] != values[0]: continue
-			var difference: float = float(values[1]) - float(original[1])
-			if not is_zero_approx(difference):
-				value_label.add_theme_color_override("font_color", Color("7ce4a0") if difference > 0 else Color("ff9292"))
-				value_label.tooltip_text = "基础值 %s → 当前 %s" % [W.number(original[1]), W.number(values[1])]
-			line.set_meta("change", difference)
-		var bar := ProgressBar.new(); bar.custom_minimum_size = Vector2(44, 5); bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; bar.show_percentage = false; bar.max_value = float(values[2]); bar.value = float(values[1]); line.add_child(bar)
+	# Most rows keep the same position across loadouts. Reuse the labels
+	# and bars, including clearing the previous unit's comparison colours.
+	while parent.get_child_count() > rows.size():
+		var extra = parent.get_child(-1)
+		parent.remove_child(extra)
+		extra.queue_free()
+	for index in rows.size():
+		var values: Array = rows[index]
+		var line: HBoxContainer
+		if index < parent.get_child_count():
+			line = parent.get_child(index)
+		else:
+			line = HBoxContainer.new()
+			line.add_child(W.label("", 13))
+			var label = W.label("", 13)
+			label.name = "Value"
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			line.add_child(label)
+			var gauge := ProgressBar.new()
+			gauge.custom_minimum_size = Vector2(44, 5)
+			gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			gauge.show_percentage = false
+			line.add_child(gauge)
+			parent.add_child(line)
+		line.set_meta("attribute", str(values[0]))
+		line.get_child(0).text = values[0]
+		var value_label: Label = line.get_child(1)
+		value_label.text = W.number(values[1]) + values[3]
+		var difference := 0.0
+		if index < baseline.size() and baseline[index][0] == values[0]:
+			difference = float(values[1]) - float(baseline[index][1])
+		line.set_meta("change", difference)
+		if is_zero_approx(difference):
+			value_label.remove_theme_color_override("font_color")
+			value_label.tooltip_text = ""
+		else:
+			value_label.add_theme_color_override("font_color", Color("7ce4a0") if difference > 0 else Color("ff9292"))
+			value_label.tooltip_text = "基础值 %s → 当前 %s" % [W.number(baseline[index][1]), W.number(values[1])]
+		var bar: ProgressBar = line.get_child(2)
+		bar.max_value = float(values[2])
+		bar.value = float(values[1])
+
 func refresh_list():
 	$Main/Equipment/Content/List/Rows/Kit.visible = armament_tab == 0
 	W.clear(list); entries.clear()
@@ -294,6 +374,7 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 func select_kit(index: int):
 	if index < 0 or index >= kit_ids.size(): return
 	if Session.mastery_level(str(config.unit)) < 2 and kit_ids[index] != Session.default_kit_id(str(config.unit)): return
+	if config.kit != kit_ids[index]: GameAudio.cue("kit")
 	config.kit = kit_ids[index]
 	for key in ["main_slots", "secondary_slots", "shield_id", "shield", "ai_preset"]: config.erase(key)
 	chosen = 0; _save(); refresh(); refresh_roster()
@@ -375,6 +456,7 @@ func _update_roster_columns() -> void:
 	var width := 2 * preload("res://scripts/ui/inventory_unit_card.gd").CARD_WIDTH + rows.get_theme_constant("h_separation")
 	var margins: float = $Roster/Scroll/CenteredRows/LeftSpace.custom_minimum_size.x + $Roster/Scroll/CenteredRows/RightSpace.custom_minimum_size.x
 	rows.columns = 2 if $Roster/Scroll.size.x >= width + $Roster/Scroll.get_v_scroll_bar().get_combined_minimum_size().x + margins else 1
+	_show_roster_rows($Roster/Scroll.scroll_vertical)
 
 func _scroll_selected(index: int) -> void:
 	var card = roster_buttons.get(index)

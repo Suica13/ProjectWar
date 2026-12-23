@@ -27,11 +27,6 @@ size_flags_horizontal = 3
 text = "紧急归投 / 选择己方主基地"
 theme_override_font_sizes/font_size = 24
 
-[node name="Cancel" type="Button" parent="Column/Header"]
-layout_mode = 2
-custom_minimum_size = Vector2(100, 40)
-text = "取消"
-
 [node name="Map" type="Control" parent="Column"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -49,7 +44,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 46)
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "返回基地"
+text = "撤出战场"
+
+[node name="Cancel" type="Button" parent="Column/Actions"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "取消部署"
 
 [node name="Confirm" type="Button" parent="Column/Actions"]
 layout_mode = 2
@@ -58,4 +60,4 @@ size_flags_horizontal = 3
 theme_type_variation = &"DeployButton"
 theme_override_font_sizes/font_size = 20
 disabled = true
-text = "确定部署"
+text = "紧急归投"

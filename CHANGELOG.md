@@ -1,3 +1,10 @@
+## 0.1.40 - 2026-12-24
+
+- Add Abandoned City, Riverside City and Odessa Mining Base. Abandoned City and Riverside City roll clear skies, fog or rain once per battle, shared by all players.
+- Show the battlefield, weather and team sizes before deployment. Refresh the lobby, tactical map, emergency return and boarding prompts.
+- Add stepped terrain, shallow and deep water, elevation-aware aiming and an altimeter to training. Give submerged machines depth-dependent colors and moving highlights.
+- Award capture points when a position changes hands and improve unit separation, boarding effects and menu responsiveness.
+
 ## 0.1.39 - 2026-12-23
 
 - Start repairs and settle the deployed machine's full COST when its dismounted pilot is killed.

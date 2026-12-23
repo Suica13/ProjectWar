@@ -143,7 +143,9 @@ func step(delta):
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
-   var active: bool = actor.presentation_active and actor.hp > 0 and ((actor.in_space and actor.velocity.length_squared() > 1) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
+   var cruise: bool = actor.in_space or actor.parts.boost_pose
+   var moving: bool = actor.velocity.length_squared() > 1 if actor.in_space else actor.visual.moving
+   var active: bool = actor.presentation_active and actor.hp > 0 and ((cruise and moving) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
    if not active or actor.on_foot():
     last.erase(actor.actor_id); continue
    var positions: Array = last.get(actor.actor_id, [])
@@ -153,9 +155,9 @@ func step(delta):
    var angle := deg_to_rad(float(body.get("endDirOffset",0))+float(pose.get("dir",0)))
    var origin := Vector2(float(body.get("y",0))+float(pose.get("y",0)),float(body.get("x",0))+float(pose.get("x",0)))
    var facing := Vector2.from_angle(actor.facing)
-   var life := 0.32 if actor.in_space and not actor.boosting else 0.46
+   var life := 0.32 if cruise and not actor.boosting else 0.46
    var tint := Color("ff4a37") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("459bff")
-   tint.a = 0.61*(0.64 if actor.submerged else 1.0)*(0.85 if actor.in_space else 1.0)
+   tint.a = 0.61*(0.64 if actor.submerged else 1.0)*(0.85 if cruise else 1.0)
    var axis := facing.rotated(angle)
    var flow: Exhaust = exhausts.get(actor.actor_id)
    var bend := flow.bend if flow != null else 0.0
@@ -219,11 +221,12 @@ func _process(_delta: float) -> void:
   if not actor.presentation_active or actor.hp <= 0 or actor.motor.tank or actor.silhouette: continue
   var permanent := actor.motor.vehicle_type == "aircraft"
   var evading: bool = actor.abilities.evasion > 0
-  var active := evading or permanent or actor.tackle_remaining > 0 or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
-  if not active or (not evading and actor.tackle_remaining <= 0 and not permanent and not actor.in_space and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
+  var cruise: bool = actor.in_space or actor.parts.boost_pose
+  var active := evading or (actor.parts.boost_pose and actor.visual.moving) or permanent or actor.tackle_remaining > 0 or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
+  if not active or (not evading and actor.tackle_remaining <= 0 and not permanent and not cruise and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
   var body := exhaust_frame(actor)
   var reversed := actor.velocity.length_squared()>0.01 and actor.velocity.normalized().dot(Vector2.from_angle(actor.facing)) < -0.25
-  var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or actor.in_space) and not actor.visual.boosting else 1.0)
+  var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or cruise) and not actor.visual.boosting else 1.0)
   var red: bool = actor.abilities.active.get("type", "") in ["overdrive", "overboost"]
   var exhaust: Exhaust = exhausts.get(actor.actor_id)
   if exhaust == null:
@@ -240,7 +243,7 @@ func _process(_delta: float) -> void:
    var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*0.95)
    transform.origin += transform.x*(-15.0)
    jets.set_instance_transform_2d(index, transform)
-   jets.set_instance_custom_data(index,Color(1 if red else 0,reach,0.63 if actor.in_space else 0.81,exhaust.bend))
+   jets.set_instance_custom_data(index,Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend))
    if pilot: pilot_count += 1
    else: count += 1
  if pilot_jets.visible_instance_count != pilot_count: pilot_jets.visible_instance_count = pilot_count

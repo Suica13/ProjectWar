@@ -18,8 +18,19 @@ const MIN_BATTLE_ZOOM := 0.4
 const MAX_BATTLE_ZOOM := 1.5
 var zoom_level := 0.5
 var altitude_zoom := 1.0
+var altimeter := preload("res://scripts/ui/altimeter.gd").new()
 var displayed_zoom := 0.5
 var water_material: ShaderMaterial
+const WeatherSurface = preload("res://scripts/rendering/weather_surface.gd")
+const WEATHER := ["clear","rain","snow","fog","dust"]
+var weather_surface := WeatherSurface.new()
+var weather := 0
+var weather_strength := 0.0
+var weather_time := 0.0
+var low_health_warned := false
+var base_health := {}
+var next_base_warning := 0.0
+var warning_check := 0.0
 var water_filter_active := false
 var damaged_sensor := false
 var ring_material := ShaderMaterial.new()
@@ -39,20 +50,74 @@ var pilot_button: Button
 
 const PILOT_HOLD_SECONDS := 0.5
 var pilot_boarding := false
+var pilot_pad_interact := false
+var pilot_target_id := -1
+var focused_hull: WarCombatActor
+var interaction_prompt: PanelContainer
+var interaction_style := StyleBoxFlat.new()
+var interaction_outline = null
+const BOARD_TINT := Color("6bf5fa")
+const CAPTURE_TINT := Color("ffbb59")
 
-func _pilot_pressed() -> void:
+func _update_interaction() -> void:
+	var driver: WarCombatActor = world.player
+	var available: bool = driver.on_foot() and not (deploying or spectating or world.suspended
+		or world.ended or intro_remaining > 0 or tactical.visible or emergency_page.visible
+		or scoreboard.visible or message_panel.visible or battle_chat.editing or is_instance_valid(settings_overlay)
+		or (is_instance_valid(training_panel) and training_panel.visible))
+	focused_hull = world.pilots.boarding_target(world,driver) if available else null
+	if focused_hull == null:
+		interaction_prompt.hide()
+		if interaction_outline != null and interaction_outline.visible: interaction_outline.clear()
+		return
+	var capture := focused_hull.team != driver.team
+	var color := CAPTURE_TINT if capture else BOARD_TINT
+	if interaction_outline == null:
+		interaction_outline = preload("res://scripts/ui/interaction_outline.gd").new()
+		world.add_child(interaction_outline)
+	interaction_outline.highlight(focused_hull.visual,focused_hull.visual.sprites,color)
+	var label: Label = interaction_prompt.get_node("Action")
+	var prompt: String
+	if touch_mode and not Gamepad.active:
+		prompt = tr("点击缴获") if capture else tr("点击登机")
+	else:
+		var key := PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.pilot)
+		prompt = (tr("按 %s 缴获") if capture else tr("按 %s 登机")) % key
+	if label.text != prompt or label.modulate != color:
+		label.text = prompt
+		label.modulate = color
+		interaction_style.border_color = color
+		interaction_prompt.reset_size()
+	interaction_prompt.show()
+	var point: Vector2 = focused_hull.visual.get_global_transform_with_canvas().origin * view_shrink - hud.global_position
+	var offset := maxf(78.0,world.camera.zoom.x * view_shrink * (32.0 - focused_hull.bar_top))
+	var bounds := hud.size - interaction_prompt.size - Vector2.ONE * 8
+	var y := point.y - offset - interaction_prompt.size.y
+	if y < 88: y = point.y + offset
+	interaction_prompt.position = Vector2(point.x - interaction_prompt.size.x * 0.5,y).clamp(Vector2(8,8),bounds).round()
+
+
+func _pilot_pressed(from_pad := false) -> void:
 	if pilot_hold >= 0.0: return
 	pilot_boarding = world.player.on_foot()
+	pilot_pad_interact = from_pad and world.operation != null and focused_hull == null
+	pilot_target_id = focused_hull.actor_id if pilot_boarding and is_instance_valid(focused_hull) else -1
 	pilot_hold = 0.0
 
 func _pilot_released(canceled := false) -> void:
-	var board := not canceled and pilot_boarding and pilot_hold >= 0.0 and pilot_hold < PILOT_HOLD_SECONDS
+	var tapped := not canceled and pilot_hold >= 0.0 and pilot_hold < PILOT_HOLD_SECONDS
 	pilot_hold = -1.0
 	pilot_touch = -1
-	if board and world.player.on_foot():
-		if world.pilots.boarding_target(world,world.player) == null:
-			_show_warning("请靠近自己的机体或敌方遗弃机体", false)
+	if not tapped: return
+	if pilot_pad_interact:
+		interact_requested = true
+		return
+	if pilot_boarding and world.player.on_foot():
+		var target: WarCombatActor = world.pilots.boarding_target(world,world.player,pilot_target_id)
+		if target == null:
+			_show_warning("请靠近自己的机体或遗弃机体", false)
 			return
+		pilot_target_id = target.actor_id
 		pilot_request = "board"
 
 var status: Label
@@ -105,7 +170,9 @@ var lock_target = null:
 		if lock_target == value: return
 		if is_instance_valid(lock_target): lock_target.set_viewer_lock(false)
 		lock_target = value
-		if is_instance_valid(value): value.set_viewer_lock(true)
+		if is_instance_valid(value):
+			value.set_viewer_lock(true)
+			GameAudio.cue("lock")
 var scoped := false
 var scope_pan := Vector2.ZERO
 var minimap_rect := Rect2()
@@ -126,6 +193,7 @@ var artillery_slot := -1
 var pending_artillery: Dictionary = {}
 var artillery_wait_release := false
 var tactical: Control
+var tactical_info: Control
 var emergency_page: Control
 var emergency_choices: Array = []
 var emergency_selected := 0
@@ -176,7 +244,10 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_update_player_marker)
 	water_material = ShaderMaterial.new()
 	water_material.shader = preload("res://shaders/underwater.gdshader")
-	water_material.set_shader_parameter("wet", 1.0)
+	world.add_child(weather_surface)
+	weather_surface.hide()
+	var sky := preload("res://scripts/core/map_rules.gd").battle_weather(Session.city,LobbyClient.battle)
+	set_weather(sky,float(Session.city.get("weatherIntensity",1)))
 	if world.player.is_player:
 		var slots: Array = Session.formation
 		for member in LobbyClient.battle.get("members", []):
@@ -200,6 +271,13 @@ func _ready() -> void:
 		mission_action.offset_top=48;mission_action.offset_bottom=88
 		mission_action.offset_left=-230;mission_action.offset_right=230
 		mission_action.pressed.connect(func():interact_requested=true)
+	interaction_prompt = hud.get_node("InteractionPrompt")
+	interaction_style.bg_color = Color("081d29ea")
+	interaction_style.set_border_width_all(1)
+	interaction_style.set_corner_radius_all(4)
+	interaction_style.content_margin_left = 16
+	interaction_style.content_margin_right = 16
+	interaction_prompt.add_theme_stylebox_override("panel",interaction_style)
 	pilot_button = hud.get_node("MobileMapTools/Column/Pilot")
 	pilot_button.button_down.connect(_pilot_pressed)
 	pilot_button.button_up.connect(_pilot_released)
@@ -228,6 +306,11 @@ func _ready() -> void:
 	pause_button = hud.find_child("PauseButton", true, false)
 	score_popup = hud.get_node("ScorePopup")
 	weapon_bar = hud.find_child("WeaponBar", true, false)
+	altimeter.name = "Altimeter"
+	altimeter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	altimeter.position = Vector2(-112,4)
+	altimeter.size = Vector2(104,44)
+	weapon_bar.add_child(altimeter)
 	resized.connect(hud.queue_redraw)
 	pause_button.pressed.connect(toggle_pause)
 	resume_button.pressed.connect(toggle_pause)
@@ -255,6 +338,9 @@ func _ready() -> void:
 	Session.settings_changed.connect(_apply_settings)
 	hud.find_child("SettingsButton", true, false).pressed.connect(_open_settings)
 	tactical = $Layer/HUD/TacticalMap
+	tactical_info = tactical.get_node("Column/Body/Readouts")
+	tactical.visibility_changed.connect(func():
+		if tactical.visible: tactical_info.update_status(world))
 	tactical.find_child("Map", true, false).world = world
 	tactical.find_child("Map", true, false).target_selected.connect(_artillery_target)
 	tactical.find_child("Map", true, false).target_cancelled.connect(_close_tactical)
@@ -267,10 +353,9 @@ func _ready() -> void:
 	return_map.base_selected.connect(func(index):
 		emergency_selected = index
 		_update_emergency_page())
-	emergency_page.get_node("Column/Header/Cancel").pressed.connect(_cancel_emergency_page)
+	emergency_page.get_node("Column/Actions/Cancel").pressed.connect(_cancel_emergency_page)
 	return_confirm.pressed.connect(_confirm_emergency_return)
 	base_button = emergency_page.get_node("Column/Actions/Base")
-	base_button.visible = world.economy.accounts.has(world.player.actor_id)
 	base_button.pressed.connect(_return_to_base)
 	emergency_page.hide()
 	message_panel.hide()
@@ -288,6 +373,7 @@ func _ready() -> void:
 		var card = deployment.find_child("Slot%d" % index, true, false)
 		deployment_cards.append(card)
 		card.pressed.connect(func():
+			if selected_formation != index: GameAudio.cue("squad")
 			selected_formation = index
 			_update_deployment())
 	var spawn = deployment.find_child("Spawn", true, false)
@@ -302,6 +388,8 @@ func _ready() -> void:
 	deployment.find_child("Back", true, false).pressed.connect(_return_to_room)
 	deployment.find_child("Back", true, false).visible = world.network == null
 	world.player.destroyed.connect(func(_actor, _attacker): _open_deployment(false))
+	for panel in [tactical,emergency_page]:
+		panel.visibility_changed.connect(func(): GameAudio.cue("open" if panel.visible else "close"))
 	_open_deployment(true)
 	if world.network!=null:
 		LobbyClient.battle_closed.connect(_online_closed)
@@ -357,7 +445,20 @@ func _update_hud_visibility() -> void:
 static func scope_capable(weapon: Dictionary) -> bool:
 	return weapon.get("category", "") == "sniper" or str(weapon.get("template", "")).begins_with("sniper_")
 
+const BattleOverview = preload("res://scripts/ui/battle_overview.gd")
+var overview: BattleOverview
+
+func begin_overview() -> void:
+	if overview or not first_deployment: return
+	if world.network != null and world.network.phase not in ["loading","overview"]: return
+	overview = BattleOverview.new()
+	$Layer.add_child(overview)
+	overview.setup(world, weather)
+	hud.hide()
+	deployment.hide()
+
 func _physics_process(_delta: float) -> void:
+	if overview: return
 	# A neutral input must not overwrite the request before the authority consumes it.
 	if emergency_page.visible: return
 	if return_request_until > 0:
@@ -387,7 +488,7 @@ func _physics_process(_delta: float) -> void:
 	var aim: Vector2 = _aim_world_position() - world.player.position
 	if scope_capable(world.player.weapon_data(requested_slot if requested_slot >= 0 else world.player.slot)): lock_target = null
 	if is_instance_valid(lock_target):
-		if lock_target.hp <= 0 or lock_target.awaiting_deployment or lock_target.team == world.player.team or world.player.position.distance_to(lock_target.position) > LOCK_RANGE:
+		if lock_target.hp <= 0 or lock_target.awaiting_deployment or lock_target.team == world.player.team or world.player.position.distance_to(lock_target.position) > LOCK_RANGE or not world.player.UnitEnvironment.can_shoot(world.player,lock_target):
 			lock_target = null
 		else:
 			aim = Aim.lead(world.player, lock_target) - world.player.position
@@ -403,8 +504,11 @@ func _physics_process(_delta: float) -> void:
 		"system": PadBindings.held(pad_keys.system) or system_input or Bindings.held(keys.system, allow_mouse),
 		"flight": form_key and has_flight,
 		"transform": form_key and not has_flight and not world.player.abilities.transform_spec.is_empty()}
+	if world.player.relief != null and is_instance_valid(lock_target):
+		command.aim_actor = lock_target.actor_id
 	if not pilot_request.is_empty():
 		command.pilot = pilot_request
+		if pilot_request == "board": command.board_target = pilot_target_id
 		pilot_request = ""
 	if boost_input and not boost_button: command.stick_boost = true
 	mobile_fire_pending = false
@@ -434,23 +538,79 @@ func _physics_process(_delta: float) -> void:
 	world.submit_command(world.player.actor_id, command)
 
 var selection_send_clock := 0.0
-func _update_view_filter() -> void:
-	var player = world.player
-	var damaged: bool = player.broken_parts.has("head") and player.hp > 0 and not player.awaiting_deployment and not deploying and not spectating and not world.ended
-	if water_filter_active == player.submerged and damaged_sensor == damaged: return
-	water_filter_active = player.submerged
-	damaged_sensor = damaged
+func set_weather(kind: String, amount: float) -> void:
+	weather = maxi(0,WEATHER.find(kind)) if Session.city.get("environment","") != "space" and amount > 0 else 0
+	weather_strength = clampf(amount,0,1)
+	water_material.set_shader_parameter("weather",weather)
+	water_material.set_shader_parameter("intensity",weather_strength)
+	_sync_view_material()
+
+func _sync_view_material() -> void:
 	water_material.set_shader_parameter("wet", float(water_filter_active))
 	water_material.set_shader_parameter("damaged_sensor", damaged_sensor)
-	$WorldView.material = water_material if water_filter_active or damaged_sensor else null
+	$WorldView.material = water_material if water_filter_active or damaged_sensor or weather > 0 else null
+
+func _update_view_filter(delta := 0.0) -> void:
+	var player = _hud_actor()
+	var wet: bool = player.submerged and (not deploying or spectating) and player.hp > 0
+	GameAudio.set_underwater(wet)
+	if weather > 0 and not wet:
+		weather_time += delta
+		var size_px := get_viewport_rect().size
+		var center: Vector2 = world.camera.get_screen_center_position()
+		var span: Vector2 = world.get_viewport_rect().size / world.camera.zoom
+		water_material.set_shader_parameter("view_size",size_px)
+		water_material.set_shader_parameter("camera_px",center*0.65)
+		water_material.set_shader_parameter("seconds",weather_time)
+		water_material.set_shader_parameter("precipitation",Session.settings.particles)
+		if weather == 1 and Session.settings.particles:
+			weather_surface.advance(delta,Rect2(center-span/2,span),weather_strength)
+	if weather_surface.visible and (wet or weather != 1 or not Session.settings.particles):
+		weather_surface.advance(0,Rect2(),0)
+	var damaged: bool = player.broken_parts.has("head") and player.hp > 0 and not player.awaiting_deployment and not deploying and not spectating and not world.ended
+	if water_filter_active == wet and damaged_sensor == damaged: return
+	water_filter_active = wet
+	damaged_sensor = damaged
+	_sync_view_material()
+
+func _check_alerts(delta: float) -> void:
+	var actor = world.player
+	if actor.hp <= 0 or actor.awaiting_deployment:
+		low_health_warned = false
+	elif not low_health_warned and not deploying and actor.hp < actor.attributes.hp*0.25:
+		low_health_warned = true
+		GameAudio.cue("warning")
+	warning_check -= delta
+	if warning_check > 0: return
+	warning_check = 0.25
+	for base in Session.city.bases:
+		if int(base.owner) != actor.team: continue
+		var id := "hq-"+str(base.id)
+		var hp := float(world.city.buildings.get(id,{}).get("hp",0))
+		if hp < float(base_health.get(id,hp)) and world.elapsed >= next_base_warning:
+			next_base_warning = world.elapsed + 8
+			GameAudio.cue("warning")
+		base_health[id] = hp
 
 func _process(delta: float) -> void:
-	_update_view_filter()
+	if overview:
+		var finished := overview.advance(delta, world, hud)
+		_update_view_filter(delta)
+		if overview.revealed: deployment.show()
+		if finished:
+			overview.queue_free()
+			overview = null
+			if world.network != null: selection_remaining = world.network.countdown
+			if Gamepad.active: Gamepad.focus_first(deployment)
+		return
+	_update_view_filter(delta)
+	_check_alerts(delta)
 	if scoreboard.visible and (world.ended or tactical.visible or emergency_page.visible or message_panel.visible): scoreboard.hide()
 	_update_mobile_controls()
 	_update_stick_aim(delta)
 	_update_cursor()
 	_update_gamepad_map(delta)
+	_update_interaction()
 	_update_instruments(delta)
 	if world.network != null and LobbyClient.state == "reconnecting":
 		hud.get_node("Notice").text = "连接中断，正在自动重连…"; hud.get_node("Notice").modulate.a = 1.0
@@ -462,7 +622,7 @@ func _process(delta: float) -> void:
 			selection_remaining=net.countdown if net.phase=="countdown" else 10.0
 			if net.phase in ["deployment","playing"]:
 				_clear_inputs(true)
-				deploying=false;first_deployment=false;deployment.hide()
+				deploying=false;first_deployment=false;deployment.hide();GameAudio.cue("deploy")
 				deployment.find_child("Map", true, false).planned_counts = {}
 				deployment.find_child("Map", true, false).queue_redraw()
 			elif net.phase=="countdown":
@@ -489,7 +649,6 @@ func _process(delta: float) -> void:
 		hud.get_node("ScreenEffects").queue_redraw()
 		return
 
-	GameAudio.set_underwater(world.player.submerged)
 	_update_entry_camera()
 	var target_zoom := 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
@@ -598,7 +757,7 @@ func _process(delta: float) -> void:
 			return_label.add_theme_color_override("font_color", Color("8be4ff"))
 			return_label.size = Vector2(158, 28)
 			return_cutin_active = true
-		return_label.text = tr("返回基地:%.0f秒" if world.player.emergency_return_destination == world.economy.RETURN_TO_BASE else "紧急归投:%.0f秒") % ceili(world.player.emergency_return_remaining)
+		return_label.text = tr("撤出战场:%.0f秒" if world.player.emergency_return_destination == world.economy.RETURN_TO_BASE else "紧急归投:%.0f秒") % ceili(world.player.emergency_return_remaining)
 		warning_age = 0.2
 	elif return_cutin_active:
 		return_cutin_active = false
@@ -630,6 +789,7 @@ func _process(delta: float) -> void:
 	ui_clock += delta
 	if ui_clock < 0.1: return
 	ui_clock = 0
+	if tactical.visible: tactical_info.update_status(world)
 	for node in [status, hud.get_node("MatchFrame"), hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
 		node.visible = not deploying or spectating or not first_deployment
 	var player = _hud_actor()
@@ -673,7 +833,12 @@ func _process(delta: float) -> void:
 		progress.get_child(0).text="行动目标  %d / 4"%int(progress.value)
 		mission_action.visible=not deploying and not tactical.visible and not emergency_page.visible and not world.ended
 		mission_action.text=world.operation.hint(world.player)
-		mission_action.text=mission_action.text.replace("按 G","点此" if touch_mode else "按 "+Bindings.caption(keys.interact))
+		var interact_key := Bindings.caption(keys.interact)
+		if Gamepad.active: interact_key = PadBindings.caption(pad_keys.pilot)
+		var tap_action: bool = touch_mode and not Gamepad.active
+		if Gamepad.active and focused_hull != null and mission_action.text.contains("按 G"):
+			mission_action.visible = false
+		mission_action.text=mission_action.text.replace("按 G","点此" if tap_action else "按 "+interact_key)
 		if world.player.actor_id in world.operation.state.evacuated:
 			spectating=true
 			if not is_instance_valid(world.camera_target) or not world.operation.live(world.camera_target):_cycle_spectator(0)
@@ -696,8 +861,11 @@ func _update_player_marker() -> void:
 
 func _update_instruments(delta: float) -> void:
 	var actor = _hud_actor()
+	altimeter.visible = not deploying and not actor.in_space and actor.hp > 0
+	if altimeter.visible: altimeter.refresh(actor)
 	if touch_mode:
 		var caption := "登机" if world.player.on_foot() else "长按下机"
+		if focused_hull != null and focused_hull.team != world.player.team: caption = "缴获"
 		if pilot_button.get("caption") != caption:
 			pilot_button.set("caption", caption)
 			pilot_button.queue_redraw()
@@ -753,6 +921,9 @@ func _scoreboard_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _input(event: InputEvent) -> void:
+	if overview:
+		get_viewport().set_input_as_handled()
+		return
 	if scoreboard.visible:
 		_scoreboard_input(event)
 		return
@@ -871,7 +1042,7 @@ func _input(event: InputEvent) -> void:
 				mobile_zoom_touch = event.index
 				_set_mobile_zoom(event.position)
 				get_viewport().set_input_as_handled(); return
-			if pilot_button.get_global_rect().has_point(event.position):
+			if pilot_button.get_global_rect().has_point(event.position) or (interaction_prompt.is_visible_in_tree() and interaction_prompt.get_global_rect().has_point(event.position)):
 				pilot_touch = event.index
 				_pilot_pressed()
 				get_viewport().set_input_as_handled()
@@ -1055,7 +1226,7 @@ func _toggle_lock() -> void:
 		if candidate.hp <= 0 or candidate.awaiting_deployment or candidate.team == world.player.team:
 			continue
 		var distance_sq := cursor.distance_squared_to(candidate.position)
-		if distance_sq < best_distance_sq and world.line_clear(world.player.position, candidate.position):
+		if distance_sq < best_distance_sq and world.player.UnitEnvironment.can_shoot(world.player,candidate) and world.line_clear(world.player.position, candidate.position):
 			best_distance_sq = distance_sq
 			target = candidate
 	if target != null:
@@ -1174,7 +1345,7 @@ func _open_emergency_page() -> void:
 	emergency_choices = []
 	emergency_page.show()
 	_update_emergency_page()
-	if Gamepad.active: emergency_page.get_node("Column/Header/Cancel").grab_focus()
+	if Gamepad.active: emergency_page.get_node("Column/Actions/Cancel").grab_focus()
 
 func _cancel_emergency_page() -> void:
 	emergency_page.hide()
@@ -1189,8 +1360,9 @@ func _update_emergency_page() -> void:
 		map.spawn_choices = emergency_choices
 		map.selected_base = emergency_selected
 		map.if_markers_redraw()
-	base_button.disabled = not world.player.can_emergency_return()
-	emergency_page.get_node("Column/Actions/Confirm").disabled = emergency_selected < 0 or base_button.disabled
+	var can_recall: bool = world.player.can_emergency_return()
+	base_button.disabled = not can_recall or not world.economy.accounts.has(world.player.actor_id)
+	emergency_page.get_node("Column/Actions/Confirm").disabled = emergency_selected < 0 or not can_recall
 
 func _request_emergency_return(destination: String) -> void:
 	if not emergency_page.visible or world.ended or not world.player.can_emergency_return(): return
@@ -1199,7 +1371,7 @@ func _request_emergency_return(destination: String) -> void:
 	world.submit_command(world.player.actor_id, {"return_destination": destination})
 
 func _return_to_base() -> void:
-	if base_button.visible: _request_emergency_return(world.economy.RETURN_TO_BASE)
+	if not base_button.disabled: _request_emergency_return(world.economy.RETURN_TO_BASE)
 
 func _confirm_emergency_return() -> void:
 	if emergency_selected >= 0 and emergency_selected < emergency_choices.size():
@@ -1385,6 +1557,7 @@ func _finish_local_deployment(landing: Vector2) -> void:
 	entry_landed = false
 	if not first_deployment: world.player.entry_remaining = world.player.Entry.DROP + world.player.Entry.SETTLE
 	deploying = false
+	if first_deployment: GameAudio.cue("deploy")
 	first_deployment = false
 	deployment.find_child("Map", true, false).planned_counts = {}
 	deployment.find_child("Map", true, false).queue_redraw()
@@ -1431,6 +1604,8 @@ func _toggle_map() -> void:
 
 func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if actor != world.player: return
+	if event == "killScore": GameAudio.cue("kill")
+	if event == "empty": GameAudio.cue("error")
 	if event == "hitConfirm" and reticle != null:
 		reticle.confirm_hit()
 		if not details.get("silent",false):
@@ -1616,6 +1791,7 @@ func _update_ring(actor) -> void:
 		track.bg_color = Color(0.56, 0.045, 0.025, 0.87) if ring_overheated else Color(0.025, 0.042, 0.058, 0.48)
 
 func _exit_tree() -> void:
+	GameAudio.set_underwater(false)
 	Gamepad.ui_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -1674,8 +1850,7 @@ func _pad_action(action: String) -> bool:
 	if battle_chat.editing or emergency_page.visible or world.ended or world.suspended: return false
 	match action:
 		"pilot":
-			if world.operation != null: interact_requested = true
-			elif not get_viewport().gui_get_focus_owner() is LineEdit: _pilot_pressed()
+			if not get_viewport().gui_get_focus_owner() is LineEdit: _pilot_pressed(true)
 		"reload": requested_reload = true
 		"recall": _open_emergency_page()
 		"next": _cycle_main_card()

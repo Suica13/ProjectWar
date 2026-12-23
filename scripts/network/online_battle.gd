@@ -11,6 +11,7 @@ var world
 var owners=preload("res://scripts/network/owner_replication.gd").new(self)
 var melee=preload("res://scripts/network/melee_replication.gd").new(self)
 var authority:=false
+const OVERVIEW_DURATION := 6.8
 var phase:="loading"
 var countdown:=10.0
 var intro_age:=0.0
@@ -86,7 +87,7 @@ func _ready():
  if world.operation!=null:countdown=0.1
  if authority:_enable_authority()
  for peer in LobbyClient.battle.get("departed",[]):release_peer(int(peer))
- if LobbyClient.battle.get("released",false):phase="countdown"
+ if LobbyClient.battle.get("released",false):phase="overview"
 func _enable_authority()->void:
  for actor in world.actors:
   if not actor.destroyed.is_connected(record_death):actor.destroyed.connect(record_death)
@@ -162,7 +163,7 @@ func receive(packet:Dictionary):
  if kind=="battle_peer_left":release_peer(int(packet.peer));return
  if kind=="battle_peer_returned":restore_peer(int(packet.peer));return
  if kind=="battle_go":
-  if phase=="loading":phase="countdown"
+  if phase=="loading":phase="overview"
   return
  var data=Codec.unpack(packet.get("data",""))
  if data.is_empty():return
@@ -291,7 +292,13 @@ func _physics_process(delta:float):
     LobbyClient.battle_send("battle_input",packet);owners.outbox.clear()
    pending={}
  if not authority:return
- if phase=="countdown":
+ if phase=="overview":
+  # The same host clock is sent with every snapshot, including late joins and takeovers.
+  intro_age+=delta
+  if intro_age>=OVERVIEW_DURATION:
+   intro_age=0.0
+   phase="countdown"
+ elif phase=="countdown":
   countdown=maxf(0,countdown-delta)
   if countdown<=0:
    for actor in world.actors:
@@ -435,7 +442,7 @@ func apply_snapshot(data:Dictionary):
  if world.operation!=null and data.get("mission") is Dictionary:world.operation.state=data.mission.duplicate(true)
  selections=data.get("selections",{})
  world.reinforcements=data.get("reinforcements",{})
- world.suspended=phase in ["loading","countdown","deployment"]
+ world.suspended=phase in ["loading","overview","countdown","deployment"]
  world.elapsed=float(data.time);world.remaining=float(data.remaining);world.score.assign(data.score);world.gauge.assign(data.gauge)
  world.control_points.assign(data.points);slot_ready=data.ready;active_slots=data.active
  if data.get("budgets") is Dictionary:world.economy.accounts=data.budgets.duplicate(true)
@@ -557,7 +564,7 @@ func apply_snapshot(data:Dictionary):
     a.visual.state_clip="Common_Stagger" if a.health.knocked_down else "Common_Daze"
    elif a.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
     a.visual.state_clip="";a.visual.idle_hold_pose={};a.visual.idle_hold_until=0
-  a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","countdown"]
+  a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","overview","countdown"]
   if a.awaiting_deployment:
    a.visible=false;a.presentation_active=false
   if changed_parts:a.parts.refresh(a)
@@ -579,7 +586,7 @@ func apply_snapshot(data:Dictionary):
   if id<0 or id>=world.actors.size() or interest_ids.has(id):continue
   var actor=world.actors[id]
   actor.position=marker[1];actor.hp=float(marker[2]);actor.exploded=bool(marker[3]);actor.facing=float(marker[4])
-  actor.awaiting_deployment=actor.awaiting_deployment or phase in ["loading","countdown"]
+  actor.awaiting_deployment=actor.awaiting_deployment or phase in ["loading","overview","countdown"]
   actor.visible=false;actor.presentation_active=false;actor.collision_layer=0
   targets.erase(id)
  if not data.get("map_actors",[]).is_empty() and MapCache.world==world:
@@ -663,6 +670,7 @@ func present(delta:float):
  var blend=clampf(target_age/blend_time,0,1)
  spatial_clock+=delta
  world.render_rect=Rect2(world.camera.position+world.camera.offset-world.get_viewport_rect().size/world.camera.zoom/2,world.get_viewport_rect().size/world.camera.zoom)
+ var viewer = world.camera_target if is_instance_valid(world.camera_target) and world.camera_target.hp>0 else world.player
  for a in world.actors:
   if not interest_ids.has(a.actor_id):
    a.presentation_active=false;a.visible=false;continue
@@ -683,9 +691,9 @@ func present(delta:float):
    a.update_exit_visual()
   a.visual.scale=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
   if a.entry_remaining>0:a.Entry.present(a,a.Entry.DROP+a.Entry.SETTLE-a.entry_remaining,90 if phase=="deployment" else 60,0)
-  a.silhouette=a.UnitEnvironment.silhouette(a,world.player);a.visual.modulate=Color(0.08,0.12,0.16,0.42) if a.silhouette else Color.WHITE
+  a.UnitEnvironment.present(a,viewer)
  if phase in ["loading","countdown"]:world.camera.position=world.player.initial_position
- else:world.camera.position=world.camera_target.position if is_instance_valid(world.camera_target) and world.camera_target.hp>0 else world.player.position
+ else:world.camera.position=viewer.position
  if spatial_clock>=1.0/60.0:
   spatial_clock=fmod(spatial_clock,1.0/60.0)
   world.spatial.rebuild(world.actors)
@@ -701,7 +709,7 @@ func _connection_changed() -> void:
   for actor in world.actors:
    if actor.owner_peer>0:world._apply_command(actor,{})
  elif LobbyClient.state=="connected":
-  if phase=="loading" and LobbyClient.battle.get("released",false):phase="countdown"
+  if phase=="loading" and LobbyClient.battle.get("released",false):phase="overview"
   authority=int(LobbyClient.battle.get("authority",0))==LobbyClient.peer_id
   world.is_authority=authority
   if authority:_enable_authority()

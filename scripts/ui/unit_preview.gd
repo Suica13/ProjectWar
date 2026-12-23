@@ -70,8 +70,9 @@ func configure(value: Dictionary) -> void:
 func _apply_saved_paint() -> void:
 	if visual == null:
 		return
-	visual.paint_overrides.clear()
-	visual.refresh_layer_textures()
+	if not visual.paint_overrides.is_empty():
+		visual.paint_overrides.clear()
+		visual.refresh_layer_textures()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var scheme := str(config.get("paint_scheme", "default"))
 	if scheme == "none":

@@ -62,13 +62,21 @@ func run():
 	check(panel.get_node("Rows/Metric0/Key").text == "初始预算" and panel.get_node("Rows/Metric3/Key").text == "目前收入", "initial and running labels")
 	check(panel.values.map(func(l):return l.text) == ["5,000","0","1,200","3,800"], "initial budget unchanged after sortie")
 	check(status.get_node("LeftFrame").values.map(func(l):return l.text) == ["1,875","3,400","13","01:16"], "status reads team gauges, shared points and time")
+	screen._toggle_map()
+	var tactical = screen.tactical_info
+	check(tactical.get_node("LeftFrame").values.map(func(l):return l.text) == ["1,875","3,400","13","01:16"],"tactical map mirrors battle status")
+	check(tactical.get_node("RightFrame").values.map(func(l):return l.text) == ["5,000","0","1,200","3,800"],"tactical map mirrors budget")
+	w.remaining=73
+	screen._process(0.15)
+	check(tactical.get_node("LeftFrame").values[3].text == "01:13","readouts refresh while open")
+	screen._toggle_map()
 	screen._open_emergency_page()
 	screen.base_button.pressed.emit()
 	w._apply_command(a, w.commands[id])
 	w.commands.clear()
 	screen._physics_process(0.016)
 	screen._process(0.016)
-	check(a.emergency_return_remaining > 0 and money.balance(id) == 3800 and "返回基地" in screen.hud.get_node("WarningCutin").text,"base CUTIN without advance refund")
+	check(a.emergency_return_remaining > 0 and money.balance(id) == 3800 and "撤出战场" in screen.hud.get_node("WarningCutin").text,"base CUTIN without advance refund")
 	a.emergency_return_remaining = 0.01
 	a.tick(0.02)
 	screen._process(0.016)

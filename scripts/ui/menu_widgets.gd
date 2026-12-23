@@ -31,6 +31,8 @@ static func frame(role: StringName) -> StyleBoxTexture:
  return preload("res://assets/ui/themes/project_war.tres").get_stylebox("panel", role).duplicate()
 
 static func select_card(card: Button, active: bool) -> void:
+ if card.get_meta("card_highlighted",not active) == active: return
+ card.set_meta("card_highlighted",active)
  var skin := preload("res://assets/ui/themes/project_war.tres")
  card.add_theme_stylebox_override("normal", skin.get_stylebox("panel", &"SelectedPanel" if active else &"ListPanel"))
  card.add_theme_stylebox_override("hover", skin.get_stylebox("panel", &"SelectedPanel"))

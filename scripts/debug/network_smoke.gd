@@ -72,6 +72,10 @@ func run():
  check(world.actors.size()==capacity,"actors share authoritative roster")
  check(world.actors.filter(func(a):return a.owner_peer>0).size()==humans,"human owners excluded from AI")
  check(world.is_authority==(role=="host") and c.battle.mode=="host","correct authority selection "+mode+"/"+role)
+ check(await until(func():return is_instance_valid(screen.overview) and world.network.phase=="overview" and world.network.intro_age>0.2),"synchronized map overview")
+ check(not screen.deployment.is_visible_in_tree() and world.network.countdown==10.0 and world.elapsed==0.0,"overview does not consume deployment or battle time")
+ check(await until(func():return not screen.overview and world.network.phase=="countdown"),"overview reveals deployment")
+ check(screen.deployment.is_visible_in_tree() and world.network.countdown>9.0,"deployment countdown starts together")
  # The real UI countdown and authority exchange must release deployment automatically.
  if not await until(func():return world.network.phase=="playing" and not screen.deploying,25):check(false,"automatic synchronized deployment");get_tree().quit(1);return
  check(true,"automatic synchronized deployment")

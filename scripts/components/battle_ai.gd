@@ -145,6 +145,7 @@ func think(actor: WarCombatActor) -> void:
 		"flight": target != null and not actor.in_space and not actor.abilities.flying and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity",100))*0.35 and actor.abilities.form_cooldown == 0,
 		"reload": actor.capacity(selected) > 0 and actor.ammo[selected] < actor.capacity(selected) * (0.4 if target == null else 0.01)}
 	if int(plan.artillery_slot)>=0 and not repairing and not wants_system and not guard:command.artillery_slot=int(plan.artillery_slot)
+	if actor.relief != null and target != null and clear: command.aim_actor = target.actor_id
 	world.submit_ai_command(actor.actor_id,command)
 func make_formation(team: int, serial: int) -> Array:
 	return Formation.make_formation(self, team, serial)

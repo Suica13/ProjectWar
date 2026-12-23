@@ -7,6 +7,7 @@ const EDGE := Color("284a6e")
 const TICK := Color("2a587a")
 const ACCENT := Color("4cc3e0")
 
+@export var stacked := false
 var previous_status := []
 
 func update_status(world) -> void:
@@ -33,6 +34,11 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_SORT_CHILDREN or not is_node_ready(): return
+	if stacked:
+		var half := floorf((size.y - GAP) * 0.5)
+		fit_child_in_rect($LeftFrame, Rect2(0, 0, size.x, half))
+		fit_child_in_rect($RightFrame, Rect2(0, half + GAP, size.x, size.y - half - GAP))
+		return
 	var data: Dictionary = $Map.map
 	if data.is_empty(): return
 	# Keep the viewport fixed while zooming. Allow room for the HQ selection

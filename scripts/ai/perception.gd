@@ -3,7 +3,7 @@ const MAX_SENSOR_RANGE := 3600.0
 static func perception_radius(actor: WarCombatActor) -> float:
 	return clampf(actor.arsenal.sensor_reach, 1380.0, MAX_SENSOR_RANGE)
 static func in_sight(actor: WarCombatActor, target: WarCombatActor) -> bool:
-	return in_range(actor,target,perception_radius(actor))
+	return in_range(actor,target,perception_radius(actor)) and actor.UnitEnvironment.can_shoot(actor,target)
 static func in_range(actor:WarCombatActor,target:WarCombatActor,radius:float)->bool:
 	if radius>1380:return actor.position.distance_squared_to(target.position)<=radius*radius
 	var offset:Vector2=(target.position-actor.position).abs()
@@ -24,7 +24,7 @@ static func choose(ai, actor: WarCombatActor, state: Dictionary, personality: in
 		var radius:=perception_radius(actor)
 		world.spatial.query_into(ai.nearby_actors, actor.position, radius)
 		for enemy in ai.nearby_actors:
-			if enemy.team == actor.team or enemy.hp <= 0 or enemy.awaiting_deployment or not in_range(actor, enemy, radius): continue
+			if enemy.team == actor.team or enemy.hp <= 0 or enemy.awaiting_deployment or not in_range(actor, enemy, radius) or not actor.UnitEnvironment.can_shoot(actor,enemy): continue
 			var score: float = actor.position.distance_squared_to(enemy.position) * (0.7 + enemy.hp / maxf(1, enemy.attributes.hp)) * (1 + 0.12 * int(ai.target_pressure.get(enemy.actor_id, 0)))
 			if score < best: best = score; target = enemy
 		if target != state.target: state.fire_after = world.elapsed + (0.48 if personality == 0 else 0.65 if personality == 1 else 0.85) + float(actor.actor_id % 5)*0.07

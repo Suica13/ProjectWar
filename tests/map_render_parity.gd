@@ -20,7 +20,7 @@ func run() -> void:
 	view.size = Vector2i(1280, 720)
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
-	for id in ["NEWCITY_01", "DENSE_FOREST", "DOANS_ISLAND", "ORBITAL_FRONT_3BASE"]:
+	for id in ["NEWCITY_01", "DENSE_FOREST", "PVP_NY_1", "DOANS_ISLAND", "ORBITAL_FRONT_3BASE"]:
 		session.select_map(id)
 		reference.clear()
 		for batched in [false, true]:

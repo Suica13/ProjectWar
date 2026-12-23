@@ -415,7 +415,7 @@ func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
 
 func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	if actor.exit_remaining > 0 or actor.parked_by >= 0 or actor.visual.attack_clip == "EnterPilot": return
-	if is_authority and command.has("pilot") and pilots.transfer(self, actor, command.pilot == "board"): return
+	if is_authority and command.has("pilot") and pilots.transfer(self, actor, command.pilot == "board", command.get("board_target",-1)): return
 	if command.has("return_destination"):
 		_begin_emergency_return(actor, str(command.return_destination))
 		return
@@ -439,6 +439,13 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	actor.order_move = movement.limit_length() if movement.is_finite() else Vector2.ZERO
 	actor.order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
 	actor.order_target = command.get("target", actor.position + actor.order_aim * 1000)
+	if actor.relief != null:
+		actor.aim_altitude = INF
+		var aim_id := int(command.get("aim_actor",-1))
+		if aim_id >= 0 and aim_id < actors.size():
+			var target = actors[aim_id]
+			if target.hp > 0 and not target.awaiting_deployment and target.team != actor.team:
+				actor.aim_altitude = actor.relief.HIGH_AIR if target.UnitEnvironment.airborne(target) else actor.relief.ground(target.position)
 	actor.order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
 	actor.order_scoped = command.get("scoped", false) == true
 	actor.order_fire = command.get("fire", false) == true
@@ -586,12 +593,10 @@ func _physics_process(delta: float) -> void:
 		mark = Time.get_ticks_usec()
 		profile_totals.propulsion += mark - next
 		environment_fx.step(delta)
+		var viewer = camera_target if is_instance_valid(camera_target) and camera_target.hp > 0 else player
 		for actor in actors:
 			if not actor.presentation_active: continue
-			var silhouette := actor.UnitEnvironment.silhouette(actor, player)
-			if actor.silhouette != silhouette:
-				actor.silhouette = silhouette
-				actor.visual.modulate = Color(0.08, 0.12, 0.16, 0.42) if silhouette else Color.WHITE
+			actor.UnitEnvironment.present(actor,viewer)
 		next = Time.get_ticks_usec()
 		profile_totals.environment += next - mark
 		mark = next
@@ -893,18 +898,28 @@ func _step_objectives(delta: float) -> void:
 			point.progress = minf(1, point.progress + delta / 8)
 		elif int(point.owner) >= 0:
 			point.progress = maxf(0, point.progress - delta / 8)
-			if point.progress == 0: point.last_owner=point.owner;point.lost_at=elapsed;point.owner = -1; point.capturing = owner
+			if is_zero_approx(float(point.progress)):
+				point.progress = 0.0
+				point.last_owner = point.owner
+				point.lost_at = elapsed
+				point.owner = -1
+				point.capturing = owner
 		elif int(point.capturing) != owner:
 			point.progress = maxf(0, point.progress - delta / 8)
-			if point.progress == 0: point.capturing = owner
+			if is_zero_approx(float(point.progress)):
+				point.progress = 0.0
+				point.capturing = owner
 		else:
 			point.progress = minf(1, point.progress + delta / 8)
-			if point.progress == 1:
+			# The last 10 Hz step can land at 0.9999999999999999.
+			if is_equal_approx(float(point.progress),1.0):
+				point.progress = 1.0
 				point.owner = owner
 				for participant in occupants:
 					if participant.team != owner: continue
 					_award_score(participant, "captureScore", economy.CAPTURE_POINTS, {"point": str(point.id)})
 					_task_event(participant,"capture")
+				score_changed.emit()
 	# Resolve dynamic HQ state once per objective tick, not once per unit.
 	var supply_zones := {}
 	for base in Session.city.bases:

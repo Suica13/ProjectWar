@@ -2,7 +2,15 @@ extends AcceptDialog
 signal selected(path: String)
 const NAMES = ["Pilot_EFSF_0079_Common_1.png","Pilot_EFSF_0079_Common_2.png","Pilot_EFSF_0079_Common_3.png","Pilot_EFSF_0079_Officer_1.png","Pilot_ZEON_0079_Common_1.png"]
 var status: Label
+static var cached_path := ""
+static var cached_portrait: Texture2D
 static func portrait() -> Texture2D:
+ if cached_portrait == null or cached_path != Session.pilot_avatar:
+  cached_path = Session.pilot_avatar
+  cached_portrait = _load_portrait()
+ return cached_portrait
+
+static func _load_portrait() -> Texture2D:
  var path: String = Session.pilot_avatar
  if path.begins_with("res://assets/pilots/") and ResourceLoader.exists(path): return load(path)
  if path=="user://pilot_avatar.jpg" and FileAccess.file_exists(path):
@@ -42,4 +50,5 @@ func import_image(path:String) -> bool:
  var edge:=mini(image.get_width(),image.get_height())
  image=image.get_region(Rect2i((image.get_width()-edge)/2,(image.get_height()-edge)/2,edge,edge));image.resize(96,96,Image.INTERPOLATE_LANCZOS)
  if image.save_jpg("user://pilot_avatar.jpg",0.75)!=OK:status.text="头像保存失败";return false
+ cached_portrait = null
  choose("user://pilot_avatar.jpg");return true

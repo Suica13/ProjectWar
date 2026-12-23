@@ -18,6 +18,6 @@ const SCENES = {
 	"weapons": preload("res://scenes/main_menu/pages/catalog/weapons.tscn"),
 }
 # Live room/connection pages are rebuilt; equipment pages use a data signature.
-const RETAINED = ["hangar", "formation", "facilities", "catalog", "lobby", "dorm", "warehouse", "weapons", "customize"]
+const RETAINED = ["hangar", "formation", "facilities", "catalog", "lobby", "dorm", "warehouse", "weapons", "customize", "development"]
 static func create(id: String) -> Control:
 	return SCENES[id].instantiate()

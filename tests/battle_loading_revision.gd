@@ -47,7 +47,13 @@ func run():
  check(net.countdown==before and net.phase=="loading" and not screen.can_process(),"simulation and countdown wait for slow client")
  b.confirm_loaded()
  check(await until(func():return b.battle.get("released",false) and not is_instance_valid(menu.loading_screen)),"barrier releases host and guest")
- check(net.phase=="countdown" and screen.can_process(),"deployment starts after final confirmation")
+ check(net.phase=="overview" and screen.can_process() and not screen.deployment.is_visible_in_tree(),"overview starts after final confirmation")
+ var start_x=screen.world.camera.position.x
+ await create_timer(1.6).timeout
+ check(screen.world.camera.position.x>start_x and screen.world.elapsed==0 and not screen.world.city.coverage.visible and net.countdown==before,"camera moves right while match and selection clocks are held")
+ check(net.make_snapshot().phase=="overview" and net.intro_age>0,"authority publishes cinematic time")
+ check(await until(func():return net.phase=="countdown" and not screen.overview),"host starts deployment after overview")
+ check(screen.deployment.is_visible_in_tree() and screen.world.city.coverage.visible and net.countdown>before-0.5,"selection gets its full time")
  a.battle_send("battle_return")
  check(await until(func():return not is_instance_valid(menu.battle_screen)),"clean return after deployment")
  check(await until(func():return b.battle.is_empty() and b.room.state=="waiting"),"room ready for new round")

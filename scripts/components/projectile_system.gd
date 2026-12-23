@@ -22,6 +22,23 @@ class Shot:
 	var hp: float
 	var elevation: float
 	var initial_elevation: float
+	# Preserve the firing stance even if the shooter moves away from the lip.
+	var firing_point := Vector2.INF
+	var firing_height := INF
+	var fired_airborne := false
+	var aim_z := INF
+
+	func reaches(target:WarCombatActor) -> bool:
+		if owner.relief == null or fired_airborne or target.UnitEnvironment.airborne(target): return true
+		var point := firing_point if firing_point.is_finite() else start
+		var z := firing_height if is_finite(firing_height) else maxf(0,owner.relief.ground(point))+initial_elevation-1
+		var target_z := owner.relief.combat_height(target)
+		if is_finite(aim_z):
+			if aim_z >= owner.relief.HIGH_AIR: return false
+			# A level shot across a gap must not drop onto a unit below it.
+			if target_z < minf(aim_z,z)-owner.relief.STEP or target_z > maxf(aim_z,z)+owner.relief.STEP: return false
+		return owner.relief.clear(point,target.position,z,target_z)
+
 	var descent_time: float
 	var bomb_height: float
 	var flight: float
@@ -61,6 +78,10 @@ class Shot:
 
 	func reset_optional() -> void:
 		trail_anchor = Vector2.INF
+		aim_z = INF
+		firing_point = Vector2.INF
+		firing_height = INF
+		fired_airborne = false
 		hit_actors.clear()
 		shield_hit = false
 		direct_building = null
@@ -87,6 +108,10 @@ class Shot:
 		p.remaining = data.get("remaining", p.speed * p.life)
 		p.hp = data.get("hp", 0.0)
 		p.start = data.get("start", p.position)
+		p.firing_point = data.get("firing_point", p.start)
+		p.firing_height = data.get("firing_height", INF)
+		p.fired_airborne = data.get("fired_airborne", false)
+		p.aim_z = data.get("aim_z", INF)
 		p.elevation = data.get("elevation", 1.0)
 		p.initial_elevation = data.get("initial_elevation", p.elevation)
 		p.descent_time = data.get("descent_time", 0.0)
@@ -301,6 +326,10 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.in_space = actor.in_space
 		p.elevation = actor.elevation
 		p.initial_elevation = actor.elevation
+		if actor.relief != null:
+			p.firing_point = actor.position
+			p.firing_height = actor.relief.combat_height(actor)
+			p.fired_airborne = actor.UnitEnvironment.airborne(actor)
 		p.trail_clock = 0.0
 		p.trail_anchor = origin - Vector2(0, actor.elevation)
 		p.trail_style = style
@@ -348,6 +377,9 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			var point:Vector2=weapon.get("runtime_ground_target",actor.order_target)
 			p.direction = direction
 			p.remaining = minf(distance, origin.distance_to(point))
+		if actor.relief != null and p.straight_flight and not p.fired_airborne and not data.get("noCollision",false):
+			p.aim_z = actor.aim_altitude if is_finite(actor.aim_altitude) else actor.relief.ground(actor.order_target)
+			p.remaining = actor.relief.shot_range(origin,p.direction,p.remaining,p.firing_height,p.aim_z)
 		active.append(p)
 	if weapon.has("visualFx") and (tint.a > 0 or shell_profile > 0 or weapon.visualFx.get("fire","") != ""):
 		_profile_flash(actor,weapon,origin,bearing,tip,tint,shell_profile,heavy)
@@ -489,9 +521,27 @@ func advance_flight(shot: Shot, delta: float, clear: bool = false) -> int:
 	shot.remaining -= travel
 	shot.trail_clock += delta
 	shot.shield_hit = false
-	if shot.descent_time > 0.0:
-		shot.elevation = lerpf(shot.initial_elevation, 1, minf(1, shot.age / shot.descent_time))
+	_update_altitude(shot,delta)
 	return 1
+
+const EnvironmentRules := preload("res://scripts/components/unit_environment.gd")
+# Both flight paths use the same height. XY collision and weapon ranges stay
+# planar. The snapshot already carries elevation, including mid-transition.
+func _surface_elevation(point:Vector2) -> float:
+	if world != null and world.city != null and world.city.relief != null:
+		return minf(0.0,world.city.relief.ground(point))+1.0
+	return -15.0 if EnvironmentRules.water_at(Session.city,point) else 1.0
+
+func _update_altitude(p: Shot, delta: float) -> void:
+	if p.in_space: return
+	if p.initial_elevation > 1.0:
+		if p.descent_time <= 0.0:
+			p.descent_time = maxf(0.2,minf(1,float(p.weapon.tuning.get("range",1500))/maxf(1,p.speed)))
+		var t := minf(1,p.age/p.descent_time)
+		if t < 1.0:
+			p.elevation = lerpf(p.initial_elevation,1,t)
+			return
+	p.elevation = move_toward(minf(1,p.elevation),_surface_elevation(p.position),delta*160.0)
 
 # Accumulate in emission order, including grenades. Crossing the language
 # boundary once per tick avoids constructing a managed wrapper per segment.
@@ -521,11 +571,11 @@ func _shot_trail(p: Shot, previous: Vector2) -> void:
 		var shift := p.direction * p.exhaust_offset
 		end -= shift
 		previous -= shift
+	end.y -= p.elevation
+	previous.y -= p.elevation
 	if trail.get("kind") == "smoke":
 		# Trail sampling runs slower than physics. Join consecutive samples,
 		# but don't draw long lines when returning from offscreen.
-		end.y -= p.elevation
-		previous.y -= p.elevation
 		if p.trail_clock < 0.1 and p.trail_anchor.is_finite():
 			previous = p.trail_anchor
 		p.trail_anchor = end
@@ -645,6 +695,9 @@ func step(delta: float) -> void:
 				p.position += p.direction * p.speed * 0.5 * delta
 			else:
 				p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
+			if not p.in_space and not weapon.has("mortar") and not weapon.has("airBomb"):
+				var landing := _surface_elevation(p.destination)
+				p.elevation = lerpf(p.initial_elevation,landing,clampf(p.age/maxf(p.flight,0.01),0,1))
 			if weapon.get("parameters", {}).get("kind", "") == "grenade":
 				if particles and trail_room > 0 and trail_view.has_point(p.position):
 					_queue_trail(previous_visual, visual_position(p), grenade_style, GRENADE_TRAIL)
@@ -665,13 +718,6 @@ func step(delta: float) -> void:
 		if is_instance_valid(p.target) and p.target.hp > 0 and p.age < float(data.get("trackingSeconds", 0)):
 			var angle := rotate_toward(p.direction.angle(), p.position.direction_to(p.target.position).angle(), float(data.get("homingTurnRate", 0)) * delta)
 			p.direction = Vector2.from_angle(angle)
-		if p.initial_elevation == 1.0:
-			p.elevation = 1.0
-		else:
-			# Speed and range stay constant for this flight.
-			if p.descent_time <= 0.0:
-				p.descent_time = maxf(0.2, minf(1, float(weapon.tuning.get("range", 1500)) / maxf(1, p.speed)))
-			p.elevation = lerpf(float(p.initial_elevation), 1, minf(1, p.age / p.descent_time))
 		var start: Vector2 = p.position
 		var travel := minf(float(p.remaining), float(p.speed) * delta)
 		var direction: Vector2 = p.direction
@@ -699,6 +745,7 @@ func step(delta: float) -> void:
 		for candidate in ray_candidates:
 			if candidate.exploded or candidate.team == team or hits.has(candidate.actor_id): continue
 			if p.ground_only and candidate.UnitEnvironment.airborne(candidate): continue
+			if shooter.relief != null and not p.reaches(candidate): continue
 			if candidate.shield_hp > 0 and not candidate.visual.shield_layers.is_empty():
 				var shield_fraction := shield_ray(candidate, start, end, reuse_shields)
 				if shield_fraction <= 1 and shield_fraction * travel < best:
@@ -714,6 +761,7 @@ func step(delta: float) -> void:
 			if distance <= travel and distance < best and (squared <= radius_squared or -b + chord >= 0):
 				best = distance; victim = candidate; p.shield_hit = false
 		p.position = start + direction * minf(best, travel)
+		_update_altitude(p,delta)
 		p.remaining -= travel
 		p.trail_clock += delta
 		if particles and p.trail_clock > 0.025 and trail_room > 0 and not p.trail_data.is_empty() and trail_view.has_point(p.position):
@@ -776,6 +824,7 @@ func impact(record, victim, source: Vector2) -> void:
 	var weapon: Dictionary = preload("res://scripts/core/developer_weapon_rules.gd").attenuate(p.weapon,int(p.hit_ordinal))
 	var ground_only := p.ground_only
 	if ground_only and victim != null and victim.UnitEnvironment.airborne(victim): victim = null
+	if victim != null and not p.reaches(victim): victim = null
 	if victim != null:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.shield_hit)
 	var native: Dictionary = weapon.get("nativePayload", {})
@@ -796,6 +845,7 @@ func impact(record, victim, source: Vector2) -> void:
 		for other in world.spatial.nearby_damage(p.position, outer):
 			if other.team == p.owner.team or other == victim and not weapon.has("explosionDamage"): continue
 			if ground_only and other.UnitEnvironment.airborne(other): continue
+			if p.owner.relief != null and not p.reaches(other): continue
 			var factor := preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,other.position.distance_to(p.position),inner,outer)
 			other.apply_weapon_hit(scaled_splash(splash, factor, dp), p.position, p.owner)
 	play_impact(p, weapon, victim)
@@ -835,7 +885,7 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 		var hit := str(weapon.get("hitEffect", ""))
 		if profile > 0 and (weapon.has("visualFx") or hit.begins_with("MG_Hit_") or hit.begins_with("Explosion_Hit_") or hit.begins_with("Mortar_Subdued_Explosion_Hit_")):
 			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
-			fx = {"shell_hit": profile, "blast_size": blast, "elevation": p.elevation if not p.ground else 0.0}
+			fx = {"shell_hit": profile, "blast_size": blast, "elevation": p.elevation if not p.ground or p.elevation < 0 else 0.0}
 			if victim != null and weapon.get("category") == "cannon":
 				fx.cannon_contact = true
 	if p.shield_hit and not weapon.has("trueDamage"):
@@ -940,7 +990,7 @@ func _draw_mortar(p: Shot) -> void:
 	var arc := 4.0 * t * (1.0 - t)
 	var angle := p.direction.angle()
 	if not p.in_space and world.presentation_contains(p.position, 18):
-		draw_set_transform(p.position, (p.destination - p.start).angle(), Vector2(14, 5))
+		draw_set_transform(_shadow_point(p,p.elevation), (p.destination - p.start).angle(), Vector2(14, 5))
 		draw_circle(Vector2.ZERO, 1, Color(0, 0, 0, 0.45 - 0.30 * arc))
 	var tip := visual_position(p)
 	if not world.presentation_contains(tip, 390): return
@@ -977,6 +1027,9 @@ func _draw_mortar_trail(p: Shot) -> void:
 			var wisp := center + side * radius * sin(swirl + age * 2.0) * 0.84
 			draw_texture_rect(smoke_clouds[(i+1) % 3], Rect2(wisp - extent * 0.52, extent * 1.04), false, Color(1, 1, 1, alpha * 0.65))
 
+func _shadow_point(p: Shot, height: float) -> Vector2:
+	return p.position + world.city.shadow_direction*(7.0+maxf(0,height)*0.45)
+
 func _draw() -> void:
 	if bolts != null: bolts.begin(active.size())
 	var trail_bounds := world.render_rect.grow(80)
@@ -1011,6 +1064,12 @@ func _draw() -> void:
 			point = visual_position(p)
 			angle = visual_angle(p)
 		if not world.presentation_contains(point,art.radius): continue
+		var height := p.position.y + p.direction.y * art.forward * 2.6 - point.y
+		if not p.in_space and height >= 0.0:
+			var shadow := _shadow_point(p,height)
+			var half_extent := p.direction * clampf(art.rect.size.y*0.32,3.0,16.0)
+			draw_set_transform(Vector2.ZERO)
+			draw_line(shadow-half_extent,shadow+half_extent,Color(0.02,0.04,0.065,0.32/(1.0+height*0.009)),clampf(art.rect.size.x*0.55,2.0,9.0))
 		if p.exhaust_offset > 0 and bolts != null:
 			bolts.rocket_jet(p.position - p.direction * p.exhaust_offset - Vector2(0, p.elevation), p.direction, age)
 		var frame := int(age * art.fps) % art.frames
@@ -1025,7 +1084,9 @@ func _draw() -> void:
 			var visible_length := clampf((point - muzzle).dot(p.direction) - rect.position.y, 0.0, rect.size.y)
 			source.size.y *= visible_length / rect.size.y
 			rect.size.y = visible_length
-		draw_texture_rect_region(art.sheet,rect,source,art.alpha if art.simple else projectile_tint(p))
+		var color: Color = art.alpha if art.simple else projectile_tint(p)
+		if height < 0: color *= Color.WHITE.lerp(Color(0.58,0.84,0.92,0.73),minf(1,-height/15.0))
+		draw_texture_rect_region(art.sheet,rect,source,color)
 	if bolts != null: bolts.finish()
 	for tether in tethers:
 		var w: Dictionary = tether.weapon
@@ -1141,7 +1202,7 @@ func _step_flames(delta: float) -> void:
 				if target.team == actor.team: continue
 				var offset: Vector2 = target.position - flame.position
 				if absf(wrapf(offset.angle() - bearing, -PI, PI)) > float(spec.halfAngle) + atan2(25, maxf(1, offset.length())): continue
-				if not world.line_clear(flame.position, target.position): continue
+				if not actor.UnitEnvironment.can_shoot(actor,target) or not world.line_clear(flame.position, target.position): continue
 				var modifier := float(w.nativePayload.get("ProjectileAttackTimesDamageModifier", 0.5)) if flame.hits.has(target.actor_id) else 1.0
 				flame.hits[target.actor_id] = true
 				var payload := w.duplicate()

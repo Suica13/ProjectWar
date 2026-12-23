@@ -72,7 +72,7 @@ func _ready():
     Session.room.mission_seed=randi();Session.room.briefing=true;Session.room.entry=0
     Session.select_map(Session.room.map);refresh()
    return
-  if not Session.formation_issues().is_empty():refresh();return
+  if not Session.formation_issues().is_empty():GameAudio.cue("error");refresh();return
   if online_mode:
    if Session.room.get("is_host", true): LobbyClient.start_battle()
    else: LobbyClient.set_ready(not Session.room.ready)

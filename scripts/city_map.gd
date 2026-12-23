@@ -1,4 +1,6 @@
 extends Node2D
+const Relief = preload("res://scripts/maps/battle_relief.gd")
+var relief: Relief
 var control_points: Array = []
 var coverage := Node2D.new()
 var coverage_markers:Dictionary={}
@@ -11,6 +13,8 @@ var navigation_occupancy:=PackedInt32Array()
 var shot_cells := PackedByteArray()
 var friendly_base_exclusions: Dictionary = {0: [], 1: []}
 var building_sprites: Dictionary = {}
+var building_shadows: Node2D
+var shadow_direction: Vector2
 var use_prop_atlas := not "--loose-props" in OS.get_cmdline_user_args()
 var props := preload("res://scripts/rendering/map_prop_atlas.gd").new()
 signal building_destroyed(point)
@@ -22,6 +26,8 @@ var grid := AStarGrid2D.new()
 var walls: Array[Rect2] = []
 
 func _ready() -> void:
+	relief = Relief.for_map(Session.city)
+	shadow_direction = preload("res://scripts/core/map_rules.gd").shadow_direction(Session.city)
 	coverage.name = "ObjectiveCoverage"; coverage.z_index = 3; add_child(coverage)
 	coverage.draw.connect(_draw_coverage)
 	grid.region = Rect2i(0, 0, int(Session.city.width / CELL), int(Session.city.height / CELL))
@@ -31,6 +37,7 @@ func _ready() -> void:
 	# Uniform-cost maps measured faster with JPS; city/orbit retain ordinary A*.
 	grid.jumping_enabled = Session.city.id in ["DENSE_FOREST", "DOANS_ISLAND"]
 	grid.update()
+	if relief != null: relief.mark_cliffs(grid)
 	navigation_occupancy.resize(grid.region.size.x*grid.region.size.y);navigation_occupancy.fill(0)
 	shot_cells.resize(navigation_occupancy.size())
 	for chunk in Session.city.terrainChunks if LobbyClient.worker_ticket.is_empty() else []:
@@ -53,6 +60,13 @@ func _ready() -> void:
 		var id := "hq-" + str(base.id)
 		map_sprites.append({"file": "units/Medea/textures/Medea_Body_1.png" if base.id=="supply" else "maps/pvp/hq.png", "x": base.x, "y": base.y, "width": 540, "height": 540, "buildingId": id})
 		map_obstacles.append({"id": id, "x": base.x, "y": base.y, "width": 378, "height": 378, "hp": base.get("hp", 50000 * maxi(1, maxi(Session.room_count(0), Session.room_count(1)))), "headquarters": true, "owner": base.owner})
+	if not map_sprites.is_empty() and Session.city.id == "PVP_NY_1":
+		building_shadows = Node2D.new()
+		building_shadows.name = "BuildingShadows"
+		building_shadows.visible = Session.settings.shadows
+		building_shadows.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(building_shadows)
+		building_shadows.draw.connect(_draw_building_shadows)
 	var batched_canopy := false
 	if LobbyClient.worker_ticket.is_empty() and DisplayServer.get_name() != "headless" and use_prop_atlas:
 		props.prepare(map_sprites)
@@ -61,6 +75,9 @@ func _ready() -> void:
 		if batched_canopy and item.get("canopy", false): continue
 		var sprite := Sprite2D.new()
 		sprite.texture = props.texture(item.file)
+		# Match Twin Bridges' pixel-art terrain, including the rubble texture on destruction.
+		if Session.city.id == "PVP_NY_1":
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.position = Vector2(item.x, item.y)
 		sprite.rotation = float(item.get("angle", 0))
 		if item.has("atlasCell"):
@@ -70,7 +87,7 @@ func _ready() -> void:
 		sprite.z_index = 2 if item.get("canopy", false) else 0
 		add_child(sprite)
 		if item.has("buildingId"):
-			building_sprites[item.buildingId] = {"sprite": sprite, "destroyed": item.get("destroyedFile", "")}
+			building_sprites[item.buildingId] = {"sprite": sprite, "destroyed": item.get("destroyedFile", ""), "shadow": item.get("shadowLength", 0.0)}
 	for item in map_obstacles:
 		var dimensions := Vector2(item.width, item.height)
 		var center := Vector2(item.x, item.y)
@@ -92,6 +109,19 @@ func _ready() -> void:
 		index_building(str(item.id),wall)
 	if Session.city.get("environment", "")=="space" and LobbyClient.worker_ticket.is_empty():preload("res://scripts/maps/orbital_terrain.gd").build_chunks(self,Session.city)
 	queue_redraw()
+
+# One retained layer beneath the buildings. Only destruction needs a redraw.
+func _draw_building_shadows() -> void:
+	for id in building_sprites:
+		var entry: Dictionary = building_sprites[id]
+		var length: float = entry.shadow
+		if length <= 0.0 or buildings[id].hp <= 0.0:
+			continue
+		var sprite: Sprite2D = entry.sprite
+		var bounds := sprite.transform * sprite.get_rect()
+		var delta := shadow_direction * length
+		building_shadows.draw_texture_rect(sprite.texture, Rect2(bounds.position + delta, bounds.size), false, Color(0.03, 0.06, 0.12, 0.29))
+		building_shadows.draw_texture_rect(sprite.texture, Rect2(bounds.position + delta * 0.28, bounds.size), false, Color(0.05, 0.07, 0.1, 0.18))
 
 func cell_for(point: Vector2) -> Vector2i:
 	return Vector2i(clampi(int(point.x / CELL), 0, grid.region.size.x - 1), clampi(int(point.y / CELL), 0, grid.region.size.y - 1))
@@ -202,6 +232,8 @@ func _destroy_building(id: String) -> void:
 		if not str(item.destroyed).is_empty() and ResourceLoader.exists("res://assets/" + str(item.destroyed)):
 			item.sprite.texture = props.texture(str(item.destroyed))
 		else: item.sprite.modulate = Color(0.25, 0.25, 0.25)
+	if building_shadows != null:
+		building_shadows.queue_redraw()
 	# Overlapping clearances use reference counts: destruction touches only these cells.
 	for index in building.nav_cells:
 		navigation_occupancy[index]=maxi(0,navigation_occupancy[index]-1)

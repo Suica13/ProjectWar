@@ -328,6 +328,7 @@ func build_model() -> void:
 		last_texture_paths[layer.name] = file
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.name = str(layer.name).validate_node_name()
+		sprite.use_parent_material = actor != null
 		sprite.hframes = int(layer.get("frames", 1))
 		sprite.z_index = int(float(layer.order) * 10)
 		sprite.modulate = Color(1,1,1,float(layer.get("alpha", 1.0)))

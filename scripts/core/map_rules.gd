@@ -1,5 +1,24 @@
 extends RefCounted
 const HQ_STRENGTH_SHARE := 0.5
+
+# Screen-space direction of the light rays (and cast shadows), clockwise from up.
+const DEFAULT_LIGHT_ANGLE := -10.0
+
+static func shadow_direction(map: Dictionary) -> Vector2:
+ return Vector2.UP.rotated(deg_to_rad(float(map.get("lightAngle", DEFAULT_LIGHT_ANGLE))))
+
+# Keep the weather roll independent of gameplay RNG. The room seed also
+# survives reconnects and host migration.
+static func battle_weather(map:Dictionary, battle:Dictionary) -> String:
+ if map.get("environment") == "space": return "clear"
+ var choices := str(map.get("weather","clear")).split(",",false)
+ if choices.is_empty(): return "clear"
+ if choices.size()==1: return choices[0].strip_edges()
+ var rng := RandomNumberGenerator.new()
+ if battle.has("seed"): rng.seed = int(battle.seed)
+ else: rng.randomize()
+ return choices[rng.randi_range(0,choices.size()-1)].strip_edges()
+
 static func team_capacity(map_id: String) -> int:
  if map_id=="TRAINING":return 18
  var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))

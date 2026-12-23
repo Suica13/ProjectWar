@@ -4,179 +4,154 @@ const CARD_WIDTH := 183
 var inventory_index := 0
 var configuration: Dictionary = {}
 var show_pilot := true
-var content: VBoxContainer
+var content: Control
+
+static func summary(config: Dictionary) -> Dictionary:
+	var effective := Session.effective_loadout(config)
+	var entry: Dictionary = Catalog.index.get(str(effective.unit), {})
+	var kit_id: String = effective.get("kit", entry.get("defaultKit", ""))
+	if not effective.has("authored_form") and not effective.get("transformed", false):
+		for kit in entry.get("kits", []):
+			if kit.id == kit_id and kit.has("card"):
+				return {"unit":kit.card, "cost":kit.cost}
+	return Session.model(config)
+
+var display_stamp := 0
+var lazy := false
+
+func refresh_data() -> void:
+	var config: Dictionary = configuration if not configuration.is_empty() else Session.hangar_units[inventory_index]
+	var slots: Array[String] = []
+	for i in Session.formation.size():
+		var placed: Dictionary = Session.formation[i]
+		if placed.get("enabled", false) and Session.hangar_number(placed) == inventory_index + 1: slots.append(str(i + 1))
+	var stamp := hash([config, Session.mastery_level(str(config.unit)), Session.mastery_experience(str(config.unit)), Session.pilot_avatar, slots])
+	if content != null and display_stamp == stamp: return
+	display_stamp = stamp
+	if content != null:
+		remove_child(content)
+		content.queue_free()
+	_build(config,slots)
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(CARD_WIDTH, 100)
 	clip_contents = true
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var config: Dictionary = configuration if not configuration.is_empty() else Session.hangar_units[inventory_index]
-	var model: Dictionary = Session.model(config)
-	var column := VBoxContainer.new()
-	content = column
-	column.name = "Content"
-	column.add_theme_constant_override("separation", 3)
-	add_child(column)
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.offset_left = 4
-	column.offset_right = -4
-	column.offset_top = 5
-	column.offset_bottom = -5
+	if not lazy: refresh_data()
+	W.select_card(self,false)
 
-	var header := HBoxContainer.new()
-	header.name = "Header"
-	header.add_theme_constant_override("separation", 4)
-	column.add_child(header)
-	var role = preload("res://scripts/ui/role_badge.gd").new()
-	role.name = "Role"
-	role.role = model.unit.get("combatRole", "normal")
-	role.custom_minimum_size = Vector2(18, 18)
-	header.add_child(role)
-	var title := _label(header, str(model.unit.name), 12)
-	title.name = "UnitName"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var tags := HBoxContainer.new()
-	tags.name = "Tags"
-	tags.add_theme_constant_override("separation", 3)
-	header.add_child(tags)
-	W.affiliation_tags(tags, Array(model.unit.get("tags", [])))
+# The grid contains dozens of these. Keep text, portrait, mastery and slot
+# controls but paint fixed-size badges without nested layout containers.
+const COST_ICON = preload("res://assets/ui/resources/unit_cost.svg")
+const TIME_ICON = preload("res://assets/ui/resources/respawn_time.svg")
+var amount := 0
+var terrain: Dictionary
+var tags: Array
+var pilot: Texture2D
+var title: Label
 
-	var body := HBoxContainer.new()
-	body.name = "Body"
-	body.add_theme_constant_override("separation", 3)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(body)
-	var portrait_holder := Control.new()
-	portrait_holder.name = "UnitPortrait"
-	portrait_holder.custom_minimum_size = Vector2(64, 64)
-	portrait_holder.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	body.add_child(portrait_holder)
-	var entry: Dictionary = Catalog.index.get(str(config.unit), {})
-	var portrait: TextureRect = W.unit_icon(str(entry.get("icon", "")), Vector2(64, 64))
-	portrait.name = "Portrait"
-	portrait_holder.add_child(portrait)
-	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+func _place(parent: Control, node: Control, key: String, rect: Rect2) -> void:
+	node.name = key
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.position = rect.position
+	node.size = rect.size
+	parent.add_child(node)
+
+func _caption(parent: Control, key: String, text_value: String, pixels: int, rect: Rect2) -> Label:
+	var caption := Label.new()
+	caption.text = text_value
+	caption.add_theme_font_size_override("font_size",pixels)
+	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_place(parent,caption,key,rect)
+	return caption
+
+func _build(config: Dictionary, slots: Array[String]) -> void:
+	var data := summary(config)
+	amount = int(data.cost)
+	terrain = data.unit.stats.get("adaptability",{})
+	tags = data.unit.get("tags",[])
+	content = Control.new()
+	content.name = "Content"
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var role := preload("res://scripts/ui/role_badge.gd").new()
+	role.custom_minimum_size = Vector2(18,18)
+	role.role = data.unit.get("combatRole","normal")
+	_place(content,role,"Role",Rect2(0,0,18,18))
+	title = _caption(content,"UnitName",str(data.unit.name),12,Rect2(21,0,80,18))
+	tooltip_text = title.text
+	var portrait = W.icon(str(Catalog.index.get(str(config.unit),{}).get("icon","")),Vector2(62,62))
+	_place(content,portrait,"UnitPortrait",Rect2(1,23,62,62))
 	if show_pilot:
-		var pilot := TextureRect.new()
-		pilot.name = "PilotAvatar"
-		pilot.texture = preload("res://scripts/ui/avatar_picker.gd").portrait()
-		pilot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pilot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pilot.custom_minimum_size = Vector2(20, 20)
-		pilot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		portrait_holder.add_child(pilot)
-		pilot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-		pilot.offset_left = 0
-		pilot.offset_top = -20
-		pilot.offset_right = 20
-		pilot.offset_bottom = 0
-		preload("res://scripts/ui/unit_portrait_frame.gd").apply(pilot)
-
-	var equipment := VBoxContainer.new()
-	equipment.name = "Equipment"
-	equipment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	equipment.add_theme_constant_override("separation", 3)
-	body.add_child(equipment)
-	var details := HBoxContainer.new()
-	details.name = "Details"
-	details.add_theme_constant_override("separation", 1)
-	equipment.add_child(details)
-	var amount: int = Session.loadout_cost(config)
-	W.value_tag(details, str(amount), "COST", 9, "res://assets/ui/resources/unit_cost.svg")
-	W.value_tag(details, "%d秒" % (amount / 5), "CD", 9, "res://assets/ui/resources/respawn_time.svg")
-	var terrain_row := HBoxContainer.new()
-	terrain_row.name = "Terrain"
-	terrain_row.add_theme_constant_override("separation", 2)
-	equipment.add_child(terrain_row)
-	var terrain: Dictionary = model.unit.stats.get("adaptability", {})
-	for key in ["ground", "space"]:
-		var badge := PanelContainer.new()
-		badge.name = key
-		var badge_style = W.style("8e6340" if key == "ground" else "74516f", "426778")
-		badge_style.content_margin_left = 2
-		badge_style.content_margin_right = 2
-		badge_style.content_margin_top = 1
-		badge_style.content_margin_bottom = 1
-		badge.add_theme_stylebox_override("panel", badge_style)
-		badge.custom_minimum_size.y = 18
-		terrain_row.add_child(badge)
-		var active: bool = float(terrain.get(key, 0)) >= 90 or key == "ground" and float(terrain.get("air", 0)) >= 90
-		badge.modulate.a = 1.0 if active else 0.35
-		var caption := _label(badge, "地面" if key == "ground" else "宇宙", 9)
-		caption.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		caption.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	if show_pilot:
-		var slots: Array[String] = []
-		for i in range(Session.formation.size()):
-			var placed: Dictionary = Session.formation[i]
-			if not placed.get("enabled", false):
-				continue
-			var linked_index := int(placed.get("hangar_index", -1))
-			if linked_index == inventory_index or linked_index < 0 and Session.hangar_number(placed) == inventory_index + 1:
-				slots.append(str(i + 1))
-		var status := _label(details, "未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots), 9)
-		status.name = "FormationStatus"
-		status.custom_minimum_size.x = 44
-		status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		pilot = preload("res://scripts/ui/avatar_picker.gd").portrait()
+		portrait.draw.connect(_pilot_draw.bind(portrait))
+		var details := Control.new()
+		_place(content,details,"Details",Rect2(66,22,110,18))
+		var status := _caption(details,"FormationStatus","未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots),9,Rect2(66,0,44,18))
+		tooltip_text += " · " + status.text
+		var badges := Control.new()
+		_place(content,badges,"Terrain",Rect2(66,43,108,18))
 		var progress := Session.mastery_progress(str(config.unit))
 		var bar := ProgressBar.new()
-		bar.name = "MasteryProgress"
-		bar.custom_minimum_size = Vector2(36,18)
-		bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		bar.max_value = 100
-		bar.value = float(progress.fraction) * 100
+		bar.show_percentage = false
+		bar.value = float(progress.fraction)*100
+		_place(badges,bar,"MasteryProgress",Rect2(68,0,36,18))
 		bar.tooltip_text = "机体练度 Lv.%d  " % progress.level + ("MAX" if progress.level >= 5 else "%d / %d EXP" % [progress.current,progress.required])
-		terrain_row.add_child(bar)
-		var level := _label(bar, "Lv.%d" % progress.level, 10)
-		level.name = "MasteryLevel"
-		level.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var level := _caption(bar,"MasteryLevel","Lv.%d" % progress.level,10,Rect2(0,0,36,18))
 		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		W.mastery_style(bar,level)
-	var parts := HBoxContainer.new()
-	parts.name = "Parts"
-	parts.add_theme_constant_override("separation", 3)
-	parts.alignment = BoxContainer.ALIGNMENT_BEGIN
-	parts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	equipment.add_child(parts)
-	for i in range(4):
-		var part := PanelContainer.new()
-		part.name = "Part%d" % i
-		part.custom_minimum_size = Vector2(24, 24)
-		part.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		var skin = W.style("102e39", "426778")
-		skin.set_content_margin_all(1)
-		part.add_theme_stylebox_override("panel", skin)
-		parts.add_child(part)
-		var mark := _label(part, "+", 14)
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var unlocked: bool = Session.part_slot_unlocked(str(config.unit), i)
+	var parts := Control.new()
+	_place(content,parts,"Parts",Rect2(66,64,105,24))
+	for i in 4:
+		var unlocked := Session.part_slot_unlocked(str(config.unit), i)
+		var part := _caption(parts,"Part%d"%i,"+" if unlocked else "锁",14,Rect2(i*27,0,24,24))
+		part.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		part.tooltip_text = "零件槽 %d · 预留" % (i + 1) if unlocked else "机体练度 Lv.%d 解锁" % (i + 1)
 		part.modulate.a = 1.0 if unlocked else 0.5
-		mark.text = "+" if unlocked else "锁"
-	_ignore_children(column)
-	column.minimum_size_changed.connect(_fit_content)
-	_fit_content()
+	add_child(content)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,4)
+	queue_redraw()
 
-func _fit_content() -> void:
-	if content == null:
-		return
-	custom_minimum_size = Vector2(maxf(CARD_WIDTH, content.get_combined_minimum_size().x + 8), maxf(100, content.get_combined_minimum_size().y + 10))
+func _pilot_draw(portrait: TextureRect) -> void:
+	var box := Rect2(-1,43,20,20)
+	portrait.draw_rect(box,Color("173542"))
+	portrait.draw_texture_rect(pilot,box,false)
+	portrait.draw_rect(box,Color("608b9b"),false,1)
 
-func _label(parent: Node, value: String, font_size: int) -> Label:
-	var node := Label.new()
-	node.text = value
-	node.tooltip_text = value
-	node.add_theme_font_size_override("font_size", font_size)
-	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	parent.add_child(node)
-	return node
+func _badge(rect: Rect2, fill: Color, edge: Color, value: String, ink: Color, icon: Texture2D = null) -> void:
+	draw_rect(rect,fill)
+	draw_rect(rect,edge,false,1)
+	if icon != null:
+		draw_texture_rect(icon,Rect2(rect.position+Vector2(1,4),Vector2(10,10)),false)
+		rect.position.x += 11
+		rect.size.x -= 11
+	draw_string(get_theme_default_font(),rect.position+Vector2(0,12),value,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,9,ink)
 
-func _ignore_children(node: Control) -> void:
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in node.get_children():
-		if child is Control:
-			_ignore_children(child)
+func _draw() -> void:
+	if content == null: return
+	var right := size.x - 4
+	for i in range(tags.size()-1,-1,-1):
+		var key := str(tags[i])
+		var tint := Color("355c72")
+		var factions = preload("res://scripts/core/faction_rules.gd")
+		if factions.matches([key],"order"): tint = Color("225d91")
+		elif factions.matches([key],"rebellion"): tint = Color("923f4c")
+		elif not key.begins_with("00") and not key.begins_with("UC"): continue
+		var width := ceilf(get_theme_default_font().get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,9).x)+7
+		right -= width
+		_badge(Rect2(right,4,width,17),tint,tint,key,Color.WHITE)
+		right -= 3
+	title.size.x = maxf(1,right-25)
+	var box := Rect2(4,26,64,64)
+	draw_rect(box,Color("173542"))
+	draw_rect(box,Color("608b9b"),false,1)
+	_badge(Rect2(70,26,32,18),Color("51452c"),Color("897341"),str(amount),Color("ffda88"),COST_ICON)
+	_badge(Rect2(103,26,32,18),Color("214b60"),Color("467b94"),"%ds" % (amount/5) if amount >= 500 else "%d秒" % (amount/5),Color("b9e7fa"),TIME_ICON)
+	for i in 2:
+		var active: bool = float(terrain.get("ground" if i==0 else "space",0)) >= 90 or (i==0 and float(terrain.get("air",0)) >= 90)
+		var a := 1.0 if active else 0.35
+		_badge(Rect2(70+i*34,47,32,18),Color(Color("8e6340" if i==0 else "74516f"),a),Color(Color("426778"),a),tr("地面" if i==0 else "宇宙"),Color(Color.WHITE,a))
+	for i in 4:
+		var part := Rect2(70+i*27,68,24,24)
+		draw_rect(part,Color("102e39"))
+		draw_rect(part,Color("426778"),false,1)

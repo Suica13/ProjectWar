@@ -11,6 +11,7 @@ static var grip_material: ShaderMaterial
 static var quads: Array = []
 
 var sprite: Sprite2D
+var inherited_material := false
 var strip := Polygon2D.new()
 var material := ShaderMaterial.new()
 var sheet: Texture2D
@@ -59,6 +60,8 @@ func _init(layer: Sprite2D, now: float) -> void:
 		for i in STEPS:
 			var j := i * 2
 			quads.append(PackedInt32Array([j, j + 1, j + 3, j + 2]))
+	inherited_material = sprite.use_parent_material
+	sprite.use_parent_material = false
 	sprite.material = grip_material
 	material.shader = SHADER
 	material.set_shader_parameter("strip", true)
@@ -91,7 +94,9 @@ func _bind_sheet() -> void:
 	strip.polygons = quads
 
 func detach() -> void:
-	if sprite.material == grip_material: sprite.material = null
+	if sprite.material == grip_material:
+		sprite.material = null
+		sprite.use_parent_material = inherited_material
 	strip.hide()
 	strip.queue_free()
 

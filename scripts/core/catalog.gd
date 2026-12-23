@@ -10,6 +10,9 @@ var model_cursor := 0
 var index: Dictionary = {}
 var entries: Array = []
 var definitions: Dictionary = {}
+# register() already reads, resolves and validates these documents. Hand the
+# resolved document to the first request instead of doing a second disk walk.
+var pending_definitions: Dictionary = {}
 var production_prices: Dictionary = {}
 var effects: Dictionary = {}
 var audio: Dictionary = {}
@@ -38,8 +41,12 @@ func definition(id: String) -> Resource:
 		var resource = Definition.new() if index[id].get("authored",false) else load("res://resources/units/" + id + ".tres")
 		resource.unit_id = id
 		resource.source_path = index[id].file
-		resource.ensure_loaded()
-		if index[id].get("authored",false): resource.data=preload("res://scripts/core/authored_catalog.gd").resolve(resource.data)
+		if pending_definitions.has(id):
+			resource.data = pending_definitions[id]
+			pending_definitions.erase(id)
+		else:
+			resource.ensure_loaded()
+			if index[id].get("authored",false): resource.data=preload("res://scripts/core/authored_catalog.gd").resolve(resource.data)
 		preload("res://scripts/core/developer_weapon_rules.gd").prepare(resource.data)
 		resource.data=preload("res://scripts/core/shared_armory.gd").apply(resource.data)
 		definitions[id] = resource
@@ -87,5 +94,5 @@ func reload_authored()->void:
 	preload("res://scripts/core/unit_resources.gd").defaults.clear()
 	preload("res://scripts/core/unit_resources.gd").visual_defaults.clear()
 	preload("res://scripts/core/shared_armory.gd").reload()
-	definitions.clear();model_cache.clear();model_keys.clear();model_cursor=0;index.clear()
+	definitions.clear();pending_definitions.clear();model_cache.clear();model_keys.clear();model_cursor=0;index.clear()
 	_ready()

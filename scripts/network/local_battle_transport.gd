@@ -16,6 +16,9 @@ func submit_command(actor_id: int, command: Dictionary) -> bool:
 	if command.has("pilot"):
 		if command.pilot not in ["exit", "board"]: return false
 		accepted.pilot = command.pilot
+		if command.has("board_target"):
+			if not command.board_target is int or command.board_target < 0: return false
+			accepted.board_target = command.board_target
 	if command.has("return_destination"):
 		if not command.return_destination is String or str(command.return_destination).length() > 64: return false
 		accepted.return_destination = str(command.return_destination)

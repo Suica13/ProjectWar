@@ -27,6 +27,36 @@ var engine_play_starts := 0
 var sound_loads := 0
 
 
+# Non-spatial cues never compete with nearby weapons for a world voice.
+var feedback: Array[AudioStreamPlayer] = []
+var feedback_index := 0
+var ambience: AudioStreamPlayer
+var last_ui_frame := -1
+
+func cue(id: String, gain := 0.55) -> void:
+	if not enabled or feedback.is_empty(): return
+	var frame := Engine.get_process_frames()
+	if id == "button" and frame == last_ui_frame: return
+	last_ui_frame = frame
+	var path := "res://assets/audio/feedback/%s.ogg" % id
+	if not sound_cache.has(path): sound_cache[path] = load(path)
+	var voice := feedback[feedback_index]
+	feedback_index = (feedback_index + 1) % feedback.size()
+	voice.stream = sound_cache[path]
+	voice.volume_db = linear_to_db(gain)
+	voice.play()
+
+func _watch_button(node: Node) -> void:
+	if node is Button and not node is CheckBox and not node is CheckButton:
+		node.pressed.connect(_button_sound)
+	# Godot creates a PopupPanel (also a Window) for every hover tooltip.
+	# Only actual dialogs and option menus receive the panel cue.
+	elif node is AcceptDialog or node is PopupMenu:
+		node.about_to_popup.connect(cue.bind("panel"))
+
+func _button_sound() -> void:
+	cue.call_deferred("button", 0.32)
+
 func _ready() -> void:
 	audio_view = SubViewport.new(); audio_view.name = "AudioWorld"; audio_view.size = Vector2i(2, 2)
 	audio_view.disable_3d = true; audio_view.render_target_update_mode = SubViewport.UPDATE_DISABLED; audio_view.audio_listener_enable_2d = true; add_child(audio_view)
@@ -55,6 +85,17 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer2D.new(); voice.bus = "Propulsion"; voice.max_distance = 1200; audio_root.add_child(voice); engines.append(voice)
 	engine_owners.resize(engines.size()); engine_owners.fill(-1)
 	engine_distances.resize(engines.size()); engine_assignments.resize(engines.size())
+	if enabled:
+		for i in 8:
+			var voice := AudioStreamPlayer.new()
+			voice.bus = "Sfx"
+			add_child(voice)
+			feedback.append(voice)
+		ambience = AudioStreamPlayer.new()
+		ambience.bus = "Sfx"
+		ambience.volume_db = -12
+		add_child(ambience)
+		get_tree().node_added.connect(_watch_button)
 	Session.settings_changed.connect(apply_settings)
 	apply_settings()
 	if enabled and not "--stream-sfx" in OS.get_cmdline_user_args():
@@ -184,7 +225,17 @@ func attach_world(world: Node2D) -> void:
 	listener_node.position = world.player.position
 
 func set_underwater(wet: bool) -> void:
+	if underwater == wet: return
 	underwater = wet
+	if not enabled or ambience == null: return
+	if not wet:
+		ambience.stop()
+		return
+	if ambience.stream == null:
+		var stream: AudioStreamOggVorbis = load("res://assets/audio/feedback/water.ogg").duplicate()
+		stream.loop = true
+		ambience.stream = stream
+	ambience.play()
 func _exit_tree() -> void:
 	if _bank_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_bank_task)

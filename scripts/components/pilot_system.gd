@@ -4,6 +4,8 @@ extends RefCounted
 const PILOT := {"unit":"Pilot", "kit":"standard"}
 const VENT := preload("res://assets/pilots/infantry/Effect_ExhaustGas_Double_1.png")
 const START_SOUND := "res://assets/pilots/infantry/MS_Start_1.ogg"
+const MONO_VENT := preload("res://assets/pilots/infantry/Effect_ExhaustGas_1.png")
+const MONO_START := "res://assets/pilots/infantry/MS_Start_2.ogg"
 const DOWN_SOUND := "res://assets/pilots/infantry/MS_Down_1.ogg"
 const BOARD_RANGE := 120.0
 const EXIT_DISTANCE := 64.0
@@ -21,7 +23,7 @@ func snapshot() -> Dictionary:
 	if drivers.is_empty(): return {}
 	var reserved := {}
 	for id in hulls: reserved[id] = hulls[id].actor_id
-	return {"reserved":reserved,"abandoned":abandoned.duplicate(),"captured":captured.duplicate(),"costs":sortie_costs.duplicate()}
+	return {"reserved":reserved,"abandoned":abandoned.duplicate(),"captured":captured.duplicate(),"costs":sortie_costs.duplicate(),"next":next_action.duplicate()}
 
 func sync_state(world, data: Dictionary) -> void:
 	if data.is_empty(): return
@@ -38,21 +40,30 @@ func sync_state(world, data: Dictionary) -> void:
 			world.actors[index].team = abandoned[index]
 	captured = data.captured.duplicate()
 	sortie_costs = data.costs.duplicate()
+	next_action = data.get("next",{}).duplicate()
 
-func boarding_target(world, driver):
-	var best = null
+func can_transfer(world, driver, board: bool) -> bool:
+	if world.ended or driver.parked_by >= 0 or not (driver.is_player or driver.owner_peer > 0): return false
+	if driver.exit_remaining > 0 or board != driver.on_foot() or world.elapsed < next_action.get(driver.actor_id,0.0): return false
+	if driver.hp <= 0 or driver.awaiting_deployment or driver.entry_remaining > 0 or driver.emergency_return_remaining >= 0: return false
+	if driver.stun_remaining > 0 or not driver.clash.is_empty() or driver.tackle_remaining > 0 or driver.abilities.evasion > 0: return false
+	return not (driver.arsenal.attacking() or driver.arsenal.action_locked() or driver.abilities.transformed or not driver.abilities.active.is_empty())
+
+func boarding_target(world, driver, requested_id: int = -1) -> WarCombatActor:
+	if not can_transfer(world,driver,true): return null
+	var best: WarCombatActor
 	var distance := BOARD_RANGE * BOARD_RANGE
+	# Only the driver's own reserved hull and genuinely abandoned machines are
+	# candidates. Both sides can recover an abandoned hull. Ties favor one's own.
 	var options := []
 	if hulls.has(driver.actor_id): options.append(hulls[driver.actor_id])
 	for index in abandoned:
-		var candidate = world.actors[index]
-		# A seized machine remains available to the capturing side on later exits.
-		if driver.team != world.actors[candidate.parked_by].team:
-			options.append(candidate)
+		options.append(world.actors[index])
 	for hull in options:
-		if hull.hp <= 0 or hull.awaiting_deployment or hull.stun_remaining > 0: continue
+		if requested_id >= 0 and hull.actor_id != requested_id: continue
+		if hull.hp <= 0 or hull.exploded or hull.awaiting_deployment or hull.stun_remaining > 0: continue
 		var d: float = driver.position.distance_squared_to(hull.position)
-		if d > distance or not world.line_clear(driver.position,hull.position): continue
+		if d > distance or (d == distance and best != null) or not world.line_clear(driver.position,hull.position): continue
 		distance = d
 		best = hull
 	return best
@@ -147,16 +158,12 @@ func exit_point(world, actor) -> Vector2:
 		if free: return p
 	return Vector2.INF
 
-func transfer(world, driver, board: bool) -> bool:
-	if not world.is_authority or world.ended or driver.parked_by >= 0 or not (driver.is_player or driver.owner_peer > 0): return false
+func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
+	if not world.is_authority: return false
 	var id: int = driver.actor_id
-	if driver.exit_remaining > 0 or board != driver.on_foot() or world.elapsed < next_action.get(id,0.0): return false
-	if driver.hp <= 0 or driver.awaiting_deployment or driver.entry_remaining > 0 or driver.emergency_return_remaining >= 0: return false
-	if driver.stun_remaining > 0 or not driver.clash.is_empty() or driver.tackle_remaining > 0 or driver.abilities.evasion > 0: return false
-	if driver.arsenal.attacking() or driver.arsenal.action_locked() or driver.abilities.transformed or not driver.abilities.active.is_empty(): return false
 	var hull = hulls.get(id)
 	if board:
-		hull = boarding_target(world,driver)
+		hull = boarding_target(world,driver,requested_id)
 		if hull == null: return false
 		if abandoned.has(hull.actor_id):
 			captured[id] = hull.actor_id
@@ -171,7 +178,7 @@ func transfer(world, driver, board: bool) -> bool:
 		restore_state(driver, hull.config, machine)
 		transfer_damage(world, hull.actor_id, id)
 	else:
-		if driver.motor.vehicle_type in ["aircraft", "ship"] or driver.boosting: return false
+		if not can_transfer(world,driver,false) or driver.motor.vehicle_type in ["aircraft", "ship"] or driver.boosting: return false
 		var p := exit_point(world, driver)
 		if not p.is_finite(): return false
 		if captured.has(id):
@@ -218,15 +225,17 @@ func present(world, machine: WarCombatActor, board: bool) -> void:
 	machine.visual.rotation = machine.facing
 	machine.visual.start_sensor_flash(board)
 	var local: bool = machine == world.player or machine.parked_by == world.player.actor_id
-	GameAudio.play_at({"file":START_SOUND if board else DOWN_SOUND, "volume":0.5},
+	var zeon: bool = "ZEON" in machine.model.unit.get("tags", [])
+	var start := MONO_START if zeon else START_SOUND
+	GameAudio.play_at({"file":start if board else DOWN_SOUND, "volume":1.0 if board and zeon else 0.5},
 		machine.position, world.player.position, "Sfx", 1.0, local)
 	if not board: return
 	var vent := Sprite2D.new()
 	vent.name = "PilotExhaust"
-	vent.texture = VENT
+	vent.texture = MONO_VENT if zeon else VENT
 	vent.hframes = 6
-	vent.scale = Vector2.ONE * 0.65
-	vent.position.x = 6.0
+	vent.scale = Vector2.ONE * (0.5 if zeon else 0.65)
+	vent.position.x = 10.0 if zeon else 6.0
 	# The two clouds already separate along local Y. The rig faces local +X.
 	vent.z_index = 150
 	machine.visual.attach_pilot_exhaust(vent)

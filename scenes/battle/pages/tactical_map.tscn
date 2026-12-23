@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/bridge/resupply.svg" id="resupply"]
 [ext_resource type="Texture2D" path="res://assets/ui/bridge/objective.svg" id="objective"]
 [ext_resource type="Texture2D" path="res://assets/ui/bridge/signal.svg" id="signal"]
+[ext_resource type="Script" path="res://scripts/ui/deployment_map_frame.gd" id="info"]
+[ext_resource type="PackedScene" path="res://scenes/battle/components/deployment_readout.tscn" id="readout"]
 [node name="TacticalMap" type="PanelContainer"]
 layout_mode = 1
 anchors_preset = 15
@@ -33,6 +35,20 @@ theme_override_font_sizes/font_size = 20
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
+[node name="Readouts" type="Container" parent="Column/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(190, 388)
+mouse_filter = 2
+script = ExtResource("info")
+stacked = true
+
+[node name="LeftFrame" parent="Column/Body/Readouts" instance=ExtResource("readout")]
+layout_mode = 2
+
+[node name="RightFrame" parent="Column/Body/Readouts" instance=ExtResource("readout")]
+layout_mode = 2
+budget = true
+
 [node name="MapFrame" type="PanelContainer" parent="Column/Body"]
 layout_mode = 2
 size_flags_horizontal = 3

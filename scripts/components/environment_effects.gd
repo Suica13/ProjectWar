@@ -22,6 +22,8 @@ var wake_generation:=0
 const GPU_TIME_PERIOD:=2.0 # Above the longest wake lifetime; keeps half-float timestamps precise.
 var uploaded_clock:=-INF
 var water_texture: Texture2D = preload("res://assets/effects/water/EnterWater_1.png")
+var valley: Sprite2D
+var valley_material: ShaderMaterial
 static var cloud: Texture2D
 static var dust: Texture2D
 static var water_marks: Texture2D
@@ -102,7 +104,7 @@ func _draw() -> void:
   draw_texture_rect_region(water_texture,Rect2(item.p-size/2,size),Rect2(frame*fw,0,fw,water_texture.get_height()),Color(1,1,1,0.5*(1-age/0.8)))
  draw_set_transform(Vector2.ZERO)
  var viewer = world.player
- if viewer == null or viewer.in_space or viewer.elevation < 30: return
+ if viewer == null or viewer.in_space or viewer.elevation < 30 or viewer.relief != null: return
  var extent: Vector2 = get_viewport_rect().size/world.camera.zoom
  var bounds := Rect2(world.camera.position-extent/2,extent)
  var spacing := maxf(520,maxf(extent.x,extent.y)/8)
@@ -113,8 +115,33 @@ func _draw() -> void:
    if noise < 0.25: continue
    draw_texture_rect(cloud,Rect2(col*spacing+drift+noise*spacing*0.5,row*spacing+noise*spacing*0.8,spacing*(1.3+noise),spacing*(0.8+noise*0.35)),false,Color(1,1,1,0.55+noise*0.2))
 
+func _build_valley() -> void:
+ var relief = world.city.relief
+ var samples := PackedByteArray()
+ samples.resize(relief.heights.size())
+ for i in samples.size():samples[i] = clampi(roundi(relief.heights[i])+100,0,255)
+ var field := Image.create_from_data(relief.cols,relief.rows,false,Image.FORMAT_R8,samples)
+ valley = Sprite2D.new()
+ valley.centered = false
+ valley.texture_filter = TEXTURE_FILTER_LINEAR
+ valley.texture = ImageTexture.create_from_image(field)
+ valley.scale = Vector2.ONE * relief.cell
+ valley_material = ShaderMaterial.new()
+ valley_material.shader = preload("res://shaders/valley_clouds.gdshader")
+ valley_material.set_shader_parameter("cloud_bank",cloud)
+ valley_material.set_shader_parameter("map_size",Vector2(relief.cols,relief.rows)*relief.cell)
+ valley.material = valley_material
+ add_child(valley)
+
 func _process(_delta: float) -> void:
  var enabled:=bool(Session.settings.particles)
+ if world.city.relief!=null and world.player!=null:
+  var viewer = world.camera_target if is_instance_valid(world.camera_target) else world.player
+  var active:bool = enabled and not viewer.awaiting_deployment and viewer.hp>0 and not world.suspended
+  if active and valley==null:_build_valley()
+  if valley!=null:
+   valley.visible = active
+   if active:valley_material.set_shader_parameter("viewer_height",world.city.relief.altitude(viewer))
  if wake_node!=null:
   wake_node.visible=enabled
   wake_batch.visible_instance_count=wake_high_water*WAKE_PARTS if enabled and not wakes.is_empty() else 0

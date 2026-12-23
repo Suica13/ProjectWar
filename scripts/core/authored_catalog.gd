@@ -38,7 +38,12 @@ static func entry(data:Dictionary,path:String)->Dictionary:
  var variant:Dictionary=preload("res://scripts/core/default_kit.gd").select(data);var unit:Dictionary=variant.unit
  var kits:Array=[]
  for v in data.variants:
-  if not str(v.id).begins_with("__preset_ai"):kits.append({"id":v.id,"name":v.get("name",v.id),"cost":int(v.unit.stats.cost)+int(v.get("cost",0))})
+  if str(v.id).begins_with("__preset_ai"):continue
+  # Keep only the fields used by hangar cards. Building rigs and resolving
+  # armament for the entire roster on a menu click stalls the main thread.
+  kits.append({"id":v.id,"name":v.get("name",v.id),"cost":int(v.unit.stats.cost)+int(v.get("cost",0)),
+   "card":{"name":v.unit.get("name",data.id),"tags":v.unit.get("tags",[]),"combatRole":v.unit.get("combatRole","normal"),
+    "stats":{"adaptability":v.unit.stats.get("adaptability",{})}}})
  kits.sort_custom(func(a,b):return str(a.id)==str(variant.id) and str(b.id)!=str(variant.id))
  return {"id":data.id,"name":unit.get("name",data.id),"file":path,"icon":unit.materials.get("icon","res://icon.svg"),"tags":unit.get("tags",[]),"unit_tags":unit.get("unitTags",[]),"cost":int(unit.stats.cost)+int(variant.get("cost",0)),"kits":kits,"defaultKit":str(variant.id),"purchasePrice":int(data.get("purchasePrice",0)),"purchaseMaterials":int(data.get("purchaseMaterials",0)),"role":unit.get("combatRole","general"),"wip":unit.get("wip",false),"vehicle":unit.get("vehicleController",{}).get("type","mech"),"authored":true}
 static func register(catalog)->void:
@@ -54,6 +59,7 @@ static func register(catalog)->void:
   catalog.index.erase(item.id)
   if item.wip and not OS.has_feature("editor"):continue
   catalog.entries.append(item);catalog.index[item.id]=item
+  if not item.wip: catalog.pending_definitions[item.id]=data
 static func validate(data:Dictionary)->Array[String]:
  var errors:Array[String]=[]
  if not valid_id(str(data.get("id",""))):errors.append("ID 只能使用英文、数字、下划线、短横线")

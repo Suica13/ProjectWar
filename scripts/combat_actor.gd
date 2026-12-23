@@ -92,6 +92,10 @@ var in_space := false
 var silhouette := false
 var supplying := false
 var landing_peak := 1.0
+const Relief = preload("res://scripts/maps/battle_relief.gd")
+var relief: Relief
+var cliff_fall := false
+var cliff_altitude := 0.0 # Absolute height during a fall, independent of sprite clearance.
 var elevation := 1.0
 const RADIUS := 30.0
 const PILOT_RADIUS := 11.0
@@ -151,6 +155,7 @@ var turret_angles: Dictionary = {}
 var order_move := Vector2.ZERO
 var order_aim := Vector2.RIGHT
 var order_target := Vector2.ZERO
+var aim_altitude := INF # Free aim samples the cursor tile when firing.
 var order_zoom := 0.5
 var order_scoped := false
 var order_fire := false
@@ -177,6 +182,11 @@ var fire_held: bool:
 	get: return arsenal.primary_held if arsenal != null else false
 
 func _ready() -> void:
+	if get_parent() is WarBattleWorld: relief = get_parent().city.relief
+	# Top-down contacts must block movement without inheriting another unit's velocity.
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	platform_floor_layers = 0
+	platform_wall_layers = 0
 	collision_layer = 2
 	collision_mask = 3
 	var shape := CollisionShape2D.new()
@@ -217,7 +227,7 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	form_weapon_state.clear();set_meta("authored_system_form",false)
 	terrain_cell = Vector2i(-2147483648, -2147483648)
 	terrain_sample_position = Vector2.INF
-	# City and training maps have no water, mountain or forest samples.
+	# Skip terrain sampling on maps without water, mountains or forest.
 	# A room has a fixed terrain definition until its next configuration.
 	var terrain: Dictionary = Session.city
 	variable_terrain = terrain.has("waterTileMask") or terrain.has("forestTileMask") or terrain.has("mountainTileMask") or not terrain.get("waterRegions", []).is_empty()
@@ -275,15 +285,17 @@ func restore() -> void:
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
 	order_move = Vector2.ZERO; order_aim = Vector2.from_angle(facing); order_target = position
+	aim_altitude = INF
 	order_fire = false; order_secondary = false; order_boost = false; order_guard = false; order_tackle = false
 	order_system = false; order_boost_system = false; order_flight = false; order_transform = false; order_scoped = false
 	boosting = false; guarding = false
 	path = PackedVector2Array(); path_refresh = 0
 	supplying = false
+	cliff_fall = false
 	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
 	landing_peak = elevation
-	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.position = Vector2.ZERO
+	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.material = null; visual.position = Vector2.ZERO
 	hp = attributes.hp; energy = 0; shield_hp = attributes.shield
 	visual.shield_visible = shield_hp > 0
 	heat = 0; overheated = false; boost_heat = 0; boost_exhausted = false; cooldown = 0
@@ -365,7 +377,9 @@ func tick(delta: float) -> void:
 	abilities.step(delta)
 	if variable_terrain and terrain_sample_position != position: UnitEnvironment.update_terrain(self)
 	if hp <= 0: return
+	var start_position := position
 	motor.step(delta)
+	if relief != null: relief.after_move(self,start_position)
 	var motor_heading := facing
 	if emergency_return_remaining >= 0: facing = emergency_return_facing
 	UnitEnvironment.step(self,delta)

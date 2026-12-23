@@ -209,7 +209,9 @@ func disconnect_server(notify:bool=true) -> void:
  paint_uploads.clear();paint_requests.clear();paint_pending="";paint_assets.clear();paint_fingerprints.clear();pending_start=false
  state="disconnected";peer_id=0;players=0;latency_ms=-1;rooms.clear();room={};server_name=""
  if notify:changed.emit();room_changed.emit()
-func report(text:String) -> void:last_error=text;problem.emit(text);changed.emit()
+func report(text:String) -> void:
+ GameAudio.cue("error")
+ last_error=text;problem.emit(text);changed.emit()
 func send(packet:Dictionary) -> void:
  if state=="connected" and wire!=null:wire.send(packet)
 func refresh_rooms() -> void:send({"type":"list"});ping()
@@ -292,6 +294,15 @@ func _process(_delta:float) -> void:
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
   wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true})
  if state=="connected" and now-last_ping>=3000:ping()
+func _ready_room(state_data: Dictionary) -> bool:
+ if state_data.get("state","") != "waiting": return false
+ var humans := 0
+ for member in state_data.get("members",[]):
+  if member.get("bot",false): continue
+  humans += 1
+  if not member.get("connected",true) or (int(member.id) != int(state_data.host) and not member.get("ready",false)): return false
+ return humans >= 2
+
 func receive(p:Dictionary) -> void:
  if not valid_packet(p):
   disconnect_server();report("服务器返回了无效的协议数据");return
@@ -337,7 +348,11 @@ func receive(p:Dictionary) -> void:
    if PaintRules.mapping_hash(p.map)==str(p.hash):
     _cache_paint(int(p.owner),str(p.unit),str(p.key),p.map)
   "rooms":rooms=p.get("rooms",[]);players=int(p.get("players",0));changed.emit()
-  "room":room=p.get("room",{});last_error="";room_changed.emit()
+  "room":
+   var next_room:Dictionary=p.get("room",{})
+   if room.is_empty() and not next_room.is_empty():GameAudio.cue("room")
+   if _ready_room(next_room) and not _ready_room(room):GameAudio.cue("ready")
+   room=next_room;last_error="";room_changed.emit()
   "left":room={};room_changed.emit()
   "kicked":room={};report(str(p.message));room_changed.emit()
   "ping_probe":send({"type":"ping_reply","stamp":p.stamp})

@@ -28,7 +28,7 @@ func _draw()->void:
   return
  var team:=owner if owner>=0 else int(spec.get("capturing",-1))
  var radius:=float(spec.get("radius",180))
- halo(radius,team,false)
+ halo(radius,owner,false)
  var progress:=clampf(float(spec.get("progress",0)),0,1)
  if progress>0:draw_arc(Vector2.ZERO,radius,-PI/2,-PI/2+TAU*progress,maxi(2,ceili(96*progress)),Color(team_color(team),0.85),8,true)
 func team_color(team:int)->Color:

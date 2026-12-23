@@ -8,4 +8,13 @@ m.obstacles=m.obstacles.filter(o=>!o.headquarters);m.sprites=m.sprites.filter(s=
 for(const item of [...m.terrainChunks,...m.sprites]){copy(item.file);copy(item.destroyedFile);}copy(m.preview);
 fs.writeFileSync('data/maps/'+m.id+'.json',JSON.stringify(m));}
 for(const f of ['effects/water/EnterWater_1.png','effects/water/EnterWater_1.ogg'])copy(f);
-fs.writeFileSync('data/maps/catalog.json',JSON.stringify(PVP_MAPS.map(m=>({id:m.id,name:m.name,environment:m.environment??'ground',width:m.width,height:m.height}))));manifest.files=[...files.values()];fs.writeFileSync('data/import-manifest.json',JSON.stringify(manifest));console.log('Imported '+PVP_MAPS.length+' maps; '+files.size+' source assets');
+// Keep the Godot project's Tiled maps when refreshing the older map pack.
+const catalog=PVP_MAPS.map(m=>({id:m.id,name:m.name,environment:m.environment??'ground',width:m.width,height:m.height}));
+for(const mapId of ['PVP_NY_1','PVP_RIVER_DAY','ODESSA_01']){
+ const localMap='data/maps/'+mapId+'.json';
+ if(!fs.existsSync(localMap)||catalog.some(m=>m.id===mapId))continue;
+ const {id,name,environment,width,height}=JSON.parse(fs.readFileSync(localMap,'utf8'));
+ catalog.push({id,name,environment,width,height});
+}
+fs.writeFileSync('data/maps/catalog.json',JSON.stringify(catalog));
+manifest.files=[...files.values()];fs.writeFileSync('data/import-manifest.json',JSON.stringify(manifest));console.log('Imported '+PVP_MAPS.length+' maps; '+files.size+' source assets');

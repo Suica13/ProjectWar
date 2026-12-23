@@ -15,6 +15,7 @@ var previous_page: Button
 var next_page: Button
 var configs: Array = []
 var cards: Dictionary = {}
+var pooled: Dictionary = {}
 var grid: GridContainer
 var search: LineEdit
 var faction: OptionButton
@@ -78,8 +79,22 @@ func _ready():
 
 	remove_button.visible = not catalog_mode
 	refresh()
+func reopen():
+	configs = Session.hangar_units
+	selected = -1
+	search.text = ""
+	for filter in [role,terrain,era,faction]: filter.select(0)
+	wip.set_pressed_no_signal(false)
+	grid.get_parent().get_parent().scroll_vertical = 0
+	refresh()
+
 func refresh():
-	W.clear(grid); cards.clear()
+	cards.clear()
+	for i in pooled.keys():
+		if i >= configs.size():
+			pooled[i].hide()
+			pooled[i].queue_free()
+			pooled.erase(i)
 	var matches: Array[int] = []
 	for i in range(configs.size()):
 		var config: Dictionary = configs[i]
@@ -91,7 +106,7 @@ func refresh():
 		if not search.text.is_empty() and not (str(entry.get("name", "")) + tr(str(entry.get("name", ""))) + str(config.unit) + "#%03d" % (i + 1)).to_lower().contains(search.text.to_lower()): continue
 		if not preload("res://scripts/core/faction_rules.gd").matches(entry.get("tags", []), str(faction.get_selected_metadata())): continue
 		if role.selected > 0 or terrain.selected > 0:
-			var model: Dictionary = Session.model(config)
+			var model := preload("res://scripts/ui/inventory_unit_card.gd").summary(config)
 			if role.selected > 0 and model.unit.get("combatRole", "normal") != ["", "raid", "general", "support", "normal"][role.selected]: continue
 			var adaptability: Dictionary = model.unit.stats.get("adaptability", {})
 			var ground := float(adaptability.get("ground",0)) >= 90 or float(adaptability.get("air",0)) >= 90
@@ -104,10 +119,24 @@ func refresh():
 		previous_page.disabled = page_index == 0; next_page.disabled = page_index >= page_count - 1; page_label.text = "%d / %d" % [page_index + 1,page_count]
 	var visible_matches: Array = matches.slice(page_index * 12, (page_index + 1) * 12) if catalog_mode else matches
 	for i in visible_matches:
-		var card = preload("res://scripts/ui/inventory_unit_card.gd").new(); card.inventory_index = i
-		if catalog_mode: card.configuration = configs[i]; card.show_pilot = false
-		grid.add_child(card); cards[i] = card
-		card.pressed.connect(func(): select(i))
+		var card = pooled.get(i)
+		if card == null:
+			card = preload("res://scripts/ui/inventory_unit_card.gd").new()
+			card.inventory_index = i
+			if catalog_mode: card.configuration = configs[i]; card.show_pilot = false
+			grid.add_child(card)
+			pooled[i] = card
+			card.pressed.connect(select.bind(i))
+		else:
+			card.refresh_data()
+			card.show()
+		cards[i] = card
+	for i in pooled:
+		if not cards.has(i): pooled[i].hide()
+	# Catalog pages can be visited in arbitrary order.
+	if catalog_mode:
+		for pos in visible_matches.size():
+			grid.move_child(cards[visible_matches[pos]],pos)
 	count_label.text = ("可选单位 %d / %d" if catalog_mode else "持有单位 %d / %d") % [matches.size(), configs.size()]
 	if multi_select: count_label.text += " · 已选 %d" % selected_indices.size()
 	empty_label.visible = cards.is_empty()

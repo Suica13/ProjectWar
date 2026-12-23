@@ -49,6 +49,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
  var was_visible := visible
  visible = Session.settings.shadows
+ if was_visible != visible and world.city.building_shadows != null:
+  world.city.building_shadows.visible = visible
  if not visible:
   elapsed=UPDATE_INTERVAL
   return
@@ -79,21 +81,22 @@ func eligible(actor: WarCombatActor)->bool:
  return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space
 func paint_actor(actor: WarCombatActor,detailed:bool)->void:
  var visual:=actor.visual
+ var direction: Vector2 = world.city.shadow_direction
  # Keep overlapping sprite layers from making a high-altitude shadow opaque.
  if actor.UnitEnvironment.airborne(actor):
   var altitude := clampf(actor.elevation / 30.0, 0.0, 1.0)
   var radii := Vector2(1.4, 0.88) * SIMPLE_RADIUS
-  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position-Vector2.ONE*9.0))
+  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position+direction*12.73))
   painter.draw_texture_rect(soft_shadow,Rect2(-radii,radii*2),false,Color(1,1,1,lerpf(0.6,0.32,altitude)))
   simplified_units+=1;submitted_layers+=1
   return
+ var distance:=12.0+maxf(0,actor.elevation)*0.45
+ var origin:Vector2=actor.position+Vector2(visual.position.x,0)+direction*distance
  if not detailed:
-  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position))
+  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,origin))
   painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
   simplified_units+=1;submitted_layers+=1
   return
- var distance:=12.0+maxf(0,actor.elevation)*0.45
- var origin:Vector2=actor.position+Vector2(visual.position.x,0)-Vector2.ONE*distance*sqrt(0.5)
  var projection:=Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)
  detailed_units+=1
  var projected := shadow_transform*projection

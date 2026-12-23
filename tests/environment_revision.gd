@@ -8,7 +8,8 @@ func check(value, title):
 func run():
  var session = root.get_node("Session"); var cache = root.get_node("MapCache")
  session.reset_formation(); session.create_room(); session.room.team_size=1;session.room.enemies=1
- check(session.map_catalog.size()==4,"all four original lobby maps imported")
+ for id in ["PVP_NY_1","PVP_RIVER_DAY","ODESSA_01"]:
+  check(session.map_catalog.any(func(m):return m.id==id),"lobby map "+id)
  for spec in session.map_catalog:
   session.select_map(spec.id)
   var world = load("res://scripts/battle_world.gd").new(); root.add_child(world);world.set_physics_process(false)

@@ -53,5 +53,17 @@ func run():
  check(fixture.variants[0].loadout.groups == groups, "save and reload preserve equipment layer references")
  var unit = fixture.variants[0].unit
  check(unit.layers.size() == 1 and not unit.materials.textures.has("old.png") and unit.vehicleController.exhausts.size() == 1, "editor cleanup preserves current vehicle mount settings")
+ for other in world.actors:
+  if other != actor: other.presentation_active = false
+ session.settings.particles = true
+ actor.boosting = false; actor.visual.boosting = false
+ fx.jet_tick = -1; fx._process(0)
+ check(fx.jet_batch.visible_instance_count == 0, "healthy ground walking has no cruise flame")
+ actor.parts.break_part(actor, "leftLeg")
+ fx.step(0.04); fx.jet_tick = -1; fx._process(0)
+ check(actor.parts.boost_pose and fx.jet_batch.visible_instance_count > 0 and not fx.trails.is_empty() and not actor.boosting, "broken leg movement emits cruise jets and trails without boost")
+ actor.visual.moving = false; actor.velocity = Vector2.ZERO
+ fx.step(1.1); fx.jet_tick = -1; fx._process(0)
+ check(fx.jet_batch.visible_instance_count == 0 and fx.trails.is_empty(), "broken leg jets stop at rest")
  world.queue_free(); await process_frame
  print("PROPULSION RESOURCES failures=", failures); quit(failures)

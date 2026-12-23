@@ -16,7 +16,9 @@ func run() -> void:
  var z := InputEventKey.new(); z.pressed = true; z.keycode = KEY_Z; z.physical_keycode = KEY_Z
  screen._input(z); screen._physics_process(0.016)
  check(screen.emergency_page.visible and actor.emergency_return_remaining < 0 and actor.visual.attack_clip != "QuitPilot","Z selects first, no animation or countdown")
- screen.emergency_page.get_node("Column/Header/Cancel").pressed.emit()
+ var actions = screen.emergency_page.get_node("Column/Actions")
+ check(actions.get_children().map(func(b):return b.text)==["撤出战场","取消部署","紧急归投"],"three ordered actions below map")
+ actions.get_node("Cancel").pressed.emit()
  check(not screen.emergency_page.visible and actor.emergency_return_remaining < 0,"cancel without recall")
  var point=world.control_points[0]
  point.owner=actor.team

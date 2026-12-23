@@ -100,6 +100,10 @@ func _accept_hit(actor,event:Array) -> void:
  hit.id=weapon.id
  hit.start=shot.origin
  hit.initial_elevation=shot.get("elevation",1.0)
+ if actor.relief!=null:
+  hit.firing_point=shot.get("firing_point",shot.origin)
+  hit.firing_height=shot.get("firing_height",INF)
+  hit.fired_airborne=shot.get("fired_airborne",false)
  hit.speed=float(weapon.get("tuning",{}).get("speed",1000))
  hit.age=Vector2(shot.origin).distance_to(event[4])/maxf(hit.speed,1.0)
  hit.hit_ordinal=ordinal
@@ -200,6 +204,10 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    actor.invulnerable=0
    var shot_key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(envelope[0])
    shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"elevation":actor.elevation,"started":Time.get_ticks_msec(),"used":{}}
+   if actor.relief!=null:
+    shot_records[shot_key].firing_point=actor.position
+    shot_records[shot_key].firing_height=actor.relief.combat_height(actor)
+    shot_records[shot_key].fired_airborne=actor.UnitEnvironment.airborne(actor)
    if shot_records.size()>1024:
     for old_key in shot_records.keys():
      var old:Dictionary=shot_records[old_key]
@@ -226,7 +234,9 @@ func step_remote(actor,delta:float):
    actor.velocity=actor.knockback;actor.knockback=actor.knockback.move_toward(Vector2.ZERO,525*delta)
   actor.motor.brake(delta)
  elif age<0.15 and actor.clash.is_empty():
+  var start:Vector2=actor.position
   actor.move_and_slide();actor.position=actor.position.clamp(Vector2(32,32),actor.motor.bounds)
+  if actor.relief!=null:actor.relief.after_move(actor,start)
  actor.visual.position=Vector2(0,-actor.elevation)
  actor.visual.scale=Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
  actor.visual.shield_visible=actor.shield_hp>0

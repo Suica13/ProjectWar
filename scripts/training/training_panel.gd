@@ -10,6 +10,8 @@ var spawn_picker:OptionButton
 var status:Label
 var entries:Array=[]
 var enemy_serial:=3
+# Stable starting points for comparing ledge visibility and boost distances.
+const STATIONS := [Vector2(1200,1500),Vector2(920,940),Vector2(1930,940),Vector2(3090,940),Vector2(1160,2440),Vector2(2400,2440)]
 func _ready():
 	world=screen.world;world.training=self;world.ai_enabled=false;screen.return_to_main=true
 	name="TrainingDebug";z_index=200
@@ -31,8 +33,13 @@ func _ready():
 	add_button(box,"补满耐久（含盾牌）",heal_player)
 	add_button(box,"补满弹药 / 消除武器过热",refill_ammo)
 	add_button(box,"重置全部单位状态",reset_units)
+	var stations := HBoxContainer.new()
+	box.add_child(stations)
+	for i in STATIONS.size():
+		var button = add_button(stations,["平地","高地 I","高地 II","高地 III","浅水","深水"][i],jump_to.bind(i))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spawn_picker=OptionButton.new();spawn_picker.name="Spawn";box.add_child(spawn_picker)
-	for text in ["X 据点","敌军主基地","我军主基地"]:spawn_picker.add_item(text)
+	for text in ["X 据点","敌军主基地","我军主基地","高地 I","高地 II","高地 III","浅水","深水"]:spawn_picker.add_item(text)
 	add_button(box,"在选定位置生成敌人",func():spawn_enemy(selection(),spawn_picker.selected))
 	var row=HBoxContainer.new();box.add_child(row)
 	add_button(row,"敌人活动",func():set_enemies_active(true))
@@ -96,11 +103,36 @@ func switch_player(config:Dictionary,draft:Dictionary={}):
 	world.melee_system.clashes.clear()
 	for actor in world.actors:actor.clash.clear()
 	world.player.configure(config,draft);world.player.position=position
+	_place_on_floor(world.player)
 	world.player.set_deployment_pending(false);world.player.invulnerable=0
 	screen.deploying=false;screen.deployment.hide();screen.spectating=false;world.camera_target=null
 	screen.hud.get_node("SystemStatus").actor=world.player
 	world.spatial.rebuild(world.actors)
 	status.text="已切换："+str(world.player.model.unit.name)
+func _place_on_floor(actor) -> void:
+	actor.vertical_speed=0
+	actor.cliff_fall=false
+	if actor.relief!=null and actor.motor.vehicle_type not in ["aircraft","ship"]:
+		actor.elevation=1.0+minf(0.0,actor.relief.ground(actor.position))
+	actor.landing_peak=actor.elevation
+	actor.UnitEnvironment.update_terrain(actor)
+	actor.over_water=actor.terrain_water
+	actor.submerged=actor.UnitEnvironment.is_submerged(actor)
+	actor.UnitEnvironment.step(actor,0.0)
+	actor.reset_physics_interpolation()
+
+func jump_to(index:int) -> void:
+	var actor=world.player
+	if actor.hp <= 0: heal_player()
+	actor.position=STATIONS[index]
+	actor.velocity=Vector2.ZERO
+	actor.knockback=Vector2.ZERO
+	_place_on_floor(actor)
+	world.camera.position=actor.position
+	world.camera.reset_smoothing()
+	world.spatial.rebuild(world.actors)
+	set_open(false)
+
 func heal_player():
 	var actor=world.player
 	if actor.hp<=0:
@@ -120,6 +152,7 @@ func reset_units():
 	world.part_debris.pieces.clear();world.part_debris.queue_redraw()
 	for actor in world.actors:
 		actor.restore();actor.set_deployment_pending(false);actor.invulnerable=0
+		_place_on_floor(actor)
 	for array in [world.projectile_system.active,world.projectile_system.trails,world.projectile_system.flames,world.projectile_system.tethers]:array.clear()
 	screen.deploying=false;screen.deployment.hide();screen.spectating=false;world.camera_target=null
 	world.ai.memory.clear();world.spatial.rebuild(world.actors)
@@ -127,9 +160,16 @@ func reset_units():
 func spawn_enemy(config:Dictionary,location:int):
 	if config.is_empty():return null
 	var point=Vector2(3000,1500) if location==0 else Vector2(3800,1500) if location==1 else Vector2(1000,1500)
+	if location>=3:point=STATIONS[location-2]
 	var actor=world.Actor.new();actor.team=1;actor.actor_id=world.actors.size();actor.spawn_index=enemy_serial;enemy_serial+=1
-	actor.config=config;actor.position=world.city.grid.get_point_position(world.city.open_cell(point+Vector2(0,(enemy_serial%5-2)*140)));actor.facing=PI
+	var offset := enemy_serial%5-2
+	if location==6:
+		point+=Vector2(0,offset*100)
+	else:
+		point+=Vector2(offset*120,0) if location>=3 else Vector2(0,offset*140)
+	actor.config=config;actor.position=world.city.grid.get_point_position(world.city.open_cell(point));actor.facing=PI
 	world.add_child(actor);world.actors.append(actor)
+	_place_on_floor(actor)
 	actor.fired.connect(world._fire);actor.destroyed.connect(world._destroyed);actor.feedback.connect(world._feedback)
 	actor.destroyed.connect(screen._kill_feed);actor.set_deployment_pending(false);actor.invulnerable=0
 	world.spatial.rebuild(world.actors)

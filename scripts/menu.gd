@@ -162,6 +162,9 @@ func show_page(id: String) -> void:
 	var online_titles={"create_battle":"创建对战","server_browser":"连接服务器","room_browser":"房间列表","multiplayer_room":"多人房间"}
 	if not page_buttons.has(id) and not online_titles.has(id):
 		return
+	if current_page != id:
+		if id == "room": GameAudio.cue("room")
+		elif not current_page.is_empty(): GameAudio.cue("menu")
 	current_page = id
 	remembered_pages[current_section] = id
 	for key in page_buttons:
@@ -216,6 +219,7 @@ func _end_loading() -> void:
 		loading_screen = null
 
 func _prepare_battle() -> void:
+	GameAudio.cue("loading")
 	var match_id := int(LobbyClient.battle.get("id",-1))
 	outer.process_mode = Node.PROCESS_MODE_DISABLED
 	loading_screen = Loading.instantiate()
@@ -257,6 +261,7 @@ func _prepare_battle() -> void:
 		if not is_instance_valid(loading_screen):return
 		if net == null or LobbyClient.battle.get("released",false):break
 		if not LobbyClient.battle.has("loading_progress") and net.phase != "loading":break
+	battle_screen.begin_overview()
 	battle_screen.process_mode = Node.PROCESS_MODE_INHERIT
 	_end_loading()
 

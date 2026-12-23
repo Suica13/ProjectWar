@@ -522,7 +522,7 @@ func _update_lock(index: int, delta: float) -> void:
 	for other in lock_candidates:
 		if other.team == actor.team: continue
 		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)): continue
-		if not world.line_clear(actor.position, other.position): continue
+		if not actor.UnitEnvironment.can_shoot(actor,other) or not world.line_clear(actor.position, other.position): continue
 		var distance: float = point.distance_squared_to(other.position)
 		if distance < best: target = other; best = distance
 	if target != lock_targets[index]: lock_progress[index] = 0.0

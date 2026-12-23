@@ -41,8 +41,6 @@ func set_clock(seconds: int) -> void:
 	values[3].add_theme_color_override("font_color", Color("f5a623") if seconds <= 60 else Color(COLORS[3]))
 
 func _draw_metric(row: Control, kind: int) -> void:
-	if kind == 7:
-		row.draw_rect(Rect2(Vector2.ZERO, row.size), Color("162c46"))
 	row.draw_line(Vector2(0,-1), Vector2(row.size.x,-1), Color("284a6e" if kind % 4 == 0 else "1e3a56"))
 	var ink := Color(COLORS[kind])
 	var center := Vector2(6, 8)
