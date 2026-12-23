@@ -68,6 +68,124 @@ class Ring extends Node2D:
   draw_circle(badge,9,Color("071622ed"),true,-1,true)
   draw_texture_rect(CHARGE if charging else LOCK,Rect2(badge-Vector2(9,9),Vector2(18,18)),false,tint)
 
+# Each weapon owns its heat arc and recovery strip. Keep these independent of
+# the outer charge/lock meters, including when only one weapon has a meter.
+class WeaponMeter extends Node2D:
+ const MAIN := Color("82f8f0")
+ const SUB := Color("ffcf70")
+ const HOT := Color("ff5059")
+ const INK := Color("061320ee")
+ enum State { READY, BUSY, RELOAD, HOT_LOCK, EMPTY, BLOCKED }
+ var secondary: bool
+ var paired := false
+ var split_heat := false
+ var heat := -1.0
+ var tint := Color.WHITE
+ var readiness := 0.0
+ var state := -1
+ var font: Font
+
+ func _init(is_secondary: bool):
+  secondary = is_secondary
+  hide()
+
+ func update_state(actor, slot: int, weapon: Dictionary, dual: bool, two_heat_sources: bool, charged: bool, blocked: bool, face: Font):
+  var arsenal = actor.arsenal
+  var plan = arsenal.plans[slot]
+  var hot: bool = arsenal.locked[slot]
+  var value := -1.0
+  var shade := MAIN
+  if weapon.get("heat") is Dictionary:
+   var spec: Dictionary = weapon.heat
+   value = clampf(float(arsenal.heats[slot])/100.0,0,1)
+   var shot := float(spec.get("perShot",30))
+   if charged:
+    shot = float(spec.get("fullCharge",weapon.get("parameters",{}).get("heat2",shot)))
+   if hot: shade = HOT
+   elif value*100+shot >= 100: shade = Color("ffda50")
+  var remaining := float(arsenal.weapon_ready[slot])
+  var reload_time := float(arsenal.reloads[slot])
+  var status := State.READY
+  var fill := 1.0
+  if arsenal.damage_blocked(slot) or weapon.get("disabled",false):
+   status = State.BLOCKED
+   fill = 0.0
+  elif hot:
+   status = State.HOT_LOCK
+   fill = 1.0 - maxf(value,0.0)
+  elif reload_time > 0:
+   status = State.RELOAD
+   fill = 1.0 - reload_time / plan.reload_time
+  elif actor.capacity(slot) > 0 and actor.ammo[slot] <= 0 and (value < 0 or arsenal.reserves[slot] <= 0):
+   status = State.EMPTY
+   fill = 0.0
+  elif blocked or (not secondary and arsenal.wrist_active) or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or not arsenal.jobs.is_empty())):
+   status = State.BUSY
+   fill = 0.0
+  elif remaining > 0:
+   status = State.BUSY
+   var duration: float = plan.cooldown if plan.ranged else float(weapon.get("recovery",plan.cooldown))
+   fill = 1.0 - remaining / maxf(0.01,duration)
+  fill = clampf(fill,0,1)
+  show()
+  if dual == paired and split_heat == two_heat_sources and heat == value and tint == shade and state == status and readiness == fill and font == face: return
+  paired = dual
+  split_heat = two_heat_sources
+  heat = value
+  tint = shade
+  state = status
+  readiness = fill
+  font = face
+  queue_redraw()
+
+ func _draw():
+  if heat >= 0:
+   # One heat source owns the full circle, even in a two-weapon loadout.
+   # Mirror its sweep and side marker to match the readiness strips.
+   var start := -PI/2
+   var span := -TAU if secondary else TAU
+   if split_heat:
+    start = deg_to_rad(98 if secondary else 82)
+    span = deg_to_rad(164 if secondary else -164)
+   elif paired:
+    var side := PI if secondary else 0.0
+    draw_arc(Vector2.ZERO,24,side-0.18,side+0.18,8,INK,4,true)
+    draw_arc(Vector2.ZERO,24,side-0.18,side+0.18,8,SUB if secondary else MAIN,2,true)
+   var points := 32 if split_heat else 64
+   draw_arc(Vector2.ZERO,20,start,start+span,points,INK,5,true)
+   draw_arc(Vector2.ZERO,20,start,start+span,points,Color(tint,0.32),3,true)
+   if heat > 0: draw_arc(Vector2.ZERO,20,start,start+span*heat,points,tint,3,true)
+  var x := (-25 if secondary else 25) if paired else 0
+  var width := 44 if paired else 64
+  var color := SUB if secondary else MAIN
+  var label := tr("副射") if secondary else tr("主射")
+  var track := Color("17313c")
+  match state:
+   State.READY:
+    if not paired: label = tr("就绪")
+   State.RELOAD:
+    label = tr("装填")
+   State.HOT_LOCK:
+    label = tr("过热")
+    color = HOT
+    track = Color("590e1c")
+   State.BLOCKED, State.EMPTY:
+    label = "×" if state == State.BLOCKED else "0"
+    color = HOT
+    track = Color("590e1c")
+  var left := x - width*0.5
+  draw_rect(Rect2(left-1,37,width+2,6),INK)
+  draw_rect(Rect2(left,38,width,4),track)
+  if readiness > 0: draw_rect(Rect2(left,38,width*readiness,4),color)
+  var size := 11 if paired else 12
+  var text_width := font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+  if text_width > width:
+   size = maxi(8,floori(size*width/text_width))
+   text_width = font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+  var origin := Vector2(roundf(x-text_width*0.5),56)
+  draw_string_outline(font,origin,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,4,INK)
+  draw_string(font,origin,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color.lightened(0.22))
+
 class Reticle extends Node2D:
  const SIGHT = preload("res://assets/ui/reticle/sight.svg")
  const PIN = preload("res://assets/ui/reticle/pin.svg")
@@ -76,16 +194,9 @@ class Reticle extends Node2D:
  var hit := Node2D.new()
  var hit_remaining := 0.0
  var marks := Node2D.new()
- var bar := Node2D.new()
- var font: Font
+ var meters: Array[WeaponMeter] = []
  var color := Color.TRANSPARENT
- var beam := false
  var full := false
- var heat := 0.0
- var tint := Color.WHITE
- var readiness := -1.0
- var overheated := false
- var warning_alpha := 0.0
 
  func _init() -> void:
   texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -98,8 +209,9 @@ class Reticle extends Node2D:
    ring.hide()
    add_child(ring)
    rings.append(ring)
-  add_child(bar)
-  bar.draw.connect(_draw_bar)
+   var meter := WeaponMeter.new(i == 1)
+   add_child(meter)
+   meters.append(meter)
   add_child(hit)
   hit.draw.connect(_draw_hit)
   hit.hide()
@@ -123,41 +235,15 @@ class Reticle extends Node2D:
  func _draw_hit() -> void:
   hit.draw_texture_rect(HIT,Rect2(-20,-20,40,40),false)
 
- func set_marks(next: Color, is_beam: bool, charged: bool, value: float, shade: Color) -> void:
-  if color == next and beam == is_beam and full == charged and heat == value and tint == shade: return
+ func set_marks(next: Color, charged: bool) -> void:
+  if color == next and full == charged: return
   color = next
-  beam = is_beam
   full = charged
-  heat = value
-  tint = shade
   marks.queue_redraw()
 
  func _draw_marks() -> void:
   marks.draw_texture_rect(SIGHT,Rect2(-34,-20,68,40),false,color)
   marks.draw_texture_rect(PIN,Rect2(-14,-14,28,28),false,Color.WHITE if not full else color)
-  if beam:
-   marks.draw_arc(Vector2.ZERO,20,-PI/2,TAU-PI/2,64,Color("071828dd"),4.5,true)
-   marks.draw_arc(Vector2.ZERO,20,-PI/2,TAU-PI/2,64,Color(tint,0.28),2.5,true)
-   if heat > 0: marks.draw_arc(Vector2.ZERO,20,-PI/2,-PI/2+TAU*heat,64,tint,2.5,true)
-
- func set_readiness(value: float, hot: bool, clock: float, next_font: Font) -> void:
-  if not hot and not overheated and value == readiness and next_font == font: return
-  readiness = value
-  overheated = hot
-  font = next_font
-  if hot: warning_alpha = 0.65+0.2*sin(clock*5)
-  bar.queue_redraw()
-
- func _draw_bar() -> void:
-  var fill := Color("ff5252") if overheated else Color("84f8ed")
-  bar.draw_rect(Rect2(-33,37,66,6),Color("071623e0"))
-  bar.draw_rect(Rect2(-32,38,64*readiness,4),fill)
-  if not overheated and readiness < 1: return
-  var label := tr("过热") if overheated else tr("就绪")
-  var origin := Vector2(-52,57)
-  var ink := Color(0.27,0.03,0.03,warning_alpha) if overheated else Color("04101af0")
-  bar.draw_string_outline(font,origin,label,HORIZONTAL_ALIGNMENT_CENTER,104,12,4,ink)
-  bar.draw_string(font,origin,label,HORIZONTAL_ALIGNMENT_CENTER,104,12,Color("ff9494") if overheated else Color("c2fffa"))
 
 static func draw_tracking(screen):
  if screen.spectating: return
@@ -190,47 +276,41 @@ static func refresh(screen):
  if is_instance_valid(target):
   cursor = screen.world_to_hud(lead(actor,target))
  var color := Color("ffb77c") if is_instance_valid(target) else Color("88f5fa")
- var full: bool = actor.arsenal.charge_slot == actor.slot and float(w.get("chargeSeconds",0)) > 0 and actor.arsenal.charge >= float(w.chargeSeconds)
- if full: color = Color("ff6262")
- var beam: bool = w.get("type", "") == "beam"
- var heat := 0.0
- var shade := Color.WHITE
- if beam:
-  heat = clampf(float(actor.arsenal.heats[actor.slot])/100.0,0,1)
-  var spec: Dictionary = w.get("heat", {}) if w.get("heat") is Dictionary else {}
-  var shot_heat := float(spec.get("fullCharge",w.get("parameters",{}).get("heat2",spec.get("perShot",0)))) if full else float(spec.get("perShot",0))
-  var hot: bool = actor.arsenal.locked[actor.slot]
-  shade = Color("ff4444") if hot else Color("ffda50") if heat*100+shot_heat>=100 else Color("83eee3")
  aim.position = cursor
- aim.set_marks(color, beam, full, heat, shade)
  var sub: int = actor.secondary_slot
- var secondary_weapon: Dictionary = actor.weapon_data(sub) if sub >= 0 and sub != actor.slot else {}
- var split := has_meter(w) and has_meter(secondary_weapon)
+ var paired: bool = sub >= 0 and sub != actor.slot and sub < actor.arsenal.plans.size()
+ var secondary_weapon: Dictionary = actor.weapon_data(sub) if paired else {}
+ paired = paired and not secondary_weapon.get("placeholder",false) and secondary_weapon.get("id","none") != "none"
+ var split := paired and has_meter(w) and has_meter(secondary_weapon)
+ var split_heat := paired and w.get("heat") is Dictionary and secondary_weapon.get("heat") is Dictionary
+ var blocked: bool = actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or actor.arsenal.action_locked()
+ var face: Font = screen.get_theme_default_font()
  for i in 2:
-  var slot: int = actor.slot if i == 0 else actor.secondary_slot
-  var weapon := w if i == 0 else secondary_weapon
-  if slot < 0 or not has_meter(weapon):
+  if i == 1 and not paired:
    rings[i].hide()
+   aim.meters[i].hide()
    continue
+  var slot: int = actor.slot if i == 0 else sub
+  var weapon := w if i == 0 else secondary_weapon
   var charging := float(weapon.get("chargeSeconds",0)) > 0
-  var progress: float
+  var progress := 0.0
   if charging:
    var elapsed: float = actor.arsenal.charge if i == 0 else actor.arsenal.secondary_charge
    var channel: int = actor.arsenal.charge_slot if i == 0 else actor.arsenal.secondary_charge_slot
-   progress = clampf(elapsed / float(weapon.chargeSeconds),0,1) if channel == slot else 0.0
-  else:
+   if channel == slot: progress = clampf(elapsed / float(weapon.chargeSeconds),0,1)
+  var full := charging and progress >= 1
+  if i == 0: aim.set_marks(Color("ff6262") if full else color,full)
+  aim.meters[i].update_state(actor,slot,weapon,paired,split_heat,full,blocked,face)
+  if not has_meter(weapon):
+   rings[i].hide()
+   continue
+  if not charging:
    progress = clampf(actor.arsenal.lock_progress[slot],0,1)
   var empty: bool = actor.capacity(slot) > 0 and actor.ammo[slot] <= 0 and (not weapon.get("heat") is Dictionary or actor.arsenal.reserves[slot] <= 0)
   var tint := charge_color(progress,empty)
   if not charging and not empty and progress < 1:
    tint = Color("f6d463") if is_instance_valid(actor.arsenal.lock_targets[slot]) else Color("76e5a1")
   rings[i].update_state(progress,1 if i == 0 else -1,split,charging,tint,progress >= 1 and not empty)
- var readiness: float = 1 - minf(1,actor.cooldown / maxf(0.01,float(w.get("tuning",{}).get("interval",1))))
- if actor.stun_remaining > 0 or actor.arsenal.action_locked(): readiness = 0
- if actor.reload_remaining > 0: readiness = 1-actor.reload_remaining/maxf(0.01,float(w.tuning.get("reload",1)))
- var overheated: bool = actor.arsenal.locked[actor.slot]
- if overheated: readiness = float(actor.arsenal.heats[actor.slot])/100.0
- aim.set_readiness(clampf(readiness,0,1), overheated, screen.world.elapsed, screen.get_theme_default_font())
 
 static func has_meter(weapon: Dictionary) -> bool:
  return float(weapon.get("chargeSeconds",0)) > 0 or float(weapon.get("lockSeconds",0)) > 0

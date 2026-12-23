@@ -47,6 +47,8 @@ func run():
  a.arsenal.reset()
  var right = aim.rings[0]
  var left = aim.rings[1]
+ var primary = aim.meters[0]
+ var secondary = aim.meters[1]
  Aim.refresh(screen)
  check(aim.visible and not left.visible and not right.visible,"no meters for zero durations")
  check(aim.position == screen.aim_screen_position(),"cursor registration")
@@ -58,8 +60,8 @@ func run():
  a.arsenal.heats[0] = 66
  Aim.refresh(screen)
  check(right.visible and right.charging and not right.dual and not left.visible,"single charge")
- check(right.progress == 0.75 and is_equal_approx(aim.heat,0.66),"independent charge and heat")
- check(aim.tint == Color("ffda50"),"next shot warning")
+ check(right.progress == 0.75 and is_equal_approx(primary.heat,0.66),"independent charge and heat")
+ check(primary.tint == Color("ffda50"),"next shot warning")
  sub.lockSeconds = 1.0
  a.arsenal.lock_progress[1] = 0.25
  Aim.refresh(screen)
@@ -82,7 +84,7 @@ func run():
  a.arsenal.locked[0] = true
  Aim.refresh(screen)
  check(right.dual and not right.charging and left.charging,"reverse combination")
- check(aim.overheated and is_equal_approx(aim.readiness,0.66),"overheat state")
+ check(primary.state == Aim.WeaponMeter.State.HOT_LOCK and is_equal_approx(primary.readiness,0.34),"overheat state")
  sub.lockSeconds = 2.0
  sub.chargeSeconds = 0.0
  Aim.refresh(screen)
@@ -93,9 +95,65 @@ func run():
  sub.lockSeconds = 0.0
  Aim.refresh(screen)
  check(left.dual and left.charging and right.charging and right.progress==0,"two charges without stale progress")
+ a.arsenal.locked[0] = false
+ main.chargeSeconds = 0.0
+ sub.chargeSeconds = 0.0
+ a.arsenal.weapon_ready[1] = a.arsenal.plans[1].cooldown * 0.75
+ Aim.refresh(screen)
+ check(secondary.visible and primary.paired and secondary.paired,"two strips even without charge meters")
+ check(primary.readiness == 1 and is_equal_approx(secondary.readiness,0.25),"secondary cooldown only")
+ check(secondary.heat < 0 and primary.heat > 0,"ballistic side has no heat arc")
+ check(not primary.split_heat and primary.paired,"main-only heat gets full circle alongside two strips")
+ a.arsenal.weapon_ready[1] = 0.0
+ a.arsenal.reloads[1] = a.arsenal.plans[1].reload_time * 0.4
+ Aim.refresh(screen)
+ check(secondary.state == Aim.WeaponMeter.State.RELOAD and is_equal_approx(secondary.readiness,0.6),"sub reload uses its own duration")
+ a.arsenal.reloads[1] = 0.0
+ sub.heat = {"perShot":20,"fullCharge":70}
+ sub.type = "beam"
+ sub.chargeSeconds = 1.0
+ a.arsenal.secondary_charge = 1.0
+ a.arsenal.secondary_charge_slot = 1
+ a.arsenal.heats[1] = 38
+ Aim.refresh(screen)
+ check(primary.split_heat and secondary.split_heat,"split inner ring for two heat sources")
+ check(secondary.tint == Color("ffda50") and is_equal_approx(secondary.heat,0.38),"secondary full charge warning")
+ check(is_equal_approx(primary.heat,0.66) and primary.tint == Color("ffda50"),"separate heat values")
+ a.arsenal.locked[1] = true
+ a.arsenal.heats[1] = 87
+ Aim.refresh(screen)
+ check(secondary.state == Aim.WeaponMeter.State.HOT_LOCK and is_equal_approx(secondary.readiness,0.13),"secondary recovers from overheat")
+ check(primary.state == Aim.WeaponMeter.State.READY,"sub overheat does not block main")
+ main.heat = null
+ main.type = "shell"
+ Aim.refresh(screen)
+ check(primary.heat < 0 and secondary.heat > 0,"sub-only heat no primary arc")
+ check(not secondary.split_heat and secondary.paired,"sub-only heat gets full circle after switching")
+ main.heat = {"perShot":20}
+ Aim.refresh(screen)
+ check(secondary.split_heat and secondary.state == Aim.WeaponMeter.State.HOT_LOCK,"re-split without changing sub heat")
+ main.heat = null
+ a.arsenal.locked[1] = false
+ sub.heat = null
+ sub.type = "shell"
+ sub.chargeSeconds = 0.0
+ a.ammo[1] = 0
+ a.arsenal.reserves[1] = 0
+ Aim.refresh(screen)
+ check(secondary.state == Aim.WeaponMeter.State.EMPTY and secondary.readiness == 0,"empty secondary cannot look ready")
+ sub.requiresIntactShield = true
+ a.shield_hp = 0
+ Aim.refresh(screen)
+ check(secondary.state == Aim.WeaponMeter.State.BLOCKED and primary.state == Aim.WeaponMeter.State.READY,"part damage only blocks dependent slot")
+ main.chargeSeconds = 1.0
+ main.heat = {"perShot":25}
  a.secondary_slot = -1
  Aim.refresh(screen)
- check(not left.visible and not right.dual,"switch to no secondary")
+ check(not left.visible and right.visible and not right.dual,"switch to no secondary")
+ check(not secondary.visible and not primary.paired,"switch restores single strip")
+ a.secondary_slot = 0
+ Aim.refresh(screen)
+ check(not secondary.visible and not primary.paired,"do not duplicate a shared slot")
  aim.confirm_hit()
  aim._process(0.08)
  check(aim.hit.visible and aim.hit.modulate.a < 1.0,"hit fades")

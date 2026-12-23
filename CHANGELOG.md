@@ -1,3 +1,9 @@
+## 0.1.44 - 2026-12-24
+
+- Show secondary and primary cooldowns, reloads and overheat recovery independently below the reticle, matching the left and right weapon cards.
+- Keep a full inner circle for a single heat source. Split heat into left and right arcs only when both weapons use heat.
+- Show each weapon's next-shot heat warning, including fully charged shots, and flag unavailable or empty weapons.
+
 ## 0.1.43 - 2026-12-24
 
 - Replace the center sight, lock and charge symbols, and hit flash with scalable HUD art. Main and secondary weapon meters use opposite arcs when both are active.
