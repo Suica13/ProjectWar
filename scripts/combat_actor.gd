@@ -90,6 +90,7 @@ var submerged := false
 var over_water := false
 var in_space := false
 var silhouette := false
+var water_shader_depth := 0
 var supplying := false
 var landing_peak := 1.0
 const Relief = preload("res://scripts/maps/battle_relief.gd")
@@ -295,7 +296,7 @@ func restore() -> void:
 	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
 	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
 	landing_peak = elevation
-	death_age = 0; exploded = false; visual.show(); visual.modulate = Color.WHITE; visual.material = null; visual.position = Vector2.ZERO
+	death_age = 0; exploded = false; water_shader_depth = 0; visual.replica_lead = Vector2.ZERO; visual.show(); visual.modulate = Color.WHITE; visual.material = null; visual.position = Vector2.ZERO
 	hp = attributes.hp; energy = 0; shield_hp = attributes.shield
 	visual.shield_visible = shield_hp > 0
 	heat = 0; overheated = false; boost_heat = 0; boost_exhausted = false; cooldown = 0
@@ -431,7 +432,6 @@ func explode() -> void:
 
 func shot_origin(_weapon_id: String) -> Vector2:
 	visual.rotation = facing
-	visual.update_pose(0, false)
 	return visual.muzzle_position(slot)
 
 func pilot_label() -> String:

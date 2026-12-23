@@ -252,7 +252,7 @@ func compatible(actor,state:Dictionary) -> bool:
  var secondary:int=state.motion[MOTION.find("secondary_slot")]
  return slot>=0 and slot<actor.weapon_ids.size() and secondary>=-1 and secondary<actor.weapon_ids.size()
 func save_local(actor) -> Dictionary:
- return {"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":actor.abilities.active,"config":actor.config.duplicate(true),"jobs":actor.arsenal.jobs.duplicate(true),"targets":actor.arsenal.lock_targets.duplicate()}
+ return {"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":actor.abilities.active,"jobs":actor.arsenal.jobs.duplicate(),"targets":actor.arsenal.lock_targets.duplicate()}
 func restore_local(actor,saved:Dictionary):
  actor.position=saved.position
  net.assign_values(actor.motor,MOTOR,saved.motor)

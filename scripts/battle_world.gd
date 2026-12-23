@@ -485,9 +485,12 @@ var _warm_clip := 0
 func _warm_poses() -> void:
 	if _warm_actor >= actors.size(): _warm_actor = 0
 	var deadline := Time.get_ticks_usec() + 450
-	while _warm_clip < WARM_CLIPS.size() and not actors.is_empty():
+	while _warm_clip <= WARM_CLIPS.size() and not actors.is_empty():
 		var visual := actors[_warm_actor].visual
-		if visual != null and not visual.warm_clip(WARM_CLIPS[_warm_clip], deadline): break
+		if visual != null:
+			if _warm_clip == WARM_CLIPS.size():
+				if not visual.warm_loadout(deadline): break
+			elif not visual.warm_clip(WARM_CLIPS[_warm_clip], deadline): break
 		_warm_actor += 1
 		if _warm_actor >= actors.size():
 			_warm_actor = 0
@@ -496,7 +499,7 @@ func _warm_poses() -> void:
 
 func _process(delta:float) -> void:
 	if ended: return
-	if not headless_worker and elapsed < 2.5 and _warm_clip < WARM_CLIPS.size() and is_physics_processing():
+	if not headless_worker and elapsed < 2.5 and _warm_clip <= WARM_CLIPS.size() and is_physics_processing():
 		_warm_poses()
 	if network!=null and not is_authority:network.present(minf(delta,0.1))
 	if OS.has_feature("editor") and is_authority and not headless_worker:
@@ -559,8 +562,9 @@ func _physics_process(delta: float) -> void:
 	var visible_rect := unit_render_rect()
 	for actor in actors:
 		actor.path_refresh = maxf(0, actor.path_refresh - delta)
-		actor.presentation_active = not headless_worker and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
-		actor.visible = actor.presentation_active
+		var present := not headless_worker and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
+		if actor.presentation_active != present: actor.presentation_active = present
+		if actor.visible != present: actor.visible = present
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
 			commands.erase(actor.actor_id)

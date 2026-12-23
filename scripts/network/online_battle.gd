@@ -90,6 +90,7 @@ func _ready():
  if LobbyClient.battle.get("released",false):phase="overview"
 func _enable_authority()->void:
  for actor in world.actors:
+  clear_lead(actor)
   if not actor.destroyed.is_connected(record_death):actor.destroyed.connect(record_death)
  if not world.combat_event.is_connected(record_event):world.combat_event.connect(record_event)
  if not world.match_finished.is_connected(_authority_match_finished):world.match_finished.connect(_authority_match_finished)
@@ -158,11 +159,13 @@ func receive(packet:Dictionary):
   if authority:_enable_authority()
   return
  if kind=="battle_takeover":
-  if not str(packet.snapshot).is_empty():
+  var checkpoint:=Codec.unpack(packet.snapshot)
+  if not Codec.expand_salvos(checkpoint):return
+  if not checkpoint.is_empty():
    received_sequence=-1
-   apply_snapshot(Codec.unpack(packet.snapshot))
+   apply_snapshot(checkpoint)
   authority=true;world.is_authority=true;world.suspended=phase!="playing"
-  _restore_simulation(Codec.unpack(packet.snapshot))
+  _restore_simulation(checkpoint)
   _enable_authority()
   for peer in packet.get("departed",[]):release_peer(int(peer))
   return
@@ -363,11 +366,20 @@ func assign_values(node,keys:Array,data:Array):
 # Weapon definitions are JSON values; guidance_target is their sole runtime Node.
 # Duplicate in native code rather than recursively visiting every tuning scalar.
 func recovery_jobs(jobs:Array) -> Array:
- var result:Array=jobs.duplicate(true)
- for job in result:
-  var target=job.payload.get("guidance_target")
-  job.payload.erase("guidance_target")
-  job["guidance_id"]=target.actor_id if is_instance_valid(target) else -1
+ var result:Array=[]
+ var previous:Dictionary={}
+ var frozen:Dictionary={}
+ for job in jobs:
+  var payload:Dictionary=job.payload
+  if result.is_empty() or not is_same(previous,payload):
+   previous=payload
+   frozen=payload.duplicate(true)
+   frozen.erase("guidance_target")
+  var target=payload.get("guidance_target")
+  var queued:Dictionary=job.duplicate()
+  queued.payload=frozen
+  queued["guidance_id"]=target.actor_id if is_instance_valid(target) else -1
+  result.append(queued)
  return result
 func make_snapshot() -> Dictionary:
  snapshot_serial+=1
@@ -445,8 +457,12 @@ func apply_snapshot(data:Dictionary):
  received_sequence=int(data.seq);target_age=0;remote_ai_updates=int(data.get("ai_updates",0))
  interest_ids.clear()
  for id in data.get("interest",range(world.actors.size())):interest_ids[int(id)]=true
- phase=str(data.get("phase","loading"));countdown=float(data.get("countdown",10))
- intro_age=float(data.get("intro_age",0))
+ var incoming_phase:=str(data.get("phase","loading"))
+ # A loading snapshot can arrive after the reliable battle_go notification.
+ if phase!="overview" or incoming_phase!="loading":
+  phase=incoming_phase
+  intro_age=float(data.get("intro_age",0))
+ countdown=float(data.get("countdown",10))
  if world.operation!=null and data.get("mission") is Dictionary:world.operation.state=data.mission.duplicate(true)
  selections=data.get("selections",{})
  world.reinforcements=data.get("reinforcements",{})
@@ -515,7 +531,7 @@ func apply_snapshot(data:Dictionary):
    var incoming:Dictionary=row[3][parts_field]
    for part in incoming:
     if not a.broken_parts.has(part):a.parts.scatter(a,part)
-  assign_values(a,ACTOR_FIELDS,row[3]);assign_values(a.arsenal,ARSENAL_FIELDS,row[4]);assign_values(a.visual,VISUAL_FIELDS,row[5]);assign_values(a.abilities,ABILITY_FIELDS,row[6])
+  apply_row(a,row)
   a.emergency_return_destination=str(data.get("owner_actions",{}).get(id,{}).get("recall",""))
   if a.emergency_return_remaining>=0:a.emergency_return_facing=a.facing
   if a.emergency_return_remaining>=0 or local_return_remaining>=0:preserve=false
@@ -554,7 +570,19 @@ func apply_snapshot(data:Dictionary):
   if new_life and not a.awaiting_deployment and a.hp>0:
    if a.parked_by>=0 or (was_on_foot and not a.on_foot() and a.entry_remaining<=0):
     world.pilots.present(world,a,a.parked_by<0)
-  targets[id]={"from":a.position,"to":row[1]}
+  var sample:Dictionary=targets.get(id,{})
+  var hint:=Vector2.ZERO
+  if phase=="playing" and not owned and not new_life and not was_dead and sample.get("seq",-1)==received_sequence-1:
+   if can_lead(a) and sample.has("to"):
+    hint=motion_hint(a.velocity,row[1]-sample.to,blend_time)
+  var previous_lead:Vector2=a.visual.replica_lead
+  clear_lead(a)
+  sample.from=a.position
+  sample.to=row[1]
+  sample.seq=received_sequence
+  sample.lead=hint
+  sample.previous=previous_lead if hint!=Vector2.ZERO else Vector2.ZERO
+  targets[id]=sample
   if preserve and a.hp>0:
    owners.restore_local(a,saved)
   elif owned:
@@ -687,29 +715,64 @@ func apply_events(batch:Array)->void:
    if not (owners.local(source) and (event[2] in owners.FEEDBACK or event[2]=="networkShot")):
     owners.receiving=true;world._feedback(source,event[2],event[3]);owners.receiving=false
 
+# Predict only the model, by at most 12.5 ms / 3 world units. Reject
+# collisions, direction reversals and actions with a prescribed trajectory.
+static func motion_hint(velocity:Vector2,travel:Vector2,interval:float)->Vector2:
+ if velocity.length_squared()<100.0:return Vector2.ZERO
+ var expected:=velocity*interval
+ if expected.distance_squared_to(travel)>0.16*expected.length_squared():return Vector2.ZERO
+ return (velocity*0.0125).limit_length(3.0)
+
+static func can_lead(actor:WarCombatActor)->bool:
+ return actor.hp>0 and not actor.awaiting_deployment and actor.entry_remaining<=0 and actor.exit_remaining<=0 and actor.parked_by<0 and actor.stun_remaining<=0 and actor.tackle_remaining<=0 and actor.abilities.evasion<=0 and actor.emergency_return_remaining<0 and actor.clash.is_empty() and not actor.arsenal.melee_active()
+
+static func clear_lead(actor:WarCombatActor):
+ if actor.visual.replica_lead!=Vector2.ZERO:
+  actor.visual.position-=actor.visual.replica_lead
+  actor.visual.replica_lead=Vector2.ZERO
+
 func present(delta:float):
  if LobbyClient.state=="reconnecting":return
  target_age+=delta
+ # Advance just the flyover between samples. Deployment still waits for the host.
+ if phase=="overview":intro_age=minf(OVERVIEW_DURATION,intro_age+delta)
  if phase=="deployment":intro_age=minf(world.player.Entry.INTRO,intro_age+delta)
  var blend=clampf(target_age/blend_time,0,1)
  spatial_clock+=delta
  world.render_rect=Rect2(world.camera.position+world.camera.offset-world.get_viewport_rect().size/world.camera.zoom/2,world.get_viewport_rect().size/world.camera.zoom)
  var viewer = world.camera_target if is_instance_valid(world.camera_target) and world.camera_target.hp>0 else world.player
+ var view:Rect2=world.unit_render_rect()
+ # Ease the additional lead out during packet loss, retaining the existing
+ # 150 ms hard ceiling for simulation extrapolation.
+ var lead_weight:=1.0-smoothstep(blend_time+0.01,blend_time+0.13,target_age)
  for a in world.actors:
   if not interest_ids.has(a.actor_id):
-   a.presentation_active=false;a.visible=false;continue
+   if a.presentation_active:a.presentation_active=false
+   if a.visible:a.visible=false
+   clear_lead(a)
+   continue
   var locally_driven:bool=owners.local(a) and owners.initialized and phase=="playing" and a.hp>0
-  if not locally_driven and not melee.pending.has(a.actor_id) and targets.has(a.actor_id):
-   a.position=targets[a.actor_id].from.lerp(targets[a.actor_id].to,blend)
+  var sample:Dictionary=targets.get(a.actor_id,{})
+  var remote:bool=not locally_driven and not melee.pending.has(a.actor_id) and not sample.is_empty()
+  if remote:
+   a.position=sample.from.lerp(sample.to,blend)
    if target_age>blend_time and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-blend_time,0.15)
-  a.presentation_active=not a.awaiting_deployment and interest_ids.has(a.actor_id) and world.unit_render_rect().has_point(a.position);a.visible=a.presentation_active
-  if not a.presentation_active:continue
+  var visible_now:bool=not a.awaiting_deployment and view.has_point(a.position)
+  if a.presentation_active!=visible_now:a.presentation_active=visible_now
+  if a.visible!=visible_now:a.visible=visible_now
+  if not visible_now:
+   clear_lead(a)
+   continue
   if not locally_driven:a.visual.advance_animation(delta)
   a.visual.rotation=a.facing+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
   if not a.clash.is_empty():world.melee_system.hold(a)
   a.visual.weapon_slot=int(a.clash.slot) if not a.clash.is_empty() else a.arsenal.combo_slot if a.arsenal.melee_active() else a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding;a.visual.moving=a.velocity.length_squared()>4
   if a.arsenal.artillery_slot >= 0:a.arsenal.artillery_age += delta
-  a.visual.position=Vector2(0,-a.elevation)
+  var lead:=Vector2.ZERO
+  if remote and phase=="playing" and lead_weight>0 and sample.get("lead",Vector2.ZERO)!=Vector2.ZERO and can_lead(a):
+   lead=sample.previous.lerp(sample.lead,blend)*lead_weight
+  a.visual.replica_lead=lead
+  a.visual.position=Vector2(0,-a.elevation)+lead
   if a.exit_remaining>0:
    if not locally_driven:a.exit_remaining=maxf(0.0,a.exit_remaining-delta)
    a.update_exit_visual()
@@ -793,3 +856,100 @@ func _restore_simulation(snapshot:Dictionary)->void:
 
 func _exit_tree():
  snapshot_encoder.reset()
+
+# Exact inverse of the wire columns. Keep the four blocks paired with
+# their serializers. Direct assignment avoids thousands of Object.set calls.
+static func apply_row(unit:WarCombatActor,row:Array):
+ var actor_data:Array=row[3]
+ if actor_data.size()==ACTOR_FIELDS.size():
+  unit.heat=actor_data[0]
+  unit.overheated=actor_data[1]
+  unit.velocity=actor_data[2]
+  unit.facing=actor_data[3]
+  unit.hp=actor_data[4]
+  unit.energy=actor_data[5]
+  unit.shield_hp=actor_data[6]
+  unit.dp=actor_data[7]
+  unit.boost_heat=actor_data[8]
+  unit.boost_exhausted=actor_data[9]
+  unit.slot=actor_data[10]
+  unit.secondary_slot=actor_data[11]
+  unit.ammo=actor_data[12]
+  unit.cooldown=actor_data[13]
+  unit.reload_remaining=actor_data[14]
+  unit.reload_slot=actor_data[15]
+  unit.respawn_remaining=actor_data[16]
+  unit.death_age=actor_data[17]
+  unit.exploded=actor_data[18]
+  unit.entry_remaining=actor_data[19]
+  unit.elevation=actor_data[20]
+  unit.submerged=actor_data[21]
+  unit.over_water=actor_data[22]
+  unit.in_space=actor_data[23]
+  unit.boosting=actor_data[24]
+  unit.guarding=actor_data[25]
+  unit.stun_remaining=actor_data[26]
+  unit.burn_remaining=actor_data[27]
+  unit.broken_parts=actor_data[28]
+  unit.turret_angles=actor_data[29]
+  unit.invulnerable=actor_data[30]
+  unit.clash=actor_data[31]
+  unit.order_target=actor_data[32]
+  unit.order_aim=actor_data[33]
+  unit.order_zoom=actor_data[34]
+  unit.order_scoped=actor_data[35]
+  unit.tackle_remaining=actor_data[36]
+  unit.tackle_cooldown=actor_data[37]
+  unit.tackle_direction=actor_data[38]
+  unit.emergency_return_remaining=actor_data[39]
+  unit.emergency_return_ready=actor_data[40]
+  unit.awaiting_deployment=actor_data[41]
+ var arsenal_data:Array=row[4]
+ if arsenal_data.size()==ARSENAL_FIELDS.size():
+  var arsenal_node:=unit.arsenal
+  arsenal_node.weapon_ready=arsenal_data[0]
+  arsenal_node.jobs=arsenal_data[1]
+  arsenal_node.lock_targets=arsenal_data[2]
+  arsenal_node.reserves=arsenal_data[3]
+  arsenal_node.reloads=arsenal_data[4]
+  arsenal_node.heats=arsenal_data[5]
+  arsenal_node.locked=arsenal_data[6]
+  arsenal_node.lock_progress=arsenal_data[7]
+  arsenal_node.switch_remaining=arsenal_data[8]
+  arsenal_node.charge=arsenal_data[9]
+  arsenal_node.charge_slot=arsenal_data[10]
+  arsenal_node.secondary_charge=arsenal_data[11]
+  arsenal_node.secondary_charge_slot=arsenal_data[12]
+  arsenal_node.combo=arsenal_data[13]
+  arsenal_node.combo_slot=arsenal_data[14]
+  arsenal_node.combo_age=arsenal_data[15]
+  arsenal_node.serial=arsenal_data[16]
+  arsenal_node.special_stage=arsenal_data[17]
+  arsenal_node.counter_stance=arsenal_data[18]
+  arsenal_node.channel_remaining=arsenal_data[19]
+ var visual_data:Array=row[5]
+ if visual_data.size()==VISUAL_FIELDS.size():
+  var visual_node:=unit.visual
+  visual_node.clock=visual_data[0]
+  visual_node.attack_clip=visual_data[1]
+  visual_node.attack_time=visual_data[2]
+  visual_node.attack_rate=visual_data[3]
+  visual_node.state_clip=visual_data[4]
+  visual_node.dead=visual_data[5]
+  visual_node.moving=visual_data[6]
+  visual_node.boosting=visual_data[7]
+  visual_node.guarding=visual_data[8]
+  visual_node.weapon_slot=visual_data[9]
+  visual_node.shield_visible=visual_data[10]
+ var ability_data:Array=row[6]
+ if ability_data.size()==ABILITY_FIELDS.size():
+  var ability_node:=unit.abilities
+  ability_node.age=ability_data[0]
+  ability_node.remaining=ability_data[1]
+  ability_node.cooldown=ability_data[2]
+  ability_node.charge=ability_data[3]
+  ability_node.charging_id=ability_data[4]
+  ability_node.detonation_remaining=ability_data[5]
+  ability_node.flying=ability_data[6]
+  ability_node.transformed=ability_data[7]
+  ability_node.evasion=ability_data[8]

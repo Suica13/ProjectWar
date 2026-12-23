@@ -27,6 +27,9 @@ var weather_surface := WeatherSurface.new()
 var weather := 0
 var weather_strength := 0.0
 var weather_time := 0.0
+var weather_size := Vector2.ZERO
+var weather_center := Vector2(INF, INF)
+var precipitation_state := -1
 var low_health_warned := false
 var base_health := {}
 var next_base_warning := 0.0
@@ -558,12 +561,20 @@ func _update_view_filter(delta := 0.0) -> void:
 		weather_time += delta
 		var size_px := get_viewport_rect().size
 		var center: Vector2 = world.camera.get_screen_center_position()
-		var span: Vector2 = world.get_viewport_rect().size / world.camera.zoom
-		water_material.set_shader_parameter("view_size",size_px)
-		water_material.set_shader_parameter("camera_px",center*0.65)
-		water_material.set_shader_parameter("seconds",weather_time)
-		water_material.set_shader_parameter("precipitation",Session.settings.particles)
-		if weather == 1 and Session.settings.particles:
+		var particles := bool(Session.settings.particles)
+		if weather_size != size_px:
+			weather_size = size_px
+			water_material.set_shader_parameter("view_size",size_px)
+		if weather_center != center:
+			weather_center = center
+			water_material.set_shader_parameter("camera_px",center*0.65)
+		if precipitation_state != int(particles):
+			precipitation_state = int(particles)
+			water_material.set_shader_parameter("precipitation",particles)
+		if particles or weather >= 3:
+			water_material.set_shader_parameter("seconds",weather_time)
+		if weather == 1 and particles:
+			var span: Vector2 = world.get_viewport_rect().size / world.camera.zoom
 			weather_surface.advance(delta,Rect2(center-span/2,span),weather_strength)
 	if weather_surface.visible and (wet or weather != 1 or not Session.settings.particles):
 		weather_surface.advance(0,Rect2(),0)
@@ -708,7 +719,7 @@ func _process(delta: float) -> void:
 		hud.get_node("Notice").text = ""; hud.get_node("Notice").modulate.a = 1.0
 	# Boost, bubbles and hit overlays use simulation time. Death and intro
 	# fades use wall time, and clearing an old overlay needs one last draw.
-	var needs_fade: bool = world.network != null or intro_remaining > 0 or deploying or world.player.hp <= 0
+	var needs_fade: bool = intro_remaining > 0 or deploying or world.player.hp <= 0 or (world.network != null and world.network.phase != "playing")
 	if needs_fade or effects_requested or last_effects_time != world.elapsed:
 		hud.get_node("ScreenEffects").queue_redraw()
 		last_effects_time = world.elapsed

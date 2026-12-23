@@ -163,7 +163,7 @@ func queue_snapshot(channel:Dictionary,id:int,p:Dictionary):
 
 static func decode_source(job:Dictionary):
  var packet:=Codec.unpack(job.data)
- job.snapshot=job.decoder.receive_stream(packet)
+ job.snapshot=job.decoder.receive_stream(packet,true)
  job.refresh=packet.has("retain")
 
 func reset_source(channel:Dictionary):
@@ -317,7 +317,13 @@ func departure(id:int,rid:int):
     for member in room.members:
      var recipient:=int(member.id)
      if recipient>0 and recipient!=id:server.send(recipient,{"type":"battle_authority","battle_id":room.battle.id,"authority":next_host})
-    server.send(next_host,{"type":"battle_takeover","battle_id":room.battle.id,"snapshot":Codec.pack(stream(rid).latest),"departed":departed})
+    # Keep the relay's shared anchor immutable. Only a legacy successor
+    # needs weapon definitions expanded before the migration packet.
+    var checkpoint:Dictionary=channel.latest
+    if checkpoint.get("authority_state",{}).has("salvos") and not server.udp.streams.get(next_host,{}).get("delta_v2",false):
+     checkpoint=checkpoint.duplicate(true)
+     if not Codec.expand_salvos(checkpoint):checkpoint={}
+    server.send(next_host,{"type":"battle_takeover","battle_id":room.battle.id,"snapshot":Codec.pack(checkpoint),"departed":departed})
     if room.state=="playing":server.send(next_host,{"type":"battle_go","battle_id":room.battle.id})
    server.room_message(rid,"\u7cfb\u7edf","\u623f\u4e3b\u79bb\u7ebf\uff0c\u623f\u4e3b\u6743\u5df2\u79fb\u4ea4\u7ed9 "+str(candidates[0].name)+"\uff08\u5f53\u524d Ping \u6700\u4f4e\uff09")
   var authority:=int(room.battle.get("authority",0))

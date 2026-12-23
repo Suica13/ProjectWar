@@ -96,9 +96,13 @@ func step(delta: float) -> void:
 			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
 				Color("ff7928") if heat else spec.color, 0.23 if heat else 0.34)
 	for key in records.keys():
-		var samples: Array = records[key].samples
-		while not samples.is_empty() and clock - float(samples[0].time) > float(records[key].life): samples.pop_front()
-		if samples.size() < 1: records.erase(key)
+		var record: Strip = records[key]
+		var expired := maxi(record.samples.size()-24,0)
+		while expired < record.samples.size() and clock-record.samples[expired] > record.life:
+			expired += 1
+		if expired == record.samples.size(): records.erase(key)
+		elif expired > 0: record.trim(expired)
+
 # A WeaponRoot can carry a stored gun or shield. Only sample layers explicitly
 # bound to the attacking weapon, before looking at any painted pixels.
 static func blade_owner(layer: Dictionary, weapon_id: String) -> bool:
@@ -137,50 +141,90 @@ func _limb_trails(actor: WarCombatActor, stage: Dictionary, kick: bool) -> void:
 			_sample_edge(actor, bone, center-span, center+span, Color("c3edff"), 0.20)
 			break
 
+# A sample's geometry is immutable. Only its opacity changes during the
+# following 10-21 ticks, so pack the blade curve just once when we capture it.
+class Strip:
+	var color: Color
+	var life: float
+	var strength: float
+	var stride: int
+	var physical: float
+	var last_a: Vector2
+	var last_b: Vector2
+	var samples := PackedFloat64Array()
+	var points := PackedVector3Array()
+
+	func _init(tint: Color, duration: float, curve_size: int):
+		color = tint.lerp(Color.WHITE, 0.08)
+		life = duration
+		stride = maxi(2, curve_size)
+		physical = 1.0 if curve_size == 0 and life < 0.3 else 0.0
+		strength = 0.14 if curve_size > 0 else (0.38 if life > 0.3 else 0.6)
+
+	func trim(count: int) -> void:
+		samples = samples.slice(count)
+		points = points.slice(count * stride)
+
+	# Topology depends on the length and type of each preceding strip.
+	var cached_base := -1
+	var cached_size := -1
+	var indices := PackedInt32Array()
+	var uvs := PackedVector2Array()
+
+	func prepare(base: int) -> void:
+		if cached_base == base and cached_size == points.size(): return
+		cached_base = base
+		cached_size = points.size()
+		indices.resize((samples.size()-1)*(stride-1)*6)
+		uvs.resize(cached_size)
+		var at := 0
+		for i in samples.size():
+			for j in stride:
+				var index := i*stride+j
+				uvs[index] = Vector2(physical,float(j)/(stride-1))
+				if j == stride-1 or i == samples.size()-1: continue
+				var n := base + index
+				indices[at] = n
+				indices[at+1] = n+1
+				indices[at+2] = n+stride+1
+				indices[at+3] = n
+				indices[at+4] = n+stride+1
+				indices[at+5] = n+stride
+				at += 6
+
 func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array()) -> void:
 	var key := "%d:%s:%d" % [actor.actor_id, name_key, actor.arsenal.serial]
-	if not records.has(key): records[key] = {"color": tint, "life": life, "samples": []}
-	var samples: Array = records[key].samples
-	if samples.is_empty() or a.distance_squared_to(samples[-1].a) + b.distance_squared_to(samples[-1].b) > 1:
-		var sample := {"a": a, "b": b, "time": clock}
-		if not curve.is_empty(): sample.curve = curve
-		samples.append(sample)
-		if samples.size() > 24: samples.pop_front()
+	var record: Strip = records.get(key)
+	if record == null or record.stride != maxi(2, curve.size()):
+		record = Strip.new(tint, life, curve.size())
+		records[key] = record
+	elif a.distance_squared_to(record.last_a) + b.distance_squared_to(record.last_b) <= 1:
+		return
+	record.last_a = a
+	record.last_b = b
+	record.samples.append(clock)
+	if curve.is_empty():
+		record.points.append(Vector3(a.x,a.y,0))
+		record.points.append(Vector3(b.x,b.y,0))
+	else:
+		for point in curve: record.points.append(Vector3(point.x,point.y,0))
 
 func _draw() -> void:
 	var vertices := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
-	for record in records.values():
-		var samples: Array = record.samples
-		if samples.size()<2: continue
-		var base := vertices.size()
-		var tint: Color = record.color.lerp(Color.WHITE,0.08)
-		var life := float(record.life)
-		var physical := 1.0 if life < 0.3 else 0.0
-		var curved: bool = samples[0].has("curve")
-		var stride: int = samples[0].curve.size() if curved else 2
-		if curved: physical = 0.0
-		var strength := 0.14 if curved else (0.38 if life > 0.3 else 0.6)
-		for sample in samples:
-			var fade := maxf(0,1-(clock-float(sample.time))/life)
-			var alpha := fade * fade * strength
-			if curved:
-				for j in stride:
-					var p: Vector2 = sample.curve[j]
-					vertices.append(Vector3(p.x, p.y, 0))
-					colors.append(Color(tint, alpha))
-					uvs.append(Vector2(0, float(j) / (stride - 1)))
-				continue
-			vertices.append(Vector3(sample.a.x,sample.a.y,0));vertices.append(Vector3(sample.b.x,sample.b.y,0))
-			colors.append(Color(tint,alpha));colors.append(Color(tint,alpha))
-			uvs.append(Vector2(physical,0));uvs.append(Vector2(physical,1))
-		for i in range(samples.size()-1):
-			for j in stride - 1:
-				var n := base + i * stride + j
-				indices.append(n); indices.append(n+1); indices.append(n+stride+1)
-				indices.append(n); indices.append(n+stride+1); indices.append(n+stride)
+	for key in records:
+		var record: Strip = records[key]
+		if record.samples.size()<2: continue
+		record.prepare(vertices.size())
+		vertices.append_array(record.points)
+		uvs.append_array(record.uvs)
+		indices.append_array(record.indices)
+		for stamp in record.samples:
+			var fade := maxf(0,1-(clock-stamp)/record.life)
+			var color := Color(record.color,fade*fade*record.strength)
+			for j in record.stride: colors.append(color)
 	ribbon.clear_surfaces()
 	if vertices.is_empty(): return
 	var arrays := [];arrays.resize(Mesh.ARRAY_MAX)

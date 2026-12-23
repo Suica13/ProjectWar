@@ -39,10 +39,21 @@ func check_held_pose(actor):
  v.moving = false
  v.apply_pose()
  check(sprite.frame==0 and not v.sprites.MovingOnly.visible,"movement rules invalidate held layers")
+ var stationary = v.active_layers
+ v.moving = true
+ v.apply_pose()
+ v.moving = false
+ v.apply_pose()
+ check(is_same(stationary,v.active_layers) and not v.sprites.MovingOnly.visible,"return to stationary reuses the resolved draw list")
  actor.broken_parts.probe = true
  v.apply_pose()
  check(not sprite.visible,"part damage invalidates held layers")
+ v.moving = true
+ v.apply_pose()
+ check(not sprite.visible and not v.sprites.MovingOnly.visible,"damage also invalidates cached movement variants")
  actor.broken_parts.erase("probe")
+ v.apply_pose()
+ check(sprite.visible and v.sprites.MovingOnly.visible,"restored parts return on the same pose")
  v.free()
 
 func check_baked_motion(v):
@@ -51,6 +62,7 @@ func check_baked_motion(v):
  var sample=v.last_sample
  var clock=v.clock
  check(v.warm_clip("OnMovingWalk",Time.get_ticks_usec()+1000000),"walk pre-bake completes")
+ check(v.warm_loadout(Time.get_ticks_usec()+1000000),"weapon tracks warm within budget")
  check(is_same(before,v.current_pose) and sample==v.last_sample and clock==v.clock,"pre-baking leaves active actor state intact")
  v.pose_for("OnMovingWalk",0.25)
  var count=rig.baked.size()

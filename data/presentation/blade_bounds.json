@@ -970,6 +970,25 @@
   "res://assets/units/MS_06F2_Commander/textures/MS_06F2_ArmL_1.png:1:0": {},
   "res://assets/units/MS_06F2_Commander/textures/MS_06F2_ArmR_1.png:1:0": {},
   "res://assets/units/MS_06F2_Commander/textures/ZN_Panzerfaust_B.png:1:0": {},
+  "res://assets/units/MS_06FZ/textures/MS_06FZ_ArmL_1.png:1:0": {},
+  "res://assets/units/MS_06FZ/textures/MS_06FZ_ArmR_1.png:1:0": {},
+  "res://assets/units/MS_06FZ/textures/ZN_270mmBazooka.png:1:0": {
+    "a": [
+      -6.5,
+      -3.0
+    ],
+    "b": [
+      -4.5,
+      -3.0
+    ],
+    "color": [
+      0.929411709308624,
+      0.538562119007111,
+      0.724183082580566,
+      1.0
+    ]
+  },
+  "res://assets/units/MS_06FZ/textures/ZN_MMP80MG.png:1:0": {},
   "res://assets/units/MS_06F_EFSF/textures/MS_06F_EFSF_ArmL_1.png:1:0": {},
   "res://assets/units/MS_06F_EFSF/textures/MS_06F_EFSF_ArmR_1.png:1:0": {},
   "res://assets/units/MS_06F_MineLayer/textures/MS_06F_ArmL_1.png:1:0": {},
@@ -1809,6 +1828,103 @@
       0.745098054409027,
       0.592157006263733,
       0.211764767765999,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78NT_1/textures/EF_HypeBazooka_NT_1.png:1:0": {
+    "a": [
+      -2.5,
+      -24.0
+    ],
+    "b": [
+      -2.5,
+      -4.0
+    ],
+    "color": [
+      0.47843137383461,
+      0.702941179275513,
+      0.642156898975372,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78NT_1/textures/EF_NT_1_Shield.png:1:0": {
+    "a": [
+      0.5,
+      -14.0
+    ],
+    "b": [
+      0.5,
+      -1.0
+    ],
+    "color": [
+      0.226143792271614,
+      0.318954288959503,
+      0.690196216106415,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78NT_1/textures/EF_RX_78NT_1_BR.png:1:0": {},
+  "res://assets/units/RX_78NT_1/textures/RX_78NT_1_ArmL_1.png:1:0": {
+    "a": [
+      -7.5,
+      -10.0
+    ],
+    "b": [
+      -7.5,
+      -2.0
+    ],
+    "color": [
+      0.223529413342476,
+      0.317647069692612,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78NT_1/textures/RX_78NT_1_ArmL_2.png:1:0": {
+    "a": [
+      -2.0,
+      -16.5
+    ],
+    "b": [
+      -2.0,
+      -8.5
+    ],
+    "color": [
+      0.223529413342476,
+      0.317647039890289,
+      0.670588314533234,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78NT_1/textures/RX_78NT_1_ArmR_1.png:1:0": {
+    "a": [
+      6.5,
+      -10.0
+    ],
+    "b": [
+      6.5,
+      -2.0
+    ],
+    "color": [
+      0.223529413342476,
+      0.317647069692612,
+      0.670588254928589,
+      1.0
+    ]
+  },
+  "res://assets/units/RX_78NT_1/textures/RX_78NT_1_ArmR_2.png:1:0": {
+    "a": [
+      1.0,
+      -16.5
+    ],
+    "b": [
+      1.0,
+      -8.5
+    ],
+    "color": [
+      0.223529413342476,
+      0.317647039890289,
+      0.670588314533234,
       1.0
     ]
   },

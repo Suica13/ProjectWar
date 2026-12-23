@@ -24,7 +24,8 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  var base := minf(0,actor.relief.ground(actor.position)) if actor.relief != null else (SHALLOW if actor.over_water else 0.0)
  var ground_target := 5.0 if actor.boosting and actor.stun_remaining <= 0 and not actor.motor.tank else 1.0
  ground_target += base
- if not actor.cliff_fall and not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in ["aircraft","ship"] and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
+ const AIR_VEHICLES := ["aircraft","ship"]
+ if not actor.cliff_fall and not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in AIR_VEHICLES and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
   actor.vertical_speed=0
   if ground_target==1.0:actor.landing_peak=1.0
   return
@@ -32,7 +33,7 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  var previous: float = actor.elevation
  actor.landing_peak = maxf(actor.landing_peak, previous)
  var vehicle: Dictionary = actor.motor.vehicle
- var flying: bool = (actor.abilities.flying or vehicle.get("type", "") in ["aircraft","ship"]) and actor.stun_remaining <= 0
+ var flying: bool = (actor.abilities.flying or vehicle.get("type", "") in AIR_VEHICLES) and actor.stun_remaining <= 0
  var floor_height := base+1.0
  if actor.in_space:
   actor.vertical_speed = 0
@@ -81,10 +82,20 @@ static var water_materials: Dictionary = {}
 # One material per depth, never modify the unit's painted textures. Status
 # plates are siblings of the model and keep their own colors.
 static func present(actor: WarCombatActor, viewer: WarCombatActor) -> void:
- actor.silhouette = silhouette(actor,viewer)
- var color := tint(actor,viewer)
- if actor.visual.modulate != color: actor.visual.modulate = color
- var depth := clampi(roundi(1.0-actor.elevation),0,30) if not actor.in_space else 0
+ # The majority of the crowd is dry and visible. Avoid CanvasItem property
+ # reads for these units. Relief visibility still follows both positions.
+ if actor.relief != null or actor.silhouette:
+  actor.silhouette = silhouette(actor,viewer)
+  var color := tint(actor,viewer)
+  if actor.visual.modulate != color: actor.visual.modulate = color
+ if actor.elevation >= 1.0 or actor.in_space:
+  if actor.water_shader_depth != 0:
+   actor.water_shader_depth = 0
+   actor.visual.material = null
+  return
+ var depth := clampi(roundi(1.0-actor.elevation),0,30)
+ if depth == actor.water_shader_depth: return
+ actor.water_shader_depth = depth
  var water: ShaderMaterial
  if depth > 0:
   if not water_materials.has(depth):
@@ -94,7 +105,7 @@ static func present(actor: WarCombatActor, viewer: WarCombatActor) -> void:
    water_materials[depth] = water
   else:
    water = water_materials[depth]
- if actor.visual.material != water: actor.visual.material = water
+ actor.visual.material = water
 
 static func tint(actor:WarCombatActor, viewer:WarCombatActor) -> Color:
  if not actor.silhouette:return Color.WHITE

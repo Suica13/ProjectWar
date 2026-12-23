@@ -1,3 +1,10 @@
+## 0.1.42 - 2026-12-24
+
+- Cache skeletal poses and draw order, precompute blade bounds and reduce battle effects and weather filter work.
+- Negotiate compact UDP snapshots and input packets per connection. Reuse confirmed states and repeated weapon data while keeping the legacy transport available.
+- Start the map flyover on the lobby release signal and deliver the initial state reliably on a separate channel.
+- Smooth steady remote movement with a bounded visual lead. Collision, hit tests and local movement keep their simulation positions.
+
 ## 0.1.41 - 2026-12-24
 
 - Add Gundam NT-1 and Zaku II Kai. NT-1 fires a nine-round wrist burst from the left arm first. Losing an arm stops the burst.

@@ -15,6 +15,9 @@ const WAKE_PARTS:=4
 var wake_batch:MultiMesh
 var wake_node:Node2D
 var wake_material:ShaderMaterial
+# Recycle expired slots instead of submitting the whole historical ring
+# when only a handful of wakes remain. Generation checks still guard overflow.
+var wake_free: Array[int] = []
 var wake_cursor:=0
 var wake_high_water:=0
 var wake_generations:=PackedInt64Array()
@@ -24,6 +27,7 @@ var uploaded_clock:=-INF
 var water_texture: Texture2D = preload("res://assets/effects/water/EnterWater_1.png")
 var valley: Sprite2D
 var valley_material: ShaderMaterial
+var valley_height := -INF
 static var cloud: Texture2D
 static var dust: Texture2D
 static var water_marks: Texture2D
@@ -55,16 +59,25 @@ func _ready():
  _build_wake_batch()
  if cloud != null: return
  # Original 22-lobe cached cloud bank, generated once; no texture uploads per frame.
+ # Composite in the same lobe order, visiting only their bounding boxes.
+ # Accumulate in double precision until the single RGBA8 conversion.
  var picture := Image.create(320,192,false,Image.FORMAT_RGBA8)
- for y in range(192):
-  for x in range(320):
-   var alpha := 0.0
-   for i in range(22):
-    var d := Vector2(x-(60+(i*73)%200),y-(55+(i*37)%80)).length()/float(32+(i*13)%29)
-    if d < 1:
-     var a := lerpf(0.17,0.11,d/0.4) if d < 0.4 else lerpf(0.11,0.0,(d-0.4)/0.6)
-     alpha = a + alpha*(1-a)
-   picture.set_pixel(x,y,Color(0.86,0.93,0.96,alpha))
+ var opacity := PackedFloat64Array()
+ opacity.resize(320*192)
+ for i in 22:
+  var cx := 60+(i*73)%200
+  var cy := 55+(i*37)%80
+  var radius := 32+(i*13)%29
+  for y in range(maxi(0,cy-radius+1),mini(192,cy+radius)):
+   for x in range(maxi(0,cx-radius+1),mini(320,cx+radius)):
+    var d := Vector2(x-cx,y-cy).length()/float(radius)
+    if d >= 1: continue
+    var a := lerpf(0.17,0.11,d/0.4) if d < 0.4 else lerpf(0.11,0.0,(d-0.4)/0.6)
+    var offset := y*320+x
+    opacity[offset] = a + opacity[offset]*(1-a)
+ for y in 192:
+  for x in 320:
+   picture.set_pixel(x,y,Color(0.86,0.93,0.96,opacity[y*320+x]))
  cloud = ImageTexture.create_from_image(picture)
 func splash(point: Vector2):
  if splashes.size() >= 64: splashes.pop_front()
@@ -77,7 +90,7 @@ func step(delta: float):
   while expired<list.size() and clock-float(list[expired].birth)>=WAKE_LIFETIME:
    retire_wake(list[expired]);expired+=1
   if expired>0:list.assign(list.slice(expired))
- if wakes.is_empty():wake_cursor=0;wake_high_water=0
+ if wakes.is_empty():wake_cursor=0;wake_high_water=0;wake_free.clear()
  if wake_clock >= 0.11:
   wake_clock = fmod(wake_clock,0.11)
   if Session.settings.particles:
@@ -133,17 +146,22 @@ func _process(_delta: float) -> void:
  var enabled:=bool(Session.settings.particles)
  if world.city.relief!=null and world.player!=null:
   var viewer = world.camera_target if is_instance_valid(world.camera_target) else world.player
-  var active:bool = enabled and not viewer.awaiting_deployment and viewer.hp>0 and not world.suspended
+  var height:float = world.city.relief.altitude(viewer)
+  # The depth fade is exactly zero until we are >10 above the lowest cell.
+  var active:bool = enabled and not viewer.awaiting_deployment and viewer.hp>0 and not world.suspended and height>world.city.relief.minimum_height+10.0
   if active and valley==null:_build_valley()
   if valley!=null:
    valley.visible = active
-   if active:valley_material.set_shader_parameter("viewer_height",world.city.relief.altitude(viewer))
+   if active and height!=valley_height:
+    valley_height=height
+    valley_material.set_shader_parameter("viewer_height",height)
  if wake_node!=null:
   wake_node.visible=enabled
-  wake_batch.visible_instance_count=wake_high_water*WAKE_PARTS if enabled and not wakes.is_empty() else 0
-  if uploaded_clock!=clock:
+  var count:=wake_high_water*WAKE_PARTS if enabled and not wakes.is_empty() else 0
+  if wake_batch.visible_instance_count!=count: wake_batch.visible_instance_count=count
+  if count>0 and uploaded_clock!=clock:
    uploaded_clock=clock;wake_material.set_shader_parameter("simulation_time",clock)
- var content:bool=enabled and (not splashes.is_empty() or world.player!=null and not world.player.in_space and world.player.elevation>=30)
+ var content:bool=enabled and (not splashes.is_empty() or world.player!=null and not world.player.in_space and world.player.elevation>=30 and world.player.relief==null)
  if (content or had_content) and last_draw_clock!=clock or last_particles_enabled!=enabled:
   last_draw_clock=clock;last_particles_enabled=enabled;queue_redraw()
  had_content=content
@@ -161,16 +179,28 @@ func _build_wake_batch()->void:
 func append_wake(p:Dictionary)->void:
  wakes.append(p)
  if wake_batch==null:return
- wake_generation+=1;p.gpu_slot=wake_cursor;p.gpu_generation=wake_generation;wake_generations[wake_cursor]=wake_generation
+ var slot:int
+ if not wake_free.is_empty():
+  slot=wake_free.pop_back()
+ elif wake_cursor<MAX_WAKES:
+  slot=wake_cursor
+  wake_cursor+=1
+ else:
+  # More than one full pool in a single simulation tick.
+  slot=wakes[wakes.size()-1-MAX_WAKES].gpu_slot
+ wake_generation+=1;p.gpu_slot=slot;p.gpu_generation=wake_generation;wake_generations[slot]=wake_generation
  var kind:=1.0 if p.wet else 2.0 if p.water else 0.0
  for part in range(WAKE_PARTS):
-  var index:=wake_cursor*WAKE_PARTS+part
+  var index:=slot*WAKE_PARTS+part
   wake_batch.set_instance_transform_2d(index,Transform2D(0,p.p))
   wake_batch.set_instance_custom_data(index,Color(fmod(float(p.birth),GPU_TIME_PERIOD),p.angle,kind,part))
- wake_high_water=maxi(wake_high_water,wake_cursor+1);wake_cursor=(wake_cursor+1)%MAX_WAKES
+ wake_high_water=maxi(wake_high_water,slot+1)
 
 func retire_wake(p:Dictionary)->void:
  var slot:=int(p.get("gpu_slot",-1))
  if wake_batch==null or slot<0 or wake_generations[slot]!=int(p.gpu_generation):return
  wake_generations[slot]=-1
+ wake_free.append(slot)
+ while wake_high_water>0 and wake_generations[wake_high_water-1]<0:
+  wake_high_water-=1
  for part in range(WAKE_PARTS):wake_batch.set_instance_custom_data(slot*WAKE_PARTS+part,Color(-1,0,0,0))

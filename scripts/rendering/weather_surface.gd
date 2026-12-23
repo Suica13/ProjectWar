@@ -2,7 +2,14 @@ extends Node2D
 ## Sparse world-space contacts. The dense airborne field stays on the GPU.
 const EnvironmentRules = preload("res://scripts/components/unit_environment.gd")
 var rng := RandomNumberGenerator.new()
-var splashes: Array[Dictionary] = []
+class Drop:
+	var p: Vector2
+	var t: float
+	var life: float
+	var wet: bool
+
+var splashes: Array[Drop] = []
+var recycled: Array[Drop] = []
 var pending := 0.0
 
 func _ready() -> void:
@@ -12,18 +19,30 @@ func _ready() -> void:
 func advance(dt: float, area: Rect2, strength: float) -> void:
 	visible = strength > 0
 	if not visible:
+		recycled.append_array(splashes)
 		splashes.clear()
 		return
-	for i in range(splashes.size()-1,-1,-1):
-		var drop := splashes[i]
+	# Preserve alpha order without repeatedly shifting the remaining drops.
+	var live := 0
+	for drop in splashes:
 		drop.t += dt
-		if drop.t >= drop.life: splashes.remove_at(i)
+		if drop.t >= drop.life:
+			recycled.append(drop)
+		else:
+			splashes[live] = drop
+			live += 1
+	if live < splashes.size(): splashes.resize(live)
 	pending += minf(dt,0.08)*120.0*strength
 	while pending >= 1.0:
 		pending -= 1.0
 		var p := area.position + Vector2(rng.randf(),rng.randf())*area.size
 		var water := EnvironmentRules.water_at(Session.city,p)
-		splashes.append({"p":p,"t":0.0,"wet":water,"life":0.34 if water else 0.12})
+		var splash: Drop = Drop.new() if recycled.is_empty() else recycled.pop_back()
+		splash.p = p
+		splash.t = 0.0
+		splash.wet = water
+		splash.life = 0.34 if water else 0.12
+		splashes.append(splash)
 	queue_redraw()
 
 func _draw() -> void:
@@ -37,5 +56,6 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 		else:
 			var y := -14*t*(1-t)
-			for sign_x in [-1,1]:
-				draw_rect(Rect2(p+Vector2(sign_x*(1+5*t),y),Vector2(2,2)),ink)
+			var dx := 1.0+5.0*t
+			draw_rect(Rect2(p+Vector2(-dx,y),Vector2(2,2)),ink)
+			draw_rect(Rect2(p+Vector2(dx,y),Vector2(2,2)),ink)

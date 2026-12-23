@@ -15,6 +15,8 @@ static func for_map(map: Dictionary):
 	if not map.has("terraces") or map.get("environment")=="space": return null
 	return new(map)
 
+var minimum_height := 0.0
+
 func _init(map:Dictionary) -> void:
 	cols = int(map.columns)
 	rows = int(map.rows)
@@ -27,6 +29,7 @@ func _init(map:Dictionary) -> void:
 	for ramp in map.ramps:
 		# Each 20-unit terrace has one walkable intermediate landing.
 		_fill({"x":ramp.x,"y":ramp.y,"width":240,"height":ramp.height},(ramp.low+ramp.high)*0.5)
+	for value in heights: minimum_height = minf(minimum_height,value)
 
 func _fill(area:Dictionary,z:float) -> void:
 	for row in range(int(area.y/cell),int((area.y+area.height)/cell)):

@@ -10,7 +10,15 @@ var world: WarBattleWorld
 class Shot:
 	var owner: WarCombatActor
 	var id: String
-	var weapon: Dictionary
+	var weapon: Dictionary:
+		set(value):
+			weapon = value
+			# The weapon definition stays constant for the life of this shot,
+			# including restored shots and slots reused from the pool.
+			vulcan = "vulcan" in str(value.get("category", "")) or value.get("parameters", {}).get("kind", "") == "head_vulcan"
+			interceptable = "vulcan" in value.get("projectile", {}).get("interceptedBy", ["melee","vulcan"])
+	var vulcan := false
+	var interceptable := false
 	var position: Vector2
 	var direction: Vector2
 	var start: Vector2
@@ -238,7 +246,26 @@ var ray_candidates: Array[WarCombatActor] = []
 var guidance_candidates: Array[WarCombatActor] = []
 var rng := RandomNumberGenerator.new()
 
+# Compile the immutable map mask once. A height map takes precedence over
+# tiled water, while hand-authored water regions retain their exact boundaries.
+var water_mask := PackedByteArray()
+var water_columns := 0
+var water_rows := 0
+var tile_width := 1.0
+var tile_height := 1.0
+var region_water := false
+
 func _ready() -> void:
+	var map: Dictionary = Session.city
+	if map.has("waterTileMask"):
+		water_columns = int(map.columns)
+		water_rows = int(map.rows)
+		tile_width = float(map.tileWidth)
+		tile_height = float(map.tileHeight)
+		var mask: String = map.waterTileMask
+		if mask.contains("1"): water_mask = mask.to_ascii_buffer()
+	else:
+		region_water = not map.get("waterRegions", []).is_empty()
 	if not world.headless_worker:
 		bolts = BeamBatch.new()
 		add_child(bolts)
@@ -477,9 +504,11 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		var nearest:=melee_wall_contact(actor.position,direction,building,reach)
 		if not nearest.is_finite(): continue
 		hit_ids[key] = true
-		var payload := weapon.duplicate(true)
+		var payload := weapon.duplicate()
 		if not weapon.get("special_finisher", false):
-			for kind in payload.get("damageComponents", {}): payload.damageComponents[kind] *= float(stage.get("strikes", 1))
+			var components: Dictionary = weapon.get("damageComponents", {}).duplicate()
+			for kind in components: components[kind] *= float(stage.get("strikes", 1))
+			payload.damageComponents = components
 		if local_hit:
 			world.network.melee.hit(actor, null, payload, nearest, int(building.body.get_meta("building_id")))
 			continue
@@ -512,7 +541,7 @@ func _check_flights(delta: float) -> void:
 
 # Keep mutable records in the script that owns hit, expiry and network events.
 # Passing an entire Dictionary to managed code for each bullet is expensive.
-func advance_flight(shot: Shot, delta: float, clear: bool = false) -> int:
+func advance_flight(shot: Shot, delta: float, clear: bool = false, flat_dry := false) -> int:
 	if shot.life <= delta: return 0
 	var travel := float(shot.speed) * delta
 	if travel <= 0 or travel >= shot.remaining: return 0
@@ -527,7 +556,7 @@ func advance_flight(shot: Shot, delta: float, clear: bool = false) -> int:
 	shot.remaining -= travel
 	shot.trail_clock += delta
 	shot.shield_hit = false
-	_update_altitude(shot,delta)
+	if not flat_dry or shot.elevation != 1.0 or shot.initial_elevation > 1.0: _update_altitude(shot,delta)
 	return 1
 
 const EnvironmentRules := preload("res://scripts/components/unit_environment.gd")
@@ -536,7 +565,14 @@ const EnvironmentRules := preload("res://scripts/components/unit_environment.gd"
 func _surface_elevation(point:Vector2) -> float:
 	if world != null and world.city != null and world.city.relief != null:
 		return minf(0.0,world.city.relief.ground(point))+1.0
-	return 1.0+EnvironmentRules.SHALLOW if EnvironmentRules.water_at(Session.city,point) else 1.0
+	if not water_mask.is_empty():
+		var x := floori(point.x/tile_width)
+		var y := floori(point.y/tile_height)
+		if x >= 0 and y >= 0 and x < water_columns and y < water_rows and water_mask[y*water_columns+x] == 49:
+			return 1.0+EnvironmentRules.SHALLOW
+	elif region_water and EnvironmentRules.water_at(Session.city,point):
+		return 1.0+EnvironmentRules.SHALLOW
+	return 1.0
 
 func _update_altitude(p: Shot, delta: float) -> void:
 	if p.in_space: return
@@ -666,6 +702,7 @@ func step(delta: float) -> void:
 	if particles:
 		trail_room = TrailBuffer.CAPACITY - trails.size()
 		trail_view = world.render_rect.grow(200)
+	var flat_dry := water_mask.is_empty() and not region_water and world.city.relief == null
 	var batch := native_query != null and active.size() >= 8
 	if batch:
 		prepare_grid()
@@ -680,7 +717,7 @@ func step(delta: float) -> void:
 		var flight := 0
 		if fast and probe_terrain and p.straight_flight:
 			var previous: Vector2 = p.position
-			flight = advance_flight(p, delta, snapshot_valid and open_segments[index] != 0)
+			flight = advance_flight(p, delta, snapshot_valid and open_segments[index] != 0, flat_dry)
 			if flight == 1:
 				if particles and p.trail_clock > 0.025 and trail_room > 0 and not p.trail_data.is_empty() and trail_view.has_point(p.position):
 					_shot_trail(p, previous)
@@ -767,7 +804,7 @@ func step(delta: float) -> void:
 			if distance <= travel and distance < best and (squared <= radius_squared or -b + chord >= 0):
 				best = distance; victim = candidate; p.shield_hit = false
 		p.position = start + direction * minf(best, travel)
-		_update_altitude(p,delta)
+		if not flat_dry or p.elevation != 1.0 or p.initial_elevation > 1.0: _update_altitude(p,delta)
 		p.remaining -= travel
 		p.trail_clock += delta
 		if particles and p.trail_clock > 0.025 and trail_room > 0 and not p.trail_data.is_empty() and trail_view.has_point(p.position):
@@ -1162,14 +1199,16 @@ var missiles: Array[Shot] = []
 
 func _intercept(delta: float) -> void:
 	missiles.clear()
-	const DEFAULT_INTERCEPT := ["melee", "vulcan"]
+	var has_vulcan := false
 	for p: Shot in active:
-		if p.hp > 0 and p.life > 0 and "vulcan" in p.weapon.projectile.get("interceptedBy", DEFAULT_INTERCEPT): missiles.append(p)
-	if missiles.is_empty(): return
+		if p.life <= 0: continue
+		if p.vulcan: has_vulcan = true
+		if p.hp > 0 and p.interceptable: missiles.append(p)
+	if missiles.is_empty() or not has_vulcan: return
 	var cells := {}
 	const NO_BULLETS := []
 	for p: Shot in active:
-		if "vulcan" in str(p.weapon.get("category", "")) or p.weapon.get("parameters", {}).get("kind", "") == "head_vulcan":
+		if p.vulcan and p.life > 0:
 			var cell := Vector2i(Vector2(p.position) / 256)
 			if not cells.has(cell): cells[cell] = []
 			cells[cell].append(p)

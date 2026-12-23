@@ -59,7 +59,9 @@ func submit_snapshot(target:int,battle_id:int,encoder,snapshot:Dictionary)->bool
  var link:Dictionary=streams[target]
  if link.battle!=battle_id:
   link.battle=battle_id;link.ack=-1
- return encoder.submit_stream(snapshot,link.ack)
+ if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false)):return false
+ link.bootstrap=encoder.bootstrap
+ return true
 
 func decode_snapshot(source:int,battle_id:int,decoder,packet:Dictionary)->Dictionary:
  if not streams.has(source):return decoder.decode(packet,false)
@@ -90,6 +92,55 @@ const BURST_BYTES:=160000.0
 var available:=BURST_BYTES
 var replenished_at:=0
 const CHUNK:=1000
+# Packet tags outside the Variant type range. Use only on negotiated UDP
+# connections. Legacy, RTC and lobby packets keep their original envelopes.
+const STATE:=0xd2
+const PROTECTED_STATE:=0xd3
+const INPUT:=0xd4
+const RELAY_INPUT:=0xd5
+const HEADER:=10
+
+static func state_bytes(battle_id:int,data:PackedByteArray)->PackedByteArray:
+ var bytes:=PackedByteArray()
+ bytes.resize(8)
+ bytes.encode_s64(0,battle_id)
+ bytes.append_array(data)
+ return bytes
+
+static func state_fragment(number:int,total:int,index:int,parity:bool,chunk:PackedByteArray)->PackedByteArray:
+ var bytes:=PackedByteArray()
+ bytes.resize(HEADER)
+ bytes[0]=PROTECTED_STATE if parity else STATE
+ bytes.encode_u32(1,number)
+ bytes.encode_u32(5,total)
+ bytes[9]=index
+ bytes.append_array(chunk)
+ return bytes
+
+static func input_bytes(packet:Dictionary)->PackedByteArray:
+ var bytes:=PackedByteArray()
+ var relay:=packet.has("peer")
+ bytes.resize(17 if relay else 9)
+ bytes[0]=RELAY_INPUT if relay else INPUT
+ bytes.encode_s64(1,packet.battle_id)
+ if relay:bytes.encode_s64(9,packet.peer)
+ bytes.append_array(packet.data)
+ return bytes
+
+func read_compact(source:int,bytes:PackedByteArray):
+ if bytes.is_empty():return null
+ if bytes[0] in [INPUT,RELAY_INPUT]:
+  var relay:=bytes[0]==RELAY_INPUT
+  var offset:=17 if relay else 9
+  if relay==server_mode or bytes.size()<=offset or bytes.size()>offset+12000:return null
+  var packet:={"type":"battle_input","battle_id":bytes.decode_s64(1),"data":bytes.slice(offset)}
+  if relay:packet.peer=bytes.decode_s64(9)
+  return packet
+ if bytes[0] not in [STATE,PROTECTED_STATE] or bytes.size()<=HEADER or bytes.size()>HEADER+CHUNK:return null
+ var total:=bytes.decode_u32(5)
+ if total<=8 or total>90008:return null
+ return assemble(source,["state_p" if bytes[0]==PROTECTED_STATE else "state",bytes.decode_u32(1),ceili(float(total)/CHUNK),total,bytes[9],bytes.slice(HEADER)],true)
+
 func allow_snapshot(target:int,bytes:int)->bool:
  if not server_mode:
   mean_frame=lerpf(mean_frame,bytes,0.17)
@@ -106,15 +157,15 @@ func allow_snapshot(target:int,bytes:int)->bool:
  budgets[target]=budget
  if available<bytes or float(budget.credit)<bytes:dropped_snapshots+=1;return false
  available-=bytes;budget.credit-=bytes;return true
-func transmit(target:int,bytes:PackedByteArray,reliable:bool)->void:
- peer.set_target_peer(target);peer.transfer_channel=0 if reliable else 1
+func transmit(target:int,bytes:PackedByteArray,reliable:bool,channel:=0)->void:
+ peer.set_target_peer(target);peer.transfer_channel=channel if reliable else 1
  peer.transfer_mode=MultiplayerPeer.TRANSFER_MODE_RELIABLE if reliable else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
  if peer.put_packet(bytes)==OK:sent_bytes+=bytes.size()
 static func xor_chunk(target:PackedByteArray,chunk:PackedByteArray)->void:
  var aligned:=chunk.size()-chunk.size()%8
  for j in range(0,aligned,8):target.encode_u64(j,target.decode_u64(j)^chunk.decode_u64(j))
  for j in range(aligned,chunk.size()):target[j]=target[j]^chunk[j]
-func assemble(source:int,frame:Array):
+func assemble(source:int,frame:Array,compact:=false):
  if frame.size()!=6 or not frame[0] in ["state","state_p"] or not frame[5] is PackedByteArray:return null
  var parity:bool=frame[0]=="state_p"
  var number:=int(frame[1]);var count:=int(frame[2]);var total:=int(frame[3]);var index:=int(frame[4])
@@ -124,9 +175,9 @@ func assemble(source:int,frame:Array):
  var frames:Dictionary=partial[source]
  if not frames.has(number):
   if frames.size()>=4:frames.erase(frames.keys().min())
-  frames[number]={"count":count,"total":total,"chunks":{},"at":Time.get_ticks_msec()}
+  frames[number]={"count":count,"total":total,"compact":compact,"parity":parity,"chunks":{},"at":Time.get_ticks_msec()}
  var state:Dictionary=frames[number]
- if state.count!=count or state.total!=total:return null
+ if state.count!=count or state.total!=total or state.compact!=compact or state.parity!=parity:return null
  state.chunks[index]=frame[5]
  var data_count:int=state.chunks.size()-(1 if state.chunks.has(count) else 0)
  if data_count==count-1 and state.chunks.has(count):
@@ -144,6 +195,7 @@ func assemble(source:int,frame:Array):
  latest[source]=number
  for key in frames.keys():
   if key<=number:frames.erase(key)
+ if compact:return {"type":"battle_snapshot","battle_id":bytes.decode_s64(0),"data":bytes.slice(8)}
  return bytes_to_var(bytes)
 
 func listen(owner_node,address:String,listen_port:int)->Error:
@@ -179,6 +231,11 @@ func _signals()->void:
 func wire_packet(packet:Dictionary,binary:bool)->Dictionary:
  if not binary or not packet.get("data") is String:return packet
  var result:=packet.duplicate()
+ # JSON lobby IDs arrive as floats. Preserve exact integral IDs so that
+ # client uploads negotiate the same framing as server downloads.
+ var battle_id=packet.get("battle_id")
+ if battle_id is float and battle_id>=0 and battle_id<=9007199254740991.0 and floorf(battle_id)==battle_id:
+  result.battle_id=int(battle_id)
  result.data=Marshalls.base64_to_raw(packet.data)
  return result
 func application_packet(packet:Dictionary)->Dictionary:
@@ -189,15 +246,26 @@ func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=tr
  if peer==null or peer.get_connection_status()!=MultiplayerPeer.CONNECTION_CONNECTED:return
  var recipient:int=int(connections.get(target,0)) if server_mode else 1
  if recipient<=0:return
- var bytes:=var_to_bytes(wire_packet(packet,bool(binary_peers.get(target,false)) if server_mode else binary_ready))
+ var wire:=wire_packet(packet,bool(binary_peers.get(target,false)) if server_mode else binary_ready)
+ var compact:bool=streams.get(target,{}).get("delta_v2",false) and wire.get("data") is PackedByteArray and wire.get("battle_id") is int
+ var framed:bool=compact and not reliable and wire.type=="battle_snapshot" and wire.size()==3
+ var bytes:PackedByteArray
+ if framed:bytes=state_bytes(wire.battle_id,wire.data)
+ elif compact and reliable and wire.type=="battle_input" and wire.has("peer")==server_mode and wire.size()==(4 if server_mode else 3):
+  bytes=input_bytes(wire)
+ else:bytes=var_to_bytes(wire)
  if bytes.size()>131072:return
  if reliable:
   if server_mode:reliable_cost+=bytes.size()+52*ceili(bytes.size()/1200.0)
   transmit(recipient,bytes,true)
  else:
   var count:=int(ceil(float(bytes.size())/CHUNK))
-  var use_parity:bool=protect and count>1 and (bool(parity_peers.get(target,false)) if server_mode else parity_ready)
-  var overhead:=var_to_bytes(["state_p" if use_parity else "state",0,count,bytes.size(),0,PackedByteArray()]).size()+52 # Variant padding, ENet, UDP and IPv4
+  # Until the first ACK, losing a large initial state can starve all viewers.
+  # Keep its reliable fragments off the input channel. The normal reassembler
+  # still rejects late fragments once a newer state has arrived.
+  var bootstrap:bool=framed and streams[target].get("bootstrap",false)
+  var use_parity:bool=not bootstrap and protect and count>1 and (bool(parity_peers.get(target,false)) if server_mode else parity_ready)
+  var overhead:=HEADER+52 if framed else var_to_bytes(["state_p" if use_parity else "state",0,count,bytes.size(),0,PackedByteArray()]).size()+52 # Variant padding, ENet, UDP and IPv4
   if not allow_snapshot(target,bytes.size()+count*overhead+(CHUNK+overhead if use_parity else 0)):return
   serial+=1
   var recovery:=PackedByteArray()
@@ -206,8 +274,11 @@ func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=tr
    var chunk:=bytes.slice(i*CHUNK,mini(bytes.size(),(i+1)*CHUNK))
    if use_parity:
     xor_chunk(recovery,chunk)
-   transmit(recipient,var_to_bytes(["state_p" if use_parity else "state",serial,count,bytes.size(),i,chunk]),false)
-  if use_parity:transmit(recipient,var_to_bytes(["state_p",serial,count,bytes.size(),count,recovery]),false)
+   var datagram:=state_fragment(serial,bytes.size(),i,use_parity,chunk) if framed else var_to_bytes(["state_p" if use_parity else "state",serial,count,bytes.size(),i,chunk])
+   transmit(recipient,datagram,bootstrap,2)
+  if use_parity:
+   var extra:=state_fragment(serial,bytes.size(),count,true,recovery) if framed else var_to_bytes(["state_p",serial,count,bytes.size(),count,recovery])
+   transmit(recipient,extra,false)
 
 func ready()->bool:return authenticated and peer!=null and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED
 func _process(_delta:float)->void:
@@ -233,13 +304,20 @@ func _process(_delta:float)->void:
    if Time.get_ticks_msec()>=retry_at:_connect()
    return
   if not authenticated and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and Time.get_ticks_msec()-hello_at>500:
-   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true})
+   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true})
  for i in range(mini(peer.get_available_packet_count(),1024 if server_mode else 256)):
   var source:=peer.get_packet_peer();var bytes:=peer.get_packet();received_bytes+=bytes.size()
   if bytes.size()>131072:continue
   if server_mode and not identities.has(source) and bytes.size()>512:continue
-  var packet=bytes_to_var(bytes)
-  if packet is Array:packet=assemble(source,packet)
+  if bytes.is_empty():continue
+  var packet
+  if bytes[0]>=STATE:
+   var link_id:int=identities.get(source,-1) if server_mode else 1
+   if not streams.get(link_id,{}).get("delta_v2",false):continue
+   packet=read_compact(source,bytes)
+  else:
+   packet=bytes_to_var(bytes)
+   if packet is Array:packet=assemble(source,packet)
   if not packet is Dictionary:continue
   packet=application_packet(packet)
   if server_mode:
@@ -251,8 +329,8 @@ func _process(_delta:float)->void:
       if connections.get(id)!=source:
        if connections.has(id):identities.erase(connections[id])
        streams.erase(id)
-       if packet.get("delta_v1")==true:streams[id]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true}
-      connections[id]=source;identities[source]=id;binary_peers[id]=packet.get("binary",false)==true;parity_peers[id]=packet.get("parity",false)==true;send_packet(id,{"type":"udp_ready","binary":true,"parity":true,"delta_v1":streams.has(id),"view_v1":compact_view(id)});break
+       if packet.get("delta_v1")==true:streams[id]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true}
+      connections[id]=source;identities[source]=id;binary_peers[id]=packet.get("binary",false)==true;parity_peers[id]=packet.get("parity",false)==true;send_packet(id,{"type":"udp_ready","binary":true,"parity":true,"delta_v1":streams.has(id),"view_v1":compact_view(id),"delta_v2":streams.get(id,{}).get("delta_v2",false)});break
     continue
    var id:int=int(identities.get(source,0))
    if id<=0 or not lobby.clients.has(id) or lobby.clients[id].get("detached",false):continue
@@ -261,7 +339,7 @@ func _process(_delta:float)->void:
     packet_received.emit(id,packet)
   elif source==1:
    if packet.get("type")=="udp_ready":
-    if packet.get("delta_v1")==true and not streams.has(1):streams[1]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true}
+    if packet.get("delta_v1")==true and not streams.has(1):streams[1]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true}
     authenticated=true;reported=false;binary_ready=packet.get("binary",false)==true;parity_ready=packet.get("parity",false)==true
    elif authenticated and packet.get("type")=="state_ack":_ack(1,packet)
    elif authenticated:packet_received.emit(1,packet)

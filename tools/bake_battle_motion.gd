@@ -5,7 +5,8 @@ const Sampler = preload("res://scripts/core/pose_sampler.gd")
 const Rig = preload("res://scripts/core/unit_rig.gd")
 const COMMON := ["Common_Idle", "OnMovingWalk", "OnMoving", "OnMovingReversing",
 	"Guard", "Common_Dead", "Common_Daze", "Common_Stagger", "Common_Stun",
-	"Common_System_A", "Melee_Clash", "Common_Guard_A_L", "QuitPilot", "Common_Shoot_A",
+	"Common_System_A", "Melee_Clash", "Common_Guard_A_L", "QuitPilot", "EnterPilot",
+	"NoPilotIdle", "Common_Shoot_A", "Common_Shoot_A_L", "Common_Shoot_A_FA",
 	"Common_Melee_A", "Common_Melee_F", "Common_Push_A", "Common_Push_A_Lv2"]
 var output: FileAccess
 var index := {}

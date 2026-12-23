@@ -2,6 +2,17 @@ extends Control
 var screen
 var world
 var textures: Dictionary = {}
+var boost_extent := Vector2.ZERO
+var boost_lines := PackedVector3Array()
+
+func _prepare_boost() -> void:
+	boost_lines.resize(40)
+	for i in 40:
+		var d := Vector2.from_angle(i*2.39996323)
+		var edge := minf((size.x/2+80)/maxf(0.01,absf(d.x)),(size.y/2+90)/maxf(0.01,absf(d.y)))
+		boost_lines[i] = Vector3(d.x,d.y,edge)
+	boost_extent = size
+
 var airflow_offset := 0.0
 var airflow_time := -1.0
 
@@ -42,10 +53,12 @@ func _draw() -> void:
 
 		if actor.boosting:
 			var strength := 0.15 + 0.15*exp(-actor.motor.boost_age*4)
+			if boost_extent != size or boost_lines.is_empty(): _prepare_boost()
 			for i in range(40):
-				var direction := Vector2.from_angle(i*2.39996323)
+				var line := boost_lines[i]
+				var direction := Vector2(line.x,line.y)
 				var phase := fmod(world.elapsed*1.5+i*0.61803399,1)
-				var edge := minf((size.x/2+80)/maxf(0.01,absf(direction.x)),(size.y/2+90)/maxf(0.01,absf(direction.y)))
+				var edge := line.z
 				var r := edge*(0.64+phase*0.35)
 				draw_line(size/2+direction*r,size/2+direction*(r+65+phase*90),Color(0.76,0.91,0.98,strength*sin(phase*PI)),2,true)
 		if actor.stun_remaining > 0:

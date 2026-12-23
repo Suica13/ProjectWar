@@ -3,7 +3,7 @@ extends SceneTree
 # Measures the synchronous world step and visible model callbacks, not render FPS.
 # Run the same script against both checkouts. Compare the traces before timings.
 const WARMUP := 60
-const SAMPLES := 180
+const DEFAULT_SAMPLES := 180
 const DT := 1.0/60.0
 
 func _initialize() -> void:
@@ -17,6 +17,7 @@ func statistics(values: Array[float]) -> Dictionary:
 
 func run() -> void:
 	var session = root.get_node("Session")
+	var samples := 540 if "--extended" in OS.get_cmdline_user_args() else DEFAULT_SAMPLES
 	session.reset_formation()
 	session.create_room()
 	session.select_map("DENSE_FOREST")
@@ -31,6 +32,7 @@ func run() -> void:
 		var world = load("res://scripts/battle_world.gd").new()
 		root.add_child(world)
 		world.projectile_system.rng.seed = 1818
+		world.part_debris.rng.seed = 1818
 		world.camera.zoom = Vector2.ONE*0.4
 		world.ai_enabled = mode == "combat"
 		world.set_physics_process(false)
@@ -52,7 +54,7 @@ func run() -> void:
 		var peak := 0
 		var trace := 0
 		var geometry := 0
-		for tick in range(WARMUP+SAMPLES):
+		for tick in range(WARMUP+samples):
 			await physics_frame
 			if mode == "move":
 				for actor in world.actors: actor.order_move = Vector2.DOWN if tick%120 < 60 else Vector2.UP
@@ -79,8 +81,8 @@ func run() -> void:
 			for shot in world.projectiles:
 				trace = hash([trace, shot.position, shot.direction, shot.id])
 		for key in sections:
-			sections[key] = (world.profile_totals[key]-sections[key])/(SAMPLES*1000.0)
-		print(JSON.stringify({"mode": mode, "units": world.actors.size(), "visible": float(visible)/SAMPLES,
+			sections[key] = (world.profile_totals[key]-sections[key])/(samples*1000.0)
+		print(JSON.stringify({"mode": mode, "ticks": samples, "units": world.actors.size(), "visible": float(visible)/samples,
 			"peak_projectiles": peak, "trace": trace, "geometry": geometry, "combined": statistics(combined),
 			"physics": statistics(step), "visual": statistics(poses), "physics_sections_ms": sections}))
 		var loaded := 0

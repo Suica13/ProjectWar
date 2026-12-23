@@ -12,6 +12,12 @@ void vertex() {
  UV.y=1.0-UV.y;
  // CPU retirement prevents expired slots from reappearing after the two-second wrap.
  float age=mod(mod(simulation_time,2.0)-INSTANCE_CUSTOM.x+2.0,2.0);
+ if(INSTANCE_CUSTOM.x<0.0 || age>=0.8 || (INSTANCE_CUSTOM.z<0.5 && INSTANCE_CUSTOM.w>0.5)) {
+  VERTEX=vec2(0.0);
+  stamp_color=vec4(0.0);
+  stamp_water=0.0;
+  stamp_cell=0.0;
+ } else {
  float angle=INSTANCE_CUSTOM.y;
  float kind=INSTANCE_CUSTOM.z;
  float part=INSTANCE_CUSTOM.w;
@@ -46,7 +52,8 @@ void vertex() {
  }
  if(stamp_water>0.5)radius/=0.8;
  VERTEX=rotate_point(VERTEX*radius,rotation)+center;
- if(INSTANCE_CUSTOM.x<0.0||age>=0.8||stamp_color.a<=0.001){stamp_color.a=0.0;VERTEX=vec2(0.0);}
+ if(stamp_color.a<=0.001){stamp_color.a=0.0;VERTEX=vec2(0.0);}
+ }
 }
 void fragment() {
  vec4 stamp=stamp_water>0.5?texture(water_texture,vec2((UV.x+stamp_cell)/3.0,UV.y)):texture(dust_texture,UV);

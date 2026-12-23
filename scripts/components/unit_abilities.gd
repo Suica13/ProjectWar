@@ -90,7 +90,12 @@ func step(delta: float) -> void:
 		else:
 			last_boost_tap = actor.sim_time
 	boost_held = actor.order_boost
-	update_system(delta)
+	# Passive-only units need edge detection for evasion, not the full active
+	# system + form controller. Still consume releases and in-flight effects.
+	if actor.hp > 0 and active.is_empty() and detonation_remaining < 0 and not held and charge == 0 and charging_id.is_empty() and not actor.order_system and not actor.order_boost_system:
+		if not flying and not flight_held and not transform_held and not actor.order_flight and not actor.order_transform: return
+	else:
+		update_system(delta)
 	if actor.hp <= 0: return
 	if actor.stun_remaining > 0: charge = 0; flying = false; return
 	if actor.arsenal.action_locked(): charge = 0; return

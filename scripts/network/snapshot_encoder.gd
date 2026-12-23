@@ -30,7 +30,7 @@ func poll()->String:
  return packet
 func reset():
  if task>=0:WorkerThreadPool.wait_for_task_completion(task)
- task=-1;result="";delta.reset();confirmed={};candidate={};retry_at=0
+ task=-1;result="";delta.reset();confirmed={};candidate={};retry_at=0;last_full=-1
 
 # A candidate is never used until the receiver acknowledges its sequence.
 # Dropped candidates cost one refresh, not a chain of undecodable snapshots.
@@ -39,7 +39,13 @@ const RETRY_MS:=400
 var confirmed:Dictionary={}
 var candidate:Dictionary={}
 var retry_at:=0
-func submit_stream(snapshot:Dictionary,ack:int)->bool:
+# V2 refreshes an acknowledged anchor with a self-contained patch against
+# that anchor. Retrying an unacknowledged refresh always sends a full state.
+const KEYFRAME_FRAMES:=140
+const PATCH_REFRESH:=6
+var bootstrap:=false
+var last_full:=-1
+func submit_stream(snapshot:Dictionary,ack:int,v2:=false)->bool:
  if busy():return false
  if ack>=0 and candidate.get("seq",-1)==ack:
   confirmed=candidate;candidate={}
@@ -47,23 +53,28 @@ func submit_stream(snapshot:Dictionary,ack:int)->bool:
   confirmed={};candidate={}
  var base_seq:=int(confirmed.get("seq",-1))
  var now:=Time.get_ticks_msec()
- var refresh:bool=(confirmed.is_empty() or int(snapshot.seq)-base_seq>=REFRESH_FRAMES) and (candidate.is_empty() or now>=retry_at)
- if refresh:
-  candidate=snapshot
-  retry_at=now+RETRY_MS
+ var refresh:bool=(confirmed.is_empty() or int(snapshot.seq)-base_seq>=(PATCH_REFRESH if v2 else REFRESH_FRAMES)) and (candidate.is_empty() or now>=retry_at)
+ var full:=confirmed.is_empty() or (refresh and (not v2 or not candidate.is_empty() or last_full<0 or int(snapshot.seq)-last_full>=KEYFRAME_FRAMES))
+ if refresh and full:last_full=snapshot.seq
+ bootstrap=v2 and refresh and confirmed.is_empty()
  independent_delta=not refresh and not confirmed.is_empty()
- task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh),false,"Battle stream encoding")
+ task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2),false,"Battle stream encoding")
+ if refresh:retry_at=now+RETRY_MS
  return true
 
-func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool):
+func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool):
  var start:=Time.get_ticks_usec()
- if refresh:
-  result=Codec.pack({"full":snapshot,"retain":base.get("seq",-1)})
- elif base.is_empty():
-  result=Codec.pack({"full":snapshot})
+ if v2 and snapshot.has("authority_state"):snapshot=Codec.pool_salvos(snapshot)
+ var packet:Dictionary
+ if full:
+  packet={"full":snapshot}
  else:
   delta.baseline=base
   delta.sequence=int(base.seq)
-  result=Codec.pack(delta.encode(snapshot,false,false))
+  packet=delta.encode(snapshot,false,false,v2)
   delta.baseline={};delta.sequence=-1
+ if refresh:
+  candidate=snapshot
+  packet.retain=base.get("seq",-1)
+ result=Codec.pack_state(packet,v2 and snapshot.has("authority_state"))
  encode_usec=Time.get_ticks_usec()-start

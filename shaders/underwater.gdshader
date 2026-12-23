@@ -2,12 +2,26 @@ shader_type canvas_item;
 uniform float wet = 0.0;
 uniform bool damaged_sensor = false;
 
-float noise_cell(vec2 p) {
-	vec3 v = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+float hash_cell(vec3 v) {
 	v += dot(v, v.yzx + 33.33);
 	return fract((v.x + v.y) * v.z);
 }
 
+
+float noise_cell(vec2 p) {
+	return hash_cell(fract(p.xyx * vec3(0.1031, 0.1030, 0.0973)));
+}
+
+// The burst gate is uniform across the view. Compute it for the quad,
+// not for every pixel behind the HUD.
+varying flat float sensor_tick;
+void vertex() {
+	sensor_tick = -1.;
+	if (damaged_sensor) {
+		float tick = floor(TIME * 7.0);
+		if (noise_cell(vec2(tick, 8.0)) < 0.44) sensor_tick = tick;
+	}
+}
 
 // Weather is applied only to the world viewport, before the sensor/HUD.
 uniform int weather = 0;
@@ -40,8 +54,11 @@ float shower(vec2 p, vec2 cell, float speed, float lean, float density, float wi
 float haze(vec2 p) {
 	vec2 c = floor(p);
 	vec2 f = smoothstep(vec2(0.),vec2(1.),fract(p));
-	return mix(mix(noise_cell(c),noise_cell(c+vec2(1.,0.)),f.x),
-		mix(noise_cell(c+vec2(0.,1.)),noise_cell(c+vec2(1.)),f.x),f.y);
+	// The four corners share two X and two Y inputs.
+	vec3 lo = fract(c.xyx * vec3(.1031, .1030, .0973));
+	vec3 hi = fract((c.xyx + 1.) * vec3(.1031, .1030, .0973));
+	return mix(mix(hash_cell(lo), hash_cell(vec3(hi.x, lo.y, hi.z)), f.x),
+		mix(hash_cell(vec3(lo.x, hi.y, lo.z)), hash_cell(hi), f.x), f.y);
 }
 
 float flake(vec2 p, float grid, float speed, float size, bool sandy) {
@@ -101,22 +118,19 @@ void fragment() {
 	if (wet == 0. && weather != 0) {
 		scene.rgb = atmosphere(scene.rgb, floor(uv*view_size));
 	}
-	if (damaged_sensor) {
-		// Short irregular bursts of displaced video blocks, below the HUD.
-		float tick = floor(TIME * 7.0);
-		if (noise_cell(vec2(tick, 8.0)) < 0.44) {
-			vec2 grid = vec2(22.0, 22.0 * TEXTURE_PIXEL_SIZE.x / TEXTURE_PIXEL_SIZE.y);
-			vec2 cell = floor(uv * grid + vec2(tick * 0.35, 0.0));
-			float n = noise_cell(cell + tick);
-			if (n < 0.065) {
-				float shift = noise_cell(cell.yx + tick + 4.0) - 0.5;
-				vec2 displaced = clamp(uv + vec2(shift * 0.26, 0.025), vec2(0.0), vec2(1.0));
-				vec3 block = texture(TEXTURE, displaced).rgb;
-				block.r = texture(TEXTURE, displaced + vec2(0.008, 0.0)).r;
-				block.b = texture(TEXTURE, displaced - vec2(0.008, 0.0)).b;
-				float stripe = noise_cell(vec2(floor(uv.y * 240.0), tick));
-				scene.rgb = mix(scene.rgb, block * 1.13 + vec3(0.08, 0.21, 0.26) * stripe, 0.85);
-			}
+	if (sensor_tick >= 0.) {
+		float tick = sensor_tick;
+		vec2 grid = vec2(22.0, 22.0 * TEXTURE_PIXEL_SIZE.x / TEXTURE_PIXEL_SIZE.y);
+		vec2 cell = floor(uv * grid + vec2(tick * 0.35, 0.0));
+		float n = noise_cell(cell + tick);
+		if (n < 0.065) {
+			float shift = noise_cell(cell.yx + tick + 4.0) - 0.5;
+			vec2 displaced = clamp(uv + vec2(shift * 0.26, 0.025), vec2(0.0), vec2(1.0));
+			vec3 block = texture(TEXTURE, displaced).rgb;
+			block.r = texture(TEXTURE, displaced + vec2(0.008, 0.0)).r;
+			block.b = texture(TEXTURE, displaced - vec2(0.008, 0.0)).b;
+			float stripe = noise_cell(vec2(floor(uv.y * 240.0), tick));
+			scene.rgb = mix(scene.rgb, block * 1.13 + vec3(0.08, 0.21, 0.26) * stripe, 0.85);
 		}
 	}
 	if (wet > 0.0) {
