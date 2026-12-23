@@ -21,32 +21,57 @@ static func corners(canvas, center: Vector2, radius: float, color: Color):
   for y in [-1,1]:
    var p := center + Vector2(x,y)*radius
    canvas.draw_line(p,p-Vector2(x*12,0),color,2,true); canvas.draw_line(p,p-Vector2(0,y*12),color,2,true)
-# Moving/rotating a retained canvas item avoids retessellating 24
-# antialiased arcs on every idle frame. Charge progress changes the radius.
+# Fixed arc endpoints keep the aiming aperture clear. The two sides match
+# the weapon cards (secondary on the left, main on the right).
 class Ring extends Node2D:
- var radius := -1.0
- var full := false
+ const CHARGE = preload("res://assets/ui/reticle/charge.svg")
+ const LOCK = preload("res://assets/ui/reticle/lock.svg")
+ const RADIUS := 43.0
+ var progress := 0.0
+ var side := 0
+ var dual := false
+ var charging := false
+ var tint := Color.TRANSPARENT
+ var complete := false
 
- func show_at(center: Vector2, distance: float, complete: bool, tint: Color, phase: float) -> void:
-  visible = true
-  position = center
-  rotation = 0.0 if complete else fmod(phase, TAU)
-  self_modulate = tint
-  if distance != radius or full != complete:
-   radius = distance
-   full = complete
-   queue_redraw()
+ func update_state(value: float, lane: int, split: bool, is_charge: bool, next: Color, ready: bool):
+  show()
+  if progress == value and side == lane and dual == split and charging == is_charge and tint == next and complete == ready: return
+  progress = value
+  side = lane
+  dual = split
+  charging = is_charge
+  tint = next
+  complete = ready
+  queue_redraw()
 
- func _draw() -> void:
-  if radius < 0: return
-  if full:
-   draw_arc(Vector2.ZERO,radius,0,TAU,96,Color.WHITE,3,true)
-  else:
-   for segment in range(24):
-    var angle := TAU*segment/24
-    draw_arc(Vector2.ZERO,radius,angle,angle+TAU/40,5,Color.WHITE,2,true)
+ func _draw():
+  var start := deg_to_rad(46 if side > 0 else 134)
+  var span := deg_to_rad(128 if dual else 268) * -side
+  var points := 44 if dual else 88
+  var end := start + span
+  var stroke := 4.0 if complete else 3.0
+  draw_arc(Vector2.ZERO,RADIUS,start,end,points,Color("071423e6"),6,true)
+  draw_arc(Vector2.ZERO,RADIUS,start,end,points,Color(tint,0.24),3,true)
+  if progress > 0:
+   var edge := start + span * progress
+   draw_arc(Vector2.ZERO,RADIUS,start,edge,maxi(3,ceili(points*progress)),tint,stroke,true)
+   if not complete:
+    var head := Vector2.from_angle(edge)
+    draw_line(head*39,head*47,Color.WHITE,2,true)
+  var divisions := 4 if dual else 8
+  for i in range(divisions+1):
+   var d := Vector2.from_angle(start + span * i / divisions)
+   draw_line(d*40,d*46,Color("08141ed9"),1.5,true)
+   draw_line(d*46,d*49,tint,1.8,true)
+  var badge := Vector2(side*56,0)
+  draw_circle(badge,9,Color("071622ed"),true,-1,true)
+  draw_texture_rect(CHARGE if charging else LOCK,Rect2(badge-Vector2(9,9),Vector2(18,18)),false,tint)
 
 class Reticle extends Node2D:
+ const SIGHT = preload("res://assets/ui/reticle/sight.svg")
+ const PIN = preload("res://assets/ui/reticle/pin.svg")
+ const HIT = preload("res://assets/ui/reticle/hit.svg")
  var rings: Array[Ring] = []
  var hit := Node2D.new()
  var hit_remaining := 0.0
@@ -63,6 +88,7 @@ class Reticle extends Node2D:
  var warning_alpha := 0.0
 
  func _init() -> void:
+  texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
   physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
   hide()
   add_child(marks)
@@ -81,24 +107,21 @@ class Reticle extends Node2D:
 
  func confirm_hit() -> void:
   hit_remaining = 0.16
-  hit.scale = Vector2.ONE * 1.24
+  hit.scale = Vector2.ONE * 1.16
   hit.modulate.a = 1.0
   hit.show()
   set_process(true)
 
  func _process(delta: float) -> void:
   hit_remaining = maxf(0.0,hit_remaining-delta)
-  hit.scale = Vector2.ONE * (1.0 + 0.24 * pow(hit_remaining / 0.16, 3))
+  hit.scale = Vector2.ONE * (1.0 + 0.16 * pow(hit_remaining / 0.16, 3))
   hit.modulate.a = minf(1.0,hit_remaining / 0.09)
   if hit_remaining <= 0.0:
    hit.hide()
    set_process(false)
 
  func _draw_hit() -> void:
-  for i in 4:
-   var d := Vector2.from_angle(PI/4 + i*PI/2)
-   hit.draw_line(d*8,d*21,Color(0.02,0.05,0.09,0.9),5,true)
-   hit.draw_line(d*9,d*20,Color.WHITE,2.6,true)
+  hit.draw_texture_rect(HIT,Rect2(-20,-20,40,40),false)
 
  func set_marks(next: Color, is_beam: bool, charged: bool, value: float, shade: Color) -> void:
   if color == next and beam == is_beam and full == charged and heat == value and tint == shade: return
@@ -110,15 +133,12 @@ class Reticle extends Node2D:
   marks.queue_redraw()
 
  func _draw_marks() -> void:
+  marks.draw_texture_rect(SIGHT,Rect2(-34,-20,68,40),false,color)
+  marks.draw_texture_rect(PIN,Rect2(-14,-14,28,28),false,Color.WHITE if not full else color)
   if beam:
-   marks.draw_arc(Vector2.ZERO,26,0,TAU,96,Color("294954"),4,true)
-   if heat > 0: marks.draw_arc(Vector2.ZERO,26,-PI/2,-PI/2+TAU*heat,96,tint,4,true)
-  marks.draw_line(Vector2(-11,0),Vector2(11,0),color,1.5,true)
-  marks.draw_line(Vector2(0,-11),Vector2(0,11),color,1.5,true)
-  if not beam:
-   for side in [-1,1]:
-    var p := Vector2(side*40,-22.5)
-    marks.draw_polyline(PackedVector2Array([p+Vector2(-side*14,0),p,p+Vector2(0,45),p+Vector2(-side*14,45)]),color,3 if full else 1.5,true)
+   marks.draw_arc(Vector2.ZERO,20,-PI/2,TAU-PI/2,64,Color("071828dd"),4.5,true)
+   marks.draw_arc(Vector2.ZERO,20,-PI/2,TAU-PI/2,64,Color(tint,0.28),2.5,true)
+   if heat > 0: marks.draw_arc(Vector2.ZERO,20,-PI/2,-PI/2+TAU*heat,64,tint,2.5,true)
 
  func set_readiness(value: float, hot: bool, clock: float, next_font: Font) -> void:
   if not hot and not overheated and value == readiness and next_font == font: return
@@ -129,12 +149,15 @@ class Reticle extends Node2D:
   bar.queue_redraw()
 
  func _draw_bar() -> void:
-  bar.draw_rect(Rect2(-40,36,80,6),Color("0a1829"))
-  bar.draw_rect(Rect2(-40,36,80*readiness,6),Color("ff4141") if overheated else Color("83eee3"))
-  if overheated:
-   bar.draw_rect(Rect2(-64,48,128,23),Color(0.35,0.03,0.03,warning_alpha))
-   bar.draw_string(font,Vector2(-47,65),"OVERHEAT",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("ff5555"))
-  elif readiness >= 1: bar.draw_string(font,Vector2(-12,56),tr("就绪"),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("a4f6ed"))
+  var fill := Color("ff5252") if overheated else Color("84f8ed")
+  bar.draw_rect(Rect2(-33,37,66,6),Color("071623e0"))
+  bar.draw_rect(Rect2(-32,38,64*readiness,4),fill)
+  if not overheated and readiness < 1: return
+  var label := tr("过热") if overheated else tr("就绪")
+  var origin := Vector2(-52,57)
+  var ink := Color(0.27,0.03,0.03,warning_alpha) if overheated else Color("04101af0")
+  bar.draw_string_outline(font,origin,label,HORIZONTAL_ALIGNMENT_CENTER,104,12,4,ink)
+  bar.draw_string(font,origin,label,HORIZONTAL_ALIGNMENT_CENTER,104,12,Color("ff9494") if overheated else Color("c2fffa"))
 
 static func draw_tracking(screen):
  if screen.spectating: return
@@ -166,8 +189,8 @@ static func refresh(screen):
  var target = screen.lock_target
  if is_instance_valid(target):
   cursor = screen.world_to_hud(lead(actor,target))
- var color := Color("ffb77c") if is_instance_valid(target) else Color("9bd3d2")
- var full: bool = actor.arsenal.charge_slot >= 0 and actor.arsenal.charge >= float(w.get("chargeSeconds", 1))
+ var color := Color("ffb77c") if is_instance_valid(target) else Color("88f5fa")
+ var full: bool = actor.arsenal.charge_slot == actor.slot and float(w.get("chargeSeconds",0)) > 0 and actor.arsenal.charge >= float(w.chargeSeconds)
  if full: color = Color("ff6262")
  var beam: bool = w.get("type", "") == "beam"
  var heat := 0.0
@@ -180,27 +203,37 @@ static func refresh(screen):
   shade = Color("ff4444") if hot else Color("ffda50") if heat*100+shot_heat>=100 else Color("83eee3")
  aim.position = cursor
  aim.set_marks(color, beam, full, heat, shade)
+ var sub: int = actor.secondary_slot
+ var secondary_weapon: Dictionary = actor.weapon_data(sub) if sub >= 0 and sub != actor.slot else {}
+ var split := has_meter(w) and has_meter(secondary_weapon)
  for i in 2:
   var slot: int = actor.slot if i == 0 else actor.secondary_slot
-  if slot < 0:
+  var weapon := w if i == 0 else secondary_weapon
+  if slot < 0 or not has_meter(weapon):
    rings[i].hide()
    continue
-  var weapon: Dictionary = actor.weapon_data(slot)
-  if not weapon.has("chargeSeconds") and not weapon.has("lockSeconds"):
-   rings[i].hide()
-   continue
-  var secondary: bool = slot == actor.secondary_slot
-  var progress: float = clampf((actor.arsenal.secondary_charge if secondary else actor.arsenal.charge) / maxf(0.01,float(weapon.get("chargeSeconds",1))),0,1) if weapon.has("chargeSeconds") else actor.arsenal.lock_progress[slot]
-  var radius := (110 - 65*progress) * (0.8 if secondary else 1.0)
+  var charging := float(weapon.get("chargeSeconds",0)) > 0
+  var progress: float
+  if charging:
+   var elapsed: float = actor.arsenal.charge if i == 0 else actor.arsenal.secondary_charge
+   var channel: int = actor.arsenal.charge_slot if i == 0 else actor.arsenal.secondary_charge_slot
+   progress = clampf(elapsed / float(weapon.chargeSeconds),0,1) if channel == slot else 0.0
+  else:
+   progress = clampf(actor.arsenal.lock_progress[slot],0,1)
   var empty: bool = actor.capacity(slot) > 0 and actor.ammo[slot] <= 0 and (not weapon.get("heat") is Dictionary or actor.arsenal.reserves[slot] <= 0)
-  var tint := charge_color(progress, empty) if weapon.has("chargeSeconds") else Color.WHITE if empty else Color("ff6262") if progress >= 1 else Color("f6d463") if is_instance_valid(actor.arsenal.lock_targets[slot]) else Color("76e5a1")
-  rings[i].show_at(Vector2.ZERO, radius, progress >= 1 and not empty, tint, screen.world.elapsed * 0.6)
+  var tint := charge_color(progress,empty)
+  if not charging and not empty and progress < 1:
+   tint = Color("f6d463") if is_instance_valid(actor.arsenal.lock_targets[slot]) else Color("76e5a1")
+  rings[i].update_state(progress,1 if i == 0 else -1,split,charging,tint,progress >= 1 and not empty)
  var readiness: float = 1 - minf(1,actor.cooldown / maxf(0.01,float(w.get("tuning",{}).get("interval",1))))
  if actor.stun_remaining > 0 or actor.arsenal.action_locked(): readiness = 0
  if actor.reload_remaining > 0: readiness = 1-actor.reload_remaining/maxf(0.01,float(w.tuning.get("reload",1)))
  var overheated: bool = actor.arsenal.locked[actor.slot]
  if overheated: readiness = float(actor.arsenal.heats[actor.slot])/100.0
- aim.set_readiness(readiness, overheated, screen.world.elapsed, screen.get_theme_default_font())
+ aim.set_readiness(clampf(readiness,0,1), overheated, screen.world.elapsed, screen.get_theme_default_font())
+
+static func has_meter(weapon: Dictionary) -> bool:
+ return float(weapon.get("chargeSeconds",0)) > 0 or float(weapon.get("lockSeconds",0)) > 0
 
 static func charge_color(progress: float, empty: bool) -> Color:
  return Color.WHITE if empty else Color("ff6262") if progress >= 1.0 else Color("f6d463") if progress >= 0.5 else Color("76e5a1")

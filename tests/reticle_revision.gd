@@ -1,0 +1,113 @@
+extends SceneTree
+const Aim = preload("res://scripts/ui/battle_aim.gd")
+var checks := 0
+var failures := 0
+
+class Screen extends Control:
+ var world
+ var spectating := false
+ var lock_target
+ var reticle = Aim.Reticle.new()
+ func aim_screen_position(): return Vector2(123,456)
+
+func _initialize(): call_deferred("run")
+func check(ok: bool, name: String):
+ checks += 1
+ if not ok:
+  failures += 1
+  push_error(name)
+
+func run():
+ var session = root.get_node("Session")
+ session.reset_formation()
+ session.create_room()
+ session.select_map("TRAINING")
+ session.room.team_size = 1
+ session.room.enemies = 1
+ var screen := Screen.new()
+ root.add_child(screen)
+ screen.add_child(screen.reticle)
+ var aim = screen.reticle
+ screen.world = load("res://scripts/battle_world.gd").new()
+ var world = screen.world
+ root.add_child(world)
+ world.set_physics_process(false)
+ var a = world.player
+ a.configure(session.default_config("RGM_79"))
+ a.model = a.model.duplicate(true)
+ var main: Dictionary = a.weapon_data(1).duplicate(true)
+ main.merge({"type":"shell","chargeSeconds":0,"lockSeconds":0,"heat":null},true)
+ var sub := main.duplicate(true)
+ a.model.weapons = [main,sub]
+ a.model.main_slots = [0]
+ a.model.secondary_slots = [1]
+ a.weapon_ids = [main.id,sub.id]
+ a.slot = 0
+ a.secondary_slot = 1
+ a.arsenal.reset()
+ var right = aim.rings[0]
+ var left = aim.rings[1]
+ Aim.refresh(screen)
+ check(aim.visible and not left.visible and not right.visible,"no meters for zero durations")
+ check(aim.position == screen.aim_screen_position(),"cursor registration")
+ main.type = "beam"
+ main.chargeSeconds = 2.0
+ main.heat = {"perShot":40}
+ a.arsenal.charge_slot = 0
+ a.arsenal.charge = 1.5
+ a.arsenal.heats[0] = 66
+ Aim.refresh(screen)
+ check(right.visible and right.charging and not right.dual and not left.visible,"single charge")
+ check(right.progress == 0.75 and is_equal_approx(aim.heat,0.66),"independent charge and heat")
+ check(aim.tint == Color("ffda50"),"next shot warning")
+ sub.lockSeconds = 1.0
+ a.arsenal.lock_progress[1] = 0.25
+ Aim.refresh(screen)
+ check(right.side == 1 and left.side == -1 and left.dual and right.dual,"lanes correspond to weapon cards")
+ check(left.visible and not left.charging and left.progress == 0.25 and right.progress == 0.75,"independent sub lock")
+ a.arsenal.charge = 2.5
+ a.arsenal.lock_progress[1] = 1
+ Aim.refresh(screen)
+ check(right.complete and left.complete and aim.full,"both complete")
+ a.arsenal.charge_slot = -1
+ main.chargeSeconds = 0
+ sub.lockSeconds = 0
+ sub.chargeSeconds = 1
+ a.arsenal.secondary_charge = 0.4
+ a.arsenal.secondary_charge_slot = 1
+ Aim.refresh(screen)
+ check(not right.visible and left.visible and not left.dual and is_equal_approx(left.progress,0.4),"secondary only")
+ main.lockSeconds = 2.0
+ a.arsenal.lock_progress[0] = 0.6
+ a.arsenal.locked[0] = true
+ Aim.refresh(screen)
+ check(right.dual and not right.charging and left.charging,"reverse combination")
+ check(aim.overheated and is_equal_approx(aim.readiness,0.66),"overheat state")
+ sub.lockSeconds = 2.0
+ sub.chargeSeconds = 0.0
+ Aim.refresh(screen)
+ check(left.dual and not left.charging and not right.charging,"two missiles")
+ main.chargeSeconds = 1.0
+ sub.chargeSeconds = 1.0
+ main.lockSeconds = 0.0
+ sub.lockSeconds = 0.0
+ Aim.refresh(screen)
+ check(left.dual and left.charging and right.charging and right.progress==0,"two charges without stale progress")
+ a.secondary_slot = -1
+ Aim.refresh(screen)
+ check(not left.visible and not right.dual,"switch to no secondary")
+ aim.confirm_hit()
+ aim._process(0.08)
+ check(aim.hit.visible and aim.hit.modulate.a < 1.0,"hit fades")
+ aim.confirm_hit()
+ check(aim.hit.modulate.a == 1.0,"consecutive hit resets effect")
+ aim._process(0.17)
+ check(not aim.hit.visible and not aim.is_processing(),"effect goes idle")
+ screen.spectating = true
+ Aim.refresh(screen)
+ check(not aim.visible,"spectator")
+ screen.queue_free()
+ world.queue_free()
+ await process_frame
+ print("RETICLE ",checks," checks, ",failures," failures")
+ quit(1 if failures else 0)

@@ -48,11 +48,12 @@ func cue(id: String, gain := 0.55) -> void:
 
 func _watch_button(node: Node) -> void:
 	if node is Button and not node is CheckBox and not node is CheckButton:
-		node.pressed.connect(_button_sound)
+		if not node.pressed.is_connected(_button_sound): node.pressed.connect(_button_sound)
 	# Godot creates a PopupPanel (also a Window) for every hover tooltip.
 	# Only actual dialogs and option menus receive the panel cue.
 	elif node is AcceptDialog or node is PopupMenu:
-		node.about_to_popup.connect(cue.bind("panel"))
+		var panel_cue := cue.bind("panel")
+		if not node.about_to_popup.is_connected(panel_cue): node.about_to_popup.connect(panel_cue)
 
 func _button_sound() -> void:
 	cue.call_deferred("button", 0.32)

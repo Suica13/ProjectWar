@@ -1,3 +1,9 @@
+## 0.1.43 - 2026-12-24
+
+- Replace the center sight, lock and charge symbols, and hit flash with scalable HUD art. Main and secondary weapon meters use opposite arcs when both are active.
+- Keep weapon heat, reload and overheat feedback separate from the aiming aperture. Clear stale charge progress after switching slots.
+- Avoid duplicate menu sound connections when a settings control changes tabs.
+
 ## 0.1.42 - 2026-12-24
 
 - Cache skeletal poses and draw order, precompute blade bounds and reduce battle effects and weather filter work.
