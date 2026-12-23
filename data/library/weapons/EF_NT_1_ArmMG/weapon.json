@@ -1,0 +1,152 @@
+{
+  "antiSize": {
+    "large": {
+      "damage": 1.0
+    },
+    "small": {
+      "damage": 0.75
+    }
+  },
+  "burst": {
+    "count": 9,
+    "interval": 0.1,
+    "cooldown": 0.9
+  },
+  "category": "machine_gun",
+  "clip": null,
+  "continuousFirePose": false,
+  "damage": 1000.0,
+  "damageComponents": {
+    "shell": 1000.0
+  },
+  "damagePerShot": 1000.0,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1000.0
+      },
+      "dp": 75.0
+    }
+  },
+  "displayIndex": 3,
+  "energyCost": 0.0,
+  "energyMode": "magazine",
+  "explicitLifetime": true,
+  "fireMode": "salvo",
+  "hitEffect": "MG_Hit_1",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "id": "EF_NT_1_ArmMG",
+  "infiniteAmmo": false,
+  "level": 1.0,
+  "localization": {
+    "en": {
+      "name": "90mm Wrist Machine Gun"
+    },
+    "ja": {
+      "name": "腕部90mmマシンガン"
+    },
+    "zh": {
+      "name": "腕部90mm机枪"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ArmL_MG",
+        "point": {
+          "x": -1,
+          "y": -21
+        }
+      },
+      {
+        "layer": "ArmR_MG",
+        "point": {
+          "x": 1,
+          "y": -21
+        }
+      }
+    ]
+  },
+  "muzzleEffects": [
+    "MG_Fire_1"
+  ],
+  "name": "腕部90mm机枪",
+  "nativePayload": {
+    "AntiAir": 1.0,
+    "AntiAqua": 0.75,
+    "AntiBuilding": 1.0,
+    "AntiLand": 1.0,
+    "AntiSizeLargeDamage": 1.0,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSpace": 1.0,
+    "CockpitBreakModifier": 1.0,
+    "DpDamage": 75.0,
+    "HeightChangeSpeed": 2.0,
+    "HeightHitRange": 20.0,
+    "PartBreakModifier": 1.0,
+    "PilotDamageModifier": 1.0,
+    "PilotTrueDamage": 0.0,
+    "ProjectileLife": 25.0,
+    "ProjectileSpeed": 75.0,
+    "ProjectileSpread": 5.0,
+    "ShellDamage": 900.0
+  },
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "partBreakModifier": 1.0,
+  "pellets": 1.0,
+  "projectile": {
+    "alpha": 1.0,
+    "forwardOffset": -10.0,
+    "groundTarget": false,
+    "rotation": 0.0,
+    "scale": 0.5,
+    "speed": 75.0,
+    "spreadAngle": 3.0,
+    "texture": "res://assets/projectiles/MG_1.png",
+    "trail": {
+      "alpha": 1.0,
+      "color": "#ffe4a0",
+      "glow": 4.0,
+      "kind": "tracer",
+      "lifetime": 0.065,
+      "opaque": true,
+      "texture": "res://assets/projectiles/MG_1.png",
+      "width": 3.0
+    }
+  },
+  "readyDisplayIndex": 3,
+  "reloadEnergy": 60.0,
+  "requiredParts": [],
+  "shotHold": 2.0,
+  "slot": "secondary",
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_1.ogg",
+    "volume": 0.3
+  },
+  "targetModifiers": {
+    "air": 1.0,
+    "ground": 1.0,
+    "space": 1.0,
+    "water": 0.75
+  },
+  "template": "machine_gun_auto",
+  "tuning": {
+    "interval": 0.1,
+    "lifetime": 1.0,
+    "magazine": 30.0,
+    "range": 1500.0,
+    "reload": 2.5,
+    "speed": 2000.0,
+    "switchTime": 0.5,
+    "windup": 0.0
+  },
+  "type": "shell",
+  "symmetricWrist": true,
+  "anyParts": [
+    "leftArm",
+    "rightArm"
+  ],
+  "fireModeConfigured": true
+}

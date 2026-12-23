@@ -72,7 +72,7 @@ func run():
 	p.speed = 10
 	p.remaining = 100
 	projectiles.advance_flight(p,0.1,true)
-	check(p.elevation == -15,"batched projectile reaches the water floor")
+	check(p.elevation == -9,"batched projectile reaches the water floor")
 	p.position = dry
 	projectiles._update_altitude(p,0.1)
 	check(p.elevation == 1 and projectiles._shadow_point(p,1).is_equal_approx(dry+world.city.shadow_direction*7.45),"dry projectile and map light")
@@ -113,11 +113,16 @@ func run():
 			var sound := "MS_Start_2.ogg" if zeon else "MS_Start_1.ogg"
 			check(audio.pool.any(func(voice): return voice.stream != null and voice.stream.resource_path.ends_with(sound)),unit+" startup audio")
 	var ok := true
-	for name in ["error","open","panel","close","kill","room","deploy","loading","warning","squad","menu","kit","water","ready","lock","button"]:
+	for name in ["error","open","panel","close","kill","room","deploy","loading","warning","squad","menu","kit","water","ready","lock","button","hit"]:
 		var clip = load("res://assets/audio/feedback/%s.ogg"%name)
 		ok = ok and clip != null and clip.get_length() > 0
 	check(ok,"all feedback clips decoded")
 	if audio.enabled:
+		var cursor: int = audio.local_cursor
+		screen._combat_event(me,"hitConfirm",{"silent":true})
+		check(audio.local_cursor == cursor,"melee confirmation stays silent")
+		screen._combat_event(me,"hitConfirm",{"silent":false})
+		check(audio.pool.any(func(voice):return voice.stream != null and voice.stream.resource_path.ends_with("feedback/hit.ogg")),"ranged confirmation plays hit clip")
 		var button := Button.new()
 		var tooltip := PopupPanel.new()
 		root.add_child(button)

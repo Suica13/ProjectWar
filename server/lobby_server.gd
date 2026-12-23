@@ -123,6 +123,7 @@ func handle(id:int,p:Dictionary) -> void:
   send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL,"token":c.token});broadcast_list();return
  if str(c.name).is_empty():fail(id,"请先连接服务器");return
  if battles.handle(id,p):return
+ if c.has("settlement") and kind in ["ready","team","configure","briefing"]:return
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
  if kind=="bye":drop(id);return
  match kind:
@@ -217,6 +218,7 @@ func handle(id:int,p:Dictionary) -> void:
    if not rooms.has(int(c.room)):return
    var r:Dictionary=rooms[int(c.room)]
    if r.state!="waiting" or r.settings.get("submode")!="expedition":return
+   if r.members.any(func(m):return m.get("settling",false)):return
    if p.has("entry"):
     if int(r.host)!=id or not r.settings.get("briefing",false) or not (p.entry is int or p.entry is float) or (p.entry!=0 and p.entry!=1):return
     r.settings.entry=int(p.entry)
@@ -320,6 +322,7 @@ func broadcast_list() -> void:
   if not str(clients[id].name).is_empty():send_list(id)
 func leave_room(id:int) -> void:
  if not clients.has(id):return
+ clients[id].erase("settlement")
  paint_outbox.erase(id)
  var rid:=int(clients[id].room);clients[id].room=0
  if not rooms.has(rid):return
@@ -385,6 +388,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
    publish_room(rid)
    paint_manifest(rid)
    if rooms[rid].has("battle"):send(old_id,{"type":"battle_resume","battle":rooms[rid].battle})
+   elif old.has("settlement"):send(old_id,old.settlement)
    else:send(old_id,{"type":"battle_closed","reason":""})
   else:send(old_id,{"type":"left"})
   broadcast_list();return

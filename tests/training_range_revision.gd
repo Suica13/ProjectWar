@@ -58,12 +58,33 @@ func run():
 	var editor=panel.editor
 	while not editor.session.ready_catalog:await process_frame
 	editor.session.load_unit("RGM_79")
+	for uid in ["RX_78NT_1","MS_06FZ","RGM_79"]:
+		editor.session.load_unit(uid)
+		for i in editor.session.documents[uid].variants.size():
+			editor.session.kit_index=i
+			var raw=editor.session.variant().unit
+			var base=raw.defenses.duplicate(true)
+			var attack=raw.attackBonuses.duplicate(true)
+			var standard=session.model({"unit":uid,"kit":editor.session.variant().id}).unit
+			var preview=editor.session.preview_model().unit
+			check(preview.defenses==standard.defenses and preview.attackBonuses==standard.attackBonuses,uid+" training preview matches deployed kit "+str(i))
+			check(preview.attackBonuses==attack and preview.defenses==base and raw.defenses==base and raw.attackBonuses==attack,"unit attributes pass through unchanged")
+	editor.session.load_unit("RGM_79")
+	var raw_gm=editor.session.variant().unit
+	check(raw_gm.defenses.beam.percent==12.5 and raw_gm.defenses.dp.percent==15 and raw_gm.attackBonuses.shell==10,"editor fields contain fixed bonuses including DP")
+	raw_gm.defenses.beam.percent=3.5
+	raw_gm.attackBonuses.shell=0
+	var edited=editor.session.preview_model().unit
+	check(edited.defenses.beam.percent==3.5 and edited.attackBonuses.shell==0,"edited stats including zero go directly to battle")
+	raw_gm.defenses.beam.percent=12.5
+	raw_gm.attackBonuses.shell=10
 	var disk_hp=editor.session.variant().unit.stats.hp
 	editor.session.variant().unit.stats.hp=45670;editor.session.touch_unit()
 	var weapon_id=str(editor.session.preview_model().weapons[editor.session.preview_model().main_slots[1]].id)
 	editor.session.change_weapon(weapon_id,["damage"],12345)
 	editor.test_training()
 	check(world.player.model.weapons.any(func(w):return w.id==weapon_id and w.get("damage",0)==12345),"unsaved weapon stats applied")
+	check(world.player.model.unit.defenses.shell.percent==15.0 and world.player.model.unit.defenses.beam.percent==12.5 and world.player.model.unit.attackBonuses.beam==10 and world.player.model.unit.attackBonuses.shell==10,"training spawn gets live balance")
 	check(world.player.attributes.hp==45670 and world.player.hp==45670,"unsaved editor stats applied to battle")
 	check(not editor.visible and screen.visible and not world.suspended,"editor returns to live training")
 	panel.open_editor()

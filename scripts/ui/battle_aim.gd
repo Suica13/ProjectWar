@@ -142,11 +142,11 @@ static func draw_tracking(screen):
  var hud = screen.hud
  var cursor: Vector2 = screen.aim_screen_position()
  if screen.scoped:
-  var muzzle: Vector2 = screen.world.get_global_transform_with_canvas() * actor.visual.muzzle_position(actor.slot) * screen.view_shrink
+  var muzzle: Vector2 = screen.world_to_hud(actor.visual.displayed_muzzle(actor.visual.muzzle_position(actor.slot)))
   hud.draw_dashed_line(muzzle,cursor,Color("ff3b3b"),1.5,8,true)
  var target = screen.lock_target
  if is_instance_valid(target):
-  var center: Vector2 = screen.world.get_global_transform_with_canvas() * target.position * screen.view_shrink
+  var center: Vector2 = screen.world_to_hud(target.position)
   cursor = screen.reticle.position
   for x in [-1,1]:
    for y in [-1,1]:
@@ -165,7 +165,7 @@ static func refresh(screen):
  var cursor: Vector2 = screen.aim_screen_position()
  var target = screen.lock_target
  if is_instance_valid(target):
-  cursor = screen.world.get_global_transform_with_canvas() * lead(actor, target) * screen.view_shrink
+  cursor = screen.world_to_hud(lead(actor,target))
  var color := Color("ffb77c") if is_instance_valid(target) else Color("9bd3d2")
  var full: bool = actor.arsenal.charge_slot >= 0 and actor.arsenal.charge >= float(w.get("chargeSeconds", 1))
  if full: color = Color("ff6262")

@@ -28,18 +28,17 @@ static func paint(canvas:CanvasItem,map:Dictionary,factor:float=1.0):
 		_pool(canvas,Rect2(water.x,water.y,water.width,water.height),int(water.z))
 	for ramp in map.get("ramps",[]):
 		var r := Rect2(ramp.x,ramp.y,240,ramp.height)
-		var wet:bool = ramp.low < 0 or ramp.high < 0
-		canvas.draw_rect(r,Color("315b68") if wet else Color("526064"))
+		canvas.draw_rect(r,Color("526064"))
 		for y in [r.position.y,r.end.y-10]:
 			canvas.draw_rect(Rect2(r.position.x,y,240,10),STEEL)
-			for i in 6: canvas.draw_rect(Rect2(r.position.x+i*40+5,y,20,8),Color("7fbec3") if wet else GOLD)
+			for i in 6: canvas.draw_rect(Rect2(r.position.x+i*40+5,y,20,8),GOLD)
 		for i in 3:
 			var p := r.position+Vector2(40+i*80,r.size.y/2)
 			var dir := 1 if ramp.high > ramp.low else -1
-			canvas.draw_line(p+Vector2(34,-142),p+Vector2(34,142),Color("294e59") if wet else Color("3c484c"),3)
+			canvas.draw_line(p+Vector2(34,-142),p+Vector2(34,142),Color("3c484c"),3)
 			for dy in [-64,0,64]:
 				var mid := p+Vector2(0,dy)
-				canvas.draw_polyline(PackedVector2Array([mid+Vector2(-16*dir,-22),mid+Vector2(9*dir,0),mid+Vector2(-16*dir,22)]),Color("90c9ca") if wet else Color("c7d2c3"),6)
+				canvas.draw_polyline(PackedVector2Array([mid+Vector2(-16*dir,-22),mid+Vector2(9*dir,0),mid+Vector2(-16*dir,22)]),Color("c7d2c3"),6)
 	_label(canvas,Vector2(1560,1770),"R A N G E    /    0 0",29)
 	canvas.draw_set_transform(Vector2.ZERO)
 
@@ -81,9 +80,6 @@ static func _pool(c:CanvasItem,r:Rect2,z:int):
 		for x in [r.position.x+430,r.end.x-430]:
 			_label(c,Vector2(x,r.position.y+92),"SHALLOW   /   −10",38)
 	else:
-		c.draw_rect(r,Color("173344"),false,12)
 		c.draw_rect(r,Color("85b2b9"),false,3)
-		for y in [r.position.y,r.end.y]:
-			c.draw_dashed_line(Vector2(r.position.x,y),Vector2(r.end.x,y),Color("b9d6c7"),6,32)
 		_label(c,r.get_center()+Vector2(0,50),str(z),96)
 		_label(c,r.get_center()-Vector2(0,70),"D E E P    /    0 1",24)

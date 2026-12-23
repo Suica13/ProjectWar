@@ -47,12 +47,12 @@ func run():
 	var env=a.UnitEnvironment
 	for i in 6:
 		panel.jump_to(i)
-		check(grid.altitude(a)==[0,20,40,60,-10,-30][i],"station "+str(i))
+		check(grid.altitude(a)==[0,20,40,60,-10,-20][i],"station "+str(i))
 	check(a.submerged and a.over_water,"deep water mode")
-	check(w.projectile_system._surface_elevation(a.position)==-29,"deep projectile")
+	check(w.projectile_system._surface_elevation(a.position)==-19,"deep projectile")
 	a.position=Vector2(2400,2239)
 	grid.after_move(a,Vector2(2400,2241))
-	check(a.position.y==2241,"cannot walk up deep wall")
+	check(a.position.y==2239 and not a.cliff_fall,"walk from deep to shallow anywhere")
 	panel.jump_to(4)
 	check(a.over_water and a.submerged,"shallow underwater view")
 	check(w.projectile_system._surface_elevation(a.position)==-9,"shallow projectile")
@@ -81,15 +81,15 @@ func run():
 			a.position.x+=dir*10
 			grid.after_move(a,old)
 			env.step(a,1.0/60)
-			check(a.position.x==old.x+dir*10 and not a.cliff_fall and a.submerged and absf(grid.altitude(a)-grid.ground(a.position))<10,"water ramp "+str(old))
-	check(not w.city.route(Vector2(1160,2440),Vector2(2400,2440)).is_empty(),"AI underwater ramp route")
+			check(a.position.x==old.x+dir*10 and not a.cliff_fall and a.submerged and absf(grid.altitude(a)-grid.ground(a.position))<10,"water crossing "+str(old))
+	check(not w.city.route(Vector2(1160,2440),Vector2(2400,2440)).is_empty(),"AI underwater route")
 	panel.jump_to(5)
 	b.position=Vector2(2400,2180)
 	panel.reset_units()
 	check(a.submerged and b.submerged and grid.altitude(b)==-10,"reset preserves water depth")
 	check(fire(w,a,b) and fire(w,b,a),"deep and shallow exchange at lip")
 	b.position=Vector2(2400,2082)
-	check(not fire(w,a,b) and not fire(w,b,a),"shallow interior blocks both sides")
+	check(fire(w,a,b) and fire(w,b,a),"ten unit depth difference permits fire away from shore")
 	b.position=Vector2(920,1130)
 	panel.reset_units()
 	var fx=load("res://scripts/ui/screen_effects.gd")
@@ -106,6 +106,24 @@ func run():
 	check(not a.submerged,"leave water")
 	a.position=Vector2(920,960)
 	b.position=Vector2(920,1130)
+	a.presentation_active=true
+	b.presentation_active=true
+	var base_muzzle:Vector2=b.visual.muzzle_position(b.slot)
+	for tick in 75:screen._scale_by_height(1.0/60)
+	check(is_equal_approx(b.visual.scale.x,2.6),"plain stays at baseline viewed from above")
+	check(is_equal_approx(a.visual.scale.x,2.6*1.1),"player grows at +20")
+	b.position=Vector2(1930,960)
+	screen._scale_by_height(1.0/60)
+	check(b.visual.scale.x>2.6 and b.visual.scale.x<2.7,"first frame grows smoothly")
+	for tick in 75:screen._scale_by_height(1.0/60)
+	check(is_equal_approx(b.visual.scale.x,2.6*1.2),"unit grows at +40")
+	check(base_muzzle.is_equal_approx(b.visual.muzzle_position(b.slot)-(b.position-Vector2(920,1130))),"visual size cannot move combat muzzle")
+	a.position=Vector2(3100,960)
+	for tick in 75:screen._scale_by_height(1.0/60)
+	check(is_equal_approx(a.visual.scale.x,2.6*1.3) and is_equal_approx(b.visual.scale.x,2.6*1.2),"moving viewer up does not shrink lower unit")
+	a.position=Vector2(920,960)
+	b.position=Vector2(920,1130)
+	for tick in 75:screen._scale_by_height(1.0/60)
 	check(grid.sight(a,b) and grid.sight(b,a),"edge-to-edge")
 	check(not env.melee_contact(a,b),"melee cannot span cliff")
 	check(fire(w,a,b) and fire(w,b,a),"real projectiles in both directions")
@@ -164,11 +182,13 @@ func run():
 		grid.after_move(a,Vector2(x,1038))
 		var start_z:float=grid.altitude(a)
 		check(a.cliff_fall and start_z>=20 and a.elevation==1,"no upward pop on cliff exit")
+		var last_size:float=grid.model_scale(a)
 		var stable:=true
 		for tick in 120:
 			env.step(a,1.0/60)
 			screen._process(1.0/60)
-			stable=stable and is_equal_approx(screen.altitude_zoom,1.0) and is_equal_approx(a.visual.position.y,-1.0)
+			stable=stable and is_equal_approx(screen.altitude_zoom,1.0) and is_equal_approx(a.visual.position.y,-1.0) and grid.model_scale(a)<=last_size
+			last_size=grid.model_scale(a)
 		check(stable and not a.cliff_fall and grid.altitude(a)==0,"steady view throughout fall "+str(x))
 	a.boosting=true
 	for diff in [10,11]:
@@ -194,6 +214,8 @@ func run():
 		check(a.position.x==x,"ramp blocked at "+str(x))
 	check(grid.altitude(a)==60,"ramp reaches 60")
 	check(not w.city.route(Vector2(1200,1500),Vector2(3100,880)).is_empty(),"AI ramp route")
+	w.effects.clear()
+	w.propulsion_fx.step(2.0)
 	panel.jump_to(2)
 	b.position=Vector2(1930,1130)
 	a.position.y=950
@@ -206,6 +228,19 @@ func run():
 	for i in 4:w._physics_process(1.0/60)
 	check(b.silhouette and b.visual.modulate.a<0.6,"screen translucency")
 	await capture("blocked")
+	panel.jump_to(0)
+	a.position=Vector2(1930,1290)
+	w.camera.position=a.position
+	screen.altitude_zoom=1.0
+	for i in 4:w._physics_process(1.0/60)
+	await capture("uphill")
+	panel.jump_to(3)
+	a.position=Vector2(3100,970)
+	b.position=Vector2(3400,1130)
+	w.camera.position=a.position
+	w.camera.reset_smoothing()
+	for i in 4:w._physics_process(1.0/60)
+	await capture("absolute-height")
 	panel.jump_to(4)
 	a.position=Vector2(1880,2150)
 	for i in 4:w._physics_process(1.0/60)
@@ -222,7 +257,7 @@ func run():
 	panel.jump_to(5)
 	a.position=Vector2(2040,2440)
 	for i in 4:w._physics_process(1.0/60)
-	check(a.visual.material!=null and a.visual.material!=shallow and a.visual.material.get_shader_parameter("depth")==30.0,"deep shading without silhouette change")
+	check(a.visual.material!=null and a.visual.material!=shallow and a.visual.material.get_shader_parameter("depth")==20.0,"deep shading without silhouette change")
 	await capture("deep")
 	panel.jump_to(0)
 	for i in 4:w._physics_process(1.0/60)
@@ -235,7 +270,7 @@ func run():
 	await capture("panel")
 	for slot in [6,7]:
 		var enemy=panel.spawn_enemy(b.config,slot)
-		check(enemy.over_water and enemy.submerged and grid.altitude(enemy)==(-10 if slot==6 else -30),"spawn in water "+str(slot))
+		check(enemy.over_water and enemy.submerged and grid.altitude(enemy)==(-10 if slot==6 else -20),"spawn in water "+str(slot))
 	screen.queue_free()
 	await process_frame
 	session.select_map("ODESSA_01")

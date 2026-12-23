@@ -21,12 +21,12 @@ func run():
   screen._toggle_map();root.get_node("MapCache").refresh();await capture(id+"-map");screen._toggle_map()
   if id=="DOANS_ISLAND":
    a.position=Vector2(5000,2000);b.position=a.position+Vector2(180,60)
-   a.elevation=-15;a.submerged=true;a.over_water=true;b.elevation=1;b.submerged=false
+   a.elevation=-9;a.submerged=true;a.over_water=true;b.elevation=1;b.submerged=false
    a.boosting=true;a.velocity=Vector2(220,0)
    for i in range(15):world.propulsion_fx.step(0.016);world.environment_fx.step(0.016)
    b.silhouette=true;b.visual.modulate=Color.BLACK;b.queue_redraw();world.camera.position=a.position;a.reset_physics_interpolation();b.reset_physics_interpolation()
    world.environment_fx.splash(a.position);await capture("underwater")
-   a.elevation=1;a.submerged=false;b.submerged=true;b.elevation=-15
+   a.elevation=1;a.submerged=false;b.submerged=true;b.elevation=-9
    a.queue_redraw();b.queue_redraw();await capture("surface")
    a.position=Vector2(5500,4000);b.position=a.position+Vector2(180,60);world.camera.position=a.position;a.reset_physics_interpolation();b.reset_physics_interpolation();a.elevation=40;a.boosting=false;a.velocity=Vector2(320,0);b.submerged=false;b.silhouette=false;b.visual.modulate=Color.WHITE
    for i in range(10):world.environment_fx.step(0.016)

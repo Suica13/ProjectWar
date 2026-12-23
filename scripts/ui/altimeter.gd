@@ -8,7 +8,7 @@ const CYAN := Color("58e3ed")
 
 func refresh(actor) -> void:
 	var z := roundi(actor.relief.altitude(actor) if actor.relief != null else actor.elevation - 1.0)
-	var ground := roundi(actor.relief.ground(actor.position) if actor.relief != null else 0.0)
+	var ground := roundi(actor.relief.ground(actor.position) if actor.relief != null else (actor.UnitEnvironment.SHALLOW if actor.over_water else 0.0))
 	var edge:bool = actor.relief != null and actor.relief.at_edge(actor.position,actor.order_aim)
 	if height == z and floor_z == ground and can_fire_down == edge: return
 	height = z

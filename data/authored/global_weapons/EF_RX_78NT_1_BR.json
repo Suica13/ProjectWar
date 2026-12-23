@@ -1,0 +1,6 @@
+{
+  "heat": {
+    "perShot": 25.0
+  },
+  "reserveAmmo": 30.0
+}

@@ -677,5 +677,13 @@
   "RX_77_2": {
     "purchasePrice": 4400,
     "purchaseMaterials": 12800
+  },
+  "RX_78NT_1": {
+    "purchasePrice": 6400,
+    "purchaseMaterials": 20000
+  },
+  "MS_06FZ": {
+    "purchasePrice": 1200,
+    "purchaseMaterials": 3400
   }
 }

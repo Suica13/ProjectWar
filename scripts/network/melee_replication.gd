@@ -46,13 +46,17 @@ func accept(actor,event:Array):
    if actor.hp<=0 or actor.awaiting_deployment or system.tackle_grade(actor)<=0:return
    actor.tackle_remaining=system.TACKLE_DURATION;actor.tackle_cooldown=system.TACKLE_COOLDOWN;actor.tackle_direction=actor.facing
    # The owner's motion snapshot already includes the tackle cost and overheat flag.
+  "tackle_wall":
+   if event.size()!=2 or not event[1] is Vector2 or actor.hp<=0 or actor.awaiting_deployment or actor.tackle_remaining<=0:return
+   if not event[1].is_finite() or actor.position.distance_to(event[1])>100:return
+   system.tackle_wall(actor,event[1])
   "melee_hit":_accept_hit(actor,event)
   "melee_pair":
    if event.size()!=9 or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is Vector2:return
    var other_id:int=int(event[2])
    if other_id<0 or other_id>=net.world.actors.size():return
    var other=net.world.actors[other_id]
-   if actor.hp<=0 or other.hp<=0 or actor.team==other.team or other.awaiting_deployment or net.owners.epoch(other)!=int(event[3]):return
+   if actor.hp<=0 or other.exploded or (other.hp<=0 and event[1]!="tackle_hit") or actor.team==other.team or other.awaiting_deployment or net.owners.epoch(other)!=int(event[3]):return
    if not actor.UnitEnvironment.melee_contact(actor,other):return
    if not actor.clash.is_empty() or not other.clash.is_empty():
     if not actor.clash.is_empty() and not other.clash.is_empty() and actor.clash.record==other.clash.record:

@@ -17,18 +17,19 @@ func run():
   check(world.city.buildings.keys().filter(func(k):return str(k).begins_with("hq-")).size()==session.city.bases.size(),spec.id+" original headquarters count without duplication")
   check(cache.map.id==spec.id and cache.atlas.size.y==int(1920.0*float(spec.height)/float(spec.width)),spec.id+" shared map dimensions")
   var a=world.player;var b=world.actors[1]
-  if spec.id=="DOANS_ISLAND":
+  if str(session.city.get("waterTileMask","")).contains("1"):
    var map: Dictionary=session.city;var index: int=map.waterTileMask.find("1")
    var wet_point := Vector2((index%int(map.columns)+0.5)*float(map.tileWidth),(index/int(map.columns)+0.5)*float(map.tileHeight))
    a.position=wet_point;a.elevation=1;a.submerged=false;a.boosting=false
    check(a.UnitEnvironment.water_at(map,wet_point),"original tile water mask sampled")
    a.UnitEnvironment.step(a,0.1);check(a.elevation<1 and not a.submerged,"water entry sinks before underwater threshold")
    for i in range(120):a.UnitEnvironment.step(a,1.0/60)
-   check(a.elevation == -15 and a.submerged,"gravity stops at underwater floor minus fifteen")
+   check(a.elevation-1 == -10 and a.submerged,spec.id+" shallow water at -10")
    check(world.environment_fx.splashes.size()==1,"enter water emits original splash exactly once")
-   b.submerged=false;check(a.UnitEnvironment.silhouette(b,a) and a.UnitEnvironment.silhouette(a,b),"cross medium silhouettes in both directions")
+   check(world.projectile_system._surface_elevation(wet_point)==-9,"shallow projectile height")
+   b.submerged=false;check(not a.UnitEnvironment.silhouette(b,a) and not a.UnitEnvironment.silhouette(a,b),"shallow shore is visible from both sides")
    a.abilities.flying=true;a.UnitEnvironment.step(a,0.1)
-   check(a.elevation > -15 and not a.submerged and world.environment_fx.splashes.size()==2,"flight exits water with exit splash")
+   check(a.elevation > -9 and not a.submerged and world.environment_fx.splashes.size()==2,"flight exits water with exit splash")
    a.abilities.flying=false;a.stun_remaining=1
    for i in range(120):a.UnitEnvironment.step(a,1.0/60)
    check(a.submerged,"stagger does not freeze sinking")

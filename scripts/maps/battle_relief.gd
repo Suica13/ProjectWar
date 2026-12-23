@@ -4,6 +4,7 @@ extends RefCounted
 const LEVEL := 20.0
 const HIGH_AIR := 80.0
 const STEP := 10.0
+const SHALLOW := -STEP
 const EDGE := 150.0
 var cols: int
 var rows: int
@@ -22,7 +23,7 @@ func _init(map:Dictionary) -> void:
 	for area in map.terraces:
 		_fill(area,area.z)
 	for water in map.get("waterRegions",[]):
-		_fill(water,water.get("z",-LEVEL))
+		_fill(water,water.get("z",SHALLOW))
 	for ramp in map.ramps:
 		# Each 20-unit terrace has one walkable intermediate landing.
 		_fill({"x":ramp.x,"y":ramp.y,"width":240,"height":ramp.height},(ramp.low+ramp.high)*0.5)
@@ -34,6 +35,21 @@ func _fill(area:Dictionary,z:float) -> void:
 
 func ground(p:Vector2) -> float:
 	return heights[clampi(floori(p.y/cell),0,rows-1)*cols+clampi(floori(p.x/cell),0,cols-1)]
+
+var height_field:Texture2D
+
+func field_texture() -> Texture2D:
+	if height_field == null:
+		var samples := PackedByteArray()
+		samples.resize(heights.size())
+		for i in heights.size(): samples[i] = clampi(roundi(heights[i])+100,0,255)
+		height_field = ImageTexture.create_from_image(Image.create_from_data(cols,rows,false,Image.FORMAT_R8,samples))
+	return height_field
+
+# Absolute visual size, independent of the camera and the observer.
+func model_scale(actor) -> float:
+	var z := altitude(actor)
+	return clampf(1.0 + z * (0.005 if z > 0.0 else 0.008),0.85,1.65)
 
 func altitude(actor) -> float:
 	if actor.cliff_fall: return actor.cliff_altitude

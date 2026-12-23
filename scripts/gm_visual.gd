@@ -152,6 +152,27 @@ var dead := false:
 var attack_clip := ""
 var attack_time := 0.0
 var clock := 0.0
+var height_factor := 1.0
+var strafe_weight := 0.0
+var wrist_until := -1.0
+
+var wrist_barrel := 0
+func stop_wrist_fire() -> void:
+	if wrist_until < 0: return
+	wrist_until = -1.0
+	if attack_clip in ["Common_Shoot_A_L","Common_Shoot_A_FA"]:
+		attack_clip = ""
+		idle_hold_until = 0
+	pose_valid = false
+
+func show_wrist_fire(barrel: int) -> void:
+	if actor == null or actor.broken_parts.has("leftArm" if barrel == 0 else "rightArm"): return
+	var clip := "Common_Shoot_A_L" if barrel == 0 else "Common_Shoot_A_FA"
+	if model.animations.has(clip) and (clock >= wrist_until or attack_clip != clip): play_attack(clip)
+	wrist_barrel = barrel
+	wrist_until = clock + 0.15
+	pose_valid = false
+
 var model: Dictionary = {}
 var paint_overrides: Dictionary = {}
 var actor: WarCombatActor
@@ -249,6 +270,9 @@ func _clear_sensor_flash() -> void:
 	sensor_flash = null
 
 func build_model() -> void:
+	height_factor = 1.0
+	strafe_weight = 0.0
+	wrist_until = -1.0
 	_clear_sensor_flash()
 	_clear_pilot_exhaust()
 	hierarchical = model.unit.skeleton.values().any(func(b): return b.has("parent"))
@@ -447,6 +471,14 @@ func advance_animation(delta: float) -> void:
 	if state_clip == "Common_Guard_A_L" and actor != null and actor.arsenal != null and not actor.arsenal.counter_stance:
 		state_clip = ""; pose_valid = false
 	clock += delta
+	# Fade through neutral instead of snapping the torso at the 45 degree boundary.
+	if delta>0 and actor!=null:
+		var lean:=0.0
+		if moving and (boosting or actor.motor != null and actor.motor.hover) and not dead and actor.stun_remaining<=0:
+			var lateral:=actor.velocity.normalized().dot(Vector2.from_angle(actor.facing).orthogonal())
+			lean=signf(lateral)*smoothstep(0.46,0.94,absf(lateral))*smoothstep(2,35,actor.velocity.length())
+		strafe_weight=move_toward(strafe_weight,lean,delta*7.5)
+	if wrist_until >= 0 and clock >= wrist_until: stop_wrist_fire()
 	if not attack_clip.is_empty() and not dead and state_clip.is_empty():
 		if is_tackle_pose():
 			if actor.tackle_remaining > 0:
@@ -595,9 +627,10 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			pose = pose.duplicate()
 			var legs := pose_for("OnMoving" if boosting or hover or airborne else "OnMovingWalk", clock)
 			for bone in ["Pelvis", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]: pose[bone] = legs.get(bone, {})
-		if moving and (boosting or hover) and absf(actor.velocity.normalized().dot(Vector2.from_angle(actor.facing))) < 0.707:
-			var side := "right" if actor.velocity.dot(Vector2.from_angle(actor.facing).orthogonal()) >= 0 else "left"
-			if native.has(side): pose = blend_native(pose, native[side], minf(1, actor.motor.boost_age / 0.12), actor.order_scoped or not attack_clip.is_empty() or actor.arsenal.attacking() or guarding or actor.reload_remaining > 0)
+		if moving and (boosting or hover) and not is_zero_approx(strafe_weight):
+			var side := "right" if strafe_weight > 0 else "left"
+			# Directional movement may shift the legs, never add yaw to the torso or weapon.
+			if native.has(side): pose = blend_native(pose, native[side], absf(strafe_weight), true)
 		if reload_time > 0 and native.has("reload"):
 			var total := float(actor.weapon_data().tuning.get("reload", 1))
 			var sample := native_sample(native.reload,1 - reload_time / maxf(0.01,total))
@@ -851,6 +884,19 @@ func muzzle_layer(weapon: Dictionary, muzzle: Dictionary) -> String:
 	muzzle_layer_aliases[key] = resolved
 	return resolved
 
+# The observer's height must never change barrel origins or shield collision.
+func combat_transform() -> Transform2D:
+	var basis := global_transform
+	if actor != null and actor.relief != null:
+		var size_factor := 2.6 * clampf(1.0+(actor.elevation-1.0)*0.008,0.85,1.65)
+		basis = basis.scaled_local(Vector2.ONE*(size_factor/scale.x))
+	return basis
+
+func displayed_muzzle(origin: Vector2) -> Vector2:
+	if actor == null or actor.relief == null: return origin
+	var pivot := global_position + Vector2.DOWN*actor.elevation
+	return pivot+(origin-pivot)*(global_transform.x.length()/combat_transform().x.length())
+
 func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	update_pose(0, false)
 	if index < 0: index = weapon_slot
@@ -866,7 +912,7 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 			if battle_rig != null: last_art_key = -1
 		else: apply_layer_transform(mount_layer, sprites[bound_layer])
 		var point: Dictionary = muzzle.get("point", {})
-		return sprites[bound_layer].to_global(Vector2(float(point.get("x", 0)), float(point.get("y", 0)))) + Vector2(0, actor.elevation if actor != null else 0)
+		return combat_transform() * sprites[bound_layer].transform * Vector2(float(point.get("x", 0)), float(point.get("y", 0))) + Vector2(0, actor.elevation if actor != null else 0)
 	ensure_rig_pose()
 	var base: Dictionary = rig_rest.get(muzzle.get("bone", "Body"), {})
 	var pose := bone_delta(muzzle.get("bone", "Body"))
@@ -875,7 +921,7 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	var local := Vector2(float(base.get("y", 0)) + float(pose.get("y", 0)), float(base.get("x", 0)) + float(pose.get("x", 0)))
 	var lateral := float(offset.get("x", 0)) + (float(muzzle.get("alternatingOffsetX", 0)) if barrel % 2 else 0.0)
 	local += Vector2(float(offset.get("y", 0)) - (5.0 if weapon.get("parameters", {}).get("kind", "") == "head_vulcan" else 0.0), lateral).rotated(angle)
-	return to_global(local) + Vector2(0, actor.elevation if actor != null else 0)
+	return combat_transform() * local + Vector2(0, actor.elevation if actor != null else 0)
 
 func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 	if layer.get("hidden", false): return false
@@ -925,6 +971,8 @@ func held_attacking() -> bool:
 	return not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty())
 
 func display_index(weapon: Dictionary, attacking: bool) -> int:
+	if clock < wrist_until and actor != null and actor.hp > 0:
+		return 3 if wrist_barrel == 0 else 2
 	var index := int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0)))
 	if attacking: index = int(weapon.get("displayIndex", index))
 	if actor != null and actor.arsenal != null and actor.arsenal.melee_active():

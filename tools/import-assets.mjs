@@ -1,3 +1,4 @@
+import {importedCombatStats} from './unit-combat-stats.mjs';
 import {catalogHp} from './unit-durability.mjs';
 import {alignMobility} from './mobility-units.mjs';
 import {clearWeaponPenalties} from './weapon-schema.mjs';
@@ -20,6 +21,7 @@ function copy(relative) {
   files.set(destination, {file: destination, sha256: crypto.createHash('sha256').update(bytes).digest('hex')});
 }
 const unit = alignMobility(structuredClone(data.unit));
+Object.assign(unit, importedCombatStats(data.unit));
 unit.stats.hp = catalogHp(path.join(root,'data/units',unit.id+'.json'),unit);
 const textures = {};
 for (const [key, value] of Object.entries(unit.materials.textures)) {

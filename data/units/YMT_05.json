@@ -375,25 +375,29 @@
         "attackBonuses": {
           "shooting": 25,
           "melee": 25,
-          "shell": 0,
-          "beam": 0
+          "shell": 10,
+          "beam": 10
         },
         "defenses": {
           "shell": {
-            "percent": 7.5,
+            "percent": 17.5,
             "flat": 125
           },
           "beam": {
-            "percent": 5,
+            "percent": 15,
             "flat": 50
           },
           "melee": {
-            "percent": 7.5,
+            "percent": 17.5,
             "flat": 175
           },
           "dp": {
-            "percent": 5,
+            "percent": 15,
             "flat": 10
+          },
+          "sp": {
+            "flat": 0,
+            "percent": 10
           }
         },
         "shield": {
@@ -1214,25 +1218,29 @@
           "attackBonuses": {
             "shooting": 25,
             "melee": 25,
-            "shell": 0,
-            "beam": 0
+            "shell": 10,
+            "beam": 10
           },
           "defenses": {
             "shell": {
-              "percent": 7.5,
+              "percent": 17.5,
               "flat": 125
             },
             "beam": {
-              "percent": 5,
+              "percent": 15,
               "flat": 50
             },
             "melee": {
-              "percent": 7.5,
+              "percent": 17.5,
               "flat": 175
             },
             "dp": {
-              "percent": 5,
+              "percent": 15,
               "flat": 10
+            },
+            "sp": {
+              "flat": 0,
+              "percent": 10
             }
           },
           "shield": {

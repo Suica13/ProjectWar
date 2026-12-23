@@ -236,8 +236,9 @@ func refresh_online_controls():
  if room.is_empty(): return
  var host: bool = int(room.host) == LobbyClient.peer_id
  $Header/Title.text = "多人房间 / " + str(room.name)
- $Actions/Start.disabled = room.state!="waiting" or not Session.formation_issues().is_empty()
- $Actions/Start.tooltip_text = ""
+ var awaiting_results:bool = host and room.members.any(func(m):return m.get("settling",false))
+ $Actions/Start.disabled = room.state!="waiting" or awaiting_results or not Session.formation_issues().is_empty()
+ $Actions/Start.tooltip_text = tr("请等待其他玩家完成结算") if awaiting_results else ""
  $Actions/RemoveAI.disabled = not host or room.state!="waiting"
  $Actions/Summary.text += " · " + ("房主权威" if room.get("authority_mode","host")=="host" else "服务端权威")
  var issues: Array = Session.formation_issues()
@@ -268,15 +269,18 @@ func refresh_online_controls():
    if index >= members.size(): continue
    var member: Dictionary = members[index]
    row.get_node("Avatar").texture=LobbyClient.room_portrait(str(member.get("portrait","")))
-   row.get_node("Remove").visible = host and int(member.id)!=LobbyClient.peer_id and room.state=="waiting"
+   row.get_node("Remove").visible = host and int(member.id)!=LobbyClient.peer_id and room.state=="waiting" and not member.get("settling",false)
    var owner: bool = int(member.id)==int(room.host)
    row.get_node("Info/Name").auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
    row.get_node("Info/Name").text = tr("%s · 房主") % str(member.name) if owner else str(member.name)
    var status: Label = row.get_node("Info/StatusRow/Status")
    var connected: bool = member.get("connected", true)
-   status.text = "★ 房主" if owner else ("连接中断" if not connected else ("✓ 已准备" if member.ready else "未准备"))
-   if connected and not owner and not member.ready:
-    status.modulate = Color("ffd447")
+   var settling:bool = member.get("settling",false)
+   if not connected:status.text = "连接中断"
+   elif settling:status.text = "结算中"
+   elif owner:status.text = "★ 房主"
+   else:status.text = "✓ 已准备" if member.ready else "未准备"
+   status.modulate = Color("ffd447") if connected and (settling or (not owner and not member.ready)) else Color("9aeecc")
 
    var latency:int=int(member.get("ping",-1))
    var ping_label:Label=row.get_node("Info/StatusRow/Ping")

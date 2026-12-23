@@ -39,7 +39,11 @@ func run():
  lobby.peer_id=1;load("res://scripts/network/online_battle.gd").configure_session()
  host=load("res://scripts/battle_world.gd").new();root.add_child(host)
  lobby.peer_id=2;load("res://scripts/network/online_battle.gd").configure_session()
- guest=load("res://scripts/battle_world.gd").new();root.add_child(guest)
+ # Keep the two copies of the map from blocking each other's melee rays.
+ var client_view=SubViewport.new()
+ client_view.world_2d=World2D.new()
+ root.add_child(client_view)
+ guest=load("res://scripts/battle_world.gd").new();client_view.add_child(guest)
  for w in [host,guest]:w.set_physics_process(false);w.set_process(false);w.network.set_physics_process(false);w.network.phase="playing";w.suspended=false
  reset_pair()
  var a=guest.player;var b=guest.actors[0];var ra=host.actors[1];var rb=host.actors[0]
@@ -64,6 +68,28 @@ func run():
  var airborne_hp:float=rb.hp
  deliver()
  check(rb.hp==airborne_hp and rb.knockback.is_zero_approx(),"authority rejects cross-height melee and tackle after takeoff")
+ reset_pair()
+ b.hp=0;rb.hp=0;b.exploded=false;rb.exploded=false
+ guest.spatial.rebuild(guest.actors)
+ guest.melee_system.try_tackle(a)
+ guest.melee_system.step_tackles(a)
+ deliver()
+ check(rb.hp<0,"guest tackle damages wreck on authority")
+ reset_pair()
+ var hit_hq:=false
+ for id in guest.city.buildings:
+  var building=guest.city.buildings[id]
+  if not building.headquarters or building.owner==a.team:continue
+  a.position=Vector2(building.wall.position.x-32,building.wall.get_center().y)
+  ra.position=a.position
+  var hp_before=host.city.buildings[id].hp
+  guest.spatial.rebuild(guest.actors)
+  guest.melee_system.try_tackle(a)
+  guest.melee_system.step_tackles(a)
+  deliver()
+  hit_hq=host.city.buildings[id].hp<hp_before
+  break
+ check(hit_hq,"guest tackle damages enemy HQ on authority")
  # Two opposing owners can submit contact; the first encounter wins arbitration.
  reset_pair();arm(a);arm(b)
  check(guest.melee_system.try_clash(a,b),"clash engages immediately on owner")
@@ -125,5 +151,19 @@ func run():
  reset_pair();arm(a);guest._fire(a,a.position,Vector2.RIGHT,a.arsenal.melee_payload)
  host.network.owners.spawned(rb);before=rb.hp;deliver()
  check(rb.hp==before,"old-life melee report cannot hit a redeployed target")
+ reset_pair()
+ for actor in [a,ra]:
+  actor.configure({"unit":"RX_78NT_1","kit":"beam_rifle","shield":true})
+  actor.set_deployment_pending(false);actor.entry_remaining=0;actor.invulnerable=0
+ host.network.owners.spawned(ra)
+ snapshot()
+ a.order_secondary=true
+ for tick in 12:a.arsenal.step(1.0/60)
+ check(a.arsenal.wrist_active and not a.arsenal.jobs.is_empty(),"guest wrist burst starts")
+ a.boosting=true;a.facing=2.4;ra.facing=0
+ ra.parts.break_part(ra,"leftArm")
+ snapshot()
+ check(a.broken_parts.has("leftArm") and a.arsenal.jobs.is_empty() and not a.arsenal.wrist_active,"arm loss cancels guest burst after motion reconciliation")
+ check(is_equal_approx(a.facing,2.4),"damage revision does not snap local boost heading")
  host.queue_free();guest.queue_free();lobby.battle={};await process_frame
  print("CLIENT MELEE AUTHORITY failures=",failures);quit(failures)

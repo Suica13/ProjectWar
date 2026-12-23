@@ -36,6 +36,7 @@ func handle(id:int,p:Dictionary) -> bool:
  var rid=int(server.clients[id].room)
  if not server.rooms.has(rid):server.fail(id,"尚未加入房间");return true
  var room:Dictionary=server.rooms[rid]
+ if server.clients[id].has("settlement") and kind!="battle_return":return true
  if kind in ["loadout","ai","start"] and room.state!="waiting":server.fail(id,"对战已启动，不能修改房间");return true
  match kind:
   "battle_events":
@@ -70,6 +71,7 @@ func handle(id:int,p:Dictionary) -> bool:
    if room.state!="waiting":server.fail(id,"\u623f\u95f4\u5f00\u59cb\u540e\u4e0d\u80fd\u79fb\u9664\u73a9\u5bb6");return true
    var target=int(p.get("id",0))
    if target==id or not target in room.members.map(func(m):return int(m.id)) or not server.clients.has(target):server.fail(id,"\u8be5\u73a9\u5bb6\u4e0d\u5728\u623f\u95f4\u5185");return true
+   if server.clients[target].has("settlement"):return true
    var kicked_name=str(room.members.filter(func(m):return int(m.id)==target)[0].name)
    room.members=room.members.filter(func(m):return int(m.id)!=target)
    server.clients[target].room=0
@@ -91,6 +93,7 @@ func handle(id:int,p:Dictionary) -> bool:
    else:server.fail(id,"无效 AI 操作");return true
    server.publish_room(rid);server.broadcast_list()
   "start":
+   if room.members.any(func(m):return m.get("settling",false)):server.fail(id,"请等待其他玩家完成结算");return true
    if room.settings.get("submode")=="expedition" and not room.settings.get("briefing",false):server.fail(id,"请先确认行动编组");return true
    if int(room.host)!=id:server.fail(id,"只有房主可以开始作战");return true
    for m in room.members:
@@ -101,7 +104,7 @@ func handle(id:int,p:Dictionary) -> bool:
     var issues=Session.formation_issues(m,room.settings)
     if not issues.is_empty():server.fail(id,str(m.name)+": "+" · ".join(issues));return true
    serial+=1
-   room.battle={"loading_progress":{},"id":serial,"authority":id,"mode":"host","seed":randi(),"room":room.settings.duplicate(true),"members":room.members.duplicate(true),"capacity":room.capacity}
+   room.battle={"individual_results":true,"loading_progress":{},"id":serial,"authority":id,"mode":"host","seed":randi(),"room":room.settings.duplicate(true),"members":room.members.duplicate(true),"capacity":room.capacity}
    room.state="loading";room.loaded=[];room.started_at=Time.get_ticks_msec()
    print("BATTLE START room=",rid," mode=",room.battle.mode)
    begin(rid,id)
@@ -131,10 +134,19 @@ func handle(id:int,p:Dictionary) -> bool:
    queue_snapshot(channel,id,p)
   "battle_end":
    if room.has("battle") and int(room.battle.authority)==id and p.get("battle_id")==room.battle.id:
-    room.state="finished";server.publish_room(rid);server.broadcast_list()
+    if not p.get("data","") is String or p.get("data","").length()>120000:return true
+    finish_room(rid,p.get("data",""))
   "battle_return":
-   if room.state=="finished":reset_room(rid,"")
-   elif room.has("battle") and int(room.host)==id:reset_room(rid,"房主结束了对战")
+   var receipt:Dictionary=server.clients[id].get("settlement",{})
+   if not receipt.is_empty():
+    if p.get("battle_id")!=receipt.battle_id:return true
+    server.clients[id].erase("settlement")
+    for m in room.members:
+     if int(m.id)==id:m.erase("settling")
+    server.send(id,{"type":"battle_closed","reason":""})
+    server.publish_room(rid)
+   elif not room.has("battle") or p.get("battle_id")!=room.battle.id:return true
+   elif int(room.host)==id:reset_room(rid,"房主结束了对战")
    else:
     server.send(id,{"type":"battle_closed","reason":""})
     server.leave_room(id);server.send(id,{"type":"left"});server.broadcast_list()
@@ -220,6 +232,25 @@ func begin(rid:int,authority:int):
  room.battle.transport="central_udp"
  for m in room.members:
   if int(m.id)>0:server.send(int(m.id),{"type":"battle_begin","battle":room.battle})
+# The final event uses the ordered lobby connection. Keep it off public room
+# updates and replay it only to a reconnecting peer still viewing results.
+func finish_room(rid:int,data:String):
+ var room:Dictionary=server.rooms[rid]
+ var receipt:={"type":"battle_events","battle_id":room.battle.id,"data":data}
+ for member in room.members:
+  if member.get("bot",false):continue
+  var peer:=int(member.id)
+  if not server.clients.has(peer):continue
+  member.ready=false
+  member.settling=true
+  server.clients[peer].settlement=receipt
+  if peer!=int(room.battle.authority) and not data.is_empty():server.send(peer,receipt)
+ clear_stream(rid)
+ room.settings.erase("briefing");room.settings.erase("mission_seed")
+ room.erase("battle");room.erase("loaded");room.erase("started_at")
+ room.state="waiting"
+ server.publish_room(rid);server.broadcast_list()
+
 func reset_room(rid:int,reason:String):
  if not server.rooms.has(rid):return
  var room:Dictionary=server.rooms[rid]

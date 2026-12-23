@@ -13,7 +13,7 @@ function layer(name){
 }
 const scale=2.5;
 const attr=(o,k,def)=>o.properties?.find(p=>p.name===k)?.value??def;
-const data={id,name:"[M]敖德萨矿山基地",environment:"ground",weather:"clear",lightAngle:attr(tm,"lightAngle",-10),
+const data={id,name:"[M]敖德萨矿山基地 [3D WIP]",environment:"ground",weather:"clear",lightAngle:attr(tm,"lightAngle",-10),
   width:12800,height:8000,columns:160,rows:100,tileWidth:80,tileHeight:80,headquartersReady:true,
   terrainChunks:[],sprites:[],obstacles:[],points:[],bases:[],spawns:[]};
 requireMap(tm.width===160&&tm.height===100&&tm.tilewidth===32&&tm.tileheight===32,"Unsupported map geometry");

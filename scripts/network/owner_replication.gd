@@ -42,7 +42,7 @@ func record(actor,event:String,detail:Dictionary):
 func queue(event:Array):
  if outbox.size()>=128:return
  local_events+=1;outbox.append([local_events,event])
- if event[0] in ["melee_hit","melee_pair","tackle_start","clash_press","clash_finish"]:net.input_clock=maxf(net.input_clock,0.05)
+ if event[0] in ["melee_hit","melee_pair","tackle_start","tackle_wall","clash_press","clash_finish"]:net.input_clock=maxf(net.input_clock,0.05)
 func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
  if weapon.has("melee_stage"):
   net.melee.swing(actor,direction,weapon);return
@@ -213,7 +213,7 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
      var old:Dictionary=shot_records[old_key]
      if Time.get_ticks_msec()-int(old.started)>maxf(5000.0,1000.0*_hit_window(old.weapon)):shot_records.erase(old_key)
    net.world._fire(actor,e[1],e[2],weapon)
-  elif e[0] in ["melee_hit","melee_pair","tackle_start","clash_press","clash_finish"]:
+  elif e[0] in ["melee_hit","melee_pair","tackle_start","tackle_wall","clash_press","clash_finish"]:
    net.melee.accept(actor,e);net.snapshot_clock=maxf(net.snapshot_clock,0.1)
   elif e[0]=="hit":_accept_hit(actor,e)
   elif not combat_only and e[0]=="fx" and e.size()==3 and e[1] in FEEDBACK and e[2] is Dictionary:
@@ -238,7 +238,7 @@ func step_remote(actor,delta:float):
   actor.move_and_slide();actor.position=actor.position.clamp(Vector2(32,32),actor.motor.bounds)
   if actor.relief!=null:actor.relief.after_move(actor,start)
  actor.visual.position=Vector2(0,-actor.elevation)
- actor.visual.scale=Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
+ if actor.relief == null: actor.visual.scale=Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
  actor.visual.shield_visible=actor.shield_hp>0
  actor.visual.rotation=actor.facing+actor.abilities.evasion_rotation()
  actor.visual.advance_animation(delta)

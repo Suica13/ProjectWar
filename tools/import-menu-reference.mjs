@@ -1,3 +1,4 @@
+import {importedCombatStats} from './unit-combat-stats.mjs';
 import {catalogHp} from './unit-durability.mjs';
 import {alignMobility} from './mobility-units.mjs';
 import fs from 'node:fs';
@@ -30,7 +31,7 @@ const hp = new Map(catalog.units.map(({id}) =>
  [id, catalogHp(path.join(root,'data/units',id+'.json'),unitData(raw,id).unit)]));
 function balancedUnit(id, kit) {
  const unit=unitData(raw,kit ? {unitId:id,kit} : id).unit;
- return {...unit,stats:{...unit.stats,hp:hp.get(id)}};
+ return {...unit,...importedCombatStats(unit),stats:{...unit.stats,hp:hp.get(id)}};
 }
 const reference=balancedUnit('RX_78_2');
 const units={};for(const entry of catalog.units){const m=unitData(raw,entry.id);units[entry.id]={labels:[...m.unit.tags,...m.unit.unitTags||[]].map(tagLabel),adaptability:m.unit.stats.adaptability||{},role:m.unit.combatRole||'',parts:m.unit.parts||[],radar:unitRadarRatings(balancedUnit(entry.id,entry.kits[0].id),reference),equipment:mainSlots(unitData(raw,{unitId:entry.id,kit:entry.kits[0].id}),entry.kits[0].id).map(i=>unitData(raw,{unitId:entry.id,kit:entry.kits[0].id}).weapons[i].name).join(' / '),bindings:Object.fromEntries(Object.entries(m.loadoutLibrary||{}).map(([key,v])=>[v.weapon.id,bindingLabel(m,key)]))};}

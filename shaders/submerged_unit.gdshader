@@ -13,7 +13,7 @@ void vertex() {
 void fragment() {
 	vec3 paint = COLOR.rgb;
 	float immersion = smoothstep(0.0, 9.0, depth);
-	float deep = smoothstep(8.0, 30.0, depth);
+	float deep = smoothstep(10.0, 20.0, depth);
 	float lum = dot(paint, vec3(0.299, 0.587, 0.114));
 	vec3 light = mix(vec3(0.70, 0.96, 1.0), vec3(0.44, 0.81, 0.96), deep);
 	vec3 scatter = mix(vec3(0.115, 0.45, 0.53), vec3(0.09, 0.37, 0.49), deep);

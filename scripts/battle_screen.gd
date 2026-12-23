@@ -89,7 +89,7 @@ func _update_interaction() -> void:
 		interaction_style.border_color = color
 		interaction_prompt.reset_size()
 	interaction_prompt.show()
-	var point: Vector2 = focused_hull.visual.get_global_transform_with_canvas().origin * view_shrink - hud.global_position
+	var point: Vector2 = world_to_hud(focused_hull.visual.global_position) - hud.global_position
 	var offset := maxf(78.0,world.camera.zoom.x * view_shrink * (32.0 - focused_hull.bar_top))
 	var bounds := hud.size - interaction_prompt.size - Vector2.ONE * 8
 	var y := point.y - offset - interaction_prompt.size.y
@@ -650,7 +650,7 @@ func _process(delta: float) -> void:
 		return
 
 	_update_entry_camera()
-	var target_zoom := 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
+	var target_zoom := 1.0 if world.city.relief != null else 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
 	var next_zoom := Vector2.ONE*displayed_zoom*altitude_zoom/view_shrink
@@ -663,7 +663,9 @@ func _process(delta: float) -> void:
 	var zoom_slider: Range = hud.get_node("MobileMapTools/Column/Zoom")
 	if zoom_slider.value != zoom_level: zoom_slider.set_value_no_signal(zoom_level)
 	var player_scale := Vector2.ONE*2.6/altitude_zoom
-	if world.player.visual.scale != player_scale: world.player.visual.scale = player_scale
+	if world.city.relief != null and intro_remaining <= 0 and (world.network == null or world.network.phase != "deployment"):
+		_scale_by_height(delta)
+	elif world.player.visual.scale != player_scale: world.player.visual.scale = player_scale
 
 	impact = maxf(0, impact - delta * 1.7)
 	var desired_pan := Vector2.ZERO
@@ -768,7 +770,7 @@ func _process(delta: float) -> void:
 		warning.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		var aim_position: Vector2 = aim_screen_position()
 		if is_instance_valid(lock_target) and lock_target.hp > 0:
-			aim_position = world.get_global_transform_with_canvas() * Aim.lead(world.player, lock_target) * view_shrink
+			aim_position = world_to_hud(Aim.lead(world.player,lock_target))
 		warning.position = Vector2(clampf(aim_position.x - warning.size.x / 2, 0, maxf(0, size.x - warning.size.x)), clampf(aim_position.y + 75, 0, maxf(0, size.y - warning.size.y)))
 	score_popup.advance(delta, deploying)
 	# Cursor motion remains render-rate. Weapon charge, heat, ammo, cooldown
@@ -843,6 +845,22 @@ func _process(delta: float) -> void:
 			spectating=true
 			if not is_instance_valid(world.camera_target) or not world.operation.live(world.camera_target):_cycle_spectator(0)
 	_update_hud_visibility()
+
+func world_to_hud(point:Vector2) -> Vector2:
+	return world.get_global_transform_with_canvas() * point * view_shrink
+
+func _scale_by_height(delta:float) -> void:
+	var weight:=1.0-exp(-delta/0.13)
+	var relief = world.city.relief
+	for actor in world.actors:
+		if not actor.presentation_active or actor.entry_remaining > 0: continue
+		var target:float = relief.model_scale(actor)
+		var factor:=lerpf(actor.visual.height_factor,target,weight)
+		if absf(target-factor)<0.0001: factor=target
+		actor.visual.height_factor=factor
+		var size_at_height := Vector2.ONE*2.6*factor
+		if actor.visual.scale != size_at_height: actor.visual.scale=size_at_height
+		actor.plate.position.y = minf(0.0,actor.bar_top*(factor-1.0))
 
 func _update_player_marker() -> void:
 	if not is_inside_tree(): return
@@ -1609,7 +1627,7 @@ func _combat_event(actor, event: String, details: Dictionary) -> void:
 	if event == "hitConfirm" and reticle != null:
 		reticle.confirm_hit()
 		if not details.get("silent",false):
-			GameAudio.play_at({"file":"res://assets/sounds/Reticle_Hit.wav","volume":0.42},actor.position,actor.position,"Sfx",1.0,true)
+			GameAudio.play_at({"file":"res://assets/audio/feedback/hit.ogg","volume":0.42},actor.position,actor.position,"Sfx",1.0,true)
 		return
 	if ScorePopup.TITLES.has(event) and details.has("score"):
 		score_popup.add_score(event, details.score)
@@ -1796,8 +1814,8 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func aim_screen_position() -> Vector2:
-	if Gamepad.active or touch_mode:return world.get_global_transform_with_canvas() * _aim_world_position() * view_shrink
-	return size / 2 if touch_mode else get_viewport().get_mouse_position()
+	if Gamepad.active or touch_mode:return world_to_hud(_aim_world_position())
+	return get_viewport().get_mouse_position()
 
 func _gamepad_event(event: InputEvent) -> bool:
 	var code := PadBindings.event_code(event)

@@ -639,6 +639,7 @@ func line_clear(from: Vector2, to: Vector2) -> bool:
 const Welder = preload("res://scripts/components/pilot_welder.gd")
 func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
 	if ended or actor.hp <= 0: return
+	if weapon_data.get("symmetricWrist",false): actor.visual.show_wrist_fire(int(weapon_data.get("wrist_barrel",0)))
 	if weapon_data.get("id") == Welder.ID:
 		if network != null and not is_authority:
 			if not network.owners.local(actor): return
@@ -651,7 +652,10 @@ func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) 
 	if network!=null:network.shot_effect_owner=actor.owner_peer
 	projectile_system.fire(actor, origin, direction, weapon_data)
 	if network!=null:network.shot_effect_owner=0
-	if network!=null:combat_event.emit(actor,"networkShot",{"sound":weapon_data.get("sound","")})
+	if network!=null:
+		var details := {"sound":weapon_data.get("sound","")}
+		if weapon_data.get("symmetricWrist",false): details.wrist = int(weapon_data.get("wrist_barrel",0))
+		combat_event.emit(actor,"networkShot",details)
 
 func _effect(point: Vector2, color: Color, radius: float) -> void:
 	if effects.size() < 128:
@@ -829,6 +833,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 				asset_effect(effect, actor.visual.muzzle_position(int(details.get("slot", actor.slot))), actor.facing, actor == player)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
 	if event=="networkShot" and not is_authority:
+		if details.has("wrist"): actor.visual.show_wrist_fire(int(details.wrist))
 		if details.has("weld"): Welder.present(self,actor,details.weld)
 		else: GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:

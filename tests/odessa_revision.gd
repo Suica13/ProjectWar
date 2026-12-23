@@ -21,6 +21,7 @@ func run():
 	session.select_map("ODESSA_01")
 	var city = session.city
 	check(city.id == "ODESSA_01" and session.room.capacity == 18,"catalog")
+	check(city.name=="[M]敖德萨矿山基地 [3D WIP]" and session.map_catalog.any(func(m):return m.id==city.id and m.name==city.name),"3D WIP label in lobby and battle")
 	check(city.bases.size() == 4 and city.points.size() == 6,"anchors")
 	check(city.terrainChunks.size() == 20 and city.sprites.size() >= 90,"baked layers")
 	for item in city.terrainChunks + city.sprites:

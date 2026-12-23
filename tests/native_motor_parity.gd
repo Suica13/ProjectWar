@@ -32,5 +32,39 @@ func run():
    check(absf(a.boost_heat-b.boost_heat)<0.001 and a.boosting==b.boosting and a.guarding==b.guarding and a.boost_exhausted==b.boost_exhausted,unit+" state "+str(frame))
   check(max_position<0.2 and max_velocity<0.02 and max_angle<0.0001,unit+" trajectory")
   print(unit," position_error=",max_position," velocity_error=",max_velocity," angle_error=",max_angle)
+ for actor in [a,b]:
+  actor.configure(session.default_config("RGM_79"));actor.set_deployment_pending(false)
+  actor.position=Vector2(4000,3000);actor.velocity=Vector2.ZERO;actor.facing=0.0
+  actor.stun_remaining=0;actor.entry_remaining=0;actor.abilities.evasion=0
+  actor.order_boost=true;actor.order_move=Vector2.RIGHT;actor.order_guard=false
+  actor.in_space=false;actor.submerged=false;actor.collision_mask=0
+  var previous:=0.0
+  var peak:=0.0
+  var change:=0.0
+  var lean:=0.0
+  for frame in 108:
+   actor.order_aim=Vector2.from_angle([0.0,3.13,-3.13,-0.15,1.9,-1.9][frame/18])
+   var before:float=actor.facing
+   actor.motor.step(1.0/60)
+   actor.visual.update_pose(1.0/60)
+   peak=maxf(peak,absf(angle_difference(before,actor.facing)))
+   var yaw:=float(actor.visual.current_pose.get("Body",{}).get("dir",0))
+   change=maxf(change,absf(yaw-previous))
+   previous=yaw
+   lean=maxf(lean,absf(actor.visual.strafe_weight))
+  print("BOOST TURN ",actor.motor.use_native," peak degrees=",rad_to_deg(peak)," torso delta=",change," lean=",lean)
+  check(peak>0 and peak<=maxf(actor.motor.turns[0],actor.motor.turns[1])/60.0+0.0001,"rapid aim honors turn speed")
+  check(change<0.001 and lean>0.5,"lateral boost affects legs without adding yaw to torso")
+  for boost in [false,true]:
+   var sampled=[]
+   for direction in [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]:
+    actor.facing=0;actor.order_aim=Vector2.DOWN
+    actor.boosting=boost;actor.order_boost=boost;actor.motor.boost_held=boost
+    actor.boost_heat=0;actor.boost_exhausted=false;actor.motor.boost_cooldown=0
+    actor.velocity=Vector2.ZERO;actor.order_move=direction
+    actor.motor.step(1.0/60)
+    sampled.append(actor.facing)
+    check(is_equal_approx(actor.facing,actor.motor.turns[int(boost)]/60.0),"turn ignores direction modifier "+str(direction))
+   print("TURN native=",actor.motor.use_native," boost=",boost," front/right/back/left ",sampled)
  print("NATIVE PARITY ",checks," checks, ",failures," failures")
  w.queue_free();await process_frame;quit(1 if failures else 0)

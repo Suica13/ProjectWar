@@ -194,7 +194,7 @@ func _draw() -> void:
 				var full: bool = elapsed >= float(weapon.get("chargeSeconds", 0)) and weapon.has("chargeFullEffect")
 				var id := str(weapon.get("chargeFullEffect" if full else "chargeEffect", ""))
 				var age := fmod(maxf(0, elapsed - float(weapon.get("chargeSeconds", 0))), duration(id)) if full else minf(2.999, elapsed / maxf(0.01, float(weapon.get("chargeSeconds", 1))) * 3)
-				render(id, actor.visual.muzzle_position(slot) - Vector2(0, actor.elevation), actor.facing, age)
+				render(id, actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot)) - Vector2(0, actor.elevation), actor.facing, age)
 		elif flashes != null and not actor.exploded:
 			flashes.electrical(point, time + actor.actor_id, true, particles)
 	if flashes != null: flashes.finish()

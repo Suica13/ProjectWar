@@ -4434,6 +4434,71 @@
         }
       ],
       "vehicle": "mech"
+    },
+    {
+      "id": "RX_78NT_1",
+      "wip": false,
+      "name": "高达NT-1",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1200,
+      "icon": "res://assets/units/RX_78NT_1/textures/RX_78NT_1.png",
+      "file": "res://data/units/RX_78NT_1.json",
+      "kits": [
+        {
+          "id": "beam_rifle",
+          "name": "光束步枪套件",
+          "cost": 1200
+        },
+        {
+          "id": "bazooka",
+          "name": "火箭筒套件",
+          "cost": 1225
+        }
+      ],
+      "vehicle": "mech",
+      "defaultKit": "beam_rifle",
+      "role": "general"
+    },
+    {
+      "id": "MS_06FZ",
+      "wip": false,
+      "name": "扎古II改",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_06FZ/textures/MS_06FZ.png",
+      "file": "res://data/units/MS_06FZ.json",
+      "kits": [
+        {
+          "id": "machine_gun",
+          "name": "MMP-80机枪套件",
+          "cost": 450
+        },
+        {
+          "id": "bazooka",
+          "name": "270mm火箭筒套件",
+          "cost": 475
+        },
+        {
+          "id": "anti_air",
+          "name": "120mm对空机枪套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "defaultKit": "machine_gun",
+      "role": "general"
     }
   ],
   "effects": {

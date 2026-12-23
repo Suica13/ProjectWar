@@ -34,8 +34,13 @@ static func repeats(w:Dictionary,secondary:bool=false)->bool:
  if secondary and not w.has("fireMode"):return w.has("burst")
  return mode(w) in ["auto","burst"]
 static func normalize(source:Dictionary)->Dictionary:
- if not source.has("weaponClass") and not source.has("fireMode"):return source
+ var wrist:bool=source.get("symmetricWrist",source.get("parameters",{}).get("kind")=="paired_wrist")
+ if not wrist and not source.has("weaponClass") and not source.has("fireMode"):return source
  var w=source.duplicate(true)
+ if wrist:
+  w.symmetricWrist=true
+  w.anyParts=["leftArm","rightArm"]
+  w.requiredParts=w.get("requiredParts",[]).filter(func(part):return part not in ["leftArm","rightArm"])
  if w.has("weaponClass"):
   var category=kind(w)
   if category!="mortar":w.erase("mortar");w.locksActions=false

@@ -299,9 +299,10 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	var shell_profile := BeamBatch.shell_profile(weapon)
 	var rifle := tint.a > 0 and BeamBatch.long_pulse(weapon)
 	var heavy := tint.a > 0 and BeamBatch.heavy_beam(weapon)
+	var flash_origin:Vector2 = actor.visual.displayed_muzzle(origin)
 	var tip := Vector2.ZERO
 	if tint.a > 0:
-		tip = BeamBatch.muzzle_tip(origin - Vector2(0, actor.elevation), bearing, weapon.id, weapon.category)
+		tip = BeamBatch.muzzle_tip(flash_origin - Vector2(0, actor.elevation), bearing, weapon.id, weapon.category)
 	var exhaust := _exhaust_offset(data) if shell_profile == BeamBatch.ROCKET else 0.0
 	var trail := _flight_trail(data, tint, exhaust)
 	var style := _trail_style(trail, exhaust)
@@ -382,17 +383,17 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			p.remaining = actor.relief.shot_range(origin,p.direction,p.remaining,p.firing_height,p.aim_z)
 		active.append(p)
 	if weapon.has("visualFx") and (tint.a > 0 or shell_profile > 0 or weapon.visualFx.get("fire","") != ""):
-		_profile_flash(actor,weapon,origin,bearing,tip,tint,shell_profile,heavy)
+		_profile_flash(actor,weapon,flash_origin,bearing,tip,tint,shell_profile,heavy)
 	elif weapon.has("fireEffect"):
-		world.asset_effect(str(weapon.fireEffect),origin,bearing,actor==world.player,false)
+		world.asset_effect(str(weapon.fireEffect),flash_origin,bearing,actor==world.player,false)
 	else:
 		for effect in weapon.get("muzzleEffects", []):
 			var beam_flash: bool = tint.a > 0 and (str(effect).begins_with("Beam_Fire_1_") or heavy and str(effect).begins_with("Beam_Charge_"))
 			var shell_flash: bool = shell_profile > 0 and (str(effect).begins_with("MG_Fire_") or str(effect).begins_with("BZ_Fire_") or str(effect).begins_with("Mortar_Subdued_BZ_Fire_") or effect in ["Cannon_Fire_1", "Sniper_Fire_135mm"])
 			if beam_flash or shell_flash:
-				_profile_flash(actor,weapon,origin,bearing,tip,tint,shell_profile,heavy,effect)
+				_profile_flash(actor,weapon,flash_origin,bearing,tip,tint,shell_profile,heavy,effect)
 			else:
-				world.asset_effect(effect, origin, bearing, actor == world.player)
+				world.asset_effect(effect, flash_origin, bearing, actor == world.player)
 	GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 
 func _profile_flash(actor, weapon: Dictionary, origin: Vector2, bearing: float, tip: Vector2, tint: Color, profile: int, heavy: bool, source := "") -> void:
@@ -430,6 +431,15 @@ func find_target(actor, origin: Vector2, direction: Vector2):
 			best = offset.length_squared(); target = candidate
 	return target
 
+func melee_wall_contact(origin:Vector2, direction:Vector2, building:Dictionary, reach:float) -> Vector2:
+	var nearest: Vector2 = origin.clamp(building.wall.position, building.wall.end)
+	if origin.distance_to(nearest) > reach: return Vector2.INF
+	if origin.distance_to(nearest) > 40 and direction.dot(origin.direction_to(nearest)) < cos(1.2): return Vector2.INF
+	terrain_ray.from = origin; terrain_ray.to = nearest + origin.direction_to(nearest) * 2; terrain_ray.collision_mask = 1; terrain_ray.exclude = []
+	var obstruction := world.get_world_2d().direct_space_state.intersect_ray(terrain_ray)
+	if not obstruction.is_empty() and obstruction.collider != building.body: return Vector2.INF
+	return nearest
+
 func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	if world.network != null and world.network.melee.remote_actor(actor): return
 	var local_hit: bool = world.network != null and world.network.melee.local_actor(actor)
@@ -464,12 +474,8 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	for building in world.city.nearby_buildings(actor.position,reach):
 		var key := "building:" + str(building.body.get_meta("building_id"))
 		if building.hp <= 0 or hit_ids.has(key) or (building.headquarters and building.owner == actor.team): continue
-		var nearest: Vector2 = actor.position.clamp(building.wall.position, building.wall.end)
-		if actor.position.distance_to(nearest) > reach: continue
-		if actor.position.distance_to(nearest) > 40 and direction.dot(actor.position.direction_to(nearest)) < cos(1.2): continue
-		terrain_ray.from = actor.position; terrain_ray.to = nearest + actor.position.direction_to(nearest) * 2; terrain_ray.collision_mask = 1; terrain_ray.exclude = []
-		var obstruction := world.get_world_2d().direct_space_state.intersect_ray(terrain_ray)
-		if not obstruction.is_empty() and obstruction.collider != building.body: continue
+		var nearest:=melee_wall_contact(actor.position,direction,building,reach)
+		if not nearest.is_finite(): continue
 		hit_ids[key] = true
 		var payload := weapon.duplicate(true)
 		if not weapon.get("special_finisher", false):
@@ -530,7 +536,7 @@ const EnvironmentRules := preload("res://scripts/components/unit_environment.gd"
 func _surface_elevation(point:Vector2) -> float:
 	if world != null and world.city != null and world.city.relief != null:
 		return minf(0.0,world.city.relief.ground(point))+1.0
-	return -15.0 if EnvironmentRules.water_at(Session.city,point) else 1.0
+	return 1.0+EnvironmentRules.SHALLOW if EnvironmentRules.water_at(Session.city,point) else 1.0
 
 func _update_altitude(p: Shot, delta: float) -> void:
 	if p.in_space: return
@@ -1131,7 +1137,7 @@ func shield_ray(actor: WarCombatActor, start: Vector2, end: Vector2, reuse: bool
 			var dimensions: Dictionary = layer.get("shieldHitbox", {})
 			var box := ShieldBox.new()
 			box.half = Vector2(float(dimensions.get("width", 14)), float(dimensions.get("length", 62))) / 5.2
-			box.inverse = sprite.global_transform.affine_inverse()
+			box.inverse = (visual.combat_transform() * sprite.transform).affine_inverse()
 			boxes.append(box)
 		if reuse and previous_clip == visual.attack_clip and previous_state == visual.state_clip:
 			shield_boxes[actor] = boxes

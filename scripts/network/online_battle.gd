@@ -99,7 +99,12 @@ func _authority_visual_effect(id,point,angle,attachment:Dictionary={})->void:
  if events.size()<256:events.append(["effect",id,point,angle,shot_effect_owner,attachment])
 func _authority_match_finished(result:Dictionary)->void:
  if not authority:return
- events.append(["result",result]);phase="finished"
+ phase="finished"
+ # Queue settlement before a fast return click. The last UDP frame may never arrive.
+ if LobbyClient.battle.get("individual_results",false):
+  result_sent=true
+  LobbyClient.battle_send("battle_end",{"result":result,"events":events.filter(func(e):return e[0]=="task")})
+ else:events.append(["result",result])
 func release_peer(peer:int)->void:
  var actor=actor_for(peer)
  if actor==null:return
@@ -143,6 +148,7 @@ func command(value:Dictionary):
 func deploy(slot:int,base:int,spawn_id:String=""):
  LobbyClient.battle_send("battle_deploy",{"slot":slot,"base":base,"spawn_id":spawn_id})
 func receive(packet:Dictionary):
+ if world.ended:return
  var kind=packet.type
  if kind=="battle_authority":
   received_sequence=-1;snapshot_receiver.reset();targets.clear()
@@ -168,7 +174,9 @@ func receive(packet:Dictionary):
  var data=Codec.unpack(packet.get("data",""))
  if data.is_empty():return
  if kind=="battle_events":
-  apply_events(data.get("events",[]));return
+  apply_events(data.get("events",[]))
+  if not authority and data.get("result") is Dictionary:_receive_result(data.result)
+  return
  if kind=="battle_snapshot" and not authority:
   snapshot_bytes=str(packet.get("data","")).length()
   var decoded:Dictionary=LobbyClient.udp.decode_snapshot(1,packet.battle_id,snapshot_receiver,data) if LobbyClient.udp!=null else snapshot_receiver.decode(data,not data.has("full"))
@@ -274,7 +282,7 @@ func _physics_process(delta:float):
   elif LobbyClient.rtc!=null:LobbyClient.rtc.send_packet(0,{"type":"battle_checkpoint","battle_id":LobbyClient.battle.id,"data":encoded})
   snapshot_bytes=encoded.length()
  if LobbyClient.state=="reconnecting":return
- if LobbyClient.battle.is_empty():return
+ if LobbyClient.battle.is_empty() or (world.ended and LobbyClient.battle.get("individual_results",false)):return
  input_clock+=delta
  if input_clock>=0.05 and (authority or (LobbyClient.udp!=null and LobbyClient.udp.ready())):
   input_clock=0
@@ -475,6 +483,8 @@ func apply_snapshot(data:Dictionary):
   var same_life:bool=not extracted and owned and owners.initialized and not new_life and phase=="playing" and a.hp>0
   var local_position:Vector2=a.position
   var local_velocity:Vector2=a.velocity
+  var local_heading:float=a.facing
+  var free_turn:bool=a.boosting and a.clash.is_empty() and a.tackle_remaining<=0 and a.arsenal.special_stage.is_empty() and a.emergency_return_remaining<0
   var local_roll:float=a.abilities.evasion
   var local_roll_heat:float=a.boost_heat
   var local_roll_exhausted:bool=a.boost_exhausted
@@ -495,6 +505,10 @@ func apply_snapshot(data:Dictionary):
   # Capture newly lost layers before the authoritative pose hides them.
   # Repeated snapshots, late joins and parked-machine transfers never replay debris.
   var changed_parts:bool=a.broken_parts!=row[3][parts_field]
+  var severed_arm:=false
+  if changed_parts and not new_life:
+   for arm in ["leftArm","rightArm"]:
+    if not a.broken_parts.has(arm) and row[3][parts_field].has(arm):severed_arm=true
   var lost_shield:bool=a.shield_hp>0 and row[3][shield_field]<=0
   var present_loss:bool=not new_life and targets.has(id) and not a.exploded and not a.awaiting_deployment
   if present_loss and (changed_parts or lost_shield):
@@ -556,6 +570,9 @@ func apply_snapshot(data:Dictionary):
   if same_life:
    # Combat revisions interrupt actions, not owner-controlled motion.
    a.position=local_position;a.velocity=local_velocity
+   # A damage revision can be older than the last few local aim inputs.
+   if free_turn and a.hp>0 and a.clash.is_empty() and a.tackle_remaining<=0 and a.arsenal.special_stage.is_empty() and a.emergency_return_remaining<0 and not a.arsenal.channeling():
+    a.facing=local_heading
    if owned and not a.awaiting_deployment and local_return_pending and local_position.x < -9000:a.position=row[1]
    assign_values(a.motor,owners.MOTOR,local_motor)
   if owned:
@@ -567,6 +584,7 @@ func apply_snapshot(data:Dictionary):
   a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","overview","countdown"]
   if a.awaiting_deployment:
    a.visible=false;a.presentation_active=false
+  if severed_arm:a.arsenal.interrupt_wrist()
   if changed_parts:a.parts.refresh(a)
   elif lost_shield:a.arsenal.cancel_broken_weapons()
   a.visual.shield_visible=a.shield_hp>0
@@ -630,10 +648,16 @@ func apply_snapshot(data:Dictionary):
  for key in data.get("buildings",[]):
   if world.city.buildings.has(key) and world.city.buildings[key].hp>0:world.city.apply_building_health(str(key),0)
  apply_events(data.get("events",[]))
- if not data.get("result",{}).is_empty() and not world.ended:
-  world.ended=true;Session.last_result=data.result;world.match_finished.emit(data.result)
+ if not data.get("result",{}).is_empty():_receive_result(data.result)
  melee.after_snapshot(data,melee_saved)
  world.score_changed.emit()
+func _receive_result(result:Dictionary)->void:
+ if world.ended or not result.has("winner") or not result.get("rows") is Array:return
+ phase="finished"
+ world.ended=true
+ Session.last_result=result
+ world.match_finished.emit(result)
+
 func notify_death(actor,attacker,epoch:int)->void:
  if int(death_epochs.get(actor.actor_id,-1))==epoch:return
  death_epochs[actor.actor_id]=epoch
@@ -689,7 +713,7 @@ func present(delta:float):
   if a.exit_remaining>0:
    if not locally_driven:a.exit_remaining=maxf(0.0,a.exit_remaining-delta)
    a.update_exit_visual()
-  a.visual.scale=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
+  if a.relief == null: a.visual.scale=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
   if a.entry_remaining>0:a.Entry.present(a,a.Entry.DROP+a.Entry.SETTLE-a.entry_remaining,90 if phase=="deployment" else 60,0)
   a.UnitEnvironment.present(a,viewer)
  if phase in ["loading","countdown"]:world.camera.position=world.player.initial_position

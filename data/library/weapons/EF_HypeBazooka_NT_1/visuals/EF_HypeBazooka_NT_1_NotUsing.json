@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_HypeBazooka_NT_1_NotUsing",
+    "texture": "EF_HypeBazooka_NT_1.png",
+    "bone": "Pelvis",
+    "order": 0.0,
+    "scale": 0.8,
+    "scaleY": -1.0,
+    "rotation": 90.0,
+    "offset": {
+      "x": -1.0,
+      "y": -9.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_HypeBazooka_NT_1"]
+  },
+  "texturePath": "res://assets/units/RX_78NT_1/textures/EF_HypeBazooka_NT_1.png"
+}

@@ -1,4 +1,8 @@
 extends RefCounted
+
+const SHALLOW := preload("res://scripts/maps/battle_relief.gd").SHALLOW
+
+
 static func water_at(map: Dictionary, point: Vector2) -> bool:
  if map.has("waterTileMask"):
   var x := floori(point.x/float(map.tileWidth)); var y := floori(point.y/float(map.tileHeight))
@@ -10,14 +14,14 @@ static func water_at(map: Dictionary, point: Vector2) -> bool:
  return false
 static func is_submerged(actor: WarCombatActor) -> bool:
  # Enter the underwater view partway through the shallowest 10-unit descent.
- return actor.over_water and actor.elevation <= (-actor.relief.STEP*0.5 if actor.relief != null else -15.0)
+ return actor.over_water and actor.elevation <= SHALLOW*0.5
 
 static func step(actor: WarCombatActor, delta: float) -> void:
  if actor.variable_terrain and actor.terrain_sample_position != actor.position: update_terrain(actor)
  actor.over_water = actor.terrain_water
  # Most grounded units are already at equilibrium. Terrain is still sampled after
  # movement, so shores, flight, boosting and landing enter the full transition path.
- var base := minf(0,actor.relief.ground(actor.position)) if actor.relief != null else 0.0
+ var base := minf(0,actor.relief.ground(actor.position)) if actor.relief != null else (SHALLOW if actor.over_water else 0.0)
  var ground_target := 5.0 if actor.boosting and actor.stun_remaining <= 0 and not actor.motor.tank else 1.0
  ground_target += base
  if not actor.cliff_fall and not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in ["aircraft","ship"] and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
@@ -29,7 +33,7 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  actor.landing_peak = maxf(actor.landing_peak, previous)
  var vehicle: Dictionary = actor.motor.vehicle
  var flying: bool = (actor.abilities.flying or vehicle.get("type", "") in ["aircraft","ship"]) and actor.stun_remaining <= 0
- var floor_height := (base+1.0) if actor.relief != null else (-15.0 if actor.over_water else 1.0)
+ var floor_height := base+1.0
  if actor.in_space:
   actor.vertical_speed = 0
  elif flying:
@@ -43,7 +47,7 @@ static func step(actor: WarCombatActor, delta: float) -> void:
   var drop: float = actor.cliff_altitude-actor.relief.ground(actor.position)
   actor.landing_peak = maxf(actor.landing_peak,drop+floor_height)
   actor.relief.fall(actor,delta)
- elif actor.over_water and actor.relief != null and (previous < floor_height or actor.submerged):
+ elif actor.over_water and (previous < floor_height or actor.submerged):
   actor.vertical_speed = 0
   actor.elevation = move_toward(previous,floor_height,45*delta)
  elif actor.over_water:
@@ -62,11 +66,11 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  if actor.environment_visual_height != actor.elevation:
   actor.environment_visual_height = actor.elevation
   actor.visual.position.y = -actor.elevation
-  actor.visual.scale = Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
+  if actor.relief == null: actor.visual.scale = Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
  var mask := 1 if actor.in_space else (2 if flying else 3)
  if actor.collision_mask != mask: actor.collision_mask = mask
 static func silhouette(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
- return actor != viewer and (not can_shoot(actor,viewer) if actor.relief != null else actor.submerged != viewer.submerged)
+ return actor != viewer and not can_shoot(actor,viewer)
 
 static func can_shoot(actor:WarCombatActor, target:WarCombatActor) -> bool:
  return actor.relief == null or actor.relief.sight(actor,target)

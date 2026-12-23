@@ -117,14 +117,10 @@ func _draw() -> void:
 
 func _build_valley() -> void:
  var relief = world.city.relief
- var samples := PackedByteArray()
- samples.resize(relief.heights.size())
- for i in samples.size():samples[i] = clampi(roundi(relief.heights[i])+100,0,255)
- var field := Image.create_from_data(relief.cols,relief.rows,false,Image.FORMAT_R8,samples)
  valley = Sprite2D.new()
  valley.centered = false
  valley.texture_filter = TEXTURE_FILTER_LINEAR
- valley.texture = ImageTexture.create_from_image(field)
+ valley.texture = relief.field_texture()
  valley.scale = Vector2.ONE * relief.cell
  valley_material = ShaderMaterial.new()
  valley_material.shader = preload("res://shaders/valley_clouds.gdshader")

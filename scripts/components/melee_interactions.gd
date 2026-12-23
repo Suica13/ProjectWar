@@ -75,31 +75,61 @@ func step_tackles(only_actor=null) -> void:
 	for actor in ([only_actor] if only_actor!=null else world.actors):
 		if actor.tackle_remaining<=0 or actor.hp<=0:continue
 		if world.network!=null and world.network.melee.remote_actor(actor):continue
-		for victim in world.spatial.nearby(actor.position,WarCombatActor.RADIUS*2.5):
-			if victim==actor or victim.team==actor.team or victim.hp<=0 or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
+		for victim in world.spatial.nearby_damage(actor.position,WarCombatActor.RADIUS*2.5):
+			if victim==actor or victim.team==actor.team or victim.exploded or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
 			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.5:continue
-			if not actor.UnitEnvironment.melee_contact(actor,victim):continue
+			if not actor.UnitEnvironment.melee_contact(actor,victim) or not world.line_clear(actor.position,victim.position):continue
 			actor.tackle_hits[victim.actor_id]=true
-			if world.training!=null and world.training.force_tackle:
-				_tackle_counter(actor,victim);break
-			if victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty() and _tackle_counter(actor,victim):break
+			var force_counter:bool=world.training!=null and world.training.force_tackle
+			if victim.hp>0 and (force_counter or (victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty())):
+				if _tackle_counter(actor,victim):break
 			if world.network!=null and world.network.melee.local_actor(actor):
 				world.network.melee.report_pair("tackle_hit",actor,victim)
 				actor.tackle_remaining=0
 			else:tackle_damage(actor,victim)
 			break
-func tackle_damage(actor,victim) -> void:
-	# The authority broadcasts the contact once, including to the attacking client.
-	var contact: Vector2 = (actor.position + victim.position) * 0.5
-	contact.y -= (actor.elevation + victim.elevation) * 0.5
-	world.asset_effect("Cqb_Hit_1", contact, actor.tackle_direction, false, true,
-		{"tackle_contact": [actor.actor_id, victim.actor_id]})
+		if actor.tackle_remaining>0: tackle_wall(actor)
+
+func tackle_wall(actor,origin:Vector2=Vector2.INF) -> void:
+	if not origin.is_finite(): origin=actor.position
+	var direction:=Vector2.from_angle(actor.tackle_direction)
+	var reach:=WarCombatActor.RADIUS*1.5
+	var closest:=Vector2.INF
+	var target:Dictionary={}
+	for building in world.city.nearby_buildings(origin,reach):
+		if building.hp<=0 or (building.headquarters and building.owner==actor.team):continue
+		var point:Vector2=world.projectile_system.melee_wall_contact(origin,direction,building,reach)
+		if not point.is_finite() or direction.dot(point-origin)<0:continue
+		if not target.is_empty() and origin.distance_squared_to(point)>=origin.distance_squared_to(closest):continue
+		closest=point
+		target=building
+	if target.is_empty():return
+	if world.network!=null and world.network.melee.local_actor(actor):
+		world.network.owners.queue(["tackle_wall",origin])
+		actor.tackle_remaining=0
+		return
+	world.city.damage_building(target.body,tackle_weapon(actor),actor)
+	tackle_impact(actor,closest,-1)
+
+func tackle_weapon(actor) -> Dictionary:
 	var grade:=tackle_grade(actor)
 	var damage:=2500.0 if grade==2 else 2000.0
 	var dp_damage:=3500.0 if grade==2 else 2500.0
-	victim.apply_weapon_hit({"id":"Common_Push_A_Lv2" if grade==2 else "Common_Push_A","name":"冲撞","type":"melee","damageComponents":{"meleeShell":damage},"damageProfile":{"direct":{"dp":dp_damage}}},actor.position,actor)
-	victim.knockback=Vector2.from_angle(actor.tackle_direction)*315.0
+	return {"id":"Common_Push_A_Lv2" if grade==2 else "Common_Push_A","name":"冲撞","type":"melee","damageComponents":{"meleeShell":damage},"damageProfile":{"direct":{"dp":dp_damage}}}
+
+func tackle_impact(actor,contact:Vector2,victim_id:int) -> void:
 	actor.tackle_remaining=0
+	actor.invulnerable=0
+	world.asset_effect("Cqb_Hit_1",contact,actor.tackle_direction,false,true,
+		{"tackle_contact":[actor.actor_id,victim_id]})
+
+func tackle_damage(actor,victim) -> void:
+	var contact:Vector2=(actor.position+victim.position)*0.5
+	contact.y-=(actor.elevation+victim.elevation)*0.5
+	victim.apply_weapon_hit(tackle_weapon(actor),actor.position,actor)
+	if victim.hp>0:victim.knockback=Vector2.from_angle(actor.tackle_direction)*315.0
+	tackle_impact(actor,contact,victim.actor_id)
+
 func accept_press(actor,count:int,age:float) -> void:
 	if actor.clash.is_empty():return
 	var state:Dictionary=actor.clash

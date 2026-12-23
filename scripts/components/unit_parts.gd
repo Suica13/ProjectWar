@@ -95,6 +95,7 @@ func break_part(actor: WarCombatActor, part: String, killing_hit := false) -> bo
 	if not actor.model.unit.get("duel", {}).get("breakableParts", {}).get(part, true): return false
 	scatter(actor, part)
 	actor.broken_parts[part] = true
+	if part in ["leftArm","rightArm"]: actor.arsenal.interrupt_wrist()
 	if part == shield_part and actor.shield_hp > 0:
 		actor.shield_hp = 0.0
 		actor.visual.shield_visible = false

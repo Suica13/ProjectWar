@@ -1,0 +1,151 @@
+{
+  "antiSize": {
+    "large": {
+      "damage": 1.25
+    },
+    "small": {
+      "damage": 0.75
+    }
+  },
+  "burst": {
+    "cooldown": 1.5,
+    "count": 1.0,
+    "interval": 0.0
+  },
+  "category": "bazooka",
+  "clip": "Common_Shoot_A",
+  "continuousFirePose": false,
+  "damage": 13500,
+  "damageComponents": {
+    "shell": 13500
+  },
+  "damagePerShot": 13500,
+  "damageProfile": {
+    "area": {
+      "components": {
+        "shell": 1875.0
+      },
+      "dp": 450.0
+    },
+    "direct": {
+      "components": {
+        "shell": 13500
+      },
+      "dp": 450.0
+    }
+  },
+  "displayIndex": 0.0,
+  "energyCost": 0.0,
+  "energyMode": "magazine",
+  "explicitLifetime": true,
+  "explosionDamage": 1875.0,
+  "explosionDamageComponents": {
+    "shell": 1875.0
+  },
+  "explosionDp": 450.0,
+  "explosionInnerRadius": 156.0,
+  "explosionRadius": 156.0,
+  "fireMode": "semi",
+  "hitEffect": "Explosion_Hit_1",
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "id": "EF_HypeBazooka_NT_1",
+  "infiniteAmmo": false,
+  "level": 1.0,
+  "localization": {
+    "en": {
+      "name": "NT-1 Bazooka"
+    },
+    "ja": {
+      "name": "NT-1専用バズーカ"
+    },
+    "zh": {
+      "name": "NT-1 专用火箭筒"
+    }
+  },
+  "muzzle": {
+    "layer": "EF_HypeBazooka_NT_1",
+    "point": {
+      "x": 0,
+      "y": -28
+    }
+  },
+  "muzzleEffects": [
+    "BZ_Fire_1"
+  ],
+  "name": "NT-1 专用火箭筒",
+  "nativePayload": {
+    "AntiAir": 0.75,
+    "AntiAqua": 0.75,
+    "AntiBuilding": 1.5,
+    "AntiLand": 1.0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSpace": 1.0,
+    "CockpitBreakModifier": 0.75,
+    "DpDamage": 450.0,
+    "HeightChangeSpeed": 2.0,
+    "HeightHitRange": 20.0,
+    "PartBreakModifier": 1.25,
+    "PilotDamageModifier": 1.0,
+    "PilotTrueDamage": 0.0,
+    "ProjectileBlastDamageModifier": 1.0,
+    "ProjectileBlastDpModifier": 1.0,
+    "ProjectileLife": 35.0,
+    "ProjectileSpeed": 55.0,
+    "ProjectileSpread": 1.0,
+    "ShellDamage": 13500
+  },
+  "parameters": {
+    "kind": "bazooka"
+  },
+  "partBreakModifier": 1.25,
+  "pellets": 1.0,
+  "projectile": {
+    "forwardOffset": -5.0,
+    "groundTarget": false,
+    "rotation": 0.0,
+    "scale": 1.15,
+    "speed": 55.0,
+    "spreadAngle": 5.0,
+    "texture": "res://assets/projectiles/Bazooka_1.png",
+    "trail": {
+      "alpha": 0.45,
+      "color": "#dddddd",
+      "glow": 0.0,
+      "kind": "smoke",
+      "lifetime": 0.357,
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "width": 15.2
+    }
+  },
+  "projectile_id": "EF_HypeBazooka_NT_1_projectile",
+  "readyDisplayIndex": 0.0,
+  "reloadEnergy": 165.0,
+  "requiredParts": [
+    "rightArm"
+  ],
+  "shotHold": 2.0,
+  "slot": "primary",
+  "sound": {
+    "file": "res://assets/sounds/Bazooka_1.ogg",
+    "volume": 0.4
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "ground": 1.0,
+    "space": 1.0,
+    "water": 0.75
+  },
+  "template": "bazooka_single",
+  "tuning": {
+    "interval": 1.5,
+    "lifetime": 1.5,
+    "magazine": 5.0,
+    "range": 1500.0,
+    "reload": 3.5,
+    "speed": 1350.0,
+    "switchTime": 0.5,
+    "windup": 0.35
+  },
+  "type": "shell"
+}

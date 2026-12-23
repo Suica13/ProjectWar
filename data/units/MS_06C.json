@@ -367,25 +367,29 @@
         "attackBonuses": {
           "shooting": 10,
           "melee": 0,
-          "shell": 0,
-          "beam": 0
+          "shell": 10,
+          "beam": 10
         },
         "defenses": {
           "shell": {
-            "percent": 5,
+            "percent": 15,
             "flat": 17.5
           },
           "beam": {
-            "percent": 2.5,
+            "percent": 12.5,
             "flat": 0
           },
           "melee": {
-            "percent": 2.5,
+            "percent": 12.5,
             "flat": 0
           },
           "dp": {
-            "percent": 2.5,
+            "percent": 12.5,
             "flat": 0
+          },
+          "sp": {
+            "flat": 0,
+            "percent": 10
           }
         },
         "shield": {

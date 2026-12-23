@@ -1,3 +1,4 @@
+import {importedCombatStats} from './unit-combat-stats.mjs';
 import {catalogHp} from './unit-durability.mjs';
 import {assetPath} from './asset-paths.mjs';
 import {writeUnit,packResources,setGlobalDefaults} from './unit-resources.mjs';
@@ -41,6 +42,7 @@ for(const raw of [data,...Object.values(data.roster)]){
   const m=unitData(data,{unitId:id,kit:kit.id});
   const unit=structuredClone(m.unit);
   unit.stats.hp=hp;
+  Object.assign(unit,importedCombatStats(m.unit));
   unit.materials.textures=Object.fromEntries(Object.entries(unit.materials.textures).map(([key,value])=>[key,asset(value,'units/'+id+'/')]));
   unit.materials.icon=unit.materials.textures[m.unit.materials.icon]||asset(m.unit.materials.icon,'units/'+id+'/textures/');
   const weapons=m.weapons.map(w=>({...media(w,'units/'+id+'/'),damage:w.damagePerShot??0,sound:media(w.sound,'units/'+id+'/')}));

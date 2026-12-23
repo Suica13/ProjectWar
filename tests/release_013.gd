@@ -77,7 +77,7 @@ func run():
   var event:=InputEventScreenTouch.new();event.index=pair[0];event.position=pair[1];event.pressed=true;screen._input(event)
  check(screen.touches.has(3) and screen.touches.has(4) and screen.touch_zones.move==Vector2(350,400) and screen.touch_zones.aim==Vector2(800,400),"independent dual floating stick origins")
  screen._clear_inputs()
- a.configure(session.default_config("MS_09"));a.submerged=true;a.elevation=-15
+ a.configure(session.default_config("MS_09"));a.submerged=true;a.elevation=-9
  check(not a.visual.visibility_state().onLand,"submerged hover unit has no land cushion layer")
  screen.queue_free();await process_frame;await process_frame
  print("RELEASE 013 ",checks," checks, ",failures," failures");quit(failures)

@@ -8,6 +8,7 @@ class SlotPlan:
 	var charge: float
 	var primary_repeat: bool
 	var secondary_repeat: bool
+	var wrist: bool
 	var has_heat: bool
 	var recovery: float
 	var hot_recovery: float
@@ -26,6 +27,7 @@ class SlotPlan:
 		charge = float(w.get("chargeSeconds", 0))
 		primary_repeat = w.get("combos", []).is_empty() and Launcher.repeats(w)
 		secondary_repeat = Launcher.repeats(w, true)
+		wrist = w.get("symmetricWrist",false)
 		has_heat = w.get("heat") is Dictionary
 		if has_heat:
 			recovery = float(w.heat.get("recovery", 7.5))
@@ -83,6 +85,7 @@ var locked: Array = []
 var barrels: Array = []
 var jobs: Array = []
 var primary_held := false
+var wrist_active := false
 var secondary_held := false
 var secondary_charge := 0.0
 var secondary_charge_slot := -1
@@ -103,6 +106,7 @@ var channel_remaining := 0.0
 var channel_target := Vector2.ZERO
 
 func reset() -> void:
+	wrist_active = false
 	var count: int = actor.model.weapons.size()
 	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; reserves = []; empty_notified = []; supply_elapsed = 0.0; supply_remainders.clear()
 	capacities.resize(count); lock_seconds.resize(count)
@@ -177,6 +181,13 @@ func damage_blocked(index: int) -> bool:
 		if not actor.broken_parts.has(part): return false
 	return not alternatives.is_empty()
 
+func interrupt_wrist() -> void:
+	actor.visual.stop_wrist_fire()
+	if not wrist_active: return
+	for i in range(jobs.size()-1,-1,-1):
+		if jobs[i].payload.get("symmetricWrist",false): jobs.remove_at(i)
+	wrist_active = false
+
 func cancel_broken_weapons() -> void:
 	if artillery_slot >= 0 and damage_blocked(artillery_slot): interrupt_artillery()
 	for i in range(jobs.size() - 1, -1, -1):
@@ -233,7 +244,15 @@ func interrupt_artillery() -> void:
 	artillery_slot = -1; artillery_age = 0; channel_remaining = 0; jobs.clear()
 	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 
+# A symmetric wrist weapon owns the firing input through the last round.
+# Dedicated alternating launchers keep their existing barrel schedule.
+func wrist_busy() -> bool:
+	for job in jobs:
+		if job.payload.get("symmetricWrist",false): return true
+	return false
+
 func step(delta: float) -> void:
+	wrist_active = wrist_active and wrist_busy()
 	if not actor.clash.is_empty():
 		primary_held = actor.order_fire; secondary_held = actor.order_secondary
 		return
@@ -266,7 +285,10 @@ func step(delta: float) -> void:
 					_free_jobs.append(job)
 		for i in reload_candidates:
 			if actor.ammo[i] <= 0 and reloads[i] <= 0 and reserves[i] > 0: reload_weapon(i)
-		if actor.order_fire or primary_held or charge_slot >= 0:
+		var wrist:bool = actor.secondary_slot >= 0 and plans[actor.secondary_slot].wrist
+		if wrist and actor.order_secondary and not secondary_held:
+			trigger(actor.secondary_slot)
+		if not wrist_active and (actor.order_fire or primary_held or charge_slot >= 0):
 			var plan := plans[actor.slot]
 			var charge_time := plan.charge
 			if charge_time > 0:
@@ -281,7 +303,7 @@ func step(delta: float) -> void:
 				if melee_active():
 					if not primary_held: combo_buffered = true
 				else: _fire_held(actor.slot, main_before, delta)
-		if actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
+		if not wrist and actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
 			var secondary := plans[actor.secondary_slot]
 			var seconds := secondary.charge
 			if seconds > 0:
@@ -293,7 +315,7 @@ func step(delta: float) -> void:
 					trigger(secondary_charge_slot, secondary_charge >= seconds); secondary_charge_slot = -1; secondary_charge = 0
 			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and secondary.secondary_repeat):
 				_fire_held(actor.secondary_slot, sub_before, delta)
-	primary_held = actor.order_fire
+	primary_held = actor.order_fire and not wrist_active
 	secondary_held = actor.order_secondary
 	actor.cooldown = weapon_ready[actor.slot]
 	actor.reload_remaining = reloads[actor.slot]
@@ -320,12 +342,16 @@ func trigger(index: int, charged: bool = false) -> bool:
 	activate_slot(index)
 	if action_locked(): return false
 	var w := weapon(index)
+	if plans[index].wrist:
+		if melee_active() or charge_slot >= 0 or not jobs.is_empty(): return false
+	elif index == actor.slot and wrist_active: return false
 	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
 	if damage_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
 	if capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
 		return false
+	if index == actor.slot and actor.visual.wrist_until >= 0: actor.visual.stop_wrist_fire()
 	if w.has("mortar"):
 		var target: Vector2 = actor.order_target
 		if not _legal_artillery_target(w.mortar, target): return false
@@ -346,6 +372,10 @@ func trigger(index: int, charged: bool = false) -> bool:
 	# Per-shot keys live on the payload. Only copy nested specs that we edit.
 	# Charged weapons already clone their full payload in charged_weapon().
 	var shot := w.duplicate()
+	if plans[index].wrist:
+		wrist_active = true
+		shot.wrist_barrel = int(actor.broken_parts.has("leftArm"))
+		actor.visual.show_wrist_fire(shot.wrist_barrel)
 	shot["guidance_target"] = guided_target(index)
 	var plan := plans[index]
 	var is_mortar := w.has("mortar")
@@ -410,7 +440,10 @@ func _emit(index: int, payload: Dictionary) -> void:
 	if heat is Dictionary:
 		heats[index] += float(heat.get("perShot", 30))
 		if heats[index] >= 100: heats[index] = 100; locked[index] = true
-	if not actor.broken_parts.is_empty() and not payload.get("anyParts", []).is_empty():
+	if payload.get("symmetricWrist",false):
+		# Choose once per burst. A broken arm cancels the queued rounds.
+		barrels[index] = payload.wrist_barrel
+	elif not actor.broken_parts.is_empty() and not payload.get("anyParts", []).is_empty():
 		var mounts: Array = payload.get("muzzle", {}).get("mounts", [])
 		for attempt in mounts.size():
 			var mount: Dictionary = mounts[barrels[index] % mounts.size()]

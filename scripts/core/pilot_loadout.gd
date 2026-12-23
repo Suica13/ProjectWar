@@ -61,7 +61,10 @@ static func welder() -> Dictionary:
 static func build(catalog) -> Dictionary:
 	var unit := {"id":ID, "name":"驾驶员", "code":ID, "tags":["Pilot"], "stats":{"hp":300, "cost":25, "adaptability":{"ground":100,"space":100}},
 		"mobility":{"moveSpeed":0.4, "moveRotateSpeed":120.0, "boostSpeed":0.95, "boostRotateSpeed":150.0},
-		"duel":{"dpMax":1000}, "abilities":[], "defenses":{}, "shield":{}, "boostCapacity":125,
+		"duel":{"dpMax":1000}, "abilities":[], "attackBonuses":{"shell":10,"beam":10},
+		"defenses":{"shell":{"percent":10,"flat":0},"beam":{"percent":10,"flat":0},
+			"melee":{"percent":10,"flat":0},"dp":{"percent":10,"flat":0},"sp":{"percent":10,"flat":0}},
+		"shield":{}, "boostCapacity":125,
 		"skeleton":{"Body":{"x":0.0,"y":0.0}}, "materials":{"textures":{}}, "layers":[]}
 	unit.materials.textures.Body = ART + "Pilot_Grip.png"
 	unit.layers.append({"name":"Body","bone":"Body","texture":"Body","order":0,"scale":0.85})

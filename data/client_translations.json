@@ -1,4 +1,12 @@
 [
+  ["高达NT-1", "Gundam NT-1", "ガンダムNT-1"],
+  ["扎古II改", "Zaku II Kai", "ザクII改"],
+  ["腕部90mm机枪", "90mm Wrist Machine Gun", "腕部90mmマシンガン"],
+  ["NT-1 专用火箭筒", "NT-1 Bazooka", "NT-1専用バズーカ"],
+  ["NT-1 专用光束步枪", "NT-1 Beam Rifle", "NT-1専用ビーム・ライフル"],
+  ["MMP-80机枪", "MMP-80 Machine Gun", "MMP-80マシンガン"],
+  ["结算中", "In results", "リザルト確認中"],
+  ["请等待其他玩家完成结算", "Wait for other players to finish reviewing results", "他のプレイヤーがリザルトを確認中です"],
   ["更新公告", "Update notes", "更新情報"],
   ["战场环境", "Battlefield", "戦場環境"],
   ["雨滴落在水面会泛起涟漪。潜入水下后，画面和环境音将随之变化。", "Rain ripples on water. Dive below the surface to see and hear the environment change.", "水面に雨が落ちると波紋が広がります。潜水すると画面と環境音が切り替わります。"],
@@ -1111,5 +1119,5 @@
   ["解锁老虎飞行型", "Unlock Gouf Flight Type", "グフ飛行型を開放"],
   ["解锁阿普萨拉斯II", "Unlock Apsaras II", "アプサラスⅡを開放"],
   ["[M]河岸都市", "[M] Riverside City", "[M]河岸都市"],
-  ["[M]敖德萨矿山基地", "[M] Odessa Mining Base", "[M]オデッサ鉱山基地"]
+  ["[M]敖德萨矿山基地 [3D WIP]", "[M] Odessa Mining Base [3D WIP]", "[M]オデッサ鉱山基地 [3D WIP]"]
 ]

@@ -1,0 +1,131 @@
+{
+  "antiSize": {
+    "large": {
+      "damage": 1.0
+    },
+    "small": {
+      "damage": 0.75
+    }
+  },
+  "category": "beam_rifle",
+  "clip": "Common_Shoot_A",
+  "continuousFirePose": false,
+  "damage": 12000,
+  "damageComponents": {
+    "beam": 12000
+  },
+  "damagePerShot": 12000,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 12000
+      },
+      "dp": 325.0
+    }
+  },
+  "displayIndex": 0.0,
+  "energyCost": 30,
+  "energyMode": "heat",
+  "explicitLifetime": true,
+  "fireMode": "semi",
+  "heat": {
+    "overheatRecovery": 10.0,
+    "perShot": 30,
+    "recovery": 7.5
+  },
+  "hitEffect": "Beam_Hit_2_Pink",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "id": "EF_RX_78NT_1_BR",
+  "infiniteAmmo": true,
+  "level": 1.0,
+  "localization": {
+    "en": {
+      "name": "NT-1 Beam Rifle"
+    },
+    "ja": {
+      "name": "NT-1専用ビーム・ライフル"
+    },
+    "zh": {
+      "name": "NT-1 专用光束步枪"
+    }
+  },
+  "muzzle": {
+    "layer": "EF_RX_78NT_1_BR",
+    "point": {
+      "x": -1,
+      "y": -15
+    }
+  },
+  "muzzleEffects": [
+    "Beam_Fire_1_Pink"
+  ],
+  "name": "NT-1 专用光束步枪",
+  "nativePayload": {
+    "AntiAir": 0.75,
+    "AntiAqua": 0.5,
+    "AntiBuilding": 1.0,
+    "AntiLand": 1.0,
+    "AntiSizeLargeDamage": 1.0,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSpace": 1.0,
+    "BeamDamage": 12000,
+    "CockpitBreakModifier": 1.0,
+    "DpDamage": 325.0,
+    "HeightChangeSpeed": 2.0,
+    "HeightHitRange": 25.0,
+    "PartBreakModifier": 1.0,
+    "PilotDamageModifier": 1.0,
+    "PilotTrueDamage": 0.0,
+    "ProjectileLife": 30.0,
+    "ProjectileSpeed": 75.0,
+    "ProjectileSpread": 1.0
+  },
+  "partBreakModifier": 1.0,
+  "pellets": 1.0,
+  "projectile": {
+    "forwardOffset": -7.5,
+    "rotation": 0.0,
+    "scale": 1.0,
+    "speed": 75.0,
+    "spreadAngle": 3.0,
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "trail": {
+      "alpha": 0.35,
+      "color": "#ff78c7",
+      "glow": 16.0,
+      "kind": "beam",
+      "lifetime": 0.166666666666667,
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "width": 11.0
+    }
+  },
+  "projectile_id": "EF_RX_78NT_1_BR_projectile",
+  "readyDisplayIndex": 0.0,
+  "reloadEnergy": 0.0,
+  "requiredParts": [
+    "rightArm"
+  ],
+  "slot": "primary",
+  "sound": {
+    "file": "res://assets/sounds/BeamRifle_1.ogg",
+    "volume": 0.6
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "ground": 1.0,
+    "space": 1.0,
+    "water": 0.5
+  },
+  "template": "beam_rifle_single",
+  "tuning": {
+    "interval": 0.5,
+    "lifetime": 1.04166666666667,
+    "magazine": 0.0,
+    "range": 1500.0,
+    "reload": 0.0,
+    "speed": 2500.0,
+    "switchTime": 0.5,
+    "windup": 0.25
+  },
+  "type": "beam"
+}

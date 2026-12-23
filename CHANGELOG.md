@@ -1,3 +1,11 @@
+## 0.1.41 - 2026-12-24
+
+- Add Gundam NT-1 and Zaku II Kai. NT-1 fires a nine-round wrist burst from the left arm first. Losing an arm stops the burst.
+- Store attack bonuses and percentage resistances in unit definitions so the editor, training and deployed units use the same values.
+- Let tackles damage enemy headquarters and wrecks before they explode. Keep lateral boost movement from turning the upper body.
+- Smooth elevation changes, adjust shallow and deep water, mark Odessa as a 3D work in progress and update hit feedback.
+- Let players return from results individually. The room shows who is still reviewing results and waits for them before starting the next battle.
+
 ## 0.1.40 - 2026-12-24
 
 - Add Abandoned City, Riverside City and Odessa Mining Base. Abandoned City and Riverside City roll clear skies, fog or rain once per battle, shared by all players.

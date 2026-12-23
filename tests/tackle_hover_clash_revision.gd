@@ -111,6 +111,30 @@ func run() -> void:
   var burst:Dictionary=bursts[0]
   check(burst.position.is_equal_approx(Vector2(4030,2996)) and burst.pulse.kind==20,"tackle pulse appears at contact")
   check(not root.get_node("Catalog").effects[burst.asset].sounds.is_empty(),"contact uses an audible hit asset")
+ for actor in [a,b]:
+  actor.configure(session.default_config("RGM_79"))
+  actor.set_deployment_pending(false)
+  actor.invulnerable=0;actor.shield_hp=0;actor.entry_remaining=0
+ a.position=Vector2(4000,3000);b.position=a.position+Vector2(60,0)
+ b.hp=0;b.exploded=false;b.death_age=0.2
+ world.spatial.rebuild(world.actors)
+ a.tackle_remaining=1;a.tackle_direction=0
+ world.melee_system.step_tackles(a)
+ check(b.hp<0 and a.tackle_remaining==0 and b.knockback==Vector2.ZERO,"tackle damages a dying wreck without starting a clash")
+ var hit_hq:=false
+ for building in world.city.buildings.values():
+  if not building.headquarters or building.owner==a.team:continue
+  var hp_before=building.hp
+  a.position=Vector2(building.wall.position.x-32,building.wall.get_center().y)
+  a.tackle_remaining=1;a.tackle_direction=0
+  world.spatial.rebuild(world.actors)
+  world.melee_system.step_tackles(a)
+  hit_hq=building.hp<hp_before and a.tackle_remaining==0
+  var after:float=building.hp
+  world.melee_system.step_tackles(a)
+  check(building.hp==after,"one hit per tackle on HQ")
+  break
+ check(hit_hq,"tackle damages enemy HQ")
  var hud=load("res://scenes/battle/components/mobile_controls.tscn").instantiate()
  root.add_child(hud)
  check(hud.has_node("tackle"),"mobile tackle control exists")
