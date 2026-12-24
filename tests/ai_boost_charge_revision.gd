@@ -26,7 +26,9 @@ func run():
    last_start=now
   previous=current
  check(safe,"oscillating AI demand cannot create double-tap evasion")
- check(Aim.charge_color(0.49,false)==Color("76e5a1"),"charge below half remains green")
- check(Aim.charge_color(0.5,false)==Color("f6d463"),"half charge turns yellow")
- check(Aim.charge_color(1.0,false)==Color("ff6262"),"full charge turns red")
+ check(Aim.charge_color(0.49,false)==Color("ff605a"),"charge below half is red")
+ check(Aim.charge_color(0.5,false)==Color("ffda50"),"half charge turns yellow")
+ check(Aim.charge_color(0.99,false)==Color("ffda50"),"99 percent stays yellow")
+ check(Aim.charge_color(0.9999,false)==Color("ffda50"),"do not signal completion early")
+ check(Aim.charge_color(1.0,false)==Color("67f59f"),"full charge turns green")
  print("AI BOOST CHARGE failures=",failures);quit(failures)

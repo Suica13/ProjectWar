@@ -1,3 +1,8 @@
+## 0.1.46 - 2026-12-24
+
+- Outline both ends of split reticle arcs and share ammo and heat colors across weapon slots. Green shows remaining rounds or heat capacity, yellow shows reloading, and red marks exhaustion, overheating or damage.
+- Use red below half progress, yellow from halfway, and green at completion for both charge and missile lock indicators.
+
 ## 0.1.45 - 2026-12-24
 
 - Consolidate primary and secondary weapon readiness in the reticle. Magazine pips show approximate ammo, heat arcs show remaining headroom, and charge or missile guidance appears only when active.

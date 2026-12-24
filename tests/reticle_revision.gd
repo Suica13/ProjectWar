@@ -56,9 +56,19 @@ func run():
   for ammo in size+1:
    var pips:=Aim.WeaponMeter.lit_count(ammo,size)
    check((pips==ammo if size<=8 else (pips>0)==(ammo>0)) and pips<=8,"small magazines are exact, last round stays visible")
+ check(primary.tint == Aim.READY_COLOR and secondary.tint == primary.tint,"same color for both magazines")
+ var reserve = a.arsenal.reserves[0]
  a.ammo[0]=0
+ a.arsenal.reserves[0]=1
  Aim.refresh(screen)
- check(primary.state==Aim.WeaponMeter.State.EMPTY and primary.lit==0,"empty magazine")
+ check(primary.tint==Aim.RELOAD_COLOR and primary.readiness==0,"no empty warning before auto reload")
+ a.arsenal.reserves[0]=0
+ Aim.refresh(screen)
+ check(primary.state==Aim.WeaponMeter.State.EMPTY and primary.lit==0 and primary.tint==Aim.HOT,"empty magazine and reserve")
+ a.ammo[0]=1
+ Aim.refresh(screen)
+ check(primary.lit==1 and primary.tint==Aim.READY_COLOR,"last usable round stays green")
+ a.arsenal.reserves[0]=reserve
  a.ammo[0]=a.capacity(0)
  check(aim.position == screen.aim_screen_position(),"cursor registration")
  main.type = "beam"
@@ -70,7 +80,7 @@ func run():
  Aim.refresh(screen)
  check(right.visible and right.charging and not left.visible,"single charge")
  check(right.progress == 0.75 and is_equal_approx(primary.heat,0.66),"independent charge and heat")
- check(primary.tint == Color("ffda50"),"next shot warning")
+ check(primary.tint == Aim.READY_COLOR,"green until actually overheated")
  sub.lockSeconds = 1.0
  a.arsenal.lock_progress[1] = 0.25
  Aim.refresh(screen)
@@ -79,7 +89,7 @@ func run():
  a.arsenal.charge = 2.5
  a.arsenal.lock_progress[1] = 1
  Aim.refresh(screen)
- check(right.complete and left.complete and aim.full,"both complete")
+ check(right.complete and left.complete and aim.full and aim.color == Aim.READY_COLOR,"both complete with green center")
  a.arsenal.charge_slot = -1
  main.chargeSeconds = 0
  sub.lockSeconds = 0
@@ -102,6 +112,15 @@ func run():
  a.arsenal.locked[0] = false
  Aim.refresh(screen)
  check(left.visible and right.visible and not left.charging and not right.charging,"two missiles")
+ check(not aim.full and aim.color == Color.WHITE,"incomplete main lock clears charge completion")
+ a.arsenal.lock_progress[0] = 1
+ a.arsenal.lock_progress[1] = 0.49
+ Aim.refresh(screen)
+ check(aim.full and aim.color == Aim.READY_COLOR and right.complete and not left.complete,"main missile completion independent of sub")
+ a.arsenal.locked[0] = true
+ Aim.refresh(screen)
+ check(not right.visible and not aim.full and aim.color == Color.WHITE,"overheat clears completed missile cue")
+ a.arsenal.locked[0] = false
  main.chargeSeconds = 1.0
  sub.chargeSeconds = 1.0
  main.lockSeconds = 0.0
@@ -121,6 +140,7 @@ func run():
  a.arsenal.reloads[1] = a.arsenal.plans[1].reload_time * 0.4
  Aim.refresh(screen)
  check(secondary.state == Aim.WeaponMeter.State.RELOAD and is_equal_approx(secondary.readiness,0.6),"sub reload uses its own duration")
+ check(secondary.tint == Aim.RELOAD_COLOR and primary.tint == Aim.READY_COLOR,"only reloading side turns yellow")
  a.arsenal.reloads[1] = 0.0
  sub.heat = {"perShot":20,"fullCharge":70}
  sub.type = "beam"
@@ -130,12 +150,13 @@ func run():
  a.arsenal.heats[1] = 38
  Aim.refresh(screen)
  check(primary.paired and secondary.paired and secondary.rounds.is_empty(),"split inner ring for two heat sources")
- check(secondary.tint == Color("ffda50") and is_equal_approx(secondary.heat,0.38),"secondary full charge warning")
- check(is_equal_approx(primary.heat,0.66) and primary.tint == Color("ffda50"),"separate heat values")
+ check(secondary.tint == Aim.READY_COLOR and is_equal_approx(secondary.heat,0.38),"full charge does not imply reload")
+ check(is_equal_approx(primary.heat,0.66) and primary.tint == Aim.READY_COLOR,"separate heat values")
  a.arsenal.locked[1] = true
  a.arsenal.heats[1] = 87
  Aim.refresh(screen)
  check(secondary.state == Aim.WeaponMeter.State.HOT_LOCK and is_equal_approx(secondary.readiness,0.13),"secondary recovers from overheat")
+ check(secondary.tint == Aim.HOT and primary.tint == Aim.READY_COLOR,"only overheated side turns red")
  check(primary.state == Aim.WeaponMeter.State.READY,"sub overheat does not block main")
  main.heat = null
  main.type = "shell"

@@ -24,25 +24,30 @@ static func corners(canvas, center: Vector2, radius: float, color: Color):
 # Both tracks fill bottom to top. Keep the aperture clear, even when both
 # weapons are locking. Only an unpaired energy weapon uses the full circle.
 const INK := Color("071623")
-const MAIN := Color("74fff4")
-const SUB := Color("ffcc69")
+const READY_COLOR := Color("67f59f")
+const RELOAD_COLOR := Color("ffda50")
 const HOT := Color("ff605a")
 
 static func charge_color(progress: float, empty: bool) -> Color:
  return Gauge.charge_color(progress,empty)
 
 class Gauge:
- static func track(canvas: Node2D, side: int, radius: float, amount: float, color: Color, width: float):
+ const BORDER := 1.2
+ static func track(canvas: Node2D, side: int, radius: float, amount: float, color: Color, width: float, background := Color("3d515a")):
   var start := deg_to_rad(90 - 17*side) if side else -PI/2
   var span := deg_to_rad(-146*side) if side else TAU
   var steps := 32 if side else 64
-  canvas.draw_arc(Vector2.ZERO,radius,start,start+span,steps,INK,width+2.4,true)
-  canvas.draw_arc(Vector2.ZERO,radius,start,start+span,steps,Color("3d515a"),width,true)
+  # Extend both ends by the outline thickness, including on clockwise arcs.
+  var pad := signf(span)*BORDER/radius if side else 0.0
+  canvas.draw_arc(Vector2.ZERO,radius,start-pad,start+span+pad,steps,INK,width+2*BORDER,true)
+  canvas.draw_arc(Vector2.ZERO,radius,start,start+span,steps,background,width,true)
   if amount > 0:
    canvas.draw_arc(Vector2.ZERO,radius,start,start+span*amount,maxi(2,ceili(steps*amount)),color,width,true)
 
  static func charge_color(progress: float, empty: bool) -> Color:
-  return Color.WHITE if empty else Color("ff6262") if progress >= 1.0 else Color("f6d463") if progress >= 0.5 else Color("76e5a1")
+  if empty: return Color.WHITE
+  if progress >= 1.0: return READY_COLOR
+  return RELOAD_COLOR if progress >= 0.5 else HOT
 
 class Ring extends Node2D:
  const CHARGE = preload("res://assets/ui/reticle/charge.svg")
@@ -68,10 +73,10 @@ class Ring extends Node2D:
   queue_redraw()
 
  func _draw():
-  Gauge.track(self,side,35,progress,HOT if complete else Color.WHITE,2.5 if complete else 2)
+  var shade := Gauge.charge_color(progress,false)
+  Gauge.track(self,side,35,progress,shade,2.5 if complete else 2)
   var badge := Vector2(49*side,0)
   draw_circle(badge,8,INK,true,-1,true)
-  var shade := Gauge.charge_color(progress,false) if charging else (HOT if complete else SUB if side < 0 else MAIN)
   draw_texture_rect(CHARGE if charging else LOCK,Rect2(badge-Vector2(8,8),Vector2(16,16)),false,shade)
 
 class WeaponMeter extends Node2D:
@@ -89,20 +94,11 @@ class WeaponMeter extends Node2D:
   side = -1 if secondary else 1
   hide()
 
- func update_state(actor, slot: int, weapon: Dictionary, dual: bool, charged: bool, blocked: bool, face: Font):
+ func update_state(actor, slot: int, weapon: Dictionary, dual: bool, blocked: bool, face: Font):
   var arsenal = actor.arsenal
   var plan = arsenal.plans[slot]
   var hot: bool = arsenal.locked[slot]
-  var value := -1.0
-  var shade := SUB if secondary else MAIN
-  if weapon.get("heat") is Dictionary:
-   var spec: Dictionary = weapon.heat
-   value = clampf(float(arsenal.heats[slot])/100.0,0,1)
-   var shot := float(spec.get("perShot",30))
-   if charged:
-    shot = float(spec.get("fullCharge",weapon.get("parameters",{}).get("heat2",shot)))
-   if hot: shade = HOT
-   elif value*100+shot >= 100: shade = Color("ffda50")
+  var value := clampf(float(arsenal.heats[slot])/100.0,0,1) if weapon.get("heat") is Dictionary else -1.0
   var capacity: int = actor.capacity(slot)
   var count := mini(capacity,8) if value < 0 and plan.ranged else 0
   var next_lit := lit_count(actor.ammo[slot],capacity) if count > 0 else 0
@@ -120,7 +116,8 @@ class WeaponMeter extends Node2D:
    status = State.RELOAD
    fill = 1.0 - reload_time / plan.reload_time
   elif capacity > 0 and actor.ammo[slot] <= 0 and (value < 0 or arsenal.reserves[slot] <= 0):
-   status = State.EMPTY
+   # The last shot can precede the auto-reload timer by one tick.
+   status = State.RELOAD if arsenal.reserves[slot] > 0 else State.EMPTY
    fill = 0.0
   elif blocked or (not secondary and arsenal.wrist_active) or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or not arsenal.jobs.is_empty())):
    status = State.BUSY
@@ -134,6 +131,9 @@ class WeaponMeter extends Node2D:
    var duration: float = plan.cooldown if plan.ranged else float(weapon.get("recovery",plan.cooldown))
    fill = 1.0 - remaining / maxf(0.01,duration)
   fill = clampf(fill,0,1)
+  var shade := READY_COLOR
+  if status == State.RELOAD: shade = RELOAD_COLOR
+  elif status == State.EMPTY or status == State.BLOCKED or status == State.HOT_LOCK: shade = HOT
   if not visible: show()
   if dual == paired and rounds.size() == count and lit == next_lit and heat == value and tint == shade and state == status and readiness == fill and font == face: return
   paired = dual
@@ -170,33 +170,31 @@ class WeaponMeter extends Node2D:
 
  func _draw():
   var status := ""
-  var color := SUB if secondary else MAIN
   match state:
    State.RELOAD: status = tr("装填")
    State.HOT_LOCK: status = tr("过热")
    State.BLOCKED: status = "×"
    State.EMPTY: status = "0"
-  if state in [State.EMPTY, State.BLOCKED, State.HOT_LOCK]: color = HOT
   if not status.is_empty():
-   Gauge.track(self,side if paired else 0,26,readiness,color,3.5)
+   Gauge.track(self,side if paired else 0,26,readiness,tint,3.5,HOT if state == State.EMPTY else Color("3d515a"))
    var size := 11
    var label_width := font.get_string_size(status,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
    var origin := Vector2(side*(33+label_width*0.5)-label_width*0.5,4)
    draw_string_outline(font,origin,status,HORIZONTAL_ALIGNMENT_LEFT,-1,size,4,INK)
-   draw_string(font,origin,status,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+   draw_string(font,origin,status,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
    return
   if heat >= 0:
    Gauge.track(self,side if paired else 0,26,available,tint,3.5)
   elif not rounds.is_empty():
    for k in rounds.size():
     draw_polyline(rounds[k],INK,2.4,true)
-    draw_colored_polygon(rounds[k],color if k < lit else Color("44555f"))
+    draw_colored_polygon(rounds[k],tint if k < lit else Color("44555f"))
   else:
-   Gauge.track(self,side if paired else 0,26,readiness,color,3.5)
+   Gauge.track(self,side if paired else 0,26,readiness,tint,3.5)
    return
   # An inner stroke only during cooldown. It never consumes an ammo pip.
   if state == State.BUSY:
-   Gauge.track(self,side,18,readiness,color,1.5)
+   Gauge.track(self,side,18,readiness,tint,1.5)
 
 class Reticle extends Node2D:
  const PIN = preload("res://assets/ui/reticle/pin.svg")
@@ -306,11 +304,10 @@ static func refresh(screen):
    var elapsed: float = actor.arsenal.charge if i == 0 else actor.arsenal.secondary_charge
    var channel: int = actor.arsenal.charge_slot if i == 0 else actor.arsenal.secondary_charge_slot
    if channel == slot: progress = clampf(elapsed / float(weapon.chargeSeconds),0,1)
-  var full := charging and progress >= 1
-  if i == 0: aim.set_marks(Color("ff6262") if full else color,full)
   var meter: WeaponMeter = aim.meters[i]
-  meter.update_state(actor,slot,weapon,paired,full,blocked,face)
+  meter.update_state(actor,slot,weapon,paired,blocked,face)
   if not charging and float(weapon.get("lockSeconds",0)) > 0:
    progress = clampf(actor.arsenal.lock_progress[slot],0,1)
   if meter.state != WeaponMeter.State.READY: progress = 0
   rings[i].update_state(progress,meter.side,charging)
+  if i == 0: aim.set_marks(READY_COLOR if rings[i].complete else color,rings[i].complete)
