@@ -129,7 +129,7 @@ func handle(id:int,p:Dictionary) -> bool:
     server.udp.send_packet(int(room.battle.authority),{"type":kind,"battle_id":room.battle.id,"peer":id,"data":p.data})
   "battle_snapshot":
    if not room.has("battle") or int(room.battle.authority)!=id or p.get("battle_id")!=room.battle.id:return true
-   if not p.get("data") is String or p.data.length()>120000:return true
+   if not Codec.valid_payload(p.get("data")):return true
    var channel:Dictionary=stream(rid)
    queue_snapshot(channel,id,p)
   "battle_end":
@@ -276,7 +276,7 @@ func tick():
   var channel:Dictionary=streams[rid]
   poll_source(rid,channel)
   for peer in channel.peers.keys():
-   var encoded:String=channel.peers[peer].poll()
+   var encoded:PackedByteArray=channel.peers[peer].poll_bytes()
    if not server.clients.has(peer) or server.clients[peer].get("detached",false):
     if not channel.peers[peer].busy():channel.peers.erase(peer)
     continue

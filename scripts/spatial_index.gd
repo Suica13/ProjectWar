@@ -19,7 +19,8 @@ func configure(size: Vector2) -> void:
 
 func rebuild(source: Array) -> void:
  if columns == 0: configure(Vector2(Session.city.width, Session.city.height))
- actors.assign(source)
+ # Roster contents can change at constant size (pilot swaps and respawns).
+ if actors != source: actors.assign(source)
  if next_actor.size() != actors.size():
   next_actor.resize(actors.size()); actor_cells.resize(actors.size())
  heads.fill(-1); living.clear(); hittable.clear()
@@ -75,8 +76,8 @@ func query_into(result: Array[WarCombatActor], point: Vector2, radius: float, in
  if (x1-x0+1)*(y1-y0+1)>living.size():
   # A respawn can occur after rebuild; read live actor flags here.
   for actor in actors:
-   if actor.exploded or (actor.hp<=0 and not include_wrecks): continue
-   if point.distance_squared_to(actor.position)<=radius_squared: result.append(actor)
+   if point.distance_squared_to(actor.position)>radius_squared: continue
+   if not actor.exploded and (include_wrecks or actor.hp>0): result.append(actor)
   return
  # Keep x/y visitation order stable for equal-priority target ties.
  for x in range(x0,x1+1):
@@ -84,5 +85,5 @@ func query_into(result: Array[WarCombatActor], point: Vector2, radius: float, in
    var index := heads[y*columns+x]
    while index>=0:
     var actor := actors[index]
-    if not actor.exploded and (actor.hp>0 or include_wrecks) and point.distance_squared_to(actor.position)<=radius_squared: result.append(actor)
+    if point.distance_squared_to(actor.position)<=radius_squared and not actor.exploded and (include_wrecks or actor.hp>0): result.append(actor)
     index = next_actor[index]

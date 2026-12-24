@@ -59,7 +59,8 @@ func submit_snapshot(target:int,battle_id:int,encoder,snapshot:Dictionary)->bool
  var link:Dictionary=streams[target]
  if link.battle!=battle_id:
   link.battle=battle_id;link.ack=-1
- if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false)):return false
+  if server_mode and link.get("delta_v3",false):encoder.first_advance=posmod(target*17,66)
+ if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false),link.get("delta_v3",false)):return false
  link.bootstrap=encoder.bootstrap
  return true
 
@@ -229,14 +230,19 @@ func _signals()->void:
  )
 # Negotiate binary payloads so old protocol-7 peers still receive Base64 strings.
 func wire_packet(packet:Dictionary,binary:bool)->Dictionary:
- if not binary or not packet.get("data") is String:return packet
+ var data = packet.get("data")
+ if not binary:
+  if not data is PackedByteArray:return packet
+  return application_packet(packet.duplicate())
+ if not (data is String or data is PackedByteArray):return packet
+ if data is PackedByteArray and packet.get("battle_id") is int:return packet
  var result:=packet.duplicate()
  # JSON lobby IDs arrive as floats. Preserve exact integral IDs so that
  # client uploads negotiate the same framing as server downloads.
  var battle_id=packet.get("battle_id")
  if battle_id is float and battle_id>=0 and battle_id<=9007199254740991.0 and floorf(battle_id)==battle_id:
   result.battle_id=int(battle_id)
- result.data=Marshalls.base64_to_raw(packet.data)
+ if data is String:result.data=Marshalls.base64_to_raw(data)
  return result
 func application_packet(packet:Dictionary)->Dictionary:
  if packet.get("data") is PackedByteArray:
@@ -304,7 +310,7 @@ func _process(_delta:float)->void:
    if Time.get_ticks_msec()>=retry_at:_connect()
    return
   if not authenticated and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and Time.get_ticks_msec()-hello_at>500:
-   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true})
+   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true,"delta_v3":true})
  for i in range(mini(peer.get_available_packet_count(),1024 if server_mode else 256)):
   var source:=peer.get_packet_peer();var bytes:=peer.get_packet();received_bytes+=bytes.size()
   if bytes.size()>131072:continue
@@ -319,7 +325,9 @@ func _process(_delta:float)->void:
    packet=bytes_to_var(bytes)
    if packet is Array:packet=assemble(source,packet)
   if not packet is Dictionary:continue
-  packet=application_packet(packet)
+  # Only state decoding accepts packed payloads. Events, input and
+  # deployment continue to cross the lobby boundary as text.
+  if packet.get("type")!="battle_snapshot":packet=application_packet(packet)
   if server_mode:
    if packet.get("type")=="udp_hello":
     for id in lobby.clients:
@@ -329,8 +337,8 @@ func _process(_delta:float)->void:
       if connections.get(id)!=source:
        if connections.has(id):identities.erase(connections[id])
        streams.erase(id)
-       if packet.get("delta_v1")==true:streams[id]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true}
-      connections[id]=source;identities[source]=id;binary_peers[id]=packet.get("binary",false)==true;parity_peers[id]=packet.get("parity",false)==true;send_packet(id,{"type":"udp_ready","binary":true,"parity":true,"delta_v1":streams.has(id),"view_v1":compact_view(id),"delta_v2":streams.get(id,{}).get("delta_v2",false)});break
+       if packet.get("delta_v1")==true:streams[id]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true,"delta_v3":packet.get("delta_v2")==true and packet.get("delta_v3")==true}
+      connections[id]=source;identities[source]=id;binary_peers[id]=packet.get("binary",false)==true;parity_peers[id]=packet.get("parity",false)==true;send_packet(id,{"type":"udp_ready","binary":true,"parity":true,"delta_v1":streams.has(id),"view_v1":compact_view(id),"delta_v2":streams.get(id,{}).get("delta_v2",false),"delta_v3":streams.get(id,{}).get("delta_v3",false)});break
     continue
    var id:int=int(identities.get(source,0))
    if id<=0 or not lobby.clients.has(id) or lobby.clients[id].get("detached",false):continue
@@ -339,7 +347,7 @@ func _process(_delta:float)->void:
     packet_received.emit(id,packet)
   elif source==1:
    if packet.get("type")=="udp_ready":
-    if packet.get("delta_v1")==true and not streams.has(1):streams[1]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true}
+    if packet.get("delta_v1")==true and not streams.has(1):streams[1]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true,"delta_v3":packet.get("delta_v2")==true and packet.get("delta_v3")==true}
     authenticated=true;reported=false;binary_ready=packet.get("binary",false)==true;parity_ready=packet.get("parity",false)==true
    elif authenticated and packet.get("type")=="state_ack":_ack(1,packet)
    elif authenticated:packet_received.emit(1,packet)

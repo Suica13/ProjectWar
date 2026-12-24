@@ -262,16 +262,19 @@ func step(delta: float) -> void:
 		if artillery_age >= float(weapon(artillery_slot).mortar.channel) or actor.hp <= 0 or actor.stun_remaining > 0:
 			artillery_slot = -1; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 	channel_remaining = maxf(0, channel_remaining - delta)
-	if lock_seconds[actor.slot] > 0: _update_lock(actor.slot, delta)
-	if actor.secondary_slot >= 0 and lock_seconds[actor.secondary_slot] > 0: _update_lock(actor.secondary_slot, delta)
-	var main_before: float = weapon_ready[actor.slot] if actor.order_fire and primary_held else 0.0
-	var sub_before: float = weapon_ready[actor.secondary_slot] if actor.secondary_slot >= 0 and actor.order_secondary and secondary_held else 0.0
+	var main := actor.slot
+	var offhand := actor.secondary_slot
+	if lock_seconds[main] > 0: _update_lock(main, delta)
+	if offhand >= 0 and lock_seconds[offhand] > 0: _update_lock(offhand, delta)
+	var main_before: float = weapon_ready[main] if actor.order_fire and primary_held else 0.0
+	var sub_before: float = weapon_ready[offhand] if offhand >= 0 and actor.order_secondary and secondary_held else 0.0
 	step_timers_script(delta)
 	if aiming_artillery >= 0:
 		_turn_artillery(delta)
 		return
 	if actor.stun_remaining > 0:
-		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; special_stage = {}; counter_stance = false
+		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; counter_stance = false
+		if not special_stage.is_empty(): special_stage = {}
 	else:
 		if melee_active(): _step_melee(delta)
 		if not jobs.is_empty():
@@ -285,7 +288,7 @@ func step(delta: float) -> void:
 					_free_jobs.append(job)
 		for i in reload_candidates:
 			if actor.ammo[i] <= 0 and reloads[i] <= 0 and reserves[i] > 0: reload_weapon(i)
-		var wrist:bool = actor.secondary_slot >= 0 and plans[actor.secondary_slot].wrist
+		var wrist:bool = (actor.order_secondary or secondary_held or secondary_charge_slot >= 0) and actor.secondary_slot >= 0 and plans[actor.secondary_slot].wrist
 		if wrist and actor.order_secondary and not secondary_held:
 			trigger(actor.secondary_slot)
 		if not wrist_active and (actor.order_fire or primary_held or charge_slot >= 0):
@@ -317,12 +320,7 @@ func step(delta: float) -> void:
 				_fire_held(actor.secondary_slot, sub_before, delta)
 	primary_held = actor.order_fire and not wrist_active
 	secondary_held = actor.order_secondary
-	actor.cooldown = weapon_ready[actor.slot]
-	actor.reload_remaining = reloads[actor.slot]
-	actor.heat = heats[actor.slot]
-	actor.overheated = locked[actor.slot]
-	actor.burst_left = jobs.size()
-	actor.visual.weapon_slot = combo_slot if melee_active() else actor.slot
+	actor.publish_weapon_state()
 
 # Preserve the fractional part of a held automatic weapon's cooldown across ticks.
 # Never accumulate shots while idle, switching weapons, or waiting for a reload.

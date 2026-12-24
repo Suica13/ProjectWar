@@ -1,3 +1,10 @@
+## 0.1.45 - 2026-12-24
+
+- Consolidate primary and secondary weapon readiness in the reticle. Magazine pips show approximate ammo, heat arcs show remaining headroom, and charge or missile guidance appears only when active.
+- Reuse weapon presentation data, melee ribbon geometry and thruster trail slots. Reduce repeated AI, terrain and weapon lookups and skip empty precipitation pixels.
+- Negotiate sparse UDP snapshots per connection, reusing acknowledged weapon definitions, staggering keyframes and keeping compressed data binary. Preserve legacy snapshot formats for older peers.
+- Decode gameplay updates on an ordered guest worker and keep scene changes and gameplay authority on the main thread.
+
 ## 0.1.44 - 2026-12-24
 
 - Show secondary and primary cooldowns, reloads and overheat recovery independently below the reticle, matching the left and right weapon cards.

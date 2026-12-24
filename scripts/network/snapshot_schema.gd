@@ -52,9 +52,19 @@ static func actor_values(node)->Array:
 
 # Explicit columns avoid reflective lookups and recursive copies on every scalar.
 static func arsenal_values(node)->Array:
+ var jobs:=[]
+ const EMPTY:={}
+ for job in node.jobs:
+  jobs.append({"payload":{"locksActions":job.get("payload",EMPTY).get("locksActions",false)}})
+ # One direct pass avoids a callable per weapon per soldier. Do not retain
+ # references to live targets in the snapshot sent to worker threads.
+ var locks:Array=node.lock_targets.duplicate()
+ for i in locks.size():
+  var target=locks[i]
+  locks[i]=target.actor_id if target!=null and is_instance_valid(target) else -1
  return [node.weapon_ready.duplicate(),
-  node.jobs.map(func(job):return {"payload":{"locksActions":job.get("payload",{}).get("locksActions",false)}}),
-  node.lock_targets.map(func(target):return target.actor_id if is_instance_valid(target) else -1),
+  jobs,
+  locks,
   node.reserves.duplicate(),
   node.reloads.duplicate(),
   node.heats.duplicate(),

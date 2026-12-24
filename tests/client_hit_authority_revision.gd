@@ -75,7 +75,8 @@ func run():
   host.network.owners._accept_hit(remote_shooter,["hit",777,0,remote_victim.actor_id,remote_victim.position,false,ordinal])
   var dealt=previous-remote_victim.hp
   if ordinal==0:first_damage=dealt
-  check(dealt>0 and is_equal_approx(dealt,first_damage*pow(0.5,ordinal)),"network penetration contact "+str(ordinal)+" uses cumulative falloff")
+  # UnitHealth rounds once per contact, after applying the cumulative factor.
+  check(dealt>0 and dealt==roundf(first_damage*pow(0.5,ordinal)),"network penetration contact "+str(ordinal)+" uses cumulative falloff")
   previous=remote_victim.hp
   host.network.owners._accept_hit(remote_shooter,["hit",777,0,remote_victim.actor_id,remote_victim.position,false,ordinal])
   check(remote_victim.hp==previous,"network penetration replay ignored "+str(ordinal))

@@ -2,7 +2,7 @@ extends RefCounted
 const Codec=preload("res://scripts/network/battle_codec.gd")
 var delta=preload("res://scripts/network/snapshot_delta.gd").new()
 var task:=-1
-var result:=""
+var encoded_bytes:=PackedByteArray()
 var encode_usec:=0
 var independent_delta:=false
 func busy()->bool:return task>=0
@@ -20,17 +20,21 @@ func _encode(snapshot:Dictionary,full:bool):
  if full:
   # Independent UDP full states never need a retained delta baseline.
   delta.reset()
-  result=Codec.pack({"full":snapshot})
- else:result=Codec.pack(delta.encode(snapshot,false))
+  encoded_bytes=Codec.pack_bytes({"full":snapshot})
+ else:encoded_bytes=Codec.pack_bytes(delta.encode(snapshot,false))
  encode_usec=Time.get_ticks_usec()-start
 func poll()->String:
- if task<0 or not WorkerThreadPool.is_task_completed(task):return ""
+ var bytes:=poll_bytes()
+ return "" if bytes.is_empty() else Marshalls.raw_to_base64(bytes)
+func poll_bytes()->PackedByteArray:
+ if task<0 or not WorkerThreadPool.is_task_completed(task):return PackedByteArray()
  WorkerThreadPool.wait_for_task_completion(task);task=-1
- var packet:=result;result=""
+ var packet:=encoded_bytes
+ encoded_bytes=PackedByteArray()
  return packet
 func reset():
  if task>=0:WorkerThreadPool.wait_for_task_completion(task)
- task=-1;result="";delta.reset();confirmed={};candidate={};retry_at=0;last_full=-1
+ task=-1;encoded_bytes=PackedByteArray();delta.reset();confirmed={};candidate={};retry_at=0;last_full=-1
 
 # A candidate is never used until the receiver acknowledges its sequence.
 # Dropped candidates cost one refresh, not a chain of undecodable snapshots.
@@ -45,7 +49,10 @@ const KEYFRAME_FRAMES:=140
 const PATCH_REFRESH:=6
 var bootstrap:=false
 var last_full:=-1
-func submit_stream(snapshot:Dictionary,ack:int,v2:=false)->bool:
+# A room otherwise sends its largest packets to every client on the same
+# tick. Vary the first periodic refresh only; retries and bootstrap stay urgent.
+var first_advance:=0
+func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false)->bool:
  if busy():return false
  if ack>=0 and candidate.get("seq",-1)==ack:
   confirmed=candidate;candidate={}
@@ -54,27 +61,38 @@ func submit_stream(snapshot:Dictionary,ack:int,v2:=false)->bool:
  var base_seq:=int(confirmed.get("seq",-1))
  var now:=Time.get_ticks_msec()
  var refresh:bool=(confirmed.is_empty() or int(snapshot.seq)-base_seq>=(PATCH_REFRESH if v2 else REFRESH_FRAMES)) and (candidate.is_empty() or now>=retry_at)
- var full:=confirmed.is_empty() or (refresh and (not v2 or not candidate.is_empty() or last_full<0 or int(snapshot.seq)-last_full>=KEYFRAME_FRAMES))
- if refresh and full:last_full=snapshot.seq
+ var full:bool=confirmed.is_empty() or (refresh and (not v2 or (v3 and not delta.resources.anchors.has(base_seq)) or not candidate.is_empty() or last_full<0 or int(snapshot.seq)-last_full>=KEYFRAME_FRAMES))
+ if refresh and full:
+  last_full=snapshot.seq
+  if v3 and confirmed.is_empty():last_full-=first_advance
  bootstrap=v2 and refresh and confirmed.is_empty()
  independent_delta=not refresh and not confirmed.is_empty()
- task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2),false,"Battle stream encoding")
+ task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2,v3),false,"Battle stream encoding")
  if refresh:retry_at=now+RETRY_MS
  return true
 
-func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool):
+func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool,v3:=false):
  var start:=Time.get_ticks_usec()
  if v2 and snapshot.has("authority_state"):snapshot=Codec.pool_salvos(snapshot)
+ if v3 and v2 and snapshot.has("authority_state") and not snapshot.authority_state.has("salvos") and snapshot.authority_state.has("actions"):
+  # A stable dictionary path allows later bursts to reuse the same definition.
+  snapshot=snapshot.duplicate()
+  snapshot.authority_state=snapshot.authority_state.duplicate()
+  snapshot.authority_state.salvos={}
  var packet:Dictionary
  if full:
   packet={"full":snapshot}
  else:
   delta.baseline=base
   delta.sequence=int(base.seq)
-  packet=delta.encode(snapshot,false,false,v2)
+  packet=delta.encode(snapshot,false,false,v2,v3)
   delta.baseline={};delta.sequence=-1
  if refresh:
   candidate=snapshot
   packet.retain=base.get("seq",-1)
- result=Codec.pack_state(packet,v2 and snapshot.has("authority_state"))
+ if v3 and v2 and (full or delta.resources.anchors.has(packet.base)):
+  packet.v3=true
+  if not full:delta.resources.references(packet,true,true)
+  if refresh:delta.resources.remember(snapshot,packet.retain,full)
+ encoded_bytes=Codec.pack_bytes(packet,v2 and snapshot.has("authority_state"))
  encode_usec=Time.get_ticks_usec()-start

@@ -20,6 +20,7 @@ var last_time: float
 var axis: Vector2
 var shape := Vector2.ZERO
 var centers := PackedVector2Array()
+var trail_points := PackedVector2Array()
 var points := PackedVector2Array()
 
 const PINK := "res://assets/shared/equipment/EF_BeamSaber.png"
@@ -150,8 +151,8 @@ func _rebuild() -> void:
 	material.set_shader_parameter("energy", Vector2(shape.x, absf(shape.y) / MAX_BEND))
 
 func trail_curve() -> PackedVector2Array:
-	var curve := PackedVector2Array()
+	if trail_points.is_empty(): trail_points.resize(TRAIL_STEPS + 1)
 	var world := sprite.global_transform
 	for i in TRAIL_STEPS + 1:
-		curve.append(world * centers[STEPS - roundi(float(i * STEPS) / TRAIL_STEPS)])
-	return curve
+		trail_points[i] = world * centers[STEPS - roundi(float(i * STEPS) / TRAIL_STEPS)]
+	return trail_points

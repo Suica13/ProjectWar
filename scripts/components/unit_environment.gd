@@ -133,18 +133,22 @@ static func mobility(actor: WarCombatActor) -> float:
  return maxf(0,float(stats.get(key,100)))/100.0
 
 static func update_terrain(actor: WarCombatActor) -> void:
- if actor.position == actor.terrain_sample_position: return
- actor.terrain_sample_position = actor.position
+ var point := actor.position
+ if point == actor.terrain_sample_position: return
+ actor.terrain_sample_position = point
  var map: Dictionary = Session.city
- var cell := Vector2i(floori(actor.position.x/float(map.tileWidth)), floori(actor.position.y/float(map.tileHeight)))
- if cell == actor.terrain_cell:
-  if not map.has("waterTileMask"): actor.terrain_water = water_at(map, actor.position)
-  return
+ var cell := Vector2i(floori(point.x/float(map.tileWidth)), floori(point.y/float(map.tileHeight)))
+ var tiled := map.has("waterTileMask")
+ # Region shorelines can cross a tile. Only raster masks are constant inside it.
+ if not tiled: actor.terrain_water = water_at(map, point)
+ if cell == actor.terrain_cell: return
  actor.terrain_cell = cell
- actor.terrain_water = water_at(map, actor.position)
  actor.terrain_kind = "ground"
- if cell.x < 0 or cell.y < 0 or cell.x >= int(map.columns) or cell.y >= int(map.get("rows", 0)): return
+ if cell.x < 0 or cell.y < 0 or cell.x >= int(map.columns) or cell.y >= int(map.get("rows", 0)):
+  if tiled: actor.terrain_water = false
+  return
  var index := cell.y*int(map.columns)+cell.x
+ if tiled: actor.terrain_water = map.waterTileMask[index] == "1"
  var mountain: String = map.get("mountainTileMask", "")
  var forest: String = map.get("forestTileMask", "")
  if not mountain.is_empty() and mountain[index] == "1": actor.terrain_kind = "mountain"

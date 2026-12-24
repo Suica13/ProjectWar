@@ -1,27 +1,37 @@
 extends RefCounted
 const MAX_RAW := 2097152
+# JSON and RTC keep their string representation. UDP can carry the same
+# compressed block end-to-end without an intermediate Base64 allocation.
+const MAX_TEXT := 120000
+const MAX_BYTES := 90000
+static func valid_payload(payload: Variant) -> bool:
+ return (payload is String and payload.length() <= MAX_TEXT) or (payload is PackedByteArray and payload.size() <= MAX_BYTES)
+
 static func pack(value: Dictionary) -> String:
- var raw=var_to_bytes(value)
- if raw.size()>MAX_RAW:return ""
- return Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_DEFLATE))
+ return pack_state(value, false)
+
+static func pack_state(value: Dictionary, fast: bool) -> String:
+ var bytes := pack_bytes(value, fast)
+ return "" if bytes.is_empty() else Marshalls.raw_to_base64(bytes)
+
 # A raw DEFLATE block can never begin with 0xff (reserved block type).
 # Use Zstd only on negotiated, large host snapshots. Small input packets
 # and guest updates remain smaller with DEFLATE.
 const ZSTD:=255
-static func pack_state(value:Dictionary,fast:bool)->String:
- if not fast:return pack(value)
+static func pack_bytes(value: Dictionary, fast := false) -> PackedByteArray:
  var raw:=var_to_bytes(value)
- if raw.size()>MAX_RAW:return ""
+ if raw.size()>MAX_RAW:return PackedByteArray()
+ if not fast:return raw.compress(FileAccess.COMPRESSION_DEFLATE)
  var bytes:=PackedByteArray()
  bytes.resize(5)
  bytes[0]=ZSTD
  bytes.encode_u32(1,raw.size())
  bytes.append_array(raw.compress(FileAccess.COMPRESSION_ZSTD))
- return Marshalls.raw_to_base64(bytes)
+ return bytes
 
-static func unpack(text: String) -> Dictionary:
- if text.length()>120000:return {}
- var bytes:=Marshalls.base64_to_raw(text)
+static func unpack(payload: Variant) -> Dictionary:
+ if not valid_payload(payload):return {}
+ var bytes:PackedByteArray=payload if payload is PackedByteArray else Marshalls.base64_to_raw(payload)
  if bytes.is_empty():return {}
  var raw:PackedByteArray
  if bytes[0]==ZSTD:

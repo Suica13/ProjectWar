@@ -326,6 +326,43 @@ func reload_weapon() -> void:
 func try_fire() -> bool:
 	return arsenal.trigger(slot)
 
+# Collect movement inputs on their owner. Direct script fields avoid repeated
+# property lookups through another node and keep the C# call scalar-only.
+func motor_input_flags() -> int:
+	var flags := 0
+	if boosting: flags |= Motor.InputFlag.BOOSTING
+	if boost_exhausted: flags |= Motor.InputFlag.EXHAUSTED
+	if order_boost: flags |= Motor.InputFlag.PRESSED
+	if motor.boost_held: flags |= Motor.InputFlag.HELD
+	if in_space: flags |= Motor.InputFlag.SPACE
+	if abilities.flying and not in_space: flags |= Motor.InputFlag.FLYING
+	if stun_remaining > 0: flags |= Motor.InputFlag.STUNNED
+	if not abilities.active.is_empty(): flags |= Motor.InputFlag.SYSTEM
+	if burn_remaining > 0: flags |= Motor.InputFlag.BURNING
+	if arsenal.channeling(): flags |= Motor.InputFlag.CHANNELING
+	if not arsenal.special_stage.is_empty(): flags |= Motor.InputFlag.SPECIAL
+	if not clash.is_empty(): flags |= Motor.InputFlag.CLASH
+	if tackle_remaining > 0: flags |= Motor.InputFlag.TACKLING
+	if motor.boost_allowed: flags |= Motor.InputFlag.ALLOWED
+	if order_guard and not arsenal.attacking(): flags |= Motor.InputFlag.GUARD
+	if arsenal.combo >= 0: flags |= Motor.InputFlag.MELEE
+	if shield_hp > 0: flags |= Motor.InputFlag.SHIELD
+	if order_scoped: flags |= Motor.InputFlag.SCOPED
+	if abilities.transformed and not config.get("flight_weapons",false): flags |= Motor.InputFlag.TRANSFORMED
+	if motor.boost_impulse_pending: flags |= Motor.InputFlag.PENDING
+	if abilities.evasion > 0: flags |= Motor.InputFlag.EVADING
+	return flags
+
+# Replication can replace the slot arrays, and callbacks can switch weapons.
+# Read the final active slot only after processing bursts and reloads.
+func publish_weapon_state() -> void:
+	cooldown = arsenal.weapon_ready[slot]
+	reload_remaining = arsenal.reloads[slot]
+	heat = arsenal.heats[slot]
+	overheated = arsenal.locked[slot]
+	burst_left = arsenal.jobs.size()
+	visual.weapon_slot = arsenal.combo_slot if arsenal.melee_active() else slot
+
 func tick(delta: float) -> void:
 	if awaiting_deployment: return
 	sim_time += delta

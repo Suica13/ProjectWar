@@ -87,7 +87,7 @@ var boost_age := 0.0
 var boost_cooldown := 0.0
 var foot_clock := 0.0
 
-# Bit positions match WarMotorKernel.Input. Gather hot state here so the
+# Bit positions match WarMotorKernel.Input. The actor gathers these so the
 # solver needs no per-flag GodotObject.Get calls back into the scene.
 enum InputFlag {
 	BOOSTING = 1 << 0,
@@ -119,28 +119,7 @@ func step(delta: float) -> void:
 		step_script(delta)
 		return
 	if unit.is_empty(): configure(actor.model)
-	var flags := 0
-	if actor.boosting: flags |= InputFlag.BOOSTING
-	if actor.boost_exhausted: flags |= InputFlag.EXHAUSTED
-	if actor.order_boost: flags |= InputFlag.PRESSED
-	if boost_held: flags |= InputFlag.HELD
-	if actor.in_space: flags |= InputFlag.SPACE
-	if actor.abilities.flying and not actor.in_space: flags |= InputFlag.FLYING
-	if actor.stun_remaining > 0: flags |= InputFlag.STUNNED
-	if not actor.abilities.active.is_empty(): flags |= InputFlag.SYSTEM
-	if actor.burn_remaining > 0: flags |= InputFlag.BURNING
-	if actor.arsenal.channeling(): flags |= InputFlag.CHANNELING
-	if not actor.arsenal.special_stage.is_empty(): flags |= InputFlag.SPECIAL
-	if not actor.clash.is_empty(): flags |= InputFlag.CLASH
-	if actor.tackle_remaining > 0: flags |= InputFlag.TACKLING
-	if boost_allowed: flags |= InputFlag.ALLOWED
-	if actor.order_guard and not actor.arsenal.attacking(): flags |= InputFlag.GUARD
-	if actor.arsenal.combo >= 0: flags |= InputFlag.MELEE
-	if actor.shield_hp > 0: flags |= InputFlag.SHIELD
-	if actor.order_scoped: flags |= InputFlag.SCOPED
-	if actor.abilities.transformed and not actor.config.get("flight_weapons",false): flags |= InputFlag.TRANSFORMED
-	if boost_impulse_pending: flags |= InputFlag.PENDING
-	if actor.abilities.evasion > 0: flags |= InputFlag.EVADING
+	var flags := actor.motor_input_flags()
 	native_kernel.step_motor(delta, actor.order_move, actor.order_aim, actor.facing, actor.boost_heat,
 		boost_cooldown, boost_age, terrain_mobility(), actor.knockback, flags)
 

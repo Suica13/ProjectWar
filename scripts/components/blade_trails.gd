@@ -165,7 +165,10 @@ class Strip:
 		samples = samples.slice(count)
 		points = points.slice(count * stride)
 
-	# Topology depends on the length and type of each preceding strip.
+	# Every strip of the same width is a slice of a longer ribbon. There
+	# are only 'stride' possible alignments of the first vertex in the batch.
+	static var layouts := {}
+	const MAX_VERTICES := 8192
 	var cached_base := -1
 	var cached_size := -1
 	var indices := PackedInt32Array()
@@ -175,15 +178,40 @@ class Strip:
 		if cached_base == base and cached_size == points.size(): return
 		cached_base = base
 		cached_size = points.size()
-		indices.resize((samples.size()-1)*(stride-1)*6)
-		uvs.resize(cached_size)
-		var at := 0
-		for i in samples.size():
+		var alignment := base % stride
+		var key := Vector3i(stride, alignment, int(physical))
+		var layout: RibbonLayout = layouts.get(key)
+		if layout == null:
+			layout = RibbonLayout.new()
+			layouts[key] = layout
+		@warning_ignore("integer_division")
+		var first := base / stride
+		if base + cached_size > MAX_VERTICES:
+			# Do not keep the allocation for an unusually large batch.
+			layout = RibbonLayout.new()
+			first = 0
+			alignment = base
+		var per_row := (stride - 1) * 6
+		var start := first * per_row
+		layout.extend_to(first + samples.size() - 1, stride, alignment, physical, samples.size())
+		indices = layout.indices.slice(start, start + (samples.size() - 1) * per_row)
+		uvs = layout.uvs.slice(0, cached_size)
+
+class RibbonLayout:
+	var indices := PackedInt32Array()
+	var uvs := PackedVector2Array()
+	var rows := 0
+
+	func extend_to(count: int, stride: int, alignment: int, physical: float, samples: int) -> void:
+		while uvs.size() < samples * stride:
 			for j in stride:
-				var index := i*stride+j
-				uvs[index] = Vector2(physical,float(j)/(stride-1))
-				if j == stride-1 or i == samples.size()-1: continue
-				var n := base + index
+				uvs.append(Vector2(physical, float(j)/(stride-1)))
+		if count <= rows: return
+		var at := indices.size()
+		indices.resize(count * (stride-1) * 6)
+		for i in range(rows, count):
+			for j in stride-1:
+				var n := alignment + i*stride + j
 				indices[at] = n
 				indices[at+1] = n+1
 				indices[at+2] = n+stride+1
@@ -191,6 +219,7 @@ class Strip:
 				indices[at+4] = n+stride+1
 				indices[at+5] = n+stride
 				at += 6
+		rows = count
 
 func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array()) -> void:
 	var key := "%d:%s:%d" % [actor.actor_id, name_key, actor.arsenal.serial]

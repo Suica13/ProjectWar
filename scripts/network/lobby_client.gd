@@ -400,7 +400,8 @@ func valid_packet(p:Dictionary) -> bool:
   "battle_progress":return numeric(p.get("battle_id")) and numeric(p.get("peer")) and numeric(p.get("progress"))
   "battle_go":return numeric(p.get("battle_id"))
   "ping_probe":return numeric(p.get("stamp"))
-  "battle_input","battle_deploy","battle_snapshot","battle_events":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
+  "battle_snapshot":return numeric(p.get("battle_id")) and preload("res://scripts/network/battle_codec.gd").valid_payload(p.get("data"))
+  "battle_input","battle_deploy","battle_events":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
   "battle_authority":return numeric(p.get("battle_id")) and numeric(p.get("authority"))
   "battle_takeover":return numeric(p.get("battle_id")) and p.get("snapshot") is String and p.snapshot.length()<=120000 and p.get("departed") is Array
   "battle_peer_left","battle_peer_returned":return numeric(p.get("battle_id")) and numeric(p.get("peer"))

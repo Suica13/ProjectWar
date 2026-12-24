@@ -10,7 +10,7 @@ func run():
  var a=w.player
  for native in [false,true]:
   for angle in [0.0,PI/2,PI,-PI/2]:
-   a.configure(session.default_config("RGM_79"));a.entry_remaining=0;a.collision_layer=0;a.collision_mask=0;a.position=Vector2(4000,3000);a.velocity=Vector2.ZERO;a.facing=angle
+   a.configure(session.default_config("RGM_79"));a.set_deployment_pending(false);a.entry_remaining=0;a.collision_layer=0;a.collision_mask=0;a.position=Vector2(4000,3000);a.velocity=Vector2.ZERO;a.facing=angle
    a.motor.use_native=native;a.motor.boost_held=false;a.motor.boost_cooldown=0;a.boost_heat=0;a.boost_exhausted=false
    w._apply_command(a,{"boost":true,"move":Vector2.ZERO,"aim":Vector2.from_angle(angle)})
    a.motor.step(1.0/60)

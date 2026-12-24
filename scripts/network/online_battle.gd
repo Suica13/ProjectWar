@@ -19,6 +19,24 @@ var entry_landed:=false
 var snapshot_clock:=0.0
 var snapshot_encoder=preload("res://scripts/network/snapshot_encoder.gd").new()
 var snapshot_receiver=preload("res://scripts/network/snapshot_delta.gd").new()
+# One serial decoder per connection. The worker owns the receiver while
+# running; it never reads the scene, the socket or the live weapon arrays.
+class SnapshotRead:
+ var state:Dictionary={}
+ var refresh:=false
+ var battle_id:int
+ var started:int
+ var task:=-1
+ func decode(receiver,payload:Variant,compact:bool):
+  var packet:=Codec.unpack(payload)
+  if packet.is_empty():return
+  var snapshot:Dictionary=receiver.receive_stream(packet)
+  if snapshot.is_empty():return
+  if compact and not preload("res://scripts/network/replica_codec.gd").expand(snapshot):return
+  state=snapshot
+  refresh=packet.has("retain")
+
+var reading:SnapshotRead
 var snapshot_count:=0
 var snapshot_serial:=0
 var interest_ids:Dictionary={}
@@ -148,7 +166,25 @@ func command(value:Dictionary):
  pending.merge(value,true)
 func deploy(slot:int,base:int,spawn_id:String=""):
  LobbyClient.battle_send("battle_deploy",{"slot":slot,"base":base,"spawn_id":spawn_id})
+func _finish_read(wait:bool,discard:=false)->void:
+ if reading==null or (not wait and not WorkerThreadPool.is_task_completed(reading.task)):return
+ var job:=reading
+ WorkerThreadPool.wait_for_task_completion(job.task)
+ reading=null
+ if discard or world.ended or authority or job.state.is_empty():return
+ if LobbyClient.udp==null or LobbyClient.battle.get("id")!=job.battle_id:return
+ if job.refresh:LobbyClient.udp.acknowledge(1,job.battle_id,job.state.seq)
+ var previous:=received_sequence
+ apply_snapshot(job.state)
+ # The visual interpolation clock includes time spent waiting for decode.
+ # Never advance weapons, collision, authority or the prediction ceiling.
+ if received_sequence>previous:
+  target_age=minf(blend_time,(Time.get_ticks_usec()-job.started)/1000000.0)
+
 func receive(packet:Dictionary):
+ # Preserve wire order even when a reliable event or host handoff follows
+ # immediately after a snapshot. No pending frame survives a role change.
+ if reading!=null:_finish_read(true)
  if world.ended:return
  var kind=packet.type
  if kind=="battle_authority":
@@ -174,6 +210,13 @@ func receive(packet:Dictionary):
  if kind=="battle_go":
   if phase=="loading":phase="overview"
   return
+ if kind=="battle_snapshot" and not authority and phase=="playing" and LobbyClient.udp!=null and LobbyClient.udp.streams.get(1,{}).get("delta_v3",false) and Codec.valid_payload(packet.get("data")):
+  snapshot_bytes=packet.data.size() if packet.data is PackedByteArray else packet.data.length()
+  reading=SnapshotRead.new()
+  reading.battle_id=int(packet.battle_id)
+  reading.started=Time.get_ticks_usec()
+  reading.task=WorkerThreadPool.add_task(reading.decode.bind(snapshot_receiver,packet.data,LobbyClient.udp.compact_view(1)),true,"Receive combat snapshot")
+  return
  var data=Codec.unpack(packet.get("data",""))
  if data.is_empty():return
  if kind=="battle_events":
@@ -181,7 +224,7 @@ func receive(packet:Dictionary):
   if not authority and data.get("result") is Dictionary:_receive_result(data.result)
   return
  if kind=="battle_snapshot" and not authority:
-  snapshot_bytes=str(packet.get("data","")).length()
+  snapshot_bytes=packet.data.size() if packet.data is PackedByteArray else packet.data.length()
   var decoded:Dictionary=LobbyClient.udp.decode_snapshot(1,packet.battle_id,snapshot_receiver,data) if LobbyClient.udp!=null else snapshot_receiver.decode(data,not data.has("full"))
   if not decoded.is_empty():apply_snapshot(decoded)
  elif authority and kind=="battle_input":
@@ -279,11 +322,12 @@ func _flush_critical_events()->void:
  events=visual
 
 func _physics_process(delta:float):
- var encoded:String=snapshot_encoder.poll()
+ if reading!=null:_finish_read(false)
+ var encoded:PackedByteArray=snapshot_encoder.poll_bytes()
  if authority and not encoded.is_empty() and not LobbyClient.battle.is_empty():
   if LobbyClient.udp!=null:LobbyClient.udp.send_packet(1,{"type":"battle_snapshot","battle_id":LobbyClient.battle.id,"data":encoded},false)
-  elif LobbyClient.rtc!=null:LobbyClient.rtc.send_packet(0,{"type":"battle_checkpoint","battle_id":LobbyClient.battle.id,"data":encoded})
-  snapshot_bytes=encoded.length()
+  elif LobbyClient.rtc!=null:LobbyClient.rtc.send_packet(0,{"type":"battle_checkpoint","battle_id":LobbyClient.battle.id,"data":Marshalls.raw_to_base64(encoded)})
+  snapshot_bytes=encoded.size()
  if LobbyClient.state=="reconnecting":return
  if LobbyClient.battle.is_empty() or (world.ended and LobbyClient.battle.get("individual_results",false)):return
  input_clock+=delta
@@ -386,7 +430,13 @@ func make_snapshot() -> Dictionary:
  var actors:Array=[]
  var owner_actions:Dictionary={}
  var authority_actions:Dictionary={}
- for a in world.actors:
+ var artillery:Dictionary={}
+ var active_owners:Array=[]
+ var supplying:Array=[]
+ for a:WarCombatActor in world.actors:
+  active_owners.append(a.owner_peer)
+  if a.supplying:supplying.append(a.actor_id)
+  if a.arsenal.artillery_slot>=0:artillery[a.actor_id]=[a.arsenal.artillery_slot,a.arsenal.artillery_age]
   if a.owner_peer>0:owners.refresh_consequences(a)
   # Finished attacks retain their local payload for reuse/debugging, but cannot resume.
   var melee_payload:Dictionary=a.arsenal.melee_payload.duplicate(true) if a.arsenal.melee_active() or not a.clash.is_empty() else {}
@@ -397,9 +447,7 @@ func make_snapshot() -> Dictionary:
   if a.owner_peer>0 and a.exit_remaining>0:
    owner_actions[a.actor_id].exit_walk=[a.exit_target,a.exit_remaining]
   actors.append([a.actor_id,a.position,a.config.duplicate(true),Schema.actor_values(a),Schema.arsenal_values(a.arsenal),Schema.visual_values(a.visual),Schema.ability_values(a.abilities),a.abilities.active.get("id",""),a.health.knocked_down,a.motor.boost_age])
- var artillery:Dictionary={}
- for a in world.actors:
-  if a.arsenal.artillery_slot>=0:artillery[a.actor_id]=[a.arsenal.artillery_slot,a.arsenal.artillery_age]
+
  var shots:Array=[]
  var live_owner_shots:Dictionary={}
  var render_weapons:Dictionary={}
@@ -430,8 +478,6 @@ func make_snapshot() -> Dictionary:
  var dead_buildings:Array=[]
  for key in world.city.buildings:
   if world.city.buildings[key].hp<=0:dead_buildings.append(key)
- var active_owners:Array=[]
- for actor in world.actors:active_owners.append(actor.owner_peer)
  # Formation loadouts are immutable after creation; only ready timers and active slot vary.
  var formations:Dictionary={}
  for id in world.ai_formations:
@@ -442,7 +488,7 @@ func make_snapshot() -> Dictionary:
  for id in world.match_stats:
   var row:Dictionary=world.match_stats[id]
   standings[id]=[row.points,row.kills,row.assists,row.deaths]
- return {"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":world.actors.filter(func(a):return a.supplying).map(func(a):return a.actor_id),"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ return {"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":supplying,"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
 func apply_snapshot(data:Dictionary):
  if not data.get("actors") is Array or not data.get("seq") is int:return
  if int(data.seq)<=received_sequence:return
@@ -486,30 +532,37 @@ func apply_snapshot(data:Dictionary):
   if not world.ai_formations.has(released_actor.actor_id):
    world.ai_formations[released_actor.actor_id]={"slots":world.ai.make_formation(released_actor.team,released_actor.spawn_index),"ready":[world.elapsed,world.elapsed,world.elapsed,world.elapsed],"active":0}
  world.city.coverage.queue_redraw()
+ const NO_MAP := {}
+ const NONE := []
+ var supplied:Array=data.get("supplying",NONE)
+ var epochs:Dictionary=data.get("owner_epochs",NO_MAP)
+ var revisions:Dictionary=data.get("owner_revisions",NO_MAP)
+ var owner_updates:Dictionary=data.get("owner_actions",NO_MAP)
+ var mortars:Dictionary=data.get("artillery",NO_MAP)
  for row in data.actors:
   var id=int(row[0])
   if id<0 or id>=world.actors.size():continue
-  var a=world.actors[id]
-  a.supplying=id in data.get("supplying",[])
+  var a:WarCombatActor=world.actors[id]
+  a.supplying=id in supplied
   var owned:bool=owners.local(a)
-  var incoming_epoch:int=int(data.get("owner_epochs",{}).get(id,0))
-  var incoming_revision:int=int(data.get("owner_revisions",{}).get(id,0))
+  var incoming_epoch:int=int(epochs.get(id,0))
+  var incoming_revision:int=int(revisions.get(id,0))
   var new_life:bool=incoming_epoch!=owners.epoch(a)
   var extracted:bool=world.operation!=null and id in world.operation.state.evacuated
   var same_life:bool=not extracted and owned and owners.initialized and not new_life and phase=="playing" and a.hp>0
   var local_position:Vector2=a.position
   var local_velocity:Vector2=a.velocity
   var local_heading:float=a.facing
-  var free_turn:bool=a.boosting and a.clash.is_empty() and a.tackle_remaining<=0 and a.arsenal.special_stage.is_empty() and a.emergency_return_remaining<0
+  var free_turn:bool=same_life and a.boosting and a.clash.is_empty() and a.tackle_remaining<=0 and a.arsenal.special_stage.is_empty() and a.emergency_return_remaining<0
   var local_roll:float=a.abilities.evasion
   var local_roll_heat:float=a.boost_heat
   var local_roll_exhausted:bool=a.boost_exhausted
   var local_return_remaining:float=a.emergency_return_remaining
   var local_return_pending:bool=a.awaiting_deployment
   var was_entering:bool=a.entry_remaining>0
-  var local_motor:Array=values(a.motor,owners.MOTOR) if same_life else []
-  var preserve:bool=not extracted and owned and owners.initialized and phase=="playing" and incoming_epoch==owners.epoch(a) and incoming_revision==owners.revision(a) and a.hp>0
-  var saved:Dictionary=owners.save_local(a) if preserve else {}
+  var local_motor:Array=values(a.motor,owners.MOTOR) if same_life else NONE
+  var preserve:bool=same_life and incoming_revision==owners.revision(a)
+  var saved:Dictionary=owners.save_local(a) if preserve else NO_MAP
   owners.epochs[id]=incoming_epoch;owners.revisions[id]=incoming_revision
   var was_dead:bool=a.hp<=0
   var was_on_foot:bool=new_life and not was_dead and a.on_foot()
@@ -532,10 +585,11 @@ func apply_snapshot(data:Dictionary):
    for part in incoming:
     if not a.broken_parts.has(part):a.parts.scatter(a,part)
   apply_row(a,row)
-  a.emergency_return_destination=str(data.get("owner_actions",{}).get(id,{}).get("recall",""))
+  var owner_update:Dictionary=owner_updates.get(id,NO_MAP)
+  a.emergency_return_destination=str(owner_update.get("recall",""))
   if a.emergency_return_remaining>=0:a.emergency_return_facing=a.facing
   if a.emergency_return_remaining>=0 or local_return_remaining>=0:preserve=false
-  if world.economy.at_base(id):
+  if same_life and world.economy.at_base(id):
    same_life=false;preserve=false
   if same_life and owned and not was_entering and not a.awaiting_deployment and a.entry_remaining>0:
    # This drop keeps ammo and HP, but its position and entry pose belong to the server.
@@ -548,11 +602,15 @@ func apply_snapshot(data:Dictionary):
    if local_return_remaining>=0 and a.emergency_return_remaining>=0:
     a.emergency_return_remaining=minf(local_return_remaining,a.emergency_return_remaining)
   a.arsenal.artillery_slot=-1;a.arsenal.artillery_age=0
-  var mortar=data.get("artillery",{}).get(id,[])
+  var mortar=mortars.get(id,NONE)
   if mortar is Array and mortar.size()==2 and (mortar[0] is int) and (mortar[1] is float or mortar[1] is int):
    if mortar[0]>=0 and mortar[0]<a.model.weapons.size() and a.weapon_data(mortar[0]).has("mortar") and is_finite(float(mortar[1])):
     a.arsenal.artillery_slot=mortar[0];a.arsenal.artillery_age=maxf(0,float(mortar[1]))
-  a.arsenal.lock_targets=a.arsenal.lock_targets.map(func(id):return world.actors[int(id)] if int(id)>=0 and int(id)<world.actors.size() else null)
+  var locks:=a.arsenal.lock_targets.duplicate()
+  for i in locks.size():
+   var target_id:=int(locks[i])
+   locks[i]=world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null
+  a.arsenal.lock_targets=locks
   if not a.clash.is_empty():
    var record:Dictionary=a.clash.record
    if int(record.a)<0 or int(record.a)>=world.actors.size() or int(record.b)<0 or int(record.b)>=world.actors.size():a.clash={}
@@ -561,7 +619,7 @@ func apply_snapshot(data:Dictionary):
   if not same_life and (new_life or not targets.has(id) or was_dead and a.hp>0 or a.position.distance_squared_to(row[1])>160000):
    a.position=row[1];a.reset_physics_interpolation()
   if a.on_foot() and (new_life or not owned):
-   var walk:Array=data.get("owner_actions",{}).get(id,{}).get("exit_walk",[])
+   var walk:Array=owner_update.get("exit_walk",NONE)
    a.exit_remaining=maxf(0.0,a.EXIT_WALK_TIME-a.visual.clock) if not owned else 0.0
    if walk.size()==2 and walk[0] is Vector2 and walk[0].is_finite():
     a.exit_target=walk[0]
@@ -592,7 +650,7 @@ func apply_snapshot(data:Dictionary):
     pending.clear()
     world.commands.erase(id)
    a.arsenal.jobs.clear();a.arsenal.primary_held=false
-   var action:Dictionary=data.get("owner_actions",{}).get(id,{})
+   var action:Dictionary=owner_update
    a.arsenal.melee_payload=action.get("payload",{})
    a.arsenal.channel_target=action.get("target",a.position)
   if same_life:
@@ -617,15 +675,17 @@ func apply_snapshot(data:Dictionary):
   elif lost_shield:a.arsenal.cancel_broken_weapons()
   a.visual.shield_visible=a.shield_hp>0
   if present_loss and a.exploded:a.parts.scatter(a)
-  a.visual.visible=not a.exploded;a.collision_layer=0 if a.exploded else 2;a.collision_mask=0
-  if owned and a.hp>0:
-   a.collision_layer=2;a.collision_mask=1 if a.in_space else 3
+  if a.visual.visible==a.exploded:a.visual.visible=not a.exploded
+  var controlled:=owned and a.hp>0 and not a.awaiting_deployment
+  var layer:=2 if controlled or (not a.exploded and not a.awaiting_deployment) else 0
+  var mask:=(1 if a.in_space else 3) if controlled else 0
+  if a.collision_layer!=layer:a.collision_layer=layer
+  if a.collision_mask!=mask:a.collision_mask=mask
   if a.awaiting_deployment:
-   a.collision_layer=0;a.collision_mask=0
    a.set_deferred("collision_layer",0);a.set_deferred("collision_mask",0)
   if int(death_epochs.get(id,-1))==incoming_epoch:a.hp=minf(a.hp,0);a.visual.dead=true
   if a.hp<=0 and not (a.parked_by>=0 and a.awaiting_deployment):notify_death(a,null,incoming_epoch)
-  a.queue_redraw()
+  # WarCombatActor refreshes its plate and debug overlay when their inputs change.
  for marker in data.get("map_actors",[]):
   if not marker is Array or marker.size()!=5:continue
   var id:int=int(marker[0])
@@ -733,6 +793,7 @@ static func clear_lead(actor:WarCombatActor):
 
 func present(delta:float):
  if LobbyClient.state=="reconnecting":return
+ if reading!=null:_finish_read(false)
  target_age+=delta
  # Advance just the flyover between samples. Deployment still waits for the host.
  if phase=="overview":intro_age=minf(OVERVIEW_DURATION,intro_age+delta)
@@ -745,18 +806,21 @@ func present(delta:float):
  # Ease the additional lead out during packet loss, retaining the existing
  # 150 ms hard ceiling for simulation extrapolation.
  var lead_weight:=1.0-smoothstep(blend_time+0.01,blend_time+0.13,target_age)
- for a in world.actors:
+ const NO_SAMPLE := {}
+ var driven:WarCombatActor=world.player if owners.initialized and phase=="playing" and owners.local(world.player) else null
+ for a:WarCombatActor in world.actors:
   if not interest_ids.has(a.actor_id):
    if a.presentation_active:a.presentation_active=false
    if a.visible:a.visible=false
    clear_lead(a)
    continue
-  var locally_driven:bool=owners.local(a) and owners.initialized and phase=="playing" and a.hp>0
-  var sample:Dictionary=targets.get(a.actor_id,{})
+  var locally_driven:bool=a==driven and a.hp>0
+  var sample:Dictionary=targets.get(a.actor_id,NO_SAMPLE)
   var remote:bool=not locally_driven and not melee.pending.has(a.actor_id) and not sample.is_empty()
   if remote:
-   a.position=sample.from.lerp(sample.to,blend)
-   if target_age>blend_time and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:a.position+=a.velocity*minf(target_age-blend_time,0.15)
+   var next:Vector2=sample.from.lerp(sample.to,blend)
+   if target_age>blend_time and a.hp>0 and a.stun_remaining<=0 and a.entry_remaining<=0:next+=a.velocity*minf(target_age-blend_time,0.15)
+   if a.position!=next:a.position=next
   var visible_now:bool=not a.awaiting_deployment and view.has_point(a.position)
   if a.presentation_active!=visible_now:a.presentation_active=visible_now
   if a.visible!=visible_now:a.visible=visible_now
@@ -772,11 +836,14 @@ func present(delta:float):
   if remote and phase=="playing" and lead_weight>0 and sample.get("lead",Vector2.ZERO)!=Vector2.ZERO and can_lead(a):
    lead=sample.previous.lerp(sample.lead,blend)*lead_weight
   a.visual.replica_lead=lead
-  a.visual.position=Vector2(0,-a.elevation)+lead
+  var visual_position:=Vector2(0,-a.elevation)+lead
+  if a.visual.position!=visual_position:a.visual.position=visual_position
   if a.exit_remaining>0:
    if not locally_driven:a.exit_remaining=maxf(0.0,a.exit_remaining-delta)
    a.update_exit_visual()
-  if a.relief == null: a.visual.scale=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
+  if a.relief == null:
+   var scale_factor:=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
+   if a.visual.scale!=scale_factor:a.visual.scale=scale_factor
   if a.entry_remaining>0:a.Entry.present(a,a.Entry.DROP+a.Entry.SETTLE-a.entry_remaining,90 if phase=="deployment" else 60,0)
   a.UnitEnvironment.present(a,viewer)
  if phase in ["loading","countdown"]:world.camera.position=world.player.initial_position
@@ -791,6 +858,8 @@ func present(delta:float):
 
 func _connection_changed() -> void:
  if LobbyClient.state=="reconnecting":
+  _finish_read(true,true)
+  snapshot_receiver.reset()
   owner_encoder.reset();snapshot_encoder.reset()
   world.suspended=true;pending.clear();owners.initialized=false;owners.outbox.clear()
   for actor in world.actors:
@@ -855,6 +924,7 @@ func _restore_simulation(snapshot:Dictionary)->void:
  snapshot_encoder.reset()
 
 func _exit_tree():
+ _finish_read(true,true)
  snapshot_encoder.reset()
 
 # Exact inverse of the wire columns. Keep the four blocks paired with

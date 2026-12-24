@@ -51,6 +51,15 @@ func run():
  var secondary = aim.meters[1]
  Aim.refresh(screen)
  check(aim.visible and not left.visible and not right.visible,"no meters for zero durations")
+ check(primary.rounds.size()==mini(a.capacity(0),8) and primary.lit==primary.rounds.size(),"full magazine")
+ for size in [1,2,4,8,9,30,150]:
+  for ammo in size+1:
+   var pips:=Aim.WeaponMeter.lit_count(ammo,size)
+   check((pips==ammo if size<=8 else (pips>0)==(ammo>0)) and pips<=8,"small magazines are exact, last round stays visible")
+ a.ammo[0]=0
+ Aim.refresh(screen)
+ check(primary.state==Aim.WeaponMeter.State.EMPTY and primary.lit==0,"empty magazine")
+ a.ammo[0]=a.capacity(0)
  check(aim.position == screen.aim_screen_position(),"cursor registration")
  main.type = "beam"
  main.chargeSeconds = 2.0
@@ -59,13 +68,13 @@ func run():
  a.arsenal.charge = 1.5
  a.arsenal.heats[0] = 66
  Aim.refresh(screen)
- check(right.visible and right.charging and not right.dual and not left.visible,"single charge")
+ check(right.visible and right.charging and not left.visible,"single charge")
  check(right.progress == 0.75 and is_equal_approx(primary.heat,0.66),"independent charge and heat")
  check(primary.tint == Color("ffda50"),"next shot warning")
  sub.lockSeconds = 1.0
  a.arsenal.lock_progress[1] = 0.25
  Aim.refresh(screen)
- check(right.side == 1 and left.side == -1 and left.dual and right.dual,"lanes correspond to weapon cards")
+ check(right.side == 1 and left.side == -1 and left.visible and right.visible,"lanes correspond to weapon cards")
  check(left.visible and not left.charging and left.progress == 0.25 and right.progress == 0.75,"independent sub lock")
  a.arsenal.charge = 2.5
  a.arsenal.lock_progress[1] = 1
@@ -78,32 +87,36 @@ func run():
  a.arsenal.secondary_charge = 0.4
  a.arsenal.secondary_charge_slot = 1
  Aim.refresh(screen)
- check(not right.visible and left.visible and not left.dual and is_equal_approx(left.progress,0.4),"secondary only")
+ check(not right.visible and left.visible and is_equal_approx(left.progress,0.4),"secondary only")
  main.lockSeconds = 2.0
  a.arsenal.lock_progress[0] = 0.6
+ Aim.refresh(screen)
+ check(right.visible and not right.charging and left.visible and left.charging,"main lock with sub charge")
  a.arsenal.locked[0] = true
  Aim.refresh(screen)
- check(right.dual and not right.charging and left.charging,"reverse combination")
+ check(not right.visible and not right.charging and left.charging,"overheat hides only its own lock")
  check(primary.state == Aim.WeaponMeter.State.HOT_LOCK and is_equal_approx(primary.readiness,0.34),"overheat state")
  sub.lockSeconds = 2.0
  sub.chargeSeconds = 0.0
  Aim.refresh(screen)
- check(left.dual and not left.charging and not right.charging,"two missiles")
+ a.arsenal.locked[0] = false
+ Aim.refresh(screen)
+ check(left.visible and right.visible and not left.charging and not right.charging,"two missiles")
  main.chargeSeconds = 1.0
  sub.chargeSeconds = 1.0
  main.lockSeconds = 0.0
  sub.lockSeconds = 0.0
  Aim.refresh(screen)
- check(left.dual and left.charging and right.charging and right.progress==0,"two charges without stale progress")
+ check(left.visible and left.charging and not right.visible and right.progress==0,"two charges without stale progress")
  a.arsenal.locked[0] = false
  main.chargeSeconds = 0.0
  sub.chargeSeconds = 0.0
  a.arsenal.weapon_ready[1] = a.arsenal.plans[1].cooldown * 0.75
  Aim.refresh(screen)
- check(secondary.visible and primary.paired and secondary.paired,"two strips even without charge meters")
+ check(secondary.visible and primary.paired and secondary.paired,"two resources even without charge meters")
  check(primary.readiness == 1 and is_equal_approx(secondary.readiness,0.25),"secondary cooldown only")
  check(secondary.heat < 0 and primary.heat > 0,"ballistic side has no heat arc")
- check(not primary.split_heat and primary.paired,"main-only heat gets full circle alongside two strips")
+ check(primary.paired and secondary.rounds.size()>0,"mixed weapon arc and pips")
  a.arsenal.weapon_ready[1] = 0.0
  a.arsenal.reloads[1] = a.arsenal.plans[1].reload_time * 0.4
  Aim.refresh(screen)
@@ -116,7 +129,7 @@ func run():
  a.arsenal.secondary_charge_slot = 1
  a.arsenal.heats[1] = 38
  Aim.refresh(screen)
- check(primary.split_heat and secondary.split_heat,"split inner ring for two heat sources")
+ check(primary.paired and secondary.paired and secondary.rounds.is_empty(),"split inner ring for two heat sources")
  check(secondary.tint == Color("ffda50") and is_equal_approx(secondary.heat,0.38),"secondary full charge warning")
  check(is_equal_approx(primary.heat,0.66) and primary.tint == Color("ffda50"),"separate heat values")
  a.arsenal.locked[1] = true
@@ -128,10 +141,10 @@ func run():
  main.type = "shell"
  Aim.refresh(screen)
  check(primary.heat < 0 and secondary.heat > 0,"sub-only heat no primary arc")
- check(not secondary.split_heat and secondary.paired,"sub-only heat gets full circle after switching")
+ check(primary.rounds.size()>0 and secondary.paired,"sub heat alongside main magazine")
  main.heat = {"perShot":20}
  Aim.refresh(screen)
- check(secondary.split_heat and secondary.state == Aim.WeaponMeter.State.HOT_LOCK,"re-split without changing sub heat")
+ check(primary.rounds.is_empty() and secondary.state == Aim.WeaponMeter.State.HOT_LOCK,"re-split without changing sub heat")
  main.heat = null
  a.arsenal.locked[1] = false
  sub.heat = null
@@ -149,8 +162,8 @@ func run():
  main.heat = {"perShot":25}
  a.secondary_slot = -1
  Aim.refresh(screen)
- check(not left.visible and right.visible and not right.dual,"switch to no secondary")
- check(not secondary.visible and not primary.paired,"switch restores single strip")
+ check(not left.visible and not right.visible,"idle charge has no outer arc")
+ check(not secondary.visible and not primary.paired,"switch restores single track")
  a.secondary_slot = 0
  Aim.refresh(screen)
  check(not secondary.visible and not primary.paired,"do not duplicate a shared slot")

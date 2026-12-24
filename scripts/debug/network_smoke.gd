@@ -83,8 +83,20 @@ func run():
   check(world.network.active_slots[c.peer_id]==loan_slot and world.player.config.unit==("RGM_79" if world.player.team==0 else "MS_06F2"),"selected faction unit deployed on its own slot")
  check(world.player.config.kit==kit and world.player.model.kit==kit and world.player.slot==world.player.model.main_slots[1],"selected kit starts with its second main before input")
  for member in other_members:
-  var remote=world.network.actor_for(int(member.id))
-  var remote_kit=world.network.member_for(int(member.id)).formation[0].kit
+  var peer:=int(member.id)
+  var remote=world.network.actor_for(peer)
+  if remote==null:
+   # A faster client can already be exercising its forced disconnect while
+   # a delayed observer is still validating deployment. Require ownership
+   # to be restored, and continue the other checks even if it never returns.
+   print("NETWORK OWNER WAIT peer=",peer," released=",world.network.released_peers," seq=",world.network.received_sequence," elapsed=",world.elapsed)
+   if world.network.released_peers.has(peer):
+    await until(func():return world.network.actor_for(peer)!=null,4)
+    remote=world.network.actor_for(peer)
+   if remote==null:
+    check(false,"remote pilot missing after deployment peer="+str(peer))
+    continue
+  var remote_kit=world.network.member_for(peer).formation[0].kit
   if faction_test:
    remote_kit="machine_gun"
    check(world.network.active_slots[int(member.id)]>=4 and remote.config.unit==("RGM_79" if remote.team==0 else "MS_06F2"),"remote faction unit matches its team")

@@ -2,7 +2,15 @@ extends Node2D
 var world: WarBattleWorld
 # The GPU owns the path, width, tint and motion. Only keep expiry times
 # on the CPU. The oldest entry corresponds to (trail_cursor - size) mod LIMIT.
-var trails: Array[float] = []
+var trail_expiry := PackedFloat64Array()
+var trail_count := 0
+# Build the ordered view only for diagnostics. The hot path uses GPU slot indices.
+var trails: PackedFloat64Array:
+ get:
+  var oldest := (trail_cursor + LIMIT - trail_count) % LIMIT
+  var times := trail_expiry.slice(oldest, mini(oldest + trail_count, LIMIT))
+  if oldest + trail_count > LIMIT: times.append_array(trail_expiry.slice(0, trail_cursor))
+  return times
 var bursts: Array = []
 var last: Dictionary = {}
 var emission := 0.0
@@ -49,6 +57,7 @@ var particle_generation:=0
 const GPU_TIME_PERIOD:=2.0 # Longer than every trail/burst; avoids OpenGL half-float clock drift.
 
 func _ready():
+ trail_expiry.resize(LIMIT)
  if world.headless_worker:visible=false;set_process(false);return
  z_index = 9
  process_priority = 10
@@ -129,26 +138,31 @@ func step(delta):
    for i in range(trail_high_water): batch.set_instance_color(i, Color.TRANSPARENT)
    for item in bursts: retire_particle(item)
   particles_enabled = false
-  trails.clear(); bursts.clear(); last.clear(); trail_cursor=0;burst_cursor=0;trail_high_water=0;burst_high_water=0;batch.visible_instance_count=0; return
+  trail_count = 0; bursts.clear(); last.clear(); trail_cursor=0;burst_cursor=0;trail_high_water=0;burst_high_water=0;batch.visible_instance_count=0; return
  particles_enabled = true
  for i in range(bursts.size()-1,-1,-1):
   bursts[i].age += delta
   if bursts[i].age > 0.65: retire_particle(bursts[i]);bursts.remove_at(i)
- while not trails.is_empty() and effect_clock >= trails[0]:
-  batch.set_instance_color((trail_cursor+LIMIT-trails.size())%LIMIT, Color.TRANSPARENT)
-  trails.pop_front()
- if trails.is_empty():trail_cursor=0;trail_high_water=0
+ while trail_count > 0:
+  var oldest := (trail_cursor + LIMIT - trail_count) % LIMIT
+  if effect_clock < trail_expiry[oldest]: break
+  batch.set_instance_color(oldest, Color.TRANSPARENT)
+  trail_count -= 1
+ if trail_count == 0:trail_cursor=0;trail_high_water=0
  if bursts.is_empty():burst_cursor=0;burst_high_water=0
  emission += delta
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
+   if not actor.presentation_active or actor.hp <= 0:
+    last.erase(actor.actor_id)
+    continue
    var cruise: bool = actor.in_space or actor.parts.boost_pose
    var moving: bool = actor.velocity.length_squared() > 1 if actor.in_space else actor.visual.moving
-   var active: bool = actor.presentation_active and actor.hp > 0 and ((cruise and moving) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
+   var active: bool = ((cruise and moving) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
    if not active or actor.on_foot():
     last.erase(actor.actor_id); continue
-   var positions: Array = last.get(actor.actor_id, [])
+   var positions: Array = last.get_or_add(actor.actor_id, [])
    var nozzles := mounts(actor)
    var body: Dictionary = actor.model.unit.skeleton.get("Body",{})
    var pose: Dictionary = actor.visual.current_pose.get("Body",{})
@@ -161,24 +175,25 @@ func step(delta):
    var axis := facing.rotated(angle)
    var flow: Exhaust = exhausts.get(actor.actor_id)
    var bend := flow.bend if flow != null else 0.0
+   var transform := actor.visual.global_transform
+   var offset := -axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5
    for i in range(nozzles.size()):
     var mount: Dictionary = nozzles[i]
     var local := origin + Vector2(float(mount.y),float(mount.x)).rotated(angle)*0.95
     var scale := float(mount.get("size",1))
-    var p: Vector2 = actor.visual.to_global(local) + (-axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5)*scale
+    var p: Vector2 = transform * local + offset*scale
     var end: Vector2 = positions[i] if positions.size() > i and p.distance_squared_to(positions[i]) < 22500 else p-facing*15
     if i < positions.size(): positions[i] = p
     else: positions.append(p)
     submit_trail(p, end, -axis*94, scale*16.0, tint, life)
    if positions.size() > nozzles.size(): positions.resize(nozzles.size())
-   last[actor.actor_id] = positions
 
 func _draw() -> void:
  draw_multimesh(batch,null)
 
 func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, tint: Color, life: float) -> void:
- if trails.size() == LIMIT: trails.pop_front()
- trails.append(effect_clock + life)
+ trail_expiry[trail_cursor] = effect_clock + life
+ trail_count = mini(LIMIT, trail_count + 1)
  var direction := end-start
  var length := maxf(1,direction.length())
  var axis := direction.normalized() if direction.length_squared()>0.001 else Vector2.RIGHT
@@ -208,7 +223,7 @@ func ignition_frame(actor: WarCombatActor) -> Transform2D:
 func _process(_delta: float) -> void:
  if uploaded_clock!=effect_clock:
   uploaded_clock=effect_clock;particle_material.set_shader_parameter("simulation_time",effect_clock)
- var visible_count: int = (burst_high_water if not bursts.is_empty() else trail_high_water if not trails.is_empty() else 0) if Session.settings.particles else 0
+ var visible_count: int = (burst_high_water if not bursts.is_empty() else trail_high_water if trail_count > 0 else 0) if Session.settings.particles else 0
  if batch.visible_instance_count != visible_count: batch.visible_instance_count = visible_count
  # The retained draw command already references the MultiMesh; transforms and
  # shader time update on the render server without rebuilding CanvasItem commands.

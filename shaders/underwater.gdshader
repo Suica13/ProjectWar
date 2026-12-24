@@ -46,9 +46,12 @@ float shower(vec2 p, vec2 cell, float speed, float lean, float density, float wi
 	float len = mix(lengths.x, lengths.y, r.z);
 	vec2 pos = fract(p/cell)*cell;
 	float dx = abs(pos.x - mix(2.,cell.x-2.,r.x));
+	// Reject dry pixels before the stroke profile. The cutoff is the
+	// exact zero of the smooth edge, including the half-pixel fringe.
+	if (r.z > density || dx >= width*.75) return 0.;
 	float y = (pos.y - (cell.y-len)*r.y)/len;
 	float head = smoothstep(0.,.8,y) * (1.-smoothstep(.9,1.,y));
-	return (1.-smoothstep(width*.25,width*.75,dx))*head*step(r.z,density);
+	return (1.-smoothstep(width*.25,width*.75,dx))*head;
 }
 
 float haze(vec2 p) {
@@ -63,11 +66,17 @@ float haze(vec2 p) {
 
 float flake(vec2 p, float grid, float speed, float size, bool sandy) {
 	p -= seconds*(sandy ? vec2(speed,speed*.1) : vec2(-speed*.2,speed));
-	vec3 r = weather_random(floor(p/grid));
+	vec2 cell = p/grid;
+	vec2 uv = fract(cell);
+	// Each center stays within [0.21, 0.79] vertically. Skip whole
+	// scanlines before hashing, and evaluate sway only on occupied rows.
+	if (abs(uv.y-.5) > .291 + size/grid) return 0.;
+	vec3 r = weather_random(floor(cell));
 	vec2 center = mix(vec2(.21),vec2(.79),r.xy);
+	if (abs((uv.y-center.y)*grid) > size) return 0.;
 	if (!sandy) center.x += .14*sin(seconds*1.7+r.z*6.28);
-	vec2 d = abs((fract(p/grid)-center)*grid);
-	return step(max(d.x*(sandy ? .35 : 1.),d.y),size)*r.z;
+	float dx = abs((uv.x-center.x)*grid);
+	return step(dx*(sandy ? .35 : 1.),size)*r.z;
 }
 
 vec3 grade(vec3 scene, vec3 tint, float sat, float contrast, vec3 veil, float amount) {

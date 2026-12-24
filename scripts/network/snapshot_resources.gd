@@ -1,0 +1,51 @@
+extends RefCounted
+# V3 dictionaries are local to one stream. Only confirmed references may
+# be sent. A fresh keyframe rebuilds everything, even when retrying an ACK.
+const LIMIT := 96
+const EMPTY := {}
+var anchors: Dictionary = {}
+
+static func specs(state: Dictionary, salvos: bool) -> Dictionary:
+ if not salvos: return state.get("render_weapons", EMPTY)
+ return state.get("authority_state", EMPTY).get("salvos", EMPTY)
+
+func remember(state: Dictionary, keep: int, full: bool) -> void:
+ for seq in anchors.keys():
+  if seq != keep: anchors.erase(seq)
+ var old: Array = anchors.get(keep, []) if not full else []
+ var next: Array = []
+ for i in 2:
+  var active := specs(state, i == 1)
+  var table: Dictionary = old[i].duplicate() if not old.is_empty() else {}
+  # No order-dependent eviction: either endpoint can enumerate keys in
+  # a different order after loading a patch. Keep the current set on rollover.
+  table.merge(active, true)
+  if table.size() > LIMIT: table = active.duplicate() if active.size() <= LIMIT else {}
+  next.append(table)
+ anchors[state.seq] = next
+
+# Only the patch's own "set" dictionary is rewritten. No submitted or
+# retained snapshot is ever mutated. A null ref requires a known definition.
+func references(packet: Dictionary, writing: bool, shared: bool) -> bool:
+ var prior: Array = anchors.get(packet.base, [])
+ if prior.is_empty(): return false
+ var maps = packet.get("maps")
+ if not maps is Dictionary: return false
+ for i in 2:
+  if i == 1:
+   if not maps.has("authority_state"): break
+   if not maps.authority_state is Dictionary or not maps.authority_state.get("maps") is Dictionary: return false
+   maps = maps.authority_state.maps
+  var patch = maps.get("salvos" if i == 1 else "render_weapons")
+  if patch == null: continue
+  if not patch is Dictionary or not patch.get("set") is Dictionary: return false
+  var changes: Dictionary = patch.set
+  var table: Dictionary = prior[i]
+  for key in changes:
+   if writing:
+    if table.has(key) and changes[key] == table[key]: changes[key] = null
+   elif changes[key] == null:
+    if not table.get(key) is Dictionary: return false
+    changes[key] = table[key] if shared else table[key].duplicate(true)
+   elif not changes[key] is Dictionary: return false
+ return true
