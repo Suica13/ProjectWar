@@ -63,7 +63,7 @@ func run():
  var loan_slot:=4 if role=="host" else 5
  if faction_test:
   screen.deployment_cards[loan_slot].pressed.emit()
-  kit="machine_gun"
+  kit="kit_0" if world.player.team==0 else "machine_gun"
  var other_members:Array=c.room.members.filter(func(m):return int(m.id)!=c.peer_id and not m.get("bot",false))
  check(other_members.size()==humans-1 and not str(other_members[0].get("portrait","")).is_empty(),"remote pilot portrait key synced to room")
  if not other_members.is_empty():
@@ -80,7 +80,7 @@ func run():
  if not await until(func():return world.network.phase=="playing" and not screen.deploying,25):check(false,"automatic synchronized deployment");get_tree().quit(1);return
  check(true,"automatic synchronized deployment")
  if faction_test:
-  check(world.network.active_slots[c.peer_id]==loan_slot and world.player.config.unit==("RGM_79" if world.player.team==0 else "MS_06F2"),"selected faction unit deployed on its own slot")
+  check(world.network.active_slots[c.peer_id]==loan_slot and world.player.config.unit==("RGM_79_E" if world.player.team==0 else "MS_06F"),"selected faction unit deployed on its own slot")
  check(world.player.config.kit==kit and world.player.model.kit==kit and world.player.slot==world.player.model.main_slots[1],"selected kit starts with its second main before input")
  for member in other_members:
   var peer:=int(member.id)
@@ -98,8 +98,8 @@ func run():
     continue
   var remote_kit=world.network.member_for(peer).formation[0].kit
   if faction_test:
-   remote_kit="machine_gun"
-   check(world.network.active_slots[int(member.id)]>=4 and remote.config.unit==("RGM_79" if remote.team==0 else "MS_06F2"),"remote faction unit matches its team")
+   remote_kit="kit_0" if remote.team==0 else "machine_gun"
+   check(world.network.active_slots[int(member.id)]>=4 and remote.config.unit==("RGM_79_E" if remote.team==0 else "MS_06F"),"remote faction unit matches its team")
   check(remote.config.kit==remote_kit and remote.model.kit==remote_kit and remote.slot==remote.model.main_slots[1],"remote pilot starts with the submitted kit weapon")
  if OS.get_environment("PROJECTWAR_TEST_BUDGET")=="1":
   await test_budget(screen,session,c,menu)

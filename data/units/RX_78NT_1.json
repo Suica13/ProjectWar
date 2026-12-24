@@ -76,7 +76,7 @@
     {
       "id": "beam_rifle",
       "name": "光束步枪套件",
-      "cost": 0,
+      "cost": 100,
       "main_slots": [
         0,
         1
@@ -1364,7 +1364,7 @@
       "overrides": {
         "id": "bazooka",
         "name": "火箭筒套件",
-        "cost": 25,
+        "cost": 50,
         "main_slots": [
           0,
           2

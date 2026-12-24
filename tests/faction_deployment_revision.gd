@@ -20,7 +20,9 @@ func run():
 		session.room.player_team = team
 		session.room.submode = "UC0079"
 		session.room.faction = true
-		var expected := "RGM_79" if team == 0 else "MS_06F2"
+		var expected := "RGM_79_E" if team == 0 else "MS_06F"
+		var kit := "kit_0" if team == 0 else "machine_gun"
+		var gun := "EF_90mmMG_Burst3" if team == 0 else "ZN_120mmMG_Burst3"
 		var original: Array = session.formation.duplicate(true)
 		var rules: Dictionary = session.room.duplicate()
 		rules.formation_cost_limit = 400
@@ -28,8 +30,8 @@ func run():
 		var roster = session.deployment_roster(original, rules, team)
 		check(roster.total == personal.total and roster.entries.slice(0,4) == personal.entries, "loan slots do not consume the personal budget")
 		for i in [4,5]:
-			check(roster.entries[i].allowed and roster.configs[i].unit == expected and roster.configs[i].kit == "machine_gun", "team %d loan %d" % [team,i])
-		rules.unit_cost_limit = 250
+			check(roster.entries[i].allowed and roster.configs[i].unit == expected and roster.configs[i].kit == kit, "team %d loan %d" % [team,i])
+		rules.unit_cost_limit = session.model(roster.configs[4]).cost - 1
 		roster = session.deployment_roster(original, rules, team)
 		check(not roster.entries[4].allowed and not roster.entries[5].allowed, "room unit cap applies to both loans")
 		var screen = load("res://scenes/battle/battle_screen.tscn").instantiate()
@@ -47,7 +49,8 @@ func run():
 		screen.selection_remaining = 0
 		cards[4].pressed.emit()
 		screen._deploy()
-		check(screen.deployed_slot == 4 and world.player.config.unit == expected and world.player.model.kit == "machine_gun", "deploy actual faction loadout")
+		check(screen.deployed_slot == 4 and world.player.config.unit == expected and world.player.model.kit == kit, "deploy actual faction loadout")
+		check(world.player.weapon_data(world.player.slot).id == gun, "starts with the faction machine gun")
 		screen.intro_remaining = 0
 		world.suspended = false
 		world.player.invulnerable = 0

@@ -41,7 +41,11 @@ func run():
 		check(is_equal_approx(item.find_child("UnitPortrait", true, false).size.x, item.find_child("UnitPortrait", true, false).size.y), "unit portrait is square")
 		check(item.find_child("FormationStatus", true, false).get_parent().name == "Details", "formation status follows cooldown")
 		check(item.find_child("MasteryProgress",true,false).get_parent().name == "Terrain" and item.find_child("MasteryProgress",true,false).size.y >= 18 and item.find_child("MasteryLevel",true,false).size.x >= 32,"mastery bar fits next to terrain badges")
-		check(item.find_child("FormationStatus", true, false).size.x >= 44, "formation status remains visible beside cooldown")
+		var status = item.find_child("FormationStatus", true, false)
+		check(status.position.x >= 78 and status.size.x >= 30 and status.get_global_rect().end.x <= item.get_global_rect().end.x, "formation label clears four-digit stats")
+		var font = item.get_theme_default_font()
+		for sample in ["1300","260s","1250","250s"]:
+			check(font.get_string_size(sample,HORIZONTAL_ALIGNMENT_LEFT,-1,9).x <= item.STAT_WIDTH - 11,"badge fits "+sample)
 		for part in item.find_child("Parts",true,false).get_children(): check(is_equal_approx(part.size.x,part.size.y), "part slot stays square")
 	check(formation.get_node("FormationPickerBackdrop").visible, "picker shows backdrop")
 	check(dialog.size.x <= 1280 and dialog.size.y <= 720, "picker fits window")
@@ -70,7 +74,7 @@ func run():
 	card.replace_requested.emit(); await settle()
 	dialog = formation.get_children().filter(func(n): return n is AcceptDialog)[0]
 	picker = dialog.find_child("InventoryPicker", true, false)
-	check(picker.cards[1].find_child("FormationStatus", true, false).text == "槽位1中", "compact card identifies the assigned formation slot")
+	check(picker.cards[1].find_child("FormationStatus", true, false).text == "编组中", "compact card reports assignment without a slot number")
 	picker.select(0); picker.find_child("Close", true, false).pressed.emit(); await settle()
 	check(not formation.has_node("FormationPickerBackdrop"), "close button removes backdrop")
 	check(session.formation[0] == selected, "cancel preserves formation")

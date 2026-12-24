@@ -268,6 +268,12 @@ func _ready() -> void:
 	else:
 		region_water = not map.get("waterRegions", []).is_empty()
 	if not world.headless_worker:
+		mortar_layer = Node2D.new()
+		mortar_layer.name = "MortarFlight"
+		mortar_layer.z_index = 450 # Above units and combat effects, below nameplates.
+		mortar_layer.use_parent_material = true
+		add_child(mortar_layer)
+		mortar_layer.draw.connect(_draw_mortar_flight)
 		bolts = BeamBatch.new()
 		add_child(bolts)
 	reuse_shields = not "--uncached-shields" in OS.get_cmdline_user_args()
@@ -711,6 +717,7 @@ const Launcher = preload("res://scripts/core/launcher_rules.gd")
 const MORTAR_GRAVITY := 160.0 * Launcher.MORTAR_SPEED_SCALE * Launcher.MORTAR_SPEED_SCALE
 
 static func _mortar_height(p: Shot, seconds: float) -> float:
+	if p.in_space: return p.initial_elevation
 	return (p.flight - seconds) * (p.initial_elevation / p.flight + 0.5 * MORTAR_GRAVITY * seconds)
 
 static func _place_mortar(p: Shot) -> void:
@@ -718,7 +725,7 @@ static func _place_mortar(p: Shot) -> void:
 	var span := p.destination - p.start
 	p.position = p.start.lerp(p.destination, seconds / p.flight) if seconds < p.flight else p.destination
 	p.elevation = _mortar_height(p, seconds)
-	var vz := MORTAR_GRAVITY * (0.5 * p.flight - seconds) - p.initial_elevation / p.flight
+	var vz := 0.0 if p.in_space else MORTAR_GRAVITY * (0.5 * p.flight - seconds) - p.initial_elevation / p.flight
 	var tangent := span / p.flight + Vector2.UP * vz
 	if not tangent.is_zero_approx(): p.direction = tangent.normalized()
 	p.remaining = maxf(0.0, p.life) * p.speed
@@ -792,6 +799,7 @@ func step(delta: float) -> void:
 					remnant.start = p.start
 					remnant.destination = p.destination
 					remnant.initial_elevation = p.initial_elevation
+					remnant.in_space = p.in_space
 					remnant.flight = p.flight
 					remnant.age = p.age
 					fading_smoke.append(remnant)
@@ -874,6 +882,7 @@ func step(delta: float) -> void:
 
 func restore_snapshot(data: Dictionary) -> void:
 	var shot := Shot.from_record(data)
+	if shot.in_space and shot.weapon.has("mortar") and shot.flight > 0: _place_mortar(shot)
 	_restore_bolt(shot, data)
 	# Reduced interest snapshots omit weapon type, but retain category and art.
 	var style := BeamBatch.shot_style(shot.weapon)
@@ -1040,6 +1049,9 @@ static var mortar_pixels: CanvasTexture
 static var smoke_clouds: Array[Texture2D] = []
 const SMOKE_LIFETIME := 0.95
 var fading_smoke: Array[Shot] = []
+var mortar_layer: Node2D
+var airborne_mortars: Array[Shot] = []
+var had_mortar_art := false
 
 # Small, shared alpha stamps. A bright upper rim and cool underside give the
 # plume volume over light and dark maps without a separate particle node.
@@ -1061,7 +1073,7 @@ static func _prepare_mortar_art() -> void:
 				image.set_pixel(x,y,Color(shade,opacity))
 		smoke_clouds.append(ImageTexture.create_from_image(image))
 
-func _draw_mortar(p: Shot) -> void:
+func _draw_mortar_ground(p: Shot) -> void:
 	var radius := preload("res://scripts/core/weapon_distances.gd").outer(p.weapon)
 	if radius <= 0: radius = float(p.weapon.mortar.get("blastRadius", 100))
 	var t := clampf(p.age / p.flight, 0, 1)
@@ -1077,17 +1089,21 @@ func _draw_mortar(p: Shot) -> void:
 		draw_multiline(mortar_dashes, Color(tint, 0.7 + 0.3 * pulse), 2.0 / radius)
 		draw_arc(Vector2.ZERO, maxf(0.01, 1.0 - t), 0, TAU, 40, Color(tint, 0.65), 1.5 / radius)
 	var arc := 4.0 * t * (1.0 - t)
-	var angle := p.direction.angle()
 	if not p.in_space and world.presentation_contains(p.position, 18):
 		draw_set_transform(_shadow_point(p,p.elevation), (p.destination - p.start).angle(), Vector2(14, 5))
 		draw_circle(Vector2.ZERO, 1, Color(0, 0, 0, 0.45 - 0.30 * arc))
-	var tip := visual_position(p)
-	if not world.presentation_contains(tip, 390): return
+
+func _draw_mortar_flight() -> void:
+	if airborne_mortars.is_empty() and fading_smoke.is_empty(): return
 	_prepare_mortar_art()
-	var size := 2.0 * (1.0 + 0.35 * arc)
-	_draw_mortar_trail(p)
-	draw_set_transform(tip, angle, Vector2.ONE * size)
-	draw_texture_rect(mortar_pixels, Rect2(-8, -3.5, 16, 7), false)
+	for remnant in fading_smoke: _draw_mortar_trail(remnant)
+	for p in airborne_mortars:
+		_draw_mortar_trail(p)
+	for p in airborne_mortars:
+		var t := clampf(p.age / p.flight, 0.0, 1.0)
+		var size := 2.0 if p.in_space else 2.0 * (1.0 + 1.4 * t * (1.0 - t))
+		mortar_layer.draw_set_transform(visual_position(p), p.direction.angle(), Vector2.ONE * size)
+		mortar_layer.draw_texture_rect(mortar_pixels, Rect2(-8, -3.5, 16, 7), false)
 
 # Anchor each puff to a fixed time along the ballistic path. It expands and
 # drifts in place as the shell leaves it behind, including after a snapshot.
@@ -1095,26 +1111,26 @@ func _draw_mortar_trail(p: Shot) -> void:
 	var velocity := (p.destination - p.start) / p.flight
 	var speed := velocity.length()
 	var duration := minf(SMOKE_LIFETIME, 310.0 / maxf(speed, 1.0))
-	var spacing := maxf(duration / 36.0, 8.0 / maxf(1.0, speed + 0.22 * MORTAR_GRAVITY * p.flight))
+	var spacing := maxf(duration / 36.0, 8.0 / maxf(1.0, speed + (0.0 if p.in_space else 0.22 * MORTAR_GRAVITY * p.flight)))
 	var phase := p.start.x * 0.117 + p.start.y * 0.31
 	var side := velocity.normalized().orthogonal()
 	var first := maxi(0, ceili((p.age - duration) / spacing))
 	var last := floori(minf(p.age, p.flight) / spacing)
-	draw_set_transform(Vector2.ZERO)
+	mortar_layer.draw_set_transform(Vector2.ZERO)
 	for i in range(first, last + 1):
 		var seconds := i * spacing
 		var age := (p.age - seconds) / duration
 		var swirl := phase + i * 1.13
 		var center := p.start + velocity * seconds + Vector2.UP * _mortar_height(p, seconds)
 		center += side * (sin(swirl) * 9.0 + sin(swirl * 0.42) * 13.0) * age
-		center.y -= 13.0 * age * age
+		if not p.in_space: center.y -= 13.0 * age * age
 		var radius := (6.4 + 24.0 * sqrt(age) + 8.0 * age) * (1.0 + 0.19 * sin(swirl * 1.7))
 		var alpha := (1.0 - age) * (1.0 - age) * 0.89
 		var extent := Vector2(radius, radius)
-		draw_texture_rect(smoke_clouds[i % 3], Rect2(center - extent, extent * 2), false, Color(1, 1, 1, alpha))
+		mortar_layer.draw_texture_rect(smoke_clouds[i % 3], Rect2(center - extent, extent * 2), false, Color(1, 1, 1, alpha))
 		if Session.settings.particles and i % 3 == 0:
 			var wisp := center + side * radius * sin(swirl + age * 2.0) * 0.84
-			draw_texture_rect(smoke_clouds[(i+1) % 3], Rect2(wisp - extent * 0.52, extent * 1.04), false, Color(1, 1, 1, alpha * 0.65))
+			mortar_layer.draw_texture_rect(smoke_clouds[(i+1) % 3], Rect2(wisp - extent * 0.52, extent * 1.04), false, Color(1, 1, 1, alpha * 0.65))
 
 func _shadow_point(p: Shot, height: float) -> Vector2:
 	return p.position + world.city.shadow_direction*(7.0+maxf(0,height)*0.45)
@@ -1123,12 +1139,11 @@ func _draw() -> void:
 	if bolts != null: bolts.begin(active.size())
 	var trail_bounds := world.render_rect.grow(80)
 	if not trails.is_empty(): trails.paint(self, trail_bounds)
-	if not fading_smoke.is_empty():
-		_prepare_mortar_art()
-		for remnant in fading_smoke: _draw_mortar_trail(remnant)
+	airborne_mortars.clear()
 	for p: Shot in active:
 		if p.weapon.has("mortar"):
-			_draw_mortar(p)
+			_draw_mortar_ground(p)
+			if world.presentation_contains(visual_position(p), 390): airborne_mortars.append(p)
 			continue
 		if p.bolt_tint.a > 0 and bolts != null:
 			var head := p.position - Vector2(0, p.elevation)
@@ -1181,6 +1196,9 @@ func _draw() -> void:
 		var color: Color = art.alpha if art.simple else projectile_tint(p)
 		if height < 0: color *= Color.WHITE.lerp(Color(0.58,0.84,0.92,0.73),minf(1,-height/15.0))
 		draw_texture_rect_region(art.sheet,rect,source,color)
+	var has_mortar_art := not airborne_mortars.is_empty() or not fading_smoke.is_empty()
+	if mortar_layer != null and (has_mortar_art or had_mortar_art): mortar_layer.queue_redraw()
+	had_mortar_art = has_mortar_art
 	if bolts != null: bolts.finish()
 	for tether in tethers:
 		var w: Dictionary = tether.weapon

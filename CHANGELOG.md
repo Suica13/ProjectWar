@@ -1,3 +1,11 @@
+## 0.1.48 - 2026-12-24
+
+- Deploy two Early Type GMs with 90 mm machine guns for the Federation and two Zaku II Fs with 120 mm machine guns for Zeon as faction units.
+- Slow fog drift by half and widen COST and respawn labels on compact unit cards. Show assignment without slot numbers.
+- Set NT-1 beam rifle and bazooka kits to 1300 and 1250 COST. Set bazooka area shell damage to 2500 and keep the held weapon visible during wrist fire.
+- Fix Zaku Cannon muzzle placement and facing during stationary fire. Draw mortar rounds and smoke above units and remove the gravity arc in space.
+- Use a one-second cooldown after melee combos.
+
 ## 0.1.47 - 2026-12-24
 
 - Match follow-up melee recovery to the opening strike and shorten the post-hit wait for weapon switching and firing by 25%. B and dual B swings now wind up in at most 0.14 seconds.

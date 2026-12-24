@@ -23,7 +23,7 @@
   "damageProfile": {
     "area": {
       "components": {
-        "shell": 1875.0
+        "shell": 2500.0
       },
       "dp": 450.0
     },
@@ -38,9 +38,9 @@
   "energyCost": 0.0,
   "energyMode": "magazine",
   "explicitLifetime": true,
-  "explosionDamage": 1875.0,
+  "explosionDamage": 2500.0,
   "explosionDamageComponents": {
-    "shell": 1875.0
+    "shell": 2500.0
   },
   "explosionDp": 450.0,
   "explosionInnerRadius": 156.0,

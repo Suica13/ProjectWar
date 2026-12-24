@@ -4446,19 +4446,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 1200,
+      "cost": 1300,
       "icon": "res://assets/units/RX_78NT_1/textures/RX_78NT_1.png",
       "file": "res://data/units/RX_78NT_1.json",
       "kits": [
         {
           "id": "beam_rifle",
           "name": "光束步枪套件",
-          "cost": 1200
+          "cost": 1300
         },
         {
           "id": "bazooka",
           "name": "火箭筒套件",
-          "cost": 1225
+          "cost": 1250
         }
       ],
       "vehicle": "mech",

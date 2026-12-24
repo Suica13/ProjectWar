@@ -90,11 +90,12 @@ vec3 grade(vec3 scene, vec3 tint, float sat, float contrast, vec3 veil, float am
 // A broad valley layer, moving banks and close streaks shear past each other.
 // Warp the streaks with the slower layers to break up the repeating pattern.
 float fog_density(vec2 back, vec2 front) {
-	vec2 far_uv = (back - seconds*vec2(24.,-5.))/vec2(2900.,1450.);
+	float fog_time = seconds * 0.5;
+	vec2 far_uv = (back - fog_time*vec2(24.,-5.))/vec2(2900.,1450.);
 	float base = texture(weather_noise,far_uv).r;
-	vec2 mid_uv = (front - seconds*vec2(59.,-9.))/vec2(1620.,540.);
+	vec2 mid_uv = (front - fog_time*vec2(59.,-9.))/vec2(1620.,540.);
 	float bank = texture(weather_noise,mid_uv + vec2(.05,.145)*(base-.5)).r;
-	vec2 close_uv = (front - seconds*vec2(88.,4.))/vec2(930.,290.);
+	vec2 close_uv = (front - fog_time*vec2(88.,4.))/vec2(930.,290.);
 	float wisp = texture(weather_noise,close_uv + vec2(.03,.18)*(bank-.5)).r;
 	float density = .40*base + .41*bank + .19*wisp;
 	return .105 + .50*smoothstep(.34,.69,density);

@@ -158,6 +158,8 @@ const SUSTAINED := 8
 const LANDED := 16
 const ARTILLERY := 32
 const VISOR_CLOSED := 64
+const LEFT_WRIST := 128
+const RIGHT_WRIST := 256
 const SensorFlash = preload("res://scripts/rendering/pilot_sensor_flash.gd")
 var sensor_flash: SensorFlash
 const SensorLed = preload("res://scripts/rendering/sensor_led.gd")
@@ -939,6 +941,9 @@ func apply_pose() -> void:
 		display=display_index(active_weapon, attacking)
 	var art_key := weapon_slot * 2 + int(attacking and uses_attack_art)
 	var flags := visibility_flags(visibility_mask)
+	# The wrist changes the arm variant, independently of the held weapon.
+	if clock < wrist_until and not dead:
+		flags |= LEFT_WRIST if wrist_barrel == 0 else RIGHT_WRIST
 	var initial_flags := last_flags < 0
 	var visor_changed := not initial_flags and ((flags ^ last_flags) & VISOR_CLOSED) != 0
 	# Only construct the full rule dictionary when a layer's inputs change.
@@ -1163,6 +1168,8 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 		if visual_mode != "inherit" and key in ["heldWeapon","weaponDisplayIndex","heldAttacking"]: continue
 		var expected = layer.visibleWhen[key]
 		var actual = vars.get(key)
+		if key == "weaponDisplayIndex" and clock < wrist_until and not dead and layer.name in ["ArmL", "ArmR", "ArmL_MG", "ArmR_MG"]:
+			actual = 3 if wrist_barrel == 0 else 2
 		if expected is Array:
 			if not actual in expected: return false
 		elif expected is Dictionary:
@@ -1181,11 +1188,9 @@ func ammo_loaded(weapon_id: String) -> bool:
 	return false
 
 func held_attacking() -> bool:
-	return not attack_clip.is_empty() or actor != null and (actor.order_scoped or not actor.clash.is_empty())
+	return (not attack_clip.is_empty() and clock >= wrist_until) or actor != null and (actor.order_scoped or not actor.clash.is_empty())
 
 func display_index(weapon: Dictionary, attacking: bool) -> int:
-	if clock < wrist_until and actor != null and actor.hp > 0:
-		return 3 if wrist_barrel == 0 else 2
 	var index := int(weapon.get("readyDisplayIndex", weapon.get("displayIndex", 0)))
 	if attacking: index = int(weapon.get("displayIndex", index))
 	if actor != null and actor.arsenal != null and actor.arsenal.combo >= 0:

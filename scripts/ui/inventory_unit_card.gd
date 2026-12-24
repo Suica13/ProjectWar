@@ -21,17 +21,18 @@ var lazy := false
 
 func refresh_data() -> void:
 	var config: Dictionary = configuration if not configuration.is_empty() else Session.hangar_units[inventory_index]
-	var slots: Array[String] = []
-	for i in Session.formation.size():
-		var placed: Dictionary = Session.formation[i]
-		if placed.get("enabled", false) and Session.hangar_number(placed) == inventory_index + 1: slots.append(str(i + 1))
-	var stamp := hash([config, Session.mastery_level(str(config.unit)), Session.mastery_experience(str(config.unit)), Session.pilot_avatar, slots])
+	var assigned := false
+	for placed in Session.formation:
+		if placed.get("enabled", false) and Session.hangar_number(placed) == inventory_index + 1:
+			assigned = true
+			break
+	var stamp := hash([config, Session.mastery_level(str(config.unit)), Session.mastery_experience(str(config.unit)), Session.pilot_avatar, assigned])
 	if content != null and display_stamp == stamp: return
 	display_stamp = stamp
 	if content != null:
 		remove_child(content)
 		content.queue_free()
-	_build(config,slots)
+	_build(config,assigned)
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(CARD_WIDTH, 100)
@@ -42,6 +43,9 @@ func _ready() -> void:
 
 # The grid contains dozens of these. Keep text, portrait, mastery and slot
 # controls but paint fixed-size badges without nested layout containers.
+const STAT_WIDTH := 37
+const STAT_GAP := 2
+const STATUS_X := 2 * (STAT_WIDTH + STAT_GAP)
 const COST_ICON = preload("res://assets/ui/resources/unit_cost.svg")
 const TIME_ICON = preload("res://assets/ui/resources/respawn_time.svg")
 var amount := 0
@@ -66,7 +70,7 @@ func _caption(parent: Control, key: String, text_value: String, pixels: int, rec
 	_place(parent,caption,key,rect)
 	return caption
 
-func _build(config: Dictionary, slots: Array[String]) -> void:
+func _build(config: Dictionary, assigned: bool) -> void:
 	var data := summary(config)
 	amount = int(data.cost)
 	terrain = data.unit.stats.get("adaptability",{})
@@ -86,9 +90,10 @@ func _build(config: Dictionary, slots: Array[String]) -> void:
 		pilot = preload("res://scripts/ui/avatar_picker.gd").portrait()
 		portrait.draw.connect(_pilot_draw.bind(portrait))
 		var details := Control.new()
-		_place(content,details,"Details",Rect2(66,22,110,18))
-		var status := _caption(details,"FormationStatus","未编组" if slots.is_empty() else "槽位%s中" % "、".join(slots),9,Rect2(66,0,44,18))
-		tooltip_text += " · " + status.text
+		_place(content,details,"Details",Rect2(66,22,109,18))
+		var status := _caption(details,"FormationStatus","编组中" if assigned else "未编组",9,Rect2(STATUS_X,0,109-STATUS_X,18))
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tooltip_text += " · " + tr(status.text)
 		var badges := Control.new()
 		_place(content,badges,"Terrain",Rect2(66,43,108,18))
 		var progress := Session.mastery_progress(str(config.unit))
@@ -145,8 +150,8 @@ func _draw() -> void:
 	var box := Rect2(4,26,64,64)
 	draw_rect(box,Color("173542"))
 	draw_rect(box,Color("608b9b"),false,1)
-	_badge(Rect2(70,26,32,18),Color("51452c"),Color("897341"),str(amount),Color("ffda88"),COST_ICON)
-	_badge(Rect2(103,26,32,18),Color("214b60"),Color("467b94"),"%ds" % (amount/5) if amount >= 500 else "%d秒" % (amount/5),Color("b9e7fa"),TIME_ICON)
+	_badge(Rect2(70,26,STAT_WIDTH,18),Color("51452c"),Color("897341"),str(amount),Color("ffda88"),COST_ICON)
+	_badge(Rect2(70+STAT_WIDTH+STAT_GAP,26,STAT_WIDTH,18),Color("214b60"),Color("467b94"),"%ds" % (amount/5) if amount >= 500 else "%d秒" % (amount/5),Color("b9e7fa"),TIME_ICON)
 	for i in 2:
 		var active: bool = float(terrain.get("ground" if i==0 else "space",0)) >= 90 or (i==0 and float(terrain.get("air",0)) >= 90)
 		var a := 1.0 if active else 0.35

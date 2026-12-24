@@ -76,7 +76,7 @@
     {
       "id": "beam_rifle",
       "name": "光束步枪套件",
-      "cost": 0.0,
+      "cost": 100.0,
       "main_slots": [0.0, 1.0],
       "secondary_slots": [3.0, 4.0],
       "unit": {
@@ -1076,7 +1076,7 @@
       "overrides": {
         "id": "bazooka",
         "name": "火箭筒套件",
-        "cost": 25.0,
+        "cost": 50.0,
         "main_slots": [0.0, 2.0],
         "unit": {
           "boostCapacity": 190.0,

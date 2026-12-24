@@ -64,7 +64,7 @@ func run() -> void:
 			if sub >= 0: check(not arsenal.trigger(sub),unit+" sub locked")
 			arsenal.step(0.002)
 			check(not arsenal.melee_active() and a.visual.attack_clip.is_empty(),unit+" exit pose")
-			check(is_equal_approx(arsenal.weapon_ready[slot],raw.get("recovery",raw.tuning.interval)),unit+" no stage surcharge")
+			check(is_equal_approx(arsenal.weapon_ready[slot],1.0),unit+" one second cooldown")
 			arsenal.switch_to(gun)
 			check(a.slot == gun,unit+" switch unlocked")
 			if sub >= 0: check(arsenal.trigger(sub),unit+" sub unlocked")

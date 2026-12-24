@@ -107,6 +107,7 @@ var channel_target := Vector2.ZERO
 
 # Prepare local timing once per loadout. Never retime the shared catalog,
 # clash finisher, or an already adjusted stage on respawn.
+const MELEE_COOLDOWN := 1.0
 const MELEE_RECOVERY_SCALE := 0.75
 const B_WINDUP_LIMIT := 0.14
 
@@ -114,6 +115,7 @@ static func timed_melee_weapon(source: Dictionary) -> Dictionary:
 	var first: Dictionary = source.combos[0]
 	var tail := maxf(0.0, float(first.get("animationDuration", 1.2)) - float(first.get("hitEnd", 0.44))) * MELEE_RECOVERY_SCALE
 	var weapon_copy := source.duplicate()
+	weapon_copy.recovery = MELEE_COOLDOWN
 	weapon_copy.combos = source.combos.duplicate()
 	for i in source.combos.size():
 		var stage: Dictionary = source.combos[i].duplicate()
@@ -155,6 +157,7 @@ func reset() -> void:
 		capacities[index] = magazine_capacity(w)
 		lock_seconds[index] = float(w.get("lockSeconds", 0))
 		var plan := SlotPlan.new(w, initial_reserve(w))
+		if not plan.ranged: plan.cooldown = MELEE_COOLDOWN
 		plans[index] = plan
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
 		actor.ammo.append(0 if plan.has_heat else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
@@ -416,7 +419,13 @@ func trigger(index: int, charged: bool = false) -> bool:
 		actor.order_aim = Vector2.from_angle(actor.facing)
 		channel_remaining = maxf(0.0, float(w.mortar.get("channel", 3)) - artillery_age) if w.get("locksActions", false) else 0.0; channel_target = actor.order_target
 		shot["runtime_ground_target"] = channel_target
-	channel_remaining = maxf(channel_remaining, float(w.get("stopToFireDuration", 0)))
+	var stop_duration := float(w.get("stopToFireDuration", 0))
+	if not is_mortar and stop_duration > 0.0:
+		# Both motors face channel_target while braced. Direct cannon fire uses
+		# the current barrel heading, not the previous artillery target.
+		actor.order_aim = Vector2.from_angle(actor.facing)
+		channel_target = actor.position + actor.order_aim * maxf(1.0, float(w.tuning.get("range", 1500)))
+	channel_remaining = maxf(channel_remaining, stop_duration)
 	if charged:
 		shot = preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(shot)
 	if actor.order_scoped and shot.get("projectile", {}).has("scopedSpreadAngle"):

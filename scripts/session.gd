@@ -655,8 +655,7 @@ func deployment_roster(slots: Array, rules: Dictionary, team: int, submitted := 
 	var result := formation_eligibility(slots, rules, team, submitted)
 	result.configs = slots.duplicate()
 	if slots.size() != PERSONAL_SLOTS or not has_faction_units(rules): return result
-	var unit := "RGM_79" if team == 0 else "MS_06F2"
-	var config := default_config(unit, "machine_gun")
+	var config := default_config("RGM_79_E", "kit_0") if team == 0 else default_config("MS_06F", "machine_gun")
 	var loan_rules := rules.duplicate()
 	loan_rules.formation_cost_limit = 0
 	var check: Dictionary = formation_eligibility([config], loan_rules, team, true).entries[0]

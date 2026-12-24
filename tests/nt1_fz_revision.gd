@@ -63,20 +63,22 @@ func run():
 	var originals=c.model({"unit":"RX_79_G","kit":"beam_rifle","shield":true})
 	for uid in ["RX_78NT_1","MS_06FZ"]:
 		var nt=uid=="RX_78NT_1"
-		check(c.index.has(uid) and not c.index[uid].wip and c.index[uid].cost==(1200 if nt else 450),uid+" playable and priced")
+		check(c.index.has(uid) and not c.index[uid].wip and c.index[uid].cost==(1300 if nt else 450),uid+" playable and priced")
 		var doc=c.definition(uid).data
 		var errors=preload("res://scripts/core/authored_catalog.gd").validate(doc)
 		check(errors.is_empty(),"valid rig and slots "+str(errors))
 		for k in c.index[uid].kits:
 			equip(a,uid,k.id)
-			check(a.model.unit.id==uid and a.model.base_cost==c.index[uid].cost and a.model.cost==k.cost,"spawn "+uid+" "+k.id)
+			check(a.model.unit.id==uid and a.model.base_cost==(1200 if nt else 450) and a.model.cost==k.cost,"spawn "+uid+" "+k.id)
 			await capture(a,uid+"-"+k.id)
 			var main=a.weapon_data(a.model.main_slots[1])
 			print("MODEL ",main.id," ",main.damageProfile.direct," ",main.tuning.interval," ",a.model.main_slots," ",a.model.secondary_slots)
 			check(a.slot==a.model.main_slots[1] and a.visual.sprites[main.id].visible,"deployed with visible ranged weapon")
 			check(a.visual.muzzle_position(a.slot).x>a.position.x+40,"muzzle ahead of hand")
+			if nt: check(a.model.cost==(1250 if k.id=="bazooka" else 1300),"NT-1 kit COST")
 			if k.id=="bazooka":
 				if nt:
+					check(main.damageProfile.area.components.shell==2500 and main.explosionDamageComponents.shell==2500 and main.explosionDamage==2500,"NT-1 bazooka area shell damage")
 					var bazooka=JSON.parse_string(FileAccess.get_file_as_string("res://data/library/weapons/EF_HypeBazooka_NT_1/weapon.json"))
 					check(bazooka.damageProfile.direct.components.shell==13500,"NT-1 base bazooka direct hit")
 					check(main.damageProfile.direct.components.shell==14500,"NT-1 saved projectile tuning")
@@ -123,6 +125,7 @@ func run():
 			a.order_fire=false
 			a.visual.update_pose(0)
 			check(a.visual.sprites.ArmL_MG.visible and not a.visual.sprites.ArmR_MG.visible and a.visual.attack_clip=="Common_Shoot_A_L","left wrist firing pose")
+			check(a.visual.sprites.EF_RX_78NT_1_BR.visible and not a.visual.sprites.EF_RX_78NT_1_BR_NotUsing.visible,"wrist burst leaves the rifle in hand")
 			a.parts.break_part(a,"leftArm")
 			check(not a.arsenal.wrist_active and a.arsenal.jobs.is_empty(),"arm loss cancels burst immediately")
 	check(shots.size()==3 and shots.all(func(v):return v[1]==mg.id and v[0].y<a.position.y),"cancelled burst never resumes on its own")
@@ -150,7 +153,13 @@ func run():
 	check(shots.size()==10 and shots.back()[1]=="EF_RX_78NT_1_BR" and a.visual.wrist_until<0,"main resumes with primary pose")
 	equip(a,"RX_78NT_1","bazooka")
 	a.order_secondary=true
-	for tick in 60:a.arsenal.step(1.0/60)
+	var held_before = a.visual.active_layers.map(func(l):return l.name)
+	for tick in 60:
+		a.arsenal.step(1.0/60)
+		a.visual.update_pose(1.0/60)
+		if tick==14:
+			for layer in held_before:
+				if "Bazooka" in layer: check(a.visual.sprites[layer].visible,"wrist burst leaves bazooka in hand")
 	check(shots.size()==9 and shots.all(func(v):return v[0].y<a.position.y),"healthy burst only uses left")
 	equip(a,"RX_78NT_1","beam_rifle")
 	a.parts.break_part(a,"rightArm")

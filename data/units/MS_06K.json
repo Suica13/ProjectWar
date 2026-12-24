@@ -619,11 +619,12 @@
         },
         "weaponMounts": {
           "shoulder_cannon_right": {
+            "clipAtMuzzle": true,
             "muzzle": {
               "layer": "MS_06K_Cannon",
               "point": {
-                "x": -0.5,
-                "y": 0
+                "x": 1,
+                "y": -21
               }
             },
             "clip": "Common_Cannon_Shoot_A"
@@ -674,8 +675,8 @@
               },
               "layer": "MS_06K_Cannon",
               "point": {
-                "x": -0.5,
-                "y": 0
+                "x": 1,
+                "y": -21
               }
             },
             "mortar": {
