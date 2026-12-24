@@ -1,5 +1,6 @@
 extends Control
 signal navigate(page:String)
+signal formation_requested
 const W=preload("res://scripts/ui/menu_widgets.gd")
 @export var page:="create_battle"
 var selected_address:=""
@@ -24,8 +25,10 @@ func _ready() -> void:
    $Actions/Main.pressed.connect(func():LobbyClient.disconnect_server();navigate.emit("lobby"))
    LobbyClient.refresh_servers()
   "room_browser":
-   $Table/Column/Header.resized.connect(align_table)
-   for heading in $Table/Column/Header.get_children():heading.add_theme_color_override("font_color",Color("88d9f2"));heading.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+   $Heading/Available.toggled.connect(func(_value):refresh())
+   $Actions/Formation.pressed.connect(func():formation_requested.emit())
+   _show_formation()
+   poll_after=Time.get_ticks_msec()+2500
    $Heading/Refresh.pressed.connect(LobbyClient.refresh_rooms)
    $Actions/Disconnect.pressed.connect(func():LobbyClient.disconnect_server();navigate.emit("server_browser"))
    $Actions/Create.pressed.connect(create_dialog)
@@ -50,27 +53,11 @@ func refresh() -> void:
   if LobbyClient.state=="connected":navigate.emit("multiplayer_room" if not LobbyClient.room.is_empty() else "room_browser")
  elif page=="room_browser":
   if LobbyClient.state!="connected":navigate.emit("server_browser");return
-  $Server.text=LobbyClient.server_name+"　"+LobbyClient.endpoint
-  $Population.text="在线玩家 %d　延迟 %s" % [LobbyClient.players,(str(LobbyClient.latency_ms)+" ms") if LobbyClient.latency_ms>=0 else "检测中"]
-  $Status.text=LobbyClient.last_error
-  var signature:=JSON.stringify(LobbyClient.rooms)
-  if signature==row_signature:return
-  row_signature=signature;var rows=$Table/Column/Scroll/Rows;W.clear(rows)
-  if LobbyClient.rooms.is_empty():rows.add_child(W.label("暂无房间",20))
-  for room in LobbyClient.rooms:
-   var row=preload("res://scenes/main_menu/components/room_row.tscn").instantiate()
-   rows.add_child(row)
-   row.get_node("Name").text=str(room.name)
-   row.get_node("Name").tooltip_text=str(room.name)
-   row.get_node("State").text="等待中" if room.state=="waiting" else "作战中"
-   row.get_node("State").modulate=Color("77edd8") if room.state=="waiting" else Color("ffca72")
-   row.get_node("Players").text="%d / %d" % [room.players,room.capacity]
-   var join:Button=row.get_node("Join")
-   join.pressed.connect(LobbyClient.join_room.bind(int(room.id)))
-   join.disabled=int(room.players)>=int(room.capacity) or room.state!="waiting"
-  call_deferred("align_table")
+  _refresh_rooms()
 func room_update() -> void:
- if page=="room_browser" and not LobbyClient.room.is_empty():navigate.emit("multiplayer_room")
+ if page=="room_browser" and not LobbyClient.room.is_empty() and LobbyClient.battle.is_empty():call_deferred("_enter_room")
+func _enter_room():
+ if is_inside_tree() and LobbyClient.battle.is_empty() and not LobbyClient.room.is_empty():navigate.emit("multiplayer_room")
 func create_dialog() -> void:
  var dialog=preload("res://scenes/main_menu/components/create_room_dialog.tscn").instantiate()
  var title:LineEdit=dialog.get_node("Form/RoomName")
@@ -80,7 +67,7 @@ func create_dialog() -> void:
  var confirm:Button=dialog.get_node("Form/Actions/Confirm")
  for map in Session.map_catalog:
   var seats:=preload("res://scripts/core/map_rules.gd").team_capacity(map.id)
-  map_select.add_item("%s · %d vs %d" % [map.name,seats,seats])
+  map_select.add_item("%s · %d vs %d" % [tr(map.name),seats,seats])
  title.text_changed.connect(func(value):confirm.disabled=value.strip_edges().is_empty())
  confirm.pressed.connect(func():
   if title.text.strip_edges().is_empty():return
@@ -89,16 +76,162 @@ func create_dialog() -> void:
  cancel.pressed.connect(dialog.queue_free);dialog.close_requested.connect(dialog.queue_free)
  add_child(dialog);dialog.popup_centered(Vector2i(640,390));title.grab_focus()
 
-func align_table() -> void:
- if page!="room_browser":return
- var header=$Table/Column/Header
- var width:float=maxf(0,header.size.x-24)
- var weights=[0.34,0.29,0.21,0.16]
- var groups:Array=[header]
- for row in $Table/Column/Scroll/Rows.get_children():
-  if row is HBoxContainer:groups.append(row)
- for group in groups:
-  for i in range(group.get_child_count()):
-   var cell:Control=group.get_child(i)
-   cell.size_flags_horizontal=Control.SIZE_FILL
-   cell.custom_minimum_size.x=floor(width*weights[i])
+var room_nodes := {}
+var current_rooms := {}
+var poll_after := 0
+var pending_join := -1
+var join_timeout := 0
+const SKY := {"rain":"雨天","fog":"雾天","clear":"晴天","snow":"雪天"}
+const CLOCK := {"night":"夜晚","dusk":"黄昏","day":"白天","dawn":"黎明"}
+
+func _process(_delta:float) -> void:
+ if page!="room_browser" or LobbyClient.state!="connected" or not LobbyClient.room.is_empty() or not LobbyClient.battle.is_empty():return
+ var now:=Time.get_ticks_msec()
+ if pending_join>=0 and now>join_timeout:
+  pending_join=-1
+  row_signature=""
+  refresh()
+ if now>=poll_after:
+  poll_after=now+2500
+  LobbyClient.send({"type":"list"})
+
+func _show_formation():
+ var total:=0
+ for config in Session.formation:
+  var icon:=TextureRect.new()
+  icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+  icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+  icon.custom_minimum_size=Vector2(44,44)
+  if config.get("enabled",false):
+   var info:Dictionary=Catalog.index.get(config.unit,{})
+   total+=Session.loadout_cost(config)
+   if not str(info.get("icon","")).is_empty():
+    icon.texture=preload("res://scripts/rendering/unit_texture_atlas.gd").texture(info.icon)
+    icon.tooltip_text=tr(info.name)
+  $Actions/Squad.add_child(icon)
+ $Actions/Cost.text="COST  %d"%total
+
+func _join(id:int):
+ if pending_join>=0 or not current_rooms.has(id):return
+ var room:Dictionary=current_rooms[id]
+ if room_nodes[id].get_node("Line/Action/Join").disabled:return
+ pending_join=id
+ join_timeout=Time.get_ticks_msec()+10000
+ LobbyClient.last_error=""
+ LobbyClient.join_room(id,int(room.get("battle_id",0)))
+ row_signature=""
+ refresh()
+
+func _can_join(room:Dictionary,formation:Array)->String:
+ if room.state=="waiting":
+  if room.get("settings",{}).get("briefing",false):return "准备中"
+  return "已满员" if int(room.players)>=int(room.capacity) else ""
+ if room.state=="loading" or not room.has("remaining"):return "开场中" if room.state=="loading" or room.has("settings") else "作战中"
+ if room.get("played",false):return "已参战"
+ if int(room.remaining)<120:return "即将结束"
+ if room.get("teams",[]).is_empty():return "不可增援"
+ for team in room.teams:
+  if Session.formation_issues({"formation":formation,"team":int(team)},room.settings).is_empty():return ""
+ return "编组不符"
+
+func _bar_style(color:Color)->StyleBoxFlat:
+ var style:=StyleBoxFlat.new()
+ style.bg_color=color
+ style.content_margin_top=0
+ style.content_margin_bottom=0
+ return style
+
+func _new_row(id:int)->Control:
+ var row=preload("res://scenes/main_menu/components/room_row.tscn").instantiate()
+ $Table/Column/Scroll/Rows.add_child(row)
+
+ row.get_node("Line/Action/Join").pressed.connect(_join.bind(id))
+ for team in ["A","B"]:
+  var bar=row.get_node("Line/Sides/"+team+"/Gauge")
+  bar.add_theme_stylebox_override("background",_bar_style(Color("192f47")))
+  bar.add_theme_stylebox_override("fill",_bar_style(Color("53d7f3" if team=="A" else "f38f74")))
+
+ return row
+
+func _refresh_rooms():
+ $Heading/Server.text=LobbyClient.server_name
+ $Heading/Server.tooltip_text=LobbyClient.endpoint
+ $Heading/Population.text=tr("在线 %d")%LobbyClient.players+"    /    "+("%d ms"%LobbyClient.latency_ms if LobbyClient.latency_ms>=0 else "—")
+ if not LobbyClient.last_error.is_empty():pending_join=-1
+ var signature:=JSON.stringify([LobbyClient.rooms,$Heading/Available.button_pressed,pending_join,LobbyClient.last_error,TranslationServer.get_locale()])
+ if signature==row_signature:return
+ row_signature=signature
+ $Status.text=tr(LobbyClient.last_error) if not LobbyClient.last_error.is_empty() else ""
+ $Status.visible=not $Status.text.is_empty()
+ var rows=$Table/Column/Scroll/Rows
+ var formation:=Session.submitted_formation()
+ current_rooms.clear()
+ var count:=0
+ var incompatible:=false
+ for room in LobbyClient.rooms:
+  var id:=int(room.id)
+  current_rooms[id]=room
+  if not room_nodes.has(id):room_nodes[id]=_new_row(id)
+  var row:Control=room_nodes[id]
+  var rules:Dictionary=room.get("settings",{})
+  var waiting:bool=room.state=="waiting"
+  var live:bool=room.has("remaining")
+  var reason:=_can_join(room,formation)
+  incompatible=incompatible or reason=="编组不符"
+  row.visible=reason.is_empty() or not $Heading/Available.button_pressed
+  if not row.visible:continue
+  count+=1
+  var map_name:=""
+  for item in Session.map_catalog:
+   if item.id==rules.get("map"):map_name=tr(item.name);break
+  var identity=row.get_node("Line/Identity")
+  identity.get_node("Main").text=str(room.name)
+  identity.get_node("Main").tooltip_text=str(room.name)
+  var mode:=str(rules.get("submode",""))
+  var subtitle:=tr({"order":"守序与反抗","UC0079":"0079","expedition":"特别行动"}.get(mode,"大规模战"))
+  identity.get_node("Detail").text=map_name+"  ·  "+subtitle
+  identity.get_node("Detail").tooltip_text=identity.get_node("Detail").text
+  var state=row.get_node("Line/State")
+  var title=state.get_node("Main")
+  var duration:=int(room.get("remaining",rules.get("duration",0)))
+  title.text=tr("等待中" if waiting else ("作战中" if live else reason))
+  if duration>0:title.text+="   %02d:%02d"%[duration/60,duration%60]
+  title.modulate=Color("65e7ca" if waiting else ("69d5ff" if reason.is_empty() else "e6b777"))
+  var caps:="COST  %s / %s"%[_limit(rules.get("unit_cost_limit",0)),_limit(rules.get("formation_cost_limit",0))]
+  var conditions:=tr("真空") if rules.get("map")=="ORBITAL_FRONT_3BASE" else tr(SKY.get(room.get("weather",""),"晴天"))+" · "+tr(CLOCK.get(room.get("period",""),"白天"))
+  state.get_node("Detail").text=conditions if live else caps
+  state.tooltip_text=caps
+  var humans:Array=room.get("humans",[room.players,0])
+  var bots:Array=room.get("bots",[0,0])
+  for side in 2:
+   var team=row.get_node("Line/Sides/"+("A" if side==0 else "B"))
+   var value:float=clampf(float(room.gauge[side])/maxf(1,float(room.initial)),0.0,1.0) if live else float(humans[side]+bots[side])/maxf(1,float(room.capacity)*0.5)
+   team.get_node("Gauge").value=100*value
+   team.get_node("Count").text=("%d%%  "%roundi(100*value) if live else "")+tr("%d人")%int(humans[side])
+   team.tooltip_text=tr("真人 %d · AI %d")%[humans[side],bots[side]]
+  var action=row.get_node("Line/Action/Join")
+  action.text=tr("连接中…" if pending_join==id else (reason if not reason.is_empty() else ("加入房间" if waiting else "加入战斗")))
+  action.disabled=not reason.is_empty() or pending_join>=0
+  if live and not action.disabled and room.teams.size()==1:
+   action.text+="  ·  "+("A" if int(room.teams[0])==0 else "B")
+  action.theme_type_variation=&"DeployButton" if live and not action.disabled else &"Button"
+  action.tooltip_text=caps
+  if live and reason.is_empty():action.tooltip_text+="\n"+tr("接替 AI，直接进入部署")
+  if reason=="编组不符":
+   action.tooltip_text="\n".join(Session.formation_issues({"formation":formation,"team":int(room.teams[0])},rules))
+  row.get_node("Line/Action/Population").text=tr("真人 %d · AI %d")%[humans[0]+humans[1],bots[0]+bots[1]]
+ $Actions/Create.disabled=pending_join>=0
+ for id in room_nodes.keys():
+  if not current_rooms.has(id):
+   var item:Control=room_nodes[id]
+   rows.remove_child(item)
+   item.queue_free()
+   room_nodes.erase(id)
+ rows.get_node("Empty").visible=count==0
+ rows.get_node("Empty").text=tr("没有符合条件的房间" if not current_rooms.is_empty() else "暂无房间")
+ if incompatible and not $Status.visible:
+  $Status.text=tr("部分房间限制了阵营或 COST，请调整出击编组")
+  $Status.visible=true
+
+func _limit(value)->String:
+ return str(int(value)) if int(value)>0 else "∞"

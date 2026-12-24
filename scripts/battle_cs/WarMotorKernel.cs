@@ -116,6 +116,7 @@ public partial class WarMotorKernel : RefCounted
         Transformed = 1 << 18,
         Pending = 1 << 19,
         Evading = 1 << 20,
+        DriveAxes = 1 << 21,
     }
 
     private readonly Variant[] _commit = new Variant[9];
@@ -188,6 +189,7 @@ public partial class WarMotorKernel : RefCounted
 
         bool guarding = (input & Input.Guard) != 0 && !stunned;
         double turn = _turns[boosting ? 1 : 0] * (space ? 1.25 : 1);
+        bool drive = _vehicle && !tackling && (input & Input.DriveAxes) != 0;
         Vector2 direction = move.LimitLength();
         if (boosting && direction.IsZeroApprox()) direction = Vector2.FromAngle((float)facing);
         if (tackling)
@@ -205,7 +207,16 @@ public partial class WarMotorKernel : RefCounted
         double aim = aimVector.LengthSquared() > 0.001 && !special ? aimVector.Angle() : facing;
         if (_vehicle)
         {
-            if (direction.LengthSquared() > 0.001) facing = Turn(facing, direction.Angle(), turn * delta);
+            if (drive)
+            {
+                direction = Vector2.Zero;
+                if (!channeling && !stunned)
+                {
+                    facing = Wrap(facing + move.X * turn * delta);
+                    direction = Vector2.FromAngle((float)facing) * -move.Y;
+                }
+            }
+            else if (direction.LengthSquared() > 0.001) facing = Turn(facing, direction.Angle(), turn * delta);
             AimTurrets(aim, facing, delta);
         }
         else facing = Turn(facing, aim, turn * delta * (melee ? 0.5 : 1));
@@ -224,7 +235,7 @@ public partial class WarMotorKernel : RefCounted
             using var spec = _abilities.Get(TransformSpec).AsGodotDictionary();
             if (spec.TryGetValue("deploymentMode", out var deployed) && deployed.AsBool()) speed = 0;
         }
-        Vector2 target = _vehicle
+        Vector2 target = _vehicle && !drive
             ? Vector2.FromAngle((float)facing) * direction.Length() * (float)speed
             : direction * (float)speed;
         _actor.Set(Facing, facing);

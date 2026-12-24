@@ -98,6 +98,68 @@ func run():
 		panel.toggle.pressed.emit()
 		await settle()
 		check(not panel.editing and history.is_visible_in_tree(),"mobile close preserves history")
+	screen.touch_mode=false
+	screen._layout()
+	screen.world.player.hp=0
+	screen.world.player.destroyed.emit(screen.world.player,null)
+	screen._process(0.1)
+	check(screen.deploying and not screen.deployment.visible and not screen.spectating,"death replay before spectating")
+	key(screen,KEY_M)
+	check(screen.tactical.visible,"map opens during death replay")
+	key(screen,KEY_M)
+	check(not screen.tactical.visible,"map toggles off during death replay")
+	key(screen,KEY_ENTER)
+	input.text="after defeat"
+	screen._process(0.1)
+	screen.death_elapsed=screen.death_black_time()
+	screen._process(0.1)
+	check(screen.spectating and panel.editing and input.has_focus() and input.text=="after defeat","chat survives transition to spectator")
+	var submit := InputEventKey.new()
+	submit.keycode = KEY_ENTER
+	submit.pressed = true
+	root.push_input(submit)
+	submit.pressed = false
+	root.push_input(submit)
+	check(not panel.editing and history.text.contains("after defeat"),"spectator sends message")
+	key(screen,KEY_R)
+	check(not screen.requested_reload,"dead players cannot reload")
+	key(screen,KEY_M)
+	screen._process(0.1)
+	check(screen.tactical.visible and not screen.spectator_bar.visible,"spectator can read tactical map")
+	screen.tactical.find_child("Close",true,false).pressed.emit()
+	var pad:=InputEventJoypadButton.new()
+	pad.button_index=JOY_BUTTON_BACK
+	pad.pressed=true
+	screen._input(pad)
+	check(screen.tactical.visible,"gamepad opens spectator map")
+	screen._input(pad)
+	check(not screen.tactical.visible,"gamepad closes spectator map")
+	screen.touch_mode=true
+	screen._layout()
+	screen._process(0.1)
+	var tap:=InputEventScreenTouch.new()
+	tap.pressed=true
+	tap.position=screen.minimap_rect.get_center()
+	screen._input(tap)
+	check(screen.tactical.visible and not screen.mobile_controls.visible,"touch radar opens spectator map without combat controls")
+	screen.death_elapsed=screen.death_transition_duration()+11.0
+	screen._process(0.1)
+	check(screen.deployment.visible and not screen.tactical.visible,"deployment replaces the spectator map")
+	key(screen,KEY_ENTER)
+	var room_entry:LineEdit=screen.deployment.find_child("RoomChat",true,false).get_node("Compose/Input")
+	check(room_entry.has_focus() and not panel.editing,"deployment Enter selects its own chat")
+	room_entry.text="deployment message"
+	room_entry.text_submitted.emit(room_entry.text)
+	room_entry.release_focus()
+	check(history.text.contains("deployment message"),"deployment chat sends")
+	screen._open_deployment(false)
+	screen.death_elapsed=screen.death_transition_duration()+10.8
+	screen._process(0.1)
+	check(panel.toggle.is_visible_in_tree() and not tools.visible,"touch spectator chat without recall")
+	panel.toggle.pressed.emit()
+	input.text="draft survives"
+	screen._process(0.2)
+	check(room_entry.has_focus() and room_entry.text=="draft survives" and not panel.editing,"draft transfers to deployment")
 	screen.queue_free()
 	await settle()
 	print("BATTLE CHAT failures=",failures)

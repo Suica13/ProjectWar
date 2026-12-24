@@ -25,6 +25,7 @@ func _draw()->void:
   if float(hq.get("hp",0))<=0:return
   halo(city.base_radius(spec),owner,true)
   var origin:=Vector2(-100,285)
+  if spec.has("ship"): origin.y = hq.wall.end.y - spec.y + 44.0
   draw_rect(Rect2(origin,Vector2(200,8)),Color("182630"))
   draw_rect(Rect2(origin,Vector2(200*clampf(hq.hp/hq.max_hp,0,1),8)),Color("67d6ee") if owner==0 else Color("f77878"))
   draw_string(ThemeDB.fallback_font,origin-Vector2(0,8),"%d / %d"%[hq.hp,hq.max_hp],HORIZONTAL_ALIGNMENT_LEFT,-1,18)

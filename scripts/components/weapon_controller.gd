@@ -589,13 +589,13 @@ func _update_lock(index: int, delta: float) -> void:
 	var world = actor.get_parent()
 	if not "spatial" in world: return
 	var point: Vector2 = actor.order_target
-	var radius := 110.0 / maxf(0.1, actor.order_zoom)
+	var radius := Launcher.GUIDED_AIM_RADIUS / maxf(0.1, actor.order_zoom)
 	var best := INF
 	var target = null
 	world.spatial.query_into(lock_candidates, point, radius)
 	for other in lock_candidates:
-		if other.team == actor.team: continue
-		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)): continue
+		if other.team == actor.team or other.awaiting_deployment: continue
+		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)) * Launcher.GUIDED_LOCK_SCALE: continue
 		if not actor.UnitEnvironment.can_shoot(actor,other) or not world.line_clear(actor.position, other.position): continue
 		var distance: float = point.distance_squared_to(other.position)
 		if distance < best: target = other; best = distance

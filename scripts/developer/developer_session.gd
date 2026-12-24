@@ -4,7 +4,7 @@ signal changed
 const Store=preload("res://scripts/core/authored_catalog.gd")
 const Armory=preload("res://scripts/core/shared_armory.gd")
 const CATEGORIES={"machine_gun":"机枪","he_machine_gun":"榴弹机枪","beam_gun":"光束枪 / 喷枪","beam_rifle":"光束步枪","beam_shotgun":"光束霰弹枪","shell_shotgun":"实弹霰弹枪","sniper":"狙击武器","bazooka":"火箭筒","cannon":"加农炮","mortar":"迫击炮","missile":"导弹","grenade":"手榴弹","bomb":"炸弹","melee":"格斗武器","shell":"其他实弹","nuke":"核武器","other":"其他"}
-const UNIT_TYPES={"all":"全部单位","mech":"机动战士 / MA","tank":"坦克 / 履带车辆","aircraft":"飞机","ship":"舰船","hover":"气垫单位","other":"其他单位"}
+const UNIT_TYPES={"all":"全部单位","mech":"机动战士 / MA","tank":"坦克 / 履带车辆","fixed_tank":"固定武装车辆","aircraft":"飞机","ship":"舰船","hover":"气垫单位","other":"其他单位"}
 var documents:Dictionary={}
 var dirty_units:Dictionary={}
 var weapon_templates:Dictionary={}
@@ -82,6 +82,7 @@ func index_catalog():
   var kind=str(entry.get("vehicle","mech"))
   if base.get("abilities",[]).any(func(a):return a.id=="hover_movement"):kind="hover"
   if base.get("presentation",{}).get("movement","")=="tank" or str(base.id).begins_with("RX_75") or str(base.id) in ["RMV_1","RTX_440","Type61"]:kind="tank"
+  if preload("res://scripts/core/vehicle_rig_adapter.gd").fixed_gun(base):kind="fixed_tank"
   unit_types[str(entry.id)]=kind
   for v in data.get("variants",[]):
    for w in v.get("weapons",[]):

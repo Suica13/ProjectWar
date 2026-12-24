@@ -64,7 +64,7 @@ func run():
  ally.set_deployment_pending(false)
  ally.position=a.position+Vector2(48,0)
  screen._update_interaction()
- check(screen.focused_hull==own,"living ally retains ownership")
+ check(screen.focused_hull==ally,"nearby friendly hull available while owner lives")
  w.pilots.hulls.erase(other.actor_id)
  w.pilots.abandoned[ally.actor_id]=a.team
  screen._update_interaction()

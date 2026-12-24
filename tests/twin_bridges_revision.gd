@@ -20,7 +20,10 @@ func run():
 	session.select_map("PVP_NY_1")
 	var city = session.city
 	check(city.id=="PVP_NY_1" and session.room.capacity==18, "room selection")
-	check(city.bases.size()==6 and city.points.size()==5,"object layers")
+	check(city.bases.size()==4 and city.points.size()==6,"object layers")
+	for site in city.points:
+		for suffix in ["_Light",""]:
+			check(city.sprites.any(func(item):return item.file.ends_with("/ControlPoint_A"+suffix+".png") and item.x==site.x and item.y==site.y),"point art "+site.id+suffix)
 	check(city.width==12800 and city.height==8000 and city.tileWidth==80 and city.tileHeight==80,"scaled city")
 	check(city.waterTileMask.length()==city.columns*city.rows, "mask dimensions")
 	var tile := float(city.tileWidth)
@@ -56,7 +59,9 @@ func run():
 		for hq in city.bases:
 			var spawn := Vector2(hq.x,hq.y) + Vector2(320 if hq.owner==0 else -320,0)
 			check(not map.route(spawn,target).is_empty(),"route "+hq.id+" - "+point.id)
+	check(city.sprites.filter(func(s):return s.get("label")=="ControlPoint_A").size()==12,"six control points with lights")
 	for item in city.sprites:
+		if item.get("label")=="ControlPoint_A":continue
 		check(map.buildings.has(item.buildingId),"collision for "+item.file)
 		var sprite: Sprite2D = map.building_sprites[item.buildingId].sprite
 		check(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "pixel sampling for "+item.file)

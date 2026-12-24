@@ -154,6 +154,7 @@ var broken_parts: Dictionary = {}
 var parts := preload("res://scripts/components/unit_parts.gd").new()
 var turret_angles: Dictionary = {}
 var order_move := Vector2.ZERO
+var drive_axes := false
 var order_aim := Vector2.RIGHT
 var order_target := Vector2.ZERO
 var aim_altitude := INF # Free aim samples the cursor tile when firing.
@@ -242,8 +243,9 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	bar_top = -34.0 if on_foot() else -80.0
 	role_badge.position = Vector2(BAR_LEFT - BADGE_SIZE - 2, bar_top + (BAR_HEIGHT - BADGE_SIZE) / 2.0)
 	plate.queue_redraw()
-	$BodyCollision.shape.radius = PILOT_RADIUS if on_foot() else RADIUS
-	hit_radius_squared = 14.0 * 14.0 if on_foot() else 40.0 * 40.0
+	var rig_factor := Visual.ShipScale.rig_factor(model.unit)
+	$BodyCollision.shape.radius = PILOT_RADIUS if on_foot() else RADIUS * rig_factor
+	hit_radius_squared = 14.0 * 14.0 if on_foot() else 40.0 * 40.0 * rig_factor * rig_factor
 	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
 	motor.configure(model)
 	weapon_ids = model.weapons.map(func(item): return item.id)
@@ -287,6 +289,7 @@ func restore() -> void:
 	emergency_return_destination = ""
 	environment_visual_height = NAN
 	velocity = Vector2.ZERO
+	drive_axes = false
 	order_move = Vector2.ZERO; order_aim = Vector2.from_angle(facing); order_target = position
 	aim_altitude = INF
 	order_fire = false; order_secondary = false; order_boost = false; order_guard = false; order_tackle = false
@@ -351,6 +354,7 @@ func motor_input_flags() -> int:
 	if shield_hp > 0: flags |= Motor.InputFlag.SHIELD
 	if order_scoped: flags |= Motor.InputFlag.SCOPED
 	if abilities.transformed and not config.get("flight_weapons",false): flags |= Motor.InputFlag.TRANSFORMED
+	if drive_axes: flags |= Motor.InputFlag.DRIVE_AXES
 	if motor.boost_impulse_pending: flags |= Motor.InputFlag.PENDING
 	if abilities.evasion > 0: flags |= Motor.InputFlag.EVADING
 	return flags
@@ -372,6 +376,8 @@ func tick(delta: float) -> void:
 	invulnerable = maxf(0, invulnerable - delta)
 	if hp <= 0:
 		death_age += delta
+		if not exploded and motor.vehicle_type == "ship":
+			get_parent().ship_loss.ship(get_parent(), self, death_age - delta)
 		motor.brake(delta)
 		if not exploded and death_age >= float(model.presentation.get("deathDelay", 2)):
 			explode()
@@ -452,7 +458,7 @@ func die(attacker) -> void:
 	guarding = false; boosting = false; tackle_remaining = 0
 	respawn_remaining = 10
 	destroyed.emit(self, attacker)
-	if hp <= -attributes.hp * 0.25: explode()
+	if hp <= -attributes.hp * 0.25 and motor.vehicle_type != "ship": explode()
 
 func explode() -> void:
 	if exploded: return
@@ -531,7 +537,7 @@ func _draw_plate() -> void:
 func _draw() -> void:
 	if hp <= 0 or silhouette: return
 	if invulnerable > 0: draw_arc(Vector2.ZERO, 43, 0, TAU, 24, Color(0.6, 0.9, 1, 0.4), 2)
-	if Session.settings.debug: draw_circle(Vector2.ZERO, RADIUS, Color(0.2, 1, 0.2, 0.2))
+	if Session.settings.debug: draw_circle(Vector2.ZERO, $BodyCollision.shape.radius, Color(0.2, 1, 0.2, 0.2))
 
 func change_form(value: bool) -> void:
 	config["transformed"] = value

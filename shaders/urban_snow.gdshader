@@ -6,6 +6,8 @@ uniform sampler2D weather_noise : repeat_enable, filter_linear;
 uniform sampler2D water_cells : repeat_disable, filter_nearest;
 uniform vec2 map_size;
 uniform bool roofs;
+uniform bool rubble;
+instance uniform float settled = 1.0;
 uniform bool dark_city;
 uniform bool canopy;
 uniform bool wilderness;
@@ -16,14 +18,6 @@ varying float local_y;
 void vertex() {
 	world_px = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 	local_y = VERTEX.y;
-}
-
-// Require a broad pale surface beyond the edge. Thin painted lane markings
-// must not produce displaced snow silhouettes in the middle of the road.
-float pavement(sampler2D sheet, vec2 uv, vec2 d) {
-	float near_luma = texture(sheet,uv+d).r;
-	if (near_luma < .44) return 0.;
-	return min(near_luma,texture(sheet,uv+d*2.6).r);
 }
 
 void fragment() {
@@ -40,6 +34,10 @@ void fragment() {
 	if (canopy) {
 		// Keep shadows between branches, with more snow on exposed needles.
 		cover = .98*smoothstep(.105,.265,luma+.15*(snow-.5))*smoothstep(.25,.75,COLOR.a);
+	} else if (rubble) {
+		// Sparse deposits on exposed slabs, no facade mask on flattened ruins.
+		float slabs = smoothstep(.14,.46,luma+.19*(snow-.5));
+		cover = slabs*(.42+.48*snow)*settled;
 	} else if (roofs) {
 		// Preserve dark machinery, windows and the south-facing facades.
 		float roof = 1.-smoothstep(22.,88.,local_y*2.5);
@@ -73,9 +71,20 @@ void fragment() {
 		if (luma>.24 && luma<.39 && water<.5) {
 			// Snow banks on the road side of a curb, broken up by wind.
 			vec2 d = TEXTURE_PIXEL_SIZE * floor(2.0+8.0*edge);
-			float a = max(pavement(TEXTURE,UV,vec2(d.x,0.)),pavement(TEXTURE,UV,vec2(-d.x,0.)));
-			float b = max(pavement(TEXTURE,UV,vec2(0.,d.y)),pavement(TEXTURE,UV,vec2(0.,-d.y)));
-			float bank = smoothstep(.44,.54,max(a,b))*smoothstep(.33,.62,snow);
+			// Sample TEXTURE directly. Some renderers cannot pass the canvas
+			// built-in sampler to a helper. Require a broad pale surface
+			// beyond the curb so thin lane markings do not create snow banks.
+			float pavement = 0.;
+			vec2 axis = vec2(d.x,0.);
+			for (int i=0; i<4; i++) {
+				if (i==2) axis = vec2(0.,d.y);
+				float near_luma = texture(TEXTURE,UV+axis).r;
+				if (near_luma >= .44) {
+					pavement = max(pavement,min(near_luma,texture(TEXTURE,UV+axis*2.6).r));
+				}
+				axis = -axis;
+			}
+			float bank = smoothstep(.44,.54,pavement)*smoothstep(.33,.62,snow);
 			dusting = max(dusting,.58*bank);
 		}
 		float grass = smoothstep(.0,.06,src.g-src.b)*step(src.r-.05,src.g);

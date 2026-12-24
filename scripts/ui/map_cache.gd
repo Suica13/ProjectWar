@@ -29,7 +29,7 @@ func _ready():
  painter.draw.connect(func():
   var factor := 1920.0 / float(map.width)
   if map.get("training",false):preload("res://scripts/maps/training_terrain.gd").paint(painter,map,factor)
-  if map.get("environment", "") == "space": preload("res://scripts/maps/orbital_terrain.gd").paint(painter,map,factor)
+  if map.get("environment", "") == "space" and map.terrainChunks.is_empty(): preload("res://scripts/maps/orbital_terrain.gd").paint(painter,map,factor)
   for chunk in map.terrainChunks:
    var tex = source_texture("res://assets/" + chunk.file)
    var origin:=Vector2(chunk.x,chunk.y)
@@ -49,9 +49,18 @@ func _ready():
     painter.draw_texture_rect_region(tex,dest,Rect2(Vector2(index%4,index/4)*cell,cell))
    else: painter.draw_texture_rect(tex,dest,false)
   painter.draw_set_transform(Vector2.ZERO)
-  var hq = source_texture("res://assets/maps/pvp/hq.png")
+  var hq = source_texture("res://assets/"+preload("res://scripts/core/map_rules.gd").FORTRESS)
   for base in map.bases:
-   painter.draw_texture_rect(source_texture("res://assets/units/Medea/textures/Medea_Body_1.png") if base.id=="supply" else hq,Rect2((Vector2(base.x,base.y)-Vector2.ONE*270)*factor,Vector2.ONE*540*factor),false,Color(0.25,0.25,0.25) if destroyed.has("hq-"+str(base.id)) else Color.WHITE)
+   var dead_base := destroyed.has("hq-"+str(base.id))
+   var ruin := preload("res://scripts/core/map_rules.gd").base_ruin(map,base) if dead_base else ""
+   var tex_base: Texture2D = source_texture("res://assets/units/Medea/textures/Medea_Body_1.png") if base.id=="supply" else hq
+   if base.has("ship"): tex_base = source_texture("res://assets/"+base.file)
+   if not ruin.is_empty(): tex_base = source_texture("res://assets/"+ruin)
+   var tint := Color(0.25,0.25,0.25) if dead_base and ruin.is_empty() else Color.WHITE
+   var size := Vector2(base.get("width",540),base.get("height",540))*factor*preload("res://scripts/core/map_rules.gd").base_scale(base)
+   painter.draw_set_transform(Vector2(base.x,base.y)*factor,base.get("spriteAngle",0.0))
+   painter.draw_texture_rect(tex_base,Rect2(-size/2,size),false,tint)
+  painter.draw_set_transform(Vector2.ZERO)
   if not retired_textures.is_empty() and not RenderingServer.frame_post_draw.is_connected(_release_retired):
    RenderingServer.frame_post_draw.connect(_release_retired,CONNECT_ONE_SHOT)
  )

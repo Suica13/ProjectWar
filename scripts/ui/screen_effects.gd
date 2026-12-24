@@ -29,8 +29,6 @@ func texture(path: String) -> Texture2D:
 	return textures[path]
 func _draw() -> void:
 	if world == null or world.player == null or world.ended: return
-	if screen != null and screen.intro_remaining > 5.5:
-		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK); return
 	var actor = world.player
 	if actor.hp > 0:
 		if actor.submerged:

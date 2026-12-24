@@ -1,3 +1,11 @@
+## 0.1.49 - 2026-12-25
+
+- Join a match in progress by replacing a bot. Update room listings, mobile lock controls, beam lighting and map/chat access after death.
+- Update city objectives, fortress outlines, defenses and ruins. Add carrier launches, orbital scenery and consistent ship scale.
+- Split fixed-gun vehicles from turret vehicles. Use W/S for throttle and A/D for steering on keyboards, correct aircraft mobility and show Guntank exhausts.
+- Keep the ready strip steady through reload and burst overlap. Apply scene lighting to mortar fire and center a compact targeting map on the shooter.
+- Allow both teams to board unoccupied vehicles. Charge the launch team once, award combat credit separately and send withdrawn units to repair. Suppress pilot landing sounds.
+
 ## 0.1.48 - 2026-12-24
 
 - Deploy two Early Type GMs with 90 mm machine guns for the Federation and two Zaku II Fs with 120 mm machine guns for Zeon as faction units.

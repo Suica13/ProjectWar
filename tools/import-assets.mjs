@@ -1,3 +1,4 @@
+import { applyCityRuins } from './city-ruins.mjs';
 import {importedCombatStats} from './unit-combat-stats.mjs';
 import {catalogHp} from './unit-durability.mjs';
 import {alignMobility} from './mobility-units.mjs';
@@ -58,6 +59,7 @@ const clips = Object.fromEntries(Object.entries(data.animations).filter(([key]) 
 for(const entry of [...map.terrainChunks, ...map.sprites]) { copy(entry.file); if(entry.destroyedFile) copy(entry.destroyedFile); }
 const outMap = {...map}; delete outMap.layers; delete outMap.tilesets;
 fs.writeFileSync(path.join(root,'data/gm.json'), JSON.stringify({unit, animations:clips, weapons, effects},null,2)+'\n');
+applyCityRuins(outMap);
 fs.writeFileSync(path.join(root,'data/new_city.json'), JSON.stringify(outMap,null,2)+'\n');
 fs.writeFileSync(path.join(root,'data/import-manifest.json'), JSON.stringify({source:'ProjectWar_Old / public/assets', unit:'RGM_79', map:'NEWCITY_01', files:[...files.values()]},null,2)+'\n');
 console.log(`Imported ${files.size} assets, ${Object.keys(clips).length} clips, ${weapons.length} weapons, ${map.obstacles.length} obstacles.`);

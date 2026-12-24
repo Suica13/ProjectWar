@@ -44,6 +44,8 @@ func run():
  var record=host.stats_for(host.player)
  record.points=1250.5;record.kills=4;record.assists=3;record.deaths=2
  host.elapsed = 1.0
+ var tower_key=host.city.tower_sites[0].id
+ host.city.apply_building_health(tower_key,7250)
  var snapshot=host.network.make_snapshot()
  var visibility=load("res://scripts/network/battle_interest.gd").new()
  var filtered=visibility.select(snapshot,2,true)
@@ -51,6 +53,13 @@ func run():
  check(not filtered.has("authority_state") and filtered.standings[host.player.actor_id]==[1250.5,4,3,2],"public score counters survive guest interest filtering")
  var codec=load("res://scripts/network/battle_codec.gd")
  guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
+ check(filtered.headquarters.get(tower_key)==7250 and guest.city.buildings[tower_key].hp==7250,"damaged turret survives snapshot filtering and guest decode")
+ var mg=host.ground_defense
+ var gun=mg.towers[0]
+ var origin=mg.muzzle(gun)
+ host.asset_effect(mg.weapon.muzzleEffects[0],origin,gun.yaw,false,false,{"shell_flash":1,"tower_shot":0})
+ guest.network.apply_events(codec.unpack(codec.pack({"events":[host.network.events.back()]})).events)
+ check(guest.ground_defense.rounds.size()==1 and guest.ground_defense.rounds[0].point.is_equal_approx(origin),"guest replays authoritative turret shot at exact muzzle")
  check(guest.radar.contacts==host.radar.contacts,"guest receives host team observations")
  var standings=guest.stats_for(guest.actors[host.player.actor_id])
  check(standings.points==1250.5 and standings.kills==4 and standings.assists==3 and standings.deaths==2,"guest scoreboard matches host")

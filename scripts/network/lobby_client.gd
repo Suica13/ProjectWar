@@ -218,7 +218,11 @@ func refresh_rooms() -> void:send({"type":"list"});ping()
 func ping() -> void:
  last_ping=Time.get_ticks_msec();send({"type":"ping","stamp":last_ping})
 func create_room(title:String,capacity:int,_authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":"host","formation":Session.submitted_formation()})
-func join_room(id:int) -> void:sync_paint();send({"type":"join","room_id":id,"formation":Session.submitted_formation()})
+func join_room(id:int, battle_id:int=0) -> void:
+ sync_paint()
+ var request:={"type":"join","room_id":id,"formation":Session.submitted_formation()}
+ if battle_id>0:request.battle_id=battle_id
+ send(request)
 func leave_room() -> void:send({"type":"leave"})
 func set_ready(value:bool) -> void:
  if value and not Session.formation_issues().is_empty():
@@ -292,7 +296,7 @@ func _process(_delta:float) -> void:
    state="reconnecting";reconnect_next=now+1000;last_error="连接中断，正在自动重连…";changed.emit();return
   var was_connecting:=state=="connecting";disconnect_server();report("连接失败或超时，请检查地址与服务端" if was_connecting else "与服务器的连接已断开，请重新连接");return
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
-  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true})
+  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true,"hot_join":true})
  if state=="connected" and now-last_ping>=3000:ping()
 func _ready_room(state_data: Dictionary) -> bool:
  if state_data.get("state","") != "waiting": return false
@@ -318,6 +322,7 @@ func receive(p:Dictionary) -> void:
     var ready_before_disconnect:bool=battle.get("local_ready",false)
     battle=p.battle;setup_rtc()
     if ready_before_disconnect and not battle.get("released",false):confirm_loaded()
+    battle_packet.emit({"type":"battle_roster","battle_id":battle.id})
     if previous_authority!=int(battle.authority):battle_packet.emit({"type":"battle_authority","battle_id":battle.id,"authority":int(battle.authority)})
    loading_changed.emit()
    changed.emit()
@@ -352,7 +357,11 @@ func receive(p:Dictionary) -> void:
    var next_room:Dictionary=p.get("room",{})
    if room.is_empty() and not next_room.is_empty():GameAudio.cue("room")
    if _ready_room(next_room) and not _ready_room(room):GameAudio.cue("ready")
-   room=next_room;last_error="";room_changed.emit()
+   room=next_room;last_error=""
+   if not battle.is_empty() and next_room.get("battle",{}).get("id")==battle.id and battle.members!=next_room.battle.members:
+    battle.members=next_room.battle.members
+    battle_packet.emit({"type":"battle_roster","battle_id":battle.id})
+   room_changed.emit()
   "left":room={};room_changed.emit()
   "kicked":room={};report(str(p.message));room_changed.emit()
   "ping_probe":send({"type":"ping_reply","stamp":p.stamp})
@@ -438,6 +447,14 @@ func valid_packet(p:Dictionary) -> bool:
    return true
  return false
 func valid_summary(r:Dictionary) -> bool:
+ if not r.get("settings",{}) is Dictionary or not r.get("teams",[]) is Array:return false
+ for team in r.get("teams",[]):
+  if not numeric(team) or (team!=0 and team!=1):return false
+ for field in ["humans","bots","gauge"]:
+  if not r.has(field):continue
+  var pair=r[field]
+  if not pair is Array or pair.size()!=2 or not numeric(pair[0]) or not numeric(pair[1]):return false
+ if r.has("remaining") and (not numeric(r.remaining) or not numeric(r.get("battle_id")) or not numeric(r.get("initial")) or not r.has("gauge") or not r.has("settings")):return false
  return r.get("name") is String and r.get("state") is String and numeric(r.get("id")) and numeric(r.get("players")) and numeric(r.get("capacity"))
 
 func _retry_connection() -> void:

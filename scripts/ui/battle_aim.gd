@@ -88,6 +88,10 @@ class WeaponMeter extends Node2D:
  const BAR_WIDTH := 64
  var readiness := 0.0
  var bar_pixels := 0
+ var wait_plan: RefCounted
+ var wait_span := 0.0
+ var last_cooldown := 0.0
+ var last_wait := 0.0
  var state := -1
  var font: Font
 
@@ -106,6 +110,10 @@ class WeaponMeter extends Node2D:
   var next_lit := lit_count(actor.ammo[slot],capacity) if count > 0 else 0
   var remaining := float(arsenal.weapon_ready[slot])
   var reload_time := float(arsenal.reloads[slot])
+  var switching: bool = not secondary and arsenal.switch_remaining > 0 and is_equal_approx(remaining,arsenal.switch_remaining)
+  var rapid: bool = count > 0 and plan.cooldown <= 0.16 and not switching and (
+    (secondary and actor.order_secondary and plan.secondary_repeat) or
+    (not secondary and actor.order_fire and plan.primary_repeat))
   var status := State.READY
   var fill := 1.0
   if arsenal.damage_blocked(slot) or weapon.get("disabled",false):
@@ -121,18 +129,16 @@ class WeaponMeter extends Node2D:
    # The last shot can precede the auto-reload timer by one tick.
    status = State.RELOAD if arsenal.reserves[slot] > 0 else State.EMPTY
    fill = 0.0
-  elif (blocked or (not secondary and arsenal.wrist_active)
+  elif ((blocked and not (remaining > 0 and plan.ranged and arsenal.channeling() and actor.hp > 0 and actor.stun_remaining <= 0 and not actor.guarding)) or (not secondary and arsenal.wrist_active)
     or (arsenal.melee_active() and arsenal.combo_slot == slot)
     or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or not arsenal.jobs.is_empty()))):
    status = State.BUSY
    fill = 0.0
-  elif not secondary and arsenal.switch_remaining > 0 and remaining > 0 and is_equal_approx(remaining,arsenal.switch_remaining):
+  elif switching:
    status = State.BUSY
    fill = 1.0 - remaining / maxf(0.01,float(weapon.get("tuning",{}).get("switchTime",0.2)))
   # Do not strobe the bar on every round of a sustained burst.
-  elif remaining > 0 and not (count > 0 and plan.cooldown <= 0.16 and (
-    (secondary and actor.order_secondary and plan.secondary_repeat) or
-    (not secondary and actor.order_fire and plan.primary_repeat))):
+  elif remaining > 0 and not rapid:
    status = State.BUSY
    var duration: float = plan.cooldown if plan.ranged else float(weapon.get("recovery",plan.cooldown))
    fill = 1.0 - remaining / maxf(0.01,duration)
@@ -143,9 +149,25 @@ class WeaponMeter extends Node2D:
   if not visible: show()
   var resource_changed := (dual != paired or rounds.size() != count or lit != next_lit
     or heat != value or state != status or font != face)
-  if not resource_changed and readiness == fill: return false
-  # The bar is drawn separately. A ticking cooldown need not redraw the magazine.
-  var pixels := floori(fill * (BAR_WIDTH / 2 if dual else BAR_WIDTH))
+  # Magazine arc tracks reload alone. The strip waits for BOTH clocks.
+  # If the last round leaves late in a volley, extend only the unfilled part.
+  var strip := fill
+  var wait := 0.0
+  if plan.ranged and (status == State.RELOAD or (status == State.BUSY and remaining > 0 and (not blocked or arsenal.channeling()))):
+   var reloading := status == State.RELOAD
+   var reload_left: float = plan.reload_time if reloading and reload_time <= 0 else reload_time
+   wait = maxf(remaining, reload_left)
+   if wait_plan != plan or last_wait <= 0 or remaining > last_cooldown + 0.0001:
+    var duration: float = float(weapon.get("tuning",{}).get("switchTime",0.2)) if switching else plan.cooldown
+    wait_span = maxf(wait, maxf(duration if remaining > 0 else 0.0, plan.reload_time if reloading else 0.0))
+   elif wait > last_wait:
+    wait_span *= wait / last_wait
+   strip = clampf(1.0 - wait / maxf(0.01,wait_span),0,1)
+  wait_plan = plan
+  last_wait = wait
+  last_cooldown = remaining
+  var pixels := floori(strip * (BAR_WIDTH / 2 if dual else BAR_WIDTH))
+  if not resource_changed and readiness == fill and pixels == bar_pixels: return false
   var bar_changed := paired != dual or state != status or pixels != bar_pixels
   bar_pixels = pixels
   if resource_changed or status != State.BUSY or (value < 0 and count == 0):

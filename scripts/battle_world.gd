@@ -12,6 +12,7 @@ var sensor_material := ShaderMaterial.new()
 var part_debris := preload("res://scripts/components/part_debris.gd").new()
 signal match_finished(result)
 signal score_changed
+signal withdrawn(actor, ready_time: float)
 signal combat_event(actor, event, details)
 const Actor = preload("res://scripts/combat_actor.gd")
 const City = preload("res://scripts/city_map.gd")
@@ -24,6 +25,9 @@ var player: Actor
 var camera_target
 var render_rect := Rect2()
 var city
+var carrier_defense
+var ship_loss := preload("res://scripts/components/ship_loss.gd").new()
+var ground_defense
 var spatial := Spatial.new()
 var projectiles: Array = []
 var projectile_pool: Array = []
@@ -98,9 +102,22 @@ func _ready() -> void:
 	add_child(part_debris)
 	city.z_index = -100
 	add_child(city)
+	if Session.city.bases.any(func(base): return base.has("ship")):
+		carrier_defense = preload("res://scripts/maps/carrier_defense.gd").new()
+		add_child(carrier_defense)
+		carrier_defense.setup(self,Session.city.bases)
+	if not city.tower_sites.is_empty():
+		ground_defense = preload("res://scripts/maps/ground_defense.gd").new()
+		add_child(ground_defense)
+		ground_defense.setup(self,city.tower_sites)
 	city.headquarters_hit.connect(_headquarters_hit)
 	city.headquarters_destroyed.connect(_headquarters_destroyed)
-	city.building_destroyed.connect(func(point): asset_effect("Explosion_Ground_1", point))
+	city.structure_loss.connect(func(building):
+		if building.has("hulls") or (building.headquarters and carrier_defense):
+			ship_loss.wreck(self,building)
+		else:
+			asset_effect("Explosion_Space_1" if Session.city.get("environment","ground")=="space" else "Explosion_Ground_1", building.body.position)
+	)
 	control_points = Session.city.points.duplicate(true)
 	for point in control_points:
 		point["owner"] = -1
@@ -183,6 +200,13 @@ func _ready() -> void:
 	camera.limit_right = 10000000
 	camera.limit_bottom = 10000000
 	add_child(camera)
+	if not headless_worker and DisplayServer.get_name() != "headless" and Session.city.id == "ORBITAL_FRONT_3BASE":
+		var orbit := preload("res://scripts/maps/orbital_drift.gd").new()
+		orbit.name = "OrbitalDrift"
+		city.add_child(orbit)
+		# Above star pages, below solid props, projectiles and actors.
+		city.move_child(orbit, city.coverage.get_index() + 1 + Session.city.terrainChunks.size())
+		orbit.setup(self, Session.city)
 	if not headless_worker: add_child(preload("res://scripts/maps/outside_backdrop.gd").new())
 	var listener := AudioListener2D.new()
 	camera.add_child(listener)
@@ -340,7 +364,12 @@ func spawn_position(team: int, index: int, selected_base: int = -1) -> Vector2:
 	var ordinal := maxi(0, index)
 	var base: Dictionary = bases[(ordinal % bases.size()) if selected_base < 0 else clampi(selected_base, 0, bases.size()-1)]
 	var rank := ordinal / bases.size()
-	var offset := Vector2(280 if team == 0 else -280, (rank % 7) * 90 - 270)
+	# Keep the two opening lines equally far from their objective, clear of the longer bow.
+	var approach := 280.0
+	if base.has("ship"):
+		for ship in Session.city.bases:
+			approach = maxf(approach, float(ship.get("height",0))*0.5 + 100.0)
+	var offset := Vector2(approach if team == 0 else -approach, (rank % 7) * 90 - 270)
 	offset.x += (rank / 7) * (90 if team == 0 else -90)
 	var cell: Vector2i = city.open_cell(Vector2(base.x, base.y) + offset)
 	if reserved_spawns.has(cell):
@@ -386,12 +415,19 @@ func _begin_emergency_return(actor: WarCombatActor, destination: String) -> bool
 	elif _recall_base(actor.team, destination).is_empty(): return false
 	return actor.begin_emergency_return(destination)
 
+func repair_deadline(actor: WarCombatActor, withdrawal := false) -> float:
+	if operation != null and not withdrawal: return 1e12
+	return elapsed + pilots.sortie_cost(actor) / 5.0
+
 func _finish_emergency_return(actor: WarCombatActor) -> bool:
 	if not is_authority or ended or actor.hp <= 0 or actor.awaiting_deployment or actor.emergency_return_remaining != 0.0: return false
 	var destination := actor.emergency_return_destination
 	actor.cancel_emergency_return()
 	if destination == economy.RETURN_TO_BASE:
 		if not economy.recall(actor.actor_id): return false
+		var deadline := repair_deadline(actor,true)
+		if network != null: network.record_repair(actor,deadline)
+		withdrawn.emit(actor,deadline)
 		pilots.clear_sortie(self,actor)
 		damage_contributors.erase(actor.actor_id)
 		actor.set_deployment_pending(true)
@@ -439,7 +475,10 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 		return
 	var movement: Vector2 = command.get("move", Vector2.ZERO)
 	var aim: Vector2 = command.get("aim", Vector2.from_angle(actor.facing))
-	actor.order_move = movement.limit_length() if movement.is_finite() else Vector2.ZERO
+	actor.drive_axes = command.get("drive_axes", false) == true and not actor.motor.vehicle.is_empty()
+	if not movement.is_finite(): movement = Vector2.ZERO
+	# Steering and throttle are independent. W+D must keep full forward speed.
+	actor.order_move = movement.clamp(-Vector2.ONE, Vector2.ONE) if actor.drive_axes else movement.limit_length()
 	actor.order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
 	actor.order_target = command.get("target", actor.position + actor.order_aim * 1000)
 	if actor.relief != null:
@@ -534,6 +573,9 @@ func _sample_editor_frame() -> void:
 		_frame_sample_totals[key] = profile_totals[key]
 
 func _physics_process(delta: float) -> void:
+	if is_authority and not suspended and not ship_loss.wrecks.is_empty(): ship_loss.tick(self,delta)
+	if carrier_defense and not suspended and not ended: carrier_defense.tick(delta)
+	if ground_defense and not suspended and not ended: ground_defense.tick(delta)
 	if not is_authority:
 		if network!=null and network.owners.initialized and network.phase=="playing" and not suspended and not ended and player.hp>0:
 			if commands.has(player.actor_id):
@@ -732,12 +774,12 @@ func _destroyed(actor, _attacker) -> void:
 		_task_event(actors[id],"kills_assists",target,str(damage_contributors[actor.actor_id][id]))
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
-	if loss.debit: gauge[actor.team] = maxi(0, gauge[actor.team] - cost)
+	if loss.debit: gauge[loss.team] = maxi(0, gauge[loss.team] - cost)
 	kills += 1
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
 	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 	score_changed.emit()
-	if operation==null and gauge[actor.team] <= 0:
+	if operation==null and gauge[loss.team] <= 0:
 		finish_match()
 
 func finish_match() -> void:
@@ -752,7 +794,7 @@ func finish_match() -> void:
 	if operation!=null:
 		result.winner=0 if operation.state.won else 1
 		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":participants.filter(func(a):return a.team==0).size()}
-	result.budgets = economy.settle(int(result.winner), actors)
+	result.budgets = economy.settle(int(result.winner), actors, elapsed)
 	Session.last_result = result
 	Session.room.ready = false
 	match_finished.emit(result)
@@ -763,6 +805,11 @@ func texture(path: String) -> Texture2D:
 	return textures[path]
 
 func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false, play_embedded_sound: bool = true, attachment: Dictionary = {}) -> void:
+	if ground_defense and attachment.has("tower_shot"):
+		ground_defense.launch(int(attachment.tower_shot),point,angle)
+		play_embedded_sound = false
+	if carrier_defense and attachment.has("base_aa"):
+		carrier_defense.launch(attachment.base_aa,point,angle)
 	if is_authority:visual_effect.emit(id,point,angle,attachment)
 	if headless_worker:return
 	if not Catalog.effects.has(id): return
@@ -770,7 +817,9 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 		local_priority = true
 		combat_event.emit(player, "tackleHit", {})
 	var data: Dictionary = Catalog.effects[id]
-	if play_embedded_sound:
+	if play_embedded_sound and attachment.has("ship_burst"):
+		GameAudio.play_at(ship_loss.SECONDARY_SOUND, point, player.position, "Sfx", 1.0, local_priority)
+	elif play_embedded_sound:
 		for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
@@ -849,7 +898,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	if event == "evasion":
 		if propulsion_fx != null: propulsion_fx.burst(actor,"boostStart",4.0)
 		GameAudio.play_at({"file":"res://assets/sounds/duel-BoostStart_1.ogg","volume":0.5},actor.position,player.position,"Propulsion",1.0,actor == player)
-	if event == "landing" and (actor.over_water or actor.in_space): return
+	if event == "landing" and (actor.on_foot() or actor.over_water or actor.in_space): return
 	if event in ["landing","boostStart"] and propulsion_fx != null: propulsion_fx.burst(actor,event,float(details.get("height",4.0)))
 	if event == "explode" and is_authority:
 		var underwater: bool = actor.submerged or (actor.over_water and actor.elevation <= 0.0)

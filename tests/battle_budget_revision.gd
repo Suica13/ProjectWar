@@ -80,7 +80,7 @@ func run():
 	a.emergency_return_remaining = 0.01
 	a.tick(0.02)
 	screen._process(0.016)
-	check(screen.deployment.visible and not screen.emergency_page.visible and screen.selection_remaining == 0 and screen.ready_at[0] == 0, "return opens roster without destruction or cooldown")
+	check(screen.deployment.visible and not screen.emergency_page.visible and screen.selection_remaining == 0 and is_equal_approx(screen.ready_at[0], w.repair_deadline(a)), "withdrawal puts the active slot in repair")
 	check(money.balance(id) == 4400 and not w._finish_emergency_return(a), "one half refund even after duplicate request")
 	screen.deployment_cards[4].pressed.emit()
 	screen._deploy()
@@ -106,6 +106,8 @@ func run():
 	screen._process(0.016)
 	status.update_status(w)
 	check(panel.values.map(func(l):return l.text) == ["5,000","900","600","5,300"], "running payout includes refund, kill and assist before victory bonus")
+	check(screen.ready_at[4] > w.elapsed and screen.ready_at[0] > w.elapsed, "both recalled slots repairing")
+	w.elapsed = maxf(screen.ready_at[4],screen.ready_at[0]) + 0.01
 	var saved_spent: float = ledger.spent
 	ledger.spent = 5900
 	screen._update_deployment()

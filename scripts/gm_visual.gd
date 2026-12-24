@@ -192,6 +192,8 @@ var dead := false:
 var attack_clip := ""
 var attack_time := 0.0
 var clock := 0.0
+const ShipScale = preload("res://scripts/core/ship_scale.gd")
+var world_scale := ShipScale.WORLD
 var height_factor := 1.0
 var strafe_weight := 0.0
 var wrist_until := -1.0
@@ -405,7 +407,8 @@ func build_model() -> void:
 	attack_controls_visibility = false
 	mounted_variants.clear()
 	track_ammo = false
-	scale = Vector2.ONE * 2.6
+	world_scale = ShipScale.WORLD * ShipScale.rig_factor(model.unit)
+	scale = Vector2.ONE * world_scale
 	# Layer names are the identity used by pose, visibility and muzzle lookup.
 	# Resolve overrides before allocating sprites so a duplicate cannot leave an
 	# untracked sprite at the origin. The last drawable definition wins.
@@ -1099,6 +1102,11 @@ func muzzle_layer(weapon: Dictionary, muzzle: Dictionary) -> String:
 	muzzle_layer_aliases[key] = resolved
 	return resolved
 
+func scale_at_height(elevation: float) -> float:
+	# Naval units have a rest height of zero, MS use one.
+	var rest := 0.0 if world_scale > ShipScale.WORLD else 1.0
+	return world_scale * clampf(1.0 + (elevation - rest) * 0.008, 0.85, 1.65)
+
 # The observer's height must never change barrel origins or shield collision.
 func combat_transform() -> Transform2D:
 	var basis := global_transform
@@ -1106,7 +1114,7 @@ func combat_transform() -> Transform2D:
 	if replica_lead != Vector2.ZERO:
 		basis.origin -= actor.global_transform.basis_xform(replica_lead)
 	if actor != null and actor.relief != null:
-		var size_factor := 2.6 * clampf(1.0+(actor.elevation-1.0)*0.008,0.85,1.65)
+		var size_factor := scale_at_height(actor.elevation)
 		basis = basis.scaled_local(Vector2.ONE*(size_factor/scale.x))
 	return basis
 

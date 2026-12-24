@@ -105,7 +105,7 @@ func bake(doc: Dictionary, base_dir: String) -> bool:
 					var key := "ny-" + str(int(obj.id))
 					var spec: Dictionary = buildings[int(obj.gid)]
 					data.sprites.append({"file":spec.file,"shadowLength":spec.shadowLength,"x":p.x,"y":p.y,"width":size.x,"height":size.y,
-						"buildingId":key,"destroyedFile":"maps/PVP_NY_1/ruin.png"})
+						"buildingId":key,"destroyedFile":str(spec.file).get_basename()+"-ruin.png"})
 					data.obstacles.append({"id":key,"x":p.x,"y":p.y,"width":size.x-8*SCALE,"height":size.y-8*SCALE,"hp":20000})
 				elif layer.name == "Objectives":
 					data.points.append({"id":"point-"+obj.name,"name":obj.name,"number":int(obj.name),"x":p.x,"y":p.y,"radius":180})
@@ -114,14 +114,17 @@ func bake(doc: Dictionary, base_dir: String) -> bool:
 					var number := ("XYZ" if side else "ABC").find(obj.name)+1
 					var hq := {"id":"base-"+obj.name,"name":obj.name,"number":number,"owner":side,"x":p.x,"y":p.y,"angle":0}
 					data.bases.append(hq)
-					if number == 2: data.spawns.append(hq)
+					if number == 1: data.spawns.append(hq)
 				else: return false
 		else: return false
 	for required in ["Ground","Water","Ground 2","Bridges","Buildings","Props","Objectives","West HQ","East HQ"]:
 		if not names.has(required): return false
-	if data.points.size()!=5 or data.bases.size()!=6 or data.spawns.size()!=2: return false
+	if data.points.size()!=6 or data.bases.size()!=4 or data.spawns.size()!=2: return false
 	if names.find("Water") > names.find("Ground 2") or names.find("Ground 2") > names.find("Bridges"): return false
 	data.points.sort_custom(func(a,b):return a.number<b.number)
+	for point in data.points:
+		for suffix in ["_Light",""]:
+			data.sprites.append({"file":"maps/PVP_HK_01/ControlPoint_A"+suffix+".png","x":point.x,"y":point.y,"width":200,"height":248,"angle":0,"label":"ControlPoint_A"})
 	data.waterTileMask = wet.get_string_from_ascii()
 	for y in range(0,rows*TILE,PAGE):
 		for x in range(0,cols*TILE,PAGE):

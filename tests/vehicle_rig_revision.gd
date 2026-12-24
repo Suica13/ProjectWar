@@ -20,6 +20,7 @@ func run():
   check(is_equal_approx(Rig.angle(world.Body), 45.0), "body follows vehicle root")
  var adapted := 0
  var configurations := 0
+ var ships := 0
  for entry in catalog.entries:
   var definition = catalog.definition(str(entry.id))
   for variant in definition.data.variants:
@@ -28,11 +29,23 @@ func run():
    if not skeleton.values().any(func(b): return b.has("parent")): continue
    check(Rig.validate(skeleton).is_empty(),str(entry.id)+" hierarchy")
    var model = catalog.model({"unit":entry.id,"kit":variant.id})
+   if variant.unit.vehicleController.type == "ship":
+    var live=Visual.new()
+    live.model=model
+    root.add_child(live)
+    var body=live.sprites.get("Body",live.sprites.get("Hull"))
+    var expected=2.04 if str(entry.id)=="GallopClass" else 3.0
+    check(body!=null and is_equal_approx(body.global_transform.x.length(),2.6*expected),str(entry.id)+" rendered ship scale")
+    check(is_equal_approx(live.scale_at_height(0),live.scale.x),str(entry.id)+" resting ship scale")
+    ships+=1
+    live.free()
    check(model.unit.layers.all(func(layer): return skeleton.has(layer.bone)),str(entry.id)+" layer mounts")
    var world = Rig.worlds(skeleton,{"Body":{"dir":45}},Rig.worlds(skeleton),false)
    check(world.values().all(func(b):return Vector2(float(b.x),float(b.y)).is_finite()),str(entry.id)+" parent rotation")
    configurations+=1
   if Adapter.TYPES.has(str(definition.data.variants[0].unit.get("vehicleController",{}).get("type",""))): adapted+=1
+ print("Ship rigs checked: ",ships)
+ check(ships>=27,"all ship rigs checked")
  var old_visual=Visual.new();var new_visual=Visual.new()
  old_visual.model=catalog.model({"unit":"MS_06F2"});new_visual.model=old_visual.model
  root.add_child(old_visual);root.add_child(new_visual)

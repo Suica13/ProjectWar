@@ -36,6 +36,11 @@ func handle(id:int,p:Dictionary) -> bool:
  var rid=int(server.clients[id].room)
  if not server.rooms.has(rid):server.fail(id,"尚未加入房间");return true
  var room:Dictionary=server.rooms[rid]
+ if server.relief.pending.has(id):
+  if p.get("battle_id")!=room.battle.id:return true
+  if kind=="battle_loaded":server.relief.commit(server,id,room)
+  elif kind=="battle_return":server.relief.cancel(server,id)
+  return true
  if server.clients[id].has("settlement") and kind!="battle_return":return true
  if kind in ["loadout","ai","start"] and room.state!="waiting":server.fail(id,"对战已启动，不能修改房间");return true
  match kind:
@@ -265,12 +270,15 @@ func reset_room(rid:int,reason:String):
 func critical_event(event:Array)->bool:
  return preload("res://scripts/network/battle_events.gd").critical(event)
 func clear_stream(rid:int):
+ server.relief.clear(server,rid)
  if not streams.has(rid):return
  reset_source(streams[rid])
  if streams[rid].has("checkpoint"):streams[rid].checkpoint.queue_free()
  for encoder in streams[rid].peers.values():encoder.reset()
  streams.erase(rid)
 func tick():
+ for peer in server.relief.pending.keys():
+  if Time.get_ticks_msec()>server.relief.pending[peer].expires:server.relief.cancel(server,peer)
  for rid in streams.keys():
   if not server.rooms.has(rid) or not server.rooms[rid].has("battle"):clear_stream(rid);continue
   var channel:Dictionary=streams[rid]

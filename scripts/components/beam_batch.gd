@@ -61,6 +61,21 @@ var darkness := 0.0
 var lights: Array[PointLight2D] = []
 var lights_used := 0
 const FIRE := Color("ffab57")
+const ROUND_LIGHT := preload("res://shaders/combat_falloff.tres")
+static var beam_light: ImageTexture
+
+# Bake one soft line with rounded ends. Share it across all batches and
+# stretch the middle along the shot instead of stacking lights per projectile.
+static func _prepare_beam_light() -> void:
+	if beam_light == null:
+		var image := Image.create(128, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			var dy := (y - 31.5) / 31.5
+			for x in 128:
+				var dx := maxf(absf(x - 63.5) - 40.0, 0.0) / 23.5
+				var falloff := maxf(0.0, 1.0 - dx * dx - dy * dy)
+				image.set_pixel(x, y, Color(1, 1, 1, falloff * falloff * falloff))
+		beam_light = ImageTexture.create_from_image(image)
 
 func set_darkness(amount: float, limit: int) -> void:
 	darkness = amount
@@ -69,14 +84,16 @@ func set_darkness(amount: float, limit: int) -> void:
 		for light in lights: light.hide()
 		return
 	if not lights.is_empty() or DisplayServer.get_name() == "headless": return
+	_prepare_beam_light()
 	for i in limit:
 		var light := PointLight2D.new()
-		light.texture = preload("res://shaders/combat_falloff.tres")
+		light.texture = ROUND_LIGHT
 		light.hide()
 		add_child(light)
 		lights.append(light)
 
-func cast_glow(point: Vector2, tint: Color, radius: float, strength: float) -> void:
+func cast_glow(point: Vector2, tint: Color, radius: float, strength: float,
+		axis := Vector2.RIGHT, span := 0.0) -> void:
 	var power := strength * darkness * tint.a
 	if power < 0.025 or lights.is_empty(): return
 	var slot := lights_used
@@ -88,8 +105,14 @@ func cast_glow(point: Vector2, tint: Color, radius: float, strength: float) -> v
 	else:
 		lights_used += 1
 	var light := lights[slot]
-	light.position = point
-	light.texture_scale = radius / 64.0
+	# A pooled slot can change from a beam to a circular flash in the same frame.
+	if span > 0.0:
+		if light.texture != beam_light: light.texture = beam_light
+		light.transform = Transform2D(axis * ((span + radius * 1.2) / 128.0),
+			Vector2(-axis.y, axis.x) * (radius / 32.0), point)
+	else:
+		if light.texture != ROUND_LIGHT: light.texture = ROUND_LIGHT
+		light.transform = Transform2D(0.0, point).scaled_local(Vector2.ONE * (radius / 64.0))
 	light.color = Color(tint,1.0)
 	light.energy = power
 	light.show()
@@ -268,7 +291,10 @@ func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tin
 	if shrink > length:
 		tint.a *= 1.0 - (shrink - length) / wake
 	if darkness > 0 and body > 0:
-		cast_glow(head - direction * body * scale_factor.x * 0.35,tint,145 if heavy else 96,(1.15 if heavy else 0.72)*minf(1,body/32))
+		var lit_span := body * scale_factor.x
+		var radius := clampf(80.0 * scale_factor.y, 32.0, 105.0)
+		cast_glow(head - direction * (lit_span * 0.5), tint, radius,
+			(0.88 if heavy else 0.58) * minf(1.0, body / 32.0), direction, lit_span)
 	# Negative extent selects the heavy profile, also with particles disabled.
 	_emit(center, direction, size, tint, Color(age, body, -trail_end if heavy else trail_end, -wake))
 
@@ -465,7 +491,7 @@ const DEATH_ASSETS := ["Explosion_Ground_1", "Explosion_Water_1", "Explosion_Spa
 const DEATH_UNIFORMS := ["ground_sheet", "water_sheet", "space_sheet"]
 const REACTION_SECONDS := {"daze":0.32, "stagger":0.55, "stun":0.24}
 
-func destruction(point: Vector2, t: float, medium: int, _particles: bool) -> void:
+func destruction(point: Vector2, t: float, medium: int, _particles: bool, secondary := false, angle := 0.0) -> void:
 	if t < 0.0 or t >= 1.0: return
 	# Resizing clears transforms. Reserve before the first submission only.
 	if burst_count == 0 and bursts.instance_count < batch.instance_count:
@@ -474,13 +500,14 @@ func destruction(point: Vector2, t: float, medium: int, _particles: bool) -> voi
 	var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
 	if darkness > 0:
 		var tint := Color("ff85bd") if medium == 2 else Color("96dfff") if medium == 1 else FIRE
-		cast_glow(point,tint,315,1.9*(1.0-smoothstep(0.10,0.65,t)))
+		cast_glow(point,tint,185 if secondary else 315,1.9*(1.0-smoothstep(0.10,0.65,t)))
 	var frame: float = float(data.startFrame) + t * (data.endFrame - data.startFrame + 1)
 	var opacity := float(data.alpha) * minf(1.0, data.endFrame + 1.0 - frame)
-	var dimensions := death_cells[medium] * lerpf(data.scaleFrom, data.scaleTo, t) * 2.6
-	var pose := Transform2D(deg_to_rad(data.rotation + 90.0), dimensions, 0, point)
+	var size := 3.0 - t if secondary else lerpf(data.scaleFrom, data.scaleTo, t)
+	var dimensions := death_cells[medium] * size * 2.6
+	var pose := Transform2D(angle + deg_to_rad(data.rotation + 90.0), dimensions, 0, point)
 	bursts.set_instance_transform_2d(burst_count, pose)
-	bursts.set_instance_custom_data(burst_count, Color(minf(frame, data.endFrame), medium, data.frames, opacity))
+	bursts.set_instance_custom_data(burst_count, Color(minf(frame, data.endFrame), 3 if secondary else medium, data.frames, opacity))
 	burst_count += 1
 
 func electrical(point: Vector2, clock: float, dying: bool, particles: bool, backpack := false) -> void:

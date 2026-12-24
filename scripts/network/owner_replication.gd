@@ -110,7 +110,7 @@ func _accept_hit(actor,event:Array) -> void:
  hit.elevation=height
  if victim==null:
   for building in net.world.city.nearby_buildings(event[4],40):
-   if building.hp<=0 or building.headquarters and building.owner==actor.team:continue
+   if building.hp<=0 or (building.headquarters or building.has("parent_hq")) and building.owner==actor.team:continue
    if Vector2(event[4]).distance_to(Vector2(event[4]).clamp(building.wall.position,building.wall.end))>24:continue
    hit.direct_building=building.body
    net.world.city.damage_building(building.body,weapon,actor)
@@ -238,7 +238,7 @@ func step_remote(actor,delta:float):
   actor.move_and_slide();actor.position=actor.position.clamp(Vector2(32,32),actor.motor.bounds)
   if actor.relief!=null:actor.relief.after_move(actor,start)
  actor.visual.position=Vector2(0,-actor.elevation)
- if actor.relief == null: actor.visual.scale=Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
+ if actor.relief == null: actor.visual.scale=Vector2.ONE*actor.visual.scale_at_height(actor.elevation)
  actor.visual.shield_visible=actor.shield_hp>0
  actor.visual.rotation=actor.facing+actor.abilities.evasion_rotation()
  actor.visual.advance_animation(delta)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" orientation="orthogonal" renderorder="right-down" width="160" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="294">
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="160" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="295">
 <properties><property name="lightAngle" type="float" value="-10"/><property name="overviewY" type="float" value="0.72"/><property name="timeOfDay" value="random"/><property name="timeMode" value="cycle"/><property name="dayLengthSeconds" type="float" value="1200"/><property name="weather" value="clear,fog,rain,snow"/><property name="weatherIntensity" type="float" value="0.85"/></properties>
 <tileset firstgid="1" source="city.tsx"/>
 <tileset firstgid="57" source="roads.tsx"/>
@@ -843,7 +843,6 @@
 <object id="179" gid="715" x="3552" y="160" width="128" height="128"/>
 <object id="180" gid="710" x="4704" y="1280" width="96" height="96"/>
 <object id="181" gid="701" x="4800" y="1280" width="96" height="96"/>
-<object id="182" gid="697" x="2464" y="2752" width="128" height="128"/>
 <object id="183" gid="716" x="1600" y="288" width="128" height="128"/>
 <object id="184" gid="697" x="1600" y="160" width="128" height="128"/>
 <object id="185" gid="703" x="4384" y="3008" width="96" height="96"/>
@@ -858,7 +857,6 @@
 <object id="194" gid="699" x="288" y="2336" width="128" height="128"/>
 <object id="195" gid="703" x="416" y="2336" width="128" height="128"/>
 <object id="196" gid="711" x="3712" y="928" width="96" height="96"/>
-<object id="197" gid="714" x="3712" y="832" width="96" height="96"/>
 <object id="198" gid="699" x="4704" y="3040" width="128" height="128"/>
 <object id="199" gid="712" x="4832" y="3168" width="128" height="128"/>
 <object id="200" gid="704" x="3520" y="1408" width="128" height="128"/>
@@ -872,7 +870,6 @@
 <object id="208" gid="715" x="4064" y="160" width="128" height="128"/>
 <object id="209" gid="714" x="1952" y="1056" width="128" height="128"/>
 <object id="210" gid="697" x="2080" y="1056" width="128" height="128"/>
-<object id="211" gid="714" x="1248" y="864" width="128" height="128"/>
 <object id="212" gid="697" x="1248" y="992" width="128" height="128"/>
 <object id="213" gid="714" x="1536" y="1664" width="128" height="128"/>
 <object id="214" gid="697" x="1664" y="1664" width="128" height="128"/>
@@ -958,19 +955,18 @@
 </objectgroup>
 <objectgroup id="8" name="West HQ" color="#51c8ec">
 <object id="63" name="A" x="384" y="864"><point/></object>
-<object id="64" name="B" x="352" y="1504"><point/></object>
 <object id="65" name="C" x="448" y="2624"><point/></object>
 </objectgroup>
 <objectgroup id="9" name="East HQ" color="#ed8166">
 <object id="66" name="X" x="4736" y="864"><point/></object>
-<object id="67" name="Y" x="4768" y="1504"><point/></object>
 <object id="68" name="Z" x="4672" y="2624"><point/></object>
 </objectgroup>
 <objectgroup id="10" name="Objectives" color="#efca7e">
 <object id="69" name="1" x="768" y="2368"><point/></object>
-<object id="70" name="2" x="2560" y="704"><point/></object>
+<object id="70" name="2" x="1248" y="736"><point/></object>
 <object id="71" name="3" x="2560" y="1600"><point/></object>
-<object id="72" name="4" x="2560" y="2368"><point/></object>
+<object id="72" name="4" x="3872" y="736"><point/></object>
 <object id="73" name="5" x="4352" y="2368"><point/></object>
+<object id="294" name="6" x="2560" y="2720"><point/></object>
 </objectgroup>
 </map>

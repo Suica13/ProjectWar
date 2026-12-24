@@ -44,6 +44,26 @@ func run():
 	check(enemy.role_badge.size==Vector2.ONE*enemy.BADGE_SIZE and enemy.BADGE_SIZE>enemy.BAR_HEIGHT and enemy.role_badge.get_rect().get_center().y==enemy.bar_top+enemy.BAR_HEIGHT/2.0 and enemy.role_badge.get_rect().end.x<enemy.BAR_LEFT,"larger badge centered vertically beside durability")
 	check(enemy.BAR_LEFT+enemy.BAR_WIDTH/2.0==0,"durability centered below player ID")
 	screen._toggle_lock(); check(screen.lock_target==null and not enemy.plate_visible() and not enemy.role_badge.visible,"mobile unlock hides enemy label")
+	check(not screen.auto_lock and not screen.touch_layout.bounds.lock.intersects(screen.touch_layout.bounds.auto_lock),"auto-lock starts off beside lock")
+	actor.set_deployment_pending(false)
+	screen.stick_aim_offset=Vector2(550,0)
+	tap.position=screen.touch_zones.auto_lock
+	tap.pressed=true; screen._input(tap); tap.pressed=false; screen._input(tap)
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	check(screen.auto_lock and screen.lock_target==enemy and screen.mobile_controls.get_node("auto_lock").pressed,"automatic lock includes target 100 pixels from cursor")
+	screen.stick_aim_offset=closer.position-actor.position
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	check(screen.lock_target==enemy,"automatic lock stays on current opponent")
+	enemy.hp=0
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	check(screen.lock_target==closer,"automatic lock reacquires after kill")
+	enemy.hp=1000
+	tap.pressed=true; screen._input(tap); tap.pressed=false; screen._input(tap)
+	check(not screen.auto_lock and screen.lock_target==closer,"disabling auto does not clear valid lock")
+	screen._toggle_lock()
+	screen.stick_aim_offset=enemy.position-actor.position
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	check(screen.lock_target==null,"manual mode does not reacquire")
 	var event=InputEventJoypadButton.new(); event.button_index=JOY_BUTTON_B; event.pressed=true
 	screen.touch_mode=false
 	var pad=root.get_node("Gamepad")
@@ -65,6 +85,27 @@ func run():
 	var wheel=InputEventMouseButton.new(); wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN; wheel.pressed=true
 	screen._input(wheel)
 	check(is_equal_approx(screen.zoom_level,0.4) and world.camera.zoom==before_zoom,"zoom limit does not overwrite height-adjusted camera zoom")
+	actor.configure(session.default_config("MS_06K"))
+	actor.slot=actor.weapon_ids.find("ZN_MS_06K_BigGun")
+	screen.touch_mode=true
+	screen.displayed_zoom=1.0; screen.altitude_zoom=1.0
+	enemy.position=actor.position+Vector2(2250,0)
+	screen.lock_target=enemy
+	screen._update_target_lock(0.11,enemy.position)
+	check(screen._guided_equipped() and screen.lock_target==enemy,"guided lock holds through 2250 units")
+	enemy.position.x+=1
+	screen._update_target_lock(0.11,enemy.position)
+	check(screen.lock_target==null,"guided lock drops beyond 2250 units")
+	enemy.position=actor.position+Vector2(350,0)
+	world.spatial.rebuild(world.actors)
+	screen.stick_aim_offset=Vector2(486,0)
+	screen._toggle_lock()
+	check(screen.lock_target==enemy,"missile reticle accepts 136 pixel offset")
+	screen.lock_target=null
+	screen.stick_aim_offset=Vector2(488,0)
+	screen._toggle_lock()
+	check(screen.lock_target==null,"missile reticle rejects 138 pixel offset")
+	screen.touch_mode=false
 	var audio=root.get_node("GameAudio"); audio.enabled=true
 	actor.configure(session.default_config("RX_75R")); actor.in_space=false; actor.velocity=Vector2(100,0)
 	audio.update_engines([actor],actor.position)

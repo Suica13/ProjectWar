@@ -45,7 +45,6 @@ var ring_material := ShaderMaterial.new()
 var scope_mask: ArrayMesh
 var scope_mask_radius := 0.0
 var map_pad_cursor := Vector2(0.5,0.5)
-var map_pad_marker: ColorRect
 var player_marker := Line2D.new()
 const ScorePopup = preload("res://scripts/ui/score_popup.gd")
 var score_popup: ScorePopup
@@ -153,8 +152,13 @@ var requested_tackle := false
 const STICK_OUTER_ENTER := 0.72
 const STICK_OUTER_EXIT := 0.64
 var move_input := Vector2.ZERO
-const LOCK_RANGE := 1800.0
-const LOCK_RADIUS := 90.0
+const LauncherRules = preload("res://scripts/core/launcher_rules.gd")
+const LOCK_RANGE := 2000.0
+const GUIDED_LOCK_RANGE := 1800.0 * LauncherRules.GUIDED_LOCK_SCALE
+const LOCK_RADIUS := 105.0
+var auto_lock := false
+var auto_lock_delay := 0.0
+var lock_candidates: Array[WarCombatActor] = []
 const STICK_AIM_NEAR := 180.0
 const STICK_AIM_FAR := 2400.0
 const STICK_AIM_SPEED := 900.0
@@ -201,6 +205,7 @@ var artillery_slot := -1
 var pending_artillery: Dictionary = {}
 var artillery_wait_release := false
 var tactical: Control
+@onready var artillery_map: Control = $Layer/HUD/ArtilleryMap
 var tactical_info: Control
 var emergency_page: Control
 var emergency_choices: Array = []
@@ -213,6 +218,8 @@ var deploy_request_until := 0
 var feed: Array = []
 var impact := 0.0
 var notice_age := 0.0
+const PegasusLaunch = preload("res://scripts/ui/pegasus_launch.gd")
+var launch: PegasusLaunch
 var intro_remaining := 0.0
 var warning_age := 0.0
 var first_deployment := true
@@ -352,10 +359,15 @@ func _ready() -> void:
 	tactical = $Layer/HUD/TacticalMap
 	tactical_info = tactical.get_node("Column/Body/Readouts")
 	tactical.visibility_changed.connect(func():
-		if tactical.visible: tactical_info.update_status(world))
+		if tactical.visible and artillery_slot < 0: tactical_info.update_status(world))
 	tactical.find_child("Map", true, false).world = world
-	tactical.find_child("Map", true, false).target_selected.connect(_artillery_target)
-	tactical.find_child("Map", true, false).target_cancelled.connect(_close_tactical)
+	var strike_map = artillery_map.find_child("Map",true,false)
+	strike_map.world = world
+	strike_map.target_selected.connect(_artillery_target)
+	strike_map.target_cancelled.connect(_close_tactical)
+	artillery_map.find_child("Close",true,false).pressed.connect(_close_tactical)
+	hud.resized.connect(_size_artillery_map)
+	_size_artillery_map()
 	tactical.find_child("Close", true, false).pressed.connect(_toggle_map)
 	tactical.hide()
 	emergency_page = $Layer/HUD/EmergencyReturn
@@ -400,7 +412,9 @@ func _ready() -> void:
 	deployment.find_child("Back", true, false).pressed.connect(_return_to_room)
 	deployment.find_child("Back", true, false).visible = world.network == null
 	world.player.destroyed.connect(func(_actor, _attacker): _open_deployment(false))
-	for panel in [tactical,emergency_page]:
+	world.withdrawn.connect(func(actor,deadline):
+		if actor == world.player: ready_at[deployed_slot] = deadline)
+	for panel in [tactical,artillery_map,emergency_page]:
 		panel.visibility_changed.connect(func(): GameAudio.cue("open" if panel.visible else "close"))
 	_open_deployment(true)
 	if world.network!=null:
@@ -445,14 +459,20 @@ func _layout() -> void:
 	minimap_rect = hud.get_node("Radar").get_global_rect()
 	_layout_kill_feed()
 
+# During the death replay and spectating, deployment is pending but its
+# separate map and chat are not on screen yet. Keep combat controls gated.
+func _viewing_field() -> bool:
+	return not deploying or (not first_deployment and not deployment.visible)
+
 func _update_hud_visibility() -> void:
-	var playing: bool = not deploying and not world.ended and not is_instance_valid(settings_overlay) and not emergency_page.visible and not tactical.visible
-	hud.get_node("MobileMapTools").visible = touch_mode and playing
+	var viewing := _viewing_field()
+	var playing: bool = viewing and not world.ended and not is_instance_valid(settings_overlay) and not emergency_page.visible and not tactical.visible
+	hud.get_node("MobileMapTools").visible = touch_mode and playing and not deploying
 	hud.get_node("ScoreButton").visible = touch_mode and (playing or spectating) and not battle_chat.editing
 	hud.get_node("MapButton").visible = not touch_mode
 	pause_button.use_touch_style(touch_mode)
-	battle_chat.set_context(playing or (spectating and not world.ended and not tactical.visible), touch_mode)
-	hud.get_node("Radar").visible = not deploying or spectating
+	battle_chat.set_context(playing, touch_mode)
+	hud.get_node("Radar").visible = viewing or spectating
 
 static func scope_capable(weapon: Dictionary) -> bool:
 	return weapon.get("category", "") == "sniper" or str(weapon.get("template", "")).begins_with("sniper_")
@@ -497,18 +517,15 @@ func _physics_process(_delta: float) -> void:
 		movement = Vector2(float(Bindings.held(keys.right, allow_mouse)) - float(Bindings.held(keys.left, allow_mouse)),
 			float(Bindings.held(keys.down, allow_mouse)) - float(Bindings.held(keys.up, allow_mouse)))
 	if Gamepad.active: movement = Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
-	var aim: Vector2 = _aim_world_position() - world.player.position
-	if scope_capable(world.player.weapon_data(requested_slot if requested_slot >= 0 else world.player.slot)): lock_target = null
-	if is_instance_valid(lock_target):
-		if lock_target.hp <= 0 or lock_target.awaiting_deployment or lock_target.team == world.player.team or world.player.position.distance_to(lock_target.position) > LOCK_RANGE or not world.player.UnitEnvironment.can_shoot(world.player,lock_target):
-			lock_target = null
-		else:
-			aim = Aim.lead(world.player, lock_target) - world.player.position
+	var cursor := _aim_world_position()
+	_update_target_lock(_delta, cursor)
+	var target_point: Vector2 = Aim.lead(world.player,lock_target) if is_instance_valid(lock_target) else cursor
+	var aim: Vector2 = target_point - world.player.position
 	var boost_button := PadBindings.held(pad_keys.boost) or Bindings.held(keys.boost, allow_mouse)
 	# Route the shared form button to the ability available on this unit.
 	var form_key := form_input or PadBindings.held(pad_keys.form) or Bindings.held(keys.form, allow_mouse)
 	var has_flight: bool = not world.player.abilities.flight_spec.is_empty()
-	var command := {"move": movement, "aim": aim, "target": Aim.lead(world.player, lock_target) if is_instance_valid(lock_target) else _aim_world_position(), "aim_zoom": zoom_level, "scoped": scoped,
+	var command := {"move": movement, "aim": aim, "target": target_point, "aim_zoom": displayed_zoom * altitude_zoom, "scoped": scoped,
 		"fire": PadBindings.held(pad_keys.fire) or fire_input or mobile_fire_pending or Bindings.held(keys.fire, allow_mouse),
 		"boost": boost_button or boost_input,
 		"guard": PadBindings.held(pad_keys.guard) or guard_input or Bindings.held(keys.guard, allow_mouse),
@@ -516,6 +533,9 @@ func _physics_process(_delta: float) -> void:
 		"system": PadBindings.held(pad_keys.system) or system_input or Bindings.held(keys.system, allow_mouse),
 		"flight": form_key and has_flight,
 		"transform": form_key and not has_flight and not world.player.abilities.transform_spec.is_empty()}
+	if not world.player.motor.vehicle.is_empty():
+		command.drive_axes = not touch_mode and not Gamepad.active
+		if command.drive_axes and is_zero_approx(movement.y): command.boost = false
 	if world.player.relief != null and is_instance_valid(lock_target):
 		command.aim_actor = lock_target.actor_id
 	if not pilot_request.is_empty():
@@ -656,7 +676,6 @@ func _process(delta: float) -> void:
 	if world.network != null and LobbyClient.state == "reconnecting":
 		hud.get_node("Notice").text = "连接中断，正在自动重连…"; hud.get_node("Notice").modulate.a = 1.0
 		return
-	if deploying and battle_chat.editing: battle_chat.close()
 	if world.network!=null:
 		var net=world.network
 		if deploying and first_deployment:
@@ -686,12 +705,13 @@ func _process(delta: float) -> void:
 			emergency_page.hide()
 		else: _update_emergency_page()
 	if world.ended:
+		if launch: _clear_launch()
 		emergency_page.hide()
 		hud.get_node("ScreenEffects").queue_redraw()
 		return
 
 	_update_entry_camera()
-	var target_zoom := 1.0 if world.city.relief != null else 1.0/clampf(1+(world.player.elevation-1)*0.008,0.85,1.65)
+	var target_zoom: float = 1.0 if world.city.relief != null else world.player.visual.world_scale / world.player.visual.scale_at_height(world.player.elevation)
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
 	var next_zoom := Vector2.ONE*displayed_zoom*altitude_zoom/view_shrink
@@ -703,7 +723,7 @@ func _process(delta: float) -> void:
 		radar.queue_redraw()
 	var zoom_slider: Range = hud.get_node("MobileMapTools/Column/Zoom")
 	if zoom_slider.value != zoom_level: zoom_slider.set_value_no_signal(zoom_level)
-	var player_scale := Vector2.ONE*2.6/altitude_zoom
+	var player_scale: Vector2 = Vector2.ONE*world.player.visual.world_scale/altitude_zoom
 	if world.city.relief != null and intro_remaining <= 0 and (world.network == null or world.network.phase != "deployment"):
 		_scale_by_height(delta)
 	elif world.player.visual.scale != player_scale: world.player.visual.scale = player_scale
@@ -727,7 +747,7 @@ func _process(delta: float) -> void:
 		intro_remaining = maxf(0, intro_remaining - delta)
 		hud.get_node("Notice").text = "作战开始"
 		world.propulsion_fx.step(delta); world.environment_fx.step(delta)
-		var age: float = world.player.Entry.INTRO - intro_remaining
+		var age: float = world.player.Entry.drop_age(world.player.Entry.INTRO - intro_remaining)
 		hud.get_node("Notice").modulate.a = world.player.Entry.cutin_alpha(age)
 		var visible_rect := Rect2(world.camera.position - world.get_viewport_rect().size / world.camera.zoom / 2, world.get_viewport_rect().size / world.camera.zoom).grow(400)
 		for actor in world.actors:
@@ -744,9 +764,10 @@ func _process(delta: float) -> void:
 			for actor in world.actors: actor.Entry.reset(actor)
 	elif world.network != null and world.network.phase == "deployment":
 		hud.get_node("Notice").text = "作战开始"
-		hud.get_node("Notice").modulate.a = world.player.Entry.cutin_alpha(world.network.intro_age)
+		hud.get_node("Notice").modulate.a = world.player.Entry.cutin_alpha(world.player.Entry.drop_age(world.network.intro_age))
 	elif notice_age == 0 and not hud.get_node("Notice").text.is_empty():
 		hud.get_node("Notice").text = ""; hud.get_node("Notice").modulate.a = 1.0
+	_update_launch()
 	# Boost, bubbles and hit overlays use simulation time. Death and intro
 	# fades use wall time, and clearing an old overlay needs one last draw.
 	var needs_fade: bool = intro_remaining > 0 or deploying or world.player.hp <= 0 or (world.network != null and world.network.phase != "playing")
@@ -771,7 +792,13 @@ func _process(delta: float) -> void:
 			selection_remaining = maxf(0, transition + 11.0 - death_elapsed)
 		else:
 			selection_remaining = maxf(0, selection_remaining - delta) if world.network==null else selection_remaining
-		deployment.visible = first_deployment or selection_remaining <= 0
+		var show_selection := first_deployment or selection_remaining <= 0
+		var leaving_spectator := show_selection and not first_deployment and not deployment.visible
+		deployment.visible = show_selection
+		if leaving_spectator:
+			if tactical.visible: _close_tactical()
+			if battle_chat.editing: _focus_deployment_chat()
+			_update_hud_visibility()
 		_update_deployment()
 		if world.operation!=null and first_deployment:deployment.hide()
 		if world.operation!=null and world.network==null and world.player.actor_id in world.operation.state.rally and not first_deployment:
@@ -832,7 +859,7 @@ func _process(delta: float) -> void:
 	ui_clock += delta
 	if ui_clock < 0.1: return
 	ui_clock = 0
-	if tactical.visible: tactical_info.update_status(world)
+	if tactical.visible and artillery_slot < 0: tactical_info.update_status(world)
 	for node in [status, hud.get_node("MatchFrame"), hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
 		node.visible = not deploying or spectating or not first_deployment
 	var player = _hud_actor()
@@ -899,7 +926,7 @@ func _scale_by_height(delta:float) -> void:
 		var factor:=lerpf(actor.visual.height_factor,target,weight)
 		if absf(target-factor)<0.0001: factor=target
 		actor.visual.height_factor=factor
-		var size_at_height := Vector2.ONE*2.6*factor
+		var size_at_height: Vector2 = Vector2.ONE*actor.visual.world_scale*factor
 		if actor.visual.scale != size_at_height: actor.visual.scale=size_at_height
 		actor.plate.position.y = minf(0.0,actor.bar_top*(factor-1.0))
 
@@ -979,6 +1006,18 @@ func _scoreboard_input(event: InputEvent) -> void:
 			return # Pass pointer clicks and wheel events to the two scroll containers.
 		get_viewport().set_input_as_handled()
 
+func _focus_deployment_chat() -> void:
+	var entry: LineEdit = deployment.get_node("Column/Workspace/Left/ChatPanel/RoomChat/Compose/Input")
+	if battle_chat.editing:
+		# Preserve an existing deployment draft if both inputs contain text.
+		if entry.text.is_empty():
+			entry.text = battle_chat.entry.text
+			battle_chat.entry.clear()
+		battle_chat.close()
+	entry.grab_focus()
+	entry.edit()
+	entry.caret_column = entry.text.length()
+
 func _input(event: InputEvent) -> void:
 	if overview:
 		get_viewport().set_input_as_handled()
@@ -1042,12 +1081,32 @@ func _input(event: InputEvent) -> void:
 	if world != null and world.ended: return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
-	if (action == "chat" or (code == KEY_KP_ENTER and keys.chat == KEY_ENTER)) and event.is_pressed() and not deploying:
-		battle_chat.open(); _clear_inputs(); get_viewport().set_input_as_handled(); return
+	if (action == "chat" or (code == KEY_KP_ENTER and keys.chat == KEY_ENTER)) and event.is_pressed() and not event.is_echo() and not tactical.visible:
+		if _viewing_field():
+			battle_chat.open()
+		elif deployment.visible:
+			_focus_deployment_chat()
+		else: return
+		_clear_inputs()
+		get_viewport().set_input_as_handled()
+		return
+	if action == "map" and event.is_pressed() and not event.is_echo() and _viewing_field():
+		_toggle_map()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventScreenTouch and not tactical.visible and _viewing_field() and not world.suspended:
+		if not touch_mode:
+			touch_mode = true
+			_layout()
+			_update_mobile_controls()
+		if event.pressed and not event.canceled and minimap_rect.has_point(event.position) and hud.get_node("Radar").is_visible_in_tree():
+			_toggle_map()
+			get_viewport().set_input_as_handled()
+			return
 	if tactical.visible and artillery_slot >= 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		_close_tactical(); get_viewport().set_input_as_handled(); return
 	if deploying and not first_deployment:
-		if spectating and not deployment.visible and event is InputEventMouseButton and event.pressed:
+		if spectating and not deployment.visible and not tactical.visible and event is InputEventMouseButton and event.pressed:
 			if spectator_bar.get_global_rect().has_point(event.position) or get_viewport().gui_get_hovered_control() is BaseButton: return
 			if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 				_cycle_spectator(1 if event.button_index == MOUSE_BUTTON_LEFT else -1)
@@ -1058,7 +1117,6 @@ func _input(event: InputEvent) -> void:
 			"slot1", "slot2", "slot3", "slot4", "slot5":
 				var index := int(action.right(1)) - 1
 				if index < world.player.model.main_slots.size(): requested_slot = int(world.player.model.main_slots[index])
-			"map": _toggle_map()
 			"cycle": requested_cycle_secondary = true
 			"reload": requested_reload = true
 			"tackle":
@@ -1084,14 +1142,6 @@ func _input(event: InputEvent) -> void:
 				or mobile_controls.get_node("Skills").get_global_rect().has_point(event.position)):
 			get_viewport().set_input_as_handled(); return
 	if event is InputEventScreenTouch:
-		if not touch_mode:
-			touch_mode = true
-			_layout()
-			_update_mobile_controls()
-		if event.pressed and not event.canceled and minimap_rect.has_point(event.position) and hud.get_node("Radar").is_visible_in_tree():
-			_toggle_map()
-			get_viewport().set_input_as_handled()
-			return
 		var zoom_slider: HSlider = hud.get_node("MobileMapTools/Column/Zoom")
 		if event.index == mobile_zoom_touch and not event.pressed:
 			mobile_zoom_touch = -1
@@ -1129,6 +1179,9 @@ func _input(event: InputEvent) -> void:
 						if key=="fire": mobile_fire_pending=true
 						elif key=="reload": requested_reload=true
 						elif key=="lock": _toggle_lock()
+						elif key=="auto_lock":
+							auto_lock = not auto_lock
+							auto_lock_delay = 0.0
 						elif key=="evade": requested_evade=true
 						elif key=="tackle": requested_tackle=true
 						break
@@ -1221,6 +1274,7 @@ func _update_mobile_controls() -> void:
 				knob = (touch.position-touch.origin)/_touch_radius(key)
 				outer = touch.get("outer", false)
 		if key == "aim": pad.visible = pressed
+		if key == "auto_lock": pressed = auto_lock
 		if pad.pressed == pressed and pad.stage_two == outer and pad.knob == knob: continue
 		pad.pressed = pressed
 		pad.stage_two = outer
@@ -1278,12 +1332,39 @@ func _toggle_lock() -> void:
 	if lock_target != null:
 		lock_target = null
 		return
-	var cursor := _aim_world_position()
-	var best_distance_sq := pow(LOCK_RADIUS / maxf(0.1, displayed_zoom), 2)
+	_acquire_lock(_aim_world_position())
+
+func _guided_equipped() -> bool:
+	var actor = world.player
+	var durations: PackedFloat32Array = actor.arsenal.lock_seconds
+	return (actor.slot >= 0 and actor.slot < durations.size() and durations[actor.slot] > 0) or (actor.secondary_slot >= 0 and actor.secondary_slot < durations.size() and durations[actor.secondary_slot] > 0)
+
+func _update_target_lock(delta: float, cursor: Vector2) -> void:
+	var actor = world.player
+	if actor.hp <= 0 or actor.awaiting_deployment or scope_capable(actor.weapon_data(requested_slot if requested_slot >= 0 else actor.slot)):
+		lock_target = null
+		return
+	if is_instance_valid(lock_target):
+		var reach := GUIDED_LOCK_RANGE if _guided_equipped() else LOCK_RANGE
+		if lock_target.hp > 0 and not lock_target.awaiting_deployment and lock_target.team != actor.team and actor.position.distance_to(lock_target.position) <= reach and actor.UnitEnvironment.can_shoot(actor,lock_target):
+			return
+		lock_target = null
+	if not auto_lock or not touch_mode or Gamepad.active or spectating: return
+	auto_lock_delay -= delta
+	if auto_lock_delay <= 0:
+		auto_lock_delay = 0.1
+		_acquire_lock(cursor)
+
+func _acquire_lock(cursor: Vector2) -> void:
+	var guided := _guided_equipped()
+	var reach := GUIDED_LOCK_RANGE if guided else LOCK_RANGE
+	var radius := (LauncherRules.GUIDED_AIM_RADIUS if guided else LOCK_RADIUS) / maxf(0.1, displayed_zoom * altitude_zoom)
+	var best_distance_sq := INF
 	var target: WarCombatActor = null
-	for candidate in world.spatial.nearby(world.player.position, LOCK_RANGE):
-		if candidate.hp <= 0 or candidate.awaiting_deployment or candidate.team == world.player.team:
-			continue
+	world.spatial.query_into(lock_candidates, cursor, radius)
+	for candidate in lock_candidates:
+		if candidate.awaiting_deployment or candidate.team == world.player.team: continue
+		if world.player.position.distance_squared_to(candidate.position) > reach * reach: continue
 		var distance_sq := cursor.distance_squared_to(candidate.position)
 		if distance_sq < best_distance_sq and world.player.UnitEnvironment.can_shoot(world.player,candidate) and world.line_clear(world.player.position, candidate.position):
 			best_distance_sq = distance_sq
@@ -1484,7 +1565,7 @@ func _open_deployment(first: bool) -> void:
 	if in_base:
 		selection_remaining = 0.0
 	elif not first:
-		ready_at[deployed_slot] = 1e12 if world.operation!=null else world.elapsed + world.pilots.sortie_cost(world.player) * 0.2
+		ready_at[deployed_slot] = world.repair_deadline(world.player)
 	if first and world.network==null:
 		world.suspended = true
 	_clear_inputs()
@@ -1599,6 +1680,9 @@ func _finish_local_deployment(landing: Vector2) -> void:
 			for actor in world.actors:
 				if actor.team==1 and actor.spawn_index>=10:actor.set_deployment_pending(true)
 	world.player.position = landing
+	if first_deployment:
+		var base_id := str(spawn_choices[selected_base].id) if selected_base >= 0 and selected_base < spawn_choices.size() else ""
+		world.player.facing = world.player.Entry.initial_facing(Session.city, world.player.team, base_id, landing)
 	world.player.reset_physics_interpolation()
 	world.city.allow_roof_exit(world.player)
 	world.player.path = PackedVector2Array()
@@ -1616,7 +1700,9 @@ func _finish_local_deployment(landing: Vector2) -> void:
 	entry_landed = false
 	if not first_deployment: world.player.entry_remaining = world.player.Entry.DROP + world.player.Entry.SETTLE
 	deploying = false
-	if first_deployment: GameAudio.cue("deploy")
+	if first_deployment:
+		GameAudio.cue("deploy")
+		_update_launch()
 	first_deployment = false
 	deployment.find_child("Map", true, false).planned_counts = {}
 	deployment.find_child("Map", true, false).queue_redraw()
@@ -1650,12 +1736,13 @@ func _close_tactical() -> void:
 	if artillery_slot >= 0: artillery_wait_release = true
 	tactical.hide(); artillery_slot = -1; pending_artillery.clear()
 	tactical.find_child("Map", true, false).artillery_spec = {}
+	tactical = $Layer/HUD/TacticalMap
 	_clear_inputs()
 
 func _toggle_map() -> void:
 	if tactical.visible: _close_tactical(); return
-	if deploying or world.ended: return
-	tactical.visible = not tactical.visible
+	if not _viewing_field() or world.ended: return
+	tactical.show()
 	artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
 	tactical.find_child("Title", true, false).text = "战术地图 · " + str(Session.city.name)
 	if world.operation!=null:tactical.find_child("Title",true,false).text="1 精英　2 防守　3 物资 → 3B 提交　4 基地　+ 补给　撤 撤离"
@@ -1737,7 +1824,8 @@ func _apply_settings() -> void:
 	key_actions.clear()
 	for action in keys: key_actions[keys[action]] = action
 	hud.get_node("MapButton").text = tr("地图") + " [" + Bindings.caption(keys.map) + "]"
-	tactical.get_node("Column/Close").text = tr("返回战斗") + " [" + Bindings.caption(keys.map) + "]"
+	for panel in [$Layer/HUD/TacticalMap,artillery_map]:
+		panel.get_node("Column/Close").text = tr("返回战斗") + " [" + Bindings.caption(keys.map) + "]"
 	hud.get_node("Abilities/CycleSecondary").text = tr("切换副武器") + " [" + Bindings.caption(keys.cycle) + "]"
 	view_shrink = 2 if Session.settings.limitWorldPixels else 1
 	$WorldView.stretch_shrink = view_shrink
@@ -1755,7 +1843,7 @@ func _update_stick_aim(delta: float) -> void:
 				if stick.length_squared() < 0.15 * 0.15: stick = Vector2.ZERO
 				break
 	if not stick.is_zero_approx():
-		stick_aim_offset = (stick_aim_offset + stick * STICK_AIM_SPEED * delta).limit_length(STICK_AIM_FAR)
+		stick_aim_offset = (stick_aim_offset + stick * STICK_AIM_SPEED * delta).limit_length(STICK_AIM_FAR * (LauncherRules.GUIDED_LOCK_SCALE if _guided_equipped() else 1.0))
 	elif Gamepad.active:
 		var direction:=stick_aim_offset.normalized() if not stick_aim_offset.is_zero_approx() else Vector2.from_angle(world.player.facing)
 		stick_aim_offset=stick_aim_offset.lerp(direction*STICK_AIM_NEAR,1-exp(-delta/GAMEPAD_AIM_RETURN_SECONDS))
@@ -1765,11 +1853,25 @@ func _aim_world_position() -> Vector2:
 	return world.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_mouse_position() / view_shrink)
 
 
+func _size_artillery_map() -> void:
+	var diameter := clampf(minf(hud.size.y * 0.76 - 90.0,hud.size.x * 0.60),300.0,720.0)
+	artillery_map.size = Vector2(diameter,diameter + 90)
+	artillery_map.position = (hud.size - artillery_map.size) * 0.5
+
 func _open_artillery(slot: int) -> void:
-	artillery_slot = slot; tactical.show(); _clear_inputs()
-	tactical.find_child("Map", true, false).artillery_spec = world.player.weapon_data(slot).mortar
-	tactical.find_child("Title", true, false).text = "选择炮击地点 · 左键确认 / 右键取消"
-	tactical.find_child("Map", true, false).queue_redraw()
+	tactical.hide()
+	tactical = artillery_map
+	artillery_slot = slot
+	map_pad_cursor = world.player.position / Vector2(Session.city.width,Session.city.height)
+	tactical.show(); _clear_inputs()
+	var map_view = tactical.find_child("Map", true, false)
+	map_view.artillery_spec = world.player.weapon_data(slot).mortar
+	_update_gamepad_map(0.0)
+	var title := "选择炮击地点 · 左键确认 / 右键取消"
+	if Gamepad.active: title = "选择炮击地点 · A 确认 / B 取消"
+	elif touch_mode: title = "选择炮击地点 · 点击地图确认"
+	tactical.find_child("Title", true, false).text = tr(title)
+	map_view.queue_redraw()
 func _artillery_target(point: Vector2) -> void:
 	if world.player.hp <= 0 or world.player.stun_remaining > 0: _close_tactical(); return
 	if artillery_slot < 0: return
@@ -1823,7 +1925,7 @@ func _leave_to_main() -> void:
 func _update_cursor() -> void:
 	var ui_open: bool = (is_instance_valid(training_panel) and training_panel.visible) or is_instance_valid(settings_overlay) or deployment.visible or tactical.visible or message_panel.visible or battle_chat.editing or world.ended
 	Gamepad.ui_enabled = ui_open and not scoreboard.visible
-	var mode := Input.MOUSE_MODE_VISIBLE if ui_open or scoreboard.visible or spectating else Input.MOUSE_MODE_HIDDEN
+	var mode := Input.MOUSE_MODE_VISIBLE if ui_open or scoreboard.visible or spectating or deploying else Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != mode: Input.mouse_mode = mode
 
 func _update_ring(actor) -> void:
@@ -1875,6 +1977,11 @@ func _gamepad_event(event: InputEvent) -> bool:
 	if not down:
 		if action == "pilot" and pilot_hold >= 0: _pilot_released()
 		return false
+	if action == "map" and deploying and _viewing_field() and not is_instance_valid(settings_overlay):
+		_toggle_map()
+		if code < 0: trigger_down[code] = true
+		get_viewport().set_input_as_handled()
+		return true
 	if code < 0:
 		if is_instance_valid(settings_overlay) or deploying: return false
 		if tactical.visible:
@@ -1921,18 +2028,40 @@ func _pad_action(action: String) -> bool:
 	return true
 
 func _update_gamepad_map(delta:float) -> void:
-	if not is_instance_valid(map_pad_marker):
-		map_pad_marker=ColorRect.new();map_pad_marker.size=Vector2(10,10);map_pad_marker.color=Color("7de4d4");map_pad_marker.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		tactical.add_child(map_pad_marker)
-	map_pad_marker.visible=Gamepad.active and tactical.visible and artillery_slot>=0
-	if not map_pad_marker.visible:return
-	map_pad_cursor=(map_pad_cursor+Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)*delta*0.45).clamp(Vector2.ZERO,Vector2.ONE)
-	var map_view= tactical.find_child("Map",true,false)
-	var rect:Rect2=map_view.map_rect()
-	map_pad_marker.global_position=map_view.global_position+rect.position+rect.size*map_pad_cursor-Vector2(5,5)
+	if not tactical.visible or artillery_slot < 0: return
+	var map_view = tactical.find_child("Map",true,false)
+	map_view.pad_aim = Gamepad.active
+	if not Gamepad.active: return
+	var extent := Vector2(Session.city.width,Session.city.height)
+	var radius := float(map_view.artillery_spec.range) * 1.25
+	var cursor := map_pad_cursor * extent + Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)*delta*radius
+	var center: Vector2 = world.player.position
+	map_view.target_cursor = (center + (cursor-center).limit_length(radius)).clamp(Vector2.ZERO,extent)
+	map_pad_cursor = map_view.target_cursor / extent
 
 func _hud_actor():
 	return world.camera_target if spectating and is_instance_valid(world.camera_target) else world.player
+
+func _clear_launch() -> void:
+	launch.finish_flyover()
+	launch.hide()
+	launch.queue_free()
+	launch = null
+
+func _update_launch() -> void:
+	var age: float = INF
+	if world.network != null and world.network.phase == "deployment":
+		age = world.network.intro_age
+	elif intro_remaining > 0:
+		age = world.player.Entry.INTRO - intro_remaining
+	if age >= world.player.Entry.LAUNCH + PegasusLaunch.REVEAL:
+		if launch: _clear_launch()
+		return
+	if not launch:
+		launch = PegasusLaunch.new()
+		$Layer.add_child(launch)
+		launch.setup(world.player)
+	launch.present(age)
 
 func _update_entry_camera() -> void:
 	var initial:bool=intro_remaining>0 or world.network!=null and world.network.phase=="deployment"
@@ -1943,6 +2072,9 @@ func _update_entry_camera() -> void:
 			world.camera.position=world.player.position;world.camera.reset_smoothing()
 		var duration:float=world.player.Entry.INTRO if initial else world.player.Entry.DROP+world.player.Entry.SETTLE
 		var age:float=(world.network.intro_age if world.network!=null else duration-intro_remaining) if initial else duration-world.player.entry_remaining
+		if initial:
+			duration -= world.player.Entry.LAUNCH
+			age = world.player.Entry.drop_age(age)
 		zoom_level=lerpf(MAX_BATTLE_ZOOM,MIN_BATTLE_ZOOM,clampf(age/duration,0,1));displayed_zoom=zoom_level
 		world.camera.position=world.player.position
 	elif entry_zoom_active:

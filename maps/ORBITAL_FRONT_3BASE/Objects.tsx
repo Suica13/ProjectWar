@@ -1,0 +1,1 @@
+<tileset version="1.10" name="Objects" objectalignment="center" tilewidth="192" tileheight="192" tilecount="16" columns="4"><image source="../../assets/maps/ORBITAL_FRONT_3BASE/orbital.png" width="768" height="768"/></tileset>

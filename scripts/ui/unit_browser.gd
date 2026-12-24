@@ -63,11 +63,11 @@ func _ready() -> void:
 	for choice in preload("res://scripts/core/faction_rules.gd").options():
 		$Filters/Faction.add_item(choice.name); $Filters/Faction.set_item_metadata($Filters/Faction.item_count - 1, choice.id)
 	for title in ["全部年代", "UC_0079_T1"]: $Filters/Era.add_item(title)
-	for title in ["全部属性", "泛用", "突击", "支援", "机动战士", "车辆", "飞机", "舰船"]: $Filters/Kind.add_item(title)
+	for title in ["全部属性", "泛用", "突击", "支援", "机动战士", "车辆", "固定武装车辆", "飞机", "舰船"]: $Filters/Kind.add_item(title)
 	for title in ["库存顺序", "COST 从低到高", "COST 从高到低", "名称"]: $Filters/Sort.add_item(title)
 	$Search.text_changed.connect(func(value): query = value; refresh())
 	$Filters/Faction.item_selected.connect(func(index): faction = str($Filters/Faction.get_item_metadata(index)); refresh())
-	$Filters/Kind.item_selected.connect(func(index): kind = ["", "general", "raid", "support", "mech", "tank", "aircraft", "ship"][index]; refresh())
+	$Filters/Kind.item_selected.connect(func(index): kind = ["", "general", "raid", "support", "mech", "tank", "fixed_tank", "aircraft", "ship"][index]; refresh())
 	$Filters/Sort.item_selected.connect(func(index): sorting = index; refresh())
 	resized.connect(_layout_rows)
 	refresh()
@@ -76,10 +76,16 @@ func _layout_rows() -> void:
 	$Filters.columns = 4 if size.x >= 800 else 2
 	$Scroll/Rows.columns = 2 if size.x >= 620 else 1
 
+func _vehicle_kind(item: Dictionary) -> String:
+	if item.vehicle == "tank" and kind in ["tank", "fixed_tank"]:
+		var base: Dictionary = Catalog.definition(item.id).data.variants[0].unit
+		if preload("res://scripts/core/vehicle_rig_adapter.gd").fixed_gun(base): return "fixed_tank"
+	return item.vehicle
+
 func refresh() -> void:
 	for child in $Scroll/Rows.get_children():
 		child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
-	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or item.vehicle == kind or Stats.unit_meta(str(item.id)).role == kind)
+	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or _vehicle_kind(item) == kind or Stats.unit_meta(str(item.id)).role == kind)
 	if sorting == 1: entries.sort_custom(func(a, b): return a.cost < b.cost)
 	elif sorting == 2: entries.sort_custom(func(a, b): return a.cost > b.cost)
 	elif sorting == 3: entries.sort_custom(func(a, b): return tr(str(a.name)) < tr(str(b.name)))

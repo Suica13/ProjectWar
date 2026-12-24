@@ -12,7 +12,7 @@ func run():
  session.reset_formation();session.create_room();session.settings.particles=true
  check(session.room.faction and session.room.capacity==18,"new rooms default to faction restriction and M-map 18v18")
  var rules=load("res://scripts/core/map_rules.gd")
- check(rules.team_capacity("DENSE_FOREST")==9 and rules.team_capacity("ORBITAL_FRONT_3BASE")==25,"S and L maps define 9v9 and 25v25")
+ check(rules.team_capacity("DENSE_FOREST")==9 and rules.team_capacity("ORBITAL_FRONT_3BASE")==18,"S and M maps define 9v9 and 18v18")
  session.room.team_size=1;session.room.enemies=1;session.room.faction=false
  var screen=load("res://scenes/battle/battle_screen.tscn").instantiate();root.add_child(screen)
  screen.set_process(false);screen.set_physics_process(false)
@@ -62,7 +62,7 @@ func run():
  screen.first_deployment=true;screen.deploying=true;screen.selected_formation=0;screen.selected_base=1;screen.selection_remaining=0;screen._deploy()
  check(a.position==w.spawn_position(a.team,a.spawn_index,1),"player deployment uses AI open-grid allocator")
  check(w.deployment_counts(1).values().reduce(func(x,y):return x+y,0)==w.actors.filter(func(actor):return actor.team==w.player.team).size(),"base plans only count allies")
- screen.message_panel.hide();screen._process(a.Entry.DROP)
+ screen.message_panel.hide();screen._process(a.Entry.LAUNCH+a.Entry.DROP)
  check(w.suspended and screen.hud.get_node("Notice").modulate.a==0,"landing waits before battle CUTIN")
  screen._process(1.25)
  check(w.suspended and screen.hud.get_node("Notice").modulate.a>0,"CUTIN fades in after one second while actions remain locked")

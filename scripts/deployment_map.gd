@@ -13,6 +13,7 @@ signal target_selected(point)
 signal target_cancelled
 var artillery_spec: Dictionary = {}
 var target_cursor := Vector2.ZERO
+var pad_aim := false
 var pointer_position := Vector2.ZERO
 var pointer_visible := false
 var selected_base := 0
@@ -62,6 +63,9 @@ func _ready() -> void:
 	resized.connect(func(): queue_redraw(); previous_rect = Rect2(); if_markers_redraw())
 	queue_redraw()
 func map_rect() -> Rect2:
+	if not artillery_spec.is_empty() and is_instance_valid(world):
+		var scale_px := minf(size.x,size.y) / maxf(1.0,2.5*float(artillery_spec.range))
+		return Rect2(size*0.5 - world.player.position*scale_px,Vector2(map.width,map.height)*scale_px)
 	if radar and not Engine.is_editor_hint():
 		var center := Vector2(map.width,map.height)/2
 		var cache = get_node("/root/MapCache")
@@ -162,7 +166,12 @@ func _paint_interaction() -> void:
 			interaction_overlay.draw_circle(origin, excluded, Color("f0646420"))
 			interaction_overlay.draw_arc(origin, excluded, 0, TAU, 64, Color("f06464"), 2)
 		var valid: bool = rules.mortar_in_range(artillery_spec, world.player.position.distance_to(target_cursor))
-		interaction_overlay.draw_arc(rect.position + target_cursor * factor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
+		var cursor := rect.position + target_cursor * factor
+		if pad_aim:
+			for axis in [Vector2.RIGHT,Vector2.DOWN]:
+				interaction_overlay.draw_line(cursor-axis*6,cursor+axis*6,Color("102030"),4)
+				interaction_overlay.draw_line(cursor-axis*6,cursor+axis*6,Color("7de4d4"),2)
+		interaction_overlay.draw_arc(cursor, float(artillery_spec.get("radius", 150)) * factor.x, 0, TAU, 32, Color("c9b780") if valid else Color("d97875"), 2)
 
 func if_markers_redraw() -> void:
 	if markers != null: markers.queue_redraw()
@@ -288,10 +297,13 @@ func _process(_delta):
 		var inside:=Rect2(Vector2.ZERO,size).has_point(pos)
 		if pos!=pointer_position or inside!=pointer_visible:
 			pointer_position=pos;pointer_visible=inside
-			if not artillery_spec.is_empty():
+			if not artillery_spec.is_empty() and not pad_aim:
 				var rect:=map_rect()
 				target_cursor=(pos-rect.position)/rect.size*Vector2(map.width,map.height)
 	if radar: _update_map_layout()
+	elif not artillery_spec.is_empty() and previous_rect != map_rect():
+		_update_map_layout()
+		queue_redraw()
 	# Pointer feedback runs at display rate without rebuilding the grid and terrain.
 	var interacting := briefing or selection_only or not artillery_spec.is_empty()
 	if interaction_overlay != null and (interacting or had_interaction):
@@ -350,6 +362,7 @@ func _gui_input(event: InputEvent) -> void:
 			if event.button_index == MOUSE_BUTTON_RIGHT: target_cancelled.emit(); accept_event(); return
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				var rect := map_rect(); target_selected.emit((event.position - rect.position) / rect.size * Vector2(map.width, map.height)); accept_event(); return
+			return
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			zoom = clampf(zoom * (1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.2), 1, 4)
 			if zoom == 1: pan = Vector2.ZERO
@@ -363,5 +376,5 @@ func _gui_input(event: InputEvent) -> void:
 				if point.distance_to(event.position) < 28:
 					selected_base = index; base_selected.emit(index); queue_redraw(); if_markers_redraw(); accept_event(); return
 			target_selected.emit((event.position - rect.position) / rect.size * Vector2(map.width, map.height))
-	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+	if artillery_spec.is_empty() and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		pan += event.relative; queue_redraw(); accept_event()

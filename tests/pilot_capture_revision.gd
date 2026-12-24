@@ -42,7 +42,7 @@ func run():
  raider.tick(0.6)
  host.elapsed+=2
  raider.position=original+Vector2(35,0)
- check(not host.pilots.transfer(host,raider,true),"cannot steal from living driver")
+ check(host.pilots.boarding_target(host,raider)==abandoned,"can steal from living driver")
  var fx=host.propulsion_fx
  driver.presentation_active=true
  driver.visual.boosting=true
@@ -84,6 +84,6 @@ func run():
  before=host.gauge.duplicate()
  var points=host.stats_for(host.actors[1]).points
  empty.take_damage(999999,host.actors[1].position,host.actors[1])
- check(host.gauge==before and host.stats_for(host.actors[1]).points==points,"no duplicate gauge loss or reward for empty wreck")
+ check(host.gauge==before and host.stats_for(host.actors[1]).points>points,"empty machine scores separately without a second debit")
  print("SALVAGE ",checks," failures=",failures)
  quit(failures)

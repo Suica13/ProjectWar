@@ -7,7 +7,7 @@
 [node name="Page" type="VBoxContainer"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 script = ExtResource("1")
 page = "room_browser"
 theme = ExtResource("editor_theme")
@@ -20,26 +20,34 @@ size_flags_horizontal = 3
 
 [node name="Title" type="Label" parent="Heading"]
 layout_mode = 2
-text = "房间列表"
+text = "作战房间"
 theme_override_font_sizes/font_size = 26
 size_flags_horizontal = 3
 
-[node name="Refresh" type="Button" parent="Heading"]
-layout_mode = 2
-text = "刷新服务器列表"
-custom_minimum_size = Vector2(190, 46)
-
-[node name="Server" type="Label" parent="."]
+[node name="Server" type="Label" parent="Heading"]
 layout_mode = 2
 text = "服务器"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 size_flags_horizontal = 3
+clip_text = true
+horizontal_alignment = 1
 
-[node name="Population" type="Label" parent="."]
+[node name="Population" type="Label" parent="Heading"]
 layout_mode = 2
 text = "在线玩家 0　延迟 检测中"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 size_flags_horizontal = 3
+clip_text = true
+horizontal_alignment = 1
+
+[node name="Available" type="Button" parent="Heading"]
+text = "仅可加入"
+toggle_mode = true
+custom_minimum_size = Vector2(134, 42)
+
+[node name="Refresh" type="Button" parent="Heading"]
+text = "刷新"
+custom_minimum_size = Vector2(108, 42)
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 2
@@ -63,29 +71,39 @@ size_flags_vertical = 3
 layout_mode = 2
 size_flags_horizontal = 3
 
+theme_override_constants/separation = 16
+
 [node name="Name" type="Label" parent="Table/Column/Header"]
-layout_mode = 2
-text = "房间名"
-theme_override_font_sizes/font_size = 20
+text = "房间 / 战场"
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+clip_text = true
+theme_override_colors/font_color = Color(0.52,0.78,0.92,1)
+theme_override_font_sizes/font_size = 15
 
 [node name="State" type="Label" parent="Table/Column/Header"]
-layout_mode = 2
-text = "当前游戏状态"
-theme_override_font_sizes/font_size = 20
+text = "状态 / 时间"
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1
+clip_text = true
+theme_override_colors/font_color = Color(0.52,0.78,0.92,1)
+theme_override_font_sizes/font_size = 15
 
 [node name="Players" type="Label" parent="Table/Column/Header"]
-layout_mode = 2
-text = "玩家人数"
-theme_override_font_sizes/font_size = 20
+text = "席位 / 剩余战力"
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.23
+clip_text = true
+theme_override_colors/font_color = Color(0.52,0.78,0.92,1)
+theme_override_font_sizes/font_size = 15
 
 [node name="Operation" type="Label" parent="Table/Column/Header"]
-layout_mode = 2
-text = "操作"
-custom_minimum_size = Vector2(150, 40)
-theme_override_font_sizes/font_size = 20
+text = "加入方式"
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+clip_text = true
+theme_override_colors/font_color = Color(0.52,0.78,0.92,1)
+theme_override_font_sizes/font_size = 15
 
 [node name="Scroll" type="ScrollContainer" parent="Table/Column"]
 layout_mode = 2
@@ -97,6 +115,14 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 
+theme_override_constants/separation = 6
+
+[node name="Empty" type="Label" parent="Table/Column/Scroll/Rows"]
+text = "暂无房间"
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(0,120)
+
 [node name="Actions" type="HBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -104,14 +130,23 @@ size_flags_horizontal = 3
 [node name="Disconnect" type="Button" parent="Actions"]
 layout_mode = 2
 text = "断开连接"
-custom_minimum_size = Vector2(190, 46)
+custom_minimum_size = Vector2(146, 46)
+
+[node name="Formation" type="Button" parent="Actions"]
+text = "调整编组"
+custom_minimum_size = Vector2(130,46)
+
+[node name="Squad" type="HBoxContainer" parent="Actions"]
+
+[node name="Cost" type="Label" parent="Actions"]
+theme_override_colors/font_color = Color(1,0.8,0.4,1)
+theme_override_font_sizes/font_size = 16
 
 [node name="Spacer" type="Control" parent="Actions"]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Create" type="Button" parent="Actions"]
-theme_type_variation = &"DeployButton"
 layout_mode = 2
 text = "创建房间"
-custom_minimum_size = Vector2(190, 46)
+custom_minimum_size = Vector2(146, 46)

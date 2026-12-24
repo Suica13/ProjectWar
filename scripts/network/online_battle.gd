@@ -90,22 +90,100 @@ func _ready():
  LobbyClient.changed.connect(_connection_changed)
  for actor in world.actors:
   if actor.owner_peer>0:
-   var timers: Array=[]
-   timers.resize(Session.PERSONAL_SLOTS + (Session.FACTION_SLOTS if Session.has_faction_units(Session.room) else 0))
-   timers.fill(0.0)
-   slot_ready[actor.owner_peer]=timers
-   var member=member_for(actor.owner_peer)
-   var roster:=Session.deployment_roster(member.formation,Session.room,actor.team,true)
-   var first:int=roster.entries.find_custom(func(entry):return entry.allowed and world.economy.affordable(actor.actor_id,entry.index,entry.cost))
-   active_slots[actor.owner_peer]=maxi(0,first)
-   var initial_spawns:Array=world.deployment_choices(actor.team)
-   var initial_spawn_id:String=str(initial_spawns[0].id) if not initial_spawns.is_empty() else ""
-   selections[actor.owner_peer]={"slot":active_slots[actor.owner_peer],"base":0,"spawn_id":initial_spawn_id}
+   _init_slots(actor)
  world.combat_event.connect(owners.record)
  if world.operation!=null:countdown=0.1
  if authority:_enable_authority()
  for peer in LobbyClient.battle.get("departed",[]):release_peer(int(peer))
  if LobbyClient.battle.get("released",false):phase="overview"
+func _init_slots(actor):
+ var timers: Array=[]
+ timers.resize(Session.PERSONAL_SLOTS + (Session.FACTION_SLOTS if Session.has_faction_units(Session.room) else 0))
+ timers.fill(0.0)
+ slot_ready[actor.owner_peer]=timers
+ var member=member_for(actor.owner_peer)
+ var roster:=Session.deployment_roster(member.formation,Session.room,actor.team,true)
+ var first:int=roster.entries.find_custom(func(entry):return entry.allowed and world.economy.affordable(actor.actor_id,entry.index,entry.cost))
+ active_slots[actor.owner_peer]=maxi(0,first)
+ var initial_spawns:Array=world.deployment_choices(actor.team)
+ var initial_spawn_id:String=str(initial_spawns[0].id) if not initial_spawns.is_empty() else ""
+ selections[actor.owner_peer]={"slot":active_slots[actor.owner_peer],"base":0,"spawn_id":initial_spawn_id}
+
+# Actor indices are team-major, even when lobby members are interleaved.
+# Replace the existing AI seat in place so snapshot and projectile IDs stay stable.
+func _sync_reinforcements():
+ var positions := [0, int(Session.room.team_size)]
+ for member in LobbyClient.battle.members:
+  var team := int(member.team)
+  var index := int(positions[team])
+  positions[team]+=1
+  if index>=world.actors.size():continue
+  var actor=world.actors[index]
+  if member.get("bot",false):
+   if authority and world.ai_formations.has(index) and world.economy.accounts.has(index):
+    # The reconnect window closed. A pilot leaving during deployment must
+    # not leave the AI permanently parked off the map.
+    world.economy.accounts.erase(index)
+    if actor.awaiting_deployment and phase=="playing":
+     actor.set_deployment_pending(false)
+     world._respawn_ai(actor,0,world.spawn_position(team,actor.spawn_index))
+     world.spatial.relocate(index)
+   if actor.network_name!=member.name:
+    actor.network_name=member.name
+    world.stats_for(actor).name=member.name
+   continue
+  if not member.get("relief",false):continue
+  var peer:=int(member.id)
+  if actor.network_name!=member.name:
+   actor.network_name=member.name
+   world.match_stats.erase(index)
+  if authority and not slot_ready.has(peer) and not peer in LobbyClient.battle.get("departed",[]):
+   _admit(actor,member)
+
+func _admit(actor,member:Dictionary):
+ var id:=int(actor.actor_id)
+ var peer:=int(member.id)
+ for previous in released_peers.keys():
+  if int(released_peers[previous])==id:
+   released_peers.erase(previous)
+   slot_ready.erase(previous)
+   active_slots.erase(previous)
+   selections.erase(previous)
+ if not actor.clash.is_empty():
+  var record=actor.clash.record
+  world.melee_system._release(record.a)
+  world.melee_system._release(record.b)
+  world.melee_system.clashes.erase(record)
+ world.ai_formations.erase(id)
+ world.ai.memory.erase(id)
+ world.reinforcements.erase(id)
+ world.commands.erase(id)
+ world.supply_idle.erase(id)
+ world.damage_contributors.erase(id)
+ for table in [world.damage_contributors,world.hq_contributions]:
+  for row in table.values():row.erase(id)
+ # Do not credit the new pilot for damage from the previous AI's projectiles.
+ for i in range(world.projectiles.size()-1,-1,-1):
+  if world.projectiles[i].owner==actor:world.projectiles.remove_at(i)
+ for other in world.actors:
+  if other.health.burn_owner==actor:other.health.burn_owner=null
+ world.match_stats.erase(id)
+ actor.owner_peer=peer
+ actor.network_name=member.name
+ actor.is_player=actor==world.player
+ world.stats_for(actor)
+ world.economy.reinforce(id,world.elapsed)
+ _init_slots(actor)
+ owners.spawned(actor)
+ world.pilots.clear_sortie(world,actor)
+ actor.configure(_deployment_config(peer,active_slots[peer]))
+ actor.velocity=Vector2.ZERO
+ actor.path=PackedVector2Array()
+ actor.order_move=Vector2.ZERO
+ actor.order_fire=false
+ actor.set_deployment_pending(true)
+ world.spatial.relocate(id)
+
 func _enable_authority()->void:
  for actor in world.actors:
   clear_lead(actor)
@@ -163,6 +241,7 @@ func command(value:Dictionary):
   if pending.get(key,false):value[key]=true
  # Boost source belongs to the latest sample, not a latched action.
  if value.has("boost"):pending.erase("stick_boost")
+ if value.has("move"):pending.erase("drive_axes")
  pending.merge(value,true)
 func deploy(slot:int,base:int,spawn_id:String=""):
  LobbyClient.battle_send("battle_deploy",{"slot":slot,"base":base,"spawn_id":spawn_id})
@@ -187,6 +266,9 @@ func receive(packet:Dictionary):
  if reading!=null:_finish_read(true)
  if world.ended:return
  var kind=packet.type
+ if kind=="battle_roster":
+  _sync_reinforcements()
+  return
  if kind=="battle_authority":
   received_sequence=-1;snapshot_receiver.reset();targets.clear()
   owner_encoder.reset()
@@ -202,6 +284,7 @@ func receive(packet:Dictionary):
    apply_snapshot(checkpoint)
   authority=true;world.is_authority=true;world.suspended=phase!="playing"
   _restore_simulation(checkpoint)
+  _sync_reinforcements()
   _enable_authority()
   for peer in packet.get("departed",[]):release_peer(int(peer))
   return
@@ -284,6 +367,8 @@ func spawn(actor,selection:Dictionary):
   if index<0:return
  if phase=="playing" and world.launch_reinforcement(actor,choices[index],slot):return
  complete_spawn(actor,slot,world.deployment_position(actor.team,actor.spawn_index,choices[index]))
+ if phase=="countdown" and not actor.awaiting_deployment:
+  actor.facing=actor.Entry.initial_facing(Session.city,actor.team,str(choices[index].id),actor.position)
 
 func complete_spawn(actor,slot:int,landing:Vector2):
  var config:=_deployment_config(actor.owner_peer,slot)
@@ -298,10 +383,13 @@ func complete_spawn(actor,slot:int,landing:Vector2):
  actor.set_deployment_pending(false)
  actor.entry_remaining=actor.Entry.DROP+actor.Entry.SETTLE;actor.reset_physics_interpolation()
  if actor==world.player:world.camera.position=actor.position;world.camera.reset_smoothing()
+func record_repair(actor,deadline:float):
+ if authority and actor.owner_peer>0 and active_slots.has(actor.owner_peer):
+  slot_ready[actor.owner_peer][int(active_slots[actor.owner_peer])]=deadline
 func record_death(actor,attacker):
  if not authority:return
  owners.consequences(actor,"death")
- if actor.owner_peer>0:slot_ready[actor.owner_peer][int(active_slots[actor.owner_peer])]=1e12 if world.operation!=null else world.elapsed+world.pilots.sortie_cost(actor)/5.0
+ record_repair(actor,world.repair_deadline(actor))
  events.append(["death",actor.actor_id,attacker.actor_id if is_instance_valid(attacker) else -1,actor.defeat_weapon.duplicate(),owners.epoch(actor)])
 func record_event(actor,event:String,details:Dictionary):
  if not authority:return
@@ -369,10 +457,11 @@ func _physics_process(delta:float):
  elif phase=="deployment":
   intro_age+=delta
   world.propulsion_fx.step(delta);world.environment_fx.step(delta)
+  var drop_age:float=world.player.Entry.drop_age(intro_age)
   for actor in world.actors:
-   actor.entry_remaining=maxf(0,actor.Entry.DROP-intro_age)
-   actor.Entry.present(actor,intro_age,90,delta)
-  if not entry_landed and intro_age>=world.player.Entry.DROP:
+   actor.entry_remaining=maxf(0,actor.Entry.DROP-drop_age)
+   actor.Entry.present(actor,drop_age,90,delta)
+  if not entry_landed and drop_age>=world.player.Entry.DROP:
    entry_landed=true
    for actor in world.actors:actor.feedback.emit(actor,"landing",{"height":89.0})
   if intro_age>=world.player.Entry.INTRO:
@@ -474,7 +563,8 @@ func make_snapshot() -> Dictionary:
  for tether in world.projectile_system.tethers:tethers.append([tether.owner.actor_id,tether.weapon.id,tether.age,tether.angle])
  var headquarters:Dictionary={}
  for key in world.city.buildings:
-  if world.city.buildings[key].headquarters:headquarters[key]=world.city.buildings[key].hp
+  var building:Dictionary=world.city.buildings[key]
+  if building.headquarters or (building.has("parent_hq") and building.hp<building.max_hp):headquarters[key]=building.hp
  var dead_buildings:Array=[]
  for key in world.city.buildings:
   if world.city.buildings[key].hp<=0:dead_buildings.append(key)
@@ -844,7 +934,7 @@ func present(delta:float):
    if not locally_driven:a.exit_remaining=maxf(0.0,a.exit_remaining-delta)
    a.update_exit_visual()
   if a.relief == null:
-   var scale_factor:=Vector2.ONE*2.6*clampf(1+(a.elevation-1)*0.008,0.85,1.65)
+   var scale_factor: Vector2 = Vector2.ONE*a.visual.scale_at_height(a.elevation)
    if a.visual.scale!=scale_factor:a.visual.scale=scale_factor
   if a.entry_remaining>0:a.Entry.present(a,a.Entry.DROP+a.Entry.SETTLE-a.entry_remaining,90 if phase=="deployment" else 60,0)
   a.UnitEnvironment.present(a,viewer)

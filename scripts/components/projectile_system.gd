@@ -271,7 +271,8 @@ func _ready() -> void:
 		mortar_layer = Node2D.new()
 		mortar_layer.name = "MortarFlight"
 		mortar_layer.z_index = 450 # Above units and combat effects, below nameplates.
-		mortar_layer.use_parent_material = true
+		# Shell and smoke receive the same daylight tint as the terrain.
+		mortar_layer.use_parent_material = false
 		add_child(mortar_layer)
 		mortar_layer.draw.connect(_draw_mortar_flight)
 		bolts = BeamBatch.new()
@@ -466,7 +467,7 @@ func find_target(actor, origin: Vector2, direction: Vector2):
 	return target
 
 func melee_wall_contact(origin:Vector2, direction:Vector2, building:Dictionary, reach:float) -> Vector2:
-	var nearest: Vector2 = origin.clamp(building.wall.position, building.wall.end)
+	var nearest: Vector2 = world.city.building_contact(building,origin)
 	if origin.distance_to(nearest) > reach: return Vector2.INF
 	if origin.distance_to(nearest) > 40 and direction.dot(origin.direction_to(nearest)) < cos(1.2): return Vector2.INF
 	terrain_ray.from = origin; terrain_ray.to = nearest + origin.direction_to(nearest) * 2; terrain_ray.collision_mask = 1; terrain_ray.exclude = []
@@ -507,7 +508,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		world.weapon_impact(weapon,victim.position,0.0,actor==world.player)
 	for building in world.city.nearby_buildings(actor.position,reach):
 		var key := "building:" + str(building.body.get_meta("building_id"))
-		if building.hp <= 0 or hit_ids.has(key) or (building.headquarters and building.owner == actor.team): continue
+		if building.hp <= 0 or hit_ids.has(key) or ((building.headquarters or building.has("parent_hq")) and building.owner == actor.team): continue
 		var nearest:=melee_wall_contact(actor.position,direction,building,reach)
 		if not nearest.is_finite(): continue
 		hit_ids[key] = true
@@ -930,7 +931,7 @@ func impact(record, victim, source: Vector2) -> void:
 		var dp := float(weapon.get("explosionDp", native.get("DpDamage", 0)))
 		for building in world.city.nearby_buildings(p.position,outer):
 			if building.hp <= 0 or building.body == p.direct_building and not weapon.has("explosionDamage"): continue
-			var nearest: Vector2 = Vector2(p.position).clamp(building.wall.position, building.wall.end)
+			var nearest: Vector2 = world.city.building_contact(building,Vector2(p.position))
 			var distance: float = nearest.distance_to(p.position)
 			if distance > outer: continue
 			world.city.damage_building(building.body, scaled_splash(splash, preload("res://scripts/core/developer_weapon_rules.gd").falloff(weapon,distance,inner,outer), dp), p.owner)
@@ -1136,7 +1137,10 @@ func _shadow_point(p: Shot, height: float) -> Vector2:
 	return p.position + world.city.shadow_direction*(7.0+maxf(0,height)*0.45)
 
 func _draw() -> void:
-	if bolts != null: bolts.begin(active.size())
+	var defense = world.ground_defense
+	var rounds: int = defense.rounds.size() if defense != null else 0
+	if bolts != null: bolts.begin(active.size()+rounds)
+	if rounds > 0: defense.paint_rounds(self,bolts)
 	var trail_bounds := world.render_rect.grow(80)
 	if not trails.is_empty(): trails.paint(self, trail_bounds)
 	airborne_mortars.clear()
@@ -1327,7 +1331,7 @@ func _step_flames(delta: float) -> void:
 				target.apply_weapon_hit(payload, flame.position, actor)
 			for building in world.city.nearby_buildings(flame.position,float(spec.range)):
 				if building.hp <= 0: continue
-				var point: Vector2 = Vector2(flame.position).clamp(building.wall.position, building.wall.end)
+				var point: Vector2 = world.city.building_contact(building,Vector2(flame.position))
 				var offset: Vector2 = point - flame.position
 				if offset.length() <= float(spec.range) and absf(wrapf(offset.angle() - bearing, -PI, PI)) <= float(spec.halfAngle): world.city.damage_building(building.body, w, actor)
 

@@ -141,8 +141,33 @@ func run() -> void:
 			check(pixel.a == 0.0 and pixel.r == 0.0, "no rectangular spill at %s" % corner)
 		check(flares.get_pixel(175, 136).r > 0.0, "muzzle light reaches the surroundings")
 		check(flares.get_pixel(130, 105).r > 0.9 and flares.get_pixel(370, 105).r > 0.9, "hot muzzle cores remain visible")
+		# Sample the lit ground outside the 18 px half-height of the additive quad.
+		var ground := ColorRect.new()
+		ground.size = view.size
+		ground.color = Color(0.48, 0.48, 0.48)
+		ground.z_index = -1
+		view.add_child(ground)
+		layer.set_darkness(1.0, 1)
+		for drain in [0.0, 0.075]:
+			layer.begin(1)
+			layer.bolt(Vector2(420,105), Vector2(0,105), 0.3, Vector2(1.72,0.75), tint, true, 2200, drain)
+			layer.finish()
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var spill := view.get_texture().get_image()
+			var unlit := spill.get_pixel(245,190).r
+			var rear := spill.get_pixel(130,130).r - unlit
+			var front := spill.get_pixel(370,130).r - unlit
+			check(layer.lights_used == 1 and front > 0.02, "light reaches the front of the beam")
+			check(rear > 0.02 if drain == 0.0 else absf(rear) < 0.01, "light follows the retracting tail")
+		layer.begin(1)
+		layer.bolt(Vector2(160,180), Vector2(30,50), 0.2, Vector2.ONE, tint, false, 1800)
+		var lamp = layer.lights[0]
+		check(lamp.transform.x.normalized().is_equal_approx(Vector2.ONE.normalized()), "light follows shot direction")
+		layer.cast_glow(target, tint, 64, 2.0)
+		check(lamp.texture == BeamBatch.ROUND_LIGHT and lamp.transform.is_equal_approx(Transform2D(0, target)), "reuse restores round light")
 		layer.begin(0)
 		layer.finish()
-		check(layer.batch.visible_instance_count == 0, "last shot clears")
+		check(layer.batch.visible_instance_count == 0 and not lamp.visible, "last shot clears")
 	print("BEAM ARC failures=", failures)
 	quit(1 if failures else 0)

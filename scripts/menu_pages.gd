@@ -140,6 +140,7 @@ func online_page(parent:Control,id:String) -> void:
 		parent.add_child(shared)
 		return
 	var panel=Registry.create(id)
+	if id=="room_browser": panel.formation_requested.connect(func():menu.show_section("base");menu.show_page("formation"))
 	panel.navigate.connect(func(target):menu.call_deferred("show_page",target))
 	parent.add_child(panel)
 
@@ -153,6 +154,9 @@ func room(parent: Control) -> void:
 
 func formation(parent: Control) -> void:
 	var panel = Registry.create("formation"); parent.add_child(panel)
+	var back := button("返回房间列表",func():menu.show_section("lobby");menu.show_page("room_browser"))
+	back.name = "RoomList"
+	panel.get_node("Header").add_child(back)
 	panel.get_node("Header/Switch").pressed.connect(func(): _formation_dialog(panel))
 	for index in range(4):
 		var card = preload("res://scripts/ui/unit_roster_card.gd").new(); card.name = "Slot%d" % index
@@ -245,6 +249,7 @@ func _choose_formation_kit(panel:Control,index:int)->void:
 	popup.position=Vector2i(anchor.get_screen_position()+Vector2(0,anchor.size.y));popup.popup()
 
 func _refresh_formation(panel: Control) -> void:
+	panel.get_node("Header/RoomList").visible = LobbyClient.state == "connected" and LobbyClient.room.is_empty()
 	formation_snapshot = JSON.stringify(Session.formation)
 	var legality: Dictionary = Session.formation_eligibility(Session.formation, Session.room, int(Session.room.get("player_team", 0)))
 	var total := 0

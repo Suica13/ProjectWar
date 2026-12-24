@@ -16,14 +16,16 @@ var next_action: Dictionary = {}
 # Actor IDs never change. Reserved hulls, abandoned hulls and their current
 # occupants have separate lifetimes, including after the owner redeploys.
 var abandoned := {} # hull ID -> team of last operator
-var captured := {} # current driver ID -> stowed, already paid hull ID
+var captured := {} # current driver ID -> physical hull ID
+# Presence is a single outstanding COST debit. Survives changes of pilot/team.
+var outstanding := {} # physical hull ID -> original sortie team
 var sortie_costs := {} # original deployment, never the infantry or captured loadout
 
 func snapshot() -> Dictionary:
 	if drivers.is_empty(): return {}
 	var reserved := {}
 	for id in hulls: reserved[id] = hulls[id].actor_id
-	return {"reserved":reserved,"abandoned":abandoned.duplicate(),"captured":captured.duplicate(),"costs":sortie_costs.duplicate(),"next":next_action.duplicate()}
+	return {"reserved":reserved,"outstanding":outstanding.duplicate(),"abandoned":abandoned.duplicate(),"captured":captured.duplicate(),"costs":sortie_costs.duplicate(),"next":next_action.duplicate()}
 
 func sync_state(world, data: Dictionary) -> void:
 	if data.is_empty(): return
@@ -38,6 +40,7 @@ func sync_state(world, data: Dictionary) -> void:
 		if index is int and index >= 0 and index < world.actors.size() and world.actors[index].parked_by >= 0:
 			abandoned[index] = int(data.abandoned[index])
 			world.actors[index].team = abandoned[index]
+	outstanding = data.get("outstanding",{}).duplicate()
 	captured = data.captured.duplicate()
 	sortie_costs = data.costs.duplicate()
 	next_action = data.get("next",{}).duplicate()
@@ -53,10 +56,11 @@ func boarding_target(world, driver, requested_id: int = -1) -> WarCombatActor:
 	if not can_transfer(world,driver,true): return null
 	var best: WarCombatActor
 	var distance := BOARD_RANGE * BOARD_RANGE
-	# Only the driver's own reserved hull and genuinely abandoned machines are
-	# candidates. Both sides can recover an abandoned hull. Ties favor one's own.
+	# Reservation tracks the original sortie, not boarding permission.
 	var options := []
 	if hulls.has(driver.actor_id): options.append(hulls[driver.actor_id])
+	for owner in hulls:
+		if owner != driver.actor_id: options.append(hulls[owner])
 	for index in abandoned:
 		options.append(world.actors[index])
 	for hull in options:
@@ -87,15 +91,20 @@ func clear_sortie(world, actor) -> void:
 func _retire_hulls(world, actor) -> void:
 	var id: int = actor.actor_id
 	if captured.has(id):
-		abandoned.erase(captured[id])
+		# Withdrawal removes the carried machine from play without a kill.
+		var carried: int = captured[id]
+		var owner = hulls.find_key(world.actors[carried])
+		if owner != null: hulls.erase(owner)
+		abandoned.erase(carried)
+		outstanding.erase(carried)
 		captured.erase(id)
-	# If a driver was in a captured vehicle, recover their unmanned original
-	# when the sortie ends. It cannot be deployed and left in play at once.
 	if hulls.has(id):
 		var hull = hulls[id]
-		if hull.hp > 0:
-			world.damage_contributors.erase(hull.actor_id)
-			stow(hull)
+		if hull.hp > 0 or captured.values().has(hull.actor_id):
+			# This driver's original may still be on the field with another pilot.
+			abandoned[hull.actor_id] = hull.team
+		else:
+			outstanding.erase(hull.actor_id)
 		hulls.erase(id)
 	infantry.erase(id)
 	next_action.erase(id)
@@ -165,9 +174,9 @@ func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
 	if board:
 		hull = boarding_target(world,driver,requested_id)
 		if hull == null: return false
-		if abandoned.has(hull.actor_id):
+		if hull != hulls.get(id):
 			captured[id] = hull.actor_id
-			world.damage_contributors.erase(hull.actor_id)
+			if hull.team != driver.team: world.damage_contributors.erase(hull.actor_id)
 		infantry[id] = save_state(driver)
 		# Retire the old collider before enlarging the pilot at the machine's anchor.
 		var machine := save_state(hull)
@@ -184,11 +193,16 @@ func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
 		if captured.has(id):
 			hull = world.actors[captured[id]]
 			captured.erase(id)
-			abandoned[hull.actor_id] = driver.team
-			hull.team = driver.team
+			var owner = hulls.find_key(hull)
+			if owner == null:
+				abandoned[hull.actor_id] = driver.team
+				hull.team = driver.team
+			else:
+				hull.team = world.actors[owner].team
 		else:
 			sortie_costs[id] = Session.loadout_cost(driver.config)
 			if hull == null: hull = reserve_hull(world,driver)
+			outstanding[hull.actor_id] = driver.team
 		hull.position = driver.position
 		hull.facing = driver.facing
 		restore_state(hull, driver.config, save_state(driver))
@@ -280,29 +294,39 @@ func sortie_cost(actor) -> int:
 	if sortie_costs.has(actor.actor_id): return int(sortie_costs[actor.actor_id])
 	return Session.loadout_cost(actor.config)
 
+func _settle_hull(world, index: int, loss: Dictionary) -> void:
+	loss.debit = outstanding.has(index)
+	loss.team = int(outstanding.get(index, loss.team))
+	outstanding.erase(index)
+	var owner = hulls.find_key(world.actors[index])
+	if owner != null: hulls.erase(owner)
+
 func on_death(world, actor) -> Dictionary:
 	var id: int = actor.actor_id
-	var loss := {"target":actor,"cost":Session.loadout_cost(actor.config),"debit":true}
+	var loss := {"target":actor,"cost":Session.loadout_cost(actor.config),"debit":true,"team":actor.team}
 	if actor.parked_by >= 0:
-		# Only a reserved hull is worth points. Do not charge for a wreck twice.
-		if abandoned.has(id):
-			abandoned.erase(id)
-			return {}
+		_settle_hull(world,id,loss)
+		abandoned.erase(id)
 		return loss
 	infantry.erase(id)
 	if captured.has(id):
-		# Keep the original repair price until the deployment screen and host read it.
+		# Score against the operator, debit only the original launch team.
+		var carried: int = captured[id]
+		_settle_hull(world,carried,loss)
+		abandoned.erase(carried)
+		captured.erase(id)
 		_retire_hulls(world,actor)
+	elif actor.on_foot():
 		loss.debit = false
-	elif actor.on_foot() and hulls.has(id):
-		var hull = hulls[id]
-		hulls.erase(id)
-		if hull.hp > 0:
+		if hulls.has(id):
+			var hull = hulls[id]
+			# The physical actor is stowed while someone else drives it.
 			loss.target = hull
 			loss.cost = sortie_cost(actor)
+			_settle_hull(world,hull.actor_id,loss)
 			abandoned[hull.actor_id] = actor.team
 			world.damage_contributors.erase(hull.actor_id)
-		else:
-			# The empty vehicle was already destroyed while its pilot was alive.
-			loss.debit = false
+	elif hulls.has(id):
+		# Owner reboarded their own machine.
+		_settle_hull(world,hulls[id].actor_id,loss)
 	return loss

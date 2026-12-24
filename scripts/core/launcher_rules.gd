@@ -3,6 +3,9 @@ extends RefCounted
 static func independent_landing(w:Dictionary)->bool:
  return w.has("mortar") or w.has("airBomb") or w.get("category")=="grenade" or w.get("parameters",{}).get("kind")=="grenade"
 
+const GUIDED_LOCK_SCALE := 1.25
+const GUIDED_AIM_RADIUS := 110.0 * GUIDED_LOCK_SCALE
+
 const DEFAULT_MORTAR_MIN := 1000.0
 const MORTAR_SPEED_SCALE := 0.75
 

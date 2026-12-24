@@ -23,6 +23,9 @@ func setup(room: Dictionary, actors: Array) -> void:
 		if actor.is_player or actor.owner_peer > 0:
 			accounts[actor.actor_id] = {"income": 0.0, "spent": 0.0, "paid": 0, "base": false}
 
+func reinforce(id: int, elapsed: float) -> void:
+	accounts[id] = {"income": 0.0, "spent": 0.0, "paid": 0, "base": true, "joined_at": elapsed}
+
 func balance(id: int) -> float:
 	var account: Dictionary = accounts[id]
 	return int(rates.opening) + float(account.income) - float(account.spent)
@@ -64,11 +67,17 @@ func record_score(id: int, points: float) -> void:
 static func amount_text(value: float) -> String:
 	return str(int(value)) if value == int(value) else str(value)
 
-func settle(winner: int, actors: Array) -> Dictionary:
+func settle(winner: int, actors: Array, elapsed := 0.0) -> Dictionary:
 	var receipts := {}
 	for id in accounts:
 		var account: Dictionary = accounts[id]
-		var bonus := int(rates.win if actors[id].team == winner else rates.other)
-		receipts[id] = {"opening": rates.opening, "income": account.income, "spent": account.spent,
-			"bonus": bonus, "total": roundi(balance(id)) + bonus}
+		# Reinforcements can spend the full opening budget in combat. Only the
+		# unearned opening grant and outcome bonus scale with time in the match.
+		var share := 1.0
+		if account.has("joined_at"):
+			share = clampf((elapsed - float(account.joined_at)) / maxf(elapsed, 0.001), 0.0, 1.0)
+		var bonus := roundi(float(rates.win if actors[id].team == winner else rates.other) * share)
+		var opening := roundi(float(rates.opening) * share)
+		receipts[id] = {"opening": opening, "income": account.income, "spent": account.spent,
+			"bonus": bonus, "total": maxi(0, opening + roundi(float(account.income) - float(account.spent)) + bonus)}
 	return receipts

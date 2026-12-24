@@ -3,6 +3,14 @@ const Rig = preload("res://scripts/core/unit_rig.gd")
 const Resources = preload("res://scripts/core/unit_resources.gd")
 const TYPES = {"tank": "Vehicle_Tank", "ship": "Vehicle_Ship", "aircraft": "Vehicle_Aircraft"}
 
+# Keep the shared tracked chassis rig even when the entire hull must aim.
+static func fixed_gun(unit: Dictionary) -> bool:
+ var controller: Dictionary = unit.get("vehicleController", {})
+ if controller.get("type","") != "tank": return false
+ for turret in controller.get("turrets",[]):
+  if float(turret.get("arc",180)) > 0: return false
+ return true
+
 static func adapt_variant(variant: Dictionary, _template: Dictionary = {}) -> bool:
  var unit: Dictionary = variant.unit
  var kind = str(unit.get("vehicleController", {}).get("type", ""))

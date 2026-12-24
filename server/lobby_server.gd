@@ -1,6 +1,7 @@
 extends Node
 const Wire=preload("res://scripts/network/lobby_wire.gd")
 const PROTOCOL:=10
+var relief=preload("res://server/reinforcements.gd").new()
 var battles=preload("res://server/battle_rooms.gd").new()
 var listener:=TCPServer.new()
 var udp=preload("res://scripts/network/udp_battle_transport.gd").new()
@@ -118,6 +119,7 @@ func handle(id:int,p:Dictionary) -> void:
    resume_session(id,p);return
   var name:=clean_name(p.get("name"),24)
   if name.is_empty():fail(id,"玩家名称不能为空");return
+  c.hot_join=p.get("hot_join",false)==true
   c.loading_progress=p.get("loading_progress",false)==true
   c.name=name;c.token=Crypto.new().generate_random_bytes(32).hex_encode()
   send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL,"token":c.token});broadcast_list();return
@@ -205,6 +207,9 @@ func handle(id:int,p:Dictionary) -> void:
    var rid:=int(p.get("room_id",0)) if p.get("room_id") is float or p.get("room_id") is int else 0
    if not rooms.has(rid):fail(id,"房间不存在或已关闭");return
    var r:Dictionary=rooms[rid]
+   if p.has("battle_id"):
+    if r.state!="playing":fail(id,"当前战斗已停止增援");return
+    relief.request(self,id,r,p);return
    if r.state!="waiting" or r.members.size()>=int(r.capacity):fail(id,"房间已满或无法加入");return
    var team_count:=[0,0]
    for member in r.members:team_count[int(member.team)]+=1
@@ -315,19 +320,40 @@ func publish_room(rid:int) -> void:
  for member in rooms[rid].members:send(int(member.id),{"type":"room","room":rooms[rid]})
 func send_list(id:int) -> void:
  var list:Array=[]
- for r in rooms.values():list.append({"id":r.id,"name":r.name,"players":r.members.size(),"capacity":r.capacity,"state":r.state})
+ for r in rooms.values():
+  var item:=relief.summary(self,r)
+  if item.has("battle_id") and relief.already_played(r,id,clients[id].name):
+   item.played=true
+   item.teams=[]
+  list.append(item)
  send(id,{"type":"rooms","rooms":list,"players":player_count()})
 func broadcast_list() -> void:
  for id in clients:
-  if not str(clients[id].name).is_empty():send_list(id)
+  if int(clients[id].room)==0 and not str(clients[id].name).is_empty():send_list(id)
 func leave_room(id:int) -> void:
  if not clients.has(id):return
  clients[id].erase("settlement")
  paint_outbox.erase(id)
  var rid:=int(clients[id].room);clients[id].room=0
  if not rooms.has(rid):return
+ if relief.pending.has(id):relief.cancel(self,id);return
  battles.departure(id,rid)
  var r:Dictionary=rooms[rid]
+ if r.has("battle"):
+  if not relief.played.has(rid):relief.played[rid]={}
+  relief.played[rid][str(clients[id].name).to_lower()]=true
+ if r.state=="playing" and r.has("battle") and r.battle.get("released",false) and Session.has_faction_units(r.settings):
+  # Explicit exits and expired reconnects free a seat. A temporary disconnect
+  # never reaches this path and retains the pilot's original ownership.
+  var index:int=r.battle.members.find_custom(func(m):return int(m.id)==id)
+  var seat:int=r.members.find_custom(func(m):return int(m.id)==id)
+  if index>=0 and seat>=0:
+   battles.serial+=1
+   var bot:={"id":-battles.serial,"name":"AI-%03d"%battles.serial,"team":r.members[seat].team,"ready":true,"bot":true}
+   r.members[seat]=bot
+   r.battle.members[index]=bot.duplicate()
+   r.battle.loading_progress.erase(str(id))
+   r.loaded.erase(id)
  r.members=r.members.filter(func(m):return int(m.id)!=id)
  var humans=r.members.filter(func(m):return not m.get("bot",false))
  if humans.is_empty():battles.clear_stream(rid);rooms.erase(rid);return
@@ -357,6 +383,7 @@ func detach(id:int) -> void:
  var c:Dictionary=clients[id]
  if str(c.name).is_empty() or not c.has("token"):drop(id);return
  c.wire.close();c.detached=true;c.seen=Time.get_ticks_msec()
+ if relief.pending.erase(id):c.room=0;c.interrupted_join=true
  var room_id:=int(c.room)
  if rooms.has(room_id):
   for member in rooms[room_id].members:
@@ -375,6 +402,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   var old:Dictionary=clients[old_id]
   if old.get("token","")!=token:continue
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
+  old.hot_join=p.get("hot_join",false)==true
   old.loading_progress=p.get("loading_progress",false)==true
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
   paint_outbox.erase(new_id)
@@ -390,6 +418,8 @@ func resume_session(new_id:int,p:Dictionary) -> void:
    if rooms[rid].has("battle"):send(old_id,{"type":"battle_resume","battle":rooms[rid].battle})
    elif old.has("settlement"):send(old_id,old.settlement)
    else:send(old_id,{"type":"battle_closed","reason":""})
-  else:send(old_id,{"type":"left"})
+  else:
+   if old.erase("interrupted_join"):send(old_id,{"type":"battle_closed","reason":"加载中断，请重新加入"})
+   send(old_id,{"type":"left"})
   broadcast_list();return
  fail(new_id,"重连会话已过期，请重新连接服务器")

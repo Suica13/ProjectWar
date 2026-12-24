@@ -1,5 +1,15 @@
 extends RefCounted
 const HQ_STRENGTH_SHARE := 0.5
+const FORTRESS := "maps/pvp/hq-fortress.png"
+const FORTRESS_SCALE := 0.9
+
+static func base_scale(base: Dictionary) -> float:
+ return FORTRESS_SCALE if base.id != "supply" and base.get("file",FORTRESS)==FORTRESS else 1.0
+
+static func base_ruin(map: Dictionary, base: Dictionary) -> String:
+ if base.has("ship"): return base.destroyedFile
+ if map.get("environment") == "space" or map.get("id") == "ODESSA_01": return ""
+ return "maps/pvp/supply-ruin.png" if base.id == "supply" else "maps/pvp/hq-ruin.png"
 
 # Screen-space direction of the light rays (and cast shadows), clockwise from up.
 const DEFAULT_LIGHT_ANGLE := -10.0
@@ -85,6 +95,7 @@ static func marker_label(map: Dictionary, point: Dictionary) -> String:
  var team_bases: Array = []
  for base in map.get("bases", []):
   if str(base.id) == str(point.id):
+   if map.get("id")=="PVP_NY_1":return {"X":"Z","Z":"X"}.get(base.name,base.name)
    for candidate in map.bases:
     if int(candidate.owner) == int(base.owner): team_bases.append(candidate)
    team_bases.sort_custom(func(a, b): return int(a.get("number", 0)) < int(b.get("number", 0)))

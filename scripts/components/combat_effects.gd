@@ -139,6 +139,14 @@ func _draw() -> void:
 			if flashes != null and effect.asset in ["Railgun_Fire_1", "Railgun_Fire_1_Yellow"]:
 				flashes.spill(effect.position, effect.duration - effect.life)
 			if effect.has("attachment") and not effect.attachment.is_empty():
+				if effect.attachment.has("ship_burst"):
+					# Original LargeUnitDie_1 scale 3 -> 2, on the shared 4 -> 3 sheet.
+					var t: float = 1.0 - effect.life/effect.duration
+					if flashes != null and effect.asset == "Explosion_Space_1":
+						flashes.destruction(effect.position,t,2,particles,true,effect.angle)
+					else:
+						render(effect.asset,effect.position,effect.angle,effect.duration-effect.life,1.0,(3.0-t)/(4.0-t))
+					continue
 				if flashes != null and effect.attachment.has("destruction"):
 					flashes.destruction(effect.position, 1.0 - effect.life / effect.duration, effect.attachment.destruction, particles)
 					continue

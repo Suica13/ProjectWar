@@ -17,7 +17,10 @@ parser.add_argument('--log-directory',default='Tester/network')
 parser.add_argument('--udp-latency-ms',type=float,default=0)
 parser.add_argument('--udp-jitter-ms',type=float,default=0)
 parser.add_argument('--udp-loss',type=float,default=0)
-opts=parser.parse_args();server_exe=opts.server_exe
+parser.add_argument('--hot-join',action='store_true',help='Test a late guest against a fully populated 9v9 battle')
+opts=parser.parse_args()
+if opts.hot_join and (opts.humans!=2 or opts.client_exe):parser.error('hot join requires two source clients')
+server_exe=opts.server_exe
 if not 2<=opts.humans<=opts.capacity:parser.error("humans must be between 2 and capacity")
 if opts.client_exe and (opts.udp_latency_ms or opts.udp_jitter_ms or opts.udp_loss):parser.error("UDP impairment uses the source client diagnostic port; omit --client-exe for this test")
 logs=root/opts.log_directory;logs.mkdir(parents=True,exist_ok=True)
@@ -93,7 +96,7 @@ def run_host_battle():
   clients=[]
   for role in ['host']+['guest'+str(i) for i in range(1,opts.humans)]:
    log=(logs/f'network-013-{mode}-{role}.log').open('w',encoding='utf-8');handles.append(log)
-   client_command=[opts.client_exe,'--headless'] if opts.client_exe else [godot,'--headless','--path',str(root),'--script','tests/network_battle_client.gd']
+   client_command=[opts.client_exe,'--headless'] if opts.client_exe else [godot,'--headless','--path',str(root),'--script','tests/hot_join_client.gd' if opts.hot_join else 'tests/network_battle_client.gd']
    process=subprocess.Popen(client_command+['--','--network-smoke',f'--role={role}',f'--mode={mode}',f'--capacity={opts.capacity}',f'--humans={opts.humans}',f'--reconnect={0 if opts.no_reconnect else 1}',f'--endpoint=127.0.0.1:{endpoint_port}',f'--test-udp-port={udp_test_port}','--mute-audio'],cwd=root,stdout=log,stderr=subprocess.STDOUT)
    processes.append(process);clients.append((role,process));time.sleep(.3)
   deadline=time.monotonic()+110

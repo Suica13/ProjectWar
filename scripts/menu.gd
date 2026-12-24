@@ -234,8 +234,8 @@ func _prepare_battle() -> void:
 			packed = ResourceLoader.load_threaded_get(BATTLE_PATH)
 			break
 		if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS: break
-		if not progress.is_empty(): loading_screen.update_stage(int(55 * progress[0]), "正在加载战场")
-	if packed:
+		if is_instance_valid(loading_screen) and not progress.is_empty(): loading_screen.update_stage(int(55 * progress[0]), "正在加载战场")
+	if packed and is_instance_valid(loading_screen):
 		loading_screen.update_stage(55, "正在初始化部队")
 		await get_tree().process_frame
 	if not packed or match_id != int(LobbyClient.battle.get("id",-1)):
@@ -252,16 +252,36 @@ func _prepare_battle() -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(loading_screen):return
 	var net = battle_screen.world.network
-	loading_screen.update_stage(100, "准备部署" if net == null else "本机已就绪，等待其他玩家")
+	var relief: bool = LobbyClient.battle.get("late_entry", false)
+	loading_screen.update_stage(100, "正在同步战况" if relief else ("准备部署" if net == null else "本机已就绪，等待其他玩家"))
+	if relief:
+		# Only the transport runs while the new player's scene is loading.
+		net.process_mode = Node.PROCESS_MODE_ALWAYS
 	if net != null: LobbyClient.confirm_loaded()
+	var sync_started := Time.get_ticks_msec()
 	# Keep the world and input frozen. LobbyClient still pumps the reliable control stream.
 	# Legacy relays only notify the host, so a guest may also leave on its first countdown snapshot.
 	while true:
 		await get_tree().process_frame
 		if not is_instance_valid(loading_screen):return
+		if relief:
+			if battle_screen.world.ended: break
+			var actor = battle_screen.world.player
+			if net.phase == "playing" and actor.owner_peer == LobbyClient.peer_id and battle_screen.world.economy.at_base(actor.actor_id):
+				battle_screen._open_deployment(false)
+				break
+			if Time.get_ticks_msec() - sync_started > 30000:
+				LobbyClient.battle_send("battle_return")
+				LobbyClient.report(tr("战况同步超时"))
+				break
+			continue
 		if net == null or LobbyClient.battle.get("released",false):break
 		if not LobbyClient.battle.has("loading_progress") and net.phase != "loading":break
-	battle_screen.begin_overview()
+	if relief:
+		net.process_mode = Node.PROCESS_MODE_INHERIT
+		LobbyClient.battle.erase("late_entry")
+	else:
+		battle_screen.begin_overview()
 	battle_screen.process_mode = Node.PROCESS_MODE_INHERIT
 	_end_loading()
 

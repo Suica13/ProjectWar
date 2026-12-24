@@ -96,7 +96,11 @@ func _ready():
 func mounts(actor: WarCombatActor) -> Array:
  if cached_mounts.has(actor.model.unit.id): return cached_mounts[actor.model.unit.id]
  var vehicle: Dictionary = actor.model.unit.get("vehicleController", {})
- if actor.motor.tank: return []
+ if actor.motor.tank:
+  if not actor.motor.boost_allowed: return []
+  var tracks := [{"x":-6,"y":-11,"size":1},{"x":6,"y":-11,"size":1}]
+  cached_mounts[actor.model.unit.id] = tracks
+  return tracks
  var defaults := {"Pilot":[{"x":0,"y":-4,"size":0.25}],"FF_B2":[{"x":-3,"y":-20,"size":1},{"x":3,"y":-20,"size":1}],"FF_S3":[{"x":-5,"y":-19,"size":1},{"x":5,"y":-19,"size":1}],"SalamisClass":[{"x":0,"y":-142,"size":4.5}],"MusaiClass":[{"x":-51,"y":-103,"size":3.75},{"x":51,"y":-103,"size":3.75}]}
  var result: Array = vehicle.get("exhausts", defaults.get(actor.model.unit.id,[{"x":-5,"y":-7,"size":1},{"x":5,"y":-7,"size":1}]))
  cached_mounts[actor.model.unit.id] = result
@@ -108,7 +112,7 @@ static func landing_count(height: float) -> int:
 func burst(actor,event,height: float = 4.0):
  if world.headless_worker:return
  if actor.on_foot() or actor.over_water or actor.in_space: return
- if not actor.presentation_active or not Session.settings.particles or actor.motor.tank: return
+ if not actor.presentation_active or not Session.settings.particles or (actor.motor.tank and not actor.motor.boost_allowed): return
  var ignition: bool = event == "boostStart"
  var ground_height := float(actor.model.unit.get("duel", {}).get("groundHeight", 1))
  if ignition and actor.elevation > ground_height + 1.0: return
@@ -123,7 +127,7 @@ func burst(actor,event,height: float = 4.0):
  slot_generations[base] = particle_generation
  burst_high_water = maxi(burst_high_water, base+count)
  burst_cursor = (burst_cursor+1)%MAX_BURSTS
- var transform := Transform2D(actor.facing,Vector2.ONE*2.6,0,actor.position)
+ var transform := Transform2D(actor.facing,Vector2.ONE*actor.visual.world_scale,0,actor.position)
  var stamp := fmod(effect_clock,GPU_TIME_PERIOD)
  for i in range(count):
   batch.set_instance_transform_2d(base+i,transform)
@@ -233,7 +237,7 @@ func _process(_delta: float) -> void:
  var pilot_count := 0
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
  for actor in world.actors:
-  if not actor.presentation_active or actor.hp <= 0 or actor.motor.tank or actor.silhouette: continue
+  if not actor.presentation_active or actor.hp <= 0 or (actor.motor.tank and not actor.motor.boost_allowed) or actor.silhouette: continue
   var permanent := actor.motor.vehicle_type == "aircraft"
   var evading: bool = actor.abilities.evasion > 0
   var cruise: bool = actor.in_space or actor.parts.boost_pose

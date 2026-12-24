@@ -67,7 +67,7 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  if actor.environment_visual_height != actor.elevation:
   actor.environment_visual_height = actor.elevation
   actor.visual.position.y = -actor.elevation
-  if actor.relief == null: actor.visual.scale = Vector2.ONE*2.6*clampf(1+(actor.elevation-1)*0.008,0.85,1.65)
+  if actor.relief == null: actor.visual.scale = Vector2.ONE*actor.visual.scale_at_height(actor.elevation)
  var mask := 1 if actor.in_space else (2 if flying else 3)
  if actor.collision_mask != mask: actor.collision_mask = mask
 static func silhouette(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
@@ -120,8 +120,14 @@ static func melee_contact(a: WarCombatActor, b: WarCombatActor) -> bool:
  if airborne(a) != airborne(b):return false
  return a.relief == null or airborne(a) or absf(a.relief.combat_height(a)-a.relief.combat_height(b)) <= a.relief.STEP
 
+static func mobility_medium(actor: WarCombatActor) -> String:
+ if actor.in_space: return "space"
+ if actor.motor.airborne_vehicle: return "air"
+ if actor.submerged: return "water"
+ return "air" if actor.abilities.flying else "ground"
+
 static func mobility(actor: WarCombatActor) -> float:
- var key := "space" if actor.in_space else ("water" if actor.submerged else ("air" if actor.abilities.flying else "ground"))
+ var key := mobility_medium(actor)
  if key == "ground":
   var map: Dictionary = Session.city
   var x := floori(actor.position.x/float(map.tileWidth)); var y := floori(actor.position.y/float(map.tileHeight))

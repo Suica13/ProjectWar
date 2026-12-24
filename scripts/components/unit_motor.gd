@@ -21,6 +21,7 @@ var boost_use := 10.0
 var boost_recover := 25.0
 var boost_overheat_recover := 35.0
 var vehicle_type := ""
+var airborne_vehicle := false
 var vehicle_inertia := -1.0
 var adaptability: Dictionary = {}
 var turrets: Array = []
@@ -35,6 +36,7 @@ func configure(model: Dictionary) -> void:
 	boost_recover = float(duel.get("boostRecoverSpeed", 25))
 	boost_overheat_recover = float(duel.get("boostOverHeatRecoverSpeed", 35))
 	vehicle_type = str(vehicle.get("type", ""))
+	airborne_vehicle = vehicle_type == "aircraft" or (vehicle_type == "ship" and "Aircraft" in unit.get("unitTags", []))
 	vehicle_inertia = float(vehicle.get("inertia", -1))
 	turrets = vehicle.get("turrets", [])
 	adaptability = unit.get("stats", {}).get("adaptability", unit.get("sourceStats", {}).get("adaptability", {}))
@@ -111,6 +113,7 @@ enum InputFlag {
 	TRANSFORMED = 1 << 18,
 	PENDING = 1 << 19,
 	EVADING = 1 << 20,
+	DRIVE_AXES = 1 << 21,
 }
 
 func step(delta: float) -> void:
@@ -185,6 +188,7 @@ func step_script(delta: float) -> void:
 	if tackling: actor.boosting = true
 	actor.guarding = actor.order_guard and actor.stun_remaining <= 0 and not actor.arsenal.attacking()
 	var turn := turns[1 if actor.boosting else 0] * (1.25 if actor.in_space else 1.0)
+	var drive := actor.drive_axes and not tackling and not vehicle.is_empty()
 	var direction: Vector2 = actor.order_move.limit_length()
 	if actor.boosting and direction.is_zero_approx(): direction = Vector2.from_angle(actor.facing)
 	if tackling: direction = Vector2.from_angle(actor.tackle_direction); actor.facing = actor.tackle_direction
@@ -193,7 +197,12 @@ func step_script(delta: float) -> void:
 		direction = Vector2.ZERO; actor.boosting = false; actor.guarding = false; actor.facing = actor.position.angle_to_point(actor.arsenal.channel_target)
 	var aim: float = actor.order_aim.angle() if actor.order_aim.length_squared() > 0.001 and actor.arsenal.special_stage.is_empty() else actor.facing
 	if not vehicle.is_empty():
-		if direction.length_squared() > 0.001: actor.facing = rotate_toward(actor.facing, direction.angle(), turn * delta)
+		if drive:
+			direction = Vector2.ZERO
+			if not channeling and actor.stun_remaining <= 0:
+				actor.facing = wrapf(actor.facing + actor.order_move.x * turn * delta, -PI, PI)
+				direction = Vector2.from_angle(actor.facing) * -actor.order_move.y
+		elif direction.length_squared() > 0.001: actor.facing = rotate_toward(actor.facing, direction.angle(), turn * delta)
 		for turret in turrets:
 			var idle := deg_to_rad(float(turret.get("idleDir", 0)))
 			var arc := deg_to_rad(float(turret.get("arc", 180)))
@@ -211,7 +220,7 @@ func step_script(delta: float) -> void:
 	speed *= terrain_mobility() * actor.abilities.speed_multiplier() * (1.25 if actor.in_space else 1.0)
 	if actor.abilities.transformed and not actor.config.get("flight_weapons",false) and actor.abilities.find_type(["transform"]).get("deploymentMode", false): speed = 0
 	var target_velocity := direction * speed
-	if not vehicle.is_empty(): target_velocity = Vector2.from_angle(actor.facing) * direction.length() * speed
+	if not drive and not vehicle.is_empty(): target_velocity = Vector2.from_angle(actor.facing) * direction.length() * speed
 	var lunge := 1.0
 	if actor.arsenal.melee_active():
 		lunge = actor.arsenal.boost_lunge_multiplier()
@@ -255,7 +264,7 @@ func brake(delta: float) -> void:
 	actor.move_and_slide()
 
 func terrain_mobility() -> float:
-	var key := "space" if actor.in_space else ("water" if actor.submerged else ("air" if actor.abilities.flying else "ground"))
+	var key := actor.UnitEnvironment.mobility_medium(actor)
 	if key == "ground":
 		key = actor.terrain_kind
 	return maxf(0, float(adaptability.get(key, 100))) * 0.01

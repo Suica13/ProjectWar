@@ -31,5 +31,11 @@ void fragment() {
 	if (animation.y > 1.5) result = sample_pair(space_sheet, UV);
 	else if (animation.y > 0.5) result = sample_pair(water_sheet, UV);
 	else result = sample_pair(ground_sheet, UV);
+	// The first two frames of the space sheet have amber cores. Keep the
+	// white highlights but shift warm pixels to pink for ship secondaries.
+	if (animation.y > 2.5 && result.g > result.b) {
+		float warm = result.g - result.b;
+		result.gb += vec2(-0.62, 0.88) * warm;
+	}
 	COLOR = result * animation.w;
 }
