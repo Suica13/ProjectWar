@@ -7,12 +7,13 @@ const DEFAULTS := {
 	"pilot":JOY_BUTTON_A+1, "lock":JOY_BUTTON_B+1, "reload":JOY_BUTTON_X+1, "next":JOY_BUTTON_Y+1,
 	"cycle":JOY_BUTTON_LEFT_STICK+1, "tackle":JOY_BUTTON_RIGHT_STICK+1, "map":JOY_BUTTON_BACK+1,
 	"system":JOY_BUTTON_DPAD_UP+1, "form":JOY_BUTTON_DPAD_RIGHT+1, "scoreboard":JOY_BUTTON_DPAD_LEFT+1,
+	"recall":JOY_BUTTON_DPAD_DOWN+1,
 }
 const TITLES := {
 	"fire":"主武器射击", "guard":"防御", "boost":"推进 / 双击回避", "secondary":"副武器射击",
 	"pilot":"互动 / 上下机", "lock":"锁定 / 瞄准镜", "reload":"装填", "next":"切换主武器",
 	"cycle":"切换副武器", "tackle":"冲撞", "map":"战术地图", "system":"系统",
-	"form":"飞行 / 变形", "scoreboard":"积分榜",
+	"form":"飞行 / 变形", "scoreboard":"积分榜", "recall":"紧急归投",
 }
 const BUTTON_NAMES := ["A","B","X","Y","View","","Menu","L3","R3","LB","RB","↑","↓","←","→"]
 
@@ -47,7 +48,8 @@ static func load_keys(saved: Variant) -> Dictionary:
 				value = saved.flight
 		if action == "system" and value == DEFAULTS.system and saved.get("boost_system",JOY_BUTTON_DPAD_DOWN+1) != JOY_BUTTON_DPAD_DOWN+1:
 			value = saved.boost_system
-		if action == "scoreboard" and not saved.has(action) and value in keys.values():
+		# Older profiles may have assigned a newly introduced default to another action.
+		if action in ["scoreboard","recall"] and not saved.has(action) and value in keys.values():
 			for code in range(1, BUTTON_NAMES.size()+1):
 				if accepts(action,code) and code not in keys.values():
 					value = code

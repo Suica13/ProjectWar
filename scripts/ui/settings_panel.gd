@@ -7,7 +7,6 @@ var in_battle := false
 var bindings_panel: Control
 var gamepad_panel: Control
 var layout_editor: Control
-var default_help := ""
 @onready var tabs: TabContainer = $Panel/Column/Tabs
 
 func _ready() -> void:
@@ -15,7 +14,7 @@ func _ready() -> void:
 		set_deferred("size", Vector2(1280, 720)); return
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	$Panel/Column/Heading/Close.pressed.connect(close)
-	for index in range(5): tabs.set_tab_title(index, ["画面", "声音", "操作与存档", "语言", "调试"][index])
+	for index in range(5): tabs.set_tab_title(index, ["画面", "声音", "存档", "语言", "调试"][index])
 	for key in ["shadows", "particles", "limitWorldPixels", "rotationLock", "performanceStats", "debug"]:
 		var button = find_child(key, true, false)
 		button.button_pressed = Session.settings[key]
@@ -50,17 +49,13 @@ func _ready() -> void:
 	edit.text = "修改自定义按键"
 	edit.custom_minimum_size.y = 44
 	mobile.add_child(edit)
-	var guide := Label.new()
-	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide.text = "左半屏滑动移动，拉到外圈推进。右半屏滑动瞄准，松手保持准星位置。"
-	mobile.add_child(guide)
 	edit.pressed.connect(_edit_touch)
-	default_help = controls.get_node("HelpScroll/Keys").text
-	Session.settings_changed.connect(_refresh_help)
-	_refresh_help()
 	var touch = controls.get_node("Touch")
 	touch.reparent(mobile)
 	mobile.move_child(touch,0)
+	var rotation_lock := controls.get_node("rotationLock")
+	rotation_lock.reparent(mobile)
+	mobile.move_child(rotation_lock,1)
 	for title in ["触屏操作：自动", "触屏操作：始终显示", "触屏操作：关闭"]: touch.add_item(title)
 	touch.select(["auto", "on", "off"].find(Session.settings.touch))
 	touch.item_selected.connect(func(index): Session.set_setting("touch", ["auto", "on", "off"][index]))
@@ -81,15 +76,6 @@ func _ready() -> void:
 	$Panel/Column/Footer/Hint.text = "设置即时生效 · 战斗继续运行" if in_battle else "设置即时生效 · 自动保存"
 	$Panel/Column/Footer/MainMenu.pressed.connect(func(): main_menu_requested.emit())
 	if Gamepad.active:$Panel/Column/Heading/Close.call_deferred("grab_focus")
-
-func _refresh_help() -> void:
-	var bindings = preload("res://scripts/core/battle_bindings.gd")
-	var help: Label = tabs.get_node("Controls/HelpScroll/Keys")
-	var parts := default_help.split("手柄",true,1)
-	var keyboard_help := parts[0] if bindings.load_keys(Session.settings.keyBindings) == bindings.DEFAULTS else tr("自定义按键已启用，请在电脑操作按钮页查看或修改。") + "\n"
-	var pad = preload("res://scripts/core/gamepad_bindings.gd")
-	var pad_help := "手柄" + parts[1] if pad.load_keys(Session.settings.gamepadBindings) == pad.DEFAULTS else tr("自定义手柄按键已启用，请在手柄按钮页查看或修改。")
-	help.text = keyboard_help + pad_help
 
 func _edit_touch() -> void:
 	if is_instance_valid(layout_editor): return

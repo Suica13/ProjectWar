@@ -60,15 +60,14 @@ func run():
  var pad=root.get_node("Gamepad")
  var count=screen.artillery_map.get_child_count()
  pad.active=true
- screen.map_pad_cursor=Vector2(0.36,0.67)
  screen._open_artillery(a.slot)
  for i in 3:
-  screen._update_gamepad_map(0.016)
+  screen.artillery_map.update_cursor(0.016)
   await process_frame
- check(map.pad_aim and map.target_cursor.is_equal_approx(screen.map_pad_cursor*Vector2(session.city.width,session.city.height)),"controller and strike circle share map coordinates")
+ check(map.pad_aim and map.target_cursor.is_equal_approx(screen.artillery_map.cursor),"controller and strike circle share map coordinates")
  check(screen.tactical.get_child_count()==count and not screen.tactical.get_children().any(func(n):return n is ColorRect),"no expanding ColorRect on tactical panel")
  pad.reset()
- screen._update_gamepad_map(0.016)
+ screen.artillery_map.update_cursor(0.016)
  check(not map.pad_aim,"controller marker clears on device change")
  screen._close_tactical()
  screen.queue_free()

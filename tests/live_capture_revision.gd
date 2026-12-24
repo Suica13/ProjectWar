@@ -36,7 +36,6 @@ func run():
  check(host.pilots.transfer(host,driver,false),"driver exits")
  var abandoned=host.pilots.hulls[driver.actor_id]
  abandoned.hp-=1234
- var remaining=abandoned.hp
  check(host.pilots.transfer(host,raider,false),"enemy dismounts")
  driver.tick(0.6)
  raider.tick(0.6)
@@ -54,5 +53,23 @@ func run():
  var after=host.gauge.duplicate()
  driver.take_damage(99999,host.actors[1].position,host.actors[1])
  check(host.gauge==after,"later infantry death does not debit twice")
+ # Redeploy the second slot, then withdraw it without a death event.
+ host.network.complete_spawn(driver,1,original)
+ driver.entry_remaining=0
+ check(host._begin_emergency_return(driver,host.economy.RETURN_TO_BASE),"recall authorized")
+ driver.emergency_return_remaining=0
+ var deadline=host.repair_deadline(driver,true)
+ check(host._finish_emergency_return(driver),"withdrawal confirmed")
+ guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
+ check(guest.network.slot_ready[2][1]==deadline,"withdrawal repair reaches guest")
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":1,"base":0})})
+ check(driver.awaiting_deployment and host.economy.at_base(driver.actor_id),"server rejects repairing slot")
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":2,"base":0})})
+ check(not driver.awaiting_deployment and host.network.active_slots[2]==2,"unaffected slot can deploy")
+ driver.drive_axes=true
+ driver.order_move=Vector2.UP
+ host.commands[driver.actor_id]={"drive_axes":true,"move":Vector2.RIGHT}
+ host.network.release_peer(2)
+ check(not driver.drive_axes and driver.order_move.is_zero_approx() and not host.commands.has(driver.actor_id),"AI takeover clears keyboard axis state")
  print("LIVE CAPTURE ",checks," failures=",failures)
  quit(failures)

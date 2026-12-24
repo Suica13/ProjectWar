@@ -20,6 +20,18 @@ func run() -> void:
  check(actions.get_children().map(func(b):return b.text)==["撤出战场","取消部署","紧急归投"],"three ordered actions below map")
  actions.get_node("Cancel").pressed.emit()
  check(not screen.emergency_page.visible and actor.emergency_return_remaining < 0,"cancel without recall")
+ var event := InputEventJoypadButton.new()
+ event.pressed=true
+ event.button_index=JOY_BUTTON_DPAD_DOWN
+ screen._input(event)
+ check(screen.emergency_page.visible,"D-pad down opens recall")
+ event.button_index=JOY_BUTTON_RIGHT_SHOULDER
+ screen._input(event)
+ check(screen.emergency_selected==0,"shoulder selects HQ")
+ event.button_index=JOY_BUTTON_B
+ screen._input(event)
+ check(not screen.emergency_page.visible,"B cancels recall")
+ root.get_node("Gamepad").reset()
  var point=world.control_points[0]
  point.owner=actor.team
  screen._input(z); screen._layout()

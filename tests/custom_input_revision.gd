@@ -97,8 +97,11 @@ func run():
 	panel.tabs.current_tab = pad_panel.get_index()
 	await settle()
 	check(pad_panel.buttons.has("system") and pad_panel.buttons.has("form") and not pad_panel.buttons.has("boost_system") and not pad_panel.buttons.has("flight") and not pad_panel.buttons.has("transform"),"gamepad has one system and one form binding")
+	check(pad_panel.buttons.has("recall") and screen.pad_keys.recall == JOY_BUTTON_DPAD_DOWN+1,"recall available on D-pad down")
+	check(not panel.tabs.has_node("Controls/HelpScroll") and mobile.has_node("rotationLock"),"save tab omits control tutorial")
 	var migrated = pad_panel.bindings.load_keys({"system":JOY_BUTTON_DPAD_DOWN+1,"transform":JOY_BUTTON_DPAD_LEFT+1})
 	check(migrated.system==JOY_BUTTON_DPAD_DOWN+1 and migrated.form==JOY_BUTTON_DPAD_LEFT+1, "merged bindings retain custom D-pad positions")
+	check(migrated.recall != migrated.system and migrated.recall != migrated.form and migrated.recall != migrated.scoreboard,"legacy bindings leave recall a free key")
 	pad_panel.buttons.tackle.pressed.emit()
 	var button := InputEventJoypadButton.new()
 	button.button_index = JOY_BUTTON_B

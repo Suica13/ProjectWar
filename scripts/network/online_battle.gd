@@ -206,6 +206,10 @@ func release_peer(peer:int)->void:
  var actor=actor_for(peer)
  if actor==null:return
  world.reinforcements.erase(actor.actor_id)
+ # A bot writes world directions. Discard any pending keyboard steering input.
+ world.commands.erase(actor.actor_id)
+ actor.drive_axes=false
+ actor.order_move=Vector2.ZERO
  released_peers[peer]=actor.actor_id;actor.owner_peer=0;actor.is_player=false
  world.ai_formations[actor.actor_id]={"slots":world.ai.make_formation(actor.team,actor.spawn_index),"ready":[world.elapsed,world.elapsed,world.elapsed,world.elapsed],"active":0}
  input_times.erase(peer)

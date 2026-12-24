@@ -62,9 +62,12 @@ func _ready() -> void:
 	clip_contents = true
 	resized.connect(func(): queue_redraw(); previous_rect = Rect2(); if_markers_redraw())
 	queue_redraw()
+func artillery_radius() -> float:
+	return float(artillery_spec.range) * 1.25
+
 func map_rect() -> Rect2:
 	if not artillery_spec.is_empty() and is_instance_valid(world):
-		var scale_px := minf(size.x,size.y) / maxf(1.0,2.5*float(artillery_spec.range))
+		var scale_px := minf(size.x,size.y) / maxf(1.0,2.0 * artillery_radius())
 		return Rect2(size*0.5 - world.player.position*scale_px,Vector2(map.width,map.height)*scale_px)
 	if radar and not Engine.is_editor_hint():
 		var center := Vector2(map.width,map.height)/2

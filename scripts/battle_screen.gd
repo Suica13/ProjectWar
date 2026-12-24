@@ -44,7 +44,6 @@ var damaged_sensor := false
 var ring_material := ShaderMaterial.new()
 var scope_mask: ArrayMesh
 var scope_mask_radius := 0.0
-var map_pad_cursor := Vector2(0.5,0.5)
 var player_marker := Line2D.new()
 const ScorePopup = preload("res://scripts/ui/score_popup.gd")
 var score_popup: ScorePopup
@@ -204,8 +203,10 @@ var form_input := false
 var artillery_slot := -1
 var pending_artillery: Dictionary = {}
 var artillery_wait_release := false
-var tactical: Control
-@onready var artillery_map: Control = $Layer/HUD/ArtilleryMap
+@onready var artillery_map = $Layer/HUD/ArtilleryMap
+@onready var tactical_map: Control = $Layer/HUD/TacticalMap
+var tactical: Control:
+	get: return artillery_map if artillery_slot >= 0 else tactical_map
 var tactical_info: Control
 var emergency_page: Control
 var emergency_choices: Array = []
@@ -356,18 +357,12 @@ func _ready() -> void:
 	hud.get_node("Clash/Column/Tap").button_up.connect(func(): fire_input = false)
 	Session.settings_changed.connect(_apply_settings)
 	hud.find_child("SettingsButton", true, false).pressed.connect(_open_settings)
-	tactical = $Layer/HUD/TacticalMap
 	tactical_info = tactical.get_node("Column/Body/Readouts")
 	tactical.visibility_changed.connect(func():
-		if tactical.visible and artillery_slot < 0: tactical_info.update_status(world))
+		if tactical_map.visible: tactical_info.update_status(world))
 	tactical.find_child("Map", true, false).world = world
-	var strike_map = artillery_map.find_child("Map",true,false)
-	strike_map.world = world
-	strike_map.target_selected.connect(_artillery_target)
-	strike_map.target_cancelled.connect(_close_tactical)
-	artillery_map.find_child("Close",true,false).pressed.connect(_close_tactical)
-	hud.resized.connect(_size_artillery_map)
-	_size_artillery_map()
+	artillery_map.selected.connect(_artillery_target)
+	artillery_map.cancelled.connect(_close_tactical)
 	tactical.find_child("Close", true, false).pressed.connect(_toggle_map)
 	tactical.hide()
 	emergency_page = $Layer/HUD/EmergencyReturn
@@ -670,7 +665,7 @@ func _process(delta: float) -> void:
 	_update_mobile_controls()
 	_update_stick_aim(delta)
 	_update_cursor()
-	_update_gamepad_map(delta)
+	if artillery_map.visible: artillery_map.update_cursor(delta)
 	_update_interaction()
 	_update_instruments(delta)
 	if world.network != null and LobbyClient.state == "reconnecting":
@@ -859,7 +854,7 @@ func _process(delta: float) -> void:
 	ui_clock += delta
 	if ui_clock < 0.1: return
 	ui_clock = 0
-	if tactical.visible and artillery_slot < 0: tactical_info.update_status(world)
+	if tactical_map.visible: tactical_info.update_status(world)
 	for node in [status, hud.get_node("MatchFrame"), hud.get_node("Gauge"), hud.get_node("TeamA"), hud.get_node("TeamB")]:
 		node.visible = not deploying or spectating or not first_deployment
 	var player = _hud_actor()
@@ -870,15 +865,15 @@ func _process(delta: float) -> void:
 	if not spec.is_empty():
 		system_button.text = Bindings.caption(keys.system)+" "+str(spec.name)
 		if player.abilities.active.is_empty() and player.abilities.cooldown > 0: system_button.text += " %ds" % ceili(player.abilities.cooldown)
-		system_button.tooltip_text = "长按 1 秒启动\n"+str(spec.get("description",""))
+		system_button.tooltip_text = tr("长按 1 秒启动")+"\n"+tr(str(spec.get("description","")))
 	hud.get_node("Abilities/Transform").hide()
 	hud.get_node("Abilities/CycleSecondary").visible = touch_mode and player.model.secondary_slots.size() > 1
 	hud.get_node("Abilities").hide()
 	hud.get_node("Abilities/Lock").hide() # Mobile lock is in the right-hand action cluster.
 	status.text = ""
 	if not player.abilities.active.is_empty(): status.text += "  %s %.1fs" % [player.abilities.active.name, player.abilities.remaining]
-	if player.abilities.charge > 0: status.text += "  系统启动 %d%%" % int(player.abilities.charge * 100)
-	if Session.settings.performanceStats: status.text += "  %d FPS  CPU %.1fms  弹丸 %d" % [Engine.get_frames_per_second(), world.physics_usec / 1000.0, world.projectiles.size()]
+	if player.abilities.charge > 0: status.text += "  " + tr("系统启动 %d%%") % int(player.abilities.charge * 100)
+	if Session.settings.performanceStats: status.text += "  " + tr("%d FPS  CPU %.1fms  弹丸 %d") % [Engine.get_frames_per_second(), world.physics_usec / 1000.0, world.projectiles.size()]
 	var clash_panel: Control = hud.get_node("Clash")
 	clash_panel.visible = not player.clash.is_empty() and not deploying
 	if clash_panel.visible:
@@ -1042,7 +1037,8 @@ func _input(event: InputEvent) -> void:
 	var action: String = key_actions.get(code, "")
 	if emergency_page != null and emergency_page.visible:
 		if not event.is_pressed() or event.is_echo(): return
-		if action == "recall" or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B):
+		var pad_recall: bool = event is InputEventJoypadButton and PadBindings.event_code(event) == pad_keys.recall
+		if action == "recall" or pad_recall or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B):
 			_cancel_emergency_page()
 		elif event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER] and not emergency_choices.is_empty():
 			var step := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
@@ -1735,16 +1731,13 @@ func _refresh_spawns() -> void:
 func _close_tactical() -> void:
 	if artillery_slot >= 0: artillery_wait_release = true
 	tactical.hide(); artillery_slot = -1; pending_artillery.clear()
-	tactical.find_child("Map", true, false).artillery_spec = {}
-	tactical = $Layer/HUD/TacticalMap
 	_clear_inputs()
 
 func _toggle_map() -> void:
 	if tactical.visible: _close_tactical(); return
 	if not _viewing_field() or world.ended: return
 	tactical.show()
-	artillery_slot = -1; tactical.find_child("Map", true, false).artillery_spec = {}
-	tactical.find_child("Title", true, false).text = "战术地图 · " + str(Session.city.name)
+	tactical.find_child("Title", true, false).text = tr("战术地图") + " · " + tr(str(Session.city.name))
 	if world.operation!=null:tactical.find_child("Title",true,false).text="1 精英　2 防守　3 物资 → 3B 提交　4 基地　+ 补给　撤 撤离"
 	_clear_inputs()
 
@@ -1824,7 +1817,7 @@ func _apply_settings() -> void:
 	key_actions.clear()
 	for action in keys: key_actions[keys[action]] = action
 	hud.get_node("MapButton").text = tr("地图") + " [" + Bindings.caption(keys.map) + "]"
-	for panel in [$Layer/HUD/TacticalMap,artillery_map]:
+	for panel in [tactical_map,artillery_map]:
 		panel.get_node("Column/Close").text = tr("返回战斗") + " [" + Bindings.caption(keys.map) + "]"
 	hud.get_node("Abilities/CycleSecondary").text = tr("切换副武器") + " [" + Bindings.caption(keys.cycle) + "]"
 	view_shrink = 2 if Session.settings.limitWorldPixels else 1
@@ -1853,25 +1846,12 @@ func _aim_world_position() -> Vector2:
 	return world.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_mouse_position() / view_shrink)
 
 
-func _size_artillery_map() -> void:
-	var diameter := clampf(minf(hud.size.y * 0.76 - 90.0,hud.size.x * 0.60),300.0,720.0)
-	artillery_map.size = Vector2(diameter,diameter + 90)
-	artillery_map.position = (hud.size - artillery_map.size) * 0.5
-
 func _open_artillery(slot: int) -> void:
 	tactical.hide()
-	tactical = artillery_map
 	artillery_slot = slot
-	map_pad_cursor = world.player.position / Vector2(Session.city.width,Session.city.height)
-	tactical.show(); _clear_inputs()
-	var map_view = tactical.find_child("Map", true, false)
-	map_view.artillery_spec = world.player.weapon_data(slot).mortar
-	_update_gamepad_map(0.0)
-	var title := "选择炮击地点 · 左键确认 / 右键取消"
-	if Gamepad.active: title = "选择炮击地点 · A 确认 / B 取消"
-	elif touch_mode: title = "选择炮击地点 · 点击地图确认"
-	tactical.find_child("Title", true, false).text = tr(title)
-	map_view.queue_redraw()
+	_clear_inputs()
+	artillery_map.open(world,world.player.weapon_data(slot).mortar,touch_mode)
+
 func _artillery_target(point: Vector2) -> void:
 	if world.player.hp <= 0 or world.player.stun_remaining > 0: _close_tactical(); return
 	if artillery_slot < 0: return
@@ -1999,7 +1979,7 @@ func _gamepad_event(event: InputEvent) -> bool:
 	elif tactical.visible:
 		if event.button_index in [JOY_BUTTON_B,JOY_BUTTON_BACK] or (action == "map" and artillery_slot < 0):_toggle_map()
 		elif event.button_index==JOY_BUTTON_A and artillery_slot>=0:
-			_artillery_target(map_pad_cursor*Vector2(Session.city.width,Session.city.height))
+			_artillery_target(artillery_map.cursor)
 		else:return false
 	elif deploying:
 		if spectating and not deployment.visible and event.button_index in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
@@ -2026,18 +2006,6 @@ func _pad_action(action: String) -> bool:
 		"map": _toggle_map()
 		_: return false
 	return true
-
-func _update_gamepad_map(delta:float) -> void:
-	if not tactical.visible or artillery_slot < 0: return
-	var map_view = tactical.find_child("Map",true,false)
-	map_view.pad_aim = Gamepad.active
-	if not Gamepad.active: return
-	var extent := Vector2(Session.city.width,Session.city.height)
-	var radius := float(map_view.artillery_spec.range) * 1.25
-	var cursor := map_pad_cursor * extent + Gamepad.stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)*delta*radius
-	var center: Vector2 = world.player.position
-	map_view.target_cursor = (center + (cursor-center).limit_length(radius)).clamp(Vector2.ZERO,extent)
-	map_pad_cursor = map_view.target_cursor / extent
 
 func _hud_actor():
 	return world.camera_target if spectating and is_instance_valid(world.camera_target) else world.player

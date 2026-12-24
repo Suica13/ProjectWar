@@ -1,3 +1,10 @@
+## 0.1.50 - 2026-12-25
+
+- Separate mortar targeting and ready-strip timing from battle presentation. Clear queued steering input when a bot takes over.
+- Add remappable gamepad recall on D-pad Down. Preserve older custom layouts and move orientation lock to the mobile tab.
+- Simplify the save page and update English and Japanese text for room states, vehicle categories, targeting and controls.
+- Extend regression coverage for live captures, withdrawal repairs, controller input and artillery targeting.
+
 ## 0.1.49 - 2026-12-25
 
 - Join a match in progress by replacing a bot. Update room listings, mobile lock controls, beam lighting and map/chat access after death.

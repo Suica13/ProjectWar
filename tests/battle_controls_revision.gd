@@ -62,7 +62,7 @@ func run():
 	check(frame.get_center().x==guns.get_center().x and frame.size.x==330 and hp.size.x==318,"durability is 50 percent wider, weapon cards stay compact")
 	check(frame.encloses(fuel) and fuel.position.y>hp.end.y and hp.size.x==fuel.size.x,"fuel bar sits below HP and spans the same width")
 	check(left.get_center().y==right.get_center().y and left.size.x==107 and screen.primary_card.size==screen.secondary_card.size,"fixed equal main and subweapon cards")
-	check(screen.weapon_bar.get_child_count()==2,"only two weapon controls")
+	check(screen.weapon_bar.get_children().filter(func(child):return child is BaseButton).size()==2,"only two weapon controls")
 	screen.touch_mode=false
 	screen.requested_slot=-1
 	screen.requested_cycle_secondary=false
@@ -73,7 +73,7 @@ func run():
 	screen.secondary_card.pressed.emit()
 	check(not screen.requested_cycle_secondary,"desktop secondary card does not cycle")
 	root.get_node("Gamepad").reset()
-	var finger:=InputEventScreenTouch.new();finger.index=3;finger.position=Vector2(320,480);finger.pressed=true
+	var finger:=InputEventScreenTouch.new();finger.index=3;finger.position=screen.size*Vector2(0.36,0.58);finger.pressed=true
 	screen._input(finger);screen._layout()
 	check(screen.touch_zones.move==finger.position,"floating stick center survives HUD refresh")
 	var drag:=InputEventScreenDrag.new();drag.index=3;drag.position=finger.position+Vector2(60,0);screen._input(drag)

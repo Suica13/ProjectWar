@@ -1,7 +1,9 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/deployment_map.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/ui/artillery_map.gd" id="controller"]
 [node name="ArtilleryMap" type="PanelContainer"]
+script = ExtResource("controller")
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

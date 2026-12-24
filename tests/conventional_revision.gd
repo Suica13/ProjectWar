@@ -85,6 +85,7 @@ func run():
 	if DisplayServer.get_name()!="headless":
 		var base = session.city.bases[0]
 		var camera := Camera2D.new()
+		camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 		w.add_child(camera)
 		camera.position = Vector2(base.x,base.y)
 		camera.make_current()

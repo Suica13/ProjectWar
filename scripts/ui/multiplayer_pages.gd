@@ -44,8 +44,8 @@ func refresh_status() -> void:
  if page!="server_browser":return
  for pair in [[0,"Servers/Primary"],[1,"Servers/Test"]]:
   var item:Dictionary=LobbyClient.servers[pair[0]]
-  var suffix:="　玩家 %d　延迟 %d ms" % [item.players,item.latency] if item.state=="在线" else ""
-  var button:Button=get_node(pair[1]);button.text=str(item.name)+"　"+str(item.state)+suffix;button.disabled=str(item.address).is_empty()
+  var suffix:="　"+tr("玩家 %d　延迟 %d ms") % [item.players,item.latency] if item.state=="在线" else ""
+  var button:Button=get_node(pair[1]);button.text=str(item.name)+"　"+tr(str(item.state))+suffix;button.disabled=str(item.address).is_empty()
 func refresh() -> void:
  if page=="server_browser":
   $Status.text="正在连接…" if LobbyClient.state=="connecting" else LobbyClient.last_error
