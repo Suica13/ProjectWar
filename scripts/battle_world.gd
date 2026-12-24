@@ -6,7 +6,9 @@ var operation
 var training
 var network
 var is_authority:=true
+var radar := preload("res://scripts/components/team_radar.gd").new()
 var headless_worker:=false
+var sensor_material := ShaderMaterial.new()
 var part_debris := preload("res://scripts/components/part_debris.gd").new()
 signal match_finished(result)
 signal score_changed
@@ -84,6 +86,7 @@ var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
 
 func _ready() -> void:
+	sensor_material.shader = preload("res://shaders/sensor_led.gdshader")
 	headless_worker = not LobbyClient.worker_ticket.is_empty()
 	if headless_worker: visible=false
 	if not LobbyClient.battle.is_empty():

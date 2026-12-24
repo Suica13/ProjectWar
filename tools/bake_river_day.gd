@@ -40,7 +40,7 @@ func bake(doc: Dictionary, base_dir: String, terrain: Image) -> bool:
 		"columns":cols,"rows":rows,"tileWidth":CELL,"tileHeight":CELL,"terrainChunks":[],"sprites":[],
 		"obstacles":[],"bases":[],"points":[],"spawns":[],"headquartersReady":true}
 	for prop in doc.properties:
-		if prop.name in ["name","weather","weatherIntensity","timeOfDay","lightAngle"]: data[prop.name] = prop.value
+		if prop.name in ["name","weather","weatherIntensity","timeOfDay","timeMode","dayLengthSeconds","lightAngle"]: data[prop.name] = prop.value
 	var structures := {}
 	for ts in doc.tilesets:
 		if ts.has("image"): continue

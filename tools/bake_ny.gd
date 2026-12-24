@@ -40,8 +40,8 @@ func bake(doc: Dictionary, base_dir: String) -> bool:
 			data.lightAngle = float(property.value)
 		elif property.name == "overviewY":
 			data.overviewY = clampf(float(property.value),0,1)
-		elif property.name == "timeOfDay":
-			data.timeOfDay = str(property.value)
+		elif property.name in ["timeOfDay","timeMode","dayLengthSeconds"]:
+			data[property.name] = property.value
 		elif property.name == "weather":
 			data.weather = str(property.value)
 		elif property.name == "weatherIntensity":

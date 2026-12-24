@@ -1,5 +1,4 @@
 shader_type canvas_item;
-render_mode unshaded;
 
 // Shared by every layer at this depth. Sample light in world space so it
 // crosses the hull, arms and carried equipment without following their UVs.

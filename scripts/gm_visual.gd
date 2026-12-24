@@ -160,6 +160,10 @@ const ARTILLERY := 32
 const VISOR_CLOSED := 64
 const SensorFlash = preload("res://scripts/rendering/pilot_sensor_flash.gd")
 var sensor_flash: SensorFlash
+const SensorLed = preload("res://scripts/rendering/sensor_led.gd")
+var sensor_leds: Dictionary = {}
+const LedMasks = preload("res://scripts/rendering/led_masks.gd")
+var lights_bound := false
 var pilot_exhaust: Sprite2D
 const VISIBILITY_FLAGS := {"visorClosed": VISOR_CLOSED, "moving": MOVING, "thrustActive": THRUST, "sustainedThrust": SUSTAINED, "onLand": LANDED, "artilleryActive": ARTILLERY}
 var visibility_mask := SHIELD
@@ -181,6 +185,7 @@ var dead := false:
 		if dead == value: return
 		dead = value
 		if dead: _clear_sensor_flash()
+		for led in sensor_leds.values(): led.visible = not dead
 		last_flags = -1
 var attack_clip := ""
 var attack_time := 0.0
@@ -245,6 +250,45 @@ func refresh_layer_textures() -> void:
 		var path := str(last_texture_paths.get(layer, ""))
 		if not path.is_empty():
 			sprites[layer].texture = _layer_texture(str(layer), path)
+	_refresh_leds()
+
+func _new_led(key: String) -> SensorLed:
+	var led := SensorLed.new()
+	led.material = actor.get_parent().sensor_material
+	sprites[key].add_child(led)
+	sensor_leds[key] = led
+	visibility_mask |= VISOR_CLOSED
+	led.visible = not dead and not (visibility_flags(VISOR_CLOSED) & VISOR_CLOSED)
+	return led
+
+func _bind_light(key: String) -> void:
+	var led: SensorLed = sensor_leds.get(key)
+	var path: String = last_texture_paths[key]
+	var sprite: Sprite2D = sprites[key]
+	if led != null and not led.indexed:
+		led.bind(sprite,path,last_texture_paths.get(key + "_Close",""))
+		return
+	if sprite.texture == null: return
+	var indices := LedMasks.points(path,Vector2i(sprite.texture.get_size()))
+	if led == null:
+		if indices.is_empty(): return
+		led = _new_led(key)
+	led.bind_mask(sprite,path,indices)
+
+func _refresh_leds() -> void:
+	if not lights_bound: return
+	for key: String in sprites: _bind_light(key)
+
+func _attach_leds() -> void:
+	if actor == null or not actor.get_parent() is WarBattleWorld or not LobbyClient.worker_ticket.is_empty(): return
+	for prefix in ["","Mortar_"]:
+		var key: String = prefix + "Eye"
+		if not sprites.has(key):
+			key = prefix + "Head"
+			if not sprites.has(key) or not sprites.has(key + "_Close"): continue
+		_new_led(key)
+	lights_bound = true
+	_refresh_leds()
 
 func _layer_texture(layer: String, path: String) -> Texture2D:
 	if not LobbyClient.worker_ticket.is_empty():
@@ -341,6 +385,13 @@ func build_model() -> void:
 	last_pose_window = -1
 	for saber: EnergySaber in energy_sabers.values(): saber.detach()
 	energy_sabers.clear()
+	# Detach before the pool assigns the old head sprite to another bone.
+	for led in sensor_leds.values():
+		led.hide()
+		led.get_parent().remove_child(led)
+		led.queue_free()
+	sensor_leds.clear()
+	lights_bound = false
 	# Reuse a bounded set of layer sprites when a unit redeploys or changes form.
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
@@ -424,6 +475,7 @@ func build_model() -> void:
 		for weapon in model.weapons: weapon_art.append(WeaponArt.new(weapon))
 	if actor != null: actor.parts.bind(actor)
 	update_pose(0.0)
+	_attach_leds()
 	for layer in render_layers:
 		if not layer.get("shadowCaster",true) or layer.has("frameFps") or str(layer.name).contains("Boost"):continue
 		var conditions:Dictionary=layer.get("visibleWhen",{})
@@ -700,7 +752,12 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			var age: float = actor.arsenal.combo_age
 			var hit_start := float(stage.get("hitStart", 0.2))
 			var windup := float(stage.get("sourceWindup", hit_start))
-			attack_time = windup * age / maxf(0.001, hit_start) if age < hit_start else windup + (age - hit_start) * float(stage.get("playbackRate", 1))
+			if age < hit_start:
+				attack_time = windup * age / maxf(0.001, hit_start)
+			else:
+				var tail_age := maxf(0.0, age - float(stage.get("hitEnd", 0.44)))
+				var elapsed := age - hit_start + tail_age * (float(stage.get("returnRate", 1.0)) - 1.0)
+				attack_time = windup + elapsed * float(stage.get("playbackRate", 1))
 		pose = pose_for(attack_clip, attack_time, false)
 		if moving and not (actor != null and (actor.tackle_remaining > 0 or actor.arsenal != null and actor.arsenal.melee_active())):
 			var upper := last_sample
@@ -849,6 +906,10 @@ func _bind_layers(list: DrawList) -> void:
 		if not path.is_empty() and last_texture_paths.get(id, "") != path:
 			sprite.texture = _layer_texture(id, path)
 			last_texture_paths[id] = path
+			if lights_bound:
+				_bind_light(id)
+				if id.ends_with("Head_Close") and sprites.has(id.trim_suffix("_Close")):
+					_bind_light(id.trim_suffix("_Close"))
 		if battle_rig == null: continue
 		if data.mounted:
 			data.last_x = INF
@@ -878,7 +939,8 @@ func apply_pose() -> void:
 		display=display_index(active_weapon, attacking)
 	var art_key := weapon_slot * 2 + int(attacking and uses_attack_art)
 	var flags := visibility_flags(visibility_mask)
-	var visor_changed := last_flags >= 0 and ((flags ^ last_flags) & VISOR_CLOSED) != 0
+	var initial_flags := last_flags < 0
+	var visor_changed := not initial_flags and ((flags ^ last_flags) & VISOR_CLOSED) != 0
 	# Only construct the full rule dictionary when a layer's inputs change.
 	var visibility_changed: bool = flags != last_flags or art_key != last_art_key or last_display != display \
 		or (battle_rig == null and (last_visibility.heldWeapon != active_weapon.id or last_visibility.kit != model.kit)) \
@@ -923,6 +985,8 @@ func apply_pose() -> void:
 			else: apply_layer_transform(layer, data.sprite)
 	rig_batch_active = false
 	# Newly visible layers still have the previous transform of the hidden sprite.
+	if visor_changed or initial_flags:
+		for led in sensor_leds.values(): led.visible = not dead and not (flags & VISOR_CLOSED)
 	if visor_changed:
 		for key in ["Head", "Head_Close", "Eye", "Mortar_Head", "Mortar_Head_Close"]:
 			if sprites.has(key) and sprites[key].visible: sprites[key].reset_physics_interpolation()

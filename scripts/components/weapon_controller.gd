@@ -105,6 +105,34 @@ var artillery_age := 0.0
 var channel_remaining := 0.0
 var channel_target := Vector2.ZERO
 
+# Prepare local timing once per loadout. Never retime the shared catalog,
+# clash finisher, or an already adjusted stage on respawn.
+const MELEE_RECOVERY_SCALE := 0.75
+const B_WINDUP_LIMIT := 0.14
+
+static func timed_melee_weapon(source: Dictionary) -> Dictionary:
+	var first: Dictionary = source.combos[0]
+	var tail := maxf(0.0, float(first.get("animationDuration", 1.2)) - float(first.get("hitEnd", 0.44))) * MELEE_RECOVERY_SCALE
+	var weapon_copy := source.duplicate()
+	weapon_copy.combos = source.combos.duplicate()
+	for i in source.combos.size():
+		var stage: Dictionary = source.combos[i].duplicate()
+		var start := float(stage.get("hitStart", 0.24))
+		var end := float(stage.get("hitEnd", 0.44))
+		var original_tail := maxf(0.0, float(stage.get("animationDuration", 1.2)) - end)
+		var clip := str(stage.get("clip", source.get("clip", ""))).get_slice("__Armory_", 0)
+		if clip in ["Common_Melee_B", "Common_Melee_B_L", "Common_Melee_Double_B"]:
+			var advance := maxf(0.0, start - B_WINDUP_LIMIT)
+			stage.sourceWindup = stage.get("sourceWindup", start)
+			stage.hitStart = start - advance
+			end -= advance
+			stage.hitEnd = end
+		# Speed up only the return pose. The live hit window and damage are unchanged.
+		stage.animationDuration = end + tail
+		stage.returnRate = original_tail / tail if tail > 0.0 else 1.0
+		weapon_copy.combos[i] = stage
+	return weapon_copy
+
 func reset() -> void:
 	wrist_active = false
 	var count: int = actor.model.weapons.size()
@@ -118,6 +146,9 @@ func reset() -> void:
 		activate_slot(int(slot))
 	for index in range(count):
 		var w := active_weapons[index]
+		if not w.get("combos", []).is_empty():
+			w = timed_melee_weapon(w)
+			active_weapons[index] = w
 		if beam_reserve_limit(w) > 0 and not w.get("heat") is Dictionary:
 			var spec: Dictionary = w.get("parameters", {})
 			w.heat = {"perShot":float(spec.get("heat",30)),"recovery":float(spec.get("recovery",7.5)),"overheatRecovery":float(spec.get("overheatedRecovery",10))}
@@ -295,7 +326,7 @@ func step(delta: float) -> void:
 			var plan := plans[actor.slot]
 			var charge_time := plan.charge
 			if charge_time > 0:
-				if actor.order_fire and not damage_blocked(actor.slot) and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or plan.has_heat and reserves[actor.slot] > 0):
+				if actor.order_fire and not melee_active() and not damage_blocked(actor.slot) and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or plan.has_heat and reserves[actor.slot] > 0):
 					if charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.slot})
 					charge_slot = actor.slot; charge += delta
 					if charge >= charge_time and charge - delta < charge_time: actor.feedback.emit(actor, "chargeReady", {"slot":actor.slot})
@@ -304,13 +335,13 @@ func step(delta: float) -> void:
 					charge_slot = -1; charge = 0
 			elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and plan.primary_repeat):
 				if melee_active():
-					if not primary_held: combo_buffered = true
+					if not primary_held and combo_slot == actor.slot: combo_buffered = true
 				else: _fire_held(actor.slot, main_before, delta)
 		if not wrist and actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
 			var secondary := plans[actor.secondary_slot]
 			var seconds := secondary.charge
 			if seconds > 0:
-				if actor.order_secondary and not damage_blocked(actor.secondary_slot) and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.has_heat and reserves[actor.secondary_slot] > 0):
+				if actor.order_secondary and not melee_active() and not damage_blocked(actor.secondary_slot) and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.has_heat and reserves[actor.secondary_slot] > 0):
 					if secondary_charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.secondary_slot})
 					secondary_charge_slot = actor.secondary_slot; secondary_charge += delta
 					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {"slot":actor.secondary_slot})
@@ -338,10 +369,10 @@ func _fire_held(index: int, previous: float, delta: float) -> void:
 
 func trigger(index: int, charged: bool = false) -> bool:
 	activate_slot(index)
-	if action_locked(): return false
+	if action_locked() or melee_active(): return false
 	var w := weapon(index)
 	if plans[index].wrist:
-		if melee_active() or charge_slot >= 0 or not jobs.is_empty(): return false
+		if charge_slot >= 0 or not jobs.is_empty(): return false
 	elif index == actor.slot and wrist_active: return false
 	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
 	if damage_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
@@ -494,6 +525,9 @@ func _step_melee(delta: float) -> void:
 	if special_stage.is_empty() and combo_buffered and combo + 1 < w.combos.size() and combo_age >= float(stage.get("hitEnd", 0.4)) + 0.08:
 		_begin_melee(combo_slot, combo + 1)
 	elif combo_age >= duration:
+		if special_stage.is_empty() and actor.visual.attack_clip == stage.get("clip", w.get("clip", "Common_Melee_A")):
+			actor.visual.attack_clip = ""
+			actor.visual.pose_valid = false
 		weapon_ready[combo_slot] = float(w.get("recovery", w.get("tuning", {}).get("interval", 0.75)))
 		combo = -1
 		special_stage = {}

@@ -55,6 +55,45 @@ var bursts := MultiMesh.new()
 var burst_count := 0
 var death_cells: Array[Vector2] = []
 
+# Only the strongest visible pulses cast local light. All shots still render
+# their own unshaded core and bloom regardless of the lighting budget.
+var darkness := 0.0
+var lights: Array[PointLight2D] = []
+var lights_used := 0
+const FIRE := Color("ffab57")
+
+func set_darkness(amount: float, limit: int) -> void:
+	darkness = amount
+	if amount <= 0.0:
+		lights_used = 0
+		for light in lights: light.hide()
+		return
+	if not lights.is_empty() or DisplayServer.get_name() == "headless": return
+	for i in limit:
+		var light := PointLight2D.new()
+		light.texture = preload("res://shaders/combat_falloff.tres")
+		light.hide()
+		add_child(light)
+		lights.append(light)
+
+func cast_glow(point: Vector2, tint: Color, radius: float, strength: float) -> void:
+	var power := strength * darkness * tint.a
+	if power < 0.025 or lights.is_empty(): return
+	var slot := lights_used
+	if slot == lights.size():
+		slot = 0
+		for i in range(1,lights_used):
+			if lights[i].energy < lights[slot].energy: slot = i
+		if power <= lights[slot].energy: return
+	else:
+		lights_used += 1
+	var light := lights[slot]
+	light.position = point
+	light.texture_scale = radius / 64.0
+	light.color = Color(tint,1.0)
+	light.energy = power
+	light.show()
+
 static func shot_style(weapon: Dictionary) -> String:
 	# Filtered multiplayer snapshots keep projectile data but omit launcher settings.
 	if weapon.has("visualFx"): return weapon.visualFx.get("shot","")
@@ -177,6 +216,7 @@ func _draw() -> void:
 	draw_multimesh(batch, null)
 
 func begin(maximum: int) -> void:
+	lights_used = 0
 	count = 0
 	burst_count = 0
 	if maximum > batch.instance_count:
@@ -185,6 +225,7 @@ func begin(maximum: int) -> void:
 		queue_redraw()
 
 func finish() -> void:
+	for i in range(lights_used,lights.size()): lights[i].hide()
 	if burst_count != bursts.visible_instance_count:
 		bursts.visible_instance_count = burst_count
 	if count != batch.visible_instance_count:
@@ -226,6 +267,8 @@ func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tin
 	# Once the tail reaches the target the last trace must also lose intensity.
 	if shrink > length:
 		tint.a *= 1.0 - (shrink - length) / wake
+	if darkness > 0 and body > 0:
+		cast_glow(head - direction * body * scale_factor.x * 0.35,tint,145 if heavy else 96,(1.15 if heavy else 0.72)*minf(1,body/32))
 	# Negative extent selects the heavy profile, also with particles disabled.
 	_emit(center, direction, size, tint, Color(age, body, -trail_end if heavy else trail_end, -wake))
 
@@ -242,11 +285,13 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 	if not data.contact: return
 	if data.has("fireball"):
 		if age < FIREBALL_SECONDS:
+			if darkness > 0: cast_glow(head,tint,clampf(data.fireball*1.8,165,390),2.1*(1.0-smoothstep(0.05,0.62,age)))
 			_emit(head, Vector2.from_angle(angle), Vector2.ONE * float(data.fireball) * 2.0, tint,
 				Color(age / FIREBALL_SECONDS, data.drain / FIREBALL_SECONDS, float(particles), 4.0))
 		return
 	if age >= IMPACT_SECONDS: return
 	var rifle: bool = data.get("rifle_impact", false)
+	if darkness > 0: cast_glow(head,tint,164 if rifle else 121,1.65*(1.0-smoothstep(0,IMPACT_SECONDS,age)))
 	var size := (Vector2(216, 204) if rifle else Vector2(152, 144)) * scale_factor.y / WIDTH_SCALE
 	_emit(head, Vector2.from_angle(angle), size, tint,
 		Color(age / IMPACT_SECONDS, data.drain / IMPACT_SECONDS, float(particles), 22.0 if rifle else 3.0))
@@ -384,6 +429,16 @@ func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 			count += 1
 		if age >= ROCKET_FLASH_SECONDS: return
 		t = age / ROCKET_FLASH_SECONDS
+	if darkness > 0:
+		var fade := (1.0-t)*(1.0-t)
+		var point := pulse.transform.origin
+		var width := pulse.transform.x.length()
+		match pulse.kind:
+			1, 5: cast_glow(point,pulse.tint,width*0.80,2.0*fade)
+			8: cast_glow(point,FIRE,width*0.85,1.6*fade)
+			9: cast_glow(point,FIRE,width*0.67,1.15*fade)
+			10: cast_glow(point,FIRE,clampf(width*0.95,145,360),2.45*fade)
+			20, 21: cast_glow(point,FIRE,106,fade)
 	batch.set_instance_transform_2d(count, pulse.transform)
 	batch.set_instance_color(count, pulse.tint)
 	batch.set_instance_custom_data(count, Color(t, pulse.profile, float(particles), pulse.kind))
@@ -393,9 +448,16 @@ func shell(point: Vector2, angle: float, age: float, data: Dictionary, particles
 	scratch.shell(point, angle, data, shell_duration(data))
 	submit_pulse(scratch, age, particles)
 
+func tracer(center: Vector2, axis: Vector2, length: float, intensity: float) -> void:
+	if darkness <= 0: return
+	var tint := Color(FIRE,intensity*darkness)
+	_emit(center,axis,Vector2(length+35,32),tint,Color(0,0,0,23))
+	cast_glow(center,FIRE,58,0.40*intensity)
+
 func rocket_jet(nozzle: Vector2, axis: Vector2, age: float) -> void:
 	var span := 74.0 * smoothstep(0.0, 0.055, age)
 	if span > 0.01:
+		if darkness > 0: cast_glow(nozzle,FIRE,83,0.65*span/74)
 		_emit(nozzle - axis * span * 0.36, axis, Vector2(span, 41), Color.WHITE, Color(age, 0, 0, 16))
 
 const DEATH_KIND := 17
@@ -410,6 +472,9 @@ func destruction(point: Vector2, t: float, medium: int, _particles: bool) -> voi
 		bursts.instance_count = batch.instance_count
 	medium = clampi(medium, 0, DEATH_ASSETS.size() - 1)
 	var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
+	if darkness > 0:
+		var tint := Color("ff85bd") if medium == 2 else Color("96dfff") if medium == 1 else FIRE
+		cast_glow(point,tint,315,1.9*(1.0-smoothstep(0.10,0.65,t)))
 	var frame: float = float(data.startFrame) + t * (data.endFrame - data.startFrame + 1)
 	var opacity := float(data.alpha) * minf(1.0, data.endFrame + 1.0 - frame)
 	var dimensions := death_cells[medium] * lerpf(data.scaleFrom, data.scaleTo, t) * 2.6
@@ -442,6 +507,7 @@ func spill(point: Vector2, age: float) -> void:
 
 func block(point: Vector2, angle: float, age: float, particles: bool) -> void:
 	if age < 0 or age >= BLOCK_SECONDS: return
+	if darkness > 0: cast_glow(point,FIRE,86,1.0-age/BLOCK_SECONDS)
 	_emit(point, Vector2.from_angle(angle), Vector2(126, 116), Color.WHITE,
 		Color(age / BLOCK_SECONDS, 0.0, float(particles), 11.0))
 
@@ -483,4 +549,6 @@ func _at_barrel(actor: WarCombatActor, slot: int, weapon: Dictionary, size: Vect
 	var origin := actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot, barrel))
 	var angle := actor.arsenal.launch_bearing(origin, weapon, barrel)
 	var mount := origin - Vector2(0, actor.elevation)
-	_emit(muzzle_tip(mount, angle, weapon.id, weapon.category), Vector2.from_angle(angle), size, tint, state)
+	var tip := muzzle_tip(mount, angle, weapon.id, weapon.category)
+	if darkness > 0: cast_glow(tip,tint,size.x*0.62,0.68*(state.r if state.a == 2 else state.g))
+	_emit(tip, Vector2.from_angle(angle), size, tint, state)

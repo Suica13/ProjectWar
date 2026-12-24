@@ -4,8 +4,12 @@ const Special=preload("res://scripts/ai/special_tactics.gd")
 # Weapon capabilities, not unit IDs, select the combat policy.
 const SNIPER_DISTANCE_RATIO := 0.82
 const ARTILLERY_DISTANCE_RATIO := 0.78
-const SNIPER_AIM_ERROR_DEGREES := 0.35
+# Scale only the AI sniper advantage over ordinary fire. Player dispersion
+# and authored weapon stats remain unchanged.
+const SNIPER_PRECISION := 0.75
 const ORDINARY_AIM_ERROR_DEGREES := 3.5
+const SNIPER_AIM_ERROR_DEGREES := ORDINARY_AIM_ERROR_DEGREES - (ORDINARY_AIM_ERROR_DEGREES - 0.35) * SNIPER_PRECISION
+const SNIPER_LEAD := 0.65 + (0.9 - 0.65) * SNIPER_PRECISION
 static func sniper(w:Dictionary)->bool:
 	return w.get("category","")=="sniper" or str(w.get("template","")).begins_with("sniper_")
 static func reach(w:Dictionary)->float:
@@ -116,7 +120,7 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	var needs_path:bool=direct and (melee or distance>slot_plan.max_range) and not ai.world.line_clear(actor.position,target.position)
 	result.clear=result.perceived and (mortar or direct and not needs_path)
 	var seconds:=minf(0.6,distance/maxf(500,float(w.get("tuning",{}).get("speed",0))))
-	var aim:Vector2=offset+target.velocity*seconds*(0.9 if scoped else 0.65)
+	var aim:Vector2=offset+target.velocity*seconds*(SNIPER_LEAD if scoped else 0.65)
 	aim=aim.rotated(deg_to_rad(SNIPER_AIM_ERROR_DEGREES if scoped else ORDINARY_AIM_ERROR_DEGREES)*sin(ai.world.elapsed*1.7+actor.actor_id*2.39))
 	result.aim=aim;result.target=actor.position+aim
 	var desired:=minf(950,slot_plan.max_range*(0.52 if personality==0 else 0.78 if personality==1 else 0.72)) if not melee else slot_plan.max_range*0.65

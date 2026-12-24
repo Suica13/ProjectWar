@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="159" height="99" tilewidth="32" tileheight="32" infinite="0" nextlayerid="14" nextobjectid="150">
-<properties><property name="name" value="[M]河岸都市"/><property name="lightAngle" type="float" value="-10"/><property name="weather" value="clear,fog,rain"/><property name="timeOfDay" value="day"/></properties>
+<properties><property name="name" value="[M]河岸都市"/><property name="lightAngle" type="float" value="-10"/><property name="weatherIntensity" type="float" value="0.85"/>
+  <property name="dayLengthSeconds" type="float" value="1200"/>
+  <property name="weather" value="clear,fog,rain,snow"/><property name="timeOfDay" value="random"/><property name="timeMode" value="cycle"/></properties>
 <tileset firstgid="1" source="../UC_09/Day_Roads.tsx"/>
 <tileset firstgid="73" source="../UC_09/Day_Blocks.tsx"/>
 <tileset firstgid="553" source="Garden.tsx"/>

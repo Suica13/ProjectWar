@@ -1,3 +1,11 @@
+## 0.1.47 - 2026-12-24
+
+- Match follow-up melee recovery to the opening strike and shorten the post-hit wait for weapon switching and firing by 25%. B and dual B swings now wind up in at most 0.14 seconds.
+
+- Add snowy terrain, drifting fog and four weather choices on five ground maps. Start at a shared random time and cycle through a day in 20 minutes.
+- Light up unit sensors, weapons and combat effects at night. Add LED mask editing and refine weapon readiness feedback.
+- Share unobstructed radar contacts with teammates and retain their last known position for three seconds. Check sniper lead visibility and reduce AI sniper accuracy.
+
 ## 0.1.46 - 2026-12-24
 
 - Outline both ends of split reticle arcs and share ammo and heat colors across weapon slots. Green shows remaining rounds or heat capacity, yellow shows reloading, and red marks exhaustion, overheating or damage.

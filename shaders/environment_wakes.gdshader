@@ -1,5 +1,4 @@
 shader_type canvas_item;
-render_mode unshaded;
 uniform float simulation_time = 0.0;
 uniform sampler2D dust_texture : source_color, filter_linear;
 uniform sampler2D water_texture : source_color, filter_linear;

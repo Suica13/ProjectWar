@@ -16,6 +16,7 @@ func ignite(actor) -> void:
 	ignitions[actor.actor_id] = {"actor":actor,"birth":world.elapsed}
 	invalidate()
 func _ready() -> void:
+	material = preload("res://shaders/unlit_canvas.tres")
 	z_index = 0 if ground_pass else 400
 	# The top pass schedules both halves of the same overdrive effect.
 	if ground_pass: set_process(false)
@@ -45,8 +46,16 @@ class EffectSpec:
 	var mirror: Vector2
 	var tint := Color.WHITE
 	var cross_fade: bool
+	var light_tint := Color.TRANSPARENT
 
-	func _init(data: Dictionary, sheet: Texture2D, lifetime: float):
+	func _init(id: String, data: Dictionary, sheet: Texture2D, lifetime: float):
+		# Authored cels still used by buildings, shields and legacy weapons.
+		if id.begins_with("Explosion_") or id.contains("_Fire_") or id.contains("_Hit_") or id.contains("_Exp_"):
+			light_tint = BeamBatch.FIRE
+			if id.contains("Water"): light_tint = Color("96dfff")
+			elif id.contains("Space"): light_tint = Color("ff85bd")
+			for key in BeamBatch.COLORS:
+				if id.contains(key): light_tint = BeamBatch.COLORS[key]; break
 		texture = sheet
 		cell = Vector2(sheet.get_width()/maxi(1,int(data.get("frames",1))),sheet.get_height())
 		first = int(data.get("startFrame",0))
@@ -74,12 +83,14 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 		var path := str(data.get("texture",""))
 		if path.is_empty(): return
 		if not textures.has(path): textures[path] = load(path)
-		spec = EffectSpec.new(data,textures[path],duration(id))
+		spec = EffectSpec.new(id,data,textures[path],duration(id))
 		effect_specs[id] = spec
 	if age < 0 or age >= spec.duration: return
 	var dimensions := spec.cell * size_factor * lerpf(spec.scale_from,spec.scale_to,age/maxf(0.01,spec.duration)) * 2.6
 	var center := point + Vector2(spec.forward + spec.drift*age,spec.lateral).rotated(angle)*2.6
 	if not world.presentation_contains(center, dimensions.length()/2): return
+	if flashes and flashes.darkness > 0 and spec.light_tint.a > 0:
+		flashes.cast_glow(center,spec.light_tint,clampf(dimensions.length()*0.65,76,300),1.35*opacity*(1.0-smoothstep(0,0.65,age/spec.duration)))
 	draw_set_transform(center,angle+spec.rotation,spec.mirror)
 	var frame := mini(spec.last,spec.first+int(age*spec.fps))
 	var rect := Rect2(-dimensions/2,dimensions)
@@ -101,6 +112,7 @@ func effect_pose(effect: Dictionary) -> Transform2D:
 	return Transform2D(float(effect.angle),effect.position)
 
 func _draw() -> void:
+	if flashes != null: flashes.begin(world.effects.size() * 3 + world.actors.size() * 4)
 	for actor in systems:
 		var id := "System_Red_Bot" if ground_pass else "System_Red_Top"
 		render(id,actor.position+actor.visual.position,actor.facing,fmod(actor.abilities.age,duration(id)),0.64 if actor.submerged else 1.0)
@@ -116,7 +128,6 @@ func _draw() -> void:
 			if strength > 0.0:
 				var nozzle: Transform2D = world.propulsion_fx.ignition_frame(actor)
 				render("Boost_Start", nozzle.origin, nozzle.get_rotation(), age, strength)
-	if flashes != null: flashes.begin(world.effects.size() * 3 + world.actors.size() * 4)
 	for effect: Dictionary in world.effects:
 		if effect.has("asset"):
 			var pulse: BeamBatch.Pulse = effect.get("pulse")
@@ -197,10 +208,10 @@ func _draw() -> void:
 				render(id, actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot)) - Vector2(0, actor.elevation), actor.facing, age)
 		elif flashes != null and not actor.exploded:
 			flashes.electrical(point, time + actor.actor_id, true, particles)
-	if flashes != null: flashes.finish()
 	for flame in world.projectile_system.flames:
 		var id := str(flame.weapon.flame.effect)
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.direction.angle(), fmod(float(flame.age), duration(id)))
+	if flashes != null: flashes.finish()
 	draw_set_transform(Vector2.ZERO)
 # Physics can flush CanvasItem updates before idle processing. Invalidate
 # here and submit once, after the last catch-up tick and network presentation.

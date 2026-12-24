@@ -25,7 +25,7 @@ var old_offset: Vector2
 var show_coverage: bool
 var title_font := FontVariation.new()
 
-func setup(world, kind: int) -> void:
+func setup(world, kind: int, period: String) -> void:
 	name = "BattleOverview"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -44,7 +44,6 @@ func setup(world, kind: int) -> void:
 	weather = kind
 	in_space = city.get("environment") == "space"
 	sky = tr("真空" if in_space else SKIES[weather])
-	var period := str(city.get("timeOfDay","day")).to_lower()
 	daylight = tr(TIMES.get(period, TIMES.day))
 	title_font.base_font = get_theme_default_font()
 	title_font.variation_embolden = 0.5

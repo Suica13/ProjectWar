@@ -207,6 +207,7 @@ func _ready() -> void:
 	abilities = load("res://scripts/components/unit_abilities.gd").new(); abilities.name = "Abilities"; abilities.actor = self; add_child(abilities)
 	plate = Node2D.new()
 	plate.name = "Nameplate"
+	plate.material = preload("res://shaders/unlit_canvas.tres")
 	plate.z_index = 512
 	plate.draw.connect(_draw_plate)
 	plate.hide()
@@ -220,6 +221,7 @@ func _ready() -> void:
 	role_badge.size = role_badge.custom_minimum_size
 	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	role_badge.hide()
+	role_badge.use_parent_material = true
 	plate.add_child(role_badge)
 	configure(config)
 

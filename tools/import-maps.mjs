@@ -4,6 +4,9 @@ const root=process.cwd(),src='F:/ProjectWar/public/assets',manifest=JSON.parse(f
 function copy(file){if(!file||!fs.existsSync(path.join(src,file)))return;const bytes=fs.readFileSync(path.join(src,file));fs.mkdirSync(path.dirname(path.join(root,'assets',file)),{recursive:true});fs.writeFileSync(path.join(root,'assets',file),bytes);files.set(file,{file,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}
 fs.mkdirSync('data/maps',{recursive:true});
 for(const original of PVP_MAPS){const m=structuredClone(original);m.terrainChunks??=[]; // Headquarters are instantiated once by the native map scene.
+if (['NEWCITY_01','DENSE_FOREST','DOANS_ISLAND'].includes(m.id)) {
+ Object.assign(m, {weather:'clear,fog,rain,snow', weatherIntensity:0.85, timeMode:'cycle', timeOfDay:'random', dayLengthSeconds:1200});
+}
 m.obstacles=m.obstacles.filter(o=>!o.headquarters);m.sprites=m.sprites.filter(s=>!String(s.buildingId??'').startsWith('hq-'));
 for(const item of [...m.terrainChunks,...m.sprites]){copy(item.file);copy(item.destroyedFile);}copy(m.preview);
 fs.writeFileSync('data/maps/'+m.id+'.json',JSON.stringify(m));}

@@ -51,15 +51,15 @@ func prepare(items: Array) -> void:
 func texture(file: String) -> Texture2D:
 	return regions[file] if regions.has(file) else load("res://assets/" + file)
 
-func batch_canopy(parent: Node2D, items: Array) -> bool:
-	if page == null: return false
+func batch_canopy(parent: Node2D, items: Array) -> MeshInstance2D:
+	if page == null: return null
 	var vertices := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for item in items:
 		if not item.get("canopy", false): continue
 		# Fall back as a group to keep authored overlap order.
-		if item.has("buildingId") or item.has("atlasCell") or not regions.has(item.file): return false
+		if item.has("buildingId") or item.has("atlasCell") or not regions.has(item.file): return null
 		var rect: Rect2 = regions[item.file].region
 		var size := Vector2(item.width, item.height)
 		var pivot := Vector2(item.get("pivotX", 0.5), item.get("pivotY", 0.5))
@@ -69,7 +69,7 @@ func batch_canopy(parent: Node2D, items: Array) -> bool:
 			vertices.append(transform * ((corner - pivot) * size))
 			uv.append((rect.position + corner * rect.size) / SIZE)
 		for index in [0, 1, 2, 0, 2, 3]: indices.append(first + index)
-	if vertices.is_empty(): return false
+	if vertices.is_empty(): return null
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -82,4 +82,4 @@ func batch_canopy(parent: Node2D, items: Array) -> bool:
 	canopy.texture = page
 	canopy.z_index = 2
 	parent.add_child(canopy)
-	return true
+	return canopy

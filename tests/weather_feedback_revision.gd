@@ -18,15 +18,28 @@ func run():
 	session.room.enemies = 1
 	session.room.faction = false
 	var rules=preload("res://scripts/core/map_rules.gd")
-	for id in ["PVP_RIVER_DAY","PVP_NY_1"]:
+	for id in ["ODESSA_01","TRAINING","ORBITAL_FRONT_3BASE"]:
+		session.select_map(id)
+		check(session.city.id == id and rules.BattleClock.new(session.city).cycle_seconds == 0 and rules.battle_weather(session.city,{}) == "clear",id+" keeps original sky")
+	for id in ["NEWCITY_01","DENSE_FOREST","DOANS_ISLAND","PVP_RIVER_DAY","PVP_NY_1"]:
 		session.select_map(id)
 		var seen:Dictionary={}
 		var same:=true
-		for n in 90:
+		var times := {}
+		var pairs := {}
+		for n in 512:
 			var sky=rules.battle_weather(session.city,{"seed":n})
 			seen[sky]=true
+			var clock = rules.BattleClock.new(session.city,{"seed":n})
+			var peer = rules.BattleClock.new(session.city,{"seed":float(n),"authority":2})
+			same = same and clock.start_hour == peer.start_hour and clock.cycle_seconds == 1200
+			same = same and is_equal_approx(clock.hour(1200),clock.hour(0))
+			times[clock.start_hour] = true
+			pairs[sky + clock.period(0)] = true
 			same=same and sky==rules.battle_weather(session.city,{"seed":float(n),"authority":2})
-		check(same and seen.size()==3 and seen.has_all(["clear","fog","rain"]),id+" shared skies")
+		var expected := ["clear","fog","rain","snow"]
+		check(pairs.size() == 16 and times.size() > 100,id+" independent weather and starting times")
+		check(same and seen.size()==expected.size() and seen.has_all(expected),id+" shared skies")
 		if id=="PVP_RIVER_DAY":check(session.city.name=="[M]河岸都市","river display name")
 	check(rules.battle_weather({"weather":"snow"},{})=="snow","single weather stays fixed")
 	check(rules.battle_weather({"environment":"space","weather":"fog,rain"},{})=="clear","space ignores pool")
@@ -81,8 +94,26 @@ func run():
 	projectiles._update_altitude(p,0.1)
 	check(p.elevation == 1,"space ignores water")
 	var audio = root.get_node("GameAudio")
-	check(screen.weather in [0,1,3],"city starts with a supported sky")
+	check(screen.weather in [0,1,2,3],"city starts with a supported sky")
+	var particles = session.settings.particles
+	session.settings.particles = false
+	screen.set_weather("fog",0.85)
+	screen._update_view_filter(0.1)
+	var clock: float = screen.water_material.get_shader_parameter("seconds")
+	screen._update_view_filter(0.3)
+	check(screen.water_material.get_shader_parameter("seconds") > clock,"fog moves with particles off")
+	screen.set_weather("snow",0.85)
+	screen._update_view_filter(0.1)
+	var city = world.city
+	var street = city.get_children().filter(func(n):return n is Sprite2D and n.region_enabled)[0]
+	var roof = city.building_sprites.values()[0].sprite
+	check(street.material == city.snow_ground and roof.material == city.snow_roofs and street.material != roof.material,"snow distinguishes streets from rooftops")
+	check(not screen.water_material.get_shader_parameter("precipitation"),"winter ground stays when flakes disabled")
+	var mask: Image = city.snow_ground.get_shader_parameter("water_cells").get_image()
+	check(mask.get_pixel(first%int(map.columns),floori(float(first)/map.columns)).r == 1 and mask.get_pixel(0,0).r == 0,"water mask excludes river")
+	session.settings.particles = particles
 	screen.set_weather("rain",1)
+	check(street.material == null and roof.material == null,"switching weather clears snow")
 	me.submerged = true
 	screen._update_view_filter(0.1)
 	check(screen.water_filter_active and not screen.weather_surface.visible and audio.underwater,"dive suppresses weather and enables ambient audio")

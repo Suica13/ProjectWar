@@ -1,0 +1,71 @@
+extends RefCounted
+## Shared by the local world and host. Both opposing sides have one set of
+## observers each. A contact stores only the last observed XY and its expiry.
+const Perception = preload("res://scripts/ai/perception.gd")
+const MEMORY_SECONDS := 3.0
+const SCAN_SECONDS := 1.0
+const HIDDEN := Vector3(0,0,-1)
+const ABSENT := Vector3(0,0,-2)
+var contacts := PackedVector3Array()
+var last_scan := -INF
+var teams := PackedInt32Array()
+
+func _visible(world, observers: Array, target: WarCombatActor) -> bool:
+	for scout: WarCombatActor in observers:
+		if not Perception.in_sight(scout,target): continue
+		if world.line_clear(scout.position,target.position): return true
+	return false
+
+func scan(world) -> PackedVector3Array:
+	if not world.is_authority: return contacts
+	var now: float = world.elapsed
+	if now < last_scan:
+		contacts.clear()
+		teams.clear()
+		last_scan = -INF
+	# Loading and initial deployment must not seed first contact.
+	if now <= 0.0: return contacts
+	if now-last_scan < SCAN_SECONDS-0.001 and contacts.size() == world.actors.size(): return contacts
+	last_scan = now
+	var observers := [[],[]]
+	for actor: WarCombatActor in world.actors:
+		if actor.team in [0,1] and actor.hp > 0 and not actor.exploded and not actor.awaiting_deployment and actor.parked_by < 0:
+			observers[actor.team].append(actor)
+	var next := PackedVector3Array()
+	next.resize(world.actors.size())
+	teams.resize(world.actors.size())
+	for target: WarCombatActor in world.actors:
+		var id := target.actor_id
+		var previous := contacts[id] if id < contacts.size() and teams[id] == target.team else HIDDEN
+		teams[id] = target.team
+		var state := HIDDEN
+		if target.hp <= 0 or target.exploded or target.awaiting_deployment or target.team not in [0,1]:
+			state = ABSENT
+		elif _visible(world,observers[1-target.team],target):
+			state = Vector3(target.position.x,target.position.y,0)
+		elif previous.z == 0:
+			state = Vector3(previous.x,previous.y,now+MEMORY_SECONDS)
+		elif previous.z > now:
+			state = previous
+		next[id] = state
+	contacts = next
+	return contacts
+
+func receive(value: Variant, count: int) -> void:
+	if value is PackedVector3Array and value.size() == count:
+		contacts = value
+
+func markers(world) -> Array:
+	var observed := scan(world)
+	var result := []
+	for actor: WarCombatActor in world.actors:
+		if actor.hp <= 0 or actor.exploded or actor.awaiting_deployment: continue
+		if actor.team == world.player.team:
+			result.append({"position":actor.position,"team":actor.team,"player":actor.is_player,"facing":actor.facing})
+			continue
+		if actor.actor_id >= observed.size(): continue
+		var spot := observed[actor.actor_id]
+		if spot.z < 0 or (spot.z > 0 and world.elapsed >= spot.z): continue
+		# Do not read a hidden unit's live position or heading for a fading echo.
+		result.append({"position":Vector2(spot.x,spot.y),"team":actor.team,"player":false,"expires":spot.z})
+	return result

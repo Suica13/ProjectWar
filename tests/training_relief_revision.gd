@@ -150,6 +150,8 @@ func run():
 		check(w.projectile_system.active.is_empty() and is_equal_approx(round.position.y,1040.0 if aim_y==1200 else 890.0),"empty terrain and fixed aim after firing "+str(aim_y))
 	check(grid.shot_range(low,Vector2.UP,1200,0,0)==320,"empty wall stops level shot")
 	check(grid.shot_range(low,Vector2.UP,1200,0,20)==470,"empty upper lip limits uphill shot")
+	var scope_stop: Vector2 = w.projectile_system.scope_endpoint(b,muzzle,Vector2(1120,820))
+	check(is_equal_approx(scope_stop.y,890),"scope stops at the accessible cliff edge")
 	check(grid.shot_range(low,Vector2.UP,180,0,20)==180,"terrain never increases weapon range")
 	check(is_equal_approx(grid.shot_range(low,Vector2(1,-2).normalized(),1200,0,0),320*sqrt(1.25)),"oblique wall crossing")
 	check(grid.shot_range(low,Vector2.UP,1200,0,80)==1200,"air lock ignores cliff")

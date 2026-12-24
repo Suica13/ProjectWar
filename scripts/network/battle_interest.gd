@@ -72,6 +72,7 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictio
   var hp_index:=FIELDS.find("hp");var exploded_index:=FIELDS.find("exploded");var facing_index:=FIELDS.find("facing")
   groups["map_actors"]=actors.map(func(row):return [row[0],row[1],row[3][hp_index],row[3][exploded_index],row[3][facing_index]])
  result.map_actors=groups.get("map_actors",[]) if coarse else []
+ if not coarse and result.has("radar_contacts"):result.radar_contacts=PackedVector3Array()
  for field in ["owner_actions","owner_event_ack","live_owner_shots"]:
   var own_data:Dictionary={}
   if snapshot.get(field,{}).has(own):own_data[own]=snapshot[field][own]

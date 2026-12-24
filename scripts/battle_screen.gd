@@ -21,6 +21,11 @@ var altitude_zoom := 1.0
 var altimeter := preload("res://scripts/ui/altimeter.gd").new()
 var displayed_zoom := 0.5
 var water_material: ShaderMaterial
+const MapRules = preload("res://scripts/core/map_rules.gd")
+var battle_clock: MapRules.BattleClock
+var sky_tint := Vector3.ONE
+var sunlight := CanvasModulate.new()
+var last_clock_sample := -INF
 const WeatherSurface = preload("res://scripts/rendering/weather_surface.gd")
 const WEATHER := ["clear","rain","snow","fog","dust"]
 var weather_surface := WeatherSurface.new()
@@ -247,9 +252,13 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_update_player_marker)
 	water_material = ShaderMaterial.new()
 	water_material.shader = preload("res://shaders/underwater.gdshader")
+	water_material.set_shader_parameter("weather_noise",preload("res://shaders/weather_noise.tres"))
+	world.add_child(sunlight)
 	world.add_child(weather_surface)
 	weather_surface.hide()
-	var sky := preload("res://scripts/core/map_rules.gd").battle_weather(Session.city,LobbyClient.battle)
+	battle_clock = MapRules.BattleClock.new(Session.city,LobbyClient.battle)
+	_update_clock()
+	var sky := MapRules.battle_weather(Session.city,LobbyClient.battle)
 	set_weather(sky,float(Session.city.get("weatherIntensity",1)))
 	if world.player.is_player:
 		var slots: Array = Session.formation
@@ -456,7 +465,7 @@ func begin_overview() -> void:
 	if world.network != null and world.network.phase not in ["loading","overview"]: return
 	overview = BattleOverview.new()
 	$Layer.add_child(overview)
-	overview.setup(world, weather)
+	overview.setup(world, weather, battle_clock.period(world.elapsed))
 	hud.hide()
 	deployment.hide()
 
@@ -544,9 +553,29 @@ var selection_send_clock := 0.0
 func set_weather(kind: String, amount: float) -> void:
 	weather = maxi(0,WEATHER.find(kind)) if Session.city.get("environment","") != "space" and amount > 0 else 0
 	weather_strength = clampf(amount,0,1)
+	world.city.set_snow_cover(weather_strength if weather == 2 else 0.0)
 	water_material.set_shader_parameter("weather",weather)
 	water_material.set_shader_parameter("intensity",weather_strength)
 	_sync_view_material()
+
+func _update_clock() -> void:
+	var elapsed: float = world.elapsed
+	# At most ten samples per second on normal maps. No incremental clock drift.
+	var interval := minf(0.1,battle_clock.cycle_seconds/2400.0)
+	if absf(elapsed-last_clock_sample) < interval: return
+	last_clock_sample = elapsed
+	var tint := battle_clock.tint(elapsed)
+	if sky_tint == tint: return
+	sky_tint = tint
+	water_material.set_shader_parameter("sky_tint",sky_tint)
+	# Shade the world before adding light. Never infer emission from a finished pixel.
+	sunlight.color = Color(tint.x,tint.y,tint.z)
+	var darkness := clampf((1.0-tint.y)/(1.0-MapRules.BattleClock.NIGHT.y),0.0,1.0)
+	world.sensor_material.set_shader_parameter("gain",lerpf(0.36,0.85,darkness))
+	if world.combat_fx.flashes:
+		world.combat_fx.flashes.set_darkness(darkness,3 if OS.has_feature("mobile") else 5)
+	if world.projectile_system.bolts:
+		world.projectile_system.bolts.set_darkness(darkness,2 if OS.has_feature("mobile") else 3)
 
 func _sync_view_material() -> void:
 	water_material.set_shader_parameter("wet", float(water_filter_active))
@@ -554,6 +583,7 @@ func _sync_view_material() -> void:
 	$WorldView.material = water_material if water_filter_active or damaged_sensor or weather > 0 else null
 
 func _update_view_filter(delta := 0.0) -> void:
+	if battle_clock.cycle_seconds > 0: _update_clock()
 	var player = _hud_actor()
 	var wet: bool = player.submerged and (not deploying or spectating) and player.hp > 0
 	GameAudio.set_underwater(wet)

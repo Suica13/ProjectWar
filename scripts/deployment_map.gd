@@ -275,7 +275,11 @@ func _paint_markers(canvas: CanvasItem) -> void:
 		for actor in get_node("/root/MapCache").snapshot:
 			if actor.player: continue
 			var location: Vector2 = rect.position + actor.position * factor
-			canvas.draw_circle(location, 4 if actor.player else 2.5, Color("66e5aa") if actor.player else (Color("66caff") if actor.team == 0 else Color("ff7668")))
+			var tint := Color("66caff") if actor.team == 0 else Color("ff7668")
+			if actor.get("expires",0.0) > 0:
+				canvas.draw_arc(location,3.5,0,TAU,12,Color(tint,0.6),1.4,true)
+			else:
+				canvas.draw_circle(location,2.5,tint)
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return
 	var cache = get_node("/root/MapCache")

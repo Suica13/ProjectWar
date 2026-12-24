@@ -43,11 +43,15 @@ func run():
   check(schema.visual_values(actor.visual)==host.network.values(actor.visual,host.network.VISUAL_FIELDS) and schema.ability_values(actor.abilities)==host.network.values(actor.abilities,host.network.ABILITY_FIELDS),"animation and skill columns match schema")
  var record=host.stats_for(host.player)
  record.points=1250.5;record.kills=4;record.assists=3;record.deaths=2
+ host.elapsed = 1.0
  var snapshot=host.network.make_snapshot()
- var filtered=load("res://scripts/network/battle_interest.gd").new().select(snapshot,2,true)
+ var visibility=load("res://scripts/network/battle_interest.gd").new()
+ var filtered=visibility.select(snapshot,2,true)
+ check(filtered.radar_contacts.size()==host.actors.size() and filtered.radar_contacts==snapshot.radar_contacts and visibility.select(snapshot,2,false).radar_contacts.is_empty(),"radar follows coarse map cadence")
  check(not filtered.has("authority_state") and filtered.standings[host.player.actor_id]==[1250.5,4,3,2],"public score counters survive guest interest filtering")
  var codec=load("res://scripts/network/battle_codec.gd")
  guest.network.apply_snapshot(codec.unpack(codec.pack(snapshot)))
+ check(guest.radar.contacts==host.radar.contacts,"guest receives host team observations")
  var standings=guest.stats_for(guest.actors[host.player.actor_id])
  check(standings.points==1250.5 and standings.kills==4 and standings.assists==3 and standings.deaths==2,"guest scoreboard matches host")
  check(not guest.projectiles.is_empty() and guest.projectiles[0].weapon.projectile.scale==3.7,"projectile appearance survives owner loadout change")

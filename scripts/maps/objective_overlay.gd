@@ -7,6 +7,9 @@ var marker_id:=""
 var site_key:=""
 var signature:Array=[]
 var redraw_count:=0
+func _init()->void:
+ material=preload("res://shaders/unlit_canvas.tres")
+
 func refresh(value:Array)->void:
  if value==signature:return
  signature=value;redraw_count+=1;queue_redraw()

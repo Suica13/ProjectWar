@@ -14,6 +14,10 @@ var shot_cells := PackedByteArray()
 var friendly_base_exclusions: Dictionary = {0: [], 1: []}
 var building_sprites: Dictionary = {}
 var building_shadows: Node2D
+var snow_ground: ShaderMaterial
+var snow_roofs: ShaderMaterial
+var snow_trees: ShaderMaterial
+var canopies: Array[CanvasItem] = []
 var shadow_direction: Vector2
 var use_prop_atlas := not "--loose-props" in OS.get_cmdline_user_args()
 var props := preload("res://scripts/rendering/map_prop_atlas.gd").new()
@@ -67,10 +71,11 @@ func _ready() -> void:
 		building_shadows.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(building_shadows)
 		building_shadows.draw.connect(_draw_building_shadows)
-	var batched_canopy := false
+	var batched_canopy: MeshInstance2D
 	if LobbyClient.worker_ticket.is_empty() and DisplayServer.get_name() != "headless" and use_prop_atlas:
 		props.prepare(map_sprites)
 		batched_canopy = props.batch_canopy(self, map_sprites)
+		if batched_canopy: canopies.append(batched_canopy)
 	for item in map_sprites if LobbyClient.worker_ticket.is_empty() else []:
 		if batched_canopy and item.get("canopy", false): continue
 		var sprite := Sprite2D.new()
@@ -84,7 +89,9 @@ func _ready() -> void:
 			sprite.hframes = 4; sprite.vframes = 4; sprite.frame = int(item.atlasCell)
 		sprite.scale = Vector2(item.width, item.height) / (sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))
 		sprite.offset = Vector2((0.5-float(item.get("pivotX",0.5))) * sprite.texture.get_width()/sprite.hframes, (0.5-float(item.get("pivotY",0.5))) * sprite.texture.get_height()/sprite.vframes)
-		sprite.z_index = 2 if item.get("canopy", false) else 0
+		if item.get("canopy", false):
+			sprite.z_index = 2
+			canopies.append(sprite)
 		add_child(sprite)
 		if item.has("buildingId"):
 			building_sprites[item.buildingId] = {"sprite": sprite, "destroyed": item.get("destroyedFile", ""), "shadow": item.get("shadowLength", 0.0)}
@@ -109,6 +116,43 @@ func _ready() -> void:
 		index_building(str(item.id),wall)
 	if Session.city.get("environment", "")=="space" and LobbyClient.worker_ticket.is_empty():preload("res://scripts/maps/orbital_terrain.gd").build_chunks(self,Session.city)
 	queue_redraw()
+
+# Share one material per surface type. Snow follows destroyed sprite swaps.
+func set_snow_cover(amount: float) -> void:
+	if not LobbyClient.worker_ticket.is_empty(): return
+	if amount <= 0 and snow_ground == null: return
+	if snow_ground == null:
+		var map: Dictionary = Session.city
+		var cells: PackedByteArray = map.get("waterTileMask","").to_ascii_buffer()
+		var mask: Image
+		if cells.size() > 0 and cells.size() == int(map.columns)*int(map.rows):
+			for i in cells.size(): cells[i] = 255 if cells[i] == 0x31 else 0 # ASCII "1"
+			mask = Image.create_from_data(map.columns,map.rows,false,Image.FORMAT_R8,cells)
+		else:
+			mask = Image.create(1,1,false,Image.FORMAT_R8)
+			mask.fill(Color.BLACK)
+		snow_ground = ShaderMaterial.new()
+		snow_ground.shader = preload("res://shaders/urban_snow.gdshader")
+		snow_ground.set_shader_parameter("weather_noise",preload("res://shaders/weather_noise.tres"))
+		snow_ground.set_shader_parameter("map_size",Vector2(map.width,map.height))
+		snow_ground.set_shader_parameter("water_cells",ImageTexture.create_from_image(mask))
+		snow_ground.set_shader_parameter("dark_city",map.id == "NEWCITY_01")
+		snow_roofs = snow_ground.duplicate()
+		snow_roofs.set_shader_parameter("roofs",true)
+		snow_trees = snow_ground.duplicate()
+		snow_trees.set_shader_parameter("canopy",true)
+		snow_ground.set_shader_parameter("wilderness",map.has("forestTileMask"))
+	snow_ground.set_shader_parameter("strength",amount)
+	snow_roofs.set_shader_parameter("strength",amount)
+	snow_trees.set_shader_parameter("strength",amount)
+	for node in canopies:
+		node.material = snow_trees if amount > 0 else null
+	for node in get_children():
+		if node is Sprite2D and node.region_enabled:
+			node.material = snow_ground if amount > 0 else null
+	for id in building_sprites:
+		if not str(id).begins_with("hq-"):
+			building_sprites[id].sprite.material = snow_roofs if amount > 0 else null
 
 # One retained layer beneath the buildings. Only destruction needs a redraw.
 func _draw_building_shadows() -> void:

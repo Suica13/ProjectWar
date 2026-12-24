@@ -7,6 +7,7 @@ var snapshot: Array = []
 var points: Array = []
 var revision := 0
 var age := 1.0
+var next_expiry := INF
 var painter: Node2D
 var destroyed: Dictionary = {}
 # Canvas draw commands retain RIDs, not RefCounted texture resources.
@@ -58,16 +59,27 @@ func _ready():
  points = map.points.duplicate(true)
 func _process(delta):
  age += delta
- if age < 1.0: return
+ if age < 1.0:
+  if next_expiry < INF and is_instance_valid(world) and world.elapsed >= next_expiry:
+   next_expiry = INF
+   for i in range(snapshot.size()-1,-1,-1):
+    var expiry: float = snapshot[i].get("expires",0.0)
+    if expiry <= 0: continue
+    if expiry <= world.elapsed: snapshot.remove_at(i)
+    else: next_expiry = minf(next_expiry,expiry)
+   revision += 1
+  return
  age = fmod(age, 1.0); refresh()
 func refresh():
  if disabled:return
  snapshot.clear()
+ next_expiry = INF
  if is_instance_valid(world):
   points = world.control_points.duplicate(true)
   refresh_terrain()
-  for actor in world.actors:
-   if actor.hp > 0 and not actor.awaiting_deployment: snapshot.append({"position":actor.position, "team":actor.team,"player":actor.is_player,"facing":actor.facing})
+  snapshot.assign(world.radar.markers(world))
+  for marker in snapshot:
+   if marker.get("expires",0.0) > 0: next_expiry = minf(next_expiry,marker.expires)
  else: points = map.points.duplicate(true)
  revision += 1
 func texture() -> Texture2D: return atlas.get_texture()

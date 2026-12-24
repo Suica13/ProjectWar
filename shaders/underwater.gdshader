@@ -1,4 +1,5 @@
 shader_type canvas_item;
+uniform vec3 sky_tint = vec3(1.0);
 uniform float wet = 0.0;
 uniform bool damaged_sensor = false;
 
@@ -30,6 +31,7 @@ uniform vec2 camera_px;
 uniform vec2 view_size;
 uniform float seconds;
 uniform bool precipitation = true;
+uniform sampler2D weather_noise : repeat_enable, filter_linear;
 
 vec3 weather_random(vec2 p) {
 	vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -85,6 +87,32 @@ vec3 grade(vec3 scene, vec3 tint, float sat, float contrast, vec3 veil, float am
 	return mix(graded*tint,veil,amount);
 }
 
+// A broad valley layer, moving banks and close streaks shear past each other.
+// Warp the streaks with the slower layers to break up the repeating pattern.
+float fog_density(vec2 back, vec2 front) {
+	vec2 far_uv = (back - seconds*vec2(24.,-5.))/vec2(2900.,1450.);
+	float base = texture(weather_noise,far_uv).r;
+	vec2 mid_uv = (front - seconds*vec2(59.,-9.))/vec2(1620.,540.);
+	float bank = texture(weather_noise,mid_uv + vec2(.05,.145)*(base-.5)).r;
+	vec2 close_uv = (front - seconds*vec2(88.,4.))/vec2(930.,290.);
+	float wisp = texture(weather_noise,close_uv + vec2(.03,.18)*(bank-.5)).r;
+	float density = .40*base + .41*bank + .19*wisp;
+	return .105 + .50*smoothstep(.34,.69,density);
+}
+
+float snowflakes(vec2 p, float grid, vec2 wind, float size) {
+	vec2 q = (p - wind*seconds)/grid;
+	vec2 at = fract(q);
+	vec3 seed = weather_random(floor(q));
+	vec2 center = mix(vec2(.21),vec2(.79),seed.xy);
+	float radius = size*(.60+.55*seed.z);
+	float dy = (at.y-center.y)*grid;
+	if (abs(dy) > radius+.6) return 0.;
+	center.x += .14*sin(seconds*(.95+seed.y)+seed.z*6.28);
+	vec2 d = vec2((at.x-center.x)*grid,dy);
+	return (1.-smoothstep(radius-.6,radius+.6,length(d))) * (.48+.52*seed.z);
+}
+
 vec3 atmosphere(vec3 scene, vec2 p) {
 	vec3 out_rgb;
 	vec2 back = p + camera_px*.32;
@@ -98,22 +126,23 @@ vec3 atmosphere(vec3 scene, vec2 p) {
 			out_rgb += (1.-out_rgb)*vec3(.76,.83,.89)*near_rain*.31;
 		}
 	} else if (weather==2) {
-		out_rgb = grade(scene,vec3(.91,.94,.98),.72,.96,vec3(.78,.83,.88),.14);
+		out_rgb = grade(scene,vec3(.91,.96,1.),.78,1.03,vec3(.74,.83,.92),.075);
 		if (precipitation) {
-			float snow = .52*flake(back,43.,65.,1.2,false)+.67*flake(front,64.,110.,1.7,false);
-			out_rgb = mix(out_rgb,vec3(.91,.96,1.),snow);
+			float gust = sin(seconds*.79)*14. + sin(seconds*1.77)*4.;
+			float snow = .54*snowflakes(back+vec2(gust*.5,0.),28.,vec2(-12.,44.),1.0)
+			           + .84*snowflakes(front+vec2(gust,0.),44.,vec2(-31.,81.),1.55)
+			           + .91*snowflakes(p+camera_px*.78+vec2(gust*1.8,0.),91.,vec2(-52.,127.),2.43);
+			out_rgb = mix(out_rgb,vec3(.95,.98,1.),min(snow,1.));
 		}
+	} else if (weather==3) {
+		float depth = fog_density(back,front);
+		out_rgb = grade(scene,vec3(.89,.93,.97),.72,.93,vec3(.74,.79,.83),depth);
 	} else {
-		bool dust = weather == 4;
-		vec2 wind = dust ? vec2(84.,8.) : vec2(12.,4.);
-		vec2 scale = dust ? vec2(270.,59.) : vec2(384.,220.);
+		vec2 wind = vec2(84.,8.);
+		vec2 scale = vec2(270.,59.);
 		float drift = haze((back-seconds*wind)/scale)+.55*haze((front-seconds*wind*1.5)*2./scale)-.775;
-		if (dust) {
-			out_rgb = grade(scene,vec3(.95,.86,.74),.75,.94,vec3(.66,.56,.44),.22+drift*.18);
-			if (precipitation) out_rgb = mix(out_rgb,vec3(.83,.71,.54),flake(front,40.,260.,1.,true)*.24);
-		} else {
-			out_rgb = grade(scene,vec3(.88,.9,.92),.68,.86,vec3(.72,.76,.79),.26+drift*.14);
-		}
+		out_rgb = grade(scene,vec3(.95,.86,.74),.75,.94,vec3(.66,.56,.44),.22+drift*.18);
+		if (precipitation) out_rgb = mix(out_rgb,vec3(.83,.71,.54),flake(front,40.,260.,1.,true)*.24);
 	}
 	return mix(scene,out_rgb,intensity);
 }
@@ -125,7 +154,9 @@ void fragment() {
 	}
 	vec4 scene = texture(TEXTURE, uv);
 	if (wet == 0. && weather != 0) {
-		scene.rgb = atmosphere(scene.rgb, floor(uv*view_size));
+		vec3 air = atmosphere(scene.rgb, floor(uv*view_size));
+		// Fog and rain scatter ambient light. Avoid whitening the night sky.
+		scene.rgb = min(scene.rgb, air) + max(air - scene.rgb, vec3(0.0)) * sky_tint;
 	}
 	if (sensor_tick >= 0.) {
 		float tick = sensor_tick;
@@ -143,9 +174,9 @@ void fragment() {
 		}
 	}
 	if (wet > 0.0) {
-		scene.rgb = mix(scene.rgb, vec3(0.0745,0.3294,0.4118), 0.1255 * wet);
+		scene.rgb = mix(scene.rgb, vec3(0.0745,0.3294,0.4118)*sky_tint, 0.1255 * wet);
 		float edge = smoothstep(0.28, 0.7, length(UV - vec2(0.5)));
-		scene.rgb = mix(scene.rgb, vec3(0.035,0.216,0.263), edge * 0.53 * wet);
+		scene.rgb = mix(scene.rgb, vec3(0.035,0.216,0.263)*sky_tint, edge * 0.53 * wet);
 	}
 	COLOR = scene;
 }

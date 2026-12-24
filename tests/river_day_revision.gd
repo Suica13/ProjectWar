@@ -29,7 +29,7 @@ func run() -> void:
 	selector.item_selected.emit(index)
 	var map: Dictionary = session.city
 	check(map.id==ID and map.name==selector.get_item_text(index) and session.room.map==ID,"room selection")
-	check(session.room.capacity==18 and map.timeOfDay=="day","daytime and capacity")
+	check(session.room.capacity==18 and map.timeOfDay=="random" and map.timeMode=="cycle","random start and capacity")
 	check(map.width==map.columns*80 and map.height==map.rows*80 and map.waterTileMask.length()==map.columns*map.rows,"map extents")
 	check(map.bases.size()==6 and map.spawns.size()==2 and map.points.size()==5,"anchors")
 	room.queue_free()

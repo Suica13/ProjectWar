@@ -60,8 +60,16 @@ func _ready():
  file_picker=FileDialog.new();file_picker.access=FileDialog.ACCESS_FILESYSTEM;file_picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
  file_picker.filters=PackedStringArray(["*.png,*.webp,*.jpg;图片"]);add_child(file_picker);file_picker.file_selected.connect(import_asset)
  if OS.has_feature("editor"):
+  button($Margin/Layout/Footer,"发光件",open_led_editor).name="EditLED"
   var test=button($Margin/Layout/Footer,"返回训练场 / 应用草稿" if is_instance_valid(training_screen) else "训练场测试草稿",test_training);test.name="TrainingTest"
  get_tree().auto_accept_quit=false
+func open_led_editor():
+ if not session.ready_catalog:return
+ var dialog=preload("res://scripts/developer/led_editor.gd").new()
+ add_child(dialog)
+ dialog.setup(session)
+ dialog.popup_centered_clamped(Vector2i(980,610),0.94)
+
 func remember_editor_view():
  if session==null or not session.ready_catalog:return
  var list=middle.get_node_or_null("WeaponList")

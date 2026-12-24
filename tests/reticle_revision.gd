@@ -134,6 +134,12 @@ func run():
  Aim.refresh(screen)
  check(secondary.visible and primary.paired and secondary.paired,"two resources even without charge meters")
  check(primary.readiness == 1 and is_equal_approx(secondary.readiness,0.25),"secondary cooldown only")
+ var half_bar := Aim.WeaponMeter.BAR_WIDTH / 2
+ check(primary.bar_pixels == half_bar and secondary.bar_pixels == half_bar / 4,"independent half widths")
+ a.arsenal.weapon_ready[0] = a.arsenal.plans[0].cooldown * 0.5
+ Aim.refresh(screen)
+ check(primary.bar_pixels == half_bar / 2 and secondary.bar_pixels == half_bar / 4,"simultaneous cooldowns")
+ a.arsenal.weapon_ready[0] = 0.0
  check(secondary.heat < 0 and primary.heat > 0,"ballistic side has no heat arc")
  check(primary.paired and secondary.rounds.size()>0,"mixed weapon arc and pips")
  a.arsenal.weapon_ready[1] = 0.0
@@ -179,12 +185,41 @@ func run():
  a.shield_hp = 0
  Aim.refresh(screen)
  check(secondary.state == Aim.WeaponMeter.State.BLOCKED and primary.state == Aim.WeaponMeter.State.READY,"part damage only blocks dependent slot")
+ check(secondary.bar_pixels == 0 and primary.bar_pixels == half_bar,"broken weapon loses only its half")
+ var plan = a.arsenal.plans[0]
+ var cooldown = plan.cooldown
+ var repeat = plan.primary_repeat
+ plan.cooldown = 0.075
+ plan.primary_repeat = true
+ a.order_fire = true
+ a.arsenal.weapon_ready[0] = 0.035
+ Aim.refresh(screen)
+ check(primary.bar_pixels == half_bar,"held rapid fire stays steady")
+ a.arsenal.switch_remaining = float(main.get("tuning",{}).get("switchTime",0.2))*0.5
+ a.arsenal.weapon_ready[0] = a.arsenal.switch_remaining
+ Aim.refresh(screen)
+ check(primary.bar_pixels == half_bar / 2,"switch delay uses equip time even when holding rapid fire")
+ a.arsenal.switch_remaining = 0
+ a.arsenal.weapon_ready[0] = 0
+ a.order_fire = false
+ plan.cooldown = cooldown
+ plan.primary_repeat = repeat
+ a.arsenal.combo = 0
+ a.arsenal.combo_slot = 0
+ Aim.refresh(screen)
+ check(primary.state == Aim.WeaponMeter.State.BUSY and primary.bar_pixels == 0,"no ready cue during a swing")
+ a.arsenal.combo = -1
  main.chargeSeconds = 1.0
  main.heat = {"perShot":25}
  a.secondary_slot = -1
  Aim.refresh(screen)
  check(not left.visible and not right.visible,"idle charge has no outer arc")
  check(not secondary.visible and not primary.paired,"switch restores single track")
+ check(primary.bar_pixels == Aim.WeaponMeter.BAR_WIDTH,"single ready weapon spans the full strip")
+ a.arsenal.weapon_ready[0] = a.arsenal.plans[0].cooldown * 0.5
+ Aim.refresh(screen)
+ check(primary.bar_pixels == half_bar,"single cooldown uses whole width")
+ a.arsenal.weapon_ready[0] = 0
  a.secondary_slot = 0
  Aim.refresh(screen)
  check(not secondary.visible and not primary.paired,"do not duplicate a shared slot")

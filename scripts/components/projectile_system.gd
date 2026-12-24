@@ -256,6 +256,7 @@ var tile_height := 1.0
 var region_water := false
 
 func _ready() -> void:
+	material = preload("res://shaders/unlit_canvas.tres")
 	var map: Dictionary = Session.city
 	if map.has("waterTileMask"):
 		water_columns = int(map.columns)
@@ -664,6 +665,45 @@ func terrain_query(shooter: WarCombatActor, team: int, start: Vector2, end: Vect
 	query.collision_mask = 1
 	return query
 
+var scope_probe := Shot.new()
+
+# Trace the nominal scoped path using the same terrain exceptions, cliff
+# limits and enemy hit volumes as a straight shot. No simulation or damage.
+func scope_endpoint(actor: WarCombatActor, origin: Vector2, cursor: Vector2) -> Vector2:
+	var distance := origin.distance_to(cursor)
+	if distance < 0.001: return cursor
+	var direction := (cursor-origin)/distance
+	var probe: Shot
+	if actor.relief != null and not actor.UnitEnvironment.airborne(actor):
+		probe = scope_probe
+		probe.owner = actor
+		probe.firing_point = origin
+		probe.firing_height = actor.relief.combat_height(actor)
+		probe.aim_z = actor.relief.ground(cursor)
+		distance = actor.relief.shot_range(origin,direction,distance,probe.firing_height,probe.aim_z)
+	if distance <= 0: return origin
+	var end := origin + direction*distance
+	var query := terrain_query(actor,actor.team,origin,end)
+	var wall := world.get_world_2d().direct_space_state.intersect_ray(query)
+	if not wall.is_empty():
+		end = wall.position
+		distance = origin.distance_to(end)
+	for enemy: WarCombatActor in world.actors:
+		if enemy.team == actor.team or enemy.exploded or enemy.awaiting_deployment: continue
+		var offset := enemy.position-origin
+		var forward := offset.dot(direction)
+		var lateral := offset.cross(direction)
+		if forward < -100 or forward > distance+100 or absf(lateral) > 100: continue
+		if probe != null and not probe.reaches(enemy): continue
+		if enemy.shield_hp > 0 and not enemy.visual.shield_layers.is_empty():
+			var fraction := shield_ray(enemy,origin,end)
+			if fraction <= 1: distance = minf(distance,origin.distance_to(end)*fraction)
+		var chord2 := enemy.hit_radius_squared-lateral*lateral
+		if chord2 < 0: continue
+		var chord := sqrt(chord2)
+		if forward+chord >= 0: distance = minf(distance,maxf(0,forward-chord))
+	return origin+direction*distance
+
 # z(t) = z0 + vz*t - g*t²/2. Solve vz from the authored time of flight
 # so the shell lands on the confirmed point without changing salvo timing.
 const Launcher = preload("res://scripts/core/launcher_rules.gd")
@@ -963,6 +1003,7 @@ class ShotArt:
 	var rect: Rect2
 	var radius: float
 	var tracer: float
+	var glow_length: float
 	var alpha: Color
 	var forward: float
 	var rotation: float
@@ -981,6 +1022,11 @@ class ShotArt:
 		radius = dimensions.length()/2 + 65
 		if data.get("tracer",false) and not data.has("trail"):
 			tracer = minf(65, p.speed*0.035)
+		# Some native MG and cannon sheets include the bright streak in the
+		# sprite itself and intentionally omit the procedural tracer flag.
+		glow_length = tracer
+		if data.texture in ["res://assets/projectiles/MG_1.png","res://assets/projectiles/Cannon_1.png","res://assets/projectiles/RailShell_1.png"]:
+			glow_length = maxf(tracer,clampf(dimensions.y,20,96))
 		alpha = Color(1,1,1,float(data.get("alpha",1)))
 		forward = float(data.get("forwardOffset",0))
 		clip_at_muzzle = data.get("clipAtMuzzle", false)
@@ -1117,7 +1163,12 @@ func _draw() -> void:
 			bolts.rocket_jet(p.position - p.direction * p.exhaust_offset - Vector2(0, p.elevation), p.direction, age)
 		var frame := int(age * art.fps) % art.frames
 		draw_set_transform(point,angle)
-		if art.tracer > 0: draw_line(Vector2.ZERO,Vector2(0,art.tracer),Color("ffe8aa"),4)
+		if art.tracer > 0:
+			draw_line(Vector2.ZERO,Vector2(0,art.tracer),Color("ffe8aa"),4)
+		# At most one batched instance per projectile (beam, exhaust or tracer).
+		if art.glow_length > 0 and bolts != null and bolts.darkness > 0 and p.exhaust_offset <= 0:
+			var axis := Vector2.from_angle(angle-PI/2)
+			bolts.tracer(point-axis*art.tracer*0.5,axis,art.glow_length,0.45 if height < 0 else 1.0)
 		var rect := art.rect
 		var source := Rect2(Vector2(frame*art.cell.x,0),art.cell)
 		if art.clip_at_muzzle:

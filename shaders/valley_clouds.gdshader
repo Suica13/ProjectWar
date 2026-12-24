@@ -1,5 +1,4 @@
 shader_type canvas_item;
-render_mode unshaded;
 uniform sampler2D cloud_bank : repeat_enable, filter_linear;
 uniform vec2 map_size;
 uniform float viewer_height;

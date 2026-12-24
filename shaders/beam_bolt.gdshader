@@ -316,6 +316,10 @@ void fragment() {
 		// Skip the transparent corners before evaluating noise and spark paths.
 		float edge = (state.w >= 9.5 && state.w <= 10.5) ? 1.0 : 0.99;
 		if (dot(local, local) >= edge * edge) rgb = vec3(0.0);
+		else if (state.w > 22.5) {
+			// Soft, elongated spill around the solid tracer drawn by the projectile pass.
+			rgb = tint * (0.58 * exp(-abs(local.y)*3.7) * (1.0-smoothstep(0.45,0.98,abs(local.x))));
+		}
 		else if (state.w > 21.5) rgb = rifle_impact(local, tint, state.x, state.y, state.z);
 		else if (state.w > 20.5) {
 			float t = state.x;

@@ -85,7 +85,9 @@ class WeaponMeter extends Node2D:
  var paired := false
  var heat := -1.0
  var tint := Color.WHITE
+ const BAR_WIDTH := 64
  var readiness := 0.0
+ var bar_pixels := 0
  var state := -1
  var font: Font
 
@@ -94,7 +96,7 @@ class WeaponMeter extends Node2D:
   side = -1 if secondary else 1
   hide()
 
- func update_state(actor, slot: int, weapon: Dictionary, dual: bool, blocked: bool, face: Font):
+ func update_state(actor, slot: int, weapon: Dictionary, dual: bool, blocked: bool, face: Font) -> bool:
   var arsenal = actor.arsenal
   var plan = arsenal.plans[slot]
   var hot: bool = arsenal.locked[slot]
@@ -119,11 +121,15 @@ class WeaponMeter extends Node2D:
    # The last shot can precede the auto-reload timer by one tick.
    status = State.RELOAD if arsenal.reserves[slot] > 0 else State.EMPTY
    fill = 0.0
-  elif blocked or (not secondary and arsenal.wrist_active) or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or not arsenal.jobs.is_empty())):
+  elif (blocked or (not secondary and arsenal.wrist_active)
+    or (arsenal.melee_active() and arsenal.combo_slot == slot)
+    or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or not arsenal.jobs.is_empty()))):
    status = State.BUSY
    fill = 0.0
-  # Do not strobe the inner stroke on every round of a sustained burst.
-  # Normal cooldown, ammo, heat, reload and jam indications stay independent.
+  elif not secondary and arsenal.switch_remaining > 0 and remaining > 0 and is_equal_approx(remaining,arsenal.switch_remaining):
+   status = State.BUSY
+   fill = 1.0 - remaining / maxf(0.01,float(weapon.get("tuning",{}).get("switchTime",0.2)))
+  # Do not strobe the bar on every round of a sustained burst.
   elif remaining > 0 and not (count > 0 and plan.cooldown <= 0.16 and (
     (secondary and actor.order_secondary and plan.secondary_repeat) or
     (not secondary and actor.order_fire and plan.primary_repeat))):
@@ -135,7 +141,15 @@ class WeaponMeter extends Node2D:
   if status == State.RELOAD: shade = RELOAD_COLOR
   elif status == State.EMPTY or status == State.BLOCKED or status == State.HOT_LOCK: shade = HOT
   if not visible: show()
-  if dual == paired and rounds.size() == count and lit == next_lit and heat == value and tint == shade and state == status and readiness == fill and font == face: return
+  var resource_changed := (dual != paired or rounds.size() != count or lit != next_lit
+    or heat != value or state != status or font != face)
+  if not resource_changed and readiness == fill: return false
+  # The bar is drawn separately. A ticking cooldown need not redraw the magazine.
+  var pixels := floori(fill * (BAR_WIDTH / 2 if dual else BAR_WIDTH))
+  var bar_changed := paired != dual or state != status or pixels != bar_pixels
+  bar_pixels = pixels
+  if resource_changed or status != State.BUSY or (value < 0 and count == 0):
+   queue_redraw()
   paired = dual
   if rounds.size() != count: _layout_magazine(count)
   lit = next_lit
@@ -145,7 +159,7 @@ class WeaponMeter extends Node2D:
   state = status
   readiness = fill
   font = face
-  queue_redraw()
+  return bar_changed
 
  # Cache the silhouettes by layout. A shot only changes which rounds are lit.
  var rounds: Array[PackedVector2Array] = []
@@ -191,10 +205,6 @@ class WeaponMeter extends Node2D:
     draw_colored_polygon(rounds[k],tint if k < lit else Color("44555f"))
   else:
    Gauge.track(self,side if paired else 0,26,readiness,tint,3.5)
-   return
-  # An inner stroke only during cooldown. It never consumes an ammo pip.
-  if state == State.BUSY:
-   Gauge.track(self,side,18,readiness,tint,1.5)
 
 class Reticle extends Node2D:
  const PIN = preload("res://assets/ui/reticle/pin.svg")
@@ -225,6 +235,24 @@ class Reticle extends Node2D:
   hit.draw.connect(_draw_hit)
   hit.hide()
   set_process(false)
+
+ func _draw() -> void:
+  # Outside edges correspond to the weapon cards. Both ready halves join seamlessly.
+  const WIDTH := WeaponMeter.BAR_WIDTH
+  const HALF := WIDTH / 2
+  const Y := 42
+  var paired := meters[0].paired
+  draw_rect(Rect2(-HALF-1,Y-1,WIDTH+2,5),INK)
+  draw_rect(Rect2(-HALF,Y,WIDTH,3),Color("394c56"))
+  for i in (2 if paired else 1):
+   var meter := meters[i]
+   var pixels := meter.bar_pixels
+   if pixels <= 0: continue
+   var x := HALF-pixels if paired and i == 0 else -HALF
+   var shade := Color("dcecf5") if meter.state == WeaponMeter.State.BUSY else meter.tint
+   draw_rect(Rect2(x,Y,pixels,3),shade)
+  if paired:
+   draw_rect(Rect2(-1,Y-2,2,3),INK)
 
  func confirm_hit() -> void:
   hit_remaining = 0.16
@@ -259,8 +287,12 @@ static func draw_tracking(screen):
  var hud = screen.hud
  var cursor: Vector2 = screen.aim_screen_position()
  if screen.scoped:
-  var muzzle: Vector2 = screen.world_to_hud(actor.visual.displayed_muzzle(actor.visual.muzzle_position(actor.slot)))
-  hud.draw_dashed_line(muzzle,cursor,Color("ff3b3b"),1.5,8,true)
+  var origin: Vector2 = actor.visual.muzzle_position(actor.slot)
+  var muzzle: Vector2 = screen.world_to_hud(actor.visual.displayed_muzzle(origin))
+  var stop: Vector2 = screen.world.projectile_system.scope_endpoint(actor,origin,screen._aim_world_position())
+  var endpoint: Vector2 = screen.world_to_hud(stop)
+  if muzzle.distance_squared_to(endpoint) > 1:
+   hud.draw_dashed_line(muzzle,endpoint,Color("ff3b3b"),1.5,8,true)
  var target = screen.lock_target
  if is_instance_valid(target):
   var center: Vector2 = screen.world_to_hud(target.position)
@@ -305,7 +337,7 @@ static func refresh(screen):
    var channel: int = actor.arsenal.charge_slot if i == 0 else actor.arsenal.secondary_charge_slot
    if channel == slot: progress = clampf(elapsed / float(weapon.chargeSeconds),0,1)
   var meter: WeaponMeter = aim.meters[i]
-  meter.update_state(actor,slot,weapon,paired,blocked,face)
+  if meter.update_state(actor,slot,weapon,paired,blocked,face): aim.queue_redraw()
   if not charging and float(weapon.get("lockSeconds",0)) > 0:
    progress = clampf(actor.arsenal.lock_progress[slot],0,1)
   if meter.state != WeaponMeter.State.READY: progress = 0
