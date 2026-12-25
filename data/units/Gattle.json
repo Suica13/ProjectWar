@@ -153,7 +153,6 @@
         ],
         "stats": {
           "hp": 14500,
-
           "cost": 50,
           "adaptability": {
             "ground": 10,
@@ -171,19 +170,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -373,7 +372,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -400,7 +399,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleMS_Gattle/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleMS_Gattle/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         }
       ],
       "main_slots": [

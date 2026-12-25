@@ -611,38 +611,38 @@
           }
         ],
         "stats": {
-          "hp": 48300.0,
-          "cost": 250.0,
+          "hp": 48500,
+          "cost": 350,
           "adaptability": {
-            "ground": 100.0,
-            "space": 100.0,
-            "water": 75.0,
-            "air": 10.0,
-            "atmosphere": 0.0
+            "ground": 100,
+            "space": 100,
+            "water": 75,
+            "air": 10,
+            "atmosphere": 0
           }
         },
         "attackBonuses": {
-          "shooting": 25.0,
-          "melee": 20.0,
-          "shell": 10.0,
-          "beam": 10.0
+          "shooting": 25,
+          "melee": 20,
+          "shell": 10,
+          "beam": 10
         },
         "defenses": {
           "shell": {
-            "percent": 15.0,
-            "flat": 50.0
+            "percent": 15,
+            "flat": 50
           },
           "beam": {
-            "percent": 12.5,
-            "flat": 0.0
+            "percent": 15,
+            "flat": 0
           },
           "melee": {
-            "percent": 15.0,
-            "flat": 25.0
+            "percent": 15,
+            "flat": 25
           },
           "dp": {
-            "percent": 15.0,
-            "flat": 7.5
+            "percent": 15,
+            "flat": 10
           },
           "sp": {
             "flat": 0,
@@ -746,12 +746,12 @@
         "hangars": [],
         "pilotForms": [],
         "availableFactions": ["ZEON", "NEO_ZEON"],
-        "boostCapacity": 115.0,
+        "boostCapacity": 135,
         "mobility": {
-          "moveSpeed": 70.0,
-          "boostSpeed": 190.0,
-          "moveRotateSpeed": 195.0,
-          "boostRotateSpeed": 195.0,
+          "moveSpeed": 70,
+          "boostSpeed": 190,
+          "moveRotateSpeed": 195,
+          "boostRotateSpeed": 195,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1.0,
           "moveSideSpeedModifier": 0.9,
@@ -771,13 +771,13 @@
         },
         "duel": {
           "groundHeight": 1.0,
-          "boostFuelStartUse": 20.0,
-          "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
-          "dpMax": 1000.0,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
           "dazeThresholdRate": 0.75,
-          "dpRecoverySpeed": 500.0,
+          "dpRecoverySpeed": 500,
           "dpRecoveryDelay": 3.0,
           "staggerRecoveryProtectionDuration": 3.0,
           "dazeDuration": 1.0,
@@ -835,6 +835,22 @@
         {
           "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
           "overrides": {
+            "nativePayload": {
+              "ShellDamage": 6000
+            },
+            "damageProfile": {
+              "area": {
+                "components": {
+                  "shell": 1500
+                }
+              }
+            },
+            "explosionDamage": 1500,
+            "explosionDamageComponents": {
+              "shell": 1500
+            },
+            "explosionRadius": 155,
+            "explosionInnerRadius": 155,
             "boostSpeedPenalty": {
               "$delete": true
             },
@@ -873,58 +889,48 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "ZN_120mmMG_AntiAir",
-                  "point": {
-                    "x": 0,
-                    "y": -15.0
-                  }
-                }
-              ]
             }
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_MMP80MG_Kai_Burst3/weapon.json",
           "overrides": {
+            "clip": "Common_Shoot_A",
             "boostSpeedPenalty": {
               "$delete": true
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "clip": "Common_Shoot_A"
+            }
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json",
           "overrides": {
+            "clip": "Common_Shoot_A",
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105,
             "boostSpeedPenalty": {
               "$delete": true
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "clip": "Common_Shoot_A",
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir",
-                  "point": {
-                    "x": 0,
-                    "y": -15.0
-                  }
-                }
-              ]
             }
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_MMP80MG/weapon.json",
           "overrides": {
+            "muzzle": {
+              "layer": "ZN_MMP80MG_ZN_MMP80MG",
+              "point": {
+                "x": 0.55,
+                "y": -20
+              },
+              "mounts": {
+                "$delete": true
+              }
+            },
             "boostSpeedPenalty": {
               "$delete": true
             },
@@ -970,7 +976,7 @@
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
                 "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "dpDamage": 750,
                 "swingEffects": ["Cqb_Fire_1_White_R"],
                 "displayIndex": 11.0
               },
@@ -1006,7 +1012,7 @@
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
                 "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "dpDamage": 750,
                 "swingEffects": ["Cqb_Fire_1_White_L"],
                 "displayIndex": 1.0
               }
@@ -1944,6 +1950,22 @@
           {
             "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
             "overrides": {
+              "nativePayload": {
+                "ShellDamage": 6000
+              },
+              "damageProfile": {
+                "area": {
+                  "components": {
+                    "shell": 1500
+                  }
+                }
+              },
+              "explosionDamage": 1500,
+              "explosionDamageComponents": {
+                "shell": 1500
+              },
+              "explosionRadius": 155,
+              "explosionInnerRadius": 155,
               "boostSpeedPenalty": {
                 "$delete": true
               },
@@ -1982,52 +2004,32 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "ZN_120mmMG_AntiAir",
-                    "point": {
-                      "x": 0,
-                      "y": -15.0
-                    }
-                  }
-                ]
               }
             }
           },
           {
             "$resource": "res://data/library/weapons/ZN_MMP80MG_Kai_Burst3/weapon.json",
             "overrides": {
+              "clip": "Common_Shoot_A",
               "boostSpeedPenalty": {
                 "$delete": true
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "clip": "Common_Shoot_A"
+              }
             }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json",
             "overrides": {
+              "clip": "Common_Shoot_A",
+              "explosionRadius": 105,
+              "explosionInnerRadius": 105,
               "boostSpeedPenalty": {
                 "$delete": true
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "clip": "Common_Shoot_A",
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir",
-                    "point": {
-                      "x": 0,
-                      "y": -15.0
-                    }
-                  }
-                ]
               }
             }
           },
@@ -2068,7 +2070,7 @@
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
                   "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "dpDamage": 750,
                   "swingEffects": ["Cqb_Fire_1_White_R"],
                   "displayIndex": 11.0
                 },
@@ -2104,7 +2106,7 @@
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
                   "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "dpDamage": 750,
                   "swingEffects": ["Cqb_Fire_1_White_L"],
                   "displayIndex": 1.0
                 }
@@ -2957,6 +2959,22 @@
           {
             "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
             "overrides": {
+              "nativePayload": {
+                "ShellDamage": 6000
+              },
+              "damageProfile": {
+                "area": {
+                  "components": {
+                    "shell": 1500
+                  }
+                }
+              },
+              "explosionDamage": 1500,
+              "explosionDamageComponents": {
+                "shell": 1500
+              },
+              "explosionRadius": 155,
+              "explosionInnerRadius": 155,
               "boostSpeedPenalty": {
                 "$delete": true
               },
@@ -2995,52 +3013,32 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "ZN_120mmMG_AntiAir",
-                    "point": {
-                      "x": 0,
-                      "y": -15.0
-                    }
-                  }
-                ]
               }
             }
           },
           {
             "$resource": "res://data/library/weapons/ZN_MMP80MG_Kai_Burst3/weapon.json",
             "overrides": {
+              "clip": "Common_Shoot_A",
               "boostSpeedPenalty": {
                 "$delete": true
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "clip": "Common_Shoot_A"
+              }
             }
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json",
             "overrides": {
+              "clip": "Common_Shoot_A",
+              "explosionRadius": 105,
+              "explosionInnerRadius": 105,
               "boostSpeedPenalty": {
                 "$delete": true
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "clip": "Common_Shoot_A",
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir",
-                    "point": {
-                      "x": 0,
-                      "y": -15.0
-                    }
-                  }
-                ]
               }
             }
           },
@@ -3081,7 +3079,7 @@
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
                   "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "dpDamage": 750,
                   "swingEffects": ["Cqb_Fire_1_White_R"],
                   "displayIndex": 11.0
                 },
@@ -3117,7 +3115,7 @@
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
                   "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "dpDamage": 750,
                   "swingEffects": ["Cqb_Fire_1_White_L"],
                   "displayIndex": 1.0
                 }

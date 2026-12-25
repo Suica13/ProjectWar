@@ -185,7 +185,6 @@
         ],
         "stats": {
           "hp": 122500,
-
           "cost": 750,
           "adaptability": {
             "ground": 10,
@@ -203,7 +202,7 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 125
           },
           "beam": {
@@ -360,7 +359,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 160,
         "mobility": {
           "moveSpeed": 85,
           "boostSpeed": 190,
@@ -380,7 +379,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -404,7 +403,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_ApsarasII_MegaBeamCannon/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_ApsarasII_MegaBeamCannon/weapon.json",
+          "overrides": {
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

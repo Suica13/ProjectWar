@@ -481,8 +481,8 @@
           }
         ],
         "stats": {
-          "hp": 49800,
-          "cost": 250,
+          "hp": 50000,
+          "cost": 450,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -499,11 +499,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 75
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -634,7 +634,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 145,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 230,
@@ -680,6 +680,9 @@
         "abilities": [
           {
             "$resource": "res://data/library/abilities/hover_movement.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
           }
         ],
         "wip": true,
@@ -792,12 +795,6 @@
           "overrides": {
             "slot": "primary",
             "muzzle": {
-              "bone": {
-                "$delete": true
-              },
-              "offset": {
-                "$delete": true
-              },
               "mounts": [
                 {
                   "bone": "Body",
@@ -806,40 +803,19 @@
                     "y": 5
                   }
                 }
-              ]
+              ],
+              "offset": {
+                "$delete": true
+              },
+              "bone": {
+                "$delete": true
+              }
             }
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
           "overrides": {
-            "damageProfile": {
-              "$delete": true
-            },
-            "explosionDamage": {
-              "$delete": true
-            },
-            "explosionDamageComponents": {
-              "$delete": true
-            },
-            "explosionDp": {
-              "$delete": true
-            },
-            "parameters": {
-              "$delete": true
-            },
-            "shotHold": {
-              "$delete": true
-            },
-            "explicitLifetime": {
-              "$delete": true
-            },
-            "pellets": {
-              "$delete": true
-            },
-            "burst": {
-              "$delete": true
-            },
             "slot": "primary",
             "clip": "Common_Shoot_A_L__Armory_ZN_Panzerfaust_Common_Shoot_A_L",
             "displayIndex": 0,
@@ -864,29 +840,51 @@
             "requiredParts": [
               "leftArm"
             ],
-            "damagePerShot": 7500,
-            "damageComponents": {
-              "shell": 7500
-            },
             "projectile": {
               "groundTarget": {
                 "$delete": true
               }
             },
             "nativePayload": {
-              "DpDamage": 437.5,
+              "ShellDamage": 6000,
               "ProjectileBlastDamageModifier": 0.2
             },
             "tuning": {
+              "switchTime": 0.1,
               "lifetime": {
                 "$delete": true
-              },
-              "switchTime": 0.1
+              }
             },
             "readyDisplayIndex": 0,
-            "damage": 7500,
-            "explosionInnerRadius": 78,
-            "switchAnimation": false
+            "explosionRadius": 155,
+            "explosionInnerRadius": 80,
+            "switchAnimation": false,
+            "damageProfile": {
+              "area": {
+                "components": {
+                  "shell": 1500
+                }
+              }
+            },
+            "explosionDamageComponents": {
+              "shell": 1500
+            },
+            "explosionDamage": 1500,
+            "parameters": {
+              "$delete": true
+            },
+            "burst": {
+              "$delete": true
+            },
+            "pellets": {
+              "$delete": true
+            },
+            "shotHold": {
+              "$delete": true
+            },
+            "explicitLifetime": {
+              "$delete": true
+            }
           }
         },
         {

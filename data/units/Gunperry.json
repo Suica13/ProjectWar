@@ -156,7 +156,6 @@
         ],
         "stats": {
           "hp": 70000,
-
           "cost": 250,
           "adaptability": {
             "ground": 10,
@@ -174,11 +173,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 25
           },
           "beam": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 25
           },
           "melee": {
@@ -371,7 +370,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -392,7 +391,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleMS_Gunperry/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleMS_Gunperry/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

@@ -237,8 +237,7 @@
           }
         ],
         "stats": {
-          "hp": 12300,
-
+          "hp": 12500,
           "cost": 25,
           "adaptability": {
             "ground": 100,
@@ -256,19 +255,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -411,7 +410,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -441,10 +440,10 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [],
-      "secondary_slots": [
+      "main_slots": [
         1
       ],
+      "secondary_slots": [],
       "skills": [],
       "loadout": {
         "library": {
@@ -538,17 +537,17 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [],
-        "default_secondary": [
+        "default_main": [
           "Squad_Combined_Weapons"
         ],
+        "default_secondary": [],
         "actions": [],
-        "main_options": [],
-        "secondary_options": [
+        "main_options": [
           [
             "Squad_Combined_Weapons"
           ]
-        ]
+        ],
+        "secondary_options": []
       }
     }
   ],

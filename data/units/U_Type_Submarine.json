@@ -94,7 +94,6 @@
         ],
         "stats": {
           "hp": 122500,
-
           "cost": 500,
           "adaptability": {
             "ground": 100,
@@ -112,12 +111,12 @@
         },
         "defenses": {
           "shell": {
-            "percent": 22.5,
-            "flat": 12.5
+            "percent": 25,
+            "flat": 15
           },
           "beam": {
             "percent": 25,
-            "flat": 12.5
+            "flat": 15
           },
           "melee": {
             "percent": 20,
@@ -406,7 +405,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -427,10 +426,18 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/U_Type_Submarine_Turret_MS/weapon.json"
+          "$resource": "res://data/library/weapons/U_Type_Submarine_Turret_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
-          "$resource": "res://data/library/weapons/U_Type_Submarine_Turret_AMS/weapon.json"
+          "$resource": "res://data/library/weapons/U_Type_Submarine_Turret_AMS/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         }
       ],
       "main_slots": [

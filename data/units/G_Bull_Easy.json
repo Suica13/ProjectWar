@@ -172,8 +172,7 @@
           }
         ],
         "stats": {
-          "hp": 22800,
-
+          "hp": 23000,
           "cost": 375,
           "adaptability": {
             "ground": 100,
@@ -191,11 +190,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 75
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 75
           },
           "melee": {
@@ -257,6 +256,7 @@
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5
         },
+        "surfaceTrail": {"type": "track", "leftX": -8, "leftY": 0, "rightX": 8, "rightY": 0, "width": 5},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -352,7 +352,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 2,
           "space": "parent-local",

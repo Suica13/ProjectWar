@@ -1,4 +1,5 @@
 extends Node2D
+enum Style { BEAM, HEAT, STRIKE }
 var world: WarBattleWorld
 var records: Dictionary = {}
 static var blade_cache: Dictionary = {}
@@ -89,15 +90,16 @@ func step(delta: float) -> void:
 			if saber != null:
 				if saber.shape.x < 0.06: continue
 				var curve: PackedVector2Array = saber.trail_curve()
-				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, 0.16, curve)
+				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, 0.19, curve)
 				continue
 			if heat and a.distance_to(b) < 7:
 				b = a + Vector2.DOWN * 8
 			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
-				Color("ff7928") if heat else spec.color, 0.23 if heat else 0.34)
+				Color("ff7928") if heat else spec.color, 0.21 if heat else 0.24,
+				PackedVector2Array(), Style.HEAT if heat else Style.BEAM)
 	for key in records.keys():
 		var record: Strip = records[key]
-		var expired := maxi(record.samples.size()-24,0)
+		var expired := maxi(record.samples.size()-36,0)
 		while expired < record.samples.size() and clock-record.samples[expired] > record.life:
 			expired += 1
 		if expired == record.samples.size(): records.erase(key)
@@ -138,7 +140,7 @@ func _limb_trails(actor: WarCombatActor, stage: Dictionary, kick: bool) -> void:
 			var radial := Vector2.from_angle(actor.facing + turn)
 			var center := sprite.to_global(rect.get_center()) + radial * length * 0.44
 			var span := radial * (12.0 if kick else 9.0)
-			_sample_edge(actor, bone, center-span, center+span, Color("c3edff"), 0.20)
+			_sample_edge(actor, bone, center-span, center+span, Color("c3edff"), 0.16, PackedVector2Array(), Style.STRIKE)
 			break
 
 # A sample's geometry is immutable. Only its opacity changes during the
@@ -148,21 +150,43 @@ class Strip:
 	var life: float
 	var strength: float
 	var stride: int
-	var physical: float
+	var profile: int
+	var weights := PackedFloat32Array()
 	var last_a: Vector2
 	var last_b: Vector2
+	var previous_row := -1
 	var samples := PackedFloat64Array()
 	var points := PackedVector3Array()
 
-	func _init(tint: Color, duration: float, curve_size: int):
+	func _init(tint: Color, duration: float, curve_size: int, kind: int):
 		color = tint.lerp(Color.WHITE, 0.08)
 		life = duration
 		stride = maxi(2, curve_size)
-		physical = 1.0 if curve_size == 0 and life < 0.3 else 0.0
-		strength = 0.14 if curve_size > 0 else (0.38 if life > 0.3 else 0.6)
+		profile = kind
+		strength = 0.58 if kind == Style.STRIKE else 0.78
+
+	# Finish the preceding segment once the next real pose is known.
+	# Dot test avoids overshooting as the arm reverses at the end of a slash.
+	func smooth_bend() -> void:
+		var end := samples.size()-1
+		if previous_row >= 0 and end >= 2 and end-previous_row == 2:
+			var mid := end-1
+			for j in stride:
+				var a := points[previous_row*stride+j]
+				var b := points[end*stride+j]
+				var prev := points[(previous_row-1)*stride+j] if previous_row > 0 else a
+				var left := a-prev
+				var right := b-a
+				var offset := Vector3.ZERO
+				if left.dot(right)>0 and left.length_squared()>0.01:
+					offset = (left.normalized()*right.length()-right)*0.125
+				points[mid*stride+j] = (a+b)*0.5+offset
+		previous_row = end
 
 	func trim(count: int) -> void:
+		previous_row = maxi(-1,previous_row-count)
 		samples = samples.slice(count)
+		weights = weights.slice(count)
 		points = points.slice(count * stride)
 
 	# Every strip of the same width is a slice of a longer ribbon. There
@@ -179,7 +203,7 @@ class Strip:
 		cached_base = base
 		cached_size = points.size()
 		var alignment := base % stride
-		var key := Vector3i(stride, alignment, int(physical))
+		var key := Vector3i(stride, alignment, profile)
 		var layout: RibbonLayout = layouts.get(key)
 		if layout == null:
 			layout = RibbonLayout.new()
@@ -193,7 +217,7 @@ class Strip:
 			alignment = base
 		var per_row := (stride - 1) * 6
 		var start := first * per_row
-		layout.extend_to(first + samples.size() - 1, stride, alignment, physical, samples.size())
+		layout.extend_to(first + samples.size() - 1, stride, alignment, profile, samples.size())
 		indices = layout.indices.slice(start, start + (samples.size() - 1) * per_row)
 		uvs = layout.uvs.slice(0, cached_size)
 
@@ -202,10 +226,10 @@ class RibbonLayout:
 	var uvs := PackedVector2Array()
 	var rows := 0
 
-	func extend_to(count: int, stride: int, alignment: int, physical: float, samples: int) -> void:
+	func extend_to(count: int, stride: int, alignment: int, profile: int, samples: int) -> void:
 		while uvs.size() < samples * stride:
 			for j in stride:
-				uvs.append(Vector2(physical, float(j)/(stride-1)))
+				uvs.append(Vector2(profile, float(j)/(stride-1)))
 		if count <= rows: return
 		var at := indices.size()
 		indices.resize(count * (stride-1) * 6)
@@ -221,14 +245,26 @@ class RibbonLayout:
 				at += 6
 		rows = count
 
-func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array()) -> void:
+func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array(), profile := Style.BEAM) -> void:
 	var key := "%d:%s:%d" % [actor.actor_id, name_key, actor.arsenal.serial]
 	var record: Strip = records.get(key)
-	if record == null or record.stride != maxi(2, curve.size()):
-		record = Strip.new(tint, life, curve.size())
+	var travel := maxf(a.distance_to(record.last_a), b.distance_to(record.last_b)) if record != null else 0.0
+	var dt := clock-record.samples[-1] if record != null else 0.0
+	# Never connect across a pose discontinuity or an interruption in sampling.
+	if record == null or record.stride != maxi(2, curve.size()) or profile != record.profile or dt > 0.1 or travel > 180.0:
+		record = Strip.new(tint, life, curve.size(), profile)
 		records[key] = record
-	elif a.distance_squared_to(record.last_a) + b.distance_squared_to(record.last_b) <= 1:
+		record.weights.append(0.0)
+	elif travel < 0.75 or dt <= 0:
 		return
+	else:
+		var speed := travel/dt
+		var weight := 0.16+0.84*smoothstep(45.0,350.0,speed)
+		if travel > 12 and record.previous_row > 0:
+			record.weights.append((record.weights[-1]+weight)*0.5)
+			record.samples.append(clock-dt*0.5)
+			record.points.resize(record.points.size()+record.stride)
+		record.weights.append(weight)
 	record.last_a = a
 	record.last_b = b
 	record.samples.append(clock)
@@ -237,6 +273,7 @@ func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector
 		record.points.append(Vector3(b.x,b.y,0))
 	else:
 		for point in curve: record.points.append(Vector3(point.x,point.y,0))
+	record.smooth_bend()
 
 func _draw() -> void:
 	var vertices := PackedVector3Array()
@@ -250,9 +287,9 @@ func _draw() -> void:
 		vertices.append_array(record.points)
 		uvs.append_array(record.uvs)
 		indices.append_array(record.indices)
-		for stamp in record.samples:
-			var fade := maxf(0,1-(clock-stamp)/record.life)
-			var color := Color(record.color,fade*fade*record.strength)
+		for i in record.samples.size():
+			var fade := maxf(0,1-(clock-record.samples[i])/record.life)
+			var color := Color(record.color,fade*fade*record.strength*record.weights[i])
 			for j in record.stride: colors.append(color)
 	ribbon.clear_surfaces()
 	if vertices.is_empty(): return

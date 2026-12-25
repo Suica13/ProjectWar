@@ -271,7 +271,6 @@
         ],
         "stats": {
           "hp": 197500,
-
           "cost": 1000,
           "adaptability": {
             "ground": 100,
@@ -289,8 +288,8 @@
         },
         "defenses": {
           "shell": {
-            "percent": 27.5,
-            "flat": 62.5
+            "percent": 30,
+            "flat": 65
           },
           "beam": {
             "percent": 25,
@@ -660,7 +659,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -681,13 +680,21 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Turret_Mortar_DabudeClass/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Turret_Mortar_DabudeClass/weapon.json",
+          "overrides": {
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         },
         {
           "$resource": "res://data/library/weapons/DabudeClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/DabudeClass_Turret_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/DabudeClass_Turret_Cannon/weapon.json",
+          "overrides": {
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         }
       ],
       "main_slots": [

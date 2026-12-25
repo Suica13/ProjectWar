@@ -405,6 +405,7 @@
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5.0
         },
+        "surfaceTrail": {"type": "track", "leftX": -11, "leftY": 0, "rightX": 11, "rightY": 0, "width": 7},
         "presentation": {
           "shield": false,
           "mapScale": 1.0,

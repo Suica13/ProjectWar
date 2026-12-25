@@ -413,9 +413,8 @@
           }
         ],
         "stats": {
-          "hp": 52800,
-
-          "cost": 250,
+          "hp": 53000,
+          "cost": 475,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -436,7 +435,7 @@
             "flat": 50
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 25
           },
           "melee": {
@@ -445,7 +444,7 @@
           },
           "dp": {
             "percent": 15,
-            "flat": 7.5
+            "flat": 10
           },
           "sp": {
             "flat": 0,
@@ -461,15 +460,15 @@
               "percent": 0
             },
             "dp": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             },
             "melee": {
               "flat": 75,
-              "percent": 2.5
+              "percent": 5
             },
             "shell": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             }
           }
@@ -608,7 +607,7 @@
             ]
           }
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 145,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 220,
@@ -651,7 +650,11 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "wip": true,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -30,
@@ -749,21 +752,89 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RGM_79DO_BR/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RGM_79DO_BR/weapon.json",
+          "overrides": {
+            "damagePerShot": 9500,
+            "damageComponents": {
+              "beam": 9500
+            },
+            "projectile": {
+              "speed": 83.33333333333333
+            },
+            "nativePayload": {
+              "BeamDamage": 9500,
+              "DpDamage": 320
+            },
+            "tuning": {
+              "speed": 2500
+            },
+            "heat": {
+              "perShot": 35
+            },
+            "damage": 9500,
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "beam": 9500
+                },
+                "dp": 320
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RGM_79DO_BR_R/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RGM_79DO_BR_R/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 315
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
+          "overrides": {
+            "damagePerShot": 9500,
+            "damageComponents": {
+              "shell": 9500
+            },
+            "projectile": {
+              "speed": 45.0
+            },
+            "nativePayload": {
+              "ShellDamage": 9500
+            },
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "shell": 9500
+                }
+              },
+              "area": {
+                "components": {
+                  "shell": 2375
+                }
+              }
+            },
+            "explosionDamage": 2375,
+            "explosionDamageComponents": {
+              "shell": 2375
+            },
+            "damage": 9500
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_90mmMG_Lv2/weapon.json",
           "overrides": {
             "displayIndex": 2,
+            "projectile": {
+              "speed": 66.66666666666667
+            },
+            "nativePayload": {
+              "ShellDamage": 1000
+            },
             "readyDisplayIndex": 2
           }
         },
@@ -1217,15 +1288,15 @@
                 "percent": 0
               },
               "dp": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               },
               "melee": {
                 "flat": 75,
-                "percent": 2.5
+                "percent": 5
               },
               "shell": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               }
             },

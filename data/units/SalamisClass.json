@@ -406,7 +406,6 @@
         ],
         "stats": {
           "hp": 100000,
-
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -428,7 +427,7 @@
             "flat": 50
           },
           "beam": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 0
           },
           "melee": {
@@ -452,7 +451,6 @@
           "enBeforeReduction": 4500,
           "enCapacityMultiplier": 1,
           "hp": 60000,
-
           "reaction": 50,
           "accuracy": 105,
           "partStructuralStrength": 100,
@@ -840,7 +838,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -867,13 +865,21 @@
           "$resource": "res://data/library/weapons/SalamisClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/SalamisClass_Turret_MS/weapon.json"
+          "$resource": "res://data/library/weapons/SalamisClass_Turret_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/SalamisClass_Turret_MG/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/SalamisClass_Turret_AMS/weapon.json"
+          "$resource": "res://data/library/weapons/SalamisClass_Turret_AMS/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         }
       ],
       "main_slots": [

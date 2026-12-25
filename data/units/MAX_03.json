@@ -216,7 +216,6 @@
         ],
         "stats": {
           "hp": 55000,
-
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -375,7 +374,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 160,
         "mobility": {
           "moveSpeed": 85,
           "boostSpeed": 150,
@@ -395,7 +394,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -419,7 +418,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MAX_03_Leader/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MAX_03_Leader/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

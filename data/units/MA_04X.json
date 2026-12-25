@@ -178,8 +178,7 @@
           }
         ],
         "stats": {
-          "hp": 58800,
-
+          "hp": 59000,
           "cost": 375,
           "adaptability": {
             "ground": 10,
@@ -197,11 +196,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 100
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 100
           },
           "melee": {
@@ -365,7 +364,7 @@
             ]
           }
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 150,
         "mobility": {
           "moveSpeed": 125,
           "boostSpeed": 245,
@@ -385,7 +384,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -415,7 +414,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MA_04X_MS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MA_04X_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         }
       ],
       "main_slots": [

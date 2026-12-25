@@ -317,9 +317,8 @@
           }
         ],
         "stats": {
-          "hp": 37800,
-
-          "cost": 300,
+          "hp": 38000,
+          "cost": 350,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -337,10 +336,10 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 37.5
+            "flat": 40
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -349,7 +348,7 @@
           },
           "dp": {
             "percent": 15,
-            "flat": 7.5
+            "flat": 10
           },
           "sp": {
             "percent": 10,
@@ -482,7 +481,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 135,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 170,
@@ -526,7 +525,11 @@
           "animationSpace": "legacy-model"
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -15,
         "equipmentTurnSpeedPenalty": -5,
@@ -539,7 +542,11 @@
           "$resource": "res://data/library/weapons/EF_HarpoonGun_Cqb_B/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_HarpoonGun/weapon.json"
+          "$resource": "res://data/library/weapons/EF_HarpoonGun/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -549,6 +556,12 @@
           "overrides": {
             "slot": "secondary",
             "level": 1,
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
+            },
             "localization": {
               "zh": {
                 "name": "头部火神炮"

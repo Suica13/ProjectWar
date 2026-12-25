@@ -466,7 +466,6 @@
         ],
         "stats": {
           "hp": 235000,
-
           "cost": 1250,
           "adaptability": {
             "ground": 100,
@@ -484,7 +483,7 @@
         },
         "defenses": {
           "shell": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 50
           },
           "beam": {
@@ -992,7 +991,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -1017,16 +1016,28 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Turret_Mortar_HeavyForkClass/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Turret_Mortar_HeavyForkClass/weapon.json",
+          "overrides": {
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         },
         {
           "$resource": "res://data/library/weapons/HeavyForkClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/HeavyForkClass_Turret_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/HeavyForkClass_Turret_Cannon/weapon.json",
+          "overrides": {
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         },
         {
-          "$resource": "res://data/library/weapons/HeavyForkClass_Turret_MS/weapon.json"
+          "$resource": "res://data/library/weapons/HeavyForkClass_Turret_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/HeavyForkClass_Turret_MG/weapon.json"

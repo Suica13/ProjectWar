@@ -161,8 +161,7 @@
           }
         ],
         "stats": {
-          "hp": 13800,
-
+          "hp": 14000,
           "cost": 50,
           "adaptability": {
             "ground": 100,
@@ -180,19 +179,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -246,6 +245,7 @@
           "actionTurnSpeed": 0.75,
           "mobilityMoveTarget": 6
         },
+        "surfaceTrail": {"type": "tire", "leftX": -7, "leftY": 0, "rightX": 7, "rightY": 0, "width": 3},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -353,7 +353,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -374,7 +374,12 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_Cui_AA/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_Cui_AA/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 5
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

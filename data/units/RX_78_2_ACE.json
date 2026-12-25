@@ -404,9 +404,8 @@
           }
         ],
         "stats": {
-          "hp": 66300,
-
-          "cost": 1125,
+          "hp": 66500,
+          "cost": 1150,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -427,16 +426,16 @@
             "flat": 150
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 50
           },
           "melee": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 175
           },
           "dp": {
-            "percent": 17.5,
-            "flat": 12.5
+            "percent": 20,
+            "flat": 15
           },
           "sp": {
             "percent": 10,
@@ -452,15 +451,15 @@
               "percent": 0
             },
             "dp": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             },
             "melee": {
               "flat": 75,
-              "percent": 2.5
+              "percent": 5
             },
             "shell": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             }
           }
@@ -592,7 +591,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 180,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 200,
@@ -636,7 +635,14 @@
           "animationSpace": "legacy-model"
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          }
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -15,
         "equipmentTurnSpeedPenalty": -5,
@@ -649,16 +655,91 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json",
+          "overrides": {
+            "damagePerShot": 11000,
+            "damageComponents": {
+              "beam": 11000
+            },
+            "projectile": {
+              "speed": 83.33333333333333
+            },
+            "nativePayload": {
+              "BeamDamage": 11000,
+              "DpDamage": 350
+            },
+            "tuning": {
+              "interval": 0.65,
+              "speed": 2500
+            },
+            "heat": {
+              "perShot": 35
+            },
+            "damage": 11000,
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "beam": 11000
+                },
+                "dp": 350
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka_ACE/weapon.json"
+          "$resource": "res://data/library/weapons/EF_HypeBazooka_ACE/weapon.json",
+          "overrides": {
+            "damagePerShot": 11000,
+            "damageComponents": {
+              "shell": 11000
+            },
+            "projectile": {
+              "speed": 45.0
+            },
+            "nativePayload": {
+              "ShellDamage": 11000,
+              "DpDamage": 450
+            },
+            "tuning": {
+              "speed": 1350
+            },
+            "damageProfile": {
+              "area": {
+                "components": {
+                  "shell": 2750
+                },
+                "dp": 450
+              },
+              "direct": {
+                "components": {
+                  "shell": 11000
+                },
+                "dp": 450
+              }
+            },
+            "explosionDamage": 2750,
+            "explosionDamageComponents": {
+              "shell": 2750
+            },
+            "explosionDp": 450,
+            "damage": 11000,
+            "explosionRadius": 155,
+            "explosionInnerRadius": 155
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
+            }
+          }
         }
       ],
       "main_slots": [
@@ -1069,15 +1150,15 @@
                 "percent": 0
               },
               "dp": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               },
               "melee": {
                 "flat": 75,
-                "percent": 2.5
+                "percent": 5
               },
               "shell": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               }
             },

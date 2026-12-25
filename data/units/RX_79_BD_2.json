@@ -380,8 +380,7 @@
         ],
         "stats": {
           "hp": 70000,
-
-          "cost": 250,
+          "cost": 775,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -398,11 +397,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 125
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 75
           },
           "melee": {
@@ -423,19 +422,19 @@
           "hp": 10000,
           "defenses": {
             "beam": {
-              "flat": 17.5,
-              "percent": 2.5
+              "flat": 20,
+              "percent": 5
             },
             "dp": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             },
             "melee": {
-              "flat": 87.5,
-              "percent": 2.5
+              "flat": 90,
+              "percent": 5
             },
             "shell": {
-              "flat": 17.5,
+              "flat": 20,
               "percent": 5
             }
           }
@@ -627,7 +626,7 @@
             ]
           }
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 155,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 190,
@@ -664,7 +663,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "raid",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -673,6 +672,12 @@
         "abilities": [
           {
             "$resource": "res://data/library/abilities/EXAM.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
           }
         ],
         "wip": true,
@@ -881,7 +886,35 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_Blue/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_Blue/weapon.json",
+          "overrides": {
+            "damagePerShot": 10000,
+            "damageComponents": {
+              "beam": 10000
+            },
+            "projectile": {
+              "speed": 83.33333333333333
+            },
+            "nativePayload": {
+              "BeamDamage": 10000,
+              "DpDamage": 325
+            },
+            "tuning": {
+              "speed": 2500
+            },
+            "heat": {
+              "perShot": 35
+            },
+            "damage": 10000,
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "beam": 10000
+                },
+                "dp": 325
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -889,11 +922,23 @@
         {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line/weapon.json",
           "overrides": {
-            "clip": "Common_Cannon_Shoot_A"
+            "clip": "Common_Cannon_Shoot_A",
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line_R/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line_R/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG/weapon.json"
@@ -905,15 +950,21 @@
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "muzzle": {
-              "mounts": {
-                "$delete": true
-              },
               "bone": "Head",
               "offset": {
                 "x": 3,
                 "y": 7
               },
-              "alternatingOffsetX": -6
+              "alternatingOffsetX": -6,
+              "mounts": {
+                "$delete": true
+              }
+            },
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
             }
           }
         },
@@ -1304,19 +1355,19 @@
             "textureHash": "f48dbb96f1cad9fdd9104d823b9aab84deff70e2cf4610ea954b56bc3dacb54d",
             "defenses": {
               "beam": {
-                "flat": 17.5,
-                "percent": 2.5
+                "flat": 20,
+                "percent": 5
               },
               "dp": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               },
               "melee": {
-                "flat": 87.5,
-                "percent": 2.5
+                "flat": 90,
+                "percent": 5
               },
               "shell": {
-                "flat": 17.5,
+                "flat": 20,
                 "percent": 5
               }
             },

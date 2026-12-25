@@ -200,8 +200,7 @@
           }
         ],
         "stats": {
-          "hp": 21300,
-
+          "hp": 21500,
           "cost": 150,
           "adaptability": {
             "ground": 10,
@@ -219,11 +218,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 50
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -380,7 +379,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -404,7 +403,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RB_79K_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RB_79K_Cannon/weapon.json",
+          "overrides": {
+            "explosionRadius": 80,
+            "explosionInnerRadius": 80
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

@@ -412,9 +412,8 @@
           }
         ],
         "stats": {
-          "hp": 45300,
-
-          "cost": 350,
+          "hp": 45500,
+          "cost": 400,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -431,19 +430,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 12.5,
-            "flat": 37.5
+            "percent": 15,
+            "flat": 40
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 50
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 5
           },
           "sp": {
@@ -573,7 +572,7 @@
           "TITANS",
           "NEO_ZEON"
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 145,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 210,
@@ -610,14 +609,18 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 2,
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -15,
         "equipmentTurnSpeedPenalty": -5,
@@ -639,12 +642,6 @@
           "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json",
           "overrides": {
             "muzzle": {
-              "layer": {
-                "$delete": true
-              },
-              "point": {
-                "$delete": true
-              },
               "mounts": [
                 {
                   "layer": "ZN_Panzerfaust",
@@ -653,8 +650,30 @@
                     "y": -15
                   }
                 }
-              ]
-            }
+              ],
+              "layer": {
+                "$delete": true
+              },
+              "point": {
+                "$delete": true
+              }
+            },
+            "nativePayload": {
+              "ShellDamage": 6000
+            },
+            "damageProfile": {
+              "area": {
+                "components": {
+                  "shell": 1500
+                }
+              }
+            },
+            "explosionDamage": 1500,
+            "explosionDamageComponents": {
+              "shell": 1500
+            },
+            "explosionRadius": 155,
+            "explosionInnerRadius": 155
           }
         }
       ],

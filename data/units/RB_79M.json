@@ -205,7 +205,6 @@
         ],
         "stats": {
           "hp": 17500,
-
           "cost": 100,
           "adaptability": {
             "ground": 10,
@@ -224,18 +223,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 12.5
+            "flat": 15
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -373,7 +372,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -401,9 +400,18 @@
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
+          "overrides": {
+            "slot": "primary",
+            "requiredParts": []
+          }
         }
       ],
-      "main_slots": [],
+      "main_slots": [
+        3
+      ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
@@ -413,6 +421,12 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "none#1"
+          },
+          "Common_Cqb_A": {
+            "weapon": "Common_Cqb_A",
+            "portable": false,
+            "replaceable": true,
+            "bindings": []
           }
         },
         "layers": [
@@ -472,10 +486,16 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [],
+        "default_main": [
+          "Common_Cqb_A"
+        ],
         "default_secondary": [],
         "actions": [],
-        "main_options": [],
+        "main_options": [
+          [
+            "Common_Cqb_A"
+          ]
+        ],
         "secondary_options": []
       }
     }

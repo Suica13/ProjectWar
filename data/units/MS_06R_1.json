@@ -412,8 +412,7 @@
         ],
         "stats": {
           "hp": 32500,
-
-          "cost": 250,
+          "cost": 300,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -434,15 +433,15 @@
             "flat": 30
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 13.75,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -559,7 +558,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 145,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 165,
@@ -602,7 +601,11 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "wip": true,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -15,

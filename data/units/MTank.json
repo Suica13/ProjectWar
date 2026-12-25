@@ -166,8 +166,7 @@
           }
         ],
         "stats": {
-          "hp": 21300,
-
+          "hp": 21500,
           "cost": 100,
           "adaptability": {
             "ground": 100,
@@ -189,15 +188,15 @@
             "flat": 0
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -251,6 +250,7 @@
           "actionTurnSpeed": 0.65,
           "mobilityMoveTarget": 4
         },
+        "surfaceTrail": {"type": "track", "leftX": -10, "leftY": 0, "rightX": 10, "rightY": 0, "width": 6},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -343,7 +343,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -366,17 +366,20 @@
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MTank/weapon.json",
           "overrides": {
+            "requiredParts": [],
             "disabled": {
               "$delete": true
-            },
-            "requiredParts": []
+            }
           }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MTank_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MTank_Cannon/weapon.json",
+          "overrides": {
+            "explosionInnerRadius": 80
+          }
         }
       ],
       "main_slots": [

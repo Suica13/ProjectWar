@@ -313,7 +313,6 @@
         ],
         "stats": {
           "hp": 160000,
-
           "cost": 1000,
           "adaptability": {
             "ground": 100,
@@ -331,7 +330,7 @@
         },
         "defenses": {
           "shell": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 50
           },
           "beam": {
@@ -711,7 +710,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -736,16 +735,28 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_BigTrayClass_MainCannon/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BigTrayClass_MainCannon/weapon.json",
+          "overrides": {
+            "explosionRadius": 155,
+            "explosionInnerRadius": 80
+          }
         },
         {
           "$resource": "res://data/library/weapons/BigTrayClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Turret_Mortar_BigTrayClass/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Turret_Mortar_BigTrayClass/weapon.json",
+          "overrides": {
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         },
         {
-          "$resource": "res://data/library/weapons/BigTrayClass_Turret_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/BigTrayClass_Turret_Cannon/weapon.json",
+          "overrides": {
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         }
       ],
       "main_slots": [

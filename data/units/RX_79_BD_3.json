@@ -354,8 +354,7 @@
         ],
         "stats": {
           "hp": 77500,
-
-          "cost": 750,
+          "cost": 850,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -372,7 +371,7 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 125
           },
           "beam": {
@@ -398,19 +397,19 @@
           "defenses": {
             "shell": {
               "percent": 5,
-              "flat": 17.5
+              "flat": 20
             },
             "beam": {
-              "percent": 2.5,
-              "flat": 17.5
+              "percent": 5,
+              "flat": 20
             },
             "melee": {
-              "percent": 2.5,
-              "flat": 87.5
+              "percent": 5,
+              "flat": 90
             },
             "dp": {
               "percent": 5,
-              "flat": 12.5
+              "flat": 15
             }
           }
         },
@@ -584,7 +583,7 @@
             ]
           }
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 160,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 190,
@@ -631,6 +630,12 @@
         "abilities": [
           {
             "$resource": "res://data/library/abilities/EXAM_2.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
           }
         ],
         "abilityOptions": [
@@ -754,18 +759,59 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/weapon.json",
+          "overrides": {
+            "damagePerShot": 10500,
+            "damageComponents": {
+              "beam": 10500
+            },
+            "projectile": {
+              "speed": 83.33333333333333
+            },
+            "nativePayload": {
+              "BeamDamage": 10500,
+              "DpDamage": 325
+            },
+            "tuning": {
+              "interval": 0.7,
+              "speed": 2500
+            },
+            "heat": {
+              "perShot": 35
+            },
+            "damage": 10500,
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "beam": 10500
+                },
+                "dp": 325
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line_R/weapon.json",
           "overrides": {
-            "clip": "Common_Cannon_Shoot_A__Armory_EF_RX_79_BD_ChestMS_Line_R"
+            "clip": "Common_Cannon_Shoot_A__Armory_EF_RX_79_BD_ChestMS_Line_R",
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
           }
         },
         {
@@ -775,7 +821,15 @@
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG_L/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
@@ -1132,19 +1186,19 @@
             "defenses": {
               "shell": {
                 "percent": 5,
-                "flat": 17.5
+                "flat": 20
               },
               "beam": {
-                "percent": 2.5,
-                "flat": 17.5
+                "percent": 5,
+                "flat": 20
               },
               "melee": {
-                "percent": 2.5,
-                "flat": 87.5
+                "percent": 5,
+                "flat": 90
               },
               "dp": {
                 "percent": 5,
-                "flat": 12.5
+                "flat": 15
               }
             },
             "hitbox": {

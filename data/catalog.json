@@ -125,7 +125,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 750
+          "cost": 800
         }
       ],
       "vehicle": "mech"
@@ -149,7 +149,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 750
+          "cost": 800
         }
       ],
       "vehicle": "mech"
@@ -221,7 +221,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1050
         }
       ],
       "vehicle": "ship"
@@ -247,7 +247,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 2125
+          "cost": 2175
         }
       ],
       "vehicle": "ship"
@@ -272,7 +272,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 250
+          "cost": 275
         }
       ],
       "vehicle": "ship"
@@ -297,7 +297,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1050
         }
       ],
       "vehicle": "ship"
@@ -371,7 +371,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1050
         }
       ],
       "vehicle": "ship"
@@ -418,7 +418,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 175
+          "cost": 200
         }
       ],
       "vehicle": "aircraft"
@@ -466,7 +466,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 75
+          "cost": 100
         }
       ],
       "vehicle": "aircraft"
@@ -583,7 +583,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 50
+          "cost": 100
         }
       ],
       "vehicle": "tank"
@@ -601,14 +601,14 @@
         "Amphibious",
         "Recon"
       ],
-      "cost": 225,
+      "cost": 300,
       "icon": "res://assets/units/EMS_05M/textures/EMS_05M.png",
       "file": "res://data/units/EMS_05M.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 250
+          "cost": 325
         }
       ],
       "vehicle": "mech"
@@ -694,7 +694,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 625
+          "cost": 675
         }
       ],
       "vehicle": "ship"
@@ -717,7 +717,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 50
+          "cost": 75
         }
       ],
       "vehicle": "aircraft"
@@ -977,7 +977,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 550
         }
       ],
       "vehicle": "ship"
@@ -1026,7 +1026,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 750
+          "cost": 800
         }
       ],
       "vehicle": "ship"
@@ -1050,7 +1050,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 250
+          "cost": 275
         }
       ],
       "vehicle": "aircraft"
@@ -1075,7 +1075,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1500
+          "cost": 1550
         }
       ],
       "vehicle": "ship"
@@ -1099,7 +1099,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 375
+          "cost": 425
         }
       ],
       "vehicle": "tank"
@@ -1123,7 +1123,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 525
         }
       ],
       "vehicle": "aircraft"
@@ -1148,7 +1148,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1250
+          "cost": 1300
         }
       ],
       "vehicle": "ship"
@@ -1174,7 +1174,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1050
         }
       ],
       "vehicle": "ship"
@@ -1197,7 +1197,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 100
+          "cost": 125
         }
       ],
       "vehicle": "aircraft"
@@ -1222,7 +1222,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 550
         }
       ],
       "vehicle": "ship"
@@ -1269,7 +1269,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1050
         }
       ],
       "vehicle": "ship"
@@ -1292,7 +1292,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1250
+          "cost": 1300
         }
       ],
       "vehicle": "ship"
@@ -1340,7 +1340,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 375
+          "cost": 400
         }
       ],
       "vehicle": "mech"
@@ -1414,7 +1414,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 550
         }
       ],
       "vehicle": "ship"
@@ -1460,7 +1460,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 175
+          "cost": 100
         }
       ],
       "vehicle": "mech"
@@ -1610,14 +1610,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 500,
       "icon": "res://assets/units/MS_06C/textures/MS_06C.png",
       "file": "res://data/units/MS_06C.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 275
+          "cost": 525
         }
       ],
       "vehicle": "mech"
@@ -1640,12 +1640,12 @@
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 275
+          "cost": 250
         },
         {
           "id": "kit_1",
           "name": "双联装大枪套件",
-          "cost": 325
+          "cost": 250
         }
       ],
       "vehicle": "mech"
@@ -1662,14 +1662,14 @@
         "MS",
         "Recon"
       ],
-      "cost": 250,
+      "cost": 225,
       "icon": "res://assets/units/MS_06E/textures/MS_06E.png",
       "file": "res://data/units/MS_06E.json",
       "kits": [
         {
           "id": "main_0",
           "name": "标准套件",
-          "cost": 300
+          "cost": 225
         }
       ],
       "vehicle": "mech"
@@ -1686,14 +1686,14 @@
         "MS",
         "Recon"
       ],
-      "cost": 350,
+      "cost": 400,
       "icon": "res://assets/units/MS_06E3/textures/MS_06E3.png",
       "file": "res://data/units/MS_06E3.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "标准套件",
-          "cost": 475
+          "cost": 425
         }
       ],
       "vehicle": "mech"
@@ -1742,14 +1742,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 350,
       "icon": "res://assets/units/MS_06F2_Commander/textures/MS_06F2_Commander.png",
       "file": "res://data/units/MS_06F2_Commander.json",
       "kits": [
         {
           "id": "kit_2",
           "name": "机枪套件",
-          "cost": 400
+          "cost": 350
         },
         {
           "id": "kit_3",
@@ -1803,19 +1803,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 200,
       "icon": "res://assets/units/MS_06F_MineLayer/textures/MS_06F_MineLayer.png",
       "file": "res://data/units/MS_06F_MineLayer.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 300
+          "cost": 200
         },
         {
           "id": "kit_1",
           "name": "270mm火箭筒套件",
-          "cost": 325
+          "cost": 225
         }
       ],
       "vehicle": "mech"
@@ -1897,19 +1897,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 375,
       "icon": "res://assets/units/MS_06JK/textures/MS_06JK.png",
       "file": "res://data/units/MS_06JK.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 300
+          "cost": 375
         },
         {
           "id": "kit_1",
           "name": "双联装大枪套件",
-          "cost": 325
+          "cost": 375
         }
       ],
       "vehicle": "mech"
@@ -1978,19 +1978,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 200,
+      "cost": 300,
       "icon": "res://assets/units/MS_06RD_4/textures/MS_06RD_4.png",
       "file": "res://data/units/MS_06RD_4.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 250
+          "cost": 300
         },
         {
           "id": "kit_1",
           "name": "270mm火箭筒套件",
-          "cost": 275
+          "cost": 325
         }
       ],
       "vehicle": "mech"
@@ -2006,7 +2006,7 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 300,
       "icon": "res://assets/units/MS_06R_1/textures/MS_06R_1.png",
       "file": "res://data/units/MS_06R_1.json",
       "kits": [
@@ -2034,19 +2034,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 325,
       "icon": "res://assets/units/MS_06R_1A/textures/MS_06R_1A.png",
       "file": "res://data/units/MS_06R_1A.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 300
+          "cost": 325
         },
         {
           "id": "kit_1",
           "name": "270mm火箭筒套件",
-          "cost": 325
+          "cost": 350
         }
       ],
       "vehicle": "mech"
@@ -2113,19 +2113,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 150,
+      "cost": 350,
       "icon": "res://assets/units/MS_06S_CharCustom/textures/MS_06S_CharCustom.png",
       "file": "res://data/units/MS_06S_CharCustom.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 250
+          "cost": 350
         },
         {
           "id": "kit_1",
           "name": "270mm火箭筒套件",
-          "cost": 275
+          "cost": 375
         }
       ],
       "vehicle": "mech"
@@ -2141,19 +2141,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 150,
+      "cost": 325,
       "icon": "res://assets/units/MS_06S_DozleCustom/textures/MS_06S_DozleCustom.png",
       "file": "res://data/units/MS_06S_DozleCustom.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 200
+          "cost": 325
         },
         {
           "id": "kit_1",
           "name": "270mm火箭筒套件",
-          "cost": 225
+          "cost": 350
         }
       ],
       "vehicle": "mech"
@@ -2197,14 +2197,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 200,
       "icon": "res://assets/units/MS_06V/textures/MS_06V.png",
       "file": "res://data/units/MS_06V.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 250
+          "cost": 200
         }
       ],
       "vehicle": "mech"
@@ -2383,14 +2383,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 700,
       "icon": "res://assets/units/MS_08TX_Kai/textures/MS_08TX_Kai.png",
       "file": "res://data/units/MS_08TX_Kai.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 275
+          "cost": 725
         }
       ],
       "vehicle": "mech"
@@ -2407,19 +2407,19 @@
         "MS",
         "Hover"
       ],
-      "cost": 250,
+      "cost": 450,
       "icon": "res://assets/units/MS_09D/textures/MS_09D.png",
       "file": "res://data/units/MS_09D.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "380mm火箭筒套件",
-          "cost": 375
+          "cost": 475
         },
         {
           "id": "kit_0",
           "name": "MMP-80机枪套件",
-          "cost": 350
+          "cost": 450
         }
       ],
       "vehicle": "mech"
@@ -2463,24 +2463,24 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 450,
+      "cost": 550,
       "icon": "res://assets/units/MS_09R_CharCustom/textures/MS_09R_CharCustom.png",
       "file": "res://data/units/MS_09R_CharCustom.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "380mm火箭筒套件",
-          "cost": 525
+          "cost": 575
         },
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 500
+          "cost": 550
         },
         {
           "id": "kit_2",
           "name": "火箭筒套件",
-          "cost": 475
+          "cost": 575
         }
       ],
       "vehicle": "mech"
@@ -2585,14 +2585,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 325,
       "icon": "res://assets/units/MS_12/textures/MS_12.png",
       "file": "res://data/units/MS_12.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 425
+          "cost": 375
         }
       ],
       "vehicle": "mech"
@@ -2616,7 +2616,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 100
+          "cost": 150
         }
       ],
       "vehicle": "tank"
@@ -2640,7 +2640,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 75
+          "cost": 125
         }
       ],
       "vehicle": "tank"
@@ -2665,7 +2665,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 550
         }
       ],
       "vehicle": "ship"
@@ -2691,7 +2691,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1025
         }
       ],
       "vehicle": "ship"
@@ -2717,7 +2717,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1000
+          "cost": 1025
         }
       ],
       "vehicle": "ship"
@@ -2768,7 +2768,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1500
+          "cost": 1550
         }
       ],
       "vehicle": "ship"
@@ -2791,7 +2791,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 100
+          "cost": 150
         }
       ],
       "vehicle": "mech"
@@ -2814,7 +2814,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 150
+          "cost": 200
         }
       ],
       "vehicle": "mech"
@@ -2862,7 +2862,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 100
+          "cost": 150
         }
       ],
       "vehicle": "mech"
@@ -2906,19 +2906,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 475,
       "icon": "res://assets/units/RGM_79DO/textures/RGM_79DO.png",
       "file": "res://data/units/RGM_79DO.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "光束步枪套件",
-          "cost": 350
+          "cost": 525
         },
         {
           "id": "kit_2",
           "name": "火箭筒套件",
-          "cost": 350
+          "cost": 500
         }
       ],
       "vehicle": "mech"
@@ -2934,14 +2934,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 325,
+      "cost": 375,
       "icon": "res://assets/units/RGM_79F/textures/RGM_79F.png",
       "file": "res://data/units/RGM_79F.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 475
+          "cost": 425
         }
       ],
       "vehicle": "mech"
@@ -2987,14 +2987,14 @@
         "Amphibious",
         "Recon"
       ],
-      "cost": 300,
+      "cost": 350,
       "icon": "res://assets/units/RGM_79U/textures/RGM_79U.png",
       "file": "res://data/units/RGM_79U.json",
       "kits": [
         {
           "id": "main_0",
           "name": "标准套件",
-          "cost": 325
+          "cost": 375
         }
       ],
       "vehicle": "mech"
@@ -3185,14 +3185,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 275,
       "icon": "res://assets/units/RMV_1/textures/RMV_1.png",
       "file": "res://data/units/RMV_1.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 450
+          "cost": 325
         }
       ],
       "vehicle": "mech"
@@ -3208,14 +3208,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 450,
       "icon": "res://assets/units/RTX_440/textures/RTX_440.png",
       "file": "res://data/units/RTX_440.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 325
+          "cost": 450
         }
       ],
       "vehicle": "mech"
@@ -3277,19 +3277,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 700,
       "icon": "res://assets/units/RX_77_3/textures/RX_77_3.png",
       "file": "res://data/units/RX_77_3.json",
       "kits": [
         {
           "id": "kit_2",
           "name": "光束步枪套件",
-          "cost": 550
+          "cost": 750
         },
         {
           "id": "kit_4",
           "name": "光束加农套件",
-          "cost": 350
+          "cost": 750
         }
       ],
       "vehicle": "mech"
@@ -3305,24 +3305,24 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 800,
       "icon": "res://assets/units/RX_77_3D/textures/RX_77_3D.png",
       "file": "res://data/units/RX_77_3D.json",
       "kits": [
         {
           "id": "kit_4",
           "name": "光束步枪套件",
-          "cost": 550
+          "cost": 850
         },
         {
           "id": "kit_6",
           "name": "90mm机枪套件",
-          "cost": 475
+          "cost": 800
         },
         {
           "id": "kit_5",
           "name": "火箭筒套件",
-          "cost": 475
+          "cost": 825
         }
       ],
       "vehicle": "mech"
@@ -3338,19 +3338,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 900,
       "icon": "res://assets/units/RX_78XX/textures/RX_78XX.png",
       "file": "res://data/units/RX_78XX.json",
       "kits": [
         {
           "id": "kit_3",
           "name": "90mm机枪套件",
-          "cost": 250
+          "cost": 900
         },
         {
           "id": "kit_1",
           "name": "75mm机枪套件",
-          "cost": 250
+          "cost": 900
         }
       ],
       "vehicle": "mech"
@@ -3366,24 +3366,24 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 850,
       "icon": "res://assets/units/RX_78_2/textures/RX_78_2.png",
       "file": "res://data/units/RX_78_2.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "光束步枪套件",
-          "cost": 350
+          "cost": 900
         },
         {
           "id": "kit_0",
           "name": "火箭筒套件",
-          "cost": 350
+          "cost": 875
         },
         {
           "id": "main_2",
           "name": "超级流星锤套件",
-          "cost": 350
+          "cost": 950
         }
       ],
       "vehicle": "mech"
@@ -3399,14 +3399,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 1125,
+      "cost": 1150,
       "icon": "res://assets/units/RX_78_2_ACE/textures/RX_78_2.png",
       "file": "res://data/units/RX_78_2_ACE.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 1150
+          "cost": 1200
         }
       ],
       "vehicle": "mech"
@@ -3422,19 +3422,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 875,
+      "cost": 950,
       "icon": "res://assets/units/RX_78_4/textures/RX_78_4.png",
       "file": "res://data/units/RX_78_4.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "光束步枪套件",
-          "cost": 900
+          "cost": 1000
         },
         {
           "id": "kit_0",
           "name": "火箭筒套件",
-          "cost": 900
+          "cost": 975
         }
       ],
       "vehicle": "mech"
@@ -3450,19 +3450,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 875,
+      "cost": 950,
       "icon": "res://assets/units/RX_78_5/textures/RX_78_5.png",
       "file": "res://data/units/RX_78_5.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "光束步枪套件",
-          "cost": 900
+          "cost": 1000
         },
         {
           "id": "kit_0",
           "name": "火箭筒套件",
-          "cost": 900
+          "cost": 975
         }
       ],
       "vehicle": "mech"
@@ -3478,19 +3478,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 700,
       "icon": "res://assets/units/RX_79_BD_1/textures/RX_79_BD_1.png",
       "file": "res://data/units/RX_79_BD_1.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "100mm机枪套件",
-          "cost": 350
+          "cost": 700
         },
         {
           "id": "kit_1",
           "name": "光束步枪套件",
-          "cost": 350
+          "cost": 750
         }
       ],
       "vehicle": "mech"
@@ -3506,14 +3506,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 775,
       "icon": "res://assets/units/RX_79_BD_2/textures/RX_79_BD_2.png",
       "file": "res://data/units/RX_79_BD_2.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 350
+          "cost": 825
         }
       ],
       "vehicle": "mech"
@@ -3529,14 +3529,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 750,
+      "cost": 850,
       "icon": "res://assets/units/RX_79_BD_2_NMBS/textures/RX_79_BD_2_NMBS.png",
       "file": "res://data/units/RX_79_BD_2_NMBS.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 775
+          "cost": 900
         }
       ],
       "vehicle": "mech"
@@ -3552,14 +3552,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 750,
+      "cost": 850,
       "icon": "res://assets/units/RX_79_BD_3/textures/RX_79_BD_3.png",
       "file": "res://data/units/RX_79_BD_3.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 800
+          "cost": 900
         }
       ],
       "vehicle": "mech"
@@ -3618,14 +3618,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 625,
+      "cost": 650,
       "icon": "res://assets/units/RX_79_G_Ez8/textures/RX_79_G_EZ8.png",
       "file": "res://data/units/RX_79_G_Ez8.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "100mm机枪套件",
-          "cost": 675
+          "cost": 650
         },
         {
           "id": "kit_0",
@@ -3635,12 +3635,12 @@
         {
           "id": "kit_2",
           "name": "光束步枪套件",
-          "cost": 750
+          "cost": 700
         },
         {
           "id": "kit_3",
           "name": "180mm加农炮套件",
-          "cost": 675
+          "cost": 700
         },
         {
           "id": "kit_4",
@@ -3661,34 +3661,34 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 575,
+      "cost": 675,
       "icon": "res://assets/units/RX_79_G_Ez8_WithBackpack/textures/RX_79_G_EZ8.png",
       "file": "res://data/units/RX_79_G_Ez8_WithBackpack.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "100mm机枪套件",
-          "cost": 625
+          "cost": 675
         },
         {
           "id": "kit_0",
           "name": "陆战型火箭筒套件",
-          "cost": 625
+          "cost": 700
         },
         {
           "id": "kit_2",
           "name": "光束步枪套件",
-          "cost": 700
+          "cost": 725
         },
         {
           "id": "kit_3",
           "name": "180mm加农炮套件",
-          "cost": 625
+          "cost": 725
         },
         {
           "id": "kit_4",
           "name": "陆战型导弹发射器套件",
-          "cost": 625
+          "cost": 700
         }
       ],
       "vehicle": "mech"
@@ -3747,24 +3747,24 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 900,
       "icon": "res://assets/units/RX_80PR/textures/RX_80PR.png",
       "file": "res://data/units/RX_80PR.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "90mm机枪套件",
-          "cost": 275
+          "cost": 900
         },
         {
           "id": "kit_2",
           "name": "陆战型火箭筒套件",
-          "cost": 275
+          "cost": 925
         },
         {
           "id": "kit_1",
           "name": "光束步枪套件",
-          "cost": 350
+          "cost": 950
         }
       ],
       "vehicle": "mech"
@@ -3780,24 +3780,24 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 1000,
       "icon": "res://assets/units/RX_80PR_GroundType/textures/RX_80PR_GroundType.png",
       "file": "res://data/units/RX_80PR_GroundType.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "90mm机枪套件",
-          "cost": 275
+          "cost": 1000
         },
         {
           "id": "kit_2",
           "name": "陆战型火箭筒套件",
-          "cost": 275
+          "cost": 1025
         },
         {
           "id": "kit_1",
           "name": "光束步枪套件",
-          "cost": 350
+          "cost": 1050
         }
       ],
       "vehicle": "mech"
@@ -3820,7 +3820,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 550
         }
       ],
       "vehicle": "ship"
@@ -3869,7 +3869,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 100
+          "cost": 125
         }
       ],
       "vehicle": "aircraft"
@@ -3895,7 +3895,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 2000
+          "cost": 2050
         }
       ],
       "vehicle": "ship"
@@ -3919,7 +3919,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 50
+          "cost": 100
         }
       ],
       "vehicle": "tank"
@@ -3943,7 +3943,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 75
+          "cost": 125
         }
       ],
       "vehicle": "tank"
@@ -3967,7 +3967,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 75
+          "cost": 125
         }
       ],
       "vehicle": "tank"
@@ -4045,7 +4045,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 525
         }
       ],
       "vehicle": "ship"
@@ -4070,7 +4070,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 500
+          "cost": 525
         }
       ],
       "vehicle": "ship"
@@ -4120,7 +4120,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1750
+          "cost": 1800
         }
       ],
       "vehicle": "ship"
@@ -4137,19 +4137,19 @@
         "MS",
         "Hover"
       ],
-      "cost": 325,
+      "cost": 425,
       "icon": "res://assets/units/YMS_09/textures/YMS_09.png",
       "file": "res://data/units/YMS_09.json",
       "kits": [
         {
           "id": "kit_1",
           "name": "380mm火箭筒套件",
-          "cost": 400
+          "cost": 450
         },
         {
           "id": "kit_0",
           "name": "120mm机枪套件",
-          "cost": 375
+          "cost": 425
         }
       ],
       "vehicle": "mech"
@@ -4165,14 +4165,14 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 250,
+      "cost": 550,
       "icon": "res://assets/units/YMT_05/textures/YMT_05.png",
       "file": "res://data/units/YMT_05.json",
       "kits": [
         {
           "id": "kit_3",
           "name": "标准套件",
-          "cost": 275
+          "cost": 550
         }
       ],
       "vehicle": "mech"
@@ -4198,7 +4198,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 1500
+          "cost": 1550
         }
       ],
       "vehicle": "ship"
@@ -4246,7 +4246,7 @@
         {
           "id": "standard",
           "name": "标准装备",
-          "cost": 25
+          "cost": 50
         }
       ],
       "vehicle": "tank"
@@ -4392,7 +4392,7 @@
         {
           "id": "machine_gun",
           "name": "100mm机枪套件",
-          "cost": 625
+          "cost": 600
         },
         {
           "id": "bazooka",
@@ -4402,7 +4402,7 @@
         {
           "id": "beam_rifle",
           "name": "试作型光束步枪套件",
-          "cost": 700
+          "cost": 650
         }
       ],
       "vehicle": "mech"
@@ -4499,6 +4499,34 @@
       "vehicle": "mech",
       "defaultKit": "machine_gun",
       "role": "general"
+    },
+    {
+      "id": "RX_80PR_2",
+      "wip": true,
+      "name": "苍白骑兵",
+      "tags": [
+        "EFSF",
+        "0079T1"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 775,
+      "icon": "res://assets/ui/technology/RX_80PR_2.png",
+      "file": "res://data/units/RX_80PR_2.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "复合发射器套件",
+          "cost": 825
+        },
+        {
+          "id": "kit_1",
+          "name": "高能光束步枪套件",
+          "cost": 825
+        }
+      ],
+      "vehicle": "mech"
     }
   ],
   "effects": {

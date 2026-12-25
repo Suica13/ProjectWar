@@ -511,7 +511,6 @@
         ],
         "stats": {
           "hp": 212500,
-
           "cost": 1750,
           "adaptability": {
             "ground": 10,
@@ -546,7 +545,7 @@
           },
           "sp": {
             "percent": 10,
-            "flat": 10
+            "flat": 5
           }
         },
         "shield": {
@@ -1145,7 +1144,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -1169,13 +1168,25 @@
           "$resource": "res://data/library/weapons/PegasusClass_Turret_Cannon/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/PegasusClass_Turret_AA/weapon.json"
+          "$resource": "res://data/library/weapons/PegasusClass_Turret_AA/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 5
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/PegasusClass_Turret_MegaBeamCannon/weapon.json"
+          "$resource": "res://data/library/weapons/PegasusClass_Turret_MegaBeamCannon/weapon.json",
+          "overrides": {
+            "explosionInnerRadius": 90
+          }
         },
         {
-          "$resource": "res://data/library/weapons/PegasusClass_Turret_AMS/weapon.json"
+          "$resource": "res://data/library/weapons/PegasusClass_Turret_AMS/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         }
       ],
       "main_slots": [

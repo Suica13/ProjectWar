@@ -542,7 +542,6 @@
         ],
         "stats": {
           "hp": 160000,
-
           "cost": 1250,
           "adaptability": {
             "ground": 10,
@@ -560,7 +559,7 @@
         },
         "defenses": {
           "shell": {
-            "percent": 27.5,
+            "percent": 30,
             "flat": 75
           },
           "beam": {
@@ -577,7 +576,7 @@
           },
           "sp": {
             "percent": 10,
-            "flat": 10
+            "flat": 5
           }
         },
         "shield": {
@@ -1168,7 +1167,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -1195,7 +1194,11 @@
           "$resource": "res://data/library/weapons/MagellanClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/MagellanClass_Turret_AMS/weapon.json"
+          "$resource": "res://data/library/weapons/MagellanClass_Turret_AMS/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         }
       ],
       "main_slots": [

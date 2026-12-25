@@ -3,13 +3,7 @@
     "EFSF": "地球联邦军",
     "ZEON": "吉翁公国军"
   },
-  "reserved_units": {
-    "RX_80PR_2": {
-      "name": "苍白骑兵",
-      "icon": "res://assets/ui/technology/RX_80PR_2.png",
-      "wip": true
-    }
-  },
+  "reserved_units": {},
   "projects": [
     {
       "id": "efsf_early",

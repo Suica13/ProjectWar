@@ -421,9 +421,8 @@
           }
         ],
         "stats": {
-          "hp": 51300,
-
-          "cost": 250,
+          "hp": 51500,
+          "cost": 450,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -506,6 +505,14 @@
           "technologyEra": "0079T1",
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5
+        },
+        "surfaceTrail": {
+          "type": "track",
+          "leftX": -10,
+          "leftY": 0,
+          "rightX": 10,
+          "rightY": 0,
+          "width": 6
         },
         "presentation": {
           "shield": false,
@@ -673,7 +680,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -1217,6 +1224,22 @@
         "equipmentTurnSpeedPenalty": -5,
         "godotMotion": {
           "$resource": "res://data/library/motions/motion_4.json"
+        },
+        "weaponMounts": {
+          "shoulder_cannon_right": {
+            "clipAtMuzzle": true,
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "Body_Cannon",
+                  "point": {
+                    "x": 6,
+                    "y": -31.5
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "weapons": [
@@ -1229,7 +1252,14 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RTX_440_Rocket/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RTX_440_Rocket/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -1237,7 +1267,12 @@
         {
           "$resource": "res://data/library/weapons/EF_RTX_440_Rocket_L/weapon.json",
           "overrides": {
-            "disabled": true
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "disabled": true,
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
           }
         },
         {
@@ -1273,10 +1308,29 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RTX_440_Flamethrower/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RTX_440_Flamethrower/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Mortar_Bombing_MS/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Mortar_Bombing_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 155,
+            "explosionInnerRadius": 90,
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "Body_Cannon",
+                  "point": {
+                    "x": 6,
+                    "y": -31.5
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json",
@@ -1664,9 +1718,8 @@
             }
           ],
           "stats": {
-            "hp": 51300,
-
-            "cost": 250,
+            "hp": 51500,
+            "cost": 450,
             "adaptability": {
               "ground": 100,
               "space": 50,
@@ -1916,7 +1969,7 @@
             "dazeDuration": 1,
             "staggerDuration": 2
           },
-          "combatRole": "general",
+          "combatRole": "support",
           "rig": {
             "version": 1,
             "space": "legacy-model",
@@ -2460,6 +2513,22 @@
           "equipmentTurnSpeedPenalty": -5,
           "godotMotion": {
             "$resource": "res://data/library/motions/motion_4.json"
+          },
+          "weaponMounts": {
+            "shoulder_cannon_right": {
+              "clipAtMuzzle": true,
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "Body_Cannon",
+                    "point": {
+                      "x": 6,
+                      "y": -31.5
+                    }
+                  }
+                ]
+              }
+            }
           }
         },
         "weapons": [
@@ -2469,6 +2538,11 @@
           {
             "$resource": "res://data/library/weapons/EF_RTX_440_Rocket/weapon.json",
             "overrides": {
+              "nativePayload": {
+                "DpDamage": 190
+              },
+              "explosionRadius": 105,
+              "explosionInnerRadius": 105,
               "disabled": false
             }
           },
@@ -2479,7 +2553,14 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_RTX_440_Rocket_L/weapon.json"
+            "$resource": "res://data/library/weapons/EF_RTX_440_Rocket_L/weapon.json",
+            "overrides": {
+              "nativePayload": {
+                "DpDamage": 190
+              },
+              "explosionRadius": 105,
+              "explosionInnerRadius": 105
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
@@ -2517,11 +2598,17 @@
           {
             "$resource": "res://data/library/weapons/EF_RTX_440_Flamethrower/weapon.json",
             "overrides": {
+              "explosionRadius": 90,
+              "explosionInnerRadius": 90,
               "disabled": false
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Mortar_Bombing_MS/weapon.json"
+            "$resource": "res://data/library/weapons/Common_Mortar_Bombing_MS/weapon.json",
+            "overrides": {
+              "explosionRadius": 155,
+              "explosionInnerRadius": 90
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json"

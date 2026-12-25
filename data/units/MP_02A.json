@@ -248,8 +248,7 @@
           }
         ],
         "stats": {
-          "hp": 18300,
-
+          "hp": 18500,
           "cost": 100,
           "adaptability": {
             "ground": 10,
@@ -268,18 +267,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 12.5
+            "flat": 15
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -428,7 +427,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -455,13 +454,13 @@
           "$resource": "res://data/library/weapons/ZN_120mmMG/weapon.json",
           "overrides": {
             "muzzle": {
-              "mounts": {
-                "$delete": true
-              },
               "layer": "ZN_120mmMG",
               "point": {
                 "x": 0,
                 "y": -15
+              },
+              "mounts": {
+                "$delete": true
               }
             },
             "requiredParts": []
@@ -474,7 +473,11 @@
           "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MP_02A_MS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MP_02A_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         }
       ],
       "main_slots": [

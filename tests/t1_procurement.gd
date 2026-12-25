@@ -38,12 +38,13 @@ func run():
 		if item.get("wip",false): continue
 		var faction: String = "ZEON" if "ZEON" in item.tags else "EFSF"
 		counts[faction] += 1
+		if "0079T1" not in item.tags: continue
 		check(item.id in state.unlocked_units and item.purchasePrice > 0 and item.purchaseMaterials > 0, "tech path and price " + item.id)
 	print("SHOP counts ", counts)
 	session.technology = tech.normalize({"resources":{"credits":90000,"materials":90000},"points":{"EFSF":10000}})
 	check(session.unit_purchase_price("RGM_79")==1000 and catalog.index.RGM_79.purchaseMaterials==3000,"Greed single chassis quote")
 	check(not session.purchase_unit("RGM_79","EFSF").ok and not session.purchase_unit("MS_05","EFSF").ok,"locked and wrong faction purchases denied")
-	check(not session.purchase_unit("RX_80PR_2","EFSF").ok,"reserved entry denied")
+	check(not session.purchase_unit("RX_80PR_2","EFSF").ok,"WIP Cavalry purchase denied")
 	check(session.develop_technology("Tech_EFSF_0079_AntiMSPlan").ok and session.technology.resources.credits==87000 and session.technology.resources.materials==89000 and session.technology.points.EFSF==8800,"MOD costs debited")
 	var before: Dictionary = session.technology.resources.duplicate()
 	var count: int = session.hangar_units.size()

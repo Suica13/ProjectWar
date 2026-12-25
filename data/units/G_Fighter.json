@@ -176,7 +176,6 @@
         ],
         "stats": {
           "hp": 32500,
-
           "cost": 500,
           "adaptability": {
             "ground": 10,
@@ -194,11 +193,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 75
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 75
           },
           "melee": {
@@ -429,7 +428,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -450,7 +449,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleMS_G_Fighter/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleMS_G_Fighter/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

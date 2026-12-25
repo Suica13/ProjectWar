@@ -283,9 +283,8 @@
           }
         ],
         "stats": {
-          "hp": 22800,
-
-          "cost": 250,
+          "hp": 23000,
+          "cost": 200,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -303,18 +302,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 12.5
+            "flat": 15
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -477,7 +476,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -872,14 +871,24 @@
         {
           "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json",
           "overrides": {
+            "clip": "Common_Melee_B",
             "disabled": {
               "$delete": true
-            },
-            "clip": "Common_Melee_B"
+            }
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon/weapon.json",
+          "overrides": {
+            "damageProfile": {
+              "area": {
+                "dp": 470
+              }
+            },
+            "explosionDp": 470,
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -887,7 +896,15 @@
         {
           "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon_Fake/weapon.json",
           "overrides": {
-            "disabled": true
+            "damageProfile": {
+              "area": {
+                "dp": 470
+              }
+            },
+            "explosionDp": 470,
+            "disabled": true,
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
           }
         },
         {
@@ -920,16 +937,18 @@
                 }
               ]
             },
-            "disabled": true
+            "disabled": true,
+            "explosionRadius": 155,
+            "explosionInnerRadius": 90
           }
         },
         {
           "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json",
           "overrides": {
+            "clip": "Common_Melee_B",
             "disabled": {
               "$delete": true
-            },
-            "clip": "Common_Melee_B"
+            }
           }
         }
       ],
@@ -1187,9 +1206,8 @@
             }
           ],
           "stats": {
-            "hp": 22800,
-
-            "cost": 250,
+            "hp": 23000,
+            "cost": 200,
             "adaptability": {
               "ground": 100,
               "space": 50,
@@ -1207,18 +1225,18 @@
           "defenses": {
             "shell": {
               "percent": 15,
-              "flat": 12.5
+              "flat": 15
             },
             "beam": {
-              "percent": 12.5,
+              "percent": 15,
               "flat": 0
             },
             "melee": {
-              "percent": 12.5,
+              "percent": 15,
               "flat": 0
             },
             "dp": {
-              "percent": 12.5,
+              "percent": 15,
               "flat": 0
             },
             "sp": {
@@ -1381,7 +1399,7 @@
             "dazeDuration": 1,
             "staggerDuration": 2
           },
-          "combatRole": "general",
+          "combatRole": "support",
           "rig": {
             "version": 1,
             "space": "legacy-model",
@@ -1782,6 +1800,14 @@
           {
             "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon/weapon.json",
             "overrides": {
+              "damageProfile": {
+                "area": {
+                  "dp": 470
+                }
+              },
+              "explosionDp": 470,
+              "explosionRadius": 90,
+              "explosionInnerRadius": 90,
               "disabled": false
             }
           },
@@ -1792,7 +1818,17 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon_Fake/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon_Fake/weapon.json",
+            "overrides": {
+              "damageProfile": {
+                "area": {
+                  "dp": 470
+                }
+              },
+              "explosionDp": 470,
+              "explosionRadius": 90,
+              "explosionInnerRadius": 90
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MTank/weapon.json"
@@ -1813,7 +1849,9 @@
                     }
                   }
                 ]
-              }
+              },
+              "explosionRadius": 155,
+              "explosionInnerRadius": 90
             }
           },
           {

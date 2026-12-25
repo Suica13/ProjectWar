@@ -152,8 +152,7 @@
           }
         ],
         "stats": {
-          "hp": 16400,
-
+          "hp": 16500,
           "cost": 75,
           "adaptability": {
             "ground": 10,
@@ -172,18 +171,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 17.5
+            "flat": 20
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -354,7 +353,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",

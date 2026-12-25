@@ -173,7 +173,6 @@
         ],
         "stats": {
           "hp": 16000,
-
           "cost": 50,
           "adaptability": {
             "ground": 100,
@@ -191,19 +190,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 12.5,
-            "flat": 7.5
+            "percent": 15,
+            "flat": 10
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -255,6 +254,7 @@
           "actionTurnSpeed": 1,
           "mobilityMoveTarget": 5
         },
+        "surfaceTrail": {"type": "tire", "leftX": -7.5, "leftY": 0, "rightX": 7.5, "rightY": 0, "width": 3.5},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -344,7 +344,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -371,10 +371,10 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         }
       ],
-      "main_slots": [],
-      "secondary_slots": [
+      "main_slots": [
         1
       ],
+      "secondary_slots": [],
       "skills": [],
       "loadout": {
         "library": {
@@ -423,17 +423,17 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [],
-        "default_secondary": [
+        "default_main": [
           "EF_MinigunAPC_MG"
         ],
+        "default_secondary": [],
         "actions": [],
-        "main_options": [],
-        "secondary_options": [
+        "main_options": [
           [
             "EF_MinigunAPC_MG"
           ]
-        ]
+        ],
+        "secondary_options": []
       }
     }
   ],

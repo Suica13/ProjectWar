@@ -467,7 +467,6 @@
         ],
         "stats": {
           "hp": 62500,
-
           "cost": 600,
           "adaptability": {
             "ground": 100,
@@ -478,8 +477,8 @@
           }
         },
         "attackBonuses": {
-          "shooting": 34,
-          "melee": 24,
+          "shooting": 35,
+          "melee": 25,
           "shell": 10,
           "beam": 10
         },
@@ -489,16 +488,16 @@
             "flat": 150
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 50
           },
           "melee": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 175
           },
           "dp": {
-            "percent": 17.5,
-            "flat": 12.5
+            "percent": 20,
+            "flat": 15
           },
           "sp": {
             "flat": 0,
@@ -510,19 +509,19 @@
           "hp": 12000,
           "defenses": {
             "beam": {
-              "flat": 12.5,
-              "percent": 2.5
+              "flat": 15,
+              "percent": 5
             },
             "dp": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             },
             "melee": {
               "flat": 75,
-              "percent": 2.5
+              "percent": 5
             },
             "shell": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             }
           }
@@ -537,7 +536,6 @@
           "reaction": 134,
           "shooting": 134,
           "melee": 124,
-
           "accuracy": 124,
           "groundAdaptability": 100,
           "skyAdaptability": 50,
@@ -670,7 +668,11 @@
         },
         "boostCapacity": 145,
         "combatRole": "raid",
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "wip": true,
         "duel": {
           "boostRecoverSpeed": 25,
@@ -688,30 +690,101 @@
           "$resource": "res://data/library/weapons/EF_BeamJavelin_BF_B/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+          "overrides": {
+            "projectile": {
+              "speed": 60.0
+            },
+            "nativePayload": {
+              "ShellDamage": 1250
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "slot": "fixed",
             "muzzle": {
-              "mounts": {
-                "$delete": true
-              },
               "bone": "Head",
               "offset": {
                 "x": 3,
                 "y": 7
               },
-              "alternatingOffsetX": -6
+              "alternatingOffsetX": -6,
+              "mounts": {
+                "$delete": true
+              }
+            },
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
+          "overrides": {
+            "damagePerShot": 9500,
+            "damageComponents": {
+              "shell": 9500
+            },
+            "projectile": {
+              "speed": 45.0
+            },
+            "nativePayload": {
+              "ShellDamage": 9500
+            },
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "shell": 9500
+                }
+              },
+              "area": {
+                "components": {
+                  "shell": 2375
+                }
+              }
+            },
+            "explosionDamage": 2375,
+            "explosionDamageComponents": {
+              "shell": 2375
+            },
+            "damage": 9500
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json",
+          "overrides": {
+            "damagePerShot": 10000,
+            "damageComponents": {
+              "beam": 10000
+            },
+            "projectile": {
+              "speed": 83.33333333333333
+            },
+            "nativePayload": {
+              "BeamDamage": 10000,
+              "DpDamage": 325
+            },
+            "tuning": {
+              "speed": 2500
+            },
+            "heat": {
+              "perShot": 35
+            },
+            "damage": 10000,
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "beam": 10000
+                },
+                "dp": 325
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json"
@@ -1271,19 +1344,19 @@
             "textureHash": "dd0e279bc31d763913c6084724f7d187f553850271e942c894410cb9c8e76801",
             "defenses": {
               "beam": {
-                "flat": 12.5,
-                "percent": 2.5
+                "flat": 15,
+                "percent": 5
               },
               "dp": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               },
               "melee": {
                 "flat": 75,
-                "percent": 2.5
+                "percent": 5
               },
               "shell": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               }
             },
@@ -2120,30 +2193,101 @@
             "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+            "overrides": {
+              "projectile": {
+                "speed": 60.0
+              },
+              "nativePayload": {
+                "ShellDamage": 1250
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
             "overrides": {
               "slot": "fixed",
               "muzzle": {
-                "mounts": {
-                  "$delete": true
-                },
                 "bone": "Head",
                 "offset": {
                   "x": 3,
                   "y": 7
                 },
-                "alternatingOffsetX": -6
+                "alternatingOffsetX": -6,
+                "mounts": {
+                  "$delete": true
+                }
+              },
+              "nativePayload": {
+                "ShellDamage": 350
+              },
+              "tuning": {
+                "range": 935
               }
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json"
+            "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
+            "overrides": {
+              "damagePerShot": 9500,
+              "damageComponents": {
+                "shell": 9500
+              },
+              "projectile": {
+                "speed": 45.0
+              },
+              "nativePayload": {
+                "ShellDamage": 9500
+              },
+              "damageProfile": {
+                "direct": {
+                  "components": {
+                    "shell": 9500
+                  }
+                },
+                "area": {
+                  "components": {
+                    "shell": 2375
+                  }
+                }
+              },
+              "explosionDamage": 2375,
+              "explosionDamageComponents": {
+                "shell": 2375
+              },
+              "damage": 9500
+            }
           },
           {
-            "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json"
+            "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json",
+            "overrides": {
+              "damagePerShot": 10000,
+              "damageComponents": {
+                "beam": 10000
+              },
+              "projectile": {
+                "speed": 83.33333333333333
+              },
+              "nativePayload": {
+                "BeamDamage": 10000,
+                "DpDamage": 325
+              },
+              "tuning": {
+                "speed": 2500
+              },
+              "heat": {
+                "perShot": 35
+              },
+              "damage": 10000,
+              "damageProfile": {
+                "direct": {
+                  "components": {
+                    "beam": 10000
+                  },
+                  "dp": 325
+                }
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json"

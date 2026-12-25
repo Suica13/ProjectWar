@@ -547,7 +547,6 @@
         ],
         "stats": {
           "hp": 145000,
-
           "cost": 1000,
           "adaptability": {
             "ground": 10,
@@ -569,7 +568,7 @@
             "flat": 75
           },
           "beam": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 0
           },
           "melee": {
@@ -1255,7 +1254,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -1282,13 +1281,21 @@
           "$resource": "res://data/library/weapons/ChivvayClass_Turret_MG/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ChivvayClass_Turret_MS/weapon.json"
+          "$resource": "res://data/library/weapons/ChivvayClass_Turret_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/ChivvayClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ChivvayClass_Turret_AMS/weapon.json"
+          "$resource": "res://data/library/weapons/ChivvayClass_Turret_AMS/weapon.json",
+          "overrides": {
+            "explosionRadius": 145,
+            "explosionInnerRadius": 145
+          }
         }
       ],
       "main_slots": [

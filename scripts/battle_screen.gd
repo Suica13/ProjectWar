@@ -568,6 +568,9 @@ var selection_send_clock := 0.0
 func set_weather(kind: String, amount: float) -> void:
 	weather = maxi(0,WEATHER.find(kind)) if Session.city.get("environment","") != "space" and amount > 0 else 0
 	weather_strength = clampf(amount,0,1)
+	if world.environment_fx != null and world.environment_fx.trails != null:
+		world.environment_fx.trails.rain = weather_strength if weather == 1 else 0.0
+		world.environment_fx.trails.snow = weather_strength if weather == 2 else 0.0
 	world.city.set_snow_cover(weather_strength if weather == 2 else 0.0)
 	water_material.set_shader_parameter("weather",weather)
 	water_material.set_shader_parameter("intensity",weather_strength)

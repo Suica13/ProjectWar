@@ -1,3 +1,10 @@
+## 0.1.51 - 2026-12-25
+
+- Add configurable track and tire marks, walking footprints and water wakes. Expose contact anchors and widths in the unit editor.
+- Refine melee trails and their lighting during swings.
+- Tune UC 0079 T1 WIP units and their weapons. Add Pale Rider Cavalry with two loadouts and HADES artwork while keeping all WIP units out of the playable roster.
+- Test equipment bindings, weapon activation, transformations, stat increments and T1 procurement.
+
 ## 0.1.50 - 2026-12-25
 
 - Separate mortar targeting and ready-strip timing from battle presentation. Clear queued steering input when a bot takes over.

@@ -685,5 +685,9 @@
   "MS_06FZ": {
     "purchasePrice": 1200,
     "purchaseMaterials": 3400
+  },
+  "RX_80PR_2": {
+    "purchasePrice": 3800,
+    "purchaseMaterials": 11200
   }
 }

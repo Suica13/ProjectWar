@@ -411,9 +411,8 @@
           }
         ],
         "stats": {
-          "hp": 36300,
-
-          "cost": 250,
+          "hp": 36500,
+          "cost": 325,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -434,7 +433,7 @@
             "flat": 30
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -552,7 +551,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 150,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 180,
@@ -595,7 +594,14 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          }
+        ],
         "wip": true,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -15,

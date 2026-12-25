@@ -497,38 +497,38 @@
           }
         ],
         "stats": {
-          "hp": 47500.0,
-          "cost": 425.0,
+          "hp": 47500,
+          "cost": 425,
           "adaptability": {
-            "ground": 100.0,
-            "space": 50.0,
-            "water": 75.0,
-            "air": 10.0,
-            "atmosphere": 0.0
+            "ground": 100,
+            "space": 50,
+            "water": 75,
+            "air": 10,
+            "atmosphere": 0
           }
         },
         "attackBonuses": {
-          "shooting": 25.0,
-          "melee": 5.0,
-          "shell": 10.0,
-          "beam": 10.0
+          "shooting": 25,
+          "melee": 5,
+          "shell": 10,
+          "beam": 10
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
-            "flat": 62.5
+            "percent": 20,
+            "flat": 65
           },
           "beam": {
-            "percent": 12.5,
-            "flat": 0.0
+            "percent": 15,
+            "flat": 0
           },
           "melee": {
-            "percent": 15.0,
-            "flat": 25.0
+            "percent": 15,
+            "flat": 25
           },
           "dp": {
-            "percent": 15.0,
-            "flat": 0.0
+            "percent": 15,
+            "flat": 0
           },
           "sp": {
             "flat": 0,
@@ -625,10 +625,10 @@
           "animationSpace": "legacy-model"
         },
         "mobility": {
-          "moveSpeed": 65.0,
-          "boostSpeed": 180.0,
-          "moveRotateSpeed": 200.0,
-          "boostRotateSpeed": 200.0,
+          "moveSpeed": 65,
+          "boostSpeed": 180,
+          "moveRotateSpeed": 200,
+          "boostRotateSpeed": 200,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1.0,
           "moveSideSpeedModifier": 0.9,
@@ -646,7 +646,7 @@
           },
           "units": "mod_panel"
         },
-        "boostCapacity": 150.0,
+        "boostCapacity": 150,
         "combatRole": "general",
         "abilities": [
           {
@@ -664,10 +664,10 @@
         ],
         "wip": true,
         "duel": {
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
-          "dpMax": 1000.0,
-          "boostFuelStartUse": 20.0
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "boostFuelStartUse": 20
         },
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -30.0,
@@ -688,16 +688,16 @@
         {
           "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
           "overrides": {
+            "muzzle": {
+              "point": {
+                "x": 0
+              }
+            },
             "boostSpeedPenalty": {
               "$delete": true
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "point": {
-                "x": 0
-              }
             }
           }
         },
@@ -720,29 +720,12 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "ZN_120mmMG_Common_Shoot_A",
-                  "point": {
-                    "x": 0,
-                    "y": -15.0
-                  }
-                }
-              ]
             }
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",
           "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            },
             "clip": "Common_Shoot_A",
             "muzzle": {
               "mounts": [
@@ -754,6 +737,12 @@
                   }
                 }
               ]
+            },
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
             }
           }
         },
@@ -794,7 +783,7 @@
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
                 "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "dpDamage": 750,
                 "swingEffects": ["Cqb_Fire_1_Yellow_R"],
                 "displayIndex": 1.0
               },
@@ -830,7 +819,7 @@
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
                 "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "dpDamage": 750,
                 "swingEffects": ["Cqb_Fire_1_Yellow_L"],
                 "displayIndex": 1.0
               }

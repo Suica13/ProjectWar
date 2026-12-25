@@ -202,8 +202,7 @@
         ],
         "stats": {
           "hp": 25000,
-
-          "cost": 250,
+          "cost": 275,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -224,15 +223,15 @@
             "flat": 25
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -284,6 +283,14 @@
           "technologyEra": "0079T1",
           "actionTurnSpeed": 1.35,
           "mobilityMoveTarget": 4
+        },
+        "surfaceTrail": {
+          "type": "track",
+          "leftX": -10,
+          "leftY": 0,
+          "rightX": 10,
+          "rightY": 0,
+          "width": 6
         },
         "presentation": {
           "shield": false,
@@ -419,7 +426,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -444,35 +451,34 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RMV_1_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RMV_1_Cannon/weapon.json",
+          "overrides": {
+            "damageProfile": {
+              "area": {
+                "dp": 470
+              }
+            },
+            "explosionDp": 470,
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RMV_1_DoubleMS/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RMV_1_DoubleMS/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_MortarDouble/weapon.json",
           "overrides": {
-            "parameters": {
-              "$delete": true
-            },
-            "shotHold": {
-              "$delete": true
-            },
-            "explicitLifetime": {
-              "$delete": true
-            },
-            "fireMode": {
-              "$delete": true
-            },
-            "boundEquipment": {
-              "$delete": true
-            },
-            "shieldLocked": {
-              "$delete": true
-            },
             "damagePerShot": 4500,
             "damageComponents": {
               "shell": 4500
@@ -491,14 +497,14 @@
                 {
                   "bone": "Turret_EF_RMV_1_Cannon",
                   "offset": {
-                    "x": 7,
+                    "x": 4,
                     "y": 20
                   }
                 },
                 {
                   "bone": "Turret_EF_RMV_1_Cannon",
                   "offset": {
-                    "x": -7,
+                    "x": -4,
                     "y": 20
                   }
                 }
@@ -541,8 +547,26 @@
             "boostSpeedPenalty": 0,
             "turnSpeedPenalty": 0,
             "damage": 4500,
-            "explosionRadius": 156,
-            "explosionInnerRadius": 91
+            "explosionRadius": 155,
+            "explosionInnerRadius": 90,
+            "parameters": {
+              "$delete": true
+            },
+            "boundEquipment": {
+              "$delete": true
+            },
+            "fireMode": {
+              "$delete": true
+            },
+            "shieldLocked": {
+              "$delete": true
+            },
+            "shotHold": {
+              "$delete": true
+            },
+            "explicitLifetime": {
+              "$delete": true
+            }
           }
         },
         {

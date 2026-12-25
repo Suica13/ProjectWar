@@ -152,8 +152,7 @@
           }
         ],
         "stats": {
-          "hp": 33300,
-
+          "hp": 33500,
           "cost": 250,
           "adaptability": {
             "ground": 10,
@@ -171,11 +170,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 75
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -434,7 +433,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -461,7 +460,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleMS_FF_X7Bst/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleMS_FF_X7Bst/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_FF_X7Bst_BR/weapon.json"

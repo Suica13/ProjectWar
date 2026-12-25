@@ -165,8 +165,7 @@
           }
         ],
         "stats": {
-          "hp": 15600,
-
+          "hp": 15500,
           "cost": 75,
           "adaptability": {
             "ground": 10,
@@ -184,19 +183,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -332,7 +331,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -362,9 +361,10 @@
           "$resource": "res://data/library/weapons/Common_Vulcan_EF_Heli/weapon.json"
         }
       ],
-      "main_slots": [],
+      "main_slots": [
+        1
+      ],
       "secondary_slots": [
-        1,
         3
       ],
       "skills": [],
@@ -417,17 +417,19 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [],
+        "default_main": [
+          "Common_DoubleMS_EF_Heli"
+        ],
         "default_secondary": [
-          "Common_DoubleMS_EF_Heli",
           "Common_Vulcan_EF_Heli"
         ],
         "actions": [],
-        "main_options": [],
-        "secondary_options": [
+        "main_options": [
           [
             "Common_DoubleMS_EF_Heli"
-          ],
+          ]
+        ],
+        "secondary_options": [
           [
             "Common_Vulcan_EF_Heli"
           ]

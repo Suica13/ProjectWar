@@ -404,8 +404,7 @@
           }
         ],
         "stats": {
-          "hp": 34800,
-
+          "hp": 35000,
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -427,19 +426,19 @@
             "flat": 25
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
-            "flat": 2.5
+            "percent": 15,
+            "flat": 5
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 5
           },
           "sp": {
-            "flat": 0,
+            "flat": 5,
             "percent": 10
           }
         },
@@ -575,7 +574,7 @@
             "fireMode": "independent"
           }
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 120,
         "mobility": {
           "moveSpeed": 65,
           "boostSpeed": 155,
@@ -632,7 +631,23 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_120mmMGShortVer/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_120mmMGShortVer/weapon.json",
+          "overrides": {
+            "projectile": {
+              "speed": 60.0
+            },
+            "tuning": {
+              "interval": 0.125
+            },
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "shell": 900
+                },
+                "dp": 75
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -641,25 +656,42 @@
           "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun_L/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun_L/weapon.json",
+          "overrides": {
+            "explosionRadius": 155,
+            "explosionInnerRadius": 155
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06D_HandMS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_06D_HandMS/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "level": 1,
             "muzzle": {
-              "mounts": {
-                "$delete": true
-              },
               "bone": "Head",
               "offset": {
                 "x": 3,
                 "y": 7
               },
-              "alternatingOffsetX": -6
+              "alternatingOffsetX": -6,
+              "mounts": {
+                "$delete": true
+              }
+            },
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
             },
             "localization": {
               "zh": {

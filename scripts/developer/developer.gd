@@ -187,6 +187,9 @@ func render():
  $Margin/Layout/Body/Left/DefaultKit.set_pressed_no_signal(is_default)
  $Margin/Layout/Body/Left/DefaultKit.disabled=is_default
  $Margin/Layout/Body/Left/KitRow/Delete.disabled=session.documents[session.current_unit].variants.size()<=1
+ var trail_overlay=preview.visual.get_node_or_null("SurfaceTrailOverlay")
+ if trail_overlay!=null:
+  preview.visual.remove_child(trail_overlay);trail_overlay.queue_free()
  var model=session.preview_model();preview.visual.model=model;preview.visual.weapon_slot=int(model.main_slots[mini(1,model.main_slots.size()-1)]) if not model.main_slots.is_empty() else 0
  preview.visual.build_model();preview.apply_preview_pose();preview.fit()
  radar.values=Stats.ratings(model.unit);radar.queue_redraw();radar.visible=true;slots.visible=false
@@ -240,6 +243,8 @@ func stat_columns(parent,unit,editable,effective_unit:Dictionary={}):
     var badge=label(input.get_parent(),"",12);badge.name="EffectiveMobility";badge.set_meta("field",path[1])
     update_effective_mobility(badge,unit,effective_unit,path[1])
     input.value_changed.connect(func(_v):update_effective_mobility(badge,unit,effective_unit,path[1]))
+  if editable and group[0]=="性能":
+   preload("res://scripts/developer/surface_trail_editor.gd").new().build(self,list,unit)
 func render_attributes():
  var heading=box(middle,true);heading.name="AttributeHeading"
  label(heading,"当前单位属性",22)

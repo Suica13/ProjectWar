@@ -222,7 +222,6 @@
         ],
         "stats": {
           "hp": 197500,
-
           "cost": 1000,
           "adaptability": {
             "ground": 100,
@@ -244,7 +243,7 @@
             "flat": 50
           },
           "beam": {
-            "percent": 27.5,
+            "percent": 30,
             "flat": 0
           },
           "melee": {
@@ -598,7 +597,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -619,13 +618,21 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/HimalayaClass_Turret_CN/weapon.json"
+          "$resource": "res://data/library/weapons/HimalayaClass_Turret_CN/weapon.json",
+          "overrides": {
+            "explosionRadius": 115,
+            "explosionInnerRadius": 115
+          }
         },
         {
           "$resource": "res://data/library/weapons/HimalayaClass_Turret_AA/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/HimalayaClass_Turret_MS/weapon.json"
+          "$resource": "res://data/library/weapons/HimalayaClass_Turret_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         }
       ],
       "main_slots": [

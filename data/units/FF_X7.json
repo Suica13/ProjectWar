@@ -66,8 +66,7 @@
           }
         ],
         "stats": {
-          "hp": 22800,
-
+          "hp": 23000,
           "cost": 125,
           "adaptability": {
             "ground": 10,
@@ -85,11 +84,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
-            "flat": 62.5
+            "percent": 20,
+            "flat": 65
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -119,7 +118,6 @@
           "reaction": 140,
           "shooting": 115,
           "melee": 100,
-
           "accuracy": 115,
           "groundAdaptability": 10,
           "skyAdaptability": 100,
@@ -228,7 +226,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -255,7 +253,11 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleMS_FF_X7/weapon.json"
+          "$resource": "res://data/library/weapons/Common_DoubleMS_FF_X7/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         }
       ],
       "main_slots": [

@@ -449,7 +449,7 @@
         ],
         "stats": {
           "hp": 58000,
-          "cost": 450,
+          "cost": 550,
           "adaptability": {
             "ground": 25,
             "space": 100,
@@ -466,11 +466,11 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
-            "flat": 62.5
+            "percent": 20,
+            "flat": 65
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
@@ -609,7 +609,7 @@
         "hangars": [],
         "pilotForms": [],
         "requiredPilotId": "Pilot_ZEON_0079_N_ACE_CHA",
-        "boostCapacity": 115,
+        "boostCapacity": 160,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 195,
@@ -656,6 +656,12 @@
         "abilities": [
           {
             "$resource": "res://data/library/abilities/hover_movement.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
           }
         ],
         "abilityOptions": [],
@@ -679,12 +685,6 @@
           "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
           "overrides": {
             "muzzle": {
-              "layer": {
-                "$delete": true
-              },
-              "point": {
-                "$delete": true
-              },
               "mounts": [
                 {
                   "layer": "ZN_380mmBazooka",
@@ -693,23 +693,28 @@
                     "y": -16.666666666666668
                   }
                 }
-              ]
+              ],
+              "layer": {
+                "$delete": true
+              },
+              "point": {
+                "$delete": true
+              }
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_BeamBazooka/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_BeamBazooka/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 315
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/ZN_MS_09_ChestBeam/weapon.json",
           "overrides": {
             "muzzle": {
-              "bone": {
-                "$delete": true
-              },
-              "offset": {
-                "$delete": true
-              },
               "mounts": [
                 {
                   "bone": "Body",
@@ -718,7 +723,13 @@
                     "y": 5
                   }
                 }
-              ]
+              ],
+              "offset": {
+                "$delete": true
+              },
+              "bone": {
+                "$delete": true
+              }
             }
           }
         }

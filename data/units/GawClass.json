@@ -313,7 +313,6 @@
         ],
         "stats": {
           "hp": 100000,
-
           "cost": 750,
           "adaptability": {
             "ground": 10,
@@ -348,7 +347,7 @@
           },
           "sp": {
             "percent": 10,
-            "flat": 10
+            "flat": 5
           }
         },
         "shield": {
@@ -805,7 +804,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -829,13 +828,29 @@
           "$resource": "res://data/library/weapons/GawClass_Turret_BeamCannon/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/GawClass_Turret_AA/weapon.json"
+          "$resource": "res://data/library/weapons/GawClass_Turret_AA/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 5
+            }
+          }
         },
         {
-          "$resource": "res://data/library/weapons/GawClass_Turret_MS/weapon.json"
+          "$resource": "res://data/library/weapons/GawClass_Turret_MS/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
-          "$resource": "res://data/library/weapons/GawClass_Turret_Bomb/weapon.json"
+          "$resource": "res://data/library/weapons/GawClass_Turret_Bomb/weapon.json",
+          "overrides": {
+            "tuning": {
+              "range": 15
+            },
+            "explosionRadius": 210,
+            "explosionInnerRadius": 210
+          }
         }
       ],
       "main_slots": [

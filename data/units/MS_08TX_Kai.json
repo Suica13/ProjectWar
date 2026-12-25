@@ -368,9 +368,8 @@
           }
         ],
         "stats": {
-          "hp": 58800,
-
-          "cost": 250,
+          "hp": 59000,
+          "cost": 700,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -387,19 +386,19 @@
         },
         "defenses": {
           "shell": {
-            "percent": 17.5,
-            "flat": 62.5
+            "percent": 20,
+            "flat": 65
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 175
           },
           "dp": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 10
           },
           "sp": {
@@ -547,7 +546,7 @@
             ]
           }
         ],
-        "boostCapacity": 115,
+        "boostCapacity": 155,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 195,
@@ -584,7 +583,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "raid",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -593,6 +592,12 @@
         "abilities": [
           {
             "$resource": "res://data/library/abilities/EXAM_4.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
           }
         ],
         "wip": true,
@@ -736,13 +741,31 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_ArmGL/weapon.json"
+          "$resource": "res://data/library/weapons/Common_ArmGL/weapon.json",
+          "overrides": {
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS_L/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS_L/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 190
+            },
+            "explosionRadius": 105,
+            "explosionInnerRadius": 105
+          }
         }
       ],
       "main_slots": [

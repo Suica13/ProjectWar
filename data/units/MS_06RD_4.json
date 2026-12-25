@@ -362,9 +362,8 @@
           }
         ],
         "stats": {
-          "hp": 33300,
-
-          "cost": 200,
+          "hp": 33500,
+          "cost": 300,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -382,18 +381,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 32.5
+            "flat": 35
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 13.75,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -510,7 +509,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 145,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 180,
@@ -554,7 +553,11 @@
           "animationSpace": "legacy-model"
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -15,
         "equipmentTurnSpeedPenalty": -5,
@@ -576,12 +579,6 @@
           "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
           "overrides": {
             "muzzle": {
-              "layer": {
-                "$delete": true
-              },
-              "point": {
-                "$delete": true
-              },
               "mounts": [
                 {
                   "layer": "ZN_270mmBazooka",
@@ -590,7 +587,13 @@
                     "y": -15.789473684210527
                   }
                 }
-              ]
+              ],
+              "layer": {
+                "$delete": true
+              },
+              "point": {
+                "$delete": true
+              }
             },
             "requiredParts": [
               "rightArm"

@@ -214,9 +214,8 @@
           }
         ],
         "stats": {
-          "hp": 34800,
-
-          "cost": 250,
+          "hp": 35000,
+          "cost": 325,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -237,15 +236,15 @@
             "flat": 25
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -360,7 +359,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 125,
         "mobility": {
           "moveSpeed": 60,
           "boostSpeed": 145,
@@ -397,7 +396,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 1,
           "space": "legacy-model",
@@ -422,7 +421,17 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_12_Cannon/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_MS_12_Cannon/weapon.json",
+          "overrides": {
+            "damageProfile": {
+              "area": {
+                "dp": 470
+              }
+            },
+            "explosionDp": 470,
+            "explosionRadius": 90,
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -431,7 +440,29 @@
           "$resource": "res://data/library/weapons/ZN_MS_12_MG/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Mortar/weapon.json"
+          "$resource": "res://data/library/weapons/Common_Mortar/weapon.json",
+          "overrides": {
+            "explosionRadius": 155,
+            "explosionInnerRadius": 90,
+            "muzzle": {
+              "mounts": [
+                {
+                  "bone": "Turret_ZN_MS_12_Cannon",
+                  "offset": {
+                    "x": 4,
+                    "y": 20
+                  }
+                },
+                {
+                  "bone": "Turret_ZN_MS_12_Cannon",
+                  "offset": {
+                    "x": -4,
+                    "y": 20
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json",

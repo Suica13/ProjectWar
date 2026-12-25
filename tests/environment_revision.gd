@@ -14,7 +14,9 @@ func run():
   session.select_map(spec.id)
   var world = load("res://scripts/battle_world.gd").new(); root.add_child(world);world.set_physics_process(false)
   check(world.actors.size()==2 and world.city.grid.region.size.x==int(spec.width/80),spec.id+" battle grid and actors")
-  check(world.city.buildings.keys().filter(func(k):return str(k).begins_with("hq-")).size()==session.city.bases.size(),spec.id+" original headquarters count without duplication")
+  # Defensive guns share the HQ prefix, but are separate destructible buildings.
+  var hqs = world.city.buildings.keys().filter(func(k):return world.city.buildings[k].headquarters)
+  check(hqs.size()==session.city.bases.size() and session.city.bases.all(func(b):return "hq-"+str(b.id) in hqs),spec.id+" original headquarters count without duplication")
   check(cache.map.id==spec.id and cache.atlas.size.y==int(1920.0*float(spec.height)/float(spec.width)),spec.id+" shared map dimensions")
   var a=world.player;var b=world.actors[1]
   if str(session.city.get("waterTileMask","")).contains("1"):

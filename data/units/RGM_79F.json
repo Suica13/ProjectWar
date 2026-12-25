@@ -365,9 +365,8 @@
           }
         ],
         "stats": {
-          "hp": 39300,
-
-          "cost": 325,
+          "hp": 39500,
+          "cost": 375,
           "adaptability": {
             "ground": 100,
             "space": 50,
@@ -385,19 +384,19 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 62.5
+            "flat": 65
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
             "percent": 15,
-            "flat": 62.5
+            "flat": 65
           },
           "dp": {
             "percent": 15,
-            "flat": 7.5
+            "flat": 10
           },
           "sp": {
             "percent": 10,
@@ -410,19 +409,19 @@
           "defenses": {
             "shell": {
               "percent": 5,
-              "flat": 12.5
+              "flat": 15
             },
             "beam": {
               "percent": 0,
               "flat": 0
             },
             "melee": {
-              "percent": 2.5,
+              "percent": 5,
               "flat": 75
             },
             "dp": {
               "percent": 5,
-              "flat": 12.5
+              "flat": 15
             }
           }
         },
@@ -528,7 +527,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 135,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 185,
@@ -572,7 +571,11 @@
           "animationSpace": "legacy-model"
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          }
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -45,
         "equipmentTurnSpeedPenalty": -15,
@@ -631,19 +634,64 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSprayGunF/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSprayGunF/weapon.json",
+          "overrides": {
+            "nativePayload": {
+              "DpDamage": 315
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RailBazooka/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RailBazooka/weapon.json",
+          "overrides": {
+            "projectile": {
+              "speed": 60.0
+            },
+            "damagePerShot": 9000,
+            "damageComponents": {
+              "shell": 9000
+            },
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "shell": 9000
+                }
+              },
+              "area": {
+                "components": {
+                  "shell": 2250
+                }
+              }
+            },
+            "nativePayload": {
+              "ShellDamage": 9000
+            },
+            "tuning": {
+              "speed": 1800
+            },
+            "explosionDamage": 2250,
+            "explosionDamageComponents": {
+              "shell": 2250
+            },
+            "damage": 9000,
+            "explosionRadius": 155,
+            "explosionInnerRadius": 155
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "slot": "secondary",
             "level": 1,
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
+            },
             "localization": {
               "zh": {
                 "name": "头部火神炮"
@@ -1045,19 +1093,19 @@
             "defenses": {
               "shell": {
                 "percent": 5,
-                "flat": 12.5
+                "flat": 15
               },
               "beam": {
                 "percent": 0,
                 "flat": 0
               },
               "melee": {
-                "percent": 2.5,
+                "percent": 5,
                 "flat": 75
               },
               "dp": {
                 "percent": 5,
-                "flat": 12.5
+                "flat": 15
               }
             },
             "hitbox": {

@@ -357,7 +357,6 @@
         ],
         "stats": {
           "hp": 235000,
-
           "cost": 1500,
           "adaptability": {
             "ground": 10,
@@ -375,15 +374,15 @@
         },
         "defenses": {
           "shell": {
-            "percent": 27.5,
+            "percent": 30,
             "flat": 100
           },
           "beam": {
             "percent": 25,
-            "flat": 62.5
+            "flat": 65
           },
           "melee": {
-            "percent": 22.5,
+            "percent": 25,
             "flat": 100
           },
           "dp": {
@@ -392,7 +391,7 @@
           },
           "sp": {
             "percent": 10,
-            "flat": 10
+            "flat": 5
           }
         },
         "shield": {
@@ -834,7 +833,7 @@
           "shield": {},
           "units": "mod_panel"
         },
-        "combatRole": "general",
+        "combatRole": "normal",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -855,7 +854,10 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/GwazineClass_Turret_MegaBeamCannon/weapon.json"
+          "$resource": "res://data/library/weapons/GwazineClass_Turret_MegaBeamCannon/weapon.json",
+          "overrides": {
+            "explosionInnerRadius": 90
+          }
         },
         {
           "$resource": "res://data/library/weapons/GwazineClass_Turret_AA/weapon.json"

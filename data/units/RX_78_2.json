@@ -516,9 +516,8 @@
           }
         ],
         "stats": {
-          "hp": 66300,
-
-          "cost": 250,
+          "hp": 66500,
+          "cost": 850,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -539,16 +538,16 @@
             "flat": 150
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 50
           },
           "melee": {
-            "percent": 17.5,
+            "percent": 20,
             "flat": 175
           },
           "dp": {
-            "percent": 17.5,
-            "flat": 12.5
+            "percent": 20,
+            "flat": 15
           },
           "sp": {
             "flat": 0,
@@ -564,15 +563,15 @@
               "percent": 0
             },
             "dp": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             },
             "melee": {
               "flat": 75,
-              "percent": 2.5
+              "percent": 5
             },
             "shell": {
-              "flat": 12.5,
+              "flat": 15,
               "percent": 5
             }
           }
@@ -711,7 +710,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 160,
         "mobility": {
           "moveSpeed": 70,
           "boostSpeed": 200,
@@ -754,7 +753,14 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          }
+        ],
         "wip": true,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -30,
@@ -768,27 +774,91 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
+          "overrides": {
+            "damagePerShot": 9500,
+            "damageComponents": {
+              "shell": 9500
+            },
+            "projectile": {
+              "speed": 45.0
+            },
+            "nativePayload": {
+              "ShellDamage": 9500
+            },
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "shell": 9500
+                }
+              },
+              "area": {
+                "components": {
+                  "shell": 2375
+                }
+              }
+            },
+            "explosionDamage": 2375,
+            "explosionDamageComponents": {
+              "shell": 2375
+            },
+            "damage": 9500
+          }
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json"
+          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json",
+          "overrides": {
+            "damagePerShot": 11000,
+            "damageComponents": {
+              "beam": 11000
+            },
+            "projectile": {
+              "speed": 83.33333333333333
+            },
+            "nativePayload": {
+              "BeamDamage": 11000,
+              "DpDamage": 350
+            },
+            "tuning": {
+              "interval": 0.65,
+              "speed": 2500
+            },
+            "heat": {
+              "perShot": 35
+            },
+            "damage": 11000,
+            "damageProfile": {
+              "direct": {
+                "components": {
+                  "beam": 11000
+                },
+                "dp": 350
+              }
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "muzzle": {
-              "mounts": {
-                "$delete": true
-              },
               "bone": "Head",
               "offset": {
                 "x": 3,
                 "y": 7
               },
-              "alternatingOffsetX": -6
+              "alternatingOffsetX": -6,
+              "mounts": {
+                "$delete": true
+              }
+            },
+            "nativePayload": {
+              "ShellDamage": 350
+            },
+            "tuning": {
+              "range": 935
             }
           }
         },
@@ -1450,15 +1520,15 @@
                 "percent": 0
               },
               "dp": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               },
               "melee": {
                 "flat": 75,
-                "percent": 2.5
+                "percent": 5
               },
               "shell": {
-                "flat": 12.5,
+                "flat": 15,
                 "percent": 5
               }
             },

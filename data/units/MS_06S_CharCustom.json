@@ -395,9 +395,8 @@
           }
         ],
         "stats": {
-          "hp": 37800,
-
-          "cost": 150,
+          "hp": 38000,
+          "cost": 350,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -415,18 +414,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 17.5
+            "flat": 20
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -557,7 +556,7 @@
         "hangars": [],
         "pilotForms": [],
         "requiredPilotId": "Pilot_ZEON_0079_N_ACE_CHA",
-        "boostCapacity": 115,
+        "boostCapacity": 150,
         "mobility": {
           "moveSpeed": 65,
           "boostSpeed": 170,
@@ -594,14 +593,21 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "raid",
         "rig": {
           "version": 2,
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          }
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -30,
         "equipmentTurnSpeedPenalty": -10,
@@ -623,12 +629,6 @@
           "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
           "overrides": {
             "muzzle": {
-              "layer": {
-                "$delete": true
-              },
-              "point": {
-                "$delete": true
-              },
               "mounts": [
                 {
                   "layer": "ZN_270mmBazooka",
@@ -637,7 +637,13 @@
                     "y": -15.789473684210527
                   }
                 }
-              ]
+              ],
+              "layer": {
+                "$delete": true
+              },
+              "point": {
+                "$delete": true
+              }
             },
             "requiredParts": [
               "rightArm"

@@ -353,9 +353,8 @@
           }
         ],
         "stats": {
-          "hp": 31800,
-
-          "cost": 250,
+          "hp": 32000,
+          "cost": 500,
           "adaptability": {
             "ground": 100,
             "space": 100,
@@ -373,18 +372,18 @@
         "defenses": {
           "shell": {
             "percent": 15,
-            "flat": 17.5
+            "flat": 20
           },
           "beam": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "melee": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "dp": {
-            "percent": 12.5,
+            "percent": 15,
             "flat": 0
           },
           "sp": {
@@ -501,7 +500,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 115,
+        "boostCapacity": 110,
         "mobility": {
           "moveSpeed": 60,
           "boostSpeed": 155,
@@ -538,7 +537,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 2,
           "space": "parent-local",

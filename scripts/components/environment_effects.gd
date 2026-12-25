@@ -25,6 +25,7 @@ var wake_generation:=0
 const GPU_TIME_PERIOD:=2.0 # Above the longest wake lifetime; keeps half-float timestamps precise.
 var uploaded_clock:=-INF
 var water_texture: Texture2D = preload("res://assets/effects/water/EnterWater_1.png")
+var trails: Node2D
 var valley: Sprite2D
 var valley_material: ShaderMaterial
 var valley_height := -INF
@@ -34,6 +35,9 @@ static var water_marks: Texture2D
 func _ready():
  if world.headless_worker:set_process(false);return
  z_index = 8
+ if Session.city.get("environment","ground") != "space":
+  trails = preload("res://scripts/components/surface_trails.gd").new()
+  add_child(trails)
  if dust == null:
   var stamp := Image.create(64,64,false,Image.FORMAT_RGBA8)
   for y in range(64):
@@ -85,6 +89,7 @@ func splash(point: Vector2):
 func step(delta: float):
  if world.headless_worker:return
  clock += delta; wake_clock += delta
+ if trails != null: trails.step(world.actors,delta,clock,Session.settings.particles)
  for list in [splashes,wakes]:
   var expired:=0
   while expired<list.size() and clock-float(list[expired].birth)>=WAKE_LIFETIME:
@@ -144,7 +149,7 @@ func _build_valley() -> void:
 
 func _process(_delta: float) -> void:
  var enabled:=bool(Session.settings.particles)
- if world.city.relief!=null and world.player!=null:
+ if world.city!=null and world.city.relief!=null and world.player!=null:
   var viewer = world.camera_target if is_instance_valid(world.camera_target) else world.player
   var height:float = world.city.relief.altitude(viewer)
   # The depth fade is exactly zero until we are >10 above the lowest cell.
