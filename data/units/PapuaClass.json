@@ -591,17 +591,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "PapuaClass_Turret_AA"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "PapuaClass_Turret_AA"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

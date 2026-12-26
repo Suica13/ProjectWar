@@ -1009,37 +1009,7 @@
         ],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "CloseCombat_A#1",
-          "EF_RX_77_2_BR",
-          "Common_MortarDouble"
-        ],
-        "default_secondary": [
-          "Common_DoubleCannon",
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "CloseCombat_A#1"
-          ],
-          [
-            "EF_RX_77_2_BR"
-          ],
-          [
-            "Common_MortarDouble",
-            "Reserved_primary_3"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleCannon",
-            "EF_RX_77_2_MS"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1331,33 +1301,7 @@
             "Common_Cqb_BF_B": {
               "weapon": "Common_Cqb_BF_B#1"
             }
-          },
-          "default_main": [
-            "Common_Cqb_BF_B#1",
-            "EF_RX_77_2_BR"
-          ],
-          "default_secondary": [
-            "EF_RX_77_2_MS",
-            "Common_DoubleVulcan_MS"
-          ],
-          "main_options": [
-            [
-              "Common_Cqb_BF_B#1",
-              "CloseCombat_A#1"
-            ],
-            [
-              "EF_RX_77_2_BR"
-            ]
-          ],
-          "secondary_options": [
-            [
-              "EF_RX_77_2_MS",
-              "Common_DoubleCannon"
-            ],
-            [
-              "Common_DoubleVulcan_MS"
-            ]
-          ]
+          }
         }
       }
     }

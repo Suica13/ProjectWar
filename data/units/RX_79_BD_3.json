@@ -1212,35 +1212,7 @@
           }
         },
         "default_shield": "EF_LateStandardTypeShield_BD_3",
-        "default_main": [
-          "EF_BeamSaber_BF_B_Lv2#1",
-          "EF_GroundTypeBeamRifle_LateType",
-          "Common_DoubleVulcan_MS"
-        ],
-        "default_secondary": [
-          "EF_RX_79_BD_ChestMS_Line",
-          "EF_RX_79_BD_ChestMG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_BF_B_Lv2#1"
-          ],
-          [
-            "EF_GroundTypeBeamRifle_LateType"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "EF_RX_79_BD_ChestMS_Line"
-          ],
-          [
-            "EF_RX_79_BD_ChestMG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

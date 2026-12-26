@@ -1,0 +1,8 @@
+{
+  "radiusX": 30,
+  "radiusY": 17,
+  "straight": 6,
+  "waterMargin": 4,
+  "segmentsPerQuadrant": 24,
+  "roadInset": 3.45
+}

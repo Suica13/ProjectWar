@@ -307,6 +307,39 @@ func _ready_room(state_data: Dictionary) -> bool:
   if not member.get("connected",true) or (int(member.id) != int(state_data.host) and not member.get("ready",false)): return false
  return humans >= 2
 
+# Compare room snapshots once at reception. Lobby, deployment and battle chat
+# can all be alive together and may rebuild their history independently.
+func _room_notices(next_room:Dictionary) -> void:
+ if room.is_empty() or next_room.is_empty() or room.id!=next_room.id:return
+ var existing:={}
+ var self_name:=pending_name
+ for member in room.members:
+  existing[int(member.id)]=true
+  if int(member.id)==peer_id:self_name=member.name
+ for member in next_room.members:
+  var id:=int(member.id)
+  if id>0 and id!=peer_id and not existing.has(id) and not member.get("bot",false):
+   GameAudio.cue("player_join")
+   break
+ var before:Array=room.messages
+ var after:Array=next_room.messages
+ if after.is_empty():return
+ # Older servers send name/text only. Match the retained suffix when history rolls over.
+ var start:=mini(before.size(),after.size())
+ if after.back().has("seq"):
+  var last:=0 if before.is_empty() else int(before.back().get("seq",0))
+  start=after.size()
+  while start>0 and int(after[start-1].get("seq",0))>last:start-=1
+ else:
+  while start>0 and before.slice(before.size()-start)!=after.slice(0,start):start-=1
+ for i in range(start,after.size()):
+  var message:Dictionary=after[i]
+  if message.has("sender_id"):
+   if int(message.sender_id)<=0 or int(message.sender_id)==peer_id:continue
+  elif message.name=="系统" or message.name==self_name:continue
+  GameAudio.cue("incoming_chat",0.48)
+  break
+
 func receive(p:Dictionary) -> void:
  if not valid_packet(p):
   disconnect_server();report("服务器返回了无效的协议数据");return
@@ -357,6 +390,7 @@ func receive(p:Dictionary) -> void:
    var next_room:Dictionary=p.get("room",{})
    if room.is_empty() and not next_room.is_empty():GameAudio.cue("room")
    if _ready_room(next_room) and not _ready_room(room):GameAudio.cue("ready")
+   _room_notices(next_room)
    room=next_room;last_error=""
    if not battle.is_empty() and next_room.get("battle",{}).get("id")==battle.id and battle.members!=next_room.battle.members:
     battle.members=next_room.battle.members

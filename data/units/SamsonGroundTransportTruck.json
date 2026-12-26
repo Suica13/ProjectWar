@@ -616,17 +616,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_SamsonGroundTransportTruck_AA"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_SamsonGroundTransportTruck_AA"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

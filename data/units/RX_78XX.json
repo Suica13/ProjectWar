@@ -1325,40 +1325,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_BeamDagger_Double_AALDF",
-          "EF_90mmMG_Lv2",
-          "Common_Grenade_B",
-          "EF_BeamDagger_Double_AALDE"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamDagger_Double_AALDF",
-            "EF_BeamDagger_Double_AALDE",
-            "GBO2_Common_Kick_A_Lv2",
-            "GBO2_Common_Kick_A_Lv2_Extended",
-            "EF_BeamDagger_Double_DG",
-            "EF_BeamDagger_Double_DG_Lv2"
-          ],
-          [
-            "EF_90mmMG_Lv2"
-          ],
-          [
-            "Common_Grenade_B"
-          ],
-          [
-            "EF_BeamDagger_Double_AALDE"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1737,23 +1704,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamDagger_Double_AALDF",
-            "EF_75mmMG_Double"
-          ],
-          "main_options": [
-            [
-              "EF_BeamDagger_Double_AALDF",
-              "EF_BeamDagger_Double_AALDE",
-              "GBO2_Common_Kick_A_Lv2",
-              "GBO2_Common_Kick_A_Lv2_Extended",
-              "EF_BeamDagger_Double_DG",
-              "EF_BeamDagger_Double_DG_Lv2"
-            ],
-            [
-              "EF_75mmMG_Double"
-            ]
-          ]
         }
       }
     }

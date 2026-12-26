@@ -12,6 +12,8 @@ var timed_transforms: Array[LayerTransform] = []
 var active_transforms: Array[LayerTransform] = []
 var blade_layers: Array = []
 var blade_sources := {}
+const HammerThrow = preload("res://scripts/rendering/hammer_throw.gd")
+var hammer: HammerThrow
 const EnergySaber = preload("res://scripts/rendering/energy_saber.gd")
 var energy_sabers: Dictionary = {}
 var strike_limbs := {}
@@ -160,6 +162,7 @@ const ARTILLERY := 32
 const VISOR_CLOSED := 64
 const LEFT_WRIST := 128
 const RIGHT_WRIST := 256
+const HAMMER_OUT := 512
 const SensorFlash = preload("res://scripts/rendering/pilot_sensor_flash.gd")
 var sensor_flash: SensorFlash
 const SensorLed = preload("res://scripts/rendering/sensor_led.gd")
@@ -189,6 +192,7 @@ var dead := false:
 		if dead: _clear_sensor_flash()
 		for led in sensor_leds.values(): led.visible = not dead
 		last_flags = -1
+const CROUCH := "蹲下"
 var attack_clip := ""
 var attack_time := 0.0
 var clock := 0.0
@@ -236,7 +240,26 @@ const NEAR_POSE_DISTANCE := 500.0
 var last_pose_window := -1
 var distant_pose_interval:=DISTANT_POSE_INTERVAL
 var idle_hold_until := 0.0
-var idle_hold_pose: Dictionary = {}
+var idle_last_aim := Vector2.INF
+var idle_last_target := Vector2.INF
+const IDLE_DELAY := 1.0
+const IDLE_BLEND := 0.25
+
+func reset_idle() -> void:
+	idle_hold_until = 0
+	idle_last_aim = Vector2.INF
+	idle_last_target = Vector2.INF
+
+# Sample a fixed rest pose while aiming. Never hold the last walk stride or
+# the extended arm of a throw, and never mutate a shared baked pose.
+func _idle_pose() -> Dictionary:
+	var rest := pose_for("Common_Idle", 0.0)
+	if clock <= idle_hold_until: return rest
+	return blend_native(rest, pose_for("Common_Idle", clock), smoothstep(0.0, IDLE_BLEND, clock - idle_hold_until))
+
+const WORK_RECOVERY := 0.14
+var last_work_pose: Dictionary = {}
+var work_until := 0.0
 
 # An empty machine keeps its driver's paint without granting it input ownership.
 func _paint_owner() -> WarCombatActor:
@@ -378,7 +401,8 @@ func build_model() -> void:
 	active_transforms = []
 	visibility_mask = SHIELD
 	last_flags = -1
-	idle_hold_until = 0; idle_hold_pose = {}
+	reset_idle()
+	last_work_pose = {}
 	pose_valid = false
 	local_clips.clear()
 	locomotion_frames.clear()
@@ -396,6 +420,10 @@ func build_model() -> void:
 		led.queue_free()
 	sensor_leds.clear()
 	lights_bound = false
+	if hammer != null:
+		hammer.reset()
+		hammer.queue_free()
+		hammer = null
 	# Reuse a bounded set of layer sprites when a unit redeploys or changes form.
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
@@ -413,6 +441,7 @@ func build_model() -> void:
 	# Resolve overrides before allocating sprites so a duplicate cannot leave an
 	# untracked sprite at the origin. The last drawable definition wins.
 	var drawable_layers := {}
+	var hammer_sprite: Sprite2D
 	for layer in model.unit.layers:
 		# Loadout-hidden equipment cannot become visible without build_model().
 		# Do not create dormant Sprite2D nodes for the entire armory per actor.
@@ -447,6 +476,7 @@ func build_model() -> void:
 			sprite=Sprite2D.new();add_child(sprite);sprite_pool.append(sprite)
 		used_sprites+=1
 		sprite.frame=0;sprite.position=Vector2.ZERO;sprite.rotation=0;sprite.scale=Vector2.ONE;sprite.show()
+		sprite.flip_h = layer.get("flipH", false)
 		sprite.texture = _layer_texture(str(layer.name), file)
 		last_texture_paths[layer.name] = file
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -456,6 +486,7 @@ func build_model() -> void:
 		sprite.z_index = int(float(layer.order) * 10)
 		sprite.modulate = Color(1,1,1,float(layer.get("alpha", 1.0)))
 		sprites[layer.name] = sprite
+		if layer.get("tetherWeapon", "") == HammerThrow.ID: hammer_sprite = sprite
 		layers.append(layer); layer_specs[layer.name] = layer
 		var base: Dictionary = rig_rest.get(layer.bone,{})
 		var data := LayerTransform.new(base, layer, sprite, battle_rig)
@@ -475,6 +506,13 @@ func build_model() -> void:
 		if layer.has("ammoWeapon") or layer.get("visibleWhen", {}).has("ammo_ready"): track_ammo = true
 		if not layer.get("hidden",false): render_layers.append(layer)
 		else: sprite.hide()
+	if hammer_sprite != null:
+		for w in model.weapons:
+			if w.id == HammerThrow.ID:
+				hammer = HammerThrow.new(hammer_sprite, w, sprites)
+				add_child(hammer)
+				visibility_mask |= HAMMER_OUT
+				break
 	weapon_art.clear()
 	if battle_rig != null:
 		for weapon in model.weapons: weapon_art.append(WeaponArt.new(weapon))
@@ -497,7 +535,8 @@ func build_model() -> void:
 func _clip_sampler(clip_name: String) -> PoseSampler:
 	var sampler: PoseSampler = local_clips.get(clip_name)
 	if sampler == null:
-		var resolved := str(model.unit.get("animationBindings", EMPTY_SPEC).get(clip_name, clip_name))
+		var source := "QuitPilot" if clip_name == CROUCH else clip_name
+		var resolved := str(model.unit.get("animationBindings", EMPTY_SPEC).get(source, source))
 		var clip: Dictionary = model.unit.get("animationOverrides", {}).get(resolved, model.animations.get(resolved, {}))
 		if clip.is_empty(): return null
 		sampler = shared_clips.get(clip)
@@ -594,10 +633,20 @@ func is_tackle_pose() -> bool:
 func advance_animation(delta: float) -> void:
 	if actor != null and not actor.clash.is_empty(): return
 	if not state_clip.is_empty() and actor != null and actor.stun_remaining <= 0 and state_clip in ["Common_Daze", "Common_Stagger", "Common_Stun"]:
-		state_clip = ""; idle_hold_pose = {}; idle_hold_until = 0; pose_valid = false
+		state_clip = ""; idle_hold_until = 0; pose_valid = false
 	if state_clip == "Common_Guard_A_L" and actor != null and actor.arsenal != null and not actor.arsenal.counter_stance:
 		state_clip = ""; pose_valid = false
 	clock += delta
+	if actor != null and not dead:
+		var aimed := idle_last_aim.is_finite() and (idle_last_aim.distance_squared_to(actor.order_aim) > 0.000001
+			or idle_last_target.distance_squared_to(actor.order_target) > 0.25)
+		if (aimed or actor.order_move != Vector2.ZERO or actor.order_fire or actor.order_secondary
+				or actor.order_guard or actor.order_scoped or actor.order_boost or actor.order_tackle
+				or actor.order_system or actor.order_flight or actor.order_transform
+				or actor.tool_motion >= 0 or not attack_clip.is_empty()):
+			idle_hold_until = clock + IDLE_DELAY
+		idle_last_aim = actor.order_aim
+		idle_last_target = actor.order_target
 	# Fade through neutral instead of snapping the torso at the 45 degree boundary.
 	if delta>0 and actor!=null and (strafe_weight != 0.0 or moving and (boosting or actor.motor != null and actor.motor.hover)):
 		var lean:=0.0
@@ -615,11 +664,10 @@ func advance_animation(delta: float) -> void:
 				attack_time = maxf(attack_time, PUSH_HOLD) + delta
 				if attack_time >= PUSH_HOLD + PUSH_RECOVERY:
 					attack_clip = ""
-					idle_hold_until = 0
-					idle_hold_pose = {}
+					idle_hold_until = clock + IDLE_DELAY
 			return
 		attack_time += delta * attack_rate
-		if attack_clip == "QuitPilot" and actor != null and actor.emergency_return_remaining >= 0:
+		if attack_clip in ["QuitPilot",CROUCH] and actor != null and actor.emergency_return_remaining >= 0:
 			attack_time = minf(attack_time, float(model.animations.get("QuitPilot", {}).get("duration", 0.5)))
 		elif attack_time >= float(model.animations.get(attack_clip,EMPTY_SPEC).get("duration",0.5)) and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()): attack_clip = ""
 
@@ -655,9 +703,51 @@ func _locomotion(clip: String) -> void:
 	current_pose = frame.pose
 	battle_frame = frame
 
+func submit_work_pose():
+	# Update on the physics clock for interpolation at higher display rates.
+	update_pose(0)
+	last_submit_tick = Engine.get_physics_frames()
+
+func _work_animation() -> bool:
+	if dead or actor.stun_remaining>0 or not state_clip.is_empty() or not attack_clip.is_empty() or not actor.clash.is_empty() or actor.cargo!=null or guarding or actor.arsenal.switch_remaining>0:
+		last_work_pose = {}
+		return false
+	var locomotion := "Common_Idle"
+	if moving or boosting:
+		locomotion = "OnMoving" if boosting or actor.in_space or actor.abilities.flying or actor.parts.boost_pose else "OnMovingWalk"
+	if actor.tool_motion>=0:
+		# The stroke owns the upper body. A running idle or walk track adds
+		# its own arm swing and makes identical strikes land differently.
+		var rest := pose_for("Common_Idle",0.0)
+		current_pose = preload("res://scripts/components/field_engineering.gd").work_pose(rest,actor.tool_motion)
+		if moving or boosting:
+			var legs := pose_for(locomotion,clock)
+			for bone in Rig.BattleRig.LEGS: current_pose[bone] = legs.get(bone,EMPTY_SPEC)
+		last_work_pose = current_pose
+		work_until = clock+WORK_RECOVERY
+		idle_hold_until = clock + IDLE_DELAY
+		return true
+	if clock>=work_until:
+		last_work_pose = {}
+		return false
+	current_pose = blend_native(pose_for(locomotion,0.0 if locomotion == "Common_Idle" else clock),last_work_pose,smoothstep(0,WORK_RECOVERY,work_until-clock),false,true)
+	return true
+
 func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if delta != 0 or not state_clip.is_empty() or not attack_clip.is_empty() or wrist_until >= 0:
 		advance_animation(delta)
+	if actor != null and (actor.tool_motion >= 0 or not last_work_pose.is_empty()):
+		if _work_animation():
+			pose_valid = false
+			if apply_sprites: apply_pose()
+			return
+	if actor != null and actor.cargo != null and not dead:
+		current_pose = actor.cargo.carry_pose(pose_for("OnMovingWalk" if moving else "Common_Idle",clock))
+		pose_valid = false
+		if apply_sprites:
+			apply_pose()
+			actor.cargo.sync_grip(self)
+		return
 	if actor != null and not actor.clash.is_empty():
 		var custom: Dictionary = pose_for("Melee_Clash", float(actor.clash.record.elapsed))
 		# Never write the tremor into a shared baked animation sample.
@@ -693,7 +783,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		# motor is still coasting. Blend directly into the next locomotion pose.
 		var push := pose_for(attack_clip, 0.0, false)
 		var weight := smoothstep(0.0, 0.085, attack_time) * (1.0 - smoothstep(PUSH_HOLD, PUSH_HOLD + PUSH_RECOVERY, attack_time))
-		current_pose = push if weight >= 1.0 else blend_native(pose_for(clip, clock), push, weight)
+		current_pose = push if weight >= 1.0 else blend_native(pose_for(clip, 0.0 if clip == "Common_Idle" else clock), push, weight)
 		pose_valid = false
 		if apply_sprites: apply_pose()
 		return
@@ -718,13 +808,11 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 				and actor.abilities.active.is_empty() and actor.turret_angles.is_empty():
 			pose_valid = false
 			var active := clip != "Common_Idle" or actor.abilities.evasion > 0 or actor.reload_remaining > 0 or actor.arsenal.melee_active()
-			if not active and clock < idle_hold_until and not idle_hold_pose.is_empty():
-				current_pose = idle_hold_pose
+			if not active and idle_hold_until > 0 and clock < idle_hold_until + IDLE_BLEND:
+				current_pose = _idle_pose()
 			else:
 				_locomotion(clip)
-				if active:
-					idle_hold_pose = current_pose
-					idle_hold_until = clock + 1.0
+				if active: idle_hold_until = clock + IDLE_DELAY
 			if apply_sprites: apply_pose()
 			return
 		# Draw and fire queries can use the attack sample directly when no
@@ -745,7 +833,9 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	# An attack replaces the base and scoped pose completely.
 	var attacking := not attack_clip.is_empty() and not dead and state_clip.is_empty()
 	var pose:Dictionary
-	if not attacking:pose=pose_for(clip, clock, not dead and state_clip.is_empty())
+	if not attacking:
+		var hold_rest := clip == "Common_Idle" and actor != null and actor.arsenal != null and (actor.order_scoped or reload_time > 0 or actor.arsenal.switch_remaining > 0)
+		pose = pose_for(clip, 0.0 if hold_rest else clock, not dead and state_clip.is_empty())
 	if not attacking and actor != null and actor.order_scoped and not dead and state_clip.is_empty() and not guarding:
 		var held: Dictionary = actor.weapon_data()
 		var hold_clip := str(held.get("scopeClip", held.get("clip", "")))
@@ -779,13 +869,12 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 					mixed_lower = last_sample
 					mixed_frame = battle_rig.combine_legs(pose, _baked(upper), _baked(last_sample))
 					if mixed_frame != null: battle_frame = mixed_frame
-		if attack_clip != "QuitPilot" or actor == null or actor.emergency_return_remaining < 0:
+		if attack_clip not in ["QuitPilot",CROUCH] or actor == null or actor.emergency_return_remaining < 0:
 			if attack_time >= float(model.animations.get(attack_clip, EMPTY_SPEC).get("duration", 0.5)) and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()):
 				attack_clip = ""
 		if simple_attack and not attack_clip.is_empty():
 			current_pose = pose
-			idle_hold_pose = pose
-			idle_hold_until = clock + 1.0
+			idle_hold_until = clock + IDLE_DELAY
 			if apply_sprites: apply_pose()
 			return
 	if actor != null and actor.arsenal != null and not dead and actor.stun_remaining <= 0:
@@ -824,12 +913,12 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		performing = performing or actor.order_scoped or actor.abilities.evasion > 0 or actor.reload_remaining > 0 or actor.arsenal.switch_remaining > 0 or actor.arsenal.artillery_slot >= 0 or actor.arsenal.melee_active()
 		performing = performing or (not actor.abilities.active.is_empty() and actor.abilities.age < float(model.animations.get("Common_System_A", EMPTY_SPEC).get("duration", 0)))
 	if dead:
-		idle_hold_pose = {}; idle_hold_until = 0
+		idle_hold_until = 0
 	elif performing:
-		idle_hold_pose = pose; idle_hold_until = clock + 1.0
-	elif clock < idle_hold_until and not idle_hold_pose.is_empty():
-		pose = idle_hold_pose
-	if model.unit.get("animationBindings", EMPTY_SPEC).has(clip) and attack_clip.is_empty() and (not state_clip.is_empty() or clock >= idle_hold_until):
+		idle_hold_until = clock + IDLE_DELAY
+	elif idle_hold_until > 0 and clock < idle_hold_until + IDLE_BLEND:
+		pose = _idle_pose()
+	if model.unit.get("animationBindings", EMPTY_SPEC).has(clip) and attack_clip.is_empty() and (not state_clip.is_empty() or idle_hold_until <= 0 or clock >= idle_hold_until + IDLE_BLEND):
 		pose = pose_for(clip, clock, not dead and state_clip.is_empty())
 	current_pose = pose
 	if actor != null and not actor.turret_angles.is_empty() and actor.arsenal.artillery_slot < 0:
@@ -943,6 +1032,7 @@ func apply_pose() -> void:
 		uses_attack_art=attack_controls_visibility or active_weapon.has("attackTextures")
 		display=display_index(active_weapon, attacking)
 	var art_key := weapon_slot * 2 + int(attacking and uses_attack_art)
+	if actor != null and actor.cargo != null: art_key = -100
 	var flags := visibility_flags(visibility_mask)
 	# The wrist changes the arm variant, independently of the held weapon.
 	if clock < wrist_until and not dead:
@@ -1002,6 +1092,8 @@ func apply_pose() -> void:
 	if sensor_flash != null:
 		var age := attack_time if attack_clip in ["QuitPilot", "EnterPilot"] else clock
 		if not sensor_flash.sample_pose(self, age): _clear_sensor_flash()
+	if hammer != null:
+		hammer.sample(attack_clip == HammerThrow.CLIP and active_weapon.id == HammerThrow.ID and not dead and state_clip.is_empty() and (actor == null or actor.stun_remaining <= 0), attack_time)
 	if actor != null and visibility_changed:
 		_sync_sabers(active_weapon.get("type") == "melee")
 	if not energy_sabers.is_empty():
@@ -1149,9 +1241,20 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	local += Vector2(float(offset.get("y", 0)) - (5.0 if weapon.get("parameters", EMPTY_SPEC).get("kind", "") == "head_vulcan" else 0.0), lateral).rotated(angle)
 	return combat_transform() * local + Vector2(0, actor.elevation if actor != null else 0)
 
+# Array.has is type-strict, whereas JSON indices are floats and live
+# display indices are ints. Keep both positive and negative tests symmetric.
+static func _matches_any(values: Array, actual: Variant) -> bool:
+	if actual is int or actual is float:
+		for value in values:
+			if (value is int or value is float) and actual == value: return true
+		return false
+	return values.has(actual)
+
 func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 	if layer.get("hidden", false): return false
+	if actor != null and actor.cargo != null and (VisualRules.mode(layer) == "mount" or layer.bone in ["RightWeapon","ArmR_WeaponRoot"] or layer.get("visibleWhen",{}).has("heldWeapon")): return false
 	if layer.get("shieldMounted", false) and not shield_visible: return false
+	if hammer != null and vars.get("hammerOut", false) and (layer.get("tetherWeapon") == HammerThrow.ID or HammerThrow.ID in layer.get("equipmentOwners", [])): return false
 	if dead and layer.name in ["Eye", "Mortar_Eye"]: return false
 	if actor != null and not actor.broken_parts.is_empty():
 		if actor.broken_parts.has(actor.parts.layers.get(layer.name, "")): return false
@@ -1179,11 +1282,11 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 		if key == "weaponDisplayIndex" and clock < wrist_until and not dead and layer.name in ["ArmL", "ArmR", "ArmL_MG", "ArmR_MG"]:
 			actual = 3 if wrist_barrel == 0 else 2
 		if expected is Array:
-			if not actual in expected: return false
+			if not _matches_any(expected, actual): return false
 		elif expected is Dictionary:
 			var excluded = expected.get("not")
 			if excluded is Array:
-				if actual in excluded: return false
+				if _matches_any(excluded, actual): return false
 			elif (typeof(actual) == typeof(excluded) or (actual is int or actual is float) and (excluded is int or excluded is float)) and actual == excluded: return false
 		elif actual != expected: return false
 	return true
@@ -1213,6 +1316,13 @@ func display_index(weapon: Dictionary, attacking: bool) -> int:
 func visibility_flags(mask: int) -> int:
 	var flags := SHIELD if shield_visible else 0
 	if mask == SHIELD: return flags
+	if mask & HAMMER_OUT and hammer != null and actor != null:
+		var world = actor.get_parent()
+		if world is WarBattleWorld and world.projectile_system != null:
+			for tether in world.projectile_system.tethers:
+				if tether.owner == actor and tether.weapon.id == HammerThrow.ID:
+					flags |= HAMMER_OUT
+					break
 	if mask & VISOR_CLOSED:
 		if dead or (actor != null and ((actor.parked_by >= 0 and clock >= SensorFlash.DURATION) or (attack_clip == "EnterPilot" and attack_time < _sensor_startup()))):
 			flags |= VISOR_CLOSED
@@ -1241,7 +1351,7 @@ func visibility_state(include_ammo := true) -> Dictionary:
 	return make_visibility(weapon, attacking, display_index(weapon, attacking), visibility_flags(-1), include_ammo)
 
 func make_visibility(weapon: Dictionary, attacking: bool, display: int, flags: int, include_ammo: bool) -> Dictionary:
-	var vars := {"kit": model.kit, "heldWeapon": weapon.id, "heldAttacking": attacking, "weaponDisplayIndex": display,
+	var vars := {"kit": model.kit, "hammerOut": bool(flags & HAMMER_OUT), "heldWeapon": weapon.id, "heldAttacking": attacking, "weaponDisplayIndex": display,
 		"shieldVisible": bool(flags & SHIELD), "visorClosed": bool(flags & VISOR_CLOSED), "moving": bool(flags & MOVING),
 		"thrustActive": bool(flags & THRUST), "sustainedThrust": bool(flags & SUSTAINED),
 		"onLand": bool(flags & LANDED), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": bool(flags & ARTILLERY)}

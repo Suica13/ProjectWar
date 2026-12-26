@@ -1,0 +1,70 @@
+﻿图集	印章	内容	左上列	左上行	格宽	格高
+PVP_FOREST_PASS_terrain.png	0	草角 0	0	0	1	1
+PVP_FOREST_PASS_terrain.png	1	草角 1	1	0	1	1
+PVP_FOREST_PASS_terrain.png	2	草角 2	2	0	1	1
+PVP_FOREST_PASS_terrain.png	3	草角 3	3	0	1	1
+PVP_FOREST_PASS_terrain.png	4	草角 4	4	0	1	1
+PVP_FOREST_PASS_terrain.png	5	草角 5	5	0	1	1
+PVP_FOREST_PASS_terrain.png	6	草角 6	6	0	1	1
+PVP_FOREST_PASS_terrain.png	7	草角 7	7	0	1	1
+PVP_FOREST_PASS_terrain.png	8	草角 8	0	1	1	1
+PVP_FOREST_PASS_terrain.png	9	草角 9	1	1	1	1
+PVP_FOREST_PASS_terrain.png	10	草角 10	2	1	1	1
+PVP_FOREST_PASS_terrain.png	11	草角 11	3	1	1	1
+PVP_FOREST_PASS_terrain.png	12	草角 12	4	1	1	1
+PVP_FOREST_PASS_terrain.png	13	草角 13	5	1	1	1
+PVP_FOREST_PASS_terrain.png	14	草角 14	6	1	1	1
+PVP_FOREST_PASS_terrain.png	15	草角 15	7	1	1	1
+PVP_FOREST_PASS_terrain.png	16	草 A	0	2	1	1
+PVP_FOREST_PASS_terrain.png	17	草 B	1	2	1	1
+PVP_FOREST_PASS_terrain.png	18	草 C	2	2	1	1
+PVP_FOREST_PASS_terrain.png	19	草 D	3	2	1	1
+PVP_FOREST_PASS_terrain.png	20	砖 A	4	2	1	1
+PVP_FOREST_PASS_terrain.png	21	砖 B	5	2	1	1
+PVP_FOREST_PASS_terrain.png	22	砖 C	6	2	1	1
+PVP_FOREST_PASS_terrain.png	23	留空	7	2	1	1
+PVP_FOREST_PASS_water.png	0	循环水面	0	0	4	4
+PVP_FOREST_PASS_water.png	1	水面 A	4	0	4	4
+PVP_FOREST_PASS_water.png	2	水面 B	8	0	4	4
+PVP_FOREST_PASS_shore.png	0	直岸 · 水在北	0	0	1	1
+PVP_FOREST_PASS_shore.png	1	直岸 · 水在东	1	0	1	1
+PVP_FOREST_PASS_shore.png	2	直岸 · 水在南	2	0	1	1
+PVP_FOREST_PASS_shore.png	3	直岸 · 水在西	3	0	1	1
+PVP_FOREST_PASS_shore.png	4	凸岸 · 陆在东北	0	1	1	1
+PVP_FOREST_PASS_shore.png	5	凸岸 · 陆在东南	1	1	1	1
+PVP_FOREST_PASS_shore.png	6	凸岸 · 陆在西南	2	1	1	1
+PVP_FOREST_PASS_shore.png	7	凸岸 · 陆在西北	3	1	1	1
+PVP_FOREST_PASS_shore.png	8	凹岸 · 水在东北	0	2	1	1
+PVP_FOREST_PASS_shore.png	9	凹岸 · 水在东南	1	2	1	1
+PVP_FOREST_PASS_shore.png	10	凹岸 · 水在西南	2	2	1	1
+PVP_FOREST_PASS_shore.png	11	凹岸 · 水在西北	3	2	1	1
+PVP_FOREST_PASS_shore.png	12	斜岸 · 水在东北	0	3	1	1
+PVP_FOREST_PASS_shore.png	13	斜岸 · 水在东南	1	3	1	1
+PVP_FOREST_PASS_shore.png	14	斜岸 · 水在西南	2	3	1	1
+PVP_FOREST_PASS_shore.png	15	斜岸 · 水在西北	3	3	1	1
+PVP_FOREST_PASS_roads.png	0	留空	0	0	4	4
+PVP_FOREST_PASS_roads.png	1	北	4	0	4	4
+PVP_FOREST_PASS_roads.png	2	东	8	0	4	4
+PVP_FOREST_PASS_roads.png	3	北东	12	0	4	4
+PVP_FOREST_PASS_roads.png	4	南	0	4	4	4
+PVP_FOREST_PASS_roads.png	5	北南	4	4	4	4
+PVP_FOREST_PASS_roads.png	6	东南	8	4	4	4
+PVP_FOREST_PASS_roads.png	7	北东南	12	4	4	4
+PVP_FOREST_PASS_roads.png	8	西	0	8	4	4
+PVP_FOREST_PASS_roads.png	9	北西	4	8	4	4
+PVP_FOREST_PASS_roads.png	10	东西	8	8	4	4
+PVP_FOREST_PASS_roads.png	11	北东西	12	8	4	4
+PVP_FOREST_PASS_roads.png	12	南西	0	12	4	4
+PVP_FOREST_PASS_roads.png	13	北南西	4	12	4	4
+PVP_FOREST_PASS_roads.png	14	东南西	8	12	4	4
+PVP_FOREST_PASS_roads.png	15	北东南西	12	12	4	4
+PVP_FOREST_PASS_roads.png	16	横路 A	0	16	4	4
+PVP_FOREST_PASS_roads.png	17	横路 B	4	16	4	4
+PVP_FOREST_PASS_roads.png	18	纵路 A	8	16	4	4
+PVP_FOREST_PASS_roads.png	19	纵路 B	12	16	4	4
+PVP_FOREST_PASS_bridges.png	0	左桥头	0	0	4	4
+PVP_FOREST_PASS_bridges.png	1	横中跨	4	0	4	4
+PVP_FOREST_PASS_bridges.png	2	右桥头	8	0	4	4
+PVP_FOREST_PASS_bridges.png	3	上桥头	0	4	4	4
+PVP_FOREST_PASS_bridges.png	4	纵中跨	4	4	4	4
+PVP_FOREST_PASS_bridges.png	5	下桥头	8	4	4	4

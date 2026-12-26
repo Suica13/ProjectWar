@@ -15,15 +15,30 @@ func run():
 	session.reset_formation()
 	session.create_room()
 	var rules = preload("res://scripts/core/map_rules.gd")
-	check(rules.base_ruin({"id":"ODESSA_01"},{"id":"base-A"}).is_empty(),"Odessa unchanged")
+	check(rules.base_ruin({"id":"ODESSA_01"},{"id":"base-A"})==rules.FORTRESS_RUIN,"generic HQ ruin on Odessa")
 	var variants := {}
-	for id in ["NEWCITY_01","PVP_NY_1","PVP_RIVER_DAY","DOANS_ISLAND","DENSE_FOREST","ORBITAL_FRONT_3BASE"]:
+	for id in ["NEWCITY_01","HK_XMAS","HK_NEWYEAR","PVP_NY_1","PVP_RIVER_DAY","DOANS_ISLAND","DENSE_FOREST","ORBITAL_FRONT_3BASE"]:
 		session.select_map(id)
 		var data: Dictionary = session.city
 		check(data.id==id,"selection "+id)
 		var city = load("res://scripts/city_map.gd").new()
 		root.add_child(city)
 		var orbit: bool = id=="ORBITAL_FRONT_3BASE"
+		check(city.point_beacons.size()==data.points.size(),"one beacon per point "+id)
+		for point in data.points:
+			var pad = city.point_beacons[point.id].get_parent()
+			check(pad.position==Vector2(point.x,point.y),"point center "+point.id)
+			check(pad.texture==city.props.texture(rules.CONTROL_POINT),"point texture "+id)
+		city.control_points = data.points.duplicate(true)
+		var capture = city.control_points[0]
+		var lamp = city.point_beacons[capture.id]
+		var colors := []
+		for owner in [-1,0,1]:
+			capture.owner = owner
+			city._draw_coverage()
+			colors.append(lamp.modulate)
+		check(colors[0]!=colors[1] and colors[1]!=colors[2] and colors[0]!=colors[2],"three LED states "+id)
+		check(lamp.position==Vector2(0,-11.5),"LED centered in socket "+id)
 		if orbit:
 			check(city.get_children().filter(func(n):return str(n.name).begins_with("StarChunk_")).size()==6,"six star pages")
 			check(data.sprites.size()>=data.obstacles.size() and data.obstacles.size()==86,"orbit cover")

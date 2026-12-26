@@ -1129,33 +1129,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_A#1",
-          "ZN_MS_06K_BigGun",
-          "Common_Mortar"
-        ],
-        "default_secondary": [
-          "Common_Cannon_NoStop"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_A#1"
-          ],
-          [
-            "ZN_MS_06K_BigGun",
-            "ZN_120mmMG_Common_Shoot_A",
-            "ZN_120mmMG_Burst3_Common_Shoot_A"
-          ],
-          [
-            "Common_Mortar"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_Cannon_NoStop"
-          ]
-        ]
+        "actions": []
       }
     },
     {

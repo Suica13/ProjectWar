@@ -325,7 +325,6 @@
           "actionTurnSpeed": 2,
           "mobilityMoveTarget": 6
         },
-        "surfaceTrail": {"type": "none"},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -579,17 +578,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_AMS_Squad_MG"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_AMS_Squad_MG"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

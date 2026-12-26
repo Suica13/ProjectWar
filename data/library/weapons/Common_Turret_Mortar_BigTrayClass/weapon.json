@@ -15,8 +15,8 @@
     "forwardOffset": -5,
     "rotation": 0,
     "motion": "mortar",
-    "spreadDegrees": 25,
-    "spreadAngle": 25
+    "spreadDegrees": 12.5,
+    "spreadAngle": 12.5
   },
   "hitEffect": "Explosion_Hit_1_XL",
   "targetModifiers": {

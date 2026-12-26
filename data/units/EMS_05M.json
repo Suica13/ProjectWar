@@ -646,27 +646,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_BBB_EMS_05M#1"
-        ],
-        "default_secondary": [
-          "ZN_EMS_05M_TMS",
-          "ZN_EMS_05M_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_BBB_EMS_05M#1"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_EMS_05M_TMS"
-          ],
-          [
-            "ZN_EMS_05M_MS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

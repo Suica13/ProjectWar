@@ -651,27 +651,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "FalmerClass_Turret_BeamCannon",
-          "FalmerClass_Turret_MS"
-        ],
-        "default_secondary": [
-          "FalmerClass_Turret_AMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "FalmerClass_Turret_BeamCannon"
-          ],
-          [
-            "FalmerClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "FalmerClass_Turret_AMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

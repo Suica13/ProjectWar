@@ -1,8 +1,8 @@
 {
   "projectile_id": "EF_RX_75_MS_projectile",
-  "ammoCapacity": 20,
+  "ammoCapacity": 20.0,
   "tuning": {
-    "magazine": 20
+    "magazine": 20.0
   },
   "reserveAmmo": 100.0
 }

@@ -46,7 +46,7 @@
       "width": 15.2,
       "glow": 0
     },
-    "spreadAngle": 5,
+    "spreadAngle": 2.5,
     "groundTarget": false
   },
   "hitEffect": "Explosion_Hit_1",

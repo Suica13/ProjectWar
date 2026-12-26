@@ -1,0 +1,8 @@
+{
+  "reserveAmmo": 60.0,
+  "burst": {
+    "count": 10,
+    "interval": 0.1,
+    "cooldown": 0.9
+  }
+}

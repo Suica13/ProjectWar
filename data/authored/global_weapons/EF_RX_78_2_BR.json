@@ -1,0 +1,9 @@
+{
+  "heat": {
+    "perShot": 30.0
+  },
+  "projectile_id": "EF_RX_78_2_BR_projectile",
+  "tuning": {
+    "interval": 0.5999999999767169
+  }
+}

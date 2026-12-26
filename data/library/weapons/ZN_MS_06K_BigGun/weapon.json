@@ -67,7 +67,7 @@
     "groundTarget": false,
     "hp": 100,
     "homingTurnRate": 2.1816615649929116,
-    "trackingSeconds": 2,
+    "trackingSeconds": 1.5,
     "interceptedBy": ["melee", "vulcan"]
   },
   "hitEffect": "Explosion_Hit_1_S",

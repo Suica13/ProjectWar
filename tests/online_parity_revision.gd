@@ -51,8 +51,9 @@ func run():
  guest.network.present(0.016)
  check(is_equal_approx(shooter.visual.rotation,shooter.facing+shooter.abilities.evasion_rotation()),"local evasion does not add snapshot age")
  var preview=load("res://scripts/ui/unit_preview.gd").new();preview.config=session.default_config("RGM_79");preview.size=Vector2(320,200);root.add_child(preview)
+ var standing:Dictionary=preview.visual.current_pose.duplicate(true)
  preview.configure(session.default_config("RX_75"));preview.configure(session.default_config("RGM_79"));preview.fit()
- check(preview.visual.current_pose.is_empty() and is_equal_approx(preview.visual.rotation,PI/2),"preview standing pose resets across tank and mobile suit changes")
+ check(preview.visual.current_pose==standing and is_equal_approx(preview.visual.rotation,PI/2),"preview standing pose resets across tank and mobile suit changes")
  var row=load("res://scenes/battle/components/kill_feed_row.tscn").instantiate();root.add_child(row)
  check(row.get_node("Attacker").get_minimum_size().x>0 and row.get_node("Victim").get_minimum_size().x>0,"both kill-feed names have visible width")
  var base:Dictionary={}
@@ -64,6 +65,7 @@ func run():
   var hit={"type":"shell","damageComponents":{"shell":1000}}
   var bonus:float=float(host.player.model.unit.get("attackBonuses",{}).get("shooting",0))+host.player.abilities.attack_bonus("shooting")
   host.city.damage_building(base.body,hit,host.player)
+  bonus+=float(host.player.model.unit.get("attackBonuses",{}).get("shell",0))
   check(is_equal_approx(before_hp-base.hp,500*(1+bonus/100)),"HQ applies 50 percent final damage reduction")
  preview.queue_free();row.queue_free();host.queue_free();guest.queue_free();lobby.battle={};await process_frame
  print("ONLINE PARITY failures=",failures);quit(failures)

@@ -53,7 +53,7 @@
     "lockedSpreadAngle": 3,
     "spreadAngle": 6,
     "groundTarget": false,
-    "trackingSeconds": 3,
+    "trackingSeconds": 2.5,
     "interceptedBy": ["melee", "vulcan"],
     "hp": 150
   },

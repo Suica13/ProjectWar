@@ -1486,30 +1486,7 @@
           }
         },
         "default_shield": "ZN_EMS_10_Shield",
-        "default_main": [
-          "ZN_HeatHawk_AF#1",
-          "ZN_120mmMG_Common_Shoot_A"
-        ],
-        "default_secondary": [
-          "ZN_Panzerfaust_Orange"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_AF#1",
-            "ZN_HeatHawk_F"
-          ],
-          [
-            "ZN_120mmMG_Common_Shoot_A",
-            "ZN_120mmMG_Burst3_Common_Shoot_A",
-            "ZN_270mmBazooka"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_Panzerfaust_Orange"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -2047,21 +2024,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_F",
-            "ZN_270mmBazooka"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_F",
-              "ZN_HeatHawk_AF#1"
-            ],
-            [
-              "ZN_270mmBazooka",
-              "ZN_120mmMG_Common_Shoot_A",
-              "ZN_120mmMG_Burst3_Common_Shoot_A"
-            ]
-          ]
         }
       }
     }

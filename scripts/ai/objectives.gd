@@ -25,5 +25,5 @@ static func choose(world, actor: WarCombatActor) -> Dictionary:
 		if extra > allowance: continue
 		var score := actor.position.distance_to(pos)+extra
 		if score < detour: detour=score;capture=point
-	if not capture.is_empty():return {"position":Vector2(capture.x,capture.y),"hq":false}
+	if not capture.is_empty():return {"position":Vector2(capture.x,capture.y),"hq":false,"point":capture}
 	return {"position":goal,"hq":found}

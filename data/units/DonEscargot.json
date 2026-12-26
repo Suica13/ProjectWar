@@ -457,23 +457,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleVulcan_DonEscargot"
-        ],
-        "default_secondary": [
-          "Common_Bomb_DonEscargot"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleVulcan_DonEscargot"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_Bomb_DonEscargot"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

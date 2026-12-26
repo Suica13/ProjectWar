@@ -34,7 +34,7 @@ func run():
     live.model=model
     root.add_child(live)
     var body=live.sprites.get("Body",live.sprites.get("Hull"))
-    var expected=2.04 if str(entry.id)=="GallopClass" else 3.0
+    var expected=1.36 if str(entry.id)=="GallopClass" else 2.0
     check(body!=null and is_equal_approx(body.global_transform.x.length(),2.6*expected),str(entry.id)+" rendered ship scale")
     check(is_equal_approx(live.scale_at_height(0),live.scale.x),str(entry.id)+" resting ship scale")
     ships+=1

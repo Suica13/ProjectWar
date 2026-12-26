@@ -1025,39 +1025,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_A#1",
-          "EF_RX_77_2_BR",
-          "Common_Grenade_B",
-          "Common_MortarDouble_B4"
-        ],
-        "default_secondary": [
-          "Common_DoubleCannon_B2",
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_A#1"
-          ],
-          [
-            "EF_RX_77_2_BR"
-          ],
-          [
-            "Common_Grenade_B"
-          ],
-          [
-            "Common_MortarDouble_B4"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleCannon_B2"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1286,34 +1254,6 @@
           7
         ],
         "loadout": {
-          "default_main": [
-            "Common_Cqb_A#1",
-            "EF_RX_77_2_BR",
-            "Common_Grenade_B"
-          ],
-          "default_secondary": [
-            "EF_RX_77_4_BeamCannon",
-            "Common_DoubleVulcan_MS"
-          ],
-          "main_options": [
-            [
-              "Common_Cqb_A#1"
-            ],
-            [
-              "EF_RX_77_2_BR"
-            ],
-            [
-              "Common_Grenade_B"
-            ]
-          ],
-          "secondary_options": [
-            [
-              "EF_RX_77_4_BeamCannon"
-            ],
-            [
-              "Common_DoubleVulcan_MS"
-            ]
-          ]
         }
       }
     }

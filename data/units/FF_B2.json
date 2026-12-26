@@ -460,27 +460,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleVulcan_FF_B2",
-          "Common_DoubleMS_FF_B2"
-        ],
-        "default_secondary": [
-          "Common_Bomb_FF_B2"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleVulcan_FF_B2"
-          ],
-          [
-            "Common_DoubleMS_FF_B2"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_Bomb_FF_B2"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

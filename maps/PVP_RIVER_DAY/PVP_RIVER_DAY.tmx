@@ -1078,12 +1078,10 @@
 </objectgroup>
 <objectgroup id="11" name="West HQ">
 <object id="139" name="A" x="272" y="304"><point/></object>
-<object id="140" name="B" x="272" y="1584"><point/></object>
 <object id="141" name="C" x="272" y="2864"><point/></object>
 </objectgroup>
 <objectgroup id="12" name="East HQ">
 <object id="142" name="X" x="4816" y="304"><point/></object>
-<object id="143" name="Y" x="4816" y="1584"><point/></object>
 <object id="144" name="Z" x="4816" y="2864"><point/></object>
 </objectgroup>
 <objectgroup id="13" name="Objectives">

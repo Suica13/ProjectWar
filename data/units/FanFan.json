@@ -386,17 +386,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleMS_FanFan"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleMS_FanFan"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

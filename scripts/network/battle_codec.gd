@@ -50,7 +50,9 @@ static func clean(value):
  if value is Dictionary:
   var result={}
   for key in value:
-   if key is String or key is int:result[key]=clean(value[key])
+   # Dot-assigned fields may be StringName keys, including runtime_ground_target.
+   if key is StringName:result[str(key)]=clean(value[key])
+   elif key is String or key is int:result[key]=clean(value[key])
   return result
  if value is Array:return value.map(clean)
  return value

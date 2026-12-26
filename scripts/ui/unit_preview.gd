@@ -96,6 +96,7 @@ func fit() -> void:
 	var zoom := 1.65 if context == 0 else 1.3
 	var factor := (minf(canvas.x, canvas.y) - 48.0) / 160.0 * 1.5 * zoom * float(visual.model.unit.get("presentation", {}).get("mapScale", 1))
 	factor *= minf(size.x / canvas.x, size.y / canvas.y) * preview_zoom
+	factor *= preload("res://scripts/core/ship_scale.gd").rig_factor(visual.model.unit)
 	var center := Vector2.ZERO
 	var large: bool = visual.model.unit.get("vehicleController", {}).get("type", "") == "ship" or visual.model.unit.get("unitTags", []).any(func(tag): return tag in ["Ship", "MA", "Large", "LargeUnit", "Transport"])
 	if large:

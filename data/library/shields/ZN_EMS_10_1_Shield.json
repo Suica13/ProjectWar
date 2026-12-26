@@ -1,0 +1,57 @@
+{
+  "id": "ZN_EMS_10_1_Shield",
+  "name": "ZN_EMS_10_1_Shield",
+  "texture": "ZN_EMS_10_1_Shield.png",
+  "textureHash": "7a0c4d31a279811e579d8943bc58a7d73495f1773dec5dce103ecde380fdadef",
+  "defenses": {
+    "beam": {
+      "flat": 0.0,
+      "percent": 0.0
+    },
+    "dp": {
+      "flat": 12.5,
+      "percent": 5.0
+    },
+    "melee": {
+      "flat": 75.0,
+      "percent": 2.5
+    },
+    "shell": {
+      "flat": 12.5,
+      "percent": 5.0
+    }
+  },
+  "hp": 10000.0,
+  "hitbox": {
+    "width": 14.0,
+    "length": 62.0
+  },
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "weapons": [
+    "ZN_Panzerfaust_Orange",
+    "Common_ShieldAttack_AL"
+  ],
+  "art": "res://assets/units/EMS_10_1/textures/ZN_EMS_10_1_Shield.png",
+  "loadedArt": "shields/ZN_EMS_10_1_Shield_WithPanzerfaust.png",
+  "ammoWeapon": "ZN_Panzerfaust_Orange",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_EMS_10_1_Shield.png",
+    "bone": "LeftArm",
+    "order": 6.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": -8.0,
+      "y": 2.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

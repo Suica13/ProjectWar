@@ -279,7 +279,6 @@
           "actionTurnSpeed": 1.6,
           "mobilityMoveTarget": 7
         },
-        "surfaceTrail": {"type": "none"},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -497,17 +496,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_Type74_MG"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_Type74_MG"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

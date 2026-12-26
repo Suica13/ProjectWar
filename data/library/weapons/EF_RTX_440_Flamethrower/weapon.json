@@ -16,7 +16,7 @@
     "forwardOffset": 20,
     "rotation": 0,
     "alpha": 1,
-    "spreadAngle": 5
+    "spreadAngle": 2.5
   },
   "hitEffect": "Burned_1",
   "sound": {

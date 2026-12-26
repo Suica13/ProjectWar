@@ -1255,31 +1255,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZanzibarClass_Turret_Cannon",
-          "ZanzibarClass_Turret_MegaBeamCannon"
-        ],
-        "default_secondary": [
-          "ZanzibarClass_Turret_AA",
-          "ZanzibarClass_Turret_AMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZanzibarClass_Turret_Cannon"
-          ],
-          [
-            "ZanzibarClass_Turret_MegaBeamCannon"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZanzibarClass_Turret_AA"
-          ],
-          [
-            "ZanzibarClass_Turret_AMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

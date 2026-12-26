@@ -1270,27 +1270,7 @@
           }
         },
         "default_shield": "EF_GroundTypeShield_B",
-        "default_main": [
-          "EF_BeamSaber_A",
-          "EF_100mmMG_Lv2"
-        ],
-        "default_secondary": [
-          "Common_SingleVulcan_RX_79_G"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_A"
-          ],
-          [
-            "EF_100mmMG_Lv2"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_SingleVulcan_RX_79_G"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1667,18 +1647,6 @@
           1
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_GroundTypeBazooka_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A"
-            ],
-            [
-              "EF_GroundTypeBazooka_Lv2"
-            ]
-          ]
         }
       }
     },
@@ -2059,18 +2027,6 @@
           4
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_GroundTypeBeamRifle"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A"
-            ],
-            [
-              "EF_GroundTypeBeamRifle"
-            ]
-          ]
         }
       }
     },
@@ -2452,18 +2408,6 @@
           5
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_180mmCannon_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A"
-            ],
-            [
-              "EF_180mmCannon_Lv2"
-            ]
-          ]
         }
       }
     },
@@ -2844,18 +2788,6 @@
           6
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_GroundTypeMissileLauncher_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A"
-            ],
-            [
-              "EF_GroundTypeMissileLauncher_Lv2"
-            ]
-          ]
         }
       }
     }

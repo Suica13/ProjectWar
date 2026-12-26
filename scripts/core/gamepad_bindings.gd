@@ -11,8 +11,8 @@ const DEFAULTS := {
 }
 const TITLES := {
 	"fire":"主武器射击", "guard":"防御", "boost":"推进 / 双击回避", "secondary":"副武器射击",
-	"pilot":"互动 / 上下机", "lock":"锁定 / 瞄准镜", "reload":"装填", "next":"切换主武器",
-	"cycle":"切换副武器", "tackle":"冲撞", "map":"战术地图", "system":"系统",
+	"pilot":"互动 / 上下机", "lock":"锁定 / 瞄准镜", "reload":"装填", "next":"主武器轮盘",
+	"cycle":"副武器轮盘", "tackle":"冲撞", "map":"战术地图", "system":"系统",
 	"form":"飞行 / 变形", "scoreboard":"积分榜", "recall":"紧急归投",
 }
 const BUTTON_NAMES := ["A","B","X","Y","View","","Menu","L3","R3","LB","RB","↑","↓","←","→"]

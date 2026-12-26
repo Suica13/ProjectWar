@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<tileset version="1.10" name="PVP_NY_1_water" tilewidth="32" tileheight="32" columns="12" tilecount="48">
+  <image source="PVP_NY_1_water.png" width="384" height="128" />
+  <tile id="0" type="Water" />
+  <tile id="1" type="Water" />
+  <tile id="2" type="Water" />
+  <tile id="3" type="Water" />
+  <tile id="4" type="Water" />
+  <tile id="5" type="Water" />
+  <tile id="6" type="Water" />
+  <tile id="7" type="Water" />
+  <tile id="8" type="Water" />
+  <tile id="9" type="Water" />
+  <tile id="10" type="Water" />
+  <tile id="11" type="Water" />
+  <tile id="12" type="Water" />
+  <tile id="13" type="Water" />
+  <tile id="14" type="Water" />
+  <tile id="15" type="Water" />
+  <tile id="16" type="Water" />
+  <tile id="17" type="Water" />
+  <tile id="18" type="Water" />
+  <tile id="19" type="Water" />
+  <tile id="20" type="Water" />
+  <tile id="21" type="Water" />
+  <tile id="22" type="Water" />
+  <tile id="23" type="Water" />
+  <tile id="24" type="Water" />
+  <tile id="25" type="Water" />
+  <tile id="26" type="Water" />
+  <tile id="27" type="Water" />
+  <tile id="28" type="Water" />
+  <tile id="29" type="Water" />
+  <tile id="30" type="Water" />
+  <tile id="31" type="Water" />
+  <tile id="32" type="Water" />
+  <tile id="33" type="Water" />
+  <tile id="34" type="Water" />
+  <tile id="35" type="Water" />
+  <tile id="36" type="Water" />
+  <tile id="37" type="Water" />
+  <tile id="38" type="Water" />
+  <tile id="39" type="Water" />
+  <tile id="40" type="Water" />
+  <tile id="41" type="Water" />
+  <tile id="42" type="Water" />
+  <tile id="43" type="Water" />
+  <tile id="44" type="Water" />
+  <tile id="45" type="Water" />
+  <tile id="46" type="Water" />
+  <tile id="47" type="Water" />
+</tileset>

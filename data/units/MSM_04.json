@@ -716,32 +716,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "CloseCombat_AF#1",
-          "ZN_MSM_04_MS",
-          "ZN_MSM_04_BG"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "CloseCombat_AF#1",
-            "CloseCombat_A"
-          ],
-          [
-            "ZN_MSM_04_MS"
-          ],
-          [
-            "ZN_MSM_04_BG"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

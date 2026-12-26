@@ -1,0 +1,52 @@
+{
+  "id": "EF_EarlyStandardTypeShield_Black_B",
+  "name": "EF_EarlyStandardTypeShield_Black_B",
+  "texture": "EF_EarlyStandardTypeShield_Black_B.png",
+  "textureHash": "dd0e279bc31d763913c6084724f7d187f553850271e942c894410cb9c8e76801",
+  "defenses": {
+    "beam": {
+      "flat": 15.0,
+      "percent": 5.0
+    },
+    "dp": {
+      "flat": 15.0,
+      "percent": 5.0
+    },
+    "melee": {
+      "flat": 75.0,
+      "percent": 5.0
+    },
+    "shell": {
+      "flat": 15.0,
+      "percent": 5.0
+    }
+  },
+  "hp": 12000.0,
+  "hitbox": {
+    "width": 14.0,
+    "length": 62.0
+  },
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "art": "res://assets/units/RX_78_1/textures/EF_EarlyStandardTypeShield_Black_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_EarlyStandardTypeShield_Black_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.0,
+    "rotation": 10.0,
+    "offset": {
+      "x": -8.0,
+      "y": 6.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

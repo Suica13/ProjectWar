@@ -62,7 +62,27 @@ func bake(doc: Dictionary, base_dir: String) -> bool:
 		else:
 			for tile in ts.tiles:
 				var path := base_dir.path_join(tile.image).simplify_path()
+				# Portable Tiled images carry their origin ID. Keep existing Godot resource
+				# paths (including saved drafts and the lighting lookup) unchanged.
+				var file_name:=path.get_file()
+				if path.get_base_dir()==ProjectSettings.globalize_path(SRC+"tilesets") and file_name.begins_with(ID+"_"):
+					var runtime_path:=OUT+file_name.trim_prefix(ID+"_")
+					if not FileAccess.file_exists(runtime_path) or FileAccess.get_sha256(path)!=FileAccess.get_sha256(runtime_path):
+						printerr("NY source differs from runtime art: ",path)
+						return false
+					if runtime_path.get_file()!="ruin.png":
+						var paired:=path.get_basename()+"-ruin.png"
+						if not FileAccess.file_exists(paired) or FileAccess.get_sha256(paired)!=FileAccess.get_sha256(runtime_path.get_basename()+"-ruin.png"):return false
+					path=ProjectSettings.globalize_path(runtime_path)
 				if not path.begins_with(ProjectSettings.globalize_path(OUT)) or not FileAccess.file_exists(path): return false
+				# The standalone rubble tile is scenery. Never treat it as a live building.
+				if path.get_file() == "ruin.png": continue
+				var ruin_path := path.get_basename()+"-ruin.png"
+				var ruin := Image.load_from_file(ruin_path)
+				var intact := Image.load_from_file(path)
+				if not ruin or not intact or ruin.get_size() != intact.get_size() or intact.get_size() != Vector2i(tile.imagewidth,tile.imageheight):
+					printerr("Missing or mismatched building pair: ",path," / ",ruin_path)
+					return false
 				var shadow := 12.0
 				for property in tile.get("properties", []):
 					if property.name == "shadowLength":
@@ -126,6 +146,9 @@ func bake(doc: Dictionary, base_dir: String) -> bool:
 		for suffix in ["_Light",""]:
 			data.sprites.append({"file":"maps/PVP_HK_01/ControlPoint_A"+suffix+".png","x":point.x,"y":point.y,"width":200,"height":248,"angle":0,"label":"ControlPoint_A"})
 	data.waterTileMask = wet.get_string_from_ascii()
+	if "--check" in OS.get_cmdline_user_args():
+		print("Checked ",ID," buildings=",data.obstacles.size()," without writing map files")
+		return true
 	for y in range(0,rows*TILE,PAGE):
 		for x in range(0,cols*TILE,PAGE):
 			var w := mini(PAGE,cols*TILE-x)

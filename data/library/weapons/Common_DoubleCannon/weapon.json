@@ -39,7 +39,7 @@
       "glow": 2
     },
     "alpha": 0.85,
-    "spreadAngle": 5
+    "spreadAngle": 2.5
   },
   "hitEffect": "Explosion_Hit_1_S",
   "sound": {

@@ -24,6 +24,7 @@ func step(delta: float) -> void:
 	if actor.burn_remaining > 0 and actor.get_parent().is_authority:
 		burn_tick += delta
 		if burn_tick >= 0.25:
+			if actor.repairing_at_depot(): actor.cancel_emergency_return()
 			actor.hp = maxf(0, actor.hp - actor.attributes.hp * 0.015 * burn_tick)
 			burn_tick = 0
 			actor.feedback.emit(actor, "burn", {})
@@ -35,6 +36,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			if not actor.UnitEnvironment.melee_contact(actor, attacker): return
 		actor.cancel_emergency_return()
 	if actor.exploded or (actor.hp > 0 and actor.invulnerable > 0): return
+	if actor.repairing_at_depot(): actor.cancel_emergency_return()
 	var wreck: bool = actor.hp <= 0
 	var unit: Dictionary = actor.model.unit
 	var components: Dictionary = weapon.get("damageComponents", {})
@@ -72,7 +74,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			var point := source.lerp(actor.position, shield_fraction)
 			actor.get_parent().asset_effect("MG_Hit_1", point, source.angle_to_point(actor.position), actor.is_player, false,
 				{"shield_block": true, "block_only": true, "elevation": actor.elevation})
-		actor.feedback.emit(actor, "shieldHit", {"damage": amount})
+		actor.feedback.emit(actor, "shieldHit", {"damage": amount, "spill": spill} if spill > 0 else {"damage": amount})
 		if actor.shield_hp == 0:
 			actor.visual.shield_visible = false
 			actor.arsenal.cancel_broken_weapons()

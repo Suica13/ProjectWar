@@ -552,7 +552,7 @@
         ],
         "stats": {
           "hp": 64000.0,
-          "cost": 550.0,
+          "cost": 600.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -585,8 +585,8 @@
             "flat": 10.0
           },
           "sp": {
-            "flat": 0,
-            "percent": 10
+            "flat": 0.0,
+            "percent": 10.0
           }
         },
         "shield": {
@@ -1436,54 +1436,7 @@
         "groups": [],
         "shields": {
           "EF_GroundTypeShield_B": {
-            "id": "EF_GroundTypeShield_B",
-            "name": "EF_GroundTypeShield_B",
-            "texture": "EF_GroundTypeShield_B.png",
-            "textureHash": "26f108e7e0854ea818199c2f1774c923fc3a77630310574c082911cb71dae9e5",
-            "defenses": {
-              "beam": {
-                "flat": 0.0,
-                "percent": 0.0
-              },
-              "dp": {
-                "flat": 12.5,
-                "percent": 5.0
-              },
-              "melee": {
-                "flat": 75.0,
-                "percent": 2.5
-              },
-              "shell": {
-                "flat": 12.5,
-                "percent": 5.0
-              }
-            },
-            "hp": 10000.0,
-            "hitbox": {
-              "width": 14.0,
-              "length": 62.0
-            },
-            "boostSpeedPenalty": -15.0,
-            "turnSpeedPenalty": -5.0,
-            "art": "res://assets/shared/equipment/EF_GroundTypeShield_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_GroundTypeShield_B.png",
-              "bone": "LeftArm",
-              "order": 5.5,
-              "scale": 1.0,
-              "rotation": 20.0,
-              "offset": {
-                "x": -6.0,
-                "y": 4.0
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_GroundTypeShield_B.json"
           }
         },
         "default_shield": "EF_GroundTypeShield_B",
@@ -5122,5 +5075,7 @@
     "unit": "RX_79_G",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RX_79_G/RX_79_G.ini"
   },
-  "defaultKit": "machine_gun"
+  "defaultKit": "machine_gun",
+  "purchasePrice": 4000.0,
+  "purchaseMaterials": 7400.0
 }

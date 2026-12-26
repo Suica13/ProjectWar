@@ -1520,35 +1520,7 @@
           }
         },
         "default_shield": "ZN_EMS_10_1_Shield",
-        "default_main": [
-          "ZN_HeatHawk_AF#1",
-          "ZN_120mmMG_Burst3_Common_Shoot_A",
-          "Common_ShieldAttack_AL"
-        ],
-        "default_secondary": [
-          "ZN_Panzerfaust_Orange"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_AF#1",
-            "ZN_HeatHawk_F"
-          ],
-          [
-            "ZN_120mmMG_Burst3_Common_Shoot_A",
-            "ZN_135mmAntiShipSniper#1",
-            "ZN_120mmMG_Common_Shoot_A",
-            "ZN_270mmBazooka"
-          ],
-          [
-            "Common_ShieldAttack_AL"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_Panzerfaust_Orange"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -2078,27 +2050,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_F",
-            "ZN_270mmBazooka",
-            "Reserved_primary_3"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_F",
-              "ZN_HeatHawk_AF#1"
-            ],
-            [
-              "ZN_270mmBazooka",
-              "ZN_135mmAntiShipSniper#1",
-              "ZN_120mmMG_Burst3_Common_Shoot_A",
-              "ZN_120mmMG_Common_Shoot_A"
-            ],
-            [
-              "Reserved_primary_3",
-              "Common_ShieldAttack_AL"
-            ]
-          ]
         }
       }
     },
@@ -2635,27 +2586,6 @@
           6
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_F",
-            "ZN_135mmAntiShipSniper#1",
-            "Reserved_primary_3"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_F",
-              "ZN_HeatHawk_AF#1"
-            ],
-            [
-              "ZN_135mmAntiShipSniper#1",
-              "ZN_120mmMG_Burst3_Common_Shoot_A",
-              "ZN_120mmMG_Common_Shoot_A",
-              "ZN_270mmBazooka"
-            ],
-            [
-              "Reserved_primary_3",
-              "Common_ShieldAttack_AL"
-            ]
-          ]
         }
       }
     }

@@ -290,12 +290,12 @@ static func shields(ui):
  for id in v.loadout.shields:
   var shield=v.loadout.shields[id]
   ui.button(list,str(shield.get("name",id)),func():ui.weapon_id=id;ui.render())
- ui.button(ui.right,"添加已有盾牌",func():
+ ui.button(ui.right,"添加盾牌预制体",func():
   var dialog=AcceptDialog.new();dialog.title="选择盾牌";ui.add_child(dialog);var body=VBoxContainer.new();dialog.add_child(body);var pick=OptionButton.new();pick.custom_minimum_size.x=500;pick.fit_to_longest_item=false;body.add_child(pick);var templates={}
-  for entry in ui.get_node("/root/Catalog").entries:
-   var doc=ui.session.Store.read(entry.file)
-   for variant in doc.get("variants",[]):
-    for key in variant.get("loadout",{}).get("shields",{}):templates[key]=variant.loadout.shields[key]
+  for path in ui.session.Store.files("res://data/library/shields"):
+   var preset=ui.session.Store.read(path)
+   var preset_id=str(preset.get("id",""))
+   if not preset_id.is_empty() and not v.loadout.shields.has(preset_id):templates[preset_id]=preset
   for key in templates:pick.add_item(str(templates[key].get("name",key)));pick.set_item_metadata(pick.item_count-1,key)
   dialog.confirmed.connect(func():
    if pick.selected>=0:var key=str(pick.get_item_metadata(pick.selected));v.loadout.shields[key]=templates[key].duplicate(true);ui.weapon_id=key;ui.session.touch_unit();ui.render())
@@ -306,5 +306,5 @@ static func shields(ui):
  ui.asset(ui.right,str(shield.get("art","")),func(path):shield.art=path;ui.session.touch_unit())
  var fields=grid(ui,ui.scroll(ui.right),"盾牌属性")
  for f in [["hp","耐久"],["boostSpeedPenalty","推进速度修正"],["turnSpeedPenalty","转向修正"]]:ui.number(fields,f[1],float(shield.get(f[0],0)),func(value):shield[f[0]]=value;ui.session.touch_unit())
- ui.button(ui.right,"设为默认盾牌",func():v.loadout.default_shield=id;ui.session.touch_unit())
- ui.button(ui.right,"卸下盾牌",func():v.loadout.default_shield="";ui.session.touch_unit())
+ ui.button(ui.right,"设为默认盾牌",func():v.loadout.default_shield=id;ui.session.touch_unit();ui.render())
+ ui.button(ui.right,"卸下盾牌",func():v.loadout.default_shield="";ui.session.touch_unit();ui.render())

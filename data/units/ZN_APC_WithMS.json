@@ -268,7 +268,6 @@
           "actionTurnSpeed": 1.25,
           "mobilityMoveTarget": 5
         },
-        "surfaceTrail": {"type": "track", "leftX": -7, "leftY": 0, "rightX": 7, "rightY": 0, "width": 4},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -476,23 +475,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleMS_ZN_APC"
-        ],
-        "default_secondary": [
-          "ZN_APC_MG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleMS_ZN_APC"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_APC_MG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

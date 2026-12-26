@@ -501,31 +501,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleVulcan_FFB_7Bst",
-          "Common_DoubleMS_FFB_7Bst",
-          "EF_FFB_7Bst_BR"
-        ],
-        "default_secondary": [
-          "Common_Bomb_FFB_7Bst"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleVulcan_FFB_7Bst"
-          ],
-          [
-            "Common_DoubleMS_FFB_7Bst"
-          ],
-          [
-            "EF_FFB_7Bst_BR"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_Bomb_FFB_7Bst"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

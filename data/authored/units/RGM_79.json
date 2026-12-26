@@ -1597,54 +1597,7 @@
         "groups": [],
         "shields": {
           "EF_EarlyStandardTypeShield_Red_B": {
-            "id": "EF_EarlyStandardTypeShield_Red_B",
-            "name": "EF_EarlyStandardTypeShield_Red_B",
-            "texture": "EF_EarlyStandardTypeShield_Red_B.png",
-            "textureHash": "5d1b0618aaa91294f59a56ba0e5f577c5dcf833b0a0966ffa46bb1d7324b8a32",
-            "defenses": {
-              "beam": {
-                "flat": 0.0,
-                "percent": 0.0
-              },
-              "dp": {
-                "flat": 12.5,
-                "percent": 5.0
-              },
-              "melee": {
-                "flat": 75.0,
-                "percent": 2.5
-              },
-              "shell": {
-                "flat": 12.5,
-                "percent": 5.0
-              }
-            },
-            "hp": 8000.0,
-            "hitbox": {
-              "width": 14.0,
-              "length": 62.0
-            },
-            "boostSpeedPenalty": -15.0,
-            "turnSpeedPenalty": -5.0,
-            "art": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Red_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_EarlyStandardTypeShield_Red_B.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1.0,
-              "rotation": 10.0,
-              "offset": {
-                "x": -8.0,
-                "y": 6.0
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B.json"
           }
         },
         "default_shield": "EF_EarlyStandardTypeShield_Red_B",

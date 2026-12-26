@@ -451,21 +451,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleVulcan_Gattle",
-          "Common_DoubleMS_Gattle"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleVulcan_Gattle"
-          ],
-          [
-            "Common_DoubleMS_Gattle"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

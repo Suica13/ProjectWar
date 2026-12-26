@@ -999,31 +999,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_BigTrayClass_MainCannon",
-          "Common_Turret_Mortar_BigTrayClass",
-          "BigTrayClass_Turret_Cannon"
-        ],
-        "default_secondary": [
-          "BigTrayClass_Turret_AA"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BigTrayClass_MainCannon"
-          ],
-          [
-            "Common_Turret_Mortar_BigTrayClass"
-          ],
-          [
-            "BigTrayClass_Turret_Cannon"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "BigTrayClass_Turret_AA"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

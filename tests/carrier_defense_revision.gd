@@ -59,8 +59,8 @@ func run():
 		var base=s.city.bases[idx]
 		w.spatial.rebuild(w.actors)
 		var sprite=w.city.building_sprites[ship.key].sprite
-		check(sprite.scale.is_equal_approx(Vector2.ONE * 2.6 * 3.0),"ship hull at 3x MS pixel scale")
-		check(ship.guns.all(func(g): return g.gun.scale.is_equal_approx(Vector2.ONE * 2.6 * 3.0 / 1.25)), "AA follows ship mount scale")
+		check(sprite.scale.is_equal_approx(Vector2.ONE * 2.6 * 2.0),"ship hull at 2x MS pixel scale")
+		check(ship.guns.all(func(g): return g.gun.scale.is_equal_approx(Vector2.ONE * 2.6 * 2.0 / 1.25)), "AA follows ship mount scale")
 		check(w.city.buildings[ship.key].has("hulls"),"ship-shaped base collision")
 		check(w.city.base_radius(base)>base.height*0.5+40.0,"supply zone clear of bow")
 		w.is_authority=false

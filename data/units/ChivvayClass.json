@@ -1685,35 +1685,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ChivvayClass_Turret_BeamCannon",
-          "ChivvayClass_Turret_MS"
-        ],
-        "default_secondary": [
-          "ChivvayClass_Turret_MG",
-          "ChivvayClass_Turret_AA",
-          "ChivvayClass_Turret_AMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ChivvayClass_Turret_BeamCannon"
-          ],
-          [
-            "ChivvayClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ChivvayClass_Turret_MG"
-          ],
-          [
-            "ChivvayClass_Turret_AA"
-          ],
-          [
-            "ChivvayClass_Turret_AMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

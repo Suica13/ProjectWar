@@ -2187,36 +2187,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_A#1",
-          "ZN_105mmMG_L",
-          "Common_Mortar_Bombing_Shell_Napalm"
-        ],
-        "default_secondary": [
-          "ZN_YMT_05_MainCannon_AP",
-          "ZN_YMT_05_MainCannon_HE"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_A#1",
-            "CloseCombat_A"
-          ],
-          [
-            "ZN_105mmMG_L"
-          ],
-          [
-            "Common_Mortar_Bombing_Shell_Napalm"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_YMT_05_MainCannon_AP"
-          ],
-          [
-            "ZN_YMT_05_MainCannon_HE"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

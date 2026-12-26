@@ -50,6 +50,11 @@ static func symbol(c: Control, key: String, p: Vector2, side: float, tint: Color
 				shape(c,[Vector2(x,-10),Vector2(x+8,-10),Vector2(x+16,0),Vector2(x+8,10),Vector2(x,10),Vector2(x+8,0)],tint)
 			if key=="evade":
 				for y in [-5,5]: stroke(c,[Vector2(-16,y),Vector2(-12,y)],tint,1.8)
+		"main_wheel","sub_wheel":
+			var color := CYAN if key == "main_wheel" else AMBER
+			for i in 4:
+				ring(c,Vector2.ZERO,11,color,4,i*PI/2+0.16,PI/2-0.32)
+			c.draw_circle(Vector2.ZERO,3,color)
 		"lock":
 			for x in [-1,1]:
 				for y in [-1,1]: stroke(c,[Vector2(x*5,y*13),Vector2(x*13,y*13),Vector2(x*13,y*5)],tint,3)

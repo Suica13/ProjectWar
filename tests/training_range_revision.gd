@@ -13,7 +13,7 @@ func run():
 	var world=screen.world;var panel=screen.training_panel
 	screen.set_physics_process(false);world.set_physics_process(false)
 	check(session.city.width==4800 and session.city.height==3000,"half width and height")
-	check(session.city.bases.size()==2 and world.city.buildings.size()==2,"one HQ per team")
+	check(session.city.bases.size()==2 and world.city.buildings.values().filter(func(b):return b.headquarters).size()==2,"one HQ per team")
 	check(world.actors.size()==4 and not world.ai_enabled,"three stationary targets")
 	check(not screen.deploying and not world.suspended,"direct training deployment")
 	var positions=world.actors.map(func(a):return a.position)
@@ -43,6 +43,21 @@ func run():
 		var spawned=panel.spawn_enemy(config,location)
 		var expected=Vector2(3000,1500) if location==0 else Vector2(3800,1500) if location==1 else Vector2(1000,1500)
 		check(spawned.team==1 and spawned.position.distance_to(expected)<500,"spawn location "+str(location))
+	var ally=panel.spawn_ally(config,8,50)
+	check(ally.team==actor.team and ally.hp==roundf(ally.attributes.hp*0.5),"spawn friendly at half durability")
+	panel.current_hp.value=1200
+	panel.apply_health()
+	check(ally.hp==1200,"adjust selected friendly durability")
+	var dead=world.actors[2]
+	dead.hp=0
+	var count=world.actors.size()
+	panel.reset_units()
+	check(world.actors.size()==count-1 and dead not in world.actors and dead.is_queued_for_deletion(),"destroyed target removed on reset")
+	check(world.actors[ally.actor_id]==ally and ally.hp==ally.attributes.hp and dead not in world.spatial.living,"survivors restored with dense spatial IDs")
+	var more=panel.spawn_enemy(config,8,75)
+	check(more!=null and more.position.distance_to(ally.position)>=92,"repeated front spawns do not stack")
+	for i in 3:world._physics_process(1.0/60)
+	check(world.radar.scan(world).size()==world.actors.size(),"radar and physics survive reset and spawn")
 	panel.force_tackle=true;actor.restore();enemy.restore();actor.invulnerable=0;enemy.invulnerable=0
 	actor.position=Vector2(2000,1500);enemy.position=Vector2(2040,1500);actor.facing=0
 	world.spatial.rebuild(world.actors)

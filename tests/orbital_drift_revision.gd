@@ -35,6 +35,7 @@ func run():
 	await physics_frame
 	await physics_frame
 	var solid=city.building_sprites.values().filter(func(it):return it.sprite.material==city.orbital_cover)
+	if DisplayServer.get_name()!="headless":check(solid.all(func(it):return it.sprite.has_node("CoverEdge")),"shared silhouettes for solid orbital cover")
 	check(city.orbital_cover!=null and solid.size()==city.buildings.size(),"all solid cover outlined")
 	check(city.get_children().filter(func(n):return n is Sprite2D and n.material==city.orbital_cover).size()==solid.size(),"decorations not outlined")
 	var count=drift.pieces.size()
@@ -46,6 +47,7 @@ func run():
 	check(debris.all(func(bit):return bit.velocity.dot(bit.point-origin)>0 and absf(bit.spin)>1),"outward spinning fragments")
 	for i in 300: drift.advance(1.0/60)
 	check(debris.all(func(bit):return bit.velocity.length()>0 and bit.velocity.length()<13),"fragments settle into free drift")
+	if DisplayServer.get_name()!="headless":check(not city.building_sprites["rift-1"].sprite.get_node("CoverEdge").visible,"no contour after breakup")
 	check(city.building_sprites["rift-1"].sprite.material==null,"outline removed after destruction")
 	var piece=debris[0]
 	piece.point=a.position+Vector2(10,0)

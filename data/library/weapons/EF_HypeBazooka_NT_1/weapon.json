@@ -106,7 +106,7 @@
     "rotation": 0.0,
     "scale": 1.15,
     "speed": 55.0,
-    "spreadAngle": 5.0,
+    "spreadAngle": 2.5,
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "trail": {
       "alpha": 0.45,

@@ -951,21 +951,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_BeamSaber_F_Yellow",
-          "ZN_ACT_Zaku_MG"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_F_Yellow"
-          ],
-          [
-            "ZN_ACT_Zaku_MG"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     },
     {
@@ -1270,18 +1256,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_F_Yellow",
-            "ZN_ACT_Zaku_BR"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_F_Yellow"
-            ],
-            [
-              "ZN_ACT_Zaku_BR"
-            ]
-          ]
         }
       }
     }

@@ -588,31 +588,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_BF_B#1",
-          "Common_Mortar"
-        ],
-        "default_secondary": [
-          "ZN_MS_12_Cannon",
-          "ZN_MS_12_MG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_BF_B#1"
-          ],
-          [
-            "Common_Mortar"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_12_Cannon"
-          ],
-          [
-            "ZN_MS_12_MG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

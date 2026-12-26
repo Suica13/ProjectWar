@@ -1146,54 +1146,7 @@
         "groups": [],
         "shields": {
           "EF_LaterStandardTypeShield_RGM_79_E_B": {
-            "id": "EF_LaterStandardTypeShield_RGM_79_E_B",
-            "name": "EF_LaterStandardTypeShield_RGM_79_E_B",
-            "texture": "EF_LaterStandardTypeShield_RGM_79_E_B.png",
-            "textureHash": "5dabde724a0184c72c1a0cd37223aad7a3b00f592fdfd01d67af2fde2aab738e",
-            "defenses": {
-              "beam": {
-                "flat": 0.0,
-                "percent": 0.0
-              },
-              "dp": {
-                "flat": 12.5,
-                "percent": 5.0
-              },
-              "melee": {
-                "flat": 75.0,
-                "percent": 2.5
-              },
-              "shell": {
-                "flat": 12.5,
-                "percent": 5.0
-              }
-            },
-            "hp": 10000.0,
-            "hitbox": {
-              "width": 14.0,
-              "length": 62.0
-            },
-            "boostSpeedPenalty": -15.0,
-            "turnSpeedPenalty": -5.0,
-            "art": "res://assets/units/RGM_79_E/textures/EF_LaterStandardTypeShield_RGM_79_E_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_LaterStandardTypeShield_RGM_79_E_B.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1.0,
-              "rotation": 10.0,
-              "offset": {
-                "x": -8.0,
-                "y": 6.0
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_LaterStandardTypeShield_RGM_79_E_B.json"
           }
         },
         "default_shield": "EF_LaterStandardTypeShield_RGM_79_E_B",

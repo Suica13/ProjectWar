@@ -30,8 +30,16 @@ func run():
  check(screen.world.commands[screen.world.player.actor_id].get("tackle",false),"right stick click sends tackle")
  button.button_index=JOY_BUTTON_X;pad._input(button);screen._input(button);screen._physics_process(0.016)
  check(screen.world.commands[screen.world.player.actor_id].get("reload_secondary",false),"LT plus X reloads secondary")
+ screen.world.player.set_deployment_pending(false)
+ screen.world.player.entry_remaining=0
  button.button_index=JOY_BUTTON_Y;pad._input(button);screen._input(button)
- check(screen.requested_slot>=0,"Y cycles main weapon")
+ check(screen.weapon_wheel.visible and not screen.weapon_wheel.secondary,"Y opens primary immediately")
+ button.button_index=JOY_BUTTON_DPAD_RIGHT;pad._input(button);screen._input(button)
+ check(screen.weapon_wheel.selected>=0 and screen.requested_slot<0 and not screen.weapon_wheel.pad_held(screen.pad_keys.form),"D-pad selects without committing or activating form")
+ button.button_index=JOY_BUTTON_Y;button.pressed=false;pad._input(button);screen._input(button)
+ check(not screen.weapon_wheel.visible and screen.requested_slot>=0,"Y release confirms main weapon")
+ button.button_index=JOY_BUTTON_DPAD_RIGHT;pad._input(button);screen._input(button)
+ button.pressed=true
  button.button_index=JOY_BUTTON_START;pad._input(button);screen._input(button)
  check(is_instance_valid(screen.settings_overlay),"Menu opens settings")
  button.button_index=JOY_BUTTON_B;pad._input(button);screen._input(button)

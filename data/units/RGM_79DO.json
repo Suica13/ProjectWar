@@ -1331,26 +1331,7 @@
           }
         },
         "default_shield": "EF_LaterStandardTypeShield_Blue_B",
-        "default_main": [
-          "EF_BeamSaber_AF_A",
-          "EF_RGM_79DO_BR",
-          "EF_90mmMG_Lv2"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_AF_A",
-            "Common_ArmBeamSaber_F"
-          ],
-          [
-            "EF_RGM_79DO_BR"
-          ],
-          [
-            "EF_90mmMG_Lv2"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     },
     {
@@ -1677,23 +1658,6 @@
           5
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_AF_A",
-            "EF_HypeBazooka_Lv2",
-            "EF_90mmMG_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_AF_A",
-              "Common_ArmBeamSaber_F"
-            ],
-            [
-              "EF_HypeBazooka_Lv2"
-            ],
-            [
-              "EF_90mmMG_Lv2"
-            ]
-          ]
         }
       }
     }

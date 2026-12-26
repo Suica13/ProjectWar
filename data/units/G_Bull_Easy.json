@@ -256,7 +256,6 @@
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5
         },
-        "surfaceTrail": {"type": "track", "leftX": -8, "leftY": 0, "rightX": 8, "rightY": 0, "width": 5},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -431,17 +430,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_G_Bull_Easy_BeamGun"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_G_Bull_Easy_BeamGun"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

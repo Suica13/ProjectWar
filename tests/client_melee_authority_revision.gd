@@ -90,6 +90,22 @@ func run():
   hit_hq=host.city.buildings[id].hp<hp_before
   break
  check(hit_hq,"guest tackle damages enemy HQ on authority")
+ # Fortress wall IDs include punctuation and digits and must survive the wire unchanged.
+ reset_pair()
+ var hit_wall:=false
+ for id in guest.city.buildings:
+  var wall=guest.city.buildings[id]
+  if wall.get("kind","")!="wall1v" or wall.owner!=a.team:continue
+  a.position=wall.wall.get_center()-Vector2(65,0)
+  ra.position=a.position
+  guest.spatial.rebuild(guest.actors)
+  arm(a)
+  guest._fire(a,a.position,Vector2.RIGHT,a.arsenal.melee_payload)
+  var wall_before:float=host.city.buildings[id].hp
+  deliver()
+  hit_wall=host.city.buildings[id].hp<wall_before
+  break
+ check(hit_wall,"guest melee damages its team's exact fortress wall on authority")
  # Two opposing owners can submit contact; the first encounter wins arbitration.
  reset_pair();arm(a);arm(b)
  check(guest.melee_system.try_clash(a,b),"clash engages immediately on owner")

@@ -1,0 +1,52 @@
+{
+  "id": "EF_NT_1_Shield",
+  "art": "res://assets/units/RX_78NT_1/textures/EF_NT_1_Shield.png",
+  "texture": "EF_NT_1_Shield.png",
+  "name": "NT-1 专用盾牌",
+  "hitbox": {
+    "width": 14.0,
+    "length": 50.0
+  },
+  "category": "shield",
+  "hp": 10000.0,
+  "defenses": {
+    "beam": {
+      "percent": 5.0,
+      "flat": 12.5
+    },
+    "shell": {
+      "percent": 5.0,
+      "flat": 12.5
+    },
+    "melee": {
+      "percent": 2.5,
+      "flat": 125.0
+    },
+    "dp": {
+      "percent": 5.0,
+      "flat": 12.5
+    }
+  },
+  "bindings": [],
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_NT_1_Shield.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.0,
+    "scaleX": 1.15,
+    "rotation": 5.0,
+    "offset": {
+      "x": -7.5,
+      "y": 7.5
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  }
+}

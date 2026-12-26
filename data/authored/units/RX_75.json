@@ -329,7 +329,7 @@
         ],
         "stats": {
           "hp": 54000.0,
-          "cost": 450.0,
+          "cost": 500.0,
           "adaptability": {
             "ground": 100.0,
             "space": 85.0,
@@ -362,8 +362,8 @@
             "flat": 10.0
           },
           "sp": {
-            "flat": 0,
-            "percent": 10
+            "flat": 0.0,
+            "percent": 10.0
           }
         },
         "shield": {
@@ -405,7 +405,6 @@
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5.0
         },
-        "surfaceTrail": {"type": "track", "leftX": -11, "leftY": 0, "rightX": 11, "rightY": 0, "width": 7},
         "presentation": {
           "shield": false,
           "mapScale": 1.0,
@@ -684,7 +683,7 @@
           "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
         }
       ],
-      "main_slots": [9, 4.0, 6.0],
+      "main_slots": [9.0, 4.0, 6.0],
       "secondary_slots": [1.0],
       "skills": [],
       "loadout": {
@@ -927,5 +926,7 @@
   "originalMod": {
     "unit": "RX_75",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RX_75/RX_75.ini"
-  }
+  },
+  "purchasePrice": 3000.0,
+  "purchaseMaterials": 11200.0
 }

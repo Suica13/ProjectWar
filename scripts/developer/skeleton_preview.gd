@@ -116,17 +116,17 @@ func refresh_transform() -> void:
  if stage == null: return
  stage.position = size / 2 + pan
  stage.rotation = -PI / 2
- stage.scale = Vector2.ONE * zoom
+ stage.scale = Vector2.ONE * zoom * Visual.ShipScale.rig_factor(unit)
  queue_redraw()
  overlay.queue_redraw()
 
 func point(bone: Dictionary) -> Vector2:
- return size / 2 + pan + Vector2(float(bone.get("x", 0)), -float(bone.get("y", 0))) * zoom
+ return size / 2 + pan + Vector2(float(bone.get("x", 0)), -float(bone.get("y", 0))) * stage.scale
 
 func _draw() -> void:
  draw_rect(Rect2(Vector2.ZERO, size), Color("101e28"))
  var center = size / 2 + pan
- var spacing = 10 * zoom
+ var spacing = 10 * stage.scale.x
  var x = fposmod(center.x, spacing)
  while x < size.x:
   draw_line(Vector2(x, 0), Vector2(x, size.y), Color("20323f")); x += spacing

@@ -24,7 +24,7 @@
       "width": 11,
       "glow": 16
     },
-    "spreadAngle": 3,
+    "spreadAngle": 1.5,
     "groundTarget": false
   },
   "hitEffect": "Beam_Hit_2_Pink",
@@ -142,7 +142,7 @@
     "damage": 12000,
     "speed": 2500,
     "lifetime": 1.25,
-    "spread": 3,
+    "spread": 1.5,
     "damageComponents": {
       "beam": 12000
     },

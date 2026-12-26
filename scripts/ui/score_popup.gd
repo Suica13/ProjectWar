@@ -3,8 +3,12 @@ extends Control
 const TITLES := {
 	"baseDamageScore": "主基地损伤",
 	"killScore": "敌机击破",
+	"friendlyLoss": "误击友军",
 	"baseScore": "主基地摧毁",
 	"assistScore": "助攻",
+	"buildScore": "工事建成",
+	"structureScore": "工事摧毁",
+	"structureAssistScore": "工事助攻",
 	"captureScore": "据点占领",
 }
 const SIZES := [23, 20, 17, 15]
@@ -16,7 +20,7 @@ var rows: Array[Dictionary] = []
 
 func add_score(event: String, points: float) -> void:
 	var title := tr(TITLES[event])
-	var value := "+" + preload("res://scripts/core/battle_budget.gd").amount_text(points)
+	var value := ("+" if points >= 0 else "") + preload("res://scripts/core/battle_budget.gd").amount_text(points)
 	rows.push_front({"text": title + "  " + value, "title": title, "value": value, "age": 0.0})
 	if rows.size() > SIZES.size(): rows.pop_back()
 	queue_redraw()

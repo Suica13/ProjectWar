@@ -6,7 +6,7 @@
     "forwardOffset": -5.0,
     "rotation": 0.0,
     "alpha": 1.0,
-    "spreadAngle": 5.0,
+    "spreadAngle": 2.5,
     "groundTarget": true
   },
   "tuning": {

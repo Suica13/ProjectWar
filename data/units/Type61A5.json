@@ -273,7 +273,6 @@
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5
         },
-        "surfaceTrail": {"type": "track", "leftX": -8.7, "leftY": 0, "rightX": 8.7, "rightY": 0, "width": 5},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -475,23 +474,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_Type61A5_Cannon"
-        ],
-        "default_secondary": [
-          "EF_Type61A5_MG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_Type61A5_Cannon"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "EF_Type61A5_MG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

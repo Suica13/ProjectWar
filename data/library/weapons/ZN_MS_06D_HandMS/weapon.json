@@ -40,7 +40,7 @@
   "partBreakModifier": 1,
   "projectile": {
     "texture": "res://assets/projectiles/Missile_3.png",
-    "scale": 0.65,
+    "scale": 0.35,
     "speed": 50,
     "forwardOffset": -5,
     "rotation": 0,

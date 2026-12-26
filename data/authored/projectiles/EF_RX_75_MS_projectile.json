@@ -1,7 +1,7 @@
 {
   "projectile": {
     "texture": "res://assets/projectiles/Missile_3.png",
-    "scale": 0.65,
+    "scale": 0.35,
     "speed": 50.0,
     "forwardOffset": -5.0,
     "rotation": 0.0,
@@ -20,7 +20,7 @@
     "hp": 100.0
   },
   "tuning": {
-    "speed": 700.0,
+    "speed": 900.0,
     "lifetime": 1.25
   },
   "nativePayload": {
@@ -31,13 +31,13 @@
     "direct": {
       "dp": 150.0,
       "components": {
-        "shell": 1500.0
+        "shell": 2000.0
       }
     }
   },
   "damageComponents": {
-    "shell": 1500.0
+    "shell": 2000.0
   },
-  "damage": 1500.0,
-  "damagePerShot": 1500.0
+  "damage": 2000.0,
+  "damagePerShot": 2000.0
 }

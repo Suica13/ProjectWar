@@ -124,7 +124,7 @@ func _draw() -> void:
  var viewer = world.player
  if viewer == null or viewer.in_space or viewer.elevation < 30 or viewer.relief != null: return
  var extent: Vector2 = get_viewport_rect().size/world.camera.zoom
- var bounds := Rect2(world.camera.position-extent/2,extent)
+ var bounds := Rect2(world.camera.position+world.camera.offset-extent/2,extent)
  var spacing := maxf(520,maxf(extent.x,extent.y)/8)
  var drift := clock*9
  for row in range(floori(bounds.position.y/spacing)-1,ceili(bounds.end.y/spacing)+2):

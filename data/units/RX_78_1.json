@@ -1391,31 +1391,7 @@
           }
         },
         "default_shield": "EF_EarlyStandardTypeShield_Black_B",
-        "default_main": [
-          "EF_BeamJavelin_BF_B",
-          "EF_100mmMG_Lv2"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamJavelin_BF_B",
-            "EF_BeamSaber_Dash_A",
-            "EF_BeamSaber_Thrust_A",
-            "MeleeCounter_dual_Lv1",
-            "EF_BeamSaber_Double_AALDF#1"
-          ],
-          [
-            "EF_100mmMG_Lv2"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1779,22 +1755,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamJavelin_BF_B",
-            "EF_HypeBazooka_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamJavelin_BF_B",
-              "EF_BeamSaber_Dash_A",
-              "EF_BeamSaber_Thrust_A",
-              "MeleeCounter_dual_Lv1",
-              "EF_BeamSaber_Double_AALDF#1"
-            ],
-            [
-              "EF_HypeBazooka_Lv2"
-            ]
-          ]
         }
       }
     },
@@ -2316,22 +2276,6 @@
           4
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_Double_AALDF#1",
-            "EF_RX_78_1_BR"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_Double_AALDF#1",
-              "EF_BeamJavelin_BF_B",
-              "EF_BeamSaber_Dash_A",
-              "EF_BeamSaber_Thrust_A",
-              "MeleeCounter_dual_Lv1"
-            ],
-            [
-              "EF_RX_78_1_BR"
-            ]
-          ]
         }
       }
     }

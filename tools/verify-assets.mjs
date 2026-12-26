@@ -10,8 +10,8 @@ for (const entry of manifest.files) {
 }
 const gm = read('data/gm.json');
 const map = read('data/new_city.json');
-if (gm.unit.id !== 'RGM_79' || map.id !== 'NEWCITY_01' || map.obstacles.length !== 87 || map.terrainChunks.length !== 60) throw Error('Unexpected import scope');
+if (gm.unit.id !== 'RGM_79' || map.id !== 'NEWCITY_01' || map.obstacles.length !== 87 || map.terrainChunks.length !== (map.cityStyle === 'hongkong' ? 4 : 60)) throw Error('Unexpected import scope');
 for (const resource of [...Object.values(gm.unit.materials.textures), ...gm.weapons.map(w=>w.sound)]) {
   if (!fs.existsSync(path.join(root, resource.replace('res://','')))) throw Error('Missing resource: ' + resource);
 }
-console.log(`PASS: ${manifest.files.length} original asset hashes, GM resource references, 60 terrain chunks, 87 obstacles.`);
+console.log(`PASS: ${manifest.files.length} original asset hashes, GM resource references, ${map.terrainChunks.length} terrain chunks, 87 obstacles.`);

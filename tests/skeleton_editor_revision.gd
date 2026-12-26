@@ -54,7 +54,8 @@ func run():
  var catalog = root.get_node("Catalog")
  catalog.reload_authored()
  check(catalog.index.has(UNIT), "new unit registered in game catalog")
- var model = catalog.model({"unit": UNIT})
+ # The edited variant can differ from the unit’s default kit.
+ var model = catalog.model({"unit": UNIT,"kit":disk.variants[0].id})
  check(model.unit.skeleton.Sensor.x == 13 and model.unit.skeleton.Sensor.y == 8, "runtime loads rig plus overrides")
  check(model.unit.layers.any(func(l): return l.bone == "Sensor" and l.rotation == 25), "runtime loads texture transforms")
  var reopened = Doc.new(); reopened.load_unit(paths[0])

@@ -2108,31 +2108,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_BF_B#1",
-          "ZN_MS_06V_MG"
-        ],
-        "default_secondary": [
-          "ZN_MS_06V_Cannon",
-          "Common_DoubleVulcan_MTank"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_BF_B#1"
-          ],
-          [
-            "ZN_MS_06V_MG"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_06V_Cannon"
-          ],
-          [
-            "Common_DoubleVulcan_MTank"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

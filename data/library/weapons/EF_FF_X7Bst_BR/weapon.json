@@ -14,8 +14,8 @@
     "speed": 75,
     "forwardOffset": -7.5,
     "rotation": 0,
-    "spreadDegrees": 1,
-    "spreadAngle": 1
+    "spreadDegrees": 0.5,
+    "spreadAngle": 0.5
   },
   "hitEffect": "Beam_Hit_1_S_Pink",
   "sound": {

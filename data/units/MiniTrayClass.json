@@ -795,21 +795,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "MiniTrayClass_Turret_Cannon",
-          "MiniTrayClass_Turret_MS"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "MiniTrayClass_Turret_Cannon"
-          ],
-          [
-            "MiniTrayClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

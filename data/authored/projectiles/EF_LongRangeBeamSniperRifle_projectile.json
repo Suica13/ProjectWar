@@ -14,8 +14,8 @@
       "width": 11.0,
       "glow": 16.0
     },
-    "scopedSpreadAngle": 1.0,
-    "spreadAngle": 15.0,
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
     "groundTarget": false
   },
   "tuning": {

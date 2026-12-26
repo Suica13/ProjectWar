@@ -1,3 +1,11 @@
+## 0.1.52 - 2026-12-26
+
+- Shorten missile guidance by 0.5 seconds after launch for units and turrets. Keep lock-on times unchanged.
+- Show magazine and reserve ammunition, heat gauges and overheat warnings on the weapon wheel. Give the build wheel the same translucent design, with available resources, blueprint prices and hammer strikes.
+- Add field construction, repairable base turrets, radar sweeps with Minovsky interference, supply depots and replacement parts. Update AI targeting, structure scoring and combat notifications.
+- Add touch and gamepad weapon wheels and per-device auto-lock options. Adjust vertical aiming, scope recovery and secondary weapon fire-mode controls.
+- Update night lighting, seasonal New City maps, the map editor and map authoring tools. Exclude work-in-progress maps from release matches.
+
 ## 0.1.51 - 2026-12-25
 
 - Add configurable track and tire marks, walking footprints and water wakes. Expose contact anchors and widths in the unit editor.

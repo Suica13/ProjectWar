@@ -1402,35 +1402,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Turret_Mortar_HeavyForkClass",
-          "HeavyForkClass_Turret_Cannon",
-          "HeavyForkClass_Turret_MS"
-        ],
-        "default_secondary": [
-          "HeavyForkClass_Turret_AA",
-          "HeavyForkClass_Turret_MG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Turret_Mortar_HeavyForkClass"
-          ],
-          [
-            "HeavyForkClass_Turret_Cannon"
-          ],
-          [
-            "HeavyForkClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "HeavyForkClass_Turret_AA"
-          ],
-          [
-            "HeavyForkClass_Turret_MG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

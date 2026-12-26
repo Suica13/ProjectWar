@@ -534,17 +534,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_MAX_03_Leader"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_MAX_03_Leader"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

@@ -27,8 +27,8 @@
       "opaque": true
     },
     "alpha": 1,
-    "scopedSpreadAngle": 1,
-    "spreadAngle": 15,
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
     "groundTarget": false
   },
   "hitEffect": "Explosion_Hit_2_XS",

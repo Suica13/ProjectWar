@@ -947,23 +947,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_A#1",
-          "EF_RFF_06_Cannon"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_A#1"
-          ],
-          [
-            "EF_RFF_06_Cannon",
-            "EF_100mmMG",
-            "EF_100mmMG_Burst3"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     },
     {

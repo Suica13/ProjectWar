@@ -1563,28 +1563,7 @@
           }
         },
         "default_shield": "EF_EarlyStandardTypeShield_Red_B",
-        "default_main": [
-          "EF_BeamSaber_AF_A",
-          "EF_RX_78_2_BR"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_AF_A",
-            "EF_BeamSaber_Double_AALDF"
-          ],
-          [
-            "EF_RX_78_2_BR"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1993,19 +1972,6 @@
           1
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_AF_A",
-            "EF_HypeBazooka_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_AF_A",
-              "EF_BeamSaber_Double_AALDF"
-            ],
-            [
-              "EF_HypeBazooka_Lv2"
-            ]
-          ]
         }
       }
     },
@@ -2423,19 +2389,6 @@
           5
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_AF_A",
-            "EF_SHM"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_AF_A",
-              "EF_BeamSaber_Double_AALDF"
-            ],
-            [
-              "EF_SHM"
-            ]
-          ]
         }
       }
     }

@@ -163,42 +163,6 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
-            "overrides": {
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "m",
-                  "a",
-                  "c",
-                  "h",
-                  "i",
-                  "n",
-                  "e",
-                  "_",
-                  "g",
-                  "u",
-                  "machine_gun",
-                  "__preset_player",
-                  "__preset_ai_0",
-                  "__preset_ai_1"
-                ]
-              }
-            }
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
-            "overrides": {
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "bazooka",
-                  "__preset_ai_1"
-                ]
-              }
-            }
-          },
-          {
             "name": "Crotch",
             "texture": "MS_06T_Crotch_1.png",
             "bone": "Pelvis",
@@ -238,22 +202,6 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 1,
-                "y": 0.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "bazooka",
-                  "__preset_ai_1"
-                ]
-              }
-            }
-          },
-          {
             "name": "Body",
             "texture": "MS_06T_Body_1.png",
             "bone": "Body",
@@ -263,25 +211,6 @@
               "y": 0
             },
             "visibleWhen": {}
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 1,
-                "y": 3.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "machine_gun",
-                  "__preset_player",
-                  "__preset_ai_0",
-                  "__preset_ai_1"
-                ]
-              },
-              "hidden": true
-            }
           },
           {
             "name": "ShoulderL",
@@ -361,42 +290,6 @@
             ]
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 2,
-                "y": 7.45
-              },
-              "visibleWhen": {
-                "kit": {
-                  "$delete": true
-                }
-              }
-            }
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A_Step2.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 11,
-                "y": 6.45
-              },
-              "visibleWhen": {
-                "kit": {
-                  "$delete": true
-                }
-              }
-            }
-          },
-          {
             "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3/visuals/Armory_ZN_120mmMG_Burst3_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
@@ -429,22 +322,6 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer_NotUsing.json",
-            "overrides": {
-              "bone": "Crotch_WeaponRoot"
-            }
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 1,
-                "y": 3.45
-              }
-            }
-          },
-          {
             "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
@@ -471,11 +348,22 @@
               },
               "hidden": true
             }
+          },
+          {
+            "$visual": "res://data/library/weapons/Common_MultiTool/visuals/TrainingWrench.json",
+            "overrides": {
+              "equipmentOwners": [
+                "Common_MultiTool"
+              ],
+              "offset": {
+                "x": 3.3,
+                "y": 5.25
+              }
+            }
           }
         ],
         "stats": {
           "hp": 32500,
-
           "cost": 200,
           "adaptability": {
             "ground": 100,
@@ -646,93 +534,41 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/ZN_HeatHawk_A/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_120mmMG/weapon.json",
-          "overrides": {
-            "muzzle": {
-              "mounts": {
-                "$delete": true
-              },
-              "layer": "ZN_120mmMG",
-              "point": {
-                "x": 0,
-                "y": -15
-              }
-            }
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/none/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_270mmBazooka/weapon.json",
-          "overrides": {
-            "requiredParts": [
-              "rightArm"
-            ]
-          }
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json"
+          "$resource": "res://data/library/weapons/Common_MultiTool/weapon.json"
         }
       ],
       "main_slots": [
-        6,
-        4
+        0,
+        1,
+        2
       ],
       "secondary_slots": [],
       "skills": [],
       "loadout": {
         "library": {
-          "ZN_HeatHawk_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_HeatHawk_A"
-          },
-          "ZN_120mmMG": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG"
-          },
-          "Empty": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "none"
-          },
-          "ZN_270mmBazooka": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_270mmBazooka"
-          },
           "ZN_120mmMG_Burst3": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_120mmMG_Burst3"
           },
-          "ZN_120mmMGShortVer_Burst3": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMGShortVer_Burst3"
-          },
           "ZN_HeatHawk_AF": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_HeatHawk_AF"
+          },
+          "Common_MultiTool": {
+            "portable": true,
+            "replaceable": false,
+            "bindings": [],
+            "weapon": "Common_MultiTool"
           }
         },
         "layers": [
@@ -797,54 +633,6 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "m",
-                  "a",
-                  "c",
-                  "h",
-                  "i",
-                  "n",
-                  "e",
-                  "_",
-                  "g",
-                  "u",
-                  "machine_gun",
-                  "__preset_player",
-                  "__preset_ai_0",
-                  "__preset_ai_1"
-                ]
-              },
-              "equipmentOwners": [
-                "ZN_120mmMG"
-              ]
-            }
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "bazooka",
-                  "__preset_ai_1"
-                ]
-              },
-              "equipmentOwners": [
-                "ZN_270mmBazooka"
-              ]
-            }
-          },
-          {
             "name": "Crotch",
             "texture": "MS_06T_Crotch_1.png",
             "bone": "Pelvis",
@@ -887,28 +675,6 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 1,
-                "y": 0.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "bazooka",
-                  "__preset_ai_1"
-                ]
-              },
-              "equipmentOwners": [
-                "ZN_270mmBazooka"
-              ]
-            }
-          },
-          {
             "name": "Body",
             "texture": "MS_06T_Body_1.png",
             "bone": "Body",
@@ -919,27 +685,6 @@
             },
             "visibleWhen": {},
             "equipmentOwners": []
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 1,
-                "y": 3.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "machine_gun",
-                  "__preset_player",
-                  "__preset_ai_0",
-                  "__preset_ai_1"
-                ]
-              },
-              "equipmentOwners": [
-                "ZN_120mmMG"
-              ]
-            }
           },
           {
             "name": "ShoulderL",
@@ -1024,56 +769,6 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 2,
-                "y": 7.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "machine_gun",
-                  "bazooka",
-                  "__preset_player",
-                  "__preset_ai_0",
-                  "__preset_ai_1"
-                ]
-              },
-              "equipmentOwners": [
-                "ZN_HeatHawk_A"
-              ]
-            }
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A_Step2.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 11,
-                "y": 6.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "machine_gun",
-                  "bazooka",
-                  "__preset_player",
-                  "__preset_ai_0",
-                  "__preset_ai_1"
-                ]
-              },
-              "equipmentOwners": [
-                "ZN_HeatHawk_A"
-              ]
-            }
-          },
-          {
             "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3/visuals/Armory_ZN_120mmMG_Burst3_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
@@ -1116,34 +811,6 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer_NotUsing.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "Crotch_WeaponRoot",
-              "equipmentOwners": [
-                "ZN_120mmMGShortVer_Burst3"
-              ]
-            }
-          },
-          {
-            "$visual": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 1,
-                "y": 3.45
-              },
-              "equipmentOwners": [
-                "ZN_120mmMGShortVer_Burst3"
-              ]
-            }
-          },
-          {
             "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
@@ -1174,435 +841,24 @@
                 "ZN_HeatHawk_AF"
               ]
             }
+          },
+          {
+            "$visual": "res://data/library/weapons/Common_MultiTool/visuals/TrainingWrench.json",
+            "overrides": {
+              "equipmentOwners": [
+                "Common_MultiTool"
+              ],
+              "offset": {
+                "x": 3.3,
+                "y": 5.25
+              }
+            }
           }
         ],
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatHawk_A",
-          "ZN_120mmMG_Burst3"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_A",
-            "ZN_HeatHawk_AF"
-          ],
-          [
-            "ZN_120mmMG_Burst3",
-            "ZN_120mmMG",
-            "ZN_270mmBazooka"
-          ]
-        ],
-        "secondary_options": []
-      }
-    },
-    {
-      "$variant": 0,
-      "id": "bazooka",
-      "overrides": {
-        "id": "bazooka",
-        "name": "270mm火箭筒套件",
-        "boostSpeedDelta": -15,
-        "turnSpeedDelta": -30,
-        "cost": 25,
-        "unit": {
-          "layers": [
-            {
-              "name": "LeftFoot",
-              "texture": "MS_06T_FootL_1.png",
-              "bone": "LeftFoot",
-              "order": 1,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "RightFoot",
-              "texture": "MS_06T_FootR_1.png",
-              "bone": "RightFoot",
-              "order": 1,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "LeftLeg",
-              "texture": "MS_06T_LegL_1.png",
-              "bone": "LeftLeg",
-              "order": 2,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "RightLeg",
-              "texture": "MS_06T_LegR_1.png",
-              "bone": "RightLeg",
-              "order": 2,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG_NotUsing.json",
-              "overrides": {
-                "bone": "Crotch_WeaponRoot",
-                "visibleWhen": {
-                  "kit": [
-                    "m",
-                    "a",
-                    "c",
-                    "h",
-                    "i",
-                    "n",
-                    "e",
-                    "_",
-                    "g",
-                    "u",
-                    "machine_gun",
-                    "__preset_player",
-                    "__preset_ai_0",
-                    "__preset_ai_1"
-                  ]
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka_NotUsing.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "bone": "Crotch_WeaponRoot",
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "name": "Crotch",
-              "texture": "MS_06T_Crotch_1.png",
-              "bone": "Pelvis",
-              "order": 4,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {}
-            },
-            {
-              "name": "ArmL",
-              "texture": "MS_06T_ArmL_1.png",
-              "bone": "LeftArm",
-              "order": 4,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "ArmR",
-              "texture": "MS_06T_ArmR_1.png",
-              "bone": "RightArm",
-              "order": 4,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 1,
-                  "y": 0.45
-                },
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "name": "Body",
-              "texture": "MS_06T_Body_1.png",
-              "bone": "Body",
-              "order": 5,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {}
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_120mmMG/visuals/ZN_120mmMG.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 1,
-                  "y": 3.45
-                },
-                "visibleWhen": {
-                  "kit": [
-                    "machine_gun",
-                    "__preset_player",
-                    "__preset_ai_0",
-                    "__preset_ai_1"
-                  ]
-                },
-                "hidden": true
-              }
-            },
-            {
-              "name": "ShoulderL",
-              "texture": "MS_06T_ShoulderL_1.png",
-              "bone": "LeftShoulder",
-              "order": 6,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "ShoulderR",
-              "texture": "MS_06T_ShoulderR_1.png",
-              "bone": "RightShoulder",
-              "order": 6,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "Head",
-              "texture": "MS_06T_Head_1.png",
-              "bone": "Head",
-              "order": 7,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {
-                "visorClosed": false
-              },
-              "requiredParts": [
-                "head"
-              ]
-            },
-            {
-              "name": "Head_Close",
-              "texture": "MS_06T_Head_1.png",
-              "bone": "Head",
-              "order": 7,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {
-                "visorClosed": true
-              },
-              "requiredParts": [
-                "head"
-              ]
-            },
-            {
-              "name": "Eye",
-              "texture": "MS_06T_Eye_1.png",
-              "bone": "Eye",
-              "order": 7.5,
-              "scale": 1.5,
-              "offset": {
-                "x": 0,
-                "y": 2.5
-              },
-              "visibleWhen": {
-                "visorClosed": false
-              },
-              "requiredParts": [
-                "head"
-              ]
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 2,
-                  "y": 7.45
-                },
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_HeatHawk_A/visuals/ZN_HeatHawk_A_Step2.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 11,
-                  "y": 6.45
-                },
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3/visuals/Armory_ZN_120mmMG_Burst3_ZN_120mmMG_NotUsing.json",
-              "overrides": {
-                "bone": "Crotch_WeaponRoot",
-                "visibleWhen": {
-                  "kit": [
-                    "machine_gun",
-                    "__preset_player",
-                    "__preset_ai_0"
-                  ]
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3/visuals/Armory_ZN_120mmMG_Burst3_ZN_120mmMG.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 1,
-                  "y": 3.45
-                },
-                "visibleWhen": {
-                  "kit": [
-                    "machine_gun",
-                    "__preset_player",
-                    "__preset_ai_0"
-                  ]
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer_NotUsing.json",
-              "overrides": {
-                "bone": "Crotch_WeaponRoot"
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 1,
-                  "y": 3.45
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 2,
-                  "y": 7.45
-                },
-                "visibleWhen": {
-                  "kit": []
-                },
-                "hidden": true
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/ZN_HeatHawk_AF/visuals/Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 11,
-                  "y": 6.45
-                },
-                "visibleWhen": {
-                  "kit": []
-                },
-                "hidden": true
-              }
-            }
-          ],
-          "equipmentBoostSpeedPenalty": -30,
-          "equipmentTurnSpeedPenalty": -10
-        },
-        "main_slots": [
-          6,
-          3
-        ],
-        "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_A",
-            "ZN_270mmBazooka"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_A",
-              "ZN_HeatHawk_AF"
-            ],
-            [
-              "ZN_270mmBazooka",
-              "ZN_120mmMG",
-              "ZN_120mmMG_Burst3"
-            ]
-          ]
-        }
+        "actions": []
       }
     }
   ],

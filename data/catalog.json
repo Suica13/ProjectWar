@@ -2177,11 +2177,6 @@
           "id": "machine_gun",
           "name": "120mm机枪套件",
           "cost": 250
-        },
-        {
-          "id": "bazooka",
-          "name": "270mm火箭筒套件",
-          "cost": 275
         }
       ],
       "vehicle": "mech"
@@ -2965,11 +2960,6 @@
           "id": "kit_0",
           "name": "90mm机枪套件",
           "cost": 325
-        },
-        {
-          "id": "kit_1",
-          "name": "火箭筒套件",
-          "cost": 350
         }
       ],
       "vehicle": "mech"

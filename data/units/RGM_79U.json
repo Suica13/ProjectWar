@@ -846,27 +846,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "EF_HarpoonGun_Cqb_B",
-          "EF_HarpoonGun"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_HarpoonGun_Cqb_B"
-          ],
-          [
-            "EF_HarpoonGun"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

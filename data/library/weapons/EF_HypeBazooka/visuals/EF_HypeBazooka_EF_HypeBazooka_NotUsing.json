@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_HypeBazooka_EF_HypeBazooka_NotUsing",
+    "texture": "EF_HypeBazooka_EF_HypeBazooka.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 0.0,
+    "scale": 0.7,
+    "scaleY": -1.0,
+    "rotation": 90.0,
+    "offset": {
+      "x": -1.0,
+      "y": -9.0
+    },
+    "visibleWhen": {
+      "kit": ["bazooka"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_HypeBazooka"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HypeBazooka.png"
+}

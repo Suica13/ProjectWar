@@ -19,14 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/bridge/rank.svg" id="rank"]
 [ext_resource type="Texture2D" path="res://assets/ui/bridge/watch.svg" id="watch"]
 
-[sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.018,0.052,0.095,0.9)
-
-[sub_resource type="StyleBoxFlat" id="Allies"]
-bg_color = Color(0.28,0.84,1,1)
-
-[sub_resource type="StyleBoxFlat" id="Opposition"]
-bg_color = Color(1,0.36,0.36,1)
+[ext_resource type="Script" path="res://scripts/ui/match_header.gd" id="match_header"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kkinp"]
 content_margin_left = 9.0
@@ -148,76 +141,15 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 13
 text = "新都市"
 
-[node name="MatchFrame" type="Panel" parent="."]
+[node name="MatchFrame" type="Control" parent="."]
 mouse_filter = 2
-theme_type_variation = &"VitalsPanel"
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -231.0
-offset_right = 231.0
-offset_top = 12.0
-offset_bottom = 64.0
-
-[node name="Gauge" type="Label" parent="." unique_id=712216979]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -48.0
-offset_top = 12.0
-offset_right = 48.0
-offset_bottom = 64.0
-theme_override_font_sizes/font_size = 23
-theme_override_constants/outline_size = 4
-text = "10:00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TeamA" type="ProgressBar" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -219.0
-offset_top = 45.0
-offset_right = -50.0
-offset_bottom = 53.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("Track")
-theme_override_styles/fill = SubResource("Allies")
-fill_mode = 1
-value = 100.0
-show_percentage = false
-
-[node name="TeamAText" type="Label" parent="TeamA"]
-anchor_right = 1.0
-offset_top = -26.0
-offset_bottom = -3.0
-theme_override_font_sizes/font_size = 14
-theme_override_constants/outline_size = 3
-text = "队伍 A"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="TeamB" type="ProgressBar" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 50.0
-offset_top = 45.0
-offset_right = 219.0
-offset_bottom = 53.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("Track")
-theme_override_styles/fill = SubResource("Opposition")
-fill_mode = 0
-value = 100.0
-show_percentage = false
-
-[node name="TeamBText" type="Label" parent="TeamB"]
-anchor_right = 1.0
-offset_top = -26.0
-offset_bottom = -3.0
-theme_override_font_sizes/font_size = 14
-theme_override_constants/outline_size = 3
-text = "队伍 B"
-horizontal_alignment = 2
-vertical_alignment = 1
+offset_left = -258.0
+offset_right = 258.0
+offset_top = 9.0
+offset_bottom = 60.0
+script = ExtResource("match_header")
 
 [node name="Spectator" type="PanelContainer" parent="."]
 visible = false

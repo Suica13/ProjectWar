@@ -12,10 +12,10 @@ func build(host, parent, unit: Dictionary):
 	name = "SurfaceTrailOverlay"
 	z_index = 600
 	host.preview.visual.add_child(self)
-	host.label(parent,"地面印迹",17)
+	host.label(parent,"轮胎印迹",17)
 	var picker := OptionButton.new()
 	picker.name = "SurfaceTrailType"
-	for title in ["无","履带","轮胎 · 雨雪","脚印 · 步行"]:
+	for title in ["无","轮胎 · 雨雪"]:
 		picker.add_item(title)
 	parent.add_child(picker)
 	picker.select(maxi(0,Trails.TYPES.find(config.type)))
@@ -43,7 +43,7 @@ func _change(key: String, value):
 	_refresh()
 
 func _refresh():
-	controls.visible = config.type in ["track","tire"]
+	controls.visible = config.type == "tire"
 	visible = controls.visible and show_anchors.button_pressed
 	queue_redraw()
 	editor.preview.viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

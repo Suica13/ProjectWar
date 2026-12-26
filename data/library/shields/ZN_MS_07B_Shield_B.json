@@ -1,0 +1,52 @@
+{
+  "id": "ZN_MS_07B_Shield_B",
+  "name": "ZN_MS_07B_Shield_B",
+  "texture": "ZN_MS_07B_Shield_B.png",
+  "textureHash": "f03fc67229479bf78eda6466f9ace719fa2a8a5c5657aa4f397021c7befe9dc8",
+  "defenses": {
+    "beam": {
+      "flat": 0.0,
+      "percent": 0.0
+    },
+    "dp": {
+      "flat": 12.5,
+      "percent": 5.0
+    },
+    "melee": {
+      "flat": 75.0,
+      "percent": 2.5
+    },
+    "shell": {
+      "flat": 12.5,
+      "percent": 5.0
+    }
+  },
+  "hp": 10000.0,
+  "hitbox": {
+    "width": 14.0,
+    "length": 62.0
+  },
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "art": "res://assets/units/MS_07B/textures/ZN_MS_07B_Shield_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_MS_07B_Shield_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.0,
+    "rotation": 15.0,
+    "offset": {
+      "x": -7.5,
+      "y": 8.5
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

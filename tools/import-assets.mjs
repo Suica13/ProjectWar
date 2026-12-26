@@ -60,6 +60,6 @@ for(const entry of [...map.terrainChunks, ...map.sprites]) { copy(entry.file); i
 const outMap = {...map}; delete outMap.layers; delete outMap.tilesets;
 fs.writeFileSync(path.join(root,'data/gm.json'), JSON.stringify({unit, animations:clips, weapons, effects},null,2)+'\n');
 applyCityRuins(outMap);
-fs.writeFileSync(path.join(root,'data/new_city.json'), JSON.stringify(outMap,null,2)+'\n');
+if(!fs.existsSync(path.join(root,'maps/HK_CITY/HK_CITY.tmx'))) fs.writeFileSync(path.join(root,'data/new_city.json'), JSON.stringify(outMap,null,2)+'\n');
 fs.writeFileSync(path.join(root,'data/import-manifest.json'), JSON.stringify({source:'ProjectWar_Old / public/assets', unit:'RGM_79', map:'NEWCITY_01', files:[...files.values()]},null,2)+'\n');
 console.log(`Imported ${files.size} assets, ${Object.keys(clips).length} clips, ${weapons.length} weapons, ${map.obstacles.length} obstacles.`);

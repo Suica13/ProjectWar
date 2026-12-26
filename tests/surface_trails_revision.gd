@@ -27,11 +27,10 @@ func run():
 	var a = world.player
 	var fx = world.environment_fx.trails
 	if DisplayServer.get_name() == "headless":
-		fx.ground.queue_free()
 		fx.ground = load("res://tests/surface_trail_probe.gd").new(4096,11,false)
 		fx.add_child(fx.ground)
 	var clock := 15.0
-	for id in ["Type61","RX_75","RX_75R","EF_MinigunAPC","RGM_79","MS_06F"]:
+	for id in ["Type61","RX_75","RX_75R","RGM_79","MS_06F","EF_MinigunAPC"]:
 		a.configure(session.default_config(id))
 		a.set_deployment_pending(false)
 		a.presentation_active = true
@@ -45,7 +44,7 @@ func run():
 		a.visual.clock = 0
 		a.velocity = Vector2(90,0)
 		fx.step([],0,clock,false)
-		fx.snow = 1.0 if id in ["RGM_79","MS_06F"] else 0.0
+		fx.snow = 0.0 if id == "EF_MinigunAPC" else 1.0
 		fx.rain = 0
 		for i in 59:
 			a.position.x += 1.5
@@ -55,30 +54,20 @@ func run():
 		var marks = fx.ground
 		await process_frame
 		await process_frame
-		if fx.snow > 0:
-			check(marks.count == 2,id+" alternating snow prints")
-			var right = pose(marks,0)
-			var left = pose(marks,1)
-			check(right.origin.y > 1400 and left.origin.y < 1400,id+" feet on correct sides")
-			a.boosting = true
-			for i in 20:
-				a.visual.clock += 0.05
-				clock += 0.05
-				fx.step([a],0.05,clock,true)
-			check(marks.count == 2,"no steps while boosting")
-			a.boosting = false
-		elif id == "EF_MinigunAPC":
-			check(marks.count == 0,"no dry tire trails")
-			fx.rain = 1
-			fx.step([a],0.05,clock,true)
-			a.position.x += 20
-			clock += 0.05
-			fx.step([a],0.05,clock,true)
-			check(marks.count > 0,"rain leaves tire marks")
-		else:
-			check(marks.count >= 10 and marks.count%2 == 0,id+" paired tread plates")
-			var first = pose(marks,0)
-			check(is_equal_approx(first.y.length(),a.model.unit.surfaceTrail.width*a.visual.world_scale) and is_equal_approx(first.origin.y,1400+a.model.unit.surfaceTrail.leftX*a.visual.world_scale),id+" authored width and offset")
+		check(marks == null or marks.count == 0,id+" no marks on ground")
+		if id != "EF_MinigunAPC":
+			check(fx.contacts.is_empty(),id+" no ground samples retained")
+			continue
+		fx.rain = 1
+		fx.step([a],0.05,clock,true)
+		a.position.x += 20
+		clock += 0.05
+		fx.step([a],0.05,clock,true)
+		marks = fx.ground
+		check(marks.count > 0,"rain leaves tire marks")
+		await process_frame
+		var first = pose(marks,0)
+		check(is_equal_approx(first.y.length(),a.model.unit.surfaceTrail.width*a.visual.world_scale) and is_equal_approx(first.origin.y,1400+a.model.unit.surfaceTrail.leftX*a.visual.world_scale),id+" authored wheel width and offset")
 		var count = marks.count
 		a.position.x += 500
 		clock += 0.06
@@ -102,11 +91,12 @@ func run():
 	var ui = load("res://scenes/developer/developer.tscn").instantiate()
 	root.add_child(ui)
 	while ui.session == null or not ui.session.ready_catalog: await process_frame
-	ui.session.load_unit("RX_75")
+	ui.session.load_unit("EF_MinigunAPC")
 	ui.page = 0
 	ui.render()
+	check(ui.middle.find_child("SurfaceTrailType",true,false).item_count==2,"only disabled and wet tires remain")
 	var width = ui.middle.find_child("Trail_width",true,false)
-	check(width != null and width.value == 7,"editor loads chassis profile")
+	check(width != null and width.value == 3.5,"editor loads chassis profile")
 	width.value = 5.7
 	ui.middle.find_child("Trail_leftY",true,false).value = -2.5
 	var data = ui.session.preview_model().unit.surfaceTrail

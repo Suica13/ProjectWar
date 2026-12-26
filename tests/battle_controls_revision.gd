@@ -35,11 +35,16 @@ func run():
 	check(screen.scoreboard.visible,"D-pad left opens scoreboard through viewport")
 	event_button(JOY_BUTTON_B,true);event_button(JOY_BUTTON_B,false)
 	check(not screen.scoreboard.visible,"B closes scoreboard")
-	var tab:=InputEventKey.new();tab.physical_keycode=KEY_TAB;tab.pressed=true;root.push_input(tab,true)
-	check(screen.scoreboard.visible and not screen.requested_cycle_secondary,"Tab opens scoreboard through viewport")
+	var tab:=InputEventKey.new();tab.physical_keycode=KEY_I;tab.pressed=true;root.push_input(tab,true)
+	check(screen.scoreboard.visible and not screen.requested_cycle_secondary,"I opens scoreboard through viewport")
 	tab.pressed=false;root.push_input(tab,true)
-	check(not screen.scoreboard.visible,"Tab release closes scoreboard through viewport")
-	event_button(JOY_BUTTON_Y,true);check(screen.requested_slot>=0,"viewport Y cycles main weapon");event_button(JOY_BUTTON_Y,false)
+	check(not screen.scoreboard.visible,"I release closes scoreboard through viewport")
+	screen.world.player.set_deployment_pending(false)
+	screen.world.player.entry_remaining=0
+	event_button(JOY_BUTTON_Y,true)
+	event_button(JOY_BUTTON_DPAD_LEFT,true);event_button(JOY_BUTTON_DPAD_LEFT,false)
+	check(not screen.scoreboard.visible and screen.weapon_wheel.visible,"wheel consumes scoreboard direction")
+	event_button(JOY_BUTTON_Y,false);check(screen.requested_slot>=0,"viewport Y confirms main weapon")
 	event_button(JOY_BUTTON_START,true);check(is_instance_valid(screen.settings_overlay),"viewport Start opens settings");event_button(JOY_BUTTON_START,false)
 	event_button(JOY_BUTTON_B,true);check(not is_instance_valid(screen.settings_overlay),"viewport B closes settings");event_button(JOY_BUTTON_B,false)
 	screen.world.player.set_deployment_pending(false) # Radar tracks deployed units only.
@@ -87,8 +92,35 @@ func run():
 	var action:=InputEventScreenTouch.new();action.index=4
 	action.position=screen.primary_card.get_global_rect().get_center()
 	action.pressed=true;screen._input(action)
-	check(screen.requested_slot>=0,"mobile main weapon card cycles weapon")
+	var wheel=screen.weapon_wheel
+	check(wheel.visible and not wheel.secondary and screen.requested_slot<0,"mobile main weapon card opens immediately")
 	action.pressed=false;screen._input(action)
+	check(wheel.visible,"lifting the opening finger leaves a tappable wheel")
+	action.position=wheel.global_position+wheel.size/2+Vector2.UP*95
+	action.pressed=true;screen._input(action)
+	action.pressed=false;screen._input(action)
+	check(not wheel.visible and screen.requested_slot==screen.world.player.model.main_slots[0],"mobile tap selects primary")
+	screen.requested_slot=-1
+	screen.world.player.configure(session.default_config("RX_78NT_1"))
+	screen.world.player.set_deployment_pending(false)
+	screen.world.player.entry_remaining=0
+	screen._update_instruments(0.05)
+	for key in ["main_wheel","sub_wheel"]:
+		action.position=screen.touch_zones[key]
+		action.pressed=true;screen._input(action)
+		action.pressed=false;screen._input(action)
+		check(wheel.visible and wheel.secondary==(key=="sub_wheel"),"dedicated button opens "+key)
+		wheel.cancel()
+	action.position=screen.secondary_card.get_global_rect().get_center()
+	action.pressed=true;screen._input(action)
+	check(wheel.visible and wheel.secondary,"secondary card opens immediately")
+	drag.index=action.index
+	drag.position=wheel.global_position+wheel.size/2+Vector2.DOWN*95
+	screen._input(drag)
+	action.position=drag.position
+	action.pressed=false;screen._input(action)
+	check(not wheel.visible and screen.requested_secondary_slot==screen.world.player.model.secondary_slots[1],"mobile slide selects secondary")
+	screen.requested_secondary_slot=-1
 	check(not screen.hud.has_node("UnitIdentity"),"bottom HUD omits unit metadata")
 	var player=screen.world.player
 	player.configure(session.default_config("RX_75R"))

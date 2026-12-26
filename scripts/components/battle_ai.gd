@@ -7,6 +7,7 @@ const StructureCombat = preload("res://scripts/ai/structure_combat.gd")
 const Combat = preload("res://scripts/ai/combat.gd")
 const Formation = preload("res://scripts/ai/formation.gd")
 const Objectives = preload("res://scripts/ai/objectives.gd")
+const Staging = preload("res://scripts/ai/staging.gd")
 const Navigation = preload("res://scripts/ai/navigation.gd")
 var orders = preload("res://scripts/ai/orders.gd").new()
 var world: WarBattleWorld
@@ -21,6 +22,10 @@ var target_pressure: Dictionary = {}
 func _state(actor: WarCombatActor) -> Dictionary:
 	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0, "personality": actor.actor_id % 3, "next_tackle": world.elapsed + 20.0 + float(actor.actor_id % 13)}
 	return memory[actor.actor_id]
+
+func under_fire(actor: WarCombatActor) -> void:
+	var state:=_state(actor)
+	Staging.exposed(actor,state,world.elapsed)
 
 func interrupt_supply(actor: WarCombatActor, attacker: WarCombatActor) -> void:
 	var state := _state(actor)
@@ -38,6 +43,13 @@ func defending_supply(actor: WarCombatActor) -> bool:
 func think(actor: WarCombatActor) -> void:
 	world.ai_updates += 1
 	var state := _state(actor)
+	if actor.emergency_return_remaining >= 0:
+		if world.elapsed<float(state.get("next_safety_check",0.0)):return
+		state.next_safety_check=world.elapsed+0.2
+		if not Staging.unsafe(self,actor,state.target):return
+		actor.cancel_emergency_return()
+		Staging.exposed(actor,state,world.elapsed)
+		state.next_decision=0.0
 	var personality: int = int(state.get("personality", actor.actor_id % 3)) # 0 melee, 1 ranged, 2 survival
 	if world.elapsed < float(state.get("next_decision", 0)): return
 	state.next_decision = world.elapsed + (0.18 if personality == 0 else 0.22 if personality == 1 else 0.32)
@@ -61,8 +73,20 @@ func think(actor: WarCombatActor) -> void:
 	state.retreat = retreat
 	# Keep the repair goal, but fight back until the base has been quiet for a while.
 	if defending_supply(actor): retreat = false
+	var base := world.repair_base(actor) if retreat else {}
+	if retreat and base.is_empty(): retreat = false
+	var capturing: bool = not retreat and target == null and objective.has("point")
+	var repairing := false
 	if retreat:
-		destination = world.repair_destination(actor)
+		if Staging.return_if_safe(self,actor,state,base,target): return
+		var center := Vector2(base.x,base.y)
+		var radius := world.base_radius(base)
+		repairing = actor.position.distance_to(center) < radius - 30.0
+		destination = center if repairing else Staging.station(self,actor,state,base,true)
+	elif capturing:
+		destination = Staging.station(self,actor,state,objective.point,false)
+	else:
+		state.erase("station_id")
 	state.braking = false
 	var plan:Dictionary=Combat.plan(self,actor,state,target,destination,retreat,personality)
 	var aim:Vector2=plan.aim
@@ -75,16 +99,24 @@ func think(actor: WarCombatActor) -> void:
 	var distance:float=plan.distance
 	destination=plan.destination
 	if not clear or retreat or target == null:
-		move = Navigation.follow(world, actor, state, destination)
+		if repairing: move = Vector2.ZERO
+		elif capturing or retreat: move = Staging.approach(world,actor,state,destination)
+		else: move = Navigation.follow(world, actor, state, destination)
 		if target == null:
 			aim = move
 			if actor.in_space:
 				# Counter-thrust may point backwards. Keep looking at the goal.
 				aim = actor.position.direction_to(destination) if actor.position.distance_to(destination) > 60 else Vector2.from_angle(actor.facing)
-	if target == null and not retreat and objective.hq:
-		StructureCombat.apply(self,actor,plan,destination)
+	if target == null and not retreat:
+		StructureCombat.engage(self,actor,state,plan,destination,objective.hq,{},move)
 		if plan.clear:
-			aim=plan.aim;move=plan.move;fire=plan.fire;selected=plan.slot;clear=true
+			aim=plan.aim;move=plan.move;fire=plan.fire;secondary=plan.secondary;selected=plan.slot;clear=true
+			distance=plan.distance
+	if plan.get("structure",false):
+		# The enemy behind cover remains in memory. Suppress unit-only
+		# commands (tackle, flight, aim_actor) while aiming at a structure.
+		target=null
+		destination=plan.target
 	var order:Dictionary=state.get("order",{})
 	if not order.is_empty() and not retreat:
 		if order.kind in ["move","patrol"] or order.kind=="hold" and actor.position.distance_squared_to(objective.position)>float(order.radius)*float(order.radius):
@@ -99,17 +131,13 @@ func think(actor: WarCombatActor) -> void:
 	if danger.length_squared() > 0.01 and not retreat:
 		move = (move + danger * (1.2 if personality == 0 else 2.0 if personality == 1 else 1.7)).limit_length()
 		if actor.shield_hp > 0 and move.length_squared() < 0.1: guard = true
-	var separation := Vector2.ZERO
-	world.spatial.query_into(nearby_actors, actor.position, 110)
-	for neighbor in nearby_actors:
-		if neighbor == actor or neighbor.awaiting_deployment: continue
-		var offset: Vector2 = actor.position - neighbor.position
-		if offset.length_squared() > 1: separation += offset.normalized() * (1 - offset.length() / 110)
-	move = (move + separation * 1.2).limit_length()
-	var repairing: bool = retreat and actor.position.distance_to(destination) < 350
-	if repairing: move = Vector2.ZERO; fire = false; secondary = false; guard = false
+	if repairing:
+		fire = false; secondary = false; guard = false
+		state.braking = true
+	else:
+		move = Staging.avoid_neighbors(self,actor,move,capturing or retreat)
 	var system: Dictionary = actor.abilities.system_spec()
-	var wants_system: bool = target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
+	var wants_system: bool = not repairing and target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
 	if wants_system: fire = false; secondary = false; guard = false
 	var fuel := float(actor.model.unit.get("boostCapacity", 100))
 	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
@@ -142,10 +170,12 @@ func think(actor: WarCombatActor) -> void:
 		"secondary": secondary and not guard, "slot": selected, "guard": guard,
 		"boost": boosting,
 		"system": wants_system,
-		"flight": target != null and not actor.in_space and not actor.abilities.flying and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity",100))*0.35 and actor.abilities.form_cooldown == 0,
+		"flight": not repairing and target != null and not actor.in_space and not actor.abilities.flying and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity",100))*0.35 and actor.abilities.form_cooldown == 0,
 		"reload": actor.capacity(selected) > 0 and actor.ammo[selected] < actor.capacity(selected) * (0.4 if target == null else 0.01)}
 	if int(plan.artillery_slot)>=0 and not repairing and not wants_system and not guard:command.artillery_slot=int(plan.artillery_slot)
 	if actor.relief != null and target != null and clear: command.aim_actor = target.actor_id
+	if command.fire or command.secondary or command.tackle or command.has("artillery_slot"):
+		Staging.exposed(actor,state,world.elapsed)
 	world.submit_ai_command(actor.actor_id,command)
 func make_formation(team: int, serial: int) -> Array:
 	return Formation.make_formation(self, team, serial)

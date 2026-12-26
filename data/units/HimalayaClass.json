@@ -800,27 +800,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "HimalayaClass_Turret_CN",
-          "HimalayaClass_Turret_MS"
-        ],
-        "default_secondary": [
-          "HimalayaClass_Turret_AA"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "HimalayaClass_Turret_CN"
-          ],
-          [
-            "HimalayaClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "HimalayaClass_Turret_AA"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

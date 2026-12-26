@@ -1117,23 +1117,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "GwazineClass_Turret_MegaBeamCannon"
-        ],
-        "default_secondary": [
-          "GwazineClass_Turret_AA"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "GwazineClass_Turret_MegaBeamCannon"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "GwazineClass_Turret_AA"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

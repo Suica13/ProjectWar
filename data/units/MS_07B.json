@@ -1008,28 +1008,7 @@
           }
         },
         "default_shield": "ZN_MS_07B_Shield_B",
-        "default_main": [
-          "ZN_HeatSword_AF_A#1",
-          "ZN_MS_07B_HeatRod"
-        ],
-        "default_secondary": [
-          "ZN_MS_07B_HandMG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatSword_AF_A#1",
-            "ZN_HeatSword_A"
-          ],
-          [
-            "ZN_MS_07B_HeatRod"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_07B_HandMG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

@@ -38,7 +38,7 @@ func _ready():
    if chunk.get("flip_y",false):origin.y+=chunk.height;flip.y=-1
    painter.draw_set_transform(origin*factor,0,flip)
    painter.draw_texture_rect_region(tex, Rect2(Vector2.ZERO, Vector2(chunk.width, chunk.height) * factor), Rect2(Vector2.ONE * float(chunk.get("padding", 0)), tex.get_size()-Vector2.ONE*float(chunk.get("padding",0))*2))
-  for item in map.sprites:
+  for item in preload("res://scripts/core/map_rules.gd").battlefield_sprites(map):
    painter.draw_set_transform(Vector2(item.x, item.y) * factor, float(item.get("angle", 0)))
    var dead: bool = destroyed.has(item.get("buildingId",""))
    if dead and not item.has("destroyedFile"): continue

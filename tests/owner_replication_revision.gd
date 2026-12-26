@@ -148,5 +148,36 @@ func run():
   c.peer_id=1;host.network.owners.accept(target,transformed);c.peer_id=2
   check(target.config.get("transformed",false) and target.ammo.size()==a.ammo.size(),"owner transformation accepted: "+str(entry.id));forms+=1
  check(forms>0,"transformation cases exercised")
+ var old_form=guest.network.owners.capture(a)
+ c.peer_id=1
+ var lost:=""
+ for key in target.parts.supported.keys():
+  if target.parts.break_part(target,key):
+   lost=key
+   break
+ check(not lost.is_empty() and not target.abilities.transformed,"authority drops form on part loss")
+ host.network.owners.accept(target,old_form)
+ check(not target.abilities.transformed and not target.config.get("transformed",false),"late owner input cannot revive form")
+ seq+=1
+ snapshot=host.network.make_snapshot();snapshot.seq=seq
+ c.peer_id=2
+ guest.network.apply_snapshot(snapshot)
+ check(a.broken_parts.has(lost) and not a.abilities.transformed and not a.config.get("transformed",false) and a.weapon_ids==target.weapon_ids,"guest drops form and restores correct slots")
+ # Client state and client prediction must not refund construction resources.
+ var builder_config = session.default_config("RGM_79T")
+ target.configure(builder_config)
+ a.configure(builder_config)
+ target.entry_remaining=0
+ a.entry_remaining=0
+ target.ammo[2]=760
+ a.ammo[2]=1000
+ var prediction=guest.network.owners.save_local(a)
+ host.network.owners._apply_motion(target,prediction.motion)
+ check(target.ammo[2]==760,"late owner ammo does not refund a stroke")
+ a.ammo[2]=760
+ guest.network.owners.restore_local(a,prediction)
+ check(a.ammo[2]==760,"owner keeps authoritative build resources")
+ target.arsenal.resupply(2.0)
+ check(target.ammo[2]==960,"host resupplies tool")
  host.queue_free();guest.queue_free();c.battle={};c.state="disconnected";await process_frame
  print("OWNER REPLICATION ",checks," checks, ",failures," failures");quit(failures)

@@ -15,8 +15,8 @@
     "forwardOffset": -5,
     "rotation": 0,
     "motion": "mortar",
-    "spreadDegrees": 25,
-    "spreadAngle": 25
+    "spreadDegrees": 12.5,
+    "spreadAngle": 12.5
   },
   "hitEffect": "Explosion_Hit_1_XL",
   "sound": {
@@ -94,23 +94,15 @@
     {
       "time": 2.25,
       "barrel": 0
-    },
-    {
-      "time": 3.5,
-      "barrel": 0
-    },
-    {
-      "time": 4.75,
-      "barrel": 0
     }
   ],
   "volley": {
-    "count": 3,
-    "interval": 0.1
+    "count": 1,
+    "interval": 0
   },
   "burst": {
-    "count": 3,
-    "interval": 0.1,
+    "count": 1,
+    "interval": 0,
     "cooldown": 120
   },
   "energyMode": "free",

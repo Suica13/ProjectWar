@@ -1040,21 +1040,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatHawk_A",
-          "ZN_120mmMG_Common_Shoot_A"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_A"
-          ],
-          [
-            "ZN_120mmMG_Common_Shoot_A"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     },
     {
@@ -1373,18 +1359,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_A",
-            "ZN_270mmBazooka"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_A"
-            ],
-            [
-              "ZN_270mmBazooka"
-            ]
-          ]
         }
       }
     }

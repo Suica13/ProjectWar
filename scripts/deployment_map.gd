@@ -162,6 +162,13 @@ func _paint_interaction() -> void:
 		var rect:=map_rect()
 		var factor:=rect.size/Vector2(map.width,map.height)
 		var origin: Vector2 = rect.position + world.player.position * factor
+		if "engineering" in world and world.engineering!=null:
+			var radius:float = world.engineering.Plans.INTERCEPT_RADIUS*factor.x
+			for point in world.engineering.hostile_coverage():
+				var center:Vector2 = rect.position+point*factor
+				interaction_overlay.draw_circle(center,radius,Color("ff8a4029"))
+				interaction_overlay.draw_arc(center,radius,0,TAU,64,Color("ff9556"),2)
+				interaction_overlay.draw_circle(center,5,Color("ff9556"))
 		interaction_overlay.draw_arc(origin, float(artillery_spec.range) * factor.x, 0, TAU, 64, Color("c9b780"), 2)
 		var rules = preload("res://scripts/core/launcher_rules.gd")
 		var excluded: float = rules.mortar_min(artillery_spec) * factor.x
@@ -284,6 +291,18 @@ func _paint_markers(canvas: CanvasItem) -> void:
 				canvas.draw_line(center + Vector2(0, -39), center + Vector2(0, -17), Color("80f6d1"), 2)
 				canvas.draw_line(center + Vector2(0, 17), center + Vector2(0, 39), Color("80f6d1"), 2)
 	if not Engine.is_editor_hint():
+		var battlefield = get_node("/root/MapCache").world
+		if is_instance_valid(battlefield) and "strategic" in battlefield and battlefield.strategic != null:
+			var support = battlefield.strategic
+			var radius: float = support.BLAST_RADIUS*factor.x
+			for device in support.devices:
+				if device.carrier != null or not support.visible_signal(device.position): continue
+				var pos: Vector2 = rect.position+device.position*factor
+				_paint_blast_zone(canvas,pos,radius,device.fuse >= 0)
+				canvas.draw_rect(Rect2(pos-Vector2(4,5),Vector2(8,10)),Color("ffce72"))
+			for b in support.bursts:
+				if b.age < support.ACTIVE_SECONDS and support.visible_signal(b.center):
+					_paint_blast_zone(canvas,rect.position+b.center*factor,radius,true)
 		for actor in get_node("/root/MapCache").snapshot:
 			if actor.player: continue
 			var location: Vector2 = rect.position + actor.position * factor
@@ -292,9 +311,43 @@ func _paint_markers(canvas: CanvasItem) -> void:
 				canvas.draw_arc(location,3.5,0,TAU,12,Color(tint,0.6),1.4,true)
 			else:
 				canvas.draw_circle(location,2.5,tint)
+
+func _paint_blast_zone(canvas:CanvasItem,center:Vector2,radius:float,armed:bool):
+	var tint := Color("ff5946") if armed else Color("ffc268")
+	canvas.draw_circle(center,radius,Color(tint,0.15 if armed else 0.045))
+	var dots := 72 if radar else 152
+	for i in dots:
+		canvas.draw_circle(center+Vector2.from_angle(TAU*i/dots)*radius,1.7 if armed else 1.2,tint)
+
+var interference: ColorRect
+func _interference(live):
+	var support = live.strategic if is_instance_valid(live) and "strategic" in live else null
+	if support == null or support.remaining <= 0:
+		if interference != null: interference.hide()
+		return
+	if interference == null:
+		interference = ColorRect.new()
+		interference.mouse_filter = MOUSE_FILTER_IGNORE
+		interference.material = ShaderMaterial.new()
+		interference.material.shader = preload("res://shaders/minovsky.gdshader")
+		add_child(interference)
+	var rect := map_rect()
+	var area := rect.intersection(Rect2(Vector2.ZERO,size))
+	interference.visible = area.has_area()
+	if not interference.visible: return
+	interference.position = area.position
+	interference.size = area.size
+	var factor := rect.size/Vector2(map.width,map.height)
+	var mat: ShaderMaterial = interference.material
+	mat.set_shader_parameter("center",(rect.position+support.field*factor-area.position)/area.size)
+	mat.set_shader_parameter("aspect",area.size/area.size.x)
+	mat.set_shader_parameter("radius",support.FIELD_RADIUS*factor.x/area.size.x)
+	mat.set_shader_parameter("blind",radar and support.jammed(live.player.position))
+
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return
 	var cache = get_node("/root/MapCache")
+	if not thumbnail: _interference(cache.world)
 	if (briefing or selection_only or not artillery_spec.is_empty()) and not DisplayServer.is_touchscreen_available():
 		var pos:=get_local_mouse_position()
 		var inside:=Rect2(Vector2.ZERO,size).has_point(pos)

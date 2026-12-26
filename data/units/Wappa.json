@@ -281,7 +281,6 @@
           "actionTurnSpeed": 1.25,
           "mobilityMoveTarget": 8
         },
-        "surfaceTrail": {"type": "none"},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -497,23 +496,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_Wappa_C4"
-        ],
-        "default_secondary": [
-          "ZN_Wappa_MG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_Wappa_C4"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_Wappa_MG"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

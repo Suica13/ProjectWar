@@ -67,7 +67,7 @@ func create_dialog() -> void:
  var confirm:Button=dialog.get_node("Form/Actions/Confirm")
  for map in Session.map_catalog:
   var seats:=preload("res://scripts/core/map_rules.gd").team_capacity(map.id)
-  map_select.add_item("%s · %d vs %d" % [tr(map.name),seats,seats])
+  map_select.add_item("%s · %d vs %d" % [preload("res://scripts/core/map_rules.gd").map_label(map),seats,seats])
  title.text_changed.connect(func(value):confirm.disabled=value.strip_edges().is_empty())
  confirm.pressed.connect(func():
   if title.text.strip_edges().is_empty():return
@@ -169,6 +169,9 @@ func _refresh_rooms():
  var count:=0
  var incompatible:=false
  for room in LobbyClient.rooms:
+  # Older servers may still list unfinished maps.
+  var map_id: String = room.get("settings",{}).get("map","")
+  if not map_id.is_empty() and not Session.map_catalog.any(func(item):return item.id==map_id):continue
   var id:=int(room.id)
   current_rooms[id]=room
   if not room_nodes.has(id):room_nodes[id]=_new_row(id)
@@ -183,7 +186,7 @@ func _refresh_rooms():
   count+=1
   var map_name:=""
   for item in Session.map_catalog:
-   if item.id==rules.get("map"):map_name=tr(item.name);break
+   if item.id==rules.get("map"):map_name=preload("res://scripts/core/map_rules.gd").map_label(item);break
   var identity=row.get_node("Line/Identity")
   identity.get_node("Main").text=str(room.name)
   identity.get_node("Main").tooltip_text=str(room.name)

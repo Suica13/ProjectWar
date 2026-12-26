@@ -14,8 +14,8 @@
     "speed": 45,
     "forwardOffset": -7.5,
     "rotation": 0,
-    "spreadDegrees": 2,
-    "spreadAngle": 2
+    "spreadDegrees": 1,
+    "spreadAngle": 1
   },
   "hitEffect": "Beam_Hit_2_Yellow",
   "sound": {

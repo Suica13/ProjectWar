@@ -254,7 +254,6 @@
           "actionTurnSpeed": 1.35,
           "mobilityMoveTarget": 5
         },
-        "surfaceTrail": {"type": "track", "leftX": -10, "leftY": 0, "rightX": 10, "rightY": 0, "width": 6},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -428,17 +427,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_MTank_Eins_Cannon"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_MTank_Eins_Cannon"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

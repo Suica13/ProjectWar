@@ -1088,27 +1088,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatSaber_F",
-          "ZN_380mmBazooka"
-        ],
-        "default_secondary": [
-          "ZN_MS_09_ChestBeam"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatSaber_F"
-          ],
-          [
-            "ZN_380mmBazooka"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_09_ChestBeam"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1403,18 +1383,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatSaber_F",
-            "ZN_BeamBazooka"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatSaber_F"
-            ],
-            [
-              "ZN_BeamBazooka"
-            ]
-          ]
         }
       }
     },
@@ -1714,22 +1682,6 @@
           6
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatSaber_F",
-            "ZN_MS_10_MS_AMS",
-            "ZN_MS_10_MS_MS"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatSaber_F"
-            ],
-            [
-              "ZN_MS_10_MS_AMS"
-            ],
-            [
-              "ZN_MS_10_MS_MS"
-            ]
-          ]
         }
       }
     }

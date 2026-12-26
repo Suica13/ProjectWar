@@ -685,27 +685,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Turret_Mortar_DabudeClass",
-          "GallopClass_Turret_Cannon"
-        ],
-        "default_secondary": [
-          "GallopClass_Turret_AA"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Turret_Mortar_DabudeClass"
-          ],
-          [
-            "GallopClass_Turret_Cannon"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "GallopClass_Turret_AA"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

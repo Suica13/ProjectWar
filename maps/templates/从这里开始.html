@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一张地图 · Project War</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09131d;color:#e9f1f4;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(12px,3vw,38px)}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,34px);letter-spacing:.02em}
+h2{font-size:21px}header small,.num{font:600 13px monospace;color:#68dcda;letter-spacing:.12em}
+header p,footer{color:#b6c9d4}nav,.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:20px 0 10px}button{font:inherit;background:#142735;color:#cfe2eb;border:1px solid #345064;padding:7px 15px;cursor:pointer;border-radius:5px}
+button:hover,button:focus-visible{border-color:#9ae9e5}button[aria-pressed=true],#next{border-color:#52c6c4;background:#17484e;color:#e2fffb}
+section{border:1px solid #345064;border-radius:7px;background:#10212e;overflow:hidden}
+.view{position:relative;background:#071019;overflow:hidden;aspect-ratio:54/20}
+.view img,.grid,.focus{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.grid{background-image:linear-gradient(#aff7ff59 1px,transparent 1px),linear-gradient(90deg,#aff7ff59 1px,transparent 1px);background-size:calc(100% / 54) calc(100% / 20)}
+.focus{border:2px solid #ffdd83;box-shadow:0 0 0 1px #533f14,0 0 0 2000px #03111c60}
+.note{padding:18px 20px;min-height:136px;border-top:1px solid #345064}.note p{color:#d6e4eb;margin-top:4px}
+#layer{color:#ffdd83;font:600 15px monospace;line-height:1.8}.controls{margin:12px 0 23px}
+.controls label{cursor:pointer;color:#bdcfda}.controls input{accent-color:#4dd7cf;height:16px;width:16px;vertical-align:middle}#prev{margin-left:auto}
+footer{border-top:1px solid #294153;padding-top:13px;font-size:15px}b{color:#ebf6f8}code{color:#8ae0db;font:15px monospace}
+@media(max-width:560px){button{padding:6px 9px;font-size:14px}.note{padding:12px}.controls{gap:4px}.controls label{font-size:13px}.focus{border-width:1px}}
+</style>
+<main>
+<header><small>PROJECT WAR　/　TILED</small>
+<h1>从一条河到一座桥</h1>
+<p>下面是 Tiled 样板的分层演示。点「下一步」看地图怎么搭，勾掉「显示这一步」就能前后对照。</p></header>
+<nav aria-label="选择步骤"></nav>
+<section>
+<div class="view"><div class="grid" hidden></div><div class="focus"></div></div>
+<div class="note" aria-live="polite"><span id="layer"></span><h2></h2><p></p></div>
+</section>
+<div class="controls">
+<label><input id="show" type="checkbox" checked> 显示这一步</label>
+<label><input id="grid" type="checkbox"> 看格子</label>
+<button id="prev">上一步</button><button id="next">下一步 →</button>
+</div>
+<footer>
+<p><b>想自己动手？</b> 用 Tiled 打开同目录的 <code>city.tmx</code>，先「另存为」练习副本。右边图层列表里点眼睛可以隐藏或显示对应内容。网页演示不会改动地图。</p>
+<p><b>准备做正式地图？</b> 先定双方从哪里出发、争夺哪几个点、有哪些路能到。可以只画草图。把草图交给 Codex 时，说明需要哪种岸线、哪里能通行。保存 TMX 后还需要在游戏里试走。</p>
+</footer>
+</main>
+<script>
+const q=s=>document.querySelector(s),view=q('.view'),grid=q('.grid'),box=q('.focus');
+const layers=['ground','greenbelts','roads','water','ground2','bridges','buildings','arc'];
+const images=layers.map(name=>{
+  const img=new Image();img.src='guide/'+name+'.png';img.alt='';view.insertBefore(img,grid);return img
+});
+const steps=[
+ ['河道','Water','先把河画通，桥下也保留水面','看右边。按照两岸的形状铺水，河道中间不要给桥挖空。最下面的 Ground 已经铺满地面。','water',[27,0,22,20]],
+ ['道路','Roads','让两岸的路在同一条线上','看两边的断口。用完整路段接到岸边，比较路宽和中心线。左边街区用相同路宽的直路、弯道和路口拼成。','roads',[22,8,32,4]],
+ ['桥面','Ground 2','在水上加一条路','用横向直路中间的两排铺满两岸之间的空隙。关掉「显示这一步」，应该还能看到连续的河水。','ground2',[26,9,24,2]],
+ ['护栏','Bridges','加上桥头和护栏','先放左右桥头，中间重复同一段护栏。护栏的中间是透明的，能看到下层的路面和虚线。新地图还要单独检查机体过桥时有没有入水。','bridges',[26,8,24,4]],
+ ['草地','Greenbelts','用地形笔刷画草坪','看左边。选中 Greenbelts 层，在地形面板选 Grass • pavement 里的 Lawn，用地形笔刷在街区空地上画。直边和圆角由 Tiled 自动挑。','greenbelts',[0,0,20,20]],
+ ['建筑','Buildings','把楼当作可以单独选中的物件','用「插入图块」工具，从 NY • Structures 选一栋楼，点在街区里。右侧对象层里能单独选中它。破坏后的样子由游戏切换，不用在同一位置再摆一栋废墟。','buildings',[0,0,20,20]],
+ ['弧形河岸','peninsula.tmx','弯岸先画整条曲线，再切成方格','这是另一个样板。切换「看格子」，观察堤岸如何穿过方格。你只要定半岛的宽度、伸出距离和路离水多远。程序沿曲线铺好路和岸，再切成可编辑的图块。','arc',null]
+];
+let current=0;
+const buttons=steps.map(([name],i)=>{
+  const b=document.createElement('button');b.textContent=(i+1)+' '+name;
+  b.onclick=()=>go(i);q('nav').appendChild(b);return b;
+});
+function render(){
+  const [name,layer,title,desc,active,rect]=steps[current],arc=active==='arc';
+  const shown=new Set(['ground',...steps.slice(0,current+Number(q('#show').checked)).map(s=>s[4])]);
+  images.forEach((im,i)=>im.hidden=arc ? layers[i]!=='arc' : !shown.has(layers[i]));
+  view.style.aspectRatio=arc?'68/27':'54/20';grid.hidden=!q('#grid').checked;
+  grid.style.backgroundSize=arc?'calc(100% / 68) calc(100% / 27)':'calc(100% / 54) calc(100% / 20)';
+  box.hidden=!rect;
+  if(rect) [box.style.left,box.style.top,box.style.width,box.style.height]=rect.map((n,i)=>n*100/(i%2?20:54)+'%');
+  q('#show').parentElement.hidden=arc;
+  q('#layer').textContent=arc?layer:'city.tmx　/　'+layer+(q('#show').checked?'':'　已隐藏');
+  q('h2').textContent=title;q('.note p').textContent=desc;
+  q('#next').textContent=arc?'从头看 ↺':'下一步 →';
+  q('#prev').disabled=current===0;q('#prev').style.opacity=current?1:0.4;
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(current===i)));
+}
+function go(i){current=i;q('#show').checked=true;q('#grid').checked=i===steps.length-1;render()}
+q('#prev').onclick=()=>go(Math.max(0,current-1));q('#next').onclick=()=>go((current+1)%steps.length);
+q('#show').onchange=q('#grid').onchange=render;go(0)
+</script>
+</html>

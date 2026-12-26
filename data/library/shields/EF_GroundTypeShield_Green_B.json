@@ -1,0 +1,52 @@
+{
+  "id": "EF_GroundTypeShield_Green_B",
+  "name": "EF_GroundTypeShield_Green_B",
+  "texture": "EF_GroundTypeShield_Green_B.png",
+  "textureHash": "a251165b3330348e69581354ae3c3f3a5fa7108584e759cdcf9d24153479f13f",
+  "defenses": {
+    "beam": {
+      "flat": 0.0,
+      "percent": 0.0
+    },
+    "dp": {
+      "flat": 12.5,
+      "percent": 5.0
+    },
+    "melee": {
+      "flat": 75.0,
+      "percent": 2.5
+    },
+    "shell": {
+      "flat": 12.5,
+      "percent": 5.0
+    }
+  },
+  "hp": 7500.0,
+  "hitbox": {
+    "width": 14.0,
+    "length": 62.0
+  },
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "art": "res://assets/units/RGM_79_G_SP/textures/EF_GroundTypeShield_Green_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_GroundTypeShield_Green_B.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": 15.0,
+    "offset": {
+      "x": -6.0,
+      "y": 4.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

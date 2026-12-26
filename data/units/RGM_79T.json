@@ -124,17 +124,6 @@
         },
         "layers": [
           {
-            "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
-            "overrides": {
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "kit_1"
-                ]
-              }
-            }
-          },
-          {
             "name": "LeftFoot",
             "texture": "RGM_79T_Foot_1.png",
             "bone": "LeftFoot",
@@ -191,18 +180,6 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
-            "overrides": {
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "kit_0"
-                ]
-              },
-              "hidden": true
-            }
-          },
-          {
             "name": "Crotch",
             "texture": "RGM_79T_Crotch_1.png",
             "bone": "Pelvis",
@@ -253,22 +230,6 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": -1,
-                "y": 0.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "kit_0"
-                ]
-              },
-              "hidden": true
-            }
-          },
-          {
             "name": "ShoulderL",
             "texture": "RGM_79T_ShoulderL_1.png",
             "bone": "LeftShoulder",
@@ -295,21 +256,6 @@
               "rightArm"
             ],
             "visibleWhen": {}
-          },
-          {
-            "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 0,
-                "y": -4.55
-              },
-              "visibleWhen": {
-                "kit": [
-                  "kit_1"
-                ]
-              }
-            }
           },
           {
             "name": "Head",
@@ -344,19 +290,6 @@
             "requiredParts": [
               "head"
             ]
-          },
-          {
-            "$visual": "res://data/library/weapons/EF_BeamSaber_A/visuals/EF_BeamSaber_A.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "visibleWhen": {
-                "kit": {
-                  "$delete": true
-                }
-              }
-            }
           },
           {
             "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Burst3_EF_90mmMG_NotUsing.json",
@@ -422,11 +355,22 @@
               "length": 62
             },
             "shieldId": "EF_LaterStandardTypeShield_RGM_79_E_B"
+          },
+          {
+            "$visual": "res://data/library/weapons/Common_MultiTool/visuals/TrainingWrench.json",
+            "overrides": {
+              "equipmentOwners": [
+                "Common_MultiTool"
+              ],
+              "offset": {
+                "x": -1.2,
+                "y": 3.25
+              }
+            }
           }
         ],
         "stats": {
           "hp": 32500,
-
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -641,16 +585,13 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json"
+          "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/none/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json"
+          "$resource": "res://data/library/weapons/Common_MultiTool/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
@@ -679,48 +620,19 @@
               }
             }
           }
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json"
         }
       ],
       "main_slots": [
-        6,
-        5
+        0,
+        1,
+        2
       ],
       "secondary_slots": [
-        4
+        3
       ],
       "skills": [],
       "loadout": {
         "library": {
-          "EF_BeamSaber_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_BeamSaber_A"
-          },
-          "EF_90mmMG": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_90mmMG"
-          },
-          "none": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "none"
-          },
-          "EF_HypeBazooka": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_HypeBazooka"
-          },
           "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
@@ -738,26 +650,15 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_BeamSaber_AF_A"
+          },
+          "Common_MultiTool": {
+            "portable": true,
+            "replaceable": false,
+            "bindings": [],
+            "weapon": "Common_MultiTool"
           }
         },
         "layers": [
-          {
-            "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "kit_1"
-                ]
-              },
-              "equipmentOwners": [
-                "EF_HypeBazooka"
-              ]
-            }
-          },
           {
             "name": "LeftFoot",
             "texture": "RGM_79T_Foot_1.png",
@@ -819,20 +720,6 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
-            "overrides": {
-              "bone": "Crotch_WeaponRoot",
-              "visibleWhen": {
-                "kit": [
-                  "kit_0"
-                ]
-              },
-              "equipmentOwners": [
-                "EF_90mmMG"
-              ]
-            }
-          },
-          {
             "name": "Crotch",
             "texture": "RGM_79T_Crotch_1.png",
             "bone": "Pelvis",
@@ -887,24 +774,6 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
-            "overrides": {
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": -1,
-                "y": 0.45
-              },
-              "visibleWhen": {
-                "kit": [
-                  "kit_0"
-                ]
-              },
-              "equipmentOwners": [
-                "EF_90mmMG"
-              ]
-            }
-          },
-          {
             "name": "ShoulderL",
             "texture": "RGM_79T_ShoulderL_1.png",
             "bone": "LeftShoulder",
@@ -933,27 +802,6 @@
             ],
             "visibleWhen": {},
             "equipmentOwners": []
-          },
-          {
-            "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "bone": "ArmR_WeaponRoot",
-              "offset": {
-                "x": 0,
-                "y": -4.55
-              },
-              "visibleWhen": {
-                "kit": [
-                  "kit_1"
-                ]
-              },
-              "equipmentOwners": [
-                "EF_HypeBazooka"
-              ]
-            }
           },
           {
             "name": "Shield",
@@ -1016,23 +864,6 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamSaber_A/visuals/EF_BeamSaber_A.json",
-            "overrides": {
-              "hidden": {
-                "$delete": true
-              },
-              "visibleWhen": {
-                "kit": [
-                  "kit_0",
-                  "kit_1"
-                ]
-              },
-              "equipmentOwners": [
-                "EF_BeamSaber_A"
-              ]
-            }
-          },
-          {
             "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Burst3_EF_90mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
@@ -1079,6 +910,18 @@
               "equipmentOwners": [
                 "EF_BeamSaber_AF"
               ]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/Common_MultiTool/visuals/TrainingWrench.json",
+            "overrides": {
+              "equipmentOwners": [
+                "Common_MultiTool"
+              ],
+              "offset": {
+                "x": -1.2,
+                "y": 3.25
+              }
             }
           }
         ],
@@ -1138,368 +981,7 @@
           }
         },
         "default_shield": "EF_LaterStandardTypeShield_RGM_79_E_B",
-        "default_main": [
-          "EF_BeamSaber_A",
-          "EF_90mmMG_Burst3"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_A",
-            "EF_BeamSaber_AF_A"
-          ],
-          [
-            "EF_90mmMG_Burst3",
-            "EF_90mmMG",
-            "EF_HypeBazooka"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
-      }
-    },
-    {
-      "$variant": 0,
-      "id": "kit_1",
-      "overrides": {
-        "id": "kit_1",
-        "name": "火箭筒套件",
-        "boostSpeedDelta": -15,
-        "turnSpeedDelta": -30,
-        "cost": 25,
-        "unit": {
-          "layers": [
-            {
-              "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "bone": "Crotch_WeaponRoot",
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "name": "LeftFoot",
-              "texture": "RGM_79T_Foot_1.png",
-              "bone": "LeftFoot",
-              "order": 1,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "RightFoot",
-              "texture": "RGM_79T_Foot_1.png",
-              "bone": "RightFoot",
-              "order": 1,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "LeftLeg",
-              "texture": "RGM_79T_LegL_1.png",
-              "bone": "LeftLeg",
-              "order": 2,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "RightLeg",
-              "texture": "RGM_79T_LegR_1.png",
-              "bone": "RightLeg",
-              "order": 2,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightLeg"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
-              "overrides": {
-                "bone": "Crotch_WeaponRoot",
-                "visibleWhen": {
-                  "kit": [
-                    "kit_0"
-                  ]
-                },
-                "hidden": true
-              }
-            },
-            {
-              "name": "Crotch",
-              "texture": "RGM_79T_Crotch_1.png",
-              "bone": "Pelvis",
-              "order": 4,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {}
-            },
-            {
-              "name": "ArmL",
-              "texture": "RGM_79T_ArmL_1.png",
-              "bone": "LeftArm",
-              "order": 4,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "ArmR",
-              "texture": "RGM_79T_ArmR_1.png",
-              "bone": "RightArm",
-              "order": 4,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "Body",
-              "texture": "RGM_79T_Body_1.png",
-              "bone": "Body",
-              "order": 5,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {}
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": -1,
-                  "y": 0.45
-                },
-                "visibleWhen": {
-                  "kit": [
-                    "kit_0"
-                  ]
-                },
-                "hidden": true
-              }
-            },
-            {
-              "name": "ShoulderL",
-              "texture": "RGM_79T_ShoulderL_1.png",
-              "bone": "LeftShoulder",
-              "order": 6,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "leftArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "name": "ShoulderR",
-              "texture": "RGM_79T_ShoulderR_1.png",
-              "bone": "RightShoulder",
-              "order": 6,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "requiredParts": [
-                "rightArm"
-              ],
-              "visibleWhen": {}
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": 0,
-                  "y": -4.55
-                },
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "name": "Head",
-              "texture": "RGM_79T_Head_1.png",
-              "bone": "Head",
-              "order": 7,
-              "scale": 0.9,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {
-                "visorClosed": false
-              },
-              "requiredParts": [
-                "head"
-              ]
-            },
-            {
-              "name": "Head_Close",
-              "texture": "RGM_79T_Head_1.png",
-              "bone": "Head",
-              "order": 7,
-              "scale": 0.9,
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "visibleWhen": {
-                "visorClosed": true
-              },
-              "requiredParts": [
-                "head"
-              ]
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_BeamSaber_A/visuals/EF_BeamSaber_A.json",
-              "overrides": {
-                "hidden": {
-                  "$delete": true
-                },
-                "visibleWhen": {
-                  "kit": {
-                    "$delete": true
-                  }
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Burst3_EF_90mmMG_NotUsing.json",
-              "overrides": {
-                "bone": "Crotch_WeaponRoot",
-                "visibleWhen": {
-                  "kit": [
-                    "kit_0"
-                  ]
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Burst3_EF_90mmMG.json",
-              "overrides": {
-                "bone": "ArmR_WeaponRoot",
-                "offset": {
-                  "x": -1,
-                  "y": 0.45
-                },
-                "visibleWhen": {
-                  "kit": [
-                    "kit_0"
-                  ]
-                }
-              }
-            },
-            {
-              "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/Armory_EF_BeamSaber_AF_EF_BeamSaber_AF.json",
-              "overrides": {
-                "visibleWhen": {
-                  "kit": []
-                },
-                "hidden": true
-              }
-            },
-            {
-              "name": "Shield",
-              "texture": "Shield_EF_LaterStandardTypeShield_RGM_79_E_B",
-              "bone": "ArmL_WeaponRoot",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 10,
-              "offset": {
-                "x": -7,
-                "y": -5.55
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ],
-              "hidden": false,
-              "shieldHitbox": {
-                "width": 14,
-                "length": 62
-              },
-              "shieldId": "EF_LaterStandardTypeShield_RGM_79_E_B"
-            }
-          ],
-          "equipmentBoostSpeedPenalty": -60,
-          "equipmentTurnSpeedPenalty": -20
-        },
-        "main_slots": [
-          6,
-          3
-        ],
-        "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_HypeBazooka"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A",
-              "EF_BeamSaber_AF_A"
-            ],
-            [
-              "EF_HypeBazooka",
-              "EF_90mmMG",
-              "EF_90mmMG_Burst3"
-            ]
-          ]
-        }
+        "actions": []
       }
     }
   ],

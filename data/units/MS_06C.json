@@ -865,21 +865,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatHawk_A",
-          "ZN_MS_06C_Bombing_Nuke"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_A"
-          ],
-          [
-            "ZN_MS_06C_Bombing_Nuke"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

@@ -1,7 +1,7 @@
 {
   "projectile": {
     "texture": "res://assets/projectiles/Missile_3.png",
-    "scale": 0.65,
+    "scale": 0.35,
     "speed": 50.0,
     "forwardOffset": -5.0,
     "rotation": 0.0,
@@ -24,19 +24,19 @@
     "lifetime": 1.25
   },
   "damageComponents": {
-    "shell": 1000.0
+    "shell": 1750.0
   },
   "explicitLifetime": true,
-  "damage": 1000.0,
+  "damage": 1750.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "shell": 1000.0
+        "shell": 1750.0
       },
       "dp": 100.0
     }
   },
-  "damagePerShot": 1000.0,
+  "damagePerShot": 1750.0,
   "nativePayload": {
     "DpDamage": 100.0
   }

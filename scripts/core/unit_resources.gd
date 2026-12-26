@@ -67,6 +67,10 @@ static func pack(value):
 			for label in item:
 				var entry = item[label]
 				result[key][label] = write_resource("animations" if key in ["animations", "runtimeAnimations"] else key, str(label), entry) if entry is Dictionary or entry is Array else entry
+		elif key == "shields" and item is Dictionary and value.has("default_shield"):
+			result[key] = {}
+			for id in item:
+				result[key][id] = write_resource("shields", str(id), item[id])
 		elif key in ["weapons", "skills", "abilities"] and item is Array:
 			result[key] = []
 			for entry in item:
@@ -109,7 +113,7 @@ static func write_resource(category: String, label: String, value) -> Dictionary
 	while FileAccess.file_exists(ref):
 		var existing = JSON.parse_string(FileAccess.get_file_as_string(ref))
 		if existing == packed: return {"$resource": ref}
-		if category == "weapons" and existing is Dictionary and existing.get("id") == packed.get("id"):
+		if category in ["weapons", "shields"] and existing is Dictionary and existing.get("id") == packed.get("id"):
 			var overrides := difference(existing, packed)
 			return {"$resource": ref} if overrides.is_empty() else {"$resource": ref, "overrides": overrides}
 		ref = stem + "_" + str(number) + ".json"
@@ -167,7 +171,7 @@ static func prepare_visuals(value):
 				for index in range(collection.size()):
 					var layer: Dictionary = collection[index]
 					var label: String = str(layer.get("name", ""))
-					if layer.get("bodyMounted", false): continue
+					if layer.get("bodyMounted", false) or label in ["ArmR","ArmL"]: continue
 					# A negative visibility rule on a stowed body part has no weapon owner.
 					var held = layer.get("visibleWhen", {}).get("heldWeapon")
 					var weapon_layer: bool = label.begins_with("Armory_") or "_NotUsing" in label or not layer.get("equipmentOwners", []).is_empty() or held is String or held is Array or layer.has("weaponVisual")
@@ -230,7 +234,7 @@ static func convert_loadout(variant: Dictionary, to_names: bool):
 	var names := weapon_names(variant.weapons)
 	var loadout: Dictionary = variant.loadout
 	for key in ["default_main", "default_secondary", "main_options", "secondary_options"]:
-		if loadout.has(key): loadout[key] = convert_slot(loadout[key], names, to_names)
+		loadout.erase(key)
 	for entry in loadout.get("library", {}).values():
 		if to_names and entry.has("index"):
 			entry.weapon = convert_slot(entry.index, names, true)

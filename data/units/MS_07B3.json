@@ -898,31 +898,7 @@
           }
         },
         "default_shield": "ZN_GattlingShield_Blue",
-        "default_main": [
-          "ZN_HeatSword_MS_07B3_BF_B",
-          "ZN_MS_07B_HeatRod"
-        ],
-        "default_secondary": [
-          "ZN_MS_07B3_HandMG",
-          "ZN_MS_07B3_Minigun"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatSword_MS_07B3_BF_B"
-          ],
-          [
-            "ZN_MS_07B_HeatRod"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_07B3_HandMG"
-          ],
-          [
-            "ZN_MS_07B3_Minigun"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

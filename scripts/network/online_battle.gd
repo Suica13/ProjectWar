@@ -206,6 +206,10 @@ func release_peer(peer:int)->void:
  var actor=actor_for(peer)
  if actor==null:return
  world.reinforcements.erase(actor.actor_id)
+ if actor.cargo!=null and authority:
+  actor.cargo.position=actor.position
+  actor.cargo.detach()
+  world.strategic.refresh_map()
  # A bot writes world directions. Discard any pending keyboard steering input.
  world.commands.erase(actor.actor_id)
  actor.drive_axes=false
@@ -241,7 +245,7 @@ func command(value:Dictionary):
   for key in ["fire","secondary","tackle","boost"]:pending.erase(key)
   pending.move=Vector2.ZERO
  if pending.get("reload",false):value["reload_secondary"]=pending.get("reload_secondary",false)
- for key in ["fire","secondary","reload","cycle_secondary","evade","tackle","interact"]:
+ for key in ["fire","secondary","reload","cycle_secondary","evade","tackle","interact","drop_device"]:
   if pending.get(key,false):value[key]=true
  # Boost source belongs to the latest sample, not a latched action.
  if value.has("boost"):pending.erase("stick_boost")
@@ -322,9 +326,9 @@ func receive(packet:Dictionary):
   if seq<=int(input_sequences.get(peer,-1)):return
   input_sequences[peer]=seq;input_times[peer]=Time.get_ticks_msec()
   if world.operation!=null and actor.actor_id in world.operation.state.evacuated:return
-  var return_transition:bool=data.command.has("return_destination") or data.command.has("pilot")
+  if world.strategic!=null:world.StrategicSync.receive_input(world,actor,data.command)
+  var return_transition:bool=actor.cargo==null and (data.command.has("return_destination") or data.command.has("pilot"))
   if return_transition:world.transport.submit_command(actor.actor_id,data.command)
-  elif world.operation!=null and data.command.get("interact",false)==true and (data.get("owner_delta") is Dictionary or data.get("owner") is Dictionary):world.operation.interact(actor)
   if data.get("owner_delta") is Dictionary:
    if not owner_decoders.has(peer):owner_decoders[peer]=OwnerDelta.new()
    var state:Dictionary=owner_decoders[peer].decode(data.owner_delta)
@@ -332,6 +336,9 @@ func receive(packet:Dictionary):
   elif data.get("owner") is Dictionary:
    if not actor.awaiting_deployment and not return_transition:owners.accept(actor,data.owner)
   elif not return_transition:world.transport.submit_command(actor.actor_id,data.command)
+  if not return_transition and data.command.get("interact")==true and (data.get("owner_delta") is Dictionary or data.get("owner") is Dictionary):
+   world.interact(actor)
+  if owners.remote(actor):world.engineering.receive(actor,data.command)
  elif authority and kind=="battle_deploy":
   var peer=int(packet.get("peer",0));var actor=actor_for(peer)
   if actor==null or not (data.get("slot") is int) or not (data.get("base") is int):return
@@ -564,11 +571,14 @@ func make_snapshot() -> Dictionary:
  var flames:Array=[]
  for flame in world.projectile_system.flames:flames.append([flame.owner.actor_id,flame.weapon.id,flame.age,flame.position,flame.direction])
  var tethers:Array=[]
- for tether in world.projectile_system.tethers:tethers.append([tether.owner.actor_id,tether.weapon.id,tether.age,tether.angle])
+ for tether in world.projectile_system.tethers:
+  var row=[tether.owner.actor_id,tether.weapon.id,tether.age,tether.angle]
+  if tether.has("launch"):row.append_array([tether.launch,tether.limit])
+  tethers.append(row)
  var headquarters:Dictionary={}
  for key in world.city.buildings:
   var building:Dictionary=world.city.buildings[key]
-  if building.headquarters or (building.has("parent_hq") and building.hp<building.max_hp):headquarters[key]=building.hp
+  if building.headquarters or (building.has("parent_hq") and (building.hp<building.max_hp or building.get("repaired",false))):headquarters[key]=building.hp
  var dead_buildings:Array=[]
  for key in world.city.buildings:
   if world.city.buildings[key].hp<=0:dead_buildings.append(key)
@@ -582,7 +592,14 @@ func make_snapshot() -> Dictionary:
  for id in world.match_stats:
   var row:Dictionary=world.match_stats[id]
   standings[id]=[row.points,row.kills,row.assists,row.deaths]
- return {"radar_contacts":world.radar.scan(world),"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":supplying,"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ var packet={"radar_contacts":world.radar.scan(world),"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":supplying,"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ if world.engineering.serial>world.engineering.FIRST_ID or not world.engineering.jobs.is_empty() or world.actors.any(func(a):return world.engineering.equipped(a)):packet.engineering=world.engineering.snapshot()
+ if world.strategic!=null:packet.strategic=world.StrategicSync.snapshot(world.strategic)
+ return packet
+func _resolve_target(id:int):
+ if id < -1 and world.strategic!=null:return world.strategic.find_device(id)
+ return world.actors[id] if id>=0 and id<world.actors.size() else null
+
 func apply_snapshot(data:Dictionary):
  if not data.get("actors") is Array or not data.get("seq") is int:return
  if int(data.seq)<=received_sequence:return
@@ -591,6 +608,8 @@ func apply_snapshot(data:Dictionary):
  world.pilots.sync_state(world,data.get("pilot_state",{}))
  for row in data.actors:
   if not row is Array or row.size()!=10 or not row[1] is Vector2 or not row[2] is Dictionary or not row[3] is Array or row[3].size()!=ACTOR_FIELDS.size():return
+ if data.has("engineering"):world.engineering.restore(data.engineering)
+ if world.strategic!=null and data.has("strategic"):world.StrategicSync.apply(world.strategic,data.strategic)
  var melee_saved:Dictionary=melee.before_snapshot(data)
  if received_sequence>=0 and int(data.seq)==received_sequence+1:
   blend_time=clampf(float(data.time)-world.elapsed,0.05,0.1)
@@ -655,7 +674,7 @@ func apply_snapshot(data:Dictionary):
   var local_return_pending:bool=a.awaiting_deployment
   var was_entering:bool=a.entry_remaining>0
   var local_motor:Array=values(a.motor,owners.MOTOR) if same_life else NONE
-  var preserve:bool=same_life and incoming_revision==owners.revision(a)
+  var preserve:bool=same_life and incoming_revision==owners.revision(a) and a.broken_parts==row[3][parts_field]
   var saved:Dictionary=owners.save_local(a) if preserve else NO_MAP
   owners.epochs[id]=incoming_epoch;owners.revisions[id]=incoming_revision
   var was_dead:bool=a.hp<=0
@@ -703,7 +722,7 @@ func apply_snapshot(data:Dictionary):
   var locks:=a.arsenal.lock_targets.duplicate()
   for i in locks.size():
    var target_id:=int(locks[i])
-   locks[i]=world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null
+   locks[i]=_resolve_target(target_id)
   a.arsenal.lock_targets=locks
   if not a.clash.is_empty():
    var record:Dictionary=a.clash.record
@@ -760,7 +779,7 @@ func apply_snapshot(data:Dictionary):
    if a.stun_remaining>0:
     a.visual.state_clip="Common_Stagger" if a.health.knocked_down else "Common_Daze"
    elif a.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
-    a.visual.state_clip="";a.visual.idle_hold_pose={};a.visual.idle_hold_until=0
+    a.visual.state_clip="";a.visual.reset_idle()
   a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","overview","countdown"]
   if a.awaiting_deployment:
    a.visible=false;a.presentation_active=false
@@ -811,7 +830,7 @@ func apply_snapshot(data:Dictionary):
   var extra:Dictionary=row[12].duplicate(true) if row.size()>12 else {}
   var target_id:int=int(extra.get("target",-1))
   extra.merge({"owner":owner,"id":row[1],"weapon":weapon,"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"in_space":Session.city.get("environment", "")=="space"},true)
-  extra.target=world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null
+  extra.target=_resolve_target(target_id)
   extra.trail_clock=0.0
   world.projectile_system.restore_snapshot(extra)
  world.projectiles.append_array(predicted)
@@ -821,12 +840,21 @@ func apply_snapshot(data:Dictionary):
   var owner=world.actors[int(row[0])]
   for weapon in owner.model.weapons:
    if weapon.id==row[1] and weapon.has("flame"):world.projectile_system.flames.append({"owner":owner,"weapon":weapon,"age":row[2],"position":row[3],"direction":row[4],"pulses":0,"hits":{},"fx":0.0});break
- world.projectile_system.tethers.clear()
+ var tethers=world.projectile_system.tethers
+ for i in range(tethers.size()-1,-1,-1):
+  if not tethers[i].has("launch") or not owners.local(tethers[i].owner):tethers.remove_at(i)
  for row in data.get("tethers",[]):
-  if row.size()!=4 or int(row[0])<0 or int(row[0])>=world.actors.size():continue
+  if row.size() not in [4,6] or int(row[0])<0 or int(row[0])>=world.actors.size():continue
   var owner=world.actors[int(row[0])]
+  if row.size()==6 and owners.local(owner):continue
   for weapon in owner.model.weapons:
-   if weapon.id==row[1]:world.projectile_system.tethers.append({"owner":owner,"weapon":weapon,"age":row[2],"angle":row[3]});break
+   if weapon.id!=row[1]:continue
+   var tether={"owner":owner,"weapon":weapon,"age":row[2],"angle":row[3]}
+   if row.size()==6:
+    tether.launch=row[4]
+    tether.limit=row[5]
+   tethers.append(tether)
+   break
  for key in data.get("headquarters",{}):
   world.city.apply_building_health(str(key),float(data.headquarters[key]))
  for key in data.get("buildings",[]):
@@ -890,6 +918,7 @@ static func clear_lead(actor:WarCombatActor):
 func present(delta:float):
  if LobbyClient.state=="reconnecting":return
  if reading!=null:_finish_read(false)
+ if world.strategic!=null and phase=="playing" and not world.suspended:world.StrategicSync.present(world.strategic,delta)
  target_age+=delta
  # Advance just the flyover between samples. Deployment still waits for the host.
  if phase=="overview":intro_age=minf(OVERVIEW_DURATION,intro_age+delta)
@@ -974,7 +1003,7 @@ func _restore_simulation(snapshot:Dictionary)->void:
   if row.size()<13:continue
   var extra:Dictionary=row[12].duplicate(true)
   var target_id:int=int(extra.get("target",-1))
-  extra.merge({"owner":world.actors[int(row[0])],"id":row[1],"weapon":snapshot.render_weapons[row[11]],"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"trail_clock":0.0,"in_space":Session.city.get("environment", "")=="space","target":world.actors[target_id] if target_id>=0 and target_id<world.actors.size() else null},true)
+  extra.merge({"owner":world.actors[int(row[0])],"id":row[1],"weapon":snapshot.render_weapons[row[11]],"position":row[2],"direction":row[3],"speed":row[4],"age":row[5],"life":row[6],"elevation":row[7],"ground":row[8],"destination":row[9],"flight":row[10],"trail_clock":0.0,"in_space":Session.city.get("environment", "")=="space","target":_resolve_target(target_id)},true)
   extra.weapon=extra.weapon.duplicate(true)
   if int(extra.get("owner_event",-1))>=0:extra.weapon.owner_event=int(extra.owner_event)
   world.projectile_system.restore_snapshot(extra)
@@ -998,7 +1027,7 @@ func _restore_simulation(snapshot:Dictionary)->void:
   actor.arsenal.jobs=action.get("jobs",[]).duplicate(true)
   for job in actor.arsenal.jobs:
    var guidance_id:int=int(job.get("guidance_id",-1))
-   job.payload["guidance_target"]=world.actors[guidance_id] if guidance_id>=0 and guidance_id<world.actors.size() else null
+   job.payload["guidance_target"]=_resolve_target(guidance_id)
    job.erase("guidance_id")
   actor.arsenal.melee_payload=action.get("payload",{})
   actor.arsenal.channel_target=action.get("target",actor.position)

@@ -1,6 +1,7 @@
 {
   "heat": {
-    "perShot": 25.0
+    "perShot": 20.0
   },
-  "reserveAmmo": 30.0
+  "reserveAmmo": 35.0,
+  "projectile_id": "EF_RX_78NT_1_BR_projectile"
 }

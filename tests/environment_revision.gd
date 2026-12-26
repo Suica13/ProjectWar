@@ -17,6 +17,8 @@ func run():
   # Defensive guns share the HQ prefix, but are separate destructible buildings.
   var hqs = world.city.buildings.keys().filter(func(k):return world.city.buildings[k].headquarters)
   check(hqs.size()==session.city.bases.size() and session.city.bases.all(func(b):return "hq-"+str(b.id) in hqs),spec.id+" original headquarters count without duplication")
+  var front_walls = world.city.buildings.keys().filter(func(k):return k.begins_with("hq-") and "-wall-" in k)
+  check(front_walls.size()==(0 if spec.environment=="space" else hqs.size()*2),spec.id+" front walls")
   check(cache.map.id==spec.id and cache.atlas.size.y==int(1920.0*float(spec.height)/float(spec.width)),spec.id+" shared map dimensions")
   var a=world.player;var b=world.actors[1]
   if str(session.city.get("waterTileMask","")).contains("1"):

@@ -483,7 +483,7 @@
         ],
         "stats": {
           "hp": 85000.0,
-          "cost": 1200.0,
+          "cost": 1500.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -1016,54 +1016,13 @@
         "groups": [],
         "shields": {
           "EF_NT_1_Shield": {
-            "id": "EF_NT_1_Shield",
-            "art": "res://assets/units/RX_78NT_1/textures/EF_NT_1_Shield.png",
-            "texture": "EF_NT_1_Shield.png",
-            "name": "NT-1 专用盾牌",
-            "hitbox": {
-              "width": 14.0,
-              "length": 50.0
-            },
-            "category": "shield",
-            "hp": 8500.0,
-            "defenses": {
-              "beam": {
-                "percent": 5.0,
-                "flat": 12.5
-              },
-              "shell": {
-                "percent": 5.0,
-                "flat": 12.5
-              },
-              "melee": {
-                "percent": 2.5,
-                "flat": 125.0
-              },
-              "dp": {
-                "percent": 5.0,
-                "flat": 12.5
-              }
-            },
-            "bindings": [],
-            "boostSpeedPenalty": -15.0,
-            "turnSpeedPenalty": -5.0,
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_NT_1_Shield.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1.0,
-              "scaleX": 1.15,
-              "rotation": 5.0,
-              "offset": {
-                "x": -7.5,
-                "y": 7.5
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
+            "$resource": "res://data/library/shields/EF_NT_1_Shield.json",
+            "overrides": {
+              "hp": 15000.0
             }
+          },
+          "EF_EarlyStandardTypeShield_Red_B": {
+            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B.json"
           }
         },
         "default_shield": "EF_NT_1_Shield",
@@ -1079,15 +1038,20 @@
         "cost": 50.0,
         "main_slots": [0.0, 2.0],
         "unit": {
-          "boostCapacity": 190.0,
+          "boostCapacity": 195.0,
           "mobility": {
-            "boostSpeed": 235.0,
-            "moveRotateSpeed": 300.0,
-            "boostRotateSpeed": 300.0
+            "boostSpeed": 235.0
           },
           "duel": {
             "boostRecoverSpeed": 25.0,
             "boostOverHeatRecoverSpeed": 35.0
+          }
+        },
+        "loadout": {
+          "shields": {
+            "EF_EarlyStandardTypeShield_Red_B": {
+              "$delete": true
+            }
           }
         },
         "boostSpeedDelta": -15.0,

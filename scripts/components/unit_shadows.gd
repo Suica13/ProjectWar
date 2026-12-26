@@ -8,6 +8,7 @@ var painter: Node2D
 var mask: SubViewport
 var output: Sprite2D
 var shadow_transform := Transform2D.IDENTITY
+var shadow_bounds := Rect2()
 var elapsed := UPDATE_INTERVAL
 var redraw_count := 0
 const MAX_DETAILED_UNITS := 24
@@ -69,16 +70,21 @@ func _process(delta: float) -> void:
 func paint() -> void:
  var begin:=Time.get_ticks_usec()
  detailed_units=0;simplified_units=0;submitted_layers=0
+ # The simulation keeps an extra band warm for fast camera pans. Don't submit
+ # its off-screen skeletons to the mask or spend the detail budget on them.
+ shadow_bounds=(shadow_transform.affine_inverse()*Rect2(Vector2.ZERO,Vector2(mask.size))).grow(150.0)
+ var focus:=world.camera.position+world.camera.offset
+ var distance_sq:=detail_distance*detail_distance
  # The player's shadow remains detailed even in crowded views.
  if world.player!=null and eligible(world.player):paint_actor(world.player,true)
  for actor in world.actors:
   if actor==world.player or not eligible(actor):continue
-  var detailed:bool=detailed_units<detail_limit and actor.position.distance_squared_to(world.camera.position)<detail_distance*detail_distance
+  var detailed:bool=detailed_units<detail_limit and actor.position.distance_squared_to(focus)<distance_sq
   paint_actor(actor,detailed)
  painter.draw_set_transform_matrix(Transform2D.IDENTITY)
  paint_usec=Time.get_ticks_usec()-begin
 func eligible(actor: WarCombatActor)->bool:
- return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space
+ return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space and (shadow_bounds.has_point(actor.position) or actor.motor.vehicle_type=="ship" or actor.is_player)
 func paint_actor(actor: WarCombatActor,detailed:bool)->void:
  var visual:=actor.visual
  var direction: Vector2 = world.city.shadow_direction

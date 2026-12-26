@@ -1757,38 +1757,7 @@
           }
         },
         "default_shield": "EF_GroundTypeShieldKai_PR",
-        "default_main": [
-          "EF_BeamSaber_AF_Fast_A",
-          "EF_90mmMG_Lv2",
-          "Common_DoubleVulcan_MS"
-        ],
-        "default_secondary": [
-          "Common_ArmBR_Pink",
-          "EF_RX_80PR_LegMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_AF_Fast_A",
-            "EF_BeamSaber_Double_AALDF",
-            "CloseCombat_BL",
-            "EF_BeamSaber_Double_DE"
-          ],
-          [
-            "EF_90mmMG_Lv2"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_ArmBR_Pink"
-          ],
-          [
-            "EF_RX_80PR_LegMS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -2131,25 +2100,6 @@
           9
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_AF_Fast_A",
-            "EF_GroundTypeBazooka_Lv2",
-            "Common_DoubleVulcan_MS"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_AF_Fast_A",
-              "EF_BeamSaber_Double_AALDF",
-              "CloseCombat_BL",
-              "EF_BeamSaber_Double_DE"
-            ],
-            [
-              "EF_GroundTypeBazooka_Lv2"
-            ],
-            [
-              "Common_DoubleVulcan_MS"
-            ]
-          ]
         }
       }
     },
@@ -2501,25 +2451,6 @@
           9
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_AF_Fast_A",
-            "EF_GroundTypeBeamRifle",
-            "Common_DoubleVulcan_MS"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_AF_Fast_A",
-              "EF_BeamSaber_Double_AALDF",
-              "CloseCombat_BL",
-              "EF_BeamSaber_Double_DE"
-            ],
-            [
-              "EF_GroundTypeBeamRifle"
-            ],
-            [
-              "Common_DoubleVulcan_MS"
-            ]
-          ]
         }
       }
     }

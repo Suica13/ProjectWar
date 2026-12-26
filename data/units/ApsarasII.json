@@ -492,21 +492,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_ApsarasII_MegaBeamCannon",
-          "ZN_ApsarasII_ChestBeam"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_ApsarasII_MegaBeamCannon"
-          ],
-          [
-            "ZN_ApsarasII_ChestBeam"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

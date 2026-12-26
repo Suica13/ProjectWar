@@ -32,13 +32,18 @@ var feedback: Array[AudioStreamPlayer] = []
 var feedback_index := 0
 var ambience: AudioStreamPlayer
 var last_ui_frame := -1
+const WAV_CUES := ["incoming_chat","service_start"]
 
 func cue(id: String, gain := 0.55) -> void:
 	if not enabled or feedback.is_empty(): return
 	var frame := Engine.get_process_frames()
 	if id == "button" and frame == last_ui_frame: return
 	last_ui_frame = frame
-	var path := "res://assets/audio/feedback/%s.ogg" % id
+	var extension := "wav" if id in WAV_CUES else "ogg"
+	play_global("res://assets/audio/feedback/%s.%s" % [id,extension],gain)
+
+func play_global(path: String, gain := 1.0) -> void:
+	if not enabled or feedback.is_empty(): return
 	if not sound_cache.has(path): sound_cache[path] = load(path)
 	var voice := feedback[feedback_index]
 	feedback_index = (feedback_index + 1) % feedback.size()

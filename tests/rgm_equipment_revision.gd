@@ -40,7 +40,7 @@ func run():
  for variant in old_data.variants:
   var configs: Array = [{"unit":"RGM_79","kit":variant.id}]
   for pair in [["main_slots","main_options","default_main"],["secondary_slots","secondary_options","default_secondary"]]:
-   for slot in range(variant.loadout[pair[1]].size()):
+   for slot in range(variant.loadout.get(pair[1],[]).size()):
     for choice in variant.loadout[pair[1]][slot]:
      var config={"unit":"RGM_79","kit":variant.id}
      config[pair[0]]=variant.loadout[pair[2]].duplicate();config[pair[0]][slot]=choice;configs.append(config)

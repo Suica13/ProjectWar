@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "Common_MultiTool",
+    "texture": "TrainingWrench.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 4.2,
+    "scale": 0.82,
+    "rotation": 32,
+    "flipH": false,
+    "offset": {
+      "x": 0.5,
+      "y": 5
+    },
+    "requiredParts": [
+      "rightArm"
+    ],
+    "visibleWhen": {
+      "heldWeapon": "Common_MultiTool"
+    }
+  },
+  "texturePath": "res://assets/shared/equipment/TrainingWrench.png"
+}

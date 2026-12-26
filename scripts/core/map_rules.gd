@@ -2,14 +2,28 @@ extends RefCounted
 const HQ_STRENGTH_SHARE := 0.5
 const FORTRESS := "maps/pvp/hq-fortress.png"
 const FORTRESS_SCALE := 0.9
+const FORTRESS_RUIN := "maps/pvp/hq-fortress-ruin.png"
+const CONTROL_POINT := "maps/pvp/control-ground.png"
+const LEGACY_POINT_ART := ["maps/PVP_HK_01/ControlPoint_A.png", "maps/PVP_HK_01/ControlPoint_A_Light.png"]
+
+# Derive art from the objective positions, even on maps baked without point sprites.
+# The battle renderer and tactical cache must never mutate the shared map data.
+static func battlefield_sprites(map: Dictionary) -> Array:
+ var items: Array = map.sprites.filter(func(item): return item.file not in LEGACY_POINT_ART)
+ for point in map.points:
+  var size := minf(280.0, float(point.get("radius", 180)) * 1.4)
+  items.append({"file":CONTROL_POINT, "x":point.x, "y":point.y,
+   "width":size, "height":size, "pointId":point.id})
+ return items
 
 static func base_scale(base: Dictionary) -> float:
  return FORTRESS_SCALE if base.id != "supply" and base.get("file",FORTRESS)==FORTRESS else 1.0
 
 static func base_ruin(map: Dictionary, base: Dictionary) -> String:
  if base.has("ship"): return base.destroyedFile
- if map.get("environment") == "space" or map.get("id") == "ODESSA_01": return ""
- return "maps/pvp/supply-ruin.png" if base.id == "supply" else "maps/pvp/hq-ruin.png"
+ if map.get("environment") == "space": return ""
+ if base.id == "supply": return "maps/pvp/supply-ruin.png"
+ return FORTRESS_RUIN if base.get("file",FORTRESS) == FORTRESS else ""
 
 # Screen-space direction of the light rays (and cast shadows), clockwise from up.
 const DEFAULT_LIGHT_ANGLE := -10.0
@@ -79,10 +93,20 @@ static func battle_weather(map:Dictionary, battle:Dictionary) -> String:
  else: rng.randomize()
  return choices[rng.randi_range(0,choices.size()-1)].strip_edges()
 
-static func team_capacity(map_id: String) -> int:
+static func catalog(include_wip: bool = OS.has_feature("editor")) -> Array:
+ var entries: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
+ if not include_wip:
+  return entries.filter(func(item): return not item.get("wip",false))
+ return entries
+
+static func map_label(item: Dictionary) -> String:
+ var title := String(TranslationServer.translate(item.name))
+ if item.get("wip",false) and not "WIP" in title: title += " [WIP]"
+ return title
+
+static func team_capacity(map_id: String, include_wip: bool = OS.has_feature("editor")) -> int:
  if map_id=="TRAINING":return 18
- var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
- for map in catalog:
+ for map in catalog(include_wip):
   if map.id == map_id:
    if str(map.name).begins_with("[S]"): return 9
    if str(map.name).begins_with("[L]"): return 25

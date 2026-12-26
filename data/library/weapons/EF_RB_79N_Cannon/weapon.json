@@ -15,8 +15,8 @@
     "speed": 75,
     "forwardOffset": -2.5,
     "rotation": 0,
-    "spreadDegrees": 1,
-    "spreadAngle": 1
+    "spreadDegrees": 0.5,
+    "spreadAngle": 0.5
   },
   "hitEffect": "Explosion_Hit_2_XS",
   "sound": {

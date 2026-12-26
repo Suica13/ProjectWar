@@ -630,25 +630,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_120mmMG",
-          "ZN_270mmBazooka",
-          "ZN_MP_02A_MS"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_120mmMG"
-          ],
-          [
-            "ZN_270mmBazooka"
-          ],
-          [
-            "ZN_MP_02A_MS"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

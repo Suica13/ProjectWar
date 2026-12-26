@@ -250,7 +250,6 @@
           "actionTurnSpeed": 0.65,
           "mobilityMoveTarget": 4
         },
-        "surfaceTrail": {"type": "track", "leftX": -10, "leftY": 0, "rightX": 10, "rightY": 0, "width": 6},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -441,23 +440,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_MTank_Cannon"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MTank"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_MTank_Cannon"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MTank"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

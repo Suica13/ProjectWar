@@ -4,6 +4,8 @@ extends Node2D
 signal visual_effect(id,point,angle,attachment)
 var operation
 var training
+const StrategicSync = preload("res://scripts/network/strategic_replication.gd")
+var strategic = null
 var network
 var is_authority:=true
 var radar := preload("res://scripts/components/team_radar.gd").new()
@@ -27,6 +29,7 @@ var render_rect := Rect2()
 var city
 var carrier_defense
 var ship_loss := preload("res://scripts/components/ship_loss.gd").new()
+var engineering = preload("res://scripts/components/field_engineering.gd").new()
 var ground_defense
 var spatial := Spatial.new()
 var projectiles: Array = []
@@ -89,7 +92,14 @@ var objective_clock := 0.0
 var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
 
+func _init_strategic_support():
+	if strategic != null: return
+	strategic = preload("res://scripts/training/strategic_support.gd").new()
+	add_child(strategic)
+
 func _ready() -> void:
+	if (Session.room.get("training",false) and LobbyClient.battle.is_empty()) or (StrategicSync.ENABLE_ONLINE and not LobbyClient.battle.is_empty()):
+		_init_strategic_support()
 	sensor_material.shader = preload("res://shaders/sensor_led.gdshader")
 	headless_worker = not LobbyClient.worker_ticket.is_empty()
 	if headless_worker: visible=false
@@ -102,6 +112,7 @@ func _ready() -> void:
 	add_child(part_debris)
 	city.z_index = -100
 	add_child(city)
+	add_child(engineering)
 	if Session.city.bases.any(func(base): return base.has("ship")):
 		carrier_defense = preload("res://scripts/maps/carrier_defense.gd").new()
 		add_child(carrier_defense)
@@ -110,6 +121,7 @@ func _ready() -> void:
 		ground_defense = preload("res://scripts/maps/ground_defense.gd").new()
 		add_child(ground_defense)
 		ground_defense.setup(self,city.tower_sites)
+	city.defense_hit.connect(_defense_hit)
 	city.headquarters_hit.connect(_headquarters_hit)
 	city.headquarters_destroyed.connect(_headquarters_destroyed)
 	city.structure_loss.connect(func(building):
@@ -415,6 +427,26 @@ func _begin_emergency_return(actor: WarCombatActor, destination: String) -> bool
 	elif _recall_base(actor.team, destination).is_empty(): return false
 	return actor.begin_emergency_return(destination)
 
+func depot_interaction(actor: WarCombatActor) -> String:
+	if ended or actor.cargo != null or actor.on_foot() or not actor.can_emergency_return(): return ""
+	if actor.abilities.evasion > 0 or actor.visual.attack_clip == "EnterPilot": return ""
+	if strategic != null and strategic.nearby(actor) != null: return ""
+	if operation != null:
+		var state: Dictionary = operation.state
+		if state.done.size() == 4 and operation.near(actor,"exit"): return ""
+		if not "cargo" in state.done:
+			if state.carrier == actor.actor_id and operation.near(actor,"delivery"): return ""
+			if state.carrier == -1 and operation.near(actor,"cargo"): return ""
+	return engineering.nearest_depot(actor)
+
+func interact(actor: WarCombatActor) -> void:
+	if not is_authority or actor.emergency_return_remaining >= 0: return
+	var station := depot_interaction(actor)
+	if not station.is_empty():
+		actor.begin_emergency_return(actor.REPAIR_PREFIX + station)
+	elif operation != null:
+		operation.interact(actor)
+
 func repair_deadline(actor: WarCombatActor, withdrawal := false) -> float:
 	if operation != null and not withdrawal: return 1e12
 	return elapsed + pilots.sortie_cost(actor) / 5.0
@@ -422,6 +454,14 @@ func repair_deadline(actor: WarCombatActor, withdrawal := false) -> float:
 func _finish_emergency_return(actor: WarCombatActor) -> bool:
 	if not is_authority or ended or actor.hp <= 0 or actor.awaiting_deployment or actor.emergency_return_remaining != 0.0: return false
 	var destination := actor.emergency_return_destination
+	if actor.repairing_at_depot():
+		actor.cancel_emergency_return()
+		if not engineering.depot_available(actor,destination.trim_prefix(actor.REPAIR_PREFIX)): return false
+		actor.parts.reset(actor)
+		actor.shield_hp = actor.attributes.shield
+		actor.visual.shield_visible = actor.shield_hp > 0
+		actor.visual.last_flags = -1
+		return true
 	actor.cancel_emergency_return()
 	if destination == economy.RETURN_TO_BASE:
 		if not economy.recall(actor.actor_id): return false
@@ -454,11 +494,12 @@ func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
 
 func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 	if actor.exit_remaining > 0 or actor.parked_by >= 0 or actor.visual.attack_clip == "EnterPilot": return
+	if strategic != null and (actor.cargo != null or command.get("interact",false)): command = strategic.handle(actor,command)
 	if is_authority and command.has("pilot") and pilots.transfer(self, actor, command.pilot == "board", command.get("board_target",-1)): return
 	if command.has("return_destination"):
 		_begin_emergency_return(actor, str(command.return_destination))
 		return
-	if operation!=null and command.get("interact",false) and is_authority:operation.interact(actor)
+	if command.get("interact",false): interact(actor)
 	if actor.awaiting_deployment: return
 	if actor.emergency_return_remaining >= 0 and (Vector2(command.get("move", Vector2.ZERO)).length_squared() > 0.0001 or command.get("fire", false) or command.get("secondary", false) or command.get("boost", false) or command.get("tackle", false)):
 		actor.cancel_emergency_return()
@@ -488,6 +529,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 			var target = actors[aim_id]
 			if target.hp > 0 and not target.awaiting_deployment and target.team != actor.team:
 				actor.aim_altitude = actor.relief.HIGH_AIR if target.UnitEnvironment.airborne(target) else actor.relief.ground(target.position)
+	if command.has("build_kind"): engineering.place(actor,command.build_kind,command.get("build_point"))
 	actor.order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
 	actor.order_scoped = command.get("scoped", false) == true
 	actor.order_fire = command.get("fire", false) == true
@@ -512,7 +554,8 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 		var selected := clampi(int(command.slot), 0, actor.weapon_ids.size() - 1)
 		if selected != actor.slot and (network==null or actor.model.main_slots.any(func(slot):return int(slot)==selected)): actor.switch_weapon(selected)
 	if command.has("artillery_slot"): actor.arsenal.request_artillery(int(command.artillery_slot), actor.order_target)
-	if command.get("cycle_secondary", false): actor.arsenal.cycle_secondary()
+	if command.has("secondary_slot"): actor.arsenal.select_secondary(int(command.secondary_slot))
+	elif command.get("cycle_secondary", false): actor.arsenal.cycle_secondary()
 	if command.get("reload", false):
 		if command.get("reload_secondary", false):
 			if actor.secondary_slot >= 0: actor.arsenal.reload_weapon(actor.secondary_slot)
@@ -580,6 +623,7 @@ func _physics_process(delta: float) -> void:
 		if network!=null and network.owners.initialized and network.phase=="playing" and not suspended and not ended and player.hp>0:
 			if commands.has(player.actor_id):
 				_apply_command(player,commands[player.actor_id]);commands.erase(player.actor_id)
+			if engineering.equipped(player) or player.tool_motion >= 0: engineering.step_actor(player,delta)
 			player.tick(delta)
 			melee_system.step_client(delta)
 		return
@@ -613,6 +657,8 @@ func _physics_process(delta: float) -> void:
 		if commands.has(actor.actor_id):
 			_apply_command(actor, commands[actor.actor_id])
 			commands.erase(actor.actor_id)
+		if engineering.equipped(actor) or actor.tool_motion >= 0 or engineering.jobs.has(actor.actor_id):
+			engineering.step_actor(actor,delta,network!=null and network.owners.remote(actor))
 		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
 			network.owners.step_remote(actor,delta)
 		else:actor.tick(delta)
@@ -632,6 +678,7 @@ func _physics_process(delta: float) -> void:
 	var projectile_started := Time.get_ticks_usec()
 	melee_system.step(delta)
 	projectile_system.step(delta)
+	if strategic != null: strategic.step(delta)
 	var mark := Time.get_ticks_usec()
 	profile_totals.projectiles += mark - projectile_started
 	if not headless_worker:
@@ -759,6 +806,8 @@ func _destroyed(actor, _attacker) -> void:
 		formation.ready[int(formation.active)] = elapsed + cost / 5.0
 	if operation!=null and actor.parked_by < 0:operation.died(actor)
 	if actor.parked_by < 0: stats_for(actor).deaths += 1
+	if is_instance_valid(_attacker) and _attacker != actor and _attacker.team == actor.team:
+		_award_score(_attacker,"friendlyLoss",-0.5*cost,{"name":target.model.unit.name})
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
 		stats_for(_attacker).kills += 1
 		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": target.model.unit.name})
@@ -777,7 +826,7 @@ func _destroyed(actor, _attacker) -> void:
 	if loss.debit: gauge[loss.team] = maxi(0, gauge[loss.team] - cost)
 	kills += 1
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
-	if _attacker == player: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
+	if _attacker == player and player.team != actor.team: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 	score_changed.emit()
 	if operation==null and gauge[loss.team] <= 0:
 		finish_match()
@@ -806,12 +855,18 @@ func texture(path: String) -> Texture2D:
 
 func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority: bool = false, play_embedded_sound: bool = true, attachment: Dictionary = {}) -> void:
 	if ground_defense and attachment.has("tower_shot"):
-		ground_defense.launch(int(attachment.tower_shot),point,angle)
+		if attachment.has("intercept_at"):
+			ground_defense.play_intercept(int(attachment.tower_shot),point,angle,attachment.intercept_at)
+		else:
+			ground_defense.launch(int(attachment.tower_shot),point,angle,int(attachment.get("tower_target",-1)))
 		play_embedded_sound = false
 	if carrier_defense and attachment.has("base_aa"):
 		carrier_defense.launch(attachment.base_aa,point,angle)
 	if is_authority:visual_effect.emit(id,point,angle,attachment)
 	if headless_worker:return
+	if id == "ToolTap":
+		engineering.feedback.play(point,angle,attachment.get("alternate",false),player.position)
+		return
 	if not Catalog.effects.has(id): return
 	if attachment.has("tackle_contact") and is_instance_valid(player) and player.actor_id in attachment.tackle_contact:
 		local_priority = true
@@ -983,6 +1038,7 @@ func _step_objectives(delta: float) -> void:
 				score_changed.emit()
 	# Resolve dynamic HQ state once per objective tick, not once per unit.
 	var supply_zones := {}
+	engineering.add_supply_zones(supply_zones)
 	for base in Session.city.bases:
 		if not city.base_alive(base): continue
 		var team := int(base.owner)
@@ -1016,16 +1072,20 @@ func _step_objectives(delta: float) -> void:
 func base_radius(base: Dictionary) -> float:
 	return city.base_radius(base)
 
-func repair_destination(actor) -> Vector2:
-	var result: Vector2 = spawn_origins[actor.team]
+func repair_base(actor: WarCombatActor) -> Dictionary:
+	var nearest := {}
 	var distance := INF
-	var source_id := ""
 	for base in Session.city.bases:
 		if int(base.owner) != actor.team or not city.base_alive(base): continue
-		var point := Vector2(base.x, base.y)
-		var cost: float = actor.position.distance_squared_to(point)
-		if cost < distance: distance = cost; result = point
-	return result
+		var cost := actor.position.distance_squared_to(Vector2(base.x,base.y))
+		if cost < distance:
+			distance = cost
+			nearest = base
+	return nearest
+
+func repair_destination(actor: WarCombatActor) -> Vector2:
+	var base := repair_base(actor)
+	return spawn_origins[actor.team] if base.is_empty() else Vector2(base.x,base.y)
 
 func presentation_contains(point: Vector2, margin: float = 200.0) -> bool:
 	return render_rect.grow(margin).has_point(point)
@@ -1047,7 +1107,7 @@ func deployment_counts(local_base: int) -> Dictionary:
 	return counts
 
 func _award_score(actor: WarCombatActor, event: String, points: float, details: Dictionary) -> void:
-	if not is_authority or ended or points <= 0: return
+	if not is_authority or ended or (points <= 0 and event != "friendlyLoss"): return
 	var stats := stats_for(actor)
 	stats.points += points
 	economy.record_score(actor.actor_id, stats.points)
@@ -1060,7 +1120,9 @@ func stats_for(actor) -> Dictionary:
 	return match_stats[actor.actor_id]
 func interrupt_ai_supply(victim, attacker) -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team == victim.team: return
-	if victim.hp > 0 and not victim.is_player and victim.owner_peer == 0 and victim.parked_by < 0 and attacker is WarCombatActor:
+	if victim.hp > 0 and not victim.is_player and victim.owner_peer == 0 and victim.parked_by < 0:
+		ai.under_fire(victim)
+		if not attacker is WarCombatActor:return
 		if victim.supplying or supply_idle.get(victim.actor_id, 0.0) > 0.0 or ai.defending_supply(victim):
 			victim.supplying = false
 			supply_idle[victim.actor_id] = 0.0
@@ -1088,6 +1150,27 @@ func record_damage(victim, attacker, damage: float = 0.0, weapon_category: Strin
 func unit_render_rect() -> Rect2:
 	var area := render_rect.grow(150)
 	return Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
+
+func _defense_hit(building: Dictionary, attacker, weapon: Dictionary) -> void:
+	if not is_authority or ended or not attacker is WarCombatActor or attacker.team == building.owner: return
+	confirm_hit(attacker,weapon,-1)
+	if not building.get("online",true) or building.get("bounty_paid",false): return
+	var kind: String = "tower" if building.has("parent_hq") else building.kind
+	var cost := preload("res://scripts/maps/field_structures.gd").combat_cost(kind)
+	if cost <= 0: return
+	var contributors: Dictionary = building.get_or_add("defense_contributors",{})
+	if building.hp > 0:
+		contributors[attacker.actor_id] = true
+		return
+	# Only the actual killing blow awards points. Parent HQ collapse and
+	# network health updates never pass through this damage handler.
+	building.bounty_paid = true
+	_award_score(attacker,"structureScore",cost * economy.KILL_MULTIPLIER,{"kind":kind})
+	for id in contributors:
+		if id < 0 or id >= actors.size() or actors[id] == attacker or actors[id].team == building.owner: continue
+		_award_score(actors[id],"structureAssistScore",cost,{"kind":kind})
+	building.erase("defense_contributors")
+	score_changed.emit()
 
 func _headquarters_hit(id: String, team: int, damage: float, attacker, weapon: Dictionary = {}) -> void:
 	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==team:return

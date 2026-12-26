@@ -33,9 +33,9 @@ func run():
 	var start: Vector2 = shot.aerial.position
 	var wide: float = shot.aerial.zoom.x
 	check(shot and shot.faction == "EFSF" and not shot.rig.visible and shot.aperture.shader != null, "no rig before hangar release")
-	check(shot.SHIP_SCALE == 3.0 and shot.rig.scale == Vector2.ONE, "3x ship with a 1x launch rig")
+	check(shot.SHIP_SCALE == 2.0 and shot.rig.scale == Vector2.ONE, "2x ship with a 1x launch rig")
 	check(shot.rig.model == player.visual.model and shot.rig.weapon_slot == player.slot, "selected kit and current weapon")
-	check(shot.DOOR == Vector2(157.5, 40) * 3.0, "only the very front of the starboard hangar is open")
+	check(shot.DOOR == Vector2(157.5, 40) * 2.0, "only the very front of the starboard hangar is open")
 	check(shot.under_hull.get_child_count() == 10 and shot.over_hull.get_child_count() == 9, "all textured turrets mounted on correct sides of hull")
 	check(shot.over_hull.has_node("PegasusClass_Turret_Cannon_M1") and shot.over_hull.has_node("PegasusClass_Turret_MegaBeamCannon_R1"), "center and side batteries present")
 	check(shot.SHUTTERS.size() == 2 and shot.door_open == 0, "both hatches start closed")

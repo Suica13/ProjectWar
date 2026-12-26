@@ -1367,36 +1367,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatSword_AF_A",
-          "ZN_MMP80MG@MS_08TX_Burst3",
-          "Common_Grenade_A"
-        ],
-        "default_secondary": [
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatSword_AF_A",
-            "ZN_HeatSword_BF"
-          ],
-          [
-            "ZN_MMP80MG@MS_08TX_Burst3",
-            "ZN_MMP80MG",
-            "ZN_Shotgun",
-            "ZN_380mmBazooka"
-          ],
-          [
-            "Common_Grenade_A",
-            "Reserved_primary_3"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1786,22 +1757,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatSword_AF_A",
-            "ZN_MMP80MG"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatSword_AF_A",
-              "ZN_HeatSword_BF"
-            ],
-            [
-              "ZN_MMP80MG",
-              "ZN_MMP80MG@MS_08TX_Burst3",
-              "ZN_Shotgun",
-              "ZN_380mmBazooka"
-            ]
-          ]
         }
       }
     },
@@ -2183,22 +2138,6 @@
           4
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatSword_AF_A",
-            "ZN_380mmBazooka"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatSword_AF_A",
-              "ZN_HeatSword_BF"
-            ],
-            [
-              "ZN_380mmBazooka",
-              "ZN_MMP80MG",
-              "ZN_MMP80MG@MS_08TX_Burst3",
-              "ZN_Shotgun"
-            ]
-          ]
         }
       }
     }

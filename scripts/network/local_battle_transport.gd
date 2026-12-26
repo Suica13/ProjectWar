@@ -1,10 +1,10 @@
 extends "res://scripts/network/battle_transport.gd"
 var authority: Node
 var sequences: Dictionary = {}
-const FLAGS := ["drive_axes", "scoped", "fire", "secondary", "guard", "boost", "stick_boost", "system", "boost_system", "flight", "transform", "reload", "reload_secondary", "cycle_secondary", "evade", "tackle", "interact"]
+const FLAGS := ["drive_axes", "scoped", "fire", "secondary", "guard", "boost", "stick_boost", "system", "boost_system", "flight", "transform", "reload", "reload_secondary", "cycle_secondary", "evade", "tackle", "interact", "drop_device"]
 func submit_command(actor_id: int, command: Dictionary) -> bool:
 	if not is_instance_valid(authority) or authority.ended or actor_id < 0 or actor_id >= authority.actors.size(): return false
-	for key in ["slot","artillery_slot","aim_zoom"]:
+	for key in ["slot","secondary_slot","artillery_slot","aim_zoom"]:
 		if command.has(key) and (not (command[key] is int or command[key] is float) or not is_finite(float(command[key]))):return false
 	var accepted := {}
 	for key in ["move", "aim", "target"]:
@@ -13,6 +13,10 @@ func submit_command(actor_id: int, command: Dictionary) -> bool:
 		accepted[key] = command[key]
 	for key in FLAGS:
 		if command.has(key): accepted[key] = command[key] == true
+	if command.has("build_kind"):
+		if not preload("res://scripts/maps/field_structures.gd").buildable(command.build_kind) or not command.get("build_point") is Vector2 or not command.build_point.is_finite(): return false
+		accepted.build_kind = command.build_kind
+		accepted.build_point = command.build_point
 	if command.has("pilot"):
 		if command.pilot not in ["exit", "board"]: return false
 		accepted.pilot = command.pilot
@@ -23,6 +27,10 @@ func submit_command(actor_id: int, command: Dictionary) -> bool:
 		if not command.return_destination is String or str(command.return_destination).length() > 64: return false
 		accepted.return_destination = str(command.return_destination)
 	if command.has("artillery_slot"): accepted.artillery_slot = int(command.artillery_slot)
+	if command.has("secondary_slot"):
+		var slot = command.secondary_slot
+		if slot != int(slot) or int(slot) not in authority.actors[actor_id].model.secondary_slots: return false
+		accepted.secondary_slot = int(slot)
 	if command.has("slot"): accepted.slot = clampi(int(command.slot), 0, authority.actors[actor_id].weapon_ids.size() - 1)
 	if command.has("aim_zoom"):
 		var value := float(command.aim_zoom)

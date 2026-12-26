@@ -19,7 +19,7 @@ var next_weld:Dictionary={}
 var receiving:=false
 var combat_signatures:Dictionary={}
 func refresh_consequences(actor):
- var signature=[actor.hp<=0,actor.stun_remaining>0,actor.health.knocked_down,not actor.clash.is_empty(),actor.arsenal.special_stage]
+ var signature=[actor.hp<=0,actor.stun_remaining>0,actor.health.knocked_down,not actor.clash.is_empty(),actor.arsenal.special_stage,actor.broken_parts.size()]
  if combat_signatures.has(actor.actor_id) and combat_signatures[actor.actor_id]!=signature:revisions[actor.actor_id]=revision(actor)+1
  combat_signatures[actor.actor_id]=signature.duplicate(true)
 func _init(value):net=value
@@ -54,15 +54,15 @@ func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
  queue(["shot",origin,direction,payload,target_id])
  # The owner predicts projectile collisions against locally displayed targets.
  if not weapon.has("melee_stage"):
-  var visual_weapon:Dictionary=weapon.duplicate(true);visual_weapon.owner_event=local_events;visual_weapon.client_authoritative=true
+  var visual_weapon:Dictionary=weapon.duplicate(true);visual_weapon.owner_event=local_events;visual_weapon.client_authoritative=not weapon.has("mortar")
   net.world.projectile_system.fire(actor,origin,direction,visual_weapon)
-func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool) -> void:
+func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool,device_id:int=-1) -> void:
  if not local(actor) or not initialized or not point.is_finite():return
  var shot_id:int=int(projectile.weapon.get("owner_event",-1))
  if shot_id<0:return
  var pellet:int=projectile.get("pellet_index",0) if projectile is Dictionary else projectile.pellet_index
  var ordinal:int=projectile.get("hit_ordinal",0) if projectile is Dictionary else projectile.hit_ordinal
- queue(["hit",shot_id,pellet,victim.actor_id if is_instance_valid(victim) else -1,point,shield_hit,ordinal])
+ queue(["hit",shot_id,pellet,victim.actor_id if is_instance_valid(victim) else device_id,point,shield_hit,ordinal])
  net.world.projectile_system.play_impact(projectile,projectile.weapon,victim)
 
 static func _hit_window(weapon: Dictionary) -> float:
@@ -89,6 +89,12 @@ func _accept_hit(actor,event:Array) -> void:
   if victim_id>=net.world.actors.size():return
   victim=net.world.actors[victim_id]
   if victim.team==actor.team or victim.awaiting_deployment or victim.exploded:return
+ var device=null
+ if victim_id < -1:
+  if net.world.strategic==null:return
+  device=net.world.strategic.find_device(victim_id)
+  if device==null or device.carrier!=null or device.position.distance_to(event[4])>device.RADIUS+2:return
+  if not net.world.line_clear(shot.origin,event[4]):return
  shot.used[hit_key]=true
  var height:=1.0
  for index in range(net.world.projectiles.size()-1,-1,-1):
@@ -108,7 +114,9 @@ func _accept_hit(actor,event:Array) -> void:
  hit.age=Vector2(shot.origin).distance_to(event[4])/maxf(hit.speed,1.0)
  hit.hit_ordinal=ordinal
  hit.elevation=height
- if victim==null:
+ if device!=null:
+  device.strike(actor,weapon)
+ elif victim==null:
   for building in net.world.city.nearby_buildings(event[4],40):
    if building.hp<=0 or (building.headquarters or building.has("parent_hq")) and building.owner==actor.team:continue
    if Vector2(event[4]).distance_to(Vector2(event[4]).clamp(building.wall.position,building.wall.end))>24:continue
@@ -148,6 +156,10 @@ func accept(actor,state:Dictionary):
  if not fresh:
   _accept_events(actor,state,true,true)
   return
+ # Do not let an in-flight owner update restore a damaged form.
+ if bool(state.get("transformed",false))!=bool(state.skills[SKILLS.find("transformed")]):return
+ if not actor.broken_parts.is_empty() and (state.get("transformed",false) or state.skills[SKILLS.find("flying")]):return
+ if actor.emergency_return_remaining>=0 and state.skills[SKILLS.find("flying")]:return
  var previous_form:bool=actor.abilities.transformed
  if bool(state.get("transformed",false))!=previous_form:actor.change_form(bool(state.transformed))
  if not compatible(actor,state):
@@ -159,7 +171,7 @@ func accept(actor,state:Dictionary):
  var previous_system:String=str(actor.abilities.active.get("id",""))
  var locked:bool=actor.stun_remaining>0 or not actor.clash.is_empty()
  if not locked:actor.position=state.position.clamp(Vector2(32,32),actor.motor.bounds)
- net.assign_values(actor,MOTION,state.motion)
+ _apply_motion(actor,state.motion)
  if actor.emergency_return_remaining >= 0 and (actor.order_move.length_squared()>0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost):actor.cancel_emergency_return()
  if state.has("motor"):net.assign_values(actor.motor,MOTOR,state.motor)
  net.assign_values(actor.arsenal,WEAPONS,state.weapons)
@@ -174,7 +186,7 @@ func accept(actor,state:Dictionary):
  if not actor.clash.is_empty():net.world.melee_system.hold(actor)
  if actor.stun_remaining>0:actor.visual.state_clip="Common_Stagger" if actor.health.knocked_down else "Common_Daze"
  elif actor.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
-  actor.visual.state_clip="";actor.visual.idle_hold_pose={};actor.visual.idle_hold_until=0
+  actor.visual.state_clip="";actor.visual.reset_idle()
  remote_age[actor.actor_id]=0.0
  _accept_events(actor,state,locked)
 func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->void:
@@ -192,26 +204,30 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
     net.world._fire(actor,actor.position,Vector2.ZERO,actor.weapon_data())
    continue
   if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
+   if actor.cargo!=null:continue
    var weapon:Dictionary=e[3]
    var weapon_index:int=actor.weapon_ids.find(weapon.get("id",""))
    if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index) or weapon.get("id")=="Pilot_Welder":continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
+   if int(e[4]) < -1 and net.world.strategic!=null:weapon.guidance_target=net.world.strategic.find_device(int(e[4]))
    if weapon.has("melee_stage"):
     var key=str(epoch(actor))+":"+str(weapon.get("attack_id",actor.arsenal.serial))
     var cache:Dictionary=melee_hits.get(actor.actor_id,{})
     if cache.get("key","")!=key:cache={"key":key,"hits":{}}
     melee_hits[actor.actor_id]=cache;weapon.hit_ids=cache.hits
    actor.invulnerable=0
-   var shot_key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(envelope[0])
-   shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"elevation":actor.elevation,"started":Time.get_ticks_msec(),"used":{}}
-   if actor.relief!=null:
-    shot_records[shot_key].firing_point=actor.position
-    shot_records[shot_key].firing_height=actor.relief.combat_height(actor)
-    shot_records[shot_key].fired_airborne=actor.UnitEnvironment.airborne(actor)
-   if shot_records.size()>1024:
-    for old_key in shot_records.keys():
-     var old:Dictionary=shot_records[old_key]
-     if Time.get_ticks_msec()-int(old.started)>maxf(5000.0,1000.0*_hit_window(old.weapon)):shot_records.erase(old_key)
+   # Only client-resolved shots need a record to match later hit reports.
+   if not weapon.has("mortar"):
+    var shot_key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(envelope[0])
+    shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"elevation":actor.elevation,"started":Time.get_ticks_msec(),"used":{}}
+    if actor.relief!=null:
+     shot_records[shot_key].firing_point=actor.position
+     shot_records[shot_key].firing_height=actor.relief.combat_height(actor)
+     shot_records[shot_key].fired_airborne=actor.UnitEnvironment.airborne(actor)
+    if shot_records.size()>1024:
+     for old_key in shot_records.keys():
+      var old:Dictionary=shot_records[old_key]
+      if Time.get_ticks_msec()-int(old.started)>maxf(5000.0,1000.0*_hit_window(old.weapon)):shot_records.erase(old_key)
    net.world._fire(actor,e[1],e[2],weapon)
   elif e[0] in ["melee_hit","melee_pair","tackle_start","tackle_wall","clash_press","clash_finish"]:
    net.melee.accept(actor,e);net.snapshot_clock=maxf(net.snapshot_clock,0.1)
@@ -242,6 +258,16 @@ func step_remote(actor,delta:float):
  actor.visual.shield_visible=actor.shield_hp>0
  actor.visual.rotation=actor.facing+actor.abilities.evasion_rotation()
  actor.visual.advance_animation(delta)
+# Build/repair contacts and supply ticks are evaluated by the authority.
+# Owner prediction can replace normal ammo but never these resources.
+func _apply_motion(actor,motion:Array):
+ var slot:int=actor.arsenal.resource_slot
+ var remaining:int=actor.ammo[slot] if slot>=0 else 0
+ net.assign_values(actor,MOTION,motion)
+ if slot>=0:
+  actor.ammo=actor.ammo.duplicate()
+  actor.ammo[slot]=remaining
+
 func compatible(actor,state:Dictionary) -> bool:
  for pair in [[actor,MOTION,"motion"],[actor.arsenal,WEAPONS,"weapons"],[actor.visual,net.VISUAL_FIELDS,"visual"],[actor.abilities,SKILLS,"skills"]]:
   for i in range(pair[1].size()):
@@ -256,7 +282,7 @@ func save_local(actor) -> Dictionary:
 func restore_local(actor,saved:Dictionary):
  actor.position=saved.position
  net.assign_values(actor.motor,MOTOR,saved.motor)
- net.assign_values(actor,MOTION,saved.motion);net.assign_values(actor.arsenal,WEAPONS,saved.weapons)
+ _apply_motion(actor,saved.motion);net.assign_values(actor.arsenal,WEAPONS,saved.weapons)
  net.assign_values(actor.visual,net.VISUAL_FIELDS,saved.visual);net.assign_values(actor.abilities,SKILLS,saved.skills)
  actor.arsenal.jobs=saved.jobs;actor.arsenal.lock_targets=saved.targets
  actor.abilities.active=saved.system

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="160" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="295">
 <properties><property name="lightAngle" type="float" value="-10"/><property name="overviewY" type="float" value="0.72"/><property name="timeOfDay" value="random"/><property name="timeMode" value="cycle"/><property name="dayLengthSeconds" type="float" value="1200"/><property name="weather" value="clear,fog,rain,snow"/><property name="weatherIntensity" type="float" value="0.85"/></properties>
-<tileset firstgid="1" source="city.tsx"/>
-<tileset firstgid="57" source="roads.tsx"/>
-<tileset firstgid="313" source="canal.tsx"/>
-<tileset firstgid="697" source="structures.tsx"/>
-<tileset firstgid="717" source="waterfront.tsx"/>
+<tileset firstgid="1" source="tilesets/PVP_NY_1_terrain.tsx"/>
+<tileset firstgid="57" source="tilesets/PVP_NY_1_roads.tsx"/>
+<tileset firstgid="313" source="tilesets/PVP_NY_1_canal.tsx"/>
+<tileset firstgid="697" source="tilesets/PVP_NY_1_structures.tsx"/>
+<tileset firstgid="717" source="tilesets/PVP_NY_1_waterfront.tsx"/>
 <layer id="1" name="Ground" width="160" height="100">
 <data encoding="csv">
 2,1,3,1,1,3,1,1,2,1,1,7,1,1,1,1,1,3,1,1,1,1,1,1,2,1,1,2,1,7,1,2,1,1,1,7,1,1,1,7,2,1,1,2,1,1,2,3,1,1,1,1,1,3,7,3,7,7,1,1,3,1,7,3,1,1,1,7,3,1,2,3,1,7,3,1,1,1,1,1,1,1,3,3,2,7,1,7,1,1,1,1,1,2,1,1,2,1,1,3,1,1,1,7,3,1,1,7,2,7,1,1,3,1,1,2,2,1,1,2,3,1,3,3,1,1,3,7,3,1,3,1,3,1,3,2,1,1,1,7,2,1,1,3,1,1,1,7,1,7,1,2,1,7,7,2,1,7,7,1,

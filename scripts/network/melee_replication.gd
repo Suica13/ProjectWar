@@ -18,7 +18,7 @@ func report_pair(kind:String,a,b,slot_a:int=-1,slot_b:int=-1)->String:
  return id
 func swing(actor,direction:Vector2,weapon:Dictionary):
  net.world.projectile_system.melee(actor,direction,weapon)
-func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:int=-1):
+func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:String=""):
  var payload:Dictionary=net.Codec.clean(weapon)
  payload.erase("hit_ids");payload.erase("guidance_target")
  var target:int=victim.actor_id if is_instance_valid(victim) else -1
@@ -96,7 +96,7 @@ func _accept_hit(actor,event:Array):
  var weapon:Dictionary=event[7]
  var slot:int=actor.weapon_ids.find(weapon.get("id",""))
  if slot<0 or actor.arsenal.damage_blocked(slot) or not weapon.has("melee_stage"):return
- var attack:int=int(event[1]);var victim_id:int=int(event[2]);var building_id:int=int(event[4])
+ var attack:int=int(event[1]);var victim_id:int=int(event[2]);var building_id:String=str(event[4])
  var key:=str(actor.actor_id)+":"+str(net.owners.epoch(actor))+":"+str(attack)
  if not accepted_hits.has(key):accepted_hits[key]={"at":Time.get_ticks_msec(),"targets":{}}
  var hits:Dictionary=accepted_hits[key].targets
@@ -115,7 +115,7 @@ func _accept_hit(actor,event:Array):
    net.events.append(["impulse",victim.actor_id,victim.knockback])
  else:
   for building in net.world.city.nearby_buildings(event[6],80):
-   if int(building.body.get_meta("building_id"))!=building_id or building.hp<=0 or building.headquarters and building.owner==actor.team:continue
+   if str(building.body.get_meta("building_id"))!=building_id or building.hp<=0 or (building.owner==actor.team and net.world.city.protected_structure(building)):continue
    hits[target_key]=true;net.world.city.damage_building(building.body,weapon,actor);break
  net.shot_effect_owner=actor.owner_peer
  net.world.weapon_impact(weapon,event[6],0,true)

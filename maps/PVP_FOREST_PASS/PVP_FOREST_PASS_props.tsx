@@ -1,0 +1,1 @@
+<tileset version="1.10" name="PVP_FOREST_PASS_props" tilewidth="32" tileheight="32" tilecount="2048" columns="64"><image source="PVP_FOREST_PASS_props.png" width="2048" height="1024"/></tileset>

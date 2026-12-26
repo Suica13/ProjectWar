@@ -42,6 +42,9 @@ var hit_radius_squared := 1600.0
 func on_foot() -> bool:
 	return config.get("unit") == "Pilot"
 
+# The recall channel already replicates the timer, pose and destination.
+# A repair token is issued only by the battle authority, never a client.
+const REPAIR_PREFIX := "repair:"
 var emergency_return_remaining := -1.0
 var emergency_return_facing := 0.0
 var emergency_return_destination := ""
@@ -60,14 +63,22 @@ func set_deployment_pending(pending: bool) -> void:
 		reset_physics_interpolation()
 
 func can_emergency_return() -> bool:
+	if abilities.flying or (not abilities.flight_spec.is_empty() and UnitEnvironment.airborne(self)): return false
 	return not (on_foot() or parked_by >= 0 or emergency_return_remaining >= 0 or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked())
+
+func repairing_at_depot() -> bool:
+	return emergency_return_remaining >= 0 and emergency_return_destination.begins_with(REPAIR_PREFIX)
 
 func begin_emergency_return(destination := "") -> bool:
 	if destination.is_empty() or not can_emergency_return(): return false
 	emergency_return_destination = destination
 	emergency_return_remaining = 10.0
 	emergency_return_facing = facing
-	if model.animations.has("QuitPilot"): visual.play_attack("QuitPilot")
+	if model.animations.has("QuitPilot"): visual.play_attack(Visual.CROUCH if repairing_at_depot() else "QuitPilot")
+	if repairing_at_depot():
+		velocity = Vector2.ZERO
+		order_guard = false; order_tackle = false; order_scoped = false
+		order_system = false; order_flight = false; order_transform = false
 	order_move = Vector2.ZERO; order_fire = false; order_secondary = false; order_boost = false
 	return true
 
@@ -76,7 +87,7 @@ func cancel_emergency_return() -> void:
 	emergency_return_destination = ""
 	emergency_return_ready = false
 	emergency_return_remaining = -1.0
-	if visual.attack_clip == "QuitPilot": visual.attack_clip = ""; visual.pose_valid = false
+	if visual.attack_clip in ["QuitPilot",Visual.CROUCH]: visual.attack_clip = ""; visual.pose_valid = false
 
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
 var terrain_cell := Vector2i(-2147483648, -2147483648)
@@ -98,6 +109,7 @@ var relief: Relief
 var cliff_fall := false
 var cliff_altitude := 0.0 # Absolute height during a fall, independent of sprite clearance.
 var elevation := 1.0
+var cargo = null
 const RADIUS := 30.0
 const PILOT_RADIUS := 11.0
 var team := 0
@@ -114,6 +126,7 @@ var shield_hp := 0.0
 var facing := 0.0
 var slot := 1
 var secondary_slot := -1
+var tool_motion := -1.0
 var weapon_ids: Array = []
 var ammo: Array = []
 var heat := 0.0
@@ -228,6 +241,7 @@ func _ready() -> void:
 
 var form_weapon_state:Dictionary={}
 func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
+	tool_motion = -1.0
 	form_weapon_state.clear();set_meta("authored_system_form",false)
 	terrain_cell = Vector2i(-2147483648, -2147483648)
 	terrain_sample_position = Vector2.INF
@@ -317,7 +331,8 @@ func restore() -> void:
 	motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0; motor.foot_clock = 0
 	health.protection = 0; health.knocked_down = false; health.dp_delay = 0; health.burn_tick = 0
 	visual.dead = false; visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
-	visual.attack_time = 0; visual.attack_rate = 1; visual.idle_hold_pose = {}; visual.idle_hold_until = 0
+	visual.attack_time = 0; visual.attack_rate = 1; visual.reset_idle()
+	visual.last_work_pose = {}; tool_motion = -1
 	visual.boosting = false; visual.moving = false; visual.guarding = false; visual.pose_valid = false
 	motor.boost_initial_speed = 0; motor.boost_impulse_pending = false
 	queue_redraw()
@@ -392,6 +407,10 @@ func tick(delta: float) -> void:
 		if previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE: feedback.emit(self, "landing", {"height":59.0})
 		if entry_remaining == 0: Entry.reset(self); invulnerable = 3
 		return
+	if repairing_at_depot() and get_parent().is_authority:
+		var station := emergency_return_destination.trim_prefix(REPAIR_PREFIX)
+		if not get_parent().engineering.depot_available(self,station):
+			cancel_emergency_return()
 	if emergency_return_remaining >= 0:
 		emergency_return_remaining = maxf(0, emergency_return_remaining - delta)
 		if emergency_return_remaining <= 0:
@@ -435,6 +454,8 @@ func tick(delta: float) -> void:
 		visual.rotation = facing + abilities.evasion_rotation()
 	visual.shield_visible = shield_hp > 0
 	visual.advance_animation(delta)
+	if presentation_active and (tool_motion>=0 or not visual.last_work_pose.is_empty()):
+		visual.submit_work_pose()
 
 func take_damage(amount: float, source_position: Vector2, attacker, kind: String = "shell") -> void:
 	health.apply({"damage": amount, "damageComponents": {kind: amount}}, source_position, attacker)

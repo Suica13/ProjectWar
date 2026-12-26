@@ -1,0 +1,8 @@
+{
+  "projectile_id": "ZN_4XMSL_projectile",
+  "ammoCapacity": 4,
+  "tuning": {
+    "magazine": 4
+  },
+  "reserveAmmo": 12.0
+}

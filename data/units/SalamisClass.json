@@ -1168,35 +1168,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "SalamisClass_Turret_BeamCannon",
-          "SalamisClass_Turret_MS"
-        ],
-        "default_secondary": [
-          "SalamisClass_Turret_AA",
-          "SalamisClass_Turret_MG",
-          "SalamisClass_Turret_AMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "SalamisClass_Turret_BeamCannon"
-          ],
-          [
-            "SalamisClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "SalamisClass_Turret_AA"
-          ],
-          [
-            "SalamisClass_Turret_MG"
-          ],
-          [
-            "SalamisClass_Turret_AMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

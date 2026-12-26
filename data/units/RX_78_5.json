@@ -1319,31 +1319,7 @@
           }
         },
         "default_shield": "EF_RX_78_5_Shield",
-        "default_main": [
-          "EF_BeamSaber_AF_Fast_A",
-          "EF_HyperBeamRifle"
-        ],
-        "default_secondary": [
-          "Common_ArmBR_Pink_Lv2",
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_AF_Fast_A"
-          ],
-          [
-            "EF_HyperBeamRifle"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_ArmBR_Pink_Lv2"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1694,18 +1670,6 @@
           1
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_AF_Fast_A",
-            "EF_HypeBazooka_Lv2"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_AF_Fast_A"
-            ],
-            [
-              "EF_HypeBazooka_Lv2"
-            ]
-          ]
         }
       }
     }

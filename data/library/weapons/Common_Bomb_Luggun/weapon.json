@@ -15,8 +15,8 @@
     "forwardOffset": -5,
     "rotation": 0,
     "motion": "bomb",
-    "spreadDegrees": 5,
-    "spreadAngle": 5
+    "spreadDegrees": 2.5,
+    "spreadAngle": 2.5
   },
   "hitEffect": "Explosion_Hit_1",
   "sound": {

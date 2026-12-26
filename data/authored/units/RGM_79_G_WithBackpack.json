@@ -1325,54 +1325,7 @@
         "groups": [],
         "shields": {
           "EF_GroundTypeShield_Brown_B": {
-            "id": "EF_GroundTypeShield_Brown_B",
-            "name": "EF_GroundTypeShield_Brown_B",
-            "texture": "EF_GroundTypeShield_Brown_B.png",
-            "textureHash": "d2bd51cd6ad8eac287cbe4e2dc73a923433b288e8eb3896bc3481a5eaf3ec476",
-            "defenses": {
-              "beam": {
-                "flat": 0.0,
-                "percent": 0.0
-              },
-              "dp": {
-                "flat": 12.5,
-                "percent": 5.0
-              },
-              "melee": {
-                "flat": 75.0,
-                "percent": 2.5
-              },
-              "shell": {
-                "flat": 12.5,
-                "percent": 5.0
-              }
-            },
-            "hp": 5000.0,
-            "hitbox": {
-              "width": 14.0,
-              "length": 62.0
-            },
-            "boostSpeedPenalty": -15.0,
-            "turnSpeedPenalty": -5.0,
-            "art": "res://assets/shared/equipment/EF_GroundTypeShield_Brown_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_GroundTypeShield_Brown_B.png",
-              "bone": "LeftArm",
-              "order": 5.5,
-              "scale": 1.0,
-              "rotation": 15.0,
-              "offset": {
-                "x": -6.0,
-                "y": 4.0
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_GroundTypeShield_Brown_B.json"
           }
         },
         "default_shield": "EF_GroundTypeShield_Brown_B",

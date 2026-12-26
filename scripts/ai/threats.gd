@@ -18,20 +18,23 @@ static func prepare(ai) -> void:
 				if not ai.projectile_cells.has(cell): ai.projectile_cells[cell] = []
 				ai.projectile_cells[cell].append(projectile)
 
-static func avoid_projectiles(ai, actor: WarCombatActor) -> Vector2:
+static func avoid_projectiles(ai, actor: WarCombatActor, probe_only:=false) -> Vector2:
 	var result := Vector2.ZERO
 	for projectile in ai.projectile_cells.get(Vector2i((actor.position / 320).floor()), []):
 		if projectile.life<=0 or not is_instance_valid(projectile.owner) or projectile.owner.team == actor.team: continue
 		if projectile.ground:
 			var offset: Vector2 = actor.position - projectile.destination
 			var radius := float(projectile.weapon.get("mortar", {}).get("blastRadius", 150)) + 60
-			if offset.length() < radius and projectile.life < 1.2: result += offset.normalized() * (1 - offset.length() / radius)
+			if offset.length() < radius and projectile.life < 1.2:
+				if probe_only:return Vector2.ONE
+				result += offset.normalized() * (1 - offset.length() / radius)
 			continue
 		var offset: Vector2 = actor.position - projectile.position
 		var speed: Vector2 = projectile.direction * projectile.speed - actor.velocity
 		var time := clampf(offset.dot(speed) / maxf(1, speed.length_squared()), 0, 0.45)
 		var miss: Vector2 = offset - speed * time
 		if miss.length_squared() > 8100: continue
+		if probe_only:return Vector2.ONE
 		var side: Vector2 = projectile.direction.orthogonal()
 		if side.dot(offset) < 0: side = -side
 		result += side * (1 - miss.length() / 90) * (1 - time)

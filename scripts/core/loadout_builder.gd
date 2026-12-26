@@ -72,8 +72,9 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 		if not owners.is_empty():
 			layer.hidden = equipped.is_empty()
 			conditions.erase("kit")
-			if not equipped.is_empty() and conditions.has("heldWeapon") and not conditions.heldWeapon is Dictionary:
-				conditions.heldWeapon = equipped.map(func(key): return preload("res://scripts/core/unit_weapon_mounts.gd").apply(result).weapons[int(spec.library[key].index)].id)
+			if not equipped.is_empty() and not conditions.get("heldWeapon") is Dictionary:
+				if conditions.has("heldWeapon") or _hand_side(layer) != "":
+					conditions.heldWeapon = equipped.map(func(key): return result.weapons[int(spec.library[key].index)].id)
 		elif conditions.has("kit"):
 			var kit = conditions.kit
 			layer.hidden = layer.get("hidden", false) or not (variant.id in kit if kit is Array else variant.id == kit)
@@ -98,6 +99,7 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 				result.unit.materials.textures[layer.damagedTexture] = shield.damagedArt
 			layers.append(layer)
 			result.unit.materials.textures[layer.texture] = shield.art
+	_bind_hand_fallbacks(layers)
 	result.unit.layers = layers
 	result.unit.shield = {"id": shield_id, "hp": float(shield.get("hp", 0)), "defenses": shield.get("defenses", {})}
 	result["shield_id"] = shield_id; result["shields"] = spec.shields
@@ -105,6 +107,38 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 
 # Always overwrite precomputed totals from older imports. Only the selected
 # kit and its equipped shield contribute, independent of weapon count.
+# A display number describes a pose. Several different guns (and some
+# melee weapons) share it. Never infer ownership for stowed or fixed art.
+static func _hand_side(layer: Dictionary) -> String:
+	var when: Dictionary = layer.get("visibleWhen", {})
+	if layer.get("bodyMounted", false) or layer.get("shieldMounted", false) or layer.has("ammoWeapon") \
+			or when.has("shieldVisible") or when.get("weaponDisplayIndex") is Dictionary \
+			or "NotUsing" in layer.name or preload("res://scripts/core/weapon_visual_rules.gd").mode(layer) != "inherit":
+		return ""
+	match str(layer.bone):
+		"RightWeapon", "ArmR_WeaponRoot", "RightArm": return "right"
+		"LeftWeapon", "ArmL_WeaponRoot", "LeftArm": return "left"
+	return ""
+
+static func _bind_hand_fallbacks(layers: Array) -> void:
+	# Unit-native layers without owners are fallbacks. Prefer an equipped
+	# weapon's own art on that same hand, keeping the opposite hand independent.
+	var owners := {"left": [], "right": []}
+	var fallbacks: Array = []
+	for layer in layers:
+		if layer.get("hidden", false): continue
+		var when: Dictionary = layer.get("visibleWhen", {})
+		if not when.has("heldWeapon") and not when.has("weaponDisplayIndex"): continue
+		var side := _hand_side(layer)
+		if side.is_empty(): continue
+		var held = when.get("heldWeapon")
+		if held is Array: owners[side].append_array(held)
+		elif held is String: owners[side].append(held)
+		elif held == null and layer.bone in ["RightWeapon","LeftWeapon","ArmR_WeaponRoot","ArmL_WeaponRoot"]:
+			fallbacks.append(layer)
+	for layer in fallbacks:
+		layer.visibleWhen.heldWeapon = {"not": owners[_hand_side(layer)]}
+
 static func finish(result: Dictionary, variant: Dictionary, shield: Dictionary) -> Dictionary:
 	result.unit.equipmentBoostSpeedPenalty = float(variant.get("boostSpeedDelta", 0)) + float(shield.get("boostSpeedPenalty", 0))
 	result.unit.equipmentTurnSpeedPenalty = float(variant.get("turnSpeedDelta", 0)) + float(shield.get("turnSpeedPenalty", 0))

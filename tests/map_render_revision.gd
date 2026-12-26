@@ -8,7 +8,7 @@ func run():
  root.add_child(view)
  var failures = 0
  # Exercise previews without a battle scene retaining the same textures.
- for id in ["NEWCITY_01", "DENSE_FOREST", "PVP_NY_1", "DOANS_ISLAND", "ORBITAL_FRONT_3BASE", "NEWCITY_01"]:
+ for id in ["NEWCITY_01", "HK_XMAS", "HK_NEWYEAR", "DENSE_FOREST", "PVP_NY_1", "DOANS_ISLAND", "ORBITAL_FRONT_3BASE", "NEWCITY_01"]:
   root.get_node("Session").select_map(id)
   cache.refresh()
   for i in range(12): await process_frame

@@ -386,11 +386,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

@@ -860,27 +860,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_A#1",
-          "ZN_MS_06M_MSL"
-        ],
-        "default_secondary": [
-          "ZN_MS_06M_SMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_A#1"
-          ],
-          [
-            "ZN_MS_06M_MSL"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_06M_SMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

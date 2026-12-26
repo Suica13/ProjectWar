@@ -260,7 +260,7 @@ func handle(id:int,p:Dictionary) -> void:
    if not rooms.has(rid):fail(id,"尚未加入房间");return
    var text:=clean_name(p.get("text"),300)
    if text.is_empty():return
-   room_message(rid,str(c.name),text);publish_room(rid)
+   room_message(rid,str(c.name),text,id);publish_room(rid)
   "configure":
    if not rooms.has(int(c.room)):fail(id,"尚未加入房间");return
    var r:Dictionary=rooms[int(c.room)]
@@ -268,7 +268,7 @@ func handle(id:int,p:Dictionary) -> void:
    if not p.get("settings") is Dictionary:fail(id,"无效房间设置");return
    if r.state!="waiting" or r.settings.get("briefing",false):return
    var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,200,250,300,350,400,450,500,550,600,650,700,750,800,900,1000,1250,1500,2000],"formation_cost_limit":[0,500,750,1000,1250,1500,1750,2000,2500,3000,4000,5000,6000],"submode":["order","UC0079","expedition"],"faction":[true,false],"ai_difficulty":["easy","normal","hard"]}
-   var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
+   var catalog=preload("res://scripts/core/map_rules.gd").catalog()
    var map_ids:Array=[]
    for item in catalog:map_ids.append(item.id)
    allowed.map=map_ids
@@ -312,8 +312,10 @@ func handle(id:int,p:Dictionary) -> void:
    if int(rooms[int(c.room)].host)!=id:fail(id,"只有房主可以开始作战");return
    fail(id,"服务端大厅原型已连接；联网战斗同步尚未接入。")
   _:fail(id,"不支持的请求")
-func room_message(rid:int,sender:String,text:String) -> void:
- var messages:Array=rooms[rid].messages;messages.append({"name":sender,"text":text})
+func room_message(rid:int,sender:String,text:String,sender_id:=0) -> void:
+ var messages:Array=rooms[rid].messages
+ var seq:=1 if messages.is_empty() else int(messages.back().get("seq",0))+1
+ messages.append({"name":sender,"text":text,"sender_id":sender_id,"seq":seq})
  if messages.size()>60:messages.pop_front()
 func publish_room(rid:int) -> void:
  if not rooms.has(rid):return

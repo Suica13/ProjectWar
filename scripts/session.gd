@@ -10,7 +10,7 @@ const PRIMARY_IDS := ["EF_BeamSprayGun", "EF_90mmMG", "EF_HypeBazooka"]
 const MODULE_NAMES := ["原版配置"]
 var save_path := SAVE_PATH
 var gm: Dictionary
-var map_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/catalog.json"))
+var map_catalog: Array = preload("res://scripts/core/map_rules.gd").catalog()
 var loaded_operation := ""
 var city: Dictionary
 var formation: Array = []
@@ -21,8 +21,9 @@ var last_result: Dictionary = {}
 var save_error := ""
 var pilot_avatar := "res://assets/pilots/Pilot_EFSF_0079_Common_1.png"
 var pilot_name := "驾驶员"
+const CAMERA_MODES := ["fixed", "edge", "full"]
 var settings := {"master": 1.0, "music": 0.25, "sfx": 1.0, "footsteps": 1.0, "propulsion": 1.0,
-	"graphicsQuality": "auto", "shadows": true, "particles": true, "rotationLock": false,
+	"graphicsQuality": "auto", "cameraFollow": "edge", "mobileAutoLock": false, "gamepadAutoLock": false, "shadows": true, "particles": true, "rotationLock": false,
 	"performanceStats": false, "debug": false, "limitWorldPixels": false, "language": "zh", "touch": "auto", "fps": 60,
 	"keyBindings": {}, "gamepadBindings": {}, "touchLayout": {}}
 
@@ -51,6 +52,7 @@ func _ready() -> void:
 			for key in settings:
 				if saved.has(key): settings[key] = saved[key]
 
+	if settings.cameraFollow not in CAMERA_MODES: settings.cameraFollow = "edge"
 	TranslationServer.set_locale(str(settings.language))
 
 const Technology = preload("res://scripts/core/technology.gd")
@@ -480,6 +482,13 @@ func load_profile() -> void:
 	active_formation = str(parsed.get("active_formation", "default"))
 	if not formation_presets.any(func(preset): return preset.id == active_formation): formation_presets.clear(); active_formation = "default"
 
+	# Training chassis now have a single fixed kit, including old saved presets.
+	for roster in [hangar_units,formation] + formation_presets.map(func(preset):return preset.slots):
+		for slot in roster:
+			if slot is Dictionary and slot.get("unit","") in ["RGM_79T","MS_06T"]:
+				slot.kit = default_kit_id(slot.unit)
+				slot.erase("main_slots")
+				slot.erase("secondary_slots")
 	_sync_hangar_paint()
 
 func _sync_hangar_paint() -> void:
@@ -732,6 +741,7 @@ func formation_issues(member: Dictionary = {}, rules: Dictionary = room) -> Arra
 func select_map(id: String) -> void:
 	var expedition:bool=room.get("submode")=="expedition" and room.has("mission_seed")
 	var signature:=str(room.get("mission_seed")) if expedition else ""
+	if not expedition and id != "TRAINING" and not OS.has_feature("editor") and not map_catalog.any(func(item):return item.id == id): return
 	if expedition and signature==loaded_operation:return
 	loaded_operation=signature
 	var path := "res://data/maps/" + ("DENSE_FOREST" if expedition else id) + ".json"

@@ -1135,31 +1135,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatHawk_A",
-          "ZN_120mmMGShortVer"
-        ],
-        "default_secondary": [
-          "ZN_MS_06D_HandMS",
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_A"
-          ],
-          [
-            "ZN_120mmMGShortVer"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_06D_HandMS"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1508,18 +1484,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_A",
-            "ZN_MS_06K_BigGun"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_A"
-            ],
-            [
-              "ZN_MS_06K_BigGun"
-            ]
-          ]
         }
       }
     }

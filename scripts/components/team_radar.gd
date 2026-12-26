@@ -26,10 +26,13 @@ func scan(world) -> PackedVector3Array:
 	# Loading and initial deployment must not seed first contact.
 	if now <= 0.0: return contacts
 	if now-last_scan < SCAN_SECONDS-0.001 and contacts.size() == world.actors.size(): return contacts
+	var since := last_scan
 	last_scan = now
+	var field = world.strategic if "strategic" in world else null
 	var observers := [[],[]]
 	for actor: WarCombatActor in world.actors:
 		if actor.team in [0,1] and actor.hp > 0 and not actor.exploded and not actor.awaiting_deployment and actor.parked_by < 0:
+			if field != null and field.jammed(actor.position): continue
 			observers[actor.team].append(actor)
 	var next := PackedVector3Array()
 	next.resize(world.actors.size())
@@ -41,13 +44,35 @@ func scan(world) -> PackedVector3Array:
 		var state := HIDDEN
 		if target.hp <= 0 or target.exploded or target.awaiting_deployment or target.team not in [0,1]:
 			state = ABSENT
-		elif _visible(world,observers[1-target.team],target):
+		elif field != null and field.jammed(target.position):
+			state = HIDDEN
+		elif _visible(world,observers[1-target.team],target) or ("engineering" in world and world.engineering.detects(1-target.team,target.position,since)):
 			state = Vector3(target.position.x,target.position.y,0)
 		elif previous.z == 0:
 			state = Vector3(previous.x,previous.y,now+MEMORY_SECONDS)
 		elif previous.z > now:
 			state = previous
 		next[id] = state
+	if "ground_defense" in world and world.ground_defense!=null:
+		for s in world.ground_defense.interceptors:
+			var b:Dictionary = s.building
+			var enemy:int = 1-s.team
+			if not b.online or b.hp<=0: continue
+			if field != null and field.jammed(s.center):
+				b.spotted_until = -1.0
+				continue
+			var visible:bool = world.engineering.detects(enemy,s.center,since)
+			for scout in observers[enemy]:
+				if visible: break
+				var diff:Vector2 = (scout.position-s.center).abs()
+				var reach := Perception.perception_radius(scout)
+				if reach>1380:
+					if diff.length_squared()>reach*reach: continue
+				elif diff.x>1200 or diff.y>675: continue
+				var edge:Vector2 = world.city.building_contact(b,scout.position)
+				visible = world.line_clear(scout.position,edge.move_toward(scout.position,3))
+			if visible: b.spotted_until = 0.0
+			elif b.get("spotted_until",-1.0)==0.0: b.spotted_until = now+MEMORY_SECONDS
 	contacts = next
 	return contacts
 
@@ -58,7 +83,10 @@ func receive(value: Variant, count: int) -> void:
 func markers(world) -> Array:
 	var observed := scan(world)
 	var result := []
+	var field = world.strategic if "strategic" in world else null
+	var blind: bool = field != null and field.jammed(world.player.position)
 	for actor: WarCombatActor in world.actors:
+		if actor != world.player and (blind or field != null and field.jammed(actor.position)): continue
 		if actor.hp <= 0 or actor.exploded or actor.awaiting_deployment: continue
 		if actor.team == world.player.team:
 			result.append({"position":actor.position,"team":actor.team,"player":actor.is_player,"facing":actor.facing})
@@ -66,6 +94,7 @@ func markers(world) -> Array:
 		if actor.actor_id >= observed.size(): continue
 		var spot := observed[actor.actor_id]
 		if spot.z < 0 or (spot.z > 0 and world.elapsed >= spot.z): continue
+		if field != null and field.jammed(Vector2(spot.x,spot.y)): continue
 		# Do not read a hidden unit's live position or heading for a fading echo.
 		result.append({"position":Vector2(spot.x,spot.y),"team":actor.team,"player":false,"expires":spot.z})
 	return result

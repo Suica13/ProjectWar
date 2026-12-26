@@ -27,6 +27,46 @@ func texture(path: String) -> Texture2D:
 	if not path.begins_with("res://"): path = "res://assets/" + path
 	if not textures.has(path): textures[path] = load(path)
 	return textures[path]
+var amber_falloff:GradientTexture2D
+var shock_start:=0.0
+var shock_previous:=0.0
+
+func _draw_disruption(remaining:float,down:bool):
+	if amber_falloff==null:
+		amber_falloff=GradientTexture2D.new()
+		amber_falloff.width=128
+		amber_falloff.height=4
+		amber_falloff.fill_to=Vector2.RIGHT
+		amber_falloff.gradient=Gradient.new()
+		amber_falloff.gradient.offsets=PackedFloat32Array([0.0,0.14,0.47,1.0])
+		amber_falloff.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,0.58),Color(1,1,1,0.17),Color.TRANSPARENT])
+	if remaining>shock_previous:shock_start=remaining
+	shock_previous=remaining
+	var fade:=smoothstep(0,0.12,remaining)
+	var ratio:=clampf(remaining/maxf(shock_start,0.001),0.0,1.0)
+	var energy:=fade*(0.86+0.14*cos(world.elapsed*TAU*1.3))
+	var amber:=Color("ffae30") if down else Color("ffcf54")
+	var reach:=minf(size.x*0.09,104 if down else 70)
+	var center_y:=roundf(size.y*0.5)
+	var span:=minf(size.y*0.18,104 if down else 77)
+	# Only the two narrow edge strips are shaded. Each side drains toward the center.
+	for side in [1,-1]:
+		draw_set_transform(Vector2(0 if side==1 else size.x,center_y),0,Vector2(side,1))
+		draw_texture_rect(amber_falloff,Rect2(0,-center_y,reach,size.y),false,Color(amber,energy*(0.44 if down else 0.27)))
+		for sign_y in [-1,1]:
+			var path:=PackedVector2Array([Vector2(0,(span+30)*sign_y),Vector2(13,(span+10)*sign_y),Vector2(13,24*sign_y),Vector2(6,14*sign_y)])
+			draw_polyline(path,Color("311c10",fade*0.82),6,true)
+			draw_polyline(path,Color(amber,energy),2,true)
+			var length:=span-16
+			draw_rect(Rect2(5,24 if sign_y>0 else -24-length,4,length),Color("271908",0.52*fade))
+			draw_rect(Rect2(5,24 if sign_y>0 else -24-length*ratio,4,length*ratio),Color(amber,fade))
+		for i in (2 if down else 1):
+			var x:=10.0+i*12
+			var chevron:=PackedVector2Array([Vector2(x,-12),Vector2(x+10,0),Vector2(x,12)])
+			draw_polyline(chevron,Color("351a09",fade*0.72),7,true)
+			draw_polyline(chevron,Color(amber,energy),4,true)
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
 	if world == null or world.player == null or world.ended: return
 	var actor = world.player
@@ -59,17 +99,10 @@ func _draw() -> void:
 				var edge := line.z
 				var r := edge*(0.64+phase*0.35)
 				draw_line(size/2+direction*r,size/2+direction*(r+65+phase*90),Color(0.76,0.91,0.98,strength*sin(phase*PI)),2,true)
-		if actor.stun_remaining > 0:
-			var tint := Color("ffce24") if sin(world.elapsed*PI*3) > -0.25 else Color("856b15")
-			var thick := 12.0 if actor.health.knocked_down else 5.0
-			var length := 250.0 if actor.health.knocked_down else 110.0
-			for x in [0.0,size.x]:
-				for y in [0.0,size.y]:
-					draw_rect(Rect2(x-length if x > 0 else 0,y-thick if y > 0 else 0,length,thick),tint)
-					draw_rect(Rect2(x-thick if x > 0 else 0,y-length if y > 0 else 0,thick,length),tint)
-			if actor.health.knocked_down:
-				for x in [22.0,size.x-32]:
-					for y in range(int(size.y/2)-120,int(size.y/2)+120,30): draw_rect(Rect2(x,y,10,18),tint)
+		if actor.stun_remaining>0 and not screen.deploying and not screen.spectating:
+			_draw_disruption(actor.stun_remaining,actor.health.knocked_down)
+		else:
+			shock_previous=0.0
 		if actor.abilities.active.get("type", "") == "overdrive" and not screen.deploying and screen.intro_remaining <= 0 and actor.entry_remaining <= 0:
 			var age: float = actor.abilities.age
 			var image := texture("ui/system-filter/%02d.png" % (int(age * 12) % 12 + 1))

@@ -31,7 +31,7 @@ func run() -> void:
 	check(map.id==ID and map.name==selector.get_item_text(index) and session.room.map==ID,"room selection")
 	check(session.room.capacity==18 and map.timeOfDay=="random" and map.timeMode=="cycle","random start and capacity")
 	check(map.width==map.columns*80 and map.height==map.rows*80 and map.waterTileMask.length()==map.columns*map.rows,"map extents")
-	check(map.bases.size()==6 and map.spawns.size()==2 and map.points.size()==5,"anchors")
+	check(map.bases.size()==4 and map.spawns.size()==2 and map.points.size()==5,"anchors")
 	room.queue_free()
 	await process_frame
 	for y in int(map.rows):
@@ -82,5 +82,5 @@ func run() -> void:
 	await physics_frame
 	for id in variants.values():
 		check(city.buildings[id].body.collision_layer==0,"collision removal "+id)
-	print("CHECK ",map.name," ",world.actors.size()," actors, ",map.sprites.size()," destructibles, 30 routes, ",failures," failures")
+	print("CHECK ",map.name," ",world.actors.size()," actors, ",map.sprites.size()," destructibles, 20 routes, ",failures," failures")
 	quit(failures)

@@ -25,8 +25,8 @@
       "width": 11,
       "glow": 16
     },
-    "scopedSpreadAngle": 1,
-    "spreadAngle": 15,
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
     "groundTarget": false
   },
   "damageComponents": {

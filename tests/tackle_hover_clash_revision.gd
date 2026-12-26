@@ -39,11 +39,11 @@ func run() -> void:
  a.visual.moving=false
  a.visual.update_pose(0.16)
  var halfway:Dictionary=a.visual.current_pose
- var idle:Dictionary=a.visual.pose_for("Common_Idle",a.visual.clock)
+ var idle:Dictionary=a.visual.pose_for("Common_Idle",0.0)
  var push:Dictionary=a.visual.pose_for("Common_Push_A",0,false)
  for bone in ["Body","Pelvis","LeftLeg","RightLeg","LeftFoot","RightFoot"]:
   var mid_y:=lerpf(float(push[bone].y),float(idle[bone].y),0.5)
-  check(is_equal_approx(halfway[bone].y,mid_y),"halfway from tackle to animated idle for "+bone)
+  check(is_equal_approx(halfway[bone].y,mid_y),"halfway from tackle to stationary rest for "+bone)
  a.visual.update_pose(0.18)
  check(a.visual.attack_clip.is_empty(),"recovery releases idle pose")
  a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))

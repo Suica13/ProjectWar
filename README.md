@@ -1,4 +1,4 @@
-# ProjectWar 0.1.51
+# ProjectWar 0.1.52
 
 Windows and Android clients with a host-authoritative relay server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 
@@ -28,8 +28,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\build_managed.ps
 |---|---|
 | 移动 / 瞄准 | WASD / 鼠标 |
 | 主武器攻击 / 独立副武器 | 左键 / Q |
-| 主武器切换 / 副武器轮换 | 1–5 / C |
-| 积分榜 | 按住 Tab 查看，松开关闭 |
+| 武器槽选择 / 副武器轮换 | 1–6 / C |
+| 当前副武器平射、曲射切换（支持双模式的加农炮） | X |
+| 主武器轮盘 / 副武器轮盘 | 按住 Tab / 按住 C |
+| 积分榜 | 按住 I 查看，松开关闭 |
 | 装填 / 防御 | R / 空格 |
 | 冲撞 / 紧急归投 | E / Z |
 | 互动 / 聊天 | G / Enter |

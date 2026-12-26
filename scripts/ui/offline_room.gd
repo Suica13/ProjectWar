@@ -24,7 +24,7 @@ func _ready():
  Session.room.ai_difficulty = Session.room.get("ai_difficulty", "hard")
  var maps := OptionButton.new(); maps.name = "MapSelector"
  settings.add_child(maps); settings.move_child(maps,settings.get_node("MapName").get_index())
- for item in Session.map_catalog: maps.add_item(item.name)
+ for item in Session.map_catalog: maps.add_item(preload("res://scripts/core/map_rules.gd").map_label(item))
  for index in range(Session.map_catalog.size()):
   if Session.map_catalog[index].id == Session.room.get("map", "NEWCITY_01"): maps.select(index)
  maps.item_selected.connect(func(index):

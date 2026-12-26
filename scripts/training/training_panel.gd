@@ -9,7 +9,10 @@ var kit_picker:OptionButton
 var spawn_picker:OptionButton
 var status:Label
 var entries:Array=[]
-var enemy_serial:=3
+var spawn_serial:=3
+var spawn_hp:SpinBox
+var target_picker:OptionButton
+var current_hp:SpinBox
 # Stable starting points for comparing ledge visibility and boost distances.
 const STATIONS := [Vector2(1200,1500),Vector2(920,940),Vector2(1930,940),Vector2(3090,940),Vector2(1160,2440),Vector2(2400,2440)]
 func _ready():
@@ -39,8 +42,31 @@ func _ready():
 		var button = add_button(stations,["平地","高地 I","高地 II","高地 III","浅水","深水"][i],jump_to.bind(i))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spawn_picker=OptionButton.new();spawn_picker.name="Spawn";box.add_child(spawn_picker)
-	for text in ["X 据点","敌军主基地","我军主基地","高地 I","高地 II","高地 III","浅水","深水"]:spawn_picker.add_item(text)
-	add_button(box,"在选定位置生成敌人",func():spawn_enemy(selection(),spawn_picker.selected))
+	for text in ["X 据点","敌军主基地","我军主基地","高地 I","高地 II","高地 III","浅水","深水","玩家前方"]:spawn_picker.add_item(text)
+	var spawn_row := HBoxContainer.new()
+	box.add_child(spawn_row)
+	spawn_hp = SpinBox.new()
+	spawn_hp.min_value = 1
+	spawn_hp.max_value = 100
+	spawn_hp.value = 100
+	spawn_hp.prefix = tr("初始耐久")
+	spawn_hp.suffix = "%"
+	spawn_hp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spawn_row.add_child(spawn_hp)
+	add_button(spawn_row,"生成友军",func():spawn_ally(selection(),spawn_picker.selected,spawn_hp.value))
+	add_button(spawn_row,"生成敌军",func():spawn_enemy(selection(),spawn_picker.selected,spawn_hp.value))
+	target_picker = OptionButton.new()
+	target_picker.clip_text = true
+	target_picker.item_selected.connect(_show_health)
+	box.add_child(target_picker)
+	var health_row := HBoxContainer.new()
+	box.add_child(health_row)
+	current_hp = SpinBox.new()
+	current_hp.min_value = 1
+	current_hp.prefix = tr("当前耐久")
+	current_hp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	health_row.add_child(current_hp)
+	add_button(health_row,"调整耐久",apply_health)
 	var row=HBoxContainer.new();box.add_child(row)
 	add_button(row,"敌人活动",func():set_enemies_active(true))
 	add_button(row,"敌人禁止",func():set_enemies_active(false))
@@ -50,6 +76,7 @@ func _ready():
 	status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(status)
 	add_button(box,"关闭 · O",func():set_open(false))
 	initialize_range()
+	refresh_targets(world.player)
 	hide()
 func add_button(parent:Node,text:String,action:Callable):
 	var button=Button.new();button.text=text;button.custom_minimum_size.y=34;parent.add_child(button);button.pressed.connect(action);return button
@@ -82,6 +109,7 @@ func initialize_range():
 	set_enemies_active(false)
 func set_open(value:bool):
 	visible=value
+	if value: refresh_targets()
 	screen._clear_inputs();world.commands.clear()
 	world.suspended=value or screen.deploying
 	screen._update_cursor()
@@ -102,12 +130,14 @@ func switch_player(config:Dictionary,draft:Dictionary={}):
 	var position=world.player.position
 	world.melee_system.clashes.clear()
 	for actor in world.actors:actor.clash.clear()
+	if world.player.cargo != null: world.player.cargo.detach()
 	world.player.configure(config,draft);world.player.position=position
 	_place_on_floor(world.player)
 	world.player.set_deployment_pending(false);world.player.invulnerable=0
 	screen.deploying=false;screen.deployment.hide();screen.spectating=false;world.camera_target=null
 	screen.hud.get_node("SystemStatus").actor=world.player
 	world.spatial.rebuild(world.actors)
+	refresh_targets(world.player)
 	status.text="已切换："+str(world.player.model.unit.name)
 func _place_on_floor(actor) -> void:
 	actor.vertical_speed=0
@@ -141,39 +171,140 @@ func heal_player():
 	actor.hp=actor.attributes.hp;actor.shield_hp=actor.attributes.shield
 	actor.parts.reset(actor)
 	actor.visual.shield_visible=actor.shield_hp>0;actor.visual.pose_valid=false
+	refresh_targets(actor)
 	status.text="耐久和盾牌已补满"
 func refill_ammo():
 	var actor=world.player
 	actor.arsenal.reset();actor.reload_remaining=0;actor.reload_slot=-1;actor.cooldown=0
 	actor.visual.attack_clip="";actor.visual.state_clip="";actor.visual.pose_valid=false
 	status.text="弹匣、备弹已补满，武器过热已清除"
+func _picked_unit():
+	if target_picker.selected < 0: return null
+	return target_picker.get_item_metadata(target_picker.selected)
+
+func refresh_targets(preferred=null):
+	if preferred == null: preferred = _picked_unit()
+	target_picker.clear()
+	for actor in world.actors:
+		if actor.hp <= 0 or actor.awaiting_deployment: continue
+		var side := tr("玩家") if actor==world.player else (tr("友军") if actor.team==world.player.team else tr("敌军"))
+		target_picker.add_item("%s #%02d  %s" % [side,actor.actor_id,tr(str(actor.model.unit.name))])
+		var index := target_picker.item_count-1
+		target_picker.set_item_metadata(index,actor)
+		if actor==preferred: target_picker.select(index)
+	_show_health(target_picker.selected)
+
+func _show_health(_index:int):
+	var actor = _picked_unit()
+	current_hp.editable = is_instance_valid(actor)
+	if not current_hp.editable: return
+	current_hp.max_value = actor.attributes.hp
+	current_hp.value = ceilf(actor.hp)
+	current_hp.suffix = "/ %d" % actor.attributes.hp
+
+func apply_health():
+	var actor = _picked_unit()
+	if not is_instance_valid(actor) or actor.hp<=0 or actor.awaiting_deployment: return
+	actor.hp = clampf(current_hp.value,1,actor.attributes.hp)
+	actor.invulnerable = 0
+	_show_health(target_picker.selected)
+
+func _remove_destroyed_targets():
+	# The spatial grid indexes actors by roster index. Compact only on a full
+	# practice reset, after projectiles, commands and active contacts are cleared.
+	var previous_count:int = world.actors.size()
+	var remap := {}
+	var stats := {}
+	var survivors: Array[WarCombatActor] = []
+	for actor in world.actors:
+		if actor!=world.player and actor.parked_by<0 and actor.hp<=0:
+			actor.queue_free()
+			continue
+		remap[actor.actor_id] = survivors.size()
+		survivors.append(actor)
+	if survivors.size()==previous_count: return
+	world.actors.assign(survivors)
+	for actor in world.actors:
+		var id:int = actor.actor_id
+		actor.actor_id = remap[id]
+		if world.match_stats.has(id):
+			stats[actor.actor_id] = world.match_stats[id]
+			stats[actor.actor_id].id = actor.actor_id
+	world.match_stats = stats
+	# In practice only the player dismounts. Parked hulls are separate actor
+	# entries and their IDs may shift when an earlier target was removed.
+	for table in [world.pilots.abandoned,world.pilots.outstanding]:
+		var previous:Dictionary = table.duplicate()
+		table.clear()
+		for old in previous:
+			if remap.has(old): table[remap[old]] = previous[old]
+	for driver in world.pilots.captured:
+		world.pilots.captured[driver] = remap[world.pilots.captured[driver]]
+	world.radar.contacts.clear()
+	world.radar.teams.clear()
+	world.radar.last_scan = -INF
+	world.supply_idle.clear()
+	world.last_confirm.clear()
+	world.damage_contributors.clear()
+	world.hq_contributions.clear()
+
 func reset_units():
+	world.engineering.reset()
+	if world.strategic != null: world.strategic.reset()
 	world.melee_system.clashes.clear();world.commands.clear()
 	world.part_debris.pieces.clear();world.part_debris.queue_redraw()
+	for array in [world.projectile_system.active,world.projectile_system.trails,world.projectile_system.flames,world.projectile_system.tethers]:array.clear()
+	if world.ground_defense != null:
+		world.ground_defense.rounds.clear()
+		world.ground_defense.intercept_streaks.clear()
+	screen.lock_target = null
+	_remove_destroyed_targets()
 	for actor in world.actors:
+		if actor.parked_by>=0 and actor.hp<=0: continue
 		actor.restore();actor.set_deployment_pending(false);actor.invulnerable=0
 		_place_on_floor(actor)
-	for array in [world.projectile_system.active,world.projectile_system.trails,world.projectile_system.flames,world.projectile_system.tethers]:array.clear()
 	screen.deploying=false;screen.deployment.hide();screen.spectating=false;world.camera_target=null
 	world.ai.memory.clear();world.spatial.rebuild(world.actors)
+	refresh_targets()
 	status.text="已重置所有单位状态"
-func spawn_enemy(config:Dictionary,location:int):
+func spawn_enemy(config:Dictionary,location:int,percent:=100.0):
+	return spawn_unit(config,location,1-world.player.team,percent)
+
+func spawn_ally(config:Dictionary,location:int,percent:=100.0):
+	return spawn_unit(config,location,world.player.team,percent)
+
+func spawn_unit(config:Dictionary,location:int,team:int,percent:float):
 	if config.is_empty():return null
 	var point=Vector2(3000,1500) if location==0 else Vector2(3800,1500) if location==1 else Vector2(1000,1500)
-	if location>=3:point=STATIONS[location-2]
-	var actor=world.Actor.new();actor.team=1;actor.actor_id=world.actors.size();actor.spawn_index=enemy_serial;enemy_serial+=1
-	var offset := enemy_serial%5-2
-	if location==6:
+	if location>=3 and location<8:point=STATIONS[location-2]
+	var offset := (spawn_serial+1)%5-2
+	if location==8:
+		point = Vector2.INF
+		# Prefer a repairable distance, then fan out to avoid stacking targets.
+		for step in [0,1,-1,2,-2,3,-3,4]:
+			var heading:float = world.player.facing + step*PI/4
+			var desired:Vector2 = world.player.position+Vector2.from_angle(heading)*145.0
+			var cell:Vector2 = world.city.grid.get_point_position(world.city.open_cell(desired))
+			if world.actors.any(func(other):return other.hp>0 and other.position.distance_squared_to(cell)<92*92): continue
+			point = cell
+			break
+		if not point.is_finite():
+			status.text=tr("附近没有可用空间")
+			return null
+	elif location==6:
 		point+=Vector2(0,offset*100)
 	else:
 		point+=Vector2(offset*120,0) if location>=3 else Vector2(0,offset*140)
-	actor.config=config;actor.position=world.city.grid.get_point_position(world.city.open_cell(point));actor.facing=PI
+	var actor=world.Actor.new();actor.team=team;actor.actor_id=world.actors.size();actor.spawn_index=spawn_serial;spawn_serial+=1
+	actor.config=config;actor.position=world.city.grid.get_point_position(world.city.open_cell(point));actor.facing=PI if team==1 else 0.0
 	world.add_child(actor);world.actors.append(actor)
 	_place_on_floor(actor)
 	actor.fired.connect(world._fire);actor.destroyed.connect(world._destroyed);actor.feedback.connect(world._feedback)
 	actor.destroyed.connect(screen._kill_feed);actor.set_deployment_pending(false);actor.invulnerable=0
 	world.spatial.rebuild(world.actors)
-	status.text="已生成敌人："+str(actor.model.unit.name)
+	actor.hp = clampf(roundf(actor.attributes.hp*percent/100.0),1,actor.attributes.hp)
+	refresh_targets(actor)
+	status.text=tr("生成友军" if team==world.player.team else "生成敌军")+" · "+tr(str(actor.model.unit.name))
 	return actor
 func play_entry():
 	if world.player.hp<=0:world.player.restore();world.player.set_deployment_pending(false)

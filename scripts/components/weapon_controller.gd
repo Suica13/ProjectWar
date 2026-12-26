@@ -66,6 +66,8 @@ var _free_jobs: Array[Dictionary] = []
 
 var reserves: Array = []
 var capacities := PackedInt32Array()
+const TOOL_ID := "Common_MultiTool"
+var resource_slot := -1
 var simulated_slots := PackedInt32Array()
 var sensor_reach := 0.0
 var lock_seconds := PackedFloat32Array()
@@ -136,6 +138,7 @@ static func timed_melee_weapon(source: Dictionary) -> Dictionary:
 	return weapon_copy
 
 func reset() -> void:
+	resource_slot = actor.weapon_ids.find(TOOL_ID)
 	wrist_active = false
 	var count: int = actor.model.weapons.size()
 	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; reserves = []; empty_notified = []; supply_elapsed = 0.0; supply_remainders.clear()
@@ -175,11 +178,21 @@ func reset() -> void:
 	jobs.clear(); special_stage = {}; counter_stance = false; combo = -1; charge = 0; charge_slot = -1; primary_held = false; secondary_held = false
 	combo_slot = -1; combo_age = 0; combo_buffered = false; melee_payload = {}; channel_target = Vector2.ZERO
 
+const Modes = preload("res://scripts/core/cannon_modes.gd")
+
+func cycle_mode(index:int) -> bool:
+	if index<0 or index>=active_weapons.size() or index!=actor.slot and index!=actor.secondary_slot: return false
+	var w := active_weapons[index]
+	if not Modes.supports(w): return false
+	active_weapons[index] = Modes.switch(w,actor.model.weapons[index])
+	return true
+
 func weapon(index: int) -> Dictionary:
 	return active_weapons[clampi(index, 0, active_weapons.size()-1)] if not active_weapons.is_empty() else actor.model.weapons[clampi(index, 0, actor.model.weapons.size()-1)]
 func capacity(index: int) -> int:
 	return capacities[clampi(index, 0, capacities.size() - 1)] if not capacities.is_empty() else magazine_capacity(weapon(index))
 static func magazine_capacity(w: Dictionary) -> int:
+	if w.get("id") == TOOL_ID: return maxi(10, int(w.get("ammoCapacity",1000)))
 	if w.get("type", "") in ["melee", "welder"] or w.get("id", "") == "none": return 0
 	if w.has("ammoCapacity"):return maxi(1,int(w.ammoCapacity))
 	if w.get("category", "") == "sniper" or str(w.get("template", "")).begins_with("sniper_"):
@@ -198,6 +211,10 @@ func channeling() -> bool:
 		if job.payload.get("locksActions", false): return true
 	return false
 func action_locked() -> bool:
+	# Wind-up occupies the weapon without entering the artillery motor's
+	# channel_target steering mode. The player can still aim and move.
+	for job in jobs:
+		if job.payload.get("id") == "EF_SHM": return true
 	return aiming_artillery >= 0 or channeling() or not special_stage.is_empty() or not actor.clash.is_empty()
 func shield_blocked(index: int) -> bool:
 	return actor.shield_hp <= 0 and weapon(index).get("requiresIntactShield", false)
@@ -303,6 +320,7 @@ func step(delta: float) -> void:
 	var main_before: float = weapon_ready[main] if actor.order_fire and primary_held else 0.0
 	var sub_before: float = weapon_ready[offhand] if offhand >= 0 and actor.order_secondary and secondary_held else 0.0
 	step_timers_script(delta)
+	if actor.cargo != null: return
 	if aiming_artillery >= 0:
 		_turn_artillery(delta)
 		return
@@ -379,7 +397,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 	elif index == actor.slot and wrist_active: return false
 	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
 	if damage_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
-	if capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
+	if index != resource_slot and capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
 		return false
@@ -488,11 +506,18 @@ func _emit(index: int, payload: Dictionary) -> void:
 			var part := actor.parts.mount_part(mount, payload.anyParts)
 			if not actor.broken_parts.has(part): break
 			barrels[index] += 1
-	var origin: Vector2 = actor.visual.muzzle_position(index, barrels[index])
-	var angle := launch_bearing(origin, payload, barrels[index])
-	barrels[index] += 1
+	# A linked pair consumes heat and ammunition once, but every muzzle
+	# has its own projectile, trajectory, impact and owner event.
+	var count := 1
+	if payload.get("simultaneousMounts",false):
+		count = maxi(1,payload.get("muzzle",{}).get("mounts",[]).size())
 	payload["runtime_slot"] = index
-	actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
+	for i in count:
+		var barrel: int = barrels[index]
+		var origin: Vector2 = actor.visual.muzzle_position(index, barrel)
+		var angle := launch_bearing(origin, payload, barrel)
+		barrels[index] += 1
+		actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
 	if capacity(index) > 0 and actor.ammo[index] == 0 and not payload.get("heat") is Dictionary:
 		reload_weapon(index)
 		# A locking salvo can become reloadable only after its last job is removed.
@@ -588,6 +613,10 @@ func _update_lock(index: int, delta: float) -> void:
 		lock_targets[index] = null; lock_progress[index] = 0.0; return
 	var world = actor.get_parent()
 	if not "spatial" in world: return
+	if world.strategic != null and world.strategic.jammed(actor.position):
+		lock_targets[index] = null
+		lock_progress[index] = 0.0
+		return
 	var point: Vector2 = actor.order_target
 	var radius := Launcher.GUIDED_AIM_RADIUS / maxf(0.1, actor.order_zoom)
 	var best := INF
@@ -599,6 +628,13 @@ func _update_lock(index: int, delta: float) -> void:
 		if not actor.UnitEnvironment.can_shoot(actor,other) or not world.line_clear(actor.position, other.position): continue
 		var distance: float = point.distance_squared_to(other.position)
 		if distance < best: target = other; best = distance
+	if world.strategic != null and actor.is_player:
+		for device in world.strategic.devices:
+			if device.hp <= 0 or device.carrier != null: continue
+			var distance := point.distance_squared_to(device.position)
+			if distance <= radius*radius and distance < best and world.line_clear(actor.position,device.position):
+				target = device
+				best = distance
 	if target != lock_targets[index]: lock_progress[index] = 0.0
 	lock_targets[index] = target
 	if target == null: lock_progress[index] = 0.0; return
@@ -611,11 +647,16 @@ func guided_target(index: int):
 	return lock_targets[index]
 
 func cycle_secondary() -> void:
-	if action_locked() or actor.stun_remaining > 0: return
 	var choices: Array = actor.model.secondary_slots
-	if choices.is_empty() or (choices.size() == 1 and actor.secondary_slot == choices[0]): return
-	var next := (choices.find(actor.secondary_slot) + 1) % choices.size()
-	actor.secondary_slot = int(choices[next]); secondary_charge = 0; secondary_charge_slot = -1
+	if choices.is_empty(): return
+	select_secondary(int(choices[(choices.find(actor.secondary_slot)+1)%choices.size()]))
+
+func select_secondary(slot:int) -> void:
+	if action_locked() or actor.stun_remaining > 0 or slot==actor.secondary_slot: return
+	if slot not in actor.model.secondary_slots: return
+	actor.secondary_slot = slot
+	secondary_charge = 0
+	secondary_charge_slot = -1
 	jobs = jobs.filter(func(job): return int(job.slot) == actor.slot)
 	weapon_ready[actor.secondary_slot] = maxf(0.1, weapon_ready[actor.secondary_slot])
 	lock_targets[actor.secondary_slot] = null; lock_progress[actor.secondary_slot] = 0.0
@@ -659,6 +700,7 @@ static func beam_reserve_limit(w: Dictionary) -> int:
 	return int({"beam_rifle_single":25,"beam_rifle_charge":25,"beam_gun_single":40,"beam_spray":40,"beam_spray_gun":40}.get(w.get("template", ""),0))
 
 static func initial_reserve(w: Dictionary) -> int:
+	if w.get("id") == TOOL_ID: return 0
 	if w.has("reserveAmmo"): return maxi(0,int(w.reserveAmmo))
 	var limit := beam_reserve_limit(w)
 	if limit > 0: return limit
@@ -675,6 +717,9 @@ func resupply(delta: float) -> void:
 	supply_elapsed = maxf(0, supply_elapsed - rounds * AMMO_SUPPLY_INTERVAL)
 	for index in range(reserves.size()):
 		var plan := plans[index]
+		if index == resource_slot:
+			actor.ammo[index] = mini(capacities[index],actor.ammo[index] + rounds * ceili(capacities[index] / 5.0))
+			continue
 		var amount: float = float(supply_remainders.get(index,0.0)) + (plan.reserve_limit / 5.0 if plan.has_heat else capacities[index]) * rounds * 2.0
 		var whole := floori(amount + 0.000001)
 		reserves[index] = mini(plan.reserve_limit, int(reserves[index]) + whole)

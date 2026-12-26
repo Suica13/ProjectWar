@@ -1,0 +1,63 @@
+GIMP Palette
+Name: PVP_FOREST_PASS_day
+Columns: 8
+#
+ 71  88  59  moss 1
+ 84 102  69  moss 2
+ 94 111  78  moss 3
+100 118  84  moss 4
+108 124  88  moss 5
+114 130  93  moss 6
+123 138 102  moss 7
+133 148 111  moss 8
+ 18  32  26  fir 1
+ 27  51  40  fir 2
+ 39  62  49  fir 3
+ 46  74  55  fir 4
+ 57  83  62  fir 5
+ 66  94  70  fir 6
+ 81 108  80  fir 7
+100 127  94  fir 8
+ 48  73  90  aqua 1
+ 54  82 106  aqua 2
+ 60  91 112  aqua 3
+ 63  96 120  aqua 4
+ 72 104 125  aqua 5
+ 78 110 132  aqua 6
+ 91 129 148  aqua 7
+102 138 158  aqua 8
+108  94  73  dirt 1
+128 107  78  dirt 2
+145 125  93  dirt 3
+163 140 104  dirt 4
+175 152 116  dirt 5
+185 161 124  dirt 6
+193 168 130  dirt 7
+203 179 142  dirt 8
+215 195 156  dirt 9
+ 58  55  56  shale 1
+ 91  82  77  shale 2
+106  97  87  shale 3
+127 119 103  shale 4
+142 134 118  shale 5
+155 148 130  shale 6
+169 160 143  shale 7
+182 175 155  shale 8
+196 185 163  shale 9
+210 200 176  shale 10
+ 64  51  34  earth 1
+ 77  64  47  earth 2
+ 93  80  63  earth 3
+109  96  79  earth 4
+123 110  93  earth 5
+139 126 109  earth 6
+156 143 126  earth 7
+170 157 140  earth 8
+ 47  51  56  slate 1
+ 60  64  69  slate 2
+ 76  80  85  slate 3
+ 92  96 101  slate 4
+106 110 115  slate 5
+122 126 131  slate 6
+139 143 148  slate 7
+153 157 162  slate 8

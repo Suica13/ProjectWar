@@ -24,9 +24,9 @@ func edges(image: Image, rect: Rect2i) -> Array:
 	]
 
 func check_lawns() -> void:
-	var source := Image.load_from_file(SRC+"city.png")
+	var source := Image.load_from_file(SRC+"tilesets/PVP_NY_1_terrain.png")
 	var parser := XMLParser.new()
-	if parser.open(SRC+"city.tsx") != OK:
+	if parser.open(SRC+"tilesets/PVP_NY_1_terrain.tsx") != OK:
 		check(false,"city.tsx")
 		return
 	var profiles := {}
@@ -51,7 +51,7 @@ func check_lawns() -> void:
 				check(profiles[a][2]==profiles[b][0],"grass south "+a+" to "+b)
 
 func check_roads() -> void:
-	var source := Image.load_from_file(SRC+"roads.png")
+	var source := Image.load_from_file(SRC+"tilesets/PVP_NY_1_roads.png")
 	# Bits in each mask indicate the north, east, south and west exits.
 	var masks := [10,5,15,11,3,9,12,6,14,13,7,15,10,5,4,8]
 	var profile := source.get_region(Rect2i(0,31,1,66)).get_data()
@@ -90,7 +90,7 @@ func check_city() -> void:
 			check(map.get_region(edge).get_data()==right,"bridge "+str(x))
 
 	# Road surface must continue under the trim, even at the abutments.
-	var asphalt := Image.load_from_file(SRC+"roads.png")
+	var asphalt := Image.load_from_file(SRC+"tilesets/PVP_NY_1_roads.png")
 	asphalt.convert(Image.FORMAT_RGBA8)
 	var lane := asphalt.get_region(Rect2i(0,38,128,49)).get_data()
 	for bridge in [28,108]:
@@ -103,7 +103,7 @@ func check_city() -> void:
 		check(map.get_region(left).get_data()==map.get_region(right).get_data(),"continuous rails "+str(bridge))
 
 	# Straight quays and the grass brush share the same paving texture.
-	var tiles := Image.load_from_file(SRC+"city.png")
+	var tiles := Image.load_from_file(SRC+"tilesets/PVP_NY_1_terrain.png")
 	tiles.convert(Image.FORMAT_RGBA8)
 	var paving := tiles.get_region(Rect2i(32,64,32,32))
 	var strips := {48:Rect2i(0,0,12,32),19:Rect2i(20,0,12,32),49:Rect2i(0,0,32,12),18:Rect2i(0,20,32,12)}
@@ -113,7 +113,7 @@ func check_city() -> void:
 		check(tiles.get_region(Rect2i(origin+rect.position,rect.size)).get_data()==paving.get_region(rect).get_data(),"paving "+str(id))
 
 func check_overlays() -> void:
-	var canal := Image.load_from_file(SRC+"canal.png")
+	var canal := Image.load_from_file(SRC+"tilesets/PVP_NY_1_canal.png")
 	var sea := Rect2i(0,384,128,128)
 	var rim := edges(canal,sea)
 	for side in 2:

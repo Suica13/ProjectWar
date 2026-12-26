@@ -1073,31 +1073,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "GawClass_Turret_BeamCannon",
-          "GawClass_Turret_MS"
-        ],
-        "default_secondary": [
-          "GawClass_Turret_AA",
-          "GawClass_Turret_Bomb"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "GawClass_Turret_BeamCannon"
-          ],
-          [
-            "GawClass_Turret_MS"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "GawClass_Turret_AA"
-          ],
-          [
-            "GawClass_Turret_Bomb"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

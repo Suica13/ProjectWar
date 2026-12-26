@@ -87,7 +87,7 @@
     "rotation": 0.0,
     "scale": 1.0,
     "speed": 75.0,
-    "spreadAngle": 3.0,
+    "spreadAngle": 1.5,
     "texture": "res://assets/projectiles/Beam_2.png",
     "trail": {
       "alpha": 0.35,

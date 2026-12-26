@@ -85,14 +85,15 @@ func bake(doc: Dictionary, base_dir: String, terrain: Image) -> bool:
 				data.points.append({"id":"point-"+obj.name,"number":int(obj.name),"name":obj.name,"x":p.x,"y":p.y,"radius":180})
 			elif layer.name in ["West HQ","East HQ"]:
 				var side := int(layer.name=="East HQ")
-				var number := ("XYZ" if side else "ABC").find(obj.name)+1
+				var number := ("XZ" if side else "AC").find(obj.name)+1
 				if number == 0: return false
 				var hq := {"id":"base-"+obj.name,"name":obj.name,"number":number,"owner":side,"x":p.x,"y":p.y,"angle":0}
 				data.bases.append(hq)
-				if number==2: data.spawns.append(hq)
+				if number==1: data.spawns.append(hq)
 			else: return false
 	if layers.find("Water")<0 or layers.find("Water")>=layers.find("Ground 2") or layers.find("Water")>=layers.find("Deck"): return false
-	if not data.has("name") or data.points.size()!=5 or data.bases.size()!=6 or data.spawns.size()!=2 or data.sprites.is_empty(): return false
+	if not data.has("name") or data.points.size()!=5 or data.bases.size()!=4 or data.spawns.size()!=2 or data.sprites.is_empty(): return false
+	if data.bases.filter(func(b):return b.owner==0).size()!=2 or data.spawns[0].owner==data.spawns[1].owner: return false
 	data.points.sort_custom(func(a,b): return a.number<b.number)
 	data.spawns.sort_custom(func(a,b): return a.owner<b.owner)
 	data.waterTileMask = wet.get_string_from_ascii()

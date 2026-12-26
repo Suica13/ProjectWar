@@ -53,7 +53,7 @@
       "width": 11,
       "glow": 16
     },
-    "spreadAngle": 5
+    "spreadAngle": 2.5
   },
   "hitEffect": "Beam_Hit_2_Pink",
   "sound": {

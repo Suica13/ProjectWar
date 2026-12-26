@@ -184,56 +184,56 @@ layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "战场环境"
+text = "0.1.52　武器与建造轮盘"
 
 [node name="Note1" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "雨滴落在水面会泛起涟漪。潜入水下后，画面和环境音将随之变化。"
+text = "武器轮盘新增备弹、热量条和过热提示。建造轮盘显示剩余资源、建造消耗和敲击次数。"
 
 [node name="Note2" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "据点争夺"
+text = "导弹制导调整"
 
 [node name="Note3" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "据点转为己方控制时，圈内的友军同时获得占领奖励。"
+text = "所有导弹发射后的跟踪时间缩短 0.5 秒，锁定所需时间不变。"
 
 [node name="Note4" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "驾驶员行动"
+text = "战场工事"
 
 [node name="Note5" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "下机后可用焊枪维修友军，也可以靠近被遗弃的机体登机。"
+text = "使用扳手可建造炮塔、雷达、墙壁和补给站。雷达每 3 秒扫描一次，米诺夫斯基粒子会干扰索敌。"
 
 [node name="Note6" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "出击预算"
+text = "操作与索敌"
 
 [node name="Note7" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "个人编组按机体 COST 的四倍扣除预算。选择阵营单位可免费出击。"
+text = "默认按住 Tab 打开主武器轮盘，按住 C 打开副武器轮盘。手机和手柄可分别设置自动锁定。"
 
 [node name="Bottom" type="HSeparator" parent="News/Column"]
 layout_mode = 2

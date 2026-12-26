@@ -112,10 +112,9 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	result.perceived=visible and reacted
 	var hit:Dictionary=ai.StructureCombat.obstacle(ai,actor,target.position) if visible else {}
 	var direct:bool=visible and hit.is_empty()
-	# An enemy behind its HQ remains the tactical target. Shoot the exposed
-	# wall until the line opens, without resetting the reaction timer.
-	if result.perceived and not retreat and not mortar and not w.has("airBomb") and ai.StructureCombat.hostile_hq(ai,actor,hit):
-		ai.StructureCombat.apply(ai,actor,result,hit.position,hit)
+	# Keep the mobile target while breaching a hostile facility in its way.
+	if result.perceived and not retreat and not mortar and not w.has("airBomb") and not hit.is_empty():
+		ai.StructureCombat.engage(ai,actor,state,result,target.position,false,hit)
 		if result.clear:return result
 	var needs_path:bool=direct and (melee or distance>slot_plan.max_range) and not ai.world.line_clear(actor.position,target.position)
 	result.clear=result.perceived and (mortar or direct and not needs_path)

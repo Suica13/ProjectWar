@@ -28,6 +28,10 @@ func _ready() -> void:
 	for title in ["30 FPS", "60 FPS", "120 FPS", "不限"]: fps.add_item(title)
 	fps.select([30, 60, 120, 0].find(int(Session.settings.fps)))
 	fps.item_selected.connect(func(index): Session.set_setting("fps", [30, 60, 120, 0][index]))
+	var camera: OptionButton = tabs.get_node("Visual/CameraRow/Mode")
+	for title in ["固定镜头", "边缘跟随", "全程跟随"]: camera.add_item(title)
+	camera.select(Session.CAMERA_MODES.find(Session.settings.cameraFollow))
+	camera.item_selected.connect(func(index): Session.set_setting("cameraFollow", Session.CAMERA_MODES[index]))
 	var fullscreen = tabs.get_node("Visual/Switches/Fullscreen")
 	fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	fullscreen.toggled.connect(func(value): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if value else DisplayServer.WINDOW_MODE_WINDOWED))
@@ -43,6 +47,8 @@ func _ready() -> void:
 	gamepad_panel.name = "GamepadBindings"
 	tabs.add_child(gamepad_panel)
 	tabs.set_tab_title(gamepad_panel.get_index(),"手柄按钮")
+	_add_lock_option(mobile,"mobileAutoLock")
+	_add_lock_option(gamepad_panel,"gamepadAutoLock")
 	var controls := tabs.get_node("Controls")
 	var edit := Button.new()
 	edit.name = "EditTouch"
@@ -76,6 +82,16 @@ func _ready() -> void:
 	$Panel/Column/Footer/Hint.text = "设置即时生效 · 战斗继续运行" if in_battle else "设置即时生效 · 自动保存"
 	$Panel/Column/Footer/MainMenu.pressed.connect(func(): main_menu_requested.emit())
 	if Gamepad.active:$Panel/Column/Heading/Close.call_deferred("grab_focus")
+
+func _add_lock_option(panel: VBoxContainer, key: String) -> void:
+	var option := CheckButton.new()
+	option.name = "AutoLock"
+	option.text = "自动锁定 · 目标丢失时切换一次"
+	option.custom_minimum_size.y = 40
+	option.button_pressed = Session.settings[key] == true
+	option.toggled.connect(func(value): Session.set_setting(key,value))
+	panel.add_child(option)
+	panel.move_child(option,0)
 
 func _edit_touch() -> void:
 	if is_instance_valid(layout_editor): return

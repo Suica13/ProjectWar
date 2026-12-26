@@ -12,16 +12,7 @@ var nearby_units: Array[WarCombatActor] = []
 var ray := PhysicsRayQueryParameters2D.new()
 
 static func base_weapon() -> Dictionary:
-	var weapon: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/library/weapons/EF_100mmMG/weapon.json"))
-	weapon.tuning.interval = INTERVAL
-	weapon.damage = SHELL_DAMAGE
-	weapon.damagePerShot = SHELL_DAMAGE
-	weapon.damageComponents.shell = SHELL_DAMAGE
-	weapon.damageProfile.direct.components.shell = SHELL_DAMAGE
-	weapon.damageProfile.direct.dp = DP_DAMAGE
-	weapon.nativePayload.ShellDamage = SHELL_DAMAGE
-	weapon.nativePayload.DpDamage = DP_DAMAGE
-	return weapon
+	return preload("res://scripts/maps/emplacement_weapon.gd").make("MG",SHELL_DAMAGE,DP_DAMAGE,INTERVAL,1500,1800)
 
 func ready_to_fire(s: Dictionary, delta: float) -> bool:
 	s.scan -= delta
@@ -56,9 +47,9 @@ func setup(battle, bases: Array) -> void:
 		var model: String = base.ship
 		var key := "hq-"+str(base.id)
 		var unit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/units/"+model+".json")).variants[0].unit
-		var aa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/library/weapons/"+model+"_Turret_AA/weapon.json"))
+		var aa := preload("res://scripts/maps/emplacement_weapon.gd").make("AA",SHELL_DAMAGE,DP_DAMAGE,INTERVAL,1350,1800)
 		var weapon := base_weapon()
-		# Keep the ship's own range, flight speed and visual assets.
+		# Carrier point defense uses the small tracer profile.
 		weapon.tuning.range = aa.tuning.range
 		weapon.tuning.speed = aa.tuning.speed
 		weapon.muzzleEffects = aa.muzzleEffects
@@ -151,12 +142,12 @@ func contact(shot: Dictionary, start: Vector2) -> bool:
 		if not world.is_authority: return true
 		actor.cancel_emergency_return()
 		actor.apply_weapon_hit(s.weapon,start,null,shielded)
-		if s.has("tower"):
-			world.weapon_impact(s.weapon,nearest,shot.dir.angle(),false,{"shell_hit":1,"shield_block":shielded,"elevation":0.0})
-		else:
-			world.asset_effect(s.weapon.hitEffect,nearest,shot.dir.angle(),false,true,{"shield_block":shielded})
+		impact(shot,nearest,actor,shielded)
 		return true
 	return false
+
+func impact(shot:Dictionary, point:Vector2, _victim, shielded:bool):
+	world.asset_effect(shot.ship.weapon.hitEffect,point,shot.dir.angle(),false,true,{"shield_block":shielded})
 
 func _draw() -> void:
 	for shot in rounds:

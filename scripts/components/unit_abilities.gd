@@ -80,6 +80,16 @@ func try_evade() -> bool:
 	actor.visual.state_clip = ""; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 	actor.feedback.emit(actor, "evasion", {})
 	return true
+func form_blocked() -> bool:
+	return not actor.broken_parts.is_empty() or actor.emergency_return_remaining >= 0
+
+func cancel_damaged_form() -> void:
+	if actor.broken_parts.is_empty(): return
+	flying = false
+	if transformed or actor.config.get("transformed",false):
+		transformed = false
+		actor.change_form(false)
+
 func step(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
 	evasion = maxf(0, evasion - delta)
@@ -99,6 +109,10 @@ func step(delta: float) -> void:
 	if actor.hp <= 0: return
 	if actor.stun_remaining > 0: charge = 0; flying = false; return
 	if actor.arsenal.action_locked(): charge = 0; return
+	if form_blocked():
+		flight_held = actor.order_flight
+		transform_held = actor.order_transform
+		return
 	var flight := flight_spec
 	if actor.in_space:
 		flying = false

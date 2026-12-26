@@ -684,29 +684,15 @@
                 {
                   "layer": "RX_77_3D_Cannon",
                   "point": {
-                    "x": 8,
-                    "y": -15
+                    "x": 6,
+                    "y": -14
                   }
                 },
                 {
                   "layer": "RX_77_3D_Cannon",
                   "point": {
-                    "x": -8,
-                    "y": -15
-                  }
-                },
-                {
-                  "layer": "RX_77_3D_Cannon",
-                  "point": {
-                    "x": 4,
-                    "y": -15
-                  }
-                },
-                {
-                  "layer": "RX_77_3D_Cannon",
-                  "point": {
-                    "x": -4,
-                    "y": -15
+                    "x": -6,
+                    "y": -14
                   }
                 }
               ]
@@ -1358,39 +1344,7 @@
           }
         },
         "default_shield": "EF_GroundTypeShield_SW_B",
-        "default_main": [
-          "Common_Cqb_BF_B#1",
-          "EF_RX_77_2_BR",
-          "Common_Grenade_B",
-          "Common_MortarDouble"
-        ],
-        "default_secondary": [
-          "Common_DoubleCannon",
-          "Common_DoubleVulcan_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_BF_B#1"
-          ],
-          [
-            "EF_RX_77_2_BR"
-          ],
-          [
-            "Common_Grenade_B"
-          ],
-          [
-            "Common_MortarDouble"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "Common_DoubleCannon"
-          ],
-          [
-            "Common_DoubleVulcan_MS"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1693,26 +1647,6 @@
           9
         ],
         "loadout": {
-          "default_main": [
-            "Common_Cqb_BF_B#1",
-            "EF_90mmMG_Lv2",
-            "Common_Grenade_B",
-            "Common_MortarDouble"
-          ],
-          "main_options": [
-            [
-              "Common_Cqb_BF_B#1"
-            ],
-            [
-              "EF_90mmMG_Lv2"
-            ],
-            [
-              "Common_Grenade_B"
-            ],
-            [
-              "Common_MortarDouble"
-            ]
-          ]
         }
       }
     },
@@ -2044,26 +1978,6 @@
           9
         ],
         "loadout": {
-          "default_main": [
-            "Common_Cqb_BF_B#1",
-            "EF_BalzacBazooka",
-            "Common_Grenade_B",
-            "Common_MortarDouble"
-          ],
-          "main_options": [
-            [
-              "Common_Cqb_BF_B#1"
-            ],
-            [
-              "EF_BalzacBazooka"
-            ],
-            [
-              "Common_Grenade_B"
-            ],
-            [
-              "Common_MortarDouble"
-            ]
-          ]
         }
       }
     }

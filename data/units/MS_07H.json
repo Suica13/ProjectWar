@@ -997,27 +997,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_A#1",
-          "ZN_120mmMG_Common_Shoot_A"
-        ],
-        "default_secondary": [
-          "ZN_MS_07B_HandMG"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_A#1"
-          ],
-          [
-            "ZN_120mmMG_Common_Shoot_A"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_07B_HandMG"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1301,20 +1281,6 @@
         ],
         "secondary_slots": [],
         "loadout": {
-          "default_main": [
-            "Common_Cqb_A#1",
-            "ZN_270mmBazooka"
-          ],
-          "default_secondary": [],
-          "main_options": [
-            [
-              "Common_Cqb_A#1"
-            ],
-            [
-              "ZN_270mmBazooka"
-            ]
-          ],
-          "secondary_options": []
         }
       }
     }

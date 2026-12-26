@@ -2,12 +2,7 @@ extends Node2D
 ## Local, world-anchored contact marks. Two fixed batches, no network state.
 const SAMPLE_INTERVAL := 1.0 / 24.0
 const FADE_PERIOD := 16.0
-const OFF := 0
-const TRACK := 1
-const TIRE := 2
-const FOOT := 3
-const FOAM := 4
-const TYPES := ["none","track","tire","foot"]
+const TYPES := ["none","tire"]
 var snow := 0.0
 var rain := 0.0
 var accumulated := 0.0
@@ -76,9 +71,8 @@ class Batch extends MultiMeshInstance2D:
 # Author offsets in rig pixels, independent of battle zoom or preview scale.
 static func profile(unit: Dictionary) -> Dictionary:
 	var value: Dictionary = unit.get("surfaceTrail",{})
-	var tracked: bool = unit.get("vehicleController",{}).get("type","") == "tank" or unit.get("presentation",{}).get("movement","") == "tank"
-	var preset := {"type":"track" if tracked else "foot","leftX":-7.0,"leftY":0.0,"rightX":7.0,"rightY":0.0,"width":5.0}
-	preset.merge(value,true)
+	var preset := {"type":"none","leftX":-7.0,"leftY":0.0,"rightX":7.0,"rightY":0.0,"width":5.0}
+	if value.get("type") == "tire": preset.merge(value,true)
 	return preset
 
 static func anchor(config: Dictionary, side: String) -> Vector2:
@@ -86,41 +80,44 @@ static func anchor(config: Dictionary, side: String) -> Vector2:
 
 class Contact:
 	var unit: Dictionary
-	var mode: int
-	var style := -1
+	var wet: bool
 	var center: Vector2
 	var at := 0.0
 	var phase := 0.0
 	var water_axis := Vector2.ZERO
-	var walk_time := 0.0
 	var anchors := PackedVector2Array()
 	var positions := PackedVector2Array()
 	var remainder := PackedFloat32Array([0,0])
 	var width: float
 
-	func _init(actor: WarCombatActor, config: Dictionary, left: Vector2, right: Vector2):
-		unit = actor.model.unit
-		mode = TYPES.find(config.type)
-		var scale: float = actor.visual.world_scale
-		anchors = PackedVector2Array([left*scale,right*scale])
-		positions.resize(2)
-		width = clampf(config.width,0.5,48)*scale
+func _new_contact(actor: WarCombatActor) -> Contact:
+	var contact := Contact.new()
+	contact.unit = actor.model.unit
+	contact.wet = actor.over_water
+	contact.center = actor.position
+	if not contact.wet:
+		var config := profile(contact.unit)
+		var pixel_scale: float = actor.visual.world_scale
+		for side in ["left","right"]:
+			var local := anchor(config,side) * pixel_scale
+			contact.anchors.append(local)
+			contact.positions.append(contact.center + local.rotated(actor.facing))
+		contact.width = clampf(config.width,0.5,48)*pixel_scale
+	return contact
 
 func _ready():
 	z_as_relative = false
 	z_index = -99 # Above ground (-100), below tree canopies (-98) and objective coverage.
-	ground = Batch.new(4096,11.0,false)
 	water = Batch.new(768,1.25,true)
-	add_child(ground)
 	add_child(water)
 
 func step(actors: Array, delta: float, now: float, enabled: bool):
 	if not enabled:
-		if ground.count: ground.reset()
+		if ground and ground.count: ground.reset()
 		if water.count: water.reset()
 		contacts.clear()
 		return
-	ground.retire(now)
+	if ground: ground.retire(now)
 	water.retire(now)
 	accumulated += delta
 	if accumulated < SAMPLE_INTERVAL: return
@@ -129,47 +126,38 @@ func step(actors: Array, delta: float, now: float, enabled: bool):
 		if not actor.presentation_active or actor.hp <= 0 or actor.in_space or actor.awaiting_deployment or actor.entry_remaining > 0 or actor.cliff_fall or actor.abilities.flying or actor.motor.airborne_vehicle or actor.on_foot():
 			contacts.erase(actor.actor_id)
 			continue
-		var contact: Contact = contacts.get(actor.actor_id)
-		if contact == null or not is_same(contact.unit,actor.model.unit):
-			var config := profile(actor.model.unit)
-			contact = Contact.new(actor,config,anchor(config,"left"),anchor(config,"right"))
-			contacts[actor.actor_id] = contact
-		var style := contact.mode
+		# Dry terrain never generates marks. Only explicitly configured wheels
+		# leave tire tracks in rain or snow. All vehicles can still churn water.
 		if actor.over_water:
-			style = FOAM if actor.elevation <= 8.0 else OFF
-		elif actor.elevation > 2 or actor.motor.hover or (style == TIRE and rain <= 0 and snow <= 0):
-			style = OFF
-		elif style == FOOT and (not actor.visual.moving or actor.boosting or actor.parts.boost_pose or actor.guarding or actor.stun_remaining > 0 or not actor.visual.strike_limbs.has("LeftFoot")):
-			style = OFF
-		if style <= OFF:
-			contact.style = OFF
+			if actor.elevation > 8.0:
+				contacts.erase(actor.actor_id)
+				continue
+		elif (snow <= 0 and rain <= 0) or actor.elevation > 2 or actor.motor.hover or actor.model.unit.get("surfaceTrail",{}).get("type") != "tire":
+			contacts.erase(actor.actor_id)
 			continue
-		_sample(actor,contact,style,now)
+		var last: Contact = contacts.get(actor.actor_id)
+		if last == null or last.wet != actor.over_water or not is_same(last.unit,actor.model.unit) or now-last.at > 0.3 or last.center.distance_squared_to(actor.position) > 64*64:
+			last = _new_contact(actor)
+			last.at = now
+			contacts[actor.actor_id] = last
+			continue
+		_sample(actor,last,now)
 
-func _sample(actor: WarCombatActor, last: Contact, style: int, now: float):
+func _sample(actor: WarCombatActor, last: Contact, now: float):
 	var pos := actor.position
-	var reset := last.style != style or now-last.at > 0.3 or last.center.distance_squared_to(pos) > 64*64
-	if reset:
-		last.style = style
-		last.water_axis = Vector2.ZERO
-		last.remainder.fill(0)
-		last.walk_time = actor.visual.clock
-	if style == FOOT:
-		_footfall(actor,last,now)
-	elif style == FOAM:
+	if last.wet:
 		var displacement := pos-last.center
-		if not reset and displacement.length_squared() < 25: return
-		if not reset:
-			var breadth := 148.0 if actor.motor.vehicle_type == "ship" else 78.0
-			var intensity := clampf(actor.velocity.length()/170.0,0.4,1.0)
-			if actor.submerged: intensity *= 0.7
-			water.add_segment(last.center,pos,breadth,now,last.phase,intensity,last.water_axis,clampf(now-last.at,0.001,0.24))
-			last.phase = fmod(last.phase+displacement.length(),64.0)
-			last.water_axis = displacement.normalized()
+		if displacement.length_squared() < 25: return
+		var breadth := 148.0 if actor.motor.vehicle_type == "ship" else 78.0
+		var intensity := clampf(actor.velocity.length()/170.0,0.4,1.0)
+		if actor.submerged: intensity *= 0.7
+		water.add_segment(last.center,pos,breadth,now,last.phase,intensity,last.water_axis,clampf(now-last.at,0.001,0.24))
+		last.phase = fmod(last.phase+displacement.length(),64.0)
+		last.water_axis = displacement.normalized()
 	else:
 		for i in 2:
 			var end := pos+last.anchors[i].rotated(actor.facing)
-			if not reset: _roll(last,i,end,now)
+			_roll(last,i,end,now)
 			last.positions[i] = end
 	last.center = pos
 	last.at = now
@@ -180,34 +168,14 @@ func _roll(last: Contact, i: int, end: Vector2, now: float) -> void:
 	var length := travel.length()
 	if length < 0.01: return
 	var axis := travel/length
-	# Pitch follows each track independently, including reverse and pivot turns.
-	var tire := last.style == TIRE
 	var pitch := clampf(last.width*0.62,4.0,12.0)
 	var distance := pitch-last.remainder[i]
-	var style := (2.0 if tire else 0.0)+rain
+	if ground == null:
+		ground = Batch.new(4096,11.0,false)
+		add_child(ground)
 	while distance <= length:
 		var center := start+axis*(distance-pitch*0.5)
 		var half := axis*pitch*0.5
-		ground.add_segment(center-half,center+half,last.width,now,snow,style)
+		ground.add_segment(center-half,center+half,last.width,now,snow,rain)
 		distance += pitch
 	last.remainder[i] = length + pitch - distance
-
-func _footfall(actor: WarCombatActor, last: Contact, now: float) -> void:
-	# The replicated visual clock also runs for remote actors, unlike local motor audio.
-	var clock: float = actor.visual.clock
-	var previous := last.walk_time
-	last.walk_time = clock
-	if clock <= previous or clock-previous > 0.25 or actor.velocity.length_squared() < 4: return
-	var cycle: float = actor.motor.foot_cycle
-	if cycle <= 0: return
-	for i in actor.motor.foot_contacts.size():
-		var contact := float(actor.motor.foot_contacts[i])
-		if floori((clock-contact)/cycle) <= floori((previous-contact)/cycle): continue
-		var bone := "RightFoot" if i%2 == 0 else "LeftFoot"
-		for foot: Sprite2D in actor.visual.strike_limbs.get(bone,[]):
-			if not foot.visible: continue
-			var center := foot.to_global(foot.get_rect().get_center())
-			var scale: float = actor.visual.world_scale
-			var toe := Vector2.from_angle(actor.facing)*scale*5.5
-			ground.add_segment(center-toe,center+toe,scale*6.0,now,snow,4.0+rain)
-			break

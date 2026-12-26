@@ -1067,25 +1067,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatHawk_A",
-          "ZN_120mmMG_AntiAir",
-          "ZN_Panzerfaust"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_A"
-          ],
-          [
-            "ZN_120mmMG_AntiAir"
-          ],
-          [
-            "ZN_Panzerfaust"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

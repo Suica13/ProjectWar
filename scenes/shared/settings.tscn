@@ -90,6 +90,19 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="CameraRow" type="HBoxContainer" parent="Panel/Column/Tabs/Visual"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Column/Tabs/Visual/CameraRow"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "镜头跟随"
+
+[node name="Mode" type="OptionButton" parent="Panel/Column/Tabs/Visual/CameraRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="Switches" type="GridContainer" parent="Panel/Column/Tabs/Visual" unique_id=1572117703]
 layout_mode = 2
 theme_override_constants/h_separation = 16

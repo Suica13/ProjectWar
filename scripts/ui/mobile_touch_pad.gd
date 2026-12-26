@@ -11,16 +11,6 @@ var knob := Vector2.ZERO
 func _ready() -> void: mouse_filter=Control.MOUSE_FILTER_IGNORE
 
 func _draw() -> void:
-	if name == "auto_lock":
-		var center := size/2
-		var tint := Art.CYAN if pressed else Art.ICE
-		draw_circle(center,center.x-2,Color("064350d9") if pressed else Color("04192399"))
-		Art.ring(self,center,center.x-3,tint,2)
-		Art.label(self,caption,center-Vector2(0,7),size.x-10,14,tint)
-		var track := center + Vector2(0,9)
-		draw_line(track-Vector2(10,0),track+Vector2(10,0),tint if pressed else Color("637884"),6,true)
-		draw_circle(track+Vector2(9 if pressed else -9,0),5,Color.WHITE,true,-1,true)
-		return
 	if not joystick:
 		Art.action(self,str(name),caption,pressed)
 		return

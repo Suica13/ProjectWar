@@ -1254,31 +1254,7 @@
           }
         },
         "default_shield": "EF_GroundTypeShield_Brown_B",
-        "default_main": [
-          "EF_BeamSaber_AF_A#1",
-          "EF_100mmMG_Burst3",
-          "Reserved_primary_3"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "EF_BeamSaber_AF_A#1",
-            "EF_BeamSaber_A"
-          ],
-          [
-            "EF_100mmMG_Burst3",
-            "EF_GroundTypeMissileLauncher",
-            "EF_GroundTypeBazooka",
-            "EF_100mmMG",
-            "EF_GroundTypeBeamRifle"
-          ],
-          [
-            "Reserved_primary_3",
-            "Common_Grenade_A"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     },
     {
@@ -1720,23 +1696,6 @@
           3
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_GroundTypeBazooka"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A",
-              "EF_BeamSaber_AF_A#1"
-            ],
-            [
-              "EF_GroundTypeBazooka",
-              "EF_GroundTypeMissileLauncher",
-              "EF_100mmMG_Burst3",
-              "EF_100mmMG",
-              "EF_GroundTypeBeamRifle"
-            ]
-          ]
         }
       }
     },
@@ -2177,23 +2136,6 @@
           4
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_GroundTypeBeamRifle"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A",
-              "EF_BeamSaber_AF_A#1"
-            ],
-            [
-              "EF_GroundTypeBeamRifle",
-              "EF_GroundTypeMissileLauncher",
-              "EF_GroundTypeBazooka",
-              "EF_100mmMG_Burst3",
-              "EF_100mmMG"
-            ]
-          ]
         }
       }
     },
@@ -2636,24 +2578,6 @@
           5
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_180mmCannon"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A",
-              "EF_BeamSaber_AF_A#1"
-            ],
-            [
-              "EF_180mmCannon",
-              "EF_GroundTypeMissileLauncher",
-              "EF_GroundTypeBazooka",
-              "EF_100mmMG_Burst3",
-              "EF_100mmMG",
-              "EF_GroundTypeBeamRifle"
-            ]
-          ]
         }
       }
     },
@@ -3086,23 +3010,6 @@
           6
         ],
         "loadout": {
-          "default_main": [
-            "EF_BeamSaber_A",
-            "EF_GroundTypeMissileLauncher"
-          ],
-          "main_options": [
-            [
-              "EF_BeamSaber_A",
-              "EF_BeamSaber_AF_A#1"
-            ],
-            [
-              "EF_GroundTypeMissileLauncher",
-              "EF_GroundTypeBazooka",
-              "EF_100mmMG_Burst3",
-              "EF_100mmMG",
-              "EF_GroundTypeBeamRifle"
-            ]
-          ]
         }
       }
     }

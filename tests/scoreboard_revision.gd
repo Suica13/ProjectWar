@@ -7,7 +7,7 @@ func check(ok: bool, title: String):
 
 func key(screen, pressed):
 	var event := InputEventKey.new()
-	event.physical_keycode = KEY_TAB
+	event.physical_keycode = KEY_I
 	event.pressed = pressed
 	screen._input(event)
 
@@ -41,10 +41,19 @@ func run():
 	var bindings=load("res://scripts/core/battle_bindings.gd")
 	var old=bindings.DEFAULTS.duplicate()
 	old.erase("scoreboard")
+	old.erase("primary_wheel")
 	old.cycle=KEY_TAB
 	old.guard=KEY_C
 	var upgraded=bindings.load_keys(old)
-	check(upgraded.scoreboard==KEY_TAB and upgraded.cycle!=KEY_C and upgraded.guard==KEY_C,"old custom keyboard profile keeps C binding")
+	check(upgraded.scoreboard==KEY_I and upgraded.primary_wheel==KEY_TAB and upgraded.cycle!=KEY_C and upgraded.guard==KEY_C,"old custom keyboard profile keeps C binding")
+	var legacy = bindings.DEFAULTS.duplicate()
+	legacy.erase("primary_wheel")
+	legacy.scoreboard=KEY_TAB
+	legacy.guard=KEY_I
+	var migrated=bindings.load_keys(legacy)
+	check(migrated.primary_wheel==KEY_TAB and migrated.guard==KEY_I and migrated.scoreboard!=KEY_I,"migration preserves custom I binding")
+	legacy.guard=KEY_SPACE
+	check(bindings.load_keys(legacy)==bindings.DEFAULTS,"previous Tab scoreboard becomes Tab wheel")
 	var oldpad=load("res://scripts/core/gamepad_bindings.gd")
 	var custom=oldpad.load_keys({"form":JOY_BUTTON_DPAD_LEFT+1})
 	check(custom.form==JOY_BUTTON_DPAD_LEFT+1 and custom.scoreboard!=custom.form,"old gamepad keeps custom D-pad")
@@ -57,7 +66,7 @@ func run():
 	check(not board.visible,"hidden on entry")
 	key(screen,true)
 	for i in 5: await process_frame
-	check(board.visible and not screen.requested_cycle_secondary and not world.suspended,"Tab opens live board without cycling or pausing")
+	check(board.visible and not screen.requested_cycle_secondary and not world.suspended,"I opens live board without cycling or pausing")
 	check(board.tables[0].rows.size()==14 and board.tables[1].rows.size()==15,"two complete teams")
 	check(board.tables[0].rows[0].points>=board.tables[0].rows[1].points and board.tables[0].local_id==world.player.actor_id,"rank and self highlight")
 	print("HUD ", screen.hud.size, " scroll ",board.scrolls[0].size, " table ",board.tables[0].size, " max ",board.scrolls[0].get_v_scroll_bar().max_value, " offset ",board.scrolls[0].scroll_vertical)

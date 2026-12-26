@@ -950,25 +950,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatHawk_A",
-          "ZN_LongRangeBeamSniperRifle#1",
-          "ZN_105mmMG"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatHawk_A"
-          ],
-          [
-            "ZN_LongRangeBeamSniperRifle#1"
-          ],
-          [
-            "ZN_105mmMG"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     },
     {
@@ -1255,18 +1237,6 @@
           4
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatHawk_A",
-            "ZN_LongRangeBeamSniperRifle#1"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatHawk_A"
-            ],
-            [
-              "ZN_LongRangeBeamSniperRifle#1"
-            ]
-          ]
         }
       }
     }

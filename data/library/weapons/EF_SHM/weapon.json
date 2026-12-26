@@ -3,7 +3,7 @@
   "name": "超级流星锤",
   "type": "melee",
   "slot": "primary",
-  "clip": "Common_Melee_B",
+  "clip": "EF_SHM_Throw",
   "damagePerShot": 30000,
   "damageComponents": {
     "melee": 15000,
@@ -60,10 +60,12 @@
   },
   "requiredParts": ["rightArm"],
   "muzzle": {
+    "layer": "ArmR",
+    "point": {"x": 1, "y": -10.5},
     "bone": "RightArm",
     "offset": {
-      "x": 0,
-      "y": 16
+      "x": 1,
+      "y": 10.5
     }
   },
   "tuning": {
@@ -95,8 +97,8 @@
       "mount": {
         "bone": "RightArm",
         "offset": {
-          "x": 0,
-          "y": 16
+          "x": 1,
+          "y": 10.5
         }
       },
       "color": "#777777",

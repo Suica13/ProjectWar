@@ -44,13 +44,15 @@ func run():
 	check(enemy.role_badge.size==Vector2.ONE*enemy.BADGE_SIZE and enemy.BADGE_SIZE>enemy.BAR_HEIGHT and enemy.role_badge.get_rect().get_center().y==enemy.bar_top+enemy.BAR_HEIGHT/2.0 and enemy.role_badge.get_rect().end.x<enemy.BAR_LEFT,"larger badge centered vertically beside durability")
 	check(enemy.BAR_LEFT+enemy.BAR_WIDTH/2.0==0,"durability centered below player ID")
 	screen._toggle_lock(); check(screen.lock_target==null and not enemy.plate_visible() and not enemy.role_badge.visible,"mobile unlock hides enemy label")
-	check(not screen.auto_lock and not screen.touch_layout.bounds.lock.intersects(screen.touch_layout.bounds.auto_lock),"auto-lock starts off beside lock")
+	check(not screen.touch_layout.bounds.has("auto_lock") and not screen.mobile_controls.has_node("auto_lock"),"no on-screen auto toggle")
 	actor.set_deployment_pending(false)
+	session.settings.mobileAutoLock=true
+	session.settings.gamepadAutoLock=false
 	screen.stick_aim_offset=Vector2(550,0)
-	tap.position=screen.touch_zones.auto_lock
-	tap.pressed=true; screen._input(tap); tap.pressed=false; screen._input(tap)
 	screen._update_target_lock(0.11,screen._aim_world_position())
-	check(screen.auto_lock and screen.lock_target==enemy and screen.mobile_controls.get_node("auto_lock").pressed,"automatic lock includes target 100 pixels from cursor")
+	check(screen.lock_target==null,"settings alone cannot acquire a target")
+	tap.pressed=true; screen._input(tap); tap.pressed=false; screen._input(tap)
+	check(screen.lock_target==enemy,"explicit lock includes target 100 pixels from cursor")
 	screen.stick_aim_offset=closer.position-actor.position
 	screen._update_target_lock(0.11,screen._aim_world_position())
 	check(screen.lock_target==enemy,"automatic lock stays on current opponent")
@@ -59,11 +61,15 @@ func run():
 	check(screen.lock_target==closer,"automatic lock reacquires after kill")
 	enemy.hp=1000
 	tap.pressed=true; screen._input(tap); tap.pressed=false; screen._input(tap)
-	check(not screen.auto_lock and screen.lock_target==closer,"disabling auto does not clear valid lock")
-	screen._toggle_lock()
-	screen.stick_aim_offset=enemy.position-actor.position
 	screen._update_target_lock(0.11,screen._aim_world_position())
-	check(screen.lock_target==null,"manual mode does not reacquire")
+	check(screen.lock_target==null,"second press stops lock")
+	screen.stick_aim_offset=enemy.position-actor.position
+	screen._toggle_lock()
+	enemy.hp=0; closer.hp=0
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	enemy.hp=1000; closer.hp=1000
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	check(screen.lock_target==null and screen._aim_world_position()==enemy.position,"no background reacquire after failed handoff")
 	var event=InputEventJoypadButton.new(); event.button_index=JOY_BUTTON_B; event.pressed=true
 	screen.touch_mode=false
 	var pad=root.get_node("Gamepad")
@@ -71,6 +77,22 @@ func run():
 	pad.capture(motion); motion.axis_value=0.0; pad.capture(motion)
 	screen._input(event)
 	check(screen.lock_target==enemy,"Xbox B uses cursor instead of the last stick direction")
+	enemy.hp=0
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	actor.position.x+=10
+	screen._update_stick_aim(1.0)
+	check(screen.lock_target==null and screen._aim_world_position()==enemy.position,"gamepad setting independent and aim stays at death point")
+	actor.position.x-=10
+	enemy.hp=1000
+	motion.axis_value=1; pad.capture(motion); screen._update_stick_aim(0.01); motion.axis_value=0; pad.capture(motion)
+	check(screen._aim_world_position()!=enemy.position,"stick resumes manual aim")
+	session.settings.gamepadAutoLock=true
+	screen.stick_aim_offset=enemy.position-actor.position
+	screen._input(event)
+	enemy.position.x+=2300
+	screen._update_target_lock(0.11,screen._aim_world_position())
+	check(screen.lock_target==closer,"controller hands off once when target leaves range")
+	enemy.position.x-=2300
 	screen._toggle_lock()
 	screen.stick_aim_offset=Vector2(450,0); screen.displayed_zoom=1.5
 	screen._input(event)
@@ -88,7 +110,10 @@ func run():
 	actor.configure(session.default_config("MS_06K"))
 	actor.slot=actor.weapon_ids.find("ZN_MS_06K_BigGun")
 	screen.touch_mode=true
-	screen.displayed_zoom=1.0; screen.altitude_zoom=1.0
+	session.settings.mobileAutoLock=false
+	# Look ahead to keep the guided boundary visible at the widest zoom.
+	screen.scope_pan=Vector2(480,0)
+	screen.displayed_zoom=0.4; screen.altitude_zoom=0.8
 	enemy.position=actor.position+Vector2(2250,0)
 	screen.lock_target=enemy
 	screen._update_target_lock(0.11,enemy.position)
@@ -96,6 +121,16 @@ func run():
 	enemy.position.x+=1
 	screen._update_target_lock(0.11,enemy.position)
 	check(screen.lock_target==null,"guided lock drops beyond 2250 units")
+	screen.displayed_zoom=1.0; screen.altitude_zoom=1.0
+	screen.scope_pan=Vector2.ZERO
+	enemy.position=actor.position+Vector2(350,0)
+	screen.lock_target=enemy
+	enemy.position=actor.position+Vector2(0,730)
+	screen._update_target_lock(0.11,enemy.position)
+	check(screen.lock_target==null and screen._aim_world_position()==actor.position+Vector2(350,0),"lost visibility keeps last visible point")
+	screen.touches[44]={"zone":"aim","origin":Vector2.ZERO,"position":Vector2(50,0)}
+	screen._update_stick_aim(0.016)
+	screen.touches.clear()
 	enemy.position=actor.position+Vector2(350,0)
 	world.spatial.rebuild(world.actors)
 	screen.stick_aim_offset=Vector2(486,0)

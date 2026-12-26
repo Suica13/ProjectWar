@@ -601,31 +601,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "BurkeClass_Turret_MS",
-          "BurkeClass_Turret_CN"
-        ],
-        "default_secondary": [
-          "BurkeClass_Turret_MG",
-          "BurkeClass_Turret_AMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "BurkeClass_Turret_MS"
-          ],
-          [
-            "BurkeClass_Turret_CN"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "BurkeClass_Turret_MG"
-          ],
-          [
-            "BurkeClass_Turret_AMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

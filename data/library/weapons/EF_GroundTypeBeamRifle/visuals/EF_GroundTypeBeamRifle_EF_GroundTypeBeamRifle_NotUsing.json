@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_GroundTypeBeamRifle_EF_GroundTypeBeamRifle_NotUsing",
+    "texture": "EF_GroundTypeBeamRifle_EF_GroundTypeBeamRifle.png",
+    "bone": "Crotch_WeaponRoot",
+    "order": 3.0,
+    "scale": 0.9,
+    "rotation": -90.0,
+    "offset": {
+      "x": 0.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": ["kit_2"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_GroundTypeBeamRifle"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_GroundTypeBeamRifle.png"
+}

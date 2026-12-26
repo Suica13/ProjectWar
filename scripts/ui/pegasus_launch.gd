@@ -250,10 +250,10 @@ func _draw() -> void:
 	draw_set_transform_matrix(gate.transform)
 	if faction == "EFSF":
 		for x in [83.5, 167.5]:
-			_plume(Vector2(x, 297) * SHIP_SCALE, 28, 146)
+			_plume(Vector2(x, 297) * SHIP_SCALE, 9.3 * SHIP_SCALE, 49 * SHIP_SCALE)
 	elif faction == "ZEON":
 		for x in [141, 154]:
-			_plume(Vector2(x, 231) * SHIP_SCALE, 18, 136)
+			_plume(Vector2(x, 231) * SHIP_SCALE, 6 * SHIP_SCALE, 45 * SHIP_SCALE)
 		_guidance()
 	_unit_exhaust()
 	draw_set_transform(Vector2.ZERO)

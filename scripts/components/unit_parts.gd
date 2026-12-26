@@ -105,6 +105,7 @@ func break_part(actor: WarCombatActor, part: String, killing_hit := false) -> bo
 	return true
 
 func refresh(actor: WarCombatActor) -> void:
+	actor.abilities.cancel_damaged_form()
 	var broken := actor.broken_parts
 	var arms := int(broken.has("leftArm")) + int(broken.has("rightArm"))
 	var legs := int(broken.has("leftLeg")) + int(broken.has("rightLeg"))

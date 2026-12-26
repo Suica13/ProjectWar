@@ -5,7 +5,7 @@
     "rotation": 0.0,
     "scale": 1.15,
     "speed": 55.0,
-    "spreadAngle": 5.0,
+    "spreadAngle": 2.5,
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "trail": {
       "alpha": 0.45,
@@ -22,16 +22,25 @@
     "lifetime": 1.5
   },
   "damageComponents": {
-    "shell": 14500.0
+    "shell": 15000.0
   },
   "explicitLifetime": true,
-  "damage": 14500.0,
+  "damage": 15000.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "shell": 14500.0
+        "shell": 15000.0
+      }
+    },
+    "area": {
+      "components": {
+        "shell": 3000.0
       }
     }
   },
-  "damagePerShot": 14500.0
+  "damagePerShot": 15000.0,
+  "explosionDamageComponents": {
+    "shell": 3000.0
+  },
+  "explosionDamage": 3000.0
 }

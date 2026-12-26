@@ -1,0 +1,59 @@
+{
+  "id": "ZN_GattlingShield_Blue",
+  "name": "ZN_GattlingShield_Blue",
+  "texture": "ZN_GattlingShield_Blue.png",
+  "textureHash": "7329287f10230fc2248ce5c15efdc003c28ccdc131b29f7f45b6c6ac1609dafa",
+  "defenses": {
+    "beam": {
+      "flat": 0.0,
+      "percent": 0.0
+    },
+    "dp": {
+      "flat": 12.5,
+      "percent": 5.0
+    },
+    "melee": {
+      "flat": 75.0,
+      "percent": 2.5
+    },
+    "shell": {
+      "flat": 12.5,
+      "percent": 5.0
+    }
+  },
+  "hp": 10000.0,
+  "hitbox": {
+    "width": 14.0,
+    "length": 62.0
+  },
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "weapons": [
+    "ZN_MS_07B3_Minigun"
+  ],
+  "art": "res://assets/shared/equipment/ZN_GattlingShield_Blue.png",
+  "damagedArt": "res://assets/shared/equipment/ZN_GattlingShield_Blue_Damaged.png",
+  "operableAfterBreak": [
+    "ZN_MS_07B3_Minigun"
+  ],
+  "layer": {
+    "name": "ZN_MS_07B3_Minigun",
+    "texture": "ZN_GattlingShield_Blue.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": -8.0,
+      "y": 27.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

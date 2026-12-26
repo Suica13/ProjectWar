@@ -537,17 +537,7 @@
 		"groups": [],
 		"shields": {},
 		"default_shield": "",
-		"default_main": [
-          "Squad_Combined_Weapons"
-		],
-		"default_secondary": [],
-		"actions": [],
-		"main_options": [
-		  [
-            "Squad_Combined_Weapons"
-		  ]
-		],
-		"secondary_options": []
+		"actions": []
 	  }
 	}
   ],

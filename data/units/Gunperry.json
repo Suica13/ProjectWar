@@ -439,17 +439,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_DoubleMS_Gunperry"
-        ],
-        "default_secondary": [],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_DoubleMS_Gunperry"
-          ]
-        ],
-        "secondary_options": []
+        "actions": []
       }
     }
   ],

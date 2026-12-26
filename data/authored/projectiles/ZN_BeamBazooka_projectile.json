@@ -14,7 +14,7 @@
       "width": 11.0,
       "glow": 16.0
     },
-    "spreadAngle": 5.0,
+    "spreadAngle": 2.5,
     "homingTurnRate": 0.0
   },
   "tuning": {
@@ -22,24 +22,24 @@
     "lifetime": 1.5
   },
   "damageComponents": {
-    "beam": 10000.0
+    "beam": 15000.0
   },
   "explicitLifetime": true,
-  "damage": 10000.0,
+  "damage": 15000.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "beam": 10000.0
+        "beam": 15000.0
       },
       "dp": 375.0
     },
     "area": {
       "components": {
-        "beam": 2250.0
+        "beam": 3000.0
       }
     }
   },
-  "damagePerShot": 10000.0,
+  "damagePerShot": 15000.0,
   "nativePayload": {
     "DpDamage": 375.0
   },
@@ -47,8 +47,8 @@
   "hitEffect": "Beam_Hit_2_Yellow",
   "explosionRadius": 155.0,
   "explosionDamageComponents": {
-    "beam": 2250.0
+    "beam": 3000.0
   },
-  "explosionDamage": 2250.0,
+  "explosionDamage": 3000.0,
   "explosionDp": 450.0
 }

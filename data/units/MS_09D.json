@@ -1378,27 +1378,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "ZN_HeatSaber_AF_A",
-          "ZN_380mmBazooka"
-        ],
-        "default_secondary": [
-          "ZN_MS_09_ChestBeam"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "ZN_HeatSaber_AF_A"
-          ],
-          [
-            "ZN_380mmBazooka"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "ZN_MS_09_ChestBeam"
-          ]
-        ]
+        "actions": []
       }
     },
     {
@@ -1784,30 +1764,6 @@
           5
         ],
         "loadout": {
-          "default_main": [
-            "ZN_HeatSaber_AF_A",
-            "ZN_MMP80MG"
-          ],
-          "default_secondary": [
-            "ZN_MS_09_ChestBeam",
-            "ZN_Panzerfaust"
-          ],
-          "main_options": [
-            [
-              "ZN_HeatSaber_AF_A"
-            ],
-            [
-              "ZN_MMP80MG"
-            ]
-          ],
-          "secondary_options": [
-            [
-              "ZN_MS_09_ChestBeam"
-            ],
-            [
-              "ZN_Panzerfaust"
-            ]
-          ]
         }
       }
     }

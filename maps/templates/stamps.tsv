@@ -1,0 +1,50 @@
+﻿图集（maps 下）	类型	左上列	左上行	格宽	格高	掩码	说明
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	0	2	1	1	15	草角 左上 右上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	1	2	1	1	0	草角 无
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	2	2	1	1	3	草角 左上 右上
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	3	2	1	1	9	草角 左上 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	4	2	1	1	1	草角 左上
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	5	2	1	1	2	草角 右上
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	6	2	1	1	8	草角 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	7	2	1	1	4	草角 右下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	0	3	1	1	14	草角 右上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	1	3	1	1	13	草角 左上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	2	3	1	1	7	草角 左上 右上 右下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	3	3	1	1	11	草角 左上 右上 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	0	6	1	1	6	草角 右上 右下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	1	6	1	1	12	草角 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	2	6	1	1	5	草角 左上 右下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	3	6	1	1	10	草角 右上 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	4	6	1	1	15	草角 左上 右上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	5	6	1	1	15	草角 左上 右上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	6	6	1	1	15	草角 左上 右上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_terrain.tsx	草地与铺砖	7	6	1	1	15	草角 左上 右上 右下 左下
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	0	0	4	4	10	出口 东西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	4	0	4	4	5	出口 北南
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	8	0	4	4	15	出口 北东南西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	12	0	4	4	11	出口 北东西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	0	4	4	4	3	出口 北东
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	4	4	4	4	9	出口 北西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	8	4	4	4	12	出口 南西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	12	4	4	4	6	出口 东南
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	0	8	4	4	14	出口 东南西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	4	8	4	4	13	出口 北南西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	8	8	4	4	7	出口 北东南
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	12	8	4	4	15	出口 北东南西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	0	12	4	4	10	出口 东西
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	4	12	4	4	5	出口 北南
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	8	12	4	4	4	出口 南
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	道路	12	12	4	4	8	出口 西
+PVP_NY_1/tilesets/PVP_NY_1_canal.tsx	桥头左	4	8	4	4		保持水纹方向
+PVP_NY_1/tilesets/PVP_NY_1_canal.tsx	桥中段	0	8	4	4		保持水纹方向
+PVP_NY_1/tilesets/PVP_NY_1_canal.tsx	桥头右	8	8	4	4		保持水纹方向
+PVP_NY_1/tilesets/PVP_NY_1_canal.tsx	循环水面	0	12	4	4		保持水纹方向
+PVP_NY_1/tilesets/PVP_NY_1_roads.tsx	横桥路面	0	1	4	2	10	Ground 2
+UC_09/Day_Roads.tsx	十字	0	0	3	3		夜间同位置
+UC_09/Day_Roads.tsx	丁字	3	0	3	3		夜间同位置
+UC_09/Day_Roads.tsx	纵路	6	0	3	1		夜间同位置
+UC_09/Day_Roads.tsx	横路	9	0	1	3		夜间同位置
+UC_09/Day_Roads.tsx	宽窄接头A	0	3	3	3		夜间同位置
+UC_09/Day_Roads.tsx	宽窄接头B	3	3	3	3		夜间同位置
+PVP_RIVER_DAY/Rail.tsx	中岛与引桥	0	0	29	11		中间三行通行
+PVP_RIVER_DAY/Rail.tsx	直桥	0	11	29	5		中间三行通行

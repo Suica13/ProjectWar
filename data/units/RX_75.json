@@ -426,7 +426,6 @@
           "actionTurnSpeed": 1.5,
           "mobilityMoveTarget": 5
         },
-        "surfaceTrail": {"type": "track", "leftX": -11, "leftY": 0, "rightX": 11, "rightY": 0, "width": 7},
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -909,31 +908,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_BF_B#1",
-          "Common_MortarDouble_RX_75"
-        ],
-        "default_secondary": [
-          "EF_RX_75_Cannon",
-          "EF_RX_75_MS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_BF_B#1"
-          ],
-          [
-            "Common_MortarDouble_RX_75"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "EF_RX_75_Cannon"
-          ],
-          [
-            "EF_RX_75_MS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],

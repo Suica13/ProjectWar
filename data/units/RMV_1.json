@@ -284,14 +284,6 @@
           "actionTurnSpeed": 1.35,
           "mobilityMoveTarget": 4
         },
-        "surfaceTrail": {
-          "type": "track",
-          "leftX": -10,
-          "leftY": 0,
-          "rightX": 10,
-          "rightY": 0,
-          "width": 6
-        },
         "presentation": {
           "shield": false,
           "mapScale": 1,
@@ -484,7 +476,7 @@
               "shell": 4500
             },
             "projectile": {
-              "spreadAngle": 4.021990177020111
+              "spreadAngle": 2.0109950885100556
             },
             "nativePayload": {
               "ShellDamage": 3000,
@@ -679,31 +671,7 @@
         "groups": [],
         "shields": {},
         "default_shield": "",
-        "default_main": [
-          "Common_Cqb_BF_B#1",
-          "Common_MortarDouble"
-        ],
-        "default_secondary": [
-          "EF_RMV_1_Cannon",
-          "EF_RMV_1_DoubleMS"
-        ],
-        "actions": [],
-        "main_options": [
-          [
-            "Common_Cqb_BF_B#1"
-          ],
-          [
-            "Common_MortarDouble"
-          ]
-        ],
-        "secondary_options": [
-          [
-            "EF_RMV_1_Cannon"
-          ],
-          [
-            "EF_RMV_1_DoubleMS"
-          ]
-        ]
+        "actions": []
       }
     }
   ],
