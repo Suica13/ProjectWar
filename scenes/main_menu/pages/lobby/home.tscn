@@ -184,56 +184,182 @@ layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "0.1.52　武器与建造轮盘"
+text = "0.1.53　决战音乐"
 
 [node name="Note1" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "武器轮盘新增备弹、热量条和过热提示。建造轮盘显示剩余资源、建造消耗和敲击次数。"
+text = "任一方战力低于 25%，或对局时间剩余四分之一时，切换至决战音乐。随机播放其中一首，播完后两首交替循环。"
 
 [node name="Note2" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "导弹制导调整"
+text = "0.1.52　城市夜景"
 
 [node name="Note3" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "所有导弹发射后的跟踪时间缩短 0.5 秒，锁定所需时间不变。"
+text = "新都市的窗户和霓虹招牌在入夜后亮起。废弃都市的部分楼宇已断电，仍有电的楼里，偶尔会有几盏灯单独闪烁。"
 
 [node name="Note4" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "战场工事"
+text = "基地照明与光影"
 
 [node name="Note5" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "使用扳手可建造炮塔、雷达、墙壁和补给站。雷达每 3 秒扫描一次，米诺夫斯基粒子会干扰索敌。"
+text = "基地灯光照亮出入口，炮塔指示灯在夜间可见。机体经过灯下会被照亮，并遮住身后的光点。建筑被摧毁后，对应灯光熄灭。"
 
 [node name="Note6" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "操作与索敌"
+text = "节日地图与掩体"
 
 [node name="Note7" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "新都市新增圣诞夜和新年两个版本。可用作掩体的建筑增加轮廓，倒塌后不再显示轮廓。"
+
+[node name="Note8" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "战场工事"
+
+[node name="Note9" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "使用扳手可建造炮塔、雷达、墙壁和补给站。雷达每 3 秒扫描一次，米诺夫斯基粒子会干扰索敌。"
+
+[node name="Note10" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "建造与维修"
+
+[node name="Note11" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "建造时每次敲击消耗 20 点资源，完工后获得等同于建造消耗的积分。维修机体和工事不消耗资源，已被摧毁的基地炮塔也能修复。"
+
+[node name="Note12" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "补给站更换零件"
+
+[node name="Note13" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "靠近友军补给站，按 G 互动可在补给的同时更换损坏零件。维修需要 10 秒，受到攻击或补给站被毁会中断。"
+
+[node name="Note14" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "武器与建造轮盘"
+
+[node name="Note15" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "武器轮盘新增备弹、热量条和过热提示。建造轮盘显示剩余资源、建造消耗和敲击次数。"
+
+[node name="Note16" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "导弹制导调整"
+
+[node name="Note17" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "所有导弹发射后的跟踪时间缩短 0.5 秒，锁定所需时间不变。"
+
+[node name="Note18" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "机体与武装"
+
+[node name="Note19" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "部位损毁会解除飞行或变形，飞行中无法紧急归投。超级流星锤出手前会旋转两圈，肩部加农炮和榴弹炮新增弹道轨迹。"
+
+[node name="Note20" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "操作与索敌"
+
+[node name="Note21" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
 text = "默认按住 Tab 打开主武器轮盘，按住 C 打开副武器轮盘。手机和手柄可分别设置自动锁定。"
+
+[node name="Note22" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "瞄准与射击模式"
+
+[node name="Note23" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "按 X 切换副武器的平射与曲射。上下瞄准时镜头移动范围加大，关闭狙击镜后视野恢复更快。"
+
+[node name="Note24" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "AI 与战场提示"
+
+[node name="Note25" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "AI 会攻击挡路的敌方工事。受击、开始补给、玩家加入和收到聊天消息时新增提示音。"
 
 [node name="Bottom" type="HSeparator" parent="News/Column"]
 layout_mode = 2

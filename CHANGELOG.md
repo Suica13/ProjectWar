@@ -1,10 +1,17 @@
+## 0.1.53 - 2026-12-26
+
+- Start the final battle playlist when either side falls below 25% strength or the last quarter of a timed match begins. Randomize the first track and alternate the two tracks until results. Training retains the regular playlist.
+- Expand the in-game release notes in Chinese, English and Japanese to cover lighting, seasonal maps, engineering, targeting and combat changes from 0.1.52.
+
 ## 0.1.52 - 2026-12-26
 
 - Shorten missile guidance by 0.5 seconds after launch for units and turrets. Keep lock-on times unchanged.
 - Show magazine and reserve ammunition, heat gauges and overheat warnings on the weapon wheel. Give the build wheel the same translucent design, with available resources, blueprint prices and hammer strikes.
 - Add field construction, repairable base turrets, radar sweeps with Minovsky interference, supply depots and replacement parts. Update AI targeting, structure scoring and combat notifications.
 - Add touch and gamepad weapon wheels and per-device auto-lock options. Adjust vertical aiming, scope recovery and secondary weapon fire-mode controls.
-- Update night lighting, seasonal New City maps, the map editor and map authoring tools. Exclude work-in-progress maps from release matches.
+- Illuminate New City windows and neon signs, vary power and flicker by window in Abandoned City, and light base entrances and turret indicators. Passing units now occlude bright sources while receiving diffuse light.
+- Add Christmas Eve and New Year variants of New City, update the map editor and map authoring tools, and exclude work-in-progress maps from release matches.
+- Improve cover outlines and rubble, hammer throws, cannon trails, and flight and transformation restrictions after part destruction.
 
 ## 0.1.51 - 2026-12-25
 

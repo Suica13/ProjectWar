@@ -685,6 +685,7 @@ func _sync_view_material() -> void:
 func _sync_match_header():
 	var clock:=tr("训练场") if Session.room.get("training",false) else "%02d:%02d" % [int(world.remaining)/60,int(world.remaining)%60]
 	var maximum:=5000*maxi(int(Session.room.team_size),int(Session.room.enemies))
+	if not result_shown: GameAudio.update_battle_music(world, maximum)
 	hud.get_node("MatchFrame").sync(world.gauge[0],world.gauge[1],maximum,clock,world.operation.state.done.size() if world.operation!=null else -1)
 
 func _update_view_filter(delta := 0.0) -> void:
@@ -1533,6 +1534,7 @@ func toggle_pause() -> void:
 func _show_result(result: Dictionary) -> void:
 	if result_shown: return
 	result_shown = true
+	if GameAudio.category == "battle_final": GameAudio.play_music("menu")
 	var receipt: Dictionary = result.get("budgets", {}).get(world.player.actor_id, {}) if world.player.is_player else {}
 	var settlement := Session.settle_match(participation, world.player.team, int(result.winner), int(receipt.get("total", 0)))
 	var awards: Dictionary = settlement.awards

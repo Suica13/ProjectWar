@@ -9,6 +9,7 @@ var pool: Array[AudioStreamPlayer2D] = []
 var cursor := 0
 var local_cursor := 0
 var category := ""
+var final_track := -1
 var enabled := DisplayServer.get_name() != "headless"
 const SoundBank := preload("res://scripts/core/combat_sound_bank.gd")
 var _bank := SoundBank.new()
@@ -120,13 +121,28 @@ func apply_settings() -> void:
 
 	if "--mute-audio" in OS.get_cmdline_user_args(): AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 
+func update_battle_music(world, maximum: int) -> void:
+	if category != "battle" or world.ended or Session.room.get("training", false): return
+	var duration := float(Session.room.get("duration", 300))
+	var low_time: bool = duration > 0 and world.remaining <= duration * 0.25
+	# Operations use objectives in place of team strength gauges.
+	var low_strength: bool = world.operation == null and mini(world.gauge[0], world.gauge[1]) * 4 < maximum
+	if low_strength or low_time:
+		play_music("battle_final")
+
 func play_music(next: String, force: bool = false) -> void:
 	if next == category and not force: return
+	if next != category: final_track = -1
 	category = next
 	if not enabled: return
 	var tracks: Array = Catalog.music.get(category, [])
 	if tracks.is_empty(): return
-	music_player.stream = load(tracks.pick_random())
+	if category == "battle_final":
+		# Randomize only the opening track, then advance on each finished signal.
+		final_track = randi_range(0, tracks.size() - 1) if final_track < 0 else (final_track + 1) % tracks.size()
+		music_player.stream = load(tracks[final_track])
+	else:
+		music_player.stream = load(tracks.pick_random())
 	music_player.play()
 
 func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volume: float = 1.0, local_priority: bool = false) -> void:

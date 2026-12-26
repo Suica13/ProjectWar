@@ -4904,6 +4904,10 @@
       "res://assets/music/Battle_10.mp3",
       "res://assets/music/Battle_11.mp3",
       "res://assets/music/Battle_12.mp3"
+    ],
+    "battle_final": [
+      "res://assets/music/BGM_BATTLE_FINAL_01.mp3",
+      "res://assets/music/BGM_BATTLE_FINAL_02.mp3"
     ]
   },
   "ui": {

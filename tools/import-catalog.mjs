@@ -59,7 +59,8 @@ for(const raw of [data,...Object.values(data.roster)]){
 for(const file of ['maps/pvp/hq.png',...Array.from({length:12},(_,i)=>`ui/system-filter/${String(i+1).padStart(2,'0')}.png`),'effects/textures/DMG_1.png','effects/textures/DMG_2.png'])asset(file);
 const effects=media(data.effects,'effects/');
 const audio=media(data.audio);audio.tankMovement={file:asset('sounds/TankFoot_1.ogg'),volume:.24};
-const music={menu:data.menuMusic.map(f=>asset(f)),battle:data.music.map(f=>asset(f))};
+const music={menu:data.menuMusic.map(f=>asset(f)),battle:data.music.map(f=>asset(f)),
+  battle_final:['res://assets/music/BGM_BATTLE_FINAL_01.mp3','res://assets/music/BGM_BATTLE_FINAL_02.mp3']};
 const ui={};for(const file of fs.readdirSync(path.join(source,'ui')))if(/\.(png|webp|jpg)$/i.test(file))ui[file]=asset('ui/'+file);
 fs.writeFileSync(path.join(root,'data/catalog.json'),JSON.stringify(packResources({era:'0079T1',units:catalog,effects,audio,music,ui,presentation:media(data.presentation||{})}),null,2));
 fs.writeFileSync(path.join(root,'data/import-manifest.json'),JSON.stringify({source:'ProjectWar_Old 0.3.40',era:'0079T1',units:catalog.length,files:[...manifest.values()]},null,2));
