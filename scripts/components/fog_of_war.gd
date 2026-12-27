@@ -53,11 +53,11 @@ func _near(unit: WarCombatActor) -> bool:
 	return Perception.in_range(observer,unit,Perception.perception_radius(observer),0.5)
 
 func _visible_to_observer(world: WarBattleWorld, unit: WarCombatActor, in_view: bool) -> bool:
-	# A distant teammate can relay enemy sightings without revealing its own
-	# model through cover. Other teammates must not bypass that distance gate.
-	if unit.team == observer.team:
-		return (_linked.has(unit) and _near(unit)) or _sees(world,observer,unit)
-	return _sees(world,observer,unit,in_view) or _shared_sight(world,unit)
+	var friendly := unit.team == observer.team
+	# Only nearby linked teammates reveal themselves through cover.
+	if friendly and _linked.has(unit) and _near(unit): return true
+	if _sees(world,observer,unit,in_view): return true
+	return not friendly and _shared_sight(world,unit)
 
 func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 	var had_contacts := not contacts.is_empty()

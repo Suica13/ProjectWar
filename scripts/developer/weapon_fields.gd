@@ -154,7 +154,12 @@ static func build(ui,id):
   fields=grid(ui,body,"格斗动作")
   if w.has("meleeCharge"):
    ui.weapon_number(fields,id,"满蓄力时间 / 秒",["chargeSeconds"],2,0.01)
-   ui.weapon_number(fields,id,"蓄力伤害倍率",["meleeCharge","damageMultiplier"],2,0.05)
+   ui.weapon_number(fields,id,"蓄力模式伤害 / A 段",["meleeCharge","baseDamageMultiplier"],1.5,0.05)
+   ui.weapon_number(fields,id,"满蓄伤害 / 未满蓄",["meleeCharge","damageMultiplier"],2,0.05)
+   ui.weapon_number(fields,id,"未满蓄 DP / A 段",["meleeCharge","baseDpMultiplier"],1.5,0.05)
+   ui.weapon_number(fields,id,"满蓄 DP / A 段",["meleeCharge","fullDpMultiplier"],2,0.05)
+   ui.weapon_number(fields,id,"蓄力模式推进加速 %",["meleeCharge","boostLungeSpeedPercent"],75)
+   ui.weapon_number(fields,id,"蓄力刀轨迹及判定倍率",["meleeCharge","sweepScale"],1.2,0.05)
    ui.weapon_number(fields,id,"满蓄突进距离倍率",["meleeCharge","lungeMultiplier"],1,0.05)
    ui.weapon_number(fields,id,"蓄力追加后摇 / 秒",["meleeCharge","extraRecovery"],0.25,0.01)
   ui.weapon_number(fields,id,"推进格斗加速 %",["boostLungeSpeedPercent"],50);ui.weapon_number(fields,id,"推进格斗消耗",["boostLungeHeat"],10)

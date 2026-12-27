@@ -1,3 +1,9 @@
+## 0.1.57 - 2026-12-28
+
+- Give the Zaku II FZ a charged Heat Hawk in all three kits. The G3 rifle kit and the FZ use a 50% normal and 75% high-output boost lunge bonus. High-output sweeps extend the trail and hit radius by 20%.
+- Scale partial releases to 1.5x opening damage and DP. Full releases deal 3x opening damage and 2x opening DP.
+- Show unobstructed allies across the camera view even in Minovsky interference. Restore the death static and blackout around the three-second spectator handoff without changing redeployment timing.
+
 ## 0.1.56 - 2026-12-28
 
 - Move the main lobby to `101.43.110.226:13450`. Show unobstructed enemies on screen even beyond sensor range, including inside Minovsky fields.

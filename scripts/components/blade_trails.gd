@@ -53,6 +53,8 @@ func step(delta: float) -> void:
 		var damage: Dictionary = weapon.get("damageComponents", {})
 		var beam := float(damage.get("meleeBeam", 0)) > 0 or float(damage.get("beam", 0)) > 0
 		var heat := str(weapon.id).contains("Heat") or weapon.has("heatEdge")
+		var sweep := float(stage.get("sweepScale",1.0))
+		var charged: bool = stage.get("chargedMelee",false)
 		var kick := clip.contains("Kick")
 		# Keep short physical strikes out of windup and recovery.
 		if not beam and (actor.arsenal.combo_age < float(stage.get("hitStart",0.2))-0.115 or actor.arsenal.combo_age > float(stage.get("hitEnd",0.4))+0.035): continue
@@ -103,19 +105,19 @@ func step(delta: float) -> void:
 			if saber != null:
 				if saber.shape.x < 0.06: continue
 				var curve: PackedVector2Array = saber.trail_curve()
-				var charged: bool = stage.get("chargedMelee",false)
 				var life := 0.34 if charged else 0.19
 				var profile := Style.CHARGED if charged else Style.BEAM
-				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, life, curve,profile)
+				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, life, curve,profile,sweep)
 				if saber.reverse_strip != null:
 					curve = saber.trail_curve(true)
-					_sample_edge(actor, layer_name + "/reverse", curve[0], curve[-1], spec.color, life, curve,profile)
+					_sample_edge(actor, layer_name + "/reverse", curve[0], curve[-1], spec.color, life, curve,profile,sweep)
 				continue
 			if heat and a.distance_to(b) < 7:
 				b = a + Vector2.DOWN * 8
+			var edge_life := 0.34 if charged else (0.21 if heat else 0.24)
+			var edge_style := Style.CHARGED if charged else (Style.HEAT if heat else Style.BEAM)
 			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
-				heat_tint if heat else spec.color, 0.21 if heat else 0.24,
-				PackedVector2Array(), Style.HEAT if heat else Style.BEAM)
+				heat_tint if heat else spec.color, edge_life, PackedVector2Array(), edge_style, sweep)
 	for key in records.keys():
 		var record: Strip = records[key]
 		var expired := maxi(record.samples.size()-(54 if record.profile == Style.CHARGED else 36),0)
@@ -265,7 +267,16 @@ class RibbonLayout:
 				at += 6
 		rows = count
 
-func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array(), profile := Style.BEAM) -> void:
+func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array(), profile := Style.BEAM, sweep := 1.0) -> void:
+	# Ribbons run from tip to grip. Extend only the outer edge, leaving the
+	# weapon sprite and the saber's reusable curve attached to the hand.
+	if sweep != 1.0:
+		var extension := (a-actor.global_position)*(sweep-1.0)
+		a += extension
+		if not curve.is_empty():
+			curve = curve.duplicate()
+			for i in curve.size():
+				curve[i] += extension * (1.0-float(i)/(curve.size()-1))
 	var key := "%d:%s:%d" % [actor.actor_id, name_key, actor.arsenal.serial]
 	var record: Strip = records.get(key)
 	var travel := maxf(a.distance_to(record.last_a), b.distance_to(record.last_b)) if record != null else 0.0

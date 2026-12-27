@@ -179,6 +179,34 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update57_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.57　蓄力格斗"
+
+[node name="Update57_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "G3 高达的步枪套件和扎古Ⅱ FZ 的全部套件可重复按下 1 号武器键切换蓄力模式。推进格斗提速由 50% 提至 75%，蓄力斩的刀轨迹与判定半径扩大 20%。"
+
+[node name="Update57_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "以普通第一刀为基准，蓄力模式未满时伤害和 DP 均为 1.5 倍，蓄满时伤害为 3 倍、DP 为 2 倍。"
+
+[node name="Update57_3" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "视线无遮挡时能直接看见画面中的友军。修复被击破时花屏播放过快、黑屏一闪而过的问题。"
+
 [node name="Update56_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

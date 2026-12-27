@@ -24,6 +24,7 @@ func verify_blade(slot: int, label: String):
 	var lit := 0
 	for saber in a.visual.energy_sabers.values():
 		if saber.charge_aura!=null and saber.charge_aura.visible: lit+=1
+	if a.visual.heat_charge != null and a.visual.heat_charge.is_visible_in_tree(): lit+=1
 	check(lit>0,label+" no held charge")
 	if not plan.ranged:
 		check(plan.charged_release.clip in a.visual.model.animations,label+" missing "+plan.charged_release.clip)
@@ -66,7 +67,7 @@ func run():
 				var w = a.weapon_data(slot)
 				var label = e.id+"/"+kit.id+" "+w.id
 				if w.has("meleeCharge"):
-					check(e.id=="RX_78_3" and w.id=="EF_BeamSaber_AF_Charge",label+" unexpected charge mode")
+					check({"RX_78_3":"EF_BeamSaber_AF_Charge","MS_06FZ":"ZN_HeatHawk_AF_Charge"}.get(e.id)==w.id,label+" unexpected charge mode")
 					blades[w.id] = true
 					verify_blade(slot,label)
 				elif t2 and w.type!="melee" and not w.has("irradiation") and w.id!="none":
@@ -83,6 +84,6 @@ func run():
 					check(shot.projectile.has("fxStyle"),label+" missing projectile profile")
 					if w.type=="beam": check(batch.bolt_color(shot).a>0,label+" missing beam")
 				if t2 and w.has("irradiation"): check(w.irradiation.ticks>0,label+" stream")
-	check(blades.keys()==["EF_BeamSaber_AF_Charge"],"only G3 has a high-output blade")
+	check(blades.size()==2 and blades.has("EF_BeamSaber_AF_Charge") and blades.has("ZN_HeatHawk_AF_Charge"),"only G3 and Zaku II FZ have high output")
 	print("T2 runtime guns ",guns.size()," high output ",blades.size()," failures ",failures)
 	quit(int(failures!=0))

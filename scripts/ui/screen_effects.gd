@@ -67,6 +67,17 @@ func _draw_disruption(remaining:float,down:bool):
 			draw_polyline(chevron,Color(amber,energy),4,true)
 	draw_set_transform(Vector2.ZERO)
 
+# The spectator cut must land in full black even if the wreck exploded early.
+# Match the transition playback rate used by the redeployment timer.
+static func death_black_alpha(config: Dictionary, since_cut: float) -> float:
+	if since_cut < 0.0:
+		var duration := float(config.duration) / 1.25
+		return clampf(1.0 + since_cut / duration, 0.0, 1.0) if duration > 0.0 else 0.0
+	var fade_age := since_cut - float(config.get("hold", 0.0))
+	if fade_age <= 0.0: return 1.0
+	var fade := float(config.fade) / 1.25
+	return maxf(0.0, 1.0 - fade_age / fade) if fade > 0.0 else 0.0
+
 func _draw() -> void:
 	if world == null or world.player == null or world.ended: return
 	var actor = world.player
@@ -126,21 +137,15 @@ func _draw() -> void:
 	if redeploy_alpha>0:draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,redeploy_alpha))
 	var config: Dictionary = actor.model.presentation.get("deathTransition", {})
 	if config.is_empty(): return
-	# Center the brief static cut on the actual handoff, not on the wreck's
-	# explosion timer. The next pilot's view should be visible immediately.
-	var duration := minf(0.20, float(config.duration) / 1.25)
-	var age: float = screen.death_elapsed - screen.death_black_time() + duration
-	var fade_start := duration
-	var fade := minf(0.20, float(config.fade)/1.25)
-	if age >= fade_start + fade: return
+	var since_cut: float = screen.death_elapsed - screen.death_black_time()
 	var cracks: Array = config.get("crackTextures", [])
-	if not cracks.is_empty() and age < duration:
+	if not cracks.is_empty() and since_cut < 0.0:
 		draw_texture_rect(texture(str(cracks[actor.actor_id % cracks.size()])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, minf(1, screen.death_elapsed / float(config.get("crackFade", 0.35)))))
-	if age < 0: return
-	var darkness := age / duration if age < duration else maxf(0, 1 - (age - fade_start) / maxf(0.001,fade))
+	var darkness := death_black_alpha(config, since_cut)
+	if darkness <= 0.0: return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, darkness))
-	if age < duration:
+	if since_cut < 0.0:
 		var image := texture(str(config.texture))
 		var width := float(image.get_width()) / int(config.frames)
-		var frame := mini(int(config.frames) - 1, int(age / duration * int(config.frames)))
+		var frame := mini(int(config.frames) - 1, int(darkness * int(config.frames)))
 		draw_texture_rect_region(image, Rect2(Vector2.ZERO, size), Rect2(frame * width, 0, width, image.get_height()))

@@ -521,6 +521,7 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	var stage: Dictionary = weapon.get("melee_stage", {})
 	var hit_ids: Dictionary = weapon.get("hit_ids", {})
 	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.90
+	reach *= float(stage.get("sweepScale",1.0))
 	if world.strategic != null: world.strategic.melee(actor,direction,reach,hit_ids,weapon)
 	for victim in world.spatial.nearby_damage(actor.position, reach + 40):
 		if victim.team == actor.team or hit_ids.has(victim.actor_id) or actor.position.distance_to(victim.position) > reach + 40 * 0.95: continue

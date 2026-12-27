@@ -243,7 +243,17 @@ func reset() -> void:
 				plan.charge_stage = timed_melee_weapon(alt, actor.model.animations).combos[release]
 				var strike := plan.charge_stage
 				strike.chargeReleaseTime = clampf(w.meleeCharge.get("raiseSeconds",float(strike.hitStart)*0.85),0.0,strike.hitStart)
+				# The release borrows its animation from F, but its damage always starts at A.
+				var first: Dictionary = w.combos[0]
+				var base: Dictionary = first.get("damageComponents",w.damageComponents).duplicate()
+				for key in base: base[key] *= float(w.meleeCharge.get("baseDamageMultiplier",1.0))
+				strike.damageComponents = base
+				var dp := float(first.get("dpDamage",w.get("nativePayload",{}).get("DpDamage",0)))
+				strike.dpDamage = dp * float(w.meleeCharge.get("baseDpMultiplier",1.0))
+				strike.sweepScale = maxf(0.1,w.meleeCharge.get("sweepScale",1.0))
+				strike.boostLungeSpeedPercent = w.meleeCharge.get("boostLungeSpeedPercent",w.get("boostLungeSpeedPercent",50))
 				plan.charged_release = _charged_release(w,strike)
+				plan.charged_release.dpDamage = dp * float(w.meleeCharge.get("fullDpMultiplier",w.meleeCharge.get("baseDpMultiplier",1.0)))
 				plan.charge = 0.0
 		plans[index] = plan
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
@@ -705,7 +715,7 @@ static func _charged_release(w: Dictionary, release: Dictionary) -> Dictionary:
 	var stage: Dictionary = release.duplicate()
 	var tail := float(stage.animationDuration)-float(stage.hitEnd)
 	var extra := maxf(0.0,w.meleeCharge.extraRecovery)
-	# Stretch only the return frames. The active hit window and DP stay intact.
+	# Stretch only the return frames, keeping the active hit window intact.
 	stage.returnRate *= tail / maxf(0.001,tail+extra)
 	stage.animationDuration += extra
 	stage.chargedMelee = true
@@ -723,16 +733,17 @@ func _begin_melee(index: int, number: int, prepared := 0.0) -> void:
 	var stage := current_stage()
 	melee_payload = w.duplicate()
 	melee_payload.damageComponents = preload("res://scripts/core/developer_weapon_rules.gd").stage_components(stage,w).duplicate(true)
-	if stage.get("chargedMelee",false):
+	if stage.has("chargeReleaseTime"):
 		melee_payload.damage = 0.0
 		for value in melee_payload.damageComponents.values(): melee_payload.damage += value
 		melee_payload.damagePerShot = melee_payload.damage
 		melee_payload.damageProfile = w.damageProfile.duplicate(true)
 		melee_payload.damageProfile.direct.components = melee_payload.damageComponents
+		melee_payload.damageProfile.direct.dp = stage.dpDamage
 	melee_payload["melee_stage"] = stage
 	melee_payload["hit_ids"] = {}
 	melee_payload["attack_id"] = serial
-	var lunge: bool = number == 0 and actor.boosting and not w.get("actionWeapon", false)
+	var lunge: bool = (number == 0 or stage.has("chargeReleaseTime")) and actor.boosting and not w.get("actionWeapon", false)
 	melee_payload["boost_lunge"] = lunge
 	if lunge:
 		actor.boost_heat = minf(actor.motor.boost_capacity, actor.boost_heat + actor.abilities.boost_action_cost(float(w.get("boostLungeHeat", 10))))
@@ -795,7 +806,7 @@ func boost_lunge_multiplier() -> float:
 	var stage := current_stage()
 	var end := float(w.get("meleeMotion", {}).get("lungeDuration", minf(float(stage.get("additionalMovementEnd", 0.24)), float(stage.get("hitStart", 0.24)))))
 	var age := _lunge_age(stage)
-	return 1.0 + float(w.get("boostLungeSpeedPercent", 50)) / 100.0 if age >= 0 and age < end else 1.0
+	return 1.0 + float(stage.get("boostLungeSpeedPercent",w.get("boostLungeSpeedPercent",50))) / 100.0 if age >= 0 and age < end else 1.0
 
 func lunge_velocity() -> Vector2:
 	if not melee_active(): return Vector2.ZERO

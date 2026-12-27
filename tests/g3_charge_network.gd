@@ -24,15 +24,26 @@ func run():
 		w.network.set_physics_process(false)
 		w.network.phase = "playing"
 		w.suspended = false
+	verify_charge("RX_78_3","kit_2","Common_Dash_Saber_Spin")
+	verify_charge("MS_06FZ","machine_gun","Common_Dash_Hawk_Spin")
+	host.queue_free()
+	view.queue_free()
+	lobby.battle = {}
+	await process_frame
+	print("G3/FZ network failures=",failures)
+	quit(int(failures>0))
+
+func verify_charge(unit_id,kit,clip):
 	reset_pair()
+	host.network.melee.accepted_hits.clear()
 	for w in [host,guest]:
 		var g = w.actors[1]
-		g.configure(session.default_config("RX_78_3","kit_2"))
+		g.configure(session.default_config(unit_id,kit))
 		g.set_deployment_pending(false)
 		g.entry_remaining = 0
 		g.position = Vector2(1830,1500)
 		g.facing = 0
-		g.slot = g.weapon_ids.find("EF_BeamSaber_AF_Charge")
+		g.slot = g.model.main_slots[0]
 		g.visual.weapon_slot = g.slot
 		g.arsenal.reset()
 		w.actors[0].position = g.position + Vector2.RIGHT*135
@@ -50,16 +61,11 @@ func run():
 	deliver()
 	check(replica.arsenal.current_stage().get("chargedMelee",false),"host resolves charged branch")
 	var stage = replica.arsenal.current_stage()
-	check(stage.clip=="Common_Dash_Saber_Spin" and stage.clip==owner.arsenal.current_stage().clip and is_equal_approx(stage.additionalMovementBaseDistance,owner.arsenal.current_stage().additionalMovementBaseDistance),"host resolves spin and matches charged lunge")
+	check(stage.clip==clip and stage.clip==owner.arsenal.current_stage().clip and is_equal_approx(stage.additionalMovementBaseDistance,owner.arsenal.current_stage().additionalMovementBaseDistance),"host resolves spin and matches charged lunge")
+	check(stage.dpDamage==1500 and stage.sweepScale==1.2,unit_id+" replicated charge DP and radius")
 	var after = host.player.hp
 	check(100000-after>20000,"host accepts charged hit")
 	deliver()
 	check(host.player.hp==after,"no second hit on retransmission")
 	snapshot()
 	check(guest.actors[0].hp==after,"guest receives confirmed damage")
-	host.queue_free()
-	view.queue_free()
-	lobby.battle = {}
-	await process_frame
-	print("G3 network failures=",failures)
-	quit(int(failures>0))

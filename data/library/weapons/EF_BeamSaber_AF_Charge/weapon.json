@@ -225,6 +225,11 @@
       "animationDuration": 0.6533333333333333
     },
     "lungeMultiplier": 1.5,
+    "boostLungeSpeedPercent": 75,
+    "baseDamageMultiplier": 1.5,
+    "baseDpMultiplier": 1.5,
+    "fullDpMultiplier": 2,
+    "sweepScale": 1.2,
     "damageMultiplier": 2,
     "extraRecovery": 0.25
   }

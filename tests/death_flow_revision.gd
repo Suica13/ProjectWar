@@ -31,11 +31,21 @@ func run():
  var contact = w.actors.back()
  contact.set_deployment_pending(false)
  contact.position = a.position + Vector2(20,0)
+ var transition: Dictionary = a.model.presentation.deathTransition
+ var effects = screen.hud.get_node("ScreenEffects")
+ var static_frames := {}
+ for tick in range(3 * 60):
+  var alpha: float = effects.death_black_alpha(transition, tick / 60.0 - screen.death_black_time())
+  if alpha > 0.0: static_frames[int(alpha * transition.frames)] = true
+ check(static_frames.size() == int(transition.frames), "all 18 static frames play at 60 Hz")
+ check(is_equal_approx(effects.death_black_alpha(transition, -0.72), 0.5), "static darkens gradually over 1.44 seconds")
  screen._process(2.99)
  w.fog_of_war.refresh(w)
  check(w.fog_of_war.death_view and not contact.fog_hidden and not screen.spectating and w.camera_target == null, "immediate explosion still sees the field at 2.99 s")
  screen._process(0.01)
  check(not w.fog_of_war.death_view and screen.spectating and w.camera_target != null, "replay hands off to teammate at three seconds")
+ check(effects.death_black_alpha(transition, 0.0) == 1.0 and effects.death_black_alpha(transition, 2.0) == 1.0, "camera handoff stays black for two seconds")
+ check(is_equal_approx(effects.death_black_alpha(transition, 2.32), 0.5) and is_zero_approx(effects.death_black_alpha(transition, 2.64)), "teammate view fades in over 0.64 seconds")
  screen._process(screen.death_transition_duration()-3.0+.01)
  check(screen.spectating and screen.selection_remaining > 10.9 and not screen.deployment.visible, "ten second spectator gate starts after transition")
  check(is_instance_valid(w.camera_target) and w.camera_target != a, "camera follows nearest living teammate")

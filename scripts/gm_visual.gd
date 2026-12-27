@@ -16,6 +16,8 @@ const HammerThrow = preload("res://scripts/rendering/hammer_throw.gd")
 var hammer: HammerThrow
 const EnergySaber = preload("res://scripts/rendering/energy_saber.gd")
 var energy_sabers: Dictionary = {}
+const ChargeAura = preload("res://scripts/rendering/saber_charge.gd")
+var heat_charge: ChargeAura
 var strike_limbs := {}
 var hierarchical := false
 var rig_batch_active := false
@@ -421,6 +423,10 @@ func build_model() -> void:
 	last_pose_window = -1
 	for saber: EnergySaber in energy_sabers.values(): saber.detach()
 	energy_sabers.clear()
+	if heat_charge != null:
+		heat_charge.hide()
+		heat_charge.queue_free()
+		heat_charge = null
 	# Detach before the pool assigns the old head sprite to another bone.
 	for led in sensor_leds.values():
 		led.hide()
@@ -1153,7 +1159,9 @@ func apply_pose() -> void:
 		hammer.sample(attack_clip == HammerThrow.CLIP and active_weapon.id == HammerThrow.ID and not dead and state_clip.is_empty() and (actor == null or actor.stun_remaining <= 0), attack_time)
 	if actor != null and visibility_changed:
 		_sync_sabers(active_weapon.get("type") == "melee")
-	if not energy_sabers.is_empty():
+	var heat_weapon := active_weapon.has("heatEdge") and active_weapon.has("meleeCharge")
+	if heat_charge != null and not heat_weapon: heat_charge.hide()
+	if actor != null and (heat_weapon or not energy_sabers.is_empty()):
 		var swinging := actor.arsenal.melee_active()
 		var charge_fx := Vector2(0,-1)
 		if active_weapon.has("meleeCharge") and not swinging:
@@ -1168,8 +1176,33 @@ func apply_pose() -> void:
 			swinging = age >= float(stage.get("hitStart", 0.2)) - 0.10 and age < float(stage.get("hitEnd", 0.4)) + 0.06
 			if stage.get("chargedMelee",false):
 				charge_fx = Vector2(1.0-smoothstep(stage.hitEnd,stage.hitEnd+0.18,age),0.5+age)
+		if heat_weapon:
+			_update_heat_charge(active_weapon,charge_fx)
 		for key in energy_sabers:
 			energy_sabers[key].sample(clock, swinging, dead or actor.stun_remaining > 0.0,charge_fx)
+
+func _update_heat_charge(weapon: Dictionary, state: Vector2) -> void:
+	if state.x <= 0.0 or dead or actor.stun_remaining > 0.0:
+		if heat_charge != null: heat_charge.hide()
+		return
+	for layer in blade_layers:
+		if weapon.id not in layer.get("equipmentOwners",[]): continue
+		var source: Sprite2D = sprites[layer.name]
+		if not source.visible: continue
+		var edge: Array = weapon.heatEdge
+		if heat_charge == null:
+			heat_charge = ChargeAura.new()
+			source.add_child(heat_charge)
+			heat_charge.tint_edge(Color(edge[4]) if edge.size()>4 else Color("ff9128"))
+			var start := Vector2(edge[2],edge[3])
+			var end := Vector2(edge[0],edge[1])
+			for i in 11: heat_charge.spine.append(start.lerp(end,i/10.0))
+		elif heat_charge.get_parent() != source:
+			heat_charge.reparent(source,false)
+		heat_charge.show()
+		heat_charge.update_charge(heat_charge.spine,clock,state)
+		return
+	if heat_charge != null: heat_charge.hide()
 
 const LANCER_POSES := ["EF_BeamLancer_ModeA.png", "EF_BeamLancer_ModeB.png"]
 

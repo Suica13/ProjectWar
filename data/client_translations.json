@@ -1,4 +1,8 @@
 [
+  ["0.1.57　蓄力格斗", "0.1.57  Charged melee", "0.1.57　チャージ格闘"],
+  ["G3 高达的步枪套件和扎古Ⅱ FZ 的全部套件可重复按下 1 号武器键切换蓄力模式。推进格斗提速由 50% 提至 75%，蓄力斩的刀轨迹与判定半径扩大 20%。", "Press weapon 1 again to toggle charged melee on the G3 rifle kit and all Zaku II FZ kits. The boost lunge bonus rises from 50% to 75% and the sweep radius grows by 20%.", "G-3ガンダムのライフル装備とザクⅡ改の全装備で、武器1を再度押すとチャージ格闘に切り替わります。ブースト格闘の加速は通常の50%から75%に、斬撃の軌跡と判定半径は20%増加します。"],
+  ["以普通第一刀为基准，蓄力模式未满时伤害和 DP 均为 1.5 倍，蓄满时伤害为 3 倍、DP 为 2 倍。", "Relative to the opening slash, a partial charge deals 1.5× damage and DP. A full charge deals 3× damage and 2× DP.", "通常格闘の初段に対し、チャージ途中は威力とDPが1.5倍、最大チャージ時は威力が3倍、DPが2倍になります。"],
+  ["视线无遮挡时能直接看见画面中的友军。修复被击破时花屏播放过快、黑屏一闪而过的问题。", "Allies in clear view stay visible beyond sensor range. Restored the static and blackout timing when your unit is destroyed.", "視界を遮るものがなければ、画面内の味方機が表示されます。撃破時のノイズと暗転が一瞬で終わる不具合を修正しました。"],
   ["0.1.56　武装与视野", "0.1.56  Weapons and visibility", "0.1.56　武装と視界"],
   ["主服务器已迁移，选择「主要服务器」即可连接。只要视线无遮挡，米诺夫斯基粒子范围内外都能直接看见画面中的敌机。", "The main server has moved. Select Main Server to connect. Enemies in clear view now appear on screen even inside Minovsky fields.", "メインサーバーを移転しました。「メインサーバー」を選ぶと接続できます。視線を遮るものがなければ、ミノフスキー粒子の範囲内でも画面上の敵機が見えます。"],
   ["G3 高达两套武装均配备 12,000 耐久的紫色盾牌。步枪套件配备专用光束步枪，火箭筒套件的首件武器改为光束标枪 BF。副武器槽位上限增至 5 个。", "Both G3 Gundam kits have a purple shield with 12,000 HP. The rifle kit carries the G3 Custom Beam Rifle. The bazooka kit now has a BF Beam Javelin in slot 1. Units can equip up to five secondary weapons.", "G-3ガンダムの両装備に耐久値12,000の紫色のシールドを装備。ライフル装備には専用ビーム・ライフルを、バズーカ装備の第1スロットにはビーム・ジャベリン BFを採用。副武装は最大5枠になりました。"],

@@ -56,6 +56,9 @@
     "Common_Melee_A": {
       "$resource": "res://data/library/animations/Common_Melee_A.json"
     },
+    "Common_Dash_Hawk_Spin": {
+      "$resource": "res://data/library/animations/Common_Dash_Hawk_Spin.json"
+    },
     "Common_Melee_F": {
       "$resource": "res://data/library/animations/Common_Melee_F.json"
     }
@@ -609,7 +612,7 @@
           {
             "bone": "ArmR_WeaponRoot",
             "equipmentOwners": [
-              "ZN_HeatHawk_AF"
+              "ZN_HeatHawk_AF_Charge"
             ],
             "hidden": false,
             "name": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A",
@@ -627,7 +630,7 @@
             "texture": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk.png",
             "visibleWhen": {
               "heldWeapon": [
-                "ZN_HeatHawk_AF"
+                "ZN_HeatHawk_AF_Charge"
               ],
               "weaponDisplayIndex": 1.0
             }
@@ -635,7 +638,7 @@
           {
             "bone": "ArmR_WeaponRoot",
             "equipmentOwners": [
-              "ZN_HeatHawk_AF"
+              "ZN_HeatHawk_AF_Charge"
             ],
             "hidden": false,
             "name": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2",
@@ -653,7 +656,7 @@
             "texture": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk.png",
             "visibleWhen": {
               "heldWeapon": [
-                "ZN_HeatHawk_AF"
+                "ZN_HeatHawk_AF_Charge"
               ],
               "weaponDisplayIndex": 11.0
             }
@@ -906,7 +909,7 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+          "$resource": "res://data/library/weapons/ZN_HeatHawk_AF_Charge/weapon.json",
           "overrides": {
             "clip": "Common_Melee_A",
             "combos": [
@@ -1035,8 +1038,8 @@
       "skills": [],
       "loadout": {
         "library": {
-          "ZN_HeatHawk_AF": {
-            "weapon": "ZN_HeatHawk_AF",
+          "ZN_HeatHawk_AF_Charge": {
+            "weapon": "ZN_HeatHawk_AF_Charge",
             "bindings": [],
             "portable": true,
             "replaceable": true
@@ -1448,7 +1451,7 @@
           {
             "bone": "ArmR_WeaponRoot",
             "equipmentOwners": [
-              "ZN_HeatHawk_AF"
+              "ZN_HeatHawk_AF_Charge"
             ],
             "hidden": false,
             "name": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A",
@@ -1466,7 +1469,7 @@
             "texture": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk.png",
             "visibleWhen": {
               "heldWeapon": [
-                "ZN_HeatHawk_AF"
+                "ZN_HeatHawk_AF_Charge"
               ],
               "weaponDisplayIndex": 1.0
             }
@@ -1474,7 +1477,7 @@
           {
             "bone": "ArmR_WeaponRoot",
             "equipmentOwners": [
-              "ZN_HeatHawk_AF"
+              "ZN_HeatHawk_AF_Charge"
             ],
             "hidden": false,
             "name": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk_A_Step2",
@@ -1492,7 +1495,7 @@
             "texture": "Armory_ZN_HeatHawk_AF_ZN_HeatHawk.png",
             "visibleWhen": {
               "heldWeapon": [
-                "ZN_HeatHawk_AF"
+                "ZN_HeatHawk_AF_Charge"
               ],
               "weaponDisplayIndex": 11.0
             }

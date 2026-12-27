@@ -81,6 +81,67 @@ func check_bazooka_kit(session):
 	for i in 45: tick(false)
 	check(a.visual.sprites.EF_HypeBazooka_Double.visible and a.visual.sprites.EF_HypeBazooka_Double_L.visible and a.visual.energy_sabers.is_empty(),"return to both launchers clears javelin")
 
+func check_modes(session, unit_id: String, kit: String):
+	var label := unit_id + "/" + kit
+	var c = a.arsenal
+	var axe := unit_id == "MS_06FZ"
+	a.configure(session.default_config(unit_id,kit))
+	a.set_deployment_pending(false)
+	a.entry_remaining = 0
+	a.presentation_active = true
+	a.slot = a.model.main_slots[0]
+	a.visual.weapon_slot = a.slot
+	a.order_fire = false
+	var w = a.weapon_data(a.slot)
+	check(w.id == ("ZN_HeatHawk_AF_Charge" if axe else ID),label+" dedicated weapon")
+	if not w.has("meleeCharge"): return
+	var raw_damage := 11250.0 if axe else 12500.0
+	var reach := (float(w.tuning.range)*1.35 + 32.0)*0.81
+	for mode in 3:
+		c.reset()
+		a.position = Vector2(1830,1500)
+		a.facing = 0.0
+		a.velocity = Vector2.ZERO
+		a.boosting = false
+		a.boost_heat = 0.0
+		a.boost_exhausted = false
+		a.visual.attack_clip = ""
+		world.blade_trails.records.clear()
+		reset_target()
+		target.position = a.position + Vector2.RIGHT*(reach*1.10+38)
+		world.spatial.rebuild(world.actors)
+		if mode != 0:
+			check(c.cycle_mode(a.slot),label+" enable high output")
+			a.order_fire = true
+			for i in (120 if mode==2 else 18): c.step(DT)
+			a.visual.update_pose(DT)
+			if axe: check(a.visual.heat_charge != null and a.visual.heat_charge.visible,label+" heat edge lit")
+		a.boosting = true
+		a.order_fire = mode == 0
+		c.step(DT)
+		a.order_fire = false
+		var stage = c.current_stage()
+		var hit = c.melee_payload
+		check(c.boost_lunge_multiplier()==(1.5 if mode==0 else 1.75),label+" boost "+str(mode))
+		check(a.boost_heat==w.boostLungeHeat,label+" heat charged once")
+		check(stage.dpDamage==[750,1125,1500][mode],label+" DP "+str(mode))
+		var damage := 0.0
+		for amount in hit.damageComponents.values(): damage += amount
+		check(damage==raw_damage*[1.0,1.5,3.0][mode],label+" damage "+str(mode))
+		if mode!=0:
+			check(stage.clip==("Common_Dash_Hawk_Spin" if axe else "Common_Dash_Saber_Spin"),label+" release clip")
+			check(stage.sweepScale==1.2,label+" larger ribbon and contact radius")
+		for i in 23:
+			c.step(DT)
+			a.visual.update_pose(DT)
+			world.blade_trails.step(DT)
+		check((target.hp<100000)==(mode>0),label+" edge target "+str(mode))
+		if mode==2:
+			check(world.blade_trails.records.values().any(func(r):return r.life>0.30 and r.samples.size()>1),label+" charged trail")
+		print("TRIAL ",label," mode ",mode," damage ",damage," DP ",stage.dpDamage," edge hit ",target.hp<100000)
+	a.boosting = false
+	a.order_fire = false
+
 func run():
 	var session = root.get_node("Session")
 	preload("res://scripts/training/training_session.gd").prepare()
@@ -150,6 +211,7 @@ func run():
 	check(a.visual.current_pose==raised and not c.melee_active(),"held spin pose before release")
 	await advance(1,false)
 	check(c.combo==3 and c.current_stage().clip==regular.clip and is_equal_approx(c.combo_age,regular.chargeReleaseTime),"partial release continues the held spin")
+	check(c.melee_payload.damage == 1.5 * source.damage and regular.dpDamage == 1.5 * source.combos[0].dpDamage,"partial spin has 1.5x A damage and DP")
 	check(a.visual.current_pose==raised,"no jump on release")
 	await advance(17,false)
 	var base_damage = 100000-target.hp
@@ -182,7 +244,7 @@ func run():
 	check(is_equal_approx(loaded.animationDuration-regular.animationDuration,0.25) and loaded.hitEnd==regular.hitEnd,"extra backswing only")
 	check(is_equal_approx(loaded.returnRate*(loaded.animationDuration-loaded.hitEnd),regular.returnRate*(regular.animationDuration-regular.hitEnd)),"complete return pose")
 	var multiplier: float = source.meleeCharge.damageMultiplier
-	check(multiplier>1.0 and is_equal_approx(c.melee_payload.damage,multiplier*source.damage) and loaded.dpDamage==regular.dpDamage,"configured charged damage with unchanged DP")
+	check(multiplier==2.0 and is_equal_approx(c.melee_payload.damage,3.0*source.damage) and loaded.dpDamage==2.0*source.combos[0].dpDamage,"full spin has 3x A damage and 2x A DP")
 	await advance(2,false)
 	check(target.hp==100000 and a.visual.current_pose!=raised,"edge leaves the held pose before contact")
 	await advance(16,false)
@@ -231,6 +293,9 @@ func run():
 	check(c.charge_slot==-1 and not c.melee_active() and a.visual.energy_sabers.is_empty() and a.visual.sprites.EF_RX_78_3_BR.visible,"changing to rifle clears energy")
 	check(hash(source)==original,"catalog base stage unchanged")
 	check_bazooka_kit(session)
+	check_modes(session,"RX_78_3","kit_2")
+	for kit in ["machine_gun","bazooka","anti_air"]:
+		check_modes(session,"MS_06FZ",kit)
 	print("G3 melee failures=",failures)
 	world.queue_free()
 	await process_frame

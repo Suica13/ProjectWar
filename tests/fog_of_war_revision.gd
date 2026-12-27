@@ -174,6 +174,15 @@ func run():
 	check(fog.contacts.is_empty(), "no old signal left behind")
 	check(fog.masks == null or fog.masks.tiles.is_empty(), "last outline removed from atlas")
 	field.remaining = 0.0
+	friend.position = origin + Vector2(1350,0)
+	viewer.arsenal.sensor_reach = 1380.0
+	w._physics_process(1.0/60)
+	check(not friend.fog_hidden and friend.visible and friend.plate_visible() and not fog.contacts.has(friend), "clear ally beyond sensor range shows model and plate")
+	field.jam_at(origin)
+	fog.refresh(w,0.25)
+	check(field.jammed(friend.position) and field.jammed(viewer.position) and not friend.fog_hidden and not fog.contacts.has(friend), "interference does not hide a directly visible distant ally")
+	field.remaining = 0.0
+	friend.position = saved_friend
 	friend.set_deployment_pending(true)
 	enemy.set_viewer_lock(false)
 	check(not enemy.plate_visible(),"normal enemy identity rules still apply")
@@ -253,10 +262,18 @@ func run():
 	fog.refresh(w,0.25)
 	net.present(0.05)
 	check(host_unit.visible and not host_unit.fog_hidden and fog.contacts.is_empty(), "guest restores nearby replica")
+	wingman.set_deployment_pending(false)
+	wingman.position = origin + Vector2(1350,0)
+	fog.refresh(w,0.25)
+	net.present(0.05)
+	check(wingman.visible and not wingman.fog_hidden and not fog.contacts.has(wingman), "guest sees a clear distant ally beyond sensor range")
 	guest_cover.position = origin + Vector2(600,0)
 	w.add_child(guest_cover)
 	await physics_frame
 	await physics_frame
+	fog.refresh(w,0.25)
+	check(wingman.fog_hidden and fog.contacts.has(wingman), "cover still hides the distant ally from the guest")
+	wingman.set_deployment_pending(true)
 	host_unit.position = origin + Vector2(1350,0)
 	fog.refresh(w,0.25)
 	check(host_unit.fog_hidden and fog.contacts.has(host_unit) and fog.signal_color(w,host_unit)==fog.BLUE, "distant host behind cover stays a blue silhouette")

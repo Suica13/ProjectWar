@@ -1,0 +1,49 @@
+{
+  "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
+  "overrides": {
+    "id": "ZN_HeatHawk_AF_Charge",
+    "name": "热能斧AF[高出力]",
+    "slot": "primary",
+    "localization": {
+      "zh": {
+        "name": "热能斧AF[高出力]"
+      },
+      "en": {
+        "name": "Heat Hawk AF [High Output]"
+      },
+      "ja": {
+        "name": "ヒート・ホークAF［高出力］"
+      }
+    },
+    "chargeSeconds": 2,
+    "heatEdge": [
+      -1.5,
+      -8.5,
+      -1.5,
+      2.5,
+      "ff9128"
+    ],
+    "meleeCharge": {
+      "stageIndex": 1,
+      "raiseSeconds": 0.2,
+      "release": {
+        "clip": "Common_Dash_Hawk_Spin",
+        "sourceWindup": 0.15,
+        "hitStart": 0.4,
+        "hitEnd": 0.48,
+        "hitboxStartFrame": 24,
+        "hitboxEndFrame": 30,
+        "playbackRate": 1.25,
+        "animationDuration": 0.6533333333333333
+      },
+      "lungeMultiplier": 1.5,
+      "boostLungeSpeedPercent": 75,
+      "baseDamageMultiplier": 1.5,
+      "baseDpMultiplier": 1.5,
+      "fullDpMultiplier": 2,
+      "sweepScale": 1.2,
+      "damageMultiplier": 2,
+      "extraRecovery": 0.25
+    }
+  }
+}
