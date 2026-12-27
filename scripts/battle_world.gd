@@ -756,6 +756,9 @@ func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) 
 	if network!=null:network.shot_effect_owner=0
 	if network!=null:
 		var details := {"sound":weapon_data.get("sound","")}
+		if weapon_data.has("irradiation"):
+			details.irradiation = int(weapon_data.runtime_slot)
+			details.bearing = direction.angle()
 		if weapon_data.get("symmetricWrist",false): details.wrist = int(weapon_data.get("wrist_barrel",0))
 		combat_event.emit(actor,"networkShot",details)
 
@@ -882,6 +885,9 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 		GameAudio.play_at(ship_loss.SECONDARY_SOUND, point, player.position, "Sfx", 1.0, local_priority)
 	elif play_embedded_sound:
 		for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
+	if attachment.has("fire_ignition"):
+		if not attachment.has("shield_block"): return
+		attachment.block_only = true
 	if effects.size() >= 256: return
 	if point.distance_squared_to(camera.position) > 4000000: return
 	var duration: float = combat_fx.duration(id)
@@ -915,7 +921,7 @@ func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_prior
 	# Preserve the authored sound while rendering the strike above the victim.
 	var contact := {"melee_contact":true} if melee else visual
 	var sound_source := str(weapon.get("hitEffect", "Cqb_Hit_1" if melee else "Explosion_Hit_1"))
-	var generated := visual.has("beam_end") or visual.has("shell_hit")
+	var generated := visual.has("beam_end") or visual.has("shell_hit") or visual.has("fire_ignition")
 	if generated and not Catalog.effects.has(sound_source): sound_source = "Explosion_Hit_1"
 	if melee and not Catalog.effects.has(sound_source): sound_source = "Cqb_Hit_1"
 	if sound_source == "Explosion_Hit_1_S" and contact.get("cannon_contact", false):
@@ -950,9 +956,15 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 				asset_effect(effect, actor.visual.muzzle_position(int(details.get("slot", actor.slot))), actor.facing, actor == player)
 	if event == "boostStart" and combat_fx != null: combat_fx.ignite(actor)
 	if event=="networkShot" and not is_authority:
+		if details.has("irradiation"):
+			var emitter := int(details.irradiation)
+			if emitter >= 0 and emitter < actor.weapon_ids.size() and actor.weapon_data(emitter).has("irradiation"):
+				var stream: Dictionary = preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(actor.weapon_data(emitter))
+				stream.runtime_slot = emitter
+				projectile_system.irradiation.start(actor,actor.visual.muzzle_position(emitter),Vector2.from_angle(details.bearing),stream)
 		if details.has("wrist"): actor.visual.show_wrist_fire(int(details.wrist))
 		if details.has("weld"): Welder.present(self,actor,details.weld)
-		else: GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
+		elif not details.has("irradiation"): GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:
 		environment_fx.splash(actor.position)
 		GameAudio.play_at({"file":"res://assets/effects/water/EnterWater_1.ogg","volume":0.25},actor.position,player.position,"Sfx",1.0,actor == player)
@@ -984,7 +996,8 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"
 	var sound = weapon_event_sound(actor,key,details)
 	if sound != null: GameAudio.play_at(sound, actor.position, player.position, bus, 1.0, actor == player)
-	const effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "burn": "Burned_1", "shieldBreak": "Explosion_Hit_1"}
+	# Burning is attached to the actor for the full status duration.
+	const effects_by_event := {"stun": "Stun_1", "daze": "Daze_1", "stagger": "Stagger_1", "shieldBreak": "Explosion_Hit_1"}
 	if is_authority and effects_by_event.has(event):
 		var attachment := {"actor":actor.actor_id, "reaction":event} if event in ["daze", "stagger", "stun"] else {}
 		var point: Vector2 = actor.parts.shield_position(actor) if event == "shieldBreak" else actor.position

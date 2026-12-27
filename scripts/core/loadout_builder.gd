@@ -13,7 +13,7 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 		base.erase("transformed")
 		var armed := build(variant, base)
 		for key in ["weapons", "main_slots", "secondary_slots"]:
-			if alternate.has(key): armed[key] = alternate[key]
+			if alternate.has(key): armed[key] = alternate[key] if key=="weapons" else indices(alternate[key])
 		return armed
 	if config.get("transformed", false) and variant.has("transformed"):
 		result.merge(variant.transformed, true)
@@ -60,11 +60,14 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	for key in ["main_slots", "secondary_slots"]:
 		result[key] = result["edit_" + key].filter(func(index): return not result.weapons[index].get("placeholder", false) and not result.weapons[index].get("disabled", false) and not result.weapons[index].get("binding_unavailable", false))
 	var layers: Array = []
-	var native_shield := {}
+	var shield_layers: Array[Dictionary] = []
 	for original in spec.layers:
 		var layer: Dictionary = original.duplicate(true)
 		if layer.get("visibleWhen", {}).get("shieldVisible", false) or layer.name == "Shield_PS":
-			if native_shield.is_empty(): native_shield = layer
+			# A split shield can mount the same art on both arms. Keep both
+			# mounts when the editor converts it to one equipment resource.
+			if shield_layers.is_empty() or (layer.texture == shield.get("texture","") and layer.texture == shield_layers[0].texture and layer.bone != shield_layers[0].bone):
+				shield_layers.append(layer)
 			continue
 		var owners: Array = [] if layer.get("bodyMounted", false) else layer.get("equipmentOwners", [])
 		var equipped: Array = owners.filter(func(key): return active.has(key))
@@ -89,8 +92,9 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 		for layer in layers:
 			if layer.name in all_layers and (not active_layers.is_empty() or not layer.get("bodyMounted", false)): layer.hidden = not layer.name in active_layers; layer.visibleWhen.erase("kit")
 	if not shield.is_empty():
-		var layer: Dictionary = native_shield.duplicate(true) if not native_shield.is_empty() else shield.get("layer", {}).duplicate(true)
-		if not layer.is_empty():
+		if shield_layers.is_empty() and not shield.get("layer", {}).is_empty():
+			shield_layers.append(shield.layer.duplicate(true))
+		for layer in shield_layers:
 			layer.name = str(layer.get("name", "EquippedShield")); layer.texture = "Shield_" + shield_id
 			layer.visibleWhen = {"shieldVisible": true}; layer.hidden = false; layer.shieldHitbox = shield.get("hitbox", {"width": 14, "length": 62})
 			if not result.unit.skeleton.has(layer.bone): layer.bone = "LeftArm" if result.unit.skeleton.has("LeftArm") else "Body"
@@ -140,6 +144,10 @@ static func _bind_hand_fallbacks(layers: Array) -> void:
 		layer.visibleWhen.heldWeapon = {"not": owners[_hand_side(layer)]}
 
 static func finish(result: Dictionary, variant: Dictionary, shield: Dictionary) -> Dictionary:
+	# JSON indices can be floats, but Array.find/has and transport slot
+	# validation are type strict. Plain kits skip the library selection path.
+	for key in ["main_slots","secondary_slots"]:
+		result[key] = indices(result[key])
 	result.unit.equipmentBoostSpeedPenalty = float(variant.get("boostSpeedDelta", 0)) + float(shield.get("boostSpeedPenalty", 0))
 	result.unit.equipmentTurnSpeedPenalty = float(variant.get("turnSpeedDelta", 0)) + float(shield.get("turnSpeedPenalty", 0))
 	return preload("res://scripts/core/unit_weapon_mounts.gd").apply(result)

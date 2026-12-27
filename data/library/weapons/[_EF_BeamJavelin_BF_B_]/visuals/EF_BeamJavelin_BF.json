@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_BeamJavelin_BF",
+    "texture": "EF_BeamJavelin.png",
+    "bone": "RightWeapon",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "frames": 2.0,
+    "frame": 1.0,
+    "offset": {
+      "x": 9.0,
+      "y": 22.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["EF_BeamJavelin_BF_B"]
+    },
+    "paintScope": "weapon",
+    "equipmentOwners": ["EF_BeamJavelin_BF_B"]
+  },
+  "texturePath": "res://assets/units/RX_78_2/textures/EF_BeamJavelin.png"
+}

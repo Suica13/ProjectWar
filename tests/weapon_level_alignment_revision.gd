@@ -1,43 +1,53 @@
 extends SceneTree
-const Resources=preload("res://scripts/core/unit_resources.gd")
-const Armory=preload("res://scripts/core/shared_armory.gd")
-const PRESERVED=["id","name","level","localization","clip","muzzle","displayIndex","readyDisplayIndex","requiredParts","unitMount","editorVisuals","layerTextures"]
-const PAIRS={
-  "Common_ArmBR_Pink_Lv2": "Common_ArmBR_Pink",
-  "Common_ArmBR_Pink_L_Lv2": "Common_ArmBR_Pink_L",
-  "Common_Cannon_Lv2": "Common_Cannon",
-  "Common_Cannon_Lv2_L": "Common_Cannon_L",
-  "Common_Cannon_NoStop_Lv2": "Common_Cannon_NoStop",
-  "Common_Cannon_NoStop_Lv2_L": "Common_Cannon_NoStop_L",
-  "EF_100mmMG_Lv2": "EF_100mmMG",
-  "EF_100mmMG_Lv2_Burst3": "EF_100mmMG_Burst3",
-  "EF_180mmCannon_Lv2": "EF_180mmCannon",
-  "EF_90mmMG_Lv2": "EF_90mmMG",
-  "EF_90mmMG_Lv2_Burst3": "EF_90mmMG_Burst3",
-  "EF_BeamDagger_Double_DG_Lv2": "EF_BeamDagger_Double_DG",
-  "EF_GroundTypeBazooka_Lv2": "EF_GroundTypeBazooka",
-  "EF_GroundTypeMissileLauncher_Lv2": "EF_GroundTypeMissileLauncher",
-  "EF_HypeBazooka_Lv2": "EF_HypeBazooka",
-  "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": "ZN_120mmMG_Burst3_Common_Shoot_A",
-  "ZN_120mmMG_Lv2_Common_Shoot_A": "ZN_120mmMG_Common_Shoot_A"
-}
-func combat_data(value):
- if value is Array:return value.map(combat_data)
- if not value is Dictionary:return value
- var result={}
- for key in value:
-  if not key in PRESERVED:result[key]=combat_data(value[key])
- return result
-func _initialize():call_deferred("run")
+
+const Store = preload("res://scripts/core/authored_catalog.gd")
+const Library = "res://data/library/weapons"
+var failures := 0
+var kits := 0
+var templates := 0
+var rifle_users := {}
+
+func _initialize():
+	call_deferred("run")
+
+func check(ok: bool, label: String):
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func check_form(form: Dictionary, label: String):
+	var guns: Array = form.weapons
+	for slot in form.main_slots + form.secondary_slots:
+		check(int(slot) >= 0 and int(slot) < guns.size(), label + " invalid slot")
+	for entry in form.get("loadout", {}).get("library", {}).values():
+		var index := int(entry.get("index", -1))
+		check(index >= 0 and index < guns.size(), label + " unbound equipment")
+	for gun in guns:
+		var id := str(gun.get("id", ""))
+		check(not "_Lv2" in id and int(gun.get("level", 1)) == 1, label + " " + id)
+		check(not gun.get("availability", {}).has("mergedInto"), label + " redundant channel " + id)
+		if id == "EF_RGM_79DO_BR":
+			check(gun.get("simultaneousMounts", false) and gun.muzzle.mounts.size() == 2, label + " paired muzzles")
+		if id == "EF_GroundTypeBeamRifle":
+			rifle_users[label.get_slice("/", 0)] = true
+	if form.has("transformed"):
+		check_form(form.transformed, label + " transformed")
+
 func run():
- var failures=0
- for high in PAIRS:
-  var low=PAIRS[high]
-  var a=Armory.weapon(Resources.resolve({"$resource":"res://data/library/weapons/"+low+"/weapon.json"}))
-  var b=Armory.weapon(Resources.resolve({"$resource":"res://data/library/weapons/"+high+"/weapon.json"}))
-  if combat_data(a)!=combat_data(b):
-   failures+=1;print("FAIL combat data: ",high)
-  if b.id!=high or b.level!=2:
-   failures+=1;print("FAIL identity: ",high)
- print("WEAPON LEVEL ALIGNMENT pairs=",PAIRS.size()," failures=",failures)
- quit(0 if failures==0 else 1)
+	for folder in DirAccess.get_directories_at(Library):
+		var path := Library.path_join(folder).path_join("weapon.json")
+		if not FileAccess.file_exists(path): continue
+		var gun = Store.read(path)
+		check(not "_Lv2" in folder and int(gun.get("level", 1)) == 1, path)
+		check(not gun.get("availability", {}).has("mergedInto"), path)
+		templates += 1
+	for dir in ["res://data/units", "res://data/authored/units"]:
+		for path in Store.files(dir):
+			var doc = Store.read(path)
+			for kit in doc.variants:
+				check_form(kit, str(doc.id) + "/" + str(kit.id))
+				kits += 1
+	check(rifle_users.size() > 1, "shared ground rifle expected")
+	check(kits > 100 and templates > 100, "empty catalogue")
+	print("WEAPON LEVEL ALIGNMENT templates=", templates, " kits=", kits, " ground rifle users=", rifle_users.size(), " failures=", failures)
+	quit(1 if failures else 0)

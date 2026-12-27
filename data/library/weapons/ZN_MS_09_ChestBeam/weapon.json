@@ -131,5 +131,11 @@
   "readyDisplayIndex": 0,
   "shotHold": 2,
   "fireMode": "semi",
-  "damage": 400
+  "damage": 400,
+  "visualFx": {
+    "shot": "beam_gun",
+    "fire": "beam",
+    "impact": "beam_gun"
+  },
+  "beamColor": "Yellow"
 }

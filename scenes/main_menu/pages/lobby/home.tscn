@@ -179,6 +179,27 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update56_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.56　武装与视野"
+
+[node name="Update56_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "主服务器已迁移，选择「主要服务器」即可连接。只要视线无遮挡，米诺夫斯基粒子范围内外都能直接看见画面中的敌机。"
+
+[node name="Update56_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "G3 高达两套武装均配备 12,000 耐久的紫色盾牌。步枪套件配备专用光束步枪，火箭筒套件的首件武器改为光束标枪 BF。副武器槽位上限增至 5 个。"
+
 [node name="Update55_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

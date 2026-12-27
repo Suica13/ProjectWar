@@ -5,7 +5,7 @@
   "clip": "Common_Shoot_A",
   "category": "other",
   "rangeRole": "short_secondary",
-  "level": 2,
+  "level": 1,
   "muzzle": {
     "mounts": [
       {
@@ -97,7 +97,7 @@
     }
   },
   "tuning": {
-    "magazine": 25,
+    "magazine": 6,
     "reload": 2.5,
     "interval": 0.13,
     "windup": 0,
@@ -109,7 +109,7 @@
   "energyCost": 0,
   "reloadEnergy": 60,
   "infiniteAmmo": false,
-  "fireMode": "burst",
+  "fireMode": "salvo",
   "fireCycle": [
     {
       "time": 0,
@@ -120,23 +120,9 @@
       "barrel": 0
     }
   ],
-  "volley": {
-    "count": 2,
-    "interval": 0.2,
-    "schedule": [
-      {
-        "time": 0,
-        "barrel": 0
-      },
-      {
-        "time": 0.2,
-        "barrel": 0
-      }
-    ]
-  },
   "burst": {
     "count": 2,
-    "interval": 0.2,
+    "interval": 0.15,
     "cooldown": 0.13
   },
   "boostSpeedPenalty": 0,
@@ -145,5 +131,13 @@
   "readyDisplayIndex": 0,
   "damage": 900,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "missile",
+    "impact": "cannon"
+  },
+  "fireModeConfigured": true,
+  "ammoCapacity": 6,
+  "reserveAmmo": 18
 }

@@ -27,8 +27,11 @@ func _ready() -> void:
 	material = rim
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
-func _sees(world: WarBattleWorld, viewer: WarCombatActor, unit: WarCombatActor) -> bool:
-	return Perception.in_sight(viewer,unit) and world.line_clear(viewer.position,unit.position)
+func _sees(world: WarBattleWorld, viewer: WarCombatActor, unit: WarCombatActor, direct_view := false) -> bool:
+	# Particle fields disrupt signals, not the camera's direct line of sight.
+	# Keep terrain occlusion in both cases and limit relayed sightings to sensors.
+	var eligible := viewer.UnitEnvironment.can_shoot(viewer,unit) if direct_view else Perception.in_sight(viewer,unit)
+	return eligible and world.line_clear(viewer.position,unit.position)
 
 # Validate an existing sight line every tick, but stagger expensive searches for
 # a new observer behind cover. Radar echoes and unmanned devices never reveal models.
@@ -49,12 +52,12 @@ func _shared_sight(world: WarBattleWorld, unit: WarCombatActor) -> bool:
 func _near(unit: WarCombatActor) -> bool:
 	return Perception.in_range(observer,unit,Perception.perception_radius(observer),0.5)
 
-func _visible_to_observer(world: WarBattleWorld, unit: WarCombatActor) -> bool:
+func _visible_to_observer(world: WarBattleWorld, unit: WarCombatActor, in_view: bool) -> bool:
 	# A distant teammate can relay enemy sightings without revealing its own
 	# model through cover. Other teammates must not bypass that distance gate.
 	if unit.team == observer.team:
 		return (_linked.has(unit) and _near(unit)) or _sees(world,observer,unit)
-	return _sees(world,observer,unit) or _shared_sight(world,unit)
+	return _sees(world,observer,unit,in_view) or _shared_sight(world,unit)
 
 func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 	var had_contacts := not contacts.is_empty()
@@ -92,14 +95,15 @@ func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 		if unit == observer:
 			unit.set_fog(false,0.0,true)
 			continue
-		# Camera bounds cull outlines only. A guest must not draw stale off-subscription replicas.
+		# A guest must not draw stale off-subscription replicas.
 		var tracked: bool = live and not unit.awaiting_deployment and (not remote or world.network.interest_ids.has(unit.actor_id))
-		var seen := tracked and _visible_to_observer(world,unit)
+		var in_view := view.has_point(unit.position)
+		var seen := tracked and _visible_to_observer(world,unit,in_view)
 		unit.set_fog(not seen,delta,cut or not tracked or unit.hp <= 0 or unit.exploded)
 		if unit.fog_visibility <= 0.0:
 			if unit.presentation_active: unit.presentation_active = false
 			if unit.visible: unit.visible = false
-		if tracked and unit.fog_visibility < 1.0 and unit.hp > 0 and not unit.exploded and view.has_point(unit.position):
+		if tracked and in_view and unit.fog_visibility < 1.0 and unit.hp > 0 and not unit.exploded:
 			contacts.append(unit)
 	if not contacts.is_empty() and masks == null and DisplayServer.get_name() != "headless":
 		masks = Masks.new()

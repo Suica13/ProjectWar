@@ -133,5 +133,6 @@
   "readyDisplayIndex": 0,
   "damage": 12000,
   "explosionRadius": 910,
-  "explosionInnerRadius": 910
+  "explosionInnerRadius": 910,
+  "disabled": true
 }

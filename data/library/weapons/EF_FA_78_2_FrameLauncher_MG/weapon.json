@@ -1,0 +1,118 @@
+{
+  "id": "EF_FA_78_2_FrameLauncher_MG",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 40,
+    "reload": 2.5,
+    "interval": 0.125,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "机枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "machine_gun",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 55,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 90,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 18,
+    "ShellDamage": 750
+  },
+  "damageComponents": {
+    "shell": 750
+  },
+  "damagePerShot": 750,
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["MG_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 90,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "layer": "EF_FA_78_2_FrameLauncher_MG",
+    "point": {
+      "x": 0,
+      "y": -18.5
+    }
+  },
+  "damage": 750,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "fireMode": "auto",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 40,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 750
+      },
+      "dp": 55
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
+}

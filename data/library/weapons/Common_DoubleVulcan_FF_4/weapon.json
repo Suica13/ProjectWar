@@ -28,8 +28,13 @@
     "ground": 1,
     "space": 1.5
   },
-  "muzzleEffects": ["MG_Fire_1_S"],
-  "mergedPositions": ["Common_DoubleVulcan_FF_4", "Common_DoubleVulcan_FF_4_L"],
+  "muzzleEffects": [
+    "MG_Fire_1_S"
+  ],
+  "mergedPositions": [
+    "Common_DoubleVulcan_FF_4",
+    "Common_DoubleVulcan_FF_4_L"
+  ],
   "category": "machine_gun",
   "nativePayload": {
     "ShellDamage": 100,
@@ -140,7 +145,7 @@
     "range": 1600,
     "lifetime": 0.8
   },
-  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "icon": "res://assets/ui/weapon-icons/Ciws_1.png",
   "readyDisplayIndex": 0,
   "template": "machine_gun_auto",
   "boostSpeedPenalty": 0,

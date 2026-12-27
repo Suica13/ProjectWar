@@ -1,0 +1,116 @@
+{
+  "id": "ZanzibarClassKai_Turret_AMS",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "template": "missile_handheld",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 12,
+    "speed": 400,
+    "range": 2800,
+    "lifetime": 7
+  },
+  "name": "反MS导弹",
+  "type": "shell",
+  "slot": "primary",
+  "category": "missile",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "反MS导弹"
+    },
+    "en": {
+      "name": "Anti-MS Missiles"
+    },
+    "ja": {
+      "name": "対MSミサイル"
+    }
+  },
+  "moduleIds": ["ZanzibarClassKai_Turret_AMS_L1", "ZanzibarClassKai_Turret_AMS_R1"],
+  "nativePayload": {
+    "ShellDamage": 1500,
+    "DpDamage": 150,
+    "WeaponAccuracy": 85,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 0.5,
+    "AntiAqua": 1,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 20,
+    "ProjectileTurnspeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 70
+  },
+  "damageComponents": {
+    "shell": 1125
+  },
+  "damagePerShot": 1125,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1_S",
+  "muzzleEffects": ["BZ_Fire_1_S", "BZ_Fire_1_S"],
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.2
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.65,
+    "speed": 20,
+    "forwardOffset": -5,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_ZanzibarClassKai_Turret_AMS_L1",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "bone": "Turret_ZanzibarClassKai_Turret_AMS_R1",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "damage": 1125,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0, 1, 2, 3],
+    "cooldown": 12
+  },
+  "fireMode": "auto",
+  "explosionRadius": 143,
+  "explosionInnerRadius": 143,
+  "visualFx": {
+    "shot": "missile",
+    "fire": "missile",
+    "impact": "missile"
+  }
+}

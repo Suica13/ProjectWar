@@ -645,7 +645,7 @@
               },
               {
                 "id": "EF_RX_79_BD_ChestMS_Line_R",
-                "weaponId": "EF_RX_79_BD_ChestMS_Line_R",
+                "weaponId": "EF_RX_79_BD_ChestMS_Line",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["backpack"],
                 "limb": null
@@ -664,7 +664,7 @@
               },
               {
                 "id": "EF_RX_79_BD_ChestMG_L",
-                "weaponId": "EF_RX_79_BD_ChestMG_L",
+                "weaponId": "EF_RX_79_BD_ChestMG",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["backpack"],
                 "limb": null
@@ -985,43 +985,6 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "EF_GroundTypeBeamRifle_Blue",
-                  "point": {
-                    "x": -1.0,
-                    "y": 0
-                  }
-                }
-              ]
-            },
-            "damagePerShot": 10000.0,
-            "damageComponents": {
-              "beam": 10000.0
-            },
-            "projectile": {
-              "speed": 83.33333333333333
-            },
-            "nativePayload": {
-              "BeamDamage": 10000.0,
-              "DpDamage": 325.0
-            },
-            "tuning": {
-              "speed": 2500.0
-            },
-            "heat": {
-              "perShot": 35.0
-            },
-            "damage": 10000.0,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 10000.0
-                },
-                "dp": 325.0
-              }
             }
           }
         },
@@ -1043,34 +1006,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line_R/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            },
-            "nativePayload": {
-              "DpDamage": 190.0
-            },
-            "explosionRadius": 105.0,
-            "explosionInnerRadius": 105.0
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG_L/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
               "$delete": true
@@ -1168,8 +1104,8 @@
           }
         }
       ],
-      "main_slots": [0.0, 1.0, 8.0],
-      "secondary_slots": [4.0, 6.0],
+      "main_slots": [0, 1, 6],
+      "secondary_slots": [4, 5],
       "skills": [],
       "loadout": {
         "library": {
@@ -1203,25 +1139,13 @@
             "bindings": [],
             "weapon": "EF_RX_79_BD_ChestMS_Line"
           },
-          "EF_RX_79_BD_ChestMS_Line_R": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_79_BD_ChestMS_Line_R"
-          },
           "EF_RX_79_BD_ChestMG": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_RX_79_BD_ChestMG"
           },
-          "EF_RX_79_BD_ChestMG_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_79_BD_ChestMG_L"
-          },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
@@ -1778,7 +1702,7 @@
             }
           ]
         },
-        "main_slots": [0.0, 3.0, 8.0]
+        "main_slots": [0, 3, 6]
       }
     }
   ],

@@ -315,7 +315,6 @@
         ],
         "stats": {
           "hp": 31800,
-
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -493,7 +492,7 @@
               },
               {
                 "id": "ZN_MS_06M_SMS_L",
-                "weaponId": "ZN_MS_06M_SMS_L",
+                "weaponId": "ZN_MS_06M_SMS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "leftArm"
@@ -575,9 +574,6 @@
           "$resource": "res://data/library/weapons/ZN_MS_06M_SMS/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06M_SMS_L/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
           "overrides": {
             "disabled": {
@@ -619,12 +615,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MS_06M_SMS"
-          },
-          "ZN_MS_06M_SMS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_06M_SMS_L"
           }
         },
         "layers": [

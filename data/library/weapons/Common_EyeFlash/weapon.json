@@ -1,0 +1,137 @@
+{
+  "id": "Common_EyeFlash",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 1,
+    "reload": 5,
+    "interval": 2,
+    "windup": 0,
+    "speed": 2000,
+    "range": 150,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "闪光弹",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "other",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 0,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 0.5,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 0.5,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiSizeLargeAccuracy": 0.5,
+    "AntiSizeSmallAccuracy": 0.5,
+    "AntiBuilding": 0.5,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0.25,
+    "StunDamage": 2,
+    "ShellDamage": 500
+  },
+  "damageComponents": {
+    "shell": 0
+  },
+  "damagePerShot": 0,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.5,
+  "hitEffect": "Flash_Hit_1_L",
+  "sound": {
+    "file": "res://assets/sounds/FlashBang_1.ogg",
+    "volume": 1
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_2.png",
+    "scale": 1,
+    "speed": 5,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 5
+        }
+      }
+    ]
+  },
+  "damage": 0,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "localization": {
+    "zh": {
+      "name": "闪光弹"
+    },
+    "en": {
+      "name": "Flash"
+    },
+    "ja": {
+      "name": "閃光弾"
+    }
+  },
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "muzzleEffects": ["MG_Fire_1"],
+  "ammoCapacity": 1,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 0
+      },
+      "dp": 0
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "small",
+    "impact": "machine"
+  },
+  "delivery": {
+    "kind": "flash",
+    "radius": 150,
+    "stunSeconds": 2,
+    "damage": 0
+  }
+}

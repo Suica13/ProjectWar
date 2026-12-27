@@ -1,0 +1,422 @@
+{
+  "id": "FF_X_II",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "FF_X_II",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/FF_X_II/FF_X_II.ini"
+  },
+  "animations": {
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "FF_X_II",
+        "code": "FF-X-II",
+        "materials": {
+          "textures": {
+            "FF_X_II_Body_1.png": "res://assets/units/FF_X_II/textures/FF_X_II_Body_1.png",
+            "FF_X_II.png": "res://assets/units/FF_X7/textures/FF_X7.png"
+          },
+          "icon": "res://assets/units/FF_X7/textures/FF_X7.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "RightWeapon": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment12": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0,
+            "y": 0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6,
+            "y": 0,
+            "endDirOffset": -8,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6,
+            "y": 0,
+            "endDirOffset": 8,
+            "parent": "Pelvis"
+          }
+        },
+        "layers": [
+          {
+            "name": "Body",
+            "texture": "FF_X_II_Body_1.png",
+            "bone": "Body",
+            "order": 5,
+            "scale": 0.5,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          }
+        ],
+        "stats": {
+          "hp": 28000,
+          "en": 600,
+          "move": 8,
+          "mobility": 140,
+          "cost": 200,
+          "counterLimit": 1,
+          "accuracy": 125,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "air",
+          "adaptability": {
+            "ground": 100,
+            "space": 100,
+            "water": 10,
+            "air": 100,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 10,
+            "radar": 15.277777777777779,
+            "antiDetection": 0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 11,
+          "speed": 205
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 25,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 12.5,
+            "flat": 0
+          },
+          "shell": {
+            "percent": 17.5,
+            "flat": 62.5
+          },
+          "melee": {
+            "percent": 15,
+            "flat": 50
+          },
+          "dp": {
+            "percent": 15,
+            "flat": 10
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 12000,
+          "walkSpeed": 1.85,
+          "boostSpeed": 2.85,
+          "turnSpeed": 2.5,
+          "reaction": 140,
+          "shooting": 125,
+          "melee": 100,
+          "nativeTags": ["FF_X_II", "Unit", "Aircraft", "EFSF", "0083", "UC"],
+          "nativeSkills": ["Fighter", "DogFight_A", "CustomUnit"],
+          "accuracy": 125,
+          "unitLevel": 750,
+          "enBeforeReduction": 600,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 9,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 100,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 24,
+            "radar": 550,
+            "antiDetection": 0
+          },
+          "v17BaseHp": 12000,
+          "technologyEra": "0083",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 2.5,
+          "mobilityMoveTarget": 10
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 1,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "核心战斗机II",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0083"],
+        "localization": {
+          "zh": {
+            "name": "核心战斗机II",
+            "description": "高达试作一号机的核心战斗机,皆在保护MS驾驶员的安全"
+          },
+          "en": {
+            "name": "CoreFigher II",
+            "description": "Gundam Prototype Unit 1's core fighter, all aimed at protecting the safety of MS pilots"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "空中移动：可跨越山岩与水域",
+            "status": "implemented"
+          },
+          {
+            "id": "Fighter",
+            "status": "adapted",
+            "name": "战斗机特性"
+          },
+          {
+            "id": "DogFight_A",
+            "status": "review",
+            "name": "空中缠斗"
+          },
+          {
+            "id": "CustomUnit",
+            "status": "adapted",
+            "name": "特殊变换：配属对应ACE时自动转换为专用机，普通改装费用保留为许可报价来源"
+          }
+        ],
+        "description": "高达试作一号机的核心战斗机,皆在保护MS驾驶员的安全",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 750,
+          "levelMultiplier": 0.25,
+          "published": 200
+        },
+        "skills": [],
+        "unitTags": ["Aircraft"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": ["CanLoadIntoAir"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "pairedWeapons": [
+          {
+            "id": "EF_FF_X_II_BR",
+            "channels": [
+              {
+                "id": "EF_FF_X_II_BR",
+                "weaponId": "EF_FF_X_II_BR",
+                "muzzleIndex": 0,
+                "requiredParts": [],
+                "limb": null
+              },
+              {
+                "id": "EF_FF_X_II_BR_R",
+                "weaponId": "EF_FF_X_II_BR_R",
+                "muzzleIndex": 1,
+                "requiredParts": [],
+                "limb": null
+              }
+            ]
+          }
+        ],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "aircraft",
+          "turrets": [],
+          "flightHeight": 30,
+          "inertia": 0.25
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 185,
+          "boostSpeed": 285,
+          "moveRotateSpeed": 250,
+          "boostRotateSpeed": 250,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 150,
+        "abilities": [],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_FF_X_II_BR/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0],
+      "secondary_slots": []
+    }
+  ]
+}

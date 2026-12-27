@@ -1,0 +1,10 @@
+{
+  "tuning": {
+    "interval": 0.44999999995343387
+  },
+  "heat": {
+    "perShot": 25.0
+  },
+  "reserveAmmo": 35.0,
+  "projectile_id": "EF_RX_78_3_BR_projectile"
+}

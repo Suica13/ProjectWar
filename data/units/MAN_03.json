@@ -1,0 +1,541 @@
+{
+  "id": "MAN_03",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "MAN_03",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MAN_03/MAN_03.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_6.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_6.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Cannon_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "MAN_03",
+        "code": "MAN-03",
+        "materials": {
+          "textures": {
+            "MAN_03_Body_1.png": "res://assets/units/MAN_03/textures/MAN_03_Body_1.png",
+            "MAN_03_Funnel_1.png": "res://assets/units/MAN_03/textures/MAN_03_Funnel_1.png",
+            "MAN_03_Funnel_2.png": "res://assets/units/MAN_03/textures/MAN_03_Funnel_2.png",
+            "MAN_03_Funnel_3.png": "res://assets/units/MAN_03/textures/MAN_03_Funnel_3.png",
+            "MAN_03.png": "res://assets/units/MAN_03/textures/MAN_03.png"
+          },
+          "icon": "res://assets/units/MAN_03/textures/MAN_03.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "RightWeapon": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment12": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0,
+            "y": 0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6,
+            "y": 0,
+            "endDirOffset": -8,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6,
+            "y": 0,
+            "endDirOffset": 8,
+            "parent": "Pelvis"
+          }
+        },
+        "layers": [
+          {
+            "name": "Funnel_2",
+            "texture": "MAN_03_Funnel_2.png",
+            "bone": "Body",
+            "order": 1,
+            "offset": {
+              "x": 0,
+              "y": 40
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Funnel_3",
+            "texture": "MAN_03_Funnel_3.png",
+            "bone": "Body",
+            "order": 1,
+            "offset": {
+              "x": -65,
+              "y": 30
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Funnel_4",
+            "texture": "MAN_03_Funnel_3.png",
+            "bone": "Body",
+            "order": 1,
+            "scaleX": -1,
+            "offset": {
+              "x": 65,
+              "y": 30
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "MAN_03_Body_1.png",
+            "bone": "Body",
+            "order": 5,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Funnel_1",
+            "texture": "MAN_03_Funnel_1.png",
+            "bone": "Body",
+            "order": 5,
+            "offset": {
+              "x": 0,
+              "y": -50
+            },
+            "visibleWhen": {}
+          }
+        ],
+        "stats": {
+          "hp": 145000,
+          "en": 1200,
+          "move": 7,
+          "mobility": 125,
+          "cost": 875,
+          "counterLimit": 1,
+          "accuracy": 110,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 10,
+            "radar": 12,
+            "antiDetection": 0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 110
+        },
+        "attackBonuses": {
+          "melee": 30,
+          "shooting": 40,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 15,
+            "flat": 150
+          },
+          "shell": {
+            "percent": 17.5,
+            "flat": 150
+          },
+          "melee": {
+            "percent": 15,
+            "flat": 125
+          },
+          "dp": {
+            "percent": 15,
+            "flat": 12.5
+          },
+          "sp": {
+            "percent": 15,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 90000,
+          "walkSpeed": 0.85,
+          "boostSpeed": 1.55,
+          "turnSpeed": 1,
+          "reaction": 125,
+          "shooting": 140,
+          "melee": 130,
+          "nativeTags": ["MAN_03", "Unit", "MA", "ZEON", "0079", "UC"],
+          "nativeSkills": ["DogFight_MA_Fighter"],
+          "accuracy": 110,
+          "unitLevel": 3500,
+          "enBeforeReduction": 1200,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 6,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 24,
+            "radar": 432,
+            "antiDetection": 0
+          },
+          "v17BaseHp": 90000,
+          "technologyEra": "0079T2",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 1,
+          "mobilityMoveTarget": 7
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 1,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "布劳布罗",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "布劳布罗",
+            "description": "应用了塞可缪系统而由弗拉纳冈机构开发出的最初的机动兵器"
+          },
+          "en": {
+            "name": "Braw Bro",
+            "description": "The initial mobile weapon developed by the Flanagan Institute employing the Sekimyu System"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "DogFight_MA_Fighter",
+            "status": "review",
+            "name": "MA空战机动"
+          },
+          {
+            "id": "remote_weapon_ZN_MAN_03_Funnel",
+            "name": "有线浮游炮：逐发判定、错峰飞行与回收",
+            "status": "adapted"
+          }
+        ],
+        "description": "应用了塞可缪系统而由弗拉纳冈机构开发出的最初的机动兵器",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 3500,
+          "levelMultiplier": 0.25,
+          "published": 875
+        },
+        "skills": [],
+        "unitTags": ["MA", "LargeUnit"],
+        "transport": {
+          "slotCost": 3,
+          "loadTags": ["CanLoadInto"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "pairedWeapons": [
+          {
+            "id": "ZN_MAN_03_BG_1",
+            "channels": [
+              {
+                "id": "ZN_MAN_03_BG_1",
+                "weaponId": "ZN_MAN_03_BG_1",
+                "muzzleIndex": 0,
+                "requiredParts": [],
+                "limb": null
+              },
+              {
+                "id": "ZN_MAN_03_BG_1_L",
+                "weaponId": "ZN_MAN_03_BG_1_L",
+                "muzzleIndex": 1,
+                "requiredParts": [],
+                "limb": null
+              }
+            ]
+          },
+          {
+            "id": "ZN_MAN_03_BG_2",
+            "channels": [
+              {
+                "id": "ZN_MAN_03_BG_2",
+                "weaponId": "ZN_MAN_03_BG_2",
+                "muzzleIndex": 0,
+                "requiredParts": [],
+                "limb": null
+              },
+              {
+                "id": "ZN_MAN_03_BG_2_L",
+                "weaponId": "ZN_MAN_03_BG_2_L",
+                "muzzleIndex": 1,
+                "requiredParts": [],
+                "limb": null
+              }
+            ]
+          },
+          {
+            "id": "ZN_MAN_03_BG_3",
+            "channels": [
+              {
+                "id": "ZN_MAN_03_BG_3",
+                "weaponId": "ZN_MAN_03_BG_3",
+                "muzzleIndex": 0,
+                "requiredParts": [],
+                "limb": null
+              },
+              {
+                "id": "ZN_MAN_03_BG_3_L",
+                "weaponId": "ZN_MAN_03_BG_3_L",
+                "muzzleIndex": 1,
+                "requiredParts": [],
+                "limb": null
+              }
+            ]
+          }
+        ],
+        "wip": true,
+        "combatRole": "support",
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 85,
+          "boostSpeed": 155,
+          "moveRotateSpeed": 100,
+          "boostRotateSpeed": 100,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 155,
+        "abilities": [],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ZN_MAN_03_BG_1/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MAN_03_BG_2/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MAN_03_BG_3/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MAN_03_Funnel/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Push_L_A/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [4, 0, 1, 2],
+      "secondary_slots": [3]
+    }
+  ]
+}

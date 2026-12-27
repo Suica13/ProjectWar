@@ -561,7 +561,7 @@
               },
               {
                 "id": "ZN_MSM_03_ChestBeam_L",
-                "weaponId": "ZN_MSM_03_ChestBeam_L",
+                "weaponId": "ZN_MSM_03_ChestBeam",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["backpack"],
                 "limb": null
@@ -580,7 +580,7 @@
               },
               {
                 "id": "ZN_MSM_03_SMS_L",
-                "weaponId": "ZN_MSM_03_SMS_L",
+                "weaponId": "ZN_MSM_03_SMS",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["backpack"],
                 "limb": null
@@ -678,29 +678,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_ChestBeam_L/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_MSM_03_SMS/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_SMS_L/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
               "$delete": true
@@ -714,8 +692,8 @@
           "$resource": "res://data/library/weapons/Common_Cqb_Double_A/weapon.json"
         }
       ],
-      "main_slots": [0.0, 4.0],
-      "secondary_slots": [1.0],
+      "main_slots": [0, 3],
+      "secondary_slots": [1],
       "skills": [],
       "loadout": {
         "library": {
@@ -737,23 +715,11 @@
             "bindings": [],
             "weapon": "none"
           },
-          "ZN_MSM_03_ChestBeam_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MSM_03_ChestBeam_L"
-          },
           "ZN_MSM_03_SMS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MSM_03_SMS"
-          },
-          "ZN_MSM_03_SMS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MSM_03_SMS_L"
           }
         },
         "layers": [

@@ -39,6 +39,71 @@ static func selector(ui,parent,title,labels,values,current,changed):
  for text in labels:option.add_item(text)
  option.select(maxi(0,values.find(current)));option.item_selected.connect(func(index):changed.call(values[index]))
  return option
+# Delivery belongs to the launcher. The payload survives a change of launcher,
+# so a wire-guided rocket and a shoulder cannon can use the same field settings.
+static func modules(ui,body,id,w,melee):
+ var fields=grid(ui,body,"特殊发射与命中")
+ var spec=w.get("delivery",{})
+ var mode=spec.get("kind","")
+ var choices=["","shock"] if melee else ["","wire","bits","pod","mine","chain","flash","scan","sonar"]
+ var labels=["普通","环形冲击"] if melee else ["普通","有线制导","浮游炮","导弹货柜","连续布雷","后方爆导索","范围闪光","区域侦测","水下声呐"]
+ selector(ui,fields,"特殊发射",labels,choices,mode,func(value):
+  if value==mode:return
+  ui.session.change_weapon(id,["delivery"],{"kind":value})
+  if value=="bits":ui.session.change_weapon(id,["lockSeconds"],maxf(0.1,float(w.get("lockSeconds",1))))
+  ui.render())
+ ui.weapon_number(fields,id,"直接命中眩晕 / 秒",["statusStun"],0,0.1)
+ ui.weapon_number(fields,id,"直接命中燃烧 / 秒",["statusBurn"],0,0.1)
+ if mode=="shock":ui.weapon_number(fields,id,"冲击力度",["delivery","force"],350,1)
+ if melee:return
+ if mode=="wire":ui.weapon_number(fields,id,"制导角速度 / 弧度每秒",["delivery","turnRate"],2.8,0.1)
+ if mode in ["bits","pod","chain","mine"]:
+  ui.weapon_number(fields,id,"子体数量",["delivery","count"],2 if mode in ["bits","pod"] else 4,1)
+ if mode in ["bits","pod"]:
+  ui.weapon_number(fields,id,"展开时间 / 秒",["delivery","travel"],0.8,0.05)
+  ui.weapon_number(fields,id,"展开距离",["delivery","radius"],220,1)
+  ui.weapon_number(fields,id,"合计发数",["delivery","shots"],8,1)
+  ui.weapon_number(fields,id,"子弹间隔 / 秒",["delivery","interval"],0.13,0.005)
+  ui.weapon_number(fields,id,"子体显示倍率",["delivery","scale"],1,0.05)
+  if mode=="bits":
+   toggle(ui,fields,id,"有线浮游炮",["delivery","wired"])
+   var textures=spec.get("textures",[])
+   var slot=ui.box(fields)
+   ui.label(slot,"浮游炮贴图",13)
+   ui.asset(slot,str(textures[0]) if not textures.is_empty() else "",func(path):ui.session.change_weapon(id,["delivery","textures"],[path]),2)
+  else:
+   toggle(ui,fields,id,"反向撒射",["delivery","reverse"])
+   ui.weapon_number(fields,id,"展开散布角度",["delivery","spread"],35,1)
+   for entry in [["closedTexture","货柜收起"],["openTexture","货柜展开"]]:
+    var cell=ui.box(fields)
+    ui.label(cell,entry[1],13)
+    ui.asset(cell,str(w.get("projectile",{}).get("container",{}).get(entry[0],"")),func(path):ui.session.change_weapon(id,["projectile","container",entry[0]],path),2)
+ if mode in ["mine","chain","flash","scan","sonar"]:
+  ui.weapon_number(fields,id,"作用半径",["delivery","radius"],150,1)
+  if mode not in ["flash","chain"]:ui.weapon_number(fields,id,"存续 / 秒",["delivery","duration"],3,0.1)
+  if mode=="scan":toggle(ui,fields,id,"对准星位置侦测",["delivery","aimed"])
+  if mode=="flash":ui.weapon_number(fields,id,"闪光眩晕 / 秒",["delivery","stunSeconds"],2,0.1)
+  if mode in ["mine","chain"]:
+   ui.weapon_number(fields,id,"布设间距",["delivery","spacing"],90,1)
+   ui.weapon_number(fields,id,"引信延迟 / 秒",["delivery","arming"],1,0.1)
+   ui.weapon_number(fields,id,"引爆伤害",["delivery","damage"],3500,50)
+   if mode=="mine":ui.weapon_number(fields,id,"感应半径",["delivery","proximity"],70,1)
+  return
+ fields=grid(ui,body,"弹头 · 落点效果")
+ var kind=w.get("warhead",{}).get("kind","")
+ selector(ui,fields,"滞留类型",["无","燃烧区","滞留弹幕","电击网","光束扰乱膜"],["","fire","barrage","electric","diffusion"],kind,func(value):
+  if value==kind:return
+  ui.session.change_weapon(id,["warhead"],{"kind":value})
+  ui.render())
+ if kind=="":return
+ ui.weapon_number(fields,id,"持续 / 秒",["warhead","duration"],3,0.1)
+ ui.weapon_number(fields,id,"作用半径",["warhead","radius"],150,1)
+ if kind!="diffusion":ui.weapon_number(fields,id,"判定间隔 / 秒",["warhead","interval"],0.5,0.05)
+ if kind=="fire":ui.weapon_number(fields,id,"每次点燃 / 秒",["warhead","burnSeconds"],3,0.1)
+ if kind in ["barrage","electric"]:ui.weapon_number(fields,id,"单次伤害",["warhead","damage"],350,50)
+ if kind=="electric":ui.weapon_number(fields,id,"眩晕 / 秒",["warhead","stunSeconds"],0.55,0.05)
+ if kind=="diffusion":ui.weapon_number(fields,id,"光束伤害倍率",["warhead","multiplier"],0.5,0.05)
+
 static func build(ui,id):
  var s=ui.session;var w=s.weapon(id);var row=ui.box(ui.right,true)
  ui.asset(row,str(w.get("icon","")),func(path):s.change_weapon(id,["icon"],path),2)
@@ -63,6 +128,9 @@ static func build(ui,id):
    ui.render())
  ui.weapon_number(fields,id,"攻击间隔 / 秒",["tuning","interval"],1,0.001)
  for f in [["射程",["tuning","range"],1000],["切换时间 / 秒",["tuning","switchTime"],0.5]]:ui.weapon_number(fields,id,f[0],f[1],f[2])
+ if w.get("tuning",{}).has("returnTime"):
+  ui.weapon_number(fields,id,"格斗收招 / 秒" if melee else "射击收姿过渡 / 秒",["tuning","returnTime"],0.25,0.01)
+ modules(ui,body,id,w,melee)
  if not melee:
   if not charged:
    var motion=ui.box(fields);animation(ui,motion,"通用攻击动作",(str(w.clip) if w.get("clip")!=null else ""),func(value):s.change_weapon(id,["clip"],value))
@@ -84,6 +152,11 @@ static func build(ui,id):
    ui.weapon_number(fields,id,"满蓄力散布角度",["fullCharge","projectile","spreadAngle"],float(Rules.charged_weapon(w).projectile.get("spreadAngle",0)))
  if not w.get("combos",[]).is_empty():
   fields=grid(ui,body,"格斗动作")
+  if w.has("meleeCharge"):
+   ui.weapon_number(fields,id,"满蓄力时间 / 秒",["chargeSeconds"],2,0.01)
+   ui.weapon_number(fields,id,"蓄力伤害倍率",["meleeCharge","damageMultiplier"],2,0.05)
+   ui.weapon_number(fields,id,"满蓄突进距离倍率",["meleeCharge","lungeMultiplier"],1,0.05)
+   ui.weapon_number(fields,id,"蓄力追加后摇 / 秒",["meleeCharge","extraRecovery"],0.25,0.01)
   ui.weapon_number(fields,id,"推进格斗加速 %",["boostLungeSpeedPercent"],50);ui.weapon_number(fields,id,"推进格斗消耗",["boostLungeHeat"],10)
   for index in range(w.combos.size()):stage(ui,body,id,index)
   if w.has("clashFinish"):stage(ui,body,id,-1)
@@ -107,23 +180,32 @@ static func build(ui,id):
   presentation(ui,body,id,w,false,false)
   body=panel(ui,outer,"子弹")
   fields=grid(ui,body,"子弹参数")
-  if not charged:bullet_picker(ui,fields,id,false)
+  if w.get("type")=="beam" and Launcher.kind(w) in ["normal","sniper"] and not w.has("turretTiming") and (not w.has("irradiation") or w.irradiation.get("short",false)):
+   beam_template(ui,fields,id,w)
+  elif w.has("irradiation"):
+   fields=grid(ui,body,"持续照射 · 束宽同时影响命中范围")
+   ui.number(fields,"光束宽度",w.irradiation.width,func(value):s.change_weapon(id,["irradiation","width"],maxf(1,value)),true,1)
+   ui.number(fields,"束头速度 / 秒",w.tuning.speed,func(value):s.change_weapon(id,["tuning","speed"],maxf(1,value)),true,1)
+   ui.number(fields,"发射预警 / 秒",w.irradiation.get("warningSeconds",0.5),func(value):s.change_weapon(id,["irradiation","warningSeconds"],maxf(0,value)),true,0.05)
+   ui.number(fields,"扫射角度 / 秒",w.irradiation.turnRate,func(value):s.change_weapon(id,["irradiation","turnRate"],maxf(0,value)),true,1)
+  if not charged and not w.has("irradiation"):bullet_picker(ui,fields,id,false)
   if charged:
    charge_stage(ui,body,id,false);charge_stage(ui,body,id,true)
   else:
    fields=grid(ui,body,"子弹 · 直接命中伤害")
    for key in Rules.DAMAGE:ui.number(fields,Rules.DAMAGE[key],float(w.get("damageComponents",{}).get(key,0)),func(value):component(ui,id,key,value,false))
    ui.number(fields,"DP 伤害",float(w.get("damageProfile",{}).get("direct",{}).get("dp",w.get("nativePayload",{}).get("DpDamage",0))),func(value):bullet_value(s,id,["nativePayload","DpDamage"],value);bullet_value(s,id,["damageProfile","direct","dp"],value))
-  fields=grid(ui,body,"子弹 · 弹道与穿透")
-  ui.weapon_number(fields,id,"穿透命中次数",["penetrationCount"],1,1);ui.weapon_number(fields,id,"每次穿透伤害倍率",["penetrationFalloff"],1)
-  if not charged:
-   var bullet=str(w.get("projectile_id",id+"_projectile"))
-   for f in [["速度",["tuning","speed"],1500],["寿命 / 秒",["tuning","lifetime"],1],["跟随时间 / 秒",["projectile","trackingSeconds"],0],["转向速度 / 弧度每秒",["projectile","homingTurnRate"],0]]:
-    var path:Array=f[1];ui.number(fields,f[0],s.effective_lifetime(w) if path==["tuning","lifetime"] else float(s.get_value(w,path,f[2])),func(value):s.change_bullet(id,bullet,path,value))
-   visual_options(ui,body,id,w,false)
-  if not charged:
-   explosion(ui,body,id,w,false)
-   presentation(ui,body,id,w,true,false)
+  if not w.has("irradiation"):
+   fields=grid(ui,body,"子弹 · 弹道与穿透")
+   ui.weapon_number(fields,id,"穿透命中次数",["penetrationCount"],1,1);ui.weapon_number(fields,id,"每次穿透伤害倍率",["penetrationFalloff"],1)
+   if not charged:
+    var bullet=str(w.get("projectile_id",id+"_projectile"))
+    for f in [["速度",["tuning","speed"],1500],["寿命 / 秒",["tuning","lifetime"],1],["跟随时间 / 秒",["projectile","trackingSeconds"],0],["转向速度 / 弧度每秒",["projectile","homingTurnRate"],0]]:
+     var path:Array=f[1];ui.number(fields,f[0],s.effective_lifetime(w) if path==["tuning","lifetime"] else float(s.get_value(w,path,f[2])),func(value):s.change_bullet(id,bullet,path,value))
+    visual_options(ui,body,id,w,false)
+   if not charged:
+    explosion(ui,body,id,w,false)
+    presentation(ui,body,id,w,true,false)
  ui.text_field(body,"描述",str(w.get("description","")),func(value):s.change_weapon(id,["description"],value),true)
 static func panel(ui,parent,title):
  var frame=PanelContainer.new();frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -207,6 +289,43 @@ static func bullet_picker(ui,parent,id,full):
    var shot=spec.get("projectile",{}).duplicate(true);shot.explodeAtTarget=true;shot.noCollision=true;shot.groundTarget=false
    set_value.call("projectile",shot)
   ui.render())
+static func beam_template(ui,fields,id,w):
+ var session=ui.session
+ var active=w.get("irradiation",{}).get("short",false)
+ var option=selector(ui,fields,"光束发射模板",["独立射弹","短照射"],[false,true],active,func(value):
+  session.change_weapon(id,["shortBeam","enabled"],value)
+  ui.render())
+ option.name="BeamEmission"
+ if not active:return
+ var spec=w.irradiation
+ selector(ui,fields,"光束颜色",COLORS.values(),COLORS.keys(),w.get("beamColor",""),func(value):session.change_weapon(id,["beamColor"],value))
+ fields=grid(ui,fields.get_parent(),"短照射 · 每个炮口分段结算一次总伤害")
+ for field in [["光束宽度","width",1.0,128.0,1.0],["照射时间 / 秒","duration",0.05,2.0,0.01],["判定次数","ticks",1,24,1],["发射预警 / 秒","warningSeconds",0.0,5.0,0.01]]:
+  var key=field[1]
+  var input=ui.number(fields,field[0],spec[key],func(value):session.change_weapon(id,["shortBeam",key],value),true,field[4])
+  input.min_value=field[2]
+  input.max_value=field[3]
+ ui.number(fields,"束头速度 / 秒",w.tuning.speed,func(value):session.change_weapon(id,["tuning","speed"],value),true,1).min_value=1
+ var count=w.get("muzzle",{}).get("mounts",[]).size()
+ var fan=not spec.angles.is_empty()
+ if count>1:
+  selector(ui,fields,"发射炮位",["当前炮口","多炮口同时发射"],[false,true],fan,func(value):
+   var angles=[]
+   if value:
+    for i in count:angles.append(wrapf(360.0*i/count,-180,180))
+   session.change_weapon(id,["shortBeam","angles"],angles)
+   ui.render())
+ if not fan:
+  ui.number(fields,"扫射角度 / 秒",spec.turnRate,func(value):session.change_weapon(id,["shortBeam","turnRate"],value),true,1).min_value=0
+  return
+ for i in count:
+  var angle=ui.number(fields,"炮口 %02d 朝向 / °"%(i+1),spec.angles[i],func(value):
+   var angles=session.weapon(id).irradiation.angles.duplicate()
+   angles[i]=clampf(value,-180.0,180.0)
+   session.change_weapon(id,["shortBeam","angles"],angles),true,1)
+  angle.min_value=-180
+  angle.max_value=180
+
 static func visual_options(ui,parent,id,w,full):
  if w.has("flame") or w.get("projectile",{}).has("tether"):
   ui.label(parent,"使用武器专用特效",14)
@@ -228,7 +347,7 @@ static func visual_options(ui,parent,id,w,full):
   var config:Dictionary=ui.session.get_value(ui.session.weapon(id),prefix+["visualFx"],{}).duplicate()
   config.shot=value
   var next_beam=Beam.BEAM_STYLES.has(value) if value!="" else Beam.bolt_color(defaults).a>0
-  if next_beam!=energy:
+  if value=="beam_magnum" or fx.get("shot")=="beam_magnum" or next_beam!=energy:
    config.fire="";config.impact=""
   ui.session.change_weapon(id,prefix+["visualFx"],config)
   ui.render())
@@ -236,13 +355,13 @@ static func visual_options(ui,parent,id,w,full):
  shot.tooltip_text="只修改射弹外观，保留伤害、射程和弹道"
  var flashes={"":"跟随射弹"}
  if energy:
-  flashes.merge({"beam":"光束闪光","beam_rocket":"重型光束迸发"})
+  flashes.merge({"beam":"光束闪光","beam_rocket":"重型光束迸发","beam_magnum":"高能脉冲迸发"})
  else:
   flashes.small="小口径"
   flashes.merge(Beam.SHELL_STYLES)
  flashes.none="无"
  var hits={"":"跟随射弹"}
- if energy:hits.merge({"beam_gun":"光束灼击","beam_rifle":"步枪冲击","beam_rocket":"光束爆炸"})
+ if energy:hits.merge({"beam_gun":"光束灼击","beam_rifle":"步枪冲击","beam_rocket":"光束爆炸","beam_magnum":"电弧崩散"})
  else:hits.merge(Beam.SHELL_STYLES)
  var fire=selector(ui,fields,"开火特效",flashes.values(),flashes.keys(),fx.get("fire",""),func(value):ui.session.change_weapon(id,prefix+["visualFx","fire"],value))
  fire.name="FlashStyle"
@@ -260,8 +379,10 @@ static func visual_options(ui,parent,id,w,full):
 static func charge_stage(ui,parent,id,full):
  var s=ui.session;var w=s.weapon(id)
  var spec=Rules.charged_weapon(w) if full else w
- var fields=grid(ui,parent,"第二阶段 · 满蓄力" if full else "第一阶段 · 未满蓄力")
- bullet_picker(ui,fields,id,full)
+ if w.has("irradiation") and not full:return
+ var title="短照射 · 单炮总伤害" if w.get("irradiation",{}).get("short",false) else "照射 · 每段伤害"
+ var fields=grid(ui,parent,title if w.has("irradiation") else ("第二阶段 · 满蓄力" if full else "第一阶段 · 未满蓄力"))
+ if not w.has("irradiation"):bullet_picker(ui,fields,id,full)
  var write=func(path,value):
   var target=["fullCharge"]+path if full else path
   if not full and (path[0]=="projectile" or path[0]=="tuning" or path[0]=="explicitLifetime"):s.change_bullet(id,str(w.get("projectile_id",id+"_projectile")),path,value)
@@ -278,6 +399,7 @@ static func charge_stage(ui,parent,id,full):
  ui.number(fields,"阶段 DP 伤害",float(spec.get("damageProfile",{}).get("direct",{}).get("dp",spec.get("nativePayload",{}).get("DpDamage",0))),func(value):
   if full:s.change_weapon(id,["fullCharge","dpDamage"],value)
   else:bullet_value(s,id,["damageProfile","direct","dp"],value);bullet_value(s,id,["nativePayload","DpDamage"],value))
+ if w.has("irradiation"):return
  for f in [["子弹速度",["tuning","speed"],1500],["子弹寿命 / 秒",["tuning","lifetime"],2],["子弹跟随时间",["projectile","trackingSeconds"],0],["子弹转向速度",["projectile","homingTurnRate"],0]]:
   var path:Array=f[1]
   ui.number(fields,f[0],float(s.get_value(spec,path,f[2])),func(value):write.call(path,value);write.call(["explicitLifetime"],true))

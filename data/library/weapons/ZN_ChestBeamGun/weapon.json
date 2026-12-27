@@ -1,0 +1,141 @@
+{
+  "id": "ZN_ChestBeamGun",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamGun_1.png",
+  "template": "beam_gun_single",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1.25,
+    "windup": 0.25,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.35,
+    "lifetime": 1.3020833333333335
+  },
+  "name": "胸部光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "category": "beam_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "胸部光束炮"
+    },
+    "en": {
+      "name": "Chest Beam Gun"
+    },
+    "ja": {
+      "name": "胸部ビーム砲"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 90,
+    "ProjectileSpeed": 10,
+    "ProjectileLife": 50,
+    "BeamDamage": 2250
+  },
+  "damageComponents": {
+    "beam": 2250
+  },
+  "damagePerShot": 2250,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_1_S_Yellow",
+  "muzzleEffects": ["Duel_MS_09F_BR_Fire_BR_S_Yellow"],
+  "sound": {
+    "file": "res://assets/sounds/TB_BeamGun_1.ogg",
+    "volume": 0.25
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_1_Yellow.png",
+    "scale": 1,
+    "speed": 10,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Yellow.png",
+      "color": "#ffe16b",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "spreadAngle": 2.5,
+    "nativeSpeed": 10,
+    "presentationSource": "GundamWars_BattleOperation2_V5/Resource/Image/Bullet/Beam/Beam_1_Yellow.png",
+    "presentationSha256": "caac6132b24143de919d2958edcff5437c0a90e5c9c6cb5780c305c1cd7f40e4"
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "RightArm",
+        "offset": {
+          "x": -13,
+          "y": -8
+        }
+      }
+    ]
+  },
+  "damage": 2250,
+  "displayIndex": 0,
+  "heat": {
+    "perShot": 10,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "pellets": 1,
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "reserveAmmo": 40,
+  "volley": {
+    "count": 4,
+    "interval": 0.2,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.4,
+        "barrel": 0
+      },
+      {
+        "time": 0.6,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 4,
+    "interval": 0.2,
+    "cooldown": 1.25
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 2250
+      },
+      "dp": 90
+    }
+  },
+  "visualFx": {
+    "shot": "beam_gun",
+    "fire": "beam",
+    "impact": "beam_gun"
+  },
+  "beamColor": "Yellow"
+}

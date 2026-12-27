@@ -1,6 +1,8 @@
 extends Node2D
 const BeamBatch = preload("res://scripts/components/beam_batch.gd")
 var flashes: BeamBatch
+const Burning = preload("res://scripts/rendering/burning_fx.gd")
+var flames: Burning
 var ground_pass := false
 var systems: Array[WarCombatActor] = []
 var last_draw_clock := -INF
@@ -23,6 +25,8 @@ func _ready() -> void:
 	elif not world.headless_worker:
 		flashes = BeamBatch.new()
 		add_child(flashes)
+		flames = Burning.new()
+		add_child(flames)
 func duration(id: String) -> float:
 	if not durations.has(id):
 		var data:Dictionary=Catalog.effects.get(id,{})
@@ -112,7 +116,13 @@ func effect_pose(effect: Dictionary) -> Transform2D:
 	return Transform2D(float(effect.angle),effect.position)
 
 func _draw() -> void:
-	if flashes != null: flashes.begin(world.effects.size() * 3 + world.actors.size() * 4)
+	if flashes != null:
+		# Impact layers belong above the struck armour, including the near
+		# edge of a broad irradiation beam. Reuse the existing effect batch.
+		var beams = world.projectile_system.irradiation
+		flashes.begin(world.effects.size() * 3 + world.actors.size() * 4 + beams.impact_capacity())
+		flames.begin(world.actors.size() * (1 + Burning.HULL_EMBERS))
+		if not beams.streams.is_empty(): beams.submit_impacts(flashes)
 	for actor in systems:
 		var id := "System_Red_Bot" if ground_pass else "System_Red_Top"
 		render(id,actor.position+actor.visual.position,actor.facing,fmod(actor.abilities.age,duration(id)),0.64 if actor.submerged else 1.0)
@@ -192,7 +202,9 @@ func _draw() -> void:
 		var time: float = world.elapsed
 		if actor.hp > 0:
 			if actor.invulnerable > 0: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
-			if actor.burn_remaining > 0 or actor.abilities.active.get("type", "") == "overboost": render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
+			if actor.burn_remaining > 0 and not actor.silhouette and not actor.fog_hidden and actor.visible and flames != null:
+				flames.attached(actor,point,time,particles)
+			elif actor.abilities.active.get("type", "") == "overboost": render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
 			if flashes != null and not actor.silhouette and actor.broken_parts.has("backpack"):
 				var rear := point - Vector2.from_angle(actor.facing) * 19.0
 				flashes.electrical(rear, time + actor.actor_id, false, particles, true)
@@ -208,6 +220,7 @@ func _draw() -> void:
 			for slot in [actor.arsenal.charge_slot, actor.arsenal.secondary_charge_slot]:
 				if slot < 0: continue
 				var weapon: Dictionary = actor.weapon_data(slot)
+				if weapon.has("meleeCharge"): continue # Blade-local energy follows the live saber.
 				var elapsed: float = actor.arsenal.charge if slot == actor.arsenal.charge_slot else actor.arsenal.secondary_charge
 				if flashes != null and flashes.charge(actor, slot, elapsed, weapon): continue
 				var full: bool = elapsed >= float(weapon.get("chargeSeconds", 0)) and weapon.has("chargeFullEffect")
@@ -220,6 +233,7 @@ func _draw() -> void:
 		var id := str(flame.weapon.flame.effect)
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.direction.angle(), fmod(float(flame.age), duration(id)))
 	if flashes != null: flashes.finish()
+	if flames != null: flames.finish()
 	draw_set_transform(Vector2.ZERO)
 # Physics can flush CanvasItem updates before idle processing. Invalidate
 # here and submit once, after the last catch-up tick and network presentation.

@@ -121,5 +121,11 @@
   "turnSpeedPenalty": 0,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "damage": 7000
+  "damage": 7000,
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink"
 }

@@ -1,0 +1,159 @@
+{
+  "id": "EF_HFA_78_3_MegaBeamCannon",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "cannon_mounted",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 2.5,
+    "windup": 0.25,
+    "speed": 2250,
+    "range": 1500,
+    "switchTime": 0.5,
+    "returnTime": 0.35,
+    "lifetime": 1.302083333333333
+  },
+  "name": "重型MEGA光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "cannon",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "重型MEGA光束炮"
+    },
+    "en": {
+      "name": "Heavy Mega Beam Cannon"
+    },
+    "ja": {
+      "name": "大型メガ・ビーム・キャノン"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 600,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 0,
+    "projectileExplosionRange": 35,
+    "ProjectileAttackTimes": 4,
+    "ProjectileLife": 9,
+    "BeamDamage": 13500,
+    "BeamAPDamage": 4500
+  },
+  "damageComponents": {
+    "beam": 13500,
+    "beamAP": 4500
+  },
+  "damagePerShot": 18000,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1",
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_2.wav",
+    "volume": 0.85
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 75,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "color": "#ff78c7",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "spreadAngle": 5,
+    "sequence": {
+      "color": "Pink",
+      "length": 800,
+      "segments": [
+        {
+          "texture": "res://assets/projectiles/GBO2_HighBeamCannon_1_Pink_Start.png",
+          "frames": 16,
+          "width": 664,
+          "height": 150,
+          "scaleX": 0.5,
+          "scaleY": 0.5,
+          "forward": 130,
+          "lateral": 0,
+          "rotation": 0
+        },
+        {
+          "texture": "res://assets/projectiles/GBO2_HighBeamCannon_1_Pink_Mid.png",
+          "frames": 16,
+          "width": 545,
+          "height": 150,
+          "scaleX": 0.5,
+          "scaleY": 0.5,
+          "forward": 432,
+          "lateral": 0,
+          "rotation": 0
+        },
+        {
+          "texture": "res://assets/projectiles/GBO2_HighBeamCannon_1_Pink_End.png",
+          "frames": 16,
+          "width": 464,
+          "height": 150,
+          "scaleX": 0.5,
+          "scaleY": 0.5,
+          "forward": 684,
+          "lateral": 0,
+          "rotation": 0
+        }
+      ],
+      "clock": "flight"
+    },
+    "nativeSpeed": 75,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["backpack"],
+  "muzzle": {
+    "layer": "Body_BeamCannon",
+    "point": {
+      "x": 18,
+      "y": -33
+    }
+  },
+  "damage": 18000,
+  "displayIndex": 0,
+  "heat": {
+    "perShot": 80,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "reserveAmmo": 25,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 13500,
+        "beamAP": 4500
+      },
+      "dp": 600
+    }
+  },
+  "visualFx": {
+    "shot": "beam_rocket",
+    "fire": "beam_rocket",
+    "impact": "beam_rocket"
+  },
+  "beamColor": "Pink"
+}

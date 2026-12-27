@@ -714,51 +714,22 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json",
-          "overrides": {
-            "damagePerShot": 8500,
-            "damageComponents": {
-              "shell": 8500
-            },
-            "projectile": {
-              "speed": 45.0
-            },
-            "nativePayload": {
-              "ShellDamage": 8500
-            },
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "shell": 8500
-                }
-              },
-              "area": {
-                "components": {
-                  "shell": 2125
-                }
-              }
-            },
-            "explosionDamage": 2125,
-            "explosionDamageComponents": {
-              "shell": 2125
-            },
-            "damage": 8500,
-            "explosionRadius": 155,
-            "explosionInnerRadius": 155
-          }
+          "$resource": "res://data/library/weapons/EF_GroundTypeBazooka/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+          "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
           "overrides": {
             "projectile": {
               "speed": 60.0
             },
             "nativePayload": {
               "ShellDamage": 1250
-            }
+            },
+            "displayIndex": 0,
+            "readyDisplayIndex": 0
           }
         },
         {
@@ -770,7 +741,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json",
+          "$resource": "res://data/library/weapons/EF_180mmCannon/weapon.json",
           "overrides": {
             "damageProfile": {
               "area": {
@@ -779,11 +750,15 @@
             },
             "explosionDp": 470,
             "explosionRadius": 90,
-            "explosionInnerRadius": 90
+            "explosionInnerRadius": 90,
+            "muzzle": {
+              "layer": "EF_180mmCannon"
+            },
+            "clip": "Common_Shoot_Two_Handed_A"
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json"
@@ -792,7 +767,6 @@
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "slot": "secondary",
-            "level": 1,
             "nativePayload": {
               "ShellDamage": 350
             },
@@ -830,11 +804,11 @@
             "bindings": [],
             "weapon": "EF_BeamSaber_A"
           },
-          "EF_GroundTypeBazooka_Lv2": {
+          "EF_GroundTypeBazooka": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_GroundTypeBazooka_Lv2"
+            "weapon": "EF_GroundTypeBazooka"
           },
           "Empty": {
             "portable": false,
@@ -842,11 +816,11 @@
             "bindings": [],
             "weapon": "none"
           },
-          "EF_100mmMG_Lv2": {
+          "EF_100mmMG": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_100mmMG_Lv2"
+            "weapon": "EF_100mmMG"
           },
           "EF_GroundTypeBeamRifle": {
             "portable": true,
@@ -854,17 +828,17 @@
             "bindings": [],
             "weapon": "EF_GroundTypeBeamRifle"
           },
-          "EF_180mmCannon_Lv2": {
+          "EF_180mmCannon": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_180mmCannon_Lv2"
+            "weapon": "EF_180mmCannon"
           },
-          "EF_GroundTypeMissileLauncher_Lv2": {
+          "EF_GroundTypeMissileLauncher": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_GroundTypeMissileLauncher_Lv2"
+            "weapon": "EF_GroundTypeMissileLauncher"
           },
           "Common_SingleVulcan_RX_79_G": {
             "portable": false,
@@ -893,7 +867,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_GroundTypeBazooka_Lv2"
+                "EF_GroundTypeBazooka"
               ]
             }
           },
@@ -910,7 +884,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_180mmCannon_Lv2"
+                "EF_180mmCannon"
               ]
             }
           },
@@ -987,7 +961,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2"
+                "EF_100mmMG"
               ]
             }
           },
@@ -1094,7 +1068,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2"
+                "EF_100mmMG"
               ]
             }
           },
@@ -1142,7 +1116,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_180mmCannon_Lv2"
+                "EF_180mmCannon"
               ]
             }
           },
@@ -1240,7 +1214,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_GroundTypeBazooka_Lv2"
+                "EF_GroundTypeBazooka"
               ]
             }
           },
@@ -1264,7 +1238,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_GroundTypeMissileLauncher_Lv2"
+                "EF_GroundTypeMissileLauncher"
               ]
             }
           },
@@ -1733,8 +1707,7 @@
           0,
           1
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2106,8 +2079,7 @@
           0,
           4
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2481,8 +2453,7 @@
           0,
           5
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2851,8 +2822,7 @@
           0,
           6
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

@@ -6,6 +6,7 @@ const DEFAULTS := {
 	"lock":-MOUSE_BUTTON_RIGHT, "tackle":KEY_E, "reload":KEY_R, "cycle":KEY_C, "secondary_mode":KEY_X, "primary_wheel":KEY_TAB, "scoreboard":KEY_I,
 	"system":KEY_F, "form":KEY_T, "pilot":KEY_V, "interact":KEY_G,
 	"slot1":KEY_1, "slot2":KEY_2, "slot3":KEY_3, "slot4":KEY_4, "slot5":KEY_5, "slot6":KEY_6,
+	"slot7":KEY_7, "slot8":KEY_8, "slot9":KEY_9, "slot10":KEY_0,
 	"recall":KEY_Z, "map":KEY_M, "chat":KEY_ENTER,
 	"zoom_in":-MOUSE_BUTTON_WHEEL_UP, "zoom_out":-MOUSE_BUTTON_WHEEL_DOWN,
 }
@@ -15,6 +16,7 @@ const TITLES := {
 	"lock":"锁定 / 瞄准镜", "tackle":"冲撞", "reload":"装填", "cycle":"切换副武器", "secondary_mode":"切换副武器射击模式", "primary_wheel":"主武器轮盘", "scoreboard":"积分榜",
 	"system":"系统", "form":"飞行 / 变形", "pilot":"登机 / 下机", "interact":"互动",
 	"slot1":"武器槽 1", "slot2":"武器槽 2", "slot3":"武器槽 3", "slot4":"武器槽 4", "slot5":"武器槽 5", "slot6":"武器槽 6",
+	"slot7":"武器槽 7", "slot8":"武器槽 8", "slot9":"武器槽 9", "slot10":"武器槽 10",
 	"recall":"紧急归投", "map":"战术地图", "chat":"聊天", "zoom_in":"拉近视角", "zoom_out":"拉远视角",
 }
 const MOUSE_NAMES := ["","鼠标左键","鼠标右键","鼠标中键","滚轮向上","滚轮向下","滚轮向左","滚轮向右","鼠标侧键 1","鼠标侧键 2"]
@@ -34,13 +36,18 @@ static func load_keys(saved: Variant) -> Dictionary:
 			if key not in DEFAULTS.values() and key not in saved.values() and key not in RESERVED and key!=KEY_B:
 				saved.secondary_mode = key
 				break
-	# A custom binding on 6 predates the sixth slot. Preserve the user's keys.
-	if not saved.has("slot6") and KEY_6 in saved.values():
-		saved = saved.duplicate()
-		var occupied_keys:Array = saved.values()+DEFAULTS.values()
-		for key in [KEY_7,KEY_8,KEY_9,KEY_0]+range(KEY_A,KEY_Z+1):
+	# Fill unbound slots in order without taking a key from an older profile.
+	saved = saved.duplicate()
+	var occupied_keys: Array = saved.values()
+	for action in DEFAULTS:
+		if not action.begins_with("slot") and not saved.has(action): occupied_keys.append(DEFAULTS[action])
+	for i in range(1,11):
+		var slot := "slot"+str(i)
+		if saved.has(slot): continue
+		for key in [DEFAULTS[slot],KEY_7,KEY_8,KEY_9,KEY_0]+range(KEY_A,KEY_Z+1)+range(KEY_F1,KEY_F12+1):
 			if key not in occupied_keys and key not in RESERVED and key!=KEY_B:
-				saved.slot6 = key
+				saved[slot] = key
+				occupied_keys.append(key)
 				break
 	# Migrate both old Tab layouts without stealing a custom I, Tab or C.
 	if not saved.has("primary_wheel"):

@@ -1,0 +1,920 @@
+{
+  "id": "SalamisClassKai",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "SalamisClassKai",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/SalamisClassKai/SalamisClassKai.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "SalamisClassKai",
+        "code": "SalamisClassKai",
+        "materials": {
+          "textures": {
+            "SalamisClassKai.png": "res://assets/units/SalamisClassKai/textures/SalamisClassKai.png",
+            "SalamisClassKai_Body_1.png": "res://assets/units/SalamisClassKai/textures/SalamisClassKai_Body_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster.png",
+            "SalamisClassKai_Turret_BeamCannon_1.png": "res://assets/shared/equipment/SalamisClassKai_Turret_BeamCannon_1.png",
+            "SalamisClassKai_Turret_BeamCannon_2.png": "res://assets/shared/equipment/SalamisClassKai_Turret_BeamCannon_2.png",
+            "SalamisClassKai_Turret_MS_1.png": "res://assets/shared/equipment/SalamisClassKai_Turret_MS_1.png",
+            "SalamisClassKai_Turret_AA_1.png": "res://assets/shared/equipment/SalamisClassKai_Turret_AA_1.png",
+            "SalamisClassKai_Turret_MG_1.png": "res://assets/shared/equipment/SalamisClassKai_Turret_MG_1.png"
+          },
+          "icon": "res://assets/units/SalamisClassKai/textures/SalamisClassKai.png"
+        },
+        "skeleton": {
+          "Turret_SalamisClassKai_Turret_BeamCannon_M1": {
+            "x": 0,
+            "y": 82,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_BeamCannon_R1": {
+            "x": 18,
+            "y": 72,
+            "endDirOffset": 25,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_BeamCannon_L1": {
+            "x": -18,
+            "y": 72,
+            "endDirOffset": -25,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_BeamCannon_R2": {
+            "x": 54,
+            "y": -56,
+            "endDirOffset": 25,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_BeamCannon_L2": {
+            "x": -54,
+            "y": -56,
+            "endDirOffset": -25,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_BeamCannon_R3": {
+            "x": 34,
+            "y": -93,
+            "endDirOffset": 155,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_BeamCannon_L3": {
+            "x": -34,
+            "y": -93,
+            "endDirOffset": 205,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_MS_L1": {
+            "x": 20,
+            "y": 46,
+            "endDirOffset": 25,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_MS_R1": {
+            "x": -20,
+            "y": 46,
+            "endDirOffset": -25,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_AMS_L1": {
+            "x": -15,
+            "y": 115,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_AMS_R1": {
+            "x": 15,
+            "y": 115,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_AA_L1": {
+            "x": -14,
+            "y": -66,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_AA_R1": {
+            "x": 14,
+            "y": -66,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_AA_M": {
+            "x": 0,
+            "y": -82,
+            "endDirOffset": -180,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_MG_L1": {
+            "x": -11,
+            "y": 26,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_SalamisClassKai_Turret_MG_R1": {
+            "x": 11,
+            "y": 26,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_R1",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R1",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_R1",
+            "texture": "SalamisClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_L1",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L1",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_L1",
+            "texture": "SalamisClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": -1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_R2",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R2",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_R2",
+            "texture": "SalamisClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": -1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_L2",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L2",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_L2",
+            "texture": "SalamisClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_R3",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R3",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_R3",
+            "texture": "SalamisClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": -1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_L3",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L3",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_L3",
+            "texture": "SalamisClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "SalamisClassKai_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "SalamisClassKai_Turret_BeamCannon_M1",
+            "bone": "Turret_SalamisClassKai_Turret_BeamCannon_M1",
+            "moduleId": "SalamisClassKai_Turret_BeamCannon_M1",
+            "texture": "SalamisClassKai_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_AA_L1",
+            "bone": "Turret_SalamisClassKai_Turret_AA_L1",
+            "moduleId": "SalamisClassKai_Turret_AA_L1",
+            "texture": "SalamisClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_AA_R1",
+            "bone": "Turret_SalamisClassKai_Turret_AA_R1",
+            "moduleId": "SalamisClassKai_Turret_AA_R1",
+            "texture": "SalamisClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_AA_M",
+            "bone": "Turret_SalamisClassKai_Turret_AA_M",
+            "moduleId": "SalamisClassKai_Turret_AA_M",
+            "texture": "SalamisClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_MG_L1",
+            "bone": "Turret_SalamisClassKai_Turret_MG_L1",
+            "moduleId": "SalamisClassKai_Turret_MG_L1",
+            "texture": "SalamisClassKai_Turret_MG_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_MG_R1",
+            "bone": "Turret_SalamisClassKai_Turret_MG_R1",
+            "moduleId": "SalamisClassKai_Turret_MG_R1",
+            "texture": "SalamisClassKai_Turret_MG_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_MS_L1",
+            "bone": "Turret_SalamisClassKai_Turret_MS_L1",
+            "moduleId": "SalamisClassKai_Turret_MS_L1",
+            "texture": "SalamisClassKai_Turret_MS_1.png",
+            "order": 5.005,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": -45,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "SalamisClassKai_Turret_MS_R1",
+            "bone": "Turret_SalamisClassKai_Turret_MS_R1",
+            "moduleId": "SalamisClassKai_Turret_MS_R1",
+            "texture": "SalamisClassKai_Turret_MS_1.png",
+            "order": 5.005,
+            "scale": 1,
+            "scaleX": -1,
+            "scaleY": 1,
+            "rotation": 45,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "stats": {
+          "hp": 182500,
+          "en": 12000,
+          "move": 8,
+          "mobility": 86.25,
+          "cost": 875,
+          "counterLimit": 1,
+          "accuracy": 85.8,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 0,
+            "space": 100,
+            "water": 50,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "autoRepair": {
+            "hpPercent": 10,
+            "enCost": 10
+          },
+          "sensors": {
+            "sight": 10,
+            "radar": 16.666666666666668,
+            "antiDetection": -6.944444444444445,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 100,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 20,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 25,
+            "flat": 62.5
+          },
+          "shell": {
+            "percent": 25,
+            "flat": 87.5
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 87.5
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 0
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 115000,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.4,
+          "turnSpeed": 0.5,
+          "reaction": 75,
+          "shooting": 120,
+          "melee": 100,
+          "nativeTags": ["SalamisClassKai", "Unit", "CmdUnit", "Ship", "EFSF", "0079", "UC", "LargeUnit"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits"],
+          "accuracy": 120,
+          "unitLevel": 3500,
+          "enBeforeReduction": 12000,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 5,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 50,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 24,
+            "radar": 600,
+            "antiDetection": -200
+          },
+          "technologyEra": "0083",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.5,
+          "mobilityMoveTarget": 8,
+          "shipHullBeforeReduction": 115000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1.1,
+          "shipFactionAccuracyMultiplier": 1.1,
+          "shipFactionEvasionMultiplier": 1.15,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "萨拉米斯级改",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0083"],
+        "localization": {
+          "zh": {
+            "name": "萨拉米斯级改",
+            "description": "萨拉米斯的战后改修型,装备了大量武装"
+          },
+          "en": {
+            "name": "Salamis Class Kai",
+            "description": "The upgraded version of Salamis, equipped with heavy armaments."
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "AutoRepair",
+            "status": "adapted",
+            "name": "自动修复：己方行动开始时消耗10 EN恢复10%HP"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "Common_MinovskyParticle_M",
+            "name": "米诺夫斯基粒子散布：格子区域内防守回避、反侦测与制导干扰",
+            "status": "adapted"
+          }
+        ],
+        "description": "萨拉米斯的战后改修型,装备了大量武装",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 3500,
+          "levelMultiplier": 0.25,
+          "published": 875
+        },
+        "skills": [],
+        "unitTags": ["Ship", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          }
+        ],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_M1",
+              "name": "SalamisClassKai_Turret_BeamCannon_M1",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_M1",
+              "x": 0,
+              "y": 82,
+              "idleDir": 0,
+              "arc": 150,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_R1",
+              "name": "SalamisClassKai_Turret_BeamCannon_R1",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R1",
+              "x": 18,
+              "y": 72,
+              "idleDir": 25,
+              "arc": 75,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_L1",
+              "name": "SalamisClassKai_Turret_BeamCannon_L1",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L1",
+              "x": -18,
+              "y": 72,
+              "idleDir": -25,
+              "arc": 75,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_R2",
+              "name": "SalamisClassKai_Turret_BeamCannon_R2",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R2",
+              "x": 54,
+              "y": -56,
+              "idleDir": 25,
+              "arc": 75,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_L2",
+              "name": "SalamisClassKai_Turret_BeamCannon_L2",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L2",
+              "x": -54,
+              "y": -56,
+              "idleDir": -25,
+              "arc": 75,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_R3",
+              "name": "SalamisClassKai_Turret_BeamCannon_R3",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R3",
+              "x": 34,
+              "y": -93,
+              "idleDir": 155,
+              "arc": 75,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_BeamCannon_L3",
+              "name": "SalamisClassKai_Turret_BeamCannon_L3",
+              "hp": 145000,
+              "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L3",
+              "x": -34,
+              "y": -93,
+              "idleDir": 205,
+              "arc": 75,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_SalamisClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_MS_L1",
+              "name": "SalamisClassKai_Turret_MS_L1",
+              "hp": 10000,
+              "bone": "Turret_SalamisClassKai_Turret_MS_L1",
+              "x": 20,
+              "y": 46,
+              "idleDir": 25,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_MS"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_MS_R1",
+              "name": "SalamisClassKai_Turret_MS_R1",
+              "hp": 10000,
+              "bone": "Turret_SalamisClassKai_Turret_MS_R1",
+              "x": -20,
+              "y": 46,
+              "idleDir": -25,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_MS"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_AMS_L1",
+              "name": "SalamisClassKai_Turret_AMS_L1",
+              "hp": 9000,
+              "bone": "Turret_SalamisClassKai_Turret_AMS_L1",
+              "x": -15,
+              "y": 115,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_AMS_R1",
+              "name": "SalamisClassKai_Turret_AMS_R1",
+              "hp": 9000,
+              "bone": "Turret_SalamisClassKai_Turret_AMS_R1",
+              "x": 15,
+              "y": 115,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_AA_L1",
+              "name": "SalamisClassKai_Turret_AA_L1",
+              "hp": 5500,
+              "bone": "Turret_SalamisClassKai_Turret_AA_L1",
+              "x": -14,
+              "y": -66,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_AA_R1",
+              "name": "SalamisClassKai_Turret_AA_R1",
+              "hp": 5500,
+              "bone": "Turret_SalamisClassKai_Turret_AA_R1",
+              "x": 14,
+              "y": -66,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_AA_M",
+              "name": "SalamisClassKai_Turret_AA_M",
+              "hp": 5500,
+              "bone": "Turret_SalamisClassKai_Turret_AA_M",
+              "x": 0,
+              "y": -82,
+              "idleDir": -180,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_MG_L1",
+              "name": "SalamisClassKai_Turret_MG_L1",
+              "hp": 8000,
+              "bone": "Turret_SalamisClassKai_Turret_MG_L1",
+              "x": -11,
+              "y": 26,
+              "idleDir": -45,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "SalamisClassKai_Turret_MG_R1",
+              "name": "SalamisClassKai_Turret_MG_R1",
+              "hp": 8000,
+              "bone": "Turret_SalamisClassKai_Turret_MG_R1",
+              "x": 11,
+              "y": 26,
+              "idleDir": 45,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_SalamisClassKai_Turret_MG"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 65,
+          "boostSpeed": 140,
+          "moveRotateSpeed": 50,
+          "boostRotateSpeed": 50,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/SalamisClassKai_Turret_BeamCannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/SalamisClassKai_Turret_MS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/SalamisClassKai_Turret_AMS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/SalamisClassKai_Turret_AA/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/SalamisClassKai_Turret_MG/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0, 1],
+      "secondary_slots": [2, 3, 4]
+    }
+  ]
+}

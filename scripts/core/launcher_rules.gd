@@ -36,10 +36,32 @@ static func repeats(w:Dictionary,secondary:bool=false)->bool:
  if mode(w) in ["salvo","semi","charge"]:return false
  if secondary and not w.has("fireMode"):return w.has("burst")
  return mode(w) in ["auto","burst"]
+# A saved profile only describes emission. Keep the weapon's own cost, damage,
+# charge and projectile, so returning to projectile mode loses no authored data.
+const SHORT_DEFAULTS := {"short":true,"width":9.0,"duration":0.20,"ticks":3,"warningSeconds":0.36,"turnRate":0.0,"angles":[]}
+static func short_profile(w:Dictionary)->Dictionary:
+ var spec:Dictionary=SHORT_DEFAULTS.merged(w.get("shortBeam",{}),true)
+ spec.short=true
+ spec.ticks=clampi(int(spec.ticks),1,24)
+ spec.duration=clampf(float(spec.duration),0.05,2.0)
+ spec.width=clampf(float(spec.width),1.0,128.0)
+ spec.warningSeconds=clampf(float(spec.warningSeconds),0.0,5.0)
+ spec.turnRate=maxf(0.0,float(spec.turnRate))
+ var mounts:Array=w.get("muzzle",{}).get("mounts",[])
+ var angles:Array=spec.angles
+ if angles.size()!=mounts.size() or mounts.size()<2:spec.angles=[]
+ else:spec.turnRate=0.0 # Rigid barrel arrays never converge on the cursor.
+ return spec
+
 static func normalize(source:Dictionary)->Dictionary:
  var wrist:bool=source.get("symmetricWrist",source.get("parameters",{}).get("kind")=="paired_wrist")
- if not wrist and not source.has("weaponClass") and not source.has("fireMode"):return source
+ if not wrist and not source.has("weaponClass") and not source.has("fireMode") and not source.has("shortBeam") and not source.has("delivery") and not source.has("warhead"):return source
  var w=source.duplicate(true)
+ if w.has("shortBeam"):
+  if w.shortBeam.get("enabled",true) and w.get("type")=="beam" and kind(w) in ["normal","sniper"]:
+   w.irradiation=short_profile(w)
+  elif w.get("irradiation",{}).get("short",false):
+   w.erase("irradiation")
  if wrist:
   w.symmetricWrist=true
   w.anyParts=["leftArm","rightArm"]
@@ -59,4 +81,5 @@ static func normalize(source:Dictionary)->Dictionary:
   if w.fireMode!="charge":w.chargeSeconds=0.0
   if w.fireMode in ["semi","auto"]:
    w.erase("burst");w.erase("volley")
+ preload("res://scripts/core/weapon_modules.gd").configure(w)
  return w

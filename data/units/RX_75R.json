@@ -554,7 +554,6 @@
         ],
         "stats": {
           "hp": 28800,
-
           "cost": 275,
           "adaptability": {
             "ground": 100,
@@ -773,9 +772,6 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon_Fake/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_75R_DoubleMG/weapon.json"
         },
         {
@@ -810,8 +806,8 @@
       ],
       "main_slots": [
         0,
-        4,
-        5
+        3,
+        4
       ],
       "secondary_slots": [
         1
@@ -836,12 +832,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "none"
-          },
-          "EF_RX_75R_Cannon_Fake": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_75R_Cannon_Fake"
           },
           "EF_RX_75R_DoubleMG": {
             "portable": false,

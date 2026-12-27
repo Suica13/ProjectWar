@@ -1,0 +1,168 @@
+{
+  "id": "EF_FA_78_2_FrameLauncher_GL",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "template": "bazooka_single",
+  "tuning": {
+    "magazine": 4,
+    "reload": 3,
+    "interval": 1,
+    "windup": 0,
+    "speed": 1250,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1.5
+  },
+  "name": "下挂榴弹发射器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "grenade_launcher",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "下挂榴弹发射器"
+    },
+    "en": {
+      "name": "Underbarrel Grenade Launcher"
+    },
+    "ja": {
+      "name": "アンダーバレル・グレネードランチャー"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 200,
+    "WeaponAccuracy": 85,
+    "PartBreakModifier": 0.75,
+    "CockpitBreakModifier": 2.35,
+    "PilotDamageModifier": 2.35,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 65,
+    "ProjectileSpread": 2,
+    "ProjectileLife": 20,
+    "ShellDamage": 2500
+  },
+  "damageComponents": {
+    "shell": 2500
+  },
+  "damagePerShot": 2500,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.75,
+  "hitEffect": "Explosion_Hit_1_S",
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.25
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Bazooka_1.png",
+    "scale": 0.75,
+    "speed": 65,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.357,
+      "alpha": 0.45,
+      "width": 15.2,
+      "glow": 0
+    },
+    "spreadAngle": 2.5,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "layer": "EF_FA_78_2_FrameLauncher_MG",
+    "point": {
+      "x": 0,
+      "y": -18.5
+    }
+  },
+  "damage": 2500,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "parameters": {
+    "kind": "bazooka"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 4,
+  "volley": {
+    "count": 4,
+    "interval": 0.15,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.15,
+        "barrel": 0
+      },
+      {
+        "time": 0.3,
+        "barrel": 0
+      },
+      {
+        "time": 0.45,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 4,
+    "interval": 0.15,
+    "cooldown": 1
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 2500
+      },
+      "dp": 200
+    },
+    "area": {
+      "components": {
+        "shell": 1250
+      },
+      "dp": 150
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 1250
+  },
+  "explosionDamage": 1250,
+  "explosionDp": 150,
+  "explosionRadius": 105,
+  "explosionInnerRadius": 42,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "missile",
+    "impact": "cannon"
+  }
+}

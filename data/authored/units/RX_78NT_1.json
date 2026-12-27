@@ -77,8 +77,8 @@
       "id": "beam_rifle",
       "name": "光束步枪套件",
       "cost": 100.0,
-      "main_slots": [0.0, 1.0],
-      "secondary_slots": [3.0, 4.0],
+      "main_slots": [0, 1],
+      "secondary_slots": [3, 4],
       "unit": {
         "schemaVersion": 2.0,
         "id": "RX_78NT_1",
@@ -406,7 +406,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/[_EF_BeamSaber_BF_B_Lv2_]/visuals/EF_BeamSaber_BF.json"
+            "$visual": "res://data/library/weapons/EF_BeamSaber_BF_B/visuals/EF_BeamSaber_BF.json"
           },
           {
             "name": "ShoulderL",
@@ -679,7 +679,7 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/EF_RX_78NT_1_BR/weapon.json"
@@ -705,7 +705,6 @@
               "$delete": true
             },
             "slot": "secondary",
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -734,11 +733,11 @@
       "skills": [],
       "loadout": {
         "library": {
-          "EF_BeamSaber_BF_B_Lv2": {
+          "EF_BeamSaber_BF_B": {
             "bindings": [],
             "portable": true,
             "replaceable": true,
-            "weapon": "EF_BeamSaber_BF_B_Lv2"
+            "weapon": "EF_BeamSaber_BF_B"
           },
           "EF_RX_78NT_1_BR": {
             "bindings": [],
@@ -938,7 +937,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/[_EF_BeamSaber_BF_B_Lv2_]/visuals/EF_BeamSaber_BF.json"
+            "$visual": "res://data/library/weapons/EF_BeamSaber_BF_B/visuals/EF_BeamSaber_BF.json"
           },
           {
             "name": "ShoulderL",

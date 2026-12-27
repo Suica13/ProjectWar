@@ -483,7 +483,6 @@
               "DpDamage": 250,
               "ProjectileBlastDamageModifier": 0.65
             },
-            "level": 1,
             "muzzle": {
               "mounts": [
                 {

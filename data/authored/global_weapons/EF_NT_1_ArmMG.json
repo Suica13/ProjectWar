@@ -1,5 +1,5 @@
 {
-  "reserveAmmo": 60.0,
+  "reserveAmmo": 90.0,
   "burst": {
     "count": 10,
     "interval": 0.1,

@@ -326,7 +326,6 @@
         ],
         "stats": {
           "hp": 61500,
-
           "cost": 500,
           "adaptability": {
             "ground": 100,
@@ -529,7 +528,7 @@
               },
               {
                 "id": "Common_DoubleCannon_L",
-                "weaponId": "Common_DoubleCannon_L",
+                "weaponId": "Common_DoubleCannon",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -710,7 +709,7 @@
             "bindings": [],
             "weapon": "EF_RX_77_2_BR"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
@@ -728,7 +727,7 @@
             "bindings": [],
             "weapon": "EF_RX_77_2_MS"
           },
-          "Common_MortarDouble_Lv2": {
+          "Common_MortarDouble": {
             "portable": false,
             "replaceable": true,
             "bindings": [
@@ -990,7 +989,7 @@
               {
                 "weapons": [
                   "Common_DoubleCannon",
-                  "Common_MortarDouble_Lv2"
+                  "Common_MortarDouble"
                 ],
                 "layers": [
                   "RX_77_2_Cannon"

@@ -64,8 +64,9 @@
     },
     "wireSeconds": 1,
     "lockedSpreadAngle": 3,
-    "spreadAngle": 6,
-    "hp": 100
+    "spreadAngle": 0,
+    "hp": 100,
+    "trackingSeconds": 2
   },
   "hitEffect": "Explosion_Hit_1_S",
   "sound": {
@@ -158,5 +159,9 @@
   "readyDisplayIndex": 0,
   "damage": 3500,
   "explosionRadius": 104,
-  "explosionInnerRadius": 104
+  "explosionInnerRadius": 104,
+  "delivery": {
+    "kind": "wire",
+    "turnRate": 2.8
+  }
 }

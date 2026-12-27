@@ -1,0 +1,122 @@
+{
+  "id": "ZN_YMS_15_BeamSaber_B3",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "melee_A_F",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.45,
+    "returnTime": 0.75
+  },
+  "name": "光束军刀",
+  "type": "melee",
+  "slot": "secondary",
+  "clip": "Common_Melee_B3",
+  "category": "melee",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 800,
+    "WeaponAccuracy": 125,
+    "PartBreakModifier": 0.75,
+    "CockpitBreakModifier": 1.25,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 1,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 35,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0.25,
+    "ProjectileAttackTimes": 1,
+    "CqbDamage": 6875,
+    "CqbBeamDamage": 6875
+  },
+  "damageComponents": {
+    "melee": 6875,
+    "meleeBeam": 6875
+  },
+  "damagePerShot": 13750,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.75,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/BeamSaber_1.ogg",
+    "volume": 0.5
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "bone": "Body",
+    "offset": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "damage": 13750,
+  "displayIndex": 1,
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_B3",
+      "sourceWindup": 0.6,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.3199999999999998,
+      "strikes": 3,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 6875,
+      "dpDamage": 800,
+      "swingEffects": ["Cqb_Fire_2_Yellow_R_S"],
+      "displayIndex": 1
+    }
+  ],
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 6875,
+        "meleeBeam": 6875
+      },
+      "dp": 800
+    }
+  },
+  "energyMode": "none",
+  "infiniteAmmo": true
+}

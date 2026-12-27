@@ -511,11 +511,11 @@
             "visibleWhen": {
               "weaponDisplayIndex": 1,
               "heldWeapon": [
-                "EF_BeamSaber_BF_B_Lv2"
+                "EF_BeamSaber_BF_B"
               ]
             },
             "equipmentOwners": [
-              "EF_BeamSaber_BF_B_Lv2"
+              "EF_BeamSaber_BF_B"
             ]
           },
           {
@@ -838,7 +838,7 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/EF_RX_78NT_1_BR/weapon.json"
@@ -859,7 +859,6 @@
               "$delete": true
             },
             "slot": "secondary",
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -888,8 +887,8 @@
       "skills": [],
       "loadout": {
         "library": {
-          "EF_BeamSaber_BF_B_Lv2": {
-            "weapon": "EF_BeamSaber_BF_B_Lv2",
+          "EF_BeamSaber_BF_B": {
+            "weapon": "EF_BeamSaber_BF_B",
             "bindings": [],
             "portable": true,
             "replaceable": true
@@ -1188,11 +1187,11 @@
             "visibleWhen": {
               "weaponDisplayIndex": 1,
               "heldWeapon": [
-                "EF_BeamSaber_BF_B_Lv2"
+                "EF_BeamSaber_BF_B"
               ]
             },
             "equipmentOwners": [
-              "EF_BeamSaber_BF_B_Lv2"
+              "EF_BeamSaber_BF_B"
             ]
           },
           {

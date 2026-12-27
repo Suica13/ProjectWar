@@ -1,0 +1,128 @@
+{
+  "id": "EF_75mmSniperRifle",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/ShellSniperRifle_1.png",
+  "template": "sniper_single",
+  "tuning": {
+    "magazine": 5,
+    "reload": 2,
+    "interval": 3,
+    "windup": 0,
+    "speed": 3000,
+    "range": 1500,
+    "switchTime": 0.65,
+    "returnTime": 0.35,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 2
+  },
+  "name": "狙击步枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_Two_Handed_A",
+  "category": "sniper",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 400,
+    "WeaponAccuracy": 150,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 0.75,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 135,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30,
+    "ShellDamage": 7500,
+    "ShellAPDamage": 2500
+  },
+  "damageComponents": {
+    "shell": 7500,
+    "shellAP": 2500
+  },
+  "damagePerShot": 10000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_2_XS",
+  "muzzleEffects": ["BZ_Fire_1_S"],
+  "sound": {
+    "file": "res://assets/sounds/ShellSniper.ogg",
+    "volume": 0.6
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/RailShell_1.png",
+    "scale": 0.85,
+    "speed": 135,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_75mmSniperRifle_Attack",
+        "point": {
+          "x": -0.5,
+          "y": -39
+        }
+      }
+    ]
+  },
+  "damage": 10000,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "shell_sniper"
+  },
+  "fireMode": "semi",
+  "scopeExtraPercent": 50,
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 5,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 7500,
+        "shellAP": 2500
+      },
+      "dp": 400
+    }
+  },
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "cannon",
+    "impact": "cannon"
+  }
+}

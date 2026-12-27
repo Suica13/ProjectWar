@@ -151,5 +151,10 @@
   "readyDisplayIndex": 0,
   "damage": 1250,
   "explosionRadius": 80,
-  "explosionInnerRadius": 80
+  "explosionInnerRadius": 80,
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
 }

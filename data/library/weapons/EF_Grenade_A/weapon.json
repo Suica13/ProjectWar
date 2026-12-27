@@ -1,0 +1,118 @@
+{
+  "id": "EF_Grenade_A",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "template": "grenade",
+  "tuning": {
+    "magazine": 2,
+    "reload": 2,
+    "interval": 2.5,
+    "windup": 0.35,
+    "speed": 900,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 1.953125
+  },
+  "name": "手榴弹",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Throw_A",
+  "category": "grenade",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "手榴弹"
+    },
+    "en": {
+      "name": "Hand Grenade"
+    },
+    "ja": {
+      "name": "ハンド・グレネード"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 300,
+    "ProjectileSpeed": 20,
+    "ProjectileSpread": 25,
+    "ProjectileLife": 15,
+    "ShellDamage": 4000
+  },
+  "damageComponents": {
+    "shell": 4000
+  },
+  "damagePerShot": 4000,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1_L",
+  "sound": {
+    "file": "res://assets/sounds/Throw_1.wav",
+    "volume": 0.6
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Grenade_2.png",
+    "scale": 1,
+    "speed": 20,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "alpha": 1,
+    "spreadAngle": 2.5,
+    "groundTarget": true
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 10,
+          "y": 17
+        }
+      }
+    ]
+  },
+  "damage": 4000,
+  "displayIndex": 3,
+  "parameters": {
+    "kind": "grenade"
+  },
+  "fireMode": "semi",
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "muzzleEffects": ["Cqb_Fire_2_White_R_S"],
+  "ammoCapacity": 2,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 4000
+      },
+      "dp": 300
+    },
+    "area": {
+      "components": {
+        "shell": 4000
+      },
+      "dp": 300
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 4000
+  },
+  "explosionDamage": 4000,
+  "explosionDp": 300,
+  "explosionRadius": 150,
+  "explosionInnerRadius": 60,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "grenade",
+    "fire": "none",
+    "impact": "cannon"
+  }
+}

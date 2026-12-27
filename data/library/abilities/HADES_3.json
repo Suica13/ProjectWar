@@ -1,0 +1,94 @@
+{
+  "id": "HADES",
+  "type": "overdrive",
+  "name": "HADES系统",
+  "effect": "System_HADES_1",
+  "sound": {
+    "file": "res://assets/sounds/HADES_1.ogg",
+    "volume": 0.5
+  },
+  "key": "F",
+  "minHp": 0.15,
+  "heal": 0.25,
+  "hpDrain": 0.02,
+  "stopHp": 0.1,
+  "cooldown": 50,
+  "startDuration": 1.875,
+  "speedMultiplier": 1.380952380952381,
+  "attackBonus": {
+    "melee": 35,
+    "shooting": 35
+  },
+  "form": {
+    "layers": [
+      {
+        "name": "LeftFoot",
+        "texture": "RX_80PR_HADES_Foot_1.png"
+      },
+      {
+        "name": "RightFoot",
+        "texture": "RX_80PR_HADES_Foot_1.png"
+      },
+      {
+        "name": "LeftLeg",
+        "texture": "RX_80PR_HADES_LegL_1.png"
+      },
+      {
+        "name": "RightLeg",
+        "texture": "RX_80PR_HADES_LegR_1.png"
+      },
+      {
+        "name": "Crotch",
+        "texture": "RX_80PR_HADES_Crotch_1.png"
+      },
+      {
+        "name": "ArmL",
+        "texture": "RX_80PR_HADES_ArmL_1.png"
+      },
+      {
+        "name": "ArmR",
+        "texture": "RX_80PR_HADES_ArmR_1.png"
+      },
+      {
+        "name": "Body",
+        "texture": "RX_80PR_HADES_Body_2.png"
+      },
+      {
+        "name": "Backpack_Minigun",
+        "texture": "RX_80PR_HADES_Backpack_Minigun_1.png"
+      },
+      {
+        "name": "ShoulderL",
+        "texture": "RX_80PR_HADES_ShoulderL_1.png"
+      },
+      {
+        "name": "ShoulderR",
+        "texture": "RX_80PR_HADES_ShoulderR_1.png"
+      },
+      {
+        "name": "Head",
+        "texture": "RX_80PR_HADES_Head_1.png"
+      },
+      {
+        "name": "Head_Close",
+        "texture": "RX_80PR_HADES_Head_1_Close.png"
+      }
+    ],
+    "textures": {
+      "RX_80PR_HADES_Foot_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Foot_1.png",
+      "RX_80PR_HADES_LegL_1.png": "res://assets/units/RX_80PR_SpaceType/textures/RX_80PR_LegL_1.png",
+      "RX_80PR_HADES_LegR_1.png": "res://assets/units/RX_80PR_SpaceType/textures/RX_80PR_LegR_1.png",
+      "RX_80PR_HADES_Crotch_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Crotch_1.png",
+      "RX_80PR_HADES_ArmL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmL_1.png",
+      "RX_80PR_HADES_ArmR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmR_1.png",
+      "RX_80PR_HADES_Body_2.png": "res://assets/units/RX_80PR_SpaceType_HADES/textures/RX_80PR_HADES_Body_2.png",
+      "RX_80PR_HADES_Backpack_Minigun_1.png": "res://assets/shared/equipment/RX_80PR_Backpack_Minigun_1.png",
+      "RX_80PR_HADES_ShoulderL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderL_1.png",
+      "RX_80PR_HADES_ShoulderR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderR_1.png",
+      "RX_80PR_HADES_Head_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1.png",
+      "RX_80PR_HADES_Head_1_Close.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1_Close.png"
+    }
+  },
+  "icon": "res://assets/ui/abilities/HADES.png",
+  "duration": 60
+}

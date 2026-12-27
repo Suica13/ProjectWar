@@ -263,7 +263,8 @@
               "rightArm"
             ],
             "visibleWhen": {
-              "weaponDisplayIndex": 1
+              "weaponDisplayIndex": 1,
+              "heldWeapon": "EF_BeamSaber_BF_B"
             },
             "hidden": false
           },
@@ -550,7 +551,7 @@
               },
               {
                 "id": "EF_RX_79_BD_ChestMS_Line_R",
-                "weaponId": "EF_RX_79_BD_ChestMS_Line_R",
+                "weaponId": "EF_RX_79_BD_ChestMS_Line",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -573,7 +574,7 @@
               },
               {
                 "id": "EF_RX_79_BD_ChestMG_L",
-                "weaponId": "EF_RX_79_BD_ChestMG_L",
+                "weaponId": "EF_RX_79_BD_ChestMG",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -756,39 +757,10 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/weapon.json",
-          "overrides": {
-            "damagePerShot": 10500,
-            "damageComponents": {
-              "beam": 10500
-            },
-            "projectile": {
-              "speed": 83.33333333333333
-            },
-            "nativePayload": {
-              "BeamDamage": 10500,
-              "DpDamage": 325
-            },
-            "tuning": {
-              "interval": 0.7,
-              "speed": 2500
-            },
-            "heat": {
-              "perShot": 35
-            },
-            "damage": 10500,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 10500
-                },
-                "dp": 325
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_LateType/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -804,21 +776,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line_R/weapon.json",
-          "overrides": {
-            "clip": "Common_Cannon_Shoot_A__Armory_EF_RX_79_BD_ChestMS_Line_R",
-            "nativePayload": {
-              "DpDamage": 190
-            },
-            "explosionRadius": 105,
-            "explosionInnerRadius": 105
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG_L/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
@@ -832,26 +790,26 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B/weapon.json"
         }
       ],
       "main_slots": [
         0,
         1,
-        7
+        5
       ],
       "secondary_slots": [
         3,
-        5
+        4
       ],
       "skills": [],
       "loadout": {
         "library": {
-          "EF_BeamSaber_BF_B_Lv2": {
+          "EF_BeamSaber_BF_B": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_BeamSaber_BF_B_Lv2#1"
+            "weapon": "EF_BeamSaber_BF_B#1"
           },
           "EF_GroundTypeBeamRifle_LateType": {
             "portable": true,
@@ -871,25 +829,13 @@
             "bindings": [],
             "weapon": "EF_RX_79_BD_ChestMS_Line"
           },
-          "EF_RX_79_BD_ChestMS_Line_R": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_79_BD_ChestMS_Line_R"
-          },
           "EF_RX_79_BD_ChestMG": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_RX_79_BD_ChestMG"
           },
-          "EF_RX_79_BD_ChestMG_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_79_BD_ChestMG_L"
-          },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
@@ -1063,9 +1009,10 @@
               "kit": [
                 "standard"
               ],
-              "weaponDisplayIndex": 1
+              "weaponDisplayIndex": 1,
+              "heldWeapon": "EF_BeamSaber_BF_B"
             },
-            "equipmentOwners": []
+            "equipmentOwners": ["EF_BeamSaber_BF_B"]
           },
           {
             "name": "ShoulderL",

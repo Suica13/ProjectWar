@@ -136,5 +136,10 @@
     "interval": 0,
     "cooldown": 1
   },
-  "damage": 1200
+  "damage": 1200,
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
 }

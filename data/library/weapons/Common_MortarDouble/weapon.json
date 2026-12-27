@@ -61,7 +61,7 @@
   },
   "category": "mortar",
   "rangeRole": "short_secondary",
-  "level": 2,
+  "level": 1,
   "muzzle": {
     "mounts": [
       {
@@ -206,5 +206,10 @@
   "shieldLocked": true,
   "damage": 0,
   "explosionRadius": 175,
-  "explosionInnerRadius": 175
+  "explosionInnerRadius": 175,
+  "visualFx": {
+    "shot": "shell",
+    "fire": "shell",
+    "impact": "shell"
+  }
 }

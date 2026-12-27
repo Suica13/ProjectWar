@@ -38,7 +38,10 @@ static func unit_art(unit: String) -> Dictionary:
 			for layer in layers:
 				var id := str(layer.get("name",""))
 				var bone := str(layer.get("bone",""))
-				_art(result,textures.get(layer.get("texture",""),""),id,bone,"变形" if form_index!=0 else "")
+				var path: String = textures.get(layer.get("texture",""),"")
+				_art(result,path,id,bone,"变形" if form_index!=0 else "")
+				if layer.has("paintScope") and result.has(path) and result[path].has(id):
+					result[path][id].scope = layer.paintScope
 				for pose in ["held","holstered"]:
 					var alt: Dictionary = layer.get("weaponVisual",{}).get(pose,{})
 					if alt.has("texture"):

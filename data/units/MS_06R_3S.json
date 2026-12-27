@@ -365,7 +365,6 @@
         ],
         "stats": {
           "hp": 55000,
-
           "cost": 425,
           "adaptability": {
             "ground": 100,
@@ -603,7 +602,7 @@
             "bindings": [],
             "weapon": "none"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],

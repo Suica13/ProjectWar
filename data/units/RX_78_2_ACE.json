@@ -655,36 +655,7 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json",
-          "overrides": {
-            "damagePerShot": 11000,
-            "damageComponents": {
-              "beam": 11000
-            },
-            "projectile": {
-              "speed": 83.33333333333333
-            },
-            "nativePayload": {
-              "BeamDamage": 11000,
-              "DpDamage": 350
-            },
-            "tuning": {
-              "interval": 0.65,
-              "speed": 2500
-            },
-            "heat": {
-              "perShot": 35
-            },
-            "damage": 11000,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 11000
-                },
-                "dp": 350
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -777,7 +748,7 @@
             "bindings": [],
             "weapon": "EF_HypeBazooka_ACE"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],

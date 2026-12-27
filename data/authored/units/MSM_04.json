@@ -662,7 +662,6 @@
             "turnSpeedPenalty": {
               "$delete": true
             },
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -937,8 +936,8 @@
           "$resource": "res://data/library/weapons/Common_Cqb_B/weapon.json"
         }
       ],
-      "main_slots": [0.0, 4.0, 3.0],
-      "secondary_slots": [1.0],
+      "main_slots": [0, 4, 3],
+      "secondary_slots": [1],
       "skills": [],
       "loadout": {
         "library": {

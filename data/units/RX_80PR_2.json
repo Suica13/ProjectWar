@@ -567,7 +567,7 @@
               },
               {
                 "id": "Common_ArmBR_Pink_L",
-                "weaponId": "Common_ArmBR_Pink_L",
+                "weaponId": "Common_ArmBR_Pink",
                 "muzzleIndex": 0,
                 "requiredParts": [
                   "leftArm"
@@ -592,7 +592,7 @@
               },
               {
                 "id": "EF_RX_80PR_LegMS_L",
-                "weaponId": "EF_RX_80PR_LegMS_L",
+                "weaponId": "EF_RX_80PR_LegMS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "leftLeg"
@@ -768,9 +768,8 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json",
+          "$resource": "res://data/library/weapons/EF_RX_80_PR_2_FrameLauncher_BR/weapon.json",
           "overrides": {
-            "id": "EF_RX_80_PR_2_FrameLauncher_BR",
             "name": "复合发射器·光束炮",
             "localization": {
               "zh": {
@@ -784,47 +783,67 @@
               }
             },
             "muzzle": {
-              "layer": "EF_RX_80_PR_2_FrameLauncher",
-              "point": {
-                "x": 0,
-                "y": -19
-              },
-              "mounts": {
+              "layer": "EF_RX_80_PR_2_FrameLauncher"
+            },
+            "projectile": {
+              "speed": 83.33333333333333,
+              "forwardOffset": -7.5,
+              "clipAtMuzzle": {
                 "$delete": true
               }
             },
-            "damagePerShot": 9500,
-            "damageComponents": {
-              "beam": 9500
-            },
-            "projectile": {
-              "speed": 83.33333333333333
+            "sound": {
+              "file": "res://assets/sounds/BeamRifle_1.ogg"
             },
             "nativePayload": {
-              "BeamDamage": 9500,
-              "DpDamage": 300
-            },
-            "tuning": {
-              "speed": 2500
-            },
-            "heat": {
-              "perShot": 40
-            },
-            "damage": 9500,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 9500
-                },
-                "dp": 300
+              "ProjectileSpeed": 75,
+              "WeaponAccuracy": {
+                "$delete": true
+              },
+              "AntiSizeLargeAccuracy": {
+                "$delete": true
+              },
+              "AntiSizeSmallAccuracy": {
+                "$delete": true
+              },
+              "ProjectileAttackTimes": {
+                "$delete": true
+              },
+              "ProjectileAttackTimesDamageModifier": {
+                "$delete": true
               }
+            },
+            "antiSize": {
+              "small": {
+                "damage": 0.75
+              },
+              "large": {
+                "damage": 1
+              }
+            },
+            "energyCost": 40,
+            "reloadEnergy": 0,
+            "explicitLifetime": true,
+            "boostSpeedPenalty": 0,
+            "turnSpeedPenalty": 0,
+            "continuousFirePose": false,
+            "importGroup": {
+              "$delete": true
+            },
+            "calibratedMuzzle": {
+              "$delete": true
+            },
+            "flashAdvance": {
+              "$delete": true
+            },
+            "reserveAmmo": {
+              "$delete": true
             }
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG_Lv2/weapon.json",
+          "$resource": "res://data/library/weapons/EF_RX_80_PR_2_FrameLauncher_MG/weapon.json",
           "overrides": {
-            "id": "EF_RX_80_PR_2_FrameLauncher_MG",
             "name": "复合发射器·机枪",
             "localization": {
               "zh": {
@@ -838,37 +857,66 @@
               }
             },
             "muzzle": {
-              "layer": "EF_RX_80_PR_2_FrameLauncher",
-              "point": {
-                "x": -2,
-                "y": -16
+              "layer": "EF_RX_80_PR_2_FrameLauncher"
+            },
+            "projectile": {
+              "speed": 75,
+              "forwardOffset": -10,
+              "clipAtMuzzle": {
+                "$delete": true
               }
             },
-            "damagePerShot": 750,
-            "damageComponents": {
-              "shell": 475,
-              "shellAP": 275
+            "sound": {
+              "file": "res://assets/sounds/MachineGun_1.ogg",
+              "volume": 0.3
             },
             "nativePayload": {
-              "ShellDamage": 475,
-              "DpDamage": 55,
-              "ShellAPDamage": 275
-            },
-            "tuning": {
-              "magazine": 40,
-              "reload": 3,
-              "interval": 0.125
-            },
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "shell": 475,
-                  "shellAP": 275
-                },
-                "dp": 55
+              "HeightHitRange": 20,
+              "ProjectileSpeed": 75,
+              "ProjectileSpread": 5,
+              "ProjectileLife": 25,
+              "WeaponAccuracy": {
+                "$delete": true
+              },
+              "AntiSizeLargeAccuracy": {
+                "$delete": true
+              },
+              "AntiSizeSmallAccuracy": {
+                "$delete": true
               }
             },
-            "damage": 750
+            "antiSize": {
+              "small": {
+                "damage": 0.75
+              },
+              "large": {
+                "damage": 1
+              }
+            },
+            "energyCost": 0,
+            "reloadEnergy": 60,
+            "shotHold": 2,
+            "explicitLifetime": true,
+            "burst": {
+              "count": 1,
+              "interval": 0,
+              "cooldown": 0.1
+            },
+            "boostSpeedPenalty": -15,
+            "turnSpeedPenalty": -5,
+            "continuousFirePose": false,
+            "importGroup": {
+              "$delete": true
+            },
+            "calibratedMuzzle": {
+              "$delete": true
+            },
+            "flashAdvance": {
+              "$delete": true
+            },
+            "ammoCapacity": {
+              "$delete": true
+            }
           }
         },
         {
@@ -1601,30 +1649,6 @@
             "overrides": {
               "projectile": {
                 "speed": 83.33333333333333
-              },
-              "damagePerShot": 11500,
-              "damageComponents": {
-                "beam": 11500
-              },
-              "nativePayload": {
-                "BeamDamage": 11500,
-                "DpDamage": 350
-              },
-              "tuning": {
-                "interval": 0.65,
-                "speed": 2500
-              },
-              "heat": {
-                "perShot": 35
-              },
-              "damage": 11500,
-              "damageProfile": {
-                "direct": {
-                  "components": {
-                    "beam": 11500
-                  },
-                  "dp": 350
-                }
               }
             }
           },

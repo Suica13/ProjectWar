@@ -103,49 +103,6 @@
   "id": "ZanzibarClass_Turret_AMS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 1,
-      "barrel": 0
-    },
-    {
-      "time": 1,
-      "barrel": 1
-    },
-    {
-      "time": 2,
-      "barrel": 0
-    },
-    {
-      "time": 2,
-      "barrel": 1
-    },
-    {
-      "time": 3,
-      "barrel": 0
-    },
-    {
-      "time": 3,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 8,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 8,
-    "interval": 0.1,
-    "cooldown": 12
-  },
   "energyMode": "free",
   "energyCost": 40,
   "infiniteAmmo": true,
@@ -168,5 +125,10 @@
   "turnSpeedPenalty": 0,
   "damage": 1500,
   "explosionRadius": 143,
-  "explosionInnerRadius": 143
+  "explosionInnerRadius": 143,
+  "turretTiming": {
+    "offsets": [0, 1, 2, 3],
+    "cooldown": 12
+  },
+  "fireMode": "auto"
 }

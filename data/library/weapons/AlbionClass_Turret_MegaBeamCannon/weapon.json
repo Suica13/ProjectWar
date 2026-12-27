@@ -1,0 +1,137 @@
+{
+  "id": "AlbionClass_Turret_MegaBeamCannon",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "cannon_mounted",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 8,
+    "speed": 700,
+    "range": 4500,
+    "lifetime": 6.428571428571429
+  },
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "category": "cannon",
+  "level": 1,
+  "moduleIds": ["AlbionClass_Turret_MegaBeamCannon_L1", "AlbionClass_Turret_MegaBeamCannon_R1"],
+  "nativePayload": {
+    "BeamDamage": 8000,
+    "BeamAPDamage": 4000,
+    "DpDamage": 450,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 35,
+    "ProjectileSpread": 4,
+    "ProjectileLife": 55,
+    "ProjectileBlastDamageModifier": 0.2,
+    "ProjectileBlastDpModifier": 1
+  },
+  "damageComponents": {
+    "beam": 6000,
+    "beamAP": 3000
+  },
+  "damagePerShot": 9000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Exp_1_Pink",
+  "muzzleEffects": ["Beam_Charge_3_Pink", "Beam_Charge_3_Pink", "Beam_Charge_3_Pink", "Beam_Charge_3_Pink", "Beam_Charge_3_Pink", "Beam_Charge_3_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_2.ogg",
+    "volume": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_3.png",
+    "scale": 1,
+    "speed": 35,
+    "forwardOffset": -15,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_AlbionClass_Turret_MegaBeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 27
+        }
+      },
+      {
+        "bone": "Turret_AlbionClass_Turret_MegaBeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 27
+        }
+      },
+      {
+        "bone": "Turret_AlbionClass_Turret_MegaBeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 27
+        }
+      },
+      {
+        "bone": "Turret_AlbionClass_Turret_MegaBeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 27
+        }
+      },
+      {
+        "bone": "Turret_AlbionClass_Turret_MegaBeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 27
+        }
+      },
+      {
+        "bone": "Turret_AlbionClass_Turret_MegaBeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 27
+        }
+      }
+    ]
+  },
+  "damage": 9000,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0, 0, 0, 2],
+    "cooldown": 8
+  },
+  "fireMode": "auto",
+  "explosionRadius": 195,
+  "explosionInnerRadius": 91,
+  "visualFx": {
+    "shot": "beam_rocket",
+    "fire": "beam_rocket",
+    "impact": "beam_rocket"
+  },
+  "beamColor": "Pink"
+}

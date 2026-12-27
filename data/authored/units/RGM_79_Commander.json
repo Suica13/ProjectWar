@@ -837,7 +837,6 @@
             "turnSpeedPenalty": {
               "$delete": true
             },
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -961,8 +960,8 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
         }
       ],
-      "main_slots": [8.0, 1.0],
-      "secondary_slots": [5.0],
+      "main_slots": [8, 1],
+      "secondary_slots": [5],
       "skills": [],
       "loadout": {
         "library": {

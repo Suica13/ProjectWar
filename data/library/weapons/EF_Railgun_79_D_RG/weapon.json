@@ -1,0 +1,132 @@
+{
+  "id": "EF_Railgun_79_D_RG",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/ShellCannon_1.png",
+  "template": "cannon_handheld",
+  "tuning": {
+    "magazine": 3,
+    "reload": 3.5,
+    "interval": 1.5,
+    "windup": 0.35,
+    "speed": 1680,
+    "range": 1500,
+    "switchTime": 0.65,
+    "returnTime": 0.35,
+    "lifetime": 3.1389508928571432
+  },
+  "name": "磁轨炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_Two_Handed_A",
+  "category": "cannon",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "磁轨炮"
+    },
+    "en": {
+      "name": "Railgun"
+    },
+    "ja": {
+      "name": "レールガン"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 625,
+    "WeaponAccuracy": 85,
+    "PartBreakModifier": 0.75,
+    "CockpitBreakModifier": 1.25,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiAqua": 1,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 0.5,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 80,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 25,
+    "ShellDamage": 7500,
+    "ShellAPDamage": 2500
+  },
+  "damageComponents": {
+    "shell": 7500,
+    "shellAP": 2500
+  },
+  "damagePerShot": 10000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.75,
+  "hitEffect": "Explosion_Hit_2_XS",
+  "muzzleEffects": ["Railgun_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/RailGun_1.ogg",
+    "volume": 0.85
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/RailShell_1.png",
+    "scale": 0.85,
+    "speed": 80,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "tracer": true,
+    "groundTarget": false,
+    "trail": {
+      "kind": "shell",
+      "texture": "res://assets/projectiles/Cannon_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.14,
+      "alpha": 0.55,
+      "width": 5,
+      "glow": 2
+    },
+    "alpha": 0.85,
+    "spreadAngle": 0.5,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "layer": "EF_Railgun_79_D_RG",
+    "point": {
+      "x": 0.5,
+      "y": -21.5
+    }
+  },
+  "damage": 10000,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "parameters": {
+    "kind": "hand_cannon"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 3,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 7500,
+        "shellAP": 2500
+      },
+      "dp": 625
+    }
+  },
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "cannon",
+    "impact": "cannon"
+  }
+}

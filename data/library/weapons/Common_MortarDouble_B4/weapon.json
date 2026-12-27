@@ -61,7 +61,7 @@
   },
   "category": "mortar",
   "rangeRole": "short_secondary",
-  "level": 2,
+  "level": 1,
   "muzzle": {
     "mounts": [
       {

@@ -689,5 +689,611 @@
   "RX_80PR_2": {
     "purchasePrice": 3800,
     "purchaseMaterials": 11200
+  },
+  "AGX_04": {
+    "purchasePrice": 9500,
+    "purchaseMaterials": 23000
+  },
+  "AMX_002": {
+    "purchasePrice": 35000,
+    "purchaseMaterials": 70000
+  },
+  "AlbionClass": {
+    "purchasePrice": 13500,
+    "purchaseMaterials": 52500
+  },
+  "BirminghamClass": {
+    "purchasePrice": 11250,
+    "purchaseMaterials": 46500
+  },
+  "Burstliner": {
+    "purchasePrice": 5000,
+    "purchaseMaterials": 12000
+  },
+  "ChivvayClassKai": {
+    "purchasePrice": 7500,
+    "purchaseMaterials": 33000
+  },
+  "ColumbusClassKai": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 8000
+  },
+  "EMS_10F": {
+    "purchasePrice": 3300,
+    "purchaseMaterials": 7000
+  },
+  "FA_78NT_1": {
+    "purchasePrice": 7000,
+    "purchaseMaterials": 18000
+  },
+  "FA_78_1": {
+    "purchasePrice": 7000,
+    "purchaseMaterials": 18000
+  },
+  "FA_78_1B": {
+    "purchasePrice": 7000,
+    "purchaseMaterials": 18000
+  },
+  "FA_78_2": {
+    "purchasePrice": 6500,
+    "purchaseMaterials": 17000
+  },
+  "FA_78_3": {
+    "purchasePrice": 8000,
+    "purchaseMaterials": 22400
+  },
+  "FA_78_G": {
+    "purchasePrice": 7000,
+    "purchaseMaterials": 18000
+  },
+  "FF_X_II": {
+    "purchasePrice": 500,
+    "purchaseMaterials": 2000
+  },
+  "FF_X_II_FB": {
+    "purchasePrice": 600,
+    "purchaseMaterials": 2400
+  },
+  "FF_X_II_GP00": {
+    "purchasePrice": 700,
+    "purchaseMaterials": 2600
+  },
+  "GrayPhantomClass": {
+    "purchasePrice": 12000,
+    "purchaseMaterials": 46500
+  },
+  "GwanzanClass": {
+    "purchasePrice": 11250,
+    "purchaseMaterials": 49500
+  },
+  "MAM_07": {
+    "purchasePrice": 2700,
+    "purchaseMaterials": 9000
+  },
+  "MAN_03": {
+    "purchasePrice": 9000,
+    "purchaseMaterials": 22000
+  },
+  "MAN_08": {
+    "purchasePrice": 10000,
+    "purchaseMaterials": 22000
+  },
+  "MA_05": {
+    "purchasePrice": 4000,
+    "purchaseMaterials": 10000
+  },
+  "MA_06": {
+    "purchasePrice": 5000,
+    "purchaseMaterials": 14000
+  },
+  "MA_08": {
+    "purchasePrice": 14000,
+    "purchaseMaterials": 28000
+  },
+  "MA_08_DZL": {
+    "purchasePrice": 21000,
+    "purchaseMaterials": 42000
+  },
+  "MSM_03C": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 5400
+  },
+  "MSM_04G": {
+    "purchasePrice": 1200,
+    "purchaseMaterials": 5000
+  },
+  "MSM_04N": {
+    "purchasePrice": 2700,
+    "purchaseMaterials": 7000
+  },
+  "MSM_07": {
+    "purchasePrice": 1200,
+    "purchaseMaterials": 5000
+  },
+  "MSM_07E": {
+    "purchasePrice": 3000,
+    "purchaseMaterials": 7400
+  },
+  "MSM_07S": {
+    "purchasePrice": 1600,
+    "purchaseMaterials": 5800
+  },
+  "MSM_07_CharCustom": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 7500
+  },
+  "MSM_08": {
+    "purchasePrice": 3700,
+    "purchaseMaterials": 8000
+  },
+  "MSM_10": {
+    "purchasePrice": 3000,
+    "purchaseMaterials": 8000
+  },
+  "MSN_01": {
+    "purchasePrice": 5100,
+    "purchaseMaterials": 10200
+  },
+  "MSN_02": {
+    "purchasePrice": 9000,
+    "purchaseMaterials": 18000
+  },
+  "MS_06F2_EFSF": {
+    "purchasePrice": 1000,
+    "purchaseMaterials": 2800
+  },
+  "MS_06FZ_Commander": {
+    "purchasePrice": 1700,
+    "purchaseMaterials": 3600
+  },
+  "MS_06F_Sniper": {
+    "purchasePrice": 2500,
+    "purchaseMaterials": 5800
+  },
+  "MS_06R_2": {
+    "purchasePrice": 1700,
+    "purchaseMaterials": 3600
+  },
+  "MS_06R_2_JonCustom": {
+    "purchasePrice": 2550,
+    "purchaseMaterials": 5400
+  },
+  "MS_06R_2_MsgCustom": {
+    "purchasePrice": 2550,
+    "purchaseMaterials": 5400
+  },
+  "MS_06Z": {
+    "purchasePrice": 5100,
+    "purchaseMaterials": 10200
+  },
+  "MS_09F": {
+    "purchasePrice": 1300,
+    "purchaseMaterials": 4000
+  },
+  "MS_09F_BR": {
+    "purchasePrice": 1300,
+    "purchaseMaterials": 4000
+  },
+  "MS_09F_TROP": {
+    "purchasePrice": 1900,
+    "purchaseMaterials": 5200
+  },
+  "MS_09F_TROP_0083": {
+    "purchasePrice": 2100,
+    "purchaseMaterials": 5800
+  },
+  "MS_09G": {
+    "purchasePrice": 2200,
+    "purchaseMaterials": 6000
+  },
+  "MS_09R2": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 4200
+  },
+  "MS_09S": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 4600
+  },
+  "MS_09_K_1": {
+    "purchasePrice": 1700,
+    "purchaseMaterials": 6400
+  },
+  "MS_09_K_2": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 6600
+  },
+  "MS_14A": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 4400
+  },
+  "MS_14A_TB": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 4400
+  },
+  "MS_14B": {
+    "purchasePrice": 2200,
+    "purchaseMaterials": 6000
+  },
+  "MS_14B_JonCustom": {
+    "purchasePrice": 3300,
+    "purchaseMaterials": 9000
+  },
+  "MS_14C": {
+    "purchasePrice": 2400,
+    "purchaseMaterials": 7000
+  },
+  "MS_14F": {
+    "purchasePrice": 1900,
+    "purchaseMaterials": 4600
+  },
+  "MS_14FS": {
+    "purchasePrice": 3100,
+    "purchaseMaterials": 9400
+  },
+  "MS_14G": {
+    "purchasePrice": 3700,
+    "purchaseMaterials": 8600
+  },
+  "MS_14G_VD": {
+    "purchasePrice": 2200,
+    "purchaseMaterials": 6000
+  },
+  "MS_14JG": {
+    "purchasePrice": 5500,
+    "purchaseMaterials": 12600
+  },
+  "MS_14JG_MsgCustom": {
+    "purchasePrice": 8250,
+    "purchaseMaterials": 18900
+  },
+  "MS_14S": {
+    "purchasePrice": 2700,
+    "purchaseMaterials": 6200
+  },
+  "MS_14S_CharCustom": {
+    "purchasePrice": 4050,
+    "purchaseMaterials": 9300
+  },
+  "MS_15A": {
+    "purchasePrice": 2200,
+    "purchaseMaterials": 6000
+  },
+  "MS_15B": {
+    "purchasePrice": 2500,
+    "purchaseMaterials": 7400
+  },
+  "MS_15C": {
+    "purchasePrice": 2500,
+    "purchaseMaterials": 7400
+  },
+  "MS_15F": {
+    "purchasePrice": 2400,
+    "purchaseMaterials": 6200
+  },
+  "MS_15FS": {
+    "purchasePrice": 3900,
+    "purchaseMaterials": 11000
+  },
+  "MS_15Kg": {
+    "purchasePrice": 5500,
+    "purchaseMaterials": 12200
+  },
+  "MS_17": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 5000
+  },
+  "MS_17R": {
+    "purchasePrice": 3000,
+    "purchaseMaterials": 7400
+  },
+  "MS_18E": {
+    "purchasePrice": 3500,
+    "purchaseMaterials": 9000
+  },
+  "MS_21C": {
+    "purchasePrice": 900,
+    "purchaseMaterials": 2400
+  },
+  "MagellanClassKai": {
+    "purchasePrice": 9000,
+    "purchaseMaterials": 36000
+  },
+  "MagellanClassLateType": {
+    "purchasePrice": 7500,
+    "purchaseMaterials": 33000
+  },
+  "MusaiClassLateType": {
+    "purchasePrice": 3750,
+    "purchaseMaterials": 15000
+  },
+  "MusaiClassLateType_0083": {
+    "purchasePrice": 4500,
+    "purchaseMaterials": 15000
+  },
+  "PazockClass": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 8000
+  },
+  "PublicClass": {
+    "purchasePrice": 400,
+    "purchaseMaterials": 1600
+  },
+  "RAG_79": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 3800
+  },
+  "RAG_79_G1": {
+    "purchasePrice": 3100,
+    "purchaseMaterials": 7000
+  },
+  "RB_79_LateType": {
+    "purchasePrice": 300,
+    "purchaseMaterials": 1000
+  },
+  "RGC_80": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 4400
+  },
+  "RGC_80S": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 4200
+  },
+  "RGC_80_TB": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 4400
+  },
+  "RGC_80_WD": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 4400
+  },
+  "RGC_83": {
+    "purchasePrice": 2800,
+    "purchaseMaterials": 7600
+  },
+  "RGM_79C": {
+    "purchasePrice": 1100,
+    "purchaseMaterials": 3400
+  },
+  "RGM_79C_G__TB": {
+    "purchasePrice": 1100,
+    "purchaseMaterials": 3400
+  },
+  "RGM_79C_Space": {
+    "purchasePrice": 1100,
+    "purchaseMaterials": 3400
+  },
+  "RGM_79D": {
+    "purchasePrice": 1200,
+    "purchaseMaterials": 4000
+  },
+  "RGM_79FD": {
+    "purchasePrice": 2500,
+    "purchaseMaterials": 5400
+  },
+  "RGM_79FP": {
+    "purchasePrice": 2500,
+    "purchaseMaterials": 5400
+  },
+  "RGM_79G": {
+    "purchasePrice": 1700,
+    "purchaseMaterials": 4000
+  },
+  "RGM_79GL": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 5200
+  },
+  "RGM_79G_Space": {
+    "purchasePrice": 1700,
+    "purchaseMaterials": 4000
+  },
+  "RGM_79HC": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 4600
+  },
+  "RGM_79LV": {
+    "purchasePrice": 2000,
+    "purchaseMaterials": 4600
+  },
+  "RGM_79N": {
+    "purchasePrice": 2100,
+    "purchaseMaterials": 5400
+  },
+  "RGM_79Powered": {
+    "purchasePrice": 1100,
+    "purchaseMaterials": 3400
+  },
+  "RGM_79S": {
+    "purchasePrice": 2700,
+    "purchaseMaterials": 7400
+  },
+  "RGM_79SC": {
+    "purchasePrice": 1700,
+    "purchaseMaterials": 3800
+  },
+  "RGM_79SP2": {
+    "purchasePrice": 2100,
+    "purchaseMaterials": 6200
+  },
+  "RGM_79SP2_WD": {
+    "purchasePrice": 2100,
+    "purchaseMaterials": 6200
+  },
+  "RGM_79V": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 4000
+  },
+  "RGM_79_D": {
+    "purchasePrice": 1100,
+    "purchaseMaterials": 5200
+  },
+  "RX_77D": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 6000
+  },
+  "RX_77D_WD": {
+    "purchasePrice": 1800,
+    "purchaseMaterials": 6000
+  },
+  "RX_77_4": {
+    "purchasePrice": 5400,
+    "purchaseMaterials": 16000
+  },
+  "RX_78GP00": {
+    "purchasePrice": 9500,
+    "purchaseMaterials": 26000
+  },
+  "RX_78GP01": {
+    "purchasePrice": 8400,
+    "purchaseMaterials": 22000
+  },
+  "RX_78GP01_Aqua": {
+    "purchasePrice": 8400,
+    "purchaseMaterials": 22000
+  },
+  "RX_78GP01_FB": {
+    "purchasePrice": 9300,
+    "purchaseMaterials": 24000
+  },
+  "RX_78GP02A": {
+    "purchasePrice": 9500,
+    "purchaseMaterials": 25000
+  },
+  "RX_78GP03D": {
+    "purchasePrice": 35000,
+    "purchaseMaterials": 70000
+  },
+  "RX_78GP03S": {
+    "purchasePrice": 9500,
+    "purchaseMaterials": 24000
+  },
+  "RX_78GP04G": {
+    "purchasePrice": 9500,
+    "purchaseMaterials": 26000
+  },
+  "RX_78NT_1_FA": {
+    "purchasePrice": 6600,
+    "purchaseMaterials": 23000
+  },
+  "RX_78SP": {
+    "purchasePrice": 7000,
+    "purchaseMaterials": 20000
+  },
+  "RX_78_3": {
+    "purchasePrice": 5100,
+    "purchaseMaterials": 16400
+  },
+  "RX_78_4_Bst": {
+    "purchasePrice": 6100,
+    "purchaseMaterials": 19000
+  },
+  "RX_78_5_Bst": {
+    "purchasePrice": 6100,
+    "purchaseMaterials": 19000
+  },
+  "RX_78_6": {
+    "purchasePrice": 6500,
+    "purchaseMaterials": 20200
+  },
+  "RX_78_7": {
+    "purchasePrice": 6400,
+    "purchaseMaterials": 18800
+  },
+  "RX_80PR_SpaceType": {
+    "purchasePrice": 5000,
+    "purchaseMaterials": 15000
+  },
+  "RX_81": {
+    "purchasePrice": 3200,
+    "purchaseMaterials": 6400
+  },
+  "RX_81AS": {
+    "purchasePrice": 4200,
+    "purchaseMaterials": 9000
+  },
+  "RX_81FC": {
+    "purchasePrice": 4700,
+    "purchaseMaterials": 10000
+  },
+  "RX_81LA": {
+    "purchasePrice": 3700,
+    "purchaseMaterials": 8000
+  },
+  "RX_81ST": {
+    "purchasePrice": 3700,
+    "purchaseMaterials": 8000
+  },
+  "SalamisClassKai": {
+    "purchasePrice": 4500,
+    "purchaseMaterials": 16500
+  },
+  "SalamisClassLateType": {
+    "purchasePrice": 3750,
+    "purchaseMaterials": 16500
+  },
+  "Skiure": {
+    "purchasePrice": 4000,
+    "purchaseMaterials": 10000
+  },
+  "YMS_09J": {
+    "purchasePrice": 2100,
+    "purchaseMaterials": 5400
+  },
+  "YMS_15": {
+    "purchasePrice": 3700,
+    "purchaseMaterials": 9400
+  },
+  "YMS_15E": {
+    "purchasePrice": 4500,
+    "purchaseMaterials": 10200
+  },
+  "YMS_15_MQVCustom": {
+    "purchasePrice": 5550,
+    "purchaseMaterials": 14100
+  },
+  "YMS_16M": {
+    "purchasePrice": 6400,
+    "purchaseMaterials": 14000
+  },
+  "YMS_18": {
+    "purchasePrice": 4000,
+    "purchaseMaterials": 9000
+  },
+  "ZanzibarClassKai": {
+    "purchasePrice": 12000,
+    "purchaseMaterials": 45000
+  },
+  "ZanzibarClassKai_0083": {
+    "purchasePrice": 13500,
+    "purchaseMaterials": 51000
+  },
+  "FA_78_1_NA": {
+    "purchasePrice": 7000,
+    "purchaseMaterials": 18000,
+    "reference": "FA_78_1"
+  },
+  "HFA_78_3_SUPPLY": {
+    "purchasePrice": 8000,
+    "purchaseMaterials": 22400,
+    "reference": "FA_78_3"
+  },
+  "MSN_02_Head": {
+    "purchasePrice": 9000,
+    "purchaseMaterials": 18000,
+    "reference": "MSN_02"
+  },
+  "RX_80PR_2_HADES": {
+    "purchasePrice": 3800,
+    "purchaseMaterials": 11200,
+    "reference": "RX_80PR_2"
+  },
+  "RX_80PR_SpaceType_HADES": {
+    "purchasePrice": 5000,
+    "purchaseMaterials": 15000,
+    "reference": "RX_80PR_SpaceType"
+  },
+  "RX_81LA_IMBA": {
+    "purchasePrice": 3700,
+    "purchaseMaterials": 8000,
+    "reference": "RX_81LA"
   }
 }

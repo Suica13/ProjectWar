@@ -73,10 +73,13 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 	if bomb_window>=0 and actor.slot!=bomb_window:usable=false
 	if current.has("mortar") and distance<minimum_range(current):usable=false
 	if target.UnitEnvironment.airborne(target) and Launcher.ground_only(current):usable=false
+	# Cooldown starts at discharge. Keep aiming through the full beam instead
+	# of discarding the emitter as soon as another weapon is available.
+	if is_finite(actor.arsenal.stream_heading):return actor.slot
 	if actor.arsenal.action_locked() or usable and (actor.arsenal.switch_remaining>0 or actor.arsenal.attacking() or ai.world.elapsed<float(state.get("weapon_until",0))):return actor.slot
 	if selected!=actor.slot:
 		var next:=actor.weapon_data(selected)
-		state.weapon_until=ai.world.elapsed+maxf(0.8,float(next.get("tuning",{}).get("switchTime",0.2))+maxf(float(next.get("chargeSeconds",0)),float(next.get("lockSeconds",0)))+0.25)
+		state.weapon_until=ai.world.elapsed+maxf(0.8,float(next.get("tuning",{}).get("switchTime",0.2))+maxf(actor.arsenal.plans[selected].charge,float(next.get("lockSeconds",0)))+0.25)
 	return selected
 static func wants_fire(actor:WarCombatActor,index:int,clear:bool,distance:float,secondary:bool=false)->bool:
 	if not clear or not ready(actor,index): return false

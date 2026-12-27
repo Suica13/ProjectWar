@@ -54,8 +54,9 @@ func shot_payload(actor, weapon: Dictionary):
    source.erase("runtime_slot")
    source.erase("guidance_target")
    source.erase("wrist_barrel")
-   if source == actor.model.weapons[slot]:
-    return [slot,weapon.id,int(weapon.get("wrist_barrel",0))]
+   source.erase("wire_barrel")
+   if source == actor.model.weapons[slot] or actor.model.weapons[slot].has("irradiation"):
+    return [slot,weapon.id,int(weapon.get("wrist_barrel",weapon.get("wire_barrel",0)))%2]
  var payload:Dictionary=net.Codec.clean(weapon)
  payload.erase("guidance_target");payload.erase("hit_ids")
  payload.owner_event=local_events+1
@@ -73,6 +74,7 @@ static func resolve_shot(actor, ref: Variant, serial: int) -> Dictionary:
  result["runtime_slot"]=slot
  result["owner_event"]=serial
  if result.get("symmetricWrist",false):result["wrist_barrel"]=ref[2]
+ if result.get("delivery",{}).get("kind")=="wire":result.wire_barrel=ref[2]
  return result
 
 func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
@@ -100,6 +102,14 @@ static func _hit_window(weapon: Dictionary) -> float:
  if weapon.has("mortar"):
   lifetime = maxf(lifetime, preload("res://scripts/core/launcher_rules.gd").mortar_duration(weapon.mortar))
  return maxf(4.0,lifetime+2.0)
+
+func intercepted(projectile) -> void:
+ var actor=projectile.owner
+ var key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(projectile.weapon.get("owner_event",-1))
+ if shot_records.has(key):
+  var shot:Dictionary=shot_records[key]
+  for ordinal in maxi(1,int(shot.weapon.get("penetrationCount",1))):
+   shot.used[str(projectile.pellet_index)+":"+str(ordinal)]=true
 
 func _accept_hit(actor,event:Array) -> void:
  if not event.size() in [6,7] or not event[1] is int or not event[2] is int or not event[3] is int or not event[4] is Vector2 or not event[5] is bool:return
@@ -243,6 +253,22 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    if weapon.is_empty():continue
    var weapon_index:int=weapon.runtime_slot if e[3] is Array else actor.weapon_ids.find(weapon.get("id",""))
    if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index) or weapon.get("id")=="Pilot_Welder":continue
+   const Modules=preload("res://scripts/core/weapon_modules.gd")
+   var authored:Dictionary=actor.weapon_data(weapon_index)
+   if Modules.blocked(authored,actor) or weapon.has("module_child"):continue
+   if Modules.kind(authored) in Modules.LAUNCHERS:
+    if weapon_index not in actor.model.main_slots and weapon_index not in actor.model.secondary_slots:continue
+    if Modules.kind(authored)=="sonar" and not (actor.over_water or actor.submerged):continue
+    weapon=authored.duplicate()
+    weapon.runtime_slot=weapon_index
+   else:
+    for key in ["delivery","warhead","statusBurn","statusStun"]:
+     if authored.has(key):weapon[key]=authored[key]
+     else:weapon.erase(key)
+   if actor.weapon_data(weapon_index).has("irradiation"):
+    weapon=preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(actor.weapon_data(weapon_index))
+    weapon.runtime_slot=weapon_index
+   elif weapon.has("irradiation"):continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
    if int(e[4]) < -1 and net.world.strategic!=null:weapon.guidance_target=net.world.strategic.find_device(int(e[4]))
    if weapon.has("melee_stage"):
@@ -252,7 +278,7 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
     melee_hits[actor.actor_id]=cache;weapon.hit_ids=cache.hits
    actor.invulnerable=0
    # Only client-resolved shots need a record to match later hit reports.
-   if not weapon.has("mortar"):
+   if not weapon.has("mortar") and not weapon.has("irradiation") and Modules.kind(weapon) not in Modules.LAUNCHERS:
     var shot_key:=str(actor.actor_id)+":"+str(epoch(actor))+":"+str(envelope[0])
     shot_records[shot_key]={"weapon":weapon.duplicate(true),"origin":e[1],"direction":e[2],"elevation":actor.elevation,"started":Time.get_ticks_msec(),"used":{}}
     if actor.relief!=null:

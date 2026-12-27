@@ -32,6 +32,7 @@ func collect(unit: String):
 			if str(id).to_lower().begins_with("armory_"): continue
 			var bone: String = by_path[path][id].bone
 			var equipment := bone.ends_with("_WeaponRoot") or not str(path).simplify_path().begins_with("res://assets/units/")
+			if layers[id].has("scope"): equipment = layers[id].scope == "weapon"
 			var scope := "weapon" if equipment else "unit"
 			scopes[scope][key] = true
 			colors[key] = {}

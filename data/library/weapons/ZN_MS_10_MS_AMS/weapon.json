@@ -156,5 +156,13 @@
   "readyDisplayIndex": 0,
   "damage": 3500,
   "explosionRadius": 104,
-  "explosionInnerRadius": 104
+  "explosionInnerRadius": 104,
+  "warhead": {
+    "kind": "fire",
+    "duration": 6,
+    "radius": 125,
+    "interval": 0.25,
+    "burnSeconds": 3
+  },
+  "statusBurn": 3
 }

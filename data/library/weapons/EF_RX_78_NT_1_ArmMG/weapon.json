@@ -1,0 +1,122 @@
+{
+  "id": "EF_RX_78_NT_1_ArmMG",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 30,
+    "reload": 2.5,
+    "interval": 0.1,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1500,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "腕部机枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_FullAuto_Shoot_A_L",
+  "category": "machine_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "腕部机枪"
+    },
+    "en": {
+      "name": "Wrist Machine Gun"
+    },
+    "ja": {
+      "name": "腕部機関銃"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 75,
+    "ProjectileSpeed": 14,
+    "ProjectileLife": 100,
+    "ShellDamage": 1000
+  },
+  "damageComponents": {
+    "shell": 1000
+  },
+  "damagePerShot": 1000,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["Duel_FA_78NT_1_Fire_MG", "Duel_FA_78NT_1_Fire_MG"],
+  "sound": {
+    "file": "res://assets/sounds/TB_MachineGun_1.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 1,
+    "speed": 14,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "nativeSpeed": 14,
+    "presentationSource": "GundamWars_BattleOperation2_V5/Resource/Image/Bullet/Shell/MG_1.png",
+    "presentationSha256": "d30ae88d4efd68d95e23d15f2e9cda499d5f81fa25ba95a789274c6dfc8e2b3c",
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["leftArm"],
+  "muzzle": {
+    "layer": "ArmL_Weapon2",
+    "point": {
+      "x": -1,
+      "y": -21.5
+    }
+  },
+  "damage": 1000,
+  "displayIndex": 2,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "fireMode": "salvo",
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 30,
+  "burst": {
+    "count": 10,
+    "interval": 0.1,
+    "cooldown": 0.9
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1000
+      },
+      "dp": 75
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  },
+  "fireModeConfigured": true,
+  "reserveAmmo": 90
+}

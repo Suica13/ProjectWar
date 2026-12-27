@@ -1,0 +1,107 @@
+{
+  "id": "Common_CameraGun",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/ShellSniperRifle_1.png",
+  "template": "machine_gun_auto",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 1,
+    "reload": 10,
+    "interval": 10,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1300,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "摄像枪",
+  "type": "shell",
+  "slot": "secondary",
+  "category": "other",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 0
+  },
+  "damageComponents": {
+    "shell": 0
+  },
+  "damagePerShot": 0,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.5,
+  "hitEffect": "Flash_Hit_1_L",
+  "sound": {
+    "file": "res://assets/sounds/FlashBang_1.ogg",
+    "volume": 1
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_2.png",
+    "scale": 1,
+    "speed": 5,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 0,
+    "groundTarget": false
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "damage": 0,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "localization": {
+    "zh": {
+      "name": "摄像枪"
+    },
+    "en": {
+      "name": "Camera Gun"
+    },
+    "ja": {
+      "name": "カメラガン"
+    }
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "muzzleEffects": [],
+  "ammoCapacity": 1,
+  "damageProfile": {
+    "direct": {
+      "dp": 0,
+      "components": {
+        "shell": 0
+      }
+    }
+  },
+  "delivery": {
+    "kind": "scan",
+    "aimed": true,
+    "radius": 220,
+    "duration": 12
+  }
+}

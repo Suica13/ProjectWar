@@ -147,5 +147,11 @@
     "cooldown": 2.5
   },
   "scopeExtraPercent": 50,
-  "damage": 15000
+  "damage": 15000,
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Yellow"
 }

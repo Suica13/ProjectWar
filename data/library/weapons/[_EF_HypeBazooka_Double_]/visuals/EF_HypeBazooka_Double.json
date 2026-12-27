@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_HypeBazooka_Double",
+    "texture": "EF_HypeBazooka.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 0.8,
+    "rotation": 0.0,
+    "offset": {
+      "x": 1.0,
+      "y": 7.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["EF_HypeBazooka_Double"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HypeBazooka.png"
+}

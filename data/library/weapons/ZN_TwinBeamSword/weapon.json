@@ -1,0 +1,157 @@
+{
+  "id": "ZN_TwinBeamSword",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "melee_A_F",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.45,
+    "returnTime": 0.75
+  },
+  "name": "光束薙刀",
+  "type": "melee",
+  "slot": "secondary",
+  "clip": "Common_Melee_A",
+  "category": "melee",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束薙刀"
+    },
+    "en": {
+      "name": "Beam Naginata"
+    },
+    "ja": {
+      "name": "ビーム・ナギナタ"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 800,
+    "ProjectileSpeed": 5,
+    "ProjectileLife": 10,
+    "CqbDamage": 6875,
+    "CqbBeamDamage": 6875
+  },
+  "damageComponents": {
+    "melee": 6875,
+    "meleeBeam": 6875
+  },
+  "damagePerShot": 13750,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/TB_BeamSaber_1.ogg",
+    "volume": 0.5
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ZN_TwinBeamSwordR",
+        "point": {
+          "x": -23.292929262615683,
+          "y": 9.982683969692436
+        }
+      }
+    ]
+  },
+  "damage": 13750,
+  "displayIndex": 1,
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_A",
+      "sourceWindup": 0.6,
+      "hitStart": 0.24,
+      "hitEnd": 0.44,
+      "playbackRate": 1.25,
+      "animationDuration": 1.3599999999999999,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 6875,
+      "dpDamage": 800,
+      "swingEffects": [],
+      "displayIndex": 1
+    },
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_F",
+      "sourceWindup": 0.30000000000000004,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.5599999999999998,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 6875,
+      "dpDamage": 800,
+      "swingEffects": [],
+      "displayIndex": 1
+    }
+  ],
+  "readyDisplayIndex": 1,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 6875,
+        "meleeBeam": 6875
+      },
+      "dp": 800
+    }
+  },
+  "energyMode": "none",
+  "infiniteAmmo": true
+}

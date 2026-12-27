@@ -32,7 +32,7 @@ func eligible(actor) -> bool:
 	if not actor.model.unit.get("vehicleController", {}).is_empty(): return false
 	var weapon: Dictionary = actor.weapon_data(actor.arsenal.combo_slot)
 	if not weapon.has("clashFinish") or not actor.arsenal.special_stage.is_empty(): return false
-	var stage: Dictionary = weapon.combos[actor.arsenal.combo]
+	var stage: Dictionary = actor.arsenal.current_stage()
 	return actor.arsenal.combo_age >= maxf(0, float(stage.get("hitStart", 0.2)) - 0.22) and actor.arsenal.combo_age < float(stage.get("hitEnd", 0.4)) + 0.12
 func try_clash(a, b) -> bool:
 	if not eligible(a) or not eligible(b) or not a.UnitEnvironment.melee_contact(a, b): return false

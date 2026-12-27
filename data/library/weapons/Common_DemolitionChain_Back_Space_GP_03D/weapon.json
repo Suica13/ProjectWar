@@ -1,0 +1,111 @@
+{
+  "id": "Common_DemolitionChain_Back_Space_GP_03D",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "template": "machine_gun_auto",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 1,
+    "reload": 12,
+    "interval": 12,
+    "windup": 0,
+    "speed": 2000,
+    "range": 125,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "后方爆导索",
+  "type": "shell",
+  "slot": "secondary",
+  "category": "other",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 0
+  },
+  "damageComponents": {
+    "shell": 3500
+  },
+  "damagePerShot": 3500,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.5,
+  "hitEffect": "Flash_Hit_1_L",
+  "sound": {
+    "file": "res://assets/sounds/FlashBang_1.ogg",
+    "volume": 1
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_2.png",
+    "scale": 1,
+    "speed": 5,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 0,
+    "groundTarget": false
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "damage": 3500,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "localization": {
+    "zh": {
+      "name": "后方爆导索"
+    },
+    "en": {
+      "name": "Demolition Chain"
+    },
+    "ja": {
+      "name": "爆導索"
+    }
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "muzzleEffects": [],
+  "ammoCapacity": 1,
+  "damageProfile": {
+    "direct": {
+      "dp": 0,
+      "components": {
+        "shell": 3500
+      }
+    }
+  },
+  "delivery": {
+    "kind": "chain",
+    "count": 8,
+    "arming": 1,
+    "spacing": 90,
+    "radius": 125,
+    "interval": 0.1,
+    "duration": 3,
+    "damage": 3500
+  }
+}

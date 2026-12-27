@@ -1,0 +1,636 @@
+{
+  "id": "GwanzanClass",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "GwanzanClass",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/GwanzanClass/GwanzanClass.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "GwanzanClass",
+        "code": "GwanzanClass",
+        "materials": {
+          "textures": {
+            "GwanzanClass.png": "res://assets/units/GwanzanClass/textures/GwanzanClass.png",
+            "GwanzanClass_Body_1.png": "res://assets/units/GwanzanClass/textures/GwanzanClass_Body_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster_2.png",
+            "GwanzanClass_Turret_BeamCannon_1.png": "res://assets/shared/equipment/GwanzanClass_Turret_BeamCannon_1.png",
+            "GwanzanClass_Top_1.png": "res://assets/shared/equipment/GwanzanClass_Top_1.png"
+          },
+          "icon": "res://assets/units/GwanzanClass/textures/GwanzanClass.png"
+        },
+        "skeleton": {
+          "Turret_GwanzanClass_Turret_BeamCannon_M1": {
+            "x": 0,
+            "y": -45,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_GwanzanClass_Turret_BeamCannon_M2": {
+            "x": 0,
+            "y": -125,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_GwanzanClass_Turret_BeamCannon_L1": {
+            "x": -45,
+            "y": -170,
+            "endDirOffset": 200,
+            "parent": ""
+          },
+          "Turret_GwanzanClass_Turret_BeamCannon_R1": {
+            "x": 45,
+            "y": -170,
+            "endDirOffset": -200,
+            "parent": ""
+          },
+          "Turret_GwanzanClass_Turret_BeamCannon_L2": {
+            "x": -55,
+            "y": -135,
+            "endDirOffset": 35,
+            "parent": ""
+          },
+          "Turret_GwanzanClass_Turret_BeamCannon_R2": {
+            "x": 55,
+            "y": -135,
+            "endDirOffset": -35,
+            "parent": ""
+          },
+          "Turret_GwanzanClass_Turret_Top_M1": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "GwanzanClass_Turret_BeamCannon_L2",
+            "bone": "Turret_GwanzanClass_Turret_BeamCannon_L2",
+            "moduleId": "GwanzanClass_Turret_BeamCannon_L2",
+            "texture": "GwanzanClass_Turret_BeamCannon_1.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "GwanzanClass_Turret_BeamCannon_R2",
+            "bone": "Turret_GwanzanClass_Turret_BeamCannon_R2",
+            "moduleId": "GwanzanClass_Turret_BeamCannon_R2",
+            "texture": "GwanzanClass_Turret_BeamCannon_1.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "GwanzanClass_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "GwanzanClass_Turret_BeamCannon_M1",
+            "bone": "Turret_GwanzanClass_Turret_BeamCannon_M1",
+            "moduleId": "GwanzanClass_Turret_BeamCannon_M1",
+            "texture": "GwanzanClass_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "GwanzanClass_Turret_BeamCannon_M2",
+            "bone": "Turret_GwanzanClass_Turret_BeamCannon_M2",
+            "moduleId": "GwanzanClass_Turret_BeamCannon_M2",
+            "texture": "GwanzanClass_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "GwanzanClass_Turret_BeamCannon_L1",
+            "bone": "Turret_GwanzanClass_Turret_BeamCannon_L1",
+            "moduleId": "GwanzanClass_Turret_BeamCannon_L1",
+            "texture": "GwanzanClass_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "GwanzanClass_Turret_BeamCannon_R1",
+            "bone": "Turret_GwanzanClass_Turret_BeamCannon_R1",
+            "moduleId": "GwanzanClass_Turret_BeamCannon_R1",
+            "texture": "GwanzanClass_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "GwanzanClass_Turret_Top_M1",
+            "bone": "Turret_GwanzanClass_Turret_Top_M1",
+            "moduleId": "GwanzanClass_Turret_Top_M1",
+            "texture": "GwanzanClass_Top_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "stats": {
+          "hp": 347500,
+          "en": 18000,
+          "move": 7,
+          "mobility": 55,
+          "cost": 2000,
+          "counterLimit": 1,
+          "accuracy": 81.25,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 0,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "commandAuras": [
+            {
+              "type": "cmdDef",
+              "name": "防御指挥"
+            },
+            {
+              "type": "cmdCom",
+              "name": "通信指挥"
+            }
+          ],
+          "supplyAura": {
+            "range": 2,
+            "hpPercent": 5,
+            "enPercent": 10
+          },
+          "sensors": {
+            "sight": 9,
+            "radar": 16.666666666666668,
+            "antiDetection": -8.680555555555555,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 80,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 35,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 27.5,
+            "flat": 175
+          },
+          "shell": {
+            "percent": 30,
+            "flat": 175
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 175
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 5
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 225000,
+          "walkSpeed": 0.6,
+          "boostSpeed": 1.1,
+          "turnSpeed": 0.4,
+          "reaction": 55,
+          "shooting": 135,
+          "melee": 100,
+          "nativeTags": ["GwanzanClass", "Unit", "Ship", "CmdUnit", "ZEON", "0083", "UC", "LargeUnit", "MpUpUnit_X18"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "CmdDef", "SupplyPoint", "SupplyPoint_UseEN"],
+          "accuracy": 125,
+          "unitLevel": 8000,
+          "enBeforeReduction": 18000,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 4,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 22,
+            "radar": 600,
+            "antiDetection": -250
+          },
+          "technologyEra": "0083",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.4,
+          "mobilityMoveTarget": 7,
+          "shipHullBeforeReduction": 225000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1,
+          "shipFactionAccuracyMultiplier": 1,
+          "shipFactionEvasionMultiplier": 1,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "格万赞级",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0083"],
+        "localization": {
+          "zh": {
+            "name": "格万赞级",
+            "description": "迪拉兹舰队所属的格瓦金战舰"
+          },
+          "en": {
+            "name": "Gwanzan Class",
+            "description": "Gwazine-class battleship of the Delaz Fleet"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "CmdCom",
+            "status": "adapted",
+            "name": "通信指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "CmdDef",
+            "status": "adapted",
+            "name": "防御指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "Common_MinovskyParticle_M",
+            "name": "米诺夫斯基粒子散布：格子区域内防守回避、反侦测与制导干扰",
+            "status": "adapted"
+          }
+        ],
+        "skills": [],
+        "description": "迪拉兹舰队所属的格瓦金战舰",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 8000,
+          "levelMultiplier": 0.25,
+          "published": 2000
+        },
+        "unitTags": ["Ship", "Support", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 6,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X6"
+          },
+          {
+            "id": "Hangar_2",
+            "name": "格纳库 2",
+            "capacity": 6,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X6"
+          },
+          {
+            "id": "Hangar_3",
+            "name": "格纳库 3",
+            "capacity": 6,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X6"
+          }
+        ],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "GwanzanClass_Turret_BeamCannon_M1",
+              "name": "GwanzanClass_Turret_BeamCannon_M1",
+              "hp": 25000,
+              "bone": "Turret_GwanzanClass_Turret_BeamCannon_M1",
+              "x": 0,
+              "y": -45,
+              "idleDir": 0,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_GwanzanClass_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "GwanzanClass_Turret_BeamCannon_M2",
+              "name": "GwanzanClass_Turret_BeamCannon_M2",
+              "hp": 25000,
+              "bone": "Turret_GwanzanClass_Turret_BeamCannon_M2",
+              "x": 0,
+              "y": -125,
+              "idleDir": 0,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_GwanzanClass_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "GwanzanClass_Turret_BeamCannon_L1",
+              "name": "GwanzanClass_Turret_BeamCannon_L1",
+              "hp": 25000,
+              "bone": "Turret_GwanzanClass_Turret_BeamCannon_L1",
+              "x": -45,
+              "y": -170,
+              "idleDir": 200,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_GwanzanClass_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "GwanzanClass_Turret_BeamCannon_R1",
+              "name": "GwanzanClass_Turret_BeamCannon_R1",
+              "hp": 25000,
+              "bone": "Turret_GwanzanClass_Turret_BeamCannon_R1",
+              "x": 45,
+              "y": -170,
+              "idleDir": -200,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_GwanzanClass_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "GwanzanClass_Turret_BeamCannon_L2",
+              "name": "GwanzanClass_Turret_BeamCannon_L2",
+              "hp": 25000,
+              "bone": "Turret_GwanzanClass_Turret_BeamCannon_L2",
+              "x": -55,
+              "y": -135,
+              "idleDir": 35,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_GwanzanClass_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "GwanzanClass_Turret_BeamCannon_R2",
+              "name": "GwanzanClass_Turret_BeamCannon_R2",
+              "hp": 25000,
+              "bone": "Turret_GwanzanClass_Turret_BeamCannon_R2",
+              "x": 55,
+              "y": -135,
+              "idleDir": -35,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_GwanzanClass_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "GwanzanClass_Turret_Top_M1",
+              "name": "GwanzanClass_Turret_Top_M1",
+              "hp": 10000,
+              "bone": "Turret_GwanzanClass_Turret_Top_M1",
+              "x": 0,
+              "y": 0,
+              "idleDir": 0,
+              "arc": 0,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_Body_Top"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 60,
+          "boostSpeed": 110,
+          "moveRotateSpeed": 40,
+          "boostRotateSpeed": 40,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/GwanzanClass_Turret_BeamCannon/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0],
+      "secondary_slots": []
+    }
+  ]
+}

@@ -144,5 +144,10 @@
   "readyDisplayIndex": 0,
   "damage": 8000,
   "explosionRadius": 155,
-  "explosionInnerRadius": 155
+  "explosionInnerRadius": 155,
+  "visualFx": {
+    "shot": "rocket",
+    "fire": "rocket",
+    "impact": "rocket"
+  }
 }

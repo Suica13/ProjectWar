@@ -305,6 +305,7 @@ vec3 fireball(vec2 p, vec3 tint, float t, float drain, float detail) {
 	return light*(1.0-smoothstep(0.24,1.0,t))*(1.0-smoothstep(0.74,0.99,r));
 }
 
+#include "res://shaders/high_energy_beam.gdshaderinc"
 #include "res://shaders/ordnance.gdshaderinc"
 #include "res://shaders/unit_feedback.gdshaderinc"
 
@@ -316,6 +317,8 @@ void fragment() {
 		// Skip the transparent corners before evaluating noise and spark paths.
 		float edge = (state.w >= 9.5 && state.w <= 10.5) ? 1.0 : 0.99;
 		if (dot(local, local) >= edge * edge) rgb = vec3(0.0);
+		else if (state.w > 24.5) rgb = magnum_contact(local,tint,state.x,state.y,state.z);
+		else if (state.w > 23.5) rgb = magnum_launch(local,tint,state.x,state.z);
 		else if (state.w > 22.5) {
 			// Soft, elongated spill around the solid tracer drawn by the projectile pass.
 			rgb = tint * (0.58 * exp(-abs(local.y)*3.7) * (1.0-smoothstep(0.45,0.98,abs(local.x))));
@@ -377,7 +380,9 @@ void fragment() {
 		rgb += illumination(local, tint*0.51, state.x);
 	} else {
 		vec2 p = vec2(mix(abs(state.z), -18.0, UV.x), (UV.y - 0.5) * 48.0);
-		rgb = bolt(p, tint, state.x, state.y, abs(state.z), -state.w, state.z < 0.0);
+		// Negative age identifies the large plasma round within the same batch.
+		if (state.x < 0.0) rgb = magnum_round(p,tint,-state.x-1.0,state.y,abs(state.z),-state.w);
+		else rgb = bolt(p, tint, state.x, state.y, abs(state.z), -state.w, state.z < 0.0);
 	}
 	// Additive blending multiplies RGB by source alpha. Preserve emitted light
 	// while letting unlit fragments leave a transparent viewport untouched.

@@ -1,3 +1,10 @@
+## 0.1.56 - 2026-12-28
+
+- Move the main lobby to `101.43.110.226:13450`. Show unobstructed enemies on screen even beyond sensor range, including inside Minovsky fields.
+- Restore the G3's purple shield in both kits with 12,000 HP. Preserve native shields when converting imported units to editable loadouts. Equip the G3 rifle kit with its custom beam rifle and the bazooka kit with a BF beam javelin.
+- Apply missing shield modifiers to 132 imported kits across 66 units. Shields reduce boost speed by 15 and turn speed by 5 unless a custom modifier is set.
+- Expand the 0079 T2 roster for testing. Stagger ship turret fire, allow five secondary weapons, and update wrist weapon bursts, beam effects, special munitions and hover dust.
+
 ## 0.1.55 - 2026-12-27
 
 - Enable fog of war by default in local and online rooms. Hosts can turn it off before a match.

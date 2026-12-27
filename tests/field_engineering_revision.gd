@@ -25,6 +25,7 @@ func run():
 	var hud=screen.builder
 	for id in ["RGM_79T","MS_06T"]:
 		screen.training_panel.switch_player(session.default_config(id))
+		check(a.model.unit.combatRole=="support" and a.role_badge.role=="support","support role and battle badge "+id)
 		check(a.model.main_slots.size()==3 and a.weapon_data(2).id==eng.TOOL,"fixed third slot "+id)
 		check(a.weapon_data(2).damageComponents=={"melee":5000.0,"meleeShell":5000.0},"CQB damage")
 		check(a.ammo[2]==1000 and a.capacity(2)==1000 and a.arsenal.reserves[2]==0,"tool resources "+id)
@@ -289,6 +290,8 @@ func run():
 	other.elevation=0
 	other.team=a.team
 	other.position=point
+	# This test pauses world physics, so refresh sight after changing the target's team.
+	if w.fog_of_war != null: w.fog_of_war.refresh(w)
 	var repair_start: float = w.stats_for(a).points
 	other.hp=other.attributes.hp-11500
 	var remaining_resources = a.ammo[a.slot]
@@ -314,10 +317,10 @@ func run():
 	screen.stick_aim_offset=point-a.position
 	screen.touch_mode=true
 	hud.refresh()
-	check(hud.focus.get("friendly",false) and hud.outline.visible,"repair highlight on friendly")
+	check(hud.focus.get("friendly",false) and hud.outline!=null and hud.outline.visible,"repair highlight on friendly")
 	other.team=1-a.team
 	hud.refresh()
-	check(hud.focus.is_empty() and not hud.outline.visible,"no repair highlight on enemy")
+	check(hud.focus.is_empty() and (hud.outline==null or not hud.outline.visible),"no repair highlight on enemy")
 	a.order_fire=true
 	eng.step_actor(a,1.0/60)
 	check(a.order_fire and a.tool_motion<0,"enemy falls back to melee")

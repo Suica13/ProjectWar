@@ -404,6 +404,8 @@ func publish_weapon_state() -> void:
 	overheated = arsenal.locked[slot]
 	burst_left = arsenal.jobs.size()
 	visual.weapon_slot = arsenal.combo_slot if arsenal.melee_active() else slot
+	if arsenal.secondary_charge_slot >= 0 and not arsenal.plans[arsenal.secondary_charge_slot].charge_stage.is_empty():
+		visual.weapon_slot = arsenal.secondary_charge_slot
 
 func tick(delta: float) -> void:
 	if awaiting_deployment: return

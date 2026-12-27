@@ -95,97 +95,6 @@
   "id": "BurkeClass_Turret_MG",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0.15,
-      "barrel": 0
-    },
-    {
-      "time": 0.15,
-      "barrel": 1
-    },
-    {
-      "time": 0.3,
-      "barrel": 0
-    },
-    {
-      "time": 0.3,
-      "barrel": 1
-    },
-    {
-      "time": 0.44999999999999996,
-      "barrel": 0
-    },
-    {
-      "time": 0.44999999999999996,
-      "barrel": 1
-    },
-    {
-      "time": 0.6,
-      "barrel": 0
-    },
-    {
-      "time": 0.6,
-      "barrel": 1
-    },
-    {
-      "time": 0.75,
-      "barrel": 0
-    },
-    {
-      "time": 0.75,
-      "barrel": 1
-    },
-    {
-      "time": 0.9,
-      "barrel": 0
-    },
-    {
-      "time": 0.9,
-      "barrel": 1
-    },
-    {
-      "time": 1.05,
-      "barrel": 0
-    },
-    {
-      "time": 1.05,
-      "barrel": 1
-    },
-    {
-      "time": 1.2,
-      "barrel": 0
-    },
-    {
-      "time": 1.2,
-      "barrel": 1
-    },
-    {
-      "time": 1.3499999999999999,
-      "barrel": 0
-    },
-    {
-      "time": 1.3499999999999999,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 20,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 20,
-    "interval": 0.1,
-    "cooldown": 1
-  },
   "energyMode": "free",
   "energyCost": 0.5,
   "infiniteAmmo": true,
@@ -200,7 +109,7 @@
     "range": 1600,
     "lifetime": 0.8
   },
-  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
   "turretSweep": {
     "degrees": 35,
     "duration": 1.8,
@@ -210,5 +119,10 @@
   "template": "machine_gun_auto",
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
-  "damage": 250
+  "damage": 250,
+  "turretTiming": {
+    "offsets": [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35],
+    "cooldown": 1
+  },
+  "fireMode": "auto"
 }

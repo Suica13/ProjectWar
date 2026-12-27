@@ -1,0 +1,1160 @@
+{
+  "id": "RGC_80",
+  "defaultKit": "beam_spray",
+  "originalMod": {
+    "unit": "RGC_80",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGC_80/RGC_80.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_4.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_4.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead_2.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun_3.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze_3.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_2.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A_2.json"
+    },
+    "Common_Shoot_A2": {
+      "$resource": "res://data/library/animations/Common_Shoot_A2.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_2.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA.json"
+    },
+    "Common_Cannon_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Cannon_Shoot_A_2.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "beam_spray",
+      "name": "光束喷枪套件",
+      "localization": {
+        "zh": {
+          "name": "光束喷枪套件"
+        },
+        "ja": {
+          "name": "ビーム・スプレーガン装備"
+        },
+        "en": {
+          "name": "Beam Spray Gun Kit"
+        }
+      },
+      "cost": 50,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "RGC_80",
+        "code": "RGC-80",
+        "materials": {
+          "icon": "res://assets/units/RGC_80/textures/RGC_80.png",
+          "textures": {
+            "RGC_80_Crotch_1.png": "res://assets/units/RGC_80/textures/RGC_80_Crotch_1.png",
+            "RGC_80_Body_1.png": "res://assets/units/RGC_80/textures/RGC_80_Body_1.png",
+            "RGC_80_ArmL_1.png": "res://assets/units/RGM_79U/textures/RGM_79U_ArmL_1.png",
+            "RGC_80_ArmR_1.png": "res://assets/units/RGM_79U/textures/RGM_79U_ArmR_1.png",
+            "RGC_80_ShoulderL_1.png": "res://assets/units/RGC_80/textures/RGC_80_ShoulderL_1.png",
+            "RGC_80_ShoulderR_1.png": "res://assets/units/RGC_80/textures/RGC_80_ShoulderR_1.png",
+            "RGC_80_Head_1.png": "res://assets/units/RGC_80/textures/RGC_80_Head_1.png",
+            "RGC_80_Head_1_Close.png": "res://assets/units/RGC_80/textures/RGC_80_Head_1_Close.png",
+            "RGC_80_Foot_1.png": "res://assets/units/RGC_80/textures/RGC_80_Foot_1.png",
+            "RGC_80_LegL_1.png": "res://assets/units/RGC_80/textures/RGC_80_LegL_1.png",
+            "RGC_80_LegR_1.png": "res://assets/units/RGC_80/textures/RGC_80_LegR_1.png",
+            "EF_BeamSprayGun.png": "res://assets/shared/equipment/EF_BeamSprayGun.png",
+            "EF_90mmMG.png": "res://assets/shared/equipment/EF_90mmMG.png",
+            "RGC_80_Cannon_1.png": "res://assets/shared/equipment/RGC_80_Cannon_1.png",
+            "EF_EarlyStandardTypeShield_Red_B.png": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Red_B.png",
+            "RGC_80.png": "res://assets/units/RGC_80/textures/RGC_80.png"
+          }
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 10,
+            "y": -11.55,
+            "parent": "ArmL_WeaponRoot"
+          },
+          "RightWeapon": {
+            "x": -10,
+            "y": -11.55,
+            "parent": "ArmR_WeaponRoot"
+          },
+          "Head": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0,
+            "y": 0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6,
+            "y": 0,
+            "endDirOffset": -8,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6,
+            "y": 0,
+            "endDirOffset": 8,
+            "parent": "Pelvis"
+          },
+          "ArmL_WeaponRoot": {
+            "x": -1,
+            "y": 11.55,
+            "endDirOffset": 0,
+            "parent": "LeftArm"
+          },
+          "Head_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Head"
+          },
+          "ShoulderR_WeaponRoot": {
+            "x": 2.5,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightShoulder"
+          },
+          "Body_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Body"
+          },
+          "LegR_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "ArmR_WeaponRoot": {
+            "x": 1,
+            "y": 11.55,
+            "endDirOffset": 0,
+            "parent": "RightArm"
+          },
+          "Crotch_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Pelvis"
+          },
+          "ShoulderL_WeaponRoot": {
+            "x": -2.5,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftShoulder"
+          },
+          "LegL_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "RGC_80_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RGC_80_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RGC_80_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RGC_80_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_BeamSprayGun_NotUsing",
+            "texture": "EF_BeamSprayGun.png",
+            "bone": "Pelvis",
+            "order": 3,
+            "offset": {
+              "x": -1,
+              "y": -8.5
+            },
+            "scale": 0.7,
+            "rotation": -90,
+            "visibleWhen": {
+              "kit": "beam_spray",
+              "heldWeapon": {
+                "not": ["EF_BeamSprayGun"]
+              }
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_90mmMG_NotUsing",
+            "texture": "EF_90mmMG.png",
+            "bone": "Pelvis",
+            "order": 3,
+            "offset": {
+              "x": -1,
+              "y": -8.5
+            },
+            "scale": 0.75,
+            "rotation": -90,
+            "visibleWhen": {
+              "kit": "machine_gun",
+              "weaponDisplayIndex": {
+                "not": 0
+              }
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "Crotch",
+            "texture": "RGC_80_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RGC_80_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RGC_80_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "RGC_80_Body_1.png",
+            "bone": "Body",
+            "order": 5,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_BeamSprayGun",
+            "texture": "EF_BeamSprayGun.png",
+            "bone": "RightArm",
+            "order": 5.5,
+            "offset": {
+              "x": 1,
+              "y": 13
+            },
+            "scale": 0.8,
+            "rotation": 0,
+            "visibleWhen": {
+              "kit": "beam_spray",
+              "weaponDisplayIndex": 0,
+              "heldWeapon": ["EF_BeamSprayGun"]
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_90mmMG",
+            "texture": "EF_90mmMG.png",
+            "bone": "RightArm",
+            "order": 5.5,
+            "offset": {
+              "x": 0,
+              "y": 12
+            },
+            "scale": 0.85,
+            "rotation": 0,
+            "visibleWhen": {
+              "kit": "machine_gun",
+              "weaponDisplayIndex": 0
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RGC_80_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RGC_80_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Shield",
+            "texture": "EF_EarlyStandardTypeShield_Red_B.png",
+            "bone": "LeftArm",
+            "order": 6.5,
+            "offset": {
+              "x": -8,
+              "y": 8
+            },
+            "scale": 1,
+            "rotation": 10,
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"]
+          },
+          {
+            "name": "Head",
+            "texture": "RGC_80_Head_1.png",
+            "bone": "Head",
+            "order": 7,
+            "offset": {
+              "x": -0.5,
+              "y": 0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RGC_80_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7,
+            "offset": {
+              "x": -0.5,
+              "y": 0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "RGC_80_Cannon",
+            "texture": "RGC_80_Cannon_1.png",
+            "bone": "Body",
+            "order": 7,
+            "offset": {
+              "x": 7.5,
+              "y": 0
+            },
+            "rotation": 0,
+            "visibleWhen": {}
+          }
+        ],
+        "presentation": {
+          "shield": true,
+          "mapScale": 1,
+          "battleScale": 1,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "movement": "boost",
+          "walk": "OnMovingWalk",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "吉姆加农",
+        "description": "擅长中距离支援的炮击型MS",
+        "stats": {
+          "hp": 38000,
+          "en": 900,
+          "move": 5,
+          "mobility": 105,
+          "cost": 400,
+          "counterLimit": 1,
+          "partStructuralStrength": 115,
+          "adaptability": {
+            "ground": 100,
+            "space": 100,
+            "water": 50,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 100,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "accuracy": 120,
+          "actionPoints": 10,
+          "sensors": {
+            "sight": 8,
+            "radar": 10,
+            "antiDetection": 0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "speed": 90
+        },
+        "attackBonuses": {
+          "melee": 5,
+          "shooting": 30,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 12.5,
+            "flat": 0
+          },
+          "shell": {
+            "percent": 15,
+            "flat": 37.5
+          },
+          "melee": {
+            "percent": 15,
+            "flat": 50
+          },
+          "dp": {
+            "percent": 15,
+            "flat": 7.5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 8000,
+          "boostSpeedPenalty": -15,
+          "turnSpeedPenalty": -5,
+          "blockChance": 0.55,
+          "coverage": 0.75,
+          "defenses": {
+            "beam": {
+              "percent": 0,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 10,
+              "flat": 25
+            },
+            "melee": {
+              "percent": 5,
+              "flat": 150
+            },
+            "dp": {
+              "percent": 10,
+              "flat": 25
+            }
+          },
+          "requiredParts": ["leftArm"]
+        },
+        "sourceStats": {
+          "enBeforeReduction": 900,
+          "enCapacityMultiplier": 1,
+          "hp": 18500,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.25,
+          "turnSpeed": 1.5,
+          "reaction": 105,
+          "partStructuralStrength": 115,
+          "accuracy": 120,
+          "unitLevel": 1350,
+          "shooting": 130,
+          "melee": 105,
+          "tacticalMoveBeforeBonus": 4,
+          "adaptability": {
+            "ground": 100,
+            "space": 100,
+            "water": 50,
+            "air": 10,
+            "mountain": 100,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 20,
+            "radar": 360,
+            "antiDetection": 0
+          },
+          "v17BaseHp": 18500,
+          "technologyEra": "0079T2",
+          "actionTurnSpeed": 1.5,
+          "mobilityMoveTarget": 5
+        },
+        "localization": {
+          "zh": {
+            "name": "吉姆加农",
+            "description": "擅长中距离支援的炮击型MS"
+          },
+          "ja": {
+            "name": "ジム・キャノン"
+          },
+          "en": {
+            "name": "GM Cannon",
+            "description": "Mobile suit specialized in mid-range support bombardment"
+          }
+        },
+        "tags": ["EFSF", "0079T2"],
+        "costBalance": {
+          "nativeLevel": 1350,
+          "levelMultiplier": 0.25,
+          "published": 350
+        },
+        "skills": [],
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "mechanics": [],
+        "pilotForms": [],
+        "availableFactions": ["EFSF", "AEUG", "TITANS"],
+        "wip": false,
+        "combatRole": "support",
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 60,
+          "boostSpeed": 140,
+          "moveRotateSpeed": 155,
+          "boostRotateSpeed": 155,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_8.json"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 125,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/tackle.json"
+          }
+        ],
+        "tackleSkillConfigured": true,
+        "weaponMounts": {
+          "shoulder_cannon_right": {
+            "clipAtMuzzle": true,
+            "muzzle": {
+              "layer": "RGC_80_Cannon",
+              "point": {
+                "x": 0,
+                "y": -17.5
+              }
+            },
+            "clip": "Common_Cannon_Shoot_A"
+          }
+        }
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "clip": "Common_Shoot_A2",
+            "muzzle": {
+              "point": {
+                "x": -0.5,
+                "y": -12
+              }
+            },
+            "projectile": {
+              "forwardOffset": 0,
+              "clipAtMuzzle": true
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "clip": "Common_Cannon_Shoot_A",
+            "projectile": {
+              "forwardOffset": 0,
+              "clipAtMuzzle": true
+            },
+            "muzzle": {
+              "layer": "RGC_80_Cannon",
+              "point": {
+                "x": 0,
+                "y": -17.5
+              }
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Mortar/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "projectile": {
+              "forwardOffset": 0,
+              "clipAtMuzzle": true
+            },
+            "muzzle": {
+              "mounts": {
+                "$delete": true
+              },
+              "layer": "RGC_80_Cannon",
+              "point": {
+                "x": 0,
+                "y": -17.5
+              }
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0
+          }
+        }
+      ],
+      "skills": [],
+      "main_slots": [2, 0, 3],
+      "secondary_slots": [1]
+    },
+    {
+      "$variant": 0,
+      "id": "machine_gun",
+      "overrides": {
+        "id": "machine_gun",
+        "name": "90mm机枪套件",
+        "localization": {
+          "zh": {
+            "name": "90mm机枪套件"
+          },
+          "ja": {
+            "name": "90mmマシンガン装備"
+          },
+          "en": {
+            "name": "90mm Machine Gun Kit"
+          }
+        },
+        "cost": 0,
+        "unit": {
+          "layers": [
+            {
+              "name": "LeftFoot",
+              "texture": "RGC_80_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "RGC_80_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "RGC_80_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "RGC_80_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_BeamSprayGun_NotUsing",
+              "texture": "EF_BeamSprayGun.png",
+              "bone": "Pelvis",
+              "order": 3,
+              "offset": {
+                "x": -1,
+                "y": -8.5
+              },
+              "scale": 0.7,
+              "rotation": -90,
+              "visibleWhen": {
+                "kit": "beam_spray",
+                "weaponDisplayIndex": {
+                  "not": 0
+                }
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "EF_90mmMG_NotUsing",
+              "texture": "EF_90mmMG.png",
+              "bone": "Pelvis",
+              "order": 3,
+              "offset": {
+                "x": -1,
+                "y": -8.5
+              },
+              "scale": 0.75,
+              "rotation": -90,
+              "visibleWhen": {
+                "kit": "machine_gun",
+                "heldWeapon": {
+                  "not": ["EF_90mmMG"]
+                }
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "Crotch",
+              "texture": "RGC_80_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "RGC_80_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "RGC_80_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "Body",
+              "texture": "RGC_80_Body_1.png",
+              "bone": "Body",
+              "order": 5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_BeamSprayGun",
+              "texture": "EF_BeamSprayGun.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "offset": {
+                "x": 1,
+                "y": 13
+              },
+              "scale": 0.8,
+              "rotation": 0,
+              "visibleWhen": {
+                "kit": "beam_spray",
+                "weaponDisplayIndex": 0
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "EF_90mmMG",
+              "texture": "EF_90mmMG.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "offset": {
+                "x": 0,
+                "y": 12
+              },
+              "scale": 0.85,
+              "rotation": 0,
+              "visibleWhen": {
+                "kit": "machine_gun",
+                "weaponDisplayIndex": 0,
+                "heldWeapon": ["EF_90mmMG"]
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "RGC_80_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "RGC_80_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "Shield",
+              "texture": "EF_EarlyStandardTypeShield_Red_B.png",
+              "bone": "LeftArm",
+              "order": 6.5,
+              "offset": {
+                "x": -8,
+                "y": 8
+              },
+              "scale": 1,
+              "rotation": 10,
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"]
+            },
+            {
+              "name": "Head",
+              "texture": "RGC_80_Head_1.png",
+              "bone": "Head",
+              "order": 7,
+              "offset": {
+                "x": -0.5,
+                "y": 0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "RGC_80_Head_1_Close.png",
+              "bone": "Head",
+              "order": 7,
+              "offset": {
+                "x": -0.5,
+                "y": 0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "RGC_80_Cannon",
+              "texture": "RGC_80_Cannon_1.png",
+              "bone": "Body",
+              "order": 7,
+              "offset": {
+                "x": 7.5,
+                "y": 0
+              },
+              "rotation": 0,
+              "visibleWhen": {}
+            }
+          ]
+        },
+        "weapons": [
+          {
+            "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
+              "muzzle": {
+                "point": {
+                  "x": 0,
+                  "y": -14
+                }
+              },
+              "projectile": {
+                "forwardOffset": 0,
+                "clipAtMuzzle": true
+              },
+              "calibratedMuzzle": true,
+              "flashAdvance": 0
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
+              "clip": "Common_Cannon_Shoot_A",
+              "projectile": {
+                "forwardOffset": 0,
+                "clipAtMuzzle": true
+              },
+              "muzzle": {
+                "layer": "RGC_80_Cannon",
+                "point": {
+                  "x": 0,
+                  "y": -17.5
+                }
+              },
+              "calibratedMuzzle": true,
+              "flashAdvance": 0
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_Mortar/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
+              "projectile": {
+                "forwardOffset": 0,
+                "clipAtMuzzle": true
+              },
+              "muzzle": {
+                "mounts": {
+                  "$delete": true
+                },
+                "layer": "RGC_80_Cannon",
+                "point": {
+                  "x": 0,
+                  "y": -17.5
+                }
+              },
+              "calibratedMuzzle": true,
+              "flashAdvance": 0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

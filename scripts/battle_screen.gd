@@ -1211,8 +1211,8 @@ func _input(event: InputEvent) -> void:
 			return
 	if code != 0 and event.is_pressed():
 		match action:
-			"slot1", "slot2", "slot3", "slot4", "slot5", "slot6":
-				var index := int(action.right(1)) - 1
+			"slot1", "slot2", "slot3", "slot4", "slot5", "slot6", "slot7", "slot8", "slot9", "slot10":
+				var index := int(action.trim_prefix("slot")) - 1
 				if event.is_echo(): return
 				var loadout = world.player.model
 				if index < loadout.main_slots.size():

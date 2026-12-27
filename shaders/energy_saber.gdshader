@@ -7,16 +7,34 @@ uniform vec2 grip = vec2(12.0, 35.0);
 uniform float span = 47.0;
 uniform bool head = false;
 uniform bool twin = false;
+// Frame-local emitters. Each segment is base.xy -> tip.zw in sprite pixels.
+uniform vec4 edge_a;
+uniform vec4 edge_b;
+uniform vec2 radii = vec2(0.0);
+uniform vec2 direction = vec2(0.0);
 uniform vec2 energy;
 uniform vec2 emitter;
 uniform float flow_phase;
-varying float local_y;
+varying vec2 local;
 varying vec2 blade_px;
 
 void vertex() {
-	local_y = VERTEX.y;
+	local = VERTEX;
 	// Texture space follows the spine even when the blade bends or is mirrored.
-	blade_px = (UV / TEXTURE_PIXEL_SIZE - emitter) * vec2(1.0, -sign(span));
+	vec2 delta = UV / TEXTURE_PIXEL_SIZE - emitter;
+	if (dot(direction,direction)>0.5) {
+		blade_px = vec2(dot(delta,vec2(-direction.y,direction.x)),dot(delta,direction));
+	} else {
+		blade_px = delta * vec2(1.0, -sign(span));
+	}
+}
+
+bool inside_edge(vec2 p, vec4 edge, float radius) {
+	vec2 axis = edge.zw - edge.xy;
+	vec2 offset = p - edge.xy;
+	float d = dot(offset,axis);
+	float across = dot(offset,vec2(-axis.y,axis.x));
+	return radius > 0.0 && d >= 0.0 && d <= dot(axis,axis) && across*across <= radius*radius*dot(axis,axis);
 }
 
 // A narrow head with a longer, soft wake. Positive distance runs toward the tip.
@@ -27,7 +45,9 @@ float stream(float distance_px, float phase, float spacing, float length_px) {
 
 void fragment() {
 	if (!strip) {
-		if (local_y < grip.x || local_y >= grip.y) COLOR = vec4(0.0);
+		if (radii.x > 0.0) {
+			if (inside_edge(local,edge_a,radii.x) || inside_edge(local,edge_b,radii.y)) COLOR = vec4(0.0);
+		} else if (local.y < grip.x || local.y >= grip.y) COLOR = vec4(0.0);
 	} else {
 		float flash = 1.0 - smoothstep(0.35, 1.0, energy.x);
 		float light = 0.22 * energy.y + flash * 0.52;

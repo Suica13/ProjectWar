@@ -5,7 +5,7 @@
   "clip": null,
   "category": "machine_gun",
   "rangeRole": "short_secondary",
-  "level": 2,
+  "level": 1,
   "requiredParts": ["head"],
   "muzzle": {
     "mounts": [
@@ -264,5 +264,10 @@
   "turnSpeedPenalty": 0,
   "continuousFirePose": true,
   "readyDisplayIndex": 0,
-  "damage": 350
+  "damage": 350,
+  "visualFx": {
+    "shot": "machine",
+    "fire": "small",
+    "impact": "machine"
+  }
 }

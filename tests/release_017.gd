@@ -128,7 +128,7 @@ func run():
  var offset:Vector2=w.projectile_system.visual_position(p)-p.position
  p.age=2
  check(w.projectile_system.visual_position(p)-p.position==offset,"space grenade has no arc or bounce")
- check(root.get_node("LobbyClient").servers[0].address=="162.211.183.98:13450","main server endpoint configured")
+ check(root.get_node("LobbyClient").servers[0].address=="101.43.110.226:13450","main server endpoint configured")
  session.city.erase("environment")
  screen.queue_free(); await process_frame; await process_frame
  print("RELEASE 017 failures=",failures); quit(failures)

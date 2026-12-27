@@ -188,7 +188,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
             "overrides": {
               "bone": "Body_WeaponRoot"
             }
@@ -204,7 +204,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L.json",
             "overrides": {
               "bone": "ArmL_WeaponRoot",
               "offset": {
@@ -563,7 +563,7 @@
               },
               {
                 "id": "ZN_MS_06K_BigGun_L",
-                "weaponId": "ZN_MS_06K_BigGun_L",
+                "weaponId": "ZN_MS_06K_BigGun",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "leftArm"
@@ -634,7 +634,7 @@
           "$resource": "res://data/library/weapons/ZN_120mmMGShortVer/weapon.json",
           "overrides": {
             "projectile": {
-              "speed": 60.0
+              "speed": 60
             },
             "tuning": {
               "interval": 0.125
@@ -656,26 +656,30 @@
           "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun_L/weapon.json",
-          "overrides": {
-            "explosionRadius": 155,
-            "explosionInnerRadius": 155
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_MS_06D_HandMS/weapon.json",
           "overrides": {
             "nativePayload": {
               "DpDamage": 190
             },
             "explosionRadius": 105,
-            "explosionInnerRadius": 105
+            "explosionInnerRadius": 105,
+            "muzzle": {
+              "layer": "ArmL",
+              "point": {
+                "x": -6,
+                "y": -15
+              }
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0,
+            "requiredParts": [
+              "leftArm"
+            ]
           }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
-            "level": 1,
             "muzzle": {
               "bone": "Head",
               "offset": {
@@ -715,8 +719,8 @@
         1
       ],
       "secondary_slots": [
-        5,
-        6
+        4,
+        5
       ],
       "skills": [],
       "loadout": {
@@ -744,12 +748,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MS_06K_BigGun"
-          },
-          "ZN_MS_06K_BigGun_L": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_06K_BigGun_L"
           },
           "ZN_MS_06D_HandMS": {
             "portable": false,
@@ -853,21 +851,19 @@
               },
               "bone": "Body_WeaponRoot",
               "equipmentOwners": [
-                "ZN_MS_06K_BigGun",
-                "ZN_MS_06K_BigGun_L"
+                "ZN_MS_06K_BigGun"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Body_WeaponRoot",
               "equipmentOwners": [
-                "ZN_MS_06K_BigGun",
-                "ZN_MS_06K_BigGun_L"
+                "ZN_MS_06K_BigGun"
               ]
             }
           },
@@ -883,13 +879,12 @@
                 "y": -4.05
               },
               "equipmentOwners": [
-                "ZN_MS_06K_BigGun",
-                "ZN_MS_06K_BigGun_L"
+                "ZN_MS_06K_BigGun"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -900,8 +895,7 @@
                 "y": -4.05
               },
               "equipmentOwners": [
-                "ZN_MS_06K_BigGun",
-                "ZN_MS_06K_BigGun_L"
+                "ZN_MS_06K_BigGun"
               ]
             }
           },
@@ -1229,7 +1223,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
               "overrides": {
                 "hidden": {
                   "$delete": true
@@ -1262,7 +1256,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L.json",
+              "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L.json",
               "overrides": {
                 "hidden": {
                   "$delete": true
@@ -1483,8 +1477,7 @@
           0,
           3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

@@ -610,7 +610,7 @@ func make_snapshot() -> Dictionary:
    if not event_id in live_owner_shots[p.owner.actor_id]:live_owner_shots[p.owner.actor_id].append(event_id)
   var render_key:int=p.network_key
   if render_key<0:
-   render_key=hash([p.id,p.weapon.projectile,p.weapon.get("mortar",{}),p.weapon.get("damageComponents",{}),p.weapon.get("tuning",{}),p.weapon.get("nativePayload",{})])
+   render_key=hash([p.id,p.weapon.projectile,p.weapon.get("mortar",{}),p.weapon.get("damageComponents",{}),p.weapon.get("tuning",{}),p.weapon.get("nativePayload",{}),p.weapon.get("wire_barrel",0),p.weapon.has("module_child")])
    p.network_key=render_key
   if not render_weapons.has(render_key):
    if p.network_spec.is_empty():
@@ -649,6 +649,8 @@ func make_snapshot() -> Dictionary:
   var row:Dictionary=world.match_stats[id]
   standings[id]=[row.points,row.kills,row.assists,row.deaths]
  var packet={"input_layout":1,"radar_contacts":world.radar.scan(world),"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":supplying,"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ var modules=world.projectile_system.modules
+ if not modules.groups.is_empty() or not modules.fields.zones.is_empty():packet.weapon_modules=modules.snapshot()
  if include_engineering:packet.engineering=world.engineering.snapshot()
  if world.strategic!=null:packet.strategic=world.StrategicSync.snapshot(world.strategic)
  return packet
@@ -761,10 +763,6 @@ func apply_snapshot(data:Dictionary):
   # Capture newly lost layers before the authoritative pose hides them.
   # Repeated snapshots, late joins and parked-machine transfers never replay debris.
   var changed_parts:bool=a.broken_parts!=row[3][parts_field]
-  var severed_arm:=false
-  if changed_parts and not new_life:
-   for arm in ["leftArm","rightArm"]:
-    if not a.broken_parts.has(arm) and row[3][parts_field].has(arm):severed_arm=true
   var lost_shield:bool=a.shield_hp>0 and row[3][shield_field]<=0
   var present_loss:bool=not new_life and targets.has(id) and not a.exploded and not a.awaiting_deployment
   if present_loss and (changed_parts or lost_shield):
@@ -857,7 +855,6 @@ func apply_snapshot(data:Dictionary):
   a.awaiting_deployment=a.awaiting_deployment or phase in ["loading","overview","countdown"]
   if a.awaiting_deployment:
    a.visible=false;a.presentation_active=false
-  if severed_arm:a.arsenal.interrupt_wrist()
   if changed_parts:a.parts.refresh(a)
   elif lost_shield:a.arsenal.cancel_broken_weapons()
   a.visual.shield_visible=a.shield_hp>0
@@ -1038,6 +1035,7 @@ func _connection_changed() -> void:
   world.suspended=phase!="playing"
 
 func _restore_flights(snapshot:Dictionary,takeover:bool)->void:
+ world.projectile_system.modules.restore(snapshot.get("weapon_modules",[]))
  var tethers=world.projectile_system.tethers
  for i in range(tethers.size()-1,-1,-1):
   if takeover or not tethers[i].has("launch") or not owners.local(tethers[i].owner):tethers.remove_at(i)
@@ -1058,7 +1056,7 @@ func _restore_flights(snapshot:Dictionary,takeover:bool)->void:
  var predicted:Array=[]
  var system=world.projectile_system
  for p:Flights.Shot in world.projectiles:
-  if not takeover and owners.local(p.owner) and p.life>0:
+  if not takeover and owners.local(p.owner) and p.life>0 and not p.weapon.has("module_child"):
    var event_id:int=int(p.weapon.get("owner_event",-1))
    var acknowledged:int=int(snapshot.get("owner_event_ack",EMPTY).get(p.owner.actor_id,-1))
    var removed:bool=not p.weapon.get("client_authoritative",false) and snapshot.has("live_owner_shots") and event_id>=0 and event_id<=acknowledged and not event_id in snapshot.live_owner_shots.get(p.owner.actor_id,[])
@@ -1073,8 +1071,8 @@ func _restore_flights(snapshot:Dictionary,takeover:bool)->void:
  for row in snapshot.get("shots",[]):
   if not row is Array or row.size()<12 or int(row[0])<0 or int(row[0])>=world.actors.size():continue
   var owner:WarCombatActor=world.actors[int(row[0])]
-  if not takeover and owners.local(owner):continue
   var weapon:Dictionary=weapons.get(row[11],EMPTY)
+  if not takeover and owners.local(owner) and not weapon.has("module_child"):continue
   if not weapon.has("projectile"):continue
   var extra:Dictionary=row[12] if row.size()>12 and row[12] is Dictionary else EMPTY
   if takeover:

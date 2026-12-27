@@ -62,7 +62,9 @@
       "name": "热能鞭"
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "muzzle": {
     "bone": "RightArm",
     "offset": {

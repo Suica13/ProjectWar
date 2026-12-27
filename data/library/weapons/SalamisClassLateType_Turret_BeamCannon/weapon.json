@@ -1,0 +1,110 @@
+{
+  "id": "SalamisClassLateType_Turret_BeamCannon",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "cannon_mounted",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 6,
+    "speed": 900,
+    "range": 4500,
+    "lifetime": 5
+  },
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "category": "cannon",
+  "level": 1,
+  "moduleIds": ["SalamisClassLateType_Turret_BeamCannon_M1", "SalamisClassLateType_Turret_BeamCannon_R1", "SalamisClassLateType_Turret_BeamCannon_L1"],
+  "nativePayload": {
+    "BeamDamage": 4500,
+    "DpDamage": 200,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 45,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 50
+  },
+  "damageComponents": {
+    "beam": 3375
+  },
+  "damagePerShot": 3375,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_2_Pink",
+  "muzzleEffects": ["Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 45,
+    "forwardOffset": -7.5,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_BeamCannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_BeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_BeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      }
+    ]
+  },
+  "damage": 3375,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0],
+    "cooldown": 6
+  },
+  "fireMode": "auto",
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink"
+}

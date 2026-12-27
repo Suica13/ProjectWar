@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_HypeBazooka_Double_NotUsing_L",
+    "texture": "EF_HypeBazooka_Backpack.png",
+    "bone": "Body",
+    "order": 5.0,
+    "scale": 0.8,
+    "rotation": 0.0,
+    "offset": {
+      "x": 8.0,
+      "y": -11.0
+    },
+    "requiredParts": ["leftArm"],
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    }
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HypeBazooka_Backpack.png"
+}

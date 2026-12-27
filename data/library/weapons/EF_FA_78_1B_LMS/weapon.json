@@ -1,0 +1,152 @@
+{
+  "id": "EF_FA_78_1B_LMS",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "template": "missile_mounted",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 6,
+    "reload": 3.5,
+    "interval": 5,
+    "windup": 0.3,
+    "speed": 720,
+    "range": 1500,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 2.5
+  },
+  "name": "背部导弹发射器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "missile",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "背部导弹发射器"
+    },
+    "en": {
+      "name": "Back Missile Launcher"
+    },
+    "ja": {
+      "name": "背部ミサイル・ランチャー"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 200,
+    "ProjectileSpeed": 25,
+    "ProjectileTurnspeed": 0.35,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 35,
+    "ShellDamage": 3500
+  },
+  "damageComponents": {
+    "shell": 3500
+  },
+  "damagePerShot": 3500,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1_L",
+  "muzzleEffects": ["GBO2_FA_78_1B_BZ_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/GBO2_Missile_1.ogg",
+    "volume": 0.4
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_10.png",
+    "scale": 0.65,
+    "speed": 25,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "homingTurnRate": 2.8,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "lockedSpreadAngle": 3,
+    "spreadAngle": 6,
+    "hp": 100,
+    "groundTarget": false,
+    "trackingSeconds": 2,
+    "interceptedBy": ["melee", "vulcan"]
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -9,
+          "y": -5
+        }
+      }
+    ]
+  },
+  "damage": 3500,
+  "displayIndex": 0,
+  "lockSeconds": 1,
+  "parameters": {
+    "kind": "missile"
+  },
+  "fireMode": "semi",
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 6,
+  "volley": {
+    "count": 2,
+    "interval": 0.25,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.25,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.25,
+    "cooldown": 5
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 3500
+      },
+      "dp": 200
+    },
+    "area": {
+      "components": {
+        "shell": 1750
+      },
+      "dp": 100
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 1750
+  },
+  "explosionDamage": 1750,
+  "explosionDp": 100,
+  "explosionRadius": 125,
+  "explosionInnerRadius": 50,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "missile",
+    "fire": "missile",
+    "impact": "missile"
+  }
+}

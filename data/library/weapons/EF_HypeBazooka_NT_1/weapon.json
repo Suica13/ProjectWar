@@ -147,5 +147,10 @@
     "switchTime": 0.5,
     "windup": 0.35
   },
-  "type": "shell"
+  "type": "shell",
+  "visualFx": {
+    "shot": "rocket",
+    "fire": "rocket",
+    "impact": "rocket"
+  }
 }

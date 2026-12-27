@@ -518,7 +518,7 @@
           "units": "mod_panel"
         },
         "boostCapacity": 100,
-        "combatRole": "general",
+        "combatRole": "support",
         "abilities": [],
         "wip": true,
         "duel": {

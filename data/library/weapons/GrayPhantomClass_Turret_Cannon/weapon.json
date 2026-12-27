@@ -1,0 +1,111 @@
+{
+  "id": "GrayPhantomClass_Turret_Cannon",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/ShellCannon_2.png",
+  "template": "cannon_mounted",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 8,
+    "speed": 800,
+    "range": 4500,
+    "lifetime": 5.625
+  },
+  "name": "舰载加农炮",
+  "type": "shell",
+  "slot": "primary",
+  "category": "cannon",
+  "level": 1,
+  "moduleIds": ["GrayPhantomClass_Turret_Cannon_M1"],
+  "nativePayload": {
+    "ShellDamage": 10000,
+    "DpDamage": 500,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 40,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 50
+  },
+  "damageComponents": {
+    "shell": 7500
+  },
+  "damagePerShot": 7500,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.5,
+  "hitEffect": "Explosion_Hit_1_L",
+  "muzzleEffects": ["BZ_Fire_1", "BZ_Fire_1", "BZ_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/ShellCannon_5.ogg",
+    "volume": 0.6
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/FA_78_1B_Cannon_1.png",
+    "scale": 0.75,
+    "speed": 40,
+    "forwardOffset": -5,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_GrayPhantomClass_Turret_Cannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 35
+        }
+      },
+      {
+        "bone": "Turret_GrayPhantomClass_Turret_Cannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 35
+        }
+      },
+      {
+        "bone": "Turret_GrayPhantomClass_Turret_Cannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 35
+        }
+      }
+    ]
+  },
+  "damage": 7500,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0, 0, 0, 3, 3, 3],
+    "cooldown": 8
+  },
+  "fireMode": "auto",
+  "explosionRadius": 195,
+  "explosionInnerRadius": 195,
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "cannon",
+    "impact": "cannon"
+  }
+}

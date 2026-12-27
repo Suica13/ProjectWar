@@ -536,7 +536,7 @@
               },
               {
                 "id": "ZN_MS_08TX_Kai_LegMS_L",
-                "weaponId": "ZN_MS_08TX_Kai_LegMS_L",
+                "weaponId": "ZN_MS_08TX_Kai_LegMS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "leftLeg"
@@ -744,21 +744,23 @@
           "$resource": "res://data/library/weapons/Common_ArmGL/weapon.json",
           "overrides": {
             "explosionRadius": 90,
-            "explosionInnerRadius": 90
+            "explosionInnerRadius": 90,
+            "muzzle": {
+              "layer": "ArmR",
+              "point": {
+                "x": 5.5,
+                "y": -15
+              }
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0,
+            "requiredParts": [
+              "rightArm"
+            ]
           }
         },
         {
           "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS/weapon.json",
-          "overrides": {
-            "nativePayload": {
-              "DpDamage": 190
-            },
-            "explosionRadius": 105,
-            "explosionInnerRadius": 105
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_MS_08TX_Kai_LegMS_L/weapon.json",
           "overrides": {
             "nativePayload": {
               "DpDamage": 190
@@ -808,12 +810,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MS_08TX_Kai_LegMS"
-          },
-          "ZN_MS_08TX_Kai_LegMS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_08TX_Kai_LegMS_L"
           }
         },
         "layers": [

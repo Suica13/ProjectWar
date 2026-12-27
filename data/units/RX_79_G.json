@@ -278,7 +278,7 @@
                 "kit": {
                   "$delete": true
                 },
-                "heldWeapon": "EF_100mmMG_Lv2"
+                "heldWeapon": "EF_100mmMG"
               }
             }
           },
@@ -306,7 +306,7 @@
                 "y": 13.450000000000001
               },
               "visibleWhen": {
-                "heldWeapon": "EF_180mmCannon_Lv2"
+                "heldWeapon": "EF_180mmCannon"
               }
             }
           },
@@ -350,7 +350,7 @@
                 "kit": [
                   "bazooka"
                 ],
-                "heldWeapon": "EF_GroundTypeBazooka_Lv2"
+                "heldWeapon": "EF_GroundTypeBazooka"
               }
             }
           },
@@ -363,7 +363,7 @@
                 "y": -3.0500000000000003
               },
               "visibleWhen": {
-                "heldWeapon": "EF_GroundTypeMissileLauncher_Lv2"
+                "heldWeapon": "EF_GroundTypeMissileLauncher"
               }
             }
           },
@@ -413,13 +413,13 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot"
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -455,7 +455,6 @@
         ],
         "stats": {
           "hp": 62500,
-
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -668,7 +667,7 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBazooka_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeBazooka/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_SingleVulcan_RX_79_G/weapon.json",
@@ -686,7 +685,11 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
+          "overrides": {
+            "displayIndex": 0,
+            "readyDisplayIndex": 0
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle/weapon.json",
@@ -704,13 +707,25 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_180mmCannon_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_180mmCannon/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "layer": "EF_180mmCannon"
+            },
+            "clip": "Common_Shoot_Two_Handed_A"
+          }
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeMissileLauncher/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json"
+          "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "layer": "Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG"
+            },
+            "clip": "Common_Shoot_A__Armory_EF_100mmMG_Lv2_Burst3"
+          }
         }
       ],
       "main_slots": [
@@ -729,11 +744,11 @@
             "bindings": [],
             "weapon": "EF_BeamSaber_A"
           },
-          "EF_GroundTypeBazooka_Lv2": {
+          "EF_GroundTypeBazooka": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_GroundTypeBazooka_Lv2"
+            "weapon": "EF_GroundTypeBazooka"
           },
           "Common_SingleVulcan_RX_79_G": {
             "portable": false,
@@ -741,11 +756,11 @@
             "bindings": [],
             "weapon": "Common_SingleVulcan_RX_79_G"
           },
-          "EF_100mmMG_Lv2": {
+          "EF_100mmMG": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_100mmMG_Lv2"
+            "weapon": "EF_100mmMG"
           },
           "EF_GroundTypeBeamRifle": {
             "portable": true,
@@ -753,23 +768,23 @@
             "bindings": [],
             "weapon": "EF_GroundTypeBeamRifle"
           },
-          "EF_180mmCannon_Lv2": {
+          "EF_180mmCannon": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_180mmCannon_Lv2"
+            "weapon": "EF_180mmCannon"
           },
-          "EF_GroundTypeMissileLauncher_Lv2": {
+          "EF_GroundTypeMissileLauncher": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_GroundTypeMissileLauncher_Lv2"
+            "weapon": "EF_GroundTypeMissileLauncher"
           },
-          "EF_100mmMG_Lv2_Burst3": {
+          "EF_100mmMG_Burst3": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_100mmMG_Lv2_Burst3"
+            "weapon": "EF_100mmMG_Burst3"
           }
         },
         "layers": [
@@ -791,7 +806,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_GroundTypeBazooka_Lv2"
+                "EF_GroundTypeBazooka"
               ]
             }
           },
@@ -812,7 +827,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_180mmCannon_Lv2"
+                "EF_180mmCannon"
               ]
             }
           },
@@ -899,7 +914,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2"
+                "EF_100mmMG"
               ]
             }
           },
@@ -989,10 +1004,10 @@
                 "kit": [
                   "machine_gun"
                 ],
-                "heldWeapon": "EF_100mmMG_Lv2"
+                "heldWeapon": "EF_100mmMG"
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2"
+                "EF_100mmMG"
               ]
             }
           },
@@ -1029,10 +1044,10 @@
                 "y": 13.450000000000001
               },
               "visibleWhen": {
-                "heldWeapon": "EF_180mmCannon_Lv2"
+                "heldWeapon": "EF_180mmCannon"
               },
               "equipmentOwners": [
-                "EF_180mmCannon_Lv2"
+                "EF_180mmCannon"
               ]
             }
           },
@@ -1105,10 +1120,10 @@
                 "kit": [
                   "bazooka"
                 ],
-                "heldWeapon": "EF_GroundTypeBazooka_Lv2"
+                "heldWeapon": "EF_GroundTypeBazooka"
               },
               "equipmentOwners": [
-                "EF_GroundTypeBazooka_Lv2"
+                "EF_GroundTypeBazooka"
               ]
             }
           },
@@ -1124,10 +1139,10 @@
                 "y": -3.0500000000000003
               },
               "visibleWhen": {
-                "heldWeapon": "EF_GroundTypeMissileLauncher_Lv2"
+                "heldWeapon": "EF_GroundTypeMissileLauncher"
               },
               "equipmentOwners": [
-                "EF_GroundTypeMissileLauncher_Lv2"
+                "EF_GroundTypeMissileLauncher"
               ]
             }
           },
@@ -1186,19 +1201,19 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "EF_100mmMG_Lv2_Burst3"
+                "EF_100mmMG_Burst3"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1209,7 +1224,7 @@
                 "y": 2.45
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2_Burst3"
+                "EF_100mmMG_Burst3"
               ]
             }
           }
@@ -1463,7 +1478,7 @@
                   "kit": [
                     "machine_gun"
                   ],
-                  "heldWeapon": "EF_100mmMG_Lv2"
+                  "heldWeapon": "EF_100mmMG"
                 }
               }
             },
@@ -1491,7 +1506,7 @@
                   "y": 13.450000000000001
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_180mmCannon_Lv2"
+                  "heldWeapon": "EF_180mmCannon"
                 }
               }
             },
@@ -1538,7 +1553,7 @@
                   "kit": {
                     "$delete": true
                   },
-                  "heldWeapon": "EF_GroundTypeBazooka_Lv2"
+                  "heldWeapon": "EF_GroundTypeBazooka"
                 }
               }
             },
@@ -1551,7 +1566,7 @@
                   "y": -3.0500000000000003
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_GroundTypeMissileLauncher_Lv2"
+                  "heldWeapon": "EF_GroundTypeMissileLauncher"
                 }
               }
             },
@@ -1601,13 +1616,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1646,8 +1661,7 @@
           0,
           1
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -1843,7 +1857,7 @@
                   "kit": [
                     "machine_gun"
                   ],
-                  "heldWeapon": "EF_100mmMG_Lv2"
+                  "heldWeapon": "EF_100mmMG"
                 }
               }
             },
@@ -1874,7 +1888,7 @@
                   "y": 13.450000000000001
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_180mmCannon_Lv2"
+                  "heldWeapon": "EF_180mmCannon"
                 }
               }
             },
@@ -1918,7 +1932,7 @@
                   "kit": [
                     "bazooka"
                   ],
-                  "heldWeapon": "EF_GroundTypeBazooka_Lv2"
+                  "heldWeapon": "EF_GroundTypeBazooka"
                 }
               }
             },
@@ -1931,7 +1945,7 @@
                   "y": -3.0500000000000003
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_GroundTypeMissileLauncher_Lv2"
+                  "heldWeapon": "EF_GroundTypeMissileLauncher"
                 }
               }
             },
@@ -1981,13 +1995,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2026,8 +2040,7 @@
           0,
           4
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2221,7 +2234,7 @@
                   "kit": [
                     "machine_gun"
                   ],
-                  "heldWeapon": "EF_100mmMG_Lv2"
+                  "heldWeapon": "EF_100mmMG"
                 }
               }
             },
@@ -2255,7 +2268,7 @@
                   "kit": {
                     "$delete": true
                   },
-                  "heldWeapon": "EF_180mmCannon_Lv2"
+                  "heldWeapon": "EF_180mmCannon"
                 }
               }
             },
@@ -2299,7 +2312,7 @@
                   "kit": [
                     "bazooka"
                   ],
-                  "heldWeapon": "EF_GroundTypeBazooka_Lv2"
+                  "heldWeapon": "EF_GroundTypeBazooka"
                 }
               }
             },
@@ -2312,7 +2325,7 @@
                   "y": -3.0500000000000003
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_GroundTypeMissileLauncher_Lv2"
+                  "heldWeapon": "EF_GroundTypeMissileLauncher"
                 }
               }
             },
@@ -2362,13 +2375,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2407,8 +2420,7 @@
           0,
           5
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2601,7 +2613,7 @@
                   "kit": [
                     "machine_gun"
                   ],
-                  "heldWeapon": "EF_100mmMG_Lv2"
+                  "heldWeapon": "EF_100mmMG"
                 }
               }
             },
@@ -2629,7 +2641,7 @@
                   "y": 13.450000000000001
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_180mmCannon_Lv2"
+                  "heldWeapon": "EF_180mmCannon"
                 }
               }
             },
@@ -2673,7 +2685,7 @@
                   "kit": [
                     "bazooka"
                   ],
-                  "heldWeapon": "EF_GroundTypeBazooka_Lv2"
+                  "heldWeapon": "EF_GroundTypeBazooka"
                 }
               }
             },
@@ -2692,7 +2704,7 @@
                   "kit": {
                     "$delete": true
                   },
-                  "heldWeapon": "EF_GroundTypeMissileLauncher_Lv2"
+                  "heldWeapon": "EF_GroundTypeMissileLauncher"
                 }
               }
             },
@@ -2742,13 +2754,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2787,8 +2799,7 @@
           0,
           6
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

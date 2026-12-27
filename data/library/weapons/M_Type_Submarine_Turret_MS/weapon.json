@@ -145,145 +145,6 @@
   "id": "M_Type_Submarine_Turret_MS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 2
-    },
-    {
-      "time": 0,
-      "barrel": 3
-    },
-    {
-      "time": 0,
-      "barrel": 4
-    },
-    {
-      "time": 0,
-      "barrel": 5
-    },
-    {
-      "time": 0,
-      "barrel": 6
-    },
-    {
-      "time": 0,
-      "barrel": 7
-    },
-    {
-      "time": 0.75,
-      "barrel": 8
-    },
-    {
-      "time": 0.75,
-      "barrel": 9
-    },
-    {
-      "time": 0.75,
-      "barrel": 10
-    },
-    {
-      "time": 0.75,
-      "barrel": 11
-    },
-    {
-      "time": 0.75,
-      "barrel": 12
-    },
-    {
-      "time": 0.75,
-      "barrel": 13
-    },
-    {
-      "time": 0.75,
-      "barrel": 14
-    },
-    {
-      "time": 0.75,
-      "barrel": 15
-    },
-    {
-      "time": 1.5,
-      "barrel": 0
-    },
-    {
-      "time": 1.5,
-      "barrel": 1
-    },
-    {
-      "time": 1.5,
-      "barrel": 2
-    },
-    {
-      "time": 1.5,
-      "barrel": 3
-    },
-    {
-      "time": 1.5,
-      "barrel": 4
-    },
-    {
-      "time": 1.5,
-      "barrel": 5
-    },
-    {
-      "time": 1.5,
-      "barrel": 6
-    },
-    {
-      "time": 1.5,
-      "barrel": 7
-    },
-    {
-      "time": 2.25,
-      "barrel": 8
-    },
-    {
-      "time": 2.25,
-      "barrel": 9
-    },
-    {
-      "time": 2.25,
-      "barrel": 10
-    },
-    {
-      "time": 2.25,
-      "barrel": 11
-    },
-    {
-      "time": 2.25,
-      "barrel": 12
-    },
-    {
-      "time": 2.25,
-      "barrel": 13
-    },
-    {
-      "time": 2.25,
-      "barrel": 14
-    },
-    {
-      "time": 2.25,
-      "barrel": 15
-    }
-  ],
-  "volley": {
-    "count": 32,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 32,
-    "interval": 0.1,
-    "cooldown": 6
-  },
   "energyMode": "free",
   "energyCost": 3,
   "infiniteAmmo": true,
@@ -306,5 +167,10 @@
   "turnSpeedPenalty": 0,
   "damage": 1200,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "turretTiming": {
+    "offsets": [0, 0.75, 1.5, 2.25],
+    "cooldown": 6
+  },
+  "fireMode": "auto"
 }

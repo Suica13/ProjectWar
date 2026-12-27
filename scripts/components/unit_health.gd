@@ -14,6 +14,7 @@ func step(delta: float) -> void:
 	actor.stun_remaining = maxf(0, actor.stun_remaining - delta)
 	if was_stunned and actor.stun_remaining == 0 and knocked_down:
 		protection = float(actor.model.unit.get("duel", {}).get("staggerRecoveryProtectionDuration", 3)); knocked_down = false; actor.dp = 0
+	var burning_time := minf(actor.burn_remaining, delta)
 	actor.burn_remaining = maxf(0, actor.burn_remaining - delta)
 	dp_delay = maxf(0, dp_delay - delta)
 	var duel: Dictionary = actor.model.unit.get("duel", {})
@@ -21,14 +22,26 @@ func step(delta: float) -> void:
 	if was_stunned and actor.stun_remaining == 0:
 		actor.dp = 0; dp_delay = 0; knocked_down = false
 		actor.visual.state_clip = ""
-	if actor.burn_remaining > 0 and actor.get_parent().is_authority:
-		burn_tick += delta
-		if burn_tick >= 0.25:
+	if burning_time > 0 and actor.hp > 0 and actor.get_parent().is_authority:
+		burn_tick += burning_time
+		if burn_tick >= 0.25 or actor.burn_remaining == 0:
 			if actor.repairing_at_depot(): actor.cancel_emergency_return()
-			actor.hp = maxf(0, actor.hp - actor.attributes.hp * 0.015 * burn_tick)
+			var damage := minf(actor.hp, 200.0 * burn_tick)
+			actor.hp -= damage
 			burn_tick = 0
+			if not is_instance_valid(burn_owner): burn_owner = null
+			if burn_owner != null and actor.get_parent().has_method("record_damage"):
+				actor.get_parent().record_damage(actor, burn_owner, damage, str(burn_weapon.get("category","")), burn_weapon)
 			actor.feedback.emit(actor, "burn", {})
 			if actor.hp == 0: actor.defeat_weapon = burn_weapon.duplicate(); actor.die(burn_owner)
+
+func ignite(seconds: float, attacker, weapon: Dictionary) -> void:
+	if seconds <= 0 or actor.hp <= 0 or actor.invulnerable > 0: return
+	if actor.burn_remaining <= 0: burn_tick = 0
+	if seconds < actor.burn_remaining: return
+	actor.burn_remaining = seconds
+	burn_owner = attacker
+	burn_weapon = weapon_identity(weapon)
 
 func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = false) -> void:
 	if attacker != null:
@@ -81,6 +94,10 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.feedback.emit(actor, "shieldBreak", {})
 	else:
 		actor.hp -= amount
+		if weapon.get("delivery",{}).get("kind")=="shock":
+			actor.knockback -= towards * float(weapon.delivery.get("force",350))
+			if actor.get_parent().network!=null and actor.get_parent().is_authority:
+				actor.get_parent().network.events.append(["impulse",actor.actor_id,actor.knockback])
 		var dp_damage := float(weapon.get("damageProfile", {}).get("direct", {}).get("dp", weapon.get("nativePayload", {}).get("DpDamage", 0)))
 		dp_damage *= critical * (0.75 if actor.guarding else 1.0)
 		if knocked_down or protection > 0: dp_damage = 0
@@ -105,15 +122,13 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.visual.state_clip = "Common_Daze"
 			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "daze", {})
-		if float(weapon.get("statusStun", 0)) > 0 and actor.stun_remaining <= 0 and protection <= 0:
-			actor.stun_remaining = maxf(actor.stun_remaining, float(weapon.statusStun))
+		if float(weapon.get("statusStun", 0)) > actor.stun_remaining and protection <= 0 and not knocked_down:
+			actor.stun_remaining = float(weapon.statusStun)
 			actor.visual.state_clip = "Common_Stun"
 			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "stun", {})
 		if float(weapon.get("statusBurn", 0)) > 0:
-			actor.burn_remaining = minf(10, actor.burn_remaining + float(weapon.statusBurn))
-			burn_owner = attacker
-			burn_weapon = weapon_identity(weapon)
+			ignite(float(weapon.statusBurn), attacker, weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
 	if actor.hp < hp_before: actor.parts.on_hit(actor, weapon, hp_before - actor.hp, hp_before)
 	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker, amount, str(weapon.get("category","")), weapon)

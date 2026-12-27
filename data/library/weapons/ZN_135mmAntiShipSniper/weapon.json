@@ -143,5 +143,10 @@
   "scopeExtraPercent": 50,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "damage": 10000
+  "damage": 10000,
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "cannon",
+    "impact": "cannon"
+  }
 }

@@ -66,6 +66,8 @@ static func validate(weapon:Dictionary)->String:
 
 static func charged_weapon(weapon:Dictionary)->Dictionary:
  var shot=weapon.duplicate(true)
+ # A tap-fired short stream is also reconstructed here by the remote peer.
+ if weapon.get("irradiation",{}).get("short",false) and float(weapon.get("chargeSeconds",0))<=0:return shot
  var parameters:Dictionary=weapon.get("parameters",{})
  var full:Dictionary=weapon.get("fullCharge",{})
  shot.damage=float(full.get("damage",parameters.get("damage2",float(weapon.get("damage",0))*1.5)))

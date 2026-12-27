@@ -131,5 +131,10 @@
   "turnSpeedPenalty": -5,
   "continuousFirePose": false,
   "readyDisplayIndex": 2,
-  "damage": 1250
+  "damage": 1250,
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
 }

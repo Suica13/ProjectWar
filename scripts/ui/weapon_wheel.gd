@@ -113,7 +113,7 @@ func _number(event:InputEventKey) -> int:
 	if key>=KEY_1 and key<=KEY_9: return key-KEY_1
 	if key>=KEY_KP_1 and key<=KEY_KP_9: return key-KEY_KP_1
 	var binding:String = screen.key_actions.get(Bindings.event_code(event),"")
-	return int(binding.right(1))-1 if binding.begins_with("slot") else -1
+	return int(binding.trim_prefix("slot"))-1 if binding.begins_with("slot") else -1
 
 func pad_held(code:int) -> bool:
 	return not navigation_keys.has(code) and Pad.held(code)

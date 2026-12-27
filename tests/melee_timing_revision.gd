@@ -33,6 +33,10 @@ func run() -> void:
 		var raw: Dictionary = a.model.weapons[slot]
 		var first: Dictionary = raw.combos[0]
 		var tail: float = (first.animationDuration - first.hitEnd) * 0.75
+		if unit == "RX_78NT_1":
+			# This unit shares the newly calibrated BF preset with GP01.
+			check(is_equal_approx(raw.tuning.returnTime,0.75),"BF explicit backswing")
+			tail = 0.75
 		var count: int = raw.combos.size()
 		print(unit," ",raw.id," stages=",count," tail=",tail," sub=",a.secondary_slot)
 		check(count == (3 if unit == "RGM_79_Commander" else 2),unit+" combo count")

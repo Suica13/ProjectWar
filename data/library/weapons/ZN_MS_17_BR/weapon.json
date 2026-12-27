@@ -121,5 +121,11 @@
   "explicitLifetime": true,
   "template": "beam_rifle_single",
   "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
-  "damage": 7000
+  "damage": 7000,
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Yellow"
 }

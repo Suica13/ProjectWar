@@ -121,41 +121,6 @@
   "id": "MiniTrayClass_Turret_Cannon",
   "switchAnimation": false,
   "continuousFirePose": false,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 2
-    },
-    {
-      "time": 0,
-      "barrel": 3
-    },
-    {
-      "time": 0,
-      "barrel": 4
-    },
-    {
-      "time": 0,
-      "barrel": 5
-    }
-  ],
-  "volley": {
-    "count": 6,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 6,
-    "interval": 0.1,
-    "cooldown": 7
-  },
   "energyMode": "free",
   "energyCost": 50,
   "infiniteAmmo": true,
@@ -177,5 +142,10 @@
   "turnSpeedPenalty": 0,
   "damage": 5000,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "turretTiming": {
+    "offsets": [0],
+    "cooldown": 7
+  },
+  "fireMode": "auto"
 }

@@ -271,7 +271,7 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -464,13 +464,13 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot"
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -580,7 +580,6 @@
         ],
         "stats": {
           "hp": 43000,
-
           "cost": 300,
           "adaptability": {
             "ground": 100,
@@ -771,9 +770,6 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json"
         },
         {
@@ -781,9 +777,6 @@
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json"
@@ -842,8 +835,8 @@
       ],
       "main_slots": [
         0,
-        4,
-        2
+        3,
+        1
       ],
       "secondary_slots": [],
       "skills": [],
@@ -854,12 +847,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_HeatHawk_A"
-          },
-          "ZN_120mmMG_Lv2_Common_Shoot_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG_Lv2_Common_Shoot_A"
           },
           "ZN_Panzerfaust": {
             "portable": true,
@@ -878,12 +865,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_120mmMG_AntiAir"
-          },
-          "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
           },
           "ZN_120mmMG_AntiAir_Burst3": {
             "portable": true,
@@ -1021,7 +1002,7 @@
                 ]
               },
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Common_Shoot_A"
+                "ZN_120mmMG_Common_Shoot_A"
               ]
             }
           },
@@ -1137,7 +1118,7 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1156,7 +1137,7 @@
                 ]
               },
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Common_Shoot_A"
+                "ZN_120mmMG_Common_Shoot_A"
               ]
             }
           },
@@ -1386,19 +1367,19 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
+                "ZN_120mmMG_Burst3_Common_Shoot_A"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1409,7 +1390,7 @@
                 "y": 3.45
               },
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
+                "ZN_120mmMG_Burst3_Common_Shoot_A"
               ]
             }
           },
@@ -1785,7 +1766,7 @@
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2012,13 +1993,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2148,9 +2129,6 @@
             "$resource": "res://data/library/weapons/ZN_HeatHawk_A/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json"
-          },
-          {
             "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json"
           },
           {
@@ -2158,9 +2136,6 @@
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/weapon.json"
-          },
-          {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json"
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json"
@@ -2215,11 +2190,10 @@
           }
         ],
         "main_slots": [
-          8,
-          12
+          6,
+          10
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2411,7 +2385,7 @@
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2623,13 +2597,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2761,9 +2735,6 @@
             "$resource": "res://data/library/weapons/ZN_HeatHawk_A/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json"
-          },
-          {
             "$resource": "res://data/library/weapons/ZN_Panzerfaust/weapon.json"
           },
           {
@@ -2771,9 +2742,6 @@
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/weapon.json"
-          },
-          {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json"
           },
           {
             "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/weapon.json"
@@ -2828,11 +2796,10 @@
           }
         ],
         "main_slots": [
-          8,
-          4
+          6,
+          3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

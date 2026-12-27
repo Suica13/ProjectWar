@@ -146,6 +146,7 @@ public partial class WarMotorKernel : RefCounted
             speedBonus = Number(active, "speedMultiplier", 1);
         }
 
+        if ((input & Input.Burning) != 0) consumption *= 1.25;
         bool previous = boosting;
         bool tackling = (input & Input.Tackling) != 0;
         bool allowed = (input & Input.Allowed) != 0;
@@ -171,7 +172,6 @@ public partial class WarMotorKernel : RefCounted
         if (rate > 0 && space) rate *= 0.75;
         rate *= rate > 0 ? consumption : recovery;
         if ((flying && !boosting) || tackling || evading) rate = 0;
-        if ((input & Input.Burning) != 0 && rate < 0) rate *= 0.25;
         heat = Math.Clamp(heat + rate * delta, 0, _capacity);
         if (_capacity > 0 && heat >= _capacity && !unlimited)
         {

@@ -292,7 +292,6 @@
         ],
         "stats": {
           "hp": 54000,
-
           "cost": 375,
           "adaptability": {
             "ground": 90,
@@ -483,7 +482,7 @@
               },
               {
                 "id": "ZN_MSM_03_ChestBeam_L",
-                "weaponId": "ZN_MSM_03_ChestBeam_L",
+                "weaponId": "ZN_MSM_03_ChestBeam",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -506,7 +505,7 @@
               },
               {
                 "id": "ZN_MSM_03_SMS_L",
-                "weaponId": "ZN_MSM_03_SMS_L",
+                "weaponId": "ZN_MSM_03_SMS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -586,13 +585,7 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_ChestBeam_L/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_MSM_03_SMS/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_MSM_03_SMS_L/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_Cqb_Double_A/weapon.json"
@@ -603,7 +596,7 @@
       ],
       "secondary_slots": [
         1,
-        4
+        3
       ],
       "skills": [],
       "loadout": {
@@ -626,23 +619,11 @@
             "bindings": [],
             "weapon": "none"
           },
-          "ZN_MSM_03_ChestBeam_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MSM_03_ChestBeam_L"
-          },
           "ZN_MSM_03_SMS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MSM_03_SMS"
-          },
-          "ZN_MSM_03_SMS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MSM_03_SMS_L"
           }
         },
         "layers": [

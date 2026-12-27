@@ -402,7 +402,7 @@
               },
               {
                 "id": "ZN_EMS_05M_TMS_L",
-                "weaponId": "ZN_EMS_05M_TMS_L",
+                "weaponId": "ZN_EMS_05M_TMS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack",
@@ -481,9 +481,6 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_EMS_05M_TMS_L/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_EMS_05M_MS/weapon.json"
         },
         {
@@ -495,7 +492,7 @@
       ],
       "secondary_slots": [
         1,
-        4
+        3
       ],
       "skills": [],
       "loadout": {
@@ -517,12 +514,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "none"
-          },
-          "ZN_EMS_05M_TMS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_EMS_05M_TMS_L"
           },
           "ZN_EMS_05M_MS": {
             "portable": false,

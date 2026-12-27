@@ -493,7 +493,6 @@
         ],
         "stats": {
           "hp": 44500,
-
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -729,7 +728,6 @@
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
-            "level": 1,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -1684,8 +1682,7 @@
           0,
           4
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2090,8 +2087,7 @@
           0,
           3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

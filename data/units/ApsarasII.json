@@ -403,11 +403,7 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_ApsarasII_MegaBeamCannon/weapon.json",
-          "overrides": {
-            "explosionRadius": 105,
-            "explosionInnerRadius": 105
-          }
+          "$resource": "res://data/library/weapons/ZN_ApsarasII_MegaBeamCannon/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"

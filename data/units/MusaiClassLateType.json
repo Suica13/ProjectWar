@@ -1,0 +1,969 @@
+{
+  "id": "MusaiClassLateType",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "MusaiClassLateType",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MusaiClassLateType/MusaiClassLateType.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "MusaiClassLateType",
+        "code": "MusaiClassLateType",
+        "materials": {
+          "textures": {
+            "MusaiClassLateType.png": "res://assets/units/MusaiClassLateType/textures/MusaiClassLateType.png",
+            "MusaiClassLateType_Body_1.png": "res://assets/units/MusaiClassLateType/textures/MusaiClassLateType_Body_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster_2.png",
+            "MusaiClassLateType_Turret_BeamCannon_1.png": "res://assets/shared/equipment/MusaiClass_Turret_BeamCannon_1.png",
+            "MusaiClassLateType_Turret_BeamCannon_2.png": "res://assets/shared/equipment/MusaiClass_Turret_BeamCannon_2.png",
+            "MusaiClassLateType_Turret_BeamCannon_3.png": "res://assets/shared/equipment/MusaiClass_Turret_BeamCannon_3.png",
+            "MusaiClassLateType_Turret_BeamCannon_4.png": "res://assets/shared/equipment/MusaiClassLateType_Turret_BeamCannon_4.png",
+            "MusaiClassLateType_Turret_AA_1.png": "res://assets/shared/equipment/MusaiClassLateType_Turret_AA_1.png"
+          },
+          "icon": "res://assets/units/MusaiClassLateType/textures/MusaiClassLateType.png"
+        },
+        "skeleton": {
+          "Turret_MusaiClassLateType_Turret_BeamCannon_M1": {
+            "x": 0,
+            "y": -45,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_BeamCannon_M2": {
+            "x": 0,
+            "y": -62.5,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_BeamCannon_M3": {
+            "x": 0,
+            "y": -80,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_BeamCannon_M4": {
+            "x": 0,
+            "y": -143,
+            "endDirOffset": 180,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_BeamCannon_M5": {
+            "x": 0,
+            "y": 120,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_MS_M1": {
+            "x": 0,
+            "y": 40,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_MS_M2": {
+            "x": 0,
+            "y": 20,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_MS_M3": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_L1": {
+            "x": -25,
+            "y": -95,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_R1": {
+            "x": 25,
+            "y": -95,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_L2": {
+            "x": -25,
+            "y": -115,
+            "endDirOffset": -135,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_R2": {
+            "x": 25,
+            "y": -115,
+            "endDirOffset": 135,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_L3": {
+            "x": -90,
+            "y": -70,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_R3": {
+            "x": 90,
+            "y": -70,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_L4": {
+            "x": -90,
+            "y": -90,
+            "endDirOffset": -135,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_R4": {
+            "x": 90,
+            "y": -90,
+            "endDirOffset": 135,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_L5": {
+            "x": -8,
+            "y": 118,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_MusaiClassLateType_Turret_AA_R5": {
+            "x": 8,
+            "y": 118,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "MusaiClassLateType_Turret_BeamCannon_M5",
+            "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M5",
+            "moduleId": "MusaiClassLateType_Turret_BeamCannon_M5",
+            "texture": "MusaiClassLateType_Turret_BeamCannon_1.png",
+            "order": 3.001,
+            "scale": 1.15,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_L3",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_L3",
+            "moduleId": "MusaiClassLateType_Turret_AA_L3",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_R3",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_R3",
+            "moduleId": "MusaiClassLateType_Turret_AA_R3",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_L4",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_L4",
+            "moduleId": "MusaiClassLateType_Turret_AA_L4",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_R4",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_R4",
+            "moduleId": "MusaiClassLateType_Turret_AA_R4",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_L5",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_L5",
+            "moduleId": "MusaiClassLateType_Turret_AA_L5",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_R5",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_R5",
+            "moduleId": "MusaiClassLateType_Turret_AA_R5",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "MusaiClassLateType_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "MusaiClassLateType_Turret_BeamCannon_M1",
+            "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M1",
+            "moduleId": "MusaiClassLateType_Turret_BeamCannon_M1",
+            "texture": "MusaiClassLateType_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.15,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_BeamCannon_M2",
+            "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M2",
+            "moduleId": "MusaiClassLateType_Turret_BeamCannon_M2",
+            "texture": "MusaiClassLateType_Turret_BeamCannon_2.png",
+            "order": 5.001,
+            "scale": 1.15,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_BeamCannon_M3",
+            "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M3",
+            "moduleId": "MusaiClassLateType_Turret_BeamCannon_M3",
+            "texture": "MusaiClassLateType_Turret_BeamCannon_3.png",
+            "order": 5.001,
+            "scale": 1.15,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_BeamCannon_M4",
+            "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M4",
+            "moduleId": "MusaiClassLateType_Turret_BeamCannon_M4",
+            "texture": "MusaiClassLateType_Turret_BeamCannon_4.png",
+            "order": 5.001,
+            "scale": 1.15,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_L1",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_L1",
+            "moduleId": "MusaiClassLateType_Turret_AA_L1",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_R1",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_R1",
+            "moduleId": "MusaiClassLateType_Turret_AA_R1",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_L2",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_L2",
+            "moduleId": "MusaiClassLateType_Turret_AA_L2",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MusaiClassLateType_Turret_AA_R2",
+            "bone": "Turret_MusaiClassLateType_Turret_AA_R2",
+            "moduleId": "MusaiClassLateType_Turret_AA_R2",
+            "texture": "MusaiClassLateType_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "stats": {
+          "hp": 152500,
+          "en": 12500,
+          "move": 8,
+          "mobility": 60,
+          "cost": 750,
+          "counterLimit": 1,
+          "accuracy": 74.75,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 0,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "supplyAura": {
+            "range": 2,
+            "hpPercent": 5,
+            "enPercent": 10
+          },
+          "sensors": {
+            "sight": 9,
+            "radar": 13.88888888888889,
+            "antiDetection": -6.944444444444445,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 95,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 15,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 22.5,
+            "flat": 37.5
+          },
+          "shell": {
+            "percent": 25,
+            "flat": 62.5
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 62.5
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 0
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 95000,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.35,
+          "turnSpeed": 0.45,
+          "reaction": 60,
+          "shooting": 115,
+          "melee": 100,
+          "nativeTags": ["MusaiClassLateType", "Unit", "Ship", "CmdUnit", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X8"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "SupplyPoint", "SupplyPoint_UseEN"],
+          "accuracy": 115,
+          "unitLevel": 3000,
+          "enBeforeReduction": 12500,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 5,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 22,
+            "radar": 500,
+            "antiDetection": -200
+          },
+          "technologyEra": "0079T2",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.45,
+          "mobilityMoveTarget": 8,
+          "shipHullBeforeReduction": 95000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1,
+          "shipFactionAccuracyMultiplier": 1,
+          "shipFactionEvasionMultiplier": 1,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "姆塞级后期型",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "姆塞级后期型",
+            "description": "姆塞的后期生产型,战斗力与运载力都得到了提升"
+          },
+          "en": {
+            "name": "Musai Class LateType",
+            "description": "Late-production type of Musai, with improved combat and transport capabilities"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "Common_MinovskyParticle_M",
+            "name": "米诺夫斯基粒子散布：格子区域内防守回避、反侦测与制导干扰",
+            "status": "adapted"
+          }
+        ],
+        "skills": [],
+        "description": "姆塞的后期生产型,战斗力与运载力都得到了提升",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 3000,
+          "levelMultiplier": 0.25,
+          "published": 750
+        },
+        "unitTags": ["Ship", "Support", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          }
+        ],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "MusaiClassLateType_Turret_BeamCannon_M1",
+              "name": "MusaiClassLateType_Turret_BeamCannon_M1",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M1",
+              "x": 0,
+              "y": -45,
+              "idleDir": 0,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_BeamCannon_M2",
+              "name": "MusaiClassLateType_Turret_BeamCannon_M2",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M2",
+              "x": 0,
+              "y": -62.5,
+              "idleDir": 0,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_BeamCannon_M3",
+              "name": "MusaiClassLateType_Turret_BeamCannon_M3",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M3",
+              "x": 0,
+              "y": -80,
+              "idleDir": 0,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_BeamCannon_M4",
+              "name": "MusaiClassLateType_Turret_BeamCannon_M4",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M4",
+              "x": 0,
+              "y": -143,
+              "idleDir": 180,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_BeamCannon_M5",
+              "name": "MusaiClassLateType_Turret_BeamCannon_M5",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_BeamCannon_M5",
+              "x": 0,
+              "y": 120,
+              "idleDir": 0,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_MS_M1",
+              "name": "MusaiClassLateType_Turret_MS_M1",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_MS_M1",
+              "x": 0,
+              "y": 40,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_MS_M2",
+              "name": "MusaiClassLateType_Turret_MS_M2",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_MS_M2",
+              "x": 0,
+              "y": 20,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_MS_M3",
+              "name": "MusaiClassLateType_Turret_MS_M3",
+              "hp": 10000,
+              "bone": "Turret_MusaiClassLateType_Turret_MS_M3",
+              "x": 0,
+              "y": 0,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_L1",
+              "name": "MusaiClassLateType_Turret_AA_L1",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_L1",
+              "x": -25,
+              "y": -95,
+              "idleDir": -45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_R1",
+              "name": "MusaiClassLateType_Turret_AA_R1",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_R1",
+              "x": 25,
+              "y": -95,
+              "idleDir": 45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_L2",
+              "name": "MusaiClassLateType_Turret_AA_L2",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_L2",
+              "x": -25,
+              "y": -115,
+              "idleDir": -135,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_R2",
+              "name": "MusaiClassLateType_Turret_AA_R2",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_R2",
+              "x": 25,
+              "y": -115,
+              "idleDir": 135,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_L3",
+              "name": "MusaiClassLateType_Turret_AA_L3",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_L3",
+              "x": -90,
+              "y": -70,
+              "idleDir": -45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_R3",
+              "name": "MusaiClassLateType_Turret_AA_R3",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_R3",
+              "x": 90,
+              "y": -70,
+              "idleDir": 45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_L4",
+              "name": "MusaiClassLateType_Turret_AA_L4",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_L4",
+              "x": -90,
+              "y": -90,
+              "idleDir": -135,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_R4",
+              "name": "MusaiClassLateType_Turret_AA_R4",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_R4",
+              "x": 90,
+              "y": -90,
+              "idleDir": 135,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_L5",
+              "name": "MusaiClassLateType_Turret_AA_L5",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_L5",
+              "x": -8,
+              "y": 118,
+              "idleDir": -45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            },
+            {
+              "id": "MusaiClassLateType_Turret_AA_R5",
+              "name": "MusaiClassLateType_Turret_AA_R5",
+              "hp": 5000,
+              "bone": "Turret_MusaiClassLateType_Turret_AA_R5",
+              "x": 8,
+              "y": 118,
+              "idleDir": 45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MusaiClassLateType_Turret_AA"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 65,
+          "boostSpeed": 135,
+          "moveRotateSpeed": 45,
+          "boostRotateSpeed": 45,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/MusaiClassLateType_Turret_BeamCannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/MusaiClassLateType_Turret_MS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/MusaiClassLateType_Turret_AA/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0, 1],
+      "secondary_slots": [2]
+    }
+  ]
+}

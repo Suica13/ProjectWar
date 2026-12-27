@@ -601,7 +601,7 @@
               },
               {
                 "id": "EF_RTX_440_Rocket_L",
-                "weaponId": "EF_RTX_440_Rocket_L",
+                "weaponId": "EF_RTX_440_Rocket",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -624,7 +624,7 @@
               },
               {
                 "id": "EF_RTX_440_HandGun_L",
-                "weaponId": "EF_RTX_440_HandGun_L",
+                "weaponId": "EF_RTX_440_HandGun",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "leftArm"
@@ -1100,10 +1100,8 @@
               "weaponIds": [
                 "Common_Push_A",
                 "EF_RTX_440_Rocket",
-                "EF_RTX_440_Rocket_L",
                 "Common_Cannon_NoStop",
                 "EF_RTX_440_HandGun",
-                "EF_RTX_440_HandGun_L",
                 "EF_RTX_440_Flamethrower"
               ],
               "speedMultiplier": 1.923076923076923,
@@ -1257,17 +1255,6 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RTX_440_Rocket_L/weapon.json",
-          "overrides": {
-            "nativePayload": {
-              "DpDamage": 190
-            },
-            "disabled": true,
-            "explosionRadius": 105,
-            "explosionInnerRadius": 105
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
           "overrides": {
             "clip": "Common_Cannon_Shoot_A",
@@ -1292,12 +1279,6 @@
         },
         {
           "$resource": "res://data/library/weapons/EF_RTX_440_HandGun/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_RTX_440_HandGun_L/weapon.json",
-          "overrides": {
-            "disabled": true
-          }
         },
         {
           "$resource": "res://data/library/weapons/EF_RTX_440_Flamethrower/weapon.json",
@@ -1335,13 +1316,13 @@
       ],
       "main_slots": [
         0,
+        4,
         5,
-        7,
-        8
+        6
       ],
       "secondary_slots": [
         1,
-        4
+        3
       ],
       "skills": [],
       "transformed": {
@@ -1890,7 +1871,7 @@
                 },
                 {
                   "id": "EF_RTX_440_Rocket_L",
-                  "weaponId": "EF_RTX_440_Rocket_L",
+                  "weaponId": "EF_RTX_440_Rocket",
                   "muzzleIndex": 1,
                   "requiredParts": [
                     "backpack"
@@ -1913,7 +1894,7 @@
                 },
                 {
                   "id": "EF_RTX_440_HandGun_L",
-                  "weaponId": "EF_RTX_440_HandGun_L",
+                  "weaponId": "EF_RTX_440_HandGun",
                   "muzzleIndex": 1,
                   "requiredParts": [
                     "leftArm"
@@ -2389,10 +2370,8 @@
                 "weaponIds": [
                   "Common_Push_A",
                   "EF_RTX_440_Rocket",
-                  "EF_RTX_440_Rocket_L",
                   "Common_Cannon_NoStop",
                   "EF_RTX_440_HandGun",
-                  "EF_RTX_440_HandGun_L",
                   "EF_RTX_440_Flamethrower"
                 ],
                 "speedMultiplier": 1.923076923076923,
@@ -2545,16 +2524,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_RTX_440_Rocket_L/weapon.json",
-            "overrides": {
-              "nativePayload": {
-                "DpDamage": 190
-              },
-              "explosionRadius": 105,
-              "explosionInnerRadius": 105
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
             "overrides": {
               "clip": "Common_Cannon_Shoot_A",
@@ -2585,9 +2554,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_RTX_440_HandGun_L/weapon.json"
-          },
-          {
             "$resource": "res://data/library/weapons/EF_RTX_440_Flamethrower/weapon.json",
             "overrides": {
               "explosionRadius": 90,
@@ -2607,12 +2573,12 @@
           }
         ],
         "main_slots": [
-          5,
-          7
+          4,
+          5
         ],
         "secondary_slots": [
           1,
-          4
+          3
         ],
         "animations": {
           "EnterPilot": {
@@ -2700,12 +2666,6 @@
             "bindings": [],
             "weapon": "none"
           },
-          "EF_RTX_440_Rocket_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RTX_440_Rocket_L"
-          },
           "Common_Cannon_NoStop": {
             "portable": false,
             "replaceable": true,
@@ -2717,12 +2677,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_RTX_440_HandGun"
-          },
-          "EF_RTX_440_HandGun_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RTX_440_HandGun_L"
           },
           "EF_RTX_440_Flamethrower": {
             "portable": false,

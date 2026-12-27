@@ -1,0 +1,192 @@
+{
+  "id": "EF_LongRifle",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 36,
+    "reload": 2.5,
+    "interval": 1.5,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1800,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "长距离步枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A2",
+  "category": "machine_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "长距离步枪"
+    },
+    "en": {
+      "name": "Long-Range Rifle"
+    },
+    "ja": {
+      "name": "ロング・ライフル"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 90,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 100,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 25,
+    "ShellDamage": 1350
+  },
+  "damageComponents": {
+    "shell": 1350
+  },
+  "damagePerShot": 1350,
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["MG_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_1.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 100,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_LongRifle",
+        "point": {
+          "x": 0,
+          "y": -33
+        }
+      }
+    ]
+  },
+  "damage": 1350,
+  "displayIndex": 0,
+  "fireMode": "salvo",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 36,
+  "volley": {
+    "count": 12,
+    "interval": 0.125,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.125,
+        "barrel": 0
+      },
+      {
+        "time": 0.25,
+        "barrel": 0
+      },
+      {
+        "time": 0.375,
+        "barrel": 0
+      },
+      {
+        "time": 0.5,
+        "barrel": 0
+      },
+      {
+        "time": 0.625,
+        "barrel": 0
+      },
+      {
+        "time": 0.75,
+        "barrel": 0
+      },
+      {
+        "time": 0.875,
+        "barrel": 0
+      },
+      {
+        "time": 1,
+        "barrel": 0
+      },
+      {
+        "time": 1.125,
+        "barrel": 0
+      },
+      {
+        "time": 1.25,
+        "barrel": 0
+      },
+      {
+        "time": 1.375,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 12,
+    "interval": 0.125,
+    "cooldown": 1.5
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1350
+      },
+      "dp": 90
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
+}

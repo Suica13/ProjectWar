@@ -1,0 +1,6 @@
+{
+  "boostLungeSpeedPercent": 75.0,
+  "meleeCharge": {
+    "damageMultiplier": 2.5
+  }
+}

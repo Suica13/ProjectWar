@@ -50,7 +50,7 @@ func scan(world) -> PackedVector3Array:
 			state = ABSENT
 		elif field != null and field.jammed(target.position):
 			state = HIDDEN
-		elif _visible(world,observers[1-target.team],target) or ("engineering" in world and world.engineering.detects(1-target.team,target.position,since)):
+		elif _visible(world,observers[1-target.team],target) or ("engineering" in world and world.engineering.detects(1-target.team,target.position,since)) or ("projectile_system" in world and world.projectile_system!=null and world.projectile_system.modules.fields.detects(1-target.team,target)):
 			state = Vector3(target.position.x,target.position.y,0)
 		elif previous.z == 0:
 			state = Vector3(previous.x,previous.y,now+MEMORY_SECONDS)

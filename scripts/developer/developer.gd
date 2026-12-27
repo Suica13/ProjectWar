@@ -300,9 +300,9 @@ func render_weapons():
  sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
  sc.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_ALWAYS;middle.add_child(sc)
  var list=box(sc);list.name="Cards"
- for pair in [["default_main","main_slots","主武器",5],["default_secondary","secondary_slots","副武器",3]]:
+ for pair in [["default_main","main_slots","主武器"],["default_secondary","secondary_slots","副武器"]]:
   var values:Array=v[pair[1]]
-  for i in range(maxi(int(pair[3]),values.size())):
+  for i in range(maxi(SessionData.Store.WEAPON_SLOT_LIMIT,values.size())):
    var kind=str(pair[0]);var place=i
    var index=int(values[i]) if i<values.size() else -1
    var id=str(v.weapons[index].id) if index>=0 else ""
@@ -326,13 +326,18 @@ func render_weapons():
   card.custom_minimum_size=Vector2(0,94);card.size_flags_horizontal=SIZE_EXPAND_FILL
   card.modulate=Color("58e7e2") if selected_action==action else Color.WHITE
   var change=button(row,"变更",func():selected_action=action;weapon_id="";render());change.custom_minimum_size=Vector2(64,94)
- sc.set_deferred("scroll_vertical",weapon_scroll)
+ # The scrollbar's range is only valid after the new cards have been laid out.
+ if weapon_scroll>0:restore_weapon_scroll(sc,weapon_scroll)
  if not selected_action.is_empty():render_action();return
  var choices=candidates()
  if not choices.is_empty():
   weapon_id=str(v.weapons[choices[0]].id);render_weapon_detail(weapon_id)
   button(right,"移除此槽位武器",func():set_candidates([]))
  else:label(right,"点击该卡片旁的“变更”选择套件武器",18)
+
+func restore_weapon_scroll(sc:ScrollContainer,offset:int):
+ await get_tree().process_frame
+ if is_instance_valid(sc) and sc.is_inside_tree():sc.set_deferred("scroll_vertical",offset)
 
 func select_weapon_card(kind:String,index:int):
  slot_kind=kind;slot_index=index;selected_action="";weapon_id="";render()

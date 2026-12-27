@@ -163,6 +163,7 @@ func run():
 	w.camera_target = null
 	w._physics_process(1.0/60)
 	check(viewer.visible and enemy.fog_hidden and not enemy.visible, "switch back to own view without previous observer's fade")
+	var guest_cover := wall.duplicate() as StaticBody2D
 	wall.queue_free()
 	await physics_frame
 	await physics_frame
@@ -179,7 +180,16 @@ func run():
 	enemy.position = origin + Vector2(1350,0)
 	viewer.arsenal.sensor_reach = 1380.0
 	w._physics_process(1.0/60)
-	check(enemy.fog_hidden and fog.contacts.has(enemy), "outside ordinary sensor")
+	check(not enemy.fog_hidden and enemy.visible and not fog.contacts.has(enemy), "clear distant enemy visible beyond ordinary sensor")
+	field.jam_at(origin + Vector2(4000,0))
+	fog.refresh(w,0.25)
+	check(not field.jammed(origin) and field.jammed(enemy.position) and not enemy.fog_hidden and not fog.contacts.has(enemy), "clear distant target in interference stays visible")
+	field.jam_at(origin + Vector2(-2800,0))
+	fog.refresh(w)
+	check(field.jammed(origin) and not field.jammed(enemy.position) and not enemy.fog_hidden, "jammed viewer still sees clear distant target")
+	field.jam_at(origin)
+	fog.refresh(w)
+	check(field.jammed(origin) and field.jammed(enemy.position) and not enemy.fog_hidden and not fog.contacts.has(enemy), "both inside field with clear line of sight")
 	viewer.arsenal.sensor_reach = 1800.0
 	w._physics_process(1.0/60)
 	check(not enemy.fog_hidden and enemy.visible, "longer sensor from current loadout")
@@ -189,6 +199,7 @@ func run():
 	check(is_equal_approx(fog.signal_opacity(enemy),base_alpha),"zoom does not change opacity")
 	check(not enemy.fog_hidden,"camera zoom does not change sensor range")
 	w.camera.zoom = Vector2(0.35,0.35)
+	field.remaining = 0.0
 	enemy.set_deployment_pending(true)
 	w._physics_process(1.0/60)
 	check(not fog.contacts.has(enemy) and not enemy.visible,"no contact for an undeployed slot")
@@ -232,7 +243,7 @@ func run():
 	fog.refresh(w)
 	net.present(0.05)
 	check(not w.is_authority and fog.observer == w.player and w.player.team == 1, "red guest uses own sensor")
-	check(not host_unit.visible and fog.contacts.has(host_unit) and fog.signal_color(w,host_unit)==fog.BLUE, "red guest sees distant host as a blue silhouette outside interference")
+	check(host_unit.visible and not host_unit.fog_hidden and fog.contacts.is_empty(), "red guest sees unobstructed distant host outside interference")
 	net.interest_ids.erase(0)
 	fog.refresh(w)
 	net.present(0.05)
@@ -242,10 +253,21 @@ func run():
 	fog.refresh(w,0.25)
 	net.present(0.05)
 	check(host_unit.visible and not host_unit.fog_hidden and fog.contacts.is_empty(), "guest restores nearby replica")
+	guest_cover.position = origin + Vector2(600,0)
+	w.add_child(guest_cover)
+	await physics_frame
+	await physics_frame
+	host_unit.position = origin + Vector2(1350,0)
+	fog.refresh(w,0.25)
+	check(host_unit.fog_hidden and fog.contacts.has(host_unit) and fog.signal_color(w,host_unit)==fog.BLUE, "distant host behind cover stays a blue silhouette")
+	w._init_strategic_support()
+	w.strategic.jam_at(origin)
+	fog.refresh(w)
+	check(host_unit.fog_hidden and fog.contacts.has(host_unit) and fog.signal_color(w,host_unit)==fog.UNKNOWN, "interference conceals distant identity behind cover")
+	w.strategic.remaining = 0.0
 	wingman.set_deployment_pending(false)
 	wingman.position = origin + Vector2(1200,0)
 	wingman.arsenal.sensor_reach = 1380.0
-	host_unit.position = origin + Vector2(1350,0)
 	fog.refresh(w)
 	check(not host_unit.fog_hidden, "guest receives wingman sight")
 	w.player.hp = 0
@@ -253,7 +275,6 @@ func run():
 	fog.refresh(w)
 	net.present(0.05)
 	check(fog.observer == wingman and host_unit.visible and not host_unit.fog_hidden, "guest spectator sees through followed pilot")
-	w._init_strategic_support()
 	w.strategic.jam_at(wingman.position)
 	check(fog.signal_color(w,host_unit)==fog.BLUE, "spectator identifies relative to wingman, not old camera")
 	host_unit.position = wingman.position + Vector2(610,0)

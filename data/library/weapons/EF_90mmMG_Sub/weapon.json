@@ -1,0 +1,117 @@
+{
+  "id": "EF_90mmMG_Sub",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 30,
+    "reload": 2.5,
+    "interval": 0.1,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "90mm副机枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "machine_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "90mm副机枪"
+    },
+    "en": {
+      "name": "90mm Sub Machine Gun"
+    },
+    "ja": {
+      "name": "90mm副マシンガン"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 75,
+    "ProjectileSpeed": 70,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 20,
+    "ShellDamage": 1000
+  },
+  "damageComponents": {
+    "shell": 1000
+  },
+  "damagePerShot": 1000,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["GBO2_RGM_79SP2_WD_MG_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/GBO2_MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 70,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_90mmMG_Sub",
+        "point": {
+          "x": 0,
+          "y": -14
+        }
+      }
+    ]
+  },
+  "damage": 1000,
+  "displayIndex": 2,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "fireMode": "auto",
+  "readyDisplayIndex": 2,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 30,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1000
+      },
+      "dp": 75
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
+}

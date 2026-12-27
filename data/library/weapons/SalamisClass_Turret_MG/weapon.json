@@ -108,97 +108,6 @@
   "id": "SalamisClass_Turret_MG",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0.2,
-      "barrel": 2
-    },
-    {
-      "time": 0.2,
-      "barrel": 3
-    },
-    {
-      "time": 0.4,
-      "barrel": 0
-    },
-    {
-      "time": 0.4,
-      "barrel": 1
-    },
-    {
-      "time": 0.6000000000000001,
-      "barrel": 2
-    },
-    {
-      "time": 0.6000000000000001,
-      "barrel": 3
-    },
-    {
-      "time": 0.8,
-      "barrel": 0
-    },
-    {
-      "time": 0.8,
-      "barrel": 1
-    },
-    {
-      "time": 1,
-      "barrel": 2
-    },
-    {
-      "time": 1,
-      "barrel": 3
-    },
-    {
-      "time": 1.2,
-      "barrel": 0
-    },
-    {
-      "time": 1.2,
-      "barrel": 1
-    },
-    {
-      "time": 1.4,
-      "barrel": 2
-    },
-    {
-      "time": 1.4,
-      "barrel": 3
-    },
-    {
-      "time": 1.5999999999999999,
-      "barrel": 0
-    },
-    {
-      "time": 1.5999999999999999,
-      "barrel": 1
-    },
-    {
-      "time": 1.7999999999999998,
-      "barrel": 2
-    },
-    {
-      "time": 1.7999999999999998,
-      "barrel": 3
-    }
-  ],
-  "volley": {
-    "count": 20,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 20,
-    "interval": 0.1,
-    "cooldown": 1
-  },
   "energyMode": "free",
   "energyCost": 0.5,
   "infiniteAmmo": true,
@@ -213,7 +122,7 @@
     "range": 1350,
     "lifetime": 0.75
   },
-  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
   "turretSweep": {
     "degrees": 35,
     "duration": 1.8,
@@ -223,5 +132,10 @@
   "template": "machine_gun_auto",
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
-  "damage": 300
+  "damage": 300,
+  "turretTiming": {
+    "offsets": [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8],
+    "cooldown": 1
+  },
+  "fireMode": "auto"
 }

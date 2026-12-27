@@ -105,65 +105,6 @@
   "id": "U_Type_Submarine_Turret_MS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 2
-    },
-    {
-      "time": 0.75,
-      "barrel": 3
-    },
-    {
-      "time": 0.75,
-      "barrel": 4
-    },
-    {
-      "time": 0.75,
-      "barrel": 5
-    },
-    {
-      "time": 1.5,
-      "barrel": 0
-    },
-    {
-      "time": 1.5,
-      "barrel": 1
-    },
-    {
-      "time": 1.5,
-      "barrel": 2
-    },
-    {
-      "time": 2.25,
-      "barrel": 3
-    },
-    {
-      "time": 2.25,
-      "barrel": 4
-    },
-    {
-      "time": 2.25,
-      "barrel": 5
-    }
-  ],
-  "volley": {
-    "count": 12,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 12,
-    "interval": 0.1,
-    "cooldown": 6
-  },
   "energyMode": "free",
   "energyCost": 6,
   "infiniteAmmo": true,
@@ -186,5 +127,10 @@
   "turnSpeedPenalty": 0,
   "damage": 1200,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "turretTiming": {
+    "offsets": [0, 0.75, 1.5, 2.25],
+    "cooldown": 6
+  },
+  "fireMode": "auto"
 }

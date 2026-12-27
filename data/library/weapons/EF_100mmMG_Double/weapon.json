@@ -1,0 +1,143 @@
+{
+  "id": "EF_100mmMG_Double",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 50,
+    "reload": 2.5,
+    "interval": 0.2,
+    "windup": 0,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "双持100mm机枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_StandShoot_A",
+  "category": "machine_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "双持100mm机枪"
+    },
+    "en": {
+      "name": "Dual 100mm Machine Guns"
+    },
+    "ja": {
+      "name": "100mmマシンガン二挺"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 70,
+    "ProjectileSpeed": 65,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 20,
+    "ShellDamage": 1000
+  },
+  "damageComponents": {
+    "shell": 1000
+  },
+  "damagePerShot": 1000,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["GBO2_RX_77D_WD_MG_Fire_1", "GBO2_RX_77D_WD_MG_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/GBO2_MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 65,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_100mmMG_Double",
+        "point": {
+          "x": -0.5,
+          "y": -16
+        }
+      },
+      {
+        "layer": "EF_100mmMG_Double_L",
+        "point": {
+          "x": -0.5,
+          "y": -16
+        }
+      }
+    ]
+  },
+  "damage": 1000,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "fireMode": "salvo",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 50,
+  "volley": {
+    "count": 2,
+    "interval": 0.05,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.05,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.05,
+    "cooldown": 0.2
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1000
+      },
+      "dp": 70
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
+}

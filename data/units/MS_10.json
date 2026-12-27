@@ -387,7 +387,6 @@
         ],
         "stats": {
           "hp": 52800,
-
           "cost": 250,
           "adaptability": {
             "ground": 100,
@@ -548,7 +547,7 @@
               },
               {
                 "id": "ZN_MS_10_MS_AMS_R",
-                "weaponId": "ZN_MS_10_MS_AMS_R",
+                "weaponId": "ZN_MS_10_MS_AMS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "rightArm"
@@ -571,7 +570,7 @@
               },
               {
                 "id": "ZN_MS_10_MS_MS_R",
-                "weaponId": "ZN_MS_10_MS_MS_R",
+                "weaponId": "ZN_MS_10_MS_MS",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "rightArm"
@@ -663,13 +662,7 @@
           "$resource": "res://data/library/weapons/ZN_MS_10_MS_AMS/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_10_MS_AMS_R/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_MS_10_MS_MS/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_MS_10_MS_MS_R/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/ZN_MS_09_ChestBeam/weapon.json",
@@ -700,7 +693,7 @@
         1
       ],
       "secondary_slots": [
-        8
+        6
       ],
       "skills": [],
       "loadout": {
@@ -735,23 +728,11 @@
             "bindings": [],
             "weapon": "ZN_MS_10_MS_AMS"
           },
-          "ZN_MS_10_MS_AMS_R": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_10_MS_AMS_R"
-          },
           "ZN_MS_10_MS_MS": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MS_10_MS_MS"
-          },
-          "ZN_MS_10_MS_MS_R": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_10_MS_MS_R"
           },
           "ZN_MS_09_ChestBeam": {
             "portable": false,
@@ -900,8 +881,7 @@
                 "y": 12.450000000000001
               },
               "equipmentOwners": [
-                "ZN_MS_10_MS_MS",
-                "ZN_MS_10_MS_MS_R"
+                "ZN_MS_10_MS_MS"
               ]
             }
           },
@@ -1382,8 +1362,7 @@
           0,
           3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -1679,10 +1658,9 @@
         "main_slots": [
           0,
           4,
-          6
+          5
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

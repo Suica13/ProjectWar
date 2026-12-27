@@ -2255,7 +2255,7 @@
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 450
+          "cost": 400
         }
       ],
       "vehicle": "mech"
@@ -4517,6 +4517,4271 @@
         }
       ],
       "vehicle": "mech"
+    },
+    {
+      "id": "AGX_04",
+      "wip": true,
+      "name": "大丁草-4",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/AGX_04/textures/AGX_04.png",
+      "file": "res://data/units/AGX_04.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "AMX_002",
+      "wip": true,
+      "name": "路维·捷露",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 2250,
+      "icon": "res://assets/units/AMX_002/textures/AMX_002.png",
+      "file": "res://data/units/AMX_002.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2250
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "AlbionClass",
+      "wip": true,
+      "name": "阿鲁比昂",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Aircraft",
+        "Support",
+        "Transport"
+      ],
+      "cost": 2250,
+      "icon": "res://assets/units/AlbionClass/textures/AlbionClass.png",
+      "file": "res://data/units/AlbionClass.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2250
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "BirminghamClass",
+      "wip": true,
+      "name": "伯明翰级",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship"
+      ],
+      "cost": 2000,
+      "icon": "res://assets/units/BirminghamClass/textures/BirminghamClass.png",
+      "file": "res://data/units/BirminghamClass.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2000
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "Burstliner",
+      "wip": true,
+      "name": "爆裂炮",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Aircraft",
+        "Transport"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/Burstliner/textures/Burstliner.png",
+      "file": "res://data/units/Burstliner.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "aircraft",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "ChivvayClassKai",
+      "wip": true,
+      "name": "契贝级改",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 1250,
+      "icon": "res://assets/units/ChivvayClass/textures/ChivvayClass.png",
+      "file": "res://data/units/ChivvayClassKai.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1250
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "ColumbusClassKai",
+      "wip": true,
+      "name": "哥伦布级改",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/ColumbusClassKai/textures/ColumbusClassKai.png",
+      "file": "res://data/units/ColumbusClassKai.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "EMS_10F",
+      "wip": true,
+      "name": "兹达F",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/EMS_10F/textures/EMS_10F.png",
+      "file": "res://data/units/EMS_10F.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 650
+        },
+        {
+          "id": "kit_2",
+          "name": "狙击步枪套件",
+          "cost": 675
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "FA_78NT_1",
+      "wip": true,
+      "name": "全装甲高达艾历克斯",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/FA_78NT_1/textures/RX_78NT_1_FA.png",
+      "file": "res://data/units/FA_78NT_1.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 1000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "default"
+    },
+    {
+      "id": "FA_78_1",
+      "wip": true,
+      "name": "全装甲高达",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/FA_78_1/textures/FA_78_1.png",
+      "file": "res://data/units/FA_78_1.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "FA_78_1B",
+      "wip": true,
+      "name": "全装甲高达B型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/FA_78_1B/textures/ReferenceIcon.svg",
+      "file": "res://data/units/FA_78_1B.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 1000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "default"
+    },
+    {
+      "id": "FA_78_1_NA",
+      "wip": true,
+      "name": "全装甲高达［去甲］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 700,
+      "icon": "res://assets/units/FA_78_1/textures/FA_78_1.png",
+      "file": "res://data/units/FA_78_1_NA.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 700
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "FA_78_2",
+      "wip": true,
+      "name": "重高达",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/FA_78_2/textures/FA_78_2.png",
+      "file": "res://data/units/FA_78_2.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "FA_78_3",
+      "wip": true,
+      "name": "全装甲高达七号机",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 875,
+      "icon": "res://assets/units/FA_78_3/textures/FA_78_3.png",
+      "file": "res://data/units/FA_78_3.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "标准套件",
+          "cost": 925
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "FA_78_G",
+      "wip": true,
+      "name": "全装甲高达陆战型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1200,
+      "icon": "res://assets/units/FA_78_G/textures/FA_78_G.png",
+      "file": "res://data/units/FA_78_G.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1200
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "FF_X_II",
+      "wip": true,
+      "name": "核心战斗机II",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "Aircraft"
+      ],
+      "cost": 200,
+      "icon": "res://assets/units/FF_X7/textures/FF_X7.png",
+      "file": "res://data/units/FF_X_II.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 200
+        }
+      ],
+      "vehicle": "aircraft",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "FF_X_II_FB",
+      "wip": true,
+      "name": "核心战斗机II[FB]",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "Aircraft"
+      ],
+      "cost": 200,
+      "icon": "res://assets/units/FF_X7/textures/FF_X7.png",
+      "file": "res://data/units/FF_X_II_FB.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 200
+        }
+      ],
+      "vehicle": "aircraft",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "FF_X_II_GP00",
+      "wip": true,
+      "name": "核心战斗机II[GP00]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Aircraft"
+      ],
+      "cost": 200,
+      "icon": "res://assets/units/FF_X7/textures/FF_X7.png",
+      "file": "res://data/units/FF_X_II_GP00.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 200
+        }
+      ],
+      "vehicle": "aircraft",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "GrayPhantomClass",
+      "wip": true,
+      "name": "灰色幽灵级",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Aircraft",
+        "Support",
+        "Transport"
+      ],
+      "cost": 1875,
+      "icon": "res://assets/units/GrayPhantomClass/textures/GrayPhantomClass.png",
+      "file": "res://data/units/GrayPhantomClass.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1875
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "GwanzanClass",
+      "wip": true,
+      "name": "格万赞级",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 2000,
+      "icon": "res://assets/units/GwanzanClass/textures/GwanzanClass.png",
+      "file": "res://data/units/GwanzanClass.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2000
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "HFA_78_3_SUPPLY",
+      "wip": true,
+      "name": "重型全装甲7号机",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 1500,
+      "icon": "res://assets/units/HFA_78_3_SUPPLY/textures/HFA_78_3.svg",
+      "file": "res://data/units/HFA_78_3_SUPPLY.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 1500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "default"
+    },
+    {
+      "id": "MAM_07",
+      "wip": true,
+      "name": "格拉布罗",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "Recon",
+        "LargeUnit"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MAM_07/textures/MAM_07.png",
+      "file": "res://data/units/MAM_07.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MAN_03",
+      "wip": true,
+      "name": "布劳布罗",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 875,
+      "icon": "res://assets/units/MAN_03/textures/MAN_03.png",
+      "file": "res://data/units/MAN_03.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 875
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MAN_08",
+      "wip": true,
+      "name": "艾尔美斯",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 950,
+      "icon": "res://assets/units/MAN_08/textures/MAN_08.png",
+      "file": "res://data/units/MAN_08.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 950
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MA_05",
+      "wip": true,
+      "name": "比格罗",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/MA_05/textures/MA_05.png",
+      "file": "res://data/units/MA_05.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MA_06",
+      "wip": true,
+      "name": "瓦尔·瓦罗",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MA_06/textures/MA_06.png",
+      "file": "res://data/units/MA_06.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MA_08",
+      "wip": true,
+      "name": "大扎姆",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 1500,
+      "icon": "res://assets/units/MA_08/textures/MA_08.png",
+      "file": "res://data/units/MA_08.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MA_08_DZL",
+      "wip": true,
+      "name": "大扎姆[多兹鲁机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 2000,
+      "icon": "res://assets/units/MA_08_DZL/textures/MA_08_DZL.png",
+      "file": "res://data/units/MA_08_DZL.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_03C",
+      "wip": true,
+      "name": "高战蟹",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MSM_03C/textures/MSM_03C.png",
+      "file": "res://data/units/MSM_03C.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_04G",
+      "wip": true,
+      "name": "玖阿格",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 325,
+      "icon": "res://assets/units/MSM_04G/textures/MSM_04G.png",
+      "file": "res://data/units/MSM_04G.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 325
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_04N",
+      "wip": true,
+      "name": "阿格盖",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 250,
+      "icon": "res://assets/units/MSM_04N/textures/MSM_04N.png",
+      "file": "res://data/units/MSM_04N.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 250
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_07",
+      "wip": true,
+      "name": "魔蟹",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 325,
+      "icon": "res://assets/units/MSM_07/textures/MSM_07.png",
+      "file": "res://data/units/MSM_07.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 325
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_07E",
+      "wip": true,
+      "name": "实验型魔蟹",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MSM_07E/textures/MSM_07E.png",
+      "file": "res://data/units/MSM_07E.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_07S",
+      "wip": true,
+      "name": "魔蟹[指挥官机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MSM_07S/textures/MSM_07S.png",
+      "file": "res://data/units/MSM_07S.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_07_CharCustom",
+      "wip": true,
+      "name": "魔蟹[夏亚专用机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MSM_07_CharCustom/textures/MSM_07_CharCustom.png",
+      "file": "res://data/units/MSM_07_CharCustom.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_08",
+      "wip": true,
+      "name": "佐寇克",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MSM_08/textures/MSM_08.png",
+      "file": "res://data/units/MSM_08.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSM_10",
+      "wip": true,
+      "name": "索克",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MSM_10/textures/MSM_10.png",
+      "file": "res://data/units/MSM_10.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSN_01",
+      "wip": true,
+      "name": "高机动型塞可缪搭载实验型扎古",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 700,
+      "icon": "res://assets/units/MSN_01/textures/MSN_01.png",
+      "file": "res://data/units/MSN_01.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 700
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSN_02",
+      "wip": true,
+      "name": "吉翁号",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/MSN_02/textures/MSN_02.png",
+      "file": "res://data/units/MSN_02.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MSN_02_Head",
+      "wip": true,
+      "name": "吉翁号[头部]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/MSN_02_Head/textures/MSN_02_Head.png",
+      "file": "res://data/units/MSN_02_Head.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_06F2_EFSF",
+      "wip": true,
+      "name": "扎古II后期型[EFSF]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 300,
+      "icon": "res://assets/units/MS_06F2_EFSF/textures/MS_06F2_EFSF.png",
+      "file": "res://data/units/MS_06F2_EFSF.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "120mm机枪套件",
+          "cost": 300
+        },
+        {
+          "id": "kit_2",
+          "name": "360mm火箭筒套件",
+          "cost": 325
+        },
+        {
+          "id": "kit_3",
+          "name": "120mm对空机枪套件",
+          "cost": 300
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_06FZ_Commander",
+      "wip": true,
+      "name": "扎古II改[指挥官式样]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/MS_06FZ_Commander/textures/MS_06FZ_Commander.png",
+      "file": "res://data/units/MS_06FZ_Commander.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "机枪套件",
+          "cost": 350
+        },
+        {
+          "id": "kit_2",
+          "name": "270mm火箭筒套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_06F_Sniper",
+      "wip": true,
+      "name": "扎古II狙击型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/MS_06F_Sniper/textures/MS_06F_Sniper.png",
+      "file": "res://data/units/MS_06F_Sniper.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 350
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_06R_2",
+      "wip": true,
+      "name": "扎古II高机动型R-2",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_06R_2/textures/MS_06R_2.png",
+      "file": "res://data/units/MS_06R_2.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "120mm机枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "kit_2",
+          "name": "4X导弹货柜套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_06R_2_JonCustom",
+      "wip": true,
+      "name": "扎古II高机动型R-2[强尼专用机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/MS_06R_2_JonCustom/textures/MS_06R_2_JonCustom.png",
+      "file": "res://data/units/MS_06R_2_JonCustom.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "120mm机枪套件",
+          "cost": 575
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 600
+        },
+        {
+          "id": "kit_2",
+          "name": "4X导弹货柜套件",
+          "cost": 575
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_06R_2_MsgCustom",
+      "wip": true,
+      "name": "扎古II高机动型R-2[松永真专用机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/MS_06R_2_MsgCustom/textures/MS_06R_2_MsgCustom.png",
+      "file": "res://data/units/MS_06R_2_MsgCustom.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 575
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_06Z",
+      "wip": true,
+      "name": "塞可缪搭载实验型扎古",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/MS_06Z/textures/MS_06Z.png",
+      "file": "res://data/units/MS_06Z.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_09F",
+      "wip": true,
+      "name": "大魔F",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_09F/textures/MS_09F.png",
+      "file": "res://data/units/MS_09F.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_0",
+          "name": "MMP-80机枪套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_09F_BR",
+      "wip": true,
+      "name": "大魔重装型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_09F_BR/textures/ReferenceIcon.svg",
+      "file": "res://data/units/MS_09F_BR.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 475
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "default"
+    },
+    {
+      "id": "MS_09F_TROP",
+      "wip": true,
+      "name": "大魔热带型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_09F_TROP/textures/MS_09F_TROP.png",
+      "file": "res://data/units/MS_09F_TROP.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "880mm火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "kit_0",
+          "name": "MMP-80机枪套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_09F_TROP_0083",
+      "wip": true,
+      "name": "大魔热带型[0083]",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MS_09F_TROP_0083/textures/MS_09F_TROP_0083.png",
+      "file": "res://data/units/MS_09F_TROP_0083.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "880mm火箭筒套件",
+          "cost": 525
+        },
+        {
+          "id": "kit_0",
+          "name": "MMP-80机枪套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_09G",
+      "wip": true,
+      "name": "多瓦吉",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/MS_09G/textures/MS_09G.png",
+      "file": "res://data/units/MS_09G.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 600
+        },
+        {
+          "id": "kit_0",
+          "name": "120mm机枪套件",
+          "cost": 575
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_09R2",
+      "wip": true,
+      "name": "力克大魔II",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_09R2/textures/MS_09R2.png",
+      "file": "res://data/units/MS_09R2.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "kit_0",
+          "name": "机枪套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_09S",
+      "wip": true,
+      "name": "多瓦兹",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/MS_09S/textures/MS_09S.png",
+      "file": "res://data/units/MS_09S.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 650
+        },
+        {
+          "id": "kit_0",
+          "name": "机枪套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "MS_09_K_1",
+      "wip": true,
+      "name": "大魔加农一型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_09_K_1/textures/MS_09_K_1.png",
+      "file": "res://data/units/MS_09_K_1.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "105mm机枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_1",
+          "name": "120mm机枪套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_09_K_2",
+      "wip": true,
+      "name": "大魔加农二型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_09_K_2/textures/MS_09_K_2.png",
+      "file": "res://data/units/MS_09_K_2.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "MMP-80机枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_1",
+          "name": "120mm机枪套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_14A",
+      "wip": true,
+      "name": "勇士",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_14A/textures/MS_14A.png",
+      "file": "res://data/units/MS_14A.json",
+      "kits": [
+        {
+          "id": "beam_rifle",
+          "name": "勇士光束步枪套件",
+          "cost": 425
+        },
+        {
+          "id": "bazooka",
+          "name": "360mm火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "machine_gun",
+          "name": "MMP-80机枪套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "beam_rifle"
+    },
+    {
+      "id": "MS_14A_TB",
+      "wip": true,
+      "name": "勇士［TB］",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_14A_TB/textures/ReferenceIcon.svg",
+      "file": "res://data/units/MS_14A_TB.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "default"
+    },
+    {
+      "id": "MS_14B",
+      "wip": true,
+      "name": "勇士高机动型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MS_14B/textures/MS_14B.png",
+      "file": "res://data/units/MS_14B.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 550
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 525
+        },
+        {
+          "id": "kit_2",
+          "name": "机枪套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_14B_JonCustom",
+      "wip": true,
+      "name": "勇士高机动型[强尼专用机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MS_14B_JonCustom/textures/MS_14B_JonCustom.png",
+      "file": "res://data/units/MS_14B_JonCustom.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 800
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 775
+        },
+        {
+          "id": "kit_2",
+          "name": "机枪套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_14C",
+      "wip": true,
+      "name": "勇士加农",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/MS_14C/textures/MS_14C.png",
+      "file": "res://data/units/MS_14C.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "光束步枪套件",
+          "cost": 625
+        },
+        {
+          "id": "kit_3",
+          "name": "360mm火箭筒套件",
+          "cost": 600
+        },
+        {
+          "id": "kit_4",
+          "name": "机枪套件",
+          "cost": 575
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "MS_14F",
+      "wip": true,
+      "name": "勇士海军陆战队型",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_14F/textures/MS_14F.png",
+      "file": "res://data/units/MS_14F.json",
+      "kits": [
+        {
+          "id": "kit_5",
+          "name": "MMP-80机枪套件",
+          "cost": 450
+        },
+        {
+          "id": "kit_4",
+          "name": "360mm火箭筒套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_3",
+          "name": "光束步枪套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_5"
+    },
+    {
+      "id": "MS_14FS",
+      "wip": true,
+      "name": "勇士海军陆战队型[指挥官型]",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/MS_14FS/textures/MS_14FS.png",
+      "file": "res://data/units/MS_14FS.json",
+      "kits": [
+        {
+          "id": "kit_3",
+          "name": "机枪套件",
+          "cost": 575
+        },
+        {
+          "id": "kit_5",
+          "name": "360mm火箭筒套件",
+          "cost": 600
+        },
+        {
+          "id": "kit_4",
+          "name": "光束步枪套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_3"
+    },
+    {
+      "id": "MS_14G",
+      "wip": true,
+      "name": "勇士陆战型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/MS_14G/textures/MS_14G.png",
+      "file": "res://data/units/MS_14G.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 675
+        },
+        {
+          "id": "kit_2",
+          "name": "360mm火箭筒套件",
+          "cost": 650
+        },
+        {
+          "id": "kit_3",
+          "name": "机枪套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_14G_VD",
+      "wip": true,
+      "name": "勇士［VD］",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MS_14G_VD/textures/ReferenceIcon.svg",
+      "file": "res://data/units/MS_14G_VD.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 575
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "default"
+    },
+    {
+      "id": "MS_14JG",
+      "wip": true,
+      "name": "勇士J型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MS_14JG/textures/MS_14JG.png",
+      "file": "res://data/units/MS_14JG.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_14JG_MsgCustom",
+      "wip": true,
+      "name": "勇士J型[松永真专用机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MS_14JG_MsgCustom/textures/MS_14JG_MsgCustom.png",
+      "file": "res://data/units/MS_14JG_MsgCustom.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_14S",
+      "wip": true,
+      "name": "勇士指挥官型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_14S/textures/MS_14S.png",
+      "file": "res://data/units/MS_14S.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 500
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_2",
+          "name": "MMP-80机枪套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_14S_CharCustom",
+      "wip": true,
+      "name": "勇士[夏亚专用机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/MS_14S_CharCustom/textures/MS_14S_CharCustom.png",
+      "file": "res://data/units/MS_14S_CharCustom.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 675
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 650
+        },
+        {
+          "id": "kit_2",
+          "name": "MMP-80机枪套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_15A",
+      "wip": true,
+      "name": "量产型强人",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/MS_15A/textures/MS_15A.png",
+      "file": "res://data/units/MS_15A.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_15B",
+      "wip": true,
+      "name": "强人高机动型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MS_15B/textures/MS_15B.png",
+      "file": "res://data/units/MS_15B.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_15C",
+      "wip": true,
+      "name": "强人加农型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/MS_15C/textures/MS_15C.png",
+      "file": "res://data/units/MS_15C.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_15F",
+      "wip": true,
+      "name": "强人海军陆战队型",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_15F/textures/MS_15F.png",
+      "file": "res://data/units/MS_15F.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_15FS",
+      "wip": true,
+      "name": "强人海军陆战队型[指挥官]",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MS_15FS/textures/MS_15FS.png",
+      "file": "res://data/units/MS_15FS.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_15Kg",
+      "wip": true,
+      "name": "强人克里格",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MS_15Kg/textures/MS_15Kg.png",
+      "file": "res://data/units/MS_15Kg.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_17",
+      "wip": true,
+      "name": "加里波第α",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/MS_17/textures/MS_17.png",
+      "file": "res://data/units/MS_17.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 500
+        },
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_2",
+          "name": "机枪套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "MS_17R",
+      "wip": true,
+      "name": "加里波第α高机动型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MS_17R/textures/MS_17R.png",
+      "file": "res://data/units/MS_17R.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_18E",
+      "wip": true,
+      "name": "斗士",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/MS_18E/textures/MS_18E.png",
+      "file": "res://data/units/MS_18E.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MS_21C",
+      "wip": true,
+      "name": "德拉杰",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 200,
+      "icon": "res://assets/units/MS_21C/textures/MS_21C.png",
+      "file": "res://data/units/MS_21C.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 200
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MagellanClassKai",
+      "wip": true,
+      "name": "麦哲伦级改",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 1500,
+      "icon": "res://assets/units/MagellanClassKai/textures/MagellanClassKai.png",
+      "file": "res://data/units/MagellanClassKai.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1500
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MagellanClassLateType",
+      "wip": true,
+      "name": "麦哲伦级后期型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 1250,
+      "icon": "res://assets/units/MagellanClassLateType/textures/MagellanClassLateType.png",
+      "file": "res://data/units/MagellanClassLateType.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1250
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MusaiClassLateType",
+      "wip": true,
+      "name": "姆塞级后期型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/MusaiClassLateType/textures/MusaiClassLateType.png",
+      "file": "res://data/units/MusaiClassLateType.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "MusaiClassLateType_0083",
+      "wip": true,
+      "name": "姆塞级后期型[0083]",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 875,
+      "icon": "res://assets/units/MusaiClassLateType_0083/textures/MusaiClassLateType_0083.png",
+      "file": "res://data/units/MusaiClassLateType_0083.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 875
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "PazockClass",
+      "wip": true,
+      "name": "帕佐克级",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/PazockClass/textures/PazockClass.png",
+      "file": "res://data/units/PazockClass.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "PublicClass",
+      "wip": true,
+      "name": "共和国级",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Aircraft"
+      ],
+      "cost": 100,
+      "icon": "res://assets/units/PublicClass/textures/PublicClass.png",
+      "file": "res://data/units/PublicClass.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 100
+        }
+      ],
+      "vehicle": "aircraft",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RAG_79",
+      "wip": true,
+      "name": "水中型吉姆",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 325,
+      "icon": "res://assets/units/RAG_79/textures/RAG_79.png",
+      "file": "res://data/units/RAG_79.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "导弹发射器套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_0",
+          "name": "EF HarpoonGun套件",
+          "cost": 325
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RAG_79_G1",
+      "wip": true,
+      "name": "水中型高达",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious",
+        "Recon"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/RAG_79_G1/textures/RAG_79_G1.png",
+      "file": "res://data/units/RAG_79_G1.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 550
+        },
+        {
+          "id": "kit_1",
+          "name": "导弹发射器套件",
+          "cost": 550
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RB_79_LateType",
+      "wip": true,
+      "name": "铁球后期型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MobilePod"
+      ],
+      "cost": 125,
+      "icon": "res://assets/units/RB_79_LateType/textures/RB_79_LateType.png",
+      "file": "res://data/units/RB_79_LateType.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RGC_80",
+      "wip": false,
+      "name": "吉姆加农",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 400,
+      "icon": "res://assets/units/RGC_80/textures/RGC_80.png",
+      "file": "res://data/units/RGC_80.json",
+      "kits": [
+        {
+          "id": "beam_spray",
+          "name": "光束喷枪套件",
+          "cost": 450
+        },
+        {
+          "id": "machine_gun",
+          "name": "90mm机枪套件",
+          "cost": 400
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "beam_spray"
+    },
+    {
+      "id": "RGC_80S",
+      "wip": true,
+      "name": "吉姆加农[空间战式样]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RGC_80S/textures/RGC_80S.png",
+      "file": "res://data/units/RGC_80S.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "光束喷枪套件",
+          "cost": 425
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 400
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RGC_80_TB",
+      "wip": true,
+      "name": "吉姆加农［TB］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/RGC_80_TB/textures/ReferenceIcon.svg",
+      "file": "res://data/units/RGC_80_TB.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 425
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "default"
+    },
+    {
+      "id": "RGC_80_WD",
+      "wip": true,
+      "name": "吉姆加农［WD］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/RGC_80_WD/textures/ReferenceIcon.svg",
+      "file": "res://data/units/RGC_80_WD.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 425
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "default"
+    },
+    {
+      "id": "RGC_83",
+      "wip": true,
+      "name": "吉姆加农II",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/RGC_83/textures/RGC_83.png",
+      "file": "res://data/units/RGC_83.json",
+      "kits": [
+        {
+          "id": "kit_3",
+          "name": "90mm机枪套件",
+          "cost": 575
+        },
+        {
+          "id": "kit_2",
+          "name": "光束步枪套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_3"
+    },
+    {
+      "id": "RGM_79C",
+      "wip": true,
+      "name": "吉姆改",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 325,
+      "icon": "res://assets/units/RGM_79C/textures/RGM_79C.png",
+      "file": "res://data/units/RGM_79C.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "90mm机枪套件",
+          "cost": 325
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 350
+        },
+        {
+          "id": "kit_2",
+          "name": "光束喷枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_3",
+          "name": "长距离步枪套件",
+          "cost": 425
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79C_G__TB",
+      "wip": true,
+      "name": "陆战型吉姆改［TB］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 325,
+      "icon": "res://assets/units/RGM_79C_G__TB/textures/ReferenceIcon.svg",
+      "file": "res://data/units/RGM_79C_G__TB.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 325
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "default"
+    },
+    {
+      "id": "RGM_79C_Space",
+      "wip": true,
+      "name": "吉姆改[宇宙配色]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 325,
+      "icon": "res://assets/units/RGM_79C_Space/textures/RGM_79C_Space.png",
+      "file": "res://data/units/RGM_79C_Space.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "90mm机枪套件",
+          "cost": 325
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 350
+        },
+        {
+          "id": "kit_2",
+          "name": "光束喷枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_3",
+          "name": "长距离步枪套件",
+          "cost": 425
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79D",
+      "wip": true,
+      "name": "吉姆寒冷地带式样",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/RGM_79D/textures/RGM_79D.png",
+      "file": "res://data/units/RGM_79D.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "90mm机枪套件",
+          "cost": 350
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RGM_79FD",
+      "wip": true,
+      "name": "装甲强化型吉姆",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 475,
+      "icon": "res://assets/units/RGM_79FD/textures/RGM_79FD.png",
+      "file": "res://data/units/RGM_79FD.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "100mm机枪套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 500
+        },
+        {
+          "id": "kit_2",
+          "name": "光束霰弹枪套件",
+          "cost": 550
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79FP",
+      "wip": true,
+      "name": "吉姆打击型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/RGM_79FP/textures/RGM_79FP.png",
+      "file": "res://data/units/RGM_79FP.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "100mm机枪套件",
+          "cost": 500
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 525
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79G",
+      "wip": true,
+      "name": "吉姆突击型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RGM_79G/textures/RGM_79G.png",
+      "file": "res://data/units/RGM_79G.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "kit_0",
+          "name": "光束枪套件",
+          "cost": 400
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RGM_79GL",
+      "wip": true,
+      "name": "吉姆突击轻装甲型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/RGM_79GL/textures/RGM_79GL.png",
+      "file": "res://data/units/RGM_79GL.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 450
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_0",
+          "name": "光束枪套件",
+          "cost": 475
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RGM_79G_Space",
+      "wip": true,
+      "name": "吉姆突击型[宇宙式样]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RGM_79G_Space/textures/RGM_79G_Space.png",
+      "file": "res://data/units/RGM_79G_Space.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "kit_0",
+          "name": "光束枪套件",
+          "cost": 400
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RGM_79HC",
+      "wip": true,
+      "name": "吉姆防御特装型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RGM_79HC/textures/RGM_79HC.png",
+      "file": "res://data/units/RGM_79HC.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束霰弹枪套件",
+          "cost": 450
+        },
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 375
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 400
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79LV",
+      "wip": true,
+      "name": "吉姆夜巡者II",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 425,
+      "icon": "res://assets/units/RGM_79LV/textures/RGM_79LV.png",
+      "file": "res://data/units/RGM_79LV.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 425
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 450
+        },
+        {
+          "id": "kit_0",
+          "name": "BOWA光束枪套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RGM_79N",
+      "wip": true,
+      "name": "吉姆特装型",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/RGM_79N/textures/RGM_79N.png",
+      "file": "res://data/units/RGM_79N.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 625
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 650
+        },
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 675
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RGM_79Powered",
+      "wip": true,
+      "name": "吉姆大功率型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/RGM_79Powered/textures/RGM_79Powered.png",
+      "file": "res://data/units/RGM_79Powered.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "90mm机枪套件",
+          "cost": 500
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 525
+        },
+        {
+          "id": "kit_2",
+          "name": "90mm机枪套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79S",
+      "wip": true,
+      "name": "吉姆 斯巴达",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 575,
+      "icon": "res://assets/units/RGM_79S/textures/RGM_79S.png",
+      "file": "res://data/units/RGM_79S.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 575
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RGM_79SC",
+      "wip": true,
+      "name": "吉姆狙击特装型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RGM_79SC/textures/RGM_79SC.png",
+      "file": "res://data/units/RGM_79SC.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束狙击枪套件",
+          "cost": 475
+        },
+        {
+          "id": "kit_2",
+          "name": "火箭筒套件",
+          "cost": 400
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79SP2",
+      "wip": true,
+      "name": "吉姆狙击型II",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/RGM_79SP2/textures/RGM_79SP2.png",
+      "file": "res://data/units/RGM_79SP2.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "狙击步枪套件",
+          "cost": 550
+        },
+        {
+          "id": "kit_0",
+          "name": "光束狙击枪套件",
+          "cost": 600
+        },
+        {
+          "id": "kit_4",
+          "name": "火箭筒套件",
+          "cost": 525
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RGM_79SP2_WD",
+      "wip": true,
+      "name": "吉姆狙击型II［WD］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/RGM_79SP2_WD/textures/ReferenceIcon.svg",
+      "file": "res://data/units/RGM_79SP2_WD.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 600
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "default"
+    },
+    {
+      "id": "RGM_79V",
+      "wip": true,
+      "name": "吉姆夜巡者",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/RGM_79V/textures/RGM_79V.png",
+      "file": "res://data/units/RGM_79V.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "BOWA光束枪套件",
+          "cost": 425
+        },
+        {
+          "id": "kit_1",
+          "name": "90mm机枪套件",
+          "cost": 350
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RGM_79_D",
+      "wip": true,
+      "name": "沙漠型吉姆",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RGM_79_D/textures/RGM_79_D.png",
+      "file": "res://data/units/RGM_79_D.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "导弹发射器套件",
+          "cost": 425
+        },
+        {
+          "id": "kit_2",
+          "name": "光束霰弹枪套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_77D",
+      "wip": true,
+      "name": "量产型钢加农",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RX_77D/textures/RX_77D.png",
+      "file": "res://data/units/RX_77D.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "标准套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RX_77D_WD",
+      "wip": true,
+      "name": "量产型钢加农［WD］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/RX_77D_WD/textures/ReferenceIcon.svg",
+      "file": "res://data/units/RX_77D_WD.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "default"
+    },
+    {
+      "id": "RX_77_4",
+      "wip": true,
+      "name": "钢加农II",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/RX_77_4/textures/RX_77_4.png",
+      "file": "res://data/units/RX_77_4.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 800
+        },
+        {
+          "id": "kit_2",
+          "name": "100mm机枪套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RX_78GP00",
+      "wip": true,
+      "name": "高达试作0号机",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Recon"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/RX_78GP00/textures/RX_78GP00.png",
+      "file": "res://data/units/RX_78GP00.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RX_78GP01",
+      "wip": true,
+      "name": "高达试作1号机",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/RX_78GP01/textures/RX_78GP01.png",
+      "file": "res://data/units/RX_78GP01.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 1050
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 1025
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RX_78GP01_Aqua",
+      "wip": true,
+      "name": "高达试作1号机[水中型]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Amphibious"
+      ],
+      "cost": 1250,
+      "icon": "res://assets/units/RX_78GP01_Aqua/textures/ReferenceIcon.svg",
+      "file": "res://data/units/RX_78GP01_Aqua.json",
+      "kits": [
+        {
+          "id": "default",
+          "name": "标准武装",
+          "cost": 1250
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "default"
+    },
+    {
+      "id": "RX_78GP01_FB",
+      "wip": true,
+      "name": "高达试作1号机[FB]",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/RX_78GP01_FB/textures/RX_78GP01_FB.png",
+      "file": "res://data/units/RX_78GP01_FB.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 1175
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 1150
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RX_78GP02A",
+      "wip": true,
+      "name": "高达试作2号机",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1250,
+      "icon": "res://assets/units/RX_78GP02A/textures/RX_78GP02A.png",
+      "file": "res://data/units/RX_78GP02A.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "标准套件",
+          "cost": 1300
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RX_78GP03D",
+      "wip": true,
+      "name": "高达试作3号机[石斛兰]",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MA",
+        "LargeUnit"
+      ],
+      "cost": 2250,
+      "icon": "res://assets/units/RX_78GP03D/textures/RX_78GP03D.png",
+      "file": "res://data/units/RX_78GP03D.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2250
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RX_78GP03S",
+      "wip": true,
+      "name": "高达试作3号机",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/RX_78GP03S/textures/RX_78GP03S.png",
+      "file": "res://data/units/RX_78GP03S.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RX_78GP04G",
+      "wip": true,
+      "name": "高达试作4号机",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1125,
+      "icon": "res://assets/units/RX_78GP04G/textures/RX_78GP04G.png",
+      "file": "res://data/units/RX_78GP04G.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1125
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RX_78NT_1_FA",
+      "wip": true,
+      "name": "高达NT-1［全装甲］",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 875,
+      "icon": "res://assets/units/FA_78NT_1/textures/RX_78NT_1_FA.png",
+      "file": "res://data/units/RX_78NT_1_FA.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 925
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 900
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RX_78SP",
+      "wip": true,
+      "name": "枪手高达",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Recon"
+      ],
+      "cost": 1200,
+      "icon": "res://assets/units/RX_78SP/textures/RX_78SP.png",
+      "file": "res://data/units/RX_78SP.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "标准套件",
+          "cost": 1250
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_78_3",
+      "wip": true,
+      "name": "G-3高达",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 825,
+      "icon": "res://assets/units/RX_78_3/textures/RX_78_3.png",
+      "file": "res://data/units/RX_78_3.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "光束步枪套件",
+          "cost": 875
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 850
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RX_78_4_Bst",
+      "wip": true,
+      "name": "高达4号机[Bst]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/RX_78_4_Bst/textures/RX_78_4_Bst.png",
+      "file": "res://data/units/RX_78_4_Bst.json",
+      "kits": [
+        {
+          "id": "kit_2",
+          "name": "光束步枪套件",
+          "cost": 1050
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 1025
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_2"
+    },
+    {
+      "id": "RX_78_5_Bst",
+      "wip": true,
+      "name": "高达5号机[Bst]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/RX_78_5_Bst/textures/RX_78_5_Bst.png",
+      "file": "res://data/units/RX_78_5_Bst.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 1050
+        },
+        {
+          "id": "kit_0",
+          "name": "火箭筒套件",
+          "cost": 1025
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "RX_78_6",
+      "wip": true,
+      "name": "高达6号机",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/RX_78_6/textures/RX_78_6.png",
+      "file": "res://data/units/RX_78_6.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RX_78_7",
+      "wip": true,
+      "name": "高达7号机",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 875,
+      "icon": "res://assets/units/RX_78_7/textures/RX_78_7.png",
+      "file": "res://data/units/RX_78_7.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "标准套件",
+          "cost": 925
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_80PR_2_HADES",
+      "wip": true,
+      "name": "苍白骑兵 [HADES]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 700,
+      "icon": "res://assets/ui/technology/RX_80PR_2.png",
+      "file": "res://data/units/RX_80PR_2_HADES.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "复合发射器套件",
+          "cost": 800
+        },
+        {
+          "id": "kit_3",
+          "name": "光束步枪套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_80PR_SpaceType",
+      "wip": true,
+      "name": "苍白骑士[宇宙战规格]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 950,
+      "icon": "res://assets/units/RX_80PR_SpaceType/textures/RX_80PR_SpaceType.png",
+      "file": "res://data/units/RX_80PR_SpaceType.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "90mm机枪套件",
+          "cost": 950
+        },
+        {
+          "id": "kit_2",
+          "name": "陆战型火箭筒套件",
+          "cost": 975
+        },
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 1000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_80PR_SpaceType_HADES",
+      "wip": true,
+      "name": "苍白骑士[宇宙战规格] [HADES]",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 950,
+      "icon": "res://assets/units/RX_80PR_SpaceType_HADES/textures/RX_80PR_SpaceType_HADES.png",
+      "file": "res://data/units/RX_80PR_SpaceType_HADES.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "90mm机枪套件",
+          "cost": 950
+        },
+        {
+          "id": "kit_2",
+          "name": "陆战型火箭筒套件",
+          "cost": 975
+        },
+        {
+          "id": "kit_1",
+          "name": "光束步枪套件",
+          "cost": 1000
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_81",
+      "wip": true,
+      "name": "吉莱",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 700,
+      "icon": "res://assets/units/RX_81/textures/RX_81.png",
+      "file": "res://data/units/RX_81.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 750
+        },
+        {
+          "id": "kit_1",
+          "name": "火箭筒套件",
+          "cost": 725
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_81AS",
+      "wip": true,
+      "name": "吉莱突击装甲型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 825,
+      "icon": "res://assets/units/RX_81AS/textures/RX_81AS.png",
+      "file": "res://data/units/RX_81AS.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "霰弹枪套件",
+          "cost": 925
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_81FC",
+      "wip": true,
+      "name": "吉莱完全特装型",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 1000,
+      "icon": "res://assets/units/RX_81FC/textures/RX_81FC.png",
+      "file": "res://data/units/RX_81FC.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "光束步枪套件",
+          "cost": 1050
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "RX_81LA",
+      "wip": true,
+      "name": "吉莱轻装甲型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/RX_81LA/textures/RX_81LA.png",
+      "file": "res://data/units/RX_81LA.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 800
+        },
+        {
+          "id": "kit_2",
+          "name": "重光束步枪套件",
+          "cost": 800
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_81LA_IMBA",
+      "wip": true,
+      "name": "GLine 轻装甲型 Super Ultra Plus",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/RX_81LA/textures/RX_81LA.png",
+      "file": "res://data/units/RX_81LA_IMBA.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 800
+        },
+        {
+          "id": "kit_2",
+          "name": "光束步枪套件",
+          "cost": 800
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "RX_81ST",
+      "wip": true,
+      "name": "吉莱标准装甲型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/RX_81ST/textures/RX_81ST.png",
+      "file": "res://data/units/RX_81ST.json",
+      "kits": [
+        {
+          "id": "kit_0",
+          "name": "光束步枪套件",
+          "cost": 800
+        },
+        {
+          "id": "kit_1",
+          "name": "后期火箭筒套件",
+          "cost": 775
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "kit_0"
+    },
+    {
+      "id": "SalamisClassKai",
+      "wip": true,
+      "name": "萨拉米斯级改",
+      "tags": [
+        "EFSF",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Transport"
+      ],
+      "cost": 875,
+      "icon": "res://assets/units/SalamisClassKai/textures/SalamisClassKai.png",
+      "file": "res://data/units/SalamisClassKai.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 875
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "SalamisClassLateType",
+      "wip": true,
+      "name": "萨拉米斯级后期型",
+      "tags": [
+        "EFSF",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Support",
+        "Transport"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/SalamisClassLateType/textures/SalamisClassLateType.png",
+      "file": "res://data/units/SalamisClassLateType.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "Skiure",
+      "wip": true,
+      "name": "斯科尔",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Aircraft",
+        "Transport"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/Skiure/textures/Skiure.png",
+      "file": "res://data/units/Skiure.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "aircraft",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "YMS_09J",
+      "wip": true,
+      "name": "大魔高速实验型",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 375,
+      "icon": "res://assets/units/YMS_09J/textures/YMS_09J.png",
+      "file": "res://data/units/YMS_09J.json",
+      "kits": [
+        {
+          "id": "kit_1",
+          "name": "360mm火箭筒套件",
+          "cost": 400
+        },
+        {
+          "id": "kit_0",
+          "name": "MMP-80机枪套件",
+          "cost": 375
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "kit_1"
+    },
+    {
+      "id": "YMS_15",
+      "wip": true,
+      "name": "强人",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 450,
+      "icon": "res://assets/units/YMS_15/textures/YMS_15.png",
+      "file": "res://data/units/YMS_15.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 450
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "YMS_15E",
+      "wip": true,
+      "name": "强人艾欧斯",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 625,
+      "icon": "res://assets/units/YMS_15E/textures/YMS_15E.png",
+      "file": "res://data/units/YMS_15E.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 625
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "YMS_15_MQVCustom",
+      "wip": true,
+      "name": "强人[马克贝机]",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/YMS_15_MQVCustom/textures/YMS_15_MQVCustom.png",
+      "file": "res://data/units/YMS_15_MQVCustom.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "YMS_16M",
+      "wip": true,
+      "name": "扎梅尔",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "MS",
+        "Hover"
+      ],
+      "cost": 750,
+      "icon": "res://assets/units/YMS_16M/textures/YMS_16M.png",
+      "file": "res://data/units/YMS_16M.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 750
+        }
+      ],
+      "vehicle": "mech",
+      "role": "support",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "YMS_18",
+      "wip": true,
+      "name": "斗士原型机",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 500,
+      "icon": "res://assets/units/YMS_18/textures/YMS_18.png",
+      "file": "res://data/units/YMS_18.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 500
+        }
+      ],
+      "vehicle": "mech",
+      "role": "general",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "ZanzibarClassKai",
+      "wip": true,
+      "name": "桑吉巴尔级改",
+      "tags": [
+        "ZEON",
+        "0079T2"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Aircraft",
+        "Support",
+        "Transport"
+      ],
+      "cost": 1875,
+      "icon": "res://assets/units/ZanzibarClassKai/textures/ZanzibarClassKai.png",
+      "file": "res://data/units/ZanzibarClassKai.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 1875
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
+    },
+    {
+      "id": "ZanzibarClassKai_0083",
+      "wip": true,
+      "name": "桑吉巴尔级改[0083]",
+      "tags": [
+        "ZEON",
+        "0083"
+      ],
+      "unit_tags": [
+        "Ship",
+        "Aircraft",
+        "Support",
+        "Transport"
+      ],
+      "cost": 2250,
+      "icon": "res://assets/units/ZanzibarClassKai/textures/ZanzibarClassKai.png",
+      "file": "res://data/units/ZanzibarClassKai_0083.json",
+      "kits": [
+        {
+          "id": "standard",
+          "name": "标准套件",
+          "cost": 2250
+        }
+      ],
+      "vehicle": "ship",
+      "role": "normal",
+      "defaultKit": "standard"
     }
   ],
   "effects": {

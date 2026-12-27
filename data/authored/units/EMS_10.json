@@ -383,7 +383,7 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -470,13 +470,13 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot"
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -945,28 +945,6 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            },
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "ZN_120mmMG_Lv2_Common_Shoot_A",
-                  "point": {
-                    "x": 0,
-                    "y": -15.0
-                  }
-                }
-              ]
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/none/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
@@ -1000,29 +978,6 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            }
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            },
-            "clip": "Common_Shoot_A",
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
-                  "point": {
-                    "x": 0,
-                    "y": -15.0
-                  }
-                }
-              ]
             }
           }
         },
@@ -1288,8 +1243,8 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
         }
       ],
-      "main_slots": [0.0, 8.0],
-      "secondary_slots": [4.0],
+      "main_slots": [0, 6],
+      "secondary_slots": [3],
       "skills": [],
       "loadout": {
         "library": {
@@ -1298,12 +1253,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_HeatHawk_F"
-          },
-          "ZN_120mmMG_Lv2_Common_Shoot_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG_Lv2_Common_Shoot_A"
           },
           "none": {
             "portable": false,
@@ -1322,12 +1271,6 @@
             "replaceable": true,
             "bindings": ["shield:ZN_EMS_10_1_Shield", "shield:ZN_EMS_10_Shield", "shield:ZN_EMS_10_Shield_WithPanzerfaust"],
             "weapon": "ZN_Panzerfaust_Orange"
-          },
-          "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
           },
           "Reserved_primary_2": {
             "portable": true,
@@ -1426,7 +1369,7 @@
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
-              "equipmentOwners": ["ZN_120mmMG_Lv2_Common_Shoot_A", "ZN_120mmMG"]
+              "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A", "ZN_120mmMG"]
             }
           },
           {
@@ -1504,7 +1447,7 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1514,7 +1457,7 @@
                 "x": 1.0,
                 "y": 3.45
               },
-              "equipmentOwners": ["ZN_120mmMG_Lv2_Common_Shoot_A"]
+              "equipmentOwners": ["ZN_120mmMG_Common_Shoot_A"]
             }
           },
           {
@@ -1625,17 +1568,17 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
-              "equipmentOwners": ["ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"]
+              "equipmentOwners": ["ZN_120mmMG_Burst3_Common_Shoot_A"]
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1645,7 +1588,7 @@
                 "x": 1.0,
                 "y": 3.45
               },
-              "equipmentOwners": ["ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"]
+              "equipmentOwners": ["ZN_120mmMG_Burst3_Common_Shoot_A"]
             }
           },
           {
@@ -1925,7 +1868,7 @@
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2020,13 +1963,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2188,28 +2131,6 @@
             "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              },
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "ZN_120mmMG_Lv2_Common_Shoot_A",
-                    "point": {
-                      "x": 0,
-                      "y": -15.0
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/none/weapon.json",
             "overrides": {
               "boostSpeedPenalty": {
@@ -2243,29 +2164,6 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              }
-            }
-          },
-          {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              },
-              "clip": "Common_Shoot_A",
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
-                    "point": {
-                      "x": 0,
-                      "y": -15.0
-                    }
-                  }
-                ]
               }
             }
           },
@@ -2528,7 +2426,7 @@
             }
           }
         ],
-        "main_slots": [11.0, 3.0],
+        "main_slots": [9, 2],
         "boostSpeedDelta": -15.0,
         "turnSpeedDelta": -30.0
       }

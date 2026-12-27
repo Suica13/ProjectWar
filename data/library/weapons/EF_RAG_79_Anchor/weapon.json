@@ -1,0 +1,120 @@
+{
+  "id": "EF_RAG_79_Anchor",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "tether_melee",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1,
+    "windup": 0.22,
+    "range": 520,
+    "speed": 2000,
+    "switchTime": 0.4,
+    "lifetime": 0.26,
+    "returnTime": 0.35
+  },
+  "name": "手部锚钩",
+  "type": "melee",
+  "slot": "secondary",
+  "clip": "Common_Melee_B",
+  "category": "melee",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 750,
+    "WeaponAccuracy": 85,
+    "PartBreakModifier": 1.25,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiAqua": 1.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 0.75,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 55,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 10,
+    "CqbDamage": 10000
+  },
+  "damageComponents": {
+    "melee": 10000
+  },
+  "damagePerShot": 10000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 1.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1.25,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Fist_2.ogg",
+    "volume": 0.5
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "RightArm",
+        "offset": {
+          "x": 6,
+          "y": 6
+        }
+      }
+    ]
+  },
+  "damage": 10000,
+  "displayIndex": 1,
+  "localization": {
+    "zh": {
+      "name": "手部锚钩"
+    },
+    "en": {
+      "name": "Hand Anchor"
+    },
+    "ja": {
+      "name": "ハンド・アンカー"
+    }
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 10000
+      },
+      "dp": 750
+    }
+  },
+  "energyMode": "none",
+  "infiniteAmmo": true,
+  "projectile": {
+    "texture": "res://assets/units/RAG_79_G1/textures/RAG_79_G1_AnchorR_2.png",
+    "scale": 1,
+    "speed": 55,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "motion": "tether",
+    "tether": {
+      "mount": {
+        "bone": "RightArm",
+        "offset": {
+          "x": 6,
+          "y": 6
+        }
+      },
+      "color": "#333333",
+      "width": 2.5,
+      "hold": 0.25,
+      "retract": 0.35,
+      "layer": "AnchorR_2"
+    },
+    "hitRadiusMultiplier": 1.25
+  }
+}

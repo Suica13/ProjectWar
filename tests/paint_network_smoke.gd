@@ -88,6 +88,9 @@ func _run() -> void:
 	var session = root.get_node("Session")
 	session.save_path = "user://paint_combat_test.json"
 	session.reset_formation()
+	# This test needs two copies of the same GM, independent of starter presets.
+	session.formation[0] = session.default_config(unit)
+	session.formation[2] = session.default_config(unit)
 	session.formation_presets.clear()
 	session.hangar_units = [session.default_config(unit),session.default_config(unit)]
 	session.formation[2].hangar_index = 1

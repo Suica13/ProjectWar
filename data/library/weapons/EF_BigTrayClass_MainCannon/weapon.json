@@ -95,25 +95,6 @@
   "id": "EF_BigTrayClass_MainCannon",
   "switchAnimation": false,
   "continuousFirePose": false,
-  "fireCycle": [
-    {
-      "time": 3.2,
-      "barrel": 0
-    },
-    {
-      "time": 3.2,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 2,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 2,
-    "interval": 0.1,
-    "cooldown": 120
-  },
   "energyMode": "free",
   "energyCost": 0,
   "infiniteAmmo": true,
@@ -135,5 +116,11 @@
   "turnSpeedPenalty": 0,
   "damage": 8000,
   "explosionRadius": 156,
-  "explosionInnerRadius": 78
+  "explosionInnerRadius": 78,
+  "turretTiming": {
+    "offsets": [3.2],
+    "cooldown": 120,
+    "fixedMounts": true
+  },
+  "fireMode": "auto"
 }

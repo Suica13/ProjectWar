@@ -1,0 +1,1287 @@
+{
+  "id": "ChivvayClassKai",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "ChivvayClassKai",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/ChivvayClassKai/ChivvayClassKai.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "ChivvayClassKai",
+        "code": "ChivvayClassKai",
+        "materials": {
+          "textures": {
+            "ChivvayClassKai.png": "res://assets/units/ChivvayClass/textures/ChivvayClass.png",
+            "ChivvayClassKai_Body_1.png": "res://assets/units/ChivvayClassKai/textures/ChivvayClassKai_Body_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster_2.png",
+            "ChivvayClassKai_Turret_BeamCannon_1.png": "res://assets/units/ChivvayClass/textures/ChivvayClass_Turret_BeamCannon_1.png",
+            "ChivvayClassKai_Turret_MG_1.png": "res://assets/units/ChivvayClass/textures/ChivvayClass_Turret_MG_1.png",
+            "ChivvayClassKai_Turret_AA_1.png": "res://assets/units/ChivvayClass/textures/ChivvayClass_Turret_AA_1.png"
+          },
+          "icon": "res://assets/units/ChivvayClass/textures/ChivvayClass.png"
+        },
+        "skeleton": {
+          "Turret_ChivvayClassKai_Turret_BeamCannon_M1": {
+            "x": 0,
+            "y": 60,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_BeamCannon_M2": {
+            "x": 0,
+            "y": -122,
+            "endDirOffset": 180,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AMS_L1": {
+            "x": -25,
+            "y": 85,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AMS_R1": {
+            "x": 25,
+            "y": 85,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AMS_L2": {
+            "x": 35,
+            "y": 75,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AMS_R2": {
+            "x": 35,
+            "y": 75,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MS_M1": {
+            "x": 0,
+            "y": 60,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MS_M2": {
+            "x": 0,
+            "y": 40,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MS_M3": {
+            "x": 0,
+            "y": 20,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MG_L1": {
+            "x": -29.5,
+            "y": -12,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MG_R1": {
+            "x": 29.5,
+            "y": -12,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MG_L2": {
+            "x": -29.5,
+            "y": -24,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MG_R2": {
+            "x": 29.5,
+            "y": -24,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MG_L3": {
+            "x": -29.5,
+            "y": -36,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_MG_R3": {
+            "x": 29.5,
+            "y": -36,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_L1": {
+            "x": -48.5,
+            "y": -9.5,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_R1": {
+            "x": 48.5,
+            "y": -9.5,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_L2": {
+            "x": -48.5,
+            "y": -17,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_R2": {
+            "x": 48.5,
+            "y": -17,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_L3": {
+            "x": -48.5,
+            "y": -24.5,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_R3": {
+            "x": 48.5,
+            "y": -24.5,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_L4": {
+            "x": -48.5,
+            "y": -37.5,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_R4": {
+            "x": 48.5,
+            "y": -37.5,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_L5": {
+            "x": -48.5,
+            "y": -45,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_R5": {
+            "x": 48.5,
+            "y": -45,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_L6": {
+            "x": -48.5,
+            "y": -52.5,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ChivvayClassKai_Turret_AA_R6": {
+            "x": 48.5,
+            "y": -52.5,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "ChivvayClassKai_Turret_MG_L1",
+            "bone": "Turret_ChivvayClassKai_Turret_MG_L1",
+            "moduleId": "ChivvayClassKai_Turret_MG_L1",
+            "texture": "ChivvayClassKai_Turret_MG_1.png",
+            "order": 3.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_MG_R1",
+            "bone": "Turret_ChivvayClassKai_Turret_MG_R1",
+            "moduleId": "ChivvayClassKai_Turret_MG_R1",
+            "texture": "ChivvayClassKai_Turret_MG_1.png",
+            "order": 3.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_MG_L2",
+            "bone": "Turret_ChivvayClassKai_Turret_MG_L2",
+            "moduleId": "ChivvayClassKai_Turret_MG_L2",
+            "texture": "ChivvayClassKai_Turret_MG_1.png",
+            "order": 3.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_MG_R2",
+            "bone": "Turret_ChivvayClassKai_Turret_MG_R2",
+            "moduleId": "ChivvayClassKai_Turret_MG_R2",
+            "texture": "ChivvayClassKai_Turret_MG_1.png",
+            "order": 3.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_MG_L3",
+            "bone": "Turret_ChivvayClassKai_Turret_MG_L3",
+            "moduleId": "ChivvayClassKai_Turret_MG_L3",
+            "texture": "ChivvayClassKai_Turret_MG_1.png",
+            "order": 3.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_MG_R3",
+            "bone": "Turret_ChivvayClassKai_Turret_MG_R3",
+            "moduleId": "ChivvayClassKai_Turret_MG_R3",
+            "texture": "ChivvayClassKai_Turret_MG_1.png",
+            "order": 3.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "Body",
+            "texture": "ChivvayClassKai_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ChivvayClassKai_Turret_BeamCannon_M1",
+            "bone": "Turret_ChivvayClassKai_Turret_BeamCannon_M1",
+            "moduleId": "ChivvayClassKai_Turret_BeamCannon_M1",
+            "texture": "ChivvayClassKai_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_BeamCannon_M2",
+            "bone": "Turret_ChivvayClassKai_Turret_BeamCannon_M2",
+            "moduleId": "ChivvayClassKai_Turret_BeamCannon_M2",
+            "texture": "ChivvayClassKai_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_L1",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_L1",
+            "moduleId": "ChivvayClassKai_Turret_AA_L1",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_R1",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_R1",
+            "moduleId": "ChivvayClassKai_Turret_AA_R1",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_L2",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_L2",
+            "moduleId": "ChivvayClassKai_Turret_AA_L2",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_R2",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_R2",
+            "moduleId": "ChivvayClassKai_Turret_AA_R2",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_L3",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_L3",
+            "moduleId": "ChivvayClassKai_Turret_AA_L3",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_R3",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_R3",
+            "moduleId": "ChivvayClassKai_Turret_AA_R3",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_L4",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_L4",
+            "moduleId": "ChivvayClassKai_Turret_AA_L4",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_R4",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_R4",
+            "moduleId": "ChivvayClassKai_Turret_AA_R4",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_L5",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_L5",
+            "moduleId": "ChivvayClassKai_Turret_AA_L5",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_R5",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_R5",
+            "moduleId": "ChivvayClassKai_Turret_AA_R5",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_L6",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_L6",
+            "moduleId": "ChivvayClassKai_Turret_AA_L6",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ChivvayClassKai_Turret_AA_R6",
+            "bone": "Turret_ChivvayClassKai_Turret_AA_R6",
+            "moduleId": "ChivvayClassKai_Turret_AA_R6",
+            "texture": "ChivvayClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          }
+        ],
+        "stats": {
+          "hp": 220000,
+          "en": 15000,
+          "move": 6,
+          "mobility": 60,
+          "cost": 1250,
+          "counterLimit": 1,
+          "accuracy": 74.75,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 0,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "commandAuras": [
+            {
+              "type": "cmdDef",
+              "name": "防御指挥"
+            },
+            {
+              "type": "cmdCom",
+              "name": "通信指挥"
+            }
+          ],
+          "supplyAura": {
+            "range": 2,
+            "hpPercent": 5,
+            "enPercent": 10
+          },
+          "sensors": {
+            "sight": 9,
+            "radar": 15.277777777777779,
+            "antiDetection": -8.680555555555555,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 65,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 25,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 25,
+            "flat": 62.5
+          },
+          "shell": {
+            "percent": 27.5,
+            "flat": 100
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 100
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 5
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 140000,
+          "walkSpeed": 0.6,
+          "boostSpeed": 0.9,
+          "turnSpeed": 0.4,
+          "reaction": 60,
+          "shooting": 125,
+          "melee": 100,
+          "nativeTags": ["ChivvayClassKai", "Unit", "Ship", "CmdUnit", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X12"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "CmdDef", "SupplyPoint", "SupplyPoint_UseEN"],
+          "accuracy": 115,
+          "unitLevel": 5000,
+          "enBeforeReduction": 15000,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 3,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 22,
+            "radar": 550,
+            "antiDetection": -250
+          },
+          "technologyEra": "0079T2",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.4,
+          "mobilityMoveTarget": 6,
+          "shipHullBeforeReduction": 140000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1,
+          "shipFactionAccuracyMultiplier": 1,
+          "shipFactionEvasionMultiplier": 1,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "契贝级改",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "契贝级改",
+            "description": "吉翁公国军舰队高速重巡洋舰"
+          },
+          "en": {
+            "name": "Chivvay Class Kai",
+            "description": "Principality of Zeon's Main Fleet Battleship"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "CmdCom",
+            "status": "adapted",
+            "name": "通信指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "CmdDef",
+            "status": "adapted",
+            "name": "防御指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "Common_MinovskyParticle_M",
+            "name": "米诺夫斯基粒子散布：格子区域内防守回避、反侦测与制导干扰",
+            "status": "adapted"
+          }
+        ],
+        "skills": [],
+        "description": "吉翁公国军舰队高速重巡洋舰",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 5000,
+          "levelMultiplier": 0.25,
+          "published": 1250
+        },
+        "unitTags": ["Ship", "Support", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 12,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X12"
+          }
+        ],
+        "pilotForms": [],
+        "availableFactions": ["ZEON", "NEO_ZEON"],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "ChivvayClassKai_Turret_BeamCannon_M1",
+              "name": "ChivvayClassKai_Turret_BeamCannon_M1",
+              "hp": 20000,
+              "bone": "Turret_ChivvayClassKai_Turret_BeamCannon_M1",
+              "x": 0,
+              "y": 60,
+              "idleDir": 0,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_BeamCannon_M2",
+              "name": "ChivvayClassKai_Turret_BeamCannon_M2",
+              "hp": 20000,
+              "bone": "Turret_ChivvayClassKai_Turret_BeamCannon_M2",
+              "x": 0,
+              "y": -122,
+              "idleDir": 180,
+              "arc": 95,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AMS_L1",
+              "name": "ChivvayClassKai_Turret_AMS_L1",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_AMS_L1",
+              "x": -25,
+              "y": 85,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AMS_R1",
+              "name": "ChivvayClassKai_Turret_AMS_R1",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_AMS_R1",
+              "x": 25,
+              "y": 85,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AMS_L2",
+              "name": "ChivvayClassKai_Turret_AMS_L2",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_AMS_L2",
+              "x": 35,
+              "y": 75,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AMS_R2",
+              "name": "ChivvayClassKai_Turret_AMS_R2",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_AMS_R2",
+              "x": 35,
+              "y": 75,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MS_M1",
+              "name": "ChivvayClassKai_Turret_MS_M1",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_MS_M1",
+              "x": 0,
+              "y": 60,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MS_M2",
+              "name": "ChivvayClassKai_Turret_MS_M2",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_MS_M2",
+              "x": 0,
+              "y": 40,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MS_M3",
+              "name": "ChivvayClassKai_Turret_MS_M3",
+              "hp": 10000,
+              "bone": "Turret_ChivvayClassKai_Turret_MS_M3",
+              "x": 0,
+              "y": 20,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MG_L1",
+              "name": "ChivvayClassKai_Turret_MG_L1",
+              "hp": 5500,
+              "bone": "Turret_ChivvayClassKai_Turret_MG_L1",
+              "x": -29.5,
+              "y": -12,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ChivvayClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MG_R1",
+              "name": "ChivvayClassKai_Turret_MG_R1",
+              "hp": 5500,
+              "bone": "Turret_ChivvayClassKai_Turret_MG_R1",
+              "x": 29.5,
+              "y": -12,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ChivvayClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MG_L2",
+              "name": "ChivvayClassKai_Turret_MG_L2",
+              "hp": 5500,
+              "bone": "Turret_ChivvayClassKai_Turret_MG_L2",
+              "x": -29.5,
+              "y": -24,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ChivvayClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MG_R2",
+              "name": "ChivvayClassKai_Turret_MG_R2",
+              "hp": 5500,
+              "bone": "Turret_ChivvayClassKai_Turret_MG_R2",
+              "x": 29.5,
+              "y": -24,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ChivvayClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MG_L3",
+              "name": "ChivvayClassKai_Turret_MG_L3",
+              "hp": 5500,
+              "bone": "Turret_ChivvayClassKai_Turret_MG_L3",
+              "x": -29.5,
+              "y": -36,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ChivvayClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_MG_R3",
+              "name": "ChivvayClassKai_Turret_MG_R3",
+              "hp": 5500,
+              "bone": "Turret_ChivvayClassKai_Turret_MG_R3",
+              "x": 29.5,
+              "y": -36,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ChivvayClassKai_Turret_MG"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_L1",
+              "name": "ChivvayClassKai_Turret_AA_L1",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_L1",
+              "x": -48.5,
+              "y": -9.5,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_R1",
+              "name": "ChivvayClassKai_Turret_AA_R1",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_R1",
+              "x": 48.5,
+              "y": -9.5,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_L2",
+              "name": "ChivvayClassKai_Turret_AA_L2",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_L2",
+              "x": -48.5,
+              "y": -17,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_R2",
+              "name": "ChivvayClassKai_Turret_AA_R2",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_R2",
+              "x": 48.5,
+              "y": -17,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_L3",
+              "name": "ChivvayClassKai_Turret_AA_L3",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_L3",
+              "x": -48.5,
+              "y": -24.5,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_R3",
+              "name": "ChivvayClassKai_Turret_AA_R3",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_R3",
+              "x": 48.5,
+              "y": -24.5,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_L4",
+              "name": "ChivvayClassKai_Turret_AA_L4",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_L4",
+              "x": -48.5,
+              "y": -37.5,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_R4",
+              "name": "ChivvayClassKai_Turret_AA_R4",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_R4",
+              "x": 48.5,
+              "y": -37.5,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_L5",
+              "name": "ChivvayClassKai_Turret_AA_L5",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_L5",
+              "x": -48.5,
+              "y": -45,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_R5",
+              "name": "ChivvayClassKai_Turret_AA_R5",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_R5",
+              "x": 48.5,
+              "y": -45,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_L6",
+              "name": "ChivvayClassKai_Turret_AA_L6",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_L6",
+              "x": -48.5,
+              "y": -52.5,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ChivvayClassKai_Turret_AA_R6",
+              "name": "ChivvayClassKai_Turret_AA_R6",
+              "hp": 4500,
+              "bone": "Turret_ChivvayClassKai_Turret_AA_R6",
+              "x": 48.5,
+              "y": -52.5,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ChivvayClassKai_Turret_AA"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 60,
+          "boostSpeed": 90,
+          "moveRotateSpeed": 40,
+          "boostRotateSpeed": 40,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ChivvayClassKai_Turret_BeamCannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ChivvayClassKai_Turret_AMS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ChivvayClassKai_Turret_MS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ChivvayClassKai_Turret_MG/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ChivvayClassKai_Turret_AA/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0, 2],
+      "secondary_slots": [1, 3, 4]
+    }
+  ]
+}

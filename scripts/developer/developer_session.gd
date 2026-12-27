@@ -194,10 +194,31 @@ func ensure_loadout(v:Dictionary):
   var library={}
   for i in range(v.weapons.size()):library[str(v.weapons[i].id)]={"index":i,"portable":true,"replaceable":true,"bindings":[]}
   v.loadout={"library":library,"layers":v.unit.layers.duplicate(true),"groups":[],"shields":{},"default_shield":"","actions":[]}
+  # Only import the native shield once. An empty selection on an existing
+  # loadout may be a deliberate removal by the editor.
+  var shield:Dictionary=v.unit.get("shield",{}).duplicate(true)
+  if shield.get("hp",0)>0:
+   var id=str(v.unit.id)+"_Shield"
+   for layer in v.loadout.layers:
+    if not layer.get("visibleWhen",{}).get("shieldVisible",false) and layer.name!="Shield_PS":continue
+    var texture=str(layer.texture)
+    id=texture.get_file().get_basename()
+    shield.texture=texture
+    shield.art=v.unit.materials.textures[texture]
+    shield.layer=layer.duplicate(true)
+    shield.hitbox=layer.get("shieldHitbox",{"width":14,"length":62})
+    break
+   shield.merge({"id":id,"name":id,"category":"shield","bindings":[]},true)
+   v.loadout.shields[id]=shield
+   v.loadout.default_shield=id
  for key in ["default_main","default_secondary","main_options","secondary_options"]:v.loadout.erase(key)
 func apply_slot():
  if slot_selected.size()!=1:status.text="未应用：每个套件槽位必须指定一把武器。";return
- var v=variant();ensure_loadout(v);var indices=[];var default_index=-1
+ var v=variant()
+ var slots=v["main_slots" if slot_context.defaults=="default_main" else "secondary_slots"]
+ if int(slot_context.index)<0 and slots.size()>=Store.WEAPON_SLOT_LIMIT:
+  status.text="主武器和副武器各最多 5 个槽位";return
+ ensure_loadout(v);var indices=[];var default_index=-1
  for id in slot_selected:
   var index=-1
   for i in range(v.weapons.size()):
@@ -215,7 +236,6 @@ func apply_slot():
   indices.append(index)
   if id==slot_default:default_index=index
  if default_index<0:default_index=indices[0]
- var slots=v["main_slots" if slot_context.defaults=="default_main" else "secondary_slots"]
  var index=int(slot_context.index)
  if index<0:slots.append(default_index)
  else:slots[index]=default_index

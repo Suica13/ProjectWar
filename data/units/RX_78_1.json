@@ -323,7 +323,7 @@
                 "kit": {
                   "$delete": true
                 },
-                "heldWeapon": "EF_100mmMG_Lv2"
+                "heldWeapon": "EF_100mmMG"
               }
             }
           },
@@ -367,7 +367,7 @@
                 "y": -4.55
               },
               "visibleWhen": {
-                "heldWeapon": "EF_HypeBazooka_Lv2"
+                "heldWeapon": "EF_HypeBazooka"
               }
             }
           },
@@ -407,13 +407,13 @@
             "$visual": "res://data/library/weapons/EF_BeamJavelin_BF_B/visuals/EF_BeamJavelin_BF.json"
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot"
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -690,14 +690,16 @@
           "$resource": "res://data/library/weapons/EF_BeamJavelin_BF_B/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+          "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
           "overrides": {
             "projectile": {
               "speed": 60.0
             },
             "nativePayload": {
               "ShellDamage": 1250
-            }
+            },
+            "displayIndex": 0,
+            "readyDisplayIndex": 0
           }
         },
         {
@@ -724,70 +726,19 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
-          "overrides": {
-            "damagePerShot": 9500,
-            "damageComponents": {
-              "shell": 9500
-            },
-            "projectile": {
-              "speed": 45.0
-            },
-            "nativePayload": {
-              "ShellDamage": 9500
-            },
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "shell": 9500
-                }
-              },
-              "area": {
-                "components": {
-                  "shell": 2375
-                }
-              }
-            },
-            "explosionDamage": 2375,
-            "explosionDamageComponents": {
-              "shell": 2375
-            },
-            "damage": 9500
-          }
+          "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json",
-          "overrides": {
-            "damagePerShot": 10000,
-            "damageComponents": {
-              "beam": 10000
-            },
-            "projectile": {
-              "speed": 83.33333333333333
-            },
-            "nativePayload": {
-              "BeamDamage": 10000,
-              "DpDamage": 325
-            },
-            "tuning": {
-              "speed": 2500
-            },
-            "heat": {
-              "perShot": 35
-            },
-            "damage": 10000,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 10000
-                },
-                "dp": 325
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json"
+          "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "layer": "Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG"
+            },
+            "clip": "Common_Shoot_A__Armory_EF_100mmMG_Lv2_Burst3"
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json"
@@ -821,23 +772,23 @@
             "bindings": [],
             "weapon": "EF_BeamJavelin_BF_B"
           },
-          "EF_100mmMG_Lv2": {
+          "EF_100mmMG": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_100mmMG_Lv2"
+            "weapon": "EF_100mmMG"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_DoubleVulcan_MS"
           },
-          "EF_HypeBazooka_Lv2": {
+          "EF_HypeBazooka": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_HypeBazooka_Lv2"
+            "weapon": "EF_HypeBazooka"
           },
           "EF_RX_78_1_BR": {
             "portable": true,
@@ -845,11 +796,11 @@
             "bindings": [],
             "weapon": "EF_RX_78_1_BR"
           },
-          "EF_100mmMG_Lv2_Burst3": {
+          "EF_100mmMG_Burst3": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_100mmMG_Lv2_Burst3"
+            "weapon": "EF_100mmMG_Burst3"
           },
           "EF_BeamSaber_Dash_A": {
             "portable": true,
@@ -895,7 +846,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_HypeBazooka_Lv2"
+                "EF_HypeBazooka"
               ]
             }
           },
@@ -982,7 +933,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2"
+                "EF_100mmMG"
               ]
             }
           },
@@ -1106,10 +1057,10 @@
                 "kit": [
                   "machine_gun"
                 ],
-                "heldWeapon": "EF_100mmMG_Lv2"
+                "heldWeapon": "EF_100mmMG"
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2"
+                "EF_100mmMG"
               ]
             }
           },
@@ -1161,10 +1112,10 @@
                 "y": -4.55
               },
               "visibleWhen": {
-                "heldWeapon": "EF_HypeBazooka_Lv2"
+                "heldWeapon": "EF_HypeBazooka"
               },
               "equipmentOwners": [
-                "EF_HypeBazooka_Lv2"
+                "EF_HypeBazooka"
               ]
             }
           },
@@ -1241,19 +1192,19 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "EF_100mmMG_Lv2_Burst3"
+                "EF_100mmMG_Burst3"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+            "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1264,7 +1215,7 @@
                 "y": 2.45
               },
               "equipmentOwners": [
-                "EF_100mmMG_Lv2_Burst3"
+                "EF_100mmMG_Burst3"
               ]
             }
           },
@@ -1601,7 +1552,7 @@
                   "kit": [
                     "machine_gun"
                   ],
-                  "heldWeapon": "EF_100mmMG_Lv2"
+                  "heldWeapon": "EF_100mmMG"
                 }
               }
             },
@@ -1651,7 +1602,7 @@
                   "kit": {
                     "$delete": true
                   },
-                  "heldWeapon": "EF_HypeBazooka_Lv2"
+                  "heldWeapon": "EF_HypeBazooka"
                 }
               }
             },
@@ -1691,13 +1642,13 @@
               "$visual": "res://data/library/weapons/EF_BeamJavelin_BF_B/visuals/EF_BeamJavelin_BF.json"
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1754,8 +1705,7 @@
           0,
           3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -1973,7 +1923,7 @@
                   "kit": [
                     "machine_gun"
                   ],
-                  "heldWeapon": "EF_100mmMG_Lv2"
+                  "heldWeapon": "EF_100mmMG"
                 }
               }
             },
@@ -2017,7 +1967,7 @@
                   "y": -4.55
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_HypeBazooka_Lv2"
+                  "heldWeapon": "EF_HypeBazooka"
                 }
               }
             },
@@ -2066,13 +2016,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json",
+              "$visual": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -2153,14 +2103,16 @@
             "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2/weapon.json",
+            "$resource": "res://data/library/weapons/EF_100mmMG/weapon.json",
             "overrides": {
               "projectile": {
                 "speed": 60.0
               },
               "nativePayload": {
                 "ShellDamage": 1250
-              }
+              },
+              "displayIndex": 0,
+              "readyDisplayIndex": 0
             }
           },
           {
@@ -2187,70 +2139,19 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
-            "overrides": {
-              "damagePerShot": 9500,
-              "damageComponents": {
-                "shell": 9500
-              },
-              "projectile": {
-                "speed": 45.0
-              },
-              "nativePayload": {
-                "ShellDamage": 9500
-              },
-              "damageProfile": {
-                "direct": {
-                  "components": {
-                    "shell": 9500
-                  }
-                },
-                "area": {
-                  "components": {
-                    "shell": 2375
-                  }
-                }
-              },
-              "explosionDamage": 2375,
-              "explosionDamageComponents": {
-                "shell": 2375
-              },
-              "damage": 9500
-            }
+            "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json",
-            "overrides": {
-              "damagePerShot": 10000,
-              "damageComponents": {
-                "beam": 10000
-              },
-              "projectile": {
-                "speed": 83.33333333333333
-              },
-              "nativePayload": {
-                "BeamDamage": 10000,
-                "DpDamage": 325
-              },
-              "tuning": {
-                "speed": 2500
-              },
-              "heat": {
-                "perShot": 35
-              },
-              "damage": 10000,
-              "damageProfile": {
-                "direct": {
-                  "components": {
-                    "beam": 10000
-                  },
-                  "dp": 325
-                }
-              }
-            }
+            "$resource": "res://data/library/weapons/EF_RX_78_1_BR/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/weapon.json"
+            "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/weapon.json",
+            "overrides": {
+              "muzzle": {
+                "layer": "Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG"
+              },
+              "clip": "Common_Shoot_A__Armory_EF_100mmMG_Lv2_Burst3"
+            }
           },
           {
             "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json"
@@ -2275,8 +2176,7 @@
           0,
           4
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

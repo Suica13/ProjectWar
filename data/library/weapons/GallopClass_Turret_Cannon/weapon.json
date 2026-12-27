@@ -94,25 +94,6 @@
   "id": "GallopClass_Turret_Cannon",
   "switchAnimation": false,
   "continuousFirePose": false,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0.1,
-      "barrel": 0
-    }
-  ],
-  "volley": {
-    "count": 2,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 2,
-    "interval": 0.1,
-    "cooldown": 9
-  },
   "energyMode": "free",
   "energyCost": 50,
   "infiniteAmmo": true,
@@ -134,5 +115,10 @@
   "turnSpeedPenalty": 0,
   "damage": 4000,
   "explosionRadius": 208,
-  "explosionInnerRadius": 208
+  "explosionInnerRadius": 208,
+  "turretTiming": {
+    "offsets": [0, 0.1],
+    "cooldown": 9
+  },
+  "fireMode": "auto"
 }

@@ -178,5 +178,10 @@
   "readyDisplayIndex": 0,
   "damage": 0,
   "explosionRadius": 156,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "visualFx": {
+    "shot": "shell",
+    "fire": "shell",
+    "impact": "shell"
+  }
 }

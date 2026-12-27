@@ -61,7 +61,7 @@
   },
   "category": "grenade",
   "rangeRole": "short_secondary",
-  "level": 2,
+  "level": 1,
   "muzzle": {
     "mounts": [
       {
@@ -117,5 +117,10 @@
   "throwRelease": 0.35,
   "damage": 4500,
   "explosionRadius": 143,
-  "explosionInnerRadius": 143
+  "explosionInnerRadius": 143,
+  "visualFx": {
+    "shot": "grenade",
+    "fire": "none",
+    "impact": "cannon"
+  }
 }

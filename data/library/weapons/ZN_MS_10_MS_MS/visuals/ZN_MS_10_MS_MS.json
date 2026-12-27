@@ -18,8 +18,7 @@
       ],
       "weaponDisplayIndex": 0,
       "heldWeapon": [
-        "ZN_MS_10_MS_MS",
-        "ZN_MS_10_MS_MS_R"
+        "ZN_MS_10_MS_MS"
       ]
     },
     "requiredParts": [
@@ -28,8 +27,7 @@
     "attackFrame": {
       "frame": 0,
       "weapons": [
-        "ZN_MS_10_MS_MS",
-        "ZN_MS_10_MS_MS_R"
+        "ZN_MS_10_MS_MS"
       ]
     },
     "hidden": true

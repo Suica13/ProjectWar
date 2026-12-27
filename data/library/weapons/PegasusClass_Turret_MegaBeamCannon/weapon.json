@@ -124,65 +124,6 @@
   "id": "PegasusClass_Turret_MegaBeamCannon",
   "switchAnimation": false,
   "continuousFirePose": false,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 2,
-      "barrel": 0
-    },
-    {
-      "time": 2,
-      "barrel": 0
-    },
-    {
-      "time": 2,
-      "barrel": 0
-    },
-    {
-      "time": 2,
-      "barrel": 1
-    },
-    {
-      "time": 2,
-      "barrel": 1
-    },
-    {
-      "time": 2,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 12,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 12,
-    "interval": 0.1,
-    "cooldown": 8
-  },
   "energyMode": "free",
   "energyCost": 60,
   "infiniteAmmo": true,
@@ -204,5 +145,10 @@
   "turnSpeedPenalty": 0,
   "damage": 7500,
   "explosionRadius": 195,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "turretTiming": {
+    "offsets": [0, 0, 0, 2, 2, 2],
+    "cooldown": 8
+  },
+  "fireMode": "auto"
 }

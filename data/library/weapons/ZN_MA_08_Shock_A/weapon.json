@@ -1,0 +1,126 @@
+{
+  "id": "ZN_MA_08_Shock_A",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "melee_A_F",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1.5,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.6,
+    "returnTime": 0.95
+  },
+  "name": "近身格斗",
+  "type": "melee",
+  "slot": "secondary",
+  "clip": "ZN_MA_08_Shock_A",
+  "category": "melee",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 1000,
+    "WeaponAccuracy": 125,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 35,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0.25,
+    "ProjectileAttackTimes": 9,
+    "CqbDamage": 10000,
+    "CqbShellDamage": 10000
+  },
+  "damageComponents": {
+    "melee": 10000,
+    "meleeShell": 10000
+  },
+  "damagePerShot": 20000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.5,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/Fist_2.ogg",
+    "volume": 0.5
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "bone": "Body",
+    "offset": {
+      "x": 30,
+      "y": 55
+    }
+  },
+  "damage": 20000,
+  "displayIndex": 1,
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 8,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "ZN_MA_08_Shock_A",
+      "sourceWindup": 0.6,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.3199999999999998,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
+      "swingEffects": [],
+      "displayIndex": 1
+    }
+  ],
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 10000,
+        "meleeShell": 10000
+      },
+      "dp": 1000
+    }
+  },
+  "energyMode": "none",
+  "infiniteAmmo": true,
+  "delivery": {
+    "kind": "shock",
+    "force": 380
+  }
+}

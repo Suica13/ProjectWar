@@ -1,0 +1,163 @@
+{
+  "id": "EF_LongRangeBeamSniperRifle_WD",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamSniperRifle_1.png",
+  "template": "sniper_single",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 2.5,
+    "windup": 0,
+    "speed": 3250,
+    "range": 1500,
+    "switchTime": 0.65,
+    "returnTime": 0.35,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 2
+  },
+  "name": "光束狙击枪",
+  "type": "beam",
+  "slot": "primary",
+  "clip": "Common_Shoot_Two_Handed_A",
+  "category": "sniper",
+  "level": 1,
+  "localization": {},
+  "nativePayload": {
+    "DpDamage": 500,
+    "ProjectileSpeed": 150,
+    "ProjectileSpread": 0,
+    "projectileExplosionRange": 100,
+    "ProjectileAttackTimes": 5,
+    "ProjectileLife": 7.5,
+    "BeamDamage": 10000,
+    "BeamAPDamage": 5000
+  },
+  "damageComponents": {
+    "beam": 10000,
+    "beamAP": 5000
+  },
+  "damagePerShot": 15000,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1",
+  "muzzleEffects": ["GBO2_RGM_79SP2_WD_Beam_Fire_1_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.wav",
+    "volume": 0.6
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 150,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "color": "#ff78c7",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
+    "groundTarget": false,
+    "sequence": {
+      "color": "Pink",
+      "length": 1063.125,
+      "segments": [
+        {
+          "texture": "res://assets/projectiles/GBO2_BeamSniper_1_Start_Pink.png",
+          "frames": 9,
+          "width": 285,
+          "height": 116,
+          "scaleX": 1.25,
+          "scaleY": 1.25,
+          "forward": 185,
+          "lateral": 0,
+          "rotation": 0
+        },
+        {
+          "texture": "res://assets/projectiles/GBO2_BeamSniper_1_Mid_Pink.png",
+          "frames": 9,
+          "width": 285,
+          "height": 116,
+          "scaleX": 1.25,
+          "scaleY": 1.25,
+          "forward": 530,
+          "lateral": 0,
+          "rotation": 0
+        },
+        {
+          "texture": "res://assets/projectiles/GBO2_BeamSniper_1_End_Pink.png",
+          "frames": 9,
+          "width": 285,
+          "height": 116,
+          "scaleX": 1.25,
+          "scaleY": 1.25,
+          "forward": 885,
+          "lateral": 0,
+          "rotation": 0
+        }
+      ],
+      "clock": "flight"
+    },
+    "nativeSpeed": 150,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "EF_LongRangeBeamSniperRifle_WD_Attack",
+        "point": {
+          "x": -0.5,
+          "y": -38
+        }
+      }
+    ]
+  },
+  "damage": 15000,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "beam_sniper",
+    "heat": 75,
+    "recovery": 7.5,
+    "overheatedRecovery": 10
+  },
+  "heat": {
+    "perShot": 75,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "scopeExtraPercent": 50,
+  "reserveAmmo": 15,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 10000,
+        "beamAP": 5000
+      },
+      "dp": 500
+    }
+  },
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink"
+}

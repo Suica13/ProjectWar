@@ -4,7 +4,7 @@ signal customize_requested(id)
 const Stats = preload("res://scripts/ui/unit_statistics.gd")
 var faction := ""
 var formation_mode := false
-var era := ""
+const Filters = preload("res://scripts/ui/unit_filters.gd")
 var kind := ""
 var sorting := 0
 var query := ""
@@ -62,7 +62,8 @@ func _ready() -> void:
 	popup.add_theme_constant_override("v_separation", 14)
 	for choice in preload("res://scripts/core/faction_rules.gd").options():
 		$Filters/Faction.add_item(choice.name); $Filters/Faction.set_item_metadata($Filters/Faction.item_count - 1, choice.id)
-	for title in ["全部年代", "UC_0079_T1"]: $Filters/Era.add_item(title)
+	Filters.fill_eras($Filters/Era)
+	$Filters/Era.item_selected.connect(func(_index): refresh())
 	for title in ["全部属性", "泛用", "突击", "支援", "机动战士", "车辆", "固定武装车辆", "飞机", "舰船"]: $Filters/Kind.add_item(title)
 	for title in ["库存顺序", "COST 从低到高", "COST 从高到低", "名称"]: $Filters/Sort.add_item(title)
 	$Search.text_changed.connect(func(value): query = value; refresh())
@@ -85,11 +86,11 @@ func _vehicle_kind(item: Dictionary) -> String:
 func refresh() -> void:
 	for child in $Scroll/Rows.get_children():
 		child.hide(); child.process_mode = Node.PROCESS_MODE_DISABLED
-	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return kind.is_empty() or _vehicle_kind(item) == kind or Stats.unit_meta(str(item.id)).role == kind)
+	var entries: Array = Catalog.list_units(faction, query).filter(func(item): return Filters.matches_era(item, $Filters/Era) and (kind.is_empty() or _vehicle_kind(item) == kind or Stats.unit_meta(str(item.id)).role == kind))
 	if sorting == 1: entries.sort_custom(func(a, b): return a.cost < b.cost)
 	elif sorting == 2: entries.sort_custom(func(a, b): return a.cost > b.cost)
 	elif sorting == 3: entries.sort_custom(func(a, b): return tr(str(a.name)) < tr(str(b.name)))
-	$Title.text = "单位列表 · 0079T1     %d / %d" % [entries.size(), Catalog.entries.size()]
+	$Title.text = tr("单位列表") + "     %d / %d" % [entries.size(), Catalog.entries.size()]
 	_layout_rows()
 	pending = entries; pending_index = 0; loading = true
 	_process(0)

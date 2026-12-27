@@ -1,0 +1,199 @@
+{
+  "id": "EF_RX_81_GG",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 60,
+    "reload": 3,
+    "interval": 1.2,
+    "windup": 0,
+    "speed": 2000,
+    "range": 1500,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "碎击炮",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_StandShoot_A",
+  "category": "machine_gun",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 50,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 1.25,
+    "CockpitBreakModifier": 1.25,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 100,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 16,
+    "ShellDamage": 900
+  },
+  "damageComponents": {
+    "shell": 900
+  },
+  "damagePerShot": 900,
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1.25,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["MG_Fire_1", "MG_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 100,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["backpack"],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "Body_GG",
+        "point": {
+          "x": -10,
+          "y": -6
+        }
+      },
+      {
+        "layer": "Body_GG",
+        "point": {
+          "x": 10,
+          "y": -6
+        }
+      }
+    ]
+  },
+  "damage": 900,
+  "displayIndex": 0,
+  "fireMode": "salvo",
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "localization": {
+    "zh": {
+      "name": "碎击炮"
+    },
+    "en": {
+      "name": "Gatling Smasher"
+    },
+    "ja": {
+      "name": "ガトリング・スマッシャー"
+    }
+  },
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 60,
+  "volley": {
+    "count": 12,
+    "interval": 0.075,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.075,
+        "barrel": 1
+      },
+      {
+        "time": 0.15,
+        "barrel": 0
+      },
+      {
+        "time": 0.225,
+        "barrel": 1
+      },
+      {
+        "time": 0.3,
+        "barrel": 0
+      },
+      {
+        "time": 0.375,
+        "barrel": 1
+      },
+      {
+        "time": 0.45,
+        "barrel": 0
+      },
+      {
+        "time": 0.525,
+        "barrel": 1
+      },
+      {
+        "time": 0.6,
+        "barrel": 0
+      },
+      {
+        "time": 0.675,
+        "barrel": 1
+      },
+      {
+        "time": 0.75,
+        "barrel": 0
+      },
+      {
+        "time": 0.825,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 12,
+    "interval": 0.075,
+    "cooldown": 1.2
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 900
+      },
+      "dp": 50
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
+}

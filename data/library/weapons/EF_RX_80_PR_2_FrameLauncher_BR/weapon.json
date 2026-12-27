@@ -1,0 +1,133 @@
+{
+  "id": "EF_RX_80_PR_2_FrameLauncher_BR",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "beam_rifle_single",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 0.75,
+    "windup": 0.25,
+    "speed": 2500,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1.0416666666666665
+  },
+  "name": "复合武装 · 光束步枪",
+  "type": "beam",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "beam_rifle",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "复合武装 · 光束步枪"
+    },
+    "en": {
+      "name": "Frame Launcher · Beam Rifle"
+    },
+    "ja": {
+      "name": "複合装備・ビームライフル"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 300,
+    "WeaponAccuracy": 90,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 85,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30,
+    "ProjectileAttackTimes": 2,
+    "ProjectileAttackTimesDamageModifier": 0.5,
+    "BeamDamage": 9500
+  },
+  "damageComponents": {
+    "beam": 9500
+  },
+  "damagePerShot": 9500,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_2_Pink",
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.6
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 85,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "color": "#ff78c7",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "spreadAngle": 1.5,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "layer": "EF_RX_80_PR_2_FrameLauncher_MG",
+    "point": {
+      "x": 0,
+      "y": -19
+    }
+  },
+  "damage": 9500,
+  "displayIndex": 0,
+  "heat": {
+    "perShot": 40,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "reserveAmmo": 25,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 9500
+      },
+      "dp": 300
+    }
+  },
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink",
+  "penetrationCount": 2,
+  "penetrationFalloff": 0.5
+}

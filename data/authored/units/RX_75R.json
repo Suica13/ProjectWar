@@ -780,17 +780,6 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_75R_Cannon_Fake/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_75R_DoubleMG/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
@@ -871,8 +860,8 @@
           }
         }
       ],
-      "main_slots": [0.0, 4.0, 5.0],
-      "secondary_slots": [1.0],
+      "main_slots": [0, 3, 4],
+      "secondary_slots": [1],
       "skills": [],
       "loadout": {
         "library": {
@@ -893,12 +882,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "none"
-          },
-          "EF_RX_75R_Cannon_Fake": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_75R_Cannon_Fake"
           },
           "EF_RX_75R_DoubleMG": {
             "portable": false,

@@ -1,0 +1,964 @@
+{
+  "id": "ZanzibarClassKai",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "ZanzibarClassKai",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/ZanzibarClassKai/ZanzibarClassKai.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "ZanzibarClassKai",
+        "code": "ZanzibarClassKai",
+        "materials": {
+          "textures": {
+            "ZanzibarClassKai.png": "res://assets/units/ZanzibarClassKai/textures/ZanzibarClassKai.png",
+            "ZanzibarClassKai_Body_1.png": "res://assets/units/ZanzibarClassKai/textures/ZanzibarClassKai_Body_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster_2.png",
+            "ZanzibarClassKai_Turret_Cannon_1.png": "res://assets/units/ZanzibarClass/textures/ZanzibarClass_Turret_Cannon_1.png",
+            "ZanzibarClassKai_Turret_MegaBeamCannon_1.png": "res://assets/units/ZanzibarClass/textures/ZanzibarClass_Turret_MegaBeamCannon_1.png",
+            "ZanzibarClassKai_Turret_AA_1.png": "res://assets/units/ZanzibarClass/textures/ZanzibarClass_Turret_AA_1.png"
+          },
+          "icon": "res://assets/units/ZanzibarClassKai/textures/ZanzibarClassKai.png"
+        },
+        "skeleton": {
+          "Turret_ZanzibarClassKai_Turret_Cannon_M1": {
+            "x": 0,
+            "y": 70,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_MegaBeamCannon_L1": {
+            "x": -70,
+            "y": -47,
+            "endDirOffset": -35,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_MegaBeamCannon_R1": {
+            "x": 70,
+            "y": -47,
+            "endDirOffset": 35,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AMS_L1": {
+            "x": -40,
+            "y": 100,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AMS_R1": {
+            "x": 40,
+            "y": 100,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_L1": {
+            "x": -30,
+            "y": 85,
+            "endDirOffset": -15,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_R1": {
+            "x": 30,
+            "y": 85,
+            "endDirOffset": 15,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_L2": {
+            "x": -30,
+            "y": 83,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_R2": {
+            "x": 30,
+            "y": 83,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_L3": {
+            "x": -70,
+            "y": -50,
+            "endDirOffset": -75,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_R3": {
+            "x": 70,
+            "y": -50,
+            "endDirOffset": 75,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_L4": {
+            "x": -70,
+            "y": -90,
+            "endDirOffset": -75,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_R4": {
+            "x": 70,
+            "y": -90,
+            "endDirOffset": 75,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_L5": {
+            "x": -12,
+            "y": 145,
+            "endDirOffset": -35,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_R5": {
+            "x": 12,
+            "y": 145,
+            "endDirOffset": 35,
+            "parent": ""
+          },
+          "Turret_ZanzibarClassKai_Turret_AA_M": {
+            "x": 0,
+            "y": 155,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "ZanzibarClassKai_Turret_AA_L2",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_L2",
+            "moduleId": "ZanzibarClassKai_Turret_AA_L2",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_R2",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_R2",
+            "moduleId": "ZanzibarClassKai_Turret_AA_R2",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_L3",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_L3",
+            "moduleId": "ZanzibarClassKai_Turret_AA_L3",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_R3",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_R3",
+            "moduleId": "ZanzibarClassKai_Turret_AA_R3",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_L5",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_L5",
+            "moduleId": "ZanzibarClassKai_Turret_AA_L5",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_R5",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_R5",
+            "moduleId": "ZanzibarClassKai_Turret_AA_R5",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_M",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_M",
+            "moduleId": "ZanzibarClassKai_Turret_AA_M",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "Body",
+            "texture": "ZanzibarClassKai_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_MegaBeamCannon_L1",
+            "bone": "Turret_ZanzibarClassKai_Turret_MegaBeamCannon_L1",
+            "moduleId": "ZanzibarClassKai_Turret_MegaBeamCannon_L1",
+            "texture": "ZanzibarClassKai_Turret_MegaBeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_MegaBeamCannon_R1",
+            "bone": "Turret_ZanzibarClassKai_Turret_MegaBeamCannon_R1",
+            "moduleId": "ZanzibarClassKai_Turret_MegaBeamCannon_R1",
+            "texture": "ZanzibarClassKai_Turret_MegaBeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_L1",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_L1",
+            "moduleId": "ZanzibarClassKai_Turret_AA_L1",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_R1",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_R1",
+            "moduleId": "ZanzibarClassKai_Turret_AA_R1",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_L4",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_L4",
+            "moduleId": "ZanzibarClassKai_Turret_AA_L4",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_AA_R4",
+            "bone": "Turret_ZanzibarClassKai_Turret_AA_R4",
+            "moduleId": "ZanzibarClassKai_Turret_AA_R4",
+            "texture": "ZanzibarClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "ZanzibarClassKai_Turret_Cannon_M1",
+            "bone": "Turret_ZanzibarClassKai_Turret_Cannon_M1",
+            "moduleId": "ZanzibarClassKai_Turret_Cannon_M1",
+            "texture": "ZanzibarClassKai_Turret_Cannon_1.png",
+            "order": 5.005,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "paintScope": "weapon"
+          }
+        ],
+        "stats": {
+          "hp": 250000,
+          "en": 22500,
+          "move": 8,
+          "mobility": 85,
+          "cost": 1875,
+          "counterLimit": 1,
+          "accuracy": 71.5,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "air",
+          "adaptability": {
+            "ground": 100,
+            "space": 100,
+            "water": 50,
+            "air": 100,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "commandAuras": [
+            {
+              "type": "cmdDef",
+              "name": "防御指挥"
+            },
+            {
+              "type": "cmdCom",
+              "name": "通信指挥"
+            }
+          ],
+          "supplyAura": {
+            "range": 2,
+            "hpPercent": 5,
+            "enPercent": 10
+          },
+          "sensors": {
+            "sight": 10,
+            "radar": 13.88888888888889,
+            "antiDetection": -8.680555555555555,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 95,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 15,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 25,
+            "flat": 125
+          },
+          "shell": {
+            "percent": 30,
+            "flat": 125
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 125
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 5
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 160000,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.35,
+          "turnSpeed": 0.45,
+          "reaction": 85,
+          "shooting": 115,
+          "melee": 100,
+          "nativeTags": ["ZanzibarClassKai", "Unit", "CmdUnit", "Ship", "ZEON", "0079", "UC", "LargeUnit", "MpUpUnit_X16"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "CmdDef", "SupplyPoint", "SupplyPoint_UseEN"],
+          "accuracy": 110,
+          "unitLevel": 7500,
+          "enBeforeReduction": 22500,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 5,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 50,
+            "air": 100,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 24,
+            "radar": 500,
+            "antiDetection": -250
+          },
+          "technologyEra": "0079T2",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.45,
+          "mobilityMoveTarget": 8,
+          "shipHullBeforeReduction": 160000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1,
+          "shipFactionAccuracyMultiplier": 1,
+          "shipFactionEvasionMultiplier": 1,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "桑吉巴尔级改",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "桑吉巴尔级改",
+            "description": "桑吉巴尔级的改良型,综合性能有所加强"
+          },
+          "en": {
+            "name": "Zanzibar Class Kai",
+            "description": "An improved model of the Zanzibar-class, with enhanced overall performance"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "空中移动：可跨越山岩与水域",
+            "status": "implemented"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "CmdCom",
+            "status": "adapted",
+            "name": "通信指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "CmdDef",
+            "status": "adapted",
+            "name": "防御指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "special_Common_ReEntry_FromSpace",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster_Both",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "Common_MinovskyParticle_M",
+            "name": "米诺夫斯基粒子散布：格子区域内防守回避、反侦测与制导干扰",
+            "status": "adapted"
+          }
+        ],
+        "skills": [],
+        "description": "桑吉巴尔级的改良型,综合性能有所加强",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 7500,
+          "levelMultiplier": 0.25,
+          "published": 1875
+        },
+        "unitTags": ["Ship", "Aircraft", "Support", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          },
+          {
+            "id": "Hangar_2",
+            "name": "格纳库 2",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          }
+        ],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "ZanzibarClassKai_Turret_Cannon_M1",
+              "name": "ZanzibarClassKai_Turret_Cannon_M1",
+              "hp": 20000,
+              "bone": "Turret_ZanzibarClassKai_Turret_Cannon_M1",
+              "x": 0,
+              "y": 70,
+              "idleDir": 0,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_Cannon"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_MegaBeamCannon_L1",
+              "name": "ZanzibarClassKai_Turret_MegaBeamCannon_L1",
+              "hp": 20000,
+              "bone": "Turret_ZanzibarClassKai_Turret_MegaBeamCannon_L1",
+              "x": -70,
+              "y": -47,
+              "idleDir": -35,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_MegaBeamCannon"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_MegaBeamCannon_R1",
+              "name": "ZanzibarClassKai_Turret_MegaBeamCannon_R1",
+              "hp": 20000,
+              "bone": "Turret_ZanzibarClassKai_Turret_MegaBeamCannon_R1",
+              "x": 70,
+              "y": -47,
+              "idleDir": 35,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_MegaBeamCannon"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AMS_L1",
+              "name": "ZanzibarClassKai_Turret_AMS_L1",
+              "hp": 15000,
+              "bone": "Turret_ZanzibarClassKai_Turret_AMS_L1",
+              "x": -40,
+              "y": 100,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AMS_R1",
+              "name": "ZanzibarClassKai_Turret_AMS_R1",
+              "hp": 15000,
+              "bone": "Turret_ZanzibarClassKai_Turret_AMS_R1",
+              "x": 40,
+              "y": 100,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_L1",
+              "name": "ZanzibarClassKai_Turret_AA_L1",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_L1",
+              "x": -30,
+              "y": 85,
+              "idleDir": -15,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_R1",
+              "name": "ZanzibarClassKai_Turret_AA_R1",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_R1",
+              "x": 30,
+              "y": 85,
+              "idleDir": 15,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_L2",
+              "name": "ZanzibarClassKai_Turret_AA_L2",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_L2",
+              "x": -30,
+              "y": 83,
+              "idleDir": -45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_R2",
+              "name": "ZanzibarClassKai_Turret_AA_R2",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_R2",
+              "x": 30,
+              "y": 83,
+              "idleDir": 45,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_L3",
+              "name": "ZanzibarClassKai_Turret_AA_L3",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_L3",
+              "x": -70,
+              "y": -50,
+              "idleDir": -75,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_R3",
+              "name": "ZanzibarClassKai_Turret_AA_R3",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_R3",
+              "x": 70,
+              "y": -50,
+              "idleDir": 75,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_L4",
+              "name": "ZanzibarClassKai_Turret_AA_L4",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_L4",
+              "x": -70,
+              "y": -90,
+              "idleDir": -75,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_R4",
+              "name": "ZanzibarClassKai_Turret_AA_R4",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_R4",
+              "x": 70,
+              "y": -90,
+              "idleDir": 75,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_L5",
+              "name": "ZanzibarClassKai_Turret_AA_L5",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_L5",
+              "x": -12,
+              "y": 145,
+              "idleDir": -35,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_R5",
+              "name": "ZanzibarClassKai_Turret_AA_R5",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_R5",
+              "x": 12,
+              "y": 145,
+              "idleDir": 35,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ZanzibarClassKai_Turret_AA_M",
+              "name": "ZanzibarClassKai_Turret_AA_M",
+              "hp": 7500,
+              "bone": "Turret_ZanzibarClassKai_Turret_AA_M",
+              "x": 0,
+              "y": 155,
+              "idleDir": 0,
+              "arc": 120,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ZanzibarClassKai_Turret_AA"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 65,
+          "boostSpeed": 135,
+          "moveRotateSpeed": 45,
+          "boostRotateSpeed": 45,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ZanzibarClassKai_Turret_Cannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZanzibarClassKai_Turret_MegaBeamCannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZanzibarClassKai_Turret_AMS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZanzibarClassKai_Turret_AA/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0, 1],
+      "secondary_slots": [2, 3]
+    }
+  ]
+}

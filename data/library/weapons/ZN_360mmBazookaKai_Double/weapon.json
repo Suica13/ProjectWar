@@ -1,0 +1,173 @@
+{
+  "id": "ZN_360mmBazookaKai_Double",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "template": "bazooka_single",
+  "tuning": {
+    "magazine": 6,
+    "reload": 3.5,
+    "interval": 2.5,
+    "windup": 0.35,
+    "speed": 1350,
+    "range": 1500,
+    "switchTime": 0.65,
+    "returnTime": 0.35,
+    "lifetime": 1.5
+  },
+  "name": "双持360mm火箭筒改",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_DoubleShoot_A_R",
+  "category": "bazooka",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 350,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 1.25,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1.5,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 55,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 35,
+    "ProjectileBlastDamageModifier": 0.2,
+    "ProjectileBlastDpModifier": 1,
+    "ShellDamage": 6000
+  },
+  "damageComponents": {
+    "shell": 6000
+  },
+  "damagePerShot": 6000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1.25,
+  "hitEffect": "Explosion_Hit_1",
+  "muzzleEffects": ["BZ_Fire_1", "BZ_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/Bazooka_1.ogg",
+    "volume": 0.4
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Bazooka_1.png",
+    "scale": 1,
+    "speed": 55,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.357,
+      "alpha": 0.45,
+      "width": 15.2,
+      "glow": 0
+    },
+    "spreadAngle": 2.5,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ZN_360mmBazookaKai_Double",
+        "point": {
+          "x": 0,
+          "y": -27
+        }
+      },
+      {
+        "layer": "ZN_360mmBazookaKai_Double_L",
+        "point": {
+          "x": 0,
+          "y": -27
+        }
+      }
+    ]
+  },
+  "damage": 6000,
+  "displayIndex": 2,
+  "parameters": {
+    "kind": "bazooka"
+  },
+  "fireMode": "semi",
+  "readyDisplayIndex": 2,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "localization": {
+    "zh": {
+      "name": "双持360mm火箭筒改"
+    },
+    "en": {
+      "name": "Dual 360mm Bazookas Kai"
+    },
+    "ja": {
+      "name": "360mmバズーカ改二挺"
+    }
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 6,
+  "volley": {
+    "count": 2,
+    "interval": 0.15,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.15,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.15,
+    "cooldown": 2.5
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 6000
+      },
+      "dp": 350
+    },
+    "area": {
+      "components": {
+        "shell": 1500
+      },
+      "dp": 250
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 1500
+  },
+  "explosionDamage": 1500,
+  "explosionDp": 250,
+  "explosionRadius": 155,
+  "explosionInnerRadius": 62,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "rocket",
+    "fire": "rocket",
+    "impact": "rocket"
+  }
+}

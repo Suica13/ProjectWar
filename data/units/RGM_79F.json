@@ -685,7 +685,6 @@
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "slot": "secondary",
-            "level": 1,
             "nativePayload": {
               "ShellDamage": 350
             },

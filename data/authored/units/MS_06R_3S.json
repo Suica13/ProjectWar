@@ -770,8 +770,8 @@
           }
         }
       ],
-      "main_slots": [4.0, 1.0],
-      "secondary_slots": [3.0],
+      "main_slots": [4, 1],
+      "secondary_slots": [3],
       "skills": [],
       "loadout": {
         "library": {
@@ -793,7 +793,7 @@
             "bindings": [],
             "weapon": "none"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],

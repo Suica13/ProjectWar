@@ -75,7 +75,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 150,
+      "cost": 100,
       "unit": {
         "schemaVersion": 2,
         "id": "MS_07B",

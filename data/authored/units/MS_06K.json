@@ -340,7 +340,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -373,7 +373,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -860,17 +860,6 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleCannon_L/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
@@ -882,8 +871,8 @@
           }
         }
       ],
-      "main_slots": [0.0, 1.0, 5.0],
-      "secondary_slots": [8.0],
+      "main_slots": [0, 1, 5],
+      "secondary_slots": [7],
       "skills": [],
       "loadout": {
         "library": {
@@ -922,12 +911,6 @@
             "replaceable": true,
             "bindings": ["weapon:Common_Cannon"],
             "weapon": "Common_Mortar"
-          },
-          "Common_DoubleCannon_L": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "Common_DoubleCannon_L"
           },
           "Common_Cannon": {
             "portable": true,
@@ -1016,7 +999,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1047,7 +1030,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L.json",
+            "$visual": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L.json",
             "overrides": {
               "hidden": {
                 "$delete": true

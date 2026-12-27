@@ -1,9 +1,13 @@
 extends RefCounted
 # Authored overrides are independent from the imported MOD source.
 const ROOT := "res://data/authored"
+const WEAPON_SLOT_LIMIT := 5
 static func merge(base:Dictionary, patch:Dictionary)->Dictionary:
  var result=base.duplicate(true)
  for key in patch:
+  if key in ["delivery","warhead"] and patch[key] is Dictionary and patch[key].has("kind") and result.get(key) is Dictionary and patch[key].kind!=result[key].get("kind",""):
+   result[key]=patch[key].duplicate(true)
+   continue
   result[key]=merge(result[key],patch[key]) if result.get(key) is Dictionary and patch[key] is Dictionary else duplicate_value(patch[key])
  return result
 static func duplicate_value(value):return value.duplicate(true) if value is Dictionary or value is Array else value
@@ -82,6 +86,7 @@ static func validate(data:Dictionary)->Array[String]:
   if not v.get("weapons") is Array or v.weapons.is_empty():errors.append("配置至少需要一把武器");continue
   for key in ["main_slots","secondary_slots"]:
    if not v.get(key,[]) is Array:continue
+   if v.get(key,[]).size()>WEAPON_SLOT_LIMIT:errors.append("主武器和副武器各最多 5 个槽位")
    for slot in v.get(key,[]):
     if not (slot is float or slot is int) or int(slot)<0 or int(slot)>=v.weapons.size():errors.append("武器槽索引越界: "+key)
   var kit_cost=v.get("cost",-1)
@@ -111,6 +116,7 @@ static func validate(data:Dictionary)->Array[String]:
    if form is Dictionary and (form.has("weapons") or form.has("main_slots") or form.has("secondary_slots")):
     var count=form.get("weapons",v.weapons).size()
     for key in ["main_slots","secondary_slots"]:
+     if form.get(key,[]).size()>WEAPON_SLOT_LIMIT:errors.append("系统形态主武器和副武器各最多 5 个槽位")
      for index in form.get(key,v.get(key,[])):
       if int(index)<0 or int(index)>=count:errors.append("系统形态武器槽索引越界")
  for name in resolved.get("animations",{}):

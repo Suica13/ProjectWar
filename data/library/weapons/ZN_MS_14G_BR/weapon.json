@@ -1,0 +1,150 @@
+{
+  "id": "ZN_MS_14G_BR",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamSniperRifle_1.png",
+  "template": "sniper_single",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 2.5,
+    "windup": 0,
+    "speed": 3250,
+    "range": 1500,
+    "switchTime": 0.65,
+    "returnTime": 0.35,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 2
+  },
+  "name": "光束步枪",
+  "type": "beam",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "sniper",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束步枪"
+    },
+    "en": {
+      "name": "Beam Rifle"
+    },
+    "ja": {
+      "name": "ビーム・ライフル"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 500,
+    "WeaponAccuracy": 95,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 3,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 85,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30,
+    "ProjectileAttackTimes": 2,
+    "ProjectileAttackTimesDamageModifier": 0.75,
+    "BeamDamage": 10000,
+    "BeamAPDamage": 5000
+  },
+  "damageComponents": {
+    "beam": 10000,
+    "beamAP": 5000
+  },
+  "damagePerShot": 15000,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_2_Yellow",
+  "muzzleEffects": ["Beam_Fire_1_Yellow"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.6
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2_Yellow.png",
+    "scale": 1,
+    "speed": 85,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Yellow.png",
+      "color": "#ffe16b",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ZN_MS_14G_BR",
+        "point": {
+          "x": -0.5,
+          "y": -34
+        }
+      }
+    ]
+  },
+  "damage": 15000,
+  "displayIndex": 0,
+  "heat": {
+    "perShot": 75,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "scopeExtraPercent": 50,
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "parameters": {
+    "kind": "beam_sniper",
+    "heat": 75,
+    "recovery": 7.5,
+    "overheatedRecovery": 10
+  },
+  "pellets": 1,
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "reserveAmmo": 15,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 10000,
+        "beamAP": 5000
+      },
+      "dp": 500
+    }
+  },
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Yellow",
+  "penetrationCount": 2,
+  "penetrationFalloff": 0.75
+}

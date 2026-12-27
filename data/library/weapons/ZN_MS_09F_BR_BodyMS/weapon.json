@@ -1,0 +1,184 @@
+{
+  "id": "ZN_MS_09F_BR_BodyMS",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "template": "missile_mounted",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 16,
+    "reload": 3.5,
+    "interval": 5,
+    "windup": 0.3,
+    "speed": 720,
+    "range": 1500,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 2.5
+  },
+  "name": "机体导弹齐射",
+  "type": "shell",
+  "slot": "secondary",
+  "clip": "Common_SemiAuto_Sub_Cannon_Shoot_A",
+  "category": "missile",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "机体导弹齐射"
+    },
+    "en": {
+      "name": "Body Missile Salvo"
+    },
+    "ja": {
+      "name": "ミサイル一斉射撃"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 90,
+    "ProjectileSpeed": 1,
+    "ProjectileLife": 100,
+    "ShellDamage": 1500
+  },
+  "damageComponents": {
+    "shell": 1500
+  },
+  "damagePerShot": 1500,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1",
+  "muzzleEffects": ["Duel_MS_09F_BR_Fire_BZ_1", "Duel_MS_09F_BR_Fire_BZ_1"],
+  "sound": {
+    "file": "res://assets/sounds/TB_Missile_1.ogg",
+    "volume": 0.15
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/TB_Missile_1.png",
+    "scale": 1,
+    "speed": 1,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "homingTurnRate": 2.8,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "lockedSpreadAngle": 3,
+    "spreadAngle": 6,
+    "hp": 100,
+    "groundTarget": false,
+    "trackingSeconds": 2,
+    "interceptedBy": ["melee", "vulcan"],
+    "nativeSpeed": 1,
+    "presentationSource": "GundamWars_BattleOperation2_V5/Resource/Image/Bullet/Shell/TB_Missile_1.png",
+    "presentationSha256": "040547220c85bf3c297cafc2f4fd3425129e2a904a8c3126939aa32377d4f0a1"
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -7.5,
+          "y": 4
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7.5,
+          "y": 4
+        }
+      }
+    ]
+  },
+  "damage": 1500,
+  "displayIndex": 0,
+  "lockSeconds": 1,
+  "parameters": {
+    "kind": "missile"
+  },
+  "fireMode": "semi",
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 16,
+  "volley": {
+    "count": 8,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 1
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.3,
+        "barrel": 1
+      },
+      {
+        "time": 0.4,
+        "barrel": 0
+      },
+      {
+        "time": 0.5,
+        "barrel": 1
+      },
+      {
+        "time": 0.6,
+        "barrel": 0
+      },
+      {
+        "time": 0.7,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 8,
+    "interval": 0.1,
+    "cooldown": 5
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1500
+      },
+      "dp": 90
+    },
+    "area": {
+      "components": {
+        "shell": 600
+      },
+      "dp": 45
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 600
+  },
+  "explosionDamage": 600,
+  "explosionDp": 45,
+  "explosionRadius": 85,
+  "explosionInnerRadius": 34,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "missile",
+    "fire": "missile",
+    "impact": "missile"
+  }
+}

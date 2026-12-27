@@ -611,7 +611,7 @@
               },
               {
                 "id": "Common_DoubleCannon_L",
-                "weaponId": "Common_DoubleCannon_L",
+                "weaponId": "Common_DoubleCannon",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["backpack"],
                 "limb": null
@@ -1067,8 +1067,8 @@
           }
         }
       ],
-      "main_slots": [0.0, 1.0, 5.0],
-      "secondary_slots": [3.0, 2.0],
+      "main_slots": [0, 1, 5],
+      "secondary_slots": [3, 2],
       "skills": [],
       "loadout": {
         "library": {
@@ -1084,7 +1084,7 @@
             "bindings": [],
             "weapon": "EF_RX_77_2_BR"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
@@ -1102,7 +1102,7 @@
             "bindings": [],
             "weapon": "EF_RX_77_2_MS"
           },
-          "Common_MortarDouble_Lv2": {
+          "Common_MortarDouble": {
             "portable": false,
             "replaceable": true,
             "bindings": ["weapon:Common_DoubleCannon"],
@@ -1331,7 +1331,7 @@
           {
             "variants": [
               {
-                "weapons": ["Common_DoubleCannon", "Common_MortarDouble_Lv2"],
+                "weapons": ["Common_DoubleCannon", "Common_MortarDouble"],
                 "layers": ["RX_77_2_Cannon"]
               },
               {

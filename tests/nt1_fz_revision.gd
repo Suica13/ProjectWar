@@ -134,23 +134,23 @@ func run():
 	for tick in 15:a.arsenal.step(1.0/60)
 	shots.clear()
 	a.order_secondary=true
-	for tick in 52:
+	for tick in 60:
 		a.arsenal.step(1.0/60)
 		a.visual.advance_animation(1.0/60)
 		if tick==14:
 			a.visual.update_pose(0)
 			check(a.visual.sprites.ArmR_MG.visible and not a.visual.sprites.ArmL_MG.visible and a.visual.attack_clip=="Common_Shoot_A_FA","right wrist firing pose on next trigger")
-	check(shots.size()==9 and shots.all(func(v):return v[1]==mg.id and v[0].y>a.position.y),"right wrist burst")
+	check(shots.size()==10 and shots.all(func(v):return v[1]==mg.id and v[0].y>a.position.y),"right wrist burst")
 	a.parts.break_part(a,"rightArm")
 	check(a.arsenal.damage_blocked(sub) and not a.arsenal.trigger(sub),"both wrists destroyed")
 	equip(a,"RX_78NT_1","beam_rifle")
 	a.order_secondary=true
 	a.order_fire=true
-	for tick in 52:a.arsenal.step(1.0/60)
-	check(shots.size()==9 and shots.all(func(v):return v[1]==mg.id),"nine shots, no primary overlap")
+	for tick in 55:a.arsenal.step(1.0/60)
+	check(shots.size()==10 and shots.all(func(v):return v[1]==mg.id),"ten shots, no primary overlap")
 	a.order_secondary=false
 	for tick in 20:a.arsenal.step(1.0/60)
-	check(shots.size()==10 and shots.back()[1]=="EF_RX_78NT_1_BR" and a.visual.wrist_until<0,"main resumes with primary pose")
+	check(shots.size()==11 and shots.back()[1]=="EF_RX_78NT_1_BR" and a.visual.wrist_until<0,"main resumes with primary pose")
 	equip(a,"RX_78NT_1","bazooka")
 	a.order_secondary=true
 	var held_before = a.visual.active_layers.map(func(l):return l.name)
@@ -160,7 +160,7 @@ func run():
 		if tick==14:
 			for layer in held_before:
 				if "Bazooka" in layer: check(a.visual.sprites[layer].visible,"wrist burst leaves bazooka in hand")
-	check(shots.size()==9 and shots.all(func(v):return v[0].y<a.position.y),"healthy burst only uses left")
+	check(shots.size()==10 and shots.all(func(v):return v[0].y<a.position.y),"healthy burst only uses left")
 	equip(a,"RX_78NT_1","beam_rifle")
 	a.parts.break_part(a,"rightArm")
 	a.order_secondary=true

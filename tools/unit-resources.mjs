@@ -45,6 +45,18 @@ function resource(category,name,value){
   if(category==='weapons'&&existing.id===packed.id)return {$resource:ref,overrides:diff(existing,packed)};
   ref=stem+'_'+(number++)+'.json';
  }
+ // A previous duplicate cleanup may leave gaps (e.g. Foo, Foo_3). Check
+ // remaining siblings before filling a hole with an already packed resource.
+ if(number>2 && category!=='weapons'){
+  const directory=path.join(root,base.slice(6),category);
+  const prefix=safe(name)+'_';
+  for(const candidate of fs.readdirSync(directory)){
+   if(!candidate.startsWith(prefix)||!/^\d+\.json$/.test(candidate.slice(prefix.length)))continue;
+   if(parseInt(candidate.slice(prefix.length),10)<number)continue;
+   const other=JSON.parse(fs.readFileSync(path.join(directory,candidate),'utf8'));
+   if(isDeepStrictEqual(other,packed))return {$resource:base+category+'/'+candidate};
+  }
+ }
  const file=path.join(root,ref.slice(6));fs.mkdirSync(path.dirname(file),{recursive:true});
  fs.writeFileSync(file,formatJson(packed)+'\n',{flag:'wx'});
  return {$resource:ref};

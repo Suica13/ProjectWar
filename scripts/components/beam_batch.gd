@@ -6,7 +6,7 @@ const COLORS := {
 }
 # These names are also the values stored by the weapon editor. The empty
 # selection leaves an imported weapon's appearance intact.
-const BEAM_STYLES := {"beam_gun":"光束枪", "beam_rifle":"光束步枪", "beam_rocket":"光束火箭筒"}
+const BEAM_STYLES := {"beam_gun":"光束枪", "beam_rifle":"光束步枪", "beam_rocket":"光束火箭筒", "beam_magnum":"超大型光束弹"}
 const SHELL_STYLES := {"machine":"机枪", "cannon":"加农炮", "shell":"榴弹炮", "rocket":"火箭筒", "missile":"导弹"}
 const SHELL_IDS := {"machine":1, "cannon":2, "shell":3, "rocket":4, "missile":5}
 const SHELL_ART := {
@@ -39,7 +39,7 @@ const BARREL_ADVANCE := {
 	"EF_BeamSprayGun": 37.96, "EF_BeamGun": 26.65, "EF_BeamSprayGunF": 44.2,
 	"EF_GroundTypeBeamRifle": 39.0, "EF_GroundTypeBeamRifle_Blue": 39.0,
 	"EF_GroundTypeBeamRifle_LateType": 39.0, "EF_RX_77_2_BR": 0.0,
-	"EF_HyperBeamRifle": 14.82, "EF_RGM_79DO_BR": 7.8, "EF_RGM_79DO_BR_R": 7.8,
+	"EF_HyperBeamRifle": 14.82, "EF_RGM_79DO_BR": 7.8,
 	"ZN_MSM_03_ChestBeam": 17.0, "ZN_MSM_03_ChestBeam_L": 17.0,
 	"ZN_ACT_Zaku_BR": 36.4, "ZN_MS_17_BR": 15.6,
 }
@@ -131,20 +131,38 @@ static func prepare_shot(weapon: Dictionary) -> Dictionary:
 	var data: Dictionary = weapon.projectile.duplicate()
 	result.projectile = data
 	data.fxStyle = style
+	# MG rounds already include their streak. Keep the weapon's calibre,
+	# muzzle offset and tracer rather than stacking a fixed line on it.
+	if style == "machine" and data.get("texture","") == "res://assets/projectiles/MG_1.png":
+		return result
+	# Some projectiles have a dedicated airframe or a separate ballistic renderer.
+	# Preserve the model while replacing the old flash, exhaust and impact.
+	var category: String = weapon.get("category","")
+	if (style == "missile" and category == "nuke") or (style == "cannon" and (category == "sniper" or weapon.id == "EF_Railgun_79_D_RG" or "Harpoon" in str(data.get("texture","")))) or (style == "machine" and weapon.id == "ZN_MA_06_Leader"):
+		data.erase("trail")
+		return result
 	if SHELL_ART.has(style):
 		var art: Array = SHELL_ART[style]
-		data.texture = "res://assets/projectiles/" + art[0] + ".png"
-		data.scale = art[1]
-		data.forwardOffset = art[2]
+		var texture_path: String = "res://assets/projectiles/" + art[0] + ".png"
+		# A stock bazooka round already carries the scale used to place its
+		# motor in reduced network snapshots. Only rescale replacement art.
+		if style != "rocket" or data.get("texture","") != texture_path: data.scale = art[1]
+		data.texture = texture_path
+		data.forwardOffset = 0.0 if weapon.get("calibratedMuzzle", false) else art[2]
 		data.frames = 1
 		data.rotation = 0.0
 		data.tracer = style == "machine"
 		data.spinDegreesPerSecond = 0.0
 		data.erase("trail")
 		data.erase("lengthScale")
+		if style in ["cannon","shell"] and not weapon.has("mortar"): data.clipAtMuzzle = true
 	elif BEAM_STYLES.has(style):
-		data.scale = 1.0
-		data.erase("lengthScale")
+		data.erase("sequence")
+		var fx: Dictionary = weapon.get("visualFx",{})
+		data.scale = float(fx.get("boltScale",1.60 if style=="beam_magnum" else 1.0))
+		if fx.has("lengthScale"): data.lengthScale = fx.lengthScale
+		elif style == "beam_magnum": data.lengthScale = 1.12
+		else: data.erase("lengthScale")
 	return result
 
 static func resolved_style(weapon: Dictionary) -> String:
@@ -160,7 +178,7 @@ static func resolved_style(weapon: Dictionary) -> String:
 # Prefer explicit profiles, then recognise other beam weapons with a blast radius.
 static func heavy_beam(weapon: Dictionary) -> bool:
 	var style := shot_style(weapon)
-	if not style.is_empty(): return style == "beam_rocket"
+	if not style.is_empty(): return style in ["beam_rocket","beam_magnum"]
 	if weapon.get("template", "") == "beam_bazooka" or weapon.get("id", "") in ["ZN_BeamBazooka", "AEUG_HML"]:
 		return true
 	if str(weapon.get("hitEffect", "")).begins_with("Beam_Exp_"): return true
@@ -173,7 +191,7 @@ static func bolt_color(weapon: Dictionary) -> Color:
 	var path: String = data.get("texture", "")
 	var trail: Dictionary = data.get("trail", {})
 	if style.is_empty():
-		if weapon.get("category", "") not in ["beam_rifle", "beam_gun", "beam_shotgun", "sniper", "cannon", "bazooka"] and not heavy_beam(weapon):
+		if weapon.get("category", "") not in ["beam_rifle", "beam_gun", "beam_spray", "beam_shotgun", "sniper", "cannon", "bazooka"] and not heavy_beam(weapon):
 			return Color.TRANSPARENT
 		if not STOCK.has(path) or data.has("tether") or data.get("groundTarget", false): return Color.TRANSPARENT
 		if not trail.is_empty() and trail.get("kind", "") != "beam": return Color.TRANSPARENT
@@ -195,13 +213,14 @@ static func bolt_color(weapon: Dictionary) -> Color:
 	tint = COLORS.get(weapon.get("beamColor", ""), tint)
 	return Color(tint, float(data.get("alpha", 1.0)))
 
-static func muzzle_tip(mount: Vector2, angle: float, id: String, category: String = "beam_gun") -> Vector2:
+static func muzzle_tip(mount: Vector2, angle: float, id: String, category: String = "beam_gun", calibrated: bool = false) -> Vector2:
+	if calibrated: return mount
 	var fallback := 17.0 if category in ["beam_gun", "beam_rifle"] else 0.0
 	return mount + Vector2.from_angle(angle) * float(BARREL_ADVANCE.get(id, fallback))
 
 static func long_pulse(weapon: Dictionary) -> bool:
 	var style := shot_style(weapon)
-	if not style.is_empty(): return style in ["beam_rifle","beam_rocket"]
+	if not style.is_empty(): return style in ["beam_rifle","beam_rocket","beam_magnum"]
 	return weapon.get("category", "") in ["beam_rifle", "sniper", "cannon", "bazooka"]
 
 func _ready() -> void:
@@ -215,6 +234,7 @@ func _ready() -> void:
 	batch.custom_aabb = AABB(Vector3(-256, -256, -1), Vector3(Session.city.width + 512, Session.city.height + 512, 2))
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/beam_bolt.gdshader")
+	mat.set_shader_parameter("magnum_sheet",preload("res://assets/effects/textures/Beam_Magnum_Discharge.png"))
 	material = mat
 
 	# Preserve the authored alpha of the explosion sheets, including dark smoke.
@@ -265,12 +285,13 @@ func _emit(center: Vector2, axis: Vector2, size: Vector2, tint: Color, state: Co
 # muzzle velocities. All distances here are local to the scaled beam.
 const WAKE_SECONDS := 0.085
 const IMPACT_SECONDS := 0.34
+const MAGNUM_IMPACT_SECONDS := 0.50
 
 static func wake_length(speed: float, stretch: float) -> float:
 	return minf(REACH, speed * WAKE_SECONDS / stretch)
 
 func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tint: Color,
-		particles: bool, speed: float, stopped_for: float = 0.0, heavy: bool = false) -> void:
+		particles: bool, speed: float, stopped_for: float = 0.0, heavy: bool = false, magnum: bool = false) -> void:
 	var delta := head - origin
 	var distance := delta.length()
 	if distance < 0.01: return
@@ -296,10 +317,13 @@ func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tin
 		cast_glow(head - direction * (lit_span * 0.5), tint, radius,
 			(0.88 if heavy else 0.58) * minf(1.0, body / 32.0), direction, lit_span)
 	# Negative extent selects the heavy profile, also with particles disabled.
-	_emit(center, direction, size, tint, Color(age, body, -trail_end if heavy else trail_end, -wake))
+	_emit(center, direction, size, tint, Color(-1.0-age if magnum else age, body, -trail_end if heavy else trail_end, -wake))
 
 static func impact_duration(data: Dictionary) -> float:
-	var burst := FIREBALL_SECONDS if data.has("fireball") and data.contact else IMPACT_SECONDS
+	var burst := IMPACT_SECONDS
+	if data.contact:
+		if data.get("arc_impact",false): burst = MAGNUM_IMPACT_SECONDS
+		elif data.has("fireball"): burst = FIREBALL_SECONDS
 	return maxf(burst, data.drain + WAKE_SECONDS)
 
 func impact(point: Vector2, angle: float, age: float, data: Dictionary, particles: bool) -> void:
@@ -307,8 +331,18 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 	var scale_factor: Vector2 = data.size
 	var head := point - Vector2(0, data.elevation)
 	if data.stop:
-		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.get("heavy_body",data.has("fireball")))
+		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.get("heavy_body",data.has("fireball")),data.get("magnum_body",false))
 	if not data.contact: return
+	if data.get("arc_impact",false):
+		if age < MAGNUM_IMPACT_SECONDS:
+			var t := age / MAGNUM_IMPACT_SECONDS
+			if darkness > 0 and t < 0.56:
+				cast_glow(head,tint,236,2.45*(1.0-smoothstep(0,0.56,t)))
+			# Static phase per contact, independent of frame rate and camera.
+			var phase := fposmod(point.x * 0.17 + point.y * 0.31, TAU)
+			_emit(head, Vector2.from_angle(angle), Vector2(360,360), tint,
+				Color(t, phase, float(particles), 25.0))
+		return
 	if data.has("fireball"):
 		if age < FIREBALL_SECONDS:
 			if darkness > 0: cast_glow(head,tint,clampf(data.fireball*1.8,165,390),2.1*(1.0-smoothstep(0.05,0.62,age)))
@@ -321,6 +355,15 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 	var size := (Vector2(216, 204) if rifle else Vector2(152, 144)) * scale_factor.y / WIDTH_SCALE
 	_emit(head, Vector2.from_angle(angle), size, tint,
 		Color(age / IMPACT_SECONDS, data.drain / IMPACT_SECONDS, float(particles), 22.0 if rifle else 3.0))
+
+func stream_impact(point: Vector2, axis: Vector2, tint: Color, size: float, t: float, major: bool, first: bool, particles: bool) -> void:
+	# A brief compressed shock at contact, followed by expanding turbulent plasma.
+	# The stream supplies its own core, so leave some headroom in the additive pass.
+	if first and t < 0.50:
+		_emit(point, axis, Vector2(1.55,1.9)*size, Color(tint*0.62,1.0), Color(t/0.50,0.05,float(particles),22.0))
+		if darkness > 0: cast_glow(point,tint,size*1.45,1.7*(1.0-smoothstep(0.0,0.65,t)))
+	var energy := 0.73 if major else 0.55
+	_emit(point,axis,Vector2(size*0.85,size),Color(tint*energy,1.0),Color(t,0.04,float(particles),4.0))
 
 func flash(point: Vector2, angle: float, age: float, tint: Color, small: bool, particles: bool, heavy: bool = false) -> void:
 	scratch.flash(point, angle, tint, small, heavy)
@@ -344,6 +387,7 @@ const ROCKET_TIPS := {
 }
 
 static func rocket_flash_point(visual, weapon: Dictionary, fallback: Vector2) -> Vector2:
+	if weapon.get("calibratedMuzzle", false): return fallback
 	var key := str(weapon.id).trim_suffix("_Lv2").trim_suffix("_ACE")
 	if not ROCKET_TIPS.has(key) or visual == null: return fallback
 	var muzzle: Dictionary = weapon.get("muzzle", {})
@@ -437,7 +481,10 @@ static func prepare_pulse(item: Dictionary) -> void:
 		# Conservative bounds include the largest authored frame at its initial scale.
 		pulse.configure(item.position, 0, Vector2(600, 930), DEATH_KIND, data.destruction, item.duration)
 	elif data.has("bolt_tint"):
-		pulse.flash(item.position, item.angle, data.bolt_tint, item.asset.ends_with("_S"), data.get("heavy", false))
+		if data.get("magnum",false):
+			pulse.configure(item.position,item.angle,Vector2(368,344),24,0,HEAVY_FLASH_SECONDS,data.bolt_tint)
+		else:
+			pulse.flash(item.position, item.angle, data.bolt_tint, item.asset.ends_with("_S"), data.get("heavy", false))
 	else:
 		pulse.shell(item.position - Vector2(0, data.get("elevation", 0)), item.angle, data, item.duration)
 
@@ -461,6 +508,7 @@ func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 		var width := pulse.transform.x.length()
 		match pulse.kind:
 			1, 5: cast_glow(point,pulse.tint,width*0.80,2.0*fade)
+			24: cast_glow(point,pulse.tint,width*0.92,2.65*(1.0-smoothstep(0.02,0.80,t)))
 			8: cast_glow(point,FIRE,width*0.85,1.6*fade)
 			9: cast_glow(point,FIRE,width*0.67,1.15*fade)
 			10: cast_glow(point,FIRE,clampf(width*0.95,145,360),2.45*fade)
@@ -573,9 +621,11 @@ func charge(actor: WarCombatActor, slot: int, elapsed: float, weapon: Dictionary
 
 func _at_barrel(actor: WarCombatActor, slot: int, weapon: Dictionary, size: Vector2, tint: Color, state: Color) -> void:
 	var barrel := int(actor.arsenal.barrels[slot])
+	if weapon.get("symmetricWrist",false):
+		barrel = int(weapon.get("wrist_barrel",int(actor.broken_parts.has("leftArm"))))
 	var origin := actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot, barrel))
 	var angle := actor.arsenal.launch_bearing(origin, weapon, barrel)
 	var mount := origin - Vector2(0, actor.elevation)
-	var tip := muzzle_tip(mount, angle, weapon.id, weapon.category)
+	var tip := muzzle_tip(mount, angle, weapon.id, weapon.category, weapon.get("calibratedMuzzle", false))
 	if darkness > 0: cast_glow(tip,tint,size.x*0.62,0.68*(state.r if state.a == 2 else state.g))
 	_emit(tip, Vector2.from_angle(angle), size, tint, state)

@@ -8,11 +8,15 @@ func run():
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
  var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
  var a=world.player;a.configure(session.default_config("RGM_79"));a.visual.state_clip="";a.visual.dead=false;a.visual.moving=true;a.visual.boosting=false;a.order_scoped=false;a.elevation=1;a.in_space=false
- a.visual.update_pose(0.1,false);var held:Dictionary=a.visual.current_pose.duplicate(true)
+ a.visual.update_pose(0.1,false)
+ var rest:Dictionary=a.visual.pose_for("Common_Idle",0.0)
  a.visual.moving=false;a.visual.update_pose(0.5,false)
- check(a.visual.current_pose==held,"movement pose holds before one second idle delay")
+ check(a.visual.current_pose==rest,"neutral pose holds during one second idle delay")
  a.visual.update_pose(0.6,false)
- check(a.visual.current_pose==a.visual.pose_for("Common_Idle",a.visual.clock),"idle resumes after one second")
+ var animated:Dictionary=a.visual.pose_for("Common_Idle",a.visual.clock)
+ check(a.visual.current_pose!=rest and a.visual.current_pose!=animated,"idle blends in after one second")
+ a.visual.update_pose(0.2,false)
+ check(a.visual.current_pose==a.visual.pose_for("Common_Idle",a.visual.clock),"full idle resumes after the blend")
  a.visual.moving=true;a.visual.update_pose(0.1,false);a.visual.moving=false;a.visual.update_pose(0.1,false)
  a.visual.play_attack("Common_Shoot_A");a.visual.update_pose(0.1,false)
  check(a.visual.current_pose==a.visual.pose_for("Common_Shoot_A",0.1,false),"new attack immediately overrides held pose")

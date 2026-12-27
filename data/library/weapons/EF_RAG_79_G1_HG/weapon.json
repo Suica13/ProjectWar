@@ -1,0 +1,147 @@
+{
+  "id": "EF_RAG_79_G1_HG",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 6,
+    "reload": 2.5,
+    "interval": 1.25,
+    "windup": 0,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "鱼叉枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A_L",
+  "category": "other",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 250,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 0.75,
+    "CockpitBreakModifier": 1.25,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 0.5,
+    "AntiAqua": 2.5,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 60,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 30,
+    "ShellDamage": 3500
+  },
+  "damageComponents": {
+    "shell": 3500
+  },
+  "damagePerShot": 3500,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 2.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.75,
+  "hitEffect": "Explosion_Hit_1_XS",
+  "muzzleEffects": ["BZ_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.4
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Harpoon_RAG_79_G1_HG.png",
+    "scale": 0.75,
+    "speed": 60,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["leftArm"],
+  "muzzle": {
+    "layer": "ArmGunL",
+    "point": {
+      "x": -5,
+      "y": -18
+    }
+  },
+  "damage": 3500,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "localization": {
+    "zh": {
+      "name": "鱼叉枪"
+    },
+    "en": {
+      "name": "Harpoon Gun"
+    },
+    "ja": {
+      "name": "ハープーン・ガン"
+    }
+  },
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 6,
+  "volley": {
+    "count": 2,
+    "interval": 0.15,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.15,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 2,
+    "interval": 0.15,
+    "cooldown": 1.25
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 3500
+      },
+      "dp": 250
+    }
+  },
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "missile",
+    "impact": "cannon"
+  }
+}

@@ -1,10 +1,10 @@
-# ProjectWar 0.1.55
+# ProjectWar 0.1.56
 
 Windows and Android clients with a host-authoritative relay server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 
 Windows / Android 双平台项目，玩法与资源参照 `ProjectWar_Old 0.3.40`。运行时不依赖旧项目的 JavaScript、浏览器或服务器。支持离线战斗，以及采用房主权威的联网战斗与 AI 原型。
 
-多人大厅使用说明见 [服务端原型](server/README.md)，可在本机或局域网运行。主要服务器为 `162.211.183.98:13450`；测试服务器暂未配置。
+多人大厅使用说明见 [服务端原型](server/README.md)，可在本机或局域网运行。主要服务器为 `101.43.110.226:13450`。测试服务器暂未配置。
 
 ## 运行与操作
 

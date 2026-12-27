@@ -1,0 +1,201 @@
+{
+  "id": "EF_RX_78GP02A_MRLS_S",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Missile_1.png",
+  "template": "missile_mounted",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 16,
+    "reload": 3.5,
+    "interval": 5,
+    "windup": 0.3,
+    "speed": 720,
+    "range": 1500,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 2.5
+  },
+  "name": "小型多联装火箭弹",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "missile",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 90,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 20,
+    "HeightChangeSpeed": 2,
+    "ProjectileSpeed": 40,
+    "ProjectileTurnspeed": 1.5,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 45,
+    "EquipmentIndex": 1,
+    "EquipmentIndex2": 150,
+    "ShellDamage": 1500
+  },
+  "damageComponents": {
+    "shell": 1500
+  },
+  "damagePerShot": 1500,
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1_XS",
+  "muzzleEffects": ["BZ_Fire_1_S", "BZ_Fire_1_S"],
+  "sound": {
+    "file": "res://assets/sounds/Missile_1.ogg",
+    "volume": 0.25
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 0.35,
+    "speed": 40,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "homingTurnRate": 2.1816615649929116,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.34,
+      "alpha": 0.35,
+      "width": 15.2,
+      "glow": 0
+    },
+    "lockedSpreadAngle": 3,
+    "spreadAngle": 6,
+    "hp": 100,
+    "groundTarget": false,
+    "trackingSeconds": 2,
+    "interceptedBy": ["melee", "vulcan"]
+  },
+  "requiredParts": ["backpack"],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 8,
+          "y": -12
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -8,
+          "y": -12
+        }
+      }
+    ]
+  },
+  "damage": 1500,
+  "displayIndex": 2,
+  "fireMode": "semi",
+  "localization": {
+    "zh": {
+      "name": "小型多联装火箭弹"
+    },
+    "en": {
+      "name": "Light MLRS"
+    },
+    "ja": {
+      "name": "小型多連装ロケット弾"
+    }
+  },
+  "parameters": {
+    "kind": "missile"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "lockSeconds": 1,
+  "ammoCapacity": 16,
+  "volley": {
+    "count": 8,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 1
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.3,
+        "barrel": 1
+      },
+      {
+        "time": 0.4,
+        "barrel": 0
+      },
+      {
+        "time": 0.5,
+        "barrel": 1
+      },
+      {
+        "time": 0.6,
+        "barrel": 0
+      },
+      {
+        "time": 0.7,
+        "barrel": 1
+      }
+    ]
+  },
+  "burst": {
+    "count": 8,
+    "interval": 0.1,
+    "cooldown": 5
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 1500
+      },
+      "dp": 90
+    },
+    "area": {
+      "components": {
+        "shell": 600
+      },
+      "dp": 45
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 600
+  },
+  "explosionDamage": 600,
+  "explosionDp": 45,
+  "explosionRadius": 85,
+  "explosionInnerRadius": 34,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "missile",
+    "fire": "missile",
+    "impact": "missile"
+  }
+}

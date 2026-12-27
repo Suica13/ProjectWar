@@ -270,7 +270,7 @@
                 "y": 0.45
               },
               "visibleWhen": {
-                "heldWeapon": "EF_90mmMG_Lv2",
+                "heldWeapon": "EF_90mmMG",
                 "kit": [
                   "kit_6"
                 ]
@@ -364,7 +364,7 @@
             ]
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
@@ -375,7 +375,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -616,7 +616,7 @@
               },
               {
                 "id": "Common_DoubleCannon_L",
-                "weaponId": "Common_DoubleCannon_L",
+                "weaponId": "Common_DoubleCannon",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -722,19 +722,6 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleCannon_L/weapon.json",
-          "overrides": {
-            "damageProfile": {
-              "area": {
-                "dp": 470
-              }
-            },
-            "explosionDp": 470,
-            "explosionRadius": 90,
-            "explosionInnerRadius": 90
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_77_2_BR/weapon.json"
         },
         {
@@ -779,7 +766,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG_Lv2/weapon.json",
+          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
           "overrides": {
             "projectile": {
               "speed": 66.66666666666667
@@ -860,7 +847,13 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/weapon.json"
+          "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "layer": "Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG"
+            },
+            "clip": "Common_Shoot_A__Armory_EF_90mmMG_Lv2_Burst3"
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_Cqb_BF_B/weapon.json",
@@ -874,13 +867,13 @@
       ],
       "main_slots": [
         0,
-        4,
-        7,
-        9
+        3,
+        6,
+        8
       ],
       "secondary_slots": [
         1,
-        8
+        7
       ],
       "skills": [],
       "loadout": {
@@ -903,12 +896,6 @@
             "bindings": [],
             "weapon": "none"
           },
-          "Common_DoubleCannon_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "Common_DoubleCannon_L"
-          },
           "EF_RX_77_2_BR": {
             "portable": true,
             "replaceable": true,
@@ -921,11 +908,11 @@
             "bindings": [],
             "weapon": "EF_BalzacBazooka"
           },
-          "EF_90mmMG_Lv2": {
+          "EF_90mmMG": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_90mmMG_Lv2"
+            "weapon": "EF_90mmMG"
           },
           "Common_Grenade_B": {
             "portable": true,
@@ -933,13 +920,13 @@
             "bindings": [],
             "weapon": "Common_Grenade_B"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_DoubleVulcan_MS"
           },
-          "Common_MortarDouble_Lv2": {
+          "Common_MortarDouble": {
             "portable": false,
             "replaceable": true,
             "bindings": [
@@ -947,11 +934,11 @@
             ],
             "weapon": "Common_MortarDouble"
           },
-          "EF_90mmMG_Lv2_Burst3": {
+          "EF_90mmMG_Burst3": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_90mmMG_Lv2_Burst3"
+            "weapon": "EF_90mmMG_Burst3"
           }
         },
         "layers": [
@@ -1037,7 +1024,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2"
+                "EF_90mmMG"
               ]
             }
           },
@@ -1122,13 +1109,13 @@
                 "y": 0.45
               },
               "visibleWhen": {
-                "heldWeapon": "EF_90mmMG_Lv2",
+                "heldWeapon": "EF_90mmMG",
                 "kit": [
                   "kit_6"
                 ]
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2"
+                "EF_90mmMG"
               ]
             }
           },
@@ -1252,7 +1239,7 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1264,12 +1251,12 @@
                 }
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2_Burst3"
+                "EF_90mmMG_Burst3"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1283,7 +1270,7 @@
                 "weaponDisplayIndex": 0
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2_Burst3"
+                "EF_90mmMG_Burst3"
               ]
             }
           }
@@ -1499,7 +1486,7 @@
                   "y": 0.45
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_90mmMG_Lv2"
+                  "heldWeapon": "EF_90mmMG"
                 }
               }
             },
@@ -1589,7 +1576,7 @@
               ]
             },
             {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
@@ -1600,7 +1587,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1642,12 +1629,11 @@
         },
         "main_slots": [
           0,
+          5,
           6,
-          7,
-          9
+          8
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -1818,7 +1804,7 @@
                   "y": 0.45
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_90mmMG_Lv2",
+                  "heldWeapon": "EF_90mmMG",
                   "kit": [
                     "kit_6"
                   ]
@@ -1920,7 +1906,7 @@
               ]
             },
             {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
@@ -1931,7 +1917,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1973,12 +1959,11 @@
         },
         "main_slots": [
           0,
-          5,
-          7,
-          9
+          4,
+          6,
+          8
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

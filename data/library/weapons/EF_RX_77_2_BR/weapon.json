@@ -166,5 +166,13 @@
   },
   "boostSpeedPenalty": -15,
   "turnSpeedPenalty": -5,
-  "damage": 8000
+  "damage": 8000,
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink",
+  "penetrationCount": 2,
+  "penetrationFalloff": 0.5
 }

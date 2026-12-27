@@ -179,5 +179,17 @@
   "readyDisplayIndex": 0,
   "damage": 5000,
   "explosionRadius": 100,
-  "explosionInnerRadius": 100
+  "explosionInnerRadius": 100,
+  "visualFx": {
+    "shot": "missile",
+    "fire": "missile",
+    "impact": "missile"
+  },
+  "warhead": {
+    "kind": "barrage",
+    "duration": 2.9,
+    "radius": 155,
+    "interval": 0.45,
+    "damage": 350
+  }
 }

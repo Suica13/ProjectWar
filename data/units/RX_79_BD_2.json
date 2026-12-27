@@ -593,7 +593,7 @@
               },
               {
                 "id": "EF_RX_79_BD_ChestMS_Line_R",
-                "weaponId": "EF_RX_79_BD_ChestMS_Line_R",
+                "weaponId": "EF_RX_79_BD_ChestMS_Line",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -616,7 +616,7 @@
               },
               {
                 "id": "EF_RX_79_BD_ChestMG_L",
-                "weaponId": "EF_RX_79_BD_ChestMG_L",
+                "weaponId": "EF_RX_79_BD_ChestMG",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -886,35 +886,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_Blue/weapon.json",
-          "overrides": {
-            "damagePerShot": 10000,
-            "damageComponents": {
-              "beam": 10000
-            },
-            "projectile": {
-              "speed": 83.33333333333333
-            },
-            "nativePayload": {
-              "BeamDamage": 10000,
-              "DpDamage": 325
-            },
-            "tuning": {
-              "speed": 2500
-            },
-            "heat": {
-              "perShot": 35
-            },
-            "damage": 10000,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 10000
-                },
-                "dp": 325
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_Blue/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
@@ -931,20 +903,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line_R/weapon.json",
-          "overrides": {
-            "nativePayload": {
-              "DpDamage": 190
-            },
-            "explosionRadius": 105,
-            "explosionInnerRadius": 105
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMG_L/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
@@ -978,11 +937,11 @@
       "main_slots": [
         0,
         1,
-        7
+        5
       ],
       "secondary_slots": [
         3,
-        5
+        4
       ],
       "skills": [],
       "loadout": {
@@ -1011,25 +970,13 @@
             "bindings": [],
             "weapon": "EF_RX_79_BD_ChestMS_Line"
           },
-          "EF_RX_79_BD_ChestMS_Line_R": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_79_BD_ChestMS_Line_R"
-          },
           "EF_RX_79_BD_ChestMG": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_RX_79_BD_ChestMG"
           },
-          "EF_RX_79_BD_ChestMG_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_79_BD_ChestMG_L"
-          },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],

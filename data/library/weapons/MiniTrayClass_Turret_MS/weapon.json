@@ -95,49 +95,6 @@
   "id": "MiniTrayClass_Turret_MS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0.75,
-      "barrel": 0
-    },
-    {
-      "time": 0.75,
-      "barrel": 1
-    },
-    {
-      "time": 1.5,
-      "barrel": 0
-    },
-    {
-      "time": 1.5,
-      "barrel": 1
-    },
-    {
-      "time": 2.25,
-      "barrel": 0
-    },
-    {
-      "time": 2.25,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 8,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 8,
-    "interval": 0.1,
-    "cooldown": 6
-  },
   "energyMode": "free",
   "energyCost": 6,
   "infiniteAmmo": true,
@@ -160,5 +117,10 @@
   "turnSpeedPenalty": 0,
   "damage": 1000,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "turretTiming": {
+    "offsets": [0, 0.75, 1.5, 2.25],
+    "cooldown": 6
+  },
+  "fireMode": "auto"
 }

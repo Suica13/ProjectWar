@@ -1,0 +1,138 @@
+{
+  "id": "SalamisClassKai_Turret_BeamCannon",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "cannon_mounted",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 7,
+    "speed": 1000,
+    "range": 4500,
+    "lifetime": 4.5
+  },
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "category": "cannon",
+  "level": 1,
+  "moduleIds": ["SalamisClassKai_Turret_BeamCannon_M1", "SalamisClassKai_Turret_BeamCannon_R1", "SalamisClassKai_Turret_BeamCannon_L1", "SalamisClassKai_Turret_BeamCannon_R2", "SalamisClassKai_Turret_BeamCannon_L2", "SalamisClassKai_Turret_BeamCannon_R3", "SalamisClassKai_Turret_BeamCannon_L3"],
+  "nativePayload": {
+    "BeamDamage": 5000,
+    "DpDamage": 225,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiSizeLargeAccuracy": 1.25,
+    "AntiSizeSmallAccuracy": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 50,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 50
+  },
+  "damageComponents": {
+    "beam": 3750
+  },
+  "damagePerShot": 3750,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_2_Pink",
+  "muzzleEffects": ["Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 50,
+    "forwardOffset": -7.5,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_M1",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R1",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L1",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R2",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L2",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_R3",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      },
+      {
+        "bone": "Turret_SalamisClassKai_Turret_BeamCannon_L3",
+        "offset": {
+          "x": 0,
+          "y": 6
+        }
+      }
+    ]
+  },
+  "damage": 3750,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0],
+    "cooldown": 7
+  },
+  "fireMode": "auto",
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink"
+}

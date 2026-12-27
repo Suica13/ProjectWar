@@ -1,0 +1,32 @@
+{
+  "id": "EF_EarlyStandardTypeShield_Purple_B",
+  "name": "G3专用盾牌",
+  "category": "shield",
+  "hp": 12000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {"percent": 5, "flat": 25},
+    "shell": {"percent": 10, "flat": 25},
+    "melee": {"percent": 5, "flat": 150},
+    "dp": {"percent": 10, "flat": 25}
+  },
+  "hitbox": {"width": 14, "length": 62},
+  "requiredParts": ["leftArm"],
+  "bindings": [],
+  "texture": "EF_EarlyStandardTypeShield_Purple_B.png",
+  "art": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Purple_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_EarlyStandardTypeShield_Purple_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 10,
+    "offset": {"x": -8, "y": 6},
+    "visibleWhen": {"shieldVisible": true},
+    "requiredParts": ["leftArm"]
+  }
+}

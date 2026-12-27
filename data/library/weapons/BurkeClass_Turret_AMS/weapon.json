@@ -96,25 +96,6 @@
   "id": "BurkeClass_Turret_AMS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 1.5,
-      "barrel": 0
-    }
-  ],
-  "volley": {
-    "count": 2,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 2,
-    "interval": 0.1,
-    "cooldown": 5
-  },
   "energyMode": "free",
   "energyCost": 40,
   "infiniteAmmo": true,
@@ -137,5 +118,10 @@
   "turnSpeedPenalty": 0,
   "damage": 3500,
   "explosionRadius": 143,
-  "explosionInnerRadius": 143
+  "explosionInnerRadius": 143,
+  "turretTiming": {
+    "offsets": [0, 1.5],
+    "cooldown": 5
+  },
+  "fireMode": "auto"
 }

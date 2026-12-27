@@ -1,0 +1,132 @@
+{
+  "id": "Common_ArmGrenadeLauncher",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "template": "bazooka_single",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 6,
+    "reload": 3,
+    "interval": 1,
+    "windup": 0,
+    "speed": 1250,
+    "range": 1500,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1.5
+  },
+  "name": "腕部榴弹发射器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "grenade_launcher",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "腕部榴弹发射器"
+    },
+    "en": {
+      "name": "Arm Grenade Launcher"
+    },
+    "ja": {
+      "name": "腕部グレネード・ランチャー"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 200,
+    "ProjectileSpeed": 70,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 10,
+    "ShellDamage": 2500
+  },
+  "damageComponents": {
+    "shell": 2500
+  },
+  "damagePerShot": 2500,
+  "targetModifiers": {
+    "air": 1,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Explosion_Hit_1_XS",
+  "muzzleEffects": ["GBO2_MS_14G_VD_BZ_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/GBO2_Bazooka_1.ogg",
+    "volume": 0.4
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Bazooka_1.png",
+    "scale": 0.5,
+    "speed": 70,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "smoke",
+      "texture": "res://assets/effects/trails/RocketTrailLine_1.png",
+      "color": "#dddddd",
+      "lifetime": 0.357,
+      "alpha": 0.45,
+      "width": 15.2,
+      "glow": 0
+    },
+    "spreadAngle": 2.5,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "layer": "ArmR",
+    "point": {
+      "x": 5.5,
+      "y": -15
+    }
+  },
+  "damage": 2500,
+  "displayIndex": 0,
+  "fireMode": "salvo",
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "parameters": {
+    "kind": "bazooka"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 6,
+  "burst": {
+    "count": 2,
+    "interval": 0.15,
+    "cooldown": 1
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 2500
+      },
+      "dp": 200
+    },
+    "area": {
+      "components": {
+        "shell": 1250
+      },
+      "dp": 150
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 1250
+  },
+  "explosionDamage": 1250,
+  "explosionDp": 150,
+  "explosionRadius": 105,
+  "explosionInnerRadius": 42,
+  "explosionEdgeMultiplier": 0.2,
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "missile",
+    "impact": "cannon"
+  },
+  "fireModeConfigured": true,
+  "reserveAmmo": 18
+}

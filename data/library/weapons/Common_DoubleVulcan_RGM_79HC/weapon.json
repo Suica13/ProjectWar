@@ -1,0 +1,195 @@
+{
+  "id": "Common_DoubleVulcan_RGM_79HC",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/Ciws_1.png",
+  "template": "head_vulcan_burst",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 16,
+    "reload": 1,
+    "interval": 0.125,
+    "windup": 0.15,
+    "speed": 1250,
+    "range": 936,
+    "switchTime": 0.35,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 1
+  },
+  "name": "火神炮",
+  "type": "shell",
+  "slot": "primary",
+  "category": "machine_gun",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 35,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 1,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 1,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 2.5,
+    "AntiLand": 1,
+    "AntiSpace": 1.5,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 90,
+    "ProjectileSpread": 8,
+    "ProjectileLife": 20,
+    "ShellDamage": 350
+  },
+  "damageComponents": {
+    "shell": 350
+  },
+  "damagePerShot": 350,
+  "targetModifiers": {
+    "air": 2.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1.5
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1_S",
+  "muzzleEffects": ["MG_Fire_1_S"],
+  "sound": {
+    "file": "res://assets/sounds/Vulcan_1.ogg",
+    "volume": 0.2
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.25,
+    "speed": 90,
+    "forwardOffset": -10,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.0325,
+      "alpha": 1,
+      "width": 2,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "lengthScale": 0.5,
+    "spreadAngle": 5,
+    "groundTarget": false
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 4,
+          "y": 2
+        },
+        "alternatingOffsetX": -8
+      }
+    ]
+  },
+  "damage": 350,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "head_vulcan"
+  },
+  "fireMode": "salvo",
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 16,
+  "volley": {
+    "count": 16,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 0
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.3,
+        "barrel": 0
+      },
+      {
+        "time": 0.4,
+        "barrel": 0
+      },
+      {
+        "time": 0.5,
+        "barrel": 0
+      },
+      {
+        "time": 0.6,
+        "barrel": 0
+      },
+      {
+        "time": 0.7,
+        "barrel": 0
+      },
+      {
+        "time": 0.8,
+        "barrel": 0
+      },
+      {
+        "time": 0.9,
+        "barrel": 0
+      },
+      {
+        "time": 1,
+        "barrel": 0
+      },
+      {
+        "time": 1.1,
+        "barrel": 0
+      },
+      {
+        "time": 1.2,
+        "barrel": 0
+      },
+      {
+        "time": 1.3,
+        "barrel": 0
+      },
+      {
+        "time": 1.4,
+        "barrel": 0
+      },
+      {
+        "time": 1.5,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 16,
+    "interval": 0.1,
+    "cooldown": 0.125
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 350
+      },
+      "dp": 35
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "small",
+    "impact": "machine"
+  }
+}

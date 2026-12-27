@@ -265,7 +265,7 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -362,13 +362,13 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot"
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -514,7 +514,6 @@
         ],
         "stats": {
           "hp": 31000,
-
           "cost": 300,
           "adaptability": {
             "ground": 100,
@@ -773,9 +772,6 @@
           "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json"
-        },
-        {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
@@ -788,22 +784,6 @@
         },
         {
           "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
-          "overrides": {
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
-                  "point": {
-                    "x": 0,
-                    "y": -15
-                  }
-                }
-              ]
-            }
-          }
         },
         {
           "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json"
@@ -859,10 +839,10 @@
       ],
       "main_slots": [
         0,
-        8
+        6
       ],
       "secondary_slots": [
-        4
+        3
       ],
       "skills": [],
       "loadout": {
@@ -872,12 +852,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_HeatHawk_F"
-          },
-          "ZN_120mmMG_Lv2_Common_Shoot_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG_Lv2_Common_Shoot_A"
           },
           "none": {
             "portable": false,
@@ -900,12 +874,6 @@
               "shield:ZN_EMS_10_Shield_WithPanzerfaust"
             ],
             "weapon": "ZN_Panzerfaust_Orange"
-          },
-          "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
           },
           "Reserved_primary_2": {
             "portable": true,
@@ -1013,7 +981,7 @@
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Common_Shoot_A",
+                "ZN_120mmMG_Common_Shoot_A",
                 "ZN_120mmMG"
               ]
             }
@@ -1101,7 +1069,7 @@
             "equipmentOwners": []
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1112,7 +1080,7 @@
                 "y": 3.45
               },
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Common_Shoot_A"
+                "ZN_120mmMG_Common_Shoot_A"
               ]
             }
           },
@@ -1238,19 +1206,19 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
+                "ZN_120mmMG_Burst3_Common_Shoot_A"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+            "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1261,7 +1229,7 @@
                 "y": 3.45
               },
               "equipmentOwners": [
-                "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A"
+                "ZN_120mmMG_Burst3_Common_Shoot_A"
               ]
             }
           },
@@ -1645,7 +1613,7 @@
               "visibleWhen": {}
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1750,13 +1718,13 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot"
               }
             },
             {
-              "$visual": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json",
+              "$visual": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1938,9 +1906,6 @@
             "$resource": "res://data/library/weapons/ZN_HeatHawk_F/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/weapon.json"
-          },
-          {
             "$resource": "res://data/library/weapons/none/weapon.json"
           },
           {
@@ -1953,22 +1918,6 @@
           },
           {
             "$resource": "res://data/library/weapons/ZN_Panzerfaust_Orange/weapon.json"
-          },
-          {
-            "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/weapon.json",
-            "overrides": {
-              "muzzle": {
-                "mounts": [
-                  {
-                    "layer": "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG",
-                    "point": {
-                      "x": 0,
-                      "y": -15
-                    }
-                  }
-                ]
-              }
-            }
           },
           {
             "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json"
@@ -2020,11 +1969,10 @@
           }
         ],
         "main_slots": [
-          11,
-          3
+          9,
+          2
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

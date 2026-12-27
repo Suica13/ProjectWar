@@ -431,13 +431,37 @@ func default_config(unit: String = "RGM_79", kit: String = "") -> Dictionary:
 	return {"enabled": true, "unit": unit, "kit": kit, "shield": true, "primary": 0, "module": 0}
 
 func reset_formation() -> void:
-	formation = [default_config("RGM_79"), default_config("RGM_79_G"), default_config("RGM_79"), default_config("RGM_79_G")]
+	formation = [default_config("RGM_79T"), default_config("RGM_79"), default_config("RGM_79"), default_config("RGC_80")]
+
+func _initial_presets() -> void:
+	reset_formation()
+	var zeon := [default_config("MS_06T"), default_config("MS_06F2"), default_config("MS_06F"), default_config("MS_07B")]
+	for slots in [formation, zeon]:
+		var allocated := {}
+		for config in slots:
+			var index := -1
+			for i in hangar_units.size():
+				if not allocated.has(i) and hangar_units[i].unit == config.unit and hangar_units[i].kit == config.kit:
+					index = i
+					break
+			if index < 0:
+				index = hangar_units.size()
+				hangar_units.append(config.duplicate(true))
+			config.hangar_index = index
+			allocated[index] = true
+	hangar_capacity = inventory_capacity()
+	active_formation = "default"
+	formation_presets = [
+		{"id": active_formation, "name": "地球联邦军", "slots": formation.duplicate(true)},
+		{"id": "zeon", "name": "吉翁公国军", "slots": zeon},
+	]
 
 func load_profile() -> void:
 	if not FileAccess.file_exists(save_path):
 		profile_kind = "test"
 		hangar_capacity = TEST_HANGAR_CAPACITY
 		ensure_hangar()
+		_initial_presets()
 		return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not parsed is Dictionary or not parsed.get("formation") is Array: return

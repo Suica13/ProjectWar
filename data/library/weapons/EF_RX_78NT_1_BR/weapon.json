@@ -127,5 +127,11 @@
     "switchTime": 0.5,
     "windup": 0.25
   },
-  "type": "beam"
+  "type": "beam",
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink"
 }

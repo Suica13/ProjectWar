@@ -766,7 +766,6 @@
             "turnSpeedPenalty": {
               "$delete": true
             },
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -806,8 +805,8 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json"
         }
       ],
-      "main_slots": [6.0, 5.0],
-      "secondary_slots": [4.0],
+      "main_slots": [6, 5],
+      "secondary_slots": [4],
       "skills": [],
       "loadout": {
         "library": {

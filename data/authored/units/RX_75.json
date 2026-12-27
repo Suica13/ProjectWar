@@ -508,7 +508,7 @@
               },
               {
                 "id": "EF_RX_75_Cannon_R",
-                "weaponId": "EF_RX_75_Cannon_R",
+                "weaponId": "EF_RX_75_Cannon",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["backpack"],
                 "limb": null
@@ -527,7 +527,7 @@
               },
               {
                 "id": "EF_RX_75_MS_L",
-                "weaponId": "EF_RX_75_MS_L",
+                "weaponId": "EF_RX_75_MS",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["leftArm"],
                 "limb": "leftArm"
@@ -625,29 +625,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_75_Cannon_R/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_75_MS/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_RX_75_MS_L/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
               "$delete": true
@@ -683,8 +661,8 @@
           "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
         }
       ],
-      "main_slots": [9.0, 4.0, 6.0],
-      "secondary_slots": [1.0],
+      "main_slots": [7, 3, 4],
+      "secondary_slots": [1],
       "skills": [],
       "loadout": {
         "library": {
@@ -706,23 +684,11 @@
             "bindings": [],
             "weapon": "none"
           },
-          "EF_RX_75_Cannon_R": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_75_Cannon_R"
-          },
           "EF_RX_75_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_RX_75_MS"
-          },
-          "EF_RX_75_MS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_RX_75_MS_L"
           },
           "Common_MortarDouble_RX_75": {
             "portable": false,

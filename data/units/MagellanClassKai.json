@@ -1,0 +1,1187 @@
+{
+  "id": "MagellanClassKai",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "MagellanClassKai",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MagellanClassKai/MagellanClassKai.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "MagellanClassKai",
+        "code": "MagellanClassKai",
+        "materials": {
+          "textures": {
+            "MagellanClassKai.png": "res://assets/units/MagellanClassKai/textures/MagellanClassKai.png",
+            "MagellanClassKai_Body_1.png": "res://assets/units/MagellanClassKai/textures/MagellanClassKai_Body_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster.png",
+            "MagellanClassKai_Turret_BeamCannon_1.png": "res://assets/shared/equipment/MagellanClassKai_Turret_BeamCannon_1.png",
+            "MagellanClassKai_Turret_BeamCannon_2.png": "res://assets/shared/equipment/MagellanClassKai_Turret_BeamCannon_2.png",
+            "MagellanClassKai_Turret_AA_1.png": "res://assets/shared/equipment/BirminghamClass_Turret_AA_1.png"
+          },
+          "icon": "res://assets/units/MagellanClassKai/textures/MagellanClassKai.png"
+        },
+        "skeleton": {
+          "Turret_MagellanClassKai_Turret_BeamCannon_M1": {
+            "x": 0,
+            "y": 157,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_BeamCannon_M2": {
+            "x": 0,
+            "y": 155,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_BeamCannon_M3": {
+            "x": 0,
+            "y": 9,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_BeamCannon_L1": {
+            "x": -35,
+            "y": 10,
+            "endDirOffset": -25,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_BeamCannon_R1": {
+            "x": 35,
+            "y": 10,
+            "endDirOffset": 25,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_BeamCannon_L2": {
+            "x": -35,
+            "y": -140,
+            "endDirOffset": 205,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_BeamCannon_R2": {
+            "x": 35,
+            "y": -140,
+            "endDirOffset": 155,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AMS_L1": {
+            "x": -15,
+            "y": 75,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AMS_R1": {
+            "x": 15,
+            "y": 75,
+            "endDirOffset": 0,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L1": {
+            "x": -27,
+            "y": -83,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R1": {
+            "x": 27,
+            "y": -83,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L2": {
+            "x": -27,
+            "y": -67,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R2": {
+            "x": 27,
+            "y": -67,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L3": {
+            "x": -35,
+            "y": -87,
+            "endDirOffset": -125,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R3": {
+            "x": 35,
+            "y": -87,
+            "endDirOffset": 125,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L4": {
+            "x": -35,
+            "y": -63,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R4": {
+            "x": 35,
+            "y": -63,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L5": {
+            "x": -35,
+            "y": -87,
+            "endDirOffset": -125,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R5": {
+            "x": 35,
+            "y": -87,
+            "endDirOffset": 125,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L6": {
+            "x": -35,
+            "y": -63,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R6": {
+            "x": 35,
+            "y": -63,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_L7": {
+            "x": -35,
+            "y": -50,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_MagellanClassKai_Turret_AA_R7": {
+            "x": 35,
+            "y": -50,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_M2",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M2",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_M2",
+            "texture": "MagellanClassKai_Turret_BeamCannon_1.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_L1",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_L1",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_L1",
+            "texture": "MagellanClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": -1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_R1",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_R1",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_R1",
+            "texture": "MagellanClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_L2",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_L2",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_L2",
+            "texture": "MagellanClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": -1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_R2",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_R2",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_R2",
+            "texture": "MagellanClassKai_Turret_BeamCannon_2.png",
+            "order": 3.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L5",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L5",
+            "moduleId": "MagellanClassKai_Turret_AA_L5",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R5",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R5",
+            "moduleId": "MagellanClassKai_Turret_AA_R5",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L6",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L6",
+            "moduleId": "MagellanClassKai_Turret_AA_L6",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R6",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R6",
+            "moduleId": "MagellanClassKai_Turret_AA_R6",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "MagellanClassKai_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_M1",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M1",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_M1",
+            "texture": "MagellanClassKai_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_BeamCannon_M3",
+            "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M3",
+            "moduleId": "MagellanClassKai_Turret_BeamCannon_M3",
+            "texture": "MagellanClassKai_Turret_BeamCannon_1.png",
+            "order": 5.001,
+            "scale": 1.25,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L1",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L1",
+            "moduleId": "MagellanClassKai_Turret_AA_L1",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R1",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R1",
+            "moduleId": "MagellanClassKai_Turret_AA_R1",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L2",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L2",
+            "moduleId": "MagellanClassKai_Turret_AA_L2",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R2",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R2",
+            "moduleId": "MagellanClassKai_Turret_AA_R2",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.85,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L3",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L3",
+            "moduleId": "MagellanClassKai_Turret_AA_L3",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R3",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R3",
+            "moduleId": "MagellanClassKai_Turret_AA_R3",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L4",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L4",
+            "moduleId": "MagellanClassKai_Turret_AA_L4",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R4",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R4",
+            "moduleId": "MagellanClassKai_Turret_AA_R4",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_L7",
+            "bone": "Turret_MagellanClassKai_Turret_AA_L7",
+            "moduleId": "MagellanClassKai_Turret_AA_L7",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "MagellanClassKai_Turret_AA_R7",
+            "bone": "Turret_MagellanClassKai_Turret_AA_R7",
+            "moduleId": "MagellanClassKai_Turret_AA_R7",
+            "texture": "MagellanClassKai_Turret_AA_1.png",
+            "order": 5.001,
+            "scale": 0.7,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "stats": {
+          "hp": 227500,
+          "en": 15000,
+          "move": 7,
+          "mobility": 74.75,
+          "cost": 1500,
+          "counterLimit": 1,
+          "accuracy": 85.8,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 0,
+            "space": 100,
+            "water": 50,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "commandAuras": [
+            {
+              "type": "cmdDef",
+              "name": "防御指挥"
+            },
+            {
+              "type": "cmdCom",
+              "name": "通信指挥"
+            }
+          ],
+          "supplyAura": {
+            "range": 2,
+            "hpPercent": 5,
+            "enPercent": 10
+          },
+          "sensors": {
+            "sight": 9,
+            "radar": 16.666666666666668,
+            "antiDetection": -8.680555555555555,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 75,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 35,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 25,
+            "flat": 125
+          },
+          "shell": {
+            "percent": 30,
+            "flat": 125
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 125
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 5
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 145000,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.05,
+          "turnSpeed": 0.45,
+          "reaction": 65,
+          "shooting": 135,
+          "melee": 100,
+          "nativeTags": ["MagellanClassKai", "Unit", "CmdUnit", "Ship", "EFSF", "0079", "UC", "LargeUnit", "MpUpUnit_X8"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "CmdCom", "CmdDef", "SupplyPoint", "SupplyPoint_UseEN"],
+          "accuracy": 120,
+          "unitLevel": 6000,
+          "enBeforeReduction": 15000,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 4,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 50,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 22,
+            "radar": 600,
+            "antiDetection": -250
+          },
+          "technologyEra": "0083",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.45,
+          "mobilityMoveTarget": 7,
+          "shipHullBeforeReduction": 145000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1.1,
+          "shipFactionAccuracyMultiplier": 1.1,
+          "shipFactionEvasionMultiplier": 1.15,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "麦哲伦级改",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0083"],
+        "localization": {
+          "zh": {
+            "name": "麦哲伦级改",
+            "description": "麦哲伦的战后改修型,火力得到了大幅强化"
+          },
+          "en": {
+            "name": "Magellan Class Kai",
+            "description": "Postwar refit of the Magellan-class, with greatly enhanced firepower"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "CmdCom",
+            "status": "adapted",
+            "name": "通信指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "CmdDef",
+            "status": "adapted",
+            "name": "防御指挥：范围与效果随驾驶员领导力变化"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          },
+          {
+            "id": "Common_MinovskyParticle_M",
+            "name": "米诺夫斯基粒子散布：格子区域内防守回避、反侦测与制导干扰",
+            "status": "adapted"
+          }
+        ],
+        "skills": [],
+        "description": "麦哲伦的战后改修型,火力得到了大幅强化",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 6000,
+          "levelMultiplier": 0.25,
+          "published": 1500
+        },
+        "unitTags": ["Ship", "Support", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          }
+        ],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_M1",
+              "name": "MagellanClassKai_Turret_BeamCannon_M1",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M1",
+              "x": 0,
+              "y": 157,
+              "idleDir": 0,
+              "arc": 150,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_M2",
+              "name": "MagellanClassKai_Turret_BeamCannon_M2",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M2",
+              "x": 0,
+              "y": 155,
+              "idleDir": 0,
+              "arc": 150,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_M3",
+              "name": "MagellanClassKai_Turret_BeamCannon_M3",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M3",
+              "x": 0,
+              "y": 9,
+              "idleDir": 0,
+              "arc": 150,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_L1",
+              "name": "MagellanClassKai_Turret_BeamCannon_L1",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_L1",
+              "x": -35,
+              "y": 10,
+              "idleDir": -25,
+              "arc": 50,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_R1",
+              "name": "MagellanClassKai_Turret_BeamCannon_R1",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_R1",
+              "x": 35,
+              "y": 10,
+              "idleDir": 25,
+              "arc": 50,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_L2",
+              "name": "MagellanClassKai_Turret_BeamCannon_L2",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_L2",
+              "x": -35,
+              "y": -140,
+              "idleDir": 205,
+              "arc": 50,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_BeamCannon_R2",
+              "name": "MagellanClassKai_Turret_BeamCannon_R2",
+              "hp": 25000,
+              "bone": "Turret_MagellanClassKai_Turret_BeamCannon_R2",
+              "x": 35,
+              "y": -140,
+              "idleDir": 155,
+              "arc": 50,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_BeamCannon"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AMS_L1",
+              "name": "MagellanClassKai_Turret_AMS_L1",
+              "hp": 17500,
+              "bone": "Turret_MagellanClassKai_Turret_AMS_L1",
+              "x": -15,
+              "y": 75,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AMS_R1",
+              "name": "MagellanClassKai_Turret_AMS_R1",
+              "hp": 17500,
+              "bone": "Turret_MagellanClassKai_Turret_AMS_R1",
+              "x": 15,
+              "y": 75,
+              "idleDir": 0,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": false,
+                "belowHull": false,
+                "decals": []
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L1",
+              "name": "MagellanClassKai_Turret_AA_L1",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L1",
+              "x": -27,
+              "y": -83,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R1",
+              "name": "MagellanClassKai_Turret_AA_R1",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R1",
+              "x": 27,
+              "y": -83,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L2",
+              "name": "MagellanClassKai_Turret_AA_L2",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L2",
+              "x": -27,
+              "y": -67,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R2",
+              "name": "MagellanClassKai_Turret_AA_R2",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R2",
+              "x": 27,
+              "y": -67,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L3",
+              "name": "MagellanClassKai_Turret_AA_L3",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L3",
+              "x": -35,
+              "y": -87,
+              "idleDir": -125,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R3",
+              "name": "MagellanClassKai_Turret_AA_R3",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R3",
+              "x": 35,
+              "y": -87,
+              "idleDir": 125,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L4",
+              "name": "MagellanClassKai_Turret_AA_L4",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L4",
+              "x": -35,
+              "y": -63,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R4",
+              "name": "MagellanClassKai_Turret_AA_R4",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R4",
+              "x": 35,
+              "y": -63,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L5",
+              "name": "MagellanClassKai_Turret_AA_L5",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L5",
+              "x": -35,
+              "y": -87,
+              "idleDir": -125,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R5",
+              "name": "MagellanClassKai_Turret_AA_R5",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R5",
+              "x": 35,
+              "y": -87,
+              "idleDir": 125,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L6",
+              "name": "MagellanClassKai_Turret_AA_L6",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L6",
+              "x": -35,
+              "y": -63,
+              "idleDir": -90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R6",
+              "name": "MagellanClassKai_Turret_AA_R6",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R6",
+              "x": 35,
+              "y": -63,
+              "idleDir": 90,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_L7",
+              "name": "MagellanClassKai_Turret_AA_L7",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_L7",
+              "x": -35,
+              "y": -50,
+              "idleDir": -45,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "MagellanClassKai_Turret_AA_R7",
+              "name": "MagellanClassKai_Turret_AA_R7",
+              "hp": 7500,
+              "bone": "Turret_MagellanClassKai_Turret_AA_R7",
+              "x": 35,
+              "y": -50,
+              "idleDir": 45,
+              "arc": 90,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": false,
+                "decals": ["decal_MagellanClassKai_Turret_AA"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 65,
+          "boostSpeed": 105,
+          "moveRotateSpeed": 45,
+          "boostRotateSpeed": 45,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/MagellanClassKai_Turret_BeamCannon/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/MagellanClassKai_Turret_AMS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/MagellanClassKai_Turret_AA/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0],
+      "secondary_slots": [1, 2]
+    }
+  ]
+}

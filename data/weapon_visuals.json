@@ -1,9 +1,9 @@
 {
   "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing|res://assets/shared/equipment/ZN_120mmMG.png": {
-    "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json"
+    "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json"
   },
   "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG|res://assets/shared/equipment/ZN_120mmMG.png": {
-    "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG.json"
+    "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG.json"
   },
   "Armory_ZN_120mmMG_ZN_120mmMG_NotUsing|res://assets/shared/equipment/ZN_120mmMG.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMG/visuals/Armory_ZN_120mmMG_ZN_120mmMG_NotUsing.json"
@@ -42,7 +42,7 @@
     "$resource": "res://data/library/weapons/ZN_120mmMGShortVer_Burst3/visuals/Armory_ZN_120mmMGShortVer_Burst3_ZN_120mmMGShortVer.json"
   },
   "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Shoot_A|res://assets/shared/equipment/ZN_120mmMG.png": {
-    "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json"
+    "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_Common_Sh.json"
   },
   "Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir_NotUsing|res://assets/shared/equipment/ZN_120mmMG_AntiAir.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir_Burst3/visuals/Armory_ZN_120mmMG_AntiAir_Burst3_ZN_120mmMG_AntiAir_NotUsing.json"
@@ -141,10 +141,10 @@
     "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber_Double_AALDF_L.json"
   },
   "Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing|res://assets/shared/equipment/EF_90mmMG.png": {
-    "$resource": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json"
+    "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json"
   },
   "Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG|res://assets/shared/equipment/EF_90mmMG.png": {
-    "$resource": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json"
+    "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json"
   },
   "Armory_Common_ArmBeamSaber_F_Common_ArmBeamSaber_F|res://assets/shared/equipment/Common_ArmBeamSaber.png": {
     "$resource": "res://data/library/weapons/Common_ArmBeamSaber_F/visuals/Armory_Common_ArmBeamSaber_F_Common_ArmBeamSaber_F.json"
@@ -159,16 +159,16 @@
     "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_EF_BeamDagger_Double_AALDE_L.json"
   },
   "Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDF|res://assets/shared/equipment/EF_BeamDagger.png": {
-    "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDF.json"
+    "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDF.json"
   },
   "Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDE_L|res://assets/shared/equipment/EF_BeamDagger.png": {
-    "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDE_L.json"
+    "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDE_L.json"
   },
   "Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing|res://assets/shared/equipment/EF_100mmMG.png": {
-    "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG_NotUsing.json"
+    "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG_NotUsing.json"
   },
   "Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG|res://assets/shared/equipment/EF_100mmMG.png": {
-    "$resource": "res://data/library/weapons/EF_100mmMG_Lv2_Burst3/visuals/Armory_EF_100mmMG_Lv2_Burst3_EF_100mmMG.json"
+    "$resource": "res://data/library/weapons/EF_100mmMG_Burst3/visuals/Armory_EF_100mmMG_Mount_Burst3_EF_100mmMG.json"
   },
   "Armory_EF_BeamSaber_Dash_A_EF_BeamSaber_A|res://assets/shared/equipment/EF_BeamSaber.png": {
     "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/visuals/Armory_EF_BeamSaber_Dash_A_EF_BeamSaber_A.json"
@@ -210,7 +210,7 @@
     "$resource": "res://data/library/weapons/ZN_270mmBazooka/visuals/ZN_270mmBazooka.json"
   },
   "ZN_120mmMG_Lv2_Common_Shoot_A|res://assets/shared/equipment/ZN_120mmMG.png": {
-    "$resource": "res://data/library/weapons/ZN_120mmMG_Lv2_Common_Shoot_A/visuals/ZN_120mmMG_Lv2_Common_Shoot_A.json"
+    "$resource": "res://data/library/weapons/ZN_120mmMG_Common_Shoot_A/visuals/ZN_120mmMG_Mount_Common_Shoot_A.json"
   },
   "ZN_HeatHawk_F|res://assets/shared/equipment/ZN_HeatHawk.png": {
     "$resource": "res://data/library/weapons/ZN_HeatHawk_F/visuals/ZN_HeatHawk_F.json"
@@ -270,13 +270,13 @@
     "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_R_NotUsing.json"
   },
   "ZN_MS_06K_BigGun_L_NotUsing|res://assets/shared/equipment/ZN_BigGun.png": {
-    "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L_NotUsing.json"
+    "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L_NotUsing.json"
   },
   "ZN_MS_06K_BigGun_R|res://assets/shared/equipment/ZN_BigGun.png": {
     "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_R.json"
   },
   "ZN_MS_06K_BigGun_L|res://assets/shared/equipment/ZN_BigGun.png": {
-    "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun_L/visuals/ZN_MS_06K_BigGun_L.json"
+    "$resource": "res://data/library/weapons/ZN_MS_06K_BigGun/visuals/ZN_MS_06K_BigGun_L.json"
   },
   "ZN_120mmMGShortVer|res://assets/weapons/ZN_120mmMGShortVer/ZN_120mmMGShortVer.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMGShortVer/visuals/ZN_120mmMGShortVer.json"
@@ -300,7 +300,7 @@
     "$resource": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust_Unloaded.json"
   },
   "ZN_380mmBazooka_NotUsing|res://assets/shared/equipment/ZN_380mmBazooka.png": {
-    "$resource": "res://data/library/weapons/_attachments/visuals/ZN_380mmBazooka_NotUsing.json"
+    "$resource": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json"
   },
   "ZN_120mmMG_AntiAir_NotUsing|res://assets/shared/equipment/ZN_120mmMG_AntiAir.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMG_AntiAir/visuals/ZN_120mmMG_AntiAir_NotUsing_2.json"
@@ -418,9 +418,6 @@
   },
   "ZN_HeatSword_Double_DBDF_L|res://assets/shared/equipment/ZN_HeatSword_MS_08TX_Kai.png": {
     "$resource": "res://data/library/weapons/ZN_HeatSword_Double_DBDF/visuals/ZN_HeatSword_Double_DBDF_L.json"
-  },
-  "ZN_380mmBazooka_NotUsing|res://assets/shared/equipment/ZN_380mmBazooka.png": {
-    "$resource": "res://data/library/weapons/ZN_380mmBazooka/visuals/ZN_380mmBazooka_NotUsing.json"
   },
   "ZN_Panzerfaust|res://assets/units/MS_09D/textures/ZN_Panzerfaust.png": {
     "$resource": "res://data/library/weapons/ZN_Panzerfaust/visuals/ZN_Panzerfaust.json"
@@ -570,13 +567,13 @@
     "$resource": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_NotUsing.json"
   },
   "EF_75mmMG_Double_L_NotUsing|res://assets/shared/equipment/EF_75mmMG.png": {
-    "$resource": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L_NotUsing.json"
+    "$resource": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L_NotUsing.json"
   },
   "EF_75mmMG_Double|res://assets/shared/equipment/EF_75mmMG.png": {
     "$resource": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double.json"
   },
   "EF_75mmMG_Double_L|res://assets/shared/equipment/EF_75mmMG.png": {
-    "$resource": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L.json"
+    "$resource": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L.json"
   },
   "EF_BeamDagger_Double_AALDF|res://assets/shared/equipment/EF_BeamDagger.png": {
     "$resource": "res://data/library/weapons/EF_BeamDagger_Double_AALDF/visuals/EF_BeamDagger_Double_AALDF.json"

@@ -1,0 +1,133 @@
+{
+  "id": "SalamisClassLateType_Turret_AA",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 2,
+    "speed": 1800,
+    "range": 1350,
+    "lifetime": 0.75
+  },
+  "name": "对空机枪",
+  "type": "shell",
+  "slot": "primary",
+  "category": "machine_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "对空机枪"
+    },
+    "en": {
+      "name": "Anti-Air Machine Gun"
+    },
+    "ja": {
+      "name": "対空機銃"
+    }
+  },
+  "moduleIds": ["SalamisClassLateType_Turret_AA_L1", "SalamisClassLateType_Turret_AA_R1", "SalamisClassLateType_Turret_AA_L2", "SalamisClassLateType_Turret_AA_R2"],
+  "nativePayload": {
+    "ShellDamage": 175,
+    "ShellAPDamage": 50,
+    "DpDamage": 5,
+    "WeaponAccuracy": 125,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 1,
+    "AntiAir": 1.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 90,
+    "ProjectileSpread": 6,
+    "ProjectileLife": 7.5
+  },
+  "damageComponents": {
+    "shell": 125,
+    "shellAP": 50
+  },
+  "damagePerShot": 175,
+  "targetModifiers": {
+    "air": 1.5,
+    "water": 1,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1_S",
+  "muzzleEffects": ["MG_Fire_1_S", "MG_Fire_1_S", "MG_Fire_1_S", "MG_Fire_1_S"],
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.25,
+    "speed": 90,
+    "forwardOffset": -10,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_AA_L1",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_AA_R1",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_AA_L2",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_SalamisClassLateType_Turret_AA_R2",
+        "offset": {
+          "x": 2,
+          "y": 6
+        },
+        "alternatingOffsetX": -4
+      }
+    ]
+  },
+  "damage": 175,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8],
+    "cooldown": 2
+  },
+  "fireMode": "auto",
+  "visualFx": {
+    "shot": "machine",
+    "fire": "small",
+    "impact": "machine"
+  }
+}

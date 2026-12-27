@@ -1,0 +1,129 @@
+{
+  "id": "ZN_120mmMGWithGrenadeLauncher",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "tuning": {
+    "magazine": 25,
+    "reload": 2.5,
+    "interval": 0.125,
+    "windup": 0,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "120mm机枪",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "machine_gun",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "120mm机枪"
+    },
+    "en": {
+      "name": "120mm Machine Gun"
+    },
+    "ja": {
+      "name": "120mmマシンガン"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 85,
+    "WeaponAccuracy": 100,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 1,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 20,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 5,
+    "ProjectileLife": 25,
+    "ShellDamage": 950
+  },
+  "damageComponents": {
+    "shell": 950
+  },
+  "damagePerShot": 950,
+  "targetModifiers": {
+    "air": 1,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "MG_Hit_1",
+  "muzzleEffects": ["MG_Fire_1"],
+  "sound": {
+    "file": "res://assets/sounds/MachineGun_2.ogg",
+    "volume": 0.3
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/MG_1.png",
+    "scale": 0.5,
+    "speed": 75,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 3,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "layer": "ZN_120mmMGWithGrenadeLauncher",
+    "point": {
+      "x": 0.5,
+      "y": -19
+    }
+  },
+  "damage": 950,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "fireMode": "auto",
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "ammoCapacity": 25,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 950
+      },
+      "dp": 85
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "machine",
+    "impact": "machine"
+  }
+}

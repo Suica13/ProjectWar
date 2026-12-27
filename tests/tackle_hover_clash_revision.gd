@@ -141,7 +141,7 @@ func run() -> void:
  launch.setup(a)
  var launch_state:Dictionary=launch.rig.visibility_state()
  check(launch_state.moving and launch_state.thrustActive and not launch_state.onLand,"Rick Dom launches under thrust without ground contact")
- check(launch.rig.sprites.has("Hover") and not launch.rig.sprites.Hover.visible,"Rick Dom hover layer is hidden in the launch rig")
+ check(not launch.rig.sprites.has("Hover"),"Rick Dom hover layer is hidden in the launch rig")
  launch.free()
  var hud=load("res://scenes/battle/components/mobile_controls.tscn").instantiate()
  root.add_child(hud)

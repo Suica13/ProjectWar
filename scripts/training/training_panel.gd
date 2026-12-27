@@ -254,6 +254,7 @@ func reset_units():
 	world.melee_system.clashes.clear();world.commands.clear()
 	world.part_debris.pieces.clear();world.part_debris.queue_redraw()
 	for array in [world.projectile_system.active,world.projectile_system.trails,world.projectile_system.flames,world.projectile_system.tethers]:array.clear()
+	world.projectile_system.modules.restore([])
 	if world.ground_defense != null:
 		world.ground_defense.rounds.clear()
 		world.ground_defense.intercept_streaks.clear()

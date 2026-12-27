@@ -1,5 +1,5 @@
 extends Node2D
-enum Style { BEAM, HEAT, STRIKE }
+enum Style { BEAM, HEAT, STRIKE, CHARGED }
 var world: WarBattleWorld
 var records: Dictionary = {}
 static var blade_cache: Dictionary = {}
@@ -52,7 +52,7 @@ func step(delta: float) -> void:
 		if clip.begins_with("Common_Push"): continue
 		var damage: Dictionary = weapon.get("damageComponents", {})
 		var beam := float(damage.get("meleeBeam", 0)) > 0 or float(damage.get("beam", 0)) > 0
-		var heat := str(weapon.id).contains("Heat")
+		var heat := str(weapon.id).contains("Heat") or weapon.has("heatEdge")
 		var kick := clip.contains("Kick")
 		# Keep short physical strikes out of windup and recovery.
 		if not beam and (actor.arsenal.combo_age < float(stage.get("hitStart",0.2))-0.115 or actor.arsenal.combo_age > float(stage.get("hitEnd",0.4))+0.035): continue
@@ -73,10 +73,23 @@ func step(delta: float) -> void:
 		for layer_name in sources:
 			var sprite: Sprite2D = sources[layer_name]
 			if not sprite.visible: continue
-			var spec := bounds(sprite)
+			var edge = weapon.get("heatEdge")
+			# All Dom variants use the same 20 x 100 frame, including armoury
+			# aliases. The emitter starts above the grip, not at the sprite pivot.
+			var texture_name: String = visual.layer_specs[layer_name].texture
+			if heat and texture_name.ends_with("ZN_HeatSaber.png"):
+				edge = [-1.5,-24,-1.5,14,"ffab27"]
+			elif heat and texture_name.ends_with("ZN_HeatSaber_Blue.png"):
+				edge = [-1.5,-24,-1.5,14,"51bfff"]
+			var spec := {} if edge != null else bounds(sprite)
 			var a: Vector2
 			var b: Vector2
-			if not spec.is_empty():
+			var heat_tint := Color("ff7928")
+			if edge != null:
+				a = Vector2(edge[0],edge[1])
+				b = Vector2(edge[2],edge[3])
+				if edge.size() > 4: heat_tint = Color(edge[4])
+			elif not spec.is_empty():
 				a = spec.a
 				b = spec.b
 			elif heat:
@@ -90,19 +103,22 @@ func step(delta: float) -> void:
 			if saber != null:
 				if saber.shape.x < 0.06: continue
 				var curve: PackedVector2Array = saber.trail_curve()
-				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, 0.19, curve)
+				var charged: bool = stage.get("chargedMelee",false)
+				var life := 0.34 if charged else 0.19
+				var profile := Style.CHARGED if charged else Style.BEAM
+				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, life, curve,profile)
 				if saber.reverse_strip != null:
 					curve = saber.trail_curve(true)
-					_sample_edge(actor, layer_name + "/reverse", curve[0], curve[-1], spec.color, 0.19, curve)
+					_sample_edge(actor, layer_name + "/reverse", curve[0], curve[-1], spec.color, life, curve,profile)
 				continue
 			if heat and a.distance_to(b) < 7:
 				b = a + Vector2.DOWN * 8
 			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
-				Color("ff7928") if heat else spec.color, 0.21 if heat else 0.24,
+				heat_tint if heat else spec.color, 0.21 if heat else 0.24,
 				PackedVector2Array(), Style.HEAT if heat else Style.BEAM)
 	for key in records.keys():
 		var record: Strip = records[key]
-		var expired := maxi(record.samples.size()-36,0)
+		var expired := maxi(record.samples.size()-(54 if record.profile == Style.CHARGED else 36),0)
 		while expired < record.samples.size() and clock-record.samples[expired] > record.life:
 			expired += 1
 		if expired == record.samples.size(): records.erase(key)
@@ -167,6 +183,7 @@ class Strip:
 		stride = maxi(2, curve_size)
 		profile = kind
 		strength = 0.58 if kind == Style.STRIKE else 0.78
+		if kind == Style.CHARGED: strength = 1.15
 
 	# Finish the preceding segment once the next real pose is known.
 	# Dot test avoids overshooting as the arm reverses at the end of a slash.

@@ -1,0 +1,1873 @@
+{
+  "id": "RX_78_3",
+  "defaultKit": "kit_2",
+  "originalMod": {
+    "unit": "RX_78_3",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RX_78_3/RX_78_3.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_4.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_2.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_DoubleShoot_A_L": {
+      "$resource": "res://data/library/animations/Common_DoubleShoot_A_L.json"
+    },
+    "Common_DoubleShoot_A_R": {
+      "$resource": "res://data/library/animations/Common_DoubleShoot_A_R.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA_2.json"
+    },
+    "Common_Melee_A_Fast": {
+      "$resource": "res://data/library/animations/Common_Melee_A_Fast.json"
+    },
+    "Common_Melee_F_Fast": {
+      "$resource": "res://data/library/animations/Common_Melee_F_Fast.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A_2.json"
+    },
+    "Common_Melee_A_L": {
+      "$resource": "res://data/library/animations/Common_Melee_A_L.json"
+    },
+    "Common_Melee_Double_F": {
+      "$resource": "res://data/library/animations/Common_Melee_Double_F_2.json"
+    },
+    "Common_Melee_B": {
+      "$resource": "res://data/library/animations/Common_Melee_B.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
+    },
+    "Common_Dash_Saber_Spin": {
+      "$resource": "res://data/library/animations/Common_Dash_Saber_Spin.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "kit_2",
+      "name": "光束步枪套件",
+      "localization": {
+        "zh": {
+          "name": "光束步枪套件"
+        },
+        "en": {
+          "name": "Beam Rifle Kit"
+        },
+        "ja": {
+          "name": "ビーム・ライフル装備"
+        }
+      },
+      "cost": 50.0,
+      "boostSpeedDelta": 0.0,
+      "turnSpeedDelta": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "RX_78_3",
+        "code": "RX-78-3",
+        "materials": {
+          "textures": {
+            "RX_78_3_Crotch_1.png": "res://assets/units/RX_78_3/textures/RX_78_3_Crotch_1.png",
+            "RX_78_3_Body_1.png": "res://assets/units/RX_78_3/textures/RX_78_3_Body_1.png",
+            "RX_78_3_ArmL_1.png": "res://assets/units/RGM_79U/textures/RGM_79U_ArmL_1.png",
+            "RX_78_3_ArmR_1.png": "res://assets/units/RGM_79U/textures/RGM_79U_ArmR_1.png",
+            "RX_78_3_ShoulderL_1.png": "res://assets/units/RX_78_3/textures/RX_78_3_ShoulderL_1.png",
+            "RX_78_3_ShoulderR_1.png": "res://assets/units/RX_78_3/textures/RX_78_3_ShoulderR_1.png",
+            "RX_78_3_Head_1.png": "res://assets/units/RX_78_3/textures/RX_78_3_Head_1.png",
+            "RX_78_3_Head_1_Close.png": "res://assets/units/RX_78_3/textures/RX_78_3_Head_1_Close.png",
+            "RX_78_3_Foot_1.png": "res://assets/units/RX_78_3/textures/RX_78_3_Foot_1.png",
+            "RX_78_3_LegL_1.png": "res://assets/units/RGM_79U/textures/RGM_79U_LegL_1.png",
+            "RX_78_3_LegR_1.png": "res://assets/units/RGM_79U/textures/RGM_79U_LegR_1.png",
+            "EF_HypeBazooka.png": "res://assets/shared/equipment/EF_HypeBazooka.png",
+            "EF_BeamJavelin.png": "res://assets/units/RX_78_2/textures/EF_BeamJavelin.png",
+            "RX_78_3_Body_BeamSaberL_1.png": "res://assets/shared/equipment/RX_78_1_Body_BeamSaberL_1.png",
+            "RX_78_3_Body_BeamSaberR_1.png": "res://assets/shared/equipment/RX_78_1_Body_BeamSaberR_1.png",
+            "EF_EarlyStandardTypeShield_Purple_B.png": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Purple_B.png",
+            "RX_78_3.png": "res://assets/units/RX_78_3/textures/RX_78_3.png"
+          },
+          "icon": "res://assets/units/RX_78_3/textures/RX_78_3.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9.0,
+            "y": 0.0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9.0,
+            "y": 0.0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 10.0,
+            "y": -11.55,
+            "parent": "ArmL_WeaponRoot"
+          },
+          "RightWeapon": {
+            "x": -10.0,
+            "y": -11.55,
+            "parent": "ArmR_WeaponRoot"
+          },
+          "Attachment12": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0,
+            "parent": "Pelvis"
+          },
+          "ArmL_WeaponRoot": {
+            "x": -1.0,
+            "y": 11.55,
+            "endDirOffset": 0.0,
+            "parent": "LeftArm"
+          },
+          "Head_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Head"
+          },
+          "ShoulderR_WeaponRoot": {
+            "x": 2.5,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightShoulder"
+          },
+          "Body_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Body"
+          },
+          "LegR_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightLeg"
+          },
+          "ArmR_WeaponRoot": {
+            "x": 1.0,
+            "y": 11.55,
+            "endDirOffset": 0.0,
+            "parent": "RightArm"
+          },
+          "Crotch_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Pelvis"
+          },
+          "ShoulderL_WeaponRoot": {
+            "x": -2.5,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftShoulder"
+          },
+          "LegL_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftLeg"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "RX_78_3_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RX_78_3_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RX_78_3_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RX_78_3_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_RX_78_3_BR/visuals/EF_RX_78_3_BR_NotUsing.json"
+          },
+          {
+            "name": "Crotch",
+            "texture": "RX_78_3_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RX_78_3_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RX_78_3_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_RX_78_3_BR/visuals/EF_RX_78_3_BR.json"
+          },
+          {
+            "name": "EF_BeamJavelin_BF",
+            "texture": "EF_BeamJavelin.png",
+            "bone": "RightWeapon",
+            "order": 4.5,
+            "scale": 1.0,
+            "rotation": 0.0,
+            "frames": 2.0,
+            "frame": 1.0,
+            "offset": {
+              "x": 9.0,
+              "y": 22.0
+            },
+            "requiredParts": ["rightArm"],
+            "hidden": true,
+            "visibleWhen": {
+              "weaponDisplayIndex": 1.0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "Body",
+            "texture": "RX_78_3_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/_attachments/visuals/EF_HypeBazooka_Double_NotUsing.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/_attachments/visuals/EF_HypeBazooka_Double_NotUsing_L.json"
+          },
+          {
+            "name": "Body_BeamSaberL",
+            "texture": "RX_78_3_Body_BeamSaberL_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": {
+                "not": 2.0
+              },
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF"]
+              }
+            }
+          },
+          {
+            "name": "Body_BeamSaberR",
+            "texture": "RX_78_3_Body_BeamSaberR_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": {
+                "not": [1.0, 2.0]
+              },
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF"]
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                },
+                "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+              },
+              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                },
+                "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+              },
+              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
+            "overrides": {
+              "visibleWhen": {
+                "kit": ["kit_2", "kit_0"],
+                "heldWeapon": ["EF_BeamSaber_AF_Charge"]
+              },
+              "equipmentOwners": ["EF_BeamSaber_AF_Charge"]
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RX_78_3_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RX_78_3_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_HypeBazooka_Double",
+            "texture": "EF_HypeBazooka.png",
+            "bone": "RightArm",
+            "order": 6.5,
+            "scale": 0.8,
+            "rotation": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 7.0
+            },
+            "visibleWhen": {
+              "kit": ["kit_0"],
+              "weaponDisplayIndex": 0.0
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_HypeBazooka_Double_L",
+            "texture": "EF_HypeBazooka.png",
+            "bone": "LeftArm",
+            "order": 6.5,
+            "scale": 0.8,
+            "rotation": 0.0,
+            "offset": {
+              "x": -1.0,
+              "y": 7.0
+            },
+            "visibleWhen": {
+              "kit": ["kit_0"],
+              "weaponDisplayIndex": 0.0
+            },
+            "requiredParts": ["leftArm"]
+          },
+          {
+            "name": "Shield",
+            "texture": "EF_EarlyStandardTypeShield_Purple_B.png",
+            "bone": "LeftArm",
+            "order": 6.5,
+            "scale": 1.0,
+            "rotation": 10.0,
+            "offset": {
+              "x": -8.0,
+              "y": 6.0
+            },
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"]
+          },
+          {
+            "name": "Head",
+            "texture": "RX_78_3_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RX_78_3_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          }
+        ],
+        "stats": {
+          "hp": 70000.0,
+          "move": 7.0,
+          "mobility": 140.0,
+          "cost": 1000.0,
+          "counterLimit": 1.0,
+          "accuracy": 125.0,
+          "partStructuralStrength": 125.0,
+          "partsBreakable": true,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 75.0,
+            "air": 50.0,
+            "atmosphere": 0.0,
+            "mountain": 100.0,
+            "forest": 75.0,
+            "snow": 75.0,
+            "desert": 75.0,
+            "rubble": 75.0
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 8.0,
+            "radar": 10.0,
+            "antiDetection": 0.0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 11.0,
+          "pilotExperienceMultiplier": 1.25,
+          "speed": 115.0
+        },
+        "attackBonuses": {
+          "melee": 25.0,
+          "shooting": 35.0,
+          "beam": 10.0,
+          "shell": 10.0
+        },
+        "defenses": {
+          "beam": {
+            "percent": 12.5,
+            "flat": 75.0
+          },
+          "shell": {
+            "percent": 20.0,
+            "flat": 125.0
+          },
+          "melee": {
+            "percent": 17.5,
+            "flat": 175.0
+          },
+          "dp": {
+            "percent": 17.5,
+            "flat": 12.5
+          },
+          "sp": {
+            "percent": 10.0,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 12000.0,
+          "boostSpeedPenalty": -15.0,
+          "turnSpeedPenalty": -5.0,
+          "blockChance": 0.55,
+          "coverage": 0.75,
+          "defenses": {
+            "beam": {
+              "percent": 5.0,
+              "flat": 25.0
+            },
+            "shell": {
+              "percent": 10.0,
+              "flat": 25.0
+            },
+            "melee": {
+              "percent": 5.0,
+              "flat": 150.0
+            },
+            "dp": {
+              "percent": 10.0,
+              "flat": 25.0
+            }
+          },
+          "requiredParts": ["leftArm"]
+        },
+        "sourceStats": {
+          "hp": 40000.0,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.6,
+          "turnSpeed": 2.35,
+          "reaction": 140.0,
+          "shooting": 135.0,
+          "melee": 125.0,
+          "nativeTags": ["RX_78_3", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeSkills": ["ExitUnit_NewUnit", "LPC"],
+          "accuracy": 125.0,
+          "partStructuralStrength": 125.0,
+          "enBeforeReduction": 950.0,
+          "enCapacityMultiplier": 1.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 75.0,
+            "air": 50.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 20.0,
+            "radar": 360.0,
+            "antiDetection": 0.0
+          },
+          "unitLevel": 3250.0,
+          "tacticalMoveBeforeBonus": 6.0,
+          "v17BaseHp": 40000.0,
+          "technologyEra": "0079T2",
+          "importedTechPage": 1.0,
+          "learningComputerNativeMultiplier": 1.1,
+          "actionTurnSpeed": 2.35,
+          "mobilityMoveTarget": 7.0
+        },
+        "presentation": {
+          "shield": true,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "G-3高达",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "G-3高达",
+            "description": "加装了磁气覆膜的高达,反应速度大幅提升"
+          },
+          "en": {
+            "name": "G-3 Gundam",
+            "description": "The Gundam, equipped with magnetic coating, has greatly improved reaction speed"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "ExitUnit_NewUnit",
+            "status": "adapted",
+            "name": "脱出：原生形态转换，资源与部位规则使用显式配置"
+          },
+          {
+            "id": "LPC",
+            "status": "adapted",
+            "name": "学习型电脑：驾驶员经验获取×1.25"
+          },
+          {
+            "id": "special_Common_ReEntry_MS_FromSpace",
+            "name": "大气层突入",
+            "status": "review"
+          }
+        ],
+        "description": "加装了磁气覆膜的高达,反应速度大幅提升",
+        "skills": [],
+        "kitAliases": {
+          "kit_1": "kit_0"
+        },
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 3250.0,
+          "levelMultiplier": 0.25,
+          "published": 825.0
+        },
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "pairedWeapons": [
+          {
+            "id": "EF_HypeBazooka_Double",
+            "channels": [
+              {
+                "id": "EF_HypeBazooka_Double",
+                "weaponId": "EF_HypeBazooka_Double",
+                "muzzleIndex": 0.0,
+                "requiredParts": ["rightArm"],
+                "limb": "rightArm"
+              },
+              {
+                "id": "EF_HypeBazooka_Double_L",
+                "weaponId": "EF_HypeBazooka_Double_L",
+                "muzzleIndex": 1.0,
+                "requiredParts": ["leftArm"],
+                "limb": "leftArm"
+              }
+            ],
+            "fireMode": "simultaneous"
+          }
+        ],
+        "wip": false,
+        "combatRole": "raid",
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "mobility": {
+          "moveSpeed": 75.0,
+          "boostSpeed": 210.0,
+          "moveRotateSpeed": 300.0,
+          "boostRotateSpeed": 300.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_8.json"
+        },
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "tackleGrade": 2.0,
+        "boostCapacity": 155.0,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/tackle_72.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/assault_armor.json"
+          }
+        ],
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_RX_78_3_BR/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "EF_RX_78_3_BR",
+                  "point": {
+                    "x": 0,
+                    "y": -24.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_AF_Charge/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json",
+          "overrides": {
+            "readyDisplayIndex": 2.0
+          }
+        }
+      ],
+      "skills": [],
+      "main_slots": [1.0, 0.0, 3.0],
+      "secondary_slots": [2.0],
+      "loadout": {
+        "library": {
+          "EF_RX_78_3_BR": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_RX_78_3_BR"
+          },
+          "EF_BeamSaber_AF_Charge": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_AF_Charge"
+          },
+          "Common_DoubleVulcan_MS": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_DoubleVulcan_MS"
+          },
+          "EF_BeamSaber_Double_AALDF": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Double_AALDF"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "RX_78_3_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RX_78_3_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RX_78_3_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RX_78_3_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_RX_78_3_BR/visuals/EF_RX_78_3_BR_NotUsing.json"
+          },
+          {
+            "name": "Crotch",
+            "texture": "RX_78_3_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RX_78_3_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RX_78_3_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_RX_78_3_BR/visuals/EF_RX_78_3_BR.json"
+          },
+          {
+            "name": "EF_BeamJavelin_BF",
+            "texture": "EF_BeamJavelin.png",
+            "bone": "RightWeapon",
+            "order": 4.5,
+            "scale": 1.0,
+            "rotation": 0.0,
+            "frames": 2.0,
+            "frame": 1.0,
+            "offset": {
+              "x": 9.0,
+              "y": 22.0
+            },
+            "requiredParts": ["rightArm"],
+            "hidden": true,
+            "visibleWhen": {
+              "weaponDisplayIndex": 1.0
+            },
+            "paintScope": "weapon"
+          },
+          {
+            "name": "Body",
+            "texture": "RX_78_3_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/_attachments/visuals/EF_HypeBazooka_Double_NotUsing.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/_attachments/visuals/EF_HypeBazooka_Double_NotUsing_L.json"
+          },
+          {
+            "name": "Body_BeamSaberL",
+            "texture": "RX_78_3_Body_BeamSaberL_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": {
+                "not": 2.0
+              },
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF"]
+              }
+            }
+          },
+          {
+            "name": "Body_BeamSaberR",
+            "texture": "RX_78_3_Body_BeamSaberR_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": {
+                "not": [1.0, 2.0]
+              },
+              "heldWeapon": {
+                "not": ["EF_BeamSaber_Double_AALDF"]
+              }
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                },
+                "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+              },
+              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": {
+                  "$delete": true
+                },
+                "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+              },
+              "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
+            "overrides": {
+              "visibleWhen": {
+                "kit": ["kit_2", "kit_0"],
+                "heldWeapon": ["EF_BeamSaber_AF_Charge"]
+              },
+              "equipmentOwners": ["EF_BeamSaber_AF_Charge"]
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RX_78_3_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RX_78_3_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_HypeBazooka_Double",
+            "texture": "EF_HypeBazooka.png",
+            "bone": "RightArm",
+            "order": 6.5,
+            "scale": 0.8,
+            "rotation": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 7.0
+            },
+            "visibleWhen": {
+              "kit": ["kit_0"],
+              "weaponDisplayIndex": 0.0
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_HypeBazooka_Double_L",
+            "texture": "EF_HypeBazooka.png",
+            "bone": "LeftArm",
+            "order": 6.5,
+            "scale": 0.8,
+            "rotation": 0.0,
+            "offset": {
+              "x": -1.0,
+              "y": 7.0
+            },
+            "visibleWhen": {
+              "kit": ["kit_0"],
+              "weaponDisplayIndex": 0.0
+            },
+            "requiredParts": ["leftArm"]
+          },
+          {
+            "name": "Shield",
+            "texture": "EF_EarlyStandardTypeShield_Purple_B.png",
+            "bone": "LeftArm",
+            "order": 6.5,
+            "scale": 1.0,
+            "rotation": 10.0,
+            "offset": {
+              "x": -8.0,
+              "y": 6.0
+            },
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"]
+          },
+          {
+            "name": "Head",
+            "texture": "RX_78_3_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RX_78_3_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          }
+        ],
+        "groups": [],
+        "shields": {
+          "EF_EarlyStandardTypeShield_Purple_B": {
+            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Purple_B.json"
+          }
+        },
+        "default_shield": "EF_EarlyStandardTypeShield_Purple_B",
+        "actions": []
+      }
+    },
+    {
+      "$variant": 0,
+      "id": "kit_0",
+      "overrides": {
+        "id": "kit_0",
+        "name": "火箭筒套件",
+        "localization": {
+          "zh": {
+            "$delete": true
+          },
+          "en": {
+            "$delete": true
+          },
+          "ja": {
+            "$delete": true
+          }
+        },
+        "cost": 25.0,
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0,
+        "unit": {
+          "materials": {
+            "textures": {
+              "EF_HypeBazooka.png": {
+                "$delete": true
+              },
+              "EF_BeamJavelin.png": {
+                "$delete": true
+              }
+            }
+          },
+          "layers": [
+            {
+              "name": "LeftFoot",
+              "texture": "RX_78_3_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "RX_78_3_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "RX_78_3_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "RX_78_3_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/_attachments/visuals/EF_RX_78_3_BR_NotUsing.json"
+            },
+            {
+              "name": "Crotch",
+              "texture": "RX_78_3_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "RX_78_3_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "RX_78_3_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_RX_78_3_BR",
+              "texture": "EF_RX_78_2_BR.png",
+              "bone": "RightArm",
+              "order": 4.5,
+              "scale": 0.85,
+              "rotation": 0.0,
+              "offset": {
+                "x": 0.0,
+                "y": 12.0
+              },
+              "visibleWhen": {
+                "kit": ["kit_2"],
+                "weaponDisplayIndex": 0.0
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_BeamJavelin_BF_B_]/visuals/EF_BeamJavelin_BF.json"
+            },
+            {
+              "name": "Body",
+              "texture": "RX_78_3_Body_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/{ _not__ [_EF_HypeBazooka_Double_] }/visuals/EF_HypeBazooka_Double_NotUsing.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_HypeBazooka_Double/visuals/EF_HypeBazooka_Double_NotUsing_L.json"
+            },
+            {
+              "name": "Body_BeamSaberL",
+              "texture": "RX_78_3_Body_BeamSaberL_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "not": 2.0
+                },
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF"]
+                }
+              }
+            },
+            {
+              "name": "Body_BeamSaberR",
+              "texture": "RX_78_3_Body_BeamSaberR_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "not": [1.0, 2.0]
+                },
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF"]
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+                },
+                "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+                },
+                "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+              }
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "RX_78_3_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "RX_78_3_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_HypeBazooka_Double_]/visuals/EF_HypeBazooka_Double.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_HypeBazooka_Double_]/visuals/EF_HypeBazooka_Double_L.json"
+            },
+            {
+              "name": "Shield",
+              "texture": "EF_EarlyStandardTypeShield_Purple_B.png",
+              "bone": "LeftArm",
+              "order": 6.5,
+              "scale": 1.0,
+              "rotation": 10.0,
+              "offset": {
+                "x": -8.0,
+                "y": 6.0
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"]
+            },
+            {
+              "name": "Head",
+              "texture": "RX_78_3_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "RX_78_3_Head_1_Close.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            }
+          ],
+          "mobility": {
+            "boostSpeed": 205.0,
+            "moveRotateSpeed": 255.0,
+            "boostRotateSpeed": 255.0
+          },
+          "boostCapacity": 160.0
+        },
+        "weapons": [
+          {
+            "$resource": "res://data/library/weapons/EF_HypeBazooka_Double/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamJavelin_BF_B/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json",
+            "overrides": {
+              "readyDisplayIndex": 2.0
+            }
+          }
+        ],
+        "loadout": {
+          "library": {
+            "EF_RX_78_3_BR": {
+              "$delete": true
+            },
+            "EF_BeamSaber_AF_Charge": {
+              "$delete": true
+            },
+            "EF_HypeBazooka_Double": {
+              "portable": true,
+              "replaceable": true,
+              "bindings": [],
+              "weapon": "EF_HypeBazooka_Double"
+            },
+            "EF_BeamJavelin_BF_B": {
+              "portable": true,
+              "replaceable": true,
+              "bindings": [],
+              "weapon": "EF_BeamJavelin_BF_B"
+            }
+          },
+          "layers": [
+            {
+              "name": "LeftFoot",
+              "texture": "RX_78_3_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "RX_78_3_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "RX_78_3_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "RX_78_3_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/_attachments/visuals/EF_RX_78_3_BR_NotUsing.json"
+            },
+            {
+              "name": "Crotch",
+              "texture": "RX_78_3_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "RX_78_3_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "RX_78_3_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_RX_78_3_BR",
+              "texture": "EF_RX_78_2_BR.png",
+              "bone": "RightArm",
+              "order": 4.5,
+              "scale": 0.85,
+              "rotation": 0.0,
+              "offset": {
+                "x": 0.0,
+                "y": 12.0
+              },
+              "visibleWhen": {
+                "kit": ["kit_2"],
+                "weaponDisplayIndex": 0.0
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_BeamJavelin_BF_B_]/visuals/EF_BeamJavelin_BF.json"
+            },
+            {
+              "name": "Body",
+              "texture": "RX_78_3_Body_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/{ _not__ [_EF_HypeBazooka_Double_] }/visuals/EF_HypeBazooka_Double_NotUsing.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_HypeBazooka_Double/visuals/EF_HypeBazooka_Double_NotUsing_L.json"
+            },
+            {
+              "name": "Body_BeamSaberL",
+              "texture": "RX_78_3_Body_BeamSaberL_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "not": 2.0
+                },
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF"]
+                }
+              }
+            },
+            {
+              "name": "Body_BeamSaberR",
+              "texture": "RX_78_3_Body_BeamSaberR_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "not": [1.0, 2.0]
+                },
+                "heldWeapon": {
+                  "not": ["EF_BeamSaber_Double_AALDF"]
+                }
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+                },
+                "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/EF_BeamSaber_Double_AALDF_L.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": {
+                    "$delete": true
+                  },
+                  "heldWeapon": ["EF_BeamSaber_Double_AALDF"]
+                },
+                "equipmentOwners": ["EF_BeamSaber_Double_AALDF"]
+              }
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "RX_78_3_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "RX_78_3_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_HypeBazooka_Double_]/visuals/EF_HypeBazooka_Double.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_HypeBazooka_Double_]/visuals/EF_HypeBazooka_Double_L.json"
+            },
+            {
+              "name": "Shield",
+              "texture": "EF_EarlyStandardTypeShield_Purple_B.png",
+              "bone": "LeftArm",
+              "order": 6.5,
+              "scale": 1.0,
+              "rotation": 10.0,
+              "offset": {
+                "x": -8.0,
+                "y": 6.0
+              },
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"]
+            },
+            {
+              "name": "Head",
+              "texture": "RX_78_3_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "RX_78_3_Head_1_Close.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "purchasePrice": 5100.0,
+  "purchaseMaterials": 16400.0
+}

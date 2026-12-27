@@ -634,7 +634,7 @@
               },
               {
                 "id": "ZN_MS_10_MS_AMS_R",
-                "weaponId": "ZN_MS_10_MS_AMS_R",
+                "weaponId": "ZN_MS_10_MS_AMS",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["rightArm"],
                 "limb": null
@@ -653,7 +653,7 @@
               },
               {
                 "id": "ZN_MS_10_MS_MS_R",
-                "weaponId": "ZN_MS_10_MS_MS_R",
+                "weaponId": "ZN_MS_10_MS_MS",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["rightArm"],
                 "limb": null
@@ -781,29 +781,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_10_MS_AMS_R/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/ZN_MS_10_MS_MS/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_MS_10_MS_MS_R/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
               "$delete": true
@@ -926,8 +904,8 @@
           }
         }
       ],
-      "main_slots": [9.0, 1.0],
-      "secondary_slots": [8.0],
+      "main_slots": [7, 1],
+      "secondary_slots": [6],
       "skills": [],
       "loadout": {
         "library": {
@@ -961,23 +939,11 @@
             "bindings": [],
             "weapon": "ZN_MS_10_MS_AMS"
           },
-          "ZN_MS_10_MS_AMS_R": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_10_MS_AMS_R"
-          },
           "ZN_MS_10_MS_MS": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MS_10_MS_MS"
-          },
-          "ZN_MS_10_MS_MS_R": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_10_MS_MS_R"
           },
           "ZN_MS_09_ChestBeam": {
             "portable": false,
@@ -1117,9 +1083,9 @@
                 "y": 12.45
               },
               "attackFrame": {
-                "weapons": ["ZN_MS_10_MS_AMS", "ZN_MS_10_MS_AMS_R", "ZN_MS_10_MS_MS", "ZN_MS_10_MS_MS_R"]
+                "weapons": ["ZN_MS_10_MS_AMS", "ZN_MS_10_MS_MS"]
               },
-              "equipmentOwners": ["ZN_MS_10_MS_AMS", "ZN_MS_10_MS_AMS_R", "ZN_MS_10_MS_MS", "ZN_MS_10_MS_MS_R"]
+              "equipmentOwners": ["ZN_MS_10_MS_AMS", "ZN_MS_10_MS_MS"]
             }
           },
           {
@@ -1551,7 +1517,7 @@
           "equipmentBoostSpeedPenalty": 0.0,
           "equipmentTurnSpeedPenalty": 0.0
         },
-        "main_slots": [9.0, 3.0]
+        "main_slots": [7, 3]
       }
     },
     {
@@ -1823,7 +1789,7 @@
           "equipmentBoostSpeedPenalty": 0.0,
           "equipmentTurnSpeedPenalty": 0.0
         },
-        "main_slots": [9.0, 4.0, 6.0]
+        "main_slots": [7, 4, 5]
       }
     }
   ],

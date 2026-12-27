@@ -76,7 +76,8 @@ func update_weapon(actor, slot: int, delta: float) -> void:
 	if changed or mode!=badge.mode:
 		badge.set_mode(mode)
 		picture.offset_left = 24 if mode>=0 else 8
-		if mode>=0: tooltip_text = tr(str(data.name))+" · "+tr("曲射" if mode==1 else "平射")
+		if mode>=0:
+			tooltip_text = tr(str(data.name))+" · "+tr(["平射","曲射","AF","蓄力"][mode])
 	var plan = arsenal.plans[slot]
 	var tool: bool = data.get("type") == "welder"
 	var melee: bool = not plan.ranged or data.get("type", "") == "melee"

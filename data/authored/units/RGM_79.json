@@ -788,7 +788,6 @@
               "$delete": true
             },
             "slot": "secondary",
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -1211,8 +1210,8 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_A/weapon.json"
         }
       ],
-      "main_slots": [0.0, 1.0],
-      "secondary_slots": [2.0],
+      "main_slots": [0, 1],
+      "secondary_slots": [2],
       "skills": [],
       "loadout": {
         "library": {
@@ -1872,7 +1871,6 @@
                 "$delete": true
               },
               "slot": "secondary",
-              "level": 1.0,
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -2589,7 +2587,6 @@
                 "$delete": true
               },
               "slot": "secondary",
-              "level": 1.0,
               "muzzle": {
                 "mounts": {
                   "$delete": true

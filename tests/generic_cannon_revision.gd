@@ -14,7 +14,7 @@ func run():
  for id in mounts.GENERIC_CANNONS:
   var w=store.read("res://data/library/weapons/"+id+"/weapon.json")
   check(not w.has("muzzle") and not w.has("editorVisuals"),id+" has no unit artwork or muzzle")
-  check(w.level==(2 if "Lv2" in id else 1),id+" level")
+  check(w.level==1,id+" level")
   check((w.stopToFireDuration==0)==("NoStop" in id),id+" movement behavior")
   var unit=base.unit.duplicate(true)
   unit.weaponMounts[w.unitMount]={"muzzle":{"layer":"MS_06K_Cannon","point":{"x":-0.5,"y":0}}}

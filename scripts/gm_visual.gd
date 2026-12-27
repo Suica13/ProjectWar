@@ -163,6 +163,11 @@ const VISOR_CLOSED := 64
 const LEFT_WRIST := 128
 const RIGHT_WRIST := 256
 const HAMMER_OUT := 512
+const SUBMERGED := 1024
+const SCOPE_ACTIVE := 2048
+const POD_OPEN := 4096
+const ANCHOR_LEFT := 8192
+const ANCHOR_RIGHT := 16384
 const SensorFlash = preload("res://scripts/rendering/pilot_sensor_flash.gd")
 var sensor_flash: SensorFlash
 const SensorLed = preload("res://scripts/rendering/sensor_led.gd")
@@ -170,7 +175,7 @@ var sensor_leds: Dictionary = {}
 const LedMasks = preload("res://scripts/rendering/led_masks.gd")
 var lights_bound := false
 var pilot_exhaust: Sprite2D
-const VISIBILITY_FLAGS := {"visorClosed": VISOR_CLOSED, "moving": MOVING, "thrustActive": THRUST, "sustainedThrust": SUSTAINED, "onLand": LANDED, "artilleryActive": ARTILLERY}
+const VISIBILITY_FLAGS := {"visorClosed": VISOR_CLOSED, "moving": MOVING, "thrustActive": THRUST, "sustainedThrust": SUSTAINED, "onLand": LANDED, "artilleryActive": ARTILLERY, "submerged": SUBMERGED, "scopeActive":SCOPE_ACTIVE, "podOpen":POD_OPEN, "anchorLeftOut":ANCHOR_LEFT, "anchorRightOut":ANCHOR_RIGHT}
 var visibility_mask := SHIELD
 var track_ammo := false
 var last_layer_pose: Dictionary = {}
@@ -208,7 +213,7 @@ var wrist_barrel := 0
 func stop_wrist_fire() -> void:
 	if wrist_until < 0: return
 	wrist_until = -1.0
-	if attack_clip in ["Common_Shoot_A_L","Common_Shoot_A_FA"]:
+	if attack_clip in ["Common_Shoot_A_L","Common_Shoot_A_FA","Common_Shoot_A"]:
 		attack_clip = ""
 		idle_hold_until = 0
 	pose_valid = false
@@ -216,6 +221,7 @@ func stop_wrist_fire() -> void:
 func show_wrist_fire(barrel: int) -> void:
 	if actor == null or actor.broken_parts.has("leftArm" if barrel == 0 else "rightArm"): return
 	var clip := "Common_Shoot_A_L" if barrel == 0 else "Common_Shoot_A_FA"
+	if barrel==1 and not model.animations.has(clip): clip="Common_Shoot_A"
 	if model.animations.has(clip) and (clock >= wrist_until or attack_clip != clip): play_attack(clip)
 	wrist_barrel = barrel
 	wrist_until = clock + 0.15
@@ -450,6 +456,8 @@ func build_model() -> void:
 		if layer.get("hidden", false): continue
 		# Flame is rendered procedurally by propulsion_effects, including system colors.
 		if str(layer.name).contains("Boost"): continue
+		# Ground contact is drawn in world space, independent of the facing pose.
+		if str(layer.texture).get_file() == "HoverMove_1.png": continue
 		var file: String = model.unit.materials.textures.get(layer.texture, "")
 		if file.is_empty(): continue
 		drawable_layers[layer.name] = layer
@@ -735,6 +743,34 @@ func _work_animation() -> bool:
 	current_pose = blend_native(pose_for(locomotion,0.0 if locomotion == "Common_Idle" else clock),last_work_pose,smoothstep(0,WORK_RECOVERY,work_until-clock),false,true)
 	return true
 
+# Raise into the last frame before the slash. A short tap finishes the
+# same lift using combo_age, so the arm never jumps back to the idle pose.
+func _raising_saber(clip: String) -> bool:
+	var arsenal := actor.arsenal
+	var stage: Dictionary
+	var elapsed: float
+	if arsenal.melee_active():
+		stage = arsenal.current_stage()
+		if not stage.has("chargeReleaseTime") or arsenal.combo_age >= stage.chargeReleaseTime: return false
+		elapsed = arsenal.combo_age
+	elif weapon_slot >= 0 and (arsenal.charge_slot == weapon_slot or arsenal.secondary_charge_slot == weapon_slot):
+		var plan = arsenal.plans[weapon_slot]
+		if plan.charge_stage.is_empty(): return false
+		stage = plan.charge_stage
+		elapsed = arsenal.charge if arsenal.charge_slot == weapon_slot else arsenal.secondary_charge
+	else: return false
+	var weight := smoothstep(0.0,maxf(0.001,stage.chargeReleaseTime),elapsed)
+	var held := pose_for(stage.clip,stage.sourceWindup,false)
+	var moving_legs := moving or boosting or clip.begins_with("OnMoving")
+	if weight >= 1.0 and not moving_legs:
+		current_pose = held
+	else:
+		var base := pose_for(clip,clock if moving_legs else 0.0)
+		current_pose = blend_native(base,held,weight,false,moving_legs)
+	idle_hold_until = clock + IDLE_DELAY
+	pose_valid = false
+	return true
+
 func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if delta != 0 or not state_clip.is_empty() or not attack_clip.is_empty() or wrist_until >= 0:
 		advance_animation(delta)
@@ -801,6 +837,14 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if model.unit.get("godotMotion", EMPTY_SPEC).has(side): strafe = side
 	var overlay := (moving and guarding) or not strafe.is_empty()
 	if actor != null and actor.arsenal != null:
+		if not dead and not guarding and state_clip.is_empty() and actor.stun_remaining <= 0 and actor.abilities.evasion <= 0 \
+				and (actor.arsenal.charge_slot >= 0 or actor.arsenal.secondary_charge_slot >= 0 or actor.arsenal.melee_active()) and _raising_saber(clip):
+			if apply_sprites: apply_pose()
+			return
+		# A held beam outlives the fire input. Fixed emitters like the Zock
+		# have no attack clip, so keep idle suppressed even on a muzzle probe.
+		if is_finite(actor.arsenal.stream_heading):
+			idle_hold_until = clock + IDLE_DELAY
 		if actor.slot < actor.arsenal.reloads.size(): reload_time = actor.arsenal.reloads[actor.slot]
 		# Unmodified locomotion needs just a clip and clock. In particular a
 		# post-action hold needs neither a new idle sample nor a full state hash.
@@ -847,13 +891,13 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if actor != null and actor.arsenal != null and actor.arsenal.melee_active():
 			var stage: Dictionary = actor.arsenal.current_stage()
 			var age: float = actor.arsenal.combo_age
-			var hit_start := float(stage.get("hitStart", 0.2))
-			var windup := float(stage.get("sourceWindup", hit_start))
-			if age < hit_start:
-				attack_time = windup * age / maxf(0.001, hit_start)
+			var swing_start := float(stage.get("chargeReleaseTime",stage.get("hitStart",0.2)))
+			var windup := float(stage.get("sourceWindup", swing_start))
+			if age < swing_start:
+				attack_time = windup * age / maxf(0.001, swing_start)
 			else:
 				var tail_age := maxf(0.0, age - float(stage.get("hitEnd", 0.44)))
-				var elapsed := age - hit_start + tail_age * (float(stage.get("returnRate", 1.0)) - 1.0)
+				var elapsed := age - swing_start + tail_age * (float(stage.get("returnRate", 1.0)) - 1.0)
 				attack_time = windup + elapsed * float(stage.get("playbackRate", 1))
 		pose = pose_for(attack_clip, attack_time, false)
 		if moving and not (actor != null and (actor.tackle_remaining > 0 or actor.arsenal != null and actor.arsenal.melee_active())):
@@ -872,8 +916,19 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 					mixed_frame = battle_rig.combine_legs(pose, _baked(upper), _baked(last_sample))
 					if mixed_frame != null: battle_frame = mixed_frame
 		if attack_clip not in ["QuitPilot",CROUCH] or actor == null or actor.emergency_return_remaining < 0:
-			if attack_time >= float(model.animations.get(attack_clip, EMPTY_SPEC).get("duration", 0.5)) and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()):
+			var remaining := float(model.animations.get(attack_clip, EMPTY_SPEC).get("duration", 0.5)) - attack_time
+			if remaining <= 0.0 and not (actor != null and actor.arsenal != null and actor.arsenal.melee_active()):
 				attack_clip = ""
+			elif actor != null and actor.arsenal != null and actor.slot >= 0 and not actor.arsenal.melee_active() and not actor.order_scoped and actor.arsenal.jobs.is_empty():
+				# Many RTS shooting clips end on a held pose. Ease only the tail
+				# back to locomotion, leaving the windup and barrel samples intact.
+				var gun: Dictionary = actor.weapon_data()
+				if gun.get("clip") != attack_clip and actor.secondary_slot >= 0:
+					gun = actor.weapon_data(actor.secondary_slot)
+				var fade := float(gun.get("tuning", EMPTY_SPEC).get("returnTime", 0.0))
+				if remaining < fade and gun.get("clip") == attack_clip and gun.get("type") != "melee":
+					var base := pose_for(clip, 0.0 if clip == "Common_Idle" else clock)
+					pose = blend_native(base, pose, smoothstep(0.0, fade, remaining), false, moving)
 		if simple_attack and not attack_clip.is_empty():
 			current_pose = pose
 			idle_hold_until = clock + IDLE_DELAY
@@ -1100,18 +1155,33 @@ func apply_pose() -> void:
 		_sync_sabers(active_weapon.get("type") == "melee")
 	if not energy_sabers.is_empty():
 		var swinging := actor.arsenal.melee_active()
+		var charge_fx := Vector2(0,-1)
+		if active_weapon.has("meleeCharge") and not swinging:
+			var seconds := maxf(0.001,active_weapon.chargeSeconds)
+			var elapsed := 0.0
+			if index == actor.arsenal.charge_slot: elapsed = actor.arsenal.charge
+			elif index == actor.arsenal.secondary_charge_slot: elapsed = actor.arsenal.secondary_charge
+			charge_fx = Vector2(minf(1.0,elapsed/seconds),elapsed-seconds)
 		if swinging:
 			var stage: Dictionary = actor.arsenal.current_stage()
 			var age: float = actor.arsenal.combo_age
 			swinging = age >= float(stage.get("hitStart", 0.2)) - 0.10 and age < float(stage.get("hitEnd", 0.4)) + 0.06
+			if stage.get("chargedMelee",false):
+				charge_fx = Vector2(1.0-smoothstep(stage.hitEnd,stage.hitEnd+0.18,age),0.5+age)
 		for key in energy_sabers:
-			energy_sabers[key].sample(clock, swinging, dead or actor.stun_remaining > 0.0)
+			energy_sabers[key].sample(clock, swinging, dead or actor.stun_remaining > 0.0,charge_fx)
+
+const LANCER_POSES := ["EF_BeamLancer_ModeA.png", "EF_BeamLancer_ModeB.png"]
 
 func _sync_sabers(drawn: bool) -> void:
+	# The second swing turns the same fork sideways. Keep both blades lit.
+	var lance_age := 0.0
 	if not energy_sabers.is_empty():
 		for key in energy_sabers.keys():
 			var saber: EnergySaber = energy_sabers[key]
 			if drawn and saber.source_path == last_texture_paths[key] and EnergySaber.deployed(saber.source_path, saber.sprite): continue
+			if drawn and saber.source_path.get_file() in LANCER_POSES:
+				lance_age = saber.extension_age
 			saber.detach()
 			energy_sabers.erase(key)
 	if not drawn: return
@@ -1120,7 +1190,8 @@ func _sync_sabers(drawn: bool) -> void:
 		if energy_sabers.has(key): continue
 		var sprite: Sprite2D = sprites[key]
 		if EnergySaber.deployed(last_texture_paths[key], sprite):
-			energy_sabers[key] = EnergySaber.new(sprite, clock, last_texture_paths[key])
+			var path: String = last_texture_paths[key]
+			energy_sabers[key] = EnergySaber.new(sprite, clock, path, lance_age if path.get_file() in LANCER_POSES else 0.0)
 
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	ensure_rig_pose()
@@ -1172,6 +1243,8 @@ func play_attack(clip: String) -> void:
 # A unit may rename the equipped layer; bind to its unique held visual without
 # copying the muzzle into unit data or selecting a holstered weapon sprite.
 func muzzle_layer(weapon: Dictionary, muzzle: Dictionary) -> String:
+	if muzzle.has("submergedLayer") and actor != null and actor.submerged:
+		return str(muzzle.submergedLayer)
 	var declared := str(muzzle.get("layer", ""))
 	if declared.is_empty() or sprites.has(declared): return declared
 	var key := str(weapon.id) + "|" + declared
@@ -1217,7 +1290,7 @@ func displayed_muzzle(origin: Vector2) -> Vector2:
 	var pivot := global_position + Vector2.DOWN*actor.elevation
 	return pivot+(origin-pivot)*(global_transform.x.length()/combat_transform().x.length())
 
-func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
+func muzzle_position(index: int = -1, barrel: int = 0, round_index: int = -1) -> Vector2:
 	update_pose(0, false)
 	if index < 0: index = weapon_slot
 	var weapon: Dictionary = model.weapons[clampi(index, 0, model.weapons.size() - 1)]
@@ -1239,7 +1312,8 @@ func muzzle_position(index: int = -1, barrel: int = 0) -> Vector2:
 	var offset: Dictionary = muzzle.get("offset", EMPTY_SPEC)
 	var angle := deg_to_rad(float(base.get("endDirOffset", 0)) + float(base.get("drawDirOffset", 0)) + float(pose.get("dir", 0)))
 	var local := Vector2(float(base.get("y", 0)) + float(pose.get("y", 0)), float(base.get("x", 0)) + float(pose.get("x", 0)))
-	var lateral := float(offset.get("x", 0)) + (float(muzzle.get("alternatingOffsetX", 0)) if barrel % 2 else 0.0)
+	if round_index < 0: round_index = barrel
+	var lateral := float(offset.get("x", 0)) + (float(muzzle.get("alternatingOffsetX", 0)) if round_index % 2 else 0.0)
 	local += Vector2(float(offset.get("y", 0)) - (5.0 if weapon.get("parameters", EMPTY_SPEC).get("kind", "") == "head_vulcan" else 0.0), lateral).rotated(angle)
 	return combat_transform() * local + Vector2(0, actor.elevation if actor != null else 0)
 
@@ -1263,7 +1337,7 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 		for part in layer.get("requiredParts", []):
 			if actor.broken_parts.has(part): return false
 	if layer.has("ammoWeapon"):
-		var loaded := ammo_loaded(str(layer.ammoWeapon))
+		var loaded := ammo_loaded(str(layer.ammoWeapon), int(layer.get("ammoMinimum", 1)))
 		if loaded != (str(layer.get("ammoState","loaded")) == "loaded"):return false
 	var visual_mode := VisualRules.mode(layer) if layer.has("weaponVisual") else "inherit"
 	if vars.is_empty() and (layer.has("visibleWhen") or visual_mode != "inherit"): vars = visibility_state()
@@ -1293,11 +1367,11 @@ func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 		elif actual != expected: return false
 	return true
 
-func ammo_loaded(weapon_id: String) -> bool:
+func ammo_loaded(weapon_id: String, minimum: int = 1) -> bool:
 	if actor == null or actor.arsenal == null:return true
 	for index in range(model.weapons.size()):
 		if str(model.weapons[index].id)==weapon_id:
-			return index < actor.ammo.size() and actor.ammo[index] > 0
+			return index < actor.ammo.size() and actor.ammo[index] >= minimum
 	return false
 
 func held_attacking() -> bool:
@@ -1318,6 +1392,23 @@ func display_index(weapon: Dictionary, attacking: bool) -> int:
 func visibility_flags(mask: int) -> int:
 	var flags := SHIELD if shield_visible else 0
 	if mask == SHIELD: return flags
+	if actor != null and not dead:
+		if mask & SCOPE_ACTIVE and actor.order_scoped and preload("res://scripts/core/launcher_rules.gd").kind(actor.weapon_data())=="sniper":
+			flags |= SCOPE_ACTIVE
+		if mask & (POD_OPEN|ANCHOR_LEFT|ANCHOR_RIGHT):
+			var battle = actor.get_parent()
+			if battle is WarBattleWorld and battle.projectile_system != null:
+				if mask & POD_OPEN:
+					for job in actor.arsenal.jobs:
+						if job.get("payload",{}).get("delivery",{}).get("kind")=="pod": flags |= POD_OPEN
+					for pod in battle.projectile_system.modules.groups:
+						if pod.owner==actor and pod.weapon.delivery.kind=="pod" and pod.age<0.55: flags |= POD_OPEN
+				if mask & (ANCHOR_LEFT|ANCHOR_RIGHT):
+					for tether in battle.projectile_system.tethers:
+						if tether.owner!=actor: continue
+						match tether.weapon.projectile.tether.get("layer",""):
+							"AnchorL_2": flags |= ANCHOR_LEFT
+							"AnchorR_2": flags |= ANCHOR_RIGHT
 	if mask & HAMMER_OUT and hammer != null and actor != null:
 		var world = actor.get_parent()
 		if world is WarBattleWorld and world.projectile_system != null:
@@ -1333,6 +1424,7 @@ func visibility_flags(mask: int) -> int:
 		if boosting:
 			flags |= THRUST
 			if actor != null and actor.motor.hover: flags |= MOVING
+	if mask & SUBMERGED and actor != null and actor.submerged: flags |= SUBMERGED
 	if mask & LANDED:
 		var on_land := preview_on_land
 		if actor != null:
@@ -1347,7 +1439,7 @@ func ammo_visibility_changed() -> bool:
 	if actor == null or actor.arsenal == null: return not ready.is_empty()
 	if ready.size() != actor.ammo.size(): return true
 	for i in ready.size():
-		if ready[i] != (actor.ammo[i] > 0): return true
+		if ready[i] != mini(actor.ammo[i], 2): return true
 	return false
 
 func visibility_state(include_ammo := true) -> Dictionary:
@@ -1357,13 +1449,15 @@ func visibility_state(include_ammo := true) -> Dictionary:
 
 func make_visibility(weapon: Dictionary, attacking: bool, display: int, flags: int, include_ammo: bool) -> Dictionary:
 	var vars := {"kit": model.kit, "hammerOut": bool(flags & HAMMER_OUT), "heldWeapon": weapon.id, "heldAttacking": attacking, "weaponDisplayIndex": display,
+		"scopeActive":bool(flags & SCOPE_ACTIVE), "podOpen":bool(flags & POD_OPEN), "anchorLeftOut":bool(flags & ANCHOR_LEFT), "anchorRightOut":bool(flags & ANCHOR_RIGHT),
 		"shieldVisible": bool(flags & SHIELD), "visorClosed": bool(flags & VISOR_CLOSED), "moving": bool(flags & MOVING),
 		"thrustActive": bool(flags & THRUST), "sustainedThrust": bool(flags & SUSTAINED),
-		"onLand": bool(flags & LANDED), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": bool(flags & ARTILLERY)}
+		"onLand": bool(flags & LANDED), "submerged": bool(flags & SUBMERGED), "phaseShiftActive": false, "opticalCamouflage": false, "artilleryActive": bool(flags & ARTILLERY)}
 	if include_ammo:
 		vars.ammo_ready = []
 		if actor != null and actor.arsenal != null:
-			for count in actor.ammo: vars.ammo_ready.append(count > 0)
+			# Twin launchers change art after the first round as well as the last.
+			for count in actor.ammo: vars.ammo_ready.append(mini(count, 2))
 	return vars
 
 func blend_native(base: Dictionary, action: Dictionary, weight: float, lower_only: bool = false, upper_only: bool = false) -> Dictionary:

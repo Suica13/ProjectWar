@@ -569,7 +569,7 @@
           "dazeDuration": 1,
           "staggerDuration": 2
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 2,
           "space": "parent-local",
@@ -597,7 +597,6 @@
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
-            "level": 1,
             "muzzle": {
               "mounts": {
                 "$delete": true

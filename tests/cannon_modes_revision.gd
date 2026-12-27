@@ -10,10 +10,11 @@ func check(ok:bool,label:String):
 func run():
 	var binding = preload("res://scripts/core/battle_bindings.gd")
 	var legacy = binding.DEFAULTS.duplicate()
-	legacy.erase("slot6")
+	for i in range(6,11): legacy.erase("slot"+str(i))
 	legacy.guard=KEY_6
 	var migrated:Dictionary = binding.load_keys(legacy)
 	check(migrated.guard==KEY_6 and migrated.slot6==KEY_7,"keep custom sixth key")
+	check(migrated.slot7==KEY_8 and migrated.slot8==KEY_9 and migrated.slot9==KEY_0 and migrated.slot10 not in [KEY_6,KEY_7,KEY_8,KEY_9,KEY_0],"new slots avoid existing keys")
 	legacy.guard=KEY_X
 	legacy.erase("secondary_mode")
 	migrated=binding.load_keys(legacy)
@@ -33,6 +34,72 @@ func run():
 	screen.intro_remaining = 0
 	screen.touch_mode = false
 	screen.training_panel.hide()
+	screen.training_panel.switch_player(session.default_config("RGM_79"))
+	var full = w.player
+	full.set_deployment_pending(false)
+	full.entry_remaining=0
+	full.model=full.model.duplicate()
+	full.model.main_slots=[0,1,2,3,4]
+	full.model.secondary_slots=[5,6,7,8,9]
+	full.secondary_slot=5
+	full.arsenal.reset()
+	var shortcut=InputEventKey.new()
+	shortcut.pressed=true
+	shortcut.keycode=KEY_0
+	screen._input(shortcut)
+	check(screen.requested_secondary_slot==9,"0 selects fifth secondary with five main weapons")
+	screen.requested_secondary_slot=-1
+	for source in ["touch","pad"]:
+		var wheel=screen.weapon_wheel
+		wheel._begin(true,source,0)
+		wheel._show_choices()
+		wheel.point(Vector2.UP.rotated(TAU*4.0/5.0),0.35)
+		wheel.finish()
+		check(screen.requested_secondary_slot==9,source+" wheel fifth secondary")
+		screen.requested_secondary_slot=-1
+	for i in 5:
+		full.arsenal.cycle_secondary()
+		check(full.secondary_slot==5+((i+1)%5),"cycle secondary "+str(i))
+	screen.training_panel.switch_player(session.default_config("RX_78_3","kit_2"))
+	var pilot = w.player
+	pilot.set_deployment_pending(false)
+	pilot.entry_remaining = 0
+	var saber = pilot.model.main_slots[0]
+	var input = InputEventKey.new()
+	input.pressed = true
+	input.keycode = KEY_1
+	screen._input(input)
+	check(screen.requested_slot==saber and Modes.current(pilot.weapon_data(saber))==Modes.SABER,"1 selects AF without toggling")
+	pilot.arsenal.switch_to(saber)
+	screen.requested_slot = -1
+	screen._input(input)
+	check(Modes.current(pilot.weapon_data(saber))==Modes.HIGH_OUTPUT and pilot.arsenal.plans[saber].charge==2,"repress 1 for high output")
+	input.echo = true
+	screen._input(input)
+	check(Modes.current(pilot.weapon_data(saber))==Modes.HIGH_OUTPUT,"ignore auto-repeat")
+	input.echo = false
+	screen._input(input)
+	pilot.arsenal.weapon_ready[saber] = 0
+	pilot.arsenal.switch_remaining = 0
+	pilot.order_fire = true
+	pilot.arsenal.step(0.016)
+	check(pilot.arsenal.current_stage().get("clip")=="Common_Melee_A_Fast","normal mode starts A on press")
+	pilot.order_fire = false
+	pilot.arsenal.step(0.016)
+	pilot.order_fire = true
+	pilot.arsenal.step(0.016)
+	pilot.order_fire = false
+	for frame in 32: pilot.arsenal.step(0.016)
+	check(pilot.arsenal.current_stage().get("clip")=="Common_Melee_F_Fast","normal mode retains fast F combo")
+	pilot.arsenal.reset()
+	pilot.slot = pilot.model.main_slots[1]
+	pilot.secondary_slot = saber
+	input.keycode = KEY_X
+	screen._input(input)
+	pilot.order_secondary = true
+	pilot.arsenal.step(0.016)
+	check(pilot.arsenal.secondary_charge_slot==saber and pilot.visual.weapon_slot==saber,"X arms secondary charge mode and raises saber")
+	pilot.order_secondary = false
 	screen.training_panel.switch_player(session.default_config("RX_77_2","kit_2"))
 	var a = w.player
 	var other = w.actors[1]
@@ -70,9 +137,10 @@ func run():
 	check(Modes.current(a.weapon_data(slot))==Modes.ARC and a.ammo[slot]==old,"X returns to original mode")
 	screen._process(0.05)
 	screen._update_instruments(0.05)
-	await RenderingServer.frame_post_draw
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://Tester/EditorCheck"))
-	root.get_texture().get_image().save_png("res://Tester/EditorCheck/secondary_arc.png")
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://Tester/EditorCheck"))
+		root.get_texture().get_image().save_png("res://Tester/EditorCheck/secondary_arc.png")
 	key.keycode=KEY_C
 	screen._input(key)
 	key.pressed=false

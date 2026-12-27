@@ -1060,237 +1060,6 @@
   "id": "ZanzibarClass_Turret_AA",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 2
-    },
-    {
-      "time": 0,
-      "barrel": 3
-    },
-    {
-      "time": 0,
-      "barrel": 4
-    },
-    {
-      "time": 0,
-      "barrel": 5
-    },
-    {
-      "time": 0,
-      "barrel": 6
-    },
-    {
-      "time": 0,
-      "barrel": 7
-    },
-    {
-      "time": 0,
-      "barrel": 8
-    },
-    {
-      "time": 0,
-      "barrel": 9
-    },
-    {
-      "time": 0,
-      "barrel": 10
-    },
-    {
-      "time": 0.1,
-      "barrel": 11
-    },
-    {
-      "time": 0.1,
-      "barrel": 12
-    },
-    {
-      "time": 0.1,
-      "barrel": 13
-    },
-    {
-      "time": 0.1,
-      "barrel": 14
-    },
-    {
-      "time": 0.1,
-      "barrel": 15
-    },
-    {
-      "time": 0.1,
-      "barrel": 16
-    },
-    {
-      "time": 0.1,
-      "barrel": 17
-    },
-    {
-      "time": 0.1,
-      "barrel": 18
-    },
-    {
-      "time": 0.1,
-      "barrel": 19
-    },
-    {
-      "time": 0.1,
-      "barrel": 20
-    },
-    {
-      "time": 0.1,
-      "barrel": 21
-    },
-    {
-      "time": 0.2,
-      "barrel": 0
-    },
-    {
-      "time": 0.2,
-      "barrel": 1
-    },
-    {
-      "time": 0.2,
-      "barrel": 2
-    },
-    {
-      "time": 0.2,
-      "barrel": 3
-    },
-    {
-      "time": 0.2,
-      "barrel": 4
-    },
-    {
-      "time": 0.2,
-      "barrel": 5
-    },
-    {
-      "time": 0.2,
-      "barrel": 6
-    },
-    {
-      "time": 0.2,
-      "barrel": 7
-    },
-    {
-      "time": 0.2,
-      "barrel": 8
-    },
-    {
-      "time": 0.2,
-      "barrel": 9
-    },
-    {
-      "time": 0.2,
-      "barrel": 10
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 11
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 12
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 13
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 14
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 15
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 16
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 17
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 18
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 19
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 20
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 21
-    },
-    {
-      "time": 0.4,
-      "barrel": 0
-    },
-    {
-      "time": 0.4,
-      "barrel": 1
-    },
-    {
-      "time": 0.4,
-      "barrel": 2
-    },
-    {
-      "time": 0.4,
-      "barrel": 3
-    },
-    {
-      "time": 0.4,
-      "barrel": 4
-    },
-    {
-      "time": 0.4,
-      "barrel": 5
-    },
-    {
-      "time": 0.4,
-      "barrel": 6
-    },
-    {
-      "time": 0.4,
-      "barrel": 7
-    },
-    {
-      "time": 0.4,
-      "barrel": 8
-    },
-    {
-      "time": 0.4,
-      "barrel": 9
-    },
-    {
-      "time": 0.4,
-      "barrel": 10
-    }
-  ],
-  "volley": {
-    "count": 55,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 55,
-    "interval": 0.1,
-    "cooldown": 2
-  },
   "energyMode": "free",
   "energyCost": 0.5,
   "infiniteAmmo": true,
@@ -1305,7 +1074,7 @@
     "range": 1350,
     "lifetime": 0.75
   },
-  "icon": "res://assets/ui/weapon-icons/Grenade_2.png",
+  "icon": "res://assets/ui/weapon-icons/Ciws_1.png",
   "turretSweep": {
     "degrees": 35,
     "duration": 1.8,
@@ -1315,5 +1084,10 @@
   "template": "machine_gun_auto",
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
-  "damage": 175
+  "damage": 175,
+  "turretTiming": {
+    "offsets": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+    "cooldown": 2
+  },
+  "fireMode": "auto"
 }

@@ -573,7 +573,7 @@
               },
               {
                 "id": "ZN_MS_06M_SMS_L",
-                "weaponId": "ZN_MS_06M_SMS_L",
+                "weaponId": "ZN_MS_06M_SMS",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["leftArm"],
                 "limb": "leftArm"
@@ -693,17 +693,6 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_MS_06M_SMS_L/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json",
           "overrides": {
             "disabled": {
@@ -712,8 +701,8 @@
           }
         }
       ],
-      "main_slots": [0.0, 1.0],
-      "secondary_slots": [3.0],
+      "main_slots": [0, 1],
+      "secondary_slots": [3],
       "skills": [],
       "loadout": {
         "library": {
@@ -740,12 +729,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "ZN_MS_06M_SMS"
-          },
-          "ZN_MS_06M_SMS_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_06M_SMS_L"
           }
         },
         "layers": [

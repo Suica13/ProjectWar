@@ -1,12 +1,10 @@
 {
   "maxima": {
     "hp": 235000
-
   },
   "reference": {
     "stats": {
       "hp": 66300,
-
       "cost": 250,
       "adaptability": {
         "ground": 100,
@@ -1186,7 +1184,6 @@
         "Common_Cqb_BBB_EMS_05M": "无",
         "ZN_EMS_05M_TMS": "无",
         "none": "无",
-        "ZN_EMS_05M_TMS_L": "无",
         "ZN_EMS_05M_MS": "无"
       }
     },
@@ -1216,11 +1213,9 @@
       "equipment": "热能斧 · AF / 120mm机枪 [Common_Shoot_A]",
       "bindings": {
         "ZN_HeatHawk_F": "无",
-        "ZN_120mmMG_Lv2_Common_Shoot_A": "无",
         "none": "无",
         "ZN_270mmBazooka": "无",
         "ZN_Panzerfaust_Orange": "ZN_EMS_10_1_Shield / ZN_EMS_10_Shield / ZN_EMS_10_Shield_WithPanzerfaust",
-        "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": "无",
         "Reserved_primary_2": "无",
         "ZN_120mmMG": "无",
         "ZN_120mmMG_Common_Shoot_A": "无",
@@ -1255,12 +1250,10 @@
       "equipment": "热能斧 · AF / 120mm机枪 [Common_Shoot_A] [三连发] / 盾牌爪击",
       "bindings": {
         "ZN_HeatHawk_F": "无",
-        "ZN_120mmMG_Lv2_Common_Shoot_A": "无",
         "none": "无",
         "ZN_270mmBazooka": "无",
         "ZN_135mmAntiShipSniper": "无",
         "ZN_Panzerfaust_Orange": "ZN_EMS_10_1_Shield / ZN_EMS_10_Shield / ZN_EMS_10_Shield_WithPanzerfaust",
-        "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": "无",
         "ZN_HeatHawk_AF": "无",
         "ZN_120mmMG_Burst3_Common_Shoot_A": "无",
         "ZN_120mmMG_Common_Shoot_A": "无",
@@ -2319,9 +2312,7 @@
         "Common_Cqb_Double_A": "无",
         "ZN_MSM_03_ChestBeam": "无",
         "none": "无",
-        "ZN_MSM_03_ChestBeam_L": "无",
-        "ZN_MSM_03_SMS": "无",
-        "ZN_MSM_03_SMS_L": "无"
+        "ZN_MSM_03_SMS": "无"
       }
     },
     "MSM_04": {
@@ -2513,7 +2504,6 @@
         "ZN_120mmMGShortVer": "无",
         "none": "无",
         "ZN_MS_06K_BigGun": "无",
-        "ZN_MS_06K_BigGun_L": "无",
         "ZN_MS_06D_HandMS": "无",
         "Common_DoubleVulcan_MS": "无",
         "ZN_120mmMGShortVer_Burst3": "无"
@@ -2608,11 +2598,9 @@
       "equipment": "热能斧 · AF / 120mm对空机枪 / 铁拳火箭弹",
       "bindings": {
         "ZN_HeatHawk_A": "无",
-        "ZN_120mmMG_Lv2_Common_Shoot_A": "无",
         "ZN_Panzerfaust": "无",
         "ZN_380mmBazooka": "无",
         "ZN_120mmMG_AntiAir": "无",
-        "ZN_120mmMG_Lv2_Burst3_Common_Shoot_A": "无",
         "ZN_120mmMG_AntiAir_Burst3": "无",
         "Reserved_primary_3": "无",
         "ZN_HeatHawk_AF": "无",
@@ -2822,7 +2810,6 @@
         "ZN_120mmMG_AntiAir": "无",
         "none": "无",
         "ZN_MS_06K_BigGun": "无",
-        "ZN_MS_06K_BigGun_L": "无",
         "ZN_MS_06JK_Gatling": "无",
         "ZN_120mmMG_AntiAir_Burst3": "无"
       }
@@ -2890,8 +2877,7 @@
         "Common_Cqb_A": "无",
         "ZN_MS_06M_MSL": "无",
         "none": "无",
-        "ZN_MS_06M_SMS": "无",
-        "ZN_MS_06M_SMS_L": "无"
+        "ZN_MS_06M_SMS": "无"
       }
     },
     "MS_06RD_4": {
@@ -3133,7 +3119,7 @@
         "air": 10,
         "atmosphere": 0
       },
-      "role": "general",
+      "role": "support",
       "parts": [],
       "radar": [
         13,
@@ -3182,7 +3168,6 @@
         "Common_Cqb_BF_B": "无",
         "ZN_MS_06V_Cannon": "无",
         "none": "无",
-        "ZN_MS_06V_Cannon_Fake": "无",
         "Common_DoubleVulcan_MTank": "无",
         "ZN_MS_06V_MG": "无",
         "Common_Mortar": "无"
@@ -3422,8 +3407,7 @@
         "ZN_Shotgun": "无",
         "none": "无",
         "Common_ArmGL": "无",
-        "ZN_MS_08TX_Kai_LegMS": "无",
-        "ZN_MS_08TX_Kai_LegMS_L": "无"
+        "ZN_MS_08TX_Kai_LegMS": "无"
       }
     },
     "MS_09D": {
@@ -3557,9 +3541,7 @@
         "none": "无",
         "ZN_BeamBazooka": "无",
         "ZN_MS_10_MS_AMS": "无",
-        "ZN_MS_10_MS_AMS_R": "无",
         "ZN_MS_10_MS_MS": "无",
-        "ZN_MS_10_MS_MS_R": "无",
         "ZN_MS_09_ChestBeam": "无"
       }
     },
@@ -4058,15 +4040,14 @@
         25,
         34
       ],
-      "equipment": "光束军刀 · AF / 光束步枪 / 90mm机枪前期型 2 级",
+      "equipment": "光束军刀 · AF / 光束步枪 / 90mm机枪前期型",
       "bindings": {
         "EF_BeamSaber_AF_A": "无",
         "EF_RGM_79DO_BR": "无",
         "none": "无",
-        "EF_RGM_79DO_BR_R": "无",
-        "EF_HypeBazooka_Lv2": "无",
-        "EF_90mmMG_Lv2": "无",
-        "EF_90mmMG_Lv2_Burst3": "无",
+        "EF_HypeBazooka": "无",
+        "EF_90mmMG": "无",
+        "EF_90mmMG_Burst3": "无",
         "Common_ArmBeamSaber_F": "无"
       }
     },
@@ -4115,7 +4096,7 @@
         "air": 10,
         "atmosphere": 0
       },
-      "role": "general",
+      "role": "support",
       "parts": [],
       "radar": [
         21,
@@ -4406,10 +4387,8 @@
         "Common_Cqb_BF_B": "无",
         "EF_RTX_440_Rocket": "无",
         "none": "无",
-        "EF_RTX_440_Rocket_L": "无",
         "Common_Cannon_NoStop": "无",
         "EF_RTX_440_HandGun": "无",
-        "EF_RTX_440_HandGun_L": "无",
         "EF_RTX_440_Flamethrower": "无",
         "Common_Mortar_Bombing_MS": "无"
       }
@@ -4442,9 +4421,7 @@
         "Common_Cqb_BF_B": "无",
         "EF_RX_75_Cannon": "无",
         "none": "无",
-        "EF_RX_75_Cannon_R": "无",
         "EF_RX_75_MS": "无",
-        "EF_RX_75_MS_L": "无",
         "Common_MortarDouble_RX_75": "无"
       }
     },
@@ -4476,7 +4453,6 @@
         "Common_Cqb_BF_B": "无",
         "EF_RX_75R_Cannon": "无",
         "none": "无",
-        "EF_RX_75R_Cannon_Fake": "无",
         "EF_RX_75R_DoubleMG": "无",
         "Common_MortarDouble_RX_75R": "双重肩部加农炮",
         "Reserved_primary_2": "无",
@@ -4514,7 +4490,6 @@
         "Common_Cqb_A": "无",
         "Common_DoubleCannon_B2": "无",
         "none": "无",
-        "Common_DoubleCannon_B2_L": "无",
         "EF_RX_77_4_BeamCannon": "无",
         "EF_RX_77_2_BR": "无",
         "Common_Grenade_B": "无",
@@ -4550,14 +4525,13 @@
         "Common_Cqb_BF_B": "无",
         "Common_DoubleCannon": "无",
         "none": "无",
-        "Common_DoubleCannon_L": "无",
         "EF_RX_77_2_BR": "无",
         "EF_BalzacBazooka": "无",
-        "EF_90mmMG_Lv2": "无",
+        "EF_90mmMG": "无",
         "Common_Grenade_B": "无",
         "Common_DoubleVulcan_MS": "无",
         "Common_MortarDouble": "双重肩部加农炮",
-        "EF_90mmMG_Lv2_Burst3": "无"
+        "EF_90mmMG_Burst3": "无"
       }
     },
     "RX_78XX": {
@@ -4583,21 +4557,19 @@
         30,
         38
       ],
-      "equipment": "光束短剑 · 双持 · AALDF / 90mm机枪前期型 2 级 / 手雷 / 近身格斗",
+      "equipment": "光束短剑 · 双持 · AALDF / 90mm机枪前期型 / 手雷 / 近身格斗",
       "bindings": {
         "EF_BeamDagger_Double_AALDF": "无",
-        "EF_90mmMG_Lv2": "无",
+        "EF_90mmMG": "无",
         "none": "无",
         "EF_75mmMG_Double": "无",
-        "EF_75mmMG_Double_L": "无",
         "Common_Grenade_B": "无",
         "Common_DoubleVulcan_MS": "无",
-        "EF_90mmMG_Lv2_Burst3": "无",
+        "EF_90mmMG_Burst3": "无",
         "EF_BeamDagger_Double_AALDE": "无",
-        "GBO2_Common_Kick_A_Lv2": "无",
-        "GBO2_Common_Kick_A_Lv2_Extended": "无",
-        "EF_BeamDagger_Double_DG": "无",
-        "EF_BeamDagger_Double_DG_Lv2": "无"
+        "GBO2_Common_Kick_A": "无",
+        "GBO2_Common_Kick_A_Extended": "无",
+        "EF_BeamDagger_Double_DG": "无"
       }
     },
     "RX_78_2": {
@@ -4626,7 +4598,7 @@
       "equipment": "光束军刀 · AF / 光束步枪",
       "bindings": {
         "EF_BeamSaber_AF_A": "无",
-        "EF_HypeBazooka_Lv2": "无",
+        "EF_HypeBazooka": "无",
         "none": "无",
         "EF_RX_78_2_BR": "无",
         "Common_DoubleVulcan_MS": "无",
@@ -4692,11 +4664,10 @@
       "equipment": "光束军刀 · AF（快速） / 光束步枪",
       "bindings": {
         "EF_BeamSaber_AF_Fast_A": "无",
-        "EF_HypeBazooka_Lv2": "无",
+        "EF_HypeBazooka": "无",
         "none": "无",
         "EF_HyperBeamRifle": "无",
-        "Common_ArmBR_Pink_Lv2": "无",
-        "Common_ArmBR_Pink_L_Lv2": "无",
+        "Common_ArmBR_Pink": "无",
         "Common_DoubleVulcan_MS": "无"
       }
     },
@@ -4726,11 +4697,10 @@
       "equipment": "光束军刀 · AF（快速） / 光束步枪",
       "bindings": {
         "EF_BeamSaber_AF_Fast_A": "无",
-        "EF_HypeBazooka_Lv2": "无",
+        "EF_HypeBazooka": "无",
         "none": "无",
         "EF_HyperBeamRifle": "无",
-        "Common_ArmBR_Pink_Lv2": "无",
-        "Common_ArmBR_Pink_L_Lv2": "无",
+        "Common_ArmBR_Pink": "无",
         "Common_DoubleVulcan_MS": "无"
       }
     },
@@ -4764,9 +4734,7 @@
         "none": "无",
         "EF_GroundTypeBeamRifle_Blue": "无",
         "EF_RX_79_BD_ChestMS_Line": "无",
-        "EF_RX_79_BD_ChestMS_Line_R": "无",
         "EF_RX_79_BD_ChestMG": "无",
-        "EF_RX_79_BD_ChestMG_L": "无",
         "Common_DoubleVulcan_MS": "无",
         "EF_100mmMG_Blue_Burst3": "无",
         "CloseCombat_BL": "无"
@@ -4801,9 +4769,7 @@
         "EF_GroundTypeBeamRifle_Blue": "无",
         "none": "无",
         "EF_RX_79_BD_ChestMS_Line": "无",
-        "EF_RX_79_BD_ChestMS_Line_R": "无",
         "EF_RX_79_BD_ChestMG": "无",
-        "EF_RX_79_BD_ChestMG_L": "无",
         "Common_DoubleVulcan_MS": "无",
         "EF_BeamSaber_F": "无",
         "EF_BeamSaber_Double_DE": "无"
@@ -4838,9 +4804,7 @@
         "EF_GroundTypeBeamRifle_Blue": "无",
         "none": "无",
         "EF_RX_79_BD_ChestMS_Line": "无",
-        "EF_RX_79_BD_ChestMS_Line_R": "无",
         "EF_RX_79_BD_ChestMG": "无",
-        "EF_RX_79_BD_ChestMG_L": "无",
         "Common_DoubleVulcan_MS": "无"
       }
     },
@@ -4867,15 +4831,13 @@
         30,
         32
       ],
-      "equipment": "光束军刀 Lv2 / 光束步枪 / 头部火神炮",
+      "equipment": "光束军刀 / 光束步枪 / 头部火神炮",
       "bindings": {
-        "EF_BeamSaber_BF_B_Lv2": "无",
+        "EF_BeamSaber_BF_B": "无",
         "EF_GroundTypeBeamRifle_LateType": "无",
         "none": "无",
         "EF_RX_79_BD_ChestMS_Line": "无",
-        "EF_RX_79_BD_ChestMS_Line_R": "无",
         "EF_RX_79_BD_ChestMG": "无",
-        "EF_RX_79_BD_ChestMG_L": "无",
         "Common_DoubleVulcan_MS": "无"
       }
     },
@@ -4902,16 +4864,16 @@
         26,
         31
       ],
-      "equipment": "光束军刀 · A / 100mm机枪 2 级",
+      "equipment": "光束军刀 · A / 100mm机枪",
       "bindings": {
         "EF_BeamSaber_A": "无",
-        "EF_GroundTypeBazooka_Lv2": "无",
+        "EF_GroundTypeBazooka": "无",
         "Common_SingleVulcan_RX_79_G": "无",
-        "EF_100mmMG_Lv2": "无",
+        "EF_100mmMG": "无",
         "EF_GroundTypeBeamRifle": "无",
-        "EF_180mmCannon_Lv2": "无",
-        "EF_GroundTypeMissileLauncher_Lv2": "无",
-        "EF_100mmMG_Lv2_Burst3": "无"
+        "EF_180mmCannon": "无",
+        "EF_GroundTypeMissileLauncher": "无",
+        "EF_100mmMG_Burst3": "无"
       }
     },
     "RX_79_G_Ez8": {
@@ -4937,15 +4899,15 @@
         28,
         30
       ],
-      "equipment": "光束军刀 · A / 100mm机枪 2 级",
+      "equipment": "光束军刀 · A / 100mm机枪",
       "bindings": {
         "EF_BeamSaber_A": "无",
-        "EF_GroundTypeBazooka_Lv2": "无",
+        "EF_GroundTypeBazooka": "无",
         "none": "无",
-        "EF_100mmMG_Lv2": "无",
+        "EF_100mmMG": "无",
         "EF_GroundTypeBeamRifle": "无",
-        "EF_180mmCannon_Lv2": "无",
-        "EF_GroundTypeMissileLauncher_Lv2": "无",
+        "EF_180mmCannon": "无",
+        "EF_GroundTypeMissileLauncher": "无",
         "Common_SingleVulcan_RX_79_G": "无",
         "Common_DoubleVulcan_MS": "无"
       }
@@ -4973,15 +4935,15 @@
         28,
         29
       ],
-      "equipment": "光束军刀 · A / 100mm机枪 2 级",
+      "equipment": "光束军刀 · A / 100mm机枪",
       "bindings": {
         "EF_BeamSaber_A": "无",
-        "EF_GroundTypeBazooka_Lv2": "无",
+        "EF_GroundTypeBazooka": "无",
         "none": "无",
-        "EF_100mmMG_Lv2": "无",
+        "EF_100mmMG": "无",
         "EF_GroundTypeBeamRifle": "无",
-        "EF_180mmCannon_Lv2": "无",
-        "EF_GroundTypeMissileLauncher_Lv2": "无",
+        "EF_180mmCannon": "无",
+        "EF_GroundTypeMissileLauncher": "无",
         "Common_SingleVulcan_RX_79_G": "无",
         "Common_DoubleVulcan_MS": "无"
       }
@@ -5009,17 +4971,17 @@
         26,
         29
       ],
-      "equipment": "光束军刀 · A / 100mm机枪 2 级",
+      "equipment": "光束军刀 · A / 100mm机枪",
       "bindings": {
         "EF_BeamSaber_A": "无",
-        "EF_GroundTypeBazooka_Lv2": "无",
+        "EF_GroundTypeBazooka": "无",
         "none": "无",
-        "EF_100mmMG_Lv2": "无",
+        "EF_100mmMG": "无",
         "EF_GroundTypeBeamRifle": "无",
-        "EF_180mmCannon_Lv2": "无",
-        "EF_GroundTypeMissileLauncher_Lv2": "无",
+        "EF_180mmCannon": "无",
+        "EF_GroundTypeMissileLauncher": "无",
         "Common_SingleVulcan_RX_79_G": "无",
-        "EF_100mmMG_Lv2_Burst3": "无"
+        "EF_100mmMG_Burst3": "无"
       }
     },
     "RX_80PR": {
@@ -5045,19 +5007,17 @@
         28,
         32
       ],
-      "equipment": "光束军刀 · AF（快速） / 90mm机枪前期型 2 级 / 头部火神炮",
+      "equipment": "光束军刀 · AF（快速） / 90mm机枪前期型 / 头部火神炮",
       "bindings": {
         "EF_BeamSaber_AF_Fast_A": "无",
-        "EF_90mmMG_Lv2": "无",
+        "EF_90mmMG": "无",
         "none": "无",
         "EF_GroundTypeBeamRifle": "无",
-        "EF_GroundTypeBazooka_Lv2": "无",
+        "EF_GroundTypeBazooka": "无",
         "Common_ArmBR_Pink": "无",
-        "Common_ArmBR_Pink_L": "无",
         "EF_RX_80PR_LegMS": "无",
-        "EF_RX_80PR_LegMS_L": "无",
         "Common_DoubleVulcan_MS": "无",
-        "EF_90mmMG_Lv2_Burst3": "无",
+        "EF_90mmMG_Burst3": "无",
         "EF_BeamSaber_Double_AALDF": "无",
         "CloseCombat_BL": "无",
         "EF_BeamSaber_Double_DE": "无"
@@ -5086,20 +5046,18 @@
         29,
         32
       ],
-      "equipment": "光束军刀 · AF（快速） / 90mm机枪前期型 2 级 / 单发180mm加农炮 / 头部火神炮",
+      "equipment": "光束军刀 · AF（快速） / 90mm机枪前期型 / 单发180mm加农炮 / 头部火神炮",
       "bindings": {
         "EF_BeamSaber_AF_Fast_A": "无",
-        "EF_90mmMG_Lv2": "无",
+        "EF_90mmMG": "无",
         "none": "无",
         "EF_GroundTypeBeamRifle": "无",
-        "EF_GroundTypeBazooka_Lv2": "无",
+        "EF_GroundTypeBazooka": "无",
         "Common_ArmBR_Pink": "无",
-        "Common_ArmBR_Pink_L": "无",
         "EF_180mmCannon_PR": "无",
         "EF_RX_80PR_LegMS": "无",
-        "EF_RX_80PR_LegMS_L": "无",
         "Common_DoubleVulcan_MS": "无",
-        "EF_90mmMG_Lv2_Burst3": "无"
+        "EF_90mmMG_Burst3": "无"
       }
     },
     "SalamisClass": {
@@ -5838,14 +5796,14 @@
         33,
         36
       ],
-      "equipment": "光束标枪 · BF / 100mm机枪 2 级",
+      "equipment": "光束标枪 · BF / 100mm机枪",
       "bindings": {
         "EF_BeamJavelin_BF_B": "无",
-        "EF_100mmMG_Lv2": "无",
+        "EF_100mmMG": "无",
         "Common_DoubleVulcan_MS": "无",
-        "EF_HypeBazooka_Lv2": "无",
+        "EF_HypeBazooka": "无",
         "EF_RX_78_1_BR": "无",
-        "EF_100mmMG_Lv2_Burst3": "无",
+        "EF_100mmMG_Burst3": "无",
         "EF_BeamSaber_Dash_A": "无",
         "EF_BeamSaber_Thrust_A": "无",
         "MeleeCounter_dual_Lv1": "无",
@@ -5885,6 +5843,4157 @@
         "Common_MortarDouble": "双重肩部加农炮",
         "CloseCombat_A": "无",
         "Reserved_primary_3": "无"
+      }
+    },
+    "AGX_04": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束步枪 / 腕部机枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "ZN_AGX_04_LBR": "无",
+        "Common_ArmMG": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "AMX_002": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "反舰导弹 / 光束炮 / 导弹发射器 / 光束军刀 / 光束照射",
+      "bindings": {
+        "ZN_AMX_002_AntiShipMS": "无",
+        "ZN_AMX_002_BeamCannon": "无",
+        "ZN_AMX_002_MS": "无",
+        "EF_BeamSaber_Double_L_A_Fixed_AMX_002": "无",
+        "ZN_AMX_002_MegaBeamCannon": "无"
+      }
+    },
+    "AlbionClass": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 舰载光束炮 / 反MS导弹 / 对空机枪 / 对空机枪",
+      "bindings": {
+        "AlbionClass_Turret_BeamCannon": "无",
+        "AlbionClass_Turret_MegaBeamCannon": "无",
+        "AlbionClass_Turret_AMS": "无",
+        "AlbionClass_Turret_AA": "无",
+        "AlbionClass_Turret_AA_2": "无"
+      }
+    },
+    "BirminghamClass": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 反MS导弹 / 舰载导弹发射器 / 对空机枪",
+      "bindings": {
+        "BirminghamClass_Turret_BeamCannon": "无",
+        "BirminghamClass_Turret_AMS": "无",
+        "BirminghamClass_Turret_MS": "无",
+        "BirminghamClass_Turret_AA": "无"
+      }
+    },
+    "Burstliner": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "飞机"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "光束照射",
+      "bindings": {
+        "EF_Burstliner_BeamCannon": "无"
+      }
+    },
+    "ChivvayClassKai": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 反MS导弹 / 舰载导弹发射器 / 舰载机枪 / 对空机枪",
+      "bindings": {
+        "ChivvayClassKai_Turret_BeamCannon": "无",
+        "ChivvayClassKai_Turret_AMS": "无",
+        "ChivvayClassKai_Turret_MS": "无",
+        "ChivvayClassKai_Turret_MG": "无",
+        "ChivvayClassKai_Turret_AA": "无"
+      }
+    },
+    "ColumbusClassKai": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "对空机枪",
+      "bindings": {
+        "ColumbusClassKai_Turret_AA": "无"
+      }
+    },
+    "EMS_10F": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "360mm火箭筒 / 120mm机枪 [TwoHand] / 铁拳火箭弹 / 热能斧 · F",
+      "bindings": {
+        "ZN_360mmBazooka": "无",
+        "ZN_120mmMG": "无",
+        "ZN_Panzerfaust": "无",
+        "ZN_HeatHawk_F": "无"
+      }
+    },
+    "FA_78NT_1": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "双管光束步枪 / 光束军刀 / 腕部机枪",
+      "bindings": {
+        "EF_FA_78_1_BR": "无",
+        "EF_BeamSaber": "无",
+        "EF_RX_78_NT_1_ArmMG": "ArmL_Weapon2"
+      }
+    },
+    "FA_78_1": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "双管光束步枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 导弹发射器 / 光束军刀 · A / 头部火神炮",
+      "bindings": {
+        "EF_FA_78_1_BR": "无",
+        "Common_Cannon": "FA_78_1_Cannon",
+        "EF_FA_78_1_MS": "无",
+        "EF_BeamSaber_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "FA_78_1B": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "三联装光束步枪 / 光束军刀 / 肩部加农炮 / 大型导弹 / 背部导弹发射器 / 机体导弹齐射",
+      "bindings": {
+        "EF_FA_78_1B_BR": "无",
+        "EF_BeamSaber_F_FA_78_1B": "无",
+        "Common_Cannon_FA_78_1B": "FA_78_1B_Cannon",
+        "EF_FA_78_1B_MS": "无",
+        "EF_FA_78_1B_LMS": "无",
+        "EF_FA_78_1B_MoveShoot": "无"
+      }
+    },
+    "FA_78_1_NA": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "双管光束步枪 / 光束军刀 · AF（快速） / 头部火神炮",
+      "bindings": {
+        "EF_FA_78_1_BR": "无",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "FA_78_2": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "机枪 / 光束炮 / 下挂榴弹发射器 / 光束军刀 · AF / 头部火神炮",
+      "bindings": {
+        "EF_FA_78_2_FrameLauncher_MG": "EF_FA_78_2_FrameLauncher_MG",
+        "EF_FA_78_2_BeamCannon": "FA_78_2_Cannon",
+        "EF_FA_78_2_FrameLauncher_GL": "EF_FA_78_2_FrameLauncher_MG",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "FA_78_3": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 光束炮 / 导弹发射器 / 腕部光束枪 / 腕部榴弹发射器 / 光束军刀 · AF（快速） / 头部火神炮 / 光束军刀 · 双持 · AALDF",
+      "bindings": {
+        "EF_RX_78_7_BR": "无",
+        "EF_RX_77_4_BeamCannon": "Body_BeamCannon",
+        "EF_FA_78_3_MS": "无",
+        "Common_ArmBR_Pink": "ArmR",
+        "Common_ArmGL_L": "ArmL",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无"
+      }
+    },
+    "FA_78_G": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 导弹发射器 / 光束军刀 · AF / 头部火神炮",
+      "bindings": {
+        "EF_FA_78_G_BR": "无",
+        "Common_Cannon": "FA_78_G_Cannon",
+        "EF_FA_78_G_MS": "无",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "FF_X_II": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "飞机"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 10,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "光束步枪",
+      "bindings": {
+        "EF_FF_X_II_BR": "无"
+      }
+    },
+    "FF_X_II_FB": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "飞机"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 10,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "光束步枪",
+      "bindings": {
+        "EF_FF_X_II_BR": "无"
+      }
+    },
+    "FF_X_II_GP00": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "飞机"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 10,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "光束步枪 / 光束步枪",
+      "bindings": {
+        "EF_FF_X_II_BR": "无",
+        "EF_RX_78GP00_BR": "无"
+      }
+    },
+    "GrayPhantomClass": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载加农炮 / 舰载光束炮 / 反MS导弹 / 对空机枪",
+      "bindings": {
+        "GrayPhantomClass_Turret_Cannon": "无",
+        "GrayPhantomClass_Turret_MegaBeamCannon": "无",
+        "GrayPhantomClass_Turret_AMS": "无",
+        "GrayPhantomClass_Turret_AA": "无"
+      }
+    },
+    "GwanzanClass": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮",
+      "bindings": {
+        "GwanzanClass_Turret_BeamCannon": "无"
+      }
+    },
+    "HFA_78_3_SUPPLY": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 85,
+        "water": 85,
+        "air": 85,
+        "space": 100
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 光束军刀 · F / 双联光束炮 / 重型MEGA光束炮 / 机体导弹发射器 / 光束照射",
+      "bindings": {
+        "EF_RX_78_7_BR": "无",
+        "EF_BeamSaber_F": "无",
+        "EF_HFA_78_3_BeamCannon_Double": "无",
+        "EF_HFA_78_3_MegaBeamCannon": "Body_BeamCannon",
+        "EF_HFA_78_3_BodyMS": "无",
+        "EF_HFA_78_3_MegaBeamCannon_BurstMode": "Body_BeamCannon"
+      }
+    },
+    "MAM_07": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 0,
+        "water": 100,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "导弹发射器 / 对空导弹 / 近身格斗",
+      "bindings": {
+        "ZN_MAM_07_MS": "无",
+        "ZN_MAM_07_AMS": "无",
+        "Common_Cqb_Double_L_A_Fixed_MAM_07": "无"
+      }
+    },
+    "MAN_03": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束炮 / 光束炮 / 光束炮 / 有线浮游炮 / 近身格斗",
+      "bindings": {
+        "ZN_MAN_03_BG_1": "无",
+        "ZN_MAN_03_BG_2": "无",
+        "ZN_MAN_03_BG_3": "无",
+        "ZN_MAN_03_Funnel": "无",
+        "Common_Push_L_A": "无"
+      }
+    },
+    "MAN_08": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束炮 / 浮游炮 / 近身格斗",
+      "bindings": {
+        "ZN_MAN_08_BeamCannon": "无",
+        "ZN_MAN_08_Funnel": "无",
+        "Common_Push_L_A": "无"
+      }
+    },
+    "MA_05": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束炮 / 导弹发射器 / 近身格斗 / 近身格斗",
+      "bindings": {
+        "ZN_MA_05_BeamCannon": "无",
+        "ZN_MA_05_MS": "无",
+        "Common_Cqb_Double_L_A_Fixed_MA_05": "无",
+        "Common_Push_L_A": "无"
+      }
+    },
+    "MA_06": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "海蛇电击器 / 光束炮 / 导弹发射器 / 光束步枪 / 近身格斗 / 近身格斗",
+      "bindings": {
+        "ZN_MA_06_Leader": "无",
+        "ZN_MA_06_BeamCannon": "无",
+        "ZN_MA_06_MS": "无",
+        "ZN_MA_06_BR": "无",
+        "Common_Cqb_Double_L_A_Fixed_MA_06": "无",
+        "Common_Push_L_A": "无"
+      }
+    },
+    "MA_08": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 75,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束炮 / 近身格斗 / 火神炮 / 光束照射 / 全周光束齐射",
+      "bindings": {
+        "ZN_MA_08_BeamCannon": "无",
+        "ZN_MA_08_Shock_A": "无",
+        "Common_DoubleVulcan_MA_08": "无",
+        "ZN_MA_08_MegaBeamCannon": "无",
+        "ZN_MA_08_AA_BeamCannon": "无"
+      }
+    },
+    "MA_08_DZL": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 75,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束炮 / 近身格斗 / 火神炮 / 光束照射 / 全周光束齐射",
+      "bindings": {
+        "ZN_MA_08_BeamCannon": "无",
+        "ZN_MA_08_Shock_A": "无",
+        "Common_DoubleVulcan_MA_08": "无",
+        "ZN_MA_08_MegaBeamCannon": "无",
+        "ZN_MA_08_AA_BeamCannon": "无"
+      }
+    },
+    "MSM_03C": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 90,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 85,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "导弹发射器 / 光束炮 / 机枪 / 导弹发射器 / 近身格斗",
+      "bindings": {
+        "ZN_MSM_03C_AMS": "ArmL_2",
+        "ZN_MSM_03C_BG": "ArmR",
+        "ZN_MSM_03C_MG": "无",
+        "ZN_MSM_03C_MS": "无",
+        "Common_Cqb_Double_A": "无"
+      }
+    },
+    "MSM_04G": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 100,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "导弹发射器 / 迫击炮轰炸 / 格斗",
+      "bindings": {
+        "ZN_MSM_04G_HG": "无",
+        "Common_MortarDouble_Bombing_Shell": "无",
+        "Common_Cqb_A": "无"
+      }
+    },
+    "MSM_04N": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 100,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "闪光弹 / 近身格斗 / 近身格斗 / 火神炮",
+      "bindings": {
+        "Common_EyeFlash": "无",
+        "Common_Cqb_F_MSM_04N": "无",
+        "Common_Cqb_G_MSM_04N": "无",
+        "Common_DoubleVulcan_MS_MSM_04N": "无"
+      }
+    },
+    "MSM_07": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束炮 / 导弹发射器 / 近身格斗",
+      "bindings": {
+        "ZN_MSM_07_BG": "ArmR",
+        "ZN_MSM_07_MS": "无",
+        "Common_Cqb_B": "无"
+      }
+    },
+    "MSM_07E": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束炮 / 导弹发射器 / 近身格斗",
+      "bindings": {
+        "ZN_MSM_07E_BG": "ArmR",
+        "ZN_MSM_07E_MS": "无",
+        "Common_Cqb_BF_B": "无"
+      }
+    },
+    "MSM_07S": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束炮 / 导弹发射器 / 近身格斗",
+      "bindings": {
+        "ZN_MSM_07_BG": "ArmR",
+        "ZN_MSM_07_MS": "无",
+        "Common_Cqb_B": "无"
+      }
+    },
+    "MSM_07_CharCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束炮 / 导弹发射器 / 近身格斗",
+      "bindings": {
+        "ZN_MSM_07_BG": "ArmR",
+        "ZN_MSM_07_MS": "无",
+        "Common_Cqb_B": "无"
+      }
+    },
+    "MSM_08": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 100,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "铁拳火箭弹 / 导弹发射器 / 近身格斗 / 热能剑",
+      "bindings": {
+        "ZN_Panzerfaust": "无",
+        "ZN_MSM_08_MS": "无",
+        "Common_Cqb_B_L_MSM_08": "无",
+        "ZN_HeatSword_BF_B": "无"
+      }
+    },
+    "MSM_10": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 90,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "胸部米加粒子炮 / 格斗 / 声子增幅炮",
+      "bindings": {
+        "ZN_MSM_10_ChestBeam": "无",
+        "Common_Cqb_A": "无",
+        "ZN_MSM_10_HighBeamRifle": "无"
+      }
+    },
+    "MSN_01": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束炮 / 格斗 / 有线浮游炮",
+      "bindings": {
+        "ZN_MSN_01_BG": "无",
+        "Common_Cqb_A": "无",
+        "ZN_MSN_01_HandFunnel": "无"
+      }
+    },
+    "MSN_02": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束炮 / 光束炮 / 格斗 / 有线浮游炮",
+      "bindings": {
+        "ZN_MSN_02_BeamCannon": "无",
+        "ZN_MSN_02_BG": "无",
+        "Common_Cqb_A": "无",
+        "ZN_MSN_02_HandFunnel": "无"
+      }
+    },
+    "MSN_02_Head": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪",
+      "bindings": {
+        "ZN_MSN_02_Head_BR": "无"
+      }
+    },
+    "MS_06F2_EFSF": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "120mm机枪 [TwoHand] / 铁拳火箭弹 / 热能斧 · A",
+      "bindings": {
+        "ZN_120mmMG": "无",
+        "ZN_Panzerfaust": "无",
+        "ZN_HeatHawk_A": "无"
+      }
+    },
+    "MS_06FZ_Commander": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "MMP-80机枪后期型 / 手雷 / 热能斧 · F / 机枪下挂榴弹",
+      "bindings": {
+        "ZN_MMP80MG_Kai": "ZN_MMP80MG_Kai",
+        "Common_Grenade_D": "无",
+        "ZN_HeatHawk_F": "无",
+        "ZN_MMP80MG_Kai_GL": "ZN_MMP80MG_Kai"
+      }
+    },
+    "MS_06F_Sniper": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束狙击枪 / 实弹霰弹枪 / 热能斧 · F",
+      "bindings": {
+        "ZN_LongRangeBeamSniperRifle": "无",
+        "ZN_Shotgun": "无",
+        "ZN_HeatHawk_F": "无"
+      }
+    },
+    "MS_06R_2": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "120mm机枪 / 热能斧 · F / 机枪下挂榴弹",
+      "bindings": {
+        "ZN_120mmMGWithGrenadeLauncher": "ZN_120mmMGWithGrenadeLauncher",
+        "ZN_HeatHawk_F": "无",
+        "ZN_120mmMGWithGrenadeLauncher_GL": "ZN_120mmMGWithGrenadeLauncher"
+      }
+    },
+    "MS_06R_2_JonCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "120mm机枪 / 热能斧 · F / 机枪下挂榴弹",
+      "bindings": {
+        "ZN_120mmMGWithGrenadeLauncher": "ZN_120mmMGWithGrenadeLauncher",
+        "ZN_HeatHawk_F": "无",
+        "ZN_120mmMGWithGrenadeLauncher_GL": "ZN_120mmMGWithGrenadeLauncher"
+      }
+    },
+    "MS_06R_2_MsgCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "120mm机枪 / 360mm火箭筒 / 热能斧 · F",
+      "bindings": {
+        "ZN_120mmMG_L": "无",
+        "ZN_360mmBazooka": "无",
+        "ZN_HeatHawk_F": "无"
+      }
+    },
+    "MS_06Z": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束炮 / 格斗 / 有线浮游炮",
+      "bindings": {
+        "ZN_MS_06Z_BG": "无",
+        "Common_Cqb_A": "无",
+        "ZN_MS_06Z_HandFunnel": "无"
+      }
+    },
+    "MS_09F": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "360mm火箭筒 / 胸部扩散光束炮 / 热能军刀 · AF",
+      "bindings": {
+        "ZN_360mmBazooka": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_HeatSaber_AF_A": "无"
+      }
+    },
+    "MS_09F_BR": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "加特林机枪 / 冲撞 / 机体导弹齐射 / 胸部光束炮",
+      "bindings": {
+        "ZN_Minigun": "无",
+        "Common_Cqb": "无",
+        "ZN_MS_09F_BR_BodyMS": "无",
+        "ZN_ChestBeamGun": "无"
+      }
+    },
+    "MS_09F_TROP": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "880mm火箭筒 / 胸部扩散光束炮 / 铁拳火箭弹 / 热能军刀 · AF",
+      "bindings": {
+        "ZN_880mmBazooka": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_Panzerfaust": "无",
+        "ZN_HeatSaber_AF_A": "无"
+      }
+    },
+    "MS_09F_TROP_0083": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 85,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "880mm火箭筒 / 胸部扩散光束炮 / 铁拳火箭弹 / 热能军刀 · AF",
+      "bindings": {
+        "ZN_880mmBazooka": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_Panzerfaust": "无",
+        "ZN_HeatSaber_AF_A": "无"
+      }
+    },
+    "MS_09G": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "360mm火箭筒 / 胸部扩散光束炮 / 铁拳火箭弹 / 热能军刀 / 头部火神炮",
+      "bindings": {
+        "ZN_360mmBazooka_D": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_Panzerfaust": "无",
+        "ZN_HeatSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "MS_09R2": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "360mm火箭筒 / 胸部扩散光束炮 / 盾装甲拳弹 / 热能军刀 · AF",
+      "bindings": {
+        "ZN_360mmBazookaKai": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_Panzerfaust_Orange": "无",
+        "ZN_HeatSaber_AF_A": "无"
+      }
+    },
+    "MS_09S": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "360mm火箭筒 / 胸部扩散光束炮 / 盾装甲拳弹 / 热能军刀 · AF",
+      "bindings": {
+        "ZN_360mmBazookaKai": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_Panzerfaust_Orange": "无",
+        "ZN_HeatSaber_AF_A": "无"
+      }
+    },
+    "MS_09_K_1": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "105mm机枪 / 导弹发射器 / 单发肩部加农炮 · 停步 · 右 · LV1 / 单发迫击炮轰炸 / 格斗",
+      "bindings": {
+        "ZN_105mmMG": "无",
+        "ZN_MS_06D_HandMS": "ArmL",
+        "Common_Cannon": "MS_09_K_1_Cannon",
+        "Common_Mortar": "MS_09_K_1_Cannon",
+        "Common_Cqb_A": "无"
+      }
+    },
+    "MS_09_K_2": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "MMP-80机枪前期型 / 左腕导弹 / 双重肩部加农炮 / 双重迫击炮轰炸 / 格斗",
+      "bindings": {
+        "ZN_MMP80MG": "无",
+        "Common_HandMS_L": "ArmL",
+        "Common_DoubleCannon": "无",
+        "Common_MortarDouble": "无",
+        "Common_Cqb_A": "无"
+      }
+    },
+    "MS_14A": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "ZN_MS_14_BR",
+        "ZN_TwinBeamSword_A": "无"
+      }
+    },
+    "MS_14A_TB": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_A_BR": "无",
+        "ZN_TwinBeamSword": "无"
+      }
+    },
+    "MS_14B": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "无",
+        "ZN_TwinBeamSword_AF_A": "无"
+      }
+    },
+    "MS_14B_JonCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "无",
+        "ZN_TwinBeamSword_AF_A": "无"
+      }
+    },
+    "MS_14C": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 光束炮 / 腕部导弹 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "无",
+        "ZN_MS_14C_BeamCannon": "MS_14C_Cannon",
+        "Common_HandMS": "ArmR",
+        "ZN_TwinBeamSword_A": "无"
+      }
+    },
+    "MS_14F": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "MMP-80机枪前期型 / 铁拳火箭弹 / 腕部机枪 / 光束军刀",
+      "bindings": {
+        "ZN_MMP80MG": "无",
+        "ZN_Panzerfaust": "无",
+        "Common_ArmMG": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无"
+      }
+    },
+    "MS_14FS": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束机枪 / 铁拳火箭弹 / 腕部机枪 / 光束军刀 / 光束军刀 · F · 黄色",
+      "bindings": {
+        "ZN_MS_14FS_BMG": "无",
+        "ZN_Panzerfaust": "无",
+        "Common_ArmMG": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无",
+        "EF_BeamSaber_F_Yellow": "无"
+      }
+    },
+    "MS_14G": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14G_BR": "无",
+        "ZN_TwinBeamSword_BF_B": "无"
+      }
+    },
+    "MS_14G_VD": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "勇士光束步枪 / 光束薙刀 / Common ArmMG / 腕部榴弹发射器 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "无",
+        "ZN_TwinBeamSword_AF": "无",
+        "Common_ArmMG": "ArmR",
+        "Common_ArmGrenadeLauncher": "ArmR",
+        "ZN_TwinBeamSword_C": "无"
+      }
+    },
+    "MS_14JG": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束机枪（狙击） / 腕部机枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "ZN_MS_14JG_BMG": "无",
+        "Common_ArmMG": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "MS_14JG_MsgCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束机枪（狙击） / 腕部机枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "ZN_MS_14JG_BMG": "无",
+        "Common_ArmMG": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "MS_14S": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "无",
+        "ZN_TwinBeamSword_AF_A": "无"
+      }
+    },
+    "MS_14S_CharCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束步枪 / 光束薙刀",
+      "bindings": {
+        "ZN_MS_14_BR": "无",
+        "ZN_TwinBeamSword_AF_A": "无"
+      }
+    },
+    "MS_15A": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌针刺导弹 / 光束军刀",
+      "bindings": {
+        "ZN_YMS_15_ShieldMS": "无",
+        "ZN_YMS_15_BeamSaber_B2": "无"
+      }
+    },
+    "MS_15B": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌火箭弹 / 腕部机枪 / 光束骑枪",
+      "bindings": {
+        "ZN_MS_15B_ShieldRocket": "无",
+        "Common_ArmMG": "无",
+        "ZN_MS_15B_BeamLance_BF_B": "无"
+      }
+    },
+    "MS_15C": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "双重肩部加农炮 / 双重迫击炮轰炸 / 腕部榴弹发射器 / 光束军刀",
+      "bindings": {
+        "Common_DoubleCannon": "无",
+        "Common_MortarDouble": "无",
+        "Common_ArmGL": "无",
+        "ZN_YMS_15_BeamSaber_B2": "无"
+      }
+    },
+    "MS_15F": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌火箭弹 / 腕部机枪 / 光束骑枪",
+      "bindings": {
+        "ZN_MS_15B_ShieldRocket": "无",
+        "Common_ArmMG": "无",
+        "ZN_MS_15B_BeamLance_BF_B": "无"
+      }
+    },
+    "MS_15FS": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌火箭弹 / 腕部机枪 / 光束骑枪",
+      "bindings": {
+        "ZN_MS_15B_ShieldRocket": "无",
+        "Common_ArmMG": "无",
+        "ZN_MS_15B_BeamLance_BF_B": "无"
+      }
+    },
+    "MS_15Kg": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌火箭弹 / 盾牌光束枪 / 光束骑枪 / 光束骑枪",
+      "bindings": {
+        "ZN_MS_15B_ShieldRocket": "无",
+        "ZN_MS_15Kg_ShieldBeamGun": "Shield",
+        "ZN_MS_15B_BeamLance_BF_B": "无",
+        "ZN_MS_15B_BeamLance_B2": "无"
+      }
+    },
+    "MS_17": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束军刀",
+      "bindings": {
+        "ZN_MS_17_BR": "无",
+        "ZN_YMS_15_BeamSaber_BF_B": "无"
+      }
+    },
+    "MS_17R": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束步枪 / 盾牌针刺导弹 / 光束军刀",
+      "bindings": {
+        "ZN_MS_17R_BR": "无",
+        "ZN_YMS_15_ShieldMS": "无",
+        "ZN_YMS_15_BeamSaber_B3": "无"
+      }
+    },
+    "MS_18E": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "实弹霰弹枪 / 双持360mm火箭筒改 / 双联甲拳弹 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "ZN_ShotgunKai": "无",
+        "ZN_360mmBazookaKai_Double": "无",
+        "ZN_Panzerfaust_Double": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "MS_21C": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "铁拳火箭弹 / 机枪 / 光束军刀",
+      "bindings": {
+        "ZN_Panzerfaust": "无",
+        "ZN_MS_21C_MG": "ArmR",
+        "EF_BeamSaber_FL_Yellow": "无"
+      }
+    },
+    "MagellanClassKai": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 反MS导弹 / 对空机枪",
+      "bindings": {
+        "MagellanClassKai_Turret_BeamCannon": "无",
+        "MagellanClassKai_Turret_AMS": "无",
+        "MagellanClassKai_Turret_AA": "无"
+      }
+    },
+    "MagellanClassLateType": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 反MS导弹 / 对空机枪",
+      "bindings": {
+        "MagellanClassLateType_Turret_BeamCannon": "无",
+        "MagellanClassLateType_Turret_AMS": "无",
+        "MagellanClassLateType_Turret_AA": "无"
+      }
+    },
+    "MusaiClassLateType": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 舰载导弹发射器 / 对空机枪",
+      "bindings": {
+        "MusaiClassLateType_Turret_BeamCannon": "无",
+        "MusaiClassLateType_Turret_MS": "无",
+        "MusaiClassLateType_Turret_AA": "无"
+      }
+    },
+    "MusaiClassLateType_0083": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 舰载导弹发射器 / 对空机枪",
+      "bindings": {
+        "MusaiClassLateType_0083_Turret_BeamCannon": "无",
+        "MusaiClassLateType_0083_Turret_MS": "无",
+        "MusaiClassLateType_0083_Turret_AA": "无"
+      }
+    },
+    "PazockClass": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "对空机枪",
+      "bindings": {
+        "PazockClass_Turret_AA": "无"
+      }
+    },
+    "PublicClass": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "飞机"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "双重导弹发射器 / EF PublicClass AntiShipMS",
+      "bindings": {
+        "Common_DoubleMS_PublicClass": "无",
+        "EF_PublicClass_AntiShipMS": "无"
+      }
+    },
+    "RAG_79": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 105,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "水中用导弹发射器 / 手部锚钩 / 导弹发射器 / 光束镐",
+      "bindings": {
+        "EF_AquaMissileLauncher": "无",
+        "EF_RAG_79_Anchor_L": "无",
+        "EF_RAG_79_MS": "无",
+        "EF_BeamPickaxe_B": "无"
+      }
+    },
+    "RAG_79_G1": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 110,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 鱼叉枪 / 导弹发射器 / 手部锚钩 / 光束镐",
+      "bindings": {
+        "EF_BeamRifleAuqa": "EF_BeamRifleAuqa_Ground",
+        "EF_RAG_79_G1_HG": "ArmGunL",
+        "EF_RAG_79_G1_MS": "无",
+        "EF_RAG_79_Anchor": "无",
+        "EF_BeamPickaxe_BF_B": "无"
+      }
+    },
+    "RB_79_LateType": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "加农炮 / 格斗",
+      "bindings": {
+        "EF_RB_79_LateType_Cannon": "Body_Turret",
+        "Common_Cqb_A": "无"
+      }
+    },
+    "RGC_80": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束喷枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 格斗 / 单发迫击炮轰炸",
+      "bindings": {
+        "EF_BeamSprayGun": "EF_BeamSprayGun",
+        "Common_Cannon": "RGC_80_Cannon",
+        "Common_Cqb_A": "无",
+        "Common_Mortar": "RGC_80_Cannon"
+      }
+    },
+    "RGC_80S": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束喷枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 迫击炮轰炸 / 格斗",
+      "bindings": {
+        "EF_BeamSprayGun": "无",
+        "Common_Cannon": "RGC_80S_Cannon",
+        "Common_Mortar_Bombing_Shell": "RGC_80S_Cannon",
+        "Common_Cqb_A": "无"
+      }
+    },
+    "RGC_80_TB": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束喷枪 / 光束军刀 / 肩部加农炮",
+      "bindings": {
+        "EF_BeamSprayGunB2": "无",
+        "EF_BeamSaber": "无",
+        "Common_ShellCannon_A": "RGC-80_TB_Cannon"
+      }
+    },
+    "RGC_80_WD": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "100mm机枪 / 光束军刀 · A / 单发肩部加农炮 · 停步 · 右 · LV1",
+      "bindings": {
+        "EF_100mmMG": "无",
+        "EF_BeamSaber_A": "无",
+        "Common_Cannon": "RGC-80_WD_Cannon"
+      }
+    },
+    "RGC_83": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "90mm机枪 / 双联光束加农炮 / 光束军刀 · AF / 头部火神炮",
+      "bindings": {
+        "EF_GMRifle": "无",
+        "EF_RGC_83_DoubleBeamCannon": "无",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79C": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 光束军刀 · A / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "EF_BeamSaber_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79C_G__TB": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪 / 光束军刀 / 陆战型导弹发射器",
+      "bindings": {
+        "EF_90mmMG_TB": "无",
+        "EF_BeamSaber": "无",
+        "EF_GroundTypeMissileLauncher": "无"
+      }
+    },
+    "RGM_79C_Space": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 光束军刀 · A / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "EF_BeamSaber_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79D": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪 / 光束军刀 · A / 头部火神炮 / 机枪下挂榴弹",
+      "bindings": {
+        "EF_90mmMG_79D": "EF_90mmMG_79D",
+        "EF_BeamSaber_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_90mmMG_79D_GL": "EF_90mmMG_79D"
+      }
+    },
+    "RGM_79FD": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "100mm机枪 / 光束军刀 · AF",
+      "bindings": {
+        "EF_100mmMG": "无",
+        "EF_BeamSaber_AF_A": "无"
+      }
+    },
+    "RGM_79FP": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "100mm机枪 / 双刃光束长矛 / 光束军刀 · F / 近身格斗",
+      "bindings": {
+        "EF_100mmMG": "无",
+        "EF_BeamLancer_BF_B": "无",
+        "EF_BeamSaber_F": "无",
+        "Common_Cqb_A_L": "无"
+      }
+    },
+    "RGM_79G": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 手雷 / 光束军刀 · AF / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_Grenade_B": "无",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79GL": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 手雷 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_Grenade_B": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79G_Space": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 手雷 / 光束军刀 · AF / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_Grenade_B": "无",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79HC": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束霰弹枪 / 盾牌机枪 / 光束匕首 / 火神炮",
+      "bindings": {
+        "EF_BeamSprayGunE2": "无",
+        "EF_RGM_79HC_ShieldMG": "无",
+        "EF_BeamDagger_BF_B": "无",
+        "Common_DoubleVulcan_RGM_79HC": "无"
+      }
+    },
+    "RGM_79LV": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 手雷 / 光束军刀",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_Grenade_B": "无",
+        "EF_BeamSaber_BF_B": "无"
+      }
+    },
+    "RGM_79N": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_GMRifle": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79Powered": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 光束军刀 · A / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "EF_BeamSaber_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RGM_79S": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "机枪 / 导弹发射器 / 手雷 / 热能匕首 / 机枪下挂榴弹",
+      "bindings": {
+        "EF_RGM_79S_MG": "EF_RGM_79S_MG",
+        "EF_RGM_79S_MS_Line": "无",
+        "Common_Grenade_B": "无",
+        "EF_HeatDagger_E": "无",
+        "EF_RGM_79S_MG_GL": "EF_RGM_79S_MG"
+      }
+    },
+    "RGM_79SC": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束狙击枪 / 光束喷枪 / 腕部光束军刀",
+      "bindings": {
+        "EF_R4_BeamSniperRifle": "无",
+        "EF_BeamSprayGun": "无",
+        "Common_ArmBeamSaber_B": "无"
+      }
+    },
+    "RGM_79SP2": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "狙击步枪 / 90mm机枪前期型 / 手雷 / 光束军刀 · AF",
+      "bindings": {
+        "EF_75mmSniperRifle": "无",
+        "EF_90mmMG": "无",
+        "Common_Grenade_B": "无",
+        "EF_BeamSaber_AF_A": "无"
+      }
+    },
+    "RGM_79SP2_WD": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束狙击枪 / 双光束军刀 / 90mm副机枪 / 手榴弹",
+      "bindings": {
+        "EF_LongRangeBeamSniperRifle_WD": "无",
+        "EF_BeamSaber_Double_BBLDF": "无",
+        "EF_90mmMG_Sub": "无",
+        "EF_Grenade_A": "无"
+      }
+    },
+    "RGM_79V": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "BOWA光束枪 / 手雷 / 光束军刀",
+      "bindings": {
+        "EF_BOWA_BeamGun": "无",
+        "Common_Grenade_B": "无",
+        "EF_BeamSaber_BF_B": "无"
+      }
+    },
+    "RGM_79_D": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "磁轨炮附属导弹 / 光束军刀 · A / 磁轨炮 / 近身格斗",
+      "bindings": {
+        "EF_Railgun_79_D_MS": "EF_Railgun_79_D_RG",
+        "EF_BeamSaber_A": "无",
+        "EF_Railgun_79_D_RG": "EF_Railgun_79_D_RG",
+        "Common_Cqb_A_L": "无"
+      }
+    },
+    "RX_77D": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 双重肩部加农炮 / 迫击炮轰炸 / 格斗 / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_DoubleCannon": "无",
+        "Common_MortarDouble_Bombing_Shell": "无",
+        "Common_Cqb_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_77D_WD": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "双持100mm机枪 / 格斗",
+      "bindings": {
+        "EF_100mmMG_Double": "无",
+        "Common_Cqb_A": "无"
+      }
+    },
+    "RX_77_4": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "蓄力光束步枪 / 光束炮 / 燃烧手雷 / 近身格斗 / 头部火神炮",
+      "bindings": {
+        "EF_RX_77_2_BR": "无",
+        "EF_RX_77_4_BeamCannon": "RX_77_4_Cannon",
+        "Common_Grenade_B_Burned": "无",
+        "Common_Cqb_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78GP00": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束枪 / 光束步枪 / 光束军刀 · AF / 头部火神炮",
+      "bindings": {
+        "EF_BeamGun": "无",
+        "EF_RX_78GP00_BR": "Gun_1",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78GP01": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 90mm机枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_RX_78GP01_BR": "无",
+        "EF_90mmMG_L": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78GP01_Aqua": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "water": 100,
+        "air": 85,
+        "space": 85
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "水中用导弹发射器 / 光束军刀 / 试作1号机光束步枪 / 肩部导弹",
+      "bindings": {
+        "EF_AquaMissileLauncher": "无",
+        "EF_BeamSaber_E": "无",
+        "EF_RX_78GP01_BR": "无",
+        "EF_RAG_79_ShoulderMS": "无"
+      }
+    },
+    "RX_78GP01_FB": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 75,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束步枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_RX_78GP01_BR": "无",
+        "EF_RX_78GP01_LBR": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78GP02A": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束火箭筒 / 光束军刀 / 头部火神炮 / 大型多联装火箭弹 / 左侧大型多联装火箭弹 / 小型多联装火箭弹 / 核弹轰炸",
+      "bindings": {
+        "EF_RX_78GP02A_BeamBazooka": "无",
+        "EF_BeamSaber_AF_Large_Green_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_RX_78GP02A_MRLS_L": "无",
+        "EF_RX_78GP02A_MRLS_L_L": "无",
+        "EF_RX_78GP02A_MRLS_S": "无",
+        "EF_RX_78GP02A_Bombing_Nuke": "无"
+      }
+    },
+    "RX_78GP03D": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动装甲"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 光束炮 / 双持折叠火箭筒 / 大型光束军刀 / 导弹货柜 / 核弹头导弹货柜",
+      "bindings": {
+        "EF_RX_78GP01_BR": "无",
+        "EF_RX_78GP03D_BeamCannon": "Crotch_MegaBeamCannon",
+        "EF_HypeBazooka_GP03S_Double": "无",
+        "Common_ArmBeamSaber_XL_F_GP_03D": "无",
+        "EF_GP_03D_MSL_AMS": "无",
+        "EF_GP_03D_MSL_ASP": "无"
+      }
+    },
+    "RX_78GP03S": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 双持折叠火箭筒 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_RX_78GP01_BR": "无",
+        "EF_HypeBazooka_GP03S_Double": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78GP04G": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 长光束步枪（连射） / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_RX_78GP04G_LBR": "EF_RX_78GP04G_LBR",
+        "EF_RX_78GP04G_LBR_BMG": "EF_RX_78GP04G_LBR",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78NT_1_FA": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "NT-1 专用光束步枪 / 腕部机枪 / 光束军刀 · AF / 近身格斗 / 头部火神炮",
+      "bindings": {
+        "EF_RX_78NT_1_BR": "无",
+        "Common_ArmMG": "无",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_Cqb_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78SP": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_RX_78SP_BR": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_78_3": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "G3专用光束步枪 / 光束军刀AF[高出力] / 头部火神炮 / 光束军刀 · 双持 · AALDF",
+      "bindings": {
+        "EF_RX_78_3_BR": "无",
+        "EF_BeamSaber_AF_Charge": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无"
+      }
+    },
+    "RX_78_4_Bst": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 腕部光束枪 / 光束军刀 · AF（快速） / 头部火神炮 / 光束军刀 · 双持 · AALDF / 高能米加发射器",
+      "bindings": {
+        "EF_HyperBeamRifle": "无",
+        "Common_ArmBR_Pink": "无",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无",
+        "EF_RX_78_4_HighMegaLauncher": "EF_RX_78_4_HighMegaLauncher"
+      }
+    },
+    "RX_78_5_Bst": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束步枪 / 加特林机枪 / 腕部光束枪 / 光束军刀 · AF（快速） / 头部火神炮 / 光束军刀 · 双持 · AALDF",
+      "bindings": {
+        "EF_HyperBeamRifle": "无",
+        "EF_Minigun": "无",
+        "Common_ArmBR_Pink": "无",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无"
+      }
+    },
+    "RX_78_6": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 95,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "光束步枪 / 加农炮 / 腕部榴弹发射器 / 光束军刀 / 头部火神炮 / 光束军刀 · 双持 · AALDF",
+      "bindings": {
+        "EF_RX_78_6_BR": "无",
+        "Common_DoubleCannon_NoStop": "无",
+        "Common_ArmGL": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无"
+      }
+    },
+    "RX_78_7": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 75,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 腕部光束枪 / 腕部榴弹发射器 / 光束军刀 · AF（快速） / 头部火神炮 / 光束军刀 · 双持 · AALDF",
+      "bindings": {
+        "EF_RX_78_7_BR": "无",
+        "Common_ArmBR_Pink": "ArmR",
+        "Common_ArmGL_L": "ArmL",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无"
+      }
+    },
+    "RX_80PR_2_HADES": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "复合武装 · 机枪 / 复合武装 · 光束步枪 / 光束军刀 · AF（快速） / 光束标枪 · BF / 头部火神炮 / 复合武装 · 导弹",
+      "bindings": {
+        "EF_RX_80_PR_2_FrameLauncher_MG": "EF_RX_80_PR_2_FrameLauncher_MG",
+        "EF_RX_80_PR_2_FrameLauncher_BR": "EF_RX_80_PR_2_FrameLauncher_MG",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "EF_BeamJavelin_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_RX_80_PR_2_FrameLauncher_MS": "EF_RX_80_PR_2_FrameLauncher_MG"
+      }
+    },
+    "RX_80PR_SpaceType": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 腕部光束枪 / 加特林机枪 / 光束军刀 · AF（快速） / 头部火神炮",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_ArmBR_Pink": "无",
+        "EF_Minigun": "无",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_80PR_SpaceType_HADES": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 25,
+        "space": 100,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 25,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "90mm机枪前期型 / 腕部光束枪 / 加特林机枪 / 光束军刀 · 双持 · AALDF / 头部火神炮 / 光束军刀",
+      "bindings": {
+        "EF_90mmMG": "无",
+        "Common_ArmBR_Pink": "无",
+        "EF_Minigun": "无",
+        "EF_BeamSaber_Double_AALDF": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_DE": "无"
+      }
+    },
+    "RX_81": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 光束军刀 · AF（快速） / 头部火神炮",
+      "bindings": {
+        "EF_GLine_SBR": "EF_GLine_SBR",
+        "EF_BeamSaber_AF_Fast_A": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_81AS": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "实弹霰弹枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 热能长矛 / 近身格斗 / 头部火神炮 / 光束军刀 · F",
+      "bindings": {
+        "EF_RX_81AS_Shotgun": "无",
+        "Common_Cannon": "Body_CN",
+        "EF_HSP_BF_B": "无",
+        "Common_Cqb_A_L": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_F": "无"
+      }
+    },
+    "RX_81FC": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 双持光束长矛 / 双联光束加农炮 / 头部火神炮",
+      "bindings": {
+        "EF_GLine_SBR": "EF_GLine_SBR",
+        "EF_BeamLancer_Double_DF": "无",
+        "EF_RGC_83_DoubleBeamCannon": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "RX_81LA": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束步枪 / 导弹发射器 / 光束军刀 / 头部火神炮 / 双光束军刀",
+      "bindings": {
+        "EF_GLine_SBR": "EF_GLine_SBR",
+        "EF_RX_81_MS": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_BBLDF": "无"
+      }
+    },
+    "RX_81LA_IMBA": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "重光束步枪 / 碎击炮 / 光束军刀 / 头部火神炮 / 双光束军刀",
+      "bindings": {
+        "EF_GLine_HBR": "无",
+        "EF_RX_81_GG": "无",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_BBLDF": "无"
+      }
+    },
+    "RX_81ST": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "光束步枪 / 碎击炮 / 光束军刀 · AF / 头部火神炮 / 光束军刀 · 双持 · AALDF",
+      "bindings": {
+        "EF_GLine_SBR": "EF_GLine_SBR",
+        "EF_RX_81_GG": "无",
+        "EF_BeamSaber_AF_A": "无",
+        "Common_DoubleVulcan_MS": "无",
+        "EF_BeamSaber_Double_AALDF": "无"
+      }
+    },
+    "SalamisClassKai": {
+      "labels": [
+        "地球联邦军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 舰载导弹发射器 / 反MS导弹 / 对空机枪 / 舰载机枪",
+      "bindings": {
+        "SalamisClassKai_Turret_BeamCannon": "无",
+        "SalamisClassKai_Turret_MS": "无",
+        "SalamisClassKai_Turret_AMS": "无",
+        "SalamisClassKai_Turret_AA": "无",
+        "SalamisClassKai_Turret_MG": "无"
+      }
+    },
+    "SalamisClassLateType": {
+      "labels": [
+        "地球联邦军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 0,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 舰载导弹发射器 / 反MS导弹 / 对空机枪 / 舰载机枪",
+      "bindings": {
+        "SalamisClassLateType_Turret_BeamCannon": "无",
+        "SalamisClassLateType_Turret_MS": "无",
+        "SalamisClassLateType_Turret_AMS": "无",
+        "SalamisClassLateType_Turret_AA": "无",
+        "SalamisClassLateType_Turret_MG": "无"
+      }
+    },
+    "Skiure": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "飞机"
+      ],
+      "adaptability": {
+        "ground": 10,
+        "space": 100,
+        "water": 10,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "光束照射",
+      "bindings": {
+        "ZN_Skiure_BeamCannon": "无"
+      }
+    },
+    "YMS_09J": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "360mm火箭筒 / 胸部扩散光束炮 / 大型热能斧 / 大型热能斧",
+      "bindings": {
+        "ZN_360mmBazooka_D": "无",
+        "ZN_MS_09_ChestBeam": "无",
+        "ZN_LargeHeatHawk_A_A": "无",
+        "ZN_LargeHeatHawk_Half_F": "无"
+      }
+    },
+    "YMS_15": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌针刺导弹 / 光束军刀 / 光束军刀",
+      "bindings": {
+        "ZN_YMS_15_ShieldMS": "无",
+        "ZN_YMS_15_BeamSaber_B3": "无",
+        "ZN_YMS_15_BeamSaber_F": "无"
+      }
+    },
+    "YMS_15E": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "光束步枪 / 盾牌针刺导弹 / 光束骑枪",
+      "bindings": {
+        "ZN_YMS_15E_Lance_BR": "无",
+        "ZN_YMS_15_ShieldMS": "无",
+        "ZN_YMS_15E_Lance_BF_B": "无"
+      }
+    },
+    "YMS_15_MQVCustom": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "盾牌针刺导弹 / 光束军刀 / 光束军刀",
+      "bindings": {
+        "ZN_YMS_15_ShieldMS": "无",
+        "ZN_YMS_15_BeamSaber_B3": "无",
+        "ZN_YMS_15_BeamSaber_F": "无"
+      }
+    },
+    "YMS_16M": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 50,
+        "water": 25,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 75,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "support",
+      "parts": [],
+      "equipment": "加农炮 / 迫击炮轰炸 / 加农炮 / 导弹发射器 / 头部火神炮",
+      "bindings": {
+        "ZN_YMS_16M_Cannon_AP": "Cannon_2",
+        "Common_Mortar_YMS_16M": "Cannon_2",
+        "ZN_YMS_16M_Cannon_HE": "Cannon_2",
+        "ZN_YMS_16M_MS": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "YMS_18": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 10,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "general",
+      "parts": [],
+      "equipment": "机枪 / 双持360mm火箭筒改 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "ZN_YMS_18_LMG": "无",
+        "ZN_360mmBazookaKai_Double": "无",
+        "EF_BeamSaber_BF_Yellow_B": "无",
+        "Common_DoubleVulcan_MS": "无"
+      }
+    },
+    "ZanzibarClassKai": {
+      "labels": [
+        "吉翁公国军",
+        "UC_0079_T2",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载加农炮 / 舰载光束炮 / 反MS导弹 / 对空机枪",
+      "bindings": {
+        "ZanzibarClassKai_Turret_Cannon": "无",
+        "ZanzibarClassKai_Turret_MegaBeamCannon": "无",
+        "ZanzibarClassKai_Turret_AMS": "无",
+        "ZanzibarClassKai_Turret_AA": "无"
+      }
+    },
+    "ZanzibarClassKai_0083": {
+      "labels": [
+        "吉翁公国军",
+        "0083",
+        "舰船"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 100,
+        "atmosphere": 0,
+        "mountain": 10,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "normal",
+      "parts": [],
+      "equipment": "舰载光束炮 / 反MS导弹 / 对空机枪 / 舰载机枪",
+      "bindings": {
+        "ZanzibarClassKai_0083_Turret_MegaBeamCannon": "无",
+        "ZanzibarClassKai_0083_Turret_AMS": "无",
+        "ZanzibarClassKai_0083_Turret_AA": "无",
+        "ZanzibarClassKai_0083_Turret_MG": "无"
       }
     }
   }

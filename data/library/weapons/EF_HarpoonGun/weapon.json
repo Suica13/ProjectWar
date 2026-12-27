@@ -155,5 +155,10 @@
   "icon": "res://assets/ui/weapon-icons/ArmGun_1.png",
   "damage": 900,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "visualFx": {
+    "shot": "cannon",
+    "fire": "missile",
+    "impact": "cannon"
+  }
 }

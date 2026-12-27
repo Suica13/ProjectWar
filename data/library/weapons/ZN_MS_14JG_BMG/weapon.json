@@ -1,0 +1,174 @@
+{
+  "id": "ZN_MS_14JG_BMG",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamGun_1.png",
+  "template": "sniper_single",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 1.2,
+    "windup": 0,
+    "speed": 3250,
+    "range": 1500,
+    "switchTime": 0.65,
+    "returnTime": 0.35,
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 2
+  },
+  "name": "光束机枪（狙击）",
+  "type": "beam",
+  "slot": "primary",
+  "clip": "Common_Shoot_A",
+  "category": "sniper",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 90,
+    "WeaponAccuracy": 95,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 80,
+    "ProjectileSpread": 3,
+    "ProjectileLife": 25,
+    "BeamDamage": 2500
+  },
+  "damageComponents": {
+    "beam": 2500
+  },
+  "damagePerShot": 2500,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_1_S_Yellow",
+  "muzzleEffects": ["Beam_Fire_1_Yellow_S"],
+  "sound": {
+    "file": "res://assets/sounds/BeamGun_2.ogg",
+    "volume": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_1_Yellow.png",
+    "scale": 1,
+    "speed": 80,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Yellow.png",
+      "color": "#ffe16b",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "scopedSpreadAngle": 0.5,
+    "spreadAngle": 7.5,
+    "groundTarget": false,
+    "clipAtMuzzle": true
+  },
+  "requiredParts": ["rightArm"],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "ZN_MS_14JG_BMG",
+        "point": {
+          "x": -0.5,
+          "y": -33
+        }
+      }
+    ]
+  },
+  "damage": 2500,
+  "displayIndex": 0,
+  "parameters": {
+    "kind": "beam_sniper",
+    "heat": 75,
+    "recovery": 7.5,
+    "overheatedRecovery": 10
+  },
+  "fireMode": "semi",
+  "scopeExtraPercent": 50,
+  "readyDisplayIndex": 0,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
+  "localization": {
+    "zh": {
+      "name": "光束机枪（狙击）"
+    },
+    "en": {
+      "name": "Beam Machine Gun (Sniper)"
+    },
+    "ja": {
+      "name": "ビーム・マシンガン（狙撃）"
+    }
+  },
+  "pellets": 1,
+  "heat": {
+    "perShot": 9,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "reserveAmmo": 25,
+  "visualFx": {
+    "shot": "beam_gun",
+    "fire": "beam",
+    "impact": "beam_gun"
+  },
+  "beamColor": "Yellow",
+  "volley": {
+    "count": 5,
+    "interval": 0.1,
+    "schedule": [
+      {
+        "time": 0,
+        "barrel": 0
+      },
+      {
+        "time": 0.1,
+        "barrel": 0
+      },
+      {
+        "time": 0.2,
+        "barrel": 0
+      },
+      {
+        "time": 0.3,
+        "barrel": 0
+      },
+      {
+        "time": 0.4,
+        "barrel": 0
+      }
+    ]
+  },
+  "burst": {
+    "count": 5,
+    "interval": 0.1,
+    "cooldown": 1.2
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 2500
+      },
+      "dp": 90
+    }
+  }
+}

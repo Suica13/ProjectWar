@@ -1,0 +1,149 @@
+{
+  "id": "MagellanClassKai_Turret_BeamCannon",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "template": "cannon_mounted",
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "switchTime": 0.1,
+    "interval": 6,
+    "speed": 900,
+    "range": 4500,
+    "lifetime": 5
+  },
+  "name": "舰载光束炮",
+  "type": "beam",
+  "slot": "primary",
+  "category": "cannon",
+  "level": 1,
+  "moduleIds": ["MagellanClassKai_Turret_BeamCannon_M1", "MagellanClassKai_Turret_BeamCannon_M2", "MagellanClassKai_Turret_BeamCannon_M3", "MagellanClassKai_Turret_BeamCannon_L1", "MagellanClassKai_Turret_BeamCannon_R1", "MagellanClassKai_Turret_BeamCannon_L2", "MagellanClassKai_Turret_BeamCannon_R2"],
+  "nativePayload": {
+    "BeamDamage": 5000,
+    "DpDamage": 300,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.5,
+    "AntiSizeSmallDamage": 0.5,
+    "AntiSizeLargeAccuracy": 1.5,
+    "AntiSizeSmallAccuracy": 0.5,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 45,
+    "ProjectileSpread": 4,
+    "ProjectileLife": 50,
+    "ProjectileAttackTimes": 2,
+    "ProjectileAttackTimesDamageModifier": 0.5
+  },
+  "damageComponents": {
+    "beam": 3750
+  },
+  "damagePerShot": 3750,
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 1,
+  "hitEffect": "Beam_Hit_2_Pink",
+  "muzzleEffects": ["Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink", "Beam_Fire_1_Pink"],
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_1.ogg",
+    "volume": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 45,
+    "forwardOffset": -7.5,
+    "rotation": 0
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M1",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M2",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_M3",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_L1",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_R1",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_L2",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      },
+      {
+        "bone": "Turret_MagellanClassKai_Turret_BeamCannon_R2",
+        "offset": {
+          "x": 2,
+          "y": 18
+        },
+        "alternatingOffsetX": -4
+      }
+    ]
+  },
+  "damage": 3750,
+  "displayIndex": 0,
+  "infiniteAmmo": true,
+  "energyMode": "free",
+  "turretTiming": {
+    "offsets": [0, 0.2],
+    "cooldown": 6
+  },
+  "fireMode": "auto",
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink",
+  "penetrationCount": 2,
+  "penetrationFalloff": 0.5
+}

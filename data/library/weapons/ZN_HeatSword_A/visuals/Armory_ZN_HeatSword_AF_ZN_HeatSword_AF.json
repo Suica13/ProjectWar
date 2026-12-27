@@ -15,6 +15,7 @@
       "rightArm"
     ],
     "visibleWhen": {
+      "heldWeapon": "ZN_HeatSword_AF_A",
       "weaponDisplayIndex": {
         "not": 11
       }

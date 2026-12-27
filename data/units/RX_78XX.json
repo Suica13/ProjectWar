@@ -239,7 +239,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot"
             }
@@ -303,7 +303,7 @@
                 "y": 0.45
               },
               "visibleWhen": {
-                "heldWeapon": "EF_90mmMG_Lv2"
+                "heldWeapon": "EF_90mmMG"
               }
             }
           },
@@ -318,7 +318,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L.json",
+            "$visual": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L.json",
             "overrides": {
               "bone": "ArmL_WeaponRoot",
               "offset": {
@@ -408,7 +408,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
             "overrides": {
               "bone": "Crotch_WeaponRoot",
               "visibleWhen": {
@@ -419,7 +419,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -462,7 +462,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDF.json",
+            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDF.json",
             "overrides": {
               "bone": "ArmR_WeaponRoot",
               "offset": {
@@ -472,7 +472,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDE_L.json",
+            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDE_L.json",
             "overrides": {
               "bone": "ArmL_WeaponRoot",
               "offset": {
@@ -660,7 +660,7 @@
               },
               {
                 "id": "EF_75mmMG_Double_L",
-                "weaponId": "EF_75mmMG_Double_L",
+                "weaponId": "EF_75mmMG_Double",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "leftArm"
@@ -735,7 +735,7 @@
           "$resource": "res://data/library/weapons/EF_BeamDagger_Double_AALDF/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG_Lv2/weapon.json",
+          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
           "overrides": {
             "projectile": {
               "speed": 66.66666666666667
@@ -750,9 +750,6 @@
         },
         {
           "$resource": "res://data/library/weapons/EF_75mmMG_Double/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_75mmMG_Double_L/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_Grenade_B/weapon.json",
@@ -784,32 +781,35 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/weapon.json"
+          "$resource": "res://data/library/weapons/EF_90mmMG_Burst3/weapon.json",
+          "overrides": {
+            "muzzle": {
+              "layer": "Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG"
+            },
+            "clip": "Common_Shoot_A__Armory_EF_90mmMG_Lv2_Burst3"
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamDagger_Double_AALDE/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_Lv2/weapon.json"
+          "$resource": "res://data/library/weapons/GBO2_Common_Kick_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_Lv2_Extended/weapon.json"
+          "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_Extended/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/weapon.json"
         }
       ],
       "main_slots": [
         0,
         1,
-        5,
-        8
+        4,
+        7
       ],
       "secondary_slots": [
-        6
+        5
       ],
       "skills": [],
       "loadout": {
@@ -820,11 +820,11 @@
             "bindings": [],
             "weapon": "EF_BeamDagger_Double_AALDF"
           },
-          "EF_90mmMG_Lv2": {
+          "EF_90mmMG": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_90mmMG_Lv2"
+            "weapon": "EF_90mmMG"
           },
           "none": {
             "portable": false,
@@ -838,29 +838,23 @@
             "bindings": [],
             "weapon": "EF_75mmMG_Double"
           },
-          "EF_75mmMG_Double_L": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_75mmMG_Double_L"
-          },
           "Common_Grenade_B": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_Grenade_B"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_DoubleVulcan_MS"
           },
-          "EF_90mmMG_Lv2_Burst3": {
+          "EF_90mmMG_Burst3": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_90mmMG_Lv2_Burst3"
+            "weapon": "EF_90mmMG_Burst3"
           },
           "EF_BeamDagger_Double_AALDE": {
             "portable": true,
@@ -868,29 +862,23 @@
             "bindings": [],
             "weapon": "EF_BeamDagger_Double_AALDE"
           },
-          "GBO2_Common_Kick_A_Lv2": {
+          "GBO2_Common_Kick_A": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "GBO2_Common_Kick_A_Lv2"
+            "weapon": "GBO2_Common_Kick_A"
           },
-          "GBO2_Common_Kick_A_Lv2_Extended": {
+          "GBO2_Common_Kick_A_Extended": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "GBO2_Common_Kick_A_Lv2_Extended"
+            "weapon": "GBO2_Common_Kick_A_Extended"
           },
           "EF_BeamDagger_Double_DG": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_BeamDagger_Double_DG"
-          },
-          "EF_BeamDagger_Double_DG_Lv2": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "EF_BeamDagger_Double_DG_Lv2"
           }
         },
         "layers": [
@@ -964,7 +952,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2"
+                "EF_90mmMG"
               ]
             }
           },
@@ -976,21 +964,19 @@
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "EF_75mmMG_Double",
-                "EF_75mmMG_Double_L"
+                "EF_75mmMG_Double"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
               },
               "bone": "Crotch_WeaponRoot",
               "equipmentOwners": [
-                "EF_75mmMG_Double",
-                "EF_75mmMG_Double_L"
+                "EF_75mmMG_Double"
               ]
             }
           },
@@ -1057,13 +1043,13 @@
                 "y": 0.45
               },
               "visibleWhen": {
-                "heldWeapon": "EF_90mmMG_Lv2",
+                "heldWeapon": "EF_90mmMG",
                 "kit": [
                   "kit_3"
                 ]
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2"
+                "EF_90mmMG"
               ]
             }
           },
@@ -1079,13 +1065,12 @@
                 "y": 4.45
               },
               "equipmentOwners": [
-                "EF_75mmMG_Double",
-                "EF_75mmMG_Double_L"
+                "EF_75mmMG_Double"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L.json",
+            "$visual": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1096,8 +1081,7 @@
                 "y": 4.45
               },
               "equipmentOwners": [
-                "EF_75mmMG_Double",
-                "EF_75mmMG_Double_L"
+                "EF_75mmMG_Double"
               ]
             }
           },
@@ -1204,7 +1188,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1216,12 +1200,12 @@
                 }
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2_Burst3"
+                "EF_90mmMG_Burst3"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+            "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1235,7 +1219,7 @@
                 "weaponDisplayIndex": 0
               },
               "equipmentOwners": [
-                "EF_90mmMG_Lv2_Burst3"
+                "EF_90mmMG_Burst3"
               ]
             }
           },
@@ -1290,7 +1274,7 @@
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDF.json",
+            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDF.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1301,12 +1285,12 @@
                 "y": 10.450000000000001
               },
               "equipmentOwners": [
-                "EF_BeamDagger_Double_DG_Lv2"
+                "EF_BeamDagger_Double_DG"
               ]
             }
           },
           {
-            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDE_L.json",
+            "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDE_L.json",
             "overrides": {
               "hidden": {
                 "$delete": true
@@ -1317,7 +1301,7 @@
                 "y": 10.450000000000001
               },
               "equipmentOwners": [
-                "EF_BeamDagger_Double_DG_Lv2"
+                "EF_BeamDagger_Double_DG"
               ]
             }
           }
@@ -1419,7 +1403,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L_NotUsing.json",
               "overrides": {
                 "hidden": {
                   "$delete": true
@@ -1491,7 +1475,7 @@
                   "y": 0.45
                 },
                 "visibleWhen": {
-                  "heldWeapon": "EF_90mmMG_Lv2",
+                  "heldWeapon": "EF_90mmMG",
                   "kit": [
                     "kit_3"
                   ]
@@ -1519,7 +1503,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_75mmMG_Double_L/visuals/EF_75mmMG_Double_L.json",
+              "$visual": "res://data/library/weapons/EF_75mmMG_Double/visuals/EF_75mmMG_Double_L.json",
               "overrides": {
                 "hidden": {
                   "$delete": true
@@ -1618,7 +1602,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG_NotUsing.json",
+              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG_NotUsing.json",
               "overrides": {
                 "bone": "Crotch_WeaponRoot",
                 "visibleWhen": {
@@ -1629,7 +1613,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_90mmMG_Lv2_Burst3/visuals/Armory_EF_90mmMG_Lv2_Burst3_EF_90mmMG.json",
+              "$visual": "res://data/library/weapons/EF_90mmMG_Burst3/visuals/Armory_EF_90mmMG_Mount_Burst3_EF_90mmMG.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1678,7 +1662,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDF.json",
+              "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDF.json",
               "overrides": {
                 "bone": "ArmR_WeaponRoot",
                 "offset": {
@@ -1688,7 +1672,7 @@
               }
             },
             {
-              "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG_Lv2/visuals/Armory_EF_BeamDagger_Double_DG_Lv2_EF_BeamDagger_Double_AALDE_L.json",
+              "$visual": "res://data/library/weapons/EF_BeamDagger_Double_DG/visuals/Armory_EF_BeamDagger_Double_DG_Mount_EF_BeamDagger_Double_AALDE_L.json",
               "overrides": {
                 "bone": "ArmL_WeaponRoot",
                 "offset": {
@@ -1703,8 +1687,7 @@
           0,
           3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

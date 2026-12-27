@@ -1,0 +1,416 @@
+{
+  "id": "Burstliner",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "Burstliner",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/Burstliner/Burstliner.ini"
+  },
+  "animations": {
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "Burstliner",
+        "code": "Burstliner",
+        "materials": {
+          "textures": {
+            "Burstliner_Body_1.png": "res://assets/units/Burstliner/textures/Burstliner_Body_1.png",
+            "Burstliner.png": "res://assets/units/Burstliner/textures/Burstliner.png"
+          },
+          "icon": "res://assets/units/Burstliner/textures/Burstliner.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "RightWeapon": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment12": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0,
+            "y": 0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6,
+            "y": 0,
+            "endDirOffset": -8,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6,
+            "y": 0,
+            "endDirOffset": 8,
+            "parent": "Pelvis"
+          }
+        },
+        "layers": [
+          {
+            "name": "Body",
+            "texture": "Burstliner_Body_1.png",
+            "bone": "Body",
+            "order": 5,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          }
+        ],
+        "stats": {
+          "hp": 32500,
+          "en": 750,
+          "move": 6,
+          "mobility": 95,
+          "cost": 375,
+          "counterLimit": 1,
+          "accuracy": 100,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "air",
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 8,
+            "radar": 10,
+            "antiDetection": 0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 105
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 30,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 12.5,
+            "flat": 0
+          },
+          "shell": {
+            "percent": 15,
+            "flat": 7.5
+          },
+          "melee": {
+            "percent": 12.5,
+            "flat": 0
+          },
+          "dp": {
+            "percent": 12.5,
+            "flat": 0
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 15000,
+          "walkSpeed": 1,
+          "boostSpeed": 1.45,
+          "turnSpeed": 0.65,
+          "reaction": 95,
+          "shooting": 130,
+          "melee": 100,
+          "nativeTags": ["Burstliner", "Unit", "Aircraft", "EFSF", "0079", "UC", "SFS_Neutral"],
+          "nativeSkills": ["SFS", "SFS_CantAttack_Neutral"],
+          "accuracy": 100,
+          "unitLevel": 1500,
+          "enBeforeReduction": 750,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 5,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 20,
+            "radar": 360,
+            "antiDetection": 0
+          },
+          "v17BaseHp": 15000,
+          "technologyEra": "0079T2",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.65,
+          "mobilityMoveTarget": 6
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 1,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "爆裂炮",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "爆裂炮",
+            "description": "联邦军开发的一种炮击用平台"
+          },
+          "en": {
+            "name": "Burstliner",
+            "description": "A type of MS auxiliary weapon developed by the EFSF, used for long-range bombardment"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "空中移动：可跨越山岩与水域",
+            "status": "implemented"
+          },
+          {
+            "id": "SFS",
+            "status": "adapted",
+            "name": "SFS：可见MS搭载槽，平台与乘员独立攻击和受击，移动离机"
+          },
+          {
+            "id": "SFS_CantAttack_Neutral",
+            "status": "adapted",
+            "name": "SFS：可见MS搭载槽，平台与乘员独立攻击和受击，移动离机"
+          },
+          {
+            "id": "Irradiation",
+            "status": "adapted",
+            "name": "光束照射：方向射线、蓄力、逐机命中；原版固定演出与判定射程独立"
+          }
+        ],
+        "description": "联邦军开发的一种炮击用平台",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 1500,
+          "levelMultiplier": 0.25,
+          "published": 375
+        },
+        "skills": [],
+        "unitTags": ["Aircraft", "Transport"],
+        "transport": {
+          "slotCost": 2,
+          "loadTags": ["CanLoadIntoAir"]
+        },
+        "hangars": [
+          {
+            "id": "SFS01",
+            "name": "SFS",
+            "kind": "sfs",
+            "capacity": 1,
+            "allowedTags": ["CanUseSFS"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "offset": {
+              "x": 0,
+              "y": -2,
+              "height": 1
+            },
+            "sourceUnit": "SFS_CantAttack_Neutral_X1"
+          }
+        ],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "aircraft",
+          "turrets": [],
+          "flightHeight": 30,
+          "inertia": 0.25
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 100,
+          "boostSpeed": 145,
+          "moveRotateSpeed": 65,
+          "boostRotateSpeed": 65,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 150,
+        "abilities": [],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_Burstliner_BeamCannon/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0],
+      "secondary_slots": []
+    }
+  ]
+}

@@ -180,5 +180,13 @@
   "explosionDp": 150,
   "damage": 3000,
   "explosionRadius": 156,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "warhead": {
+    "kind": "fire",
+    "duration": 6,
+    "radius": 156,
+    "interval": 0.25,
+    "burnSeconds": 3
+  },
+  "statusBurn": 3
 }

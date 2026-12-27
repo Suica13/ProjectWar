@@ -1,14 +1,14 @@
 {
   "id": "ZN_MMP80MG_Burst3",
-  "name": "MMP-80机枪前期型 2 级（三连发）",
+  "name": "MMP-80机枪前期型（三连发）",
   "slot": "primary",
   "clip": "Common_Shoot_A__Armory_ZN_MMP80MG_Burst3",
   "displayIndex": 0,
   "category": "machine_gun",
-  "level": 2,
+  "level": 1,
   "localization": {
     "zh": {
-      "name": "MMP-80机枪前期型 Lv2（三连发）"
+      "name": "MMP-80机枪前期型（三连发）"
     }
   },
   "muzzle": {

@@ -448,7 +448,7 @@
                 "kit": [
                   "kit_0"
                 ],
-                "heldWeapon": "EF_HypeBazooka_Lv2"
+                "heldWeapon": "EF_HypeBazooka"
               }
             }
           },
@@ -774,71 +774,13 @@
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_HypeBazooka_Lv2/weapon.json",
-          "overrides": {
-            "damagePerShot": 9500,
-            "damageComponents": {
-              "shell": 9500
-            },
-            "projectile": {
-              "speed": 45.0
-            },
-            "nativePayload": {
-              "ShellDamage": 9500
-            },
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "shell": 9500
-                }
-              },
-              "area": {
-                "components": {
-                  "shell": 2375
-                }
-              }
-            },
-            "explosionDamage": 2375,
-            "explosionDamageComponents": {
-              "shell": 2375
-            },
-            "damage": 9500
-          }
+          "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json",
-          "overrides": {
-            "damagePerShot": 11000,
-            "damageComponents": {
-              "beam": 11000
-            },
-            "projectile": {
-              "speed": 83.33333333333333
-            },
-            "nativePayload": {
-              "BeamDamage": 11000,
-              "DpDamage": 350
-            },
-            "tuning": {
-              "interval": 0.65,
-              "speed": 2500
-            },
-            "heat": {
-              "perShot": 35
-            },
-            "damage": 11000,
-            "damageProfile": {
-              "direct": {
-                "components": {
-                  "beam": 11000
-                },
-                "dp": 350
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_RX_78_2_BR/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
@@ -1008,11 +950,11 @@
             "bindings": [],
             "weapon": "EF_BeamSaber_AF_A"
           },
-          "EF_HypeBazooka_Lv2": {
+          "EF_HypeBazooka": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_HypeBazooka_Lv2"
+            "weapon": "EF_HypeBazooka"
           },
           "none": {
             "portable": false,
@@ -1026,7 +968,7 @@
             "bindings": [],
             "weapon": "EF_RX_78_2_BR"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
@@ -1398,7 +1340,7 @@
                 ]
               },
               "equipmentOwners": [
-                "EF_HypeBazooka_Lv2"
+                "EF_HypeBazooka"
               ]
             }
           },
@@ -1417,10 +1359,10 @@
                 "kit": [
                   "kit_0"
                 ],
-                "heldWeapon": "EF_HypeBazooka_Lv2"
+                "heldWeapon": "EF_HypeBazooka"
               },
               "equipmentOwners": [
-                "EF_HypeBazooka_Lv2"
+                "EF_HypeBazooka"
               ]
             }
           },
@@ -1887,7 +1829,7 @@
                   "kit": {
                     "$delete": true
                   },
-                  "heldWeapon": "EF_HypeBazooka_Lv2"
+                  "heldWeapon": "EF_HypeBazooka"
                 }
               }
             },
@@ -1971,8 +1913,7 @@
           0,
           1
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2288,7 +2229,7 @@
                   "kit": [
                     "kit_0"
                   ],
-                  "heldWeapon": "EF_HypeBazooka_Lv2"
+                  "heldWeapon": "EF_HypeBazooka"
                 }
               }
             },
@@ -2388,8 +2329,7 @@
           0,
           5
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

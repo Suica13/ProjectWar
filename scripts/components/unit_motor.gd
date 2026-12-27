@@ -15,6 +15,7 @@ var turns := PackedFloat32Array()
 var bounds := Vector2.ZERO
 var tank := false
 var hover := false
+var hover_skirt := 0.0
 var boost_capacity := 100.0
 var boost_start_use := 20.0
 var boost_use := 10.0
@@ -44,6 +45,12 @@ func configure(model: Dictionary) -> void:
 	tank = unit.get("presentation", {}).get("movement", "") == "tank" or vehicle.get("type", "") == "tank" or str(unit.id).begins_with("RX_75") or unit.id in ["RMV_1", "RTX_440", "Type61"]
 	boost_allowed = not tank or unit.id in ["RX_75", "RX_75R"]
 	hover = unit.get("abilities", []).any(func(ability): return ability.id == "hover_movement")
+	# The old effect sheet also encoded the footprint of the hover skirt.
+	hover_skirt = 1.0 if hover else 0.0
+	for layer in unit.get("layers", []):
+		if str(layer.get("texture","")).get_file() == "HoverMove_1.png" and not layer.get("hidden", false):
+			hover_skirt = clampf(float(layer.get("scale",0.35)) / 0.35,0.4,3.0)
+			break
 	foot_cycle = 0.6 if tank else float(model.animations.get("OnMovingWalk", {}).get("duration", 0.95))
 	foot_contacts = [0.0] if tank else model.audio.get("footstep", {}).get("contacts", [0.25, 0.75])
 	speeds.clear(); turns.clear(); bounds = Vector2(Session.city.width - 32, Session.city.height - 32)
@@ -123,7 +130,8 @@ func step(delta: float) -> void:
 		return
 	if unit.is_empty(): configure(actor.model)
 	var flags := actor.motor_input_flags()
-	native_kernel.step_motor(delta, actor.order_move, actor.order_aim, actor.facing, actor.boost_heat,
+	var aim := Vector2.from_angle(actor.arsenal.stream_heading) if is_finite(actor.arsenal.stream_heading) else actor.order_aim
+	native_kernel.step_motor(delta, actor.order_move, aim, actor.facing, actor.boost_heat,
 		boost_cooldown, boost_age, terrain_mobility(), actor.knockback, flags)
 
 func _motor_ignition(heat: float) -> void:
@@ -164,7 +172,7 @@ func step_script(delta: float) -> void:
 		actor.boosting = true
 		boost_age = 0
 		boost_impulse_pending = true
-		actor.boost_heat = minf(capacity, actor.boost_heat + boost_start_use*float(system.get("boostConsumptionMultiplier",1)))
+		actor.boost_heat = minf(capacity, actor.boost_heat + actor.abilities.boost_action_cost(boost_start_use))
 		actor.feedback.emit(actor, "boostStart", {})
 	boost_held = actor.order_boost
 	if not actor.order_boost or evading or actor.stun_remaining > 0 or actor.arsenal.action_locked():
@@ -177,7 +185,7 @@ func step_script(delta: float) -> void:
 		rate *= float(system.get("boostConsumptionMultiplier" if rate > 0 else "boostRecoveryMultiplier", 1))
 	if actor.abilities.flying and not actor.in_space and not actor.boosting: rate = 0
 	if tackling or evading: rate = 0
-	if actor.burn_remaining > 0 and rate < 0: rate *= 0.25
+	if actor.burn_remaining > 0 and rate > 0: rate *= 1.25
 	actor.boost_heat = clampf(actor.boost_heat + rate * delta, 0, capacity)
 	if capacity > 0 and actor.boost_heat >= capacity and not unlimited:
 		actor.boost_exhausted = true
@@ -196,6 +204,7 @@ func step_script(delta: float) -> void:
 	if channeling:
 		direction = Vector2.ZERO; actor.boosting = false; actor.guarding = false; actor.facing = actor.position.angle_to_point(actor.arsenal.channel_target)
 	var aim: float = actor.order_aim.angle() if actor.order_aim.length_squared() > 0.001 and actor.arsenal.special_stage.is_empty() else actor.facing
+	if is_finite(actor.arsenal.stream_heading): aim = actor.arsenal.stream_heading
 	if not vehicle.is_empty():
 		if drive:
 			direction = Vector2.ZERO

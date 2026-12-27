@@ -1,0 +1,493 @@
+{
+  "id": "ColumbusClassKai",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "ColumbusClassKai",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/ColumbusClassKai/ColumbusClassKai.ini"
+  },
+  "animations": {
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "ColumbusClassKai",
+        "code": "ColumbusClassKai",
+        "materials": {
+          "textures": {
+            "ColumbusClassKai.png": "res://assets/units/ColumbusClassKai/textures/ColumbusClassKai.png",
+            "ColumbusClassKai_Body_1.png": "res://assets/units/ColumbusClassKai/textures/ColumbusClassKai_Body_1.png",
+            "ColumbusClassKai_Body_2.png": "res://assets/units/ColumbusClassKai/textures/ColumbusClassKai_Body_2.png",
+            "ColumbusClassKai_UnloadLine_1.png": "res://assets/units/ColumbusClass/textures/ColumbusClass_UnloadLine_1.png",
+            "RooketBooster.png": "res://assets/shared/equipment/RooketBooster.png",
+            "ColumbusClassKai_Turret_AA_1.png": "res://assets/shared/equipment/ColumbusClassKai_Turret_AA_1.png"
+          },
+          "icon": "res://assets/units/ColumbusClassKai/textures/ColumbusClassKai.png"
+        },
+        "skeleton": {
+          "Turret_ColumbusClassKai_Turret_AA_L1": {
+            "x": -50,
+            "y": 50,
+            "endDirOffset": -45,
+            "parent": ""
+          },
+          "Turret_ColumbusClassKai_Turret_AA_R1": {
+            "x": 50,
+            "y": 50,
+            "endDirOffset": 45,
+            "parent": ""
+          },
+          "Turret_ColumbusClassKai_Turret_AA_L2": {
+            "x": -50,
+            "y": -65,
+            "endDirOffset": -90,
+            "parent": ""
+          },
+          "Turret_ColumbusClassKai_Turret_AA_R2": {
+            "x": 50,
+            "y": -65,
+            "endDirOffset": 90,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          }
+        },
+        "layers": [
+          {
+            "name": "ColumbusClassKai_Turret_AA_L1",
+            "bone": "Turret_ColumbusClassKai_Turret_AA_L1",
+            "moduleId": "ColumbusClassKai_Turret_AA_L1",
+            "texture": "ColumbusClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "ColumbusClassKai_Turret_AA_R1",
+            "bone": "Turret_ColumbusClassKai_Turret_AA_R1",
+            "moduleId": "ColumbusClassKai_Turret_AA_R1",
+            "texture": "ColumbusClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "ColumbusClassKai_Turret_AA_L2",
+            "bone": "Turret_ColumbusClassKai_Turret_AA_L2",
+            "moduleId": "ColumbusClassKai_Turret_AA_L2",
+            "texture": "ColumbusClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "ColumbusClassKai_Turret_AA_R2",
+            "bone": "Turret_ColumbusClassKai_Turret_AA_R2",
+            "moduleId": "ColumbusClassKai_Turret_AA_R2",
+            "texture": "ColumbusClassKai_Turret_AA_1.png",
+            "order": 3.001,
+            "scale": 1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "offset": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "Body",
+            "texture": "ColumbusClassKai_Body_1.png",
+            "bone": "Body",
+            "order": 4,
+            "scale": 1.25,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          }
+        ],
+        "stats": {
+          "hp": 137500,
+          "en": 30000,
+          "move": 7,
+          "mobility": 57.5,
+          "cost": 750,
+          "counterLimit": 1,
+          "accuracy": 71.5,
+          "partStructuralStrength": 100,
+          "partsBreakable": false,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 0,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 10,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": true,
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "supplyAura": {
+            "range": 2,
+            "hpPercent": 5,
+            "enPercent": 10
+          },
+          "sensors": {
+            "sight": 9,
+            "radar": 15.277777777777779,
+            "antiDetection": -6.944444444444445,
+            "revealOnDetection": true,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 90,
+          "accuracyMultiplier": 0.65
+        },
+        "attackBonuses": {
+          "melee": 0,
+          "shooting": 0,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 25,
+            "flat": 50
+          },
+          "shell": {
+            "percent": 25,
+            "flat": 50
+          },
+          "melee": {
+            "percent": 22.5,
+            "flat": 50
+          },
+          "dp": {
+            "percent": 60,
+            "flat": 0
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          }
+        },
+        "sourceStats": {
+          "hp": 85000,
+          "walkSpeed": 0.85,
+          "boostSpeed": 1.25,
+          "turnSpeed": 0.35,
+          "reaction": 50,
+          "shooting": 100,
+          "melee": 100,
+          "nativeTags": ["ColumbusClassKai", "Unit", "CmdUnit", "Ship", "EFSF", "0079", "UC", "LargeUnit", "MpUpUnit_X16"],
+          "nativeSkills": ["AutoRepair", "LaunchAllUnits", "SupplyPoint"],
+          "accuracy": 100,
+          "unitLevel": 3000,
+          "enBeforeReduction": 30000,
+          "enCapacityMultiplier": 1,
+          "tacticalMoveBeforeBonus": 4,
+          "adaptability": {
+            "ground": 10,
+            "space": 100,
+            "water": 10,
+            "air": 10,
+            "mountain": 10,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 22,
+            "radar": 550,
+            "antiDetection": -200
+          },
+          "technologyEra": "0079T2",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 0.35,
+          "mobilityMoveTarget": 7,
+          "shipHullBeforeReduction": 85000,
+          "shipBalanceMultiplier": 0.7,
+          "shipFactionHullMultiplier": 1.1,
+          "shipFactionAccuracyMultiplier": 1.1,
+          "shipFactionEvasionMultiplier": 1.15,
+          "shipFootprintBeforeCompaction": {
+            "width": 2,
+            "height": 3
+          }
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 0.9,
+          "idle": "ImportedIdle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "boost",
+          "deathType": "large",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "哥伦布级改",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "哥伦布级改",
+            "description": "地球联邦军舰队主要的补给舰种"
+          },
+          "en": {
+            "name": "Columbus Class Kai",
+            "description": "Main Supply Ship of the Earth Federation Fleet, capable of transporting a full squadron of MS"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "LaunchAllUnits",
+            "status": "adapted",
+            "name": "格纳库：搭载、逐台出击、舰毁紧急退出；搭载中每回合恢复25%耐久、50% EN并修复两个随机受损部位"
+          },
+          {
+            "id": "special_Common_ReEntry_NeedBooster",
+            "name": "大气层突入",
+            "status": "review"
+          }
+        ],
+        "skills": [],
+        "description": "地球联邦军舰队主要的补给舰种",
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 3000,
+          "levelMultiplier": 0.25,
+          "published": 750
+        },
+        "unitTags": ["Ship", "Support", "Transport"],
+        "transport": {
+          "slotCost": 1,
+          "loadTags": []
+        },
+        "hangars": [
+          {
+            "id": "Hangar_1",
+            "name": "格纳库 1",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          },
+          {
+            "id": "Hangar_2",
+            "name": "格纳库 2",
+            "capacity": 8,
+            "allowedTags": ["CanLoadInto", "CanLoadIntoSpace", "CanLoadIntoAir"],
+            "launchRange": 1,
+            "emergencyRange": 3,
+            "sourceUnit": "Hangar_X8"
+          }
+        ],
+        "pilotForms": [],
+        "availableFactions": ["EFSF", "AEUG", "TITANS"],
+        "wip": true,
+        "combatRole": "normal",
+        "vehicleController": {
+          "type": "ship",
+          "turrets": [
+            {
+              "id": "ColumbusClassKai_Turret_AA_L1",
+              "name": "ColumbusClassKai_Turret_AA_L1",
+              "hp": 5500,
+              "bone": "Turret_ColumbusClassKai_Turret_AA_L1",
+              "x": -50,
+              "y": 50,
+              "idleDir": -45,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ColumbusClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ColumbusClassKai_Turret_AA_R1",
+              "name": "ColumbusClassKai_Turret_AA_R1",
+              "hp": 5500,
+              "bone": "Turret_ColumbusClassKai_Turret_AA_R1",
+              "x": 50,
+              "y": 50,
+              "idleDir": 45,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ColumbusClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ColumbusClassKai_Turret_AA_L2",
+              "name": "ColumbusClassKai_Turret_AA_L2",
+              "hp": 5500,
+              "bone": "Turret_ColumbusClassKai_Turret_AA_L2",
+              "x": -50,
+              "y": -65,
+              "idleDir": -90,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ColumbusClassKai_Turret_AA"]
+              }
+            },
+            {
+              "id": "ColumbusClassKai_Turret_AA_R2",
+              "name": "ColumbusClassKai_Turret_AA_R2",
+              "hp": 5500,
+              "bone": "Turret_ColumbusClassKai_Turret_AA_R2",
+              "x": 50,
+              "y": -65,
+              "idleDir": 90,
+              "arc": 180,
+              "damageToHull": 1,
+              "visual": {
+                "separateSprite": true,
+                "belowHull": true,
+                "decals": ["decal_ColumbusClassKai_Turret_AA"]
+              }
+            }
+          ],
+          "flightHeight": 0,
+          "inertia": 1.2
+        },
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 85,
+          "boostSpeed": 125,
+          "moveRotateSpeed": 35,
+          "boostRotateSpeed": 35,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 200,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          }
+        ],
+        "tackleSkillConfigured": false
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ColumbusClassKai_Turret_AA/weapon.json"
+        }
+      ],
+      "skills": [],
+      "main_slots": [0],
+      "secondary_slots": []
+    }
+  ]
+}

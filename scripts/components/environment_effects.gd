@@ -4,6 +4,8 @@ var last_particles_enabled := true
 var world: WarBattleWorld
 var splashes: Array = []
 var wakes: Array = []
+# One live pressure front per hover unit. Only the side clouds stay on the ground.
+var skirt_fronts: Dictionary = {}
 var clock := 0.0
 var wake_clock := 0.0
 const MAX_WAKE_EMITTERS := 48
@@ -31,6 +33,7 @@ var valley_material: ShaderMaterial
 var valley_height := -INF
 static var cloud: Texture2D
 static var dust: Texture2D
+static var dust_noise: Texture2D
 static var water_marks: Texture2D
 func _ready():
  if world.headless_worker:set_process(false);return
@@ -47,6 +50,11 @@ func _ready():
     for layer in range(1,5): alpha += clampf((layer/4.0-radius)*32,0,1)*0.027
     stamp.set_pixel(x,y,Color(0.68,0.62,0.53,alpha))
   dust = ImageTexture.create_from_image(stamp)
+  var noise:=FastNoiseLite.new()
+  noise.seed=921
+  noise.frequency=0.075
+  noise.fractal_octaves=3
+  dust_noise=ImageTexture.create_from_image(noise.get_seamless_image(128,128))
  if water_marks == null:
   var rings := Image.create(192,64,false,Image.FORMAT_RGBA8)
   for cell in range(3):
@@ -86,6 +94,11 @@ func _ready():
 func splash(point: Vector2):
  if splashes.size() >= 64: splashes.pop_front()
  splashes.append({"p":point,"birth":clock})
+func _surface_contact(actor:WarCombatActor)->bool:
+ return (actor.presentation_active and actor.hp>0 and not actor.silhouette
+  and not actor.in_space and actor.elevation<=8.01 and not actor.abilities.flying
+  and not actor.awaiting_deployment and actor.entry_remaining<=0 and not actor.cliff_fall)
+
 func step(delta: float):
  if world.headless_worker:return
  clock += delta; wake_clock += delta
@@ -104,11 +117,52 @@ func step(delta: float):
    while visited<world.actors.size() and emitted<MAX_WAKE_EMITTERS:
     var actor=world.actors[emitter_cursor%world.actors.size()]
     emitter_cursor+=1;visited+=1
-    if actor.in_space or actor.hp <= 0 or not actor.presentation_active or not (actor.boosting or actor.motor.hover and not actor.submerged and actor.velocity.length_squared() > 25) or actor.elevation > 8.01:continue
+    if not _surface_contact(actor):continue
+    if actor.motor.hover_skirt > 0 and not actor.submerged and not actor.on_foot():
+     if emit_skirt(actor): emitted+=1
+     continue
+    if not actor.boosting:continue
     emitted+=1
     for side in [-1,1]:
      append_wake({"p":actor.position+Vector2(-18,side*18).rotated(actor.facing),"angle":actor.facing,"birth":clock,"wet":actor.submerged,"water":actor.over_water})
  while wakes.size() > MAX_WAKES: retire_wake(wakes.pop_front())
+func emit_skirt(actor: WarCombatActor) -> bool:
+ var velocity := actor.velocity
+ var speed := velocity.length()
+ if speed < 6.0:return false
+ var footprint: float = actor.motor.hover_skirt * 1.8
+ var surface := 4 if actor.over_water else (5 if trails!=null and trails.snow>0 else 3)
+ var point := actor.position + velocity / speed * 12.0 * footprint
+ var previous: Dictionary = skirt_fronts.get(actor,{})
+ if not previous.is_empty(): _hide_front(previous)
+ var contact := {"p":point,"birth":clock,"angle":velocity.angle(),"surface":surface,"local_speed":speed/footprint,"footprint":footprint,"owner":actor}
+ append_wake(contact)
+ if wake_batch!=null: skirt_fronts[actor]=contact
+ return true
+
+func _hide_front(contact:Dictionary)->void:
+ if wake_generations[contact.gpu_slot]==contact.gpu_generation:
+  wake_batch.set_instance_custom_data(contact.gpu_slot*WAKE_PARTS+2,Color(-1,0,0,0))
+
+func _update_fronts()->void:
+ for actor:WarCombatActor in skirt_fronts:
+  var contact:Dictionary=skirt_fronts[actor]
+  if wake_generations[contact.gpu_slot]!=contact.gpu_generation:continue
+  if not is_instance_valid(actor) or not _surface_contact(actor) or actor.submerged or actor.on_foot() or actor.motor.hover_skirt<=0:
+   _hide_front(contact)
+   continue
+  var speed:=actor.velocity.length()
+  if speed<6:
+   _hide_front(contact)
+   continue
+  var dir:=actor.velocity/speed
+  var reverse:=smoothstep(0.1,0.95,-dir.dot(Vector2.from_angle(actor.facing)))
+  var index:int=contact.gpu_slot*WAKE_PARTS+2
+  var footprint:float=contact.footprint
+  var pose:=Transform2D(dir.angle(),Vector2.ONE*footprint,0,actor.position)
+  wake_batch.set_instance_transform_2d(index,pose)
+  wake_batch.set_instance_custom_data(index,Color(fmod(contact.birth,GPU_TIME_PERIOD),speed/footprint,contact.surface,2.0+reverse))
+
 func _draw() -> void:
  if not Session.settings.particles: return
  var visible_bounds:Rect2=get_viewport().get_canvas_transform().affine_inverse()*get_viewport_rect()
@@ -165,6 +219,7 @@ func _process(_delta: float) -> void:
   var count:=wake_high_water*WAKE_PARTS if enabled and not wakes.is_empty() else 0
   if wake_batch.visible_instance_count!=count: wake_batch.visible_instance_count=count
   if count>0 and uploaded_clock!=clock:
+   _update_fronts()
    uploaded_clock=clock;wake_material.set_shader_parameter("simulation_time",clock)
  var content:bool=enabled and (not splashes.is_empty() or world.player!=null and not world.player.in_space and world.player.elevation>=30 and world.player.relief==null)
  if (content or had_content) and last_draw_clock!=clock or last_particles_enabled!=enabled:
@@ -179,6 +234,7 @@ func _build_wake_batch()->void:
  wake_generations.resize(MAX_WAKES);wake_generations.fill(-1)
  wake_material=ShaderMaterial.new();wake_material.shader=preload("res://shaders/environment_wakes.gdshader")
  wake_material.set_shader_parameter("dust_texture",dust);wake_material.set_shader_parameter("water_texture",water_marks)
+ wake_material.set_shader_parameter("dust_noise",dust_noise)
  wake_node=Node2D.new();wake_node.show_behind_parent=true;wake_node.material=wake_material;add_child(wake_node)
  wake_node.draw.connect(func():wake_node.draw_multimesh(wake_batch,null));wake_node.queue_redraw()
 func append_wake(p:Dictionary)->void:
@@ -194,14 +250,19 @@ func append_wake(p:Dictionary)->void:
   # More than one full pool in a single simulation tick.
   slot=wakes[wakes.size()-1-MAX_WAKES].gpu_slot
  wake_generation+=1;p.gpu_slot=slot;p.gpu_generation=wake_generation;wake_generations[slot]=wake_generation
- var kind:=1.0 if p.wet else 2.0 if p.water else 0.0
+ var skirt := p.has("surface")
+ var kind:float = p.surface if skirt else (1.0 if p.wet else 2.0 if p.water else 0.0)
+ var pose := Transform2D(p.angle,Vector2.ONE*p.footprint,0,p.p) if skirt else Transform2D(0,p.p)
+ var parameter:float = p.local_speed if skirt else p.angle
  for part in range(WAKE_PARTS):
   var index:=slot*WAKE_PARTS+part
-  wake_batch.set_instance_transform_2d(index,Transform2D(0,p.p))
-  wake_batch.set_instance_custom_data(index,Color(fmod(float(p.birth),GPU_TIME_PERIOD),p.angle,kind,part))
+  wake_batch.set_instance_transform_2d(index,pose)
+  var stamp:=Color(-1,0,0,0) if skirt and part>=2 else Color(fmod(float(p.birth),GPU_TIME_PERIOD),parameter,kind,part)
+  wake_batch.set_instance_custom_data(index,stamp)
  wake_high_water=maxi(wake_high_water,slot+1)
 
 func retire_wake(p:Dictionary)->void:
+ if p.has("owner") and is_same(skirt_fronts.get(p.owner),p):skirt_fronts.erase(p.owner)
  var slot:=int(p.get("gpu_slot",-1))
  if wake_batch==null or slot<0 or wake_generations[slot]!=int(p.gpu_generation):return
  wake_generations[slot]=-1

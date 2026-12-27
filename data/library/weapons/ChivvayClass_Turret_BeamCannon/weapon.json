@@ -96,41 +96,6 @@
   "id": "ChivvayClass_Turret_BeamCannon",
   "switchAnimation": false,
   "continuousFirePose": false,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 2
-    },
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0,
-      "barrel": 3
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 6,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 6,
-    "interval": 0.1,
-    "cooldown": 4
-  },
   "energyMode": "free",
   "energyCost": 60,
   "infiniteAmmo": true,
@@ -150,5 +115,10 @@
   "template": "cannon_handheld",
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
-  "damage": 5500
+  "damage": 5500,
+  "turretTiming": {
+    "offsets": [0, 0, 0],
+    "cooldown": 4
+  },
+  "fireMode": "auto"
 }

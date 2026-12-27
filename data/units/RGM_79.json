@@ -110,7 +110,6 @@
         "code": "RGM_79",
         "stats": {
           "hp": 39000,
-
           "cost": 300,
           "adaptability": {
             "ground": 100,
@@ -583,7 +582,6 @@
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
           "overrides": {
             "slot": "secondary",
-            "level": 1,
             "muzzle": {
               "mounts": {
                 "$delete": true
@@ -1567,7 +1565,6 @@
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
             "overrides": {
               "slot": "secondary",
-              "level": 1,
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -1753,8 +1750,7 @@
           6,
           3
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     },
     {
@@ -2079,7 +2075,6 @@
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
             "overrides": {
               "slot": "secondary",
-              "level": 1,
               "muzzle": {
                 "mounts": {
                   "$delete": true
@@ -2265,8 +2260,7 @@
           6,
           4
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

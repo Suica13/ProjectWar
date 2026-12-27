@@ -1,0 +1,138 @@
+{
+  "id": "ZN_MA_06_Leader",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
+  "template": "machine_gun_auto",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 1,
+    "reload": 5,
+    "interval": 2,
+    "windup": 0,
+    "speed": 1000,
+    "range": 1200,
+    "switchTime": 0.35,
+    "returnTime": 0.25,
+    "lifetime": 1
+  },
+  "name": "海蛇电击器",
+  "type": "shell",
+  "slot": "primary",
+  "clip": "Common_Cannon_Shoot_A",
+  "category": "other",
+  "level": 1,
+  "nativePayload": {
+    "DpDamage": 750,
+    "WeaponAccuracy": 75,
+    "PartBreakModifier": 0.5,
+    "CockpitBreakModifier": 0.5,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 0.75,
+    "AntiSizeSmallDamage": 1,
+    "AntiSizeLargeAccuracy": 0.75,
+    "AntiSizeSmallAccuracy": 1,
+    "AntiBuilding": 1.5,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.5,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 0.5,
+    "HeightHitRange": 10,
+    "ProjectileSpeed": 30,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 50,
+    "ShellDamage": 2500
+  },
+  "damageComponents": {
+    "shell": 2500
+  },
+  "damagePerShot": 2500,
+  "targetModifiers": {
+    "air": 0.5,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "partBreakModifier": 0.5,
+  "hitEffect": "Flash_1_N",
+  "sound": {
+    "file": "res://assets/sounds/Bomb_1.ogg",
+    "volume": 0.2
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Missile_3.png",
+    "scale": 1,
+    "speed": 30,
+    "forwardOffset": -5,
+    "rotation": 0,
+    "trail": {
+      "kind": "tracer",
+      "texture": "res://assets/projectiles/MG_1.png",
+      "color": "#ffe4a0",
+      "lifetime": 0.065,
+      "alpha": 1,
+      "width": 3,
+      "glow": 4,
+      "opaque": true
+    },
+    "alpha": 1,
+    "spreadAngle": 0,
+    "groundTarget": true
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "damage": 2500,
+  "displayIndex": 0,
+  "fireMode": "semi",
+  "localization": {
+    "zh": {
+      "name": "海蛇电击器"
+    },
+    "en": {
+      "name": "Plasma Leader"
+    },
+    "ja": {
+      "name": "プラズマ・リーダー"
+    }
+  },
+  "parameters": {
+    "kind": "mg_auto"
+  },
+  "pellets": 1,
+  "energyMode": "magazine",
+  "infiniteAmmo": false,
+  "muzzleEffects": ["MG_Fire_1"],
+  "ammoCapacity": 1,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 2500
+      },
+      "dp": 750
+    }
+  },
+  "visualFx": {
+    "shot": "machine",
+    "fire": "small",
+    "impact": "machine"
+  },
+  "warhead": {
+    "kind": "electric",
+    "duration": 4.9,
+    "radius": 180,
+    "interval": 1.2,
+    "stunSeconds": 0.55,
+    "damage": 300
+  }
+}

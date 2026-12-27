@@ -97,57 +97,6 @@
   "id": "HeavyForkClass_Turret_MS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 0.5,
-      "barrel": 2
-    },
-    {
-      "time": 0.5,
-      "barrel": 3
-    },
-    {
-      "time": 1,
-      "barrel": 0
-    },
-    {
-      "time": 1,
-      "barrel": 1
-    },
-    {
-      "time": 1.5,
-      "barrel": 2
-    },
-    {
-      "time": 1.5,
-      "barrel": 3
-    },
-    {
-      "time": 2,
-      "barrel": 0
-    },
-    {
-      "time": 2,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 10,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 10,
-    "interval": 0.1,
-    "cooldown": 12
-  },
   "energyMode": "free",
   "energyCost": 12,
   "infiniteAmmo": true,
@@ -170,5 +119,10 @@
   "turnSpeedPenalty": 0,
   "damage": 1750,
   "explosionRadius": 91,
-  "explosionInnerRadius": 91
+  "explosionInnerRadius": 91,
+  "turretTiming": {
+    "offsets": [0, 0.5, 1, 1.5, 2],
+    "cooldown": 12
+  },
+  "fireMode": "auto"
 }

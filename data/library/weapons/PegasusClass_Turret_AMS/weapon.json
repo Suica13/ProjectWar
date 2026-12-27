@@ -105,81 +105,6 @@
   "id": "PegasusClass_Turret_AMS",
   "switchAnimation": false,
   "continuousFirePose": true,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0,
-      "barrel": 1
-    },
-    {
-      "time": 1,
-      "barrel": 2
-    },
-    {
-      "time": 1,
-      "barrel": 3
-    },
-    {
-      "time": 2,
-      "barrel": 0
-    },
-    {
-      "time": 2,
-      "barrel": 1
-    },
-    {
-      "time": 3,
-      "barrel": 2
-    },
-    {
-      "time": 3,
-      "barrel": 3
-    },
-    {
-      "time": 4,
-      "barrel": 0
-    },
-    {
-      "time": 4,
-      "barrel": 1
-    },
-    {
-      "time": 5,
-      "barrel": 2
-    },
-    {
-      "time": 5,
-      "barrel": 3
-    },
-    {
-      "time": 6,
-      "barrel": 0
-    },
-    {
-      "time": 6,
-      "barrel": 1
-    },
-    {
-      "time": 7,
-      "barrel": 2
-    },
-    {
-      "time": 7,
-      "barrel": 3
-    }
-  ],
-  "volley": {
-    "count": 16,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 16,
-    "interval": 0.1,
-    "cooldown": 12
-  },
   "energyMode": "free",
   "energyCost": 40,
   "infiniteAmmo": true,
@@ -202,5 +127,10 @@
   "turnSpeedPenalty": 0,
   "damage": 1500,
   "explosionRadius": 143,
-  "explosionInnerRadius": 143
+  "explosionInnerRadius": 143,
+  "turretTiming": {
+    "offsets": [0, 1, 2, 3, 4, 5, 6, 7],
+    "cooldown": 12
+  },
+  "fireMode": "auto"
 }

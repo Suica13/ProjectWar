@@ -349,9 +349,7 @@ func run():
 		screen.training_panel.switch_player(session.default_config(id))
 		for weapon_index in a.model.weapons.size():
 			var w=a.model.weapons[weapon_index]
-			if w.id=="EF_RGM_79DO_BR_R":
-				check(w.get("disabled",false) and not weapon_index in a.model.main_slots,"merged legacy gun stays disabled")
-				continue
+			check(w.id!="EF_RGM_79DO_BR_R","second muzzle has no separate weapon entry")
 			if not w.id in ["Common_Mortar_Type61_SPG","EF_RGM_79DO_BR"]:continue
 			check(weapon_index in a.model.main_slots,"active slot "+w.id)
 			a.slot=weapon_index
@@ -379,6 +377,6 @@ func run():
 	config.kit="kit_2"
 	screen.training_panel.switch_player(config)
 	var bazooka=a.model.main_slots[1]
-	check(a.model.weapons[bazooka].id=="EF_HypeBazooka_Lv2" and not a.model.weapons[bazooka].get("simultaneousMounts",false),"bazooka loadout unaffected")
+	check(a.model.weapons[bazooka].id=="EF_HypeBazooka" and not a.model.weapons[bazooka].get("simultaneousMounts",false),"bazooka loadout unaffected")
 	print("STRATEGY ",checks," failures=",failures)
 	quit(1 if failures else 0)

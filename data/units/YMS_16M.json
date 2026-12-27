@@ -1,0 +1,700 @@
+{
+  "id": "YMS_16M",
+  "defaultKit": "standard",
+  "originalMod": {
+    "unit": "YMS_16M",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/YMS_16M/YMS_16M.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_6.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_6.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_Cannon_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "YMS_16M",
+        "code": "YMS-16M",
+        "materials": {
+          "textures": {
+            "YMS_16M_Crotch_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_Crotch_1.png",
+            "YMS_16M_Body_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_Body_1.png",
+            "YMS_16M_ArmL_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_ArmL_1.png",
+            "YMS_16M_ArmR_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_ArmR_1.png",
+            "YMS_16M_ShoulderL_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_ShoulderL_1.png",
+            "YMS_16M_ShoulderR_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_ShoulderR_1.png",
+            "YMS_16M_Eye_1.png": "res://assets/units/Apsaras/textures/Apsaras_Eye_1.png",
+            "YMS_16M_LegL_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_LegL_1.png",
+            "YMS_16M_LegR_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_LegR_1.png",
+            "YMS_16M_Crotch_2.png": "res://assets/units/YMS_16M/textures/YMS_16M_Crotch_2.png",
+            "YMS_16M_Cannon_1.png": "res://assets/shared/equipment/YMS_16M_Cannon_1.png",
+            "YMS_16M_Cannon_2.png": "res://assets/shared/equipment/YMS_16M_Cannon_2.png",
+            "YMS_16M_MS_1.png": "res://assets/units/YMS_16M/textures/YMS_16M_MS_1.png",
+            "YMS_16M.png": "res://assets/units/YMS_16M/textures/YMS_16M.png",
+            "HoverMove_1.png": "res://assets/units/BigTrayClass/textures/HoverMove_1.png"
+          },
+          "icon": "res://assets/units/YMS_16M/textures/YMS_16M.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 10,
+            "y": -11.55,
+            "parent": "ArmL_WeaponRoot"
+          },
+          "RightWeapon": {
+            "x": -10,
+            "y": -11.55,
+            "parent": "ArmR_WeaponRoot"
+          },
+          "Attachment12": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0,
+            "y": 0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6,
+            "y": 0,
+            "endDirOffset": -8,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6,
+            "y": 0,
+            "endDirOffset": 8,
+            "parent": "Pelvis"
+          },
+          "ArmL_WeaponRoot": {
+            "x": -1,
+            "y": 11.55,
+            "endDirOffset": 0,
+            "parent": "LeftArm"
+          },
+          "Head_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Head"
+          },
+          "ShoulderR_WeaponRoot": {
+            "x": 2.5,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightShoulder"
+          },
+          "Body_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Body"
+          },
+          "LegR_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "ArmR_WeaponRoot": {
+            "x": 1,
+            "y": 11.55,
+            "endDirOffset": 0,
+            "parent": "RightArm"
+          },
+          "Crotch_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Pelvis"
+          },
+          "ShoulderL_WeaponRoot": {
+            "x": -2.5,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftShoulder"
+          },
+          "LegL_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          }
+        },
+        "layers": [
+          {
+            "name": "Hover",
+            "texture": "HoverMove_1.png",
+            "bone": "Pelvis",
+            "order": 0,
+            "scale": 0.35,
+            "offset": {
+              "x": 0,
+              "y": -5
+            },
+            "alpha": 0.5,
+            "frames": 6,
+            "frameFps": 10,
+            "frame": 0,
+            "visibleWhen": {
+              "moving": true,
+              "onLand": true
+            }
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "YMS_16M_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2,
+            "scale": 0.7,
+            "offset": {
+              "x": 0,
+              "y": 4
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "YMS_16M_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2,
+            "scale": 0.7,
+            "offset": {
+              "x": 0,
+              "y": 4
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Crotch",
+            "texture": "YMS_16M_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4,
+            "scale": 0.85,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "YMS_16M_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "YMS_16M_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Crotch_2",
+            "texture": "YMS_16M_Crotch_2.png",
+            "bone": "Pelvis",
+            "order": 4,
+            "scale": 0.85,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "YMS_16M_Body_1.png",
+            "bone": "Body",
+            "order": 5,
+            "scale": 0.85,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "YMS_16M_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6,
+            "scale": 0.85,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "YMS_16M_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6,
+            "scale": 0.85,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Cannon_1",
+            "texture": "YMS_16M_Cannon_1.png",
+            "bone": "Body",
+            "order": 6.5,
+            "scale": 0.85,
+            "offset": {
+              "x": 12,
+              "y": -30
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": {
+                "not": 2
+              }
+            }
+          },
+          {
+            "name": "Cannon_2",
+            "texture": "YMS_16M_Cannon_2.png",
+            "bone": "Body",
+            "order": 6.5,
+            "scale": 0.85,
+            "offset": {
+              "x": 12,
+              "y": -30
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": 2
+            }
+          },
+          {
+            "name": "MS",
+            "texture": "YMS_16M_MS_1.png",
+            "bone": "Body",
+            "order": 6.5,
+            "scale": 0.85,
+            "offset": {
+              "x": -8,
+              "y": -7
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Eye",
+            "texture": "YMS_16M_Eye_1.png",
+            "bone": "Body",
+            "order": 7.5,
+            "scale": 1.25,
+            "offset": {
+              "x": 0.35,
+              "y": 23.5
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          }
+        ],
+        "stats": {
+          "hp": 62500,
+          "en": 900,
+          "move": 7,
+          "mobility": 100,
+          "cost": 750,
+          "counterLimit": 1,
+          "accuracy": 135,
+          "partStructuralStrength": 115,
+          "partsBreakable": true,
+          "movementType": "hover",
+          "adaptability": {
+            "ground": 100,
+            "space": 50,
+            "water": 25,
+            "air": 10,
+            "atmosphere": 0,
+            "mountain": 75,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 10,
+            "radar": 12,
+            "antiDetection": 0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10,
+          "speed": 110
+        },
+        "attackBonuses": {
+          "melee": 25,
+          "shooting": 45,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 15,
+            "flat": 75
+          },
+          "shell": {
+            "percent": 17.5,
+            "flat": 125
+          },
+          "melee": {
+            "percent": 15,
+            "flat": 25
+          },
+          "dp": {
+            "percent": 17.5,
+            "flat": 12.5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "hp": 0,
+          "blockChance": 0,
+          "coverage": 0,
+          "defenses": {
+            "beam": {
+              "percent": 1,
+              "flat": 0
+            },
+            "shell": {
+              "percent": 1,
+              "flat": 0
+            },
+            "melee": {
+              "percent": 1,
+              "flat": 0
+            },
+            "dp": {
+              "percent": 1,
+              "flat": 0
+            }
+          },
+          "requiredParts": []
+        },
+        "sourceStats": {
+          "hp": 35000,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.55,
+          "turnSpeed": 1.35,
+          "reaction": 100,
+          "shooting": 145,
+          "melee": 125,
+          "nativeTags": ["YMS_16M", "Unit", "MS", "ZEON", "0079", "UC"],
+          "nativeSkills": ["Hover"],
+          "accuracy": 135,
+          "partStructuralStrength": 115,
+          "enBeforeReduction": 900,
+          "enCapacityMultiplier": 1,
+          "adaptability": {
+            "ground": 100,
+            "space": 10,
+            "water": 25,
+            "air": 10,
+            "mountain": 75,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 24,
+            "radar": 432,
+            "antiDetection": 0
+          },
+          "unitLevel": 3000,
+          "tacticalMoveBeforeBonus": 6,
+          "v17BaseHp": 35000,
+          "technologyEra": "0083",
+          "importedTechPage": 1,
+          "actionTurnSpeed": 1.35,
+          "mobilityMoveTarget": 7
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1,
+          "battleScale": 1,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "扎梅尔",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0083"],
+        "localization": {
+          "zh": {
+            "name": "扎梅尔",
+            "description": "吉翁军在一年战争末期开发的一款由驾驶员和炮手双人操作的长距离攻击用试作型MS"
+          },
+          "en": {
+            "name": "Xamel",
+            "description": "A long-range attack prototype MS developed by the Zeon forces at the end of the One Year War, operated by both a pilot and a gunner"
+          },
+          "ja": {
+            "name": "ザメル",
+            "description": "一年戦争末期にジオン軍が開発した長距離攻撃用試作MS。操縦手と砲手の2名で運用する。"
+          }
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "气垫移动：可横越水域；仅在地面移动时循环气垫特效",
+            "status": "implemented"
+          }
+        ],
+        "description": "吉翁军在一年战争末期开发的一款由驾驶员和炮手双人操作的长距离攻击用试作型MS",
+        "skills": [],
+        "kitAliases": {
+          "kit_0": "standard",
+          "kit_1": "standard",
+          "kit_2": "standard",
+          "kit_3": "standard"
+        },
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 3000,
+          "levelMultiplier": 0.25,
+          "published": 750
+        },
+        "unitTags": ["MS", "Hover"],
+        "transport": {
+          "slotCost": 2,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "wip": true,
+        "combatRole": "support",
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 25,
+          "boostOverHeatRecoverSpeed": 35,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 60,
+          "boostSpeed": 160,
+          "moveRotateSpeed": 150,
+          "boostRotateSpeed": 150,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 1,
+            "shieldBoostSpeedPerBuff": 1
+          },
+          "units": "mod_panel"
+        },
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_8.json"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 150,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/tackle.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/hover_movement.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/assault_armor.json"
+          }
+        ],
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/ZN_YMS_16M_Cannon_AP/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Mortar_YMS_16M/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_YMS_16M_Cannon_HE/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_YMS_16M_MS/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "skills": [],
+      "main_slots": [0, 1, 2, 3],
+      "secondary_slots": [4]
+    }
+  ]
+}

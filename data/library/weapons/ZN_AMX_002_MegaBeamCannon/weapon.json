@@ -1,0 +1,165 @@
+{
+  "id": "ZN_AMX_002_MegaBeamCannon",
+  "name": "光束照射",
+  "clip": null,
+  "slot": "primary",
+  "category": "cannon",
+  "displayIndex": 0,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "光束照射"
+    },
+    "en": {
+      "name": "Irradiation Beam"
+    },
+    "ja": {
+      "name": "照射ビーム"
+    }
+  },
+  "muzzle": {
+    "mounts": [
+      {
+        "root": true,
+        "offset": {
+          "x": 0,
+          "y": -10
+        }
+      }
+    ]
+  },
+  "requiredParts": [],
+  "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
+  "switchAnimation": false,
+  "template": "cannon_mounted",
+  "type": "beam",
+  "damagePerShot": 2500,
+  "damageComponents": {
+    "beam": 2500
+  },
+  "partBreakModifier": 1,
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2.png",
+    "scale": 1,
+    "speed": 75,
+    "forwardOffset": -7.5,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Pink.png",
+      "color": "#ff78c7",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "spreadAngle": 5
+  },
+  "hitEffect": "Beam_Hit_2_Pink",
+  "sound": {
+    "file": "res://assets/sounds/BeamCannon_6.ogg",
+    "volume": 1
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.5,
+    "ground": 1,
+    "space": 1
+  },
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "nativePayload": {
+    "DpDamage": 52.5,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 2,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 75,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30,
+    "BeamDamage": 2500
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1
+    }
+  },
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 7,
+    "windup": 0,
+    "speed": 1500,
+    "range": 2487,
+    "switchTime": 0.5,
+    "lifetime": 1.302083333333333
+  },
+  "energyMode": "heat",
+  "energyCost": 40,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "fireMode": "charge",
+  "pellets": 1,
+  "explicitLifetime": true,
+  "continuousFirePose": false,
+  "readyDisplayIndex": 0,
+  "damage": 2500,
+  "importGroup": "0079T2",
+  "chargeSeconds": 2.1,
+  "chargeMuzzle": {
+    "mounts": [
+      {
+        "root": true,
+        "offset": {
+          "x": 0,
+          "y": 10
+        }
+      }
+    ]
+  },
+  "beamColor": "Yellow",
+  "heat": {
+    "perShot": 80,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "reserveAmmo": 5,
+  "fullCharge": {
+    "damage": 2500,
+    "damageComponents": {
+      "beam": 2500
+    },
+    "dpDamage": 52.5,
+    "heat": {
+      "perShot": 80
+    }
+  },
+  "irradiation": {
+    "duration": 2,
+    "ticks": 20,
+    "projectileUnit": "Projectile_AP_MegaBeamCannon_Yellow_Alpha0",
+    "animation": "HighMegaCannon",
+    "width": 88,
+    "warningSeconds": 0.75,
+    "turnRate": 28
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 2500
+      },
+      "dp": 52.5
+    }
+  }
+}

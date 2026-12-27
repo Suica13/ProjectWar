@@ -663,7 +663,7 @@
           "dazeDuration": 1.0,
           "staggerDuration": 2.0
         },
-        "combatRole": "general",
+        "combatRole": "support",
         "rig": {
           "version": 2.0,
           "space": "parent-local",
@@ -795,7 +795,6 @@
             "turnSpeedPenalty": {
               "$delete": true
             },
-            "level": 1.0,
             "muzzle": {
               "mounts": {
                 "$delete": true

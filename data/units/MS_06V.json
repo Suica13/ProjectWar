@@ -755,7 +755,6 @@
               },
               "weaponIds": [
                 "ZN_MS_06V_Cannon",
-                "ZN_MS_06V_Cannon_Fake",
                 "Common_DoubleVulcan_MTank",
                 "ZN_MS_06V_MG",
                 "Common_Mortar",
@@ -851,7 +850,6 @@
               "kitWeapons": {
                 "standard": [
                   "ZN_MS_06V_Cannon",
-                  "ZN_MS_06V_Cannon_Fake",
                   "Common_DoubleVulcan_MTank",
                   "ZN_MS_06V_MG",
                   "Common_Mortar",
@@ -892,20 +890,6 @@
         },
         {
           "$resource": "res://data/library/weapons/none/weapon.json"
-        },
-        {
-          "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon_Fake/weapon.json",
-          "overrides": {
-            "damageProfile": {
-              "area": {
-                "dp": 470
-              }
-            },
-            "explosionDp": 470,
-            "disabled": true,
-            "explosionRadius": 90,
-            "explosionInnerRadius": 90
-          }
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MTank/weapon.json",
@@ -954,11 +938,11 @@
       ],
       "main_slots": [
         0,
-        5
+        4
       ],
       "secondary_slots": [
         1,
-        4
+        3
       ],
       "skills": [],
       "transformed": {
@@ -1678,7 +1662,6 @@
                 },
                 "weaponIds": [
                   "ZN_MS_06V_Cannon",
-                  "ZN_MS_06V_Cannon_Fake",
                   "Common_DoubleVulcan_MTank",
                   "ZN_MS_06V_MG",
                   "Common_Mortar",
@@ -1774,7 +1757,6 @@
                 "kitWeapons": {
                   "standard": [
                     "ZN_MS_06V_Cannon",
-                    "ZN_MS_06V_Cannon_Fake",
                     "Common_DoubleVulcan_MTank",
                     "ZN_MS_06V_MG",
                     "Common_Mortar",
@@ -1818,19 +1800,6 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_MS_06V_Cannon_Fake/weapon.json",
-            "overrides": {
-              "damageProfile": {
-                "area": {
-                  "dp": 470
-                }
-              },
-              "explosionDp": 470,
-              "explosionRadius": 90,
-              "explosionInnerRadius": 90
-            }
-          },
-          {
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_MTank/weapon.json"
           },
           {
@@ -1862,11 +1831,11 @@
           }
         ],
         "main_slots": [
-          5
+          4
         ],
         "secondary_slots": [
           1,
-          4
+          3
         ],
         "animations": {
           "OnMoving": {
@@ -1932,12 +1901,6 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "none"
-          },
-          "ZN_MS_06V_Cannon_Fake": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "ZN_MS_06V_Cannon_Fake"
           },
           "Common_DoubleVulcan_MTank": {
             "portable": false,

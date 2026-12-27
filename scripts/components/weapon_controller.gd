@@ -2,10 +2,47 @@ extends Node
 const MAX_CONVERGENCE := deg_to_rad(10.0)
 const Launcher = preload("res://scripts/core/launcher_rules.gd")
 var actor: WarCombatActor
+# One entry per rotating mount, even on multi-barrel turrets. Each trigger
+# reserves one station for its complete sequence, including post-burst reload.
+class Battery:
+	var stations: Array = []
+	var ready_at := PackedFloat64Array()
+	var cursor := 0
+	var cycle: float
+
+	func _init(w: Dictionary) -> void:
+		var mounts: Array = w.muzzle.mounts
+		var groups := {}
+		for i in mounts.size():
+			var bone: String = str(i) if w.turretTiming.get("fixedMounts", false) else mounts[i].bone
+			if not groups.has(bone):
+				groups[bone] = []
+				stations.append(groups[bone])
+			groups[bone].append(i)
+		ready_at.resize(stations.size())
+		cycle = float(w.turretTiming.offsets.back()) + float(w.turretTiming.cooldown)
+
+	func reserve(now: float) -> int:
+		for i in stations.size():
+			var station := (i + cursor) % stations.size()
+			if ready_at[station] > now + 0.000001: continue
+			ready_at[station] = now + cycle
+			cursor = (station + 1) % stations.size()
+			return station
+		return -1
+
+	func barrel(station: int, round_index: int) -> int:
+		var barrels: Array = stations[station]
+		return barrels[round_index % barrels.size()]
+
+var battery_clock := 0.0
 # Immutable for the lifetime of a loadout. Dynamic ammo, timers and heat
 # stay in the original arrays used by prediction, supply and the HUD.
 class SlotPlan:
+	var battery: Battery
 	var charge: float
+	var charge_stage: Dictionary
+	var charged_release: Dictionary
 	var primary_repeat: bool
 	var secondary_repeat: bool
 	var wrist: bool
@@ -27,6 +64,9 @@ class SlotPlan:
 		charge = float(w.get("chargeSeconds", 0))
 		primary_repeat = w.get("combos", []).is_empty() and Launcher.repeats(w)
 		secondary_repeat = Launcher.repeats(w, true)
+		if preload("res://scripts/core/weapon_modules.gd").kind(w)=="bits":
+			primary_repeat = true
+			secondary_repeat = true
 		wrist = w.get("symmetricWrist",false)
 		has_heat = w.get("heat") is Dictionary
 		if has_heat:
@@ -38,9 +78,22 @@ class SlotPlan:
 		ranged = w.get("combos", []).is_empty()
 		var damage := maxf(float(w.get("damage", 0)), float(w.get("explosionDamage", 0)))
 		damage_rate = damage / maxf(0.2, float(tuning.get("interval", 1)))
+		if w.has("irradiation") and not w.irradiation.get("short",false): damage_rate *= int(w.irradiation.ticks)
 		max_range = float(w.get("mortar", tuning).get("range", 150))
 		sniper = w.get("category", "") == "sniper" or str(w.get("template", "")).begins_with("sniper_")
 		reload_time = 1.0 if w.get("parameters", {}).get("kind", "") == "head_vulcan" else maxf(0.1, float(tuning.get("reload", 2)))
+		if w.has("turretTiming") and not w.turretTiming.get("offsets", []).is_empty() and not w.get("muzzle", {}).get("mounts", []).is_empty():
+			battery = Battery.new(w)
+			offsets = PackedFloat64Array(w.turretTiming.offsets)
+			cooldown = battery.cycle / battery.stations.size()
+			damage_rate = damage * offsets.size() / cooldown
+			return
+		if w.get("irradiation",{}).get("short",false):
+			# All emitters belong to one action, even when the source gun has
+			# a burst schedule. Don't spend more ammunition during the warning.
+			cooldown = maxf(float(tuning.get("interval",0.0)),float(tuning.get("windup",0.0))+w.irradiation.warningSeconds+w.irradiation.duration)
+			offsets.append(float(tuning.get("windup",0.0)))
+			return
 		var burst: Dictionary = w.get("mortar", w.get("volley", w.get("burst", {})))
 		var count := maxi(1, int(burst.get("count", 1)))
 		var interval := float(burst.get("interval", 0.1))
@@ -92,6 +145,7 @@ var barrels: Array = []
 var jobs: Array = []
 var primary_held := false
 var wrist_active := false
+var stream_heading := INF
 var secondary_held := false
 var secondary_charge := 0.0
 var secondary_charge_slot := -1
@@ -117,9 +171,12 @@ const MELEE_COOLDOWN := 1.0
 const MELEE_RECOVERY_SCALE := 0.75
 const B_WINDUP_LIMIT := 0.14
 
-static func timed_melee_weapon(source: Dictionary) -> Dictionary:
+static func timed_melee_weapon(source: Dictionary, animations: Dictionary = {}) -> Dictionary:
 	var first: Dictionary = source.combos[0]
 	var tail := maxf(0.0, float(first.get("animationDuration", 1.2)) - float(first.get("hitEnd", 0.44))) * MELEE_RECOVERY_SCALE
+	# A configured return is already in gameplay seconds, after the hit window.
+	var tuning: Dictionary = source.get("tuning", {})
+	tail = maxf(0.0, float(tuning.get("returnTime", tail)))
 	var weapon_copy := source.duplicate()
 	weapon_copy.recovery = MELEE_COOLDOWN
 	weapon_copy.combos = source.combos.duplicate()
@@ -135,13 +192,23 @@ static func timed_melee_weapon(source: Dictionary) -> Dictionary:
 			stage.hitStart = start - advance
 			end -= advance
 			stage.hitEnd = end
-		# Speed up only the return pose. The live hit window and damage are unchanged.
+		# Some imported swings borrow another weapon's timing but use the
+		# chassis's own clip. Fit the actual remaining frames to the return.
+		if tuning.has("returnTime"):
+			var animation: Dictionary = animations.get(stage.get("clip", clip), {})
+			var rate := float(stage.get("playbackRate", 1.0))
+			var hit_start := float(stage.get("hitStart", start))
+			var windup := float(stage.get("sourceWindup", hit_start))
+			if rate > 0.0 and float(animation.get("duration", 0.0)) > windup:
+				original_tail = maxf(0.0, (float(animation.duration) - windup) / rate - (end - hit_start))
 		stage.animationDuration = end + tail
 		stage.returnRate = original_tail / tail if tail > 0.0 else 1.0
 		weapon_copy.combos[i] = stage
 	return weapon_copy
 
 func reset() -> void:
+	stream_heading = INF
+	battery_clock = 0.0
 	resource_slot = actor.weapon_ids.find(TOOL_ID)
 	wrist_active = false
 	var count: int = actor.model.weapons.size()
@@ -156,7 +223,7 @@ func reset() -> void:
 	for index in range(count):
 		var w := active_weapons[index]
 		if not w.get("combos", []).is_empty():
-			w = timed_melee_weapon(w)
+			w = timed_melee_weapon(w, actor.model.animations)
 			active_weapons[index] = w
 		if beam_reserve_limit(w) > 0 and not w.get("heat") is Dictionary:
 			var spec: Dictionary = w.get("parameters", {})
@@ -164,7 +231,20 @@ func reset() -> void:
 		capacities[index] = magazine_capacity(w)
 		lock_seconds[index] = float(w.get("lockSeconds", 0))
 		var plan := SlotPlan.new(w, initial_reserve(w))
-		if not plan.ranged: plan.cooldown = MELEE_COOLDOWN
+		if not plan.ranged:
+			plan.cooldown = MELEE_COOLDOWN
+			if plan.charge > 0 and w.has("meleeCharge"):
+				# The alternate release is not part of the regular AF chain.
+				# Prepare both variants on every peer, even in normal mode.
+				var release := clampi(w.meleeCharge.get("stageIndex",w.combos.size()-1),0,w.combos.size()-1)
+				var alt: Dictionary = actor.model.weapons[index].duplicate()
+				alt.combos = alt.combos.duplicate()
+				alt.combos[release] = alt.combos[release].merged(w.meleeCharge.get("release",{}),true)
+				plan.charge_stage = timed_melee_weapon(alt, actor.model.animations).combos[release]
+				var strike := plan.charge_stage
+				strike.chargeReleaseTime = clampf(w.meleeCharge.get("raiseSeconds",float(strike.hitStart)*0.85),0.0,strike.hitStart)
+				plan.charged_release = _charged_release(w,strike)
+				plan.charge = 0.0
 		plans[index] = plan
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
 		actor.ammo.append(0 if plan.has_heat else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
@@ -191,6 +271,9 @@ func cycle_mode(index:int) -> bool:
 	if index<0 or index>=active_weapons.size() or index!=actor.slot and index!=actor.secondary_slot: return false
 	var w := active_weapons[index]
 	if not Modes.supports(w): return false
+	if w.has("meleeCharge"):
+		if charge_slot == index or secondary_charge_slot == index or (melee_active() and combo_slot == index): return false
+		plans[index].charge = 0.0 if Modes.current(w)==Modes.HIGH_OUTPUT else float(w.chargeSeconds)
 	active_weapons[index] = Modes.switch(w,actor.model.weapons[index])
 	return true
 
@@ -199,6 +282,9 @@ func weapon(index: int) -> Dictionary:
 func capacity(index: int) -> int:
 	return capacities[clampi(index, 0, capacities.size() - 1)] if not capacities.is_empty() else magazine_capacity(weapon(index))
 static func magazine_capacity(w: Dictionary) -> int:
+	# The turret's own round sequence and reload timer replace the shared
+	# ten-round fallback, which used to cut overlapping AA bursts short.
+	if w.has("turretTiming") and w.get("infiniteAmmo", false): return 0
 	if w.get("id") == TOOL_ID: return maxi(10, int(w.get("ammoCapacity",1000)))
 	if w.get("type", "") in ["melee", "welder"] or w.get("id", "") == "none": return 0
 	if w.has("ammoCapacity"):return maxi(1,int(w.ammoCapacity))
@@ -249,6 +335,8 @@ func interrupt_wrist() -> void:
 	wrist_active = false
 
 func cancel_broken_weapons() -> void:
+	if (wrist_active or actor.visual.wrist_until >= 0) and actor.broken_parts.has("leftArm" if actor.visual.wrist_barrel==0 else "rightArm"):
+		interrupt_wrist()
 	if artillery_slot >= 0 and damage_blocked(artillery_slot): interrupt_artillery()
 	for i in range(jobs.size() - 1, -1, -1):
 		if jobs[i].has("slot") and damage_blocked(jobs[i].slot): jobs.remove_at(i)
@@ -312,6 +400,7 @@ func wrist_busy() -> bool:
 	return false
 
 func step(delta: float) -> void:
+	battery_clock += delta
 	wrist_active = wrist_active and wrist_busy()
 	if not actor.clash.is_empty():
 		primary_held = actor.order_fire; secondary_held = actor.order_secondary
@@ -346,45 +435,65 @@ func step(delta: float) -> void:
 				var job: Dictionary = jobs[index]
 				job.remaining -= delta
 				if job.remaining <= 0:
-					_emit(job.slot, job.payload)
+					_emit(job.slot, job.payload, job.get("station", -1), job.get("round_index", 0))
 					jobs.remove_at(index)
 					job.clear()
 					_free_jobs.append(job)
 		for i in reload_candidates:
 			if actor.ammo[i] <= 0 and reloads[i] <= 0 and reserves[i] > 0: reload_weapon(i)
 		var wrist:bool = (actor.order_secondary or secondary_held or secondary_charge_slot >= 0) and actor.secondary_slot >= 0 and plans[actor.secondary_slot].wrist
-		if wrist and actor.order_secondary and not secondary_held:
+		if wrist and actor.order_secondary and (not secondary_held or weapon(actor.secondary_slot).get("fireMode")=="auto"):
 			trigger(actor.secondary_slot)
 		if not wrist_active and (actor.order_fire or primary_held or charge_slot >= 0):
 			var plan := plans[actor.slot]
-			var charge_time := plan.charge
-			if charge_time > 0:
-				if actor.order_fire and not melee_active() and not damage_blocked(actor.slot) and weapon_ready[actor.slot] <= 0 and not actor.guarding and not locked[actor.slot] and reloads[actor.slot] <= 0 and (actor.ammo[actor.slot] > 0 or plan.has_heat and reserves[actor.slot] > 0):
-					if charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.slot})
-					charge_slot = actor.slot; charge += delta
-					if charge >= charge_time and charge - delta < charge_time: actor.feedback.emit(actor, "chargeReady", {"slot":actor.slot})
-				elif not actor.order_fire and charge_slot >= 0:
-					trigger(charge_slot, charge >= charge_time)
-					charge_slot = -1; charge = 0
+			if plan.charge > 0:
+				_step_charge(actor.slot,delta,false)
 			elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and plan.primary_repeat):
 				if melee_active():
 					if not primary_held and combo_slot == actor.slot: combo_buffered = true
 				else: _fire_held(actor.slot, main_before, delta)
 		if not wrist and actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
 			var secondary := plans[actor.secondary_slot]
-			var seconds := secondary.charge
-			if seconds > 0:
-				if actor.order_secondary and not melee_active() and not damage_blocked(actor.secondary_slot) and weapon_ready[actor.secondary_slot] <= 0 and not actor.guarding and not locked[actor.secondary_slot] and reloads[actor.secondary_slot] <= 0 and (actor.ammo[actor.secondary_slot] > 0 or secondary.has_heat and reserves[actor.secondary_slot] > 0):
-					if secondary_charge_slot < 0: actor.feedback.emit(actor, "chargeStart", {"slot":actor.secondary_slot})
-					secondary_charge_slot = actor.secondary_slot; secondary_charge += delta
-					if secondary_charge >= seconds and secondary_charge - delta < seconds: actor.feedback.emit(actor, "chargeReady", {"slot":actor.secondary_slot})
-				elif not actor.order_secondary and secondary_charge_slot >= 0:
-					trigger(secondary_charge_slot, secondary_charge >= seconds); secondary_charge_slot = -1; secondary_charge = 0
+			if secondary.charge > 0:
+				_step_charge(actor.secondary_slot,delta,true)
 			elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and secondary.secondary_repeat):
 				_fire_held(actor.secondary_slot, sub_before, delta)
 	primary_held = actor.order_fire and not wrist_active
 	secondary_held = actor.order_secondary
 	actor.publish_weapon_state()
+
+func _step_charge(index: int, delta: float, offhand: bool) -> void:
+	var plan := plans[index]
+	var down: bool = actor.order_secondary if offhand else actor.order_fire
+	var slot := secondary_charge_slot if offhand else charge_slot
+	var elapsed := secondary_charge if offhand else charge
+	if not plan.ranged and melee_active(): return
+	if not plan.ranged and (actor.guarding or actor.hp <= 0 or action_locked() or damage_blocked(index)):
+		slot = -1
+		elapsed = 0.0
+	elif down:
+		if melee_active() or damage_blocked(index) or weapon_ready[index] > 0 or actor.guarding or locked[index] or reloads[index] > 0: return
+		if plan.ranged and actor.ammo[index] <= 0 and not (plan.has_heat and reserves[index] > 0): return
+		if slot != index:
+			actor.feedback.emit(actor,"chargeStart",{"slot":index})
+			slot = index
+			elapsed = 0.0
+		var was_full := elapsed >= plan.charge
+		elapsed += delta
+		if not was_full and elapsed >= plan.charge-0.000001:
+			elapsed = maxf(elapsed,plan.charge)
+			actor.feedback.emit(actor,"chargeReady",{"slot":index})
+	elif slot >= 0:
+		if slot == index and (elapsed >= plan.charge or not weapon(slot).has("irradiation")):
+			trigger(slot,elapsed >= plan.charge)
+		slot = -1
+		elapsed = 0.0
+	if offhand:
+		secondary_charge_slot = slot
+		secondary_charge = elapsed
+	else:
+		charge_slot = slot
+		charge = elapsed
 
 # Preserve the fractional part of a held automatic weapon's cooldown across ticks.
 # Never accumulate shots while idle, switching weapons, or waiting for a reload.
@@ -408,7 +517,12 @@ func trigger(index: int, charged: bool = false) -> bool:
 		if charge_slot >= 0 or not jobs.is_empty(): return false
 	elif index == actor.slot and wrist_active: return false
 	if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
-	if damage_blocked(index) or w.get("disabled", false) or w.get("placeholder", false) or w.id == "none": return false
+	const Modules = preload("res://scripts/core/weapon_modules.gd")
+	if damage_blocked(index) or Modules.blocked(w,actor) or w.get("placeholder", false) or w.id == "none": return false
+	if Modules.kind(w) == "bits":
+		if not Modules.valid_lock(actor,guided_target(index),w): return false
+		if actor.get_parent().projectile_system.modules.busy(actor,w.id): return false
+	if Modules.kind(w) == "sonar" and not (actor.over_water or actor.submerged): return false
 	if index != resource_slot and capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
@@ -430,7 +544,15 @@ func trigger(index: int, charged: bool = false) -> bool:
 	if w.get("counter", {}).get("enabled", false) and w.get("counter", {}).get("active", false):
 		counter_stance = true; actor.visual.state_clip = "Common_Guard_A_L"; return true
 	if not w.get("combos", []).is_empty():
-		_begin_melee(index, 0); return true
+		# Two out-of-chain indices let replicas resolve the exact attack
+		# without sending a separate input or switching their local mode.
+		if plans[index].charge > 0 and not plans[index].charge_stage.is_empty():
+			var held := charge if index == charge_slot else secondary_charge if index == secondary_charge_slot else 0.0
+			var raised := float(plans[index].charge_stage.chargeReleaseTime)
+			_begin_melee(index,w.combos.size() + int(not charged),raised if charged else minf(held,raised))
+		else:
+			_begin_melee(index,0)
+		return true
 	# Per-shot keys live on the payload. Only copy nested specs that we edit.
 	# Charged weapons already clone their full payload in charged_weapon().
 	var shot := w.duplicate()
@@ -438,8 +560,13 @@ func trigger(index: int, charged: bool = false) -> bool:
 		wrist_active = true
 		shot.wrist_barrel = int(actor.broken_parts.has("leftArm"))
 		actor.visual.show_wrist_fire(shot.wrist_barrel)
+		actor.visual.wrist_until = actor.visual.clock + float(shot.tuning.get("windup",0)) + 0.15
 	shot["guidance_target"] = guided_target(index)
 	var plan := plans[index]
+	var station := -1
+	if plan.battery != null:
+		station = plan.battery.reserve(battery_clock)
+		if station < 0: return false
 	var is_mortar := w.has("mortar")
 	if is_mortar:
 		artillery_slot = index; artillery_age = plan.artillery_start
@@ -463,15 +590,19 @@ func trigger(index: int, charged: bool = false) -> bool:
 		shot.projectile.spreadAngle = float(shot.projectile.scopedSpreadAngle)
 	weapon_ready[index] = maxf(plan.cooldown, channel_remaining)
 	var clip = shot.get("clip")
-	if clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
-	for delay in plan.offsets:
-		if (is_mortar or w.get("type") == "welder") and delay <= 0.0:
-			_emit(index, shot)
+	if not plans[index].wrist and clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
+	for number in plan.offsets.size():
+		var delay := plan.offsets[number]
+		if (station >= 0 or is_mortar or w.get("type") == "welder") and delay <= 0.0:
+			_emit(index, shot, station, number)
 			continue
 		var job: Dictionary = {} if _free_jobs.is_empty() else _free_jobs.pop_back()
 		job.remaining = delay
 		job.slot = index
 		job.payload = shot
+		if station >= 0:
+			job.station = station
+			job.round_index = number
 		# Keep the last frame of a held charge lit until the queued shot emits.
 		if plan.charge > 0 and delay == plan.offsets[0]:
 			job.charge_elapsed = charge if index == charge_slot else secondary_charge
@@ -522,8 +653,11 @@ func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
 	if weapon.get("template") == "tether_melee": return _throw_bearing(origin, bearing, weapon)
 	return converged_bearing(actor.position, origin, weapon.get("runtime_ground_target", actor.order_target), bearing)
 
-func _emit(index: int, payload: Dictionary) -> void:
+func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int = 0) -> void:
 	if actor.hp <= 0 or actor.guarding or locked[index] or damage_blocked(index): return
+	if payload.get("symmetricWrist",false):
+		if actor.broken_parts.has("leftArm" if payload.wrist_barrel==0 else "rightArm"): return
+		actor.visual.show_wrist_fire(payload.wrist_barrel)
 	actor.invulnerable = 0
 	if capacity(index) > 0:
 		if actor.ammo[index] > 0: actor.ammo[index] -= 1
@@ -533,7 +667,10 @@ func _emit(index: int, payload: Dictionary) -> void:
 	if heat is Dictionary:
 		heats[index] += float(heat.get("perShot", 30))
 		if heats[index] >= 100: heats[index] = 100; locked[index] = true
-	if payload.get("symmetricWrist",false):
+	if payload.get("individualTubes", false):
+		# A partially used launcher can be reloaded between volleys.
+		barrels[index] = capacity(index) - actor.ammo[index] - 1
+	elif payload.get("symmetricWrist",false):
 		# Choose once per burst. A broken arm cancels the queued rounds.
 		barrels[index] = payload.wrist_barrel
 	elif not actor.broken_parts.is_empty() and not payload.get("anyParts", []).is_empty():
@@ -546,28 +683,52 @@ func _emit(index: int, payload: Dictionary) -> void:
 	# A linked pair consumes heat and ammunition once, but every muzzle
 	# has its own projectile, trajectory, impact and owner event.
 	var count := 1
-	if payload.get("simultaneousMounts",false):
+	if payload.get("simultaneousMounts",false) and not payload.get("symmetricWrist",false) and not payload.has("irradiation"):
 		count = maxi(1,payload.get("muzzle",{}).get("mounts",[]).size())
 	payload["runtime_slot"] = index
 	for i in count:
 		var barrel: int = barrels[index]
-		var origin: Vector2 = actor.visual.muzzle_position(index, barrel)
+		if station >= 0: barrel = plans[index].battery.barrel(station, round_index)
+		var origin: Vector2 = actor.visual.muzzle_position(index, barrel, round_index if station >= 0 else barrel)
 		var angle := launch_bearing(origin, payload, barrel)
 		barrels[index] += 1
+		if payload.has("delivery") and payload.delivery.get("kind")=="wire":
+			payload = payload.duplicate()
+			payload.wire_barrel = barrel
 		actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
 	if capacity(index) > 0 and actor.ammo[index] == 0 and not payload.get("heat") is Dictionary:
 		reload_weapon(index)
 		# A locking salvo can become reloadable only after its last job is removed.
 		if reloads[index] <= 0 and reserves[index] > 0: reload_candidates.append(index)
 
-func _begin_melee(index: int, number: int) -> void:
+static func _charged_release(w: Dictionary, release: Dictionary) -> Dictionary:
+	var stage: Dictionary = release.duplicate()
+	var tail := float(stage.animationDuration)-float(stage.hitEnd)
+	var extra := maxf(0.0,w.meleeCharge.extraRecovery)
+	# Stretch only the return frames. The active hit window and DP stay intact.
+	stage.returnRate *= tail / maxf(0.001,tail+extra)
+	stage.animationDuration += extra
+	stage.chargedMelee = true
+	stage.additionalMovementBaseDistance = float(stage.get("additionalMovementBaseDistance",0))*maxf(0,w.meleeCharge.get("lungeMultiplier",1.0))
+	var components: Dictionary = stage.get("damageComponents",w.damageComponents).duplicate()
+	for key in components: components[key] *= float(w.meleeCharge.damageMultiplier)
+	stage.damageComponents = components
+	return stage
+
+func _begin_melee(index: int, number: int, prepared := 0.0) -> void:
 	actor.invulnerable = 0
 	var w := weapon(index)
 	special_stage = {}
-	combo = number; combo_slot = index; combo_age = 0; combo_buffered = false; serial += 1
-	var stage: Dictionary = w.combos[number]
+	combo = number; combo_slot = index; combo_age = prepared; combo_buffered = false; serial += 1
+	var stage := current_stage()
 	melee_payload = w.duplicate()
 	melee_payload.damageComponents = preload("res://scripts/core/developer_weapon_rules.gd").stage_components(stage,w).duplicate(true)
+	if stage.get("chargedMelee",false):
+		melee_payload.damage = 0.0
+		for value in melee_payload.damageComponents.values(): melee_payload.damage += value
+		melee_payload.damagePerShot = melee_payload.damage
+		melee_payload.damageProfile = w.damageProfile.duplicate(true)
+		melee_payload.damageProfile.direct.components = melee_payload.damageComponents
 	melee_payload["melee_stage"] = stage
 	melee_payload["hit_ids"] = {}
 	melee_payload["attack_id"] = serial
@@ -589,11 +750,11 @@ func _step_melee(delta: float) -> void:
 	actor.invulnerable = 0
 	combo_age += delta
 	var w := weapon(combo_slot)
-	var stage: Dictionary = special_stage if not special_stage.is_empty() else w.combos[combo]
+	var stage := current_stage()
 	if combo_age >= float(stage.get("hitStart", 0.24)) and combo_age <= float(stage.get("hitEnd", 0.44)):
 		actor.fired.emit(actor, actor.position, Vector2.from_angle(actor.facing), melee_payload)
 	var duration := float(stage.get("animationDuration", 1.2))
-	if special_stage.is_empty() and combo_buffered and combo + 1 < w.combos.size() and combo_age >= float(stage.get("hitEnd", 0.4)) + 0.08:
+	if special_stage.is_empty() and combo_buffered and not stage.has("chargeReleaseTime") and combo + 1 < w.combos.size() and combo_age >= float(stage.get("hitEnd", 0.4)) + 0.08:
 		_begin_melee(combo_slot, combo + 1)
 	elif combo_age >= duration:
 		if special_stage.is_empty() and actor.visual.attack_clip == stage.get("clip", w.get("clip", "Common_Melee_A")):
@@ -623,24 +784,35 @@ func begin_special(index: int, stage: Dictionary, target, damage_multiplier: flo
 	actor.visual.attack_rate = float(stage.get("playbackRate", 1)); actor.visual.play_attack(str(stage.get("clip", "Common_Melee_F")))
 	actor.feedback.emit(actor, "meleeSwing", {"effects": stage.get("swingEffects", []), "weapon": source})
 
+func _lunge_age(stage: Dictionary) -> float:
+	# A held windup is already part of combo_age on release. Do not consume
+	# the forward movement while the weapon is raised.
+	return combo_age-float(stage.get("chargeReleaseTime",0.0))
+
 func boost_lunge_multiplier() -> float:
 	if not melee_active() or not special_stage.is_empty() or not melee_payload.get("boost_lunge", false): return 1.0
 	var w := weapon(combo_slot)
 	var stage := current_stage()
 	var end := float(w.get("meleeMotion", {}).get("lungeDuration", minf(float(stage.get("additionalMovementEnd", 0.24)), float(stage.get("hitStart", 0.24)))))
-	return 1.0 + float(w.get("boostLungeSpeedPercent", 50)) / 100.0 if combo_age < end else 1.0
+	var age := _lunge_age(stage)
+	return 1.0 + float(w.get("boostLungeSpeedPercent", 50)) / 100.0 if age >= 0 and age < end else 1.0
 
 func lunge_velocity() -> Vector2:
 	if not melee_active(): return Vector2.ZERO
-	var stage: Dictionary = special_stage if not special_stage.is_empty() else weapon(combo_slot).combos[combo]
+	var stage := current_stage()
 	var start := float(stage.get("additionalMovementStart", 0))
 	var end := float(stage.get("additionalMovementEnd", 0))
-	if combo_age < start or combo_age >= end or end <= start: return Vector2.ZERO
+	var age := _lunge_age(stage)
+	if age < start or age >= end or end <= start: return Vector2.ZERO
 	var distance := float(stage.get("additionalMovementBaseDistance", 0)) * 26
 	return Vector2.from_angle(actor.facing + deg_to_rad(float(stage.get("additionalMovementDirection", 0)))) * distance / (end - start)
 
 func current_stage() -> Dictionary:
-	return special_stage if not special_stage.is_empty() else (weapon(combo_slot).combos[combo] if melee_active() else {})
+	if not special_stage.is_empty(): return special_stage
+	if not melee_active(): return {}
+	var stages: Array = weapon(combo_slot).combos
+	if combo < stages.size(): return stages[combo]
+	return plans[combo_slot].charged_release if combo == stages.size() else plans[combo_slot].charge_stage
 
 func _update_lock(index: int, delta: float) -> void:
 	var duration := float(lock_seconds[index])
@@ -656,17 +828,20 @@ func _update_lock(index: int, delta: float) -> void:
 		return
 	var point: Vector2 = actor.order_target
 	var radius := Launcher.GUIDED_AIM_RADIUS / maxf(0.1, actor.order_zoom)
+	const Modules = preload("res://scripts/core/weapon_modules.gd")
+	var bits := Modules.kind(w)=="bits"
 	var best := INF
 	var target = null
 	world.spatial.query_into(lock_candidates, point, radius)
 	for other in lock_candidates:
 		if other.team == actor.team or other.awaiting_deployment: continue
+		if bits and not Modules.valid_lock(actor,other,w): continue
 		if actor.is_player and other.fog_hidden: continue
 		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)) * Launcher.GUIDED_LOCK_SCALE: continue
 		if not actor.UnitEnvironment.can_shoot(actor,other) or not world.line_clear(actor.position, other.position): continue
 		var distance: float = point.distance_squared_to(other.position)
 		if distance < best: target = other; best = distance
-	if world.strategic != null and actor.is_player:
+	if world.strategic != null and actor.is_player and not bits:
 		for device in world.strategic.devices:
 			if device.hp <= 0 or device.carrier != null: continue
 			var distance := point.distance_squared_to(device.position)
@@ -692,11 +867,13 @@ func cycle_secondary() -> void:
 func select_secondary(slot:int) -> void:
 	if action_locked() or actor.stun_remaining > 0 or slot==actor.secondary_slot: return
 	if slot not in actor.model.secondary_slots: return
+	if wrist_active: interrupt_wrist()
 	actor.secondary_slot = slot
 	secondary_charge = 0
 	secondary_charge_slot = -1
-	jobs = jobs.filter(func(job): return int(job.slot) == actor.slot)
-	weapon_ready[actor.secondary_slot] = maxf(0.1, weapon_ready[actor.secondary_slot])
+	jobs = jobs.filter(func(job): return int(job.slot) == actor.slot or job.has("station"))
+	var draw_time := float(weapon(slot).get("tuning", {}).get("switchTime", 0.1))
+	weapon_ready[slot] = maxf(draw_time, weapon_ready[slot])
 	lock_targets[actor.secondary_slot] = null; lock_progress[actor.secondary_slot] = 0.0
 	actor.feedback.emit(actor, "switchRanged", {})
 

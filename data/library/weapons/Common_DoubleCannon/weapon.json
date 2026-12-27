@@ -8,7 +8,7 @@
     "Common_DoubleCannon_L"
   ],
   "category": "cannon",
-  "level": 2,
+  "level": 1,
   "requiredParts": [
     "backpack"
   ],
@@ -172,5 +172,10 @@
   "damage": 0,
   "explosionRadius": 90,
   "explosionInnerRadius": 90,
-  "unitMount": "shoulder_cannon_pair"
+  "unitMount": "shoulder_cannon_pair",
+  "visualFx": {
+    "shot": "shell",
+    "fire": "shell",
+    "impact": "shell"
+  }
 }

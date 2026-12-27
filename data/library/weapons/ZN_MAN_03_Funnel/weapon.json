@@ -1,0 +1,158 @@
+{
+  "id": "ZN_MAN_03_Funnel",
+  "importGroup": "0079T2",
+  "icon": "res://assets/ui/weapon-icons/BeamGun_1.png",
+  "template": "beam_gun_single",
+  "switchAnimation": false,
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 7,
+    "windup": 0.25,
+    "speed": 1800,
+    "range": 1500,
+    "switchTime": 0.35,
+    "lifetime": 1.3020833333333335
+  },
+  "name": "有线浮游炮",
+  "type": "beam",
+  "slot": "secondary",
+  "category": "remote",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "有线浮游炮",
+      "description": "4个单元，按原MOD能量与存续时间发射5轮；每轮2/2/1/1发，逐发判定。完整齐射的单发伤害减半，再应用全局换算、人工差值与觉醒成长。"
+    },
+    "en": {
+      "name": "Wired Remote Cannons",
+      "description": "4 remote units, up to 5 native firing cycles. Native bursts: 2/2/1/1 shots, resolved separately. Full-volley damage per shot is halved before global, editor and Awakening modifiers."
+    },
+    "ja": {
+      "name": "有線サイコミュ砲",
+      "description": "4基、原作のエネルギーと存続時間に応じて最大5回射撃。各回2/2/1/1発を個別判定。単発ダメージは半分にしてから各補正を適用。"
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 20,
+    "WeaponAccuracy": 90,
+    "PartBreakModifier": 1,
+    "CockpitBreakModifier": 1,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiSizeLargeAccuracy": 1,
+    "AntiSizeSmallAccuracy": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.5,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightChangeSpeed": 3,
+    "HeightHitRange": 25,
+    "ProjectileSpeed": 85,
+    "ProjectileSpread": 1,
+    "ProjectileLife": 30,
+    "BeamDamage": 500
+  },
+  "damageComponents": {
+    "beam": 500
+  },
+  "damagePerShot": 500,
+  "hitEffect": "Beam_Hit_2_Yellow",
+  "sound": {
+    "file": "res://assets/sounds/BeamGun_3.ogg",
+    "volume": 0.45
+  },
+  "projectile": {
+    "texture": "res://assets/projectiles/Beam_2_Yellow.png",
+    "scale": 0.65,
+    "speed": 85,
+    "forwardOffset": 0,
+    "rotation": 0,
+    "trail": {
+      "kind": "beam",
+      "texture": "res://assets/effects/trails/Beam_TrailLine_1_Yellow.png",
+      "color": "#ffe16b",
+      "lifetime": 0.16666666666666666,
+      "alpha": 0.35,
+      "width": 11,
+      "glow": 16
+    },
+    "spreadAngle": 0,
+    "visibleInFog": false
+  },
+  "requiredParts": [],
+  "muzzle": {
+    "mounts": [
+      {
+        "layer": "Funnel_1",
+        "point": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "layer": "Funnel_1",
+        "point": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "layer": "Funnel_3",
+        "point": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "layer": "Funnel_4",
+        "point": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "damage": 500,
+  "displayIndex": 0,
+  "heat": {
+    "perShot": 80,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fireMode": "semi",
+  "pellets": 1,
+  "energyMode": "heat",
+  "infiniteAmmo": true,
+  "muzzleEffects": ["Beam_Fire_1_Pink"],
+  "reserveAmmo": 5,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 500
+      },
+      "dp": 20
+    }
+  },
+  "visualFx": {
+    "shot": "beam_gun",
+    "fire": "beam",
+    "impact": "beam_gun"
+  },
+  "beamColor": "Yellow",
+  "lockSeconds": 1,
+  "delivery": {
+    "kind": "bits",
+    "wired": true,
+    "count": 4,
+    "shots": 30,
+    "interval": 0.075,
+    "travel": 0.72,
+    "radius": 235,
+    "layers": ["Funnel_1", "Funnel_2", "Funnel_3", "Funnel_4"],
+    "textures": ["res://assets/units/MAN_03/textures/MAN_03_Funnel_1.png", "res://assets/units/MAN_03/textures/MAN_03_Funnel_2.png", "res://assets/units/MAN_03/textures/MAN_03_Funnel_3.png", "res://assets/units/MAN_03/textures/MAN_03_Funnel_3.png"]
+  }
+}

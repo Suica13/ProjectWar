@@ -32,15 +32,15 @@
   "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
   "template": "beam_rifle_single",
   "type": "beam",
-  "damagePerShot": 7000,
+  "damagePerShot": 10000,
   "damageComponents": {
-    "beam": 7000
+    "beam": 10000
   },
   "partBreakModifier": 1,
   "projectile": {
     "texture": "res://assets/projectiles/Beam_2.png",
     "scale": 1,
-    "speed": 75,
+    "speed": 83.33333333333333,
     "forwardOffset": -7.5,
     "rotation": 0,
     "trail": {
@@ -67,8 +67,8 @@
   },
   "muzzleEffects": ["Beam_Fire_1_Pink"],
   "nativePayload": {
-    "BeamDamage": 7000,
-    "DpDamage": 312.5,
+    "BeamDamage": 10000,
+    "DpDamage": 325,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
     "PilotDamageModifier": 1,
@@ -99,7 +99,7 @@
     "reload": 0,
     "interval": 0.75,
     "windup": 0.25,
-    "speed": 2250,
+    "speed": 2500,
     "range": 1500,
     "switchTime": 0.5,
     "lifetime": 1.0416666666666665
@@ -109,7 +109,7 @@
   "reloadEnergy": 0,
   "infiniteAmmo": true,
   "heat": {
-    "perShot": 30,
+    "perShot": 35,
     "recovery": 7.5,
     "overheatRecovery": 10
   },
@@ -120,5 +120,13 @@
   "turnSpeedPenalty": 0,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "damage": 7000
+  "damage": 10000,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "beam": 10000
+      },
+      "dp": 325
+    }
+  }
 }

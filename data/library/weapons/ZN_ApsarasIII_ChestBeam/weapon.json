@@ -28,7 +28,9 @@
     "ground": 1,
     "space": 1
   },
-  "muzzleEffects": ["Beam_Fire_1_Yellow"],
+  "muzzleEffects": [
+    "Beam_Fire_1_Yellow"
+  ],
   "nativePayload": {
     "offsetRandomDir": 10,
     "BeamDamage": 3000,
@@ -161,7 +163,7 @@
     "range": 1440,
     "lifetime": 1.2
   },
-  "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
+  "icon": "res://assets/ui/weapon-icons/BeamGun_1.png",
   "readyDisplayIndex": 0,
   "template": "beam_shotgun",
   "boostSpeedPenalty": 0,

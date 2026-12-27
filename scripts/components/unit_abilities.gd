@@ -61,6 +61,7 @@ func hold_stick_boost() -> void:
 	last_boost_tap = -10.0
 
 func boost_action_cost(amount: float) -> float:
+	if actor.burn_remaining > 0: amount *= 1.25
 	return amount * float(active.get("boostConsumptionMultiplier", 1.0)) if active.get("type", "") == "fullboost" else amount
 
 func try_evade() -> bool:

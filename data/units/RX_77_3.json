@@ -505,7 +505,7 @@
               },
               {
                 "id": "Common_DoubleCannon_B2_L",
-                "weaponId": "Common_DoubleCannon_B2_L",
+                "weaponId": "Common_DoubleCannon_B2",
                 "muzzleIndex": 1,
                 "requiredParts": [
                   "backpack"
@@ -622,19 +622,6 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_DoubleCannon_B2_L/weapon.json",
-          "overrides": {
-            "damageProfile": {
-              "area": {
-                "dp": 470
-              }
-            },
-            "explosionDp": 470,
-            "explosionRadius": 90,
-            "explosionInnerRadius": 90
-          }
-        },
-        {
           "$resource": "res://data/library/weapons/EF_RX_77_4_BeamCannon/weapon.json",
           "overrides": {
             "nativePayload": {
@@ -721,13 +708,13 @@
       ],
       "main_slots": [
         0,
+        4,
         5,
-        6,
-        8
+        7
       ],
       "secondary_slots": [
         1,
-        7
+        6
       ],
       "skills": [],
       "loadout": {
@@ -750,12 +737,6 @@
             "bindings": [],
             "weapon": "none"
           },
-          "Common_DoubleCannon_B2_L": {
-            "portable": false,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "Common_DoubleCannon_B2_L"
-          },
           "EF_RX_77_4_BeamCannon": {
             "portable": false,
             "replaceable": true,
@@ -774,13 +755,13 @@
             "bindings": [],
             "weapon": "Common_Grenade_B"
           },
-          "Common_DoubleVulcan_MS_Lv2": {
+          "Common_DoubleVulcan_MS": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_DoubleVulcan_MS"
           },
-          "Common_MortarDouble_B4_Lv2": {
+          "Common_MortarDouble_B4": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
@@ -1246,15 +1227,14 @@
         },
         "main_slots": [
           0,
-          5,
-          6
+          4,
+          5
         ],
         "secondary_slots": [
-          4,
-          7
+          3,
+          6
         ],
-        "loadout": {
-        }
+        "loadout": {}
       }
     }
   ],

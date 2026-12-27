@@ -337,7 +337,7 @@ static func refresh(screen):
    continue
   var slot: int = actor.slot if i == 0 else sub
   var weapon := w if i == 0 else secondary_weapon
-  var charging := float(weapon.get("chargeSeconds",0)) > 0
+  var charging: bool = actor.arsenal.plans[slot].charge > 0
   var progress := 0.0
   if charging:
    var elapsed: float = actor.arsenal.charge if i == 0 else actor.arsenal.secondary_charge

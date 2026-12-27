@@ -98,33 +98,6 @@
   "id": "HimalayaClass_Turret_CN",
   "switchAnimation": false,
   "continuousFirePose": false,
-  "fireCycle": [
-    {
-      "time": 0,
-      "barrel": 0
-    },
-    {
-      "time": 0.1,
-      "barrel": 1
-    },
-    {
-      "time": 0.2,
-      "barrel": 0
-    },
-    {
-      "time": 0.30000000000000004,
-      "barrel": 1
-    }
-  ],
-  "volley": {
-    "count": 4,
-    "interval": 0.1
-  },
-  "burst": {
-    "count": 4,
-    "interval": 0.1,
-    "cooldown": 4
-  },
   "energyMode": "free",
   "energyCost": 40,
   "infiniteAmmo": true,
@@ -146,5 +119,10 @@
   "turnSpeedPenalty": 0,
   "damage": 3500,
   "explosionRadius": 117,
-  "explosionInnerRadius": 117
+  "explosionInnerRadius": 117,
+  "turretTiming": {
+    "offsets": [0, 0.1, 0.2, 0.3],
+    "cooldown": 4
+  },
+  "fireMode": "auto"
 }
