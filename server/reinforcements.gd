@@ -7,6 +7,39 @@ const CUTOFF := 120.0
 var pending := {}
 var maps := {}
 var played := {}
+# Only the original server session can reclaim a stand-in. Names are public.
+var seats := {}
+
+func reserve(room:Dictionary, peer:int, index:int, bot:Dictionary):
+ if not seats.has(room.id):seats[room.id]={}
+ seats[room.id][peer]={"index":index,"member":room.battle.members[index].duplicate(true)}
+ bot.stand_in=peer
+
+func holds_seat(peer:int)->bool:
+ for reserved in seats.values():
+  if reserved.has(peer):return true
+ return false
+
+func can_return(room:Dictionary,peer:int)->bool:
+ return seats.get(room.id,{}).has(peer) and not pending.has(peer)
+
+const NO_SEAT := -2
+const OPEN_SEAT := -1
+
+# Use a vacant seat first. Only a full side needs to relinquish an AI.
+func waiting_seat(room:Dictionary,team:int)->int:
+ if room.state!="waiting" or room.settings.get("briefing",false) or team not in [0,1]:return NO_SEAT
+ if room.settings.get("submode")=="expedition":
+  return OPEN_SEAT if team==0 and room.members.size()<int(room.capacity) else NO_SEAT
+ var count:=0
+ var bot:=NO_SEAT
+ for i in room.members.size():
+  var member:Dictionary=room.members[i]
+  if int(member.team)!=team:continue
+  count+=1
+  if member.get("bot",false):bot=i
+ if count<int(room.capacity)/2:return OPEN_SEAT
+ return bot
 
 func summary(server, room: Dictionary) -> Dictionary:
  var humans := [0,0]
@@ -16,6 +49,9 @@ func summary(server, room: Dictionary) -> Dictionary:
   else: humans[int(m.team)] += 1
  var result := {"id":room.id,"name":room.name,"players":room.members.size(),"capacity":room.capacity,
   "state":room.state,"settings":room.settings,"humans":humans,"bots":bots,"teams":[]}
+ if room.state=="waiting" and not room.settings.get("briefing",false):
+  for team in 2:
+   if waiting_seat(room,team)!=NO_SEAT:result.teams.append(team)
  if room.state!="playing" or not room.has("battle"): return result
  var battle: Dictionary = room.battle
  var frame: Dictionary = server.battles.streams.get(room.id,{}).get("latest",{})
@@ -39,16 +75,16 @@ func summary(server, room: Dictionary) -> Dictionary:
  for m in room.members:
   if not m.get("bot",false) and not server.clients.get(int(m.id),{}).get("hot_join",false):return result
  if not server.clients.has(int(battle.authority)) or server.clients[int(battle.authority)].get("detached",false):return result
- # Show actual participants. Only matchmaking counts pending reservations.
- humans=humans.duplicate()
+ # Display the actual roster. Any unclaimed AI seat on either team is eligible.
  bots=bots.duplicate()
- for reserve in pending.values():
-  if reserve.rid==room.id:
-   var team := int(reserve.member.team)
+ for m in room.members:
+  if m.has("stand_in"):bots[int(m.team)]-=1
+ for claim in pending.values():
+  if claim.rid==room.id and not claim.get("returning",false):
+   var team := int(claim.member.team)
    bots[team]-=1
-   humans[team]+=1
  for team in [0,1]:
-  if bots[team]>0 and (humans[team]<=humans[1-team] or bots[1-team]==0):result.teams.append(team)
+  if bots[team]>0:result.teams.append(team)
  return result
 
 func already_played(room:Dictionary,id:int,pilot:String)->bool:
@@ -67,7 +103,7 @@ func choose_slot(room:Dictionary, frame:Dictionary, teams:Array) -> int:
   var actor:=int(offsets[team])
   offsets[team]+=1
   if not team in teams:continue
-  if not seat.get("bot",false) or reserved.has(i):continue
+  if not seat.get("bot",false) or seat.has("stand_in") or reserved.has(i):continue
   if actor>=frame.actors.size():continue
   var row=frame.actors[actor]
   if not row is Array or row.size()<4 or row[0]!=actor or not row[3] is Array or row[3].size()<=hp_index:continue
@@ -79,17 +115,29 @@ func choose_slot(room:Dictionary, frame:Dictionary, teams:Array) -> int:
 func request(server,id:int,room:Dictionary,packet:Dictionary):
  var client:Dictionary=server.clients[id]
  var info:=summary(server,room)
+ if can_return(room,id) and info.has("battle_id") and packet.get("battle_id")==info.battle_id:
+  var seat:Dictionary=seats[room.id][id]
+  _load(server,id,room,seat.index,seat.member,true)
+  return
  if not client.get("hot_join",false) or info.teams.is_empty() or packet.get("battle_id")!=info.battle_id:
   server.fail(id,"当前战斗已停止增援");return
  var key:=str(client.name).to_lower()
  if already_played(room,id,client.name):
   server.fail(id,"本场已有该驾驶员，请使用断线重连");return
+ # Older clients don't send a side. Never redirect an explicit choice.
+ var choices:Array=info.teams
+ if packet.has("team"):
+  var requested=packet.team
+  if not (requested is int or requested is float) or (requested!=0 and requested!=1):
+   server.fail(id,"无效队伍");return
+  if int(requested) not in choices:server.fail(id,"该队伍已满");return
+  choices=[int(requested)]
  var slots:Array=server.battles.formation(packet.get("formation"))
  if slots.is_empty():server.fail(id,"无效编组");return
  var member:={"id":id,"name":client.name,"portrait":client.get("portrait",""),"ready":true,"formation":slots,"relief":true}
  var issues:Array=[]
  var eligible:Array=[]
- for team in info.teams:
+ for team in choices:
   member.team=team
   issues=Session.formation_issues(member,room.settings)
   if issues.is_empty():eligible.append(team)
@@ -100,10 +148,16 @@ func request(server,id:int,room:Dictionary,packet:Dictionary):
   if claim.rid==room.id and str(claim.member.name).to_lower()==key:
    server.fail(id,"驾驶员正在加载");return
  member.team=room.battle.members[index].team
- pending[id]={"index":index,"member":member,"rid":room.id,"expires":Time.get_ticks_msec()+60000}
- client.room=room.id
+ _load(server,id,room,index,member,false)
+
+func _load(server,id:int,room:Dictionary,index:int,member:Dictionary,returning:bool):
+ pending[id]={"index":index,"member":member,"rid":room.id,"returning":returning,"expires":Time.get_ticks_msec()+60000}
+ server.clients[id].room=room.id
  var preview:Dictionary=room.battle.duplicate(true)
  preview.members[index]=member
+ if returning:
+  preview.departed=preview.get("departed",[]).filter(func(peer):return int(peer)!=id)
+  preview.returning=true
  preview.late_entry=true
  preview.released=false
  server.send(id,{"type":"battle_begin","battle":preview})
@@ -115,7 +169,7 @@ func commit(server,id:int,room:Dictionary):
   cancel(server,id);return
  var bot:Dictionary=room.battle.members[seat.index]
  var index:int=room.members.find_custom(func(m):return m.id==bot.id)
- if index<0 or not bot.get("bot",false):
+ if index<0 or not bot.get("bot",false) or (bot.get("stand_in",-1)!=(id if seat.returning else -1)):
   cancel(server,id);return
  pending.erase(id)
  var member:Dictionary=seat.member
@@ -124,6 +178,9 @@ func commit(server,id:int,room:Dictionary):
  room.members[index]=member
  room.battle.loading_progress[str(id)]=100
  room.loaded.append(id)
+ if seat.returning:
+  seats[room.id].erase(id)
+  server.battles.rejoined(id,room.id)
  server.room_message(room.id,"系统",member.name+" 加入了战斗")
  server.publish_room(room.id)
  server.paint_manifest(room.id)
@@ -138,5 +195,8 @@ func cancel(server,id:int):
 
 func clear(server,rid:int):
  played.erase(rid)
+ seats.erase(rid)
+ if server.rooms.has(rid):
+  for member in server.rooms[rid].members:member.erase("stand_in")
  for id in pending.keys():
   if pending[id].rid==rid:cancel(server,id)

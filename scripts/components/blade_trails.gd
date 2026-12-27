@@ -91,6 +91,9 @@ func step(delta: float) -> void:
 				if saber.shape.x < 0.06: continue
 				var curve: PackedVector2Array = saber.trail_curve()
 				_sample_edge(actor, layer_name, curve[0], curve[-1], spec.color, 0.19, curve)
+				if saber.reverse_strip != null:
+					curve = saber.trail_curve(true)
+					_sample_edge(actor, layer_name + "/reverse", curve[0], curve[-1], spec.color, 0.19, curve)
 				continue
 			if heat and a.distance_to(b) < 7:
 				b = a + Vector2.DOWN * 8

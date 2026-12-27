@@ -7,6 +7,7 @@ const TITLES := {
 	"baseScore": "主基地摧毁",
 	"assistScore": "助攻",
 	"buildScore": "工事建成",
+	"repairScore": "修理友军",
 	"structureScore": "工事摧毁",
 	"structureAssistScore": "工事助攻",
 	"captureScore": "据点占领",

@@ -662,7 +662,7 @@ func _physics_process(delta: float) -> void:
 		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
 			network.owners.step_remote(actor,delta)
 		else:actor.tick(delta)
-		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0 and not reinforcements.has(actor.actor_id):
+		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0 and not reinforcements.has(actor.actor_id) and not economy.accounts.has(actor.actor_id):
 			var formation: Dictionary = ai_formations[actor.actor_id]
 			for offset in range(1, 5):
 				var next := (int(formation.active) + offset) % 4
@@ -1105,6 +1105,23 @@ func deployment_counts(local_base: int) -> Dictionary:
 		var id := str(bases[index].id)
 		counts[id] = int(counts.get(id,0)) + 1
 	return counts
+
+const REPAIR_STEP := 10000.0
+const REPAIR_POINTS := 50
+
+# Keep partial credit across targets, sorties and host migrations.
+func repair_ally(actor: WarCombatActor, target: WarCombatActor, amount: float) -> void:
+	if not is_authority or ended or target.team != actor.team or target.hp <= 0 or amount <= 0: return
+	var restored := minf(amount, target.attributes.hp - target.hp)
+	if restored <= 0: return
+	target.hp += restored
+	if target == actor or target.parked_by == actor.actor_id: return
+	var stats := stats_for(actor)
+	var total := float(stats.get("repair_progress", 0.0)) + restored
+	var steps := floori(total / REPAIR_STEP)
+	stats["repair_progress"] = total - steps * REPAIR_STEP
+	if steps > 0:
+		_award_score(actor, "repairScore", steps * REPAIR_POINTS, {})
 
 func _award_score(actor: WarCombatActor, event: String, points: float, details: Dictionary) -> void:
 	if not is_authority or ended or (points <= 0 and event != "friendlyLoss"): return

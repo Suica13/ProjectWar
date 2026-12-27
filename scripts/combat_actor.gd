@@ -93,6 +93,7 @@ const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
 var terrain_cell := Vector2i(-2147483648, -2147483648)
 var terrain_kind := "ground"
 var terrain_sample_position := Vector2.INF
+var terrain_sample_bounds := Rect2()
 var environment_visual_height := NAN
 var terrain_water := false
 var variable_terrain := true
@@ -188,7 +189,9 @@ var presentation_active := true:
 		# The battle world still ticks simulation. Only per-render-frame presentation sleeps.
 		set_process(value)
 		if is_instance_valid(visual): visual.set_process(value)
-		if value: queue_redraw()
+		if value:
+			plate_tick = -1
+			queue_redraw()
 var actor_id := 0
 var spawn_index := 0
 var render_accumulator := 0.0
@@ -245,6 +248,7 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	form_weapon_state.clear();set_meta("authored_system_form",false)
 	terrain_cell = Vector2i(-2147483648, -2147483648)
 	terrain_sample_position = Vector2.INF
+	terrain_sample_bounds = Rect2()
 	# Skip terrain sampling on maps without water, mountains or forest.
 	# A room has a fixed terrain definition until its next configuration.
 	var terrain: Dictionary = Session.city
@@ -518,7 +522,7 @@ func plate_visible() -> bool:
 
 func _sync_plate() -> void:
 	var show_plate := plate_visible()
-	if role_badge != null and role_badge.visible != show_plate:
+	if role_badge != null and (plate.visible != show_plate or role_badge.visible != show_plate):
 		role_badge.visible = show_plate
 		plate.visible = show_plate
 		if show_plate: plate.queue_redraw()
@@ -541,13 +545,13 @@ func _draw_meter(top: float, height: float, fraction: float, fill: Color, segmen
 
 func _draw_plate() -> void:
 	if plate_visible():
-		var friendly := _friendly()
+		var blue := team == 0
 		var caption := pilot_label()
 		var origin := Vector2(-80, bar_top - 6)
 		var font := plate_font
 		plate.draw_string_outline(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
-		plate.draw_string(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if friendly else Color("ffccca"))
-		_draw_meter(bar_top, BAR_HEIGHT, hp / maxf(1, attributes.hp), Color("53e6ff") if friendly else Color("ff7475"))
+		plate.draw_string(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if blue else Color("ffccca"))
+		_draw_meter(bar_top, BAR_HEIGHT, hp / maxf(1, attributes.hp), Color("53e6ff") if blue else Color("ff7475"))
 		var top := bar_top + BAR_HEIGHT + 1
 		if field_fraction >= 0:
 			_draw_meter(top, 6, field_fraction, Color("be9bff"), 8)
@@ -593,15 +597,68 @@ func apply_runtime_model(next:Dictionary) -> void:
 		ammo[index]=mini(capacity(index),int(row[0]));arsenal.reserves[index]=mini(arsenal.reserve_capacity(index),int(row[1]));arsenal.heats[index]=row[2];arsenal.locked[index]=row[3];arsenal.reloads[index]=row[4];arsenal.weapon_ready[index]=row[5]
 	visual.model=model;visual.weapon_slot=slot;visual.build_model()
 
+var plate_tick := -1
+var last_ui_team := -1
 var last_ui_hp := -INF
 var last_ui_invulnerable := false
 var last_ui_silhouette := false
 var last_ui_debug := false
 func _process(_delta: float) -> void:
 	if not presentation_active: return
+	# At high display rates an unchanged actor can be submitted several times
+	# between ticks. Lock changes bypass this gate via set_viewer_lock().
+	var current := Engine.get_physics_frames()
+	if current == plate_tick and hp == last_ui_hp and team == last_ui_team and silhouette == last_ui_silhouette: return
+	plate_tick = current
 	_sync_plate()
 	var shielded := invulnerable > 0
-	if hp != last_ui_hp or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
+	if hp != last_ui_hp or team != last_ui_team or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
+		last_ui_team = team
 		last_ui_hp = hp; last_ui_invulnerable = shielded; last_ui_silhouette = silhouette; last_ui_debug = Session.settings.debug
 		if plate.visible: plate.queue_redraw()
 		queue_redraw()
+
+# Keep column order in sync with snapshot_schema.ACTOR_FIELDS.
+func snapshot_columns() -> Array:
+	return [heat,
+		overheated,
+		velocity,
+		facing,
+		hp,
+		energy,
+		shield_hp,
+		dp,
+		boost_heat,
+		boost_exhausted,
+		slot,
+		secondary_slot,
+		ammo.duplicate(),
+		cooldown,
+		reload_remaining,
+		reload_slot,
+		respawn_remaining,
+		death_age,
+		exploded,
+		entry_remaining,
+		elevation,
+		submerged,
+		over_water,
+		in_space,
+		boosting,
+		guarding,
+		stun_remaining,
+		burn_remaining,
+		broken_parts.duplicate(),
+		turret_angles.duplicate(),
+		invulnerable,
+		preload("res://scripts/network/snapshot_schema.gd").clash_value(clash),
+		order_target,
+		order_aim,
+		order_zoom,
+		order_scoped,
+		tackle_remaining,
+		tackle_cooldown,
+		tackle_direction,
+		emergency_return_remaining,
+		emergency_return_ready,
+		awaiting_deployment]

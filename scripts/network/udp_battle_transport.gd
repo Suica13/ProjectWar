@@ -60,7 +60,7 @@ func submit_snapshot(target:int,battle_id:int,encoder,snapshot:Dictionary)->bool
  if link.battle!=battle_id:
   link.battle=battle_id;link.ack=-1
   if server_mode and link.get("delta_v3",false):encoder.first_advance=posmod(target*17,66)
- if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false),link.get("delta_v3",false)):return false
+ if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false),link.get("delta_v3",false),link.get("delta_v4",false)):return false
  link.bootstrap=encoder.bootstrap
  return true
 
@@ -99,6 +99,7 @@ const STATE:=0xd2
 const PROTECTED_STATE:=0xd3
 const INPUT:=0xd4
 const RELAY_INPUT:=0xd5
+const INPUT_SAME_VIEW:=0xd6
 const HEADER:=10
 
 static func state_bytes(battle_id:int,data:PackedByteArray)->PackedByteArray:
@@ -118,11 +119,11 @@ static func state_fragment(number:int,total:int,index:int,parity:bool,chunk:Pack
  bytes.append_array(chunk)
  return bytes
 
-static func input_bytes(packet:Dictionary)->PackedByteArray:
+static func input_bytes(packet:Dictionary,same_view:=false)->PackedByteArray:
  var bytes:=PackedByteArray()
  var relay:=packet.has("peer")
  bytes.resize(17 if relay else 9)
- bytes[0]=RELAY_INPUT if relay else INPUT
+ bytes[0]=RELAY_INPUT if relay else (INPUT_SAME_VIEW if same_view else INPUT)
  bytes.encode_s64(1,packet.battle_id)
  if relay:bytes.encode_s64(9,packet.peer)
  bytes.append_array(packet.data)
@@ -130,12 +131,13 @@ static func input_bytes(packet:Dictionary)->PackedByteArray:
 
 func read_compact(source:int,bytes:PackedByteArray):
  if bytes.is_empty():return null
- if bytes[0] in [INPUT,RELAY_INPUT]:
+ if bytes[0] in [INPUT,RELAY_INPUT,INPUT_SAME_VIEW]:
   var relay:=bytes[0]==RELAY_INPUT
   var offset:=17 if relay else 9
   if relay==server_mode or bytes.size()<=offset or bytes.size()>offset+12000:return null
   var packet:={"type":"battle_input","battle_id":bytes.decode_s64(1),"data":bytes.slice(offset)}
   if relay:packet.peer=bytes.decode_s64(9)
+  elif bytes[0]==INPUT_SAME_VIEW:packet.same_view=true
   return packet
  if bytes[0] not in [STATE,PROTECTED_STATE] or bytes.size()<=HEADER or bytes.size()>HEADER+CHUNK:return null
  var total:=bytes.decode_u32(5)
@@ -248,7 +250,7 @@ func application_packet(packet:Dictionary)->Dictionary:
  if packet.get("data") is PackedByteArray:
   packet.data=Marshalls.raw_to_base64(packet.data)
  return packet
-func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=true)->void:
+func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=true,same_view:=false)->void:
  if peer==null or peer.get_connection_status()!=MultiplayerPeer.CONNECTION_CONNECTED:return
  var recipient:int=int(connections.get(target,0)) if server_mode else 1
  if recipient<=0:return
@@ -258,7 +260,7 @@ func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=tr
  var bytes:PackedByteArray
  if framed:bytes=state_bytes(wire.battle_id,wire.data)
  elif compact and reliable and wire.type=="battle_input" and wire.has("peer")==server_mode and wire.size()==(4 if server_mode else 3):
-  bytes=input_bytes(wire)
+  bytes=input_bytes(wire,same_view and streams[target].get("delta_v4",false))
  else:bytes=var_to_bytes(wire)
  if bytes.size()>131072:return
  if reliable:
@@ -310,7 +312,7 @@ func _process(_delta:float)->void:
    if Time.get_ticks_msec()>=retry_at:_connect()
    return
   if not authenticated and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and Time.get_ticks_msec()-hello_at>500:
-   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true,"delta_v3":true})
+   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true,"delta_v3":true,"delta_v4":true})
  for i in range(mini(peer.get_available_packet_count(),1024 if server_mode else 256)):
   var source:=peer.get_packet_peer();var bytes:=peer.get_packet();received_bytes+=bytes.size()
   if bytes.size()>131072:continue
@@ -325,9 +327,9 @@ func _process(_delta:float)->void:
    packet=bytes_to_var(bytes)
    if packet is Array:packet=assemble(source,packet)
   if not packet is Dictionary:continue
-  # Only state decoding accepts packed payloads. Events, input and
-  # deployment continue to cross the lobby boundary as text.
-  if packet.get("type")!="battle_snapshot":packet=application_packet(packet)
+  # Owner inputs remain binary across the relay. Legacy recipients still
+  # receive text from wire_packet when the connection lacks binary support.
+  if packet.get("type") not in ["battle_snapshot","battle_input"]:packet=application_packet(packet)
   if server_mode:
    if packet.get("type")=="udp_hello":
     for id in lobby.clients:
@@ -337,8 +339,8 @@ func _process(_delta:float)->void:
       if connections.get(id)!=source:
        if connections.has(id):identities.erase(connections[id])
        streams.erase(id)
-       if packet.get("delta_v1")==true:streams[id]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true,"delta_v3":packet.get("delta_v2")==true and packet.get("delta_v3")==true}
-      connections[id]=source;identities[source]=id;binary_peers[id]=packet.get("binary",false)==true;parity_peers[id]=packet.get("parity",false)==true;send_packet(id,{"type":"udp_ready","binary":true,"parity":true,"delta_v1":streams.has(id),"view_v1":compact_view(id),"delta_v2":streams.get(id,{}).get("delta_v2",false),"delta_v3":streams.get(id,{}).get("delta_v3",false)});break
+       if packet.get("delta_v1")==true:streams[id]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true,"delta_v3":packet.get("delta_v2")==true and packet.get("delta_v3")==true,"delta_v4":packet.get("delta_v2")==true and packet.get("delta_v3")==true and packet.get("delta_v4")==true}
+      connections[id]=source;identities[source]=id;binary_peers[id]=packet.get("binary",false)==true;parity_peers[id]=packet.get("parity",false)==true;send_packet(id,{"type":"udp_ready","binary":true,"parity":true,"delta_v1":streams.has(id),"view_v1":compact_view(id),"delta_v2":streams.get(id,{}).get("delta_v2",false),"delta_v3":streams.get(id,{}).get("delta_v3",false),"delta_v4":streams.get(id,{}).get("delta_v4",false)});break
     continue
    var id:int=int(identities.get(source,0))
    if id<=0 or not lobby.clients.has(id) or lobby.clients[id].get("detached",false):continue
@@ -347,7 +349,7 @@ func _process(_delta:float)->void:
     packet_received.emit(id,packet)
   elif source==1:
    if packet.get("type")=="udp_ready":
-    if packet.get("delta_v1")==true and not streams.has(1):streams[1]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true,"delta_v3":packet.get("delta_v2")==true and packet.get("delta_v3")==true}
+    if packet.get("delta_v1")==true and not streams.has(1):streams[1]={"battle":-1,"ack":-1,"view_v1":packet.get("view_v1")==true,"delta_v2":packet.get("delta_v2")==true,"delta_v3":packet.get("delta_v2")==true and packet.get("delta_v3")==true,"delta_v4":packet.get("delta_v2")==true and packet.get("delta_v3")==true and packet.get("delta_v4")==true}
     authenticated=true;reported=false;binary_ready=packet.get("binary",false)==true;parity_ready=packet.get("parity",false)==true
    elif authenticated and packet.get("type")=="state_ack":_ack(1,packet)
    elif authenticated:packet_received.emit(1,packet)

@@ -6,6 +6,12 @@ const BRIEFING_INSET := Vector2(2, 7)
 @export var radar := false
 @export var thumbnail := false
 @export var tactical_grid := false
+@export var facility_ranges := false
+var coverage_clip: Control
+var coverage_layer: Node2D
+var coverage_disks := []
+var sweeps: Array[Polygon2D] = []
+var coverage_timer := 0.0
 var interaction_overlay: Node2D
 var had_interaction := false
 signal base_selected(index)
@@ -51,6 +57,14 @@ func _ready() -> void:
 		add_child(backdrop)
 	if spawn_choices.is_empty(): spawn_choices = map.bases.filter(func(base): return int(base.owner) == 0)
 	if not Engine.is_editor_hint() and not thumbnail:
+		if facility_ranges:
+			coverage_clip = Control.new()
+			coverage_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			coverage_clip.clip_contents = true
+			add_child(coverage_clip)
+			coverage_layer = Node2D.new()
+			coverage_clip.add_child(coverage_layer)
+			coverage_layer.draw.connect(_draw_coverage)
 		markers = Node2D.new(); add_child(markers); markers.draw.connect(func(): _paint_markers(markers))
 	if not Engine.is_editor_hint() and not thumbnail:
 		player_marker=Node2D.new();add_child(player_marker)
@@ -191,6 +205,11 @@ func _update_map_layout() -> void:
 	var rect := map_rect()
 	if rect == previous_rect: return
 	previous_rect = rect
+	if coverage_clip != null:
+		coverage_clip.position = rect.position
+		coverage_clip.size = rect.size
+		coverage_layer.queue_redraw()
+		_sync_sweeps()
 	if markers != null:
 		markers.position = rect.position
 		if not radar:markers.queue_redraw()
@@ -198,6 +217,76 @@ func _update_map_layout() -> void:
 		backdrop.position = rect.position; backdrop.size = rect.size
 		backdrop.material.set_shader_parameter("view_min", -rect.position.y/rect.size.y if radar else 0.0)
 		backdrop.material.set_shader_parameter("view_max", (size.y-rect.position.y)/rect.size.y if radar else 1.0)
+
+func _refresh_coverage() -> void:
+	var disks := []
+	if is_instance_valid(world) and world.engineering != null and is_instance_valid(world.player):
+		disks = world.engineering.tactical_coverage(world.player.team)
+	if disks != coverage_disks:
+		coverage_disks = disks
+		coverage_layer.queue_redraw()
+		_sync_sweeps()
+
+const FRIENDLY_RANGE := Color("48adff")
+const HOSTILE_RANGE := Color("ff565e")
+
+# Build the fan once per radar. During a sweep only the transform changes.
+func _sync_sweeps() -> void:
+	if map.is_empty(): return
+	var scale_px: float = coverage_clip.size.x / float(map.width)
+	var count := 0
+	for disk in coverage_disks:
+		if disk.kind != "radar": continue
+		if count == sweeps.size():
+			var fan := Polygon2D.new()
+			var points := PackedVector2Array([Vector2.ZERO])
+			var tint := PackedColorArray([Color(1,1,1,0.11)])
+			for i in 19:
+				points.append(Vector2.from_angle((i - 18) * 0.04))
+				tint.append(Color(1,1,1,0.24 * i / 18.0))
+			fan.polygon = points
+			fan.vertex_colors = tint
+			var ray := Line2D.new()
+			ray.points = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT])
+			ray.default_color = Color(1,1,1,0.78)
+			fan.add_child(ray)
+			coverage_clip.add_child(fan)
+			sweeps.append(fan)
+		var sweep := sweeps[count]
+		var radius := maxf(1.0, disk.radius * scale_px)
+		sweep.position = disk.center * scale_px
+		sweep.scale = Vector2.ONE * radius
+		sweep.modulate = FRIENDLY_RANGE if disk.ally else HOSTILE_RANGE
+		sweep.get_child(0).width = 1.4 / radius
+		count += 1
+	while sweeps.size() > count:
+		sweeps.pop_back().queue_free()
+
+func _draw_coverage() -> void:
+	if map.is_empty(): return
+	var scale_px: float = coverage_clip.size.x / float(map.width)
+	for disk in coverage_disks:
+		var center: Vector2 = disk.center * scale_px
+		var radius: float = disk.radius * scale_px
+		var scan: bool = disk.kind == "radar"
+		var color := FRIENDLY_RANGE if disk.ally else HOSTILE_RANGE
+		coverage_layer.draw_circle(center,radius,Color(color,0.065 if scan else 0.11))
+		if scan:
+			coverage_layer.draw_arc(center,radius,0,TAU,112,Color(color,0.86),1.6,true)
+		else:
+			var segments := PackedVector2Array()
+			var count := clampi(roundi(radius*TAU/10),12,128)
+			for i in count:
+				segments.append(center + Vector2.from_angle(i*TAU/count)*radius)
+				segments.append(center + Vector2.from_angle((i+0.64)*TAU/count)*radius)
+			coverage_layer.draw_multiline(segments,color,2.0,true)
+		coverage_layer.draw_circle(center,7,Color("071621ed"))
+		if scan:
+			coverage_layer.draw_arc(center,5,0,TAU,22,color,1.5,true)
+			coverage_layer.draw_line(center,center+Vector2(3,-4),color,2,true)
+			coverage_layer.draw_circle(center,1.6,color)
+		else:
+			coverage_layer.draw_polyline(PackedVector2Array([center+Vector2(-4,2),center+Vector2(0,-3),center+Vector2(4,2)]),color,2.2,true)
 
 func _paint_markers(canvas: CanvasItem) -> void:
 	if map.is_empty(): return
@@ -347,6 +436,13 @@ func _interference(live):
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return
 	var cache = get_node("/root/MapCache")
+	if coverage_layer != null:
+		for sweep in sweeps:
+			sweep.rotation += _delta * TAU / 3.5
+		coverage_timer -= _delta
+		if coverage_timer <= 0:
+			coverage_timer = 0.2
+			_refresh_coverage()
 	if not thumbnail: _interference(cache.world)
 	if (briefing or selection_only or not artillery_spec.is_empty()) and not DisplayServer.is_touchscreen_available():
 		var pos:=get_local_mouse_position()

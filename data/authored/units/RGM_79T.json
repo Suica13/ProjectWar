@@ -93,6 +93,7 @@
             "RGM_79T_ShoulderL_1.png": "res://assets/units/RGM_79T/textures/RGM_79T_ShoulderL_1.png",
             "RGM_79T_ShoulderR_1.png": "res://assets/units/RGM_79T/textures/RGM_79T_ShoulderR_1.png",
             "RGM_79T_Head_1.png": "res://assets/units/RGM_79T/textures/RGM_79T_Head_1.png",
+            "RGM_79T_Head_1_Close.png": "res://assets/units/RGM_79T/textures/RGM_79T_Head_1_Close.png",
             "RGM_79T_Foot_1.png": "res://assets/units/RGM_79T/textures/RGM_79T_Foot_1.png",
             "RGM_79T_LegL_1.png": "res://assets/units/RGM_79T/textures/RGM_79T_LegL_1.png",
             "RGM_79T_LegR_1.png": "res://assets/units/RGM_79T/textures/RGM_79T_LegR_1.png",
@@ -399,7 +400,7 @@
           },
           {
             "name": "Head_Close",
-            "texture": "RGM_79T_Head_1.png",
+            "texture": "RGM_79T_Head_1_Close.png",
             "bone": "Head",
             "order": 7.0,
             "scale": 0.9,
@@ -1033,7 +1034,7 @@
           },
           {
             "name": "Head_Close",
-            "texture": "RGM_79T_Head_1.png",
+            "texture": "RGM_79T_Head_1_Close.png",
             "bone": "Head",
             "order": 7.0,
             "scale": 0.9,

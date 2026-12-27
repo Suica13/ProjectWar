@@ -191,7 +191,7 @@ func connect_server(address:String,player_name:String) -> bool:
  wire=Wire.new();var error=wire.socket.connect_to_host(target.host,target.port)
  if error!=OK:disconnect_server(false);report("无法连接服务器："+error_string(error));return false
  state="connecting";hello_sent=false;connection_started=Time.get_ticks_msec();last_received=connection_started;last_error="";changed.emit();return true
-func disconnect_server(notify:bool=true) -> void:
+func disconnect_server(notify:bool=true,return_battle:=false) -> void:
  close_rtc()
  if wire!=null:
   if state=="connected":
@@ -200,7 +200,12 @@ func disconnect_server(notify:bool=true) -> void:
    if departing_wire!=null:departing_wire.close()
    departing_wire=wire
    departure_deadline=Time.get_ticks_msec()+1000
-   departing_wire.send({"type":"bye"})
+   var goodbye:={"type":"bye"}
+   if return_battle and not battle.is_empty():
+    goodbye.return_battle=battle.id
+   if goodbye.has("return_battle") or rooms.any(func(r):return r.get("returning",false)):
+    recoverable_sessions[endpoint]=resume_token
+   departing_wire.send(goodbye)
    _poll_departure()
   else:wire.close()
   wire=null
@@ -218,10 +223,12 @@ func refresh_rooms() -> void:send({"type":"list"});ping()
 func ping() -> void:
  last_ping=Time.get_ticks_msec();send({"type":"ping","stamp":last_ping})
 func create_room(title:String,capacity:int,_authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":"host","formation":Session.submitted_formation()})
-func join_room(id:int, battle_id:int=0) -> void:
+func join_room(id:int, battle_id:int=0, team:int=-1) -> void:
  sync_paint()
  var request:={"type":"join","room_id":id,"formation":Session.submitted_formation()}
- if battle_id>0:request.battle_id=battle_id
+ if battle_id>0:
+  request.battle_id=battle_id
+ if team>=0:request.team=team
  send(request)
 func leave_room() -> void:send({"type":"leave"})
 func set_ready(value:bool) -> void:
@@ -249,6 +256,10 @@ func confirm_loaded() -> void:
 
 func battle_send(kind:String,data:Dictionary={}) -> void:
  if battle.is_empty():return
+ if kind=="battle_input" and udp!=null and udp.streams.get(1,{}).get("delta_v4",false):
+  var payload:=preload("res://scripts/network/battle_codec.gd").pack_bytes(data)
+  udp.send_packet(1,{"type":kind,"battle_id":battle.id,"data":payload},true,true,not data.has("view"))
+  return
  var encoded=preload("res://scripts/network/battle_codec.gd").pack(data)
  if kind=="battle_snapshot":snapshot_bytes=encoded.length()
  if kind in ["battle_input","battle_deploy","battle_events"] and udp!=null:
@@ -374,6 +385,7 @@ func receive(p:Dictionary) -> void:
     battle_packet.emit(p)
   "battle_closed":close_rtc();battle={};battle_closed.emit(str(p.get("reason","")))
   "welcome":
+   recoverable_sessions.erase(endpoint)
    resume_token=str(p.get("token",resume_token));reconnect_started=0
    peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();sync_portrait();sync_paint();ping();changed.emit()
   "rtc_signal":
@@ -444,7 +456,8 @@ func valid_packet(p:Dictionary) -> bool:
   "battle_go":return numeric(p.get("battle_id"))
   "ping_probe":return numeric(p.get("stamp"))
   "battle_snapshot":return numeric(p.get("battle_id")) and preload("res://scripts/network/battle_codec.gd").valid_payload(p.get("data"))
-  "battle_input","battle_deploy","battle_events":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
+  "battle_input":return numeric(p.get("battle_id")) and preload("res://scripts/network/battle_codec.gd").valid_payload(p.get("data"))
+  "battle_deploy","battle_events":return numeric(p.get("battle_id")) and p.get("data") is String and p.data.length()<=120000
   "battle_authority":return numeric(p.get("battle_id")) and numeric(p.get("authority"))
   "battle_takeover":return numeric(p.get("battle_id")) and p.get("snapshot") is String and p.snapshot.length()<=120000 and p.get("departed") is Array
   "battle_peer_left","battle_peer_returned":return numeric(p.get("battle_id")) and numeric(p.get("peer"))

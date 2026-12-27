@@ -142,12 +142,18 @@ static func update_terrain(actor: WarCombatActor) -> void:
  var point := actor.position
  if point == actor.terrain_sample_position: return
  actor.terrain_sample_position = point
+ # The previous raster cell is still valid for small steps. Region-based
+ # shorelines are deliberately never cached across different coordinates.
+ if actor.terrain_sample_bounds.has_point(point): return
  var map: Dictionary = Session.city
  var cell := Vector2i(floori(point.x/float(map.tileWidth)), floori(point.y/float(map.tileHeight)))
  var tiled := map.has("waterTileMask")
  # Region shorelines can cross a tile. Only raster masks are constant inside it.
  if not tiled: actor.terrain_water = water_at(map, point)
  if cell == actor.terrain_cell: return
+ if tiled or map.get("waterRegions",[]).is_empty():
+  var span := Vector2(map.tileWidth,map.tileHeight)
+  actor.terrain_sample_bounds = Rect2(Vector2(cell)*span,span)
  actor.terrain_cell = cell
  actor.terrain_kind = "ground"
  if cell.x < 0 or cell.y < 0 or cell.x >= int(map.columns) or cell.y >= int(map.get("rows", 0)):

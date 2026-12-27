@@ -19,6 +19,10 @@ func report_pair(kind:String,a,b,slot_a:int=-1,slot_b:int=-1)->String:
 func swing(actor,direction:Vector2,weapon:Dictionary):
  net.world.projectile_system.melee(actor,direction,weapon)
 func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:String=""):
+ # Local prediction only draws the impact. The host executes this attack.
+ if weapon.get("clash_finisher",false):
+  net.world.weapon_impact(weapon,point,0,true)
+  return
  var payload:Dictionary=net.Codec.clean(weapon)
  payload.erase("hit_ids");payload.erase("guidance_target")
  var target:int=victim.actor_id if is_instance_valid(victim) else -1
@@ -65,6 +69,9 @@ func accept(actor,event:Array):
     return
    var kind:String=str(event[1])
    if kind=="clash":
+    # A second contact report may arrive after the encounter already ended.
+    for participant in [actor,other]:
+     if participant.clash_ready>net.world.elapsed or participant.stun_remaining>0 or not participant.arsenal.special_stage.is_empty():return
     var sa:int=int(event[6]);var sb:int=int(event[7])
     if sa<0 or sa>=actor.model.weapons.size() or sb<0 or sb>=other.model.weapons.size():return
     if actor.arsenal.damage_blocked(sa) or other.arsenal.damage_blocked(sb):return
@@ -89,11 +96,13 @@ func accept(actor,event:Array):
   "clash_finish":
    if event.size()!=3 or not same_record(actor,str(event[1])):return
    var record:Dictionary=actor.clash.record
-   if int(event[2])<0:system.resolve_record(record,null)
-   elif absf(record.progress)>=1:system.resolve_record(record,record.a if record.progress>0 else record.b)
+   # The host clock decides a draw. A guest reaching its timeout first
+   # must not cancel an opponent's last accepted press.
+   if absf(record.progress)>=1:system.resolve_record(record,record.a if record.progress>0 else record.b)
 func _accept_hit(actor,event:Array):
  if event.size()!=8 or not event[7] is Dictionary or not event[5] is Vector2 or not event[6] is Vector2:return
  var weapon:Dictionary=event[7]
+ if weapon.get("clash_finisher",false) or (weapon.get("special_finisher",false) and (not actor.clash.is_empty() or actor.arsenal.melee_payload.get("clash_finisher",false))):return
  var slot:int=actor.weapon_ids.find(weapon.get("id",""))
  if slot<0 or actor.arsenal.damage_blocked(slot) or not weapon.has("melee_stage"):return
  var attack:int=int(event[1]);var victim_id:int=int(event[2]);var building_id:String=str(event[4])
@@ -151,7 +160,7 @@ func after_snapshot(data:Dictionary,saved:Dictionary):
    player.clash.held=prior_clash.held
    record.elapsed=maxf(float(record.elapsed),float(prior_clash.record.elapsed))
   var other=record.b if record.a==player else record.a
-  if not other.clash.is_empty():other.clash.record=record
+  if not other.clash.is_empty() and other.clash.record.id==record.id:other.clash.record=record
   net.world.melee_system.clashes.append(record)
   for p in presses:
    if same_record(player,str(p.id)):net.world.melee_system.accept_press(player,int(p.count),float(p.age))

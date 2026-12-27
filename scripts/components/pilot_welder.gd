@@ -49,7 +49,7 @@ static func pulse(world, actor: WarCombatActor) -> void:
 	actor.invulnerable = 0
 	if world.is_authority and victim != null:
 		if victim.team == actor.team:
-			victim.hp = minf(victim.attributes.hp, victim.hp + PERIOD * REPAIR_PER_SECOND)
+			world.repair_ally(actor, victim, PERIOD * REPAIR_PER_SECOND)
 		else:
 			victim.apply_weapon_hit({"id":ID,"name":"焊枪","type":"welder","category":"repair","trueDamage":DAMAGE_PER_SECOND*PERIOD,"areaDamage":true},origin,actor)
 	var hit := nearest if victim != null else -1.0

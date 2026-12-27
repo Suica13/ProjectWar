@@ -156,6 +156,37 @@ func run():
  host.projectile_system.step(0.35)
  guest.projectile_system.step(0.35)
  check(guest.projectile_system.visual_position(replicated).is_equal_approx(host.projectile_system.visual_position(shell)) and replicated.direction.is_equal_approx(shell.direction),"replica advances the same mortar arc after snapshot")
+ var pool_frame=host.network.make_snapshot()
+ replicated.bolt_tint=Color.RED
+ replicated.exhaust_offset=123.0
+ replicated.straight_flight=true
+ replicated.hit_actors[11]=true
+ guest.network._restore_flights(pool_frame,false)
+ check(replicated in guest.projectiles,"repeated flight samples reuse slots")
+ check(replicated.hit_actors.is_empty() and not replicated.straight_flight and replicated.bolt_tint!=Color.RED and replicated.exhaust_offset!=123.0,"recycled remote flight clears contact and weapon art")
+ # The unapplied repair remainder must survive a serialized host checkpoint.
+ var ally=host.actors[3]
+ var engineer=host.actors[2]
+ var points_before:float=host.stats_for(engineer).points
+ ally.hp=ally.attributes.hp-10000
+ guest.actors[3].hp=ally.hp
+ guest.repair_ally(guest.actors[2],guest.actors[3],10000)
+ check(guest.actors[3].hp==ally.hp,"guest cannot grant itself a repair")
+ host.repair_ally(engineer,ally,9950)
+ check(host.stats_for(engineer).points==points_before,"no early repair points")
+ var checkpoint:Dictionary=codec.unpack(codec.pack(host.network.make_snapshot()))
+ host.match_stats.clear()
+ host.network._restore_simulation(checkpoint)
+ check(host.stats_for(engineer).get("repair_progress")==9950.0,"partial repair restored from host checkpoint")
+ host.repair_ally(engineer,ally,10000)
+ host.repair_ally(engineer,ally,10000)
+ check(host.stats_for(engineer).points==points_before+50 and host.stats_for(engineer).get("repair_progress")==0.0,"pay once for effective repair across handoff")
+ check(host.economy.accounts[engineer.actor_id].income==points_before+50,"repair pays matching budget")
+ ally.hp-=10000
+ ally.parked_by=engineer.actor_id
+ host.repair_ally(engineer,ally,10000)
+ ally.parked_by=-1
+ check(host.stats_for(engineer).points==points_before+50 and ally.hp==ally.attributes.hp,"own parked machine can be repaired but earns no points")
  host.gauge=[0,1000];host.finish_match()
  await physics_frame
  guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))

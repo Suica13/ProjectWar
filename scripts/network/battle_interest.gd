@@ -1,6 +1,7 @@
 extends RefCounted
 # Quantized view subscriptions share the same selection work across nearby peers.
 const FIELDS=preload("res://scripts/network/snapshot_schema.gd").ACTOR_FIELDS
+static var clash_field:=FIELDS.find("clash")
 const Replica=preload("res://scripts/network/replica_codec.gd")
 const CELL:=192.0
 # unit_render_rect grows the viewport by 150 before its 1.25x zoom margin.
@@ -11,18 +12,26 @@ func view(peer:int,value)->void:
  if not value is Rect2 or not value.position.is_finite() or not value.size.is_finite():return
  var size:Vector2=value.size.clamp(Vector2(640,360),Vector2(6000,4000))
  views[peer]=Rect2(value.position,size)
-func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictionary:
+func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:=false)->Dictionary:
  var actors:Array=snapshot.actors
- var own:=-1;var center:=Vector2.ZERO
+ var own:=-1;var partner:=-1;var center:=Vector2.ZERO
  var owners:Array=snapshot.get("active_owners",[])
  for row in actors:
-  if int(row[0])<owners.size() and int(owners[int(row[0])])==peer:own=int(row[0]);center=row[1];break
+  if int(row[0])>=owners.size() or int(owners[int(row[0])])!=peer:continue
+  own=int(row[0]);center=row[1]
+  if row[3].size()>clash_field and row[3][clash_field] is Dictionary and row[3][clash_field].has("record"):
+   var pair:Dictionary=row[3][clash_field].record
+   partner=int(pair.b) if int(pair.a)==own else int(pair.a)
+  break
  var area:Rect2=views.get(peer,Rect2(center-Vector2(1400,900),Vector2(2800,1800)))
  area = Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
- var low:Vector2i=Vector2i(((area.position-Vector2.ONE*MARGIN)/CELL).floor())
- var high:Vector2i=Vector2i(((area.end+Vector2.ONE*MARGIN)/CELL).floor())
  compact=compact and snapshot.phase=="playing"
- var key:=[low,high,compact]
+ reduced=reduced and compact
+ # Keep the entire warm presentation band, plus the cell rounding margin.
+ var pad:=Vector2.ONE*(208.0 if reduced else MARGIN)
+ var low:=Vector2i(((area.position-pad)/CELL).floor())
+ var high:=Vector2i(((area.end+pad)/CELL).floor())
+ var key:=[low,high,compact,reduced]
  if not groups.has(key):
   var rect:=Rect2(Vector2(low)*CELL,Vector2(high-low+Vector2i.ONE)*CELL)
   var near:Array=[];var selected:Array=[];var near_ids:Dictionary={};var shots:Array=[];var weapons:Dictionary={};var events:Array=[]
@@ -34,8 +43,8 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictio
    # Keep the warning ring visible before a distant mortar enters the view.
    if rect.has_point(shot[2]) or (shot[8] and rect.has_point(shot[9]) and snapshot.render_weapons[shot[11]].has("mortar")):
     if compact:
-     var cache_key:=-1-index
-     if not groups.has(cache_key):groups[cache_key]=Replica.shot(shot,snapshot.render_weapons[shot[11]])
+     var cache_key:=-1-index if not reduced else -100000-index
+     if not groups.has(cache_key):groups[cache_key]=Replica.shot(shot,snapshot.render_weapons[shot[11]],reduced)
      shots.append(groups[cache_key])
     else:shots.append(shot)
     if not weapons.has(shot[11]):
@@ -54,12 +63,15 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false)->Dictio
  var routes:Dictionary=snapshot.get("reinforcements",{})
  if not routes.is_empty():result.reinforcements={own:routes[own]} if routes.has(own) else {}
  var near:Array=group.near.duplicate()
- if own>=0 and not own in near:near.append(own)
+ # A camera offset or delayed view subscription must not split an active pair.
  result.actors=actors if snapshot.phase!="playing" else group.actors
- if snapshot.phase=="playing" and own>=0 and not own in group.near:
+ if snapshot.phase=="playing" and ((own>=0 and own not in near) or (partner>=0 and partner not in near)):
   result.actors=group.actors.duplicate()
   for row in actors:
-   if int(row[0])==own:result.actors.append(row);break
+   var id:=int(row[0])
+   if (id==own or id==partner) and id not in near:
+    result.actors.append(row);near.append(id)
+ elif own>=0 and own not in near:near.append(own)
  if compact:
   result.actors=result.actors.duplicate()
   for i in result.actors.size():

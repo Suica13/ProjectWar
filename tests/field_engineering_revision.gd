@@ -289,7 +289,8 @@ func run():
 	other.elevation=0
 	other.team=a.team
 	other.position=point
-	other.hp=other.attributes.hp-6500
+	var repair_start: float = w.stats_for(a).points
+	other.hp=other.attributes.hp-11500
 	var remaining_resources = a.ammo[a.slot]
 	a.ammo[a.slot] = 0
 	a.facing=0
@@ -299,11 +300,17 @@ func run():
 		a.order_target=point
 		eng.step_actor(a,1.0/60)
 	check(eng.target_at(a,point).get("object")==other,"old site releases collision at reset")
-	check(other.hp==other.attributes.hp-1500 and not a.order_fire and a.ammo[a.slot]==0,"5000 HP even without resources")
+	check(other.hp==other.attributes.hp-1500 and not a.order_fire and a.ammo[a.slot]==0,"10000 HP even without resources")
 	a.ammo[a.slot] = remaining_resources
 	a.order_fire=true
 	eng.step_actor(a,eng.STROKE)
 	check(other.hp==other.attributes.hp and a.ammo[a.slot]==remaining_resources,"repair clamps and is free")
+	check(w.stats_for(a).points == repair_start + 50 and w.stats_for(a).get("repair_progress") == 1500.0,"actual repairs award points without overfill")
+	other.hp -= 8500
+	w.repair_ally(a,other,8400)
+	check(w.stats_for(a).points == repair_start + 50,"partial repair carries forward")
+	w.repair_ally(a,other,100)
+	check(w.stats_for(a).points == repair_start + 100,"combined wrench and torch repair score")
 	screen.stick_aim_offset=point-a.position
 	screen.touch_mode=true
 	hud.refresh()

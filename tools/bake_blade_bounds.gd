@@ -13,6 +13,8 @@ func run():
     if file.is_empty() or not ResourceLoader.exists(file):continue
     var frames:=maxi(1,int(layer.get("frames",1)))
     inputs[file+":"+str(frames)]={"file":file,"frames":frames}
+ for file in preload("res://scripts/rendering/energy_saber.gd").TWIN_SHEETS:
+  inputs[file+":2"]={"file":file,"frames":2}
  var result:Dictionary={}
  for input in inputs.values():
   var tex:Texture2D=preload("res://scripts/rendering/energy_saber.gd").source_texture(input.file)

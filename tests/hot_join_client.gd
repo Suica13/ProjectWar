@@ -40,14 +40,16 @@ func run():
   for i in 60:
    c.refresh_rooms()
    await create_timer(0.7).timeout
-   if not c.rooms.is_empty() and not c.rooms[0].get("teams",[]).is_empty():break
-  if c.rooms.is_empty() or c.rooms[0].get("teams",[]).is_empty():check(false,"live listing "+str(c.rooms));quit(1);return
+   if not c.rooms.is_empty() and c.rooms[0].has("battle_id") and not c.rooms[0].get("teams",[]).is_empty():break
+  if c.rooms.is_empty() or not c.rooms[0].has("battle_id") or c.rooms[0].get("teams",[]).is_empty():check(false,"live listing "+str(c.rooms));quit(1);return
   var row=c.rooms[0]
-  check(row.players==18 and int(row.humans[0])==1 and int(row.humans[1])==0 and row.teams.size()==1 and int(row.teams[0])==1 and row.remaining>=120 and row.gauge.size()==2,"full room offers AI seat to smaller team")
+  check(row.players==18 and int(row.humans[0])==1 and int(row.humans[1])==0 and row.teams.size()==2 and int(row.teams[0])==0 and int(row.teams[1])==1 and row.remaining>=120 and row.gauge.size()==2,"both sides offer AI seats despite different player counts")
   var panel=menu.page_content.get_child(0)
   var join=panel.room_nodes[int(row.id)].get_node("Line/Action/Join")
   check(not join.disabled,"room row allows joining")
   join.pressed.emit()
+  check(is_instance_valid(panel.team_picker) and not panel._team_card(0).get_node("Join").disabled and not panel._team_card(1).get_node("Join").disabled,"select either side")
+  panel._team_card(1).get_node("Join").pressed.emit()
  if not await until(func():return is_instance_valid(menu.battle_screen),25):check(false,"battle start "+c.last_error);quit(1);return
  var screen=menu.battle_screen
  var world=screen.world
@@ -60,23 +62,43 @@ func run():
   check(world.economy.at_base(actor.actor_id) and actor.awaiting_deployment and world.stats_for(actor).points==0,"fresh reserve pilot")
   check(await until(func():return not actor.awaiting_deployment and actor.hp>0),"host accepts deployment")
   check(actor.config.unit=="MS_06F" and net.active_slots[actor.owner_peer]==4,"host deployed faction slot")
-  check(await until(func():return actor.owner_peer==0 and world.ai_formations.has(actor.actor_id) and not world.economy.accounts.has(actor.actor_id)),"explicit exit returns seat to AI")
-  await create_timer(5.0).timeout
+  var peer=actor.owner_peer
+  world.economy.accounts[actor.actor_id].income=321
+  world.stats_for(actor).points=321
+  net.slot_ready[peer][1]=world.elapsed+200
+  check(await until(func():return actor.owner_peer==0 and world.ai_formations.has(actor.actor_id) and world.economy.accounts.has(actor.actor_id)),"explicit exit leaves temporary AI in control")
+  check(await until(func():return actor.owner_peer==peer and not world.ai_formations.has(actor.actor_id),35),"original pilot reclaims actor")
+  check(world.stats_for(actor).points>=321 and net.active_slots[peer]==4 and net.slot_ready[peer][1]>world.elapsed,"score, active slot and repairs survive")
+  check(await until(func():return net.input_sequences.get(peer,-1)>0,8),"new client can steer")
+  await create_timer(3.0).timeout
  else:
   if not await until(func():return not is_instance_valid(menu.loading_screen),20):check(false,"sync timeout");quit(1);return
   check(net.phase=="playing" and not screen.overview and not screen.first_deployment and screen.deployment.visible and screen.selection_remaining==0,"skip opening and enter deployment")
-  check(world.player.team==1 and world.economy.balance(world.player.actor_id)==5000,"balanced team and full initial budget")
+  check(world.player.team==1 and world.economy.balance(world.player.actor_id)==5000,"chosen team and full initial budget")
   await create_timer(0.6).timeout
   screen.deployment_cards[4].pressed.emit()
   screen._deploy()
   check(await until(func():return not screen.deploying and world.player.hp>0 and not world.player.awaiting_deployment),"guest deployed")
   check(world.player.config.unit=="MS_06F" and world.actors.size()==18,"guest controls new life")
   var previous=c.battle.id
-  var room_id=c.room.id
-  c.battle_send("battle_return")
-  check(await until(func():return c.battle.is_empty() and c.room.is_empty()),"leave while match continues")
-  check(await until(func():return not c.rooms.is_empty() and c.rooms[0].get("played",false) and c.rooms[0].teams.is_empty(),3.0),"lobby no longer offers same battle")
-  c.join_room(int(room_id),int(previous))
-  check(await until(func():return "断线重连" in c.last_error,2.0),"no duplicate budget on repeat join")
+  var peer=c.peer_id
+  var original=world.player.actor_id
+  await create_timer(1.0).timeout
+  screen._leave_to_main()
+  check(await until(func():return c.state=="disconnected" and c.departing_wire==null and menu.battle_screen==null),"return to main")
+  c.connect_server(arg("endpoint"),session.pilot_name)
+  if not await until(func():return c.state=="connected" and not c.rooms.is_empty() and c.rooms[0].get("returning",false),8):check(false,"return listing "+str(c.rooms)+" "+c.last_error);quit(1);return
+  menu.show_page("room_browser")
+  var action=menu.page_content.get_child(0).room_nodes[int(c.rooms[0].id)].get_node("Line/Action/Join")
+  check(c.peer_id==peer and not action.disabled,"reserved seat available")
+  action.pressed.emit()
+  if not await until(func():return is_instance_valid(menu.battle_screen) and not is_instance_valid(menu.loading_screen),30):check(false,"return sync "+c.last_error);quit(1);return
+  screen=menu.battle_screen
+  world=screen.world
+  net=world.network
+  check(c.battle.id==previous and world.player.actor_id==original and world.player.team==1 and world.player.owner_peer==peer,"same battle and original actor")
+  check(not screen.deploying and not screen.deployment.visible and world.player.config.unit=="MS_06F","live actor resumes in field")
+  check(world.economy.balance(original)>=5321 and net.slot_ready[peer][1]>world.elapsed,"account and repairs replicated")
+  await create_timer(1.0).timeout
  print("NETWORK BATTLE ",checks," checks, ",failures," failures")
  quit(1 if failures else 0)

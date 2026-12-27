@@ -202,3 +202,15 @@ func cancel_on_death() -> void:
 	var restore_form := active.has("form")
 	active = {}; remaining = 0; charge = 0; charging_id = ""; detonation_remaining = -1; detonation.clear(); flying = false
 	if restore_form: _system_visual({})
+
+# Keep column order in sync with snapshot_schema.ABILITY_FIELDS.
+func snapshot_columns() -> Array:
+	return [age,
+		remaining,
+		cooldown,
+		charge,
+		charging_id,
+		detonation_remaining,
+		flying,
+		transformed,
+		evasion]

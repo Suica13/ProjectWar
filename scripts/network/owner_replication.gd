@@ -42,15 +42,45 @@ func record(actor,event:String,detail:Dictionary):
 func queue(event:Array):
  if outbox.size()>=128:return
  local_events+=1;outbox.append([local_events,event])
- if event[0] in ["melee_hit","melee_pair","tackle_start","tackle_wall","clash_press","clash_finish"]:net.input_clock=maxf(net.input_clock,0.05)
+ if event[0] in ["shot","hit","melee_hit","melee_pair","tackle_start","tackle_wall","clash_press","clash_finish"] or (event[0]=="fx" and event[1] in ["evasion","boostStart","switchMelee","switchRanged"]):
+  net.input_clock=maxf(net.input_clock,0.05)
+# Reference only unmodified slot definitions shared with the host. Charged,
+# scoped, indirect and alternate-mode payloads fall back to the complete shot.
+func shot_payload(actor, weapon: Dictionary):
+ if net.compact_inputs and weapon.has("runtime_slot") and not weapon.has("mortar"):
+  var slot := int(weapon.runtime_slot)
+  if slot >= 0 and slot < actor.model.weapons.size() and (slot in actor.model.main_slots or slot in actor.model.secondary_slots):
+   var source := weapon.duplicate()
+   source.erase("runtime_slot")
+   source.erase("guidance_target")
+   source.erase("wrist_barrel")
+   if source == actor.model.weapons[slot]:
+    return [slot,weapon.id,int(weapon.get("wrist_barrel",0))]
+ var payload:Dictionary=net.Codec.clean(weapon)
+ payload.erase("guidance_target");payload.erase("hit_ids")
+ payload.owner_event=local_events+1
+ return payload
+
+static func resolve_shot(actor, ref: Variant, serial: int) -> Dictionary:
+ if ref is Dictionary:return ref
+ if not ref is Array or ref.size()!=3 or not ref[0] is int or not ref[1] is String or not ref[2] is int:return {}
+ var slot:int=ref[0]
+ if slot<0 or slot>=actor.model.weapons.size() or ref[2]<0 or ref[2]>1:return {}
+ if slot not in actor.model.main_slots and slot not in actor.model.secondary_slots:return {}
+ var template:Dictionary=actor.model.weapons[slot]
+ if template.id!=ref[1] or not template.has("projectile") or template.has("mortar"):return {}
+ var result:=template.duplicate()
+ result["runtime_slot"]=slot
+ result["owner_event"]=serial
+ if result.get("symmetricWrist",false):result["wrist_barrel"]=ref[2]
+ return result
+
 func shot(actor,origin:Vector2,direction:Vector2,weapon:Dictionary):
  if weapon.has("melee_stage"):
   net.melee.swing(actor,direction,weapon);return
- var payload:Dictionary=net.Codec.clean(weapon)
- payload.erase("guidance_target");payload.erase("hit_ids")
+ var payload=shot_payload(actor,weapon)
  var guided=weapon.get("guidance_target")
  var target_id:int=guided.actor_id if is_instance_valid(guided) else -1
- payload.owner_event=local_events+1
  queue(["shot",origin,direction,payload,target_id])
  # The owner predicts projectile collisions against locally displayed targets.
  if not weapon.has("melee_stage"):
@@ -153,7 +183,9 @@ func accept(actor,state:Dictionary):
   _accept_events(actor,state,true,true)
   return
  var fresh:=int(state.get("revision",-1))==revision(actor)
- if not fresh:
+ # The finisher is a shared, timed consequence. A delayed owner must
+ # neither rewind it nor prevent the host from reaching the hit frame.
+ if not fresh or actor.arsenal.clash_finishing():
   _accept_events(actor,state,true,true)
   return
  # Do not let an in-flight owner update restore a damaged form.
@@ -174,7 +206,9 @@ func accept(actor,state:Dictionary):
  _apply_motion(actor,state.motion)
  if actor.emergency_return_remaining >= 0 and (actor.order_move.length_squared()>0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost):actor.cancel_emergency_return()
  if state.has("motor"):net.assign_values(actor.motor,MOTOR,state.motor)
- net.assign_values(actor.arsenal,WEAPONS,state.weapons)
+ # A tap and the owner's predicted finisher can arrive together. Only the
+ # authority resolving the pair may start that attack or advance its serial.
+ if actor.clash.is_empty():net.assign_values(actor.arsenal,WEAPONS,state.weapons)
  if actor.clash.is_empty() and actor.emergency_return_remaining<0:net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)
  net.assign_values(actor.abilities,SKILLS,state.skills)
  actor.abilities.active=actor.abilities.by_id.get(str(state.get("system","")),{})
@@ -182,7 +216,7 @@ func accept(actor,state:Dictionary):
   actor.abilities._system_visual(actor.abilities.active)
   actor.abilities.detonation=actor.abilities.active.get("selfDestruct",{}).duplicate()
  if locked:
-  actor.boosting=false;actor.guarding=false;actor.arsenal.jobs.clear();actor.arsenal.combo=-1
+  actor.boosting=false;actor.guarding=false;actor.arsenal.jobs.clear();actor.arsenal.combo=-1;actor.arsenal.special_stage={}
  if not actor.clash.is_empty():net.world.melee_system.hold(actor)
  if actor.stun_remaining>0:actor.visual.state_clip="Common_Stagger" if actor.health.knocked_down else "Common_Daze"
  elif actor.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
@@ -203,10 +237,11 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
     next_weld[actor.actor_id]=due+preload("res://scripts/components/pilot_welder.gd").PERIOD
     net.world._fire(actor,actor.position,Vector2.ZERO,actor.weapon_data())
    continue
-  if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2 and e[3] is Dictionary:
+  if e[0]=="shot" and e.size()==5 and (not locked or combat_only) and e[1] is Vector2 and e[2] is Vector2:
    if actor.cargo!=null:continue
-   var weapon:Dictionary=e[3]
-   var weapon_index:int=actor.weapon_ids.find(weapon.get("id",""))
+   var weapon:=resolve_shot(actor,e[3],envelope[0])
+   if weapon.is_empty():continue
+   var weapon_index:int=weapon.runtime_slot if e[3] is Array else actor.weapon_ids.find(weapon.get("id",""))
    if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index) or weapon.get("id")=="Pilot_Welder":continue
    if int(e[4])>=0 and int(e[4])<net.world.actors.size():weapon.guidance_target=net.world.actors[int(e[4])]
    if int(e[4]) < -1 and net.world.strategic!=null:weapon.guidance_target=net.world.strategic.find_device(int(e[4]))
@@ -240,6 +275,11 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    net.world._feedback(actor,e[1],e[2])
 func step_remote(actor,delta:float):
  var age:float=remote_age.get(actor.actor_id,0.0);remote_age[actor.actor_id]=age+delta
+ if actor.arsenal.clash_finishing():
+  actor.tick(delta)
+  # Invalidate the previous attack before the next inbound owner sample.
+  if not actor.arsenal.clash_finishing():refresh_consequences(actor)
+  return
  actor.sim_time+=delta;actor.invulnerable=maxf(0,actor.invulnerable-delta)
  actor.health.step(delta)
  if actor.hp<=0:return

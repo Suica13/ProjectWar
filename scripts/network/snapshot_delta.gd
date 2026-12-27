@@ -95,6 +95,7 @@ func receive_stream(packet:Dictionary,shared:=false)->Dictionary:
   return state
  if not packet.get("base") is int or not anchors.has(packet.base):return {}
  if not packet.get("seq") is int or packet.seq<=packet.base:return {}
+ if packet.has("a4") and not preload("res://scripts/network/snapshot_columns.gd").unpack(packet):return {}
  if packet.has("v3") and not resources.references(packet,false,shared):return {}
  # For a retained refresh, patch a private copy of touched paths and detach
  # the finished state once instead of deep-cloning two entire snapshots.

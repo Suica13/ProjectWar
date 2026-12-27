@@ -6,7 +6,7 @@ const TURRET_HP := 40000
 const BASE_TURRET_HP := 80000
 const BLUEPRINTS := ["mg_a","aa_a","radar","wall1h","depot"]
 const STROKE_COST := 20
-const BUILD_STROKES := {"mg_a":10,"aa_a":10,"radar":10,"wall1h":5,"wall1v":5,"depot":40}
+const BUILD_STROKES := {"mg_a":10,"aa_a":10,"radar":10,"wall1h":5,"wall1v":5,"depot":30}
 
 static func buildable(kind) -> bool:
 	return kind is String and BUILD_STROKES.has(kind)

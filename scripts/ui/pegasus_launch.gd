@@ -95,6 +95,7 @@ func setup(player) -> void:
 	_begin_flyover(player.get_parent())
 	gate.z_index = 500
 	add_child(gate)
+	rig.preview_on_land = false
 	rig.model = player.visual.model
 	rig.weapon_slot = player.slot
 	rig.shield_visible = player.shield_hp > 0
@@ -316,6 +317,8 @@ func _unit_exhaust() -> void:
 		_plume(jet, radius * UNIT_SCALE, minf(clear, 12 + 45 * power) * UNIT_SCALE)
 
 func _plume(origin: Vector2, radius: float, length: float) -> void:
+	# Subpixel geometry can collapse at the bow as the backpack first clears it.
+	if radius < 0.5 or length < 1.0: return
 	var end := origin + Vector2.DOWN * length * (0.96 + 0.04 * sin(age * 43))
 	for i in 4:
 		draw_circle(origin, radius * (1.15 + 0.5 * i), Color(BLUE, 0.12))

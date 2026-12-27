@@ -11,8 +11,14 @@ var world: WarBattleWorld
 class Shot:
 	var owner: WarCombatActor
 	var id: String
+	# Only requested by a network host. Frozen definitions may still belong to a
+	# worker/anchor when this slot is recycled, so detach instead of clearing.
+	var network_key := -1
+	var network_spec: Dictionary = {}
 	var weapon: Dictionary:
 		set(value):
+			network_key = -1
+			if not network_spec.is_empty(): network_spec = {}
 			weapon = value
 			# The weapon definition stays constant for the life of this shot,
 			# including restored shots and slots reused from the pool.
@@ -51,7 +57,7 @@ class Shot:
 	var descent_time: float
 	var bomb_height: float
 	var flight: float
-	var hammer_flight: Dictionary
+	var tether_flight: Dictionary
 	var trail_clock: float
 	var trail_anchor := Vector2.INF
 	var trail_style := -1
@@ -87,7 +93,7 @@ class Shot:
 		bolt_scale.x *= maxf(0.01, float(data.get("lengthScale", 1.0)))
 
 	func reset_optional() -> void:
-		if not hammer_flight.is_empty(): hammer_flight = {}
+		if not tether_flight.is_empty(): tether_flight = {}
 		trail_anchor = Vector2.INF
 		aim_z = INF
 		firing_point = Vector2.INF
@@ -116,28 +122,31 @@ class Shot:
 		p.speed = data.get("speed", 0.0)
 		p.life = data.get("life", 0.0)
 		p.age = data.get("age", 0.0)
-		p.remaining = data.get("remaining", p.speed * p.life)
-		p.hp = data.get("hp", 0.0)
-		p.start = data.get("start", p.position)
-		p.firing_point = data.get("firing_point", p.start)
-		p.firing_height = data.get("firing_height", INF)
-		p.fired_airborne = data.get("fired_airborne", false)
-		p.aim_z = data.get("aim_z", INF)
 		p.elevation = data.get("elevation", 1.0)
-		p.initial_elevation = data.get("initial_elevation", p.elevation)
-		p.descent_time = data.get("descent_time", 0.0)
 		p.ground = data.get("ground", false)
 		p.destination = data.get("destination", Vector2.ZERO)
 		p.flight = data.get("flight", 1.0)
-		p.bomb_height = data.get("bomb_height", 0.0)
 		p.in_space = data.get("in_space", false)
 		p.target = data.get("target")
-		p.shield_hit = data.get("shield_hit", false)
-		p.client_confirmed = data.get("client_confirmed", false)
-		p.direct_building = data.get("direct_building")
-		p.hit_ordinal = data.get("hit_ordinal", 0)
-		p.pellet_index = data.get("pellet_index", 0)
+		p.restore_extras(data)
 		return p
+
+	func restore_extras(data: Dictionary) -> void:
+		remaining = data.get("remaining", speed * life)
+		hp = data.get("hp", 0.0)
+		start = data.get("start", position)
+		firing_point = data.get("firing_point", start)
+		firing_height = data.get("firing_height", INF)
+		fired_airborne = data.get("fired_airborne", false)
+		aim_z = data.get("aim_z", INF)
+		initial_elevation = data.get("initial_elevation", elevation)
+		descent_time = data.get("descent_time", 0.0)
+		bomb_height = data.get("bomb_height", 0.0)
+		shield_hit = data.get("shield_hit", false)
+		client_confirmed = data.get("client_confirmed", false)
+		direct_building = data.get("direct_building")
+		hit_ordinal = data.get("hit_ordinal", 0)
+		pellet_index = data.get("pellet_index", 0)
 
 var active: Array[Shot] = []
 var pool: Array[Shot] = []
@@ -317,9 +326,8 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	var data: Dictionary = weapon.projectile
 	if data.has("tether"):
 		var tether := {"owner": actor, "weapon": weapon, "age": 0.0, "angle": direction.angle()}
-		if weapon.id == HammerThrow.ID:
-			tether.launch = origin - Vector2(0, actor.elevation)
-			tether.limit = float(weapon.tuning.range)
+		tether.launch = origin - Vector2(0, actor.elevation)
+		tether.limit = float(weapon.tuning.range)
 		tethers.append(tether)
 	var count := maxi(1, int(weapon.get("pellets", 1)))
 	# All pellets share the launch rules, including the range before speed
@@ -361,7 +369,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.life = lifetime
 		p.age = 0.0
 		p.weapon = weapon
-		if data.has("tether") and weapon.id == HammerThrow.ID: p.hammer_flight = tethers.back()
+		if data.has("tether"): p.tether_flight = tethers.back()
 		p.ground_only = preload("res://scripts/core/launcher_rules.gd").ground_only(weapon)
 		p.hit_ordinal = 0
 		p.id = weapon.id
@@ -484,7 +492,8 @@ func melee_wall_contact(origin:Vector2, direction:Vector2, building:Dictionary, 
 	return nearest
 
 func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
-	if world.network != null and world.network.melee.remote_actor(actor): return
+	if world.network != null and world.network.melee.remote_actor(actor):
+		if not actor.arsenal.clash_finishing() or not weapon.get("clash_finisher", false): return
 	var local_hit: bool = world.network != null and world.network.melee.local_actor(actor)
 	actor.invulnerable = 0
 	var stage: Dictionary = weapon.get("melee_stage", {})
@@ -772,6 +781,14 @@ func step(delta: float) -> void:
 		trail_view = world.render_rect.grow(200)
 	var flat_dry := water_mask.is_empty() and not region_water and world.city.relief == null
 	var batch := native_query != null and active.size() >= 8
+	# A guest can receive a whole volley that only needs visual flight.
+	# Build the broad phase only if there is a local shot to resolve.
+	if batch and not world.is_authority:
+		batch = false
+		for shot in active:
+			if not shot.ground and world.network.owners.local(shot.owner):
+				batch = true
+				break
 	if batch:
 		prepare_grid()
 		if probe_terrain and not terrain_bound:
@@ -879,6 +896,9 @@ func step(delta: float) -> void:
 			var b: float = offset.dot(direction)
 			var squared := offset.length_squared()
 			var radius_squared: float = candidate.hit_radius_squared
+			if not p.tether_flight.is_empty():
+				var factor := float(data.get("hitRadiusMultiplier", 1.0))
+				radius_squared *= factor * factor
 			var discriminant := b * b - squared + radius_squared
 			if discriminant < 0: continue
 			var chord := sqrt(discriminant)
@@ -919,8 +939,8 @@ func step(delta: float) -> void:
 		elif (p.life <= 0 or p.remaining <= 0) and weapon.get("type", "") != "melee":
 			impact(p, null, start)
 		if p.remaining <= 0 or p.life <= 0:
-			if not p.hammer_flight.is_empty():
-				p.hammer_flight.limit = p.start.distance_to(p.position)
+			if not p.tether_flight.is_empty():
+				p.tether_flight.limit = p.start.distance_to(p.position)
 			active.remove_at(index); pool.append(p)
 	shield_boxes.clear()
 	if batch: native_query.finish()
@@ -931,7 +951,41 @@ func step(delta: float) -> void:
 	trails.step(delta)
 
 func restore_snapshot(data: Dictionary) -> void:
-	var shot := Shot.from_record(data)
+	_present_restored(Shot.from_record(data), data)
+
+# Read the wire columns directly. Remote visuals are replaced each sample,
+# so reuse the normal flight pool instead of allocating a merged Dictionary
+# and a new RefCounted for every bullet on every client.
+func restore_row(row: Array, owner: WarCombatActor, weapon: Dictionary, target: Node2D, in_space: bool, extra: Dictionary) -> void:
+	var shot: Shot = Shot.new() if pool.is_empty() else pool.pop_back()
+	shot.reset_optional()
+	shot.owner = owner
+	shot.id = row[1]
+	shot.weapon = weapon
+	shot.ground_only = preload("res://scripts/core/launcher_rules.gd").ground_only(weapon)
+	shot.position = row[2]
+	shot.direction = row[3]
+	shot.speed = row[4]
+	shot.age = row[5]
+	shot.life = row[6]
+	shot.elevation = row[7]
+	shot.ground = row[8]
+	shot.destination = row[9]
+	shot.flight = row[10]
+	shot.in_space = in_space
+	shot.target = target
+	shot.restore_extras(extra)
+	shot.straight_flight = false
+	shot.trail_clock = 0.0
+	shot.exhaust_offset = 0.0
+	shot.bolt_tint = Color.TRANSPARENT
+	shot.bolt_scale = Vector2.ONE
+	shot.bolt_heavy = false
+	shot.bolt_rifle = false
+	shot.bolt_origin = Vector2.ZERO
+	_present_restored(shot, extra)
+
+func _present_restored(shot: Shot, data: Dictionary) -> void:
 	if shot.in_space and shot.weapon.has("mortar") and shot.flight > 0: _place_mortar(shot)
 	_restore_bolt(shot, data)
 	# Reduced interest snapshots omit weapon type, but retain category and art.
@@ -1261,15 +1315,15 @@ func _draw() -> void:
 		var extension := float(w.tuning.range) / float(w.tuning.speed)
 		var reach := float(w.tuning.range) * minf(1, tether.age / extension) * minf(1, (extension + float(spec.hold) + float(spec.retract) - float(tether.age)) / maxf(0.01, float(spec.retract)))
 		var slot := int(w.get("runtime_slot", tether.owner.slot))
-		if w.id == HammerThrow.ID:
-			slot = tether.owner.weapon_ids.find(HammerThrow.ID)
+		if not w.has("runtime_slot") or w.id == HammerThrow.ID:
+			slot = tether.owner.weapon_ids.find(w.id)
 			if slot < 0: continue
 		var visual = tether.owner.visual
-		var origin: Vector2 = visual.hammer.grip() if w.id == HammerThrow.ID and visual.hammer != null else visual.muzzle_position(slot)
+		var origin: Vector2 = visual.hammer.grip() if w.id == HammerThrow.ID and visual.hammer != null else visual.muzzle_position(slot) - Vector2(0, tether.owner.elevation)
 		var direction := Vector2.from_angle(float(tether.angle))
 		var point := origin + direction * reach
 		var velocity_fade := 0.0
-		if w.id == HammerThrow.ID:
+		if tether.has("launch"):
 			# Keep the head on the fired ray even if the arm recoils, turns
 			# or moves. The return stroke follows the live hand instead.
 			var limit := float(tether.get("limit", w.tuning.range))

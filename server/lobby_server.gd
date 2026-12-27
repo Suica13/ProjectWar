@@ -61,17 +61,21 @@ func _process(_delta:float) -> void:
   if not clients.has(id):continue
   var c:Dictionary=clients[id];var wire=c.wire
   if c.get("detached",false):
-   if Time.get_ticks_msec()-int(c.seen)>RECONNECT_GRACE_MS:drop(id)
+   if Time.get_ticks_msec()-int(c.seen)>RECONNECT_GRACE_MS:
+    # A reservation in a previous game must not keep an unrelated room alive.
+    if relief.holds_seat(id):
+     if int(c.room)!=0:leave_room(id)
+    else:drop(id)
    continue
   if paint_outbox.has(id) and not paint_outbox[id].is_empty() and wire.outgoing.size()<100000:
    send(id,paint_outbox[id].pop_front())
   for packet in wire.poll():
-   if not clients.has(id):break
+   if not clients.has(id) or c.get("detached",false):break
    if Time.get_ticks_msec()-int(c.window)>1000:c.window=Time.get_ticks_msec();c.requests=0
    c.requests+=1
    if c.requests>(512 if packet.get("type")=="rtc_signal" else 128):wire.failed=true;break
    c.seen=Time.get_ticks_msec();handle(id,packet)
-  if not clients.has(id):continue
+  if not clients.has(id) or c.get("detached",false):continue
   if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()-int(c.seen)>30000 or (str(c.name).is_empty() and Time.get_ticks_msec()-int(c.joined)>5000):detach(id)
 func send(id:int,message:Dictionary) -> void:
  if message.get("type") in ["battle_begin","battle_resume"]:
@@ -127,7 +131,14 @@ func handle(id:int,p:Dictionary) -> void:
  if battles.handle(id,p):return
  if c.has("settlement") and kind in ["ready","team","configure","briefing"]:return
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
- if kind=="bye":drop(id);return
+ if kind=="bye":
+  var current:Dictionary=rooms.get(int(c.room),{})
+  if current.has("battle") and p.get("return_battle")==current.battle.id:leave_room(id,true)
+  if relief.holds_seat(id):
+   if int(c.room)!=0:leave_room(id)
+   detach(id)
+  else:drop(id)
+  return
  match kind:
   "paint_clear":
    var unit := str(p.get("unit", ""))
@@ -210,12 +221,24 @@ func handle(id:int,p:Dictionary) -> void:
    if p.has("battle_id"):
     if r.state!="playing":fail(id,"当前战斗已停止增援");return
     relief.request(self,id,r,p);return
-   if r.state!="waiting" or r.members.size()>=int(r.capacity):fail(id,"房间已满或无法加入");return
-   var team_count:=[0,0]
-   for member in r.members:team_count[int(member.team)]+=1
+   if r.state!="waiting":fail(id,"房间已满或无法加入");return
    if r.settings.get("briefing",false):fail(id,"小队正在确认编组");return
-   var team:=0 if r.settings.get("submode")=="expedition" or team_count[0]<=team_count[1] else 1
-   r.members.append({"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))});c.room=rid
+   var team:=0
+   if p.has("team"):
+    if not (p.team is int or p.team is float) or (p.team!=0 and p.team!=1):fail(id,"无效队伍");return
+    team=int(p.team)
+   elif r.settings.get("submode")!="expedition":
+    var count:=[0,0]
+    for member in r.members:count[int(member.team)]+=1
+    if count[1]<count[0]:team=1
+    if relief.waiting_seat(r,team)==relief.NO_SEAT:team=1-team
+   # Check again at commit time. Another client may have taken this AI.
+   var seat:=relief.waiting_seat(r,team)
+   if seat==relief.NO_SEAT:fail(id,"该队伍已满");return
+   var newcomer={"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":team,"formation":battles.formation(p.get("formation",[]))}
+   if seat==relief.OPEN_SEAT:r.members.append(newcomer)
+   else:r.members[seat]=newcomer
+   c.room=rid
    paint_manifest(rid)
    room_message(rid,"系统",str(c.name)+" 加入了房间");publish_room(rid);broadcast_list()
   "leave":leave_room(id);send(id,{"type":"left"});broadcast_list()
@@ -246,15 +269,15 @@ func handle(id:int,p:Dictionary) -> void:
    publish_room(int(c.room));broadcast_list()
   "team":
    if not rooms.has(int(c.room)) or not (p.get("team") is float or p.get("team") is int) or (p.get("team")!=0 and p.get("team")!=1):fail(id,"无效队伍");return
-   var r:Dictionary=rooms[int(c.room)];var count:=0
+   var r:Dictionary=rooms[int(c.room)]
    if r.settings.get("submode")=="expedition":return
    for member in r.members:
-    if int(member.team)==int(p.team):count+=1
-   for member in r.members:
     if int(member.id)==id and int(member.team)!=int(p.team):
-     if count>=int(r.capacity)/2:fail(id,"该队伍已满");return
+     var seat:=relief.waiting_seat(r,int(p.team))
+     if seat==relief.NO_SEAT:fail(id,"该队伍已满");return
+     if seat>=0:r.members[seat].team=member.team
      member.team=int(p.team);member.ready=false
-   publish_room(int(c.room))
+   publish_room(int(c.room));broadcast_list()
   "chat":
    var rid:=int(c.room)
    if not rooms.has(rid):fail(id,"尚未加入房间");return
@@ -324,7 +347,10 @@ func send_list(id:int) -> void:
  var list:Array=[]
  for r in rooms.values():
   var item:=relief.summary(self,r)
-  if item.has("battle_id") and relief.already_played(r,id,clients[id].name):
+  if item.has("battle_id") and relief.can_return(r,id):
+   item.returning=true
+   item.teams=[]
+  elif item.has("battle_id") and relief.already_played(r,id,clients[id].name):
    item.played=true
    item.teams=[]
   list.append(item)
@@ -332,7 +358,7 @@ func send_list(id:int) -> void:
 func broadcast_list() -> void:
  for id in clients:
   if int(clients[id].room)==0 and not str(clients[id].name).is_empty():send_list(id)
-func leave_room(id:int) -> void:
+func leave_room(id:int,returnable:=false) -> void:
  if not clients.has(id):return
  clients[id].erase("settlement")
  paint_outbox.erase(id)
@@ -344,14 +370,14 @@ func leave_room(id:int) -> void:
  if r.has("battle"):
   if not relief.played.has(rid):relief.played[rid]={}
   relief.played[rid][str(clients[id].name).to_lower()]=true
- if r.state=="playing" and r.has("battle") and r.battle.get("released",false) and Session.has_faction_units(r.settings):
-  # Explicit exits and expired reconnects free a seat. A temporary disconnect
-  # never reaches this path and retains the pilot's original ownership.
+ if r.state=="playing" and r.has("battle") and r.battle.get("released",false) and (returnable or Session.has_faction_units(r.settings)):
+  # An explicit return to the menu leaves a stand-in until the match ends.
   var index:int=r.battle.members.find_custom(func(m):return int(m.id)==id)
   var seat:int=r.members.find_custom(func(m):return int(m.id)==id)
   if index>=0 and seat>=0:
    battles.serial+=1
    var bot:={"id":-battles.serial,"name":"AI-%03d"%battles.serial,"team":r.members[seat].team,"ready":true,"bot":true}
+   if returnable:relief.reserve(r,id,index,bot)
    r.members[seat]=bot
    r.battle.members[index]=bot.duplicate()
    r.battle.loading_progress.erase(str(id))

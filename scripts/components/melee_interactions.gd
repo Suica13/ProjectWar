@@ -54,7 +54,8 @@ func start_clash(a,b,slot_a:int,slot_b:int,id:String="") -> void:
 		actor.stun_remaining=0; actor.knockback=Vector2.ZERO
 		actor.visual.weapon_slot = int(actor.clash.slot)
 		actor.visual.attack_clip = ""; actor.visual.state_clip = ""; actor.visual.pose_valid = false
-		actor.arsenal.combo = -1; actor.arsenal.jobs.clear(); actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
+		actor.arsenal.combo = -1; actor.arsenal.special_stage = {}; actor.arsenal.melee_payload = {}
+		actor.arsenal.jobs.clear(); actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
 		actor.velocity = Vector2.ZERO; actor.guarding = false; actor.boosting = false
 		actor.facing = float(actor.clash.facing)
 		actor.visual.rotation = actor.facing
@@ -137,13 +138,24 @@ func accept_press(actor,count:int,age:float) -> void:
 	var taps:=maxi(0,allowed-int(state.accepted))
 	state.accepted+=taps
 	state.record.progress=clampf(float(state.record.progress)+taps*clash_press_gain(actor)*int(state.side),-1,1)
+func _pair_active(record: Dictionary) -> bool:
+	# A respawn or interruption can clear just one side. Never release a
+	# replacement clash when cleaning up the previous encounter.
+	var first := is_same(record.a.clash.get("record"), record)
+	var second := is_same(record.b.clash.get("record"), record)
+	if first and second: return true
+	if first: _release(record.a)
+	if second: _release(record.b)
+	clashes.erase(record)
+	return false
+
 func resolve_record(record:Dictionary,winner) -> void:
-	if record.a.clash.is_empty() or record.b.clash.is_empty():return
+	if not _pair_active(record):return
 	_resolve(record,winner);clashes.erase(record)
 func _step_clashes(delta:float,client:bool) -> void:
 	for record in clashes.duplicate():
 		var a=record.a;var b=record.b
-		if a.clash.is_empty() or b.clash.is_empty():clashes.erase(record);continue
+		if not _pair_active(record):continue
 		if a.hp<=0 or b.hp<=0 or a.stun_remaining>0 or b.stun_remaining>0 or not a.UnitEnvironment.melee_contact(a,b) or a.arsenal.damage_blocked(a.clash.slot) or b.arsenal.damage_blocked(b.clash.slot):
 			_release(a);_release(b);clashes.erase(record);continue
 		record.elapsed+=delta;record.spark+=delta
@@ -191,6 +203,7 @@ func _resolve(record: Dictionary, winner) -> void:
 	var weapon: Dictionary = winner.weapon_data(slot)
 	winner.facing = winner.position.angle_to_point(loser.position)
 	winner.arsenal.begin_special(slot, weapon.clashFinish, loser, 1.5, 2.0)
+	winner.arsenal.melee_payload["clash_finisher"] = true
 	winner.arsenal.melee_payload["clash_knockback"] = 420.0
 	loser.stun_remaining = float(weapon.clashFinish.get("animationDuration", 1.6)) + 0.3
 	loser.visual.state_clip = "Common_Daze"

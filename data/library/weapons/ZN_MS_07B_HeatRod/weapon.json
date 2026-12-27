@@ -75,10 +75,10 @@
     "reload": 0,
     "interval": 1,
     "windup": 0.4,
-    "range": 330,
-    "speed": 1500,
+    "range": 520,
+    "speed": 2000,
     "switchTime": 0.1,
-    "lifetime": 0.22
+    "lifetime": 0.26
   },
   "energyMode": "none",
   "energyCost": 0,

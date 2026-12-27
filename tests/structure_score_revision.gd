@@ -63,7 +63,7 @@ func run():
 		world.engineering.commission(b)
 		check(Plans.combat_cost(kind)==prices[kind],"combat COST "+kind)
 		defeat(b,killer,helper,prices[kind])
-	check(Plans.cost("wall1v")==100 and Plans.cost("depot")==800,"wrench price unchanged")
+	check(Plans.cost("wall1v")==100 and Plans.cost("depot")==600,"build prices independent of combat COST")
 	var incomplete:=str(serial)
 	world.engineering.spawn_site(incomplete,"depot",enemy.team,Vector2(2600,2300))
 	var points:float=world.stats_for(killer).points

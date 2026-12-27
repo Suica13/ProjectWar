@@ -80,6 +80,10 @@ var empty_notified: Array = []
 var lock_targets: Array = []
 var lock_progress: Array = []
 var switch_remaining := 0.0
+# Value sentinels, never aliases of the state replaced by network corrections.
+var zero_timers: Array = []
+var cold_slots: Array = []
+var full_magazines: Array = []
 var weapon_ready: Array = []
 var reloads: Array = []
 var heats: Array = []
@@ -165,6 +169,9 @@ func reset() -> void:
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
 		actor.ammo.append(0 if plan.has_heat else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
 		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
+	zero_timers = weapon_ready.duplicate()
+	cold_slots = locked.duplicate()
+	full_magazines = actor.ammo.duplicate()
 	# Only an equipped sniper or mortar extends AI sight. Rebuild with the
 	# loadout, including form changes, rather than scanning it per target.
 	sensor_reach = 0.0
@@ -202,6 +209,8 @@ static func magazine_capacity(w: Dictionary) -> int:
 	return maxi(1, int(w.get("ammoCapacity", w.get("tuning", {}).get("magazine", 0))) if int(w.get("tuning", {}).get("magazine", 0)) > 0 or w.has("ammoCapacity") else maxi(10, int(w.get("mortar", w.get("volley", w.get("burst", {}))).get("count", 1))))
 func melee_active() -> bool:
 	return combo >= 0
+func clash_finishing() -> bool:
+	return melee_active() and not special_stage.is_empty() and melee_payload.get("clash_finisher", false)
 func attacking() -> bool:
 	return melee_active() or not jobs.is_empty() or charge_slot >= 0 or secondary_charge_slot >= 0
 func channeling() -> bool:
@@ -321,6 +330,9 @@ func step(delta: float) -> void:
 	var sub_before: float = weapon_ready[offhand] if offhand >= 0 and actor.order_secondary and secondary_held else 0.0
 	step_timers_script(delta)
 	if actor.cargo != null: return
+	if not actor.order_fire and not actor.order_secondary and not primary_held and not secondary_held and actor.stun_remaining <= 0 and aiming_artillery < 0 and reload_candidates.is_empty() and not attacking():
+		actor.publish_weapon_state()
+		return
 	if aiming_artillery >= 0:
 		_turn_artillery(delta)
 		return
@@ -476,6 +488,30 @@ static func converged_bearing(center: Vector2, muzzle: Vector2, target: Vector2,
 	if forward.dot(ray) <= 0.0: return bearing
 	return bearing + clampf(forward.angle_to(ray), -MAX_CONVERGENCE, MAX_CONVERGENCE)
 
+# A throw can be steered with the wrist at release. Only lead a unit under
+# the reticle, once, without changing facing or homing through a corner.
+func _throw_bearing(origin: Vector2, bearing: float, weapon: Dictionary) -> float:
+	var aim := actor.order_target
+	var forward := Vector2.from_angle(bearing)
+	if not aim.is_finite() or forward.dot(aim - actor.position) <= 0.0: return bearing
+	var world = actor.get_parent()
+	if world is WarBattleWorld and origin.distance_squared_to(aim) <= pow(float(weapon.tuning.range) + 60.0, 2):
+		var nearest := INF
+		var target: WarCombatActor
+		for other in world.spatial.nearby(aim, 64.0):
+			if other.team == actor.team or other.hp <= 0 or other.awaiting_deployment or other.exploded: continue
+			var d := aim.distance_squared_to(other.position)
+			if d < nearest and d <= minf(other.hit_radius_squared, 48.0 * 48.0):
+				target = other
+				nearest = d
+		if target != null and not target.velocity.is_zero_approx() and world.line_clear(origin, target.position):
+			var time := origin.distance_to(target.position) / maxf(1.0, float(weapon.tuning.speed))
+			aim = target.position + (target.velocity * time).limit_length(60.0)
+	var ray := aim - origin
+	if forward.dot(ray) <= 0.0: return bearing
+	const WRIST_LIMIT := deg_to_rad(40.0)
+	return bearing + clampf(forward.angle_to(ray), -WRIST_LIMIT, WRIST_LIMIT)
+
 # The actual emitting barrel determines the origin and the independent turret yaw.
 func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
 	var muzzle: Dictionary = weapon.get("muzzle", {})
@@ -483,6 +519,7 @@ func launch_bearing(origin: Vector2, weapon: Dictionary, barrel: int) -> float:
 		muzzle = muzzle.mounts[barrel % muzzle.mounts.size()]
 	var bearing := actor.facing + float(actor.turret_angles.get(muzzle.get("bone", ""), 0))
 	if weapon.get("type") == "welder" or Launcher.independent_landing(weapon): return bearing
+	if weapon.get("template") == "tether_melee": return _throw_bearing(origin, bearing, weapon)
 	return converged_bearing(actor.position, origin, weapon.get("runtime_ground_target", actor.order_target), bearing)
 
 func _emit(index: int, payload: Dictionary) -> void:
@@ -733,6 +770,9 @@ func activate_slot(index: int) -> void:
 func step_timers_script(delta: float) -> void:
 	reload_candidates.clear()
 	var magazine := actor.ammo
+	# The native array comparisons also catch in-place ammo/heat edits on takeover.
+	if weapon_ready == zero_timers and reloads == zero_timers and heats == zero_timers and locked == cold_slots and magazine == full_magazines:
+		return
 	for i in simulated_slots:
 		var plan := plans[i]
 		if weapon_ready[i] > 0: weapon_ready[i] = 0.0 if weapon_ready[i] <= delta + 0.0000001 else weapon_ready[i] - delta
@@ -751,3 +791,36 @@ func step_timers_script(delta: float) -> void:
 				if heats[i] == 0: locked[i] = false
 		elif magazine[i] <= 0 and capacities[i] > 0 and reloads[i] == 0 and reserves[i] > 0:
 			reload_candidates.append(i)
+
+# Keep column order in sync with snapshot_schema.ARSENAL_FIELDS.
+func snapshot_columns() -> Array:
+	var public_jobs:=[]
+	const EMPTY:={}
+	for job in jobs:
+		public_jobs.append({"payload":{"locksActions":job.get("payload",EMPTY).get("locksActions",false)}})
+	# One direct pass avoids a callable per weapon per soldier. Do not retain
+	# references to live targets in the snapshot sent to worker threads.
+	var locks:Array=lock_targets.duplicate()
+	for i in locks.size():
+		var target=locks[i]
+		locks[i]=target.actor_id if target!=null and is_instance_valid(target) else -1
+	return [weapon_ready.duplicate(),
+		public_jobs,
+		locks,
+		reserves.duplicate(),
+		reloads.duplicate(),
+		heats.duplicate(),
+		locked.duplicate(),
+		lock_progress.duplicate(),
+		switch_remaining,
+		charge,
+		charge_slot,
+		secondary_charge,
+		secondary_charge_slot,
+		combo,
+		combo_slot,
+		combo_age,
+		serial,
+		preload("res://scripts/network/battle_codec.gd").clean(special_stage),
+		counter_stance,
+		channel_remaining]

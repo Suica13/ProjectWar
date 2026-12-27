@@ -11,7 +11,7 @@ const Pulse = preload("res://scripts/components/radar_pulse.gd")
 const STROKE := 0.55
 const CONTACT_PHASE := 0.64
 const PER_STROKE := 1000.0
-const UNIT_REPAIR := 5000.0
+const UNIT_REPAIR := 10000.0
 const DEPOT_RADIUS := 360.0
 const INTERACT_RADIUS := 220.0
 const FIRST_ID := 900000000
@@ -28,8 +28,8 @@ func _ready():
 	z_index = 5
 	texture_filter = TEXTURE_FILTER_NEAREST
 
-static func equipped(a) -> bool:
-	return a != null and a.hp > 0 and not a.awaiting_deployment and a.entry_remaining <= 0 and a.cargo == null and a.slot >= 0 and a.slot < a.weapon_ids.size() and a.weapon_ids[a.slot] == TOOL
+static func equipped(a: WarCombatActor) -> bool:
+	return a != null and a.slot >= 0 and a.slot < a.weapon_ids.size() and a.weapon_ids[a.slot] == TOOL and a.hp > 0 and not a.awaiting_deployment and a.entry_remaining <= 0 and a.cargo == null
 
 static func available(a) -> bool:
 	return equipped(a) and not a.arsenal.damage_blocked(a.slot) and not a.arsenal.action_locked() and not a.arsenal.melee_active() and a.stun_remaining <= 0 and a.tackle_remaining <= 0 and a.emergency_return_remaining < 0 and a.parked_by < 0 and a.exit_remaining <= 0
@@ -201,7 +201,7 @@ func step_actor(a, dt:float, guest:=false):
 	if floori(before/STROKE+1.0-CONTACT_PHASE) == floori((before+dt)/STROKE+1.0-CONTACT_PHASE): return
 	if world.is_authority:
 		if not obj is Dictionary:
-			obj.hp = minf(capacity,obj.hp+UNIT_REPAIR)
+			world.repair_ally(a, obj, UNIT_REPAIR)
 		elif building:
 			a.ammo[a.slot] -= Plans.STROKE_COST
 			# Construction is measured in strokes. Battle damage remains
@@ -268,6 +268,21 @@ static func work_pose(base:Dictionary, phase:float) -> Dictionary:
 			p.dir = float(p.get("dir",0)) + (swing if bone==arm else 0.46*swing)
 			pose[bone] = p
 	return pose
+
+# Both local builds and replicated sites feed the tactical map. Use the same
+# centers as detects() and GroundDefense.intercept_mortar(), not sprite offsets.
+func tactical_coverage(team: int) -> Array:
+	var disks := []
+	for b in sites.values():
+		if b.kind != "radar" or not b.online or b.hp <= 0: continue
+		var center: Vector2 = b.body.position
+		if world.strategic != null and world.strategic.jammed(center): continue
+		disks.append({"kind":"radar", "center":center, "radius":RADAR_RANGE, "ally":b.owner == team})
+	if world.ground_defense != null:
+		for tower in world.ground_defense.interceptors:
+			if not tower.building.online or tower.building.hp <= 0: continue
+			disks.append({"kind":"aa_a", "center":tower.center, "radius":Plans.INTERCEPT_RADIUS, "ally":tower.team == team})
+	return disks
 
 func hostile_coverage() -> PackedVector2Array:
 	var result := PackedVector2Array()

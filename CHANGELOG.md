@@ -1,3 +1,10 @@
+## 0.1.54 - 2026-12-27
+
+- Improve busy battles, reduce input and snapshot traffic, and smooth remote motion under jitter. Keep local shot feedback responsive during host changes.
+- Allow team selection for reinforcements, explain formation limits, and fix match re-entry, opening flyovers and melee clash recovery.
+- Show radar sweeps and mortar defense ranges on the tactical map. Match overhead health bars to team colors. Award 50 points per 10,000 HP restored to allies.
+- Improve heat rod and hammer reach and aim. Update energy polearm rendering, training unit lights, carrier launches and depot construction costs.
+
 ## 0.1.53 - 2026-12-26
 
 - Start the final battle playlist when either side falls below 25% strength or the last quarter of a timed match begins. Randomize the first track and alternate the two tracks until results. Training retains the regular playlist.

@@ -127,8 +127,12 @@ func handle(id:int,p:Dictionary) -> bool:
      var percent:=clampi(int(p.progress),0,99)
      if percent>=int(room.battle.loading_progress.get(str(id),0))+5:publish_progress(room,id,percent)
    else:
-    if not p.get("data") is String or p.data.length()>16000:return true
-    if kind=="battle_input":
+    if kind=="battle_input" and p.get("data") is PackedByteArray:
+     if p.data.is_empty() or p.data.size()>12000:return true
+    elif not p.get("data") is String or p.data.length()>16000:return true
+    # Unchanged subscriptions need no decompression or re-encoding here.
+    # Only the host reads the owner state and validates gameplay events.
+    if kind=="battle_input" and not (p.get("same_view")==true and server.udp.streams.get(id,{}).get("delta_v4",false)):
      var input:Dictionary=Codec.unpack(p.data)
      stream(rid).interest.view(id,input.get("view"))
     server.udp.send_packet(int(room.battle.authority),{"type":kind,"battle_id":room.battle.id,"peer":id,"data":p.data})
@@ -154,7 +158,7 @@ func handle(id:int,p:Dictionary) -> bool:
    elif int(room.host)==id:reset_room(rid,"房主结束了对战")
    else:
     server.send(id,{"type":"battle_closed","reason":""})
-    server.leave_room(id);server.send(id,{"type":"left"});server.broadcast_list()
+    server.leave_room(id,true);server.send(id,{"type":"left"});server.broadcast_list()
  return true
 # One decoder and one replaceable pending frame per room. Never accumulate
 # a playback backlog when several large worlds arrive on the same tick.
@@ -209,7 +213,7 @@ func poll_source(rid:int,channel:Dictionary):
   if server.clients[peer].wire.outgoing.size()>65536:continue
   if not channel.peers.has(peer):channel.peers[peer]=Encoder.new()
   if channel.peers[peer].busy():continue
-  var visible:Dictionary=channel.interest.select(snapshot,peer,coarse,server.udp.compact_view(peer))
+  var visible:Dictionary=channel.interest.select(snapshot,peer,coarse,server.udp.compact_view(peer),server.udp.streams.get(peer,{}).get("delta_v4",false))
   visible.events=visible.events.filter(func(event):return not critical_event(event))
   visible.events.append_array(channel.event_queues[peer])
   channel.event_queues[peer]=[]

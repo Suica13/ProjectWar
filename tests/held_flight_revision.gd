@@ -65,7 +65,8 @@ func run():
 	world.camera.reset_smoothing()
 	world.render_rect=Rect2(a.position-Vector2(500,500),Vector2(1500,1000))
 	var lance = show_slot(a,"EF_BeamJavelin_BF_B")
-	check(str(lance).contains("Javelin") and not str(lance).contains("EF_BeamSaber") and a.visual.energy_sabers.is_empty(),"javelin alone")
+	check(str(lance).contains("Javelin") and not str(lance).contains("EF_BeamSaber") and a.visual.energy_sabers.size()==1 and a.visual.energy_sabers.values()[0].javelin,"javelin alone")
+	a.visual.update_pose(0.16)
 	await shot("weapon_javelin")
 	show_slot(a,"EF_SHM")
 	a.arsenal.switch_remaining=0

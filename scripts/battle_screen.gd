@@ -2128,7 +2128,7 @@ func _open_settings() -> void:
 func _leave_to_main() -> void:
 	return_to_main = true
 	closing_online = true
-	if world.network != null: LobbyClient.call_deferred("disconnect_server")
+	if world.network != null: LobbyClient.call_deferred("disconnect_server",true,not world.ended)
 	_return_to_room()
 
 func _update_cursor() -> void:

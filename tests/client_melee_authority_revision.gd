@@ -141,6 +141,58 @@ func run():
  check(a.clash.is_empty() and not a.arsenal.special_stage.is_empty(),"winning owner starts finisher immediately")
  deliver()
  check(ra.clash.is_empty() and not ra.arsenal.special_stage.is_empty(),"authority resolves the same finisher from discrete presses")
+ snapshot()
+ for i in 120:a.arsenal.step(1.0/60)
+ lobby.peer_id=1
+ for i in 120:host.network.owners.step_remote(ra,1.0/60)
+ snapshot()
+ check(not a.arsenal.action_locked() and not ra.arsenal.action_locked(),"both peers unlock after the confirmed finisher")
+ # The remote player crosses the threshold just before learning about two opposing taps.
+ reset_pair()
+ lobby.peer_id=1;host.melee_system.start_clash(ra,rb,0,0);snapshot()
+ var interest=preload("res://scripts/network/battle_interest.gd").new()
+ interest.view(2,Rect2(8000,8000,640,360))
+ var remote_view:Dictionary=interest.select(host.network.make_snapshot(),2,false,true)
+ check(remote_view.actors.size()==2 and remote_view.interest.has(rb.actor_id),"off-screen camera keeps both clash participants in the guest stream")
+ host.melee_system.accept_press(rb,2,1.0)
+ for i in 10:
+  if a.clash.is_empty():break
+  a.order_fire=false;guest.melee_system.step_client(.1)
+  a.order_fire=true;guest.melee_system.step_client(.1)
+ check(a.clash.is_empty() and not a.arsenal.special_stage.is_empty(),"guest predicts victory before opposing taps arrive")
+ before=rb.hp
+ guest.network.melee.hit(a,b,a.arsenal.melee_payload,b.position)
+ deliver()
+ check(rb.hp==before,"a predicted finisher cannot damage a still-contesting opponent")
+ check(not ra.clash.is_empty() and ra.arsenal.special_stage.is_empty(),"unconfirmed victory cannot leave a finisher in the locked authority state")
+ snapshot()
+ check(not a.clash.is_empty() and a.arsenal.special_stage.is_empty(),"guest resumes contested clash with no stale finisher")
+ for i in 4:
+  if a.clash.is_empty():break
+  a.order_fire=false;guest.melee_system.step_client(.1)
+  a.order_fire=true;guest.melee_system.step_client(.1)
+ deliver();snapshot()
+ check(ra.clash.is_empty() and ra.arsenal.melee_active() and a.arsenal.melee_active(),"continued taps can still trigger the confirmed finisher")
+ # No further guest messages arrive until after the hit window.
+ lobby.peer_id=1
+ for i in 48:host.network.owners.step_remote(ra,1.0/60)
+ check(rb.hp<before,"confirmed finisher hits even with a stalled guest")
+ var confirmed_hp:float=rb.hp
+ lobby.peer_id=2
+ guest.network.melee.hit(a,b,a.arsenal.melee_payload,b.position)
+ deliver()
+ check(ra.arsenal.combo_age>.7,"a stale guest frame cannot rewind the attack")
+ lobby.peer_id=1
+ for i in 72:host.network.owners.step_remote(ra,1.0/60)
+ lobby.peer_id=2;deliver()
+ check(not ra.arsenal.action_locked(),"a delayed final frame cannot restart the completed attack")
+ snapshot()
+ check(rb.hp==confirmed_hp and not ra.arsenal.action_locked() and not a.arsenal.action_locked(),"one hit and both peers unlocked after guest suspension")
+ # Losing a participant to a life reset must not immobilize the survivor forever.
+ reset_pair()
+ host.melee_system.start_clash(ra,rb,0,0)
+ rb.clash.clear();host.melee_system.step(.1)
+ check(ra.clash.is_empty() and not ra.arsenal.action_locked() and host.melee_system.clashes.is_empty(),"lost participant releases the remaining player")
  reset_pair();arm(b)
  a.boost_heat=5
  check(guest.melee_system.try_tackle(a) and a.boost_heat==130 and not a.boost_exhausted,"local tackle spends 125 points")

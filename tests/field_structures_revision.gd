@@ -92,7 +92,7 @@ func run():
 			check(defense.rounds.is_empty() and not site.lamps.visible,"unfinished "+kind)
 		var initial:int=a.ammo[a.slot]
 		var points:float=w.stats_for(a).points
-		var count:int=5 if kind=="wall1h" else (40 if kind=="depot" else 10)
+		var count:int=5 if kind=="wall1h" else (30 if kind=="depot" else 10)
 		if kind=="depot":
 			check(site.max_hp==80000 and eng.nearest_depot(a).is_empty(),"unfinished depot unavailable")
 			var zones := {}
@@ -117,7 +117,7 @@ func run():
 			eng.add_supply_zones(zones)
 			check(eng.nearest_depot(a)!="" and eng.nearest_depot(other).is_empty(),"only friendly can use depot")
 			check(zones.size()==1 and zones[a.team][0].center==center,"depot grants team supplies")
-			check(a.ammo[a.slot]==200,"depot costs 800")
+			check(a.ammo[a.slot]==400,"depot costs 600")
 		if turret:
 			var gun:Dictionary = defense.towers.back()
 			check(site.lamps.visible and site.lamps.get_parent()==gun.gun,"live lamp follows mount "+kind)
@@ -156,6 +156,49 @@ func run():
 		check(eng.sites.is_empty(),"destroy site "+kind)
 		check(defense.towers==original,"only original HQ mounts remain "+kind)
 		await physics_frame
+	# Exercise the live tactical control with the same replicated sites as a guest.
+	var chart=screen.tactical_map.find_child("Map",true,false)
+	var radar_at:=Vector2(session.city.width*0.39,session.city.height*0.41)
+	var gun_at:=Vector2(session.city.width*0.62,session.city.height*0.54)
+	eng.spawn_site("920000001","radar",a.team,radar_at)
+	eng.spawn_site("920000002","aa_a",a.team,gun_at)
+	eng.spawn_site("920000003","radar",other.team,gun_at+Vector2(1200,900))
+	eng.spawn_site("920000004","aa_a",other.team,radar_at+Vector2(-200,1400))
+	var baseline:int=eng.tactical_coverage(a.team).size()
+	check(eng.tactical_coverage(a.team).all(func(d):return d.center!=radar_at and d.center!=gun_at),"unbuilt sites have no range")
+	for b in eng.sites.values():
+		b.hp=b.max_hp
+		eng.commission(b)
+	var packet:Dictionary=eng.snapshot()
+	eng.reset()
+	eng.restore(packet)
+	screen._toggle_map()
+	hud.refresh()
+	for frame in 4: await process_frame
+	chart._process(0.25)
+	check(screen.tactical_map.visible and chart.coverage_disks.size()==baseline+4,"tactical map shows both factions after replication")
+	check(chart.coverage_disks.filter(func(d):return not d.ally).size()>=2,"enemy radar and C-RAM")
+	check(chart.sweeps.size() >= 2,"radars have separate sweep layers")
+	check(chart.coverage_disks.any(func(d):return d.ally and d.kind=="radar" and d.center==radar_at and d.radius==eng.RADAR_RANGE),"radar disk uses actual sensor center and range")
+	check(chart.coverage_disks.any(func(d):return d.ally and d.kind=="aa_a" and d.center==gun_at and d.radius==Plans.INTERCEPT_RADIUS),"C-RAM disk uses actual interceptor center and range")
+	check(not screen.artillery_map.find_child("Map",true,false).facility_ranges,"artillery view retains separate targeting overlay")
+	if "--coverage-shot" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://Tester/EditorCheck/tactical_ranges.png")
+	chart.zoom=1.4
+	chart.pan=Vector2(43,6)
+	chart._update_map_layout()
+	check(chart.coverage_clip.get_rect().is_equal_approx(chart.map_rect()),"coverage tracks zoom and pan")
+	chart.zoom=1.0
+	chart.pan=Vector2.ZERO
+	eng.sites["920000001"].hp=0
+	eng.sites["920000002"].hp=0
+	chart._process(0.25)
+	check(chart.coverage_disks.size()==baseline+2,"destroyed sites removed before cleanup")
+	screen._toggle_map()
+	hud.refresh()
+	eng.reset()
+	await physics_frame
 	check(not Plans.known("bm_a_green") and not Plans.known("mg_b") and not Plans.known("radar_b"),"removed plans")
 	check(w.ground_defense.turret_weapon("ms_a").damage==2500 and w.ground_defense.turret_weapon("orbit_ms_a").explosionDamage==2500,"independent missile payloads")
 	for pair in [["bm_a","bm_a_yellow"],["orbit_bm_pink","orbit_bm"]]:
@@ -163,9 +206,9 @@ func run():
 		var yellow = w.ground_defense.turret_weapon(pair[1])
 		check(pink.tower_tint!=yellow.tower_tint and pink.muzzleEffects!=yellow.muzzleEffects and pink.hitEffect!=yellow.hitEffect,"beam colors "+pair[0])
 	check(seen.size()==5 and Plans.cost("wall1v")==100,"all entries reachable")
-	check(a.ammo[a.slot]==200,"fifth structure costs 800")
+	check(a.ammo[a.slot]==400,"fifth structure costs 600")
 	a.arsenal.resupply(2)
-	check(a.ammo[a.slot]==400,"resource supply tick")
+	check(a.ammo[a.slot]==600,"resource supply tick")
 	a.arsenal.resupply(10)
 	check(a.ammo[a.slot]==1000,"supply cap")
 	a.ammo[a.slot]=19

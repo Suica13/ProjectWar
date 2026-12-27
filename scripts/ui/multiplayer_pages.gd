@@ -111,22 +111,111 @@ func _show_formation():
   $Actions/Squad.add_child(icon)
  $Actions/Cost.text="COST  %d"%total
 
+var team_picker:Window
+var picker_room:=-1
+var picker_match:=-1
+const Factions=preload("res://scripts/core/faction_rules.gd")
+
 func _join(id:int):
- if pending_join>=0 or not current_rooms.has(id):return
+ if pending_join>=0 or not current_rooms.has(id) or is_instance_valid(team_picker):return
  var room:Dictionary=current_rooms[id]
  if room_nodes[id].get_node("Line/Action/Join").disabled:return
- pending_join=id
+ var choose_waiting:bool=room.state=="waiting" and not room.get("teams",[]).is_empty() and room.get("bots",[]).any(func(n):return int(n)>0)
+ if choose_waiting or (room.has("battle_id") and not room.get("returning",false)):
+  _open_teams(room)
+  return
+ _send_join(room)
+
+func _send_join(room:Dictionary,team:=-1):
+ pending_join=int(room.id)
  join_timeout=Time.get_ticks_msec()+10000
  LobbyClient.last_error=""
- LobbyClient.join_room(id,int(room.get("battle_id",0)))
+ LobbyClient.join_room(pending_join,int(room.get("battle_id",0)),team)
  row_signature=""
  refresh()
+
+func _open_teams(room:Dictionary):
+ picker_room=int(room.id)
+ picker_match=int(room.get("battle_id",0))
+ team_picker=preload("res://scenes/main_menu/components/reinforcement_dialog.tscn").instantiate()
+ add_child(team_picker)
+ team_picker.close_requested.connect(_close_teams)
+ team_picker.get_node("Form/Actions/Cancel").pressed.connect(_close_teams)
+ team_picker.get_node("Form/Actions/Edit").pressed.connect(func():
+  _close_teams()
+  formation_requested.emit())
+ for side in 2:
+  _team_card(side).get_node("Join").pressed.connect(_select_team.bind(side))
+ _refresh_teams(Session.submitted_formation())
+ if not is_instance_valid(team_picker):return
+ team_picker.popup_centered()
+ for side in 2:
+  var button:Button=_team_card(side).get_node("Join")
+  if not button.disabled:
+   button.grab_focus()
+   return
+ team_picker.get_node("Form/Actions/Edit").grab_focus()
+
+func _team_card(side:int)->Control:
+ return team_picker.get_node("Form/Teams/"+("A" if side==0 else "B")+"/Column")
+
+func _close_teams():
+ if not is_instance_valid(team_picker):return
+ team_picker.hide()
+ team_picker.queue_free()
+ team_picker=null
+ picker_room=-1
+ picker_match=-1
+
+func _refresh_teams(formation:Array):
+ if not is_instance_valid(team_picker):return
+ var room:Dictionary=current_rooms.get(picker_room,{})
+ var waiting:bool=room.get("state")=="waiting"
+ if int(room.get("battle_id",0))!=picker_match or (picker_match==0 and not waiting) or room.get("returning",false):
+  _close_teams()
+  return
+ var rules:Dictionary=room.settings
+ var reason:=_can_join(room,formation)
+ var heading:=tr("编组不符" if reason=="编组不符" else "选择队伍")
+ team_picker.get_node("Form/Title").text=heading+"    /    "+str(room.name)
+ team_picker.get_node("Form/Rules").text=tr("编组规则")+"   ·   "+tr("仅可使用所属阵营单位" if rules.get("faction",false) else "阵营限制关闭")+"\n"+tr("单位 COST 上限")+"  "+_limit(rules.get("unit_cost_limit",0))+"     /     "+tr("编组 COST 上限")+"  "+_limit(rules.get("formation_cost_limit",0))
+ for side in 2:
+  var card:=_team_card(side)
+  var faction:=Factions.title(Factions.team_key(rules,side))
+  card.get_node("Name").text=tr("队伍 A" if side==0 else "队伍 B")+"   ·   "+tr(faction)
+  card.get_node("Count").text=tr("真人 %d · AI %d")%[room.humans[side],room.bots[side]]
+  var issues:=Session.formation_issues({"formation":formation,"team":side},rules)
+  var available:bool=room.teams.any(func(team):return int(team)==side) and reason in ["","编组不符"]
+  var details:Label=card.get_node("Scroll/Details")
+  if not available:
+   details.text=tr("该队伍已满" if waiting and reason.is_empty() else ("暂无可替换的 AI 席位" if reason in ["","编组不符","不可增援"] else reason))
+   details.modulate=Color("aabac8")
+  elif not issues.is_empty():
+   details.text="\n".join(issues.map(func(issue):return tr(issue)))
+   details.modulate=Color("ffaf93")
+  else:
+   details.text=tr("符合编组规则")
+   details.modulate=Color("84e5cf")
+  if waiting and available:
+   if int(room.humans[side])+int(room.bots[side])>=int(room.capacity)/2:
+    details.text=tr("加入后替换一名 AI")+"\n"+details.text
+   if not issues.is_empty():details.text+="\n"+tr("可先加入，准备前请调整编组")
+  card.get_node("Join").disabled=not available or (not waiting and not issues.is_empty())
+
+func _select_team(side:int):
+ # The roster may have changed while this dialog was open.
+ _refresh_teams(Session.submitted_formation())
+ if not is_instance_valid(team_picker) or pending_join>=0 or _team_card(side).get_node("Join").disabled:return
+ var room:Dictionary=current_rooms[picker_room]
+ _close_teams()
+ _send_join(room,side)
 
 func _can_join(room:Dictionary,formation:Array)->String:
  if room.state=="waiting":
   if room.get("settings",{}).get("briefing",false):return "准备中"
-  return "已满员" if int(room.players)>=int(room.capacity) else ""
+  return "已满员" if int(room.players)>=int(room.capacity) and room.get("teams",[]).is_empty() else ""
  if room.state=="loading" or not room.has("remaining"):return "开场中" if room.state=="loading" or room.has("settings") else "作战中"
+ if room.get("returning",false):return ""
  if room.get("played",false):return "已参战"
  if int(room.remaining)<120:return "即将结束"
  if room.get("teams",[]).is_empty():return "不可增援"
@@ -181,6 +270,8 @@ func _refresh_rooms():
   var live:bool=room.has("remaining")
   var reason:=_can_join(room,formation)
   incompatible=incompatible or reason=="编组不符"
+  var action=row.get_node("Line/Action/Join")
+  action.disabled=reason not in ["","编组不符"] or pending_join>=0
   row.visible=reason.is_empty() or not $Heading/Available.button_pressed
   if not row.visible:continue
   count+=1
@@ -212,17 +303,14 @@ func _refresh_rooms():
    team.get_node("Gauge").value=100*value
    team.get_node("Count").text=("%d%%  "%roundi(100*value) if live else "")+tr("%d人")%int(humans[side])
    team.tooltip_text=tr("真人 %d · AI %d")%[humans[side],bots[side]]
-  var action=row.get_node("Line/Action/Join")
-  action.text=tr("连接中…" if pending_join==id else (reason if not reason.is_empty() else ("加入房间" if waiting else "加入战斗")))
-  action.disabled=not reason.is_empty() or pending_join>=0
-  if live and not action.disabled and room.teams.size()==1:
-   action.text+="  ·  "+("A" if int(room.teams[0])==0 else "B")
+  var caption:="加入房间" if waiting else ("返回战局" if room.get("returning",false) else "加入战斗")
+  action.text=tr("连接中…" if pending_join==id else (reason if not reason.is_empty() else caption))
   action.theme_type_variation=&"DeployButton" if live and not action.disabled else &"Button"
   action.tooltip_text=caps
-  if live and reason.is_empty():action.tooltip_text+="\n"+tr("接替 AI，直接进入部署")
-  if reason=="编组不符":
-   action.tooltip_text="\n".join(Session.formation_issues({"formation":formation,"team":int(room.teams[0])},rules))
+  if live and reason.is_empty():action.tooltip_text+="\n"+tr("接管原席位，保留编组和战局进度" if room.get("returning",false) else "接替 AI，直接进入部署")
+  if reason=="编组不符":action.tooltip_text=tr("编组规则")+"  ·  "+caps
   row.get_node("Line/Action/Population").text=tr("真人 %d · AI %d")%[humans[0]+humans[1],bots[0]+bots[1]]
+ _refresh_teams(formation)
  $Actions/Create.disabled=pending_join>=0
  for id in room_nodes.keys():
   if not current_rooms.has(id):

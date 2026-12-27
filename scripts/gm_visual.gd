@@ -184,6 +184,8 @@ var weapon_slot := 0
 var shield_visible := true
 var boosting := false
 var moving := false
+# Detached previews have no actor to provide terrain contact.
+var preview_on_land := true
 var guarding := false
 var dead := false:
 	set(value):
@@ -1109,16 +1111,16 @@ func _sync_sabers(drawn: bool) -> void:
 	if not energy_sabers.is_empty():
 		for key in energy_sabers.keys():
 			var saber: EnergySaber = energy_sabers[key]
-			if drawn and saber.sprite.visible and saber.sprite.frame == 1 and EnergySaber.supports(last_texture_paths[key]): continue
+			if drawn and saber.source_path == last_texture_paths[key] and EnergySaber.deployed(saber.source_path, saber.sprite): continue
 			saber.detach()
 			energy_sabers.erase(key)
 	if not drawn: return
 	for layer in active_layers:
 		var key: String = layer.name
-		if energy_sabers.has(key) or not EnergySaber.supports(last_texture_paths[key]): continue
+		if energy_sabers.has(key): continue
 		var sprite: Sprite2D = sprites[key]
-		if sprite.frame == 1 and sprite.hframes == 5:
-			energy_sabers[key] = EnergySaber.new(sprite, clock)
+		if EnergySaber.deployed(last_texture_paths[key], sprite):
+			energy_sabers[key] = EnergySaber.new(sprite, clock, last_texture_paths[key])
 
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	ensure_rig_pose()
@@ -1331,8 +1333,11 @@ func visibility_flags(mask: int) -> int:
 		if boosting:
 			flags |= THRUST
 			if actor != null and actor.motor.hover: flags |= MOVING
-	if mask & LANDED and (actor == null or (actor.elevation <= (8.0 if actor.motor.hover else 1.1) and not actor.submerged and not actor.in_space)):
-		flags |= LANDED
+	if mask & LANDED:
+		var on_land := preview_on_land
+		if actor != null:
+			on_land = actor.elevation <= (8.0 if actor.motor.hover else 1.1) and not actor.submerged and not actor.in_space
+		if on_land: flags |= LANDED
 	if mask & ARTILLERY and actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0:
 		flags |= ARTILLERY
 	return flags & mask
@@ -1445,3 +1450,17 @@ func ensure_rig_pose() -> void:
 		var base: Dictionary = rig_rest.get(id, {})
 		rig_pose[id] = {"x": float(world[id].x) - float(base.get("x", 0)), "y": float(world[id].y) - float(base.get("y", 0)),
 			"dir": Rig.angle(world[id]) - Rig.angle(base), "height": float(world[id].get("height", 0))}
+
+# Keep column order in sync with snapshot_schema.VISUAL_FIELDS.
+func snapshot_columns() -> Array:
+	return [clock,
+		attack_clip,
+		attack_time,
+		attack_rate,
+		state_clip,
+		dead,
+		moving,
+		boosting,
+		guarding,
+		weapon_slot,
+		shield_visible]

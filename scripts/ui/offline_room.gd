@@ -160,7 +160,8 @@ func refresh():
   var page_count := int(ceil(capacity / 6.0)); pages[team] = clampi(pages[team], 0, page_count - 1)
   column.get_node("Head/Title").text = "队伍 %s %d / %d  %s" % ["A" if team == 0 else "B", count, capacity, Factions.title(Factions.team_key(Session.room, team))]
   column.get_node("Head/Title").tint = Color("78d7fb") if team == 0 else Color("ff9da9")
-  column.get_node("Head/Join").disabled = player_team == team or count >= capacity
+  var swappable:bool = online_mode and LobbyClient.room.get("members",[]).any(func(m):return int(m.team)==team and m.get("bot",false))
+  column.get_node("Head/Join").disabled = player_team == team or (count >= capacity and not swappable)
   for key in ["Add", "Fill"]: column.get_node("Head/" + key).disabled = count >= capacity
   column.get_node("Pagination/Page").text = "%d / %d" % [pages[team] + 1, page_count]
   column.get_node("Pagination/Previous").disabled = pages[team] == 0

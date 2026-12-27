@@ -52,7 +52,7 @@ var last_full:=-1
 # A room otherwise sends its largest packets to every client on the same
 # tick. Vary the first periodic refresh only; retries and bootstrap stay urgent.
 var first_advance:=0
-func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false)->bool:
+func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false,v4:=false)->bool:
  if busy():return false
  if ack>=0 and candidate.get("seq",-1)==ack:
   confirmed=candidate;candidate={}
@@ -67,11 +67,11 @@ func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false)->bool:
   if v3 and confirmed.is_empty():last_full-=first_advance
  bootstrap=v2 and refresh and confirmed.is_empty()
  independent_delta=not refresh and not confirmed.is_empty()
- task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2,v3),false,"Battle stream encoding")
+ task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2,v3,v4),false,"Battle stream encoding")
  if refresh:retry_at=now+RETRY_MS
  return true
 
-func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool,v3:=false):
+func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool,v3:=false,v4:=false):
  var start:=Time.get_ticks_usec()
  if v2 and snapshot.has("authority_state"):snapshot=Codec.pool_salvos(snapshot)
  if v3 and v2 and snapshot.has("authority_state") and not snapshot.authority_state.has("salvos") and snapshot.authority_state.has("actions"):
@@ -92,7 +92,9 @@ func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v
   packet.retain=base.get("seq",-1)
  if v3 and v2 and (full or delta.resources.anchors.has(packet.base)):
   packet.v3=true
-  if not full:delta.resources.references(packet,true,true)
+  if not full:
+   if v4:preload("res://scripts/network/snapshot_columns.gd").pack(packet)
+   delta.resources.references(packet,true,true,v4)
   if refresh:delta.resources.remember(snapshot,packet.retain,full)
  encoded_bytes=Codec.pack_bytes(packet,v2 and snapshot.has("authority_state"))
  encode_usec=Time.get_ticks_usec()-start

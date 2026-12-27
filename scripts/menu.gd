@@ -253,6 +253,7 @@ func _prepare_battle() -> void:
 	if not is_instance_valid(loading_screen):return
 	var net = battle_screen.world.network
 	var relief: bool = LobbyClient.battle.get("late_entry", false)
+	var returning: bool = LobbyClient.battle.get("returning", false)
 	loading_screen.update_stage(100, "正在同步战况" if relief else ("准备部署" if net == null else "本机已就绪，等待其他玩家"))
 	if relief:
 		# Only the transport runs while the new player's scene is loading.
@@ -267,9 +268,17 @@ func _prepare_battle() -> void:
 		if relief:
 			if battle_screen.world.ended: break
 			var actor = battle_screen.world.player
-			if net.phase == "playing" and actor.owner_peer == LobbyClient.peer_id and battle_screen.world.economy.at_base(actor.actor_id):
-				battle_screen._open_deployment(false)
-				break
+			if net.phase == "playing" and actor.owner_peer == LobbyClient.peer_id and net.received_sequence >= 0:
+				if battle_screen.world.economy.at_base(actor.actor_id) or (returning and (actor.hp <= 0 or actor.awaiting_deployment)):
+					battle_screen._open_deployment(false)
+					break
+				if returning:
+					battle_screen.first_deployment = false
+					battle_screen.deploying = false
+					battle_screen.deployment.hide()
+					battle_screen.world.camera.position = actor.position
+					battle_screen.world.camera.reset_smoothing()
+					break
 			if Time.get_ticks_msec() - sync_started > 30000:
 				LobbyClient.battle_send("battle_return")
 				LobbyClient.report(tr("战况同步超时"))
@@ -280,6 +289,7 @@ func _prepare_battle() -> void:
 	if relief:
 		net.process_mode = Node.PROCESS_MODE_INHERIT
 		LobbyClient.battle.erase("late_entry")
+		LobbyClient.battle.erase("returning")
 	else:
 		battle_screen.begin_overview()
 	battle_screen.process_mode = Node.PROCESS_MODE_INHERIT

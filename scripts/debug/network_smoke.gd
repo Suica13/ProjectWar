@@ -74,6 +74,10 @@ func run():
  check(world.is_authority==(role=="host") and c.battle.mode=="host","correct authority selection "+mode+"/"+role)
  check(await until(func():return is_instance_valid(screen.overview) and world.network.phase=="overview" and world.network.intro_age>0.2),"synchronized map overview")
  check(not screen.deployment.is_visible_in_tree() and world.network.countdown==10.0 and world.elapsed==0.0,"overview does not consume deployment or battle time")
+ var initial_camera:Vector2=world.camera.position
+ await until(func():return world.network.intro_age>=1.3,3.0)
+ var during:Vector2=world.camera.position
+ check(during.x>initial_camera.x and during.y>0 and during.x>0 and not world.city.coverage.visible,"camera pans across the battlefield "+str(initial_camera)+" -> "+str(during))
  check(await until(func():return not screen.overview and world.network.phase=="countdown"),"overview reveals deployment")
  check(screen.deployment.is_visible_in_tree() and world.network.countdown>9.0,"deployment countdown starts together")
  # The real UI countdown and authority exchange must release deployment automatically.
@@ -120,6 +124,13 @@ func run():
  var captured:=false
  var next_diagnostic:=0
  var initial=world.player.position
+ # A spawn can be within 20 px of a building. Pick a clear lane before
+ # measuring movement rather than issuing a constant input into that wall.
+ var drive:=Vector2.DOWN
+ for lane in [Vector2.DOWN,Vector2.RIGHT,Vector2.UP,Vector2.LEFT]:
+  if not world.player.test_move(world.player.global_transform,lane*80.0):
+   drive=lane
+   break
  var frames_before=world.ai_updates
  var ammo_before=world.player.ammo.duplicate()
  var until_time=Time.get_ticks_msec()+(18000 if role=="host" else 15000)
@@ -131,7 +142,7 @@ func run():
    check(await until(func():return c.state=="reconnecting",3),"battle connection loss detected")
    check(await until(func():return c.state=="connected",8),"battle connection automatically restored")
    check(is_instance_valid(screen) and menu.battle_screen==screen and c.peer_id==original_peer and c.battle.id==original_battle,"reconnect preserves battle scene and player identity")
-  world.submit_command(world.player.actor_id,{"move":Vector2(0,1),"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true})
+  world.submit_command(world.player.actor_id,{"move":drive,"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true})
   if not world.is_authority and c.state=="connected" and c.udp!=null and c.udp.ready():ages.append(world.network.target_age)
   if Time.get_ticks_msec()>next_diagnostic:
    next_diagnostic=Time.get_ticks_msec()+3000

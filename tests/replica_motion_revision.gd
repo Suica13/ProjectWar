@@ -67,12 +67,32 @@ func run():
  peer.stun_remaining=1.0
  check(not online.can_lead(peer),"stun cancels lead")
  peer.stun_remaining=0.0
+ # A skipped sample during stable motion allows bounded presentation lead.
+ var snap_after_loss=net.make_snapshot()
+ snap_after_loss.seq+=1
+ snap_after_loss.time=w.elapsed+0.10
+ snap_after_loss.actors[0][1]=Vector2(1050,1000)
+ net.apply_snapshot(snap_after_loss)
+ net.present(0.05)
+ check(net.jitter_margin>0 and peer.visual.replica_lead.x>2.5 and peer.visual.replica_lead.x<10,"adaptive lead across a dropped update")
+ check(w.player.visual.replica_lead==Vector2.ZERO,"loss never advances the locally driven player")
+ var stopped=net.make_snapshot()
+ stopped.seq=snap_after_loss.seq+1
+ stopped.time=w.elapsed+0.05
+ stopped.actors[0][1]=Vector2(1050,1000)
+ net.apply_snapshot(stopped)
+ net.present(0.16)
+ check(peer.visual.replica_lead.is_zero_approx() and peer.position.is_equal_approx(Vector2(1050,1000)),"no coasting through a blocked sample")
  peer.entry_remaining=1.0
  check(not online.can_lead(peer),"no prediction during entry")
  peer.entry_remaining=0.0
  peer.abilities.evasion=0.12
  check(not online.can_lead(peer),"no prediction during roll")
  peer.abilities.evasion=0.0
+ var fixed:=replay(net,peer,false)
+ var adaptive:=replay(net,peer,true)
+ print("MOTION REPLAY fixed=",JSON.stringify(fixed)," adaptive=",JSON.stringify(adaptive))
+ check(adaptive.mae<fixed.mae,"adaptive lead lowers mean position error in this trace")
  peer.visual.replica_lead=Vector2(1,0)
  peer.visual.position=Vector2(1,-peer.elevation)
  net._enable_authority()
@@ -82,3 +102,69 @@ func run():
  await process_frame
  print("REPLICA MOTION ",checks," checks, ",failures," failures")
  quit(int(failures>0))
+
+# A 60 Hz replay of a 20 Hz sender. Turn immediately, brake on return, wait,
+# then repeat. Vary the path delay between four and eight ticks, drop every
+# thirteenth message and let the normal sequence check reject late arrivals.
+func sample_path(tick:int)->Vector2:
+ var phase:=tick%210
+ return Vector2(900+clampi(mini(phase,180-phase),0,90)*200.0/60.0,1000)
+
+func replay(net,peer,adaptive:bool)->Dictionary:
+ var body=net.world.player
+ var baseline:Dictionary=net.make_snapshot()
+ var velocity:int=net.ACTOR_FIELDS.find("velocity")
+ var due:={}
+ net.targets.clear()
+ net.received_sequence=-1
+ net.jitter_margin=0.0
+ net.last_sample_time=0.0
+ net.target_age=0.0
+ net.blend_time=0.05
+ var errors:=[]
+ var total:=0.0
+ var drift:=0.0
+ var settled:=0.0
+ var reordered:=0
+ var dropped:=0
+ for tick in 840:
+  var predicted:=Vector2(1050,1000+tick%100)
+  body.position=predicted
+  if tick%3==0:
+   var index:=tick/3
+   if index%13==7:
+    dropped+=1
+   else:
+    var at:int=tick+[6,5,8,4,5,7,8,6,4][index%9]
+    if not due.has(at):due[at]=[]
+    due[at].append(tick)
+  for sent in due.get(tick,[]):
+   var frame:Dictionary=baseline.duplicate(true)
+   frame.seq=1+int(sent/3)
+   frame.time=sent/60.0
+   var row:Array=frame.actors[peer.actor_id]
+   row[1]=sample_path(sent)
+   row[3][velocity]=Vector2(200 if sent%210<90 else -200 if sent%210<180 else 0,0)
+   if net.received_sequence>=frame.seq:
+    reordered+=1
+    var before:int=net.received_sequence
+    net.apply_snapshot(frame)
+    check(net.received_sequence==before,"out-of-order packet discarded")
+    continue
+   net.apply_snapshot(frame)
+   # Compare the two leads through the very same interpolation path.
+   var sample:Dictionary=net.targets[peer.actor_id]
+   if not adaptive and not sample.lead.is_zero_approx():
+    sample.lead=net.motion_hint(peer.velocity,peer.velocity*0.05,0.05,0.0)
+  net.present(1.0/60)
+  drift=maxf(drift,body.position.distance_to(predicted)+body.visual.replica_lead.length())
+  if tick<60:continue
+  var error:=sample_path(tick).distance_to(peer.position+peer.visual.replica_lead)
+  errors.append(error)
+  total+=error
+  if tick%210>=200:settled=maxf(settled,error)
+ errors.sort()
+ check(reordered>0 and dropped>0,"loss and reordering exercised")
+ check(drift<0.01,"a stale pose never rewinds local movement")
+ check(settled<0.01,"remote model settles after braking")
+ return {"mae":total/errors.size(),"p95":errors[floori(errors.size()*0.95)],"max":errors.back(),"local":drift,"settled":settled,"drops":dropped,"reordered":reordered}
