@@ -27,11 +27,18 @@ func run():
  a.create_room("联机测试房间",2)
  if not await until(func():return not a.room.is_empty()):check(false,"create room");quit(1);return
  var rid:=int(a.room.id)
+ check(a.room.settings.get("fog_of_war")==true,"fog defaults on")
  # This test shares one default loadout across both teams. Validate readiness without faction filtering.
  a.send({"type":"configure","settings":{"faction":false}});await until(func():return not a.room.settings.faction)
  check(await until(func():return b.rooms.size()==1),"room discovery broadcasts to second client")
  b.join_room(rid)
  check(await until(func():return not b.room.is_empty() and a.room.members.size()==2),"join synchronizes both clients")
+ b.send({"type":"configure","settings":{"fog_of_war":false}})
+ check(await until(func():return b.last_error=="只有房主可以修改设置") and a.room.settings.fog_of_war,"guest cannot disable fog")
+ a.send({"type":"configure","settings":{"fog_of_war":"false"}})
+ check(await until(func():return a.last_error=="无效房间设置") and a.room.settings.fog_of_war,"invalid fog flag rejected")
+ a.send({"type":"configure","settings":{"fog_of_war":false}})
+ check(await until(func():return not a.room.settings.fog_of_war and not b.room.settings.fog_of_war),"fog synchronized to both seats")
  var image:=Image.create(96,96,false,Image.FORMAT_RGB8);image.fill(Color.CORAL)
  var portrait:String="jpeg:"+Marshalls.raw_to_base64(image.save_jpg_to_buffer(0.65))
  a.send({"type":"portrait_set","value":portrait})
@@ -148,6 +155,10 @@ func run():
  check(menu.page_content.get_child(0).has_node("Body/Left/Teams/TeamA/Column/Seats/Seat0"),"shared room has paginated team cards")
  check(menu.page_content.get_child(0).get_node("Body/SettingsPanel/SettingsScroll/Settings/DurationRow/Duration").selected==2,"wire numeric settings select correct UI option")
  check(root.get_node("Session").room.get("online",false) and not is_instance_valid(menu.battle_screen),"online lobby projects room without launching local battle")
+ var fog_option=menu.page_content.get_child(0).settings.get_node("FogRow/FogOfWar")
+ check(not fog_option.disabled and fog_option.selected==1,"host fog option starts enabled")
+ fog_option.item_selected.emit(0)
+ check(await until(func():return not a.room.settings.fog_of_war and fog_option.selected==0),"host changes fog through room control")
  a.reconnect_timeout_ms=600
  server.queue_free();await process_frame
  check(await until(func():return a.state=="disconnected" and menu.current_page=="server_browser"),"server loss returns to connection page")

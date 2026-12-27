@@ -48,8 +48,11 @@ func run():
  if not await until(func():return not c.room.is_empty()):check(false,"joined");get_tree().quit(1);return
  var menu=load("res://scenes/main_menu/menu.tscn").instantiate();get_tree().root.add_child(menu)
  menu.show_page("multiplayer_room")
+ var test_fog:=OS.get_environment("PROJECTWAR_TEST_FOG")=="1"
  if role=="host":
-  c.send({"type":"configure","settings":{"map":map_id,"duration":180,"faction":false}})
+  var setup:={"map":map_id,"duration":180,"faction":false}
+  if test_fog:setup["fog_of_war"]=true
+  c.send({"type":"configure","settings":setup})
   await get_tree().create_timer(0.2).timeout
   if not await until(func():return c.room.members.filter(func(m):return not m.get("bot",false)).size()==humans,25):check(false,"all humans joined");get_tree().quit(1);return
   c.send({"type":"ai","action":"fill","team":0});c.send({"type":"ai","action":"fill","team":1})
@@ -59,6 +62,7 @@ func run():
   await get_tree().create_timer(0.6).timeout;c.set_ready(true)
  if not await until(func():return is_instance_valid(menu.battle_screen),30):check(false,"battle UI launch "+c.last_error);get_tree().quit(1);return
  var screen=menu.battle_screen;var world=screen.world
+ if test_fog:check(world.fog_of_war!=null,"online deployment inherits fog switch")
  var faction_test:=OS.get_environment("PROJECTWAR_TEST_FACTION")=="1"
  var loan_slot:=4 if role=="host" else 5
  if faction_test:

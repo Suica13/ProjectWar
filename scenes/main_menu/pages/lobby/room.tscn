@@ -1039,6 +1039,21 @@ custom_minimum_size = Vector2(140, 32)
 layout_mode = 2
 fit_to_longest_item = false
 
+[node name="FogRow" type="HBoxContainer" parent="Body/SettingsPanel/SettingsScroll/Settings"]
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="Body/SettingsPanel/SettingsScroll/Settings/FogRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "战争迷雾"
+
+[node name="FogOfWar" type="OptionButton" parent="Body/SettingsPanel/SettingsScroll/Settings/FogRow"]
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+tooltip_text = "未受干扰时，队友共享视野，半程内的队友直接可见。迷雾中按阵营显示剪影，距离越远越淡。受米诺夫斯基粒子干扰时，半程外的剪影为白色。"
+fit_to_longest_item = false
+
 [node name="UnitCostRow" type="HBoxContainer" parent="Body/SettingsPanel/SettingsScroll/Settings" unique_id=1347387485]
 layout_mode = 2
 

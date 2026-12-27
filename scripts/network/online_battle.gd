@@ -986,7 +986,7 @@ func present(delta:float):
    if target_age>blend_time and sample.get("lead",a.velocity)!=Vector2.ZERO and can_lead(a):
     next+=a.velocity*minf(target_age-blend_time,0.15)
    if a.position!=next:a.position=next
-  var visible_now:bool=not a.awaiting_deployment and view.has_point(a.position)
+  var visible_now:bool=a.fog_visibility>0.0 and not a.awaiting_deployment and view.has_point(a.position)
   if a.presentation_active!=visible_now:a.presentation_active=visible_now
   if a.visible!=visible_now:a.visible=visible_now
   if not visible_now:

@@ -20,6 +20,21 @@ const PLATE_TRACK := Color("20313e")
 var plate: Node2D
 var role_badge: Control
 var viewer_locked := false
+# Viewer-local result. Keep it out of combat and replicated state.
+var fog_hidden := false
+var fog_visibility := 1.0
+
+# Targeting and plates lose contact immediately. Only the artwork crossfades.
+func set_fog(hidden: bool, delta: float, instant: bool) -> void:
+	var goal := 0.0 if hidden else 1.0
+	if hidden != fog_hidden:
+		fog_hidden = hidden
+		plate_tick = -1
+		if hidden and plate != null: plate.hide()
+	if fog_visibility == goal: return
+	fog_visibility = goal if instant else move_toward(fog_visibility,goal,delta / (0.15 if hidden else 0.23))
+	modulate.a = smoothstep(0.0,1.0,fog_visibility)
+
 # Optional durability fractions, negative when the unit lacks this defense.
 var field_fraction := -1.0
 var armor_fraction := -1.0
@@ -52,8 +67,10 @@ var emergency_return_ready := false
 var initial_position := Vector2.ZERO
 func set_deployment_pending(pending: bool) -> void:
 	awaiting_deployment = pending
-	presentation_active = not pending
-	visible = not pending
+	if pending and not is_player and get_parent() is WarBattleWorld:
+		set_fog(get_parent().fog_of_war != null,0.0,true)
+	presentation_active = not pending and not fog_hidden
+	visible = presentation_active
 	set_deferred("collision_layer", 0 if pending or exploded else 2)
 	set_deferred("collision_mask", 0 if pending or exploded else (1 if in_space else 3))
 	if pending:
@@ -518,7 +535,7 @@ func _friendly() -> bool:
 	return is_player or (world is WarBattleWorld and is_instance_valid(world.player) and team == world.player.team)
 
 func plate_visible() -> bool:
-	return hp > 0 and not silhouette and not awaiting_deployment and exit_remaining <= 0 and (_friendly() or viewer_locked)
+	return hp > 0 and not fog_hidden and not silhouette and not awaiting_deployment and exit_remaining <= 0 and (_friendly() or viewer_locked)
 
 func _sync_plate() -> void:
 	var show_plate := plate_visible()

@@ -77,6 +77,7 @@ func _update_interaction() -> void:
 		or scoreboard.visible or message_panel.visible or battle_chat.editing or is_instance_valid(settings_overlay)
 		or (is_instance_valid(training_panel) and training_panel.visible))
 	focused_hull = world.pilots.boarding_target(world,driver) if available and driver.on_foot() else null
+	if focused_hull != null and focused_hull.fog_hidden: focused_hull = null
 	focused_depot = world.depot_interaction(driver) if available and not driver.on_foot() else ""
 	if focused_hull == null:
 		if interaction_outline != null and interaction_outline.visible: interaction_outline.clear()
@@ -832,7 +833,7 @@ func _process(delta: float) -> void:
 		hud.get_node("Notice").modulate.a = world.player.Entry.cutin_alpha(age)
 		var visible_rect := Rect2(world.camera.position - world.get_viewport_rect().size / world.camera.zoom / 2, world.get_viewport_rect().size / world.camera.zoom).grow(400)
 		for actor in world.actors:
-			actor.presentation_active = visible_rect.has_point(actor.position)
+			actor.presentation_active = actor.fog_visibility > 0.0 and visible_rect.has_point(actor.position)
 			actor.visible = actor.presentation_active
 			actor.Entry.present(actor, age, 90, delta)
 		if not entry_landed and age >= world.player.Entry.DROP:
@@ -869,9 +870,10 @@ func _process(delta: float) -> void:
 			death_elapsed += delta
 			var transition := death_transition_duration()
 			if death_elapsed >= death_black_time() and not spectating:
+				if world.fog_of_war != null: world.fog_of_war.death_view = false
 				spectating = true
 				_cycle_spectator(0)
-			if spectating and (not is_instance_valid(world.camera_target) or world.camera_target.hp <= 0): _cycle_spectator(0)
+			if spectating and (not is_instance_valid(world.camera_target) or world.camera_target.hp <= 0 or world.camera_target.awaiting_deployment or world.camera_target.parked_by >= 0): _cycle_spectator(0)
 			selection_remaining = maxf(0, transition + 11.0 - death_elapsed)
 		else:
 			selection_remaining = maxf(0, selection_remaining - delta) if world.network==null else selection_remaining
@@ -1483,7 +1485,7 @@ func _update_target_lock(_delta: float, _cursor: Vector2) -> void:
 		var reach := GUIDED_LOCK_RANGE if _guided_equipped() else LOCK_RANGE
 		var valid: bool = lock_target.hp > 0 and actor.position.distance_squared_to(lock_target.position) <= reach*reach
 		if lock_target is WarCombatActor:
-			valid = valid and not lock_target.awaiting_deployment and lock_target.team != actor.team and actor.UnitEnvironment.can_shoot(actor,lock_target)
+			valid = valid and not lock_target.fog_hidden and not lock_target.awaiting_deployment and lock_target.team != actor.team and actor.UnitEnvironment.can_shoot(actor,lock_target)
 		else:
 			valid = valid and lock_target.carrier == null
 		if valid and (not stick or _lock_visible(lock_target.position)):
@@ -1515,7 +1517,7 @@ func _acquire_lock(cursor: Vector2, handoff := false) -> void:
 	if handoff: world.spatial.query_into(lock_candidates, world.player.position, reach)
 	else: world.spatial.query_into(lock_candidates, cursor, radius)
 	for candidate in lock_candidates:
-		if candidate.hp <= 0 or candidate.awaiting_deployment or candidate.team == world.player.team: continue
+		if candidate.hp <= 0 or candidate.fog_hidden or candidate.awaiting_deployment or candidate.team == world.player.team: continue
 		if world.player.position.distance_squared_to(candidate.position) > reach * reach: continue
 		var distance_sq := cursor.distance_squared_to(candidate.position)
 		if distance_sq >= best_distance_sq: continue
@@ -1720,6 +1722,8 @@ func _open_deployment(first: bool) -> void:
 		deployment.find_child("Map", true, false).queue_redraw()
 	_refresh_spawns()
 	var in_base: bool = world.economy.at_base(world.player.actor_id)
+	if world.fog_of_war != null:
+		world.fog_of_war.death_view = not first and not in_base and world.player.hp <= 0
 	if in_base:
 		selection_remaining = 0.0
 	elif not first:
@@ -1849,7 +1853,7 @@ func _finish_local_deployment(landing: Vector2) -> void:
 	world.camera.position = world.player.position
 	var entry_view := Rect2(world.camera.position - world.get_viewport_rect().size / world.camera.zoom / 2, world.get_viewport_rect().size / world.camera.zoom).grow(400)
 	for actor in world.actors:
-		actor.presentation_active = entry_view.has_point(actor.position)
+		actor.presentation_active = actor.fog_visibility > 0.0 and entry_view.has_point(actor.position)
 		actor.visible = actor.presentation_active
 	world.suspended = first_deployment
 	intro_remaining = world.player.Entry.INTRO if first_deployment else 0.0
@@ -2091,23 +2095,29 @@ func _artillery_target(point: Vector2) -> void:
 	pending_artillery = {"target": point, "artillery_slot": confirmed_slot, "move": Vector2.ZERO, "fire": false, "secondary": false}
 
 func death_black_time() -> float:
-	var config: Dictionary = world.player.model.presentation.get("deathTransition", {})
-	return float(world.player.model.presentation.get("deathDelay", 2)) + float(config.get("duration", 0)) / 1.25
+	# Switch cameras on the local replay clock, including immediate explosions.
+	return 3.0
 
+# Keep the original redeployment gate in sync with online_battle.gd. The
+# spectator now sees the terrain during what used to be a long blackout.
 func death_transition_duration() -> float:
 	var config: Dictionary = world.player.model.presentation.get("deathTransition", {})
 	if config.is_empty(): return float(world.player.model.presentation.get("deathDelay", 2))
 	return float(world.player.model.presentation.get("deathDelay", 2)) + float(config.get("duration", 0)) / 1.25 + float(config.get("hold", 0)) + float(config.get("fade", 0)) / 1.25
 
 func _cycle_spectator(direction: int) -> void:
-	var teammates: Array = world.actors.filter(func(a): return a != world.player and a.team == world.player.team and a.hp > 0 and not a.awaiting_deployment)
+	var teammates: Array = world.actors.filter(func(a): return a != world.player and a.team == world.player.team and a.hp > 0 and not a.awaiting_deployment and a.parked_by < 0 and not a.exploded)
 	if teammates.is_empty():
-		world.camera_target = null
+		if world.camera_target != null:
+			world.camera_target = null
+			if world.fog_of_war != null: world.fog_of_war.refresh(world,0.0)
 		return
 	teammates.sort_custom(func(a, b): return a.position.distance_squared_to(world.player.position) < b.position.distance_squared_to(world.player.position))
 	var index := teammates.find(world.camera_target)
 	world.camera_target = teammates[posmod(index + direction, teammates.size())] if index >= 0 and direction != 0 else teammates[0]
 	world.camera.position = world.camera_target.position
+	if world.fog_of_war != null: world.fog_of_war.refresh(world,0.0)
+	if MapCache.world == world: MapCache.refresh()
 
 func _open_settings() -> void:
 	if is_instance_valid(settings_overlay): return

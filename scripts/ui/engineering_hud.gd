@@ -170,7 +170,7 @@ func refresh():
 	if modal() and not Engineering.available(screen.world.player): cancel()
 	if not blueprint.is_empty(): update_marker()
 	focus = {} if modal() else field.target_at(screen.world.player,screen._aim_world_position())
-	if not focus.get("friendly",false): focus = {}
+	if not focus.get("friendly",false) or (focus.object is WarCombatActor and focus.object.fog_hidden): focus = {}
 	if not focus.is_empty() and not focus.object is Dictionary:
 		if outline == null:
 			outline = preload("res://scripts/ui/interaction_outline.gd").new()

@@ -16,7 +16,7 @@ func run():
  session.unit_experience.clear()
  var cap=int(root.get_node("Catalog").model(rifle).cost)-1
  check(not session.formation_issues({"team":1,"formation":[rifle]},{"unit_cost_limit":cap}).is_empty(),"lobby checks the submitted kit cost independently of server mastery")
- c.battle={"id":42,"authority":1,"members":roster,"room":{"map":"DENSE_FOREST","duration":180},"capacity":4,"seed":123}
+ c.battle={"id":42,"authority":1,"members":roster,"room":{"map":"DENSE_FOREST","duration":180,"fog_of_war":true},"capacity":4,"seed":123}
  # The dedicated worker has no player mastery. The guest has both kits.
  c.peer_id=1
  var net_script=load("res://scripts/network/online_battle.gd");net_script.configure_session()
@@ -41,7 +41,11 @@ func run():
  guest.network.apply_snapshot(stale);screen._process(0.01)
  check(screen.deploying and guest.player.hp<=0,"older live snapshot cannot close death UI")
  check(not guest.player.model.presentation.get("deathTransition",{}).is_empty(),"guest has glitch transition assets")
- screen._process(screen.death_black_time())
+ screen._process(2.98)
+ guest.fog_of_war.refresh(guest)
+ check(not screen.spectating and guest.fog_of_war.death_view and guest.fog_of_war.observer==guest.player,"guest keeps view during death replay")
+ screen._process(0.02)
+ check(not guest.fog_of_war.death_view and guest.fog_of_war.observer==guest.camera_target,"guest hands off fog at three seconds")
  check(screen.spectating and is_instance_valid(guest.camera_target),"spectator target selected while screen is black")
  screen.death_elapsed=screen.death_transition_duration()+10.5
  check(is_equal_approx(screen.redeploy_black_alpha(),0.5),"redeployment fades into black over one second")

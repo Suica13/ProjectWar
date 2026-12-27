@@ -210,7 +210,7 @@ func handle(id:int,p:Dictionary) -> void:
    if capacity<=0:fail(id,"无效地图");return
    var loadout=battles.formation(p.get("formation",[]))
    var rid:=next_room;next_room+=1
-   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":"host","messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard"}}
+   rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":"host","messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard","fog_of_war":true}}
    rooms[rid].members[0]["formation"]=loadout
    c.room=rid;paint_manifest(rid);room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
   "join":
@@ -290,13 +290,13 @@ func handle(id:int,p:Dictionary) -> void:
    if int(r.host)!=id:fail(id,"只有房主可以修改设置");return
    if not p.get("settings") is Dictionary:fail(id,"无效房间设置");return
    if r.state!="waiting" or r.settings.get("briefing",false):return
-   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,200,250,300,350,400,450,500,550,600,650,700,750,800,900,1000,1250,1500,2000],"formation_cost_limit":[0,500,750,1000,1250,1500,1750,2000,2500,3000,4000,5000,6000],"submode":["order","UC0079","expedition"],"faction":[true,false],"ai_difficulty":["easy","normal","hard"]}
+   var allowed:Dictionary={"duration":[180,300,600,1200],"unit_cost_limit":[0,200,250,300,350,400,450,500,550,600,650,700,750,800,900,1000,1250,1500,2000],"formation_cost_limit":[0,500,750,1000,1250,1500,1750,2000,2500,3000,4000,5000,6000],"submode":["order","UC0079","expedition"],"faction":[true,false],"fog_of_war":[true,false],"ai_difficulty":["easy","normal","hard"]}
    var catalog=preload("res://scripts/core/map_rules.gd").catalog()
    var map_ids:Array=[]
    for item in catalog:map_ids.append(item.id)
    allowed.map=map_ids
    for key in p.settings:
-    if not allowed.has(key) or not allowed[key].any(func(value):return value==p.settings[key] and (typeof(value)==typeof(p.settings[key]) or (value is int and p.settings[key] is float))):fail(id,"无效房间设置");return
+    if not allowed.has(key) or not allowed[key].any(func(value):return (typeof(value)==typeof(p.settings[key]) or (value is int and p.settings[key] is float)) and value==p.settings[key]):fail(id,"无效房间设置");return
    var next_coop:bool=p.settings.get("submode",r.settings.get("submode"))=="expedition"
    if next_coop and r.members.filter(func(m):return not m.get("bot",false)).size()>5:
     fail(id,"合约模式最多支持 5 名玩家");return

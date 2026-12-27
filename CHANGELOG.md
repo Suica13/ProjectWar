@@ -1,3 +1,9 @@
+## 0.1.55 - 2026-12-27
+
+- Enable fog of war by default in local and online rooms. Hosts can turn it off before a match.
+- Share sight between teammates outside Minovsky interference. Show hidden units as fading silhouettes without names or health bars. Under interference, distant silhouettes turn white.
+- Retain the defeated pilot's view for three seconds, then follow the spectated teammate's vision.
+
 ## 0.1.54 - 2026-12-27
 
 - Improve busy battles, reduce input and snapshot traffic, and smooth remote motion under jitter. Keep local shot feedback responsive during host changes.

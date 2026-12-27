@@ -8,6 +8,8 @@ const StrategicSync = preload("res://scripts/network/strategic_replication.gd")
 var strategic = null
 var network
 var is_authority:=true
+const FogOfWar = preload("res://scripts/components/fog_of_war.gd")
+var fog_of_war: FogOfWar
 var radar := preload("res://scripts/components/team_radar.gd").new()
 var headless_worker:=false
 var sensor_material := ShaderMaterial.new()
@@ -103,6 +105,9 @@ func _ready() -> void:
 	sensor_material.shader = preload("res://shaders/sensor_led.gdshader")
 	headless_worker = not LobbyClient.worker_ticket.is_empty()
 	if headless_worker: visible=false
+	elif Session.room.get("fog_of_war",false):
+		fog_of_war = FogOfWar.new()
+		add_child(fog_of_war)
 	if not LobbyClient.battle.is_empty():
 		seed(int(LobbyClient.battle.seed))
 		is_authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
@@ -616,6 +621,7 @@ func _sample_editor_frame() -> void:
 		_frame_sample_totals[key] = profile_totals[key]
 
 func _physics_process(delta: float) -> void:
+	if fog_of_war != null and not ended: fog_of_war.refresh(self,delta)
 	if is_authority and not suspended and not ship_loss.wrecks.is_empty(): ship_loss.tick(self,delta)
 	if carrier_defense and not suspended and not ended: carrier_defense.tick(delta)
 	if ground_defense and not suspended and not ended: ground_defense.tick(delta)
@@ -651,7 +657,7 @@ func _physics_process(delta: float) -> void:
 	var visible_rect := unit_render_rect()
 	for actor in actors:
 		actor.path_refresh = maxf(0, actor.path_refresh - delta)
-		var present := not headless_worker and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
+		var present := not headless_worker and actor.fog_visibility > 0.0 and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
 		if actor.presentation_active != present: actor.presentation_active = present
 		if actor.visible != present: actor.visible = present
 		if commands.has(actor.actor_id):

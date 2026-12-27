@@ -625,7 +625,7 @@ func create_room() -> void:
 	room_messages.clear()
 	post_room_message(pilot_name + " 加入了房间", true)
 	room = {"name": "离线演习室", "map": "NEWCITY_01", "enemies": 18, "team_size": 18,
-		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order", "ai_difficulty": "hard"}
+		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order", "ai_difficulty": "hard", "fog_of_war": true}
 	select_map("NEWCITY_01")
 
 func room_count(team: int) -> int:

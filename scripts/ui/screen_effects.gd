@@ -126,16 +126,18 @@ func _draw() -> void:
 	if redeploy_alpha>0:draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,redeploy_alpha))
 	var config: Dictionary = actor.model.presentation.get("deathTransition", {})
 	if config.is_empty(): return
-	var age: float = screen.death_elapsed - float(actor.model.presentation.get("deathDelay", 2))
-	var duration := float(config.duration) / 1.25
-	var fade_start := duration + float(config.hold)
-	var fade := float(config.fade)/1.25
+	# Center the brief static cut on the actual handoff, not on the wreck's
+	# explosion timer. The next pilot's view should be visible immediately.
+	var duration := minf(0.20, float(config.duration) / 1.25)
+	var age: float = screen.death_elapsed - screen.death_black_time() + duration
+	var fade_start := duration
+	var fade := minf(0.20, float(config.fade)/1.25)
 	if age >= fade_start + fade: return
 	var cracks: Array = config.get("crackTextures", [])
 	if not cracks.is_empty() and age < duration:
 		draw_texture_rect(texture(str(cracks[actor.actor_id % cracks.size()])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, minf(1, screen.death_elapsed / float(config.get("crackFade", 0.35)))))
 	if age < 0: return
-	var darkness := minf(1, age / duration) if age < duration else (1.0 if age < fade_start else maxf(0, 1 - (age - fade_start) / maxf(0.001,fade)))
+	var darkness := age / duration if age < duration else maxf(0, 1 - (age - fade_start) / maxf(0.001,fade))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, darkness))
 	if age < duration:
 		var image := texture(str(config.texture))

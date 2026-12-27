@@ -47,6 +47,7 @@ func _ready():
  settings.get_node("Submode").item_selected.connect(func(index):
   change_submode("expedition" if Session.room.get("submode")=="expedition" else ["order","UC0079"][index]))
  _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
+ _bind("FogRow/FogOfWar", [false, true], "fog_of_war", ["禁用", "启用"])
  _bind("AIDifficultyRow/AIDifficulty", ["easy", "normal", "hard"], "ai_difficulty", ["简单", "普通", "困难"])
  settings.get_node("Details").pressed.connect(func():
   settings.get_node("AIDifficultyRow").visible = not settings.get_node("AIDifficultyRow").visible)

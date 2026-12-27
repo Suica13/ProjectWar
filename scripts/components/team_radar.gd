@@ -10,6 +10,11 @@ var contacts := PackedVector3Array()
 var last_scan := -INF
 var teams := PackedInt32Array()
 
+static func can_share(actor: WarCombatActor, field) -> bool:
+	return (actor.team in [0,1] and actor.hp > 0 and not actor.exploded
+		and not actor.awaiting_deployment and actor.parked_by < 0
+		and (field == null or not field.jammed(actor.position)))
+
 func _visible(world, observers: Array, target: WarCombatActor) -> bool:
 	for scout: WarCombatActor in observers:
 		if not Perception.in_sight(scout,target): continue
@@ -31,8 +36,7 @@ func scan(world) -> PackedVector3Array:
 	var field = world.strategic if "strategic" in world else null
 	var observers := [[],[]]
 	for actor: WarCombatActor in world.actors:
-		if actor.team in [0,1] and actor.hp > 0 and not actor.exploded and not actor.awaiting_deployment and actor.parked_by < 0:
-			if field != null and field.jammed(actor.position): continue
+		if can_share(actor,field):
 			observers[actor.team].append(actor)
 	var next := PackedVector3Array()
 	next.resize(world.actors.size())
@@ -84,12 +88,15 @@ func markers(world) -> Array:
 	var observed := scan(world)
 	var result := []
 	var field = world.strategic if "strategic" in world else null
-	var blind: bool = field != null and field.jammed(world.player.position)
+	var viewer = world.player
+	if "camera_target" in world and is_instance_valid(world.camera_target) and world.camera_target.hp > 0 and not world.camera_target.awaiting_deployment:
+		viewer = world.camera_target
+	var blind: bool = field != null and field.jammed(viewer.position)
 	for actor: WarCombatActor in world.actors:
-		if actor != world.player and (blind or field != null and field.jammed(actor.position)): continue
+		if actor != viewer and (blind or field != null and field.jammed(actor.position)): continue
 		if actor.hp <= 0 or actor.exploded or actor.awaiting_deployment: continue
-		if actor.team == world.player.team:
-			result.append({"position":actor.position,"team":actor.team,"player":actor.is_player,"facing":actor.facing})
+		if actor.team == viewer.team:
+			result.append({"position":actor.position,"team":actor.team,"player":actor == viewer,"facing":actor.facing})
 			continue
 		if actor.actor_id >= observed.size(): continue
 		var spot := observed[actor.actor_id]

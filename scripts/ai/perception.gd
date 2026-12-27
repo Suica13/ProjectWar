@@ -4,10 +4,14 @@ static func perception_radius(actor: WarCombatActor) -> float:
 	return clampf(actor.arsenal.sensor_reach, 1380.0, MAX_SENSOR_RANGE)
 static func in_sight(actor: WarCombatActor, target: WarCombatActor) -> bool:
 	return in_range(actor,target,perception_radius(actor)) and actor.UnitEnvironment.can_shoot(actor,target)
-static func in_range(actor:WarCombatActor,target:WarCombatActor,radius:float)->bool:
-	if radius>1380:return actor.position.distance_squared_to(target.position)<=radius*radius
+static func in_range(actor:WarCombatActor,target:WarCombatActor,radius:float,fraction:=1.0)->bool:
+	# Choose the sensor shape before scaling it. Half of a long-range sensor
+	# can be below 1380, but it still uses a circle rather than the standard box.
+	if radius>1380:
+		var reach := radius * fraction
+		return actor.position.distance_squared_to(target.position)<=reach*reach
 	var offset:Vector2=(target.position-actor.position).abs()
-	return offset.x<=1200 and offset.y<=675
+	return offset.x<=1200.0*fraction and offset.y<=675.0*fraction
 static func choose(ai, actor: WarCombatActor, state: Dictionary, personality: int):
 	var world=ai.world
 	var target = state.target

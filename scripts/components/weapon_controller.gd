@@ -661,6 +661,7 @@ func _update_lock(index: int, delta: float) -> void:
 	world.spatial.query_into(lock_candidates, point, radius)
 	for other in lock_candidates:
 		if other.team == actor.team or other.awaiting_deployment: continue
+		if actor.is_player and other.fog_hidden: continue
 		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)) * Launcher.GUIDED_LOCK_SCALE: continue
 		if not actor.UnitEnvironment.can_shoot(actor,other) or not world.line_clear(actor.position, other.position): continue
 		var distance: float = point.distance_squared_to(other.position)
