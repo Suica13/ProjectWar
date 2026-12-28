@@ -591,7 +591,7 @@
         "boostCapacity": 115,
         "combatRole": "support",
         "abilities": [],
-        "wip": true,
+        "wip": false,
         "duel": {
           "boostRecoverSpeed": 25,
           "boostOverHeatRecoverSpeed": 35

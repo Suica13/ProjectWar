@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_R4_BeamSniperRifle_Idle",
+    "texture": "EF_R4_BeamSniperRifle.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "offset": {
+      "x": 0.5,
+      "y": 12.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "heldAttacking": false,
+      "heldWeapon": ["EF_R4_BeamSniperRifle"]
+    },
+    "equipmentOwners": ["EF_R4_BeamSniperRifle"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_R4_BeamSniperRifle.png"
+}

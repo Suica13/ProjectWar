@@ -19,7 +19,7 @@ var next_weld:Dictionary={}
 var receiving:=false
 var combat_signatures:Dictionary={}
 func refresh_consequences(actor):
- var signature=[actor.hp<=0,actor.stun_remaining>0,actor.health.knocked_down,not actor.clash.is_empty(),actor.arsenal.special_stage,actor.broken_parts.size()]
+ var signature=[actor.hp<=0,actor.stun_remaining>0,actor.health.knocked_down,not actor.clash.is_empty(),actor.arsenal.special_stage,actor.broken_parts.size(),not actor.sfs_unit.is_empty()]
  if combat_signatures.has(actor.actor_id) and combat_signatures[actor.actor_id]!=signature:revisions[actor.actor_id]=revision(actor)+1
  combat_signatures[actor.actor_id]=signature.duplicate(true)
 func _init(value):net=value
@@ -55,8 +55,9 @@ func shot_payload(actor, weapon: Dictionary):
    source.erase("guidance_target")
    source.erase("wrist_barrel")
    source.erase("wire_barrel")
+   source.erase("fixed_barrel")
    if source == actor.model.weapons[slot] or actor.model.weapons[slot].has("irradiation"):
-    return [slot,weapon.id,int(weapon.get("wrist_barrel",weapon.get("wire_barrel",0)))%2]
+    return [slot,weapon.id,int(weapon.get("fixed_barrel",weapon.get("wrist_barrel",weapon.get("wire_barrel",0))))%2]
  var payload:Dictionary=net.Codec.clean(weapon)
  payload.erase("guidance_target");payload.erase("hit_ids")
  payload.owner_event=local_events+1
@@ -74,6 +75,7 @@ static func resolve_shot(actor, ref: Variant, serial: int) -> Dictionary:
  result["runtime_slot"]=slot
  result["owner_event"]=serial
  if result.get("symmetricWrist",false):result["wrist_barrel"]=ref[2]
+ if result.get("volley",{}).get("fixedBarrels",false):result.fixed_barrel=ref[2]
  if result.get("delivery",{}).get("kind")=="wire":result.wire_barrel=ref[2]
  return result
 
@@ -98,7 +100,7 @@ func queue_hit(actor,projectile,victim,point:Vector2,shield_hit:bool,device_id:i
  net.world.projectile_system.play_impact(projectile,projectile.weapon,victim)
 
 static func _hit_window(weapon: Dictionary) -> float:
- var lifetime := float(weapon.get("tuning",{}).get("lifetime",1.0))
+ var lifetime := preload("res://scripts/core/launcher_rules.gd").flight_lifetime(weapon)
  if weapon.has("mortar"):
   lifetime = maxf(lifetime, preload("res://scripts/core/launcher_rules.gd").mortar_duration(weapon.mortar))
  return maxf(4.0,lifetime+2.0)
@@ -202,6 +204,10 @@ func accept(actor,state:Dictionary):
  if bool(state.get("transformed",false))!=bool(state.skills[SKILLS.find("transformed")]):return
  if not actor.broken_parts.is_empty() and (state.get("transformed",false) or state.skills[SKILLS.find("flying")]):return
  if actor.emergency_return_remaining>=0 and state.skills[SKILLS.find("flying")]:return
+ if not actor.sfs_unit.is_empty():
+  if state.skills[SKILLS.find("evasion")]>0 or state.skills[SKILLS.find("flying")] or state.get("transformed",false):return
+  if state.weapons[WEAPONS.find("artillery_slot")]>=0:return
+  if state.motion[MOTION.find("tackle_remaining")]>0 and net.world.melee_system.tackle_grade(actor)<=0:return
  var previous_form:bool=actor.abilities.transformed
  if bool(state.get("transformed",false))!=previous_form:actor.change_form(bool(state.transformed))
  if not compatible(actor,state):
@@ -251,10 +257,12 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    if actor.cargo!=null:continue
    var weapon:=resolve_shot(actor,e[3],envelope[0])
    if weapon.is_empty():continue
+   if not actor.sfs_unit.is_empty() and weapon.has("mortar"):continue
    var weapon_index:int=weapon.runtime_slot if e[3] is Array else actor.weapon_ids.find(weapon.get("id",""))
    if weapon_index<0 or actor.arsenal.damage_blocked(weapon_index) or weapon.get("id")=="Pilot_Welder":continue
    const Modules=preload("res://scripts/core/weapon_modules.gd")
    var authored:Dictionary=actor.weapon_data(weapon_index)
+   if authored.get("volley",{}).get("fixedBarrels",false) and actor.arsenal.barrel_blocked(authored,int(weapon.get("fixed_barrel",-1))):continue
    if Modules.blocked(authored,actor) or weapon.has("module_child"):continue
    if Modules.kind(authored) in Modules.LAUNCHERS:
     if weapon_index not in actor.model.main_slots and weapon_index not in actor.model.secondary_slots:continue
@@ -322,7 +330,7 @@ func step_remote(actor,delta:float):
  actor.visual.position=Vector2(0,-actor.elevation)
  if actor.relief == null: actor.visual.scale=Vector2.ONE*actor.visual.scale_at_height(actor.elevation)
  actor.visual.shield_visible=actor.shield_hp>0
- actor.visual.rotation=actor.facing+actor.abilities.evasion_rotation()
+ actor.visual.rotation=actor.body_facing()+actor.abilities.evasion_rotation()
  actor.visual.advance_animation(delta)
 # Build/repair contacts and supply ticks are evaluated by the authority.
 # Owner prediction can replace normal ammo but never these resources.

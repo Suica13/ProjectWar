@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_360mmBazookaKai_Double",
+    "texture": "ZN_360mmBazookaKai.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 0.9,
+    "rotation": 0.0,
+    "offset": {
+      "x": 2.5,
+      "y": 12.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "weaponDisplayIndex": 2.0,
+      "heldWeapon": ["ZN_360mmBazookaKai_Double"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_360mmBazookaKai.png"
+}

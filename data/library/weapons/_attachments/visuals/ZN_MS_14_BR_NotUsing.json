@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_MS_14_BR_NotUsing",
+    "texture": "ZN_MS_14_BR.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.9,
+    "rotation": -90.0,
+    "offset": {
+      "x": 0.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": "beam_rifle",
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_MS_14_BR.png"
+}

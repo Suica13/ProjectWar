@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_YMS_15_BeamSaber_B3",
+    "texture": "ZN_YMS_15_BeamSaber.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "scaleX": -1.0,
+    "rotation": -10.0,
+    "offset": {
+      "x": 0.0,
+      "y": 38.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["ZN_YMS_15_BeamSaber_B3", "ZN_YMS_15_BeamSaber_F"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_YMS_15_BeamSaber_B3", "ZN_YMS_15_BeamSaber_F"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_YMS_15_BeamSaber.png"
+}

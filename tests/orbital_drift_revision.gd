@@ -36,7 +36,26 @@ func run():
 	await physics_frame
 	var solid=city.building_sprites.values().filter(func(it):return it.sprite.material==city.orbital_cover)
 	if DisplayServer.get_name()!="headless":check(solid.all(func(it):return it.sprite.has_node("CoverEdge")),"shared silhouettes for solid orbital cover")
-	check(city.orbital_cover!=null and solid.size()==city.buildings.size(),"all solid cover outlined")
+	# Base depots have collision but are drawn by FieldEngineering, outside the map.
+	var depots=city.buildings.values().filter(func(b):return b.get("base_depot",false))
+	check(city.orbital_cover!=null and solid.size()==session.city.obstacles.size()+session.city.bases.size() and solid.size()+depots.size()==city.buildings.size(),"all solid cover outlined")
+	if DisplayServer.get_name()!="headless":
+		var sheets: Dictionary = {}
+		var aligned := true
+		for item in session.city.sprites:
+			if not item.has("buildingId"): continue
+			var sprite: Sprite2D = city.building_sprites[item.buildingId].sprite
+			var footprint := sprite.get_rect().size * sprite.scale
+			aligned = aligned and footprint.is_equal_approx(Vector2(item.width,item.height))
+			if item.has("atlasCell"):
+				var size := 64 if item.width / 192.0 < 2.3 else 96
+				aligned = aligned and sprite.frame==int(item.atlasCell) and sprite.get_rect().size==Vector2(size,size)
+				sheets[sprite.texture] = true
+			else:
+				aligned = aligned and sprite.texture==load("res://assets/"+item.file)
+		for base in session.city.bases:
+			aligned = aligned and city.building_sprites["hq-"+base.id].sprite.texture==load("res://assets/"+base.file)
+		check(aligned and sheets.size()==2,"two shared cell grids, original footprints and native ship art")
 	check(city.get_children().filter(func(n):return n is Sprite2D and n.material==city.orbital_cover).size()==solid.size(),"decorations not outlined")
 	var count=drift.pieces.size()
 	var origin:Vector2=city.buildings["rift-1"].body.position

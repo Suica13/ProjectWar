@@ -46,6 +46,7 @@ func sync_state(world, data: Dictionary) -> void:
 	next_action = data.get("next",{}).duplicate()
 
 func can_transfer(world, driver, board: bool) -> bool:
+	if not driver.sfs_unit.is_empty(): return false
 	if world.ended or driver.parked_by >= 0 or not (driver.is_player or driver.owner_peer > 0): return false
 	if driver.exit_remaining > 0 or board != driver.on_foot() or world.elapsed < next_action.get(driver.actor_id,0.0): return false
 	if driver.hp <= 0 or driver.awaiting_deployment or driver.entry_remaining > 0 or driver.emergency_return_remaining >= 0: return false
@@ -271,6 +272,7 @@ func save_state(actor) -> Dictionary:
 	result.cooldown = actor.abilities.cooldown
 	result.burn_owner = actor.health.burn_owner
 	result.burn_weapon = actor.health.burn_weapon
+	if actor.health.field != null: result.i_field = actor.health.field.charge
 	return result
 
 func restore_state(actor, config: Dictionary, state: Dictionary) -> void:
@@ -284,6 +286,8 @@ func restore_state(actor, config: Dictionary, state: Dictionary) -> void:
 			"reserves","reloads","weapon_ready","heats","locked","barrels","supply_remainders": actor.arsenal.set(field,state[field])
 			"cooldown": actor.abilities.cooldown = state[field]
 			"burn_owner","burn_weapon": actor.health.set(field,state[field])
+			"i_field":
+				if actor.health.field != null: actor.health.field.set_charge(state[field])
 			_: actor.set(field,state[field])
 	if not actor.broken_parts.is_empty(): actor.parts.refresh(actor)
 	actor.visual.position.y = -actor.elevation

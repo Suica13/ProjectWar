@@ -9,8 +9,13 @@ var failed := false
 var sent_bytes:=0
 var received_bytes:=0
 func send(message: Dictionary) -> void:
- var bytes := (JSON.stringify(message)+"\n").to_utf8_buffer()
+ send_frame(encode(message))
+static func encode(message:Dictionary)->PackedByteArray:
+ return (JSON.stringify(message)+"\n").to_utf8_buffer()
+func send_frame(bytes:PackedByteArray)->void:
  if bytes.size()>MAX_FRAME or outgoing.size()+bytes.size()>MAX_QUEUE: failed=true;return
+ # Packed arrays are shared by reference. Each connection must own its
+ # queue even when all subscribers use the same serialized public frame.
  outgoing.append_array(bytes)
 func poll() -> Array:
  socket.poll()
@@ -20,8 +25,9 @@ func poll() -> Array:
   var sent=socket.put_partial_data(outgoing)
   if sent[0]!=OK:failed=true;return packets
   sent_bytes+=int(sent[1])
-  outgoing=outgoing.slice(int(sent[1]))
+  outgoing=PackedByteArray() if int(sent[1])==outgoing.size() else outgoing.slice(int(sent[1]))
  var available:=socket.get_available_bytes()
+ if available==0 and incoming.is_empty():return packets
  if available>0:
   var result=socket.get_partial_data(mini(available,65536))
   if result[0]!=OK:failed=true;return packets

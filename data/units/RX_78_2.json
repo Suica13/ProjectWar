@@ -761,7 +761,7 @@
             "$resource": "res://data/library/abilities/forced_injection.json"
           }
         ],
-        "wip": true,
+        "wip": false,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -30,
         "equipmentTurnSpeedPenalty": -10,

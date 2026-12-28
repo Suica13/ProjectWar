@@ -17,6 +17,12 @@ func check(ok: bool, name: String):
   failures += 1
   push_error(name)
 
+# This fixture edits weapons in place to preserve the other lane's state.
+# Runtime loadouts compile the duration in SlotPlan at equip time.
+func set_charge_duration(actor,slot:int,seconds:float):
+ actor.weapon_data(slot).chargeSeconds = seconds
+ actor.arsenal.plans[slot].charge = seconds
+
 func run():
  var session = root.get_node("Session")
  session.reset_formation()
@@ -72,7 +78,7 @@ func run():
  a.ammo[0]=a.capacity(0)
  check(aim.position == screen.aim_screen_position(),"cursor registration")
  main.type = "beam"
- main.chargeSeconds = 2.0
+ set_charge_duration(a,0,2.0)
  main.heat = {"perShot":40}
  a.arsenal.charge_slot = 0
  a.arsenal.charge = 1.5
@@ -91,9 +97,9 @@ func run():
  Aim.refresh(screen)
  check(right.complete and left.complete and aim.full and aim.color == Aim.READY_COLOR,"both complete with green center")
  a.arsenal.charge_slot = -1
- main.chargeSeconds = 0
+ set_charge_duration(a,0,0)
  sub.lockSeconds = 0
- sub.chargeSeconds = 1
+ set_charge_duration(a,1,1)
  a.arsenal.secondary_charge = 0.4
  a.arsenal.secondary_charge_slot = 1
  Aim.refresh(screen)
@@ -107,7 +113,7 @@ func run():
  check(not right.visible and not right.charging and left.charging,"overheat hides only its own lock")
  check(primary.state == Aim.WeaponMeter.State.HOT_LOCK and is_equal_approx(primary.readiness,0.34),"overheat state")
  sub.lockSeconds = 2.0
- sub.chargeSeconds = 0.0
+ set_charge_duration(a,1,0)
  Aim.refresh(screen)
  a.arsenal.locked[0] = false
  Aim.refresh(screen)
@@ -121,15 +127,15 @@ func run():
  Aim.refresh(screen)
  check(not right.visible and not aim.full and aim.color == Color.WHITE,"overheat clears completed missile cue")
  a.arsenal.locked[0] = false
- main.chargeSeconds = 1.0
- sub.chargeSeconds = 1.0
+ set_charge_duration(a,0,1.0)
+ set_charge_duration(a,1,1.0)
  main.lockSeconds = 0.0
  sub.lockSeconds = 0.0
  Aim.refresh(screen)
  check(left.visible and left.charging and not right.visible and right.progress==0,"two charges without stale progress")
  a.arsenal.locked[0] = false
- main.chargeSeconds = 0.0
- sub.chargeSeconds = 0.0
+ set_charge_duration(a,0,0.0)
+ set_charge_duration(a,1,0.0)
  a.arsenal.weapon_ready[1] = a.arsenal.plans[1].cooldown * 0.75
  Aim.refresh(screen)
  check(secondary.visible and primary.paired and secondary.paired,"two resources even without charge meters")
@@ -150,7 +156,7 @@ func run():
  a.arsenal.reloads[1] = 0.0
  sub.heat = {"perShot":20,"fullCharge":70}
  sub.type = "beam"
- sub.chargeSeconds = 1.0
+ set_charge_duration(a,1,1.0)
  a.arsenal.secondary_charge = 1.0
  a.arsenal.secondary_charge_slot = 1
  a.arsenal.heats[1] = 38
@@ -176,7 +182,7 @@ func run():
  a.arsenal.locked[1] = false
  sub.heat = null
  sub.type = "shell"
- sub.chargeSeconds = 0.0
+ set_charge_duration(a,1,0.0)
  a.ammo[1] = 0
  a.arsenal.reserves[1] = 0
  Aim.refresh(screen)
@@ -209,7 +215,7 @@ func run():
  Aim.refresh(screen)
  check(primary.state == Aim.WeaponMeter.State.BUSY and primary.bar_pixels == 0,"no ready cue during a swing")
  a.arsenal.combo = -1
- main.chargeSeconds = 1.0
+ set_charge_duration(a,0,1.0)
  main.heat = {"perShot":25}
  a.secondary_slot = -1
  Aim.refresh(screen)

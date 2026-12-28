@@ -5,8 +5,8 @@ const LIVE := Color(0, 0, 0, 0.8)
 const FIXED := Color(0, 0, 0, 0.9)
 var shapes := {}
 
-func contours(texture:Texture2D, grid:=Vector2i.ONE, cell:=Vector2i.ZERO, step:=1) -> Array:
-	var key := Vector4i(grid.x,grid.y,cell.x+cell.y*grid.x,step)
+func contours(texture:Texture2D, grid:=Vector2i.ONE, cell:=Vector2i.ZERO) -> Array:
+	var key := Vector3i(grid.x,grid.y,cell.x+cell.y*grid.x)
 	if not shapes.has(texture): shapes[texture] = {}
 	var cache:Dictionary = shapes[texture]
 	if cache.has(key): return cache[key]
@@ -16,18 +16,17 @@ func contours(texture:Texture2D, grid:=Vector2i.ONE, cell:=Vector2i.ZERO, step:=
 	if not image or (image.is_compressed() and image.decompress()!=OK): return lines
 	var size := image.get_size()/grid
 	if grid!=Vector2i.ONE: image=image.get_region(Rect2i(cell*size,size))
-	if step>1: image.resize(size.x/step,size.y/step,Image.INTERPOLATE_NEAREST)
 	var mask := BitMap.new()
 	mask.create_from_image_alpha(image,0.5)
 	for path in mask.opaque_to_polygons(Rect2i(Vector2i.ZERO,image.get_size()),0.5):
 		if path.size()<3: continue
 		path.append(path[0])
-		lines.append(Transform2D.IDENTITY.scaled(Vector2.ONE*step)*path)
+		lines.append(path)
 	return lines
 
-func attach(sprite:Sprite2D, fixed:=false, step:=1):
+func attach(sprite:Sprite2D, fixed:=false):
 	if DisplayServer.get_name()=="headless" or not sprite.texture: return
-	var paths := contours(sprite.texture,Vector2i(sprite.hframes,sprite.vframes),sprite.frame_coords,step)
+	var paths := contours(sprite.texture,Vector2i(sprite.hframes,sprite.vframes),sprite.frame_coords)
 	if paths.is_empty(): return
 	var edge := Node2D.new()
 	edge.name = "CoverEdge"

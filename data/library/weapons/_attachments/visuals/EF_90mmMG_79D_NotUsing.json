@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_90mmMG_79D_NotUsing",
+    "texture": "EF_90mmMG_79D.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.75,
+    "rotation": -90.0,
+    "offset": {
+      "x": 2.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "kit": ["kit_1"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_90mmMG_79D.png"
+}

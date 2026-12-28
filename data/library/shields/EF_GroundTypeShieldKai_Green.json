@@ -1,0 +1,52 @@
+{
+  "hp": 5000.0,
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "blockChance": 0.4,
+  "coverage": 0.5,
+  "defenses": {
+    "beam": {
+      "percent": 0.0,
+      "flat": 0.0
+    },
+    "shell": {
+      "percent": 10.0,
+      "flat": 25.0
+    },
+    "melee": {
+      "percent": 5.0,
+      "flat": 150.0
+    },
+    "dp": {
+      "percent": 10.0,
+      "flat": 25.0
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "texture": "EF_GroundTypeShieldKai_Green.png",
+  "art": "res://assets/shared/equipment/EF_GroundTypeShieldKai_Green.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_GroundTypeShieldKai_Green.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 0.75,
+    "rotation": 12.0,
+    "offset": {
+      "x": -6.0,
+      "y": 7.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": ["leftArm"]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "id": "EF_GroundTypeShieldKai_Green",
+  "name": "EF_GroundTypeShieldKai_Green",
+  "category": "shield",
+  "bindings": []
+}

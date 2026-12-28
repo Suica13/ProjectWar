@@ -11,7 +11,7 @@ func verify_blade(slot: int, label: String):
 	a.visual.attack_clip = ""
 	a.visual.update_pose(0.25)
 	c.switch_remaining = 0
-	check(c.cycle_mode(slot) and c.plans[slot].charge > 0,label+" mode")
+	check(not c.cycle_mode(slot) and c.plans[slot].charge > 0,label+" dedicated charge")
 	var plan = c.plans[slot]
 	var w = a.weapon_data(slot)
 	a.order_fire = slot == a.slot

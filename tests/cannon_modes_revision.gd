@@ -64,33 +64,28 @@ func run():
 	var pilot = w.player
 	pilot.set_deployment_pending(false)
 	pilot.entry_remaining = 0
-	var saber = pilot.model.main_slots[0]
+	var saber = pilot.model.main_slots[2]
 	var input = InputEventKey.new()
 	input.pressed = true
-	input.keycode = KEY_1
+	input.keycode = KEY_3
 	screen._input(input)
-	check(screen.requested_slot==saber and Modes.current(pilot.weapon_data(saber))==Modes.SABER,"1 selects AF without toggling")
+	check(screen.requested_slot==saber and Modes.current(pilot.weapon_data(saber))==-1,"3 selects standalone saber without mode badge")
 	pilot.arsenal.switch_to(saber)
 	screen.requested_slot = -1
+	var switches := []
+	pilot.feedback.connect(func(_actor,event,_details):
+		if event in ["switchMelee","switchRanged"]: switches.append(event))
 	screen._input(input)
-	check(Modes.current(pilot.weapon_data(saber))==Modes.HIGH_OUTPUT and pilot.arsenal.plans[saber].charge==2,"repress 1 for high output")
-	input.echo = true
-	screen._input(input)
-	check(Modes.current(pilot.weapon_data(saber))==Modes.HIGH_OUTPUT,"ignore auto-repeat")
-	input.echo = false
-	screen._input(input)
+	check(switches.is_empty() and pilot.arsenal.plans[saber].charge==2,"repress 3 keeps charge without a switch sound")
+	screen.requested_slot = -1
 	pilot.arsenal.weapon_ready[saber] = 0
 	pilot.arsenal.switch_remaining = 0
 	pilot.order_fire = true
 	pilot.arsenal.step(0.016)
-	check(pilot.arsenal.current_stage().get("clip")=="Common_Melee_A_Fast","normal mode starts A on press")
+	check(pilot.arsenal.charge_slot==saber and not pilot.arsenal.melee_active(),"attack starts charging")
 	pilot.order_fire = false
 	pilot.arsenal.step(0.016)
-	pilot.order_fire = true
-	pilot.arsenal.step(0.016)
-	pilot.order_fire = false
-	for frame in 32: pilot.arsenal.step(0.016)
-	check(pilot.arsenal.current_stage().get("clip")=="Common_Melee_F_Fast","normal mode retains fast F combo")
+	check(pilot.arsenal.current_stage().get("clip")=="Common_Dash_Saber_Spin","tap releases the spin")
 	pilot.arsenal.reset()
 	pilot.slot = pilot.model.main_slots[1]
 	pilot.secondary_slot = saber
@@ -98,7 +93,7 @@ func run():
 	screen._input(input)
 	pilot.order_secondary = true
 	pilot.arsenal.step(0.016)
-	check(pilot.arsenal.secondary_charge_slot==saber and pilot.visual.weapon_slot==saber,"X arms secondary charge mode and raises saber")
+	check(switches.is_empty() and pilot.arsenal.secondary_charge_slot==saber and pilot.visual.weapon_slot==saber,"X cannot disarm standalone charge")
 	pilot.order_secondary = false
 	screen.training_panel.switch_player(session.default_config("RX_77_2","kit_2"))
 	var a = w.player
@@ -124,6 +119,9 @@ func run():
 	card.update_weapon(a,slot,0)
 	check(card.badge.mode==Modes.ARC,"shoulder defaults to indirect")
 	var old:int=a.ammo[slot]
+	switches.clear()
+	var cue = w.weapon_event_sound(a,"switchRanged",{})
+	check(cue != null and ResourceLoader.exists(cue.file),"ranged switch audio is available")
 	var key=InputEventKey.new()
 	key.pressed=true
 	key.keycode=KEY_X
@@ -132,6 +130,7 @@ func run():
 	key.echo=true
 	screen._input(key)
 	check(Modes.current(a.weapon_data(slot))==Modes.DIRECT,"X repeat ignored")
+	check(switches==["switchRanged"],"one switch sound per secondary mode change")
 	key.echo=false
 	screen._input(key)
 	check(Modes.current(a.weapon_data(slot))==Modes.ARC and a.ammo[slot]==old,"X returns to original mode")
@@ -155,6 +154,7 @@ func run():
 	key.echo=true
 	screen._input(key)
 	check(Modes.current(a.weapon_data(slot))==Modes.DIRECT,"held hotkey does not cycle")
+	check(switches==["switchRanged","switchRanged","switchRanged"],"slot and X emit exactly one sound per change")
 	key.echo=false
 	check(a.arsenal.trigger(slot),"direct shot")
 	var cd:float=a.arsenal.weapon_ready[slot]

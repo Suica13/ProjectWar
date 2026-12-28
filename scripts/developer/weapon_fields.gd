@@ -23,7 +23,7 @@ static func component(ui,id,key,value,area):
 static func animation(ui,parent,title,current,changed):
  ui.label(parent,title,13);var option=OptionButton.new();option.fit_to_longest_item=false;option.clip_text=true;option.size_flags_horizontal=Control.SIZE_EXPAND_FILL;parent.add_child(option)
  var names=[]
- for key in ui.session.documents[ui.session.current_unit].get("animations",{}):
+ for key in ui.session.variant().get("animations",ui.session.documents[ui.session.current_unit].get("animations",{})):
   var name=Rules.canonical(str(key))
   if not name in names:names.append(name)
  names.sort();names.push_front("")
@@ -118,13 +118,13 @@ static func build(ui,id):
    if value=="guided":s.change_weapon(id,["lockSeconds"],maxf(0.1,float(w.get("lockSeconds",1))))
    if value=="mortar":s.change_weapon(id,["locksActions"],true)
    ui.render())
-  selector(ui,fields,"发射方式",["单发","自动","点射","爆发","蓄力"],["semi","auto","burst","salvo","charge"],Launcher.mode(w),func(value):
+  selector(ui,fields,"发射方式",["单发","自动","连续点射","单次点射","蓄力"],["semi","auto","burst","salvo","charge"],Launcher.mode(w),func(value):
    s.change_weapon(id,["fireModeConfigured"],true)
    s.change_weapon(id,["fireMode"],value)
    s.change_weapon(id,["chargeSeconds"],maxf(0.1,float(w.get("chargeSeconds",1))) if value=="charge" else 0)
    if value in ["burst","salvo"]:
     var key="volley" if w.has("volley") else "burst"
-    s.change_weapon(id,[key],{"count":maxi(3,int(w.get(key,{}).get("count",3))),"interval":float(w.get(key,{}).get("interval",0.1))})
+    s.change_weapon(id,[key],{"count":maxi(2,int(w.get(key,{}).get("count",3))),"interval":float(w.get(key,{}).get("interval",0.1))})
    ui.render())
  ui.weapon_number(fields,id,"攻击间隔 / 秒",["tuning","interval"],1,0.001)
  for f in [["射程",["tuning","range"],1000],["切换时间 / 秒",["tuning","switchTime"],0.5]]:ui.weapon_number(fields,id,f[0],f[1],f[2])
@@ -154,11 +154,10 @@ static func build(ui,id):
   fields=grid(ui,body,"格斗动作")
   if w.has("meleeCharge"):
    ui.weapon_number(fields,id,"满蓄力时间 / 秒",["chargeSeconds"],2,0.01)
-   ui.weapon_number(fields,id,"蓄力模式伤害 / A 段",["meleeCharge","baseDamageMultiplier"],1.5,0.05)
+   ui.weapon_number(fields,id,"未满蓄伤害倍率",["meleeCharge","baseDamageMultiplier"],1.5,0.05)
    ui.weapon_number(fields,id,"满蓄伤害 / 未满蓄",["meleeCharge","damageMultiplier"],2,0.05)
-   ui.weapon_number(fields,id,"未满蓄 DP / A 段",["meleeCharge","baseDpMultiplier"],1.5,0.05)
-   ui.weapon_number(fields,id,"满蓄 DP / A 段",["meleeCharge","fullDpMultiplier"],2,0.05)
-   ui.weapon_number(fields,id,"蓄力模式推进加速 %",["meleeCharge","boostLungeSpeedPercent"],75)
+   ui.weapon_number(fields,id,"未满蓄 DP 倍率",["meleeCharge","baseDpMultiplier"],1.5,0.05)
+   ui.weapon_number(fields,id,"满蓄 DP 倍率",["meleeCharge","fullDpMultiplier"],2,0.05)
    ui.weapon_number(fields,id,"蓄力刀轨迹及判定倍率",["meleeCharge","sweepScale"],1.2,0.05)
    ui.weapon_number(fields,id,"满蓄突进距离倍率",["meleeCharge","lungeMultiplier"],1,0.05)
    ui.weapon_number(fields,id,"蓄力追加后摇 / 秒",["meleeCharge","extraRecovery"],0.25,0.01)
@@ -166,7 +165,8 @@ static func build(ui,id):
   for index in range(w.combos.size()):stage(ui,body,id,index)
   if w.has("clashFinish"):stage(ui,body,id,-1)
   presentation(ui,body,id,w,true,false)
-  ui.button(body,"＋ 添加格斗段",func():var stages=s.weapon(id).combos.duplicate(true);stages.append(stages[-1].duplicate(true));s.change_weapon(id,["combos"],stages);ui.render())
+  if not w.has("meleeCharge"):
+   ui.button(body,"＋ 添加格斗段",func():var stages=s.weapon(id).combos.duplicate(true);stages.append(stages[-1].duplicate(true));s.change_weapon(id,["combos"],stages);ui.render())
  else:
   fields=grid(ui,body,"发射器 · 弹药与点射")
   var reserve=preload("res://scripts/components/weapon_controller.gd").beam_reserve_limit(w)
@@ -260,7 +260,7 @@ static func explosion(ui,parent,id,w,full):
  ui.number(fields,"范围 DP 伤害",float(w.get("explosionDp",0)),func(value):write.call(["explosionDp"],value))
 static func stage(ui,parent,id,index):
  var w=ui.session.weapon(id);var spec=w.clashFinish if index<0 else w.combos[index]
- var fields=grid(ui,parent,"F 段反击" if index<0 else "第 %d 段格斗"%(index+1))
+ var fields=grid(ui,parent,"压制反击" if index<0 else "第 %d 段格斗"%(index+1))
  var change=func(key,value):
   if index<0:ui.session.change_weapon(id,["clashFinish",key],value)
   else:

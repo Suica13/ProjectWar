@@ -87,7 +87,7 @@
     {
       "id": "kit_2",
       "name": "标准套件",
-      "cost": 50.0,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "RGM_79_G_SP",
@@ -525,7 +525,7 @@
         ],
         "stats": {
           "hp": 43800.0,
-          "cost": 375.0,
+          "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -558,8 +558,8 @@
             "flat": 7.5
           },
           "sp": {
-            "flat": 0,
-            "percent": 10
+            "flat": 0.0,
+            "percent": 10.0
           }
         },
         "shield": {
@@ -1271,5 +1271,7 @@
   "originalMod": {
     "unit": "RGM_79_G_SP",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79_G_SP/RGM_79_G_SP.ini"
-  }
+  },
+  "purchasePrice": 1500.0,
+  "purchaseMaterials": 5400.0
 }

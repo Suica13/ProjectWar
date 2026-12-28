@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_AquaMissileLauncher",
+    "texture": "EF_AquaMissileLauncher.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 1.0,
+      "y": 8.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_1"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["EF_AquaMissileLauncher"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_AquaMissileLauncher.png"
+}

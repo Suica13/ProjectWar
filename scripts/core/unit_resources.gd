@@ -3,6 +3,7 @@ extends RefCounted
 # Sub-nanopixel rotation residue is treated as zero. Real offsets are retained.
 const COORDINATE_ZERO_TOLERANCE := 0.000000001
 const ROOT := "res://data/library/"
+const MERGED_WEAPONS := {"ZN_TwinBeamSword_AF_A":"ZN_TwinBeamSword_AF", "ZN_HeatSword_BF_B":"ZN_HeatSword_BF"}
 const METADATA = ["nativeTiming", "sourceSkeleton", "balanceSource", "sourceName", "levelSource", "legacyBalance", "nativeLayoutRevision", "nativeCombatRevision", "accuracyDefaultsVersion", "mobilityModifierVersion", "resistanceImportVersion", "durabilityImportVersion", "energyImportVersion", "artilleryCostImportVersion"]
 const DUEL_FIELDS = ["groundHeight", "dpMax", "dpRecoverySpeed", "dpRecoveryDelay", "staggerDuration", "dazeThresholdRate", "dazeDuration", "staggerRecoveryProtectionDuration", "boostFuelStartUse", "boostFuelUsePerSecond", "boostRecoverSpeed", "boostOverHeatRecoverSpeed"]
 const UNIT_LEGACY = ["weapons", "weaponKits", "animations", "refits", "production", "defaultWeaponKit", "aiWeaponKits"]
@@ -18,11 +19,14 @@ static func resolve(value, stack: Array = []):
 	if value.has("$visual"):
 		var spec: Dictionary = resolve({"$resource": value["$visual"]}, stack)
 		if not spec.has("layer"): return {}
-		var layer := apply_patch(spec.layer, value.get("overrides", {}))
+		var layer := apply_patch(spec.layer, value.get("overrides", {}), true)
 		layer["$texturePath"] = spec.texturePath
 		return layer
 	if value.has("$resource"):
 		var ref: String = str(value["$resource"])
+		if ref.ends_with("/weapon.json") and ref.begins_with(ROOT + "weapons/"):
+			var weapon_id := ref.get_base_dir().get_file()
+			if MERGED_WEAPONS.has(weapon_id): ref = ROOT + "weapons/" + MERGED_WEAPONS[weapon_id] + "/weapon.json"
 		if not ref.begins_with(ROOT) or ".." in ref or ref in stack:
 			push_error("Invalid or cyclic unit resource: " + ref); return {}
 		if not cache.has(ref):
@@ -30,7 +34,7 @@ static func resolve(value, stack: Array = []):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(ref))
 			cache[ref] = resolve(parsed, stack + [ref])
 		var stored = cache[ref]
-		if value.get("overrides") is Dictionary and stored is Dictionary: return apply_patch(stored, resolve(value.overrides, stack))
+		if value.get("overrides") is Dictionary and stored is Dictionary: return apply_patch(stored, resolve(value.overrides, stack), true)
 		return stored.duplicate(true) if stored is Dictionary or stored is Array else stored
 	# Inheritance patches describe serialized fields, including $resource changes.
 	# Apply them before resolving references so deletion markers cannot be mistaken
@@ -41,7 +45,11 @@ static func resolve(value, stack: Array = []):
 	for key in value: result[key] = resolve(value[key], stack)
 	if result.get("variants") is Array and not result.variants.is_empty() and result.variants[0].get("unit") is Dictionary:
 		bind_visuals(result)
-		for variant in result.variants: convert_loadout(variant, false)
+		for variant in result.variants:
+			convert_loadout(variant, false)
+			if variant.has("transformed"): convert_loadout(variant.transformed, false)
+			for ability in variant.unit.get("abilities", []):
+				if ability.get("form") is Dictionary: convert_loadout(ability.form, false)
 	return result
 
 static func pack(value):
@@ -136,11 +144,15 @@ static func difference(base: Dictionary, value: Dictionary) -> Dictionary:
 		patch[key] = difference(base[key], value[key]) if base.get(key) is Dictionary and value[key] is Dictionary else value[key]
 	return patch
 
-static func apply_patch(base: Dictionary, patch: Dictionary) -> Dictionary:
+static func apply_patch(base: Dictionary, patch: Dictionary, final_resource := false) -> Dictionary:
 	var result := base.duplicate(true)
 	for key in patch:
 		if patch[key] is Dictionary and patch[key].get("$delete", false): result.erase(key)
-		else: result[key] = apply_patch(result[key], patch[key]) if result.get(key) is Dictionary and patch[key] is Dictionary else patch[key]
+		elif patch[key] is Dictionary and (final_resource or result.get(key) is Dictionary):
+			# A shared weapon can lose its old muzzle between saves. Consume
+			# obsolete deletion markers only after variant inheritance.
+			result[key] = apply_patch(result[key] if result.get(key) is Dictionary else {}, patch[key], final_resource)
+		else: result[key] = patch[key]
 	return result
 
 static func bind_layers(unit: Dictionary, layers: Array):
@@ -176,7 +188,7 @@ static func prepare_visuals(value):
 					var held = layer.get("visibleWhen", {}).get("heldWeapon")
 					var weapon_layer: bool = label.begins_with("Armory_") or "_NotUsing" in label or not layer.get("equipmentOwners", []).is_empty() or held is String or held is Array or layer.has("weaponVisual")
 					for weapon in value.get("weapons", []):
-						if label == weapon.get("id", "") or label == weapon.get("muzzle", {}).get("layer", ""): weapon_layer = true
+						if label == weapon.get("id", "") or label == str(weapon.get("muzzle", {}).get("layer", "")): weapon_layer = true
 					if not weapon_layer or not unit.materials.textures.has(layer.get("texture", "")): continue
 					var texture_path: String = unit.materials.textures[layer.texture]
 					var key: String = layer.name + "|" + texture_path
@@ -223,7 +235,7 @@ static func convert_slot(value, names: Array, to_names: bool):
 		push_error("Invalid weapon slot: " + str(value))
 	else:
 		if value is int or value is float: return value
-		var index := names.find(value)
+		var index := names.find(MERGED_WEAPONS.get(value, value))
 		if index >= 0: return index
 		push_error("Unknown weapon: " + str(value))
 	save_error = ERR_INVALID_DATA

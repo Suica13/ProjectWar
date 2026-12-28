@@ -56,7 +56,7 @@
     "file": "res://assets/sounds/GBO2_BeamSaber_1.ogg",
     "volume": 0.5
   },
-  "requiredParts": [],
+  "requiredParts": ["rightArm"],
   "muzzle": {
     "bone": "Body",
     "offset": {

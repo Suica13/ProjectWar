@@ -79,6 +79,9 @@ func model(config: Dictionary) -> Dictionary:
 	model_cache[key] = result
 	return result
 
+func validate_paint(unit: String, source: String, mapping) -> Dictionary:
+	return preload("res://scripts/network/unit_paints.gd").validate_mapping(unit, source, mapping)
+
 func list_units(faction: String = "", query: String = "") -> Array:
 	var result: Array = []
 	for item in entries:

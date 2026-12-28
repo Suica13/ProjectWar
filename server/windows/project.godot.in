@@ -1,12 +1,17 @@
 config_version=5
 [application]
 config/name="ProjectWar Server"
-config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
-config/version="0.1.57"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/version="0.1.58"
 run/main_scene="res://server/standalone.tscn"
 run/flush_stdout_on_print=true
-run/max_fps=144
+run/low_processor_mode=true
+run/low_processor_mode_sleep_usec=33333
 run/server_only=true
+[audio]
+driver/driver="Dummy"
+[physics]
+common/physics_ticks_per_second=15
 [rendering]
 renderer/rendering_method="gl_compatibility"
 [debug]
@@ -14,12 +19,8 @@ file_logging/enable_file_logging=true
 
 
 [autoload]
-Gamepad="*res://scripts/core/gamepad_input.gd"
-MapCache="*res://scripts/ui/map_cache.gd"
-Catalog="*res://scripts/core/catalog.gd"
-Session="*res://scripts/session.gd"
-GameAudio="*res://scripts/core/game_audio.gd"
-LobbyClient="*res://scripts/network/lobby_client.gd"
+Catalog="*res://server/relay_catalog.gd"
+Session="*res://scripts/core/formation_rules.gd"
 
 [display]
 window/vsync/vsync_mode=0
@@ -27,6 +28,3 @@ window/size/viewport_width=960
 window/size/viewport_height=720
 window/size/window_width_override=960
 window/size/window_height_override=720
-
-[dotnet]
-project/assembly_name="ProjectWar"

@@ -1,11 +1,16 @@
 shader_type canvas_item;
 render_mode unshaded;
 uniform vec2 center;
+uniform vec2 second_center;
+uniform bool second_active;
 uniform float radius;
 uniform bool blind;
 uniform vec2 aspect;
 void fragment() {
 	float d = length((UV-center) * aspect);
+	if (second_active) {
+		d = min(d, length((UV-second_center) * aspect));
+	}
 	float zone = 1.0-smoothstep(radius-0.012,radius,d);
 	float ring = 1.0-smoothstep(0.0,0.009,abs(d-radius));
 	vec2 q = floor(FRAGCOORD.xy*0.55);

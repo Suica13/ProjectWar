@@ -480,7 +480,7 @@
               "weaponDisplayIndex": 2,
               "heldWeapon": ["EF_HypeBazooka_GP03S_Double"]
             },
-            "requiredParts": ["rightArm"]
+            "requiredParts": ["leftArm"]
           },
           {
             "name": "Head",

@@ -75,7 +75,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 100.0,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "MS_07B",
@@ -471,7 +471,7 @@
         ],
         "stats": {
           "hp": 36500.0,
-          "cost": 300.0,
+          "cost": 350.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -504,8 +504,8 @@
             "flat": 7.5
           },
           "sp": {
-            "flat": 0,
-            "percent": 10
+            "flat": 0.0,
+            "percent": 10.0
           }
         },
         "shield": {
@@ -1267,5 +1267,7 @@
   "originalMod": {
     "unit": "MS_07B",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MS_07B/MS_07B.ini"
-  }
+  },
+  "purchasePrice": 800.0,
+  "purchaseMaterials": 2400.0
 }

@@ -64,8 +64,11 @@ func boost_action_cost(amount: float) -> float:
 	if actor.burn_remaining > 0: amount *= 1.25
 	return amount * float(active.get("boostConsumptionMultiplier", 1.0)) if active.get("type", "") == "fullboost" else amount
 
+func has_evasion_control() -> bool:
+	return actor.sfs_unit.is_empty() and has_passive("emergency_evasion")
+
 func try_evade() -> bool:
-	if actor.hp <= 0 or actor.entry_remaining > 0 or actor.sim_time < evade_until or evasion > 0 or actor.boost_exhausted or not has_passive("emergency_evasion") or actor.arsenal.action_locked(): return false
+	if actor.hp <= 0 or actor.entry_remaining > 0 or actor.sim_time < evade_until or evasion > 0 or actor.boost_exhausted or not has_evasion_control() or actor.arsenal.action_locked(): return false
 	var capacity := actor.motor.boost_capacity
 	var cost := preload("res://scripts/core/unit_balance.gd").ACTION_HEAT
 	if capacity <= 0: return false
@@ -82,7 +85,7 @@ func try_evade() -> bool:
 	actor.feedback.emit(actor, "evasion", {})
 	return true
 func form_blocked() -> bool:
-	return not actor.broken_parts.is_empty() or actor.emergency_return_remaining >= 0
+	return not actor.sfs_unit.is_empty() or not actor.broken_parts.is_empty() or actor.emergency_return_remaining >= 0
 
 func cancel_damaged_form() -> void:
 	if actor.broken_parts.is_empty(): return

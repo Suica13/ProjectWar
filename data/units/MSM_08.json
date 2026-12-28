@@ -440,9 +440,9 @@
             "visibleWhen": {
               "kit": ["standard"],
               "weaponDisplayIndex": [1, 11],
-              "heldWeapon": ["ZN_HeatSword_BF_B"]
+              "heldWeapon": ["ZN_HeatSword_BF"]
             },
-            "equipmentOwners": ["ZN_HeatSword_BF_B"]
+            "equipmentOwners": ["ZN_HeatSword_BF"]
           },
           {
             "name": "Eye",
@@ -812,7 +812,7 @@
           "$resource": "res://data/library/weapons/Common_Cqb_B_L_MSM_08/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_HeatSword_BF_B/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_HeatSword_BF/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/SonarScan/weapon.json"

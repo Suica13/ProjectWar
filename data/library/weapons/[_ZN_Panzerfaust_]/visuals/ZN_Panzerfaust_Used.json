@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_Used",
+    "texture": "ZN_Panzerfaust_B.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 3.5,
+      "y": 12.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["kit_5", "kit_4", "kit_3"],
+      "heldWeapon": ["ZN_Panzerfaust"]
+    },
+    "paintScope": "weapon",
+    "equipmentOwners": ["ZN_Panzerfaust"],
+    "ammoWeapon": "ZN_Panzerfaust",
+    "ammoState": "empty"
+  },
+  "texturePath": "res://assets/units/EMS_10/textures/ZN_Panzerfaust_Orange_B.png"
+}

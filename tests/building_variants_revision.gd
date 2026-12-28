@@ -56,6 +56,11 @@ func run():
 				check(entry.destroyed.is_empty(),"no space ruin")
 				continue
 			var sprite: Sprite2D = entry.sprite
+			if city.buildings[key].get("kind","")=="wall1v":
+				check(sprite.visible and entry.destroyed.is_empty(),"intact base wall "+key)
+				city.apply_building_health(key,0.0)
+				check(not sprite.visible,"destroyed base wall hidden "+key)
+				continue
 			var original := sprite.texture
 			var rect := sprite.get_rect()
 			var transform_before := sprite.transform

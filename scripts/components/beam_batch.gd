@@ -573,7 +573,7 @@ func tackle(point: Vector2, angle: float, remaining: float, particles: bool) -> 
 		Color(1.0 - remaining/duration, 0, float(particles), 14.0))
 
 func clash(point: Vector2, angle: float, elapsed: float, particles: bool) -> void:
-	_emit(point, Vector2.from_angle(angle), Vector2(212, 212), Color.WHITE,
+	_emit(point, Vector2.from_angle(angle), Vector2.ONE * lerpf(212.0,128.0,smoothstep(0.10,0.34,elapsed)), Color.WHITE,
 		Color(elapsed, 0, float(particles), 15.0))
 
 func spill(point: Vector2, age: float) -> void:

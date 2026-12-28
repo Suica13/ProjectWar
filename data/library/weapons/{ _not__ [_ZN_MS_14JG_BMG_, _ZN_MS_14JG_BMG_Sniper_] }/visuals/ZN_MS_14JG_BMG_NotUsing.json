@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_MS_14JG_BMG_NotUsing",
+    "texture": "ZN_MS_14JG_BMG.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.85,
+    "rotation": -90.0,
+    "offset": {
+      "x": 1.0,
+      "y": -10.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "heldWeapon": {
+        "not": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "paintScope": "weapon",
+    "equipmentOwners": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
+  },
+  "texturePath": "res://assets/units/MS_14G/textures/ZN_MS_14JG_BMG.png"
+}

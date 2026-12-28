@@ -152,6 +152,8 @@ func _attach(mesh: Polygon2D, shader: ShaderMaterial) -> void:
 	shader.set_shader_parameter("strip", true)
 	shader.set_shader_parameter("span", -length_px if mesh == reverse_strip else length_px)
 	shader.set_shader_parameter("head", javelin)
+	if source_path.get_file() == "Common_ArmBeamSaber_XL.png":
+		shader.set_shader_parameter("xl_arm", true)
 	shader.set_shader_parameter("twin", reverse_strip != null and profile.is_empty())
 	shader.set_shader_parameter("flow_phase", fposmod(float(mesh.get_instance_id() % 997) * 0.618034, 1.0))
 	mesh.material = shader

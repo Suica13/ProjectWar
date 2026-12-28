@@ -33,6 +33,9 @@ func run():
 		await process_frame
 		var visual = ui.preview.visual
 		var model = session.model(session.default_config("RX_78_3",v.id))
+		var order := ["EF_BeamSaber_Double_AALDF","EF_RX_78_3_BR","EF_BeamSaber_AF_Charge"] if v.id=="kit_2" else ["EF_BeamSaber_Double_AALDF","EF_HypeBazooka_Double","EF_BeamJavelin_BF_B"]
+		for selected in [visual.model,model]:
+			check(selected.main_slots.map(func(slot):return selected.weapons[slot].id)==order,"editor and battle order "+v.id)
 		print("G3 ",v.id," editor ",visual.model.unit.shield.hp," battle ",model.unit.shield.hp," RX-78-2 ",hp)
 		check(visual.model.unit.shield.hp == hp and model.unit.shield.hp == hp, "editor and battle shield HP "+v.id)
 		for unit in [visual.model.unit,model.unit]:

@@ -92,15 +92,13 @@ func run():
 	check(fire(w,a,b) and fire(w,b,a),"ten unit depth difference permits fire away from shore")
 	b.position=Vector2(920,1130)
 	panel.reset_units()
-	var fx=load("res://scripts/ui/screen_effects.gd")
 	panel.jump_to(3)
 	a.velocity=Vector2(300,0)
-	check(fx.airflow_strength(a)==0,"no high air at 60")
 	a.abilities.flying=true
 	a.elevation=11
-	check(is_equal_approx(fx.airflow_strength(a),0.5),"partial airflow at 70")
+	check(a.UnitEnvironment.airborne(a),"airborne during ascent")
 	a.elevation=21
-	check(is_equal_approx(fx.airflow_strength(a),1.0),"full airflow at 80")
+	check(a.UnitEnvironment.airborne(a),"airborne at cruise height")
 	a.abilities.flying=false
 	panel.jump_to(1)
 	check(not a.submerged,"leave water")

@@ -20,25 +20,64 @@ var turn=preload("res://server/turn_credentials.gd").new()
 var turn_config_path:=OS.get_executable_path().get_base_dir().path_join("server.cfg")
 var port:=13450
 var bind_address:="127.0.0.1"
+const IDLE_USEC := 33333
+const LOBBY_USEC := 16666
+const LIVE_USEC := 6944
+const JOB_USEC := 2000
+var next_control_poll:=0
+var list_dirty:=false
+var list_due:=0
+var closed_totals:=Vector2.ZERO
+var sample_period_ms:=0
+var sample_start_ms:=0
+var last_poll_ms:=0
+var max_poll_gap_ms:=0
+var sample_polls:=0
+var sample_draws:=0
+var dedicated := bool(ProjectSettings.get_setting("application/run/server_only",false))
 func _init()->void:add_child(udp)
+static func configure_process() -> void:
+ # The frame limiter spins on Windows. Sleep between socket polls and let
+ # Godot redraw only invalidated GUI controls, even when the window is visible.
+ Engine.max_fps=0
+ OS.low_processor_usage_mode=true
+ OS.low_processor_usage_mode_sleep_usec=IDLE_USEC
 func listen() -> Error:
  battles.server=self
+ if dedicated:
+  for arg in OS.get_cmdline_user_args():
+   if arg.begins_with("--stats-seconds="):sample_period_ms=clampi(int(arg.get_slice("=",1)),0,3600)*1000
+  sample_start_ms=Time.get_ticks_msec()
+  sample_draws=Engine.get_frames_drawn()
  turn.load_config(turn_config_path)
  var error:=listener.listen(port,bind_address)
  if error!=OK:return error
  udp.packet_received.connect(func(id,packet):battles.handle(id,packet))
  error=udp.listen(self,bind_address,listener.get_local_port())
  if error!=OK:listener.stop()
- elif DisplayServer.get_name()=="headless" or ProjectSettings.get_setting("application/run/server_only",false):
-  # Poll the shared UDP socket more often than the client's 60 Hz frame cap.
-  # This does not increase the 20 Hz battle snapshot rate.
-  Engine.max_fps=144
+ elif dedicated:configure_process()
  return error
+func wake_for_job() -> void:
+ if dedicated:OS.low_processor_usage_mode_sleep_usec=JOB_USEC
+
 func _process(_delta:float) -> void:
  battles.tick()
+ if dedicated:
+  # Only wake early while waiting for a decode/encode result. A regular
+  # 144 Hz poll would otherwise cost two extra ticks per relayed frame.
+  var sleep_us:=IDLE_USEC if clients.is_empty() else LOBBY_USEC
+  if not battles.streams.is_empty() or not udp.connections.is_empty():sleep_us=LIVE_USEC
+  if battles.waiting_for_worker:sleep_us=JOB_USEC
+  OS.low_processor_usage_mode_sleep_usec=sleep_us
  ping_publish_clock+=_delta
+ # Control traffic is separate from combat. Never poll all the TCP sockets
+ # for each worker completion when many rooms are in flight.
+ var now:=Time.get_ticks_msec()
+ if sample_period_ms>0:sample_relay(now)
+ if dedicated and now<next_control_poll:return
+ next_control_poll=now+12
  if ping_publish_clock>=1.0:
-  var totals:=Vector2.ZERO
+  var totals:=closed_totals
   queued_bytes=0
   for client in clients.values():
    totals+=Vector2(client.wire.received_bytes,client.wire.sent_bytes)
@@ -61,7 +100,7 @@ func _process(_delta:float) -> void:
   if not clients.has(id):continue
   var c:Dictionary=clients[id];var wire=c.wire
   if c.get("detached",false):
-   if Time.get_ticks_msec()-int(c.seen)>RECONNECT_GRACE_MS:
+   if now-int(c.seen)>RECONNECT_GRACE_MS:
     # A reservation in a previous game must not keep an unrelated room alive.
     if relief.holds_seat(id):
      if int(c.room)!=0:leave_room(id)
@@ -76,7 +115,29 @@ func _process(_delta:float) -> void:
    if c.requests>(512 if packet.get("type")=="rtc_signal" else 128):wire.failed=true;break
    c.seen=Time.get_ticks_msec();handle(id,packet)
   if not clients.has(id) or c.get("detached",false):continue
-  if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec()-int(c.seen)>30000 or (str(c.name).is_empty() and Time.get_ticks_msec()-int(c.joined)>5000):detach(id)
+  if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or now-int(c.seen)>30000 or (str(c.name).is_empty() and now-int(c.joined)>5000):detach(id)
+ if list_dirty and now>=list_due:
+  list_dirty=false
+  list_due=now+75
+  flush_lists()
+
+# Optional per-process diagnostics for comparing a remote VM with local
+# replays. No packet bodies, player names, tokens or per-frame log writes.
+func sample_relay(now:int) -> void:
+ if last_poll_ms>0:max_poll_gap_ms=maxi(max_poll_gap_ms,now-last_poll_ms)
+ last_poll_ms=now
+ sample_polls+=1
+ if now-sample_start_ms<sample_period_ms:return
+ var span:=(now-sample_start_ms)/1000.0
+ var worst_age:=0
+ for channel in battles.streams.values():
+  worst_age=maxi(worst_age,now-int(channel.get("last_good_ms",now)))
+ var drawn:=Engine.get_frames_drawn()
+ print("RELAY pid=%d players=%d battles=%d polls_s=%.1f draws_s=%.1f max_poll_ms=%d oldest_state_ms=%d rx_kbps=%.1f tx_kbps=%.1f queued=%d skipped_total=%d" % [
+  OS.get_process_id(),player_count(),battles.streams.size(),sample_polls/span,
+  (drawn-sample_draws)/span,max_poll_gap_ms,worst_age,network_rates.x*0.008,network_rates.y*0.008,queued_bytes,udp.dropped_snapshots])
+ sample_polls=0;max_poll_gap_ms=0;sample_start_ms=now;sample_draws=drawn
+
 func send(id:int,message:Dictionary) -> void:
  if message.get("type") in ["battle_begin","battle_resume"]:
   message=message.duplicate(true)
@@ -91,7 +152,7 @@ func player_count() -> int:
  return count
 var portraits:Dictionary={}
 var paint_outbox:Dictionary={}
-const PaintRules = preload("res://scripts/network/unit_paints.gd")
+const PaintRules = preload("res://scripts/network/paint_mapping.gd")
 
 func paint_manifest(rid: int, changed_owner: int = -1) -> void:
  if not rooms.has(rid):
@@ -152,7 +213,7 @@ func handle(id:int,p:Dictionary) -> void:
    var source := key.get_slice("|", 1) if key.contains("|") else key
    var scheme := key.get_slice("|", 0) if key.contains("|") else "default"
    if scheme != "default" and (scheme.length() != 16 or not scheme.is_valid_hex_number()):return
-   var mapping:Dictionary=PaintRules.validate_mapping(unit,source,raw_map)
+   var mapping:Dictionary=Catalog.validate_paint(unit,source,raw_map)
    if mapping.is_empty():return
    if not c.has("paints"):c.paints={}
    if not c.paints.has(unit):
@@ -342,22 +403,50 @@ func room_message(rid:int,sender:String,text:String,sender_id:=0) -> void:
  if messages.size()>60:messages.pop_front()
 func publish_room(rid:int) -> void:
  if not rooms.has(rid):return
- for member in rooms[rid].members:send(int(member.id),{"type":"room","room":rooms[rid]})
-func send_list(id:int) -> void:
+ # Shared public room only. Credentials are injected separately in send().
+ var frame:=Wire.encode({"type":"room","room":rooms[rid]})
+ for member in rooms[rid].members:
+  var id:=int(member.id)
+  if id>0 and clients.has(id) and not clients[id].get("detached",false):clients[id].wire.send_frame(frame)
+
+func list_summaries()->Array:
  var list:Array=[]
- for r in rooms.values():
-  var item:=relief.summary(self,r)
-  if item.has("battle_id") and relief.can_return(r,id):
-   item.returning=true
-   item.teams=[]
-  elif item.has("battle_id") and relief.already_played(r,id,clients[id].name):
-   item.played=true
-   item.teams=[]
-  list.append(item)
- send(id,{"type":"rooms","rooms":list,"players":player_count()})
+ for r in rooms.values():list.append(relief.summary(self,r))
+ return list
+
+func send_list(id:int,common:Array=list_summaries(),players:int=player_count(),frame:=PackedByteArray()) -> void:
+ # Only return restrictions are private. Copy the affected items before
+ # changing their team choices, so a personal restriction cannot leak.
+ var list:Array=[]
+ for i in common.size():
+  var summary:Dictionary=common[i]
+  if not summary.has("battle_id"):continue
+  var r:Dictionary=rooms[summary.id]
+  var returning:=relief.can_return(r,id)
+  if not returning and not relief.already_played(r,id,clients[id].name):continue
+  if list.is_empty():list=common.duplicate()
+  var item:=summary.duplicate()
+  item["returning" if returning else "played"]=true
+  item.teams=[]
+  list[i]=item
+ if list.is_empty() and not frame.is_empty():clients[id].wire.send_frame(frame)
+ else:send(id,{"type":"rooms","rooms":common if list.is_empty() else list,"players":players})
+
 func broadcast_list() -> void:
+ list_dirty=true
+
+func flush_lists() -> void:
+ var common:Array=[]
+ var frame:=PackedByteArray()
+ var players:=0
  for id in clients:
-  if int(clients[id].room)==0 and not str(clients[id].name).is_empty():send_list(id)
+  var c:Dictionary=clients[id]
+  if int(c.room)!=0 or str(c.name).is_empty() or c.get("detached",false):continue
+  if frame.is_empty():
+   common=list_summaries()
+   players=player_count()
+   frame=Wire.encode({"type":"rooms","rooms":common,"players":players})
+  send_list(id,common,players,frame)
 func leave_room(id:int,returnable:=false) -> void:
  if not clients.has(id):return
  clients[id].erase("settlement")
@@ -395,7 +484,9 @@ func drop(id:int) -> void:
  if not clients.has(id):return
  leave_room(id)
  paint_outbox.erase(id)
- clients[id].wire.close();clients.erase(id);broadcast_list()
+ var wire=clients[id].wire
+ closed_totals+=Vector2(wire.received_bytes,wire.sent_bytes)
+ wire.close();clients.erase(id);broadcast_list()
 func _exit_tree() -> void:
  shutdown()
 func shutdown() -> void:
@@ -432,6 +523,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
   old.hot_join=p.get("hot_join",false)==true
   old.loading_progress=p.get("loading_progress",false)==true
+  closed_totals+=Vector2(old.wire.received_bytes,old.wire.sent_bytes)
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
   paint_outbox.erase(new_id)
   clients.erase(new_id)

@@ -1,3 +1,11 @@
+## 0.1.58 - 2026-12-28
+
+- Share tactical points and cooldowns across each team. Earn 10 TP per second, or 12.5 when behind. Bombardment costs 500 TP (30s cooldown), and a 60s Minovsky field costs 1,000 TP (180s cooldown).
+- Request a strategic weapon beside a surviving allied HQ for 1,500 TP (180s cooldown). Hold primary fire for one second to arm it, followed by the original five-second countdown.
+- Add SFS beacons and riding controls. Update high-output melee, wrist sabers, dual launchers, secondary missile guidance and the GM Sniper II beam gun. Increase missile lifetime by 25%. A destroyed arm no longer launches or consumes its scheduled bazooka rounds.
+- Support alternate forms and weapon slot swaps in the unit editor. Update battle loading art, app icons and the Odessa tile map.
+- Reduce relay server work with a precompiled catalog and improve synchronization over weak connections.
+
 ## 0.1.57 - 2026-12-28
 
 - Give the Zaku II FZ a charged Heat Hawk in all three kits. The G3 rifle kit and the FZ use a 50% normal and 75% high-output boost lunge bonus. High-output sweeps extend the trail and hit radius by 20%.

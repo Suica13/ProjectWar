@@ -313,11 +313,12 @@
             "visibleWhen": {
               "kit": ["standard"],
               "heldWeapon": {
-                "not": ["ZN_MS_14JG_BMG"]
+                "not": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
               }
             },
             "requiredParts": ["rightArm"],
-            "paintScope": "weapon"
+            "paintScope": "weapon",
+            "equipmentOwners": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
           },
           {
             "name": "Crotch",
@@ -368,10 +369,11 @@
             "visibleWhen": {
               "kit": ["standard"],
               "weaponDisplayIndex": 0,
-              "heldWeapon": ["ZN_MS_14JG_BMG"]
+              "heldWeapon": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
             },
             "requiredParts": ["rightArm"],
-            "paintScope": "weapon"
+            "paintScope": "weapon",
+            "equipmentOwners": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
           },
           {
             "name": "Body",
@@ -800,10 +802,13 @@
               "$delete": true
             }
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MS_14JG_BMG_Sniper/weapon.json"
         }
       ],
       "skills": [],
-      "main_slots": [2, 0],
+      "main_slots": [2, 0, 4],
       "secondary_slots": [1, 3]
     }
   ]

@@ -2,6 +2,7 @@ extends Node2D
 const LIMIT := 2400
 const BeamBatch = preload("res://scripts/components/beam_batch.gd")
 var bolts: BeamBatch
+var i_fields: Array = []
 var last_draw_clock := -INF
 var had_drawables := false
 const HammerThrow = preload("res://scripts/rendering/hammer_throw.gd")
@@ -352,9 +353,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	var variation := float(data.get("speedVariation", 0))
 	var tuning: Dictionary = weapon.get("tuning", {})
 	var speed := float(tuning.get("speed", 1000))
-	var lifetime := float(tuning.get("lifetime", float(tuning.get("range", 1500)) / maxf(1, speed)))
-	if not weapon.get("explicitLifetime", false) and not weapon.get("charged", false):
-		lifetime *= (1.0 if data.has("tether") or weapon.id == "ZN_MS_09_ChestBeam" else 1.25) * (1.25 if weapon.get("category", "") == "cannon" else 1.0)
+	var lifetime := preload("res://scripts/core/launcher_rules.gd").flight_lifetime(weapon)
 	var distance := speed * lifetime
 	var ground: bool = data.get("groundTarget", false) or weapon.has("mortar") or weapon.has("airBomb")
 	var guidance = null
@@ -649,6 +648,9 @@ static func _exhaust_offset(data: Dictionary) -> float:
 const CANNON_TRAIL := {"lifetime":0.19, "alpha":0.83}
 const MISSILE_TRAIL := {"kind":"smoke","texture":"res://assets/effects/trails/RocketTrailLine_1.png",
 	"lifetime":0.31,"alpha":0.54,"width":10.0}
+# Thin continuous strokes keep the individual curves legible in dense pod salvos.
+const AMS_TRAIL := {"kind":"smoke","texture":"res://assets/effects/trails/RocketTrailLine_1.png",
+	"lifetime":0.95,"alpha":1.0,"width":4.0}
 const NO_TRAIL := {}
 
 func _flight_trail(weapon: Dictionary, tint: Color, exhaust: float) -> Dictionary:
@@ -656,7 +658,8 @@ func _flight_trail(weapon: Dictionary, tint: Color, exhaust: float) -> Dictionar
 	if world.headless_worker or tint.a > 0: return NO_TRAIL
 	if exhaust > 0: return ROCKET_TRAIL
 	var style := BeamBatch.shot_style(weapon)
-	if style == "missile": return MISSILE_TRAIL
+	if style == "missile":
+		return AMS_TRAIL if weapon.get("id","") == "EF_GP_03D_MSL_AMS" else MISSILE_TRAIL
 	if style in ["shell","cannon"] and not weapon.has("mortar") and not weapon.has("airBomb"):
 		return CANNON_TRAIL
 	# Interest-limited snapshots omit type but carry the projectile art.
@@ -831,7 +834,8 @@ func step(delta: float) -> void:
 	for index in range(active.size() - 1, -1, -1):
 		var p: Shot = active[index]
 		var flight := 0
-		if fast and probe_terrain and p.straight_flight:
+		var check_field: bool = not i_fields.is_empty() and p.weapon.get("type","")=="beam" and not p.weapon.has("trueDamage")
+		if fast and probe_terrain and p.straight_flight and not check_field:
 			var previous: Vector2 = p.position
 			flight = advance_flight(p, delta, snapshot_valid and open_segments[index] != 0, flat_dry)
 			if flight == 1:
@@ -889,7 +893,7 @@ func step(delta: float) -> void:
 		if p.target != null and world.strategic != null and world.strategic.remaining > 0:
 			var field = world.strategic
 			var next := p.position + p.direction * minf(p.remaining,p.speed*delta)
-			if field.jammed(Geometry2D.get_closest_point_to_segment(field.field,p.position,next)):
+			if field.crosses_field(p.position,next):
 				p.target = null
 		if weapon.has("delivery") and Modules.kind(weapon)=="wire":
 			var slot := shooter.weapon_ids.find(weapon.id)
@@ -924,6 +928,14 @@ func step(delta: float) -> void:
 		var victim = null
 		p.shield_hit = false
 		var hits: Dictionary = p.hit_actors
+		if collide and check_field:
+			for field in i_fields:
+				var unit: WarCombatActor = field.actor
+				if unit.team==team or hits.has(unit.actor_id) or not p.reaches(unit): continue
+				var stop: float = field.intercept(start,direction,travel,p.remaining)
+				if stop < best:
+					best=stop
+					victim=unit
 		for candidate in ray_candidates:
 			if candidate.exploded or candidate.team == team or hits.has(candidate.actor_id): continue
 			if p.ground_only and candidate.UnitEnvironment.airborne(candidate): continue

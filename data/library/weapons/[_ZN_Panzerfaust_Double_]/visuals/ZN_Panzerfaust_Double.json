@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_Double",
+    "texture": "ZN_Panzerfaust.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 2.5,
+      "y": 12.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "heldWeapon": ["ZN_Panzerfaust_Double"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_Panzerfaust_Double"],
+    "ammoWeapon": "ZN_Panzerfaust_Double",
+    "ammoState": "loaded",
+    "ammoMinimum": 2.0
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_Panzerfaust.png"
+}

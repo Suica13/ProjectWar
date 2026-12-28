@@ -890,7 +890,7 @@
             "fireMode": "simultaneous"
           }
         ],
-        "wip": true,
+        "wip": false,
         "combatRole": "raid",
         "duel": {
           "groundHeight": 1,
@@ -980,7 +980,7 @@
         }
       ],
       "skills": [],
-      "main_slots": [1, 0, 3],
+      "main_slots": [3, 0, 1],
       "secondary_slots": [2]
     },
     {

@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_ShotgunKai",
+    "texture": "ZN_ShotgunKai.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1.25,
+    "rotation": 0.0,
+    "offset": {
+      "x": 3.0,
+      "y": 14.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["ZN_ShotgunKai"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_ShotgunKai.png"
+}

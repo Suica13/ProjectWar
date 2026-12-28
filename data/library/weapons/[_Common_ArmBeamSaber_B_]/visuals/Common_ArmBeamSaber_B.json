@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "Common_ArmBeamSaber_B",
+    "texture": "Common_ArmBeamSaber.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "frames": 5.0,
+    "frame": 1.0,
+    "offset": {
+      "x": 5.0,
+      "y": 17
+    },
+    "visibleWhen": {
+      "kit": ["kit_0", "kit_2"],
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["Common_ArmBeamSaber_B"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["Common_ArmBeamSaber_B"]
+  },
+  "texturePath": "res://assets/shared/equipment/Common_ArmBeamSaber.png"
+}

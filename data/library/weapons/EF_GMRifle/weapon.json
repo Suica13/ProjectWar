@@ -14,7 +14,7 @@
     "returnTime": 0.25,
     "lifetime": 1
   },
-  "name": "90mm机枪",
+  "name": "吉姆步枪",
   "type": "shell",
   "slot": "primary",
   "clip": "Common_Shoot_A",
@@ -22,13 +22,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "90mm机枪"
+      "name": "吉姆步枪"
     },
     "en": {
-      "name": "90mm Machine Gun"
+      "name": "GM Rifle"
     },
     "ja": {
-      "name": "90mmマシンガン"
+      "name": "ジム・ライフル"
     }
   },
   "nativePayload": {

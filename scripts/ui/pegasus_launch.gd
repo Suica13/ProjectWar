@@ -2,6 +2,7 @@ extends Control
 ## Both carriers use a single camera and deployment clock. Pegasus masks
 ## the rig to its starboard aperture. Zanzibar covers it with the whole hull.
 const Entry = preload("res://scripts/components/unit_entry.gd")
+const LaunchCutin = preload("res://scripts/ui/launch_cutin.gd")
 const Visual = preload("res://scripts/gm_visual.gd")
 const Factions = preload("res://scripts/core/faction_rules.gd")
 const ZANZIBAR = preload("res://resources/units/ZanzibarClass.tres")
@@ -37,6 +38,7 @@ var body: Texture2D = BODY
 var mouth := DOOR
 var hangar := HANGAR
 var rig := Visual.new()
+var cutin := LaunchCutin.new()
 var wash := ColorRect.new()
 var camera_center := Vector2.ZERO
 var zoom := 1.0
@@ -117,6 +119,9 @@ func setup(player) -> void:
 		aperture.set_shader_parameter("opening", Vector2(DEPTH, HALF_WIDTH))
 		for sprite in rig.sprites.values():
 			sprite.material = aperture
+	cutin.z_index = 900
+	add_child(cutin)
+	cutin.setup(player.model.unit, faction, direction < 0)
 	wash.mouse_filter = MOUSE_FILTER_IGNORE
 	wash.z_index = 1000
 	add_child(wash)
@@ -239,6 +244,7 @@ func present(time: float) -> void:
 	if not fired and travel >= 10:
 		fired = true
 		GameAudio.play_at(ignition_sound, launch_position, launch_position, "Propulsion", 0.85, true)
+	cutin.present(age, RELEASE, fired, Entry.LAUNCH)
 	var fade := smoothstep(Entry.LAUNCH - 0.27, Entry.LAUNCH, age) - smoothstep(Entry.LAUNCH, Entry.LAUNCH + REVEAL, age)
 	wash.color = Color(Color("e5f6ff"), fade) if age > 0.25 else Color(Color.BLACK, 1.0 - smoothstep(0.0, 0.24, age))
 	queue_redraw()

@@ -2,24 +2,23 @@
   "id": "ZN_MS_14JG_BMG",
   "importGroup": "0079T2",
   "icon": "res://assets/ui/weapon-icons/BeamGun_1.png",
-  "template": "sniper_single",
+  "template": "beam_rifle_single",
   "tuning": {
     "magazine": 0,
     "reload": 0,
     "interval": 1.2,
     "windup": 0,
-    "speed": 3250,
+    "speed": 2250,
     "range": 1500,
-    "switchTime": 0.65,
-    "returnTime": 0.35,
-    "projectileSpeedMultiplier": 8,
-    "lifetime": 2
+    "switchTime": 0.55,
+    "returnTime": 0.25,
+    "lifetime": 1.0416666666666665
   },
-  "name": "光束机枪（狙击）",
+  "name": "光束机枪",
   "type": "beam",
   "slot": "primary",
   "clip": "Common_Shoot_A",
-  "category": "sniper",
+  "category": "beam_rifle",
   "level": 1,
   "nativePayload": {
     "DpDamage": 90,
@@ -76,8 +75,7 @@
       "width": 11,
       "glow": 16
     },
-    "scopedSpreadAngle": 0.5,
-    "spreadAngle": 7.5,
+    "spreadAngle": 3,
     "groundTarget": false,
     "clipAtMuzzle": true
   },
@@ -95,26 +93,19 @@
   },
   "damage": 2500,
   "displayIndex": 0,
-  "parameters": {
-    "kind": "beam_sniper",
-    "heat": 75,
-    "recovery": 7.5,
-    "overheatedRecovery": 10
-  },
-  "fireMode": "semi",
-  "scopeExtraPercent": 50,
+  "fireMode": "salvo",
   "readyDisplayIndex": 0,
   "calibratedMuzzle": true,
   "flashAdvance": 0,
   "localization": {
     "zh": {
-      "name": "光束机枪（狙击）"
+      "name": "光束机枪"
     },
     "en": {
-      "name": "Beam Machine Gun (Sniper)"
+      "name": "Beam Machine Gun"
     },
     "ja": {
-      "name": "ビーム・マシンガン（狙撃）"
+      "name": "ビーム・マシンガン"
     }
   },
   "pellets": 1,
@@ -170,5 +161,6 @@
       },
       "dp": 90
     }
-  }
+  },
+  "fireModeConfigured": true
 }

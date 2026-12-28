@@ -71,14 +71,14 @@ func run():
 	ui.clear(ui.right)
 	ui.render_weapon_detail(saber_id)
 	await process_frame
-	var edits = {"满蓄力时间 / 秒":1.8,"满蓄伤害 / 未满蓄":2.25,"满蓄突进距离倍率":1.75,"蓄力追加后摇 / 秒":0.35,"满蓄 DP / A 段":2.25,"蓄力模式推进加速 %":85}
+	var edits = {"满蓄力时间 / 秒":1.8,"满蓄伤害 / 未满蓄":2.25,"满蓄突进距离倍率":1.75,"蓄力追加后摇 / 秒":0.35,"满蓄 DP 倍率":2.25,"推进格斗加速 %":85}
 	for label in ui.right.find_children("*","Label",true,false):
 		if edits.has(label.text) and label.get_parent().get_child(1) is SpinBox:
 			label.get_parent().get_child(1).value = edits[label.text]
 	var saber = ui.session.weapon(saber_id)
 	check(saber.has("meleeCharge") and is_equal_approx(saber.chargeSeconds,1.8) and is_equal_approx(saber.meleeCharge.damageMultiplier,2.25) and is_equal_approx(saber.meleeCharge.extraRecovery,0.35),"G3 charge melee inspector")
 	check(is_equal_approx(saber.meleeCharge.lungeMultiplier,1.75),"G3 charged lunge inspector")
-	check(saber.meleeCharge.fullDpMultiplier==2.25 and saber.meleeCharge.boostLungeSpeedPercent==85 and saber.boostLungeSpeedPercent==50,"separate charged boost and DP inspector")
+	check(saber.meleeCharge.fullDpMultiplier==2.25 and saber.boostLungeSpeedPercent==85,"standalone charged boost and DP inspector")
 	ui.session.weapon_changes.clear()
 	ui.queue_free()
 	await process_frame

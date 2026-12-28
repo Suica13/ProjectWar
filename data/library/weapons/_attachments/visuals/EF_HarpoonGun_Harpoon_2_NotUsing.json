@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_HarpoonGun_Harpoon_2_NotUsing",
+    "texture": "Harpoon_1.png",
+    "bone": "Pelvis",
+    "order": 3.5,
+    "scale": 0.55,
+    "rotation": -90.0,
+    "offset": {
+      "x": -7.0,
+      "y": -9.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    }
+  },
+  "texturePath": "res://assets/projectiles/Harpoon_1.png"
+}

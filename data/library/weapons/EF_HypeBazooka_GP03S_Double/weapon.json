@@ -82,6 +82,7 @@
     "clipAtMuzzle": true
   },
   "requiredParts": [],
+  "anyParts": ["rightArm", "leftArm"],
   "muzzle": {
     "mounts": [
       {
@@ -125,6 +126,7 @@
   "infiniteAmmo": false,
   "ammoCapacity": 12,
   "volley": {
+    "fixedBarrels": true,
     "count": 4,
     "interval": 0.15,
     "schedule": [

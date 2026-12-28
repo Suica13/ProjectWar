@@ -71,6 +71,12 @@
     },
     "ImportedIdle": {
       "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A_2.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
     }
   },
   "variants": [
@@ -396,7 +402,7 @@
             "visibleWhen": {}
           },
           {
-            "name": "Common_ArmBeamSaber_B",
+            "name": "Common_ArmBeamSaber_AF",
             "texture": "Common_ArmBeamSaber.png",
             "bone": "RightArm",
             "order": 4.5,
@@ -406,15 +412,15 @@
             "frame": 1,
             "offset": {
               "x": 5,
-              "y": 22
+              "y": 17
             },
             "visibleWhen": {
               "kit": ["kit_0", "kit_2"],
               "weaponDisplayIndex": 1,
-              "heldWeapon": ["Common_ArmBeamSaber_B"]
+              "heldWeapon": ["Common_ArmBeamSaber_AF"]
             },
             "requiredParts": ["rightArm"],
-            "equipmentOwners": ["Common_ArmBeamSaber_B"]
+            "equipmentOwners": ["Common_ArmBeamSaber_AF"]
           },
           {
             "name": "Body",
@@ -761,7 +767,7 @@
         "hangars": [],
         "pilotForms": [],
         "availableFactions": ["EFSF", "AEUG", "TITANS"],
-        "wip": true,
+        "wip": false,
         "combatRole": "support",
         "duel": {
           "groundHeight": 1,
@@ -857,7 +863,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_ArmBeamSaber_B/weapon.json"
+          "$resource": "res://data/library/weapons/Common_ArmBeamSaber_AF/weapon.json"
         }
       ],
       "skills": [],
@@ -1017,7 +1023,7 @@
               "visibleWhen": {}
             },
             {
-              "name": "Common_ArmBeamSaber_B",
+              "name": "Common_ArmBeamSaber_AF",
               "texture": "Common_ArmBeamSaber.png",
               "bone": "RightArm",
               "order": 4.5,
@@ -1027,15 +1033,15 @@
               "frame": 1,
               "offset": {
                 "x": 5,
-                "y": 22
+                "y": 17
               },
               "visibleWhen": {
                 "kit": ["kit_0", "kit_2"],
                 "weaponDisplayIndex": 1,
-                "heldWeapon": ["Common_ArmBeamSaber_B"]
+                "heldWeapon": ["Common_ArmBeamSaber_AF"]
               },
               "requiredParts": ["rightArm"],
-              "equipmentOwners": ["Common_ArmBeamSaber_B"]
+              "equipmentOwners": ["Common_ArmBeamSaber_AF"]
             },
             {
               "name": "Body",
@@ -1277,7 +1283,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_ArmBeamSaber_B/weapon.json"
+            "$resource": "res://data/library/weapons/Common_ArmBeamSaber_AF/weapon.json"
           }
         ]
       }

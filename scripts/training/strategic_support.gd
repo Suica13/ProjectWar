@@ -1,5 +1,15 @@
 extends Node2D
-## Training-only support. All durations advance on the battle clock.
+## The battle authority owns both teams' support budgets and deadlines.
+const RULES := {
+	"bombing": {"cost":500, "cooldown":30},
+	"field": {"cost":1000, "cooldown":180},
+	"device": {"cost":1500, "cooldown":180},
+}
+const POINTS_PER_SECOND := 10.0
+const DEFICIT_BONUS := 2.5
+var training := false
+var ready_at := [{}, {}]
+var paid_second := 0
 const Device = preload("res://scripts/training/strategic_device.gd")
 const FIELD_RADIUS := 3000.0
 const FIELD_SECONDS := 60.0
@@ -7,7 +17,7 @@ const BLAST_RADIUS := 1500.0
 const DIRECT_DAMAGE := 50000.0
 const REACH := 155.0
 const PLACE_TIME := 0.48
-const HOLD_TIME := 3.0
+const HOLD_TIME := 1.0
 const COUNTDOWN := 5.0
 const AirRaid = preload("res://scripts/training/bombing_run.gd")
 var raids := AirRaid.new()
@@ -18,6 +28,10 @@ var next_id := -2
 var bursts: Array = []
 var field := Vector2.ZERO
 var remaining := 0.0
+# A team cannot launch another field until its previous one has expired.
+# The newest field always expires last.
+var previous_field := Vector2.ZERO
+var previous_remaining := 0.0
 var was_inside := false
 var upright: Texture2D
 var horizontal: Texture2D
@@ -30,6 +44,7 @@ const ACTIVE_SECONDS := (TRAVEL_STEPS+EXPOSURE)*PULSE
 
 func _ready():
 	world = get_parent()
+	training = Session.room.get("training",false) and LobbyClient.battle.is_empty()
 	raids.world = world
 	add_child(raids)
 	# Above mortar shells (450), below the HUD and unit plates (512).
@@ -37,30 +52,81 @@ func _ready():
 	upright = Device.whitebox(true)
 	horizontal = Device.whitebox(false)
 
-func jam_at(center: Vector2):
+func jam_at(center: Vector2, keep_active := false):
+	if keep_active and remaining > 0:
+		previous_field = field
+		previous_remaining = remaining
+	else:
+		previous_remaining = 0
 	field = center
 	remaining = FIELD_SECONDS
 	was_inside = jammed(world.player.position)
 	refresh_map()
 
 func jammed(point: Vector2) -> bool:
-	return remaining > 0 and point.distance_squared_to(field) <= FIELD_RADIUS*FIELD_RADIUS
+	return (remaining > 0 and point.distance_squared_to(field) <= FIELD_RADIUS*FIELD_RADIUS) \
+		or (previous_remaining > 0 and point.distance_squared_to(previous_field) <= FIELD_RADIUS*FIELD_RADIUS)
+
+func crosses_field(start: Vector2, end: Vector2) -> bool:
+	if remaining > 0 and field.distance_squared_to(Geometry2D.get_closest_point_to_segment(field,start,end)) <= FIELD_RADIUS*FIELD_RADIUS: return true
+	return previous_remaining > 0 and previous_field.distance_squared_to(Geometry2D.get_closest_point_to_segment(previous_field,start,end)) <= FIELD_RADIUS*FIELD_RADIUS
 
 func refresh_map():
 	var cache = get_node("/root/MapCache")
 	if cache.world == world: cache.refresh()
 
+func income(team:int) -> float:
+	return POINTS_PER_SECOND + (DEFICIT_BONUS if world.gauge[team] < world.gauge[1-team] else 0.0)
+
+func _pay_teams():
+	var second := floori(world.elapsed + 0.00001)
+	if second <= paid_second: return
+	for team in 2:
+		world.economy.tactical_points[team] += (second - paid_second) * income(team)
+	paid_second = second
+
+func cooldown(team:int, kind:String) -> float:
+	var seconds:float = float(ready_at[team].get(kind,0.0)) - world.elapsed
+	return seconds if seconds > 0.00001 else 0.0
+
+func available(actor, kind:String) -> bool:
+	if not RULES.has(kind) or world.ended or world.suspended or actor == null or actor.hp <= 0 or actor.awaiting_deployment: return false
+	var team:int = actor.team
+	return team in [0,1] and (training or (cooldown(team,kind) <= 0 and world.economy.tactical_points[team] >= RULES[kind].cost))
+
+func device_position(center:Vector2, team:int) -> Vector2:
+	var bounds := Rect2(0,0,Session.city.width,Session.city.height).grow(-Device.RADIUS)
+	for base in world.recall_bases(team):
+		var origin := Vector2(base.x,base.y)
+		if origin.distance_squared_to(center) > 1.0: continue
+		var front := Vector2.RIGHT if team == 0 else Vector2.LEFT
+		for radius in range(220, 621, 50):
+			for i in 16:
+				var point := origin + front.rotated(TAU*i/16.0) * radius
+				if not bounds.has_point(point) or world.city.grid.is_point_solid(world.city.cell_for(point)): continue
+				if world.city.nearby_buildings(point,Device.RADIUS*2).any(func(b):return b.hp>0 and b.wall.grow(Device.RADIUS).has_point(point)): continue
+				if devices.any(func(d):return d.position.distance_to(point) < Device.RADIUS*2): continue
+				return point
+	return Vector2.INF
+
 func deploy(kind,point:Vector2,requester=null) -> bool:
-	if not world.is_authority or not point.is_finite() or not Rect2(0,0,Session.city.width,Session.city.height).has_point(point): return false
+	if not world.is_authority or not kind is String or not point.is_finite() or not Rect2(0,0,Session.city.width,Session.city.height).has_point(point): return false
+	var actor = requester if requester != null else world.player
+	if not available(actor,kind): return false
+	var team:int = actor.team
+	if kind == "device":
+		point = device_position(point,team)
+		if not point.is_finite(): return false
+	if not training:
+		world.economy.tactical_points[team] -= RULES[kind].cost
+		ready_at[team][kind] = world.elapsed + RULES[kind].cooldown
 	if kind == "bombing":
-		raids.request(requester if requester!=null else world.player,point,next_id)
+		raids.request(actor,point,next_id)
 		next_id -= 1
 	elif kind == "field":
-		jam_at(point)
+		jam_at(point,not training)
 	elif kind == "device":
-		if world.city.nearby_buildings(point,50).any(func(b):return b.hp>0 and b.wall.grow(28).has_point(point)): return false
 		spawn(point)
-	else: return false
 	return true
 
 func find_device(id:int):
@@ -114,11 +180,15 @@ func handle(a, input: Dictionary) -> Dictionary:
 		"move":input.get("move",Vector2.ZERO) if free else Vector2.ZERO, "boost":free and input.get("boost",false)}
 
 func step(delta: float):
+	if not world.is_authority or world.suspended or world.ended: return
+	if not training: _pay_teams()
 	raids.step(delta)
 	if remaining > 0:
 		remaining = maxf(0,remaining-delta)
+		var had_previous := previous_remaining > 0
+		previous_remaining = maxf(0,previous_remaining-delta)
 		var inside := jammed(world.player.position)
-		if inside != was_inside or remaining == 0:
+		if inside != was_inside or remaining == 0 or (had_previous and previous_remaining == 0):
 			was_inside = inside
 			refresh_map()
 	if devices.is_empty() and bursts.is_empty(): return
@@ -140,6 +210,8 @@ func reset():
 	raids.restore([])
 	for d in devices.duplicate(): d.retire()
 	remaining = 0
+	previous_remaining = 0
+	was_inside = false
 	bursts.clear()
 	queue_redraw()
 	refresh_map()

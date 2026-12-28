@@ -132,7 +132,11 @@ function nativeWeapon(spec) {
 }
 // Keep the MOD's source identity. Different weapons can have the same title.
 // A second barrel on an already merged weapon is a mount, not an inventory item.
-const weaponKey = key => key.replace(/_Lv2(?=_|$)/i,'');
+const meleeAliases = new Map([['ZN_TwinBeamSword_AF_A','ZN_TwinBeamSword_AF'],['ZN_HeatSword_BF_B','ZN_HeatSword_BF']]);
+const weaponKey = key => {
+  const id = key.replace(/_Lv2(?=_|$)/i,'');
+  return meleeAliases.get(id) ?? id;
+};
 function kitWeaponKeys(u,kit) {
   const keys = new Map();
   for (const raw of kit.weapons) {
@@ -494,6 +498,49 @@ function variant(base,kit,ship) {
   if (!ship) {
     bindT2Weapons(u, weapons, kit.id, library, mod);
     tuneT2Weapons(weapons, library);
+    // The RTS used one trigger for both Jäger firing modes. They share a
+    // physical muzzle here but must have separate main slots and heat pools.
+    const mg = 'ZN_MS_14JG_BMG';
+    const sniper = mg+'_Sniper';
+    if (weapons.some(w=>w.id===mg) && !weapons.some(w=>w.id===sniper)) weapons.push(clone(library.get(sniper)));
+    for (const [i,w] of weapons.entries()) {
+      let id = w.id;
+      if (u.id==='RGM_79SC' && id==='Common_ArmBeamSaber_B') id='Common_ArmBeamSaber_AF';
+      if (u.id==='MS_14A' && kit.id==='beam_rifle' && id==='ZN_TwinBeamSword_A') id='ZN_TwinBeamSword_AF';
+      if (['Common_ArmBeamSaber_AF','ZN_TwinBeamSword_AF',mg,sniper,'EF_HypeBazooka_Double'].includes(id)) {
+        weapons[i]=clone(library.get(id));
+      }
+      // Tuning rebuilds the salvo schedule. Keep paired rounds tied to the
+      // actual hand layers when regenerating a kit from the source mod.
+      const preset = library.get(id);
+      if (preset?.volley?.fixedBarrels && weapons[i].volley) {
+        const paired = weapons[i];
+        paired.volley.fixedBarrels = true;
+        paired.anyParts = clone(preset.anyParts);
+        paired.requiredParts = clone(preset.requiredParts);
+        for (const mount of paired.muzzle.mounts) {
+          const layer = u.layers.find(l => l.name === mount.layer);
+          if (layer?.bone === 'LeftArm') layer.requiredParts = ['leftArm'];
+          if (layer?.bone === 'RightArm') layer.requiredParts = ['rightArm'];
+        }
+      }
+    }
+    for (const layer of u.layers) {
+      const when=layer.visibleWhen;
+      if (layer.name==='Common_ArmBeamSaber_B' && u.id==='RGM_79SC') {
+        layer.name='Common_ArmBeamSaber_AF';
+        layer.offset.y=17;
+        when.heldWeapon=layer.equipmentOwners=[layer.name];
+      } else if (layer.name==='ZN_TwinBeamSword_A' && ['MS_14A','MS_14C'].includes(u.id)) {
+        when.heldWeapon=layer.equipmentOwners=['ZN_TwinBeamSword_A','ZN_TwinBeamSword_AF'];
+      } else if ([mg,mg+'_NotUsing'].includes(layer.name)) {
+        layer.equipmentOwners=[mg,sniper];
+        when.heldWeapon=layer.name===mg ? layer.equipmentOwners : {not:layer.equipmentOwners};
+      } else {
+        if (Array.isArray(when?.heldWeapon)) when.heldWeapon=when.heldWeapon.map(weaponKey);
+        if (layer.equipmentOwners) layer.equipmentOwners=layer.equipmentOwners.map(weaponKey);
+      }
+    }
     for (const w of weapons) {
       applyWeaponFx(w);
       if (w.irradiation && !w.irradiation.short) configureStream(w,mod);
@@ -546,7 +593,11 @@ function variant(base,kit,ship) {
     main_slots.push(0);
   }
   const tuning = kitTuning(u,kit,weapons);
-  if (u.id==='RX_78_3') equipG3Melee(u,weapons,main_slots[0]);
+  if (u.id==='RX_78_3') {
+    equipG3Melee(u,weapons,main_slots[0]);
+    assert(weapons[main_slots[2]]?.id==='EF_BeamSaber_Double_AALDF','Missing G3 dual sabers');
+    [main_slots[0],main_slots[2]] = [main_slots[2],main_slots[0]];
+  }
   delete u.weapons;
   delete u.animations;
   return {id:kit.id,name:kit.name,localization:kit.localization||{},...tuning,
@@ -563,8 +614,13 @@ function convert(id) {
   const vehicle = ship?'ship':aircraft?'aircraft':'mech';
   const animations = {};
   for (const [key,file] of Object.entries(u.animations)) animations[key]=read(path.resolve(unitDir(id),file));
+  if (id==='RGM_79SC') {
+    const donor=readUnit('data/units/RGM_79G.json').animations;
+    for (const key of ['Common_Melee_A','Common_Melee_F']) animations[key]=donor[key];
+  }
+  if (id==='MS_14A') animations.Common_Melee_F=read('data/library/animations/Common_Melee_F.json');
   if (id==='RX_78_3') {
-    const clip=library.get('EF_BeamSaber_AF_Charge').meleeCharge.release.clip;
+    const clip=library.get('EF_BeamSaber_AF_Charge').clip;
     animations[clip]=read('data/library/animations/'+clip+'.json');
   }
   const equipment = new Set(u.layers.filter(l=>l.visibleWhen?.weaponDisplayIndex!=null ||
@@ -590,7 +646,10 @@ function convert(id) {
     if (head?.visibleWhen) delete head.visibleWhen.visorClosed;
   }
   u.tags = u.tags.map(t=>t==='UC_0079_T2'?'0079T2':t);
-  u.wip = id!=='RGC_80';
+  // A T1 rebuild can replace the catalog before T2 runs. Keep the unit's release flag.
+  const file = 'data/units/' + id + '.json';
+  const previousWip = fs.existsSync(file) ? read(file).variants[0].unit.wip : undefined;
+  u.wip = previousWip ?? (id!=='RGC_80');
   u.combatRole = roles[id]?.role || 'normal';
   u.stats.hp = importedHp(u);
   u.stats.cost = id==='RGC_80'?400:Math.max(25,Math.round(u.stats.cost/25)*25);
@@ -630,7 +689,6 @@ function convert(id) {
   const variants = kits.map(kit=>variant(u,kit,ship));
   stats.kits += variants.length;
   const doc = {id,defaultKit:kits[0].id,originalMod:{unit:id,file:u.source},animations,variants};
-  const file = 'data/units/' + id + '.json';
   const packed = formatJson(packResources(runtimeData(JSON.parse(JSON.stringify(doc)))));
   JSON.parse(packed);
   write(file, packed);

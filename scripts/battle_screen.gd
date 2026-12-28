@@ -56,6 +56,7 @@ var pilot_hold := -1.0
 var pilot_request := ""
 var pilot_touch := -1
 var pilot_button: Button
+var interact_button: Button
 
 const PILOT_HOLD_SECONDS := 0.5
 var pilot_boarding := false
@@ -64,30 +65,48 @@ var pilot_target_id := -1
 var focused_hull: WarCombatActor
 var interaction_prompt: PanelContainer
 var interaction_style := StyleBoxFlat.new()
+var interaction_key:Label
+var interaction_label:Label
+var interaction_value:Label
+var interaction_fill := StyleBoxFlat.new()
 var interaction_outline = null
 var focused_depot := ""
+var focused_sfs := ""
+var sfs_progress:ProgressBar
 var repair_progress: ProgressBar
 const BOARD_TINT := Color("6bf5fa")
 const CAPTURE_TINT := Color("ffbb59")
 
-func _update_interaction() -> void:
-	var driver: WarCombatActor = world.player
-	var available: bool = not (deploying or spectating or world.suspended
+func _interaction_available() -> bool:
+	return not (deploying or spectating or world.suspended
 		or world.ended or intro_remaining > 0 or tactical.visible or emergency_page.visible
 		or scoreboard.visible or message_panel.visible or battle_chat.editing or is_instance_valid(settings_overlay)
 		or (is_instance_valid(training_panel) and training_panel.visible))
+
+func _request_interaction() -> void:
+	if _interaction_available(): interact_requested = true
+
+func _update_interaction() -> void:
+	var driver: WarCombatActor = world.player
+	var available := _interaction_available()
 	focused_hull = world.pilots.boarding_target(world,driver) if available and driver.on_foot() else null
 	if focused_hull != null and focused_hull.fog_hidden: focused_hull = null
-	focused_depot = world.depot_interaction(driver) if available and not driver.on_foot() else ""
+	var site:String = world.facility_interaction(driver) if available and not driver.on_foot() else ""
+	focused_sfs = site if not site.is_empty() and world.engineering.all_sites[site].kind == "sfs" else ""
+	focused_depot = site if focused_sfs.is_empty() else ""
 	if focused_hull == null:
 		if interaction_outline != null and interaction_outline.visible: interaction_outline.clear()
+		if available and (not focused_sfs.is_empty() or not driver.sfs_unit.is_empty()):
+			_show_sfs_interaction(driver)
+			return
 		if focused_depot.is_empty():
 			interaction_prompt.hide()
 			return
-		var station: Vector2 = world.engineering.sites[focused_depot].body.position
+		var station: Vector2 = world.engineering.all_sites[focused_depot].body.position
 		var key := PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.interact)
-		var message := tr("点击更换备用零件") if touch_mode and not Gamepad.active else tr("按 %s 更换备用零件") % key
-		_show_interaction(message,BOARD_TINT,station,maxf(78.0,world.camera.zoom.x * view_shrink * 125.0))
+		var touch := touch_mode and not Gamepad.active
+		var message := tr("点击更换备用零件") if touch else tr("更换备用零件")
+		_show_interaction(message,BOARD_TINT,station,maxf(78.0,world.camera.zoom.x * view_shrink * 125.0),"" if touch else key)
 		return
 	var capture := focused_hull.team != driver.team
 	var color := CAPTURE_TINT if capture else BOARD_TINT
@@ -96,22 +115,73 @@ func _update_interaction() -> void:
 		world.add_child(interaction_outline)
 	interaction_outline.highlight(focused_hull.visual,focused_hull.visual.sprites,color)
 	var prompt: String
+	var binding := ""
 	if touch_mode and not Gamepad.active:
 		prompt = tr("点击缴获") if capture else tr("点击登机")
 	else:
-		var key := PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.pilot)
-		prompt = (tr("按 %s 缴获") if capture else tr("按 %s 登机")) % key
+		binding = PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.pilot)
+		prompt = tr("缴获") if capture else tr("登机")
 	var offset := maxf(78.0,world.camera.zoom.x * view_shrink * (32.0 - focused_hull.bar_top))
-	_show_interaction(prompt,color,focused_hull.visual.global_position,offset)
+	_show_interaction(prompt,color,focused_hull.visual.global_position,offset,binding)
 
-func _show_interaction(prompt: String, color: Color, anchor: Vector2, offset: float) -> void:
-	var label: Label = interaction_prompt.get_node("Action")
-	if label.text != prompt or label.modulate != color:
-		label.text = prompt
-		label.modulate = color
+func _show_sfs_interaction(driver:WarCombatActor) -> void:
+	var support = world.engineering.sfs
+	var key := PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.interact)
+	var touch := touch_mode and not Gamepad.active
+	var message:String
+	var anchor:Vector2
+	var progress := -1.0
+	var value := ""
+	var binding := ""
+	var color := BOARD_TINT
+	if not driver.sfs_unit.is_empty():
+		anchor = driver.visual.global_position
+		message = tr("点击脱离 SFS") if touch else tr("脱离 SFS")
+		binding = "" if touch else key
+		if not support.clear_below(driver):
+			message = tr("SFS 下方有障碍物")
+			binding = ""
+			color = CAPTURE_TINT
+		progress = float(support.riders.get(driver.actor_id,0.0)) / float(driver.sfs_unit.stats.hp)
+		value = "HP %d%%" % ceili(progress * 100)
+	else:
+		anchor = world.engineering.sites[focused_sfs].body.position
+		var call_state:Array = support.calls.get(focused_sfs,[])
+		var remaining := maxf(0.0,float(support.cooldowns.get(focused_sfs,0.0))-world.elapsed)
+		if not call_state.is_empty():
+			remaining = maxf(0.0,float(call_state[1])-world.elapsed)
+			progress = 1.0 - remaining/support.CALL_SECONDS
+			message = tr("SFS 呼叫中") if call_state[0] == driver.actor_id else tr("友军呼叫中")
+			value = tr("%.1f 秒") % remaining
+		elif remaining > 0:
+			progress = 1.0 - remaining/support.COOLDOWN
+			color = CAPTURE_TINT
+			message = tr("SFS 冷却中")
+			value = tr("%.1f 秒") % remaining
+		else:
+			message = tr("点击呼叫 SFS") if touch else tr("呼叫 SFS")
+			binding = "" if touch else key
+	_show_interaction(message,color,anchor,maxf(80.0,world.camera.zoom.x*view_shrink*110.0),binding,value,progress)
+
+func _show_interaction(prompt:String, color:Color, anchor:Vector2, offset:float, binding:String = "", value:String = "", progress:float = -1.0) -> void:
+	var resize := (not interaction_prompt.visible or interaction_label.text != prompt
+		or interaction_key.text != binding or interaction_value.visible != (value != "")
+		or sfs_progress.visible != (progress >= 0))
+	if resize:
+		interaction_label.text = prompt
+		interaction_key.text = binding
+		interaction_key.visible = binding != ""
+		interaction_value.visible = value != ""
+		sfs_progress.visible = progress >= 0
+	if interaction_value.text != value: interaction_value.text = value
+	if progress >= 0: sfs_progress.value = progress
+	if interaction_style.border_color != color:
 		interaction_style.border_color = color
-		interaction_prompt.reset_size()
+		interaction_fill.bg_color = color
+		interaction_key.self_modulate = color
+		interaction_value.self_modulate = color
 	interaction_prompt.show()
+	if resize: interaction_prompt.reset_size()
 	var point: Vector2 = world_to_hud(anchor) - hud.global_position
 	var bounds := hud.size - interaction_prompt.size - Vector2.ONE * 8
 	var y := point.y - offset - interaction_prompt.size.y
@@ -120,13 +190,11 @@ func _show_interaction(prompt: String, color: Color, anchor: Vector2, offset: fl
 
 
 func _pilot_pressed(from_pad := false) -> void:
-	if support_ui != null and world.strategic.nearby(world.player) != null:
-		interact_requested = true
-		return
 	if pilot_hold >= 0.0: return
 	pilot_boarding = world.player.on_foot()
-	pilot_pad_interact = from_pad and (world.operation != null or not focused_depot.is_empty()) and focused_hull == null
 	pilot_target_id = focused_hull.actor_id if pilot_boarding and is_instance_valid(focused_hull) else -1
+	# The pad shares one button. Defer the tap until release so holding never picks up cargo.
+	pilot_pad_interact = from_pad and pilot_target_id < 0
 	pilot_hold = 0.0
 
 func _pilot_released(canceled := false) -> void:
@@ -135,7 +203,7 @@ func _pilot_released(canceled := false) -> void:
 	pilot_touch = -1
 	if not tapped: return
 	if pilot_pad_interact:
-		interact_requested = true
+		_request_interaction()
 		return
 	if pilot_boarding and world.player.on_foot():
 		var target: WarCombatActor = world.pilots.boarding_target(world,world.player,pilot_target_id)
@@ -324,7 +392,7 @@ func _ready() -> void:
 		mission_action.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 		mission_action.offset_top=48;mission_action.offset_bottom=88
 		mission_action.offset_left=-230;mission_action.offset_right=230
-		mission_action.pressed.connect(func():interact_requested=true)
+		mission_action.pressed.connect(_request_interaction)
 	interaction_prompt = hud.get_node("InteractionPrompt")
 	repair_progress = ProgressBar.new()
 	repair_progress.name = "RepairProgress"
@@ -340,15 +408,39 @@ func _ready() -> void:
 	repair_progress.offset_top = 1
 	repair_progress.offset_bottom = 6
 	repair_progress.hide()
-	interaction_style.bg_color = Color("081d29ea")
-	interaction_style.set_border_width_all(1)
-	interaction_style.set_corner_radius_all(4)
-	interaction_style.content_margin_left = 16
-	interaction_style.content_margin_right = 16
+	interaction_label = interaction_prompt.get_node("Content/Row/Action")
+	interaction_key = interaction_prompt.get_node("Content/Row/Key")
+	interaction_value = interaction_prompt.get_node("Content/Row/Value")
+	sfs_progress = interaction_prompt.get_node("Content/Progress")
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("375063")
+	track.set_corner_radius_all(2)
+	interaction_fill.set_corner_radius_all(2)
+	sfs_progress.add_theme_stylebox_override("background",track)
+	sfs_progress.add_theme_stylebox_override("fill",interaction_fill)
+	var keycap := StyleBoxFlat.new()
+	keycap.bg_color = Color("ffffff1c")
+	keycap.set_border_width_all(1)
+	keycap.border_color = Color("ffffffaa")
+	keycap.set_corner_radius_all(4)
+	keycap.content_margin_left = 6
+	keycap.content_margin_right = 6
+	interaction_key.add_theme_stylebox_override("normal",keycap)
+	interaction_style.bg_color = Color("081521eb")
+	interaction_style.border_width_left = 3
+	interaction_style.set_corner_radius_all(5)
+	interaction_style.shadow_size = 3
+	interaction_style.shadow_color = Color("00000070")
+	interaction_style.content_margin_left = 13
+	interaction_style.content_margin_right = 12
+	interaction_style.content_margin_top = 8
+	interaction_style.content_margin_bottom = 8
 	interaction_prompt.add_theme_stylebox_override("panel",interaction_style)
 	pilot_button = hud.get_node("MobileMapTools/Column/Pilot")
 	pilot_button.button_down.connect(_pilot_pressed)
 	pilot_button.button_up.connect(_pilot_released)
+	interact_button = hud.get_node("MobileMapTools/Column/Interact")
+	interact_button.button_down.connect(_request_interaction)
 	mobile_controls = hud.get_node("MobileControls")
 	touch_layout = TouchLayout.new(hud)
 	battle_chat = hud.get_node("BattleChat")
@@ -759,7 +851,9 @@ func _process(delta: float) -> void:
 	weapon_wheel.advance(delta)
 	_update_stick_aim(delta)
 	_update_cursor()
-	if artillery_map.visible: artillery_map.update_cursor(delta)
+	if artillery_map.visible:
+		if not world.player.sfs_unit.is_empty(): _close_tactical()
+		else: artillery_map.update_cursor(delta)
 	_update_interaction()
 	builder.refresh()
 	_update_instruments(delta)
@@ -1205,8 +1299,8 @@ func _input(event: InputEvent) -> void:
 			support_ui.drop_pressed = true
 			get_viewport().set_input_as_handled()
 			return
-		if event is InputEventScreenTouch and event.pressed and support_ui.prompt.visible and support_ui.prompt.get_global_rect().has_point(event.position) and world.player.cargo == null:
-			interact_requested = true
+		if event is InputEventScreenTouch and event.pressed and not event.canceled and support_ui.prompt.visible and support_ui.prompt.get_global_rect().has_point(event.position) and world.player.cargo == null:
+			_request_interaction()
 			get_viewport().set_input_as_handled()
 			return
 	if code != 0 and event.is_pressed():
@@ -1231,7 +1325,7 @@ func _input(event: InputEvent) -> void:
 			"recall":
 				if not event.is_echo(): _open_emergency_page()
 			"interact":
-				if not event.is_echo() and not deploying and not tactical.visible and not world.suspended and not message_panel.visible: interact_requested=true
+				if not event.is_echo(): _request_interaction()
 			"lock", "zoom_in", "zoom_out":
 				if not world.suspended and not deploying and not tactical.visible:
 					if action == "lock": _toggle_lock()
@@ -1245,6 +1339,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION and touch_mode:
 		if (primary_card.get_global_rect().has_point(event.position)
+				or interact_button.get_global_rect().has_point(event.position)
 				or secondary_card.get_global_rect().has_point(event.position)
 				or mobile_controls.get_node("Skills").get_global_rect().has_point(event.position)):
 			get_viewport().set_input_as_handled(); return
@@ -1259,8 +1354,14 @@ func _input(event: InputEvent) -> void:
 				_set_mobile_zoom(event.position)
 				get_viewport().set_input_as_handled(); return
 			var prompt_hit := interaction_prompt.is_visible_in_tree() and interaction_prompt.get_global_rect().has_point(event.position)
-			if prompt_hit and not focused_depot.is_empty():
-				interact_requested = true
+			if interact_button.get_global_rect().has_point(event.position):
+				touches[event.index] = {"zone":"interact","position":event.position}
+				interact_button.set("held",true)
+				_request_interaction()
+				get_viewport().set_input_as_handled()
+				return
+			if prompt_hit and (not focused_depot.is_empty() or not focused_sfs.is_empty() or not world.player.sfs_unit.is_empty()):
+				_request_interaction()
 				get_viewport().set_input_as_handled()
 				return
 			if pilot_button.get_global_rect().has_point(event.position) or prompt_hit:
@@ -1306,6 +1407,8 @@ func _input(event: InputEvent) -> void:
 					touches[event.index]={"zone":zone,"position":event.position,"origin":origin,"outer":false}
 			get_viewport().set_input_as_handled()
 		else:
+			if touches.get(event.index,{}).get("zone")=="interact":
+				interact_button.set("held",false)
 			if event.canceled and touches.get(event.index,{}).get("zone")=="fire":
 				mobile_fire_pending=false
 			touches.erase(event.index)
@@ -1369,7 +1472,7 @@ func _update_mobile_controls() -> void:
 	if not touch_mode: return
 	var player=world.player
 	var evade: Control = mobile_controls.get_node("evade")
-	evade.visible = player.abilities.has_passive("emergency_evasion")
+	evade.visible = player.abilities.has_evasion_control()
 	var skills: Control = mobile_controls.get_node("Skills")
 	mobile_controls.get_node("tackle").visible=world.melee_system.tackle_grade(player) > 0
 	var system_button = skills.get_node("System")
@@ -1433,6 +1536,7 @@ func _clear_inputs(reset_aim := false) -> void:
 	weapon_wheel.navigation_keys.clear()
 	requested_secondary_slot = -1
 	_pilot_released(true)
+	interact_button.set("held",false)
 	pilot_request = ""
 	interact_requested=false; requested_evade=false; requested_tackle=false; requested_cycle_secondary=false
 	system_input = false; form_input = false
@@ -2080,13 +2184,14 @@ func _aim_world_position() -> Vector2:
 
 
 func _open_artillery(slot: int) -> void:
+	if world.player.arsenal.damage_blocked(slot): return
 	tactical.hide()
 	artillery_slot = slot
 	_clear_inputs()
 	artillery_map.open(world,world.player.weapon_data(slot).mortar,touch_mode)
 
 func _artillery_target(point: Vector2) -> void:
-	if world.player.hp <= 0 or world.player.stun_remaining > 0: _close_tactical(); return
+	if world.player.hp <= 0 or world.player.stun_remaining > 0 or not world.player.sfs_unit.is_empty(): _close_tactical(); return
 	if artillery_slot < 0: return
 	var spec: Dictionary = world.player.weapon_data(artillery_slot).mortar
 	if point.x < 0 or point.y < 0 or point.x > Session.city.width or point.y > Session.city.height or not preload("res://scripts/core/launcher_rules.gd").mortar_in_range(spec, world.player.position.distance_to(point)): return

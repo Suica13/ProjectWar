@@ -7,8 +7,8 @@ const SAMPLES := {
 	"MS_15B":"ZN_MS_15B_BeamLance_BF_B",
 	"MS_15A":"ZN_YMS_15_BeamSaber_B2",
 	"YMS_15E":"ZN_YMS_15E_Lance_BF_B",
-	"MS_14A":"ZN_TwinBeamSword_A",
-	"RGM_79SC":"Common_ArmBeamSaber_B",
+	"MS_14A":"ZN_TwinBeamSword_AF",
+	"RGM_79SC":"Common_ArmBeamSaber_AF",
 	"RGM_79HC":"EF_BeamDagger_BF_B",
 	"FA_78NT_1":"EF_BeamSaber",
 	"RAG_79":"EF_BeamPickaxe_B",
@@ -60,7 +60,7 @@ func run():
 		v.weapon_slot = a.slot
 		v.update_pose(0)
 		v.update_pose(0.2)
-		for stage in (2 if id == "RGM_79FP" else 1):
+		for stage in (2 if id in ["RGM_79FP", "RGM_79SC", "MS_14A"] else 1):
 			a.arsenal._begin_melee(a.slot, stage)
 			a.arsenal.combo_age = float(a.arsenal.current_stage().hitStart)
 			v.advance_animation(1.0/60)

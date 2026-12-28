@@ -6,6 +6,7 @@ uniform bool strip = false;
 uniform vec2 grip = vec2(12.0, 35.0);
 uniform float span = 47.0;
 uniform bool head = false;
+uniform bool xl_arm = false;
 uniform bool twin = false;
 // Frame-local emitters. Each segment is base.xy -> tip.zw in sprite pixels.
 uniform vec4 edge_a;
@@ -48,6 +49,18 @@ void fragment() {
 		if (radii.x > 0.0) {
 			if (inside_edge(local,edge_a,radii.x) || inside_edge(local,edge_b,radii.y)) COLOR = vec4(0.0);
 		} else if (local.y < grip.x || local.y >= grip.y) COLOR = vec4(0.0);
+	} else if (xl_arm) {
+		// Keep the XL sheet's stepped taper and alpha. Only grade the original
+		// pink ramp. Nonstandard paint keeps its hue, including on a mirror.
+		float hot = 1.0 - smoothstep(0.05, 1.5, abs(blade_px.x));
+		float wave = pow(0.5 + 0.5 * cos(0.25 * blade_px.y - 18.0 * TIME + 0.47 * blade_px.x), 4.0);
+		bool pink = COLOR.r > 0.99 && COLOR.g > 0.57 && abs(COLOR.b - (1.0 + COLOR.g)*0.5) < 0.012;
+		if (pink) {
+			float light = 0.015 + 1.39 * smoothstep(0.56, 0.825, COLOR.g) + 0.67 * hot + 0.195 * wave;
+			COLOR.rgb = mix(vec3(1.0, 0.365, 0.795), vec3(1.0), min(light, 1.0));
+		} else {
+			COLOR.rgb = mix(COLOR.rgb, vec3(1.0), hot * 0.33 + wave * 0.09);
+		}
 	} else {
 		float flash = 1.0 - smoothstep(0.35, 1.0, energy.x);
 		float light = 0.22 * energy.y + flash * 0.52;

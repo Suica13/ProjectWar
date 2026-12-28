@@ -1,6 +1,14 @@
 extends RefCounted
 static func indices(values: Array) -> Array:
 	return values.map(func(value): return int(value))
+static func alternate_variant(variant: Dictionary) -> Dictionary:
+	# A second chassis has its own mounts and library. Only kit metadata
+	# and fields missing from the alternate definition are inherited.
+	var form := variant.duplicate()
+	form.erase("transformed")
+	form.erase("loadout")
+	form.merge(variant.transformed, true)
+	return form
 static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 	var result := {"unit": variant.unit, "weapons": variant.weapons, "kit": variant.id, "kit_name": variant.get("name", variant.id), "cost": int(variant.unit.stats.cost) + int(variant.cost), "base_cost": int(variant.unit.stats.cost), "kit_cost": int(variant.cost), "main_slots": variant.main_slots, "secondary_slots": variant.secondary_slots, "skills": variant.skills}
 	# Flight in space may exchange the armament, but must retain the base
@@ -16,9 +24,11 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 			if alternate.has(key): armed[key] = alternate[key] if key=="weapons" else indices(alternate[key])
 		return armed
 	if config.get("transformed", false) and variant.has("transformed"):
-		result.merge(variant.transformed, true)
-		result.unit = result.unit.duplicate()
-		return finish(result, variant, result.unit.get("shield", {}))
+		var form := alternate_variant(variant)
+		var deployed := build(form, {})
+		if form.has("animations"): deployed.animations = form.animations
+		deployed.flight_armament = result.flight_armament
+		return deployed
 	if not variant.has("loadout"):
 		result.unit = result.unit.duplicate()
 		return finish(result, variant, result.unit.get("shield", {}))

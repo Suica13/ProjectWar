@@ -100,8 +100,7 @@ func _init_strategic_support():
 	add_child(strategic)
 
 func _ready() -> void:
-	if (Session.room.get("training",false) and LobbyClient.battle.is_empty()) or (StrategicSync.ENABLE_ONLINE and not LobbyClient.battle.is_empty()):
-		_init_strategic_support()
+	_init_strategic_support()
 	sensor_material.shader = preload("res://shaders/sensor_led.gdshader")
 	headless_worker = not LobbyClient.worker_ticket.is_empty()
 	if headless_worker: visible=false
@@ -432,7 +431,7 @@ func _begin_emergency_return(actor: WarCombatActor, destination: String) -> bool
 	elif _recall_base(actor.team, destination).is_empty(): return false
 	return actor.begin_emergency_return(destination)
 
-func depot_interaction(actor: WarCombatActor) -> String:
+func facility_interaction(actor: WarCombatActor) -> String:
 	if ended or actor.cargo != null or actor.on_foot() or not actor.can_emergency_return(): return ""
 	if actor.abilities.evasion > 0 or actor.visual.attack_clip == "EnterPilot": return ""
 	if strategic != null and strategic.nearby(actor) != null: return ""
@@ -442,12 +441,27 @@ func depot_interaction(actor: WarCombatActor) -> String:
 		if not "cargo" in state.done:
 			if state.carrier == actor.actor_id and operation.near(actor,"delivery"): return ""
 			if state.carrier == -1 and operation.near(actor,"cargo"): return ""
-	return engineering.nearest_depot(actor)
+	var beacon:String = engineering.sfs.nearest(actor)
+	var depot:String = engineering.nearest_depot(actor)
+	if beacon.is_empty(): return depot
+	if not depot.is_empty() and not engineering.sfs.calls.has(beacon):
+		var d := actor.position.distance_squared_to(engineering.all_sites[depot].body.position)
+		if d < actor.position.distance_squared_to(engineering.sites[beacon].body.position): return depot
+	return beacon
+
+func depot_interaction(actor: WarCombatActor) -> String:
+	var id := facility_interaction(actor)
+	return id if not id.is_empty() and engineering.all_sites[id].kind == "depot" else ""
 
 func interact(actor: WarCombatActor) -> void:
 	if not is_authority or actor.emergency_return_remaining >= 0: return
-	var station := depot_interaction(actor)
-	if not station.is_empty():
+	if not actor.sfs_unit.is_empty():
+		engineering.sfs.dismount(actor)
+		return
+	var station := facility_interaction(actor)
+	if not station.is_empty() and engineering.all_sites[station].kind == "sfs":
+		engineering.sfs.request(actor,station)
+	elif not station.is_empty():
 		actor.begin_emergency_return(actor.REPAIR_PREFIX + station)
 	elif operation != null:
 		operation.interact(actor)
@@ -679,6 +693,7 @@ func _physics_process(delta: float) -> void:
 					_respawn_ai(actor,next,deployment_position(actor.team,actor.spawn_index,destination))
 				break
 		spatial.relocate(actor.actor_id)
+	engineering.sfs.step()
 	camera.position = camera_target.position if is_instance_valid(camera_target) and camera_target.hp > 0 else player.position
 	profile_totals.actors += Time.get_ticks_usec() - actor_started
 	var projectile_started := Time.get_ticks_usec()
@@ -873,6 +888,11 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 		carrier_defense.launch(attachment.base_aa,point,angle)
 	if is_authority:visual_effect.emit(id,point,angle,attachment)
 	if headless_worker:return
+	if attachment.has("i_field"):
+		var index := int(attachment.i_field)
+		if index >= 0 and index < actors.size() and actors[index].health.field != null:
+			actors[index].health.field.pulse(angle)
+		return
 	if id == "ToolTap":
 		engineering.feedback.play(point,angle,attachment.get("alternate",false),player.position)
 		return
@@ -889,7 +909,8 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 		if not attachment.has("shield_block"): return
 		attachment.block_only = true
 	if effects.size() >= 256: return
-	if point.distance_squared_to(camera.position) > 4000000: return
+	# A scoped or free camera may be looking well beyond its follow target.
+	if point.distance_squared_to(camera.position + camera.offset) > 4000000: return
 	var duration: float = combat_fx.duration(id)
 	if attachment.has("melee_contact"):
 		duration = 0.36

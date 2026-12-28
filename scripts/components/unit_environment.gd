@@ -1,6 +1,10 @@
 extends RefCounted
 
 const SHALLOW := preload("res://scripts/maps/battle_relief.gd").SHALLOW
+const GROUND_BODY := 2
+const SFS_BODY := 4
+const SFS_DECK_Z := 240
+const SFS_RIDER_Z := 320
 
 
 static func water_at(map: Dictionary, point: Vector2) -> bool:
@@ -25,7 +29,8 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  var ground_target := 5.0 if actor.boosting and actor.stun_remaining <= 0 and not actor.motor.tank else 1.0
  ground_target += base
  const AIR_VEHICLES := ["aircraft","ship"]
- if not actor.cliff_fall and not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in AIR_VEHICLES and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
+ var mounted := not actor.sfs_unit.is_empty()
+ if not mounted and not actor.cliff_fall and not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in AIR_VEHICLES and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
   actor.vertical_speed=0
   if ground_target==1.0:actor.landing_peak=1.0
   return
@@ -33,12 +38,13 @@ static func step(actor: WarCombatActor, delta: float) -> void:
  var previous: float = actor.elevation
  actor.landing_peak = maxf(actor.landing_peak, previous)
  var vehicle: Dictionary = actor.motor.vehicle
- var flying: bool = (actor.abilities.flying or vehicle.get("type", "") in AIR_VEHICLES) and actor.stun_remaining <= 0
+ var flying: bool = mounted or ((actor.abilities.flying or vehicle.get("type", "") in AIR_VEHICLES) and actor.stun_remaining <= 0)
  var floor_height := base+1.0
  if actor.in_space:
   actor.vertical_speed = 0
  elif flying:
   var target := float(actor.abilities.flight_spec.get("height",30)) if actor.abilities.flying else float(vehicle.get("flightHeight",30))
+  if mounted: target = float(actor.sfs_unit.vehicleController.flightHeight)
   if actor.relief != null:
    actor.cliff_fall = false
    target = actor.relief.HIGH_AIR - maxf(0,actor.relief.ground(actor.position)) + 1
@@ -68,10 +74,18 @@ static func step(actor: WarCombatActor, delta: float) -> void:
   actor.environment_visual_height = actor.elevation
   actor.visual.position.y = -actor.elevation
   if actor.relief == null: actor.visual.scale = Vector2.ONE*actor.visual.scale_at_height(actor.elevation)
- var mask := 1 if actor.in_space else (2 if flying else 3)
+ var mask := SFS_BODY if mounted else (1 if actor.in_space else (GROUND_BODY if flying else 3))
+ if mounted and actor.collision_layer != SFS_BODY: actor.collision_layer = SFS_BODY
  if actor.collision_mask != mask: actor.collision_mask = mask
+static func friendly_link(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
+ if actor.team != viewer.team or actor.team not in [0,1]: return false
+ var world := viewer.get_parent() as WarBattleWorld
+ if world == null or world.pilots.abandoned.has(actor.actor_id): return false
+ var field = world.strategic
+ return field == null or not (field.jammed(viewer.position) or field.jammed(actor.position))
+
 static func silhouette(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
- return actor != viewer and not can_shoot(actor,viewer)
+ return actor != viewer and not can_shoot(actor,viewer) and not friendly_link(actor,viewer)
 
 static func can_shoot(actor:WarCombatActor, target:WarCombatActor) -> bool:
  return actor.relief == null or actor.relief.sight(actor,target)
@@ -114,7 +128,7 @@ static func tint(actor:WarCombatActor, viewer:WarCombatActor) -> Color:
 
 # Boosting and hovering stay below the 15-unit ground targeting ceiling.
 static func airborne(actor: WarCombatActor) -> bool:
- return not actor.in_space and (actor.abilities.flying or (actor.elevation > 15.0 and not actor.cliff_fall) or (actor.motor.vehicle_type in ["aircraft","ship"] and actor.stun_remaining <= 0))
+ return not actor.in_space and (not actor.sfs_unit.is_empty() or actor.abilities.flying or (actor.elevation > 15.0 and not actor.cliff_fall) or (actor.motor.vehicle_type in ["aircraft","ship"] and actor.stun_remaining <= 0))
 
 static func melee_contact(a: WarCombatActor, b: WarCombatActor) -> bool:
  if airborne(a) != airborne(b):return false

@@ -101,7 +101,7 @@ text = "轰炸请求"
 theme_override_font_sizes/font_size = 16
 
 [node name="Cost" type="Label" parent="Column/Body/Support/Support0/Row/Info"]
-text = "COST    040"
+text = "500 TP  ·  CD 30 s"
 theme_override_colors/font_color = Color(0.57,0.72,0.85,1)
 theme_override_font_sizes/font_size = 13
 
@@ -131,7 +131,7 @@ text = "米诺夫斯基粒子"
 theme_override_font_sizes/font_size = 16
 
 [node name="Cost" type="Label" parent="Column/Body/Support/Support1/Row/Info"]
-text = "COST    100"
+text = "1000 TP  ·  CD 180 s"
 theme_override_colors/font_color = Color(0.57,0.72,0.85,1)
 theme_override_font_sizes/font_size = 13
 
@@ -221,7 +221,7 @@ text = "试作型战略兵器"
 theme_override_font_sizes/font_size = 16
 
 [node name="Cost" type="Label" parent="Column/Body/Support/Support4/Row/Info"]
-text = "COST    150"
+text = "1500 TP  ·  CD 180 s"
 theme_override_colors/font_color = Color(0.57,0.72,0.85,1)
 theme_override_font_sizes/font_size = 13
 

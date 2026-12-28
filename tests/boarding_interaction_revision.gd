@@ -39,14 +39,17 @@ func run():
  w.camera.reset_smoothing()
  w.camera.force_update_scroll()
  w.render_rect=Rect2(a.position-Vector2(800,450),Vector2(1600,900))
+ # Physics is paused here. Newly deployed hulls start hidden until the next sight update.
+ if w.fog_of_war != null: w.fog_of_war.refresh(w,0.25)
  for unit in [a,own]:
   unit.presentation_active=true
   unit.visible=true
   unit.visual.show()
   unit.visual.update_pose(0,true)
  screen._update_interaction()
- var label=screen.interaction_prompt.get_node("Action")
- check(screen.focused_hull==own and label.text=="按 V 登机","own machine and keyboard hint")
+ var label=screen.interaction_label
+ var keycap=screen.interaction_key
+ check(screen.focused_hull==own and label.text=="登机" and keycap.visible and keycap.text=="V","own machine and keyboard hint")
  var key=InputEventKey.new()
  key.keycode=KEY_V
  key.pressed=true
@@ -57,12 +60,13 @@ func run():
  screen._clear_inputs()
  screen.keys.pilot=KEY_J
  screen._update_interaction()
- check(label.text=="按 J 登机","remapped keyboard")
+ check(label.text=="登机" and keycap.text=="J","remapped keyboard")
  var other=w.actors[1]
  var ally=w.pilots.allocate(w,other)
  w.pilots.restore_state(ally,session.default_config("RGM_79"),{})
  ally.set_deployment_pending(false)
  ally.position=a.position+Vector2(48,0)
+ if w.fog_of_war != null: w.fog_of_war.refresh(w,0.25)
  screen._update_interaction()
  check(screen.focused_hull==ally,"nearby friendly hull available while owner lives")
  w.pilots.hulls.erase(other.actor_id)
@@ -72,18 +76,18 @@ func run():
  pad.active=true
  screen.pad_keys.pilot=JOY_BUTTON_X+1
  screen._update_interaction()
- check(label.text=="按 X 登机","remapped gamepad label")
+ check(label.text=="登机" and keycap.text=="X","remapped gamepad label")
  pad.active=false
  ally.team=1-a.team
  w.pilots.abandoned[ally.actor_id]=ally.team
  screen.keys.pilot=KEY_V
  screen._update_interaction()
- check(label.text=="按 V 缴获" and screen.interaction_outline.self_modulate==screen.CAPTURE_TINT,"capture label and outline")
+ check(label.text=="缴获" and keycap.text=="V" and screen.interaction_outline.self_modulate==screen.CAPTURE_TINT,"capture label and outline")
  screen.touch_mode=true
  screen._layout()
  screen._update_interaction()
  screen._update_instruments(0.016)
- check(screen.pilot_button.caption=="缴获" and label.text=="点击缴获","mobile capture button and hint")
+ check(screen.pilot_button.caption=="缴获" and label.text=="点击缴获" and not keycap.visible,"mobile capture button and hint")
  var touch=InputEventScreenTouch.new()
  touch.index=2
  touch.position=screen.interaction_prompt.get_global_rect().get_center()

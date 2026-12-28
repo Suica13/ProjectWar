@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_90mmMG_79D",
+    "texture": "EF_90mmMG_79D.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "offset": {
+      "x": 0.0,
+      "y": 12.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_1"],
+      "heldWeapon": ["EF_90mmMG_79D", "EF_90mmMG_79D_GL"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_90mmMG_79D", "EF_90mmMG_79D_GL"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_90mmMG_79D.png"
+}

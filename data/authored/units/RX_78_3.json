@@ -106,7 +106,7 @@
           "name": "ビーム・ライフル装備"
         }
       },
-      "cost": 50.0,
+      "cost": 0,
       "boostSpeedDelta": 0.0,
       "turnSpeedDelta": 0.0,
       "unit": {
@@ -477,8 +477,8 @@
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_2", "kit_0"],
-                "heldWeapon": ["EF_BeamSaber_AF_Charge"]
+                "heldWeapon": ["EF_BeamSaber_AF_Charge"],
+                "kit": ["kit_2", "kit_0"]
               },
               "equipmentOwners": ["EF_BeamSaber_AF_Charge"]
             }
@@ -905,7 +905,7 @@
         }
       ],
       "skills": [],
-      "main_slots": [1.0, 0.0, 3.0],
+      "main_slots": [3.0, 0.0, 1.0],
       "secondary_slots": [2.0],
       "loadout": {
         "library": {
@@ -1131,8 +1131,8 @@
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_2", "kit_0"],
-                "heldWeapon": ["EF_BeamSaber_AF_Charge"]
+                "heldWeapon": ["EF_BeamSaber_AF_Charge"],
+                "kit": ["kit_2", "kit_0"]
               },
               "equipmentOwners": ["EF_BeamSaber_AF_Charge"]
             }
@@ -1267,7 +1267,6 @@
             "$delete": true
           }
         },
-        "cost": 25.0,
         "boostSpeedDelta": -15.0,
         "turnSpeedDelta": -30.0,
         "unit": {

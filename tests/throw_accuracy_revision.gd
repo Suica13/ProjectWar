@@ -9,6 +9,39 @@ func check(ok: bool, label: String):
 func _initialize():
 	call_deferred("run")
 
+func check_rod_cooldown(actor, config: Dictionary, ai_input: bool):
+	var combat = load("res://scripts/ai/combat.gd")
+	actor.configure(config)
+	actor.set_deployment_pending(false)
+	actor.entry_remaining = 0
+	actor.facing = 0
+	actor.order_aim = Vector2.RIGHT
+	actor.order_target = actor.position + Vector2.RIGHT * 300
+	var slot: int = actor.weapon_ids.find("ZN_MS_07B_HeatRod")
+	var label: String = config.unit + (" AI" if ai_input else " player")
+	check(slot in actor.model.main_slots, label+" heat rod equipped")
+	if slot not in actor.model.main_slots: return
+	var arsenal = actor.arsenal
+	arsenal.switch_to(slot)
+	arsenal.step(0.2)
+	var launches := []
+	var record := func(_source, _position, _direction, w):
+		if w.id == "ZN_MS_07B_HeatRod": launches.append(w.id)
+	actor.fired.connect(record)
+	for tick in 560:
+		if tick == 100:
+			arsenal.switch_to(actor.model.main_slots[0])
+			arsenal.switch_to(slot)
+			check(arsenal.weapon_ready[slot] > 3.9, label+" switch retains cooldown")
+		actor.order_fire = combat.wants_fire(actor, slot, true, 300) if ai_input else true
+		arsenal.step(0.01)
+		if tick == 0: check(is_equal_approx(arsenal.weapon_ready[slot], 5.0), label+" five second cooldown")
+		if tick == 499:
+			check(launches.size() == 1 and not arsenal.trigger(slot), label+" no early repeat")
+	actor.order_fire = false
+	actor.fired.disconnect(record)
+	check(launches.size() == 2, label+" repeat after cooldown, launches="+str(launches.size()))
+
 func run():
 	var session = root.get_node("Session")
 	preload("res://scripts/training/training_session.gd").prepare()
@@ -88,6 +121,8 @@ func run():
 			if hit:
 				check(sys.tethers[0].limit < spec[3],label+" tip stopped at contact")
 			print(label," hp lost=",hp-b.hp," length=",sys.tethers[0].limit)
+	check_rod_cooldown(a, session.default_config("MS_07B"), false)
+	check_rod_cooldown(b, session.default_config("MS_07B3"), true)
 	net.free()
 	world.queue_free()
 	await process_frame

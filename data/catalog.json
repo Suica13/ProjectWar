@@ -2515,7 +2515,7 @@
     },
     {
       "id": "MS_11",
-      "wip": true,
+      "wip": false,
       "name": "机动扎古",
       "tags": [
         "ZEON",
@@ -2943,7 +2943,7 @@
     },
     {
       "id": "RGM_79T",
-      "wip": true,
+      "wip": false,
       "name": "吉姆训练型",
       "tags": [
         "EFSF",
@@ -2991,7 +2991,7 @@
     },
     {
       "id": "RGM_79_Commander",
-      "wip": true,
+      "wip": false,
       "name": "吉姆[指挥官机]",
       "tags": [
         "EFSF",
@@ -3347,7 +3347,7 @@
     },
     {
       "id": "RX_78_2",
-      "wip": true,
+      "wip": false,
       "name": "高达",
       "tags": [
         "EFSF",
@@ -4399,7 +4399,7 @@
     },
     {
       "id": "RX_77_2",
-      "wip": true,
+      "wip": false,
       "name": "钢加农",
       "tags": [
         "EFSF",
@@ -5925,7 +5925,7 @@
     },
     {
       "id": "MS_09R2",
-      "wip": true,
+      "wip": false,
       "name": "力克大魔II",
       "tags": [
         "ZEON",
@@ -6048,7 +6048,7 @@
     },
     {
       "id": "MS_14A",
-      "wip": true,
+      "wip": false,
       "name": "勇士",
       "tags": [
         "ZEON",
@@ -6178,7 +6178,7 @@
     },
     {
       "id": "MS_14C",
-      "wip": true,
+      "wip": false,
       "name": "勇士加农",
       "tags": [
         "ZEON",
@@ -6213,7 +6213,7 @@
     },
     {
       "id": "MS_14F",
-      "wip": true,
+      "wip": false,
       "name": "勇士海军陆战队型",
       "tags": [
         "ZEON",
@@ -6343,7 +6343,7 @@
     },
     {
       "id": "MS_14JG",
-      "wip": true,
+      "wip": false,
       "name": "勇士J型",
       "tags": [
         "ZEON",
@@ -6673,7 +6673,7 @@
     },
     {
       "id": "MS_18E",
-      "wip": true,
+      "wip": false,
       "name": "斗士",
       "tags": [
         "ZEON",
@@ -7097,7 +7097,7 @@
       "kits": [
         {
           "id": "kit_3",
-          "name": "90mm机枪套件",
+          "name": "吉姆步枪套件",
           "cost": 575
         },
         {
@@ -7283,7 +7283,7 @@
     },
     {
       "id": "RGM_79FP",
-      "wip": true,
+      "wip": false,
       "name": "吉姆打击型",
       "tags": [
         "EFSF",
@@ -7503,7 +7503,7 @@
       "kits": [
         {
           "id": "kit_2",
-          "name": "90mm机枪套件",
+          "name": "吉姆步枪套件",
           "cost": 625
         },
         {
@@ -7548,7 +7548,7 @@
         },
         {
           "id": "kit_2",
-          "name": "90mm机枪套件",
+          "name": "吉姆步枪套件",
           "cost": 500
         }
       ],
@@ -7583,7 +7583,7 @@
     },
     {
       "id": "RGM_79SC",
-      "wip": true,
+      "wip": false,
       "name": "吉姆狙击特装型",
       "tags": [
         "EFSF",
@@ -8082,7 +8082,7 @@
     },
     {
       "id": "RX_78_3",
-      "wip": true,
+      "wip": false,
       "name": "G-3高达",
       "tags": [
         "EFSF",

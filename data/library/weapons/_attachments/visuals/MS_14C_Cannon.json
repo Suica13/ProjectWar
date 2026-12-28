@@ -1,0 +1,15 @@
+{
+  "layer": {
+    "name": "MS_14C_Cannon",
+    "texture": "MS_14C_Cannon_1.png",
+    "bone": "Body",
+    "order": 7.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 7.5,
+      "y": 0.0
+    },
+    "visibleWhen": {}
+  },
+  "texturePath": "res://assets/shared/equipment/MS_14C_Cannon_1.png"
+}

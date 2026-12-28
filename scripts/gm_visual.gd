@@ -121,6 +121,7 @@ class LayerTransform:
 var compiled: Dictionary = {}
 var shield_layers: Array = []
 var render_layers: Array = []
+var revealed_layers: Array[Sprite2D] = []
 var shadow_layers:Array=[]
 var active_layers: Array = []
 var last_art_key:=-1
@@ -189,8 +190,10 @@ var pose_valid := false
 var primary_id := "EF_BeamSprayGun"
 var weapon_slot := 0
 var shield_visible := true
-var boosting := false
-var moving := false
+var boosting := false:
+	get: return boosting and (actor == null or actor.sfs_unit.is_empty())
+var moving := false:
+	get: return moving and (actor == null or actor.sfs_unit.is_empty())
 # Detached previews have no actor to provide terrain contact.
 var preview_on_land := true
 var guarding := false
@@ -695,6 +698,90 @@ func clash_pose() -> Dictionary:
 	"LeftWeapon":{"x":1.2,"y":-5.0,"dir":-30.0},"LeftLeg":{"x":-1.0,"y":-3.0,"dir":-12.0},"LeftFoot":{"x":-1.0,"y":-3.0,"dir":-12.0},
 	"RightLeg":{"x":0.0,"y":3.0,"dir":-4.0},"RightFoot":{"x":0.0,"y":3.0,"dir":-4.0}}
 
+# Clash poses use model-space deltas. Rotate the shoulder sockets with the
+# chest, then aim the forearm from that socket at the grip, not at the spark.
+func _clash_arms(hand: String, axis: float, lean: float, grip: Vector2, shake: float) -> void:
+	var body_dir := rad_to_deg(axis) + lean
+	var torso := deg_to_rad(body_dir)
+	var chest := Vector2(-0.5, 0)
+	current_pose.Body = {"x":0.0, "y":chest.x, "dir":body_dir}
+	current_pose.Head = {"x":0.0, "y":chest.x, "dir":rad_to_deg(axis)}
+	current_pose.Eye = current_pose.Head
+	for side in ["Left", "Right"]:
+		var bind: Dictionary = rig_rest.get(side + "Arm", {})
+		if bind.is_empty(): continue
+		var rest := Vector2(bind.get("y", 0), bind.get("x", 0))
+		var socket := chest + rest.rotated(torso)
+		var shift := socket - rest
+		var arm_angle := torso
+		if side == hand:
+			var mount := "ArmR_WeaponRoot" if side == "Right" else "ArmL_WeaponRoot"
+			var wrist: Dictionary = rig_rest.get(mount, {})
+			var forward := Vector2(wrist.get("y", 0), wrist.get("x", 0)) - rest if not wrist.is_empty() else Vector2.RIGHT * 12.0
+			# The closed fist projects outboard of the straight weapon socket.
+			forward.y += 2.5 if side == "Right" else -2.5
+			arm_angle = socket.angle_to_point(grip) - forward.angle() + deg_to_rad(shake * .8)
+		current_pose[side + "Arm"] = {"x":shift.y, "y":shift.x, "dir":rad_to_deg(arm_angle)}
+		current_pose[side + "Shoulder"] = {"x":shift.y, "y":shift.x, "dir":rad_to_deg(torso)}
+		if side != hand: current_pose[side + "Weapon"] = current_pose[side + "Arm"]
+
+
+func _cross_blades(hand: String, shake: float) -> void:
+	const Trails = preload("res://scripts/components/blade_trails.gd")
+	var state: Dictionary = actor.clash
+	var first: bool = state.side > 0
+	var other = state.record.b if first else state.record.a
+	if not other is WarCombatActor or not is_instance_valid(other) or other.clash.is_empty(): return
+	if state.record.get("id") != other.clash.record.get("id"): return
+	var w: Dictionary = actor.weapon_data(state.slot)
+	var mount := "ArmR_WeaponRoot" if hand == "Right" else "ArmL_WeaponRoot"
+	for layer in blade_layers:
+		if not Trails.blade_owner(layer, w.id): continue
+		var shown: Dictionary = VisualRules.resolve(layer,w.id) if VisualRules.mode(layer) == "mount" else layer
+		var bone: String = shown.bone
+		if bone != mount and bone != hand + "Weapon": continue
+		var data: LayerTransform = compiled[layer.name]
+		if data.mounted: data = mounted_variants.get(layer.name,{}).get(true,data)
+		if not data.sprite.visible: continue
+		var edge = Trails.heat_edge(w,shown.texture)
+		var axe := str(shown.texture).ends_with("ZN_HeatHawk.png")
+		var saber = energy_sabers.get(layer.name)
+		var strike: Vector2
+		var handle: Vector2
+		if saber != null and saber.profile.is_empty() and saber.reverse_strip == null:
+			strike = Vector2(0, saber.grip.x - 8.0)
+			handle = Vector2(0, saber.grip.x + 2.0)
+		elif axe:
+			# Painted edge and centre of the haft on the 20x27 Heat Hawk.
+			strike = Vector2(-1.5, -4.0)
+			handle = Vector2(-5.5, 9.0)
+		elif edge != null and edge.size() >= 4:
+			strike = Vector2(edge[0],edge[1]).lerp(Vector2(edge[2],edge[3]),0.89)
+			handle = Vector2(edge[2],edge[3]) + Vector2(0, 4)
+		elif "Heat" in w.id:
+			var spec: Dictionary = actor.get_parent().blade_trails.bounds(data.sprite)
+			if spec.is_empty(): continue
+			strike = spec.a.lerp(spec.b,0.6)
+			handle = spec.b
+		else: continue
+		var center: Vector2 = (actor.position + other.position) * 0.5
+		var contact := to_local(center + Vector2.UP * (actor.elevation+other.elevation)*0.5)
+		var axis: float = angle_difference(rotation, actor.position.angle_to_point(other.position))
+		var angle := -71.0 if first else 43.0
+		var lean := -30.0 if first else -58.0
+		if axe:
+			# The bright bevel is on the negative X side of the source image.
+			angle = -61.0 if first else -7.0
+			lean = -17.0 if first else 32.0
+		var turn := axis + deg_to_rad(angle + 1.4*shake) - data.rotation
+		if data.scale.y < 0: turn += PI
+		var sprite_angle := turn + PI/2 + data.rotation
+		var pivot := contact - data.offset.rotated(turn) - (strike*data.scale).rotated(sprite_angle)
+		var grip := contact + ((handle-strike)*data.scale).rotated(sprite_angle)
+		_clash_arms(hand, axis, lean, grip, shake)
+		current_pose[bone] = {"x":pivot.y-data.x+data.height,"y":pivot.x-data.y,"dir":rad_to_deg(turn)-data.direction}
+		return
+
 func _locomotion(clip: String) -> void:
 	if clip != last_locomotion:
 		last_locomotion = clip
@@ -808,10 +895,11 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			channel.y = float(channel.get("y", 0)) + 0.52*amplitude
 			channel.dir = float(channel.get("dir", 0)) + 1.4*amplitude
 			current_pose[bone] = channel
+		if custom.is_empty(): _cross_blades(side,shake)
 		if apply_sprites: apply_pose()
 		return
 	var clip := "Common_Idle"
-	var airborne := actor != null and (actor.in_space or actor.elevation > 2 or actor.abilities.flying or actor.parts.boost_pose)
+	var airborne := actor != null and actor.sfs_unit.is_empty() and (actor.in_space or actor.elevation > 2 or actor.abilities.flying or actor.parts.boost_pose)
 	var hover: bool = actor != null and actor.motor != null and actor.motor.hover and not actor.submerged and not actor.in_space
 	if guarding:
 		clip = "Guard"
@@ -1057,7 +1145,9 @@ func _bind_layers(list: DrawList) -> void:
 	for i in list.bindings.size():
 		var data := list.bindings[i]
 		var sprite := data.sprite
-		if not sprite.visible: sprite.show()
+		if not sprite.visible:
+			sprite.show()
+			revealed_layers.append(sprite)
 		var id: String = active_layers[i].name
 		var path := list.paths[i]
 		if not path.is_empty() and last_texture_paths.get(id, "") != path:
@@ -1145,12 +1235,14 @@ func apply_pose() -> void:
 			if data.mounted: apply_mounted_transform(VisualRules.resolve(layer, str(active_weapon.id)), data.sprite)
 			else: apply_layer_transform(layer, data.sprite)
 	rig_batch_active = false
-	# Newly visible layers still have the previous transform of the hidden sprite.
+	# Hidden layers skip pose submissions. Initialize interpolation only AFTER
+	# both rig paths have assigned their current position and rotation.
+	if not revealed_layers.is_empty():
+		for sprite in revealed_layers:
+			sprite.reset_physics_interpolation()
+		revealed_layers.clear()
 	if visor_changed or initial_flags:
 		for led in sensor_leds.values(): led.visible = not dead and not (flags & VISOR_CLOSED)
-	if visor_changed:
-		for key in ["Head", "Head_Close", "Eye", "Mortar_Head", "Mortar_Head_Close"]:
-			if sprites.has(key) and sprites[key].visible: sprites[key].reset_physics_interpolation()
 	if pilot_exhaust != null: _sync_pilot_exhaust()
 	if sensor_flash != null:
 		var age := attack_time if attack_clip in ["QuitPilot", "EnterPilot"] else clock

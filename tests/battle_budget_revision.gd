@@ -13,6 +13,9 @@ func run():
 	var session = root.get_node("Session")
 	session.save_path = "user://budget_test_profile.json"
 	session.reset_formation()
+	# This fixture checks the exact 1,200 sortie and 600 refund, regardless
+	# of which trainer is currently first in the starter formation.
+	session.formation[0] = session.default_config("RGM_79","machine_gun")
 	var catalog = root.get_node("Catalog")
 	var alternate := {}
 	for unit in catalog.entries:

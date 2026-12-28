@@ -4,9 +4,12 @@ const INTERCEPT_RADIUS := 800.0
 const WALL_HP := 40000
 const TURRET_HP := 40000
 const BASE_TURRET_HP := 80000
-const BLUEPRINTS := ["mg_a","aa_a","radar","wall1h","depot"]
+const BASE_DEPOT_HP := 200000
+# Keep the radar on the right stick's east sector when the sixth option is available.
+const BLUEPRINTS := ["mg_a","aa_a","sfs","radar","wall1h","depot"]
+const SPACE_BLUEPRINTS := ["mg_a","aa_a","radar","wall1h","depot"]
 const STROKE_COST := 20
-const BUILD_STROKES := {"mg_a":10,"aa_a":10,"radar":10,"wall1h":5,"wall1v":5,"depot":30}
+const BUILD_STROKES := {"mg_a":10,"aa_a":10,"radar":10,"wall1h":5,"wall1v":5,"depot":30,"sfs":30}
 
 static func buildable(kind) -> bool:
 	return kind is String and BUILD_STROKES.has(kind)
@@ -19,8 +22,9 @@ const SIGNAL := preload("res://assets/maps/pvp/Beacon_ACE_1.png")
 const SIGNAL_BASE := preload("res://assets/maps/pvp/Beacon_ACE_0.png")
 const DEPOT_LIGHT := preload("res://assets/maps/pvp/SupplyDepot_1_Light.png")
 const STRUCTURES := {
-	"depot":["补给站",80000,preload("res://assets/maps/pvp/SupplyDepot_1.png"),Vector2(160,198),Vector2.ZERO],
+	"depot":["补给站",100000,preload("res://assets/maps/pvp/SupplyDepot_1.png"),Vector2(160,198),Vector2.ZERO],
 	"beacon":["ACE 信标",20000,SIGNAL,Vector2(46,83),Vector2(0,-4.6)],
+	"sfs":["SFS 信标",40000,SIGNAL,Vector2(46,83),Vector2(0,-4.6)],
 	"radar":["雷达",10000,RADAR,Vector2(77,89.6),Vector2(-0.7,-8.4)],
 	"wall1h":["墙壁",WALL_HP,preload("res://assets/maps/pvp/Wall_T1_A.png"),Vector2(150,100),Vector2(0,-14)],
 	"wall1v":["墙壁",WALL_HP,preload("res://assets/maps/pvp/Wall_T1_B.png"),Vector2(100,150),Vector2.ZERO],
@@ -84,7 +88,7 @@ static func footprint(kind:String) -> Vector2:
 		# The mast and dish occupy x=21..35, y=18..58 of the 55x64 sprite.
 		# Keep antenna tips and transparent margins outside the solid footprint.
 		"radar": return Vector2(19.6,56)
-		"beacon": return Vector2(46,76)
+		"beacon","sfs": return Vector2(46,76)
 		"cn_a": return Vector2(135,135)
 	if kind.begins_with("orbit_"): return Vector2(115,79)
 	return Vector2(84,84)
@@ -106,7 +110,7 @@ static func radar_base_offset() -> Vector2:
 static func draw_structure(canvas:CanvasItem, kind:String, point:Vector2, tint:Color, factor:float, online:=true):
 	var spec:Array = STRUCTURES[kind]
 	var size:Vector2 = spec[3]*factor
-	var texture:Texture2D = SIGNAL_BASE if kind=="beacon" and not online else spec[2]
+	var texture:Texture2D = SIGNAL_BASE if kind in ["beacon","sfs"] and not online else spec[2]
 	var rect := Rect2(point+spec[4]*factor-size/2,size)
 	canvas.draw_texture_rect(texture,rect,false,tint)
 	if kind == "depot" and online: canvas.draw_texture_rect(DEPOT_LIGHT,rect,false,tint)

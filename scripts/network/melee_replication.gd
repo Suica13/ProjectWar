@@ -165,4 +165,11 @@ func after_snapshot(data:Dictionary,saved:Dictionary):
   for p in presses:
    if same_record(player,str(p.id)):net.world.melee_system.accept_press(player,int(p.count),float(p.age))
  for actor in net.world.actors:
-  if not actor.clash.is_empty():net.world.melee_system.hold(actor)
+  if actor.clash.is_empty():continue
+  net.world.melee_system.hold(actor)
+  # A clash supersedes the old remote interpolation segment, including when
+  # an older snapshot arrived before the contact report was acknowledged.
+  if net.targets.has(actor.actor_id):
+   var sample:Dictionary=net.targets[actor.actor_id]
+   sample.from=actor.position;sample.to=actor.position
+   sample.previous=Vector2.ZERO;sample.lead=Vector2.ZERO

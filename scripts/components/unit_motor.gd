@@ -81,6 +81,21 @@ func configure(model: Dictionary) -> void:
 	boost_overheat_recover *= thrust_factor
 	startup_bonus *= thrust_factor
 	flight_boost_bonus = 50.0 * MobilityUnits.WORLD_SPEED_PER_SOURCE_UNIT / MobilityUnits.PANEL_POINTS_PER_SOURCE_UNIT * thrust_factor
+	if not actor.sfs_unit.is_empty():
+		# Both motor backends and input adapters use vehicle to choose steering.
+		var carrier := actor.sfs_unit
+		vehicle = carrier.vehicleController
+		vehicle_type = vehicle.type
+		turrets = vehicle.get("turrets",[])
+		airborne_vehicle = true
+		vehicle_inertia = float(vehicle.get("inertia",0.25))
+		hover = false
+		adaptability = carrier.stats.get("adaptability",{})
+		for i in 2:
+			var mode := "move" if i == 0 else "boost"
+			turns[i] = deg_to_rad(MobilityUnits.turn_degrees(carrier,mode))
+			var speed := MobilityUnits.speed(carrier,mode)
+			for j in 6: speeds[i*6+j] = speed
 	if native_kernel != null: native_kernel.configure_motor(self)
 var boost_initial_speed := 0.0
 var startup_accel := 0.0
@@ -153,7 +168,7 @@ func _motor_commit(boosting: bool, heat: float, exhausted: bool, guarding: bool,
 	boost_held = actor.order_boost
 	boost_age = age
 	boost_cooldown = cooldown
-	actor.visual.rotation = actor.facing
+	actor.visual.rotation = actor.body_facing()
 	actor.visual.boosting = boosting
 	actor.visual.guarding = guarding or actor.arsenal.counter_stance
 	actor.visual.moving = moving
@@ -253,7 +268,7 @@ func step_script(delta: float) -> void:
 	var position := actor.position
 	var clamped := position.clamp(Vector2(32, 32), bounds)
 	if clamped != position: actor.position = clamped
-	actor.visual.rotation = actor.facing
+	actor.visual.rotation = actor.body_facing()
 	actor.visual.boosting = actor.boosting
 	actor.visual.guarding = actor.guarding or actor.arsenal.counter_stance
 	actor.visual.moving = actor.stun_remaining <= 0 and driving and actor.velocity.length_squared() > 25

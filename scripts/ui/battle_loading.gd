@@ -1,5 +1,18 @@
 extends CanvasLayer
 
+const BACKGROUNDS := [
+	"res://assets/ui/battle_loading/street_duel.png",
+	"res://assets/ui/battle_loading/rainforest.png",
+	"res://assets/ui/battle_loading/white_base.png",
+	"res://assets/ui/battle_loading/loum.png",
+	"res://assets/ui/battle_loading/odessa.png",
+	"res://assets/ui/battle_loading/white_dingo.png",
+	"res://assets/ui/battle_loading/exam_ground.png",
+	"res://assets/ui/battle_loading/exam_space.png",
+]
+static var last_background := -1
+static var art_rng := RandomNumberGenerator.new()
+
 var rows: Dictionary = {}
 var members: Array
 var local_id: int
@@ -7,6 +20,13 @@ var online: bool
 var percent := 0
 
 func _ready() -> void:
+	# Pick once per battle, keeping the other full-size textures out of memory.
+	var count := BACKGROUNDS.size()
+	var index := art_rng.randi_range(0, count - 1 if last_background < 0 else count - 2)
+	if last_background >= 0 and index >= last_background:
+		index += 1
+	last_background = index
+	$Screen/Background.texture = load(BACKGROUNDS[index])
 	online = not LobbyClient.battle.is_empty()
 	local_id = LobbyClient.peer_id if online else 0
 	members = LobbyClient.battle.members if online else [{"id":0, "name":Session.pilot_name, "team":Session.room.get("player_team",0)}]

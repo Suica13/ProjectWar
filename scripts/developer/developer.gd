@@ -42,7 +42,9 @@ func _ready():
  toolbar.get_node("Reset").pressed.connect(confirm_reset)
  toolbar.get_node("Save").pressed.connect(func():session.save_all();render())
  $Margin/Layout/Body/Left/KitRow/Kit.item_selected.connect(func(i):
-  session.kit_index=$Margin/Layout/Body/Left/KitRow/Kit.get_meta("kit_order",[])[i];slot_index=0;slot_kind="default_main";weapon_id="";selected_action="";session.ensure_loadout(session.variant());render())
+  session.kit_index=$Margin/Layout/Body/Left/KitRow/Kit.get_meta("kit_order",[])[i];reset_kit_selection();session.select_form("");render())
+ $Margin/Layout/Body/Left/Form.item_selected.connect(func(i):
+  reset_kit_selection();session.select_form($Margin/Layout/Body/Left/Form.get_item_metadata(i));render())
  $Margin/Layout/Body/Left/KitRow/Add.pressed.connect(new_kit)
  $Margin/Layout/Body/Left/KitRow/Rename.pressed.connect(_kit_name_dialog.bind(true))
  $Margin/Layout/Body/Left/KitRow/Delete.pressed.connect(func():
@@ -74,7 +76,7 @@ func remember_editor_view():
  if session==null or not session.ready_catalog:return
  var list=middle.get_node_or_null("WeaponList")
  if list!=null:weapon_scroll=list.scroll_vertical
- ViewState.write("editor",{"unit":session.current_unit,"kit":str(session.variant().id),"page":page,"comparison":comparison,"slot_kind":slot_kind,"slot_index":slot_index,"weapon_id":weapon_id,"selected_action":selected_action,"skill_index":skill_index,"weapon_scroll":weapon_scroll})
+ ViewState.write("editor",{"unit":session.current_unit,"kit":str(session.base_variant().id),"form":session.active_form,"page":page,"comparison":comparison,"slot_kind":slot_kind,"slot_index":slot_index,"weapon_id":weapon_id,"selected_action":selected_action,"skill_index":skill_index,"weapon_scroll":weapon_scroll})
 func restore_editor_view():
  var state=ViewState.read("editor")
  if state.is_empty():render();return
@@ -82,12 +84,13 @@ func restore_editor_view():
  if Catalog.index.has(id):session.load_unit(id)
  for i in range(session.documents[session.current_unit].variants.size()):
   if str(session.documents[session.current_unit].variants[i].id)==str(state.get("kit","")):session.kit_index=i;break
+ session.select_form(str(state.get("form","")))
  page=clampi(int(state.get("page",0)),0,2)
  var compare=str(state.get("comparison",comparison))
  if Catalog.index.has(compare):comparison=compare
  slot_kind=str(state.get("slot_kind","default_main"))
  if not slot_kind in ["default_main","default_secondary"]:slot_kind="default_main"
- slot_index=clampi(int(state.get("slot_index",0)),0,4 if slot_kind=="default_main" else 2)
+ slot_index=clampi(int(state.get("slot_index",0)),0,SessionData.Store.WEAPON_SLOT_LIMIT-1)
  weapon_id=str(state.get("weapon_id",""));selected_action=str(state.get("selected_action",""))
  skill_index=int(state.get("skill_index",0));weapon_scroll=int(state.get("weapon_scroll",0))
  clear(middle);render()
@@ -183,7 +186,15 @@ func render():
  kit_picker.set_meta("kit_order",kit_order)
  for index in kit_order:kit_picker.add_item(str(kit_variants[index].get("name",kit_variants[index].id)))
  kit_picker.select(kit_order.find(session.kit_index))
- var is_default=str(session.variant().id)==session.default_kit_id()
+ var form_picker:OptionButton=$Margin/Layout/Body/Left/Form
+ form_picker.clear()
+ var options:Dictionary=session.form_choices()
+ for key in options:
+  form_picker.add_item(options[key])
+  form_picker.set_item_metadata(form_picker.item_count-1,key)
+  if key==session.active_form:form_picker.select(form_picker.item_count-1)
+ form_picker.visible=form_picker.item_count>1
+ var is_default=str(session.base_variant().id)==session.default_kit_id()
  $Margin/Layout/Body/Left/DefaultKit.set_pressed_no_signal(is_default)
  $Margin/Layout/Body/Left/DefaultKit.disabled=is_default
  $Margin/Layout/Body/Left/KitRow/Delete.disabled=session.documents[session.current_unit].variants.size()<=1
@@ -237,7 +248,7 @@ func stat_columns(parent,unit,editable,effective_unit:Dictionary={}):
    var input=number(list,field[0],value,func(v):
     session.put(unit,path,v/scale)
     if path==["stats","cost"]:
-     for variant in session.documents[session.current_unit].variants:variant.unit.stats.cost=v/scale
+     for variant in session.attribute_targets():variant.unit.stats.cost=v/scale
     session.touch_unit();radar.values=Stats.ratings(session.preview_model().unit);radar.queue_redraw(),editable)
    if editable and path.size()==2 and path[0]=="mobility" and path[1] in ["moveSpeed","boostSpeed","moveRotateSpeed","boostRotateSpeed"]:
     var badge=label(input.get_parent(),"",12);badge.name="EffectiveMobility";badge.set_meta("field",path[1])
@@ -253,14 +264,14 @@ func render_attributes():
  for title in roles.LABELS:role.add_item(title)
  role.select(roles.IDS.find(roles.value(session.variant().unit)))
  role.item_selected.connect(func(index):
-  for variant in session.documents[session.current_unit].variants:variant.unit.combatRole=roles.IDS[index]
+  for variant in session.attribute_targets():variant.unit.combatRole=roles.IDS[index]
   session.touch_unit())
  var wip=CheckBox.new();wip.name="WIP";wip.text="WIP";wip.button_pressed=bool(session.variant().unit.get("wip",false));heading.add_child(wip)
  wip.toggled.connect(func(value):
-  for variant in session.documents[session.current_unit].variants:variant.unit.wip=value
+  for variant in session.attribute_targets():variant.unit.wip=value
   session.touch_unit())
  text_field(middle,"单位名称",str(session.variant().unit.name),func(value):
-  for v in session.documents[session.current_unit].variants:v.unit.name=value
+  for v in session.attribute_targets():v.unit.name=value
   session.touch_unit();$Margin/Layout/Body/Left/UnitTitle.text=value)
  number(middle,"购买价格 · 资金",int(session.documents[session.current_unit].get("purchasePrice",0)),func(value):
   session.documents[session.current_unit].purchasePrice=maxi(0,int(value));session.touch_unit(),true,1)
@@ -283,7 +294,7 @@ func render_weapons():
  label(cost_row,"套件 COST",16)
  var cost_input=SpinBox.new();cost_input.name="Value";cost_input.min_value=0;cost_input.max_value=10000000;cost_input.step=1;cost_input.value=float(v.get("cost",0));cost_input.update_on_text_changed=true
  cost_input.size_flags_horizontal=SIZE_EXPAND_FILL;cost_row.add_child(cost_input)
- var confirm_cost=button(cost_row,"确认",func():v.cost=int(cost_input.value);session.touch_unit();render())
+ var confirm_cost=button(cost_row,"确认",func():v.cost=int(cost_input.value);session.base_variant().cost=v.cost;session.touch_unit();render())
  confirm_cost.name="Confirm"
  var adjustments=box(middle,true)
  adjustments.name="KitMobility"
@@ -332,7 +343,22 @@ func render_weapons():
  var choices=candidates()
  if not choices.is_empty():
   weapon_id=str(v.weapons[choices[0]].id);render_weapon_detail(weapon_id)
-  button(right,"移除此槽位武器",func():set_candidates([]))
+  var actions=box(right,true)
+  var swap=MenuButton.new();swap.name="Swap";swap.text="对调槽位 ▾";swap.size_flags_horizontal=SIZE_EXPAND_FILL
+  actions.add_child(swap)
+  var menu=swap.get_popup()
+  for pair in [["default_main","main_slots","主武器"],["default_secondary","secondary_slots","副武器"]]:
+   var values:Array=v[pair[1]]
+   for i in values.size():
+    if pair[0]==slot_kind and i==slot_index:continue
+    var other=v.weapons[int(values[i])]
+    menu.add_item("%s %d · %s"%[pair[2],i+1,other.get("name",other.id)])
+    menu.set_item_metadata(menu.item_count-1,[pair[0],i])
+  swap.disabled=menu.item_count==0
+  menu.index_pressed.connect(func(i):
+   var target=menu.get_item_metadata(i)
+   if session.swap_slots(slot_kind,slot_index,target[0],target[1]):select_weapon_card(target[0],target[1]))
+  button(actions,"移除此槽位武器",func():set_candidates([])).size_flags_horizontal=SIZE_EXPAND_FILL
  else:label(right,"点击该卡片旁的“变更”选择套件武器",18)
 
 func restore_weapon_scroll(sc:ScrollContainer,offset:int):
@@ -439,6 +465,7 @@ func process_workbook(path:String):
   if not result.error.is_empty():session.status.text="未导入："+result.error;return
   for id in result.documents:
    session.documents[id]=result.documents[id];session.dirty_units[id]=true
+  session.select_form(session.active_form)
   session.status.text="已导入 %d 个单位、%d 项属性到草稿；点击保存配置生效"%[result.count,result.cells]
   render()
 

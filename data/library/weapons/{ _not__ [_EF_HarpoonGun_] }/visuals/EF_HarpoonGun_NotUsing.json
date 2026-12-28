@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_HarpoonGun_NotUsing",
+    "texture": "EF_HarpoonGun.png",
+    "bone": "Pelvis",
+    "order": 3.5,
+    "scale": 0.65,
+    "rotation": -90.0,
+    "offset": {
+      "x": 13.0,
+      "y": -8.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "heldWeapon": {
+        "not": ["EF_HarpoonGun"]
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_HarpoonGun"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_HarpoonGun.png"
+}

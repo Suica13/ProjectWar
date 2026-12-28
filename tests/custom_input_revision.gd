@@ -122,6 +122,9 @@ func run():
 	panel.tabs.get_node("MobileBindings/EditTouch").pressed.emit()
 	await settle()
 	var editor = panel.layout_editor
+	check(editor.layout.nodes.has("Interact") and not editor.layout.bounds.Interact.intersects(editor.layout.bounds.Pilot) and not editor.layout.bounds.Interact.intersects(editor.layout.bounds.ChatToggle), "interaction button has a separate editable area")
+	editor.layout.options.Interact = {"x":0.68,"y":0.28,"scale":1.2,"alpha":0.65}
+	editor.layout.place("Interact")
 	check(editor.layout.nodes.has("Transform") and editor.layout.nodes.has("System") and not editor.layout.nodes.has("Flight") and not editor.layout.nodes.has("BoostSystem"), "only two skill controls")
 	var start: Vector2 = editor.layout.bounds.fire.get_center()
 	var end: Vector2 = editor.canvas.size * Vector2(0.56,0.36)
@@ -154,6 +157,7 @@ func run():
 	root.get_node("Gamepad").reset()
 	screen._update_mobile_controls()
 	var pad = screen.mobile_controls.get_node("fire")
+	check(is_equal_approx(screen.interact_button.scale.x,1.2) and is_equal_approx(screen.interact_button.modulate.a,0.65) and screen.interact_button.get_global_rect().get_center().distance_to(screen.hud.global_position + screen.hud.size*Vector2(0.68,0.28))<2,"interaction layout changes reach combat")
 	check(screen.touch_zones.fire.distance_to(end)<2 and is_equal_approx(pad.modulate.a,0.55),"saved position and opacity match HUD")
 	check(is_equal_approx(screen._touch_radius("fire"),91.8),"scaled touch radius")
 	finger(end+Vector2(85,0),true)

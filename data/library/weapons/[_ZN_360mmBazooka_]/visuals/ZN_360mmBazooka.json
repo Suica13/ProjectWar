@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_360mmBazooka",
+    "texture": "ZN_360mmBazooka.png",
+    "bone": "RightArm",
+    "order": 6.5,
+    "scale": 0.9,
+    "rotation": 0.0,
+    "offset": {
+      "x": 2.5,
+      "y": 12.0
+    },
+    "visibleWhen": {
+      "kit": "bazooka",
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["ZN_360mmBazooka"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_380mmBazooka.png"
+}

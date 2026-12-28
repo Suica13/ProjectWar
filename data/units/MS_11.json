@@ -553,7 +553,7 @@
             "$resource": "res://data/library/abilities/Common_FullBoost.json"
           }
         ],
-        "wip": true,
+        "wip": false,
         "abilityOptions": [
           {"$resource": "res://data/library/abilities/Common_FullBoost.json"}
         ],

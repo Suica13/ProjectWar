@@ -14,12 +14,36 @@ $out=Join-Path $versionRoot "ProjectWarServer-$version$Label-Windows-x64"
 New-Item -ItemType Directory -Force $stage,$out,"$stage/server","$stage/scripts/network","$stage/data/maps" | Out-Null
 Copy-Item -LiteralPath $serverProject -Destination "$stage/project.godot"
 Copy-Item "$repo/server/windows/export_presets.cfg" $stage
-Copy-Item "$repo/ProjectWar.csproj","$repo/ProjectWar.sln" $stage
-Copy-Item "$repo/server/*.gd","$repo/server/*.tscn" "$stage/server"
-foreach ($folder in @('scripts','resources','data','assets','shaders','scenes','addons')) {
- Copy-Item "$repo/$folder" $stage -Recurse -Force -Exclude "~*","*.TMP"
+# The relay shares network and validation code, never the simulation, map
+# renderer or audio engine. Enumerate its dependencies in the staging project.
+Copy-Item "$repo/server/*.gd","$repo/server/standalone.tscn" "$stage/server" -Exclude 'battle_worker.gd','worker_main.gd'
+New-Item -ItemType Directory -Force "$stage/scripts/ui","$stage/scripts/core" | Out-Null
+Copy-Item "$repo/scripts/ui/basic_widgets.gd" "$stage/scripts/ui"
+foreach ($name in 'formation_rules','map_rules','faction_rules') {
+ Copy-Item "$repo/scripts/core/$name.gd" "$stage/scripts/core"
 }
-& "$repo/tools/build_managed.ps1" -Godot $Godot -ProjectRoot $stage
+foreach ($name in 'authority_link','battle_codec','battle_events','battle_interest','lobby_wire','paint_mapping','replica_codec','rtc_battle_transport','udp_battle_transport','snapshot_columns','snapshot_delta','snapshot_encoder','snapshot_fields','snapshot_resources','snapshot_schema') {
+ Copy-Item "$repo/scripts/network/$name.gd" "$stage/scripts/network"
+}
+Copy-Item "$repo/data/factions.json" "$stage/data"
+# Bake from the current game. Do not create settings or test saves in the
+# operator's client profile, and do not include the bake directory in the PCK.
+if (-not (Test-Path "$repo/.godot/mono/temp/bin/Debug/ProjectWar.dll")) {
+ & "$repo/tools/build_managed.ps1" -Godot $Godot -ProjectRoot $repo
+}
+if (-not (Test-Path "$repo/.godot/imported")) {
+ & $Godot --headless --path $repo --editor --import
+ if ($LASTEXITCODE -ne 0) { throw 'Game import failed' }
+}
+$profilePath = $env:APPDATA
+try {
+ $env:APPDATA=Join-Path $repo "Tester/relay-bake-$stamp"
+ New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+ & $Godot --headless --path $repo --script res://tools/compile_relay_catalog.gd -- "$stage/data"
+ if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$stage/data/relay_catalog.bin")) { throw 'Relay catalog export failed' }
+} finally {
+ $env:APPDATA = $profilePath
+}
 $ErrorActionPreference='Continue'
 & $Godot --headless --path $stage --editor --import
 $ErrorActionPreference='Stop'
@@ -34,5 +58,5 @@ Copy-Item "$repo/server/WINDOWS_DEPLOYMENT.md" $out
 Get-ChildItem $out -File -Recurse | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $($_.Path.Substring($out.Length + 1).Replace('\','/'))" } | Set-Content "$out/SHA256SUMS.txt" -Encoding ascii
 Compress-Archive -Path $out -DestinationPath "$out.zip" -Force
 # Refresh the shared version manifest, including existing client and Android packages.
-Get-ChildItem -LiteralPath $versionRoot -File | Where-Object { $_.Extension -in @('.zip','.apk') } | Sort-Object Name | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $([System.IO.Path]::GetFileName($_.Path))" } | Set-Content (Join-Path $versionRoot 'SHA256SUMS.txt') -Encoding ascii
+Get-ChildItem -LiteralPath $versionRoot -File | Where-Object { $_.Extension -in @('.zip','.apk') -or $_.Name.EndsWith('.tar.gz') } | Sort-Object Name | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $([System.IO.Path]::GetFileName($_.Path))" } | Set-Content (Join-Path $versionRoot 'SHA256SUMS.txt') -Encoding ascii
 Write-Output "SERVER_PACKAGE=$out.zip"

@@ -80,6 +80,7 @@ func set_deployment_pending(pending: bool) -> void:
 		reset_physics_interpolation()
 
 func can_emergency_return() -> bool:
+	if not sfs_unit.is_empty(): return false
 	if abilities.flying or (not abilities.flight_spec.is_empty() and UnitEnvironment.airborne(self)): return false
 	return not (on_foot() or parked_by >= 0 or emergency_return_remaining >= 0 or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked())
 
@@ -160,6 +161,16 @@ var exploded := false
 var burst_left := 0
 var visual: Visual
 var motor: Motor
+# The rider keeps its own weapons, pilot and sortie. Only locomotion is borrowed.
+var sfs_unit: Dictionary = {}
+const SFS_YAW := PI / 12.0
+
+# Facing drives the aircraft. The rider aims relative to it, using the same
+# aim vector already replicated for the owner, host and observers.
+func body_facing() -> float:
+	if sfs_unit.is_empty() or order_aim.length_squared() < 0.001: return facing
+	return facing + clampf(angle_difference(facing,order_aim.angle()),-SFS_YAW,SFS_YAW)
+
 var arsenal: Arsenal
 var health: Health
 var abilities: Abilities
@@ -314,8 +325,12 @@ func _spawn_weapon_slot() -> int:
 	return 0
 
 func restore() -> void:
+	if not sfs_unit.is_empty():
+		sfs_unit = {}
+		motor.configure(model)
 	exit_remaining = 0.0
 	set_defense_bars(-1.0, -1.0)
+	health.reset_field()
 	visual.z_index = 0
 	form_weapon_state.clear()
 	defeat_weapon.clear()
@@ -474,7 +489,7 @@ func tick(delta: float) -> void:
 	arsenal.step(delta)
 	# The motor applied this rotation unless an action changed the heading.
 	if facing != motor_heading or abilities.evasion > 0:
-		visual.rotation = facing + abilities.evasion_rotation()
+		visual.rotation = body_facing() + abilities.evasion_rotation()
 	visual.shield_visible = shield_hp > 0
 	visual.advance_animation(delta)
 	if presentation_active and (tool_motion>=0 or not visual.last_work_pose.is_empty()):

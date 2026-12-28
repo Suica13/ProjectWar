@@ -21,7 +21,8 @@ func until(predicate:Callable,seconds:float=15.0) -> bool:
  while not predicate.call() and Time.get_ticks_msec()<end:await get_tree().process_frame
  return predicate.call()
 func run():
- get_tree().create_timer(100).timeout.connect(func():print("FAIL: network timeout");get_tree().quit(1))
+ var seconds:=maxi(15,int(arg("battle-seconds","15")))
+ get_tree().create_timer(85+seconds).timeout.connect(func():print("FAIL: network timeout");get_tree().quit(1))
  var c=get_tree().root.get_node("LobbyClient");var session=get_tree().root.get_node("Session")
  var capacity=int(arg("capacity","18"))
  var humans=int(arg("humans","2"))
@@ -137,7 +138,14 @@ func run():
    break
  var frames_before=world.ai_updates
  var ammo_before=world.player.ammo.duplicate()
- var until_time=Time.get_ticks_msec()+(18000 if role=="host" else 15000)
+ var start_ms:=Time.get_ticks_msec()
+ var until_time:=start_ms+seconds*1000+(3000 if role=="host" else 0)
+ var prev_update:=start_ms
+ var gaps:Array[int]=[]
+ var prev_seq:int=world.network.snapshot_serial if world.is_authority else world.network.received_sequence
+ var skipped:=0
+ var initial_udp=c.udp
+ var tx_before:int=c.udp.sent_bytes if c.udp!=null else 0
  while Time.get_ticks_msec()<until_time and not world.ended:
   if arg("reconnect","1")=="1" and not reconnected and world.elapsed>(7 if role=="host" else 3):
    reconnected=true
@@ -148,6 +156,12 @@ func run():
    check(is_instance_valid(screen) and menu.battle_screen==screen and c.peer_id==original_peer and c.battle.id==original_battle,"reconnect preserves battle scene and player identity")
   world.submit_command(world.player.actor_id,{"move":drive,"aim":Vector2.RIGHT,"target":world.player.position+Vector2(1000,0),"fire":true})
   if not world.is_authority and c.state=="connected" and c.udp!=null and c.udp.ready():ages.append(world.network.target_age)
+  var seq:int=world.network.snapshot_serial if world.is_authority else world.network.received_sequence
+  if seq>prev_seq:
+   var now:=Time.get_ticks_msec()
+   gaps.append(now-prev_update);prev_update=now
+   skipped+=maxi(0,seq-prev_seq-1)
+  prev_seq=seq
   if Time.get_ticks_msec()>next_diagnostic:
    next_diagnostic=Time.get_ticks_msec()+3000
    print("NET SAMPLE auth=",world.is_authority," ready=",c.udp.ready() if c.udp!=null else false," bytes=",world.network.snapshot_bytes," seq=",world.network.snapshot_serial," rxseq=",world.network.received_sequence," age=",world.network.target_age," tx=",c.udp.sent_bytes if c.udp!=null else 0," rx=",c.udp.received_bytes if c.udp!=null else 0)
@@ -160,6 +174,13 @@ func run():
    await RenderingServer.frame_post_draw
    get_tree().root.get_texture().get_image().save_png(arg("capture",""))
   await get_tree().physics_frame
+ var end_ms:=Time.get_ticks_msec()
+ var span:=maxi(1,end_ms-start_ms)
+ var rate:float=(c.udp.sent_bytes-tx_before)*8.0/span if is_instance_valid(initial_udp) and c.udp==initial_udp else -1.0
+ var updates:=gaps.size()
+ gaps.append(end_ms-prev_update)
+ gaps.sort()
+ print("LINK SAMPLE updates_hz=%.2f skipped=%d p95_gap_ms=%d max_gap_ms=%d upload_kbps=%.1f"%[updates*1000.0/span,skipped,gaps[int(gaps.size()*0.95)],gaps[-1],rate])
  check(c.rtc==null and c.udp!=null and c.udp.sent_bytes>0 and c.udp.received_bytes>0,"battle packets travel over central UDP without TURN")
  check(world.player.position.distance_to(initial)>25,"player movement reached authority and replicas")
  check(max_shots>0 or world.player.ammo!=ammo_before,"weapon simulation produces shots/ammo changes")

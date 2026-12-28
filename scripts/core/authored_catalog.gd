@@ -108,7 +108,7 @@ static func validate(data:Dictionary)->Array[String]:
    if str(weapon.get("id","")).is_empty():errors.append("武器缺少 ID")
    if float(weapon.get("tuning",{}).get("interval",0.1))<=0:errors.append("发射间隔必须大于零")
   if v.has("transformed"):
-   var combined=merge(v,v.transformed);combined.erase("transformed")
+   var combined=preload("res://scripts/core/loadout_builder.gd").alternate_variant(v)
    errors.append_array(validate({"id":data.id,"variants":[combined]}))
   for ability in v.unit.get("abilities",[]):
    if not ability is Dictionary or not ability.has("id") or not ability.has("type"):errors.append("技能必须有 id 与 type");continue

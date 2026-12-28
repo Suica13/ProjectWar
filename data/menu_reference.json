@@ -6833,12 +6833,12 @@
       },
       "role": "raid",
       "parts": [],
-      "equipment": "铁拳火箭弹 / 导弹发射器 / 近身格斗 / 热能剑",
+      "equipment": "铁拳火箭弹 / 导弹发射器 / 近身格斗 / 热能剑 · BF",
       "bindings": {
         "ZN_Panzerfaust": "无",
         "ZN_MSM_08_MS": "无",
         "Common_Cqb_B_L_MSM_08": "无",
-        "ZN_HeatSword_BF_B": "无"
+        "ZN_HeatSword_BF": "无"
       }
     },
     "MSM_10": {
@@ -7415,7 +7415,7 @@
       "equipment": "光束步枪 / 光束薙刀",
       "bindings": {
         "ZN_MS_14_BR": "ZN_MS_14_BR",
-        "ZN_TwinBeamSword_A": "无"
+        "ZN_TwinBeamSword_AF": "无"
       }
     },
     "MS_14A_TB": {
@@ -7467,7 +7467,7 @@
       "equipment": "光束步枪 / 光束薙刀",
       "bindings": {
         "ZN_MS_14_BR": "无",
-        "ZN_TwinBeamSword_AF_A": "无"
+        "ZN_TwinBeamSword_AF": "无"
       }
     },
     "MS_14B_JonCustom": {
@@ -7493,7 +7493,7 @@
       "equipment": "光束步枪 / 光束薙刀",
       "bindings": {
         "ZN_MS_14_BR": "无",
-        "ZN_TwinBeamSword_AF_A": "无"
+        "ZN_TwinBeamSword_AF": "无"
       }
     },
     "MS_14C": {
@@ -7656,9 +7656,10 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "光束机枪（狙击） / 腕部机枪 / 光束军刀 / 头部火神炮",
+      "equipment": "光束机枪 / 腕部机枪 / 光束军刀 / 头部火神炮 / 光束狙击步枪",
       "bindings": {
         "ZN_MS_14JG_BMG": "无",
+        "ZN_MS_14JG_BMG_Sniper": "无",
         "Common_ArmMG": "无",
         "EF_BeamSaber_BF_Yellow_B": "无",
         "Common_DoubleVulcan_MS": "无"
@@ -7684,9 +7685,10 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "光束机枪（狙击） / 腕部机枪 / 光束军刀 / 头部火神炮",
+      "equipment": "光束机枪 / 腕部机枪 / 光束军刀 / 头部火神炮 / 光束狙击步枪",
       "bindings": {
         "ZN_MS_14JG_BMG": "无",
+        "ZN_MS_14JG_BMG_Sniper": "无",
         "Common_ArmMG": "无",
         "EF_BeamSaber_BF_Yellow_B": "无",
         "Common_DoubleVulcan_MS": "无"
@@ -7715,7 +7717,7 @@
       "equipment": "光束步枪 / 光束薙刀",
       "bindings": {
         "ZN_MS_14_BR": "无",
-        "ZN_TwinBeamSword_AF_A": "无"
+        "ZN_TwinBeamSword_AF": "无"
       }
     },
     "MS_14S_CharCustom": {
@@ -7741,7 +7743,7 @@
       "equipment": "光束步枪 / 光束薙刀",
       "bindings": {
         "ZN_MS_14_BR": "无",
-        "ZN_TwinBeamSword_AF_A": "无"
+        "ZN_TwinBeamSword_AF": "无"
       }
     },
     "MS_15A": {
@@ -8801,11 +8803,11 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "光束狙击枪 / 光束喷枪 / 腕部光束军刀",
+      "equipment": "光束狙击枪 / 光束喷枪 / 腕部光束军刀 · AF",
       "bindings": {
         "EF_R4_BeamSniperRifle": "无",
         "EF_BeamSprayGun": "无",
-        "Common_ArmBeamSaber_B": "无"
+        "Common_ArmBeamSaber_AF": "无"
       }
     },
     "RGM_79SP2": {

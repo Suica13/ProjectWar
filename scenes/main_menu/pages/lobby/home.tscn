@@ -179,6 +179,48 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update58_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.58　战术支援"
+
+[node name="Update58_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "打开战术地图即可呼叫支援。全队共享战术点和冷却，每秒获得 10 点，战力落后时每秒获得 12.5 点。"
+
+[node name="Update58_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "轰炸消耗 500 点，冷却 30 秒。米诺夫斯基粒子消耗 1000 点，持续 60 秒，冷却 180 秒。"
+
+[node name="Update58_3" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "消耗 1500 点，在己方存活主基地旁召唤战略兵器，冷却 180 秒。搬运后长按主射 1 秒启动，倒计时仍为 5 秒。"
+
+[node name="Update58_4" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "修复吉姆狙击Ⅱ的光束枪贴图和双持火箭筒断臂后仍能双发的问题。导弹飞行寿命延长 25%。"
+
+[node name="Update58_5" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "新增 SFS 信标，靠近信标互动 3 秒即可搭乘。优化联机中继与弱网同步，单位编辑器支持交换武器槽位和编辑其他形态。"
+
 [node name="Update57_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

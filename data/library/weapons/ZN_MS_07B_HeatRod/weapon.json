@@ -75,7 +75,7 @@
   "tuning": {
     "magazine": 0,
     "reload": 0,
-    "interval": 1,
+    "interval": 5,
     "windup": 0.4,
     "range": 520,
     "speed": 2000,

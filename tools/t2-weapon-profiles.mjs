@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 
 const titles = {
+  EF_GMRifle:['吉姆步枪','GM Rifle','ジム・ライフル'],
   EF_RX_78_3_BR:['G3专用光束步枪','G3 Custom Beam Rifle','G3専用ビーム・ライフル'],
   EF_GLine_HBR:['重光束步枪','Heavy Beam Rifle','ヘビー・ビーム・ライフル'],
   EF_BeamLancer_BF_B:['双刃光束长矛','Twin Beam Spear','ツイン・ビーム・スピア'],
@@ -23,7 +24,6 @@ const titles = {
   Common_ArmBeamSaber_B:['腕部光束军刀','Wrist Beam Saber','腕部ビーム・サーベル'],
   Common_ArmBeamSaber_XL_F_GP_03D:['大型光束军刀','Large Beam Saber','大型ビーム・サーベル'],
   EF_RX_78_4_HighMegaLauncher:['高能米加发射器','Mega Beam Launcher','メガ・ビーム・ランチャー'],
-  ZN_HeatSword_BF_B:['热能剑','Heat Sword','ヒート・ソード'],
   EF_RX_80_PR_2_FrameLauncher_BR:['复合武装 · 光束步枪','Frame Launcher · Beam Rifle','複合装備・ビームライフル'],
   EF_RX_80_PR_2_FrameLauncher_MG:['复合武装 · 机枪','Frame Launcher · Machine Gun','複合装備・マシンガン'],
   EF_RX_80_PR_2_FrameLauncher_MS:['复合武装 · 导弹','Frame Launcher · Missiles','複合装備・ミサイル'],
@@ -43,7 +43,7 @@ const titles = {
   EF_RX_81_GG:['碎击炮','Gatling Smasher','ガトリング・スマッシャー'],
   ZN_MSM_10_ChestBeam:['胸部米加粒子炮','Chest Mega Particle Cannons','胸部メガ粒子砲'],
   ZN_MS_14FS_BMG:['光束机枪','Beam Machine Gun','ビーム・マシンガン'],
-  ZN_MS_14JG_BMG:['光束机枪（狙击）','Beam Machine Gun (Sniper)','ビーム・マシンガン（狙撃）'],
+  ZN_MS_14JG_BMG:['光束机枪','Beam Machine Gun','ビーム・マシンガン'],
   EF_RX_78GP02A_BeamBazooka:['光束火箭筒','Beam Bazooka','ビーム・バズーカ'],
   EF_RX_78GP04G_LBR_BMG:['长光束步枪（连射）','Long Beam Rifle (Burst)','ロング・ビーム・ライフル（連射）'],
   EF_FA_78_1_BR:['双管光束步枪','Twin Beam Rifle','二連装ビーム・ライフル']
@@ -205,9 +205,8 @@ function energy(w,lib) {
   } else if (sniper) {
     ref='EF_LongRangeBeamSniperRifle';
     windup=0;
-    values=id==='ZN_MS_14JG_BMG'?[2500,90,1.2,45]:[15000/n,500/n,2.5,75];
-    if (id==='ZN_MS_14JG_BMG') {n=5;gap=0.1;}
-    else ap=5000/n;
+    values=[15000/n,500/n,2.5,75];
+    ap=5000/n;
   } else if (category==='remote') {
     ref='EF_BeamGun';
     values=[id.includes('MSN_02')?650:500,20,7,80];

@@ -1,7 +1,5 @@
 extends RefCounted
 ## Only a host can create or retire devices, change durability, or resolve a fuse.
-## No room option or incoming packet may enable this feature.
-const ENABLE_ONLINE := false
 
 static func receive_input(world, actor, command: Dictionary):
 	var support = world.strategic
@@ -24,7 +22,10 @@ static func snapshot(s) -> Dictionary:
 		devices.append([d.actor_id,d.position,d.hp,d.fuse,d.axis,d.action,d.progress,d.grip,
 			d.hold,d.planting,d.from,d.destination,d.carrier.actor_id if d.carrier != null else -1,
 			d.operator.actor_id if d.operator != null else -1])
-	return {"raids":s.raids.runs.duplicate(true),"next":s.next_id,"devices":devices,"field":s.field,"remaining":s.remaining,"bursts":s.bursts.duplicate(true)}
+	return {"raids":s.raids.runs.duplicate(true),"next":s.next_id,"devices":devices,
+		"ready_at":s.ready_at.duplicate(true),"paid_second":s.paid_second,
+		"field":s.field,"remaining":s.remaining,"previous_field":s.previous_field,
+		"previous_remaining":s.previous_remaining,"bursts":s.bursts.duplicate(true)}
 
 static func _actor(s, index:int):
 	return s.world.actors[index] if index >= 0 and index < s.world.actors.size() else null
@@ -33,6 +34,13 @@ static func apply(s, state:Dictionary):
 	# Also used when taking over an authoritative checkpoint. Never replay damage.
 	if not state.has("devices"): return
 	var refresh: bool = s.field != state.field or (s.remaining > 0) != (state.remaining > 0)
+	s.ready_at = state.get("ready_at",[{},{}]).duplicate(true)
+	s.paid_second = int(state.get("paid_second",floori(s.world.elapsed)))
+	var previous:Vector2 = state.get("previous_field",Vector2.ZERO)
+	var duration:float = state.get("previous_remaining",0.0)
+	refresh = refresh or s.previous_field != previous or (s.previous_remaining > 0) != (duration > 0)
+	s.previous_field = previous
+	s.previous_remaining = duration
 	s.raids.restore(state.get("raids",[]))
 	s.field = state.field
 	s.remaining = state.remaining

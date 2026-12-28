@@ -124,7 +124,7 @@ func run():
 	for detached in [true,false]:
 		a.configure(s.default_config("MS_06F"))
 		deploy(a)
-		world.part_debris.pieces.clear()
+		world.part_debris.clear()
 		a.parts.ejection_mask = 127
 		check(a.visual.sprites.Eye.visible, "live Zaku eye visible")
 		if detached: a.parts.break_part(a,"head")
@@ -135,7 +135,7 @@ func run():
 		check(count_layer(world,"Eye") == 0 and count_layer(world,"Head_Close") == 1 and count_layer(world,"Head") == 0,"Zaku only scatters closed head, no separate eye")
 	a.configure(s.default_config("MS_07B3"))
 	deploy(a)
-	world.part_debris.pieces.clear()
+	world.part_debris.clear()
 	gun = a.weapon_ids.find("ZN_MS_07B3_Minigun")
 	explosions.clear()
 	a.parts.ejection_mask = 127
@@ -160,7 +160,7 @@ func run():
 	check(count_layer(world,"ZN_MS_07B3_Minigun") == 0 and explosions.size() == 1,"no shield debris or second explosion on arm loss and death")
 	a.configure(s.default_config("RGM_79"))
 	deploy(a)
-	world.part_debris.pieces.clear()
+	world.part_debris.clear()
 	a.parts.ejection_mask = 0
 	a.parts.break_part(a,"rightArm")
 	a.die(null)
@@ -211,6 +211,47 @@ func run():
 	for id in ["Common_MortarDouble_RX_75R", "EF_RX_75R_Cannon"]:
 		var index = a.weapon_ids.find(id)
 		check(index >= 0 and a.arsenal.damage_blocked(index),"backpack disables " + id)
+	var debris = world.part_debris
+	debris.clear()
+	a.configure(s.default_config("RX_78_3","kit_2"))
+	deploy(a)
+	a.parts.ejection_mask = 127
+	a.slot = a.model.main_slots[0]
+	a.visual.weapon_slot = a.slot
+	a.visual.update_pose(0.2)
+	check(a.visual.energy_sabers.size()==2,"G3 draws two energized blades")
+	a.parts.break_part(a,"rightArm")
+	a.die(null)
+	a.explode()
+	debris._process(1.0)
+	var blades := 0
+	for piece in debris.pieces:
+		for frame in piece.frames:
+			if frame.part=="head": check(not frame.has("emitter"),"closed head sensor stays dark")
+			if not frame.has("replaces_art"): continue
+			blades += 1
+			var weapon = frame.emitter
+			check(weapon.texture==frame.texture and weapon.transform.is_equal_approx(piece.motion*frame.pose),"blade travels with painted debris")
+			var strip = weapon.get_child(0)
+			check(strip.visible and strip.polygon.size()>0 and strip.material.get_shader_parameter("energy")==Vector2.RIGHT,"fully extended flowing blade after landing")
+	check(blades==2,"one saber per arm after break and death")
+	debris._process(4.0)
+	for piece in debris.pieces:
+		for frame in piece.frames:
+			if frame.has("emitter"): check(is_equal_approx(frame.emitter.modulate.a,0.5*frame.alpha),"emission fades with debris")
+	debris._process(1.1)
+	await process_frame
+	check(debris.get_child_count()==0,"expiry releases all luminous nodes")
+	a.configure(s.default_config("RB_79"))
+	deploy(a)
+	a.parts.ejection_mask = 127
+	a.die(null)
+	a.explode()
+	var body = piece_for(world,"Body")
+	check(not body.is_empty() and body.frames[0].has("emitter") and body.frames[0].emitter.material==world.sensor_material,"detached Ball keeps its body LED mask at night")
+	debris.clear()
+	await process_frame
+	check(debris.get_child_count()==0,"reset releases detached LED nodes")
 	screen.queue_free()
 	await process_frame
 	print("PART DAMAGE failures=", failures)

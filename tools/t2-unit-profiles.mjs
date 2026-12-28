@@ -160,6 +160,11 @@ export function tuneChassis(u, abilities, vehicle) {
 }
 
 export function kitTuning(u,kit,weapons) {
+  const gmRifle = weapons.some(w=>w.id==='EF_GMRifle');
+  if (gmRifle) {
+    kit.name='吉姆步枪套件';
+    kit.localization={zh:{name:kit.name},en:{name:'GM Rifle Kit'},ja:{name:'ジム・ライフル装備'}};
+  }
   if (u.id==='MS_06F2_EFSF' && weapons.some(w=>w.id==='ZN_120mmMG_AntiAir')) {
     kit.name='120mm对空机枪套件';
     kit.localization={zh:{name:kit.name},en:{name:'120mm AA Machine Gun Kit'},ja:{name:'120mm対空マシンガン装備'}};
@@ -170,7 +175,7 @@ export function kitTuning(u,kit,weapons) {
   let cost = Math.max(0,Math.round((kit.cost||0)/25)*25);
   if (u.id==='RGC_80') cost = kit.id==='beam_spray'?50:0;
   else if (bazooka && !weapons.some(w=>w.type==='beam' && w.category==='bazooka')) cost=25;
-  else if (/机枪套件|机炮套件/.test(name)) cost=0;
+  else if (gmRifle || /机枪套件|机炮套件/.test(name)) cost=0;
   else if (/光束喷枪|光束步枪|加农炮|狙击步枪/.test(name)) cost=50;
   return {cost,boostSpeedDelta:heavy?-15:0,turnSpeedDelta:heavy?-30:0};
 }

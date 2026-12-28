@@ -429,6 +429,9 @@ func _interference(live):
 	var factor := rect.size/Vector2(map.width,map.height)
 	var mat: ShaderMaterial = interference.material
 	mat.set_shader_parameter("center",(rect.position+support.field*factor-area.position)/area.size)
+	mat.set_shader_parameter("second_active",support.previous_remaining > 0)
+	if support.previous_remaining > 0:
+		mat.set_shader_parameter("second_center",(rect.position+support.previous_field*factor-area.position)/area.size)
 	mat.set_shader_parameter("aspect",area.size/area.size.x)
 	mat.set_shader_parameter("radius",support.FIELD_RADIUS*factor.x/area.size.x)
 	mat.set_shader_parameter("blind",radar and support.jammed(live.player.position))

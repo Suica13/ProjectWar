@@ -146,6 +146,7 @@ var rooms:Array=[]
 var room:Dictionary={}
 var last_error:=""
 var connection_started:=0
+var initial_retries:=0
 var last_received:=0
 var last_ping:=0
 var hello_sent:=false
@@ -190,6 +191,7 @@ func connect_server(address:String,player_name:String) -> bool:
  if pending_name.is_empty():pending_name="驾驶员"
  wire=Wire.new();var error=wire.socket.connect_to_host(target.host,target.port)
  if error!=OK:disconnect_server(false);report("无法连接服务器："+error_string(error));return false
+ initial_retries=0
  state="connecting";hello_sent=false;connection_started=Time.get_ticks_msec();last_received=connection_started;last_error="";changed.emit();return true
 func disconnect_server(notify:bool=true,return_battle:=false) -> void:
  close_rtc()
@@ -256,7 +258,7 @@ func confirm_loaded() -> void:
 
 func battle_send(kind:String,data:Dictionary={}) -> void:
  if battle.is_empty():return
- if kind=="battle_input" and udp!=null and udp.streams.get(1,{}).get("delta_v4",false):
+ if kind in ["battle_input","battle_events"] and udp!=null and udp.streams.get(1,{}).get("delta_v4",false):
   var payload:=preload("res://scripts/network/battle_codec.gd").pack_bytes(data)
   udp.send_packet(1,{"type":kind,"battle_id":battle.id,"data":payload},true,true,not data.has("view"))
   return
@@ -286,6 +288,15 @@ func _process(_delta:float) -> void:
    recoverable_sessions[endpoint]=resume_token
    disconnect_server();report("重连超时，请重新连接服务器");return
   if wire==null and Time.get_ticks_msec()>=reconnect_next:_retry_connection()
+ elif state=="connecting" and wire==null:
+  if Time.get_ticks_msec()-connection_started>5000:
+   disconnect_server();report("连接失败或超时，请检查地址与服务端");return
+  if Time.get_ticks_msec()>=reconnect_next:
+   var started:=connection_started
+   _retry_connection()
+   connection_started=started
+   if wire==null:
+    disconnect_server();report("连接失败或超时，请检查地址与服务端");return
  if state=="connected" and wire!=null:
   if not paint_uploads.is_empty() and wire.outgoing.size()<100000:
    send(paint_uploads.pop_front())
@@ -301,10 +312,17 @@ func _process(_delta:float) -> void:
  if wire!=active:return
  var status=wire.socket.get_status();var now:=Time.get_ticks_msec()
  if active.failed or status==StreamPeerTCP.STATUS_ERROR or status==StreamPeerTCP.STATUS_NONE or (state in ["connecting","reconnecting"] and now-connection_started>5000) or now-last_received>15000:
+  # Simultaneous launches can overflow a Windows TCP accept backlog. Only
+  # retry a closed socket with no reply inside the original five seconds.
+  if state=="connecting" and status in [StreamPeerTCP.STATUS_ERROR,StreamPeerTCP.STATUS_NONE] and active.received_bytes==0 and resume_token.is_empty() and initial_retries<2 and now-connection_started<4250:
+   initial_retries+=1
+   wire.close();wire=null;hello_sent=false
+   reconnect_next=now+150*initial_retries+posmod(hash(pending_name)+OS.get_process_id(),230)
+   return
   if not resume_token.is_empty():
    wire.close();wire=null;hello_sent=false
    if state!="reconnecting":reconnect_started=now
-   state="reconnecting";reconnect_next=now+1000;last_error="连接中断，正在自动重连…";changed.emit();return
+   state="reconnecting";reconnect_next=now+850+posmod(peer_id*73,300);last_error="连接中断，正在自动重连…";changed.emit();return
   var was_connecting:=state=="connecting";disconnect_server();report("连接失败或超时，请检查地址与服务端" if was_connecting else "与服务器的连接已断开，请重新连接");return
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
   wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true,"hot_join":true})

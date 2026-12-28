@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_TwinBeamSword_A",
+    "texture": "ZN_TwinBeamSword.png",
+    "bone": "ArmR_WeaponRoot",
+    "order": 3.5,
+    "scale": 1.0,
+    "rotation": -16.0,
+    "frames": 2.0,
+    "frame": 1.0,
+    "offset": {
+      "x": -3.7211,
+      "y": 12.977
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_TwinBeamSword.png"
+}

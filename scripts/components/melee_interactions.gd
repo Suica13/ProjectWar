@@ -4,7 +4,8 @@ const PRESS_GAIN := 0.159375
 const AI_PRESS_INTERVAL := 0.65
 var world
 var clashes: Array = []
-const CLASH_SPACING := 0.675
+const CLASH_DISTANCE := 88.0
+const TACKLE_DISTANCE := WarCombatActor.RADIUS * 1.35
 const TACKLE_DURATION := 1.0
 const TACKLE_COOLDOWN := 3.0
 var tackle_grades: Dictionary = {}
@@ -15,15 +16,36 @@ func _ready() -> void:
 	if parsed is Dictionary: tackle_grades = parsed
 
 func tackle_grade(actor) -> int:
-	for skill in actor.model.unit.get("abilities",[]):
+	var source:Dictionary = actor.model.unit if actor.sfs_unit.is_empty() else actor.sfs_unit
+	for skill in source.get("abilities",[]):
 		if skill.id=="tackle":return clampi(int(skill.get("level",1)),1,2)
 	return 0
-func _align_pair(a, b) -> void:
+func _reachable_anchor(actor, point: Vector2) -> Vector2:
+	var dest := point.clamp(Vector2(32,32),actor.motor.bounds)
+	if not (actor.collision_mask & 1) or dest.is_equal_approx(actor.position): return dest
+	# Only sweep against scenery. The opponent still occupies the old position.
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.collision_mask = 1
+	query.shape = actor.get_node("BodyCollision").shape
+	query.transform = actor.global_transform
+	query.motion = dest - actor.position
+	var fraction: float = actor.get_world_2d().direct_space_state.cast_motion(query)[0]
+	return actor.position + query.motion * fraction
+
+func _align_pair(a, b, distance: float) -> void:
 	var direction: Vector2 = (b.position-a.position).normalized()
 	if direction.is_zero_approx(): direction=Vector2.from_angle(a.facing)
 	var center: Vector2=(a.position+b.position)*0.5
-	var offset: Vector2=direction*WarCombatActor.RADIUS*CLASH_SPACING
-	a.position=center-offset; b.position=center+offset
+	var span := direction * distance
+	var left := center - span * 0.5
+	var right := center + span * 0.5
+	if distance == CLASH_DISTANCE:
+		# At a wall, move the free participant by the balance of the gap.
+		left = _reachable_anchor(a,left)
+		right = _reachable_anchor(b,left+span)
+		if not right.is_equal_approx(left+span):
+			left = _reachable_anchor(a,right-span)
+	a.position=left; b.position=right
 	a.velocity=Vector2.ZERO; b.velocity=Vector2.ZERO
 	a.reset_physics_interpolation(); b.reset_physics_interpolation()
 
@@ -45,27 +67,40 @@ func try_clash(a, b) -> bool:
 func start_clash(a,b,slot_a:int,slot_b:int,id:String="") -> void:
 	clash_serial += 1
 	if id.is_empty(): id="authority:"+str(clash_serial)
-	_align_pair(a,b)
+	_align_pair(a,b,CLASH_DISTANCE)
 	var record := {"id":id,"aliases":[],"a": a, "b": b, "elapsed": 0.0, "progress": 0.0, "spark": 0.0}
 	clashes.append(record)
 	for pair in [[a, b, 1], [b, a, -1]]:
 		var actor = pair[0]
-		actor.clash = {"record": record, "side": pair[2], "slot": slot_a if actor==a else slot_b, "accepted": 0, "held": actor.order_fire, "next_ai_press": 0.45 + float(actor.actor_id % 4) * 0.08, "position": actor.position, "facing": actor.position.angle_to_point(pair[1].position) - PI / 10 * int(pair[2])}
-		actor.stun_remaining=0; actor.knockback=Vector2.ZERO
-		actor.visual.weapon_slot = int(actor.clash.slot)
+		var facing: float = actor.position.angle_to_point(pair[1].position)
+		if pair[2] < 0: facing -= deg_to_rad(40.0)
+		actor.clash = {"record": record, "side": pair[2], "slot": slot_a if actor==a else slot_b, "accepted": 0, "held": actor.order_fire, "next_ai_press": 0.45 + float(actor.actor_id % 4) * 0.08, "position": actor.position, "facing": facing}
+		actor.stun_remaining=0
 		actor.visual.attack_clip = ""; actor.visual.state_clip = ""; actor.visual.pose_valid = false
 		actor.arsenal.combo = -1; actor.arsenal.special_stage = {}; actor.arsenal.melee_payload = {}
 		actor.arsenal.jobs.clear(); actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
-		actor.velocity = Vector2.ZERO; actor.guarding = false; actor.boosting = false
-		actor.facing = float(actor.clash.facing)
-		actor.visual.rotation = actor.facing
+		actor.arsenal.combo_buffered = false
+		hold(actor)
+		actor.reset_physics_interpolation()
+		world.spatial.relocate(actor.actor_id)
 		for index in range(actor.arsenal.reloads.size()): actor.arsenal.reloads[index] = 0
 	world.combat_event.emit(a, "clash", {})
 	world.combat_event.emit(b, "clash", {})
 func hold(actor) -> void:
+	var moved: bool = not actor.position.is_equal_approx(actor.clash.position) or not actor.visual.replica_lead.is_zero_approx()
 	actor.position=actor.clash.position;actor.facing=float(actor.clash.facing)
-	actor.velocity=Vector2.ZERO;actor.visual.rotation=actor.facing
+	actor.velocity=Vector2.ZERO;actor.knockback=Vector2.ZERO
+	actor.order_move=Vector2.ZERO;actor.order_boost=false;actor.order_guard=false
+	actor.boosting=false;actor.guarding=false
+	actor.motor.boost_impulse_pending=false;actor.motor.boost_held=false
+	actor.motor.boost_age=0.0;actor.motor.boost_initial_speed=0.0
+	actor.visual.moving=false;actor.visual.boosting=false;actor.visual.guarding=false
+	actor.visual.rotation=actor.facing
 	actor.visual.weapon_slot=int(actor.clash.slot)
+	if moved:
+		actor.visual.replica_lead=Vector2.ZERO
+		actor.visual.position=Vector2(0,-actor.elevation)
+		actor.reset_physics_interpolation()
 func step_client(delta:float) -> void:
 	step_tackles(world.player)
 	_step_clashes(delta,true)
@@ -225,7 +260,7 @@ func apply_counter(defender,attacker,counter:Dictionary) -> void:
 const TACKLE_HEAT := preload("res://scripts/core/unit_balance.gd").ACTION_HEAT
 
 func try_tackle(actor) -> bool:
-	if tackle_grade(actor) <= 0 and not (world.training!=null and world.training.force_tackle): return false
+	if tackle_grade(actor) <= 0 and not (actor.sfs_unit.is_empty() and world.training!=null and world.training.force_tackle): return false
 	if actor.hp<=0 or actor.entry_remaining>0 or actor.stun_remaining>0 or actor.tackle_remaining>0 or actor.tackle_cooldown>0 or not actor.clash.is_empty() or actor.arsenal.action_locked() or actor.boost_exhausted: return false
 	actor.tackle_remaining=TACKLE_DURATION
 	actor.tackle_cooldown=TACKLE_COOLDOWN
@@ -251,7 +286,7 @@ func _tackle_counter(winner, loser) -> bool:
 		if winner.arsenal.damage_blocked(winner.slot): return false
 		slot=winner.slot
 	if world.network!=null and world.network.melee.local_actor(winner):world.network.melee.report_pair("tackle_counter",winner,loser)
-	_align_pair(winner,loser)
+	_align_pair(winner,loser,TACKLE_DISTANCE)
 	winner.tackle_remaining=0
 	winner.facing=winner.position.angle_to_point(loser.position)
 	loser.facing=loser.position.angle_to_point(winner.position)

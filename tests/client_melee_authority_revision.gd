@@ -110,9 +110,12 @@ func run():
  reset_pair();arm(a);arm(b)
  check(guest.melee_system.try_clash(a,b),"clash engages immediately on owner")
  var position:Vector2=a.position;var facing:float=a.facing
+ var rival_anchor:Vector2=b.position
+ b.visual.replica_lead=Vector2(-21,4)
  snapshot()
  check(not a.clash.is_empty() and a.position.distance_to(position)<.01,"unacknowledged clash survives older authoritative snapshot")
  guest.network.present(.05)
+ check(b.position.distance_to(rival_anchor)<.01 and b.visual.replica_lead.is_zero_approx() and absf(a.position.distance_to(b.position)-88.0)<.01,"stale replica motion cannot slide a clash opponent out of contact")
  check(absf(angle_difference(a.visual.rotation,facing))<.001 and a.visual.weapon_slot==int(a.clash.slot),"presentation preserves clash facing and melee weapon slot")
  rb.position+=Vector2(900,0);rb.arsenal.combo=-1
  deliver()

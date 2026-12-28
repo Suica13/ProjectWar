@@ -69,6 +69,34 @@ func run():
 		replicate(host,guest)
 		b.visual.update_pose(0)
 		check(not b.visual.sprites[layer].visible and b.arsenal.damage_blocked(gun),id+" guest loses gatling with arm")
+	a.configure(s.default_config("RX_78_3","kit_0"))
+	host.network.owners.spawned(a)
+	deploy(a)
+	replicate(host,guest)
+	deploy(b)
+	a.parts.break_part(a,"rightArm")
+	var slot = b.weapon_ids.find("EF_HypeBazooka_Double")
+	var serial := 100
+	for compact in [true,false]:
+		guest.network.compact_inputs=compact
+		var events := []
+		for barrel in 2:
+			var gun = b.weapon_data(slot).duplicate()
+			gun.runtime_slot=slot
+			gun.fixed_barrel=barrel
+			var payload = guest.network.owners.shot_payload(b,gun)
+			check((payload is Array)==compact,"dual bazooka input encoding "+str(compact))
+			serial+=1
+			events.append([serial,["shot",b.visual.muzzle_position(slot,barrel),Vector2.RIGHT,payload,-1]])
+		var before = host.network.owners.shot_records.size()
+		host.network.owners._accept_events(a,{"events":events},false)
+		var key=str(a.actor_id)+":"+str(host.network.owners.epoch(a))+":"+str(serial)
+		check(host.network.owners.shot_records.size()==before+1 and host.network.owners.shot_records.has(key),"host rejects stale shot from lost right arm only")
+	replicate(host,guest)
+	check(b.broken_parts.has("rightArm") and not b.arsenal.damage_blocked(slot),"guest can still shoot left launcher")
+	a.parts.break_part(a,"leftArm")
+	replicate(host,guest)
+	check(b.arsenal.damage_blocked(slot),"guest loses both launchers")
 	host.queue_free()
 	guest.queue_free()
 	await process_frame

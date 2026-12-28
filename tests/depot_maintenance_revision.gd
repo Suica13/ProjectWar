@@ -36,6 +36,17 @@ func run():
 	a.invulnerable = 0
 	a.velocity = Vector2.ZERO
 	var eng = world.engineering
+	var base = session.city.bases.filter(func(b):return b.owner == a.team)[0]
+	var fixed_id := "depot-"+str(base.id)
+	var fixed: Dictionary = eng.all_sites[fixed_id]
+	check(fixed.online and fixed.hp==200000 and fixed.max_hp==200000,"base station starts commissioned")
+	a.position = fixed.body.position + Vector2.UP * 165
+	check(world.depot_interaction(a)==fixed_id,"base station offers maintenance")
+	world.city.apply_building_health(fixed_id,0)
+	check(world.depot_interaction(a).is_empty() and world.city.base_alive(base),"depot loss independent of HQ")
+	eng.reset()
+	check(fixed.hp==200000 and world.depot_interaction(a)==fixed_id,"training reset restores base depot")
+	a.position = Vector2(2100,1500)
 	var station:Vector2 = a.position + Vector2.RIGHT * 180
 	eng.spawn_site(ID,"depot",a.team,station)
 	var depot:Dictionary = eng.sites[ID]
@@ -50,17 +61,35 @@ func run():
 	a.shield_hp = 0
 	a.hp = a.attributes.hp - 6500
 	screen._update_interaction()
-	check(screen.interaction_prompt.visible and screen.focused_depot == ID and "G" in screen.interaction_prompt.get_node("Action").text,"station prompt")
-	screen._pilot_pressed(true)
-	screen._pilot_released()
-	check(screen.interact_requested,"controller tap requests maintenance")
-	screen.interact_requested = false
+	check(screen.interaction_prompt.visible and screen.focused_depot == ID and screen.interaction_key.text=="G" and screen.interaction_label.text=="更换备用零件","station prompt")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	screen._input(pad)
+	check(not screen.interact_requested,"pad waits for release before interacting")
+	pad.pressed = false
+	screen._input(pad)
+	screen._physics_process(0.016)
+	var command: Dictionary = world.commands[a.actor_id]
+	check(command.get("interact",false) and not command.has("pilot"),"controller tap requests maintenance")
+	root.get_node("Gamepad").reset()
 	screen.touch_mode = true
+	screen._layout()
 	screen._update_interaction()
 	var touch := InputEventScreenTouch.new()
+	touch.index = 2
+	touch.position = screen.interact_button.get_global_rect().get_center()
+	touch.pressed = true
+	screen._input(touch)
+	screen._physics_process(0.016)
+	command = world.commands[a.actor_id]
+	check(command.get("interact",false) and not command.has("pilot") and screen.interact_button.held,"touch button submits G independently")
+	touch.pressed = false
+	screen._input(touch)
+	screen._physics_process(0.016)
+	check(not screen.interact_button.held and not world.commands[a.actor_id].has("interact"),"touch release does not repeat")
 	touch.position = screen.interaction_prompt.get_global_rect().get_center()
 	touch.pressed = true
-	screen.hud.get_node("MobileMapTools").show()
 	screen._input(touch)
 	check(screen.interact_requested,"touch prompt requests maintenance")
 	screen.interact_requested = false
@@ -134,6 +163,8 @@ func online():
 	host.engineering.spawn_site(ID,"depot",target.team,target.position+Vector2.RIGHT*180)
 	host.engineering.serial = int(ID)+1
 	host.engineering.commission(host.engineering.sites[ID])
+	var base_id := "depot-"+str(session.city.bases[0].id)
+	host.city.apply_building_health(base_id,125000)
 	c.peer_id=2
 	net.configure_session()
 	var guest=load("res://scripts/battle_world.gd").new()
@@ -145,6 +176,7 @@ func online():
 	snap.seq=100
 	guest.network.apply_snapshot(host.network.Codec.unpack(host.network.Codec.pack(snap)))
 	var a=guest.player
+	check(guest.engineering.all_sites[base_id].hp==125000 and guest.engineering.sites[ID].max_hp==100000,"guest distinguishes base and field depot HP")
 	check(not a.broken_parts.is_empty() and guest.engineering.sites.has(ID),"guest receives broken parts and site")
 	var owner=guest.network.owners.capture(a)
 	c.peer_id=1
@@ -159,11 +191,13 @@ func online():
 	c.peer_id=1
 	target.emergency_return_remaining=0.03
 	host._physics_process(0.05)
+	host.city.apply_building_health(base_id,0)
 	c.peer_id=2
 	snap=host.network.make_snapshot()
 	snap.seq=102
 	guest.network.apply_snapshot(host.network.Codec.unpack(host.network.Codec.pack(snap)))
 	check(a.broken_parts.is_empty() and a.shield_hp==a.attributes.shield and not a.repairing_at_depot(),"owner receives restored parts and shield")
+	check(guest.engineering.all_sites[base_id].hp==0,"base depot destruction replicated")
 	host.queue_free()
 	guest.queue_free()
 	c.battle={}

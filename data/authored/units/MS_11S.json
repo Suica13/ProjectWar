@@ -454,7 +454,7 @@
         ],
         "stats": {
           "hp": 49000.0,
-          "cost": 400.0,
+          "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -487,8 +487,8 @@
             "flat": 10.0
           },
           "sp": {
-            "flat": 0,
-            "percent": 10
+            "flat": 0.0,
+            "percent": 10.0
           }
         },
         "shield": {
@@ -1275,5 +1275,7 @@
   "originalMod": {
     "unit": "MS_11S",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MS_11S/MS_11S.ini"
-  }
+  },
+  "purchasePrice": 1900.0,
+  "purchaseMaterials": 4200.0
 }

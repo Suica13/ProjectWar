@@ -1,0 +1,25 @@
+{
+  "layer": {
+    "name": "ZN_Panzerfaust_Double_Used",
+    "texture": "ZN_Panzerfaust_B.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 2.5,
+      "y": 12.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["standard"],
+      "heldWeapon": ["ZN_Panzerfaust_Double"]
+    },
+    "paintScope": "weapon",
+    "equipmentOwners": ["ZN_Panzerfaust_Double"],
+    "ammoWeapon": "ZN_Panzerfaust_Double",
+    "ammoState": "empty",
+    "ammoMinimum": 2.0
+  },
+  "texturePath": "res://assets/units/EMS_10/textures/ZN_Panzerfaust_Orange_B.png"
+}

@@ -73,6 +73,9 @@ static func symbol(c: Control, key: String, p: Vector2, side: float, tint: Color
 		"pilot":
 			ring(c,Vector2(0,-7),6,tint,2.4)
 			stroke(c,[Vector2(-11,13),Vector2(-10,6),Vector2(-5,2),Vector2(5,2),Vector2(10,6),Vector2(11,13)],tint)
+		"interact":
+			ring(c,Vector2(-4,-6),9,tint,2.0,PI*0.85,PI*1.3)
+			stroke(c,[Vector2(-6,3),Vector2(-6,-6),Vector2(-4,-8),Vector2(-2,-6),Vector2(-2,-1),Vector2(9,2),Vector2(10,6),Vector2(7,14),Vector2(-4,14),Vector2(-13,5),Vector2(-10,2),Vector2(-6,5)],tint)
 		"return":
 			stroke(c,[Vector2(-14,5),Vector2(-14,12),Vector2(14,12),Vector2(14,5)],tint)
 			stroke(c,[Vector2(0,8),Vector2(0,-12)],tint,3)

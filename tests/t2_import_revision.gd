@@ -65,8 +65,10 @@ func run():
 		var imported = ("0079T2" in e.tags or "0083" in e.tags) and e.id not in ["RX_78NT_1","RX_80PR_2","MS_06FZ"]
 		if not imported and e.get("vehicle") != "ship": continue
 		if imported:
-			check(e.wip == (e.id != "RGC_80"),e.id+" release gate")
 			editor.load_unit(e.id)
+			# Release status follows the current unit data, including editor overrides.
+			for variant in editor.documents[e.id].variants:
+				check(variant.unit.get("wip", false) == e.wip, e.id+"/"+variant.id+" release gate")
 			var errors = Store.validate(editor.documents[e.id])
 			check(errors.is_empty(), e.id + " " + str(errors))
 			units += 1

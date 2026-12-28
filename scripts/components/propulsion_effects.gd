@@ -25,6 +25,18 @@ var burst_cursor := 0
 var effect_clock := 0.0
 var particle_material: ShaderMaterial
 var pilot_jets: MultiMesh
+var sfs_jets: MultiMesh
+const SfsMount = preload("res://scripts/components/sfs_mount.gd")
+# Nozzle lips relative to the centre of the GP03D rear hull, in source pixels.
+const ORCHIS_OUTLETS := [
+ {"x":-27.0,"y":-77.5,"size":1.75},{"x":27.0,"y":-77.5,"size":1.75},
+ {"x":-11.0,"y":-88.5,"size":2.0},{"x":11.0,"y":-88.5,"size":2.0}]
+# Body-local nozzle lips, after the source image scaling. Old MOD decal
+# offsets refer to the centre of the flame sprite, not the nozzle.
+const SFS_OUTLETS := {
+ "FFB_7Bst":[{"x":-9.75,"y":-26.65,"size":0.72},{"x":0,"y":-22.1,"size":1.15},{"x":9.75,"y":-26.65,"size":0.72}],
+ "DodaiYS":[{"x":-3.75,"y":-18.75,"size":0.8},{"x":3.75,"y":-18.75,"size":0.8}]
+}
 var jet_batch: MultiMesh
 var jet_drawer: MultiMeshInstance2D
 var jet_material: ShaderMaterial
@@ -67,21 +79,8 @@ func _ready():
  jet_drawer = MultiMeshInstance2D.new(); jet_drawer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; jet_drawer.multimesh = jet_batch; jet_drawer.z_index = 39
  jet_material = ShaderMaterial.new(); jet_material.shader = preload("res://shaders/propulsion_jet.gdshader")
  jet_drawer.material = jet_material; add_child(jet_drawer)
- # Infantry exhaust shares the jet shader, but must pass behind the pilot's body.
- pilot_jets = MultiMesh.new()
- pilot_jets.transform_format = MultiMesh.TRANSFORM_2D
- pilot_jets.use_custom_data = true
- pilot_jets.mesh = jet_quad
- pilot_jets.instance_count = 64
- pilot_jets.visible_instance_count = 0
- var rear := MultiMeshInstance2D.new()
- rear.name = "PilotJets"
- rear.multimesh = pilot_jets
- rear.material = jet_material
- rear.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
- rear.z_as_relative = false
- rear.z_index = -1
- add_child(rear)
+ pilot_jets = _rear_jets("PilotJets",-1,64)
+ sfs_jets = _rear_jets("SfsJets",WarCombatActor.UnitEnvironment.SFS_DECK_Z-1,192)
 
  batch = MultiMesh.new(); batch.transform_format = MultiMesh.TRANSFORM_2D; batch.use_colors = true; batch.use_custom_data = true
  var quad := QuadMesh.new(); quad.size = Vector2.ONE; batch.mesh = quad
@@ -93,7 +92,26 @@ func _ready():
  # Dormant slots have zero opacity; active particles overwrite a bounded ring.
  for i in range(INSTANCE_LIMIT): batch.set_instance_color(i,Color(0,0,0,0))
  queue_redraw()
+func _rear_jets(label:String, layer:int, capacity:int) -> MultiMesh:
+ var jets := MultiMesh.new()
+ jets.transform_format = MultiMesh.TRANSFORM_2D
+ jets.use_custom_data = true
+ jets.mesh = jet_batch.mesh
+ jets.instance_count = capacity
+ jets.visible_instance_count = 0
+ var rear := MultiMeshInstance2D.new()
+ rear.name = label
+ rear.multimesh = jets
+ rear.material = jet_material
+ rear.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+ rear.z_as_relative = false
+ rear.z_index = layer
+ add_child(rear)
+ return jets
+
 func mounts(actor: WarCombatActor) -> Array:
+ if not actor.sfs_unit.is_empty(): return actor.sfs_unit.vehicleController.get("exhausts",SFS_OUTLETS.get(actor.sfs_unit.id,[]))
+ if actor.model.unit.id=="RX_78GP03D": return ORCHIS_OUTLETS
  if cached_mounts.has(actor.model.unit.id): return cached_mounts[actor.model.unit.id]
  var vehicle: Dictionary = actor.model.unit.get("vehicleController", {})
  if actor.motor.tank:
@@ -158,7 +176,7 @@ func step(delta):
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
   for actor in world.actors:
-   if not actor.presentation_active or actor.hp <= 0:
+   if not actor.presentation_active or actor.hp <= 0 or actor.fog_hidden or actor.silhouette:
     last.erase(actor.actor_id)
     continue
    var cruise: bool = actor.in_space or actor.parts.boost_pose
@@ -168,25 +186,21 @@ func step(delta):
     last.erase(actor.actor_id); continue
    var positions: Array = last.get_or_add(actor.actor_id, [])
    var nozzles := mounts(actor)
-   var body: Dictionary = actor.model.unit.skeleton.get("Body",{})
-   var pose: Dictionary = actor.visual.current_pose.get("Body",{})
-   var angle := deg_to_rad(float(body.get("endDirOffset",0))+float(pose.get("dir",0)))
-   var origin := Vector2(float(body.get("y",0))+float(pose.get("y",0)),float(body.get("x",0))+float(pose.get("x",0)))
-   var facing := Vector2.from_angle(actor.facing)
+   var transform := exhaust_frame(actor)
+   var nozzle_scale := outlet_scale(actor)
    var life := 0.32 if cruise and not actor.boosting else 0.46
    var tint := Color("ff4a37") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("459bff")
    tint.a = 0.61*(0.64 if actor.submerged else 1.0)*(0.85 if cruise else 1.0)
-   var axis := facing.rotated(angle)
+   var axis := transform.x.normalized()
    var flow: Exhaust = exhausts.get(actor.actor_id)
    var bend := flow.bend if flow != null else 0.0
-   var transform := actor.visual.global_transform
    var offset := -axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5
    for i in range(nozzles.size()):
     var mount: Dictionary = nozzles[i]
-    var local := origin + Vector2(float(mount.y),float(mount.x)).rotated(angle)*0.95
+    var local := Vector2(float(mount.y),float(mount.x))*nozzle_scale
     var scale := float(mount.get("size",1))
     var p: Vector2 = transform * local + offset*scale
-    var end: Vector2 = positions[i] if positions.size() > i and p.distance_squared_to(positions[i]) < 22500 else p-facing*15
+    var end: Vector2 = positions[i] if positions.size() > i and p.distance_squared_to(positions[i]) < 22500 else p-axis*15
     if i < positions.size(): positions[i] = p
     else: positions.append(p)
     submit_trail(p, end, -axis*94, scale*16.0, tint, life)
@@ -208,7 +222,16 @@ func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, ti
  trail_high_water=maxi(trail_high_water,trail_cursor+1)
  trail_cursor = (trail_cursor+1)%LIMIT
 
+func outlet_scale(actor: WarCombatActor) -> float:
+ return 1.0 if not actor.sfs_unit.is_empty() or actor.model.unit.id=="RX_78GP03D" else 0.95
+
 func exhaust_frame(actor: WarCombatActor) -> Transform2D:
+ if not actor.sfs_unit.is_empty(): return actor.global_transform * SfsMount.platform_frame(actor)
+ if actor.model.unit.id=="RX_78GP03D":
+  var hull := actor.visual.sprites.get("Crotch_D") as Sprite2D
+  if hull != null:
+   # Follow the animated plate, including its sprite offset and local scale.
+   return hull.global_transform * Transform2D(-PI/2, hull.get_rect().get_center())
  var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
  var pose: Dictionary = actor.visual.current_pose.get("Body", {})
  var angle := deg_to_rad(float(bone.get("endDirOffset",0))+float(pose.get("dir",0)))
@@ -221,7 +244,7 @@ func ignition_frame(actor: WarCombatActor) -> Transform2D:
  if not outlets.is_empty():
   var center := Vector2.ZERO
   for nozzle in outlets: center += Vector2(nozzle.y, nozzle.x)
-  body.origin = body * (center * (0.95 / outlets.size()))
+  body.origin = body * (center * (outlet_scale(actor) / outlets.size()))
  return body
 
 func _process(_delta: float) -> void:
@@ -235,9 +258,11 @@ func _process(_delta: float) -> void:
  jet_tick=Engine.get_physics_frames()
  var count := 0
  var pilot_count := 0
+ var sfs_count := 0
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
  for actor in world.actors:
-  if not actor.presentation_active or actor.hp <= 0 or (actor.motor.tank and not actor.motor.boost_allowed) or actor.silhouette: continue
+  if not actor.presentation_active or actor.hp <= 0 or (actor.motor.tank and not actor.motor.boost_allowed) or actor.silhouette or actor.fog_hidden: continue
+  var mounted := not actor.sfs_unit.is_empty()
   var permanent := actor.motor.vehicle_type == "aircraft"
   var evading: bool = actor.abilities.evasion > 0
   var cruise: bool = actor.in_space or actor.parts.boost_pose
@@ -245,7 +270,8 @@ func _process(_delta: float) -> void:
   if not active or (not evading and actor.tackle_remaining <= 0 and not permanent and not cruise and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
   var body := exhaust_frame(actor)
   var reversed := actor.velocity.length_squared()>0.01 and actor.velocity.normalized().dot(Vector2.from_angle(actor.facing)) < -0.25
-  var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or cruise) and not actor.visual.boosting else 1.0)
+  var boosting:bool = actor.boosting if mounted else actor.visual.boosting
+  var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or cruise) and not boosting else 1.0)
   var red: bool = actor.abilities.active.get("type", "") in ["overdrive", "overboost"]
   var exhaust: Exhaust = exhausts.get(actor.actor_id)
   if exhaust == null:
@@ -253,18 +279,21 @@ func _process(_delta: float) -> void:
    exhausts[actor.actor_id] = exhaust
   exhaust.update(world.elapsed, actor.position, body.x.normalized(), actor.velocity)
   var pilot: bool = actor.on_foot()
-  var jets := pilot_jets if pilot else jet_batch
+  var jets := sfs_jets if mounted else (pilot_jets if pilot else jet_batch)
+  var nozzle_scale := outlet_scale(actor)
   for nozzle in mounts(actor):
-   var index := pilot_count if pilot else count
+   var index := sfs_count if mounted else (pilot_count if pilot else count)
    if index >= jets.instance_count: break
    var factor := Vector2(0.84,1.375)*float(nozzle.get("size",1))
    # Quad center is -15 in flame coordinates; its nozzle lies at local x=0.
-   var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*0.95)
+   var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*nozzle_scale)
    transform.origin += transform.x*(-15.0)
    jets.set_instance_transform_2d(index, transform)
    jets.set_instance_custom_data(index,Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend))
-   if pilot: pilot_count += 1
+   if mounted: sfs_count += 1
+   elif pilot: pilot_count += 1
    else: count += 1
+ if sfs_jets.visible_instance_count != sfs_count: sfs_jets.visible_instance_count = sfs_count
  if pilot_jets.visible_instance_count != pilot_count: pilot_jets.visible_instance_count = pilot_count
  if jet_batch.visible_instance_count != count: jet_batch.visible_instance_count = count
 

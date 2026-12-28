@@ -1,5 +1,5 @@
 extends Control
-const W=preload("res://scripts/ui/menu_widgets.gd")
+const W=preload("res://scripts/ui/basic_widgets.gd")
 var server:Node
 var port_input:SpinBox
 var bind_input:LineEdit
@@ -14,12 +14,16 @@ var config_path:=OS.get_executable_path().get_base_dir().path_join("server.cfg")
 var last_summary:=""
 var elapsed:=0.0
 var running_since:=0
+var rows:Array=[]
 func _ready() -> void:
+ if ProjectSettings.get_setting("application/run/server_only",false):
+  preload("res://server/lobby_server.gd").configure_process()
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  get_tree().auto_accept_quit=false
  DisplayServer.window_set_title("ProjectWar 服务端控制台")
  DisplayServer.window_set_min_size(Vector2i(760,600))
- GameAudio.enabled=false
+ var audio:=get_node_or_null("/root/GameAudio")
+ if audio:audio.enabled=false
  AudioServer.set_bus_mute(0,true)
  var background:=Panel.new();background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  background.add_theme_stylebox_override("panel",W.style("0c1b24","34596b"));add_child(background)
@@ -58,6 +62,9 @@ func _ready() -> void:
  if error!=OK and error!=ERR_FILE_NOT_FOUND:append_log("配置文件读取失败，使用默认配置："+error_string(error))
  append_log("控制台已就绪，服务器尚未启动。")
  update_controls();refresh_stats()
+ if "--start" in OS.get_cmdline_user_args():
+  port_input.get_line_edit().text=str(int(port_input.value))
+  start_server()
 func append_log(message:String) -> void:
  if log_text.get_line_count()>300:log_text.clear()
  log_text.append_text(Time.get_time_string_from_system()+"  "+message+"\n")
@@ -78,14 +85,18 @@ func start_server() -> void:
  append_log("中心服务器：TCP 大厅 + UDP 战斗，无需 TURN 或 Linux。请开放 TCP/UDP 同号端口。")
  status.text="运行中 · %s:%d" % [server.bind_address,server.port]
  append_log("服务器已启动 · %s:%d" % [server.bind_address,server.port])
- var config:=ConfigFile.new();config.load(config_path);config.set_value("server","bind",server.bind_address);config.set_value("server","port",server.port);config.set_value("server","name",server.server_name)
- error=config.save(config_path)
- if error!=OK:append_log("服务器运行正常，但配置无法保存："+error_string(error))
+ print("PROJECTWAR LOBBY READY ",server.bind_address,":",server.port," | ",server.server_name)
+ if not "--start" in OS.get_cmdline_user_args():
+  var config:=ConfigFile.new();config.load(config_path);config.set_value("server","bind",server.bind_address);config.set_value("server","port",server.port);config.set_value("server","name",server.server_name)
+  error=config.save(config_path)
+  if error!=OK:append_log("服务器运行正常，但配置无法保存："+error_string(error))
  update_controls();refresh_stats()
 func stop_server() -> void:
  if is_instance_valid(server):
   server.set_process(false);server.shutdown()
   server.listener.stop();server.queue_free();server=null
+  if ProjectSettings.get_setting("application/run/server_only",false):
+   preload("res://server/lobby_server.gd").configure_process()
   append_log("服务器已停止，玩家连接已关闭。")
  status.text="已停止 · 可修改端口并重新启动";update_controls();refresh_stats()
 func update_controls() -> void:
@@ -94,11 +105,11 @@ func update_controls() -> void:
  name_input.editable=not running;bind_input.editable=not running;port_input.editable=not running
 func _process(delta:float) -> void:
  elapsed+=delta
- if elapsed<0.5:return
+ if elapsed<1.0:return
  elapsed=0;refresh_stats()
 func refresh_stats() -> void:
  var players:=0;var rooms:=0;var active:=0;var bots:=0
- room_list.clear();var root:=room_list.create_item()
+ var next_rows:Array=[]
  if is_instance_valid(server):
   players=server.player_count();rooms=server.rooms.size()
   for room in server.rooms.values():
@@ -108,13 +119,18 @@ func refresh_stats() -> void:
     else:humans+=1
    bots+=ai
    if room.state in ["loading","playing"]:active+=1
-   var item:=room_list.create_item(root)
    var states:={"waiting":"等待中","loading":"部署中","playing":"作战中","finished":"已结束"}
-   var values:=[str(room.name),str(states.get(room.state,room.state)),"%d / %d" % [humans,ai],"房主权威",str(room.capacity)]
+   next_rows.append([str(room.name),str(states.get(room.state,room.state)),"%d / %d" % [humans,ai],"房主权威",str(room.capacity)])
+ if next_rows!=rows or room_list.get_root()==null:
+  rows=next_rows
+  room_list.clear();var root:=room_list.create_item()
+  for values in rows:
+   var item:=room_list.create_item(root)
    for i in range(5):item.set_text(i,values[i])
  var summary:="在线玩家 %d    房间 %d    作战房间 %d    AI %d" % [players,rooms,active,bots]
- stats.text=summary
- if is_instance_valid(server):stats.text+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]+"  UDP skipped %d" % server.udp.dropped_snapshots
+ var display:=summary
+ if is_instance_valid(server):display+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]+"  UDP skipped %d" % server.udp.dropped_snapshots
+ if stats.text!=display:stats.text=display
  if summary!=last_summary:
   if not last_summary.is_empty():append_log(summary)
   last_summary=summary

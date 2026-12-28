@@ -11,7 +11,7 @@ func run():
  var ui=load("res://scenes/developer/developer.tscn").instantiate();root.add_child(ui)
  while ui.session==null or not ui.session.ready_catalog:await process_frame
  ui.page=1;ui.render();await process_frame
- check(not ui.get_node("Margin/Layout/Body/Left/Kit").visible,"no weapon kit selector")
+ check(ui.get_node("Margin/Layout/Body/Left/KitRow/Kit").visible,"kit selection stays available when editing weapons")
  var labels=[]
  collect_labels(ui.right,labels)
  check(not "直接命中伤害" in labels and not "子弹 · 直接命中伤害" in labels,"melee damage only appears in stages")
@@ -19,15 +19,16 @@ func run():
  var buttons=[]
  collect_buttons(ui.middle,buttons)
  check(not buttons.any(func(b):return "设为" in b.text or b.text in ["玩家默认","AI 默认"]),"candidate cards have no preset buttons")
- check(buttons.any(func(b):return "COST" in b.text and "EF_" in b.text),"cards show name ID COST")
- check(ui.slots.get_child(7).text=="盾牌" and ui.slots.get_child(9).text=="格斗反击","shield and counter slots placed correctly")
- ui.show_defaults();var popup=ui.get_child(ui.get_child_count()-1);check(popup is AcceptDialog and popup.visible,"separate defaults panel opens");popup.hide();popup.queue_free()
+ check(buttons.any(func(b):return "主武器" in b.text and "EF_" in b.text) and ui.middle.has_node("KitCost/Value"),"weapon ID and kit cost")
+ var cards=ui.middle.get_node("WeaponList/Cards")
+ check(cards.get_child(-2).get_meta("action")=="shield" and cards.get_child(-1).get_meta("action")=="counter","shield and counter follow both five-slot groups")
+ check(ui.right.find_child("Swap",true,false)!=null and ui.get_node("Margin/Layout/Body/Left/DefaultKit").visible,"swap and default kit available")
  var v=ui.session.variant()
  check(v.unit.abilities.any(func(a):return a.id=="tackle" and a.key=="E"),"tackle represented as E skill")
  check(v.weapons.all(func(w):return not "__Armory_" in str(w.get("clip",""))),"shared attack animation names normalized")
  var armed=root.get_node("Catalog").model({"unit":"RGM_79"})
  check(armed.weapons.all(func(w):return not "__Armory_" in str(w.get("clip",""))),"runtime weapons use shared animation names")
- ui.selected_action="counter";ui.render();buttons.clear();collect_buttons(ui.middle,buttons)
+ ui.selected_action="counter";ui.render();buttons.clear();collect_buttons(ui.right,buttons)
  check(buttons.size()==2,"counter has exactly push and weapon F options")
  ui.selected_action="shield";ui.render();check(ui.right.get_child_count()>1,"shield inspector loads existing shield")
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=2;session.room.enemies=3
@@ -48,8 +49,13 @@ func run():
  check(world.actors[1].hp==previous and system.active.is_empty(),"no-collision shot passes enemy and ends at cursor target")
  check(is_equal_approx(Rules.falloff({"explosionEdgeMultiplier":0.2},100,0,100),0.2),"explosion outer edge multiplier")
  check(is_equal_approx(Rules.falloff({"explosionEdgeMultiplier":0.2},50,0,100),0.6),"explosion falloff interpolates continuously")
+ # Capacities are cached at loadout initialization. Apply the authored
+ # override before building the firing plans, on a weapon that uses ammo.
+ var gun_index=int(shooter.model.main_slots[1])
+ shooter.model.weapons[gun_index].reserveAmmo=17
+ shooter.arsenal.reset()
+ check(shooter.arsenal.reserve_capacity(gun_index)==17 and shooter.arsenal.reserves[gun_index]==17,"explicit reserve ammo overrides legacy limits")
  var melee_index=int(shooter.model.main_slots[0]);var w=shooter.arsenal.weapon(melee_index)
- w.reserveAmmo=17;check(shooter.arsenal.reserve_capacity(melee_index)==17,"explicit reserve ammo overrides legacy limits")
  var stage=w.combos[0].duplicate(true);stage.damageComponents={"melee":4321.0,"meleeAP":100.0};stage.dpDamage=123;w.combos[0]=stage
  shooter.arsenal._begin_melee(melee_index,0)
  check(shooter.arsenal.melee_payload.damageComponents==stage.damageComponents,"melee stage damage reaches hit payload")

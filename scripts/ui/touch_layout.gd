@@ -2,12 +2,12 @@ extends RefCounted
 ## The editor and combat share logical HUD coordinates inside the device safe area.
 const PADS := ["move","aim","evade","reload","tackle","lock","main_wheel","sub_wheel","guard","secondary","fire"]
 const SKILLS := ["System","Transform"]
-const TOOLS := ["Minus","Zoom","Plus","Return","Pilot"]
+const TOOLS := ["Minus","Zoom","Plus","Return","Pilot","Interact"]
 const LABELS := {
 	"move":"移动摇杆","aim":"瞄准摇杆","fire":"主武器射击","secondary":"副武器射击",
 	"guard":"防御","evade":"紧急回避","tackle":"冲撞","reload":"装填","lock":"锁定","main_wheel":"主武器轮盘","sub_wheel":"副武器轮盘",
 	"System":"系统","Transform":"变形 / 飞行",
-	"Return":"紧急归投","Pilot":"登机 / 下机","ChatToggle":"聊天","PauseButton":"设置","ScoreButton":"积分榜",
+	"Return":"紧急归投","Pilot":"登机 / 下机","Interact":"互动","ChatToggle":"聊天","PauseButton":"设置","ScoreButton":"积分榜",
 	"Minus":"缩小","Zoom":"缩放滑条","Plus":"放大",
 }
 const MIN_SCALE := 0.6

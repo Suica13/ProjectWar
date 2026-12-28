@@ -40,6 +40,8 @@ func run():
 	check(shot.over_hull.has_node("PegasusClass_Turret_Cannon_M1") and shot.over_hull.has_node("PegasusClass_Turret_MegaBeamCannon_R1"), "center and side batteries present")
 	check(shot.SHUTTERS.size() == 2 and shot.door_open == 0, "both hatches start closed")
 	screen._process(0.65)
+	check(shot.cutin.visible and not shot.cutin.launched and shot.cutin.portrait == load(player.model.unit.materials.icon), "standby shows the deployed unit portrait")
+	check(shot.cutin.mouse_filter == Control.MOUSE_FILTER_IGNORE and shot.cutin.z_index > shot.over_hull.z_index and shot.cutin.z_index < shot.wash.z_index, "cut-in above the deck and below the flash, with no input capture")
 	check(not shot.rig.visible and not shot.fired, "no exterior unit during enclosed acceleration")
 	var rules := {"submode":"UC0079", "faction":true}
 	check(shot.launch_faction(rules, 0, ["EFSF"]) == "EFSF" and shot.launch_faction(rules, 1, ["EFSF"]) == "ZEON", "Federation launch is restricted to Federation in faction battles")
@@ -55,6 +57,7 @@ func run():
 	check(shot.rig.visible and shot.travel < 0 and shot.travel > -shot.DEPTH and not shot.fired, "center visible inside recess before crossing bow")
 	check(shot.direction > 0 and shot.rig.global_position.x < lip.x, "left base launches right")
 	screen._process(0.42)
+	check(shot.cutin.launched and shot.cutin.segments == shot.cutin.SEGMENTS, "ignition lights the entire launch strip")
 	check(shot.travel > 20 and shot.rig.global_position.x > shot.gate.to_global(shot.DOOR).x, "unit clears starboard exit straight ahead")
 	check(shot.door_open == 1, "doors remain open until the unit clears the exit")
 	var origin: Vector2 = player.visual.position
@@ -66,6 +69,7 @@ func run():
 	check(shot.travel > 100 and shot.fired, "clears the bow before transition")
 	check(player.visual.position == origin and screen.world.suspended, "no descent or simulation before launch completes")
 	screen._process(Entry.LAUNCH - 2.5 + 0.005)
+	check(not shot.cutin.visible, "cut-in clears before the descent")
 	check(screen.world.camera.is_current() and not shot.aerial and not shot.battlefield, "game camera restored under the flash")
 	check(player.visibility_layer != 0 and screen.world.city.coverage.visibility_layer != 0, "player and objectives restored for descent")
 	screen._process(shot.REVEAL + 0.005)
@@ -111,6 +115,8 @@ func run():
 	check(guest.launch.direction < 0 and host.launch.direction > 0, "opposing base directions on host and replica")
 	check(is_equal_approx(host.world.player.entry_remaining, Entry.DROP) and not net.entry_landed, "network holds drop until release")
 	var zeon = guest.launch
+	check(host.launch.cutin.visible and not host.launch.cutin.mirrored and zeon.cutin.visible and zeon.cutin.mirrored, "host and replica place the cut-in behind the launch direction")
+	check(host.launch.cutin.portrait == load(host.world.player.model.unit.materials.icon) and zeon.cutin.portrait == load(guest.world.player.model.unit.materials.icon) and host.launch.cutin.portrait != zeon.cutin.portrait, "each peer uses their own unit portrait")
 	check(host.launch.faction == "EFSF" and zeon.faction == "ZEON", "each player sees their own carrier")
 	check(host.launch.aerial.is_current() and zeon.aerial.is_current() and host.launch.battlefield != zeon.battlefield, "independent flyover cameras on both peers")
 	check(zeon.door_open == 0 and zeon.mouth.x == zeon.hangar.x and zeon.rig.position.x == zeon.mouth.x, "Zanzibar uses centerline without shutters")

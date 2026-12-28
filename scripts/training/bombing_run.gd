@@ -15,7 +15,11 @@ const LANE := 275.0
 const SPACING := 220.0
 const OFFSETS := [-2,-1,0,1,2]
 const ROWS := [0,-1,1]
-const PLANE := ["DEPP_ROG","DodaiYS"]
+# Support planes can be WIP and absent from the exported player roster.
+const PLANES := [
+	preload("res://resources/units/DEPP_ROG.tres"),
+	preload("res://resources/units/DodaiYS.tres")
+]
 const FLYOVER := {"file":"res://assets/sounds/Fly_1.ogg","volume":0.65}
 
 var world
@@ -39,8 +43,9 @@ func _ready():
 
 func _resources():
 	if not planes.is_empty(): return
-	for id in PLANE:
-		var variant: Dictionary = Catalog.definition(id).variant()
+	for plane in PLANES:
+		var id: String = plane.unit_id
+		var variant: Dictionary = Catalog.definition(id).variant() if Catalog.index.has(id) else plane.variant()
 		var u: Dictionary = variant.unit
 		var layer: Dictionary = u.layers[0]
 		planes.append(load(u.materials.textures[layer.texture]))
@@ -62,7 +67,7 @@ static func side_for(actor,training:bool) -> int:
 
 func request(actor,center:Vector2,id:int):
 	_resources()
-	var side := side_for(actor,world.network==null)
+	var side := side_for(actor,get_parent().training)
 	var direction := 1 if side == 0 else -1
 	var approach: float = center.x if direction>0 else Session.city.width-center.x
 	# The run clock reaches zero as the leader crosses the selected point.

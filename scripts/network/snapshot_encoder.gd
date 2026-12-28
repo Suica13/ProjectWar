@@ -34,6 +34,7 @@ func poll_bytes()->PackedByteArray:
  return packet
 func reset():
  if task>=0:WorkerThreadPool.wait_for_task_completion(task)
+ adaptive_retry_ms=0;patch_retry=false;constrained=false;bootstrap=false
  task=-1;encoded_bytes=PackedByteArray();delta.reset();confirmed={};candidate={};retry_at=0;last_full=-1
 
 # A candidate is never used until the receiver acknowledges its sequence.
@@ -43,6 +44,9 @@ const RETRY_MS:=400
 var confirmed:Dictionary={}
 var candidate:Dictionary={}
 var retry_at:=0
+var adaptive_retry_ms:=0
+var constrained:=false
+var patch_retry:=false
 # V2 refreshes an acknowledged anchor with a self-contained patch against
 # that anchor. Retrying an unacknowledged refresh always sends a full state.
 const KEYFRAME_FRAMES:=140
@@ -61,14 +65,21 @@ func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false,v4:=false)->b
  var base_seq:=int(confirmed.get("seq",-1))
  var now:=Time.get_ticks_msec()
  var refresh:bool=(confirmed.is_empty() or int(snapshot.seq)-base_seq>=(PATCH_REFRESH if v2 else REFRESH_FRAMES)) and (candidate.is_empty() or now>=retry_at)
- var full:bool=confirmed.is_empty() or (refresh and (not v2 or (v3 and not delta.resources.anchors.has(base_seq)) or not candidate.is_empty() or last_full<0 or int(snapshot.seq)-last_full>=KEYFRAME_FRAMES))
+ var adaptive:=adaptive_retry_ms>0 and v3
+ # A lost refresh doesn't invalidate the confirmed base. Retry a small
+ # independent patch once, then recover with a full state if still needed.
+ var retry:=refresh and not candidate.is_empty()
+ var full:bool=confirmed.is_empty() or (refresh and (not v2 or (v3 and not delta.resources.anchors.has(base_seq)) or (retry and (not adaptive or patch_retry)) or last_full<0 or int(snapshot.seq)-last_full>=KEYFRAME_FRAMES*(4 if adaptive else 1)))
+ if refresh:patch_retry=retry and not full
  if refresh and full:
   last_full=snapshot.seq
   if v3 and confirmed.is_empty():last_full-=first_advance
- bootstrap=v2 and refresh and confirmed.is_empty()
+ # On an impaired host, two lost anchors can make patches grow beyond
+ # the entire uplink queue. Use the isolated reliable lane for recovery.
+ bootstrap=v2 and refresh and (confirmed.is_empty() or (adaptive and constrained and retry and full))
  independent_delta=not refresh and not confirmed.is_empty()
  task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2,v3,v4),false,"Battle stream encoding")
- if refresh:retry_at=now+RETRY_MS
+ if refresh:retry_at=now+maxi(1100 if adaptive and bootstrap and retry else RETRY_MS,adaptive_retry_ms)
  return true
 
 func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool,v3:=false,v4:=false):

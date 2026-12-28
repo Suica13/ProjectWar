@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_HarpoonGun_Harpoon_1",
+    "texture": "Harpoon_1.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.65,
+    "rotation": 0.0,
+    "offset": {
+      "x": 2.5,
+      "y": 31.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "heldWeapon": ["EF_HarpoonGun"]
+    },
+    "equipmentOwners": ["EF_HarpoonGun"]
+  },
+  "texturePath": "res://assets/projectiles/Harpoon_1.png"
+}

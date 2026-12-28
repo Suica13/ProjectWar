@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_R4_BeamSniperRifle_NotUsing",
+    "texture": "EF_R4_BeamSniperRifle.png",
+    "bone": "Pelvis",
+    "order": 1.0,
+    "scale": 0.75,
+    "rotation": -90.0,
+    "offset": {
+      "x": 0.0,
+      "y": -7.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "heldWeapon": {
+        "not": ["EF_R4_BeamSniperRifle"]
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_R4_BeamSniperRifle"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_R4_BeamSniperRifle.png"
+}

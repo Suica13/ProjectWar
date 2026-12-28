@@ -15,6 +15,10 @@ static func prepare(document:Dictionary):
   if common!=key and not animations.has(common):animations[common]=animations[key].duplicate(true)
  if grades.is_empty():grades=JSON.parse_string(FileAccess.get_file_as_string("res://data/tackle_grades.json"))
  for variant in document.get("variants",[]):
+  if variant.has("transformed") and variant.transformed.has("unit"):
+   var alternate:Dictionary=variant.transformed.duplicate()
+   alternate.id=variant.id
+   prepare({"variants":[alternate],"animations":alternate.get("animations",animations)})
   var unit:Dictionary=variant.unit
   if not unit.has("abilities"):unit.abilities=[]
   var default_grade:=0 if not unit.get("vehicleController",{}).is_empty() else 1

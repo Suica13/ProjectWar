@@ -5,6 +5,7 @@ extends Node2D
 const LIMIT := 384
 const LIFETIME := 4.0
 const FADE := 2.0
+const EnergySaber = preload("res://scripts/rendering/energy_saber.gd")
 var pieces: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 
@@ -41,8 +42,31 @@ func capture(actor: WarCombatActor, part: String) -> void:
 		if sprite.flip_v: pose.y *= -1.0
 		var separate: bool = part in ["leftLeg","rightLeg"] and layer.name in ["LeftFoot","RightFoot"]
 		var group := attachments if separate else fragments
-		group.append({"texture":art.texture, "source":source, "rect":art.get_rect(),
-			"pose":pose, "alpha":art.modulate.a, "z":sprite.z_index, "name":name_key, "part":owner_part})
+		var frame := {"texture":art.texture, "source":source, "rect":art.get_rect(),
+			"pose":pose, "alpha":art.modulate.a, "z":sprite.z_index, "name":name_key, "part":owner_part}
+		if visual.energy_sabers.has(name_key):
+			# Keep the painted sheet and its shader animation, never the actor's pose or charge nodes.
+			var weapon := Sprite2D.new()
+			weapon.texture = art.texture
+			weapon.hframes = art.hframes
+			weapon.vframes = art.vframes
+			weapon.frame = art.frame
+			add_child(weapon)
+			var blade := EnergySaber.new(weapon,0.0,visual.last_texture_paths[name_key])
+			blade.sample(EnergySaber.EXTEND_TIME,false,true)
+			frame.emitter = weapon
+			frame.replaces_art = true
+		elif owner_part != "head" and visual.sensor_leds.has(name_key):
+			# Death hides the live LEDs. Reuse the baked mask for this frame, including its paint.
+			var source_led: Sprite2D = visual.sensor_leds[name_key]
+			if source_led.texture != null:
+				var led := Sprite2D.new()
+				led.texture = source_led.texture
+				led.texture_filter = source_led.texture_filter
+				led.material = source_led.material
+				add_child(led)
+				frame.emitter = led
+		group.append(frame)
 	if fragments.is_empty() and attachments.is_empty(): return
 	fragments.sort_custom(func(a,b):return a.z < b.z)
 	var origin := to_local(visual.global_position)
@@ -64,7 +88,7 @@ func capture(actor: WarCombatActor, part: String) -> void:
 			var chassis: bool = frame.part.is_empty() and actor.motor.tank
 			var aircraft: bool = frame.name == "Body" and actor.motor.vehicle_type == "aircraft"
 			_launch([frame], origin, chassis, aircraft, space)
-	if pieces.size() > LIMIT: pieces = pieces.slice(pieces.size() - LIMIT)
+	while pieces.size() > LIMIT: _remove_piece(0)
 	set_process(true)
 	queue_redraw()
 
@@ -81,23 +105,44 @@ func _launch(frames: Array, origin: Vector2, heavy: bool, aircraft: bool, space:
 		speed = 150.0
 	var spin := deg_to_rad(100.0 if heavy else 60.0) * (-1 if rng.randi() & 1 else 1)
 	if space: speed *= 0.6
-	pieces.append({"frames":frames, "age":0.0, "start":pivot, "velocity":Vector2.from_angle(angle) * speed,
-		"travel":INF if space else (0.25 if heavy else 0.5), "spin":spin, "spin_time":INF if space else 0.25})
+	var piece := {"frames":frames, "age":0.0, "start":pivot, "velocity":Vector2.from_angle(angle) * speed,
+		"travel":INF if space else (0.25 if heavy else 0.5), "spin":spin, "spin_time":INF if space else 0.25}
+	pieces.append(piece)
+	_place(piece)
+
+func _remove_piece(index: int) -> void:
+	for frame in pieces[index].frames:
+		if frame.has("emitter"): frame.emitter.queue_free()
+	pieces.remove_at(index)
+
+func clear() -> void:
+	for i in range(pieces.size()-1,-1,-1): _remove_piece(i)
+	set_process(false)
+	queue_redraw()
+
+func _place(piece: Dictionary) -> void:
+	var age: float = piece.age
+	var center: Vector2 = piece.start + piece.velocity * minf(age, piece.travel)
+	var scale_factor := lerpf(1.0, 0.75, age / (LIFETIME + FADE))
+	piece.motion = Transform2D(piece.spin * minf(age, piece.spin_time), Vector2.ONE * scale_factor, 0.0, center)
+	piece.opacity = clampf((LIFETIME + FADE - age) / FADE, 0.0, 1.0)
+	for frame in piece.frames:
+		if not frame.has("emitter"): continue
+		var emitter: Sprite2D = frame.emitter
+		emitter.transform = piece.motion * frame.pose
+		emitter.modulate.a = piece.opacity * frame.alpha
 
 func _process(delta: float) -> void:
 	for i in range(pieces.size() - 1, -1, -1):
 		pieces[i].age += delta
-		if pieces[i].age >= LIFETIME + FADE: pieces.remove_at(i)
+		if pieces[i].age >= LIFETIME + FADE: _remove_piece(i)
+		else: _place(pieces[i])
 	if pieces.is_empty(): set_process(false)
 	queue_redraw()
 
 func _draw() -> void:
 	for piece in pieces:
-		var age: float = piece.age
-		var center: Vector2 = piece.start + piece.velocity * minf(age, piece.travel)
-		var scale_factor := lerpf(1.0, 0.75, age / (LIFETIME + FADE))
-		var motion := Transform2D(piece.spin * minf(age, piece.spin_time), Vector2.ONE * scale_factor, 0.0, center)
-		var tint := Color(1, 1, 1, clampf((LIFETIME + FADE - age) / FADE, 0.0, 1.0))
 		for frame in piece.frames:
-			draw_set_transform_matrix(motion * frame.pose)
-			draw_texture_rect_region(frame.texture, frame.rect, frame.source, Color(tint, tint.a * frame.alpha))
+			if frame.has("replaces_art"): continue
+			draw_set_transform_matrix(piece.motion * frame.pose)
+			draw_texture_rect_region(frame.texture, frame.rect, frame.source, Color(Color.WHITE, piece.opacity * frame.alpha))

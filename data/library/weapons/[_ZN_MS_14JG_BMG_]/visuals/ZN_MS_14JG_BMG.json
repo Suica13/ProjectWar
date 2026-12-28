@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_MS_14JG_BMG",
+    "texture": "ZN_MS_14JG_BMG.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 3.0,
+      "y": 14.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
+    },
+    "requiredParts": ["rightArm"],
+    "paintScope": "weapon",
+    "equipmentOwners": ["ZN_MS_14JG_BMG", "ZN_MS_14JG_BMG_Sniper"]
+  },
+  "texturePath": "res://assets/units/MS_14G/textures/ZN_MS_14JG_BMG.png"
+}

@@ -124,7 +124,7 @@ func after_move(actor,start:Vector2) -> void:
 	var new_floor := ground(actor.position)
 	if old_floor == new_floor: return
 	var z:float = actor.cliff_altitude if actor.cliff_fall else maxf(0,old_floor)+actor.elevation-1.0
-	var flying:bool = actor.abilities.flying or actor.motor.vehicle_type in ["aircraft","ship"]
+	var flying:bool = not actor.sfs_unit.is_empty() or actor.abilities.flying or actor.motor.vehicle_type in ["aircraft","ship"]
 	if not flying and new_floor-old_floor > STEP and (not actor.boosting or new_floor-z > STEP):
 		# Keep the free axis when sliding against a vertical step.
 		var moved:Vector2 = actor.position

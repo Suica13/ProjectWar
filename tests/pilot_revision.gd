@@ -13,10 +13,13 @@ func run():
 	session.create_room()
 	session.room.team_size = 1
 	session.room.enemies = 1
+	# This fixture ticks actors manually, so no world visibility pass runs.
+	session.room.fog_of_war = false
 	var world = load("res://scripts/battle_world.gd").new()
 	root.add_child(world)
 	world.set_physics_process(false)
 	var driver = world.player
+	driver.configure(session.default_config("RGM_79"))
 	var enemy = world.actors[1]
 	# Pick an open lane long enough for both the exit and a second walk.
 	# The random spawn can face a wall just beyond the hatch path.

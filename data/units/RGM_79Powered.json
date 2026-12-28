@@ -1239,6 +1239,18 @@
       "id": "kit_2",
       "overrides": {
         "id": "kit_2",
+        "name": "吉姆步枪套件",
+        "localization": {
+          "zh": {
+            "name": "吉姆步枪套件"
+          },
+          "en": {
+            "name": "GM Rifle Kit"
+          },
+          "ja": {
+            "name": "ジム・ライフル装備"
+          }
+        },
         "unit": {
           "layers": [
             {

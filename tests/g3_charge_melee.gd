@@ -63,12 +63,12 @@ func check_bazooka_kit(session):
 	a.presentation_active = true
 	var slots = a.model.main_slots
 	var c = a.arsenal
-	check(a.weapon_ids[slots[0]]=="EF_BeamJavelin_BF_B" and ID not in a.weapon_ids,"bazooka slot 1 is the BF javelin")
+	check(a.weapon_ids[slots[2]]=="EF_BeamJavelin_BF_B" and ID not in a.weapon_ids,"bazooka slot 3 is the BF javelin")
 	check(a.slot==slots[1] and a.weapon_ids[a.slot]=="EF_HypeBazooka_Double","bazooka kit spawns with dual launchers")
-	check(a.weapon_ids[slots[2]]=="EF_BeamSaber_Double_AALDF" and a.weapon_ids[a.secondary_slot]=="Common_DoubleVulcan_MS","dual sabers and vulcans preserved")
-	c.switch_to(slots[0])
+	check(a.weapon_ids[slots[0]]=="EF_BeamSaber_Double_AALDF" and a.weapon_ids[a.secondary_slot]=="Common_DoubleVulcan_MS","dual sabers first and vulcans preserved")
+	c.switch_to(slots[2])
 	for i in 30: tick(false)
-	check(a.visual.energy_sabers.size()==1 and a.visual.energy_sabers.values()[0].javelin,"only javelin drawn in slot 1")
+	check(a.visual.energy_sabers.size()==1 and a.visual.energy_sabers.values()[0].javelin,"only javelin drawn in slot 3")
 	check(not a.visual.sprites.EF_HypeBazooka_Double.visible and not a.visual.sprites.EF_HypeBazooka_Double_L.visible,"both launchers stowed")
 	var clips := []
 	for i in 160:
@@ -89,7 +89,7 @@ func check_modes(session, unit_id: String, kit: String):
 	a.set_deployment_pending(false)
 	a.entry_remaining = 0
 	a.presentation_active = true
-	a.slot = a.model.main_slots[0]
+	a.slot = a.model.main_slots[0 if axe else 2]
 	a.visual.weapon_slot = a.slot
 	a.order_fire = false
 	var w = a.weapon_data(a.slot)
@@ -97,7 +97,8 @@ func check_modes(session, unit_id: String, kit: String):
 	if not w.has("meleeCharge"): return
 	var raw_damage := 11250.0 if axe else 12500.0
 	var reach := (float(w.tuning.range)*1.35 + 32.0)*0.81
-	for mode in 3:
+	check(w.combos.size()==1 and w.clip==w.combos[0].clip and w.clashFinish.clip==w.clip,label+" single independent spin")
+	for mode in [1,2]:
 		c.reset()
 		a.position = Vector2(1830,1500)
 		a.facing = 0.0
@@ -110,34 +111,38 @@ func check_modes(session, unit_id: String, kit: String):
 		reset_target()
 		target.position = a.position + Vector2.RIGHT*(reach*1.10+38)
 		world.spatial.rebuild(world.actors)
-		if mode != 0:
-			check(c.cycle_mode(a.slot),label+" enable high output")
-			a.order_fire = true
-			for i in (120 if mode==2 else 18): c.step(DT)
-			a.visual.update_pose(DT)
-			if axe: check(a.visual.heat_charge != null and a.visual.heat_charge.visible,label+" heat edge lit")
+		check(not c.cycle_mode(a.slot) and c.plans[a.slot].charge==2,label+" dedicated high output")
+		a.order_fire = true
+		for i in (120 if mode==2 else 18): c.step(DT)
+		a.visual.update_pose(DT)
+		if axe: check(a.visual.heat_charge != null and a.visual.heat_charge.visible,label+" heat edge lit")
 		a.boosting = true
-		a.order_fire = mode == 0
-		c.step(DT)
 		a.order_fire = false
+		c.step(DT)
 		var stage = c.current_stage()
 		var hit = c.melee_payload
-		check(c.boost_lunge_multiplier()==(1.5 if mode==0 else 1.75),label+" boost "+str(mode))
+		check(c.boost_lunge_multiplier()==1.75,label+" boost "+str(mode))
 		check(a.boost_heat==w.boostLungeHeat,label+" heat charged once")
-		check(stage.dpDamage==[750,1125,1500][mode],label+" DP "+str(mode))
+		check(stage.dpDamage==(1500 if mode==2 else 1125),label+" DP "+str(mode))
 		var damage := 0.0
 		for amount in hit.damageComponents.values(): damage += amount
-		check(damage==raw_damage*[1.0,1.5,3.0][mode],label+" damage "+str(mode))
-		if mode!=0:
-			check(stage.clip==("Common_Dash_Hawk_Spin" if axe else "Common_Dash_Saber_Spin"),label+" release clip")
-			check(stage.sweepScale==1.2,label+" larger ribbon and contact radius")
+		check(damage==raw_damage*(3.0 if mode==2 else 1.5),label+" damage "+str(mode))
+		check(stage.clip==("Common_Dash_Hawk_Spin" if axe else "Common_Dash_Saber_Spin"),label+" release clip")
+		check(stage.sweepScale==1.2,label+" larger ribbon and contact radius")
 		for i in 23:
 			c.step(DT)
 			a.visual.update_pose(DT)
 			world.blade_trails.step(DT)
-		check((target.hp<100000)==(mode>0),label+" edge target "+str(mode))
+		check(target.hp<100000,label+" edge target "+str(mode))
 		if mode==2:
 			check(world.blade_trails.records.values().any(func(r):return r.life>0.30 and r.samples.size()>1),label+" charged trail")
+		var recovered := {}
+		while c.melee_active() and c.combo_age < 2.0:
+			c.step(DT)
+			a.visual.update_pose(DT)
+			if c.melee_active(): recovered[a.visual.current_pose.RightWeapon.dir] = true
+		print(label," unique late return frames ",recovered.size())
+		check(recovered.size()>=25 and not c.melee_active(),label+" smooth late recovery")
 		print("TRIAL ",label," mode ",mode," damage ",damage," DP ",stage.dpDamage," edge hit ",target.hp<100000)
 	a.boosting = false
 	a.order_fire = false
@@ -170,7 +175,7 @@ func run():
 	a.order_move = Vector2.ZERO
 	a.order_aim = Vector2.RIGHT
 	var slot: int = a.weapon_ids.find(ID)
-	check(slot>=0 and a.model.main_slots[0]==slot and a.weapon_ids[a.secondary_slot]=="Common_DoubleVulcan_MS","G3 slot 1 and head vulcans")
+	check(slot>=0 and a.model.main_slots[2]==slot and a.weapon_ids[a.model.main_slots[0]]=="EF_BeamSaber_Double_AALDF" and a.weapon_ids[a.secondary_slot]=="Common_DoubleVulcan_MS","G3 dual sabers first, high output third and head vulcans")
 	if slot<0:
 		quit(1)
 		return
@@ -187,8 +192,8 @@ func run():
 	var cue = world.weapon_event_sound(a,"chargeReady",{"slot":slot})
 	check(cue==root.get_node("Catalog").audio.chargeReady and ResourceLoader.exists(cue.file),"shared charged beam ready cue")
 	var original = hash(source)
-	check(c.plans[slot].charge==0 and source.combos[0].clip=="Common_Melee_A_Fast" and source.combos[1].clip=="Common_Melee_F_Fast","ordinary fast AF by default")
-	check(c.cycle_mode(slot) and c.plans[slot].charge>0,"high-output mode activated")
+	check(source.combos.size()==1 and source.combos[0].clip=="Common_Dash_Saber_Spin","no AF chain")
+	check(not c.cycle_mode(slot) and c.plans[slot].charge>0,"high output only")
 	var regular = c.plans[slot].charge_stage
 	a.feedback.connect(func(_actor,event,_data):
 		if event in ["chargeStart","chargeReady","meleeSwing"]: events.append(event))
@@ -210,7 +215,7 @@ func run():
 	check(not c.cycle_mode(slot),"cannot change mode mid-charge")
 	check(a.visual.current_pose==raised and not c.melee_active(),"held spin pose before release")
 	await advance(1,false)
-	check(c.combo==3 and c.current_stage().clip==regular.clip and is_equal_approx(c.combo_age,regular.chargeReleaseTime),"partial release continues the held spin")
+	check(c.current_stage()==regular and is_equal_approx(c.combo_age,regular.chargeReleaseTime),"partial release continues the held spin")
 	check(c.melee_payload.damage == 1.5 * source.damage and regular.dpDamage == 1.5 * source.combos[0].dpDamage,"partial spin has 1.5x A damage and DP")
 	check(a.visual.current_pose==raised,"no jump on release")
 	await advance(17,false)
@@ -218,11 +223,10 @@ func run():
 	check(base_damage>0,"unpowered strike hits")
 	await advance(3,true)
 	await advance(18,false)
-	check(c.combo==3 and not c.combo_buffered,"spin does not chain into another strike")
+	check(c.current_stage()==regular and not c.combo_buffered,"spin does not chain into another strike")
 	await advance(44,false)
 	var normal_lunge = a.position.x-start_x
 	c.reset()
-	c.cycle_mode(slot)
 	a.position.x = start_x
 	a.velocity = Vector2.ZERO
 	reset_target()
@@ -269,14 +273,12 @@ func run():
 	print("G3 captured ticks ",frame)
 	capture = false
 	c.reset()
-	c.cycle_mode(slot)
 	await advance(3,true)
 	var midway = a.visual.current_pose
 	await advance(1,false)
-	check(c.combo==3 and a.visual.current_pose==midway,"a very short tap continues the same lift")
+	check(c.current_stage()==regular and a.visual.current_pose==midway,"a very short tap continues the same lift")
 	await advance(72,false)
 	c.reset()
-	c.cycle_mode(slot)
 	await advance(124,true)
 	a.visual.rotation += 0.22
 	await advance(1,true)

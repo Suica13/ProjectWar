@@ -1,0 +1,52 @@
+{
+  "hp": 4500.0,
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 5.0,
+      "flat": 35.0
+    },
+    "shell": {
+      "percent": 10.0,
+      "flat": 35.0
+    },
+    "melee": {
+      "percent": 5.0,
+      "flat": 175.0
+    },
+    "dp": {
+      "percent": 10.0,
+      "flat": 25.0
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "texture": "ZN_MS_14C_Shield.png",
+  "art": "res://assets/shared/equipment/ZN_MS_14C_Shield.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_MS_14C_Shield.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.25,
+    "rotation": -10.0,
+    "offset": {
+      "x": -5.0,
+      "y": 8.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": ["leftArm"]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "id": "ZN_MS_14C_Shield",
+  "name": "ZN_MS_14C_Shield",
+  "category": "shield",
+  "bindings": []
+}

@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_AquaMissileLauncher_NotUsing",
+    "texture": "EF_AquaMissileLauncher.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.9,
+    "rotation": -90.0,
+    "offset": {
+      "x": 5.0,
+      "y": -12.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_1"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_AquaMissileLauncher.png"
+}

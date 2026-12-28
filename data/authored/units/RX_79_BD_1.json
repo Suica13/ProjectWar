@@ -78,13 +78,16 @@
     },
     "Common_Melee_B_L": {
       "$resource": "res://data/library/animations/Common_Melee_B_L_2.json"
+    },
+    "Common_Melee_B": {
+      "$resource": "res://data/library/animations/Common_Melee_B.json"
     }
   },
   "variants": [
     {
       "id": "kit_0",
       "name": "100mm机枪套件",
-      "cost": 0.0,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "RX_79_BD_1",
@@ -475,7 +478,7 @@
         ],
         "stats": {
           "hp": 62500.0,
-          "cost": 700.0,
+          "cost": 800.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -675,7 +678,7 @@
         "boostCapacity": 150.0,
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 180.0,
+          "boostSpeed": 185.0,
           "moveRotateSpeed": 200.0,
           "boostRotateSpeed": 200.0,
           "moveAccelerationTime": 0.1,
@@ -717,16 +720,16 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/EXAM_5.json"
+            "$resource": "res://data/library/abilities/EXAM_6.json"
           },
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_159.json"
+            "$resource": "res://data/library/abilities/tackle_72.json"
           }
         ],
-        "wip": true,
+        "wip": false,
         "abilityOptions": [
           {
             "id": "EXAM",
@@ -985,6 +988,17 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
+            },
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "EF_GroundTypeBeamRifle_Blue",
+                  "point": {
+                    "x": -1.0,
+                    "y": 0
+                  }
+                }
+              ]
             }
           }
         },
@@ -1104,8 +1118,8 @@
           }
         }
       ],
-      "main_slots": [0, 1, 6],
-      "secondary_slots": [4, 5],
+      "main_slots": [0.0, 1.0, 5.0],
+      "secondary_slots": [4.0, 6.0],
       "skills": [],
       "loadout": {
         "library": {
@@ -1690,19 +1704,22 @@
               "shieldId": "EF_GroundTypeShield_Blue_B"
             }
           ],
+          "mobility": {
+            "boostSpeed": 180.0
+          },
           "abilities": [
             {
-              "$resource": "res://data/library/abilities/EXAM_5.json"
+              "$resource": "res://data/library/abilities/EXAM_7.json"
             },
             {
               "$resource": "res://data/library/abilities/emergency_evasion.json"
             },
             {
-              "$resource": "res://data/library/abilities/tackle_160.json"
+              "$resource": "res://data/library/abilities/tackle_72.json"
             }
           ]
         },
-        "main_slots": [0, 3, 6]
+        "main_slots": [0.0, 3.0, 5.0]
       }
     }
   ],

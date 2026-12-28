@@ -13,16 +13,6 @@ func _prepare_boost() -> void:
 		boost_lines[i] = Vector3(d.x,d.y,edge)
 	boost_extent = size
 
-var airflow_offset := 0.0
-var airflow_time := -1.0
-
-static func airflow_strength(actor) -> float:
-	if actor.in_space: return 0.0
-	var height := smoothstep(20.0,30.0,actor.elevation)
-	if actor.relief != null:
-		height = smoothstep(actor.relief.HIGH_AIR-actor.relief.LEVEL,actor.relief.HIGH_AIR,actor.relief.combat_height(actor))
-	return height*clampf((actor.velocity.length()-35)/240,0,1)
-
 func texture(path: String) -> Texture2D:
 	if not path.begins_with("res://"): path = "res://assets/" + path
 	if not textures.has(path): textures[path] = load(path)
@@ -87,20 +77,7 @@ func _draw() -> void:
 				var y := size.y-fmod(world.elapsed*28+i*79,size.y+40)
 				var x: float = size.x-15-(i%4)*13 if i%2 else 15+(i%4)*13
 				draw_arc(Vector2(x+sin(world.elapsed+i)*4,y),2+i%3,0,TAU,12,Color(0.64,0.85,0.89,0.33),1.4,true)
-		var airflow := airflow_strength(actor)
-		var elapsed := clampf(world.elapsed-airflow_time,0.0,0.1)
-		airflow_time = world.elapsed
-		if airflow > 0 and world.environment_fx.cloud != null:
-			var extent := size.length()*0.6
-			airflow_offset = fmod(airflow_offset+elapsed*(30.0+actor.velocity.length()*0.45),extent*2)
-			draw_set_transform(size/2,actor.velocity.angle())
-			for i in range(14):
-				var x := extent-fmod(airflow_offset+i*173,extent*2)
-				var y := (1 if i%2 else -1)*(size.y*0.22+fmod(i*47,size.y*0.3))+sin(world.elapsed*0.6+i)*9
-				draw_texture_rect(world.environment_fx.cloud,Rect2(x-90,y-12,180+(i%3)*35,24+(i%4)*5),false,Color(1,1,1,airflow*pow(sin(PI*(x+extent)/(extent*2)),2)*0.65))
-			draw_set_transform(Vector2.ZERO)
-
-		if actor.boosting:
+		if actor.boosting and not actor.UnitEnvironment.airborne(actor):
 			var strength := 0.15 + 0.15*exp(-actor.motor.boost_age*4)
 			if boost_extent != size or boost_lines.is_empty(): _prepare_boost()
 			for i in range(40):

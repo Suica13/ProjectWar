@@ -930,7 +930,7 @@
             "fireMode": "simultaneous"
           }
         ],
-        "wip": true,
+        "wip": false,
         "combatRole": "raid",
         "duel": {
           "groundHeight": 1,

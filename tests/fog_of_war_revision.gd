@@ -81,7 +81,7 @@ func run():
 	check(not friend.fog_hidden, "linked teammate at half range is a full unit behind cover")
 	friend.position.x += 1.0
 	fog.refresh(w)
-	check(friend.fog_hidden and fog.signal_color(w,friend)==fog.BLUE, "distant linked friend behind cover is blue")
+	check(not friend.fog_hidden and not fog.contacts.has(friend), "linked friend stays visible beyond half range behind cover")
 	check(not enemy.fog_hidden, "distant linked friend still shares enemy sightings")
 	friend.position = saved_friend
 	fog.refresh(w,0.25)
@@ -111,6 +111,7 @@ func run():
 	field.remaining = 0.0
 	friend.parked_by = 0
 	w._physics_process(1.0/60)
+	check(not friend.fog_hidden, "parked friendly hull stays identifiable without sharing sight")
 	check(enemy.fog_hidden and fog.signal_color(w,friend)==fog.BLUE and fog.signal_color(w,enemy)==fog.RED, "parked hull cannot share, absolute team colors")
 	var saved_enemy: Vector2 = enemy.position
 	viewer.arsenal.sensor_reach = 1380.0
@@ -272,7 +273,7 @@ func run():
 	await physics_frame
 	await physics_frame
 	fog.refresh(w,0.25)
-	check(wingman.fog_hidden and fog.contacts.has(wingman), "cover still hides the distant ally from the guest")
+	check(wingman.visible and not wingman.fog_hidden and not fog.contacts.has(wingman), "guest sees linked distant ally through cover")
 	wingman.set_deployment_pending(true)
 	host_unit.position = origin + Vector2(1350,0)
 	fog.refresh(w,0.25)

@@ -16,6 +16,12 @@ func _ready() -> void:
 	ribbon=ArrayMesh.new()
 	var shader := ShaderMaterial.new(); shader.shader = preload("res://shaders/blade_ribbon.gdshader"); material = shader
 	z_index = 350
+static func heat_edge(weapon: Dictionary, texture_name: String):
+	# Artwork shared by multiple weapon IDs and armoury aliases.
+	if texture_name.ends_with("ZN_HeatSaber.png"): return [-1.5,-24,-1.5,14,"ffab27"]
+	if texture_name.ends_with("ZN_HeatSaber_Blue.png"): return [-1.5,-24,-1.5,14,"51bfff"]
+	return weapon.get("heatEdge")
+
 func bounds(sprite: Sprite2D) -> Dictionary:
 	if sprite.texture.has_meta(&"painted_blade_bounds"):
 		var prepared: Dictionary = sprite.texture.get_meta(&"painted_blade_bounds")
@@ -75,14 +81,7 @@ func step(delta: float) -> void:
 		for layer_name in sources:
 			var sprite: Sprite2D = sources[layer_name]
 			if not sprite.visible: continue
-			var edge = weapon.get("heatEdge")
-			# All Dom variants use the same 20 x 100 frame, including armoury
-			# aliases. The emitter starts above the grip, not at the sprite pivot.
-			var texture_name: String = visual.layer_specs[layer_name].texture
-			if heat and texture_name.ends_with("ZN_HeatSaber.png"):
-				edge = [-1.5,-24,-1.5,14,"ffab27"]
-			elif heat and texture_name.ends_with("ZN_HeatSaber_Blue.png"):
-				edge = [-1.5,-24,-1.5,14,"51bfff"]
+			var edge = heat_edge(weapon,visual.layer_specs[layer_name].texture) if heat else weapon.get("heatEdge")
 			var spec := {} if edge != null else bounds(sprite)
 			var a: Vector2
 			var b: Vector2

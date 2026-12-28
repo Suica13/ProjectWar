@@ -7,7 +7,9 @@ uniform sampler2D water_cells : repeat_disable, filter_nearest;
 uniform vec2 map_size;
 uniform bool roofs;
 uniform bool rubble;
-instance uniform float settled = 1.0;
+// Only fresh rubble needs a temporary material. Avoid the per-instance
+// uniform buffer on mobile canvas backends.
+uniform float settled = 1.0;
 uniform bool dark_city;
 uniform bool canopy;
 uniform bool wilderness;
@@ -37,7 +39,7 @@ void fragment() {
 	} else if (rubble) {
 		// Sparse deposits on exposed slabs, no facade mask on flattened ruins.
 		float slabs = smoothstep(.14,.46,luma+.19*(snow-.5));
-		cover = slabs*(.42+.48*snow)*settled;
+		cover = slabs*(.42+.48*snow)*clamp(settled, 0., 1.);
 	} else if (roofs) {
 		// Preserve dark machinery, windows and the south-facing facades.
 		float roof = 1.-smoothstep(22.,88.,local_y*2.5);

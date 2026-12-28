@@ -168,6 +168,42 @@ func _texture(path: String):
 	if not textures.has(path): textures[path] = load(path) if ResourceLoader.exists(path) else null
 	return textures[path]
 
+func _draw_pod(g: Dictionary, spec: Dictionary, point: Vector2) -> void:
+	var art: Dictionary = g.weapon.projectile.get("container",{})
+	var trip := float(spec.get("travel",0.8))
+	var opening := smoothstep(trip-0.17,trip,g.age)
+	var sheet: Texture2D = _texture(art.get("openTexture" if g.age>=trip else "closedTexture",""))
+	var basis := Transform2D(Vector2(g.axis).angle()+PI/2, Vector2.ONE * float(spec.get("scale",1)), 0, point)
+	draw_set_transform_matrix(basis)
+	if sheet == null:
+		draw_colored_polygon(PackedVector2Array([Vector2(0,-10),Vector2(6,6),Vector2(0,3),Vector2(-6,6)]),Color("b6c6d3"))
+		return
+	# The pack carries its own three-frame exhaust atlas. Keep the plume aft
+	# even when the missiles launch in the direction opposite to its travel.
+	var flame: Texture2D = _texture(art.get("thrustTexture",""))
+	if flame != null:
+		var frames := maxi(1,int(art.get("thrustFrames",1)))
+		var cell := Vector2(floorf(flame.get_width()/float(frames)),flame.get_height())
+		var src := Rect2(Vector2(cell.x*(int(g.age*24)%frames),0),cell)
+		var height := 42.0-opening*12.0
+		var vent := Vector2(1.5,sheet.get_height()*.25)
+		draw_texture_rect_region(flame,Rect2(vent-Vector2(12,height*.5),Vector2(24,height)),src)
+		draw_texture_rect_region(flame,Rect2(vent-Vector2(8,height*.37),Vector2(16,height*.74)),src)
+	draw_texture(sheet,-sheet.get_size()*0.5)
+	# GP03D's open frame only paints the narrow striped hinge rails. Fold
+	# the outer skins away from the exposed tube, keeping the rails visible.
+	if opening <= 0 or art.get("closedTexture","").get_file() != "GP_03D_MSL_AMS_0.png": return
+	for side in [-1.0,1.0]:
+		var pivot := Vector2(1.5+side*4,-10)
+		var flap := Transform2D(-side*opening*1.29,pivot)
+		draw_set_transform_matrix(basis*flap)
+		draw_rect(Rect2(-2.8,-1,5.6,20),Color("171d2b"))
+		draw_rect(Rect2(-2,0,4,18),Color("9da8bc"))
+		draw_rect(Rect2(-1.7,0,3.2,16),Color("dedfed"))
+		draw_rect(Rect2(-1,2,2,1),Color("8392a8"))
+		draw_rect(Rect2(-1.7,13,3.2,1),Color("a7abbf"))
+		draw_rect(Rect2(-1,16,2,1),Color("f6d478"))
+
 func _draw() -> void:
 	if wires:
 		for p in get_parent().active:
@@ -181,15 +217,17 @@ func _draw() -> void:
 		var paths: Array = spec.get("textures",[])
 		for i in clampi(int(spec.get("count",2)),1,16):
 			var point: Vector2 = _position(g,i) - Vector2.DOWN*g.owner.elevation
+			if spec.kind == "pod":
+				_draw_pod(g,spec,point)
+				draw_set_transform(Vector2.ZERO)
+				continue
 			var mount: Vector2 = _mount(g,i) - Vector2.DOWN*g.owner.elevation
 			if spec.get("wired",false):
 				draw_line(mount,point,Color("141c27"),2.2)
 				draw_line(mount,point,Color("9eabb8"),1.0)
 			var path: String = paths[i%paths.size()] if not paths.is_empty() else ""
-			if spec.kind == "pod":
-				path = g.weapon.projectile.get("container",{}).get("closedTexture" if g.age < spec.get("travel",0.8) else "openTexture","")
 			var tex = _texture(path)
-			var aim: Vector2 = g.axis if spec.kind=="pod" else point.direction_to(mount if g.return_at>=0 else g.pivot)
+			var aim: Vector2 = point.direction_to(mount if g.return_at>=0 else g.pivot)
 			draw_set_transform(point,aim.angle()+PI/2,Vector2.ONE * float(spec.get("scale",1)))
 			if tex:
 				draw_texture(tex,-tex.get_size()*0.5)

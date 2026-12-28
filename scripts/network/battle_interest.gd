@@ -2,6 +2,10 @@ extends RefCounted
 # Quantized view subscriptions share the same selection work across nearby peers.
 const FIELDS=preload("res://scripts/network/snapshot_schema.gd").ACTOR_FIELDS
 static var clash_field:=FIELDS.find("clash")
+static var hp_index:=FIELDS.find("hp")
+static var exploded_index:=FIELDS.find("exploded")
+static var facing_index:=FIELDS.find("facing")
+const VISUAL_FIELDS:=["id","category","projectile","mortar","parameters","airBomb","tuning"]
 const Replica=preload("res://scripts/network/replica_codec.gd")
 const CELL:=192.0
 # unit_render_rect grows the viewport by 150 before its 1.25x zoom margin.
@@ -16,13 +20,21 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
  var actors:Array=snapshot.actors
  var own:=-1;var partner:=-1;var center:=Vector2.ZERO
  var owners:Array=snapshot.get("active_owners",[])
- for row in actors:
-  if int(row[0])>=owners.size() or int(owners[int(row[0])])!=peer:continue
+ if not groups.has("owners"):
+  var by_peer:Dictionary={}
+  for item in actors:
+   var slot:=int(item[0])
+   if slot<0 or slot>=owners.size():continue
+   var owner:=int(owners[slot])
+   if owner>0 and not by_peer.has(owner):by_peer[owner]=item
+  groups.owners=by_peer
+  groups.visuals={}
+ if groups.owners.has(peer):
+  var row:Array=groups.owners[peer]
   own=int(row[0]);center=row[1]
   if row[3].size()>clash_field and row[3][clash_field] is Dictionary and row[3][clash_field].has("record"):
    var pair:Dictionary=row[3][clash_field].record
    partner=int(pair.b) if int(pair.a)==own else int(pair.a)
-  break
  var area:Rect2=views.get(peer,Rect2(center-Vector2(1400,900),Vector2(2800,1800)))
  area = Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
  compact=compact and snapshot.phase=="playing"
@@ -48,10 +60,13 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
      shots.append(groups[cache_key])
     else:shots.append(shot)
     if not weapons.has(shot[11]):
-     var visual:Dictionary={}
-     for field in ["id","category","projectile","mortar","parameters","airBomb","tuning"]:
-      if snapshot.render_weapons[shot[11]].has(field):visual[field]=snapshot.render_weapons[shot[11]][field]
-     weapons[shot[11]]=visual
+     if not groups.visuals.has(shot[11]):
+      var visual:Dictionary={}
+      var spec:Dictionary=snapshot.render_weapons[shot[11]]
+      for field in VISUAL_FIELDS:
+       if spec.has(field):visual[field]=spec[field]
+      groups.visuals[shot[11]]=visual
+     weapons[shot[11]]=groups.visuals[shot[11]]
   for event in snapshot.get("events",[]):
    if event[0]=="effect" and not rect.has_point(event[2]):continue
    if event[0]=="event" and not near_ids.has(int(event[1])) and event[2] in ["fire","landing","evasion","meleeHit"]:continue
@@ -62,16 +77,19 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
  result.erase("authority_state")
  var routes:Dictionary=snapshot.get("reinforcements",{})
  if not routes.is_empty():result.reinforcements={own:routes[own]} if routes.has(own) else {}
- var near:Array=group.near.duplicate()
+ var near:Array=group.near
  # A camera offset or delayed view subscription must not split an active pair.
  result.actors=actors if snapshot.phase!="playing" else group.actors
  if snapshot.phase=="playing" and ((own>=0 and own not in near) or (partner>=0 and partner not in near)):
+  near=near.duplicate()
   result.actors=group.actors.duplicate()
   for row in actors:
    var id:=int(row[0])
    if (id==own or id==partner) and id not in near:
     result.actors.append(row);near.append(id)
- elif own>=0 and own not in near:near.append(own)
+ elif own>=0 and own not in near:
+  near=near.duplicate()
+  near.append(own)
  if compact:
   result.actors=result.actors.duplicate()
   for i in result.actors.size():
@@ -81,7 +99,6 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
    if not groups.has(id):groups[id]=Replica.actor(row)
    result.actors[i]=groups[id]
  if coarse and not groups.has("map_actors"):
-  var hp_index:=FIELDS.find("hp");var exploded_index:=FIELDS.find("exploded");var facing_index:=FIELDS.find("facing")
   groups["map_actors"]=actors.map(func(row):return [row[0],row[1],row[3][hp_index],row[3][exploded_index],row[3][facing_index]])
  result.map_actors=groups.get("map_actors",[]) if coarse else []
  if not coarse and result.has("radar_contacts"):result.radar_contacts=PackedVector3Array()
@@ -90,7 +107,14 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
   if snapshot.get(field,{}).has(own):own_data[own]=snapshot[field][own]
   result[field]=own_data
  result.interest=near
+ if snapshot.has("i_fields") and snapshot.phase=="playing":
+  var fields:Dictionary={}
+  for id in snapshot.i_fields:
+   if id in near:fields[id]=snapshot.i_fields[id]
+  if fields.is_empty():result.erase("i_fields")
+  else:result.i_fields=fields
  result.shots=group.shots;result.render_weapons=group.render_weapons;result.events=group.events
- result.flames=snapshot.get("flames",[]).filter(func(row):return int(row[0]) in near)
- result.tethers=snapshot.get("tethers",[]).filter(func(row):return int(row[0]) in near)
+ for category in ["flames","tethers"]:
+  var entries:Array=snapshot.get(category,[])
+  result[category]=entries if entries.is_empty() else entries.filter(func(row):return int(row[0]) in near)
  return result

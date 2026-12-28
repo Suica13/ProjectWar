@@ -717,7 +717,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "wip": true,
+        "wip": false,
         "combatRole": "general",
         "duel": {
           "groundHeight": 1,

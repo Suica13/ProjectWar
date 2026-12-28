@@ -21,7 +21,7 @@ static func wall(b: Dictionary) -> bool:
 # between decisions. Never put a building into the mobile-unit target slot.
 static func engage(ai,actor:WarCombatActor,state:Dictionary,plan:Dictionary,destination:Vector2,hq:bool,blocker:Dictionary={},steering:=Vector2.ZERO) -> void:
  var city=ai.world.city
- if not hq and blocker.is_empty() and city.tower_sites.is_empty() and ai.world.engineering.sites.is_empty():
+ if not hq and blocker.is_empty() and city.tower_sites.is_empty() and ai.world.engineering.all_sites.is_empty():
   state.erase("structure_id")
   return
  var hit:=blocker
@@ -67,8 +67,8 @@ static func engage(ai,actor:WarCombatActor,state:Dictionary,plan:Dictionary,dest
   var candidates: Array = []
   for site in city.tower_sites:
    if site.owner!=actor.team: rank_site(actor,candidates,site.id,city.buildings[site.id],radius)
-  for key in ai.world.engineering.sites:
-   rank_site(actor,candidates,key,ai.world.engineering.sites[key],radius)
+  for key in ai.world.engineering.all_sites:
+   rank_site(actor,candidates,key,ai.world.engineering.all_sites[key],radius)
   for candidate in candidates:
    if try_site(ai,actor,plan,candidate[1],city.buildings[candidate[1]]):
     state.structure_id=candidate[1]

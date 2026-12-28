@@ -54,8 +54,8 @@ func _near(unit: WarCombatActor) -> bool:
 
 func _visible_to_observer(world: WarBattleWorld, unit: WarCombatActor, in_view: bool) -> bool:
 	var friendly := unit.team == observer.team
-	# Only nearby linked teammates reveal themselves through cover.
-	if friendly and _linked.has(unit) and _near(unit): return true
+	# Parked friendly hulls are identifiable, but never relay sight to the team.
+	if friendly and (_linked.has(unit) or unit.UnitEnvironment.friendly_link(unit,observer)): return true
 	if _sees(world,observer,unit,in_view): return true
 	return not friendly and _shared_sight(world,unit)
 

@@ -19,6 +19,7 @@ var countdown:=10.0
 var intro_age:=0.0
 var entry_landed:=false
 var snapshot_clock:=0.0
+var playing_link
 var snapshot_encoder=preload("res://scripts/network/snapshot_encoder.gd").new()
 var snapshot_receiver=preload("res://scripts/network/snapshot_delta.gd").new()
 # One serial decoder per connection. The worker owns the receiver while
@@ -26,12 +27,14 @@ var snapshot_receiver=preload("res://scripts/network/snapshot_delta.gd").new()
 class SnapshotRead:
  var state:Dictionary={}
  var refresh:=false
+ var missing_base:=false
  var battle_id:int
  var started:int
  var task:=-1
  func decode(receiver,payload:Variant,compact:bool):
   var packet:=Codec.unpack(payload)
   if packet.is_empty():return
+  missing_base=packet.has("base") and not receiver.anchors.has(packet.base)
   var snapshot:Dictionary=receiver.receive_stream(packet)
   if snapshot.is_empty():return
   if compact and not preload("res://scripts/network/replica_codec.gd").expand(snapshot):return
@@ -201,7 +204,8 @@ func _enable_authority()->void:
  if not world.visual_effect.is_connected(_authority_visual_effect):world.visual_effect.connect(_authority_visual_effect)
 func _authority_visual_effect(id,point,angle,attachment:Dictionary={})->void:
  if not authority:return
- if events.size()<256:events.append(["effect",id,point,angle,shot_effect_owner,attachment])
+ # Field absorption is decided on the authority, including the shooter's own hit.
+ if events.size()<256:events.append(["effect",id,point,angle,0 if attachment.has("i_field") else shot_effect_owner,attachment])
 func _authority_match_finished(result:Dictionary)->void:
  if not authority:return
  phase="finished"
@@ -271,8 +275,12 @@ func _finish_read(wait:bool,discard:=false)->void:
  var job:=reading
  WorkerThreadPool.wait_for_task_completion(job.task)
  reading=null
- if discard or world.ended or authority or job.state.is_empty():return
+ if discard or world.ended or authority:return
  if LobbyClient.udp==null or LobbyClient.battle.get("id")!=job.battle_id:return
+ if job.state.is_empty():
+  if job.missing_base:LobbyClient.udp.missing_anchor(1,job.battle_id)
+  return
+ LobbyClient.udp.accepted_state(1)
  if job.refresh:LobbyClient.udp.acknowledge(1,job.battle_id,job.state.seq)
  var previous:=received_sequence
  apply_snapshot(job.state)
@@ -292,7 +300,10 @@ func receive(packet:Dictionary):
   return
  if kind=="battle_authority":
   received_sequence=-1;snapshot_receiver.reset();targets.clear()
-  owner_encoder.reset()
+  snapshot_encoder.reset();owner_encoder.reset()
+  if LobbyClient.udp!=null:LobbyClient.udp.reset_stream(1)
+  owner_decoders.clear();input_sequences.clear();input_times.clear()
+  pending.clear();events.clear();owners.initialized=false;owners.outbox.clear()
   authority=int(packet.authority)==LobbyClient.peer_id
   world.is_authority=authority
   if authority:_enable_authority()
@@ -303,6 +314,7 @@ func receive(packet:Dictionary):
   if not checkpoint.is_empty():
    received_sequence=-1
    apply_snapshot(checkpoint)
+   snapshot_serial=maxi(snapshot_serial,int(checkpoint.get("seq",0)))
   authority=true;world.is_authority=true;world.suspended=phase!="playing"
   _restore_simulation(checkpoint)
   _sync_reinforcements()
@@ -534,8 +546,19 @@ func _physics_process(delta:float):
  snapshot_clock+=delta
  var interval:=0.05
  if phase=="finished":interval=1.0
- elif phase=="playing" and LobbyClient.udp!=null:interval=LobbyClient.udp.state_interval()
- if snapshot_clock>=interval and not snapshot_encoder.busy() and LobbyClient.udp!=null and LobbyClient.udp.ready() and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
+ elif phase=="playing" and LobbyClient.udp!=null:
+  var transport=LobbyClient.udp
+  if transport.uplink!=null and playing_link!=transport.uplink:
+   # The tiny, mostly static deployment stream cannot measure the capacity
+   # needed by a moving world. A lost intro burst must not leave a host
+   # pacing combat at the intro's byte rate. Retain measured RTT and loss.
+   playing_link=transport.uplink
+   playing_link.limit=0.0
+   playing_link.congestion=0
+   playing_link.healthy=0
+   playing_link.mean_size=0.0
+  interval=transport.state_interval()
+ if snapshot_clock>=interval and not snapshot_encoder.busy() and LobbyClient.udp!=null and LobbyClient.udp.ready() and LobbyClient.udp.can_upload(snapshot_encoder) and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
   snapshot_clock=clampf(snapshot_clock-interval,0.0,delta*0.99)
   _flush_critical_events()
   var snapshot=make_snapshot()
@@ -579,6 +602,7 @@ func make_snapshot() -> Dictionary:
  snapshot_serial+=1
  var actors:Array=[]
  var owner_actions:Dictionary={}
+ var fields:Dictionary={}
  var authority_actions:Dictionary={}
  var artillery:Dictionary={}
  var active_owners:Array=[]
@@ -598,6 +622,7 @@ func make_snapshot() -> Dictionary:
    if a.emergency_return_remaining>=0:owner_actions[a.actor_id].recall=a.emergency_return_destination
   if a.owner_peer>0 and a.exit_remaining>0:
    owner_actions[a.actor_id].exit_walk=[a.exit_target,a.exit_remaining]
+  if a.health.field!=null:fields[a.actor_id]=a.health.field.charge
   actors.append([a.actor_id,a.position,a.config.duplicate(true),Schema.actor_values(a),Schema.arsenal_values(a.arsenal),Schema.visual_values(a.visual),Schema.ability_values(a.abilities),a.abilities.active.get("id",""),a.health.knocked_down,a.motor.boost_age])
 
  var shots:Array=[]
@@ -636,7 +661,7 @@ func make_snapshot() -> Dictionary:
  var dead_buildings:Array=[]
  for key in world.city.buildings:
   var building:Dictionary=world.city.buildings[key]
-  if building.headquarters or (building.has("parent_hq") and (building.hp<building.max_hp or building.get("repaired",false))):headquarters[key]=building.hp
+  if building.headquarters or building.has("base_depot") or (building.has("parent_hq") and (building.hp<building.max_hp or building.get("repaired",false))):headquarters[key]=building.hp
   if building.hp<=0:dead_buildings.append(key)
  # Formation loadouts are immutable after creation; only ready timers and active slot vary.
  var formations:Dictionary={}
@@ -649,6 +674,7 @@ func make_snapshot() -> Dictionary:
   var row:Dictionary=world.match_stats[id]
   standings[id]=[row.points,row.kills,row.assists,row.deaths]
  var packet={"input_layout":1,"radar_contacts":world.radar.scan(world),"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":supplying,"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ if not fields.is_empty():packet.i_fields=fields
  var modules=world.projectile_system.modules
  if not modules.groups.is_empty() or not modules.fields.zones.is_empty():packet.weapon_modules=modules.snapshot()
  if include_engineering:packet.engineering=world.engineering.snapshot()
@@ -670,14 +696,13 @@ func apply_snapshot(data:Dictionary):
  world.pilots.sync_state(world,data.get("pilot_state",{}))
  for row in data.actors:
   if not row is Array or row.size()!=10 or not row[1] is Vector2 or not row[2] is Dictionary or not row[3] is Array or row[3].size()!=ACTOR_FIELDS.size():return
- if data.has("engineering"):world.engineering.restore(data.engineering)
  if world.strategic!=null and data.has("strategic"):world.StrategicSync.apply(world.strategic,data.strategic)
  var melee_saved:Dictionary=melee.before_snapshot(data)
  var sequence_gap:=int(data.seq)-received_sequence
  var sample_dt:=float(data.time)-last_sample_time
  last_sample_time=float(data.time)
  if received_sequence>=0 and sequence_gap==1:
-  blend_time=clampf(sample_dt,0.05,0.1)
+  blend_time=clampf(sample_dt,0.05,0.13334)
  # Measure cadence here, without a ping packet. Limit prediction to a
  # fraction of one snapshot, attack quickly and release jitter slowly.
  if received_sequence<0 or phase!="playing" or sample_dt<=0.0 or sample_dt>0.25:
@@ -771,6 +796,7 @@ func apply_snapshot(data:Dictionary):
     if not a.broken_parts.has(part):a.parts.scatter(a,part)
   apply_row(a,row)
   var owner_update:Dictionary=owner_updates.get(id,NO_MAP)
+  if a.health.field!=null and data.get("i_fields",NO_MAP).has(id):a.health.field.set_charge(float(data.i_fields[id]))
   a.emergency_return_destination=str(owner_update.get("recall",""))
   if a.emergency_return_remaining>=0:a.emergency_return_facing=a.facing
   if a.emergency_return_remaining>=0 or local_return_remaining>=0:preserve=false
@@ -861,8 +887,9 @@ func apply_snapshot(data:Dictionary):
   if present_loss and a.exploded:a.parts.scatter(a)
   if a.visual.visible==a.exploded:a.visual.visible=not a.exploded
   var controlled:=owned and a.hp>0 and not a.awaiting_deployment
-  var layer:=2 if controlled or (not a.exploded and not a.awaiting_deployment) else 0
-  var mask:=(1 if a.in_space else 3) if controlled else 0
+  var body_layer:int=a.UnitEnvironment.SFS_BODY if not a.sfs_unit.is_empty() else a.UnitEnvironment.GROUND_BODY
+  var layer:=body_layer if controlled or (not a.exploded and not a.awaiting_deployment) else 0
+  var mask:=(1 if a.in_space else (body_layer if not a.sfs_unit.is_empty() else 3)) if controlled else 0
   if a.collision_layer!=layer:a.collision_layer=layer
   if a.collision_mask!=mask:a.collision_mask=mask
   if a.awaiting_deployment:
@@ -870,6 +897,8 @@ func apply_snapshot(data:Dictionary):
   if int(death_epochs.get(id,-1))==incoming_epoch:a.hp=minf(a.hp,0);a.visual.dead=true
   if a.hp<=0 and not (a.parked_by>=0 and a.awaiting_deployment):notify_death(a,null,incoming_epoch)
   # WarCombatActor refreshes its plate and debug overlay when their inputs change.
+ # A new deployment can rebuild an actor's motor. Apply its SFS after that.
+ if data.has("engineering"):world.engineering.restore(data.engineering)
  world.radar.receive(data.get("radar_contacts"),world.actors.size())
  for marker in data.get("map_actors",[]):
   if not marker is Array or marker.size()!=5:continue
@@ -990,7 +1019,7 @@ func present(delta:float):
    clear_lead(a)
    continue
   if not locally_driven:a.visual.advance_animation(delta)
-  a.visual.rotation=a.facing+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
+  a.visual.rotation=a.body_facing()+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
   if not a.clash.is_empty():world.melee_system.hold(a)
   a.visual.weapon_slot=int(a.clash.slot) if not a.clash.is_empty() else a.arsenal.combo_slot if a.arsenal.melee_active() else a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding;a.visual.moving=a.velocity.length_squared()>4
   if a.arsenal.artillery_slot >= 0:a.arsenal.artillery_age += delta
@@ -1126,7 +1155,7 @@ func _restore_simulation(snapshot:Dictionary)->void:
    var key:int=mini(record.a.actor_id,record.b.actor_id)
    if not clashes_seen.has(key):clashes_seen[key]=record;world.melee_system.clashes.append(record)
    else:actor.clash.record=clashes_seen[key]
-  actor.collision_mask=0 if actor.exploded or actor.awaiting_deployment else (1 if actor.in_space else 3)
+  actor.collision_mask=0 if actor.exploded or actor.awaiting_deployment else (actor.UnitEnvironment.SFS_BODY if not actor.sfs_unit.is_empty() else (1 if actor.in_space else 3))
   actor.set_deferred("collision_mask",actor.collision_mask)
  snapshot_serial=int(snapshot.get("seq",snapshot_serial))
  snapshot_encoder.reset()

@@ -5,6 +5,20 @@ static func independent_landing(w:Dictionary)->bool:
 
 const GUIDED_LOCK_SCALE := 1.25
 const GUIDED_AIM_RADIUS := 110.0 * GUIDED_LOCK_SCALE
+const DEFAULT_TRACKING_SECONDS := 1.5
+
+# A projectile can coast after guidance expires. Keep authored lifetimes in
+# base seconds so sharing or re-saving a bullet cannot compound this bonus.
+static func lifetime_scale(w:Dictionary)->float:
+ return 1.25 if w.get("category")=="missile" or str(w.get("template","")).begins_with("missile_") else 1.0
+
+static func flight_lifetime(w:Dictionary)->float:
+ var tuning:Dictionary=w.get("tuning",{})
+ var seconds:=float(tuning.get("lifetime",float(tuning.get("range",1500))/maxf(1,float(tuning.get("speed",1000)))))
+ if not w.get("explicitLifetime",false) and not w.get("charged",false):
+  if not w.get("projectile",{}).has("tether") and w.get("id")!="ZN_MS_09_ChestBeam":seconds*=1.25
+  if w.get("category")=="cannon":seconds*=1.25
+ return seconds*lifetime_scale(w)
 
 const DEFAULT_MORTAR_MIN := 1000.0
 const MORTAR_SPEED_SCALE := 0.75
@@ -55,8 +69,15 @@ static func short_profile(w:Dictionary)->Dictionary:
 
 static func normalize(source:Dictionary)->Dictionary:
  var wrist:bool=source.get("symmetricWrist",source.get("parameters",{}).get("kind")=="paired_wrist")
- if not wrist and not source.has("weaponClass") and not source.has("fireMode") and not source.has("shortBeam") and not source.has("delivery") and not source.has("warhead"):return source
+ # Early guided launchers specify acquisition and steering but omit the
+ # tracking window. Preserve explicit values (including zero) and module rules.
+ var p = source.get("projectile")
+ var missing_tracking:bool = (p is Dictionary and not p.has("trackingSeconds")
+  and float(p.get("homingTurnRate",0))>0 and float(source.get("lockSeconds",0))>0
+  and kind(source)=="guided" and not source.has("delivery"))
+ if not missing_tracking and not wrist and not source.has("weaponClass") and not source.has("fireMode") and not source.has("shortBeam") and not source.has("delivery") and not source.has("warhead"):return source
  var w=source.duplicate(true)
+ if missing_tracking: w.projectile.trackingSeconds = DEFAULT_TRACKING_SECONDS
  if w.has("shortBeam"):
   if w.shortBeam.get("enabled",true) and w.get("type")=="beam" and kind(w) in ["normal","sniper"]:
    w.irradiation=short_profile(w)

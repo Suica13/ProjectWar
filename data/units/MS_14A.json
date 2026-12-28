@@ -59,6 +59,9 @@
     },
     "Common_Melee_A": {
       "$resource": "res://data/library/animations/Common_Melee_A.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
     }
   },
   "variants": [
@@ -377,10 +380,10 @@
             },
             "visibleWhen": {
               "weaponDisplayIndex": 1,
-              "heldWeapon": ["ZN_TwinBeamSword_A"]
+              "heldWeapon": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
             },
             "requiredParts": ["rightArm"],
-            "equipmentOwners": ["ZN_TwinBeamSword_A"]
+            "equipmentOwners": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
           },
           {
             "name": "Crotch",
@@ -727,7 +730,7 @@
         "hangars": [],
         "mechanics": [],
         "pilotForms": [],
-        "wip": true,
+        "wip": false,
         "combatRole": "general",
         "duel": {
           "groundHeight": 1,
@@ -789,7 +792,7 @@
           "$resource": "res://data/library/weapons/ZN_MS_14_BR/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_TwinBeamSword_A/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF/weapon.json"
         }
       ],
       "skills": [],
@@ -958,10 +961,10 @@
               },
               "visibleWhen": {
                 "weaponDisplayIndex": 1,
-                "heldWeapon": ["ZN_TwinBeamSword_A"]
+                "heldWeapon": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
               },
               "requiredParts": ["rightArm"],
-              "equipmentOwners": ["ZN_TwinBeamSword_A"]
+              "equipmentOwners": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
             },
             {
               "name": "Crotch",
@@ -1339,10 +1342,10 @@
               },
               "visibleWhen": {
                 "weaponDisplayIndex": 1,
-                "heldWeapon": ["ZN_TwinBeamSword_A"]
+                "heldWeapon": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
               },
               "requiredParts": ["rightArm"],
-              "equipmentOwners": ["ZN_TwinBeamSword_A"]
+              "equipmentOwners": ["ZN_TwinBeamSword_A", "ZN_TwinBeamSword_AF"]
             },
             {
               "name": "Crotch",

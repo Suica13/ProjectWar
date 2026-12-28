@@ -1,9 +1,9 @@
 {
   "id": "EF_BeamSaber_AF_Charge",
-  "name": "光束军刀AF[高出力]",
+  "name": "光束军刀[高出力]",
   "type": "melee",
   "slot": "primary",
-  "clip": "Common_Melee_A_Fast",
+  "clip": "Common_Dash_Saber_Spin",
   "damagePerShot": 12500,
   "damageComponents": {
     "melee": 6250,
@@ -55,16 +55,18 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束军刀AF[高出力]"
+      "name": "光束军刀[高出力]"
     },
     "en": {
-      "name": "Beam Saber AF [High Output]"
+      "name": "Beam Saber [High Output]"
     },
     "ja": {
-      "name": "ビーム・サーベルAF［高出力］"
+      "name": "ビーム・サーベル［高出力］"
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [
+    "rightArm"
+  ],
   "muzzle": {
     "bone": "Body",
     "offset": {
@@ -79,17 +81,19 @@
     "windup": 0,
     "range": 140,
     "speed": 0,
-    "switchTime": 0.35
+    "switchTime": 0.35,
+    "returnTime": 0.564
   },
   "energyMode": "none",
   "energyCost": 0,
   "reloadEnergy": 0,
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
-  "template": "melee_A_Fast_F_Fast",
+  "template": "melee_Dash_Saber_Spin",
   "meleeEffects": [
-    ["Cqb_Fire_1_Pink_R"],
-    ["Cqb_Fire_1_Pink_L"]
+    [
+      "Cqb_Fire_1_Pink_L"
+    ]
   ],
   "damageProfile": {
     "direct": {
@@ -100,7 +104,7 @@
       "dp": 750
     }
   },
-  "boostLungeSpeedPercent": 50,
+  "boostLungeSpeedPercent": 75,
   "boostLungeHeat": 10,
   "continuousFirePose": false,
   "combos": [
@@ -112,8 +116,8 @@
       "effectSkipSound": 0,
       "hitEffectSkipSound": 0,
       "hitFeedbackStrength": 1,
-      "hitboxStartFrame": 7,
-      "hitboxEndFrame": 23,
+      "hitboxStartFrame": 24,
+      "hitboxEndFrame": 30,
       "comboAcceptStart": 0.5,
       "comboHoldTime": 0.5,
       "partBreakMultiplierPercent": 100,
@@ -126,46 +130,10 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_A_Fast",
-      "sourceWindup": 0.51,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 1.152,
-      "strikes": 1,
-      "beamDamage": 0,
-      "shellDamage": 0,
-      "cqbDamage": 6250,
-      "dpDamage": 750,
-      "swingEffects": ["Cqb_Fire_1_Pink_R"],
-      "displayIndex": 1
-    },
-    {
-      "playOnFullBodyLayer": 0,
-      "attackSoundVolume": 0.15,
-      "effectStart": 0,
-      "effectPlaybackSpeed": 1,
-      "effectSkipSound": 0,
-      "hitEffectSkipSound": 0,
-      "hitFeedbackStrength": 1,
-      "hitboxStartFrame": 7,
-      "hitboxEndFrame": 23,
-      "comboAcceptStart": 0.5,
-      "comboHoldTime": 0.5,
-      "partBreakMultiplierPercent": 100,
-      "maxTargets": 2,
-      "damageFalloffRate": 1,
-      "additionalMovementStart": 0,
-      "additionalMovementEnd": 0.25,
-      "additionalMovementDirection": 0,
-      "additionalMovementBaseDistance": 2,
-      "additionalMovementMaxDistance": 4,
-      "additionalMovementSpeedFactor": 0.15,
-      "playBoostStartEffect": 0,
-      "clip": "Common_Melee_F_Fast",
-      "sourceWindup": 0.25,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
+      "clip": "Common_Dash_Saber_Spin",
+      "sourceWindup": 0.15,
+      "hitStart": 0.4,
+      "hitEnd": 0.48,
       "playbackRate": 1.25,
       "animationDuration": 1.28,
       "strikes": 1,
@@ -173,7 +141,9 @@
       "shellDamage": 0,
       "cqbDamage": 6250,
       "dpDamage": 750,
-      "swingEffects": ["Cqb_Fire_1_Pink_L"],
+      "swingEffects": [
+        "Cqb_Fire_1_Pink_L"
+      ],
       "displayIndex": 1
     }
   ],
@@ -185,8 +155,8 @@
     "effectSkipSound": 0,
     "hitEffectSkipSound": 0,
     "hitFeedbackStrength": 1,
-    "hitboxStartFrame": 7,
-    "hitboxEndFrame": 23,
+    "hitboxStartFrame": 24,
+    "hitboxEndFrame": 30,
     "comboAcceptStart": 0.5,
     "comboHoldTime": 0.5,
     "partBreakMultiplierPercent": 100,
@@ -199,33 +169,23 @@
     "additionalMovementMaxDistance": 4,
     "additionalMovementSpeedFactor": 0.15,
     "playBoostStartEffect": 0,
-    "clip": "Common_Melee_F",
-    "sourceWindup": 0.3,
-    "hitStart": 0.18,
-    "hitEnd": 0.38,
+    "clip": "Common_Dash_Saber_Spin",
+    "sourceWindup": 0.15,
+    "hitStart": 0.4,
+    "hitEnd": 0.48,
     "playbackRate": 1.25,
     "animationDuration": 1.6,
     "strikes": 1,
     "displayIndex": 1,
-    "swingEffects": ["Cqb_Fire_1_Pink_R"]
+    "swingEffects": [
+      "Cqb_Fire_1_Pink_R"
+    ]
   },
   "damage": 12500,
   "chargeSeconds": 2,
   "meleeCharge": {
-    "stageIndex": 1,
     "raiseSeconds": 0.2,
-    "release": {
-      "clip": "Common_Dash_Saber_Spin",
-      "sourceWindup": 0.15,
-      "hitStart": 0.4,
-      "hitEnd": 0.48,
-      "hitboxStartFrame": 24,
-      "hitboxEndFrame": 30,
-      "playbackRate": 1.25,
-      "animationDuration": 0.6533333333333333
-    },
     "lungeMultiplier": 1.5,
-    "boostLungeSpeedPercent": 75,
     "baseDamageMultiplier": 1.5,
     "baseDpMultiplier": 1.5,
     "fullDpMultiplier": 2,

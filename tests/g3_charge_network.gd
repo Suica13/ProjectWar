@@ -43,7 +43,7 @@ func verify_charge(unit_id,kit,clip):
 		g.entry_remaining = 0
 		g.position = Vector2(1830,1500)
 		g.facing = 0
-		g.slot = g.model.main_slots[0]
+		g.slot = g.model.main_slots[2 if unit_id == "RX_78_3" else 0]
 		g.visual.weapon_slot = g.slot
 		g.arsenal.reset()
 		w.actors[0].position = g.position + Vector2.RIGHT*135
@@ -51,7 +51,7 @@ func verify_charge(unit_id,kit,clip):
 		w.spatial.rebuild(w.actors)
 	var owner = guest.player
 	var replica = host.actors[1]
-	check(owner.arsenal.cycle_mode(owner.slot),"owner selects high output")
+	check(not owner.arsenal.cycle_mode(owner.slot) and owner.arsenal.plans[owner.slot].charge==2,"owner always has high output")
 	owner.order_fire = true
 	for i in 125: owner.arsenal.step(1.0/60.0)
 	deliver()

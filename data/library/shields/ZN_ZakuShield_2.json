@@ -1,0 +1,52 @@
+{
+  "hp": 3750.0,
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "blockChance": 0.4,
+  "coverage": 0.5,
+  "defenses": {
+    "beam": {
+      "percent": 0.0,
+      "flat": 0.0
+    },
+    "shell": {
+      "percent": 10.0,
+      "flat": 25.0
+    },
+    "melee": {
+      "percent": 5.0,
+      "flat": 150.0
+    },
+    "dp": {
+      "percent": 10.0,
+      "flat": 25.0
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "texture": "ZN_ZakuShield_2.png",
+  "art": "res://assets/shared/equipment/ZN_ZakuShield_2.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_ZakuShield_2.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": -10.0,
+    "offset": {
+      "x": -8.0,
+      "y": 11.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": ["leftArm"]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "id": "ZN_ZakuShield_2",
+  "name": "ZN_ZakuShield_2",
+  "category": "shield",
+  "bindings": []
+}

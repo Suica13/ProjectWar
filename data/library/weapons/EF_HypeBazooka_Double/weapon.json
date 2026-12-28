@@ -4,7 +4,7 @@
   "icon": "res://assets/ui/weapon-icons/Bazooka_1.png",
   "template": "bazooka_single",
   "tuning": {
-    "magazine": 6,
+    "magazine": 10,
     "reload": 3.5,
     "interval": 2.5,
     "windup": 0.35,
@@ -43,12 +43,12 @@
     "ProjectileLife": 35,
     "ProjectileBlastDamageModifier": 0.2,
     "ProjectileBlastDpModifier": 1,
-    "ShellDamage": 6000
+    "ShellDamage": 6375
   },
   "damageComponents": {
-    "shell": 6000
+    "shell": 6375
   },
-  "damagePerShot": 6000,
+  "damagePerShot": 6375,
   "targetModifiers": {
     "air": 0.75,
     "water": 0.75,
@@ -82,6 +82,7 @@
     "clipAtMuzzle": true
   },
   "requiredParts": [],
+  "anyParts": ["rightArm", "leftArm"],
   "muzzle": {
     "mounts": [
       {
@@ -100,12 +101,12 @@
       }
     ]
   },
-  "damage": 6000,
+  "damage": 6375,
   "displayIndex": 0,
   "parameters": {
     "kind": "bazooka"
   },
-  "fireMode": "semi",
+  "fireMode": "salvo",
   "readyDisplayIndex": 0,
   "calibratedMuzzle": true,
   "flashAdvance": 0,
@@ -123,8 +124,9 @@
   "pellets": 1,
   "energyMode": "magazine",
   "infiniteAmmo": false,
-  "ammoCapacity": 6,
+  "ammoCapacity": 10,
   "volley": {
+    "fixedBarrels": true,
     "count": 2,
     "interval": 0.15,
     "schedule": [
@@ -146,7 +148,7 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "shell": 6000
+        "shell": 6375
       },
       "dp": 350
     },
@@ -169,5 +171,7 @@
     "shot": "rocket",
     "fire": "rocket",
     "impact": "rocket"
-  }
+  },
+  "reserveAmmo": 20,
+  "fireModeConfigured": true
 }

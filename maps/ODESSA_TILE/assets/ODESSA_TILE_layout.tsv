@@ -1,0 +1,346 @@
+﻿图集	印章	内容	左上列	左上行	格宽	格高
+ODESSA_TILE_terrain.png	0	压实土	0	0	1	1
+ODESSA_TILE_terrain.png	1	碎石角码 1	1	0	1	1
+ODESSA_TILE_terrain.png	2	碎石角码 2	2	0	1	1
+ODESSA_TILE_terrain.png	3	碎石角码 3	3	0	1	1
+ODESSA_TILE_terrain.png	4	碎石角码 4	4	0	1	1
+ODESSA_TILE_terrain.png	5	碎石角码 5	5	0	1	1
+ODESSA_TILE_terrain.png	6	碎石角码 6	6	0	1	1
+ODESSA_TILE_terrain.png	7	碎石角码 7	7	0	1	1
+ODESSA_TILE_terrain.png	8	碎石角码 8	0	1	1	1
+ODESSA_TILE_terrain.png	9	碎石角码 9	1	1	1	1
+ODESSA_TILE_terrain.png	10	碎石角码 10	2	1	1	1
+ODESSA_TILE_terrain.png	11	碎石角码 11	3	1	1	1
+ODESSA_TILE_terrain.png	12	碎石角码 12	4	1	1	1
+ODESSA_TILE_terrain.png	13	碎石角码 13	5	1	1	1
+ODESSA_TILE_terrain.png	14	碎石角码 14	6	1	1	1
+ODESSA_TILE_terrain.png	15	碎石	7	1	1	1
+ODESSA_TILE_terrain.png	16	碎石差分 1	0	2	1	1
+ODESSA_TILE_terrain.png	17	碎石差分 2	1	2	1	1
+ODESSA_TILE_terrain.png	18	碎石差分 3	2	2	1	1
+ODESSA_TILE_terrain.png	19	碎石差分 4	3	2	1	1
+ODESSA_TILE_terrain.png	20	压实土差分 1	4	2	1	1
+ODESSA_TILE_terrain.png	21	压实土差分 2	5	2	1	1
+ODESSA_TILE_terrain.png	22	压实土差分 3	6	2	1	1
+ODESSA_TILE_terrain.png	23	留空	7	2	1	1
+ODESSA_TILE_water.png	0	备用水面 0	0	0	4	4
+ODESSA_TILE_water.png	1	备用水面 1	4	0	4	4
+ODESSA_TILE_water.png	2	备用水面 2	8	0	4	4
+ODESSA_TILE_shore.png	0	直岸水在北	0	0	1	1
+ODESSA_TILE_shore.png	1	直岸水在东	1	0	1	1
+ODESSA_TILE_shore.png	2	直岸水在南	2	0	1	1
+ODESSA_TILE_shore.png	3	直岸水在西	3	0	1	1
+ODESSA_TILE_shore.png	4	凸岸陆在东北	0	1	1	1
+ODESSA_TILE_shore.png	5	凸岸陆在东南	1	1	1	1
+ODESSA_TILE_shore.png	6	凸岸陆在西南	2	1	1	1
+ODESSA_TILE_shore.png	7	凸岸陆在西北	3	1	1	1
+ODESSA_TILE_shore.png	8	凹岸水在东北	0	2	1	1
+ODESSA_TILE_shore.png	9	凹岸水在东南	1	2	1	1
+ODESSA_TILE_shore.png	10	凹岸水在西南	2	2	1	1
+ODESSA_TILE_shore.png	11	凹岸水在西北	3	2	1	1
+ODESSA_TILE_shore.png	12	斜岸水在东北	0	3	1	1
+ODESSA_TILE_shore.png	13	斜岸水在东南	1	3	1	1
+ODESSA_TILE_shore.png	14	斜岸水在西南	2	3	1	1
+ODESSA_TILE_shore.png	15	斜岸水在西北	3	3	1	1
+ODESSA_TILE_roads.png	0	留空	0	0	4	4
+ODESSA_TILE_roads.png	1	北	4	0	4	4
+ODESSA_TILE_roads.png	2	东	8	0	4	4
+ODESSA_TILE_roads.png	3	北东	12	0	4	4
+ODESSA_TILE_roads.png	4	南	0	4	4	4
+ODESSA_TILE_roads.png	5	北南	4	4	4	4
+ODESSA_TILE_roads.png	6	东南	8	4	4	4
+ODESSA_TILE_roads.png	7	北东南	12	4	4	4
+ODESSA_TILE_roads.png	8	西	0	8	4	4
+ODESSA_TILE_roads.png	9	北西	4	8	4	4
+ODESSA_TILE_roads.png	10	东西	8	8	4	4
+ODESSA_TILE_roads.png	11	北东西	12	8	4	4
+ODESSA_TILE_roads.png	12	南西	0	12	4	4
+ODESSA_TILE_roads.png	13	北南西	4	12	4	4
+ODESSA_TILE_roads.png	14	东南西	8	12	4	4
+ODESSA_TILE_roads.png	15	北东南西	12	12	4	4
+ODESSA_TILE_roads.png	16	横 A	0	16	4	4
+ODESSA_TILE_roads.png	17	横 B	4	16	4	4
+ODESSA_TILE_roads.png	18	纵 A	8	16	4	4
+ODESSA_TILE_roads.png	19	纵 B	12	16	4	4
+ODESSA_TILE_bridges.png	0	左桥头	0	0	4	4
+ODESSA_TILE_bridges.png	1	横中跨	4	0	4	4
+ODESSA_TILE_bridges.png	2	右桥头	8	0	4	4
+ODESSA_TILE_bridges.png	3	上桥头	0	4	4	4
+ODESSA_TILE_bridges.png	4	纵中跨	4	4	4	4
+ODESSA_TILE_bridges.png	5	下桥头	8	4	4	4
+ODESSA_TILE_slopes.png	0	下层土坡 · 角码 0 / 差分 1	0	0	1	1
+ODESSA_TILE_slopes.png	1	下层土坡 · 角码 1 / 差分 1	1	0	1	1
+ODESSA_TILE_slopes.png	2	下层土坡 · 角码 2 / 差分 1	2	0	1	1
+ODESSA_TILE_slopes.png	3	下层土坡 · 角码 3 / 差分 1	3	0	1	1
+ODESSA_TILE_slopes.png	4	下层土坡 · 角码 4 / 差分 1	4	0	1	1
+ODESSA_TILE_slopes.png	5	下层土坡 · 角码 5 / 差分 1	5	0	1	1
+ODESSA_TILE_slopes.png	6	下层土坡 · 角码 6 / 差分 1	6	0	1	1
+ODESSA_TILE_slopes.png	7	下层土坡 · 角码 7 / 差分 1	7	0	1	1
+ODESSA_TILE_slopes.png	8	下层土坡 · 角码 8 / 差分 1	8	0	1	1
+ODESSA_TILE_slopes.png	9	下层土坡 · 角码 9 / 差分 1	9	0	1	1
+ODESSA_TILE_slopes.png	10	下层土坡 · 角码 10 / 差分 1	10	0	1	1
+ODESSA_TILE_slopes.png	11	下层土坡 · 角码 11 / 差分 1	11	0	1	1
+ODESSA_TILE_slopes.png	12	下层土坡 · 角码 12 / 差分 1	12	0	1	1
+ODESSA_TILE_slopes.png	13	下层土坡 · 角码 13 / 差分 1	13	0	1	1
+ODESSA_TILE_slopes.png	14	下层土坡 · 角码 14 / 差分 1	14	0	1	1
+ODESSA_TILE_slopes.png	15	下层土坡 · 角码 15 / 差分 1	15	0	1	1
+ODESSA_TILE_slopes.png	16	下层土坡 · 角码 0 / 差分 2	0	1	1	1
+ODESSA_TILE_slopes.png	17	下层土坡 · 角码 1 / 差分 2	1	1	1	1
+ODESSA_TILE_slopes.png	18	下层土坡 · 角码 2 / 差分 2	2	1	1	1
+ODESSA_TILE_slopes.png	19	下层土坡 · 角码 3 / 差分 2	3	1	1	1
+ODESSA_TILE_slopes.png	20	下层土坡 · 角码 4 / 差分 2	4	1	1	1
+ODESSA_TILE_slopes.png	21	下层土坡 · 角码 5 / 差分 2	5	1	1	1
+ODESSA_TILE_slopes.png	22	下层土坡 · 角码 6 / 差分 2	6	1	1	1
+ODESSA_TILE_slopes.png	23	下层土坡 · 角码 7 / 差分 2	7	1	1	1
+ODESSA_TILE_slopes.png	24	下层土坡 · 角码 8 / 差分 2	8	1	1	1
+ODESSA_TILE_slopes.png	25	下层土坡 · 角码 9 / 差分 2	9	1	1	1
+ODESSA_TILE_slopes.png	26	下层土坡 · 角码 10 / 差分 2	10	1	1	1
+ODESSA_TILE_slopes.png	27	下层土坡 · 角码 11 / 差分 2	11	1	1	1
+ODESSA_TILE_slopes.png	28	下层土坡 · 角码 12 / 差分 2	12	1	1	1
+ODESSA_TILE_slopes.png	29	下层土坡 · 角码 13 / 差分 2	13	1	1	1
+ODESSA_TILE_slopes.png	30	下层土坡 · 角码 14 / 差分 2	14	1	1	1
+ODESSA_TILE_slopes.png	31	下层土坡 · 角码 15 / 差分 2	15	1	1	1
+ODESSA_TILE_slopes.png	32	下层土坡 · 角码 0 / 差分 3	0	2	1	1
+ODESSA_TILE_slopes.png	33	下层土坡 · 角码 1 / 差分 3	1	2	1	1
+ODESSA_TILE_slopes.png	34	下层土坡 · 角码 2 / 差分 3	2	2	1	1
+ODESSA_TILE_slopes.png	35	下层土坡 · 角码 3 / 差分 3	3	2	1	1
+ODESSA_TILE_slopes.png	36	下层土坡 · 角码 4 / 差分 3	4	2	1	1
+ODESSA_TILE_slopes.png	37	下层土坡 · 角码 5 / 差分 3	5	2	1	1
+ODESSA_TILE_slopes.png	38	下层土坡 · 角码 6 / 差分 3	6	2	1	1
+ODESSA_TILE_slopes.png	39	下层土坡 · 角码 7 / 差分 3	7	2	1	1
+ODESSA_TILE_slopes.png	40	下层土坡 · 角码 8 / 差分 3	8	2	1	1
+ODESSA_TILE_slopes.png	41	下层土坡 · 角码 9 / 差分 3	9	2	1	1
+ODESSA_TILE_slopes.png	42	下层土坡 · 角码 10 / 差分 3	10	2	1	1
+ODESSA_TILE_slopes.png	43	下层土坡 · 角码 11 / 差分 3	11	2	1	1
+ODESSA_TILE_slopes.png	44	下层土坡 · 角码 12 / 差分 3	12	2	1	1
+ODESSA_TILE_slopes.png	45	下层土坡 · 角码 13 / 差分 3	13	2	1	1
+ODESSA_TILE_slopes.png	46	下层土坡 · 角码 14 / 差分 3	14	2	1	1
+ODESSA_TILE_slopes.png	47	下层土坡 · 角码 15 / 差分 3	15	2	1	1
+ODESSA_TILE_slopes.png	48	下层土坡 · 角码 0 / 差分 4	0	3	1	1
+ODESSA_TILE_slopes.png	49	下层土坡 · 角码 1 / 差分 4	1	3	1	1
+ODESSA_TILE_slopes.png	50	下层土坡 · 角码 2 / 差分 4	2	3	1	1
+ODESSA_TILE_slopes.png	51	下层土坡 · 角码 3 / 差分 4	3	3	1	1
+ODESSA_TILE_slopes.png	52	下层土坡 · 角码 4 / 差分 4	4	3	1	1
+ODESSA_TILE_slopes.png	53	下层土坡 · 角码 5 / 差分 4	5	3	1	1
+ODESSA_TILE_slopes.png	54	下层土坡 · 角码 6 / 差分 4	6	3	1	1
+ODESSA_TILE_slopes.png	55	下层土坡 · 角码 7 / 差分 4	7	3	1	1
+ODESSA_TILE_slopes.png	56	下层土坡 · 角码 8 / 差分 4	8	3	1	1
+ODESSA_TILE_slopes.png	57	下层土坡 · 角码 9 / 差分 4	9	3	1	1
+ODESSA_TILE_slopes.png	58	下层土坡 · 角码 10 / 差分 4	10	3	1	1
+ODESSA_TILE_slopes.png	59	下层土坡 · 角码 11 / 差分 4	11	3	1	1
+ODESSA_TILE_slopes.png	60	下层土坡 · 角码 12 / 差分 4	12	3	1	1
+ODESSA_TILE_slopes.png	61	下层土坡 · 角码 13 / 差分 4	13	3	1	1
+ODESSA_TILE_slopes.png	62	下层土坡 · 角码 14 / 差分 4	14	3	1	1
+ODESSA_TILE_slopes.png	63	下层土坡 · 角码 15 / 差分 4	15	3	1	1
+ODESSA_TILE_slopes.png	64	上层岩坡 · 角码 0 / 差分 1	0	4	1	1
+ODESSA_TILE_slopes.png	65	上层岩坡 · 角码 1 / 差分 1	1	4	1	1
+ODESSA_TILE_slopes.png	66	上层岩坡 · 角码 2 / 差分 1	2	4	1	1
+ODESSA_TILE_slopes.png	67	上层岩坡 · 角码 3 / 差分 1	3	4	1	1
+ODESSA_TILE_slopes.png	68	上层岩坡 · 角码 4 / 差分 1	4	4	1	1
+ODESSA_TILE_slopes.png	69	上层岩坡 · 角码 5 / 差分 1	5	4	1	1
+ODESSA_TILE_slopes.png	70	上层岩坡 · 角码 6 / 差分 1	6	4	1	1
+ODESSA_TILE_slopes.png	71	上层岩坡 · 角码 7 / 差分 1	7	4	1	1
+ODESSA_TILE_slopes.png	72	上层岩坡 · 角码 8 / 差分 1	8	4	1	1
+ODESSA_TILE_slopes.png	73	上层岩坡 · 角码 9 / 差分 1	9	4	1	1
+ODESSA_TILE_slopes.png	74	上层岩坡 · 角码 10 / 差分 1	10	4	1	1
+ODESSA_TILE_slopes.png	75	上层岩坡 · 角码 11 / 差分 1	11	4	1	1
+ODESSA_TILE_slopes.png	76	上层岩坡 · 角码 12 / 差分 1	12	4	1	1
+ODESSA_TILE_slopes.png	77	上层岩坡 · 角码 13 / 差分 1	13	4	1	1
+ODESSA_TILE_slopes.png	78	上层岩坡 · 角码 14 / 差分 1	14	4	1	1
+ODESSA_TILE_slopes.png	79	上层岩坡 · 角码 15 / 差分 1	15	4	1	1
+ODESSA_TILE_slopes.png	80	上层岩坡 · 角码 0 / 差分 2	0	5	1	1
+ODESSA_TILE_slopes.png	81	上层岩坡 · 角码 1 / 差分 2	1	5	1	1
+ODESSA_TILE_slopes.png	82	上层岩坡 · 角码 2 / 差分 2	2	5	1	1
+ODESSA_TILE_slopes.png	83	上层岩坡 · 角码 3 / 差分 2	3	5	1	1
+ODESSA_TILE_slopes.png	84	上层岩坡 · 角码 4 / 差分 2	4	5	1	1
+ODESSA_TILE_slopes.png	85	上层岩坡 · 角码 5 / 差分 2	5	5	1	1
+ODESSA_TILE_slopes.png	86	上层岩坡 · 角码 6 / 差分 2	6	5	1	1
+ODESSA_TILE_slopes.png	87	上层岩坡 · 角码 7 / 差分 2	7	5	1	1
+ODESSA_TILE_slopes.png	88	上层岩坡 · 角码 8 / 差分 2	8	5	1	1
+ODESSA_TILE_slopes.png	89	上层岩坡 · 角码 9 / 差分 2	9	5	1	1
+ODESSA_TILE_slopes.png	90	上层岩坡 · 角码 10 / 差分 2	10	5	1	1
+ODESSA_TILE_slopes.png	91	上层岩坡 · 角码 11 / 差分 2	11	5	1	1
+ODESSA_TILE_slopes.png	92	上层岩坡 · 角码 12 / 差分 2	12	5	1	1
+ODESSA_TILE_slopes.png	93	上层岩坡 · 角码 13 / 差分 2	13	5	1	1
+ODESSA_TILE_slopes.png	94	上层岩坡 · 角码 14 / 差分 2	14	5	1	1
+ODESSA_TILE_slopes.png	95	上层岩坡 · 角码 15 / 差分 2	15	5	1	1
+ODESSA_TILE_slopes.png	96	上层岩坡 · 角码 0 / 差分 3	0	6	1	1
+ODESSA_TILE_slopes.png	97	上层岩坡 · 角码 1 / 差分 3	1	6	1	1
+ODESSA_TILE_slopes.png	98	上层岩坡 · 角码 2 / 差分 3	2	6	1	1
+ODESSA_TILE_slopes.png	99	上层岩坡 · 角码 3 / 差分 3	3	6	1	1
+ODESSA_TILE_slopes.png	100	上层岩坡 · 角码 4 / 差分 3	4	6	1	1
+ODESSA_TILE_slopes.png	101	上层岩坡 · 角码 5 / 差分 3	5	6	1	1
+ODESSA_TILE_slopes.png	102	上层岩坡 · 角码 6 / 差分 3	6	6	1	1
+ODESSA_TILE_slopes.png	103	上层岩坡 · 角码 7 / 差分 3	7	6	1	1
+ODESSA_TILE_slopes.png	104	上层岩坡 · 角码 8 / 差分 3	8	6	1	1
+ODESSA_TILE_slopes.png	105	上层岩坡 · 角码 9 / 差分 3	9	6	1	1
+ODESSA_TILE_slopes.png	106	上层岩坡 · 角码 10 / 差分 3	10	6	1	1
+ODESSA_TILE_slopes.png	107	上层岩坡 · 角码 11 / 差分 3	11	6	1	1
+ODESSA_TILE_slopes.png	108	上层岩坡 · 角码 12 / 差分 3	12	6	1	1
+ODESSA_TILE_slopes.png	109	上层岩坡 · 角码 13 / 差分 3	13	6	1	1
+ODESSA_TILE_slopes.png	110	上层岩坡 · 角码 14 / 差分 3	14	6	1	1
+ODESSA_TILE_slopes.png	111	上层岩坡 · 角码 15 / 差分 3	15	6	1	1
+ODESSA_TILE_slopes.png	112	上层岩坡 · 角码 0 / 差分 4	0	7	1	1
+ODESSA_TILE_slopes.png	113	上层岩坡 · 角码 1 / 差分 4	1	7	1	1
+ODESSA_TILE_slopes.png	114	上层岩坡 · 角码 2 / 差分 4	2	7	1	1
+ODESSA_TILE_slopes.png	115	上层岩坡 · 角码 3 / 差分 4	3	7	1	1
+ODESSA_TILE_slopes.png	116	上层岩坡 · 角码 4 / 差分 4	4	7	1	1
+ODESSA_TILE_slopes.png	117	上层岩坡 · 角码 5 / 差分 4	5	7	1	1
+ODESSA_TILE_slopes.png	118	上层岩坡 · 角码 6 / 差分 4	6	7	1	1
+ODESSA_TILE_slopes.png	119	上层岩坡 · 角码 7 / 差分 4	7	7	1	1
+ODESSA_TILE_slopes.png	120	上层岩坡 · 角码 8 / 差分 4	8	7	1	1
+ODESSA_TILE_slopes.png	121	上层岩坡 · 角码 9 / 差分 4	9	7	1	1
+ODESSA_TILE_slopes.png	122	上层岩坡 · 角码 10 / 差分 4	10	7	1	1
+ODESSA_TILE_slopes.png	123	上层岩坡 · 角码 11 / 差分 4	11	7	1	1
+ODESSA_TILE_slopes.png	124	上层岩坡 · 角码 12 / 差分 4	12	7	1	1
+ODESSA_TILE_slopes.png	125	上层岩坡 · 角码 13 / 差分 4	13	7	1	1
+ODESSA_TILE_slopes.png	126	上层岩坡 · 角码 14 / 差分 4	14	7	1	1
+ODESSA_TILE_slopes.png	127	上层岩坡 · 角码 15 / 差分 4	15	7	1	1
+ODESSA_TILE_caprock.png	0	浅色顶岩 · 角码 0 / 差分 1	0	0	1	1
+ODESSA_TILE_caprock.png	1	浅色顶岩 · 角码 1 / 差分 1	1	0	1	1
+ODESSA_TILE_caprock.png	2	浅色顶岩 · 角码 2 / 差分 1	2	0	1	1
+ODESSA_TILE_caprock.png	3	浅色顶岩 · 角码 3 / 差分 1	3	0	1	1
+ODESSA_TILE_caprock.png	4	浅色顶岩 · 角码 4 / 差分 1	4	0	1	1
+ODESSA_TILE_caprock.png	5	浅色顶岩 · 角码 5 / 差分 1	5	0	1	1
+ODESSA_TILE_caprock.png	6	浅色顶岩 · 角码 6 / 差分 1	6	0	1	1
+ODESSA_TILE_caprock.png	7	浅色顶岩 · 角码 7 / 差分 1	7	0	1	1
+ODESSA_TILE_caprock.png	8	浅色顶岩 · 角码 8 / 差分 1	8	0	1	1
+ODESSA_TILE_caprock.png	9	浅色顶岩 · 角码 9 / 差分 1	9	0	1	1
+ODESSA_TILE_caprock.png	10	浅色顶岩 · 角码 10 / 差分 1	10	0	1	1
+ODESSA_TILE_caprock.png	11	浅色顶岩 · 角码 11 / 差分 1	11	0	1	1
+ODESSA_TILE_caprock.png	12	浅色顶岩 · 角码 12 / 差分 1	12	0	1	1
+ODESSA_TILE_caprock.png	13	浅色顶岩 · 角码 13 / 差分 1	13	0	1	1
+ODESSA_TILE_caprock.png	14	浅色顶岩 · 角码 14 / 差分 1	14	0	1	1
+ODESSA_TILE_caprock.png	15	浅色顶岩 · 角码 15 / 差分 1	15	0	1	1
+ODESSA_TILE_caprock.png	16	浅色顶岩 · 角码 0 / 差分 2	0	1	1	1
+ODESSA_TILE_caprock.png	17	浅色顶岩 · 角码 1 / 差分 2	1	1	1	1
+ODESSA_TILE_caprock.png	18	浅色顶岩 · 角码 2 / 差分 2	2	1	1	1
+ODESSA_TILE_caprock.png	19	浅色顶岩 · 角码 3 / 差分 2	3	1	1	1
+ODESSA_TILE_caprock.png	20	浅色顶岩 · 角码 4 / 差分 2	4	1	1	1
+ODESSA_TILE_caprock.png	21	浅色顶岩 · 角码 5 / 差分 2	5	1	1	1
+ODESSA_TILE_caprock.png	22	浅色顶岩 · 角码 6 / 差分 2	6	1	1	1
+ODESSA_TILE_caprock.png	23	浅色顶岩 · 角码 7 / 差分 2	7	1	1	1
+ODESSA_TILE_caprock.png	24	浅色顶岩 · 角码 8 / 差分 2	8	1	1	1
+ODESSA_TILE_caprock.png	25	浅色顶岩 · 角码 9 / 差分 2	9	1	1	1
+ODESSA_TILE_caprock.png	26	浅色顶岩 · 角码 10 / 差分 2	10	1	1	1
+ODESSA_TILE_caprock.png	27	浅色顶岩 · 角码 11 / 差分 2	11	1	1	1
+ODESSA_TILE_caprock.png	28	浅色顶岩 · 角码 12 / 差分 2	12	1	1	1
+ODESSA_TILE_caprock.png	29	浅色顶岩 · 角码 13 / 差分 2	13	1	1	1
+ODESSA_TILE_caprock.png	30	浅色顶岩 · 角码 14 / 差分 2	14	1	1	1
+ODESSA_TILE_caprock.png	31	浅色顶岩 · 角码 15 / 差分 2	15	1	1	1
+ODESSA_TILE_caprock.png	32	浅色顶岩 · 角码 0 / 差分 3	0	2	1	1
+ODESSA_TILE_caprock.png	33	浅色顶岩 · 角码 1 / 差分 3	1	2	1	1
+ODESSA_TILE_caprock.png	34	浅色顶岩 · 角码 2 / 差分 3	2	2	1	1
+ODESSA_TILE_caprock.png	35	浅色顶岩 · 角码 3 / 差分 3	3	2	1	1
+ODESSA_TILE_caprock.png	36	浅色顶岩 · 角码 4 / 差分 3	4	2	1	1
+ODESSA_TILE_caprock.png	37	浅色顶岩 · 角码 5 / 差分 3	5	2	1	1
+ODESSA_TILE_caprock.png	38	浅色顶岩 · 角码 6 / 差分 3	6	2	1	1
+ODESSA_TILE_caprock.png	39	浅色顶岩 · 角码 7 / 差分 3	7	2	1	1
+ODESSA_TILE_caprock.png	40	浅色顶岩 · 角码 8 / 差分 3	8	2	1	1
+ODESSA_TILE_caprock.png	41	浅色顶岩 · 角码 9 / 差分 3	9	2	1	1
+ODESSA_TILE_caprock.png	42	浅色顶岩 · 角码 10 / 差分 3	10	2	1	1
+ODESSA_TILE_caprock.png	43	浅色顶岩 · 角码 11 / 差分 3	11	2	1	1
+ODESSA_TILE_caprock.png	44	浅色顶岩 · 角码 12 / 差分 3	12	2	1	1
+ODESSA_TILE_caprock.png	45	浅色顶岩 · 角码 13 / 差分 3	13	2	1	1
+ODESSA_TILE_caprock.png	46	浅色顶岩 · 角码 14 / 差分 3	14	2	1	1
+ODESSA_TILE_caprock.png	47	浅色顶岩 · 角码 15 / 差分 3	15	2	1	1
+ODESSA_TILE_caprock.png	48	浅色顶岩 · 角码 0 / 差分 4	0	3	1	1
+ODESSA_TILE_caprock.png	49	浅色顶岩 · 角码 1 / 差分 4	1	3	1	1
+ODESSA_TILE_caprock.png	50	浅色顶岩 · 角码 2 / 差分 4	2	3	1	1
+ODESSA_TILE_caprock.png	51	浅色顶岩 · 角码 3 / 差分 4	3	3	1	1
+ODESSA_TILE_caprock.png	52	浅色顶岩 · 角码 4 / 差分 4	4	3	1	1
+ODESSA_TILE_caprock.png	53	浅色顶岩 · 角码 5 / 差分 4	5	3	1	1
+ODESSA_TILE_caprock.png	54	浅色顶岩 · 角码 6 / 差分 4	6	3	1	1
+ODESSA_TILE_caprock.png	55	浅色顶岩 · 角码 7 / 差分 4	7	3	1	1
+ODESSA_TILE_caprock.png	56	浅色顶岩 · 角码 8 / 差分 4	8	3	1	1
+ODESSA_TILE_caprock.png	57	浅色顶岩 · 角码 9 / 差分 4	9	3	1	1
+ODESSA_TILE_caprock.png	58	浅色顶岩 · 角码 10 / 差分 4	10	3	1	1
+ODESSA_TILE_caprock.png	59	浅色顶岩 · 角码 11 / 差分 4	11	3	1	1
+ODESSA_TILE_caprock.png	60	浅色顶岩 · 角码 12 / 差分 4	12	3	1	1
+ODESSA_TILE_caprock.png	61	浅色顶岩 · 角码 13 / 差分 4	13	3	1	1
+ODESSA_TILE_caprock.png	62	浅色顶岩 · 角码 14 / 差分 4	14	3	1	1
+ODESSA_TILE_caprock.png	63	浅色顶岩 · 角码 15 / 差分 4	15	3	1	1
+ODESSA_TILE_bench.png	0	最高平台 · 角码 0 / 差分 1	0	0	1	1
+ODESSA_TILE_bench.png	1	最高平台 · 角码 1 / 差分 1	1	0	1	1
+ODESSA_TILE_bench.png	2	最高平台 · 角码 2 / 差分 1	2	0	1	1
+ODESSA_TILE_bench.png	3	最高平台 · 角码 3 / 差分 1	3	0	1	1
+ODESSA_TILE_bench.png	4	最高平台 · 角码 4 / 差分 1	4	0	1	1
+ODESSA_TILE_bench.png	5	最高平台 · 角码 5 / 差分 1	5	0	1	1
+ODESSA_TILE_bench.png	6	最高平台 · 角码 6 / 差分 1	6	0	1	1
+ODESSA_TILE_bench.png	7	最高平台 · 角码 7 / 差分 1	7	0	1	1
+ODESSA_TILE_bench.png	8	最高平台 · 角码 8 / 差分 1	8	0	1	1
+ODESSA_TILE_bench.png	9	最高平台 · 角码 9 / 差分 1	9	0	1	1
+ODESSA_TILE_bench.png	10	最高平台 · 角码 10 / 差分 1	10	0	1	1
+ODESSA_TILE_bench.png	11	最高平台 · 角码 11 / 差分 1	11	0	1	1
+ODESSA_TILE_bench.png	12	最高平台 · 角码 12 / 差分 1	12	0	1	1
+ODESSA_TILE_bench.png	13	最高平台 · 角码 13 / 差分 1	13	0	1	1
+ODESSA_TILE_bench.png	14	最高平台 · 角码 14 / 差分 1	14	0	1	1
+ODESSA_TILE_bench.png	15	最高平台 · 角码 15 / 差分 1	15	0	1	1
+ODESSA_TILE_bench.png	16	最高平台 · 角码 0 / 差分 2	0	1	1	1
+ODESSA_TILE_bench.png	17	最高平台 · 角码 1 / 差分 2	1	1	1	1
+ODESSA_TILE_bench.png	18	最高平台 · 角码 2 / 差分 2	2	1	1	1
+ODESSA_TILE_bench.png	19	最高平台 · 角码 3 / 差分 2	3	1	1	1
+ODESSA_TILE_bench.png	20	最高平台 · 角码 4 / 差分 2	4	1	1	1
+ODESSA_TILE_bench.png	21	最高平台 · 角码 5 / 差分 2	5	1	1	1
+ODESSA_TILE_bench.png	22	最高平台 · 角码 6 / 差分 2	6	1	1	1
+ODESSA_TILE_bench.png	23	最高平台 · 角码 7 / 差分 2	7	1	1	1
+ODESSA_TILE_bench.png	24	最高平台 · 角码 8 / 差分 2	8	1	1	1
+ODESSA_TILE_bench.png	25	最高平台 · 角码 9 / 差分 2	9	1	1	1
+ODESSA_TILE_bench.png	26	最高平台 · 角码 10 / 差分 2	10	1	1	1
+ODESSA_TILE_bench.png	27	最高平台 · 角码 11 / 差分 2	11	1	1	1
+ODESSA_TILE_bench.png	28	最高平台 · 角码 12 / 差分 2	12	1	1	1
+ODESSA_TILE_bench.png	29	最高平台 · 角码 13 / 差分 2	13	1	1	1
+ODESSA_TILE_bench.png	30	最高平台 · 角码 14 / 差分 2	14	1	1	1
+ODESSA_TILE_bench.png	31	最高平台 · 角码 15 / 差分 2	15	1	1	1
+ODESSA_TILE_bench.png	32	最高平台 · 角码 0 / 差分 3	0	2	1	1
+ODESSA_TILE_bench.png	33	最高平台 · 角码 1 / 差分 3	1	2	1	1
+ODESSA_TILE_bench.png	34	最高平台 · 角码 2 / 差分 3	2	2	1	1
+ODESSA_TILE_bench.png	35	最高平台 · 角码 3 / 差分 3	3	2	1	1
+ODESSA_TILE_bench.png	36	最高平台 · 角码 4 / 差分 3	4	2	1	1
+ODESSA_TILE_bench.png	37	最高平台 · 角码 5 / 差分 3	5	2	1	1
+ODESSA_TILE_bench.png	38	最高平台 · 角码 6 / 差分 3	6	2	1	1
+ODESSA_TILE_bench.png	39	最高平台 · 角码 7 / 差分 3	7	2	1	1
+ODESSA_TILE_bench.png	40	最高平台 · 角码 8 / 差分 3	8	2	1	1
+ODESSA_TILE_bench.png	41	最高平台 · 角码 9 / 差分 3	9	2	1	1
+ODESSA_TILE_bench.png	42	最高平台 · 角码 10 / 差分 3	10	2	1	1
+ODESSA_TILE_bench.png	43	最高平台 · 角码 11 / 差分 3	11	2	1	1
+ODESSA_TILE_bench.png	44	最高平台 · 角码 12 / 差分 3	12	2	1	1
+ODESSA_TILE_bench.png	45	最高平台 · 角码 13 / 差分 3	13	2	1	1
+ODESSA_TILE_bench.png	46	最高平台 · 角码 14 / 差分 3	14	2	1	1
+ODESSA_TILE_bench.png	47	最高平台 · 角码 15 / 差分 3	15	2	1	1
+ODESSA_TILE_bench.png	48	最高平台 · 角码 0 / 差分 4	0	3	1	1
+ODESSA_TILE_bench.png	49	最高平台 · 角码 1 / 差分 4	1	3	1	1
+ODESSA_TILE_bench.png	50	最高平台 · 角码 2 / 差分 4	2	3	1	1
+ODESSA_TILE_bench.png	51	最高平台 · 角码 3 / 差分 4	3	3	1	1
+ODESSA_TILE_bench.png	52	最高平台 · 角码 4 / 差分 4	4	3	1	1
+ODESSA_TILE_bench.png	53	最高平台 · 角码 5 / 差分 4	5	3	1	1
+ODESSA_TILE_bench.png	54	最高平台 · 角码 6 / 差分 4	6	3	1	1
+ODESSA_TILE_bench.png	55	最高平台 · 角码 7 / 差分 4	7	3	1	1
+ODESSA_TILE_bench.png	56	最高平台 · 角码 8 / 差分 4	8	3	1	1
+ODESSA_TILE_bench.png	57	最高平台 · 角码 9 / 差分 4	9	3	1	1
+ODESSA_TILE_bench.png	58	最高平台 · 角码 10 / 差分 4	10	3	1	1
+ODESSA_TILE_bench.png	59	最高平台 · 角码 11 / 差分 4	11	3	1	1
+ODESSA_TILE_bench.png	60	最高平台 · 角码 12 / 差分 4	12	3	1	1
+ODESSA_TILE_bench.png	61	最高平台 · 角码 13 / 差分 4	13	3	1	1
+ODESSA_TILE_bench.png	62	最高平台 · 角码 14 / 差分 4	14	3	1	1
+ODESSA_TILE_bench.png	63	最高平台 · 角码 15 / 差分 4	15	3	1	1
+ODESSA_TILE_minerals.png	0	压实土	0	0	14	14
+ODESSA_TILE_minerals.png	1	片岩	14	0	14	14
+ODESSA_TILE_minerals.png	2	碎层岩	0	14	14	14
+ODESSA_TILE_minerals.png	3	灰岩	14	14	14	14
+ODESSA_TILE_piers.png	0	左桥座	0	0	1	5
+ODESSA_TILE_piers.png	1	跨中短影	1	0	1	5
+ODESSA_TILE_piers.png	2	右桥座	2	0	1	5
+ODESSA_TILE_oxide.png	0	氧化沉积	0	0	13	11
+ODESSA_TILE_dust.png	0	砂尘	0	0	11	9
+ODESSA_TILE_wallbed.png	0	可破坏隔墙基础	0	0	2	4
+ODESSA_TILE_points.png	0	据点 1	0	0	7	7
+ODESSA_TILE_points.png	1	据点 2	7	0	7	7
+ODESSA_TILE_points.png	2	据点 3	14	0	7	7
+ODESSA_TILE_points.png	3	据点 4	0	7	7	7
+ODESSA_TILE_points.png	4	据点 5	7	7	7	7
+ODESSA_TILE_points.png	5	据点 6	14	7	7	7
+ODESSA_TILE_base_markings.png	0	主基地 A	0	0	9	9
+ODESSA_TILE_base_markings.png	1	主基地 B	9	0	9	9
+ODESSA_TILE_base_markings.png	2	主基地 Z	18	0	9	9
+ODESSA_TILE_base_markings.png	3	主基地 Y	0	9	9	9

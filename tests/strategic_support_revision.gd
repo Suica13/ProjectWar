@@ -87,18 +87,32 @@ func run():
 	check(ui.mode=="device","select strategic button")
 	if ui.mode=="":ui.select("device")
 	var rect=ui.map.map_rect()
-	var loc=a.position+Vector2(100,0)
-	await click(ui.map,rect.position+loc*rect.size/Vector2(4800,3000))
-	check(sys.devices.size()==1 and not screen.tactical.visible,"place on map")
-	if sys.devices.is_empty():sys.spawn(loc);screen._close_tactical()
+	var base=world.recall_bases(a.team)[0]
+	var hq=Vector2(base.x,base.y)
+	var loc=sys.device_position(hq,a.team)
+	await click(ui.map,rect.position+hq*rect.size/Vector2(4800,3000))
+	check(sys.devices.size()==1 and not screen.tactical.visible,"request at friendly HQ in training")
+	if sys.devices.is_empty():quit(1);return
 	var d=sys.devices[0]
+	check(d.position.distance_to(loc)<2 and d.position!=hq,"map selects an open spot beside HQ")
+	# Bring the generated device to the existing central grip and blast fixtures.
+	d.position=a.position+Vector2(100,0)
 	tick(2)
-	check(d.position.distance_to(loc)<2,"map coordinate conversion")
 	check(d.highlight,"pickup outline")
 	screen._acquire_lock(d.position)
 	check(screen.lock_target==d,"can lock device")
 	await snap("ground")
 	screen.lock_target=null
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	screen._input(pad)
+	check(not screen.interact_requested and screen.pilot_hold>=0,"pad hold does not pick up a device")
+	pad.pressed = false
+	screen._input(pad)
+	check(screen.interact_requested and screen.pilot_request.is_empty(),"pad tap requests strategic pickup")
+	screen.interact_requested=false
+	root.get_node("Gamepad").reset()
 	key.keycode=KEY_G
 	screen._input(key)
 	check(screen.interact_requested,"G key dispatch")
@@ -125,8 +139,8 @@ func run():
 	a.visual.moving = false
 	a.visual.update_pose(0)
 	check(sys.z_index>d.z_index and sys.z_index>450 and sys.z_index<a.plate.z_index,"blast above devices and projectiles, under unit UI")
-	tick(179,{"fire":true})
-	check(d.action=="" and d.fuse<0 and d.hold>2.95,"no early animation")
+	tick(59,{"fire":true})
+	check(d.action=="" and d.fuse<0 and d.hold>0.95,"no early animation")
 	tick(1)
 	check(d.hold==0,"release cancels")
 	var right=InputEventMouseButton.new()
@@ -149,7 +163,7 @@ func run():
 	check(d.z_index<a.z_index and d.z_index>-10,"released device under units, above shadows")
 	tick(1,{"interact":true})
 	tick(30)
-	tick(180,{"fire":true})
+	tick(60,{"fire":true})
 	check(d.action=="place" and d.fuse<0,"hold then place")
 	tick(30)
 	check(d.fuse>4.9 and a.cargo==null and sys.nearby(a)==null,"armed countdown")
@@ -172,7 +186,7 @@ func run():
 	d=sys.spawn(a.position+Vector2(100,0))
 	tick(1,{"interact":true})
 	tick(30)
-	tick(180,{"fire":true})
+	tick(60,{"fire":true})
 	d.hit(40000)
 	tick(31)
 	check(a.cargo==null and sys.bursts.is_empty(),"destroyed before activation")

@@ -49,9 +49,10 @@ const clips={
     [25,368,348,366,339,342,4.2,1,350,1.2],
     [27,401,380,425,409,354,3.6,5,383,0],
     [30,425,386,466,482,329,2.5,6,395,-0.6],
-    [35,422,377,462,489,331,2,5,390,-0.5],
-    [39,402,369,427,447,342,1.0,3,375,0],
-    [43,360,360,360,360,360,0,0,360,0]
+    // The hit ends on frame 30. Bake enough distinct return poses for the
+    // longest charged recovery, including a short follow-through at the wrist.
+    [39,422,377,462,489,331,2,5,390,-0.5],
+    [90,360,360,360,360,360,0,0,360,0]
   ]
 };
 // Keep the same spin and footwork. With a long saber and a forearm shield,
@@ -71,7 +72,8 @@ for(const [id,keys] of Object.entries(clips)){
     const i=keys.findIndex(k=>k[0]>=frame);
     const a=keys[Math.max(0,i-1)], b=keys[i];
     const t=i?(frame-a[0])/(b[0]-a[0]):0;
-    const u=t*0.7+t*t*(3-2*t)*0.3;
+    const ease=t*t*(3-2*t);
+    const u=id.endsWith('_Spin') && frame>30 ? ease : t*0.7+ease*0.3;
     const [,chest,head,arm,wrist,off,lean,step,hips,lift]=a.map((v,j)=>v+(b[j]-v)*u);
     function bone(name,x,y,dir,height=0) {
       const track=curves[name]??={x:[],y:[],dir:[],height:[]};

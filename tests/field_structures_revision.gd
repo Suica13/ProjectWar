@@ -74,8 +74,11 @@ func run():
 		check(not w.transport.submit_command(a.actor_id,{"build_kind":kind+"_invalid","build_point":center}),"unknown plan "+kind)
 		check(w.transport.submit_command(a.actor_id,{"build_kind":kind,"build_point":center}),"command "+kind)
 		w.commands.clear()
+		if kind=="radar":
+			check(a.ammo[a.slot]==0,"two towers and one SFS beacon cost 1000")
+			a.arsenal.resupply(10)
 		if kind=="depot":
-			check(a.ammo[a.slot]==300,"four structures cost 700")
+			check(a.ammo[a.slot]==700,"radar and wall cost 300")
 			a.arsenal.resupply(10)
 		if not eng.place(a,kind,center):
 			check(false,"placement "+kind)
@@ -92,12 +95,12 @@ func run():
 			check(defense.rounds.is_empty() and not site.lamps.visible,"unfinished "+kind)
 		var initial:int=a.ammo[a.slot]
 		var points:float=w.stats_for(a).points
-		var count:int=5 if kind=="wall1h" else (30 if kind=="depot" else 10)
+		var count:int=5 if kind=="wall1h" else (30 if kind in ["depot","sfs"] else 10)
 		if kind=="depot":
-			check(site.max_hp==80000 and eng.nearest_depot(a).is_empty(),"unfinished depot unavailable")
+			check(site.max_hp==100000 and eng.nearest_depot(a).is_empty(),"unfinished depot unavailable")
 			var zones := {}
 			eng.add_supply_zones(zones)
-			check(zones.is_empty(),"no premature supply")
+			check(not zones.get(a.team,[]).any(func(z):return z.center==center),"no premature supply")
 		eng.stop(a)
 		for n in range(count*33):
 			if n==33:
@@ -116,7 +119,7 @@ func run():
 			var zones := {}
 			eng.add_supply_zones(zones)
 			check(eng.nearest_depot(a)!="" and eng.nearest_depot(other).is_empty(),"only friendly can use depot")
-			check(zones.size()==1 and zones[a.team][0].center==center,"depot grants team supplies")
+			check(zones[a.team].any(func(z):return z.center==center) and not zones.get(other.team,[]).any(func(z):return z.center==center),"depot grants team supplies")
 			check(a.ammo[a.slot]==400,"depot costs 600")
 		if turret:
 			var gun:Dictionary = defense.towers.back()
@@ -205,8 +208,8 @@ func run():
 		var pink = w.ground_defense.turret_weapon(pair[0])
 		var yellow = w.ground_defense.turret_weapon(pair[1])
 		check(pink.tower_tint!=yellow.tower_tint and pink.muzzleEffects!=yellow.muzzleEffects and pink.hitEffect!=yellow.hitEffect,"beam colors "+pair[0])
-	check(seen.size()==5 and Plans.cost("wall1v")==100,"all entries reachable")
-	check(a.ammo[a.slot]==400,"fifth structure costs 600")
+	check(seen.size()==6 and seen.has("sfs") and Plans.cost("sfs")==600 and Plans.cost("wall1v")==100,"all entries reachable")
+	check(a.ammo[a.slot]==400,"depot costs 600")
 	a.arsenal.resupply(2)
 	check(a.ammo[a.slot]==600,"resource supply tick")
 	a.arsenal.resupply(10)

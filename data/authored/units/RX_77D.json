@@ -1,0 +1,1046 @@
+{
+  "id": "RX_77D",
+  "defaultKit": "kit_2",
+  "originalMod": {
+    "unit": "RX_77D",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RX_77D/RX_77D.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_4.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_2.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_Cannon_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Cannon_Shoot_A.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA_2.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A_2.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "kit_2",
+      "name": "标准套件",
+      "localization": {},
+      "cost": 0,
+      "boostSpeedDelta": 0.0,
+      "turnSpeedDelta": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "RX_77D",
+        "code": "RX-77D",
+        "materials": {
+          "textures": {
+            "RX_77D_Crotch_1.png": "res://assets/units/RX_77_2/textures/RX_77_2_Crotch_1.png",
+            "RX_77D_Body_1.png": "res://assets/units/RX_77D/textures/RX_77D_Body_1.png",
+            "RX_77D_ArmL_1.png": "res://assets/units/RX_77D/textures/RX_77D_ArmL_1.png",
+            "RX_77D_ArmR_1.png": "res://assets/units/RX_77D/textures/RX_77D_ArmR_1.png",
+            "RX_77D_ShoulderL_1.png": "res://assets/units/RX_77D/textures/RX_77D_ShoulderL_1.png",
+            "RX_77D_ShoulderR_1.png": "res://assets/units/RX_77D/textures/RX_77D_ShoulderR_1.png",
+            "RX_77D_Head_1.png": "res://assets/units/RX_77D/textures/RX_77D_Head_1.png",
+            "RX_77D_Head_1_Close.png": "res://assets/units/RX_77D/textures/RX_77D_Head_1_Close.png",
+            "RX_77D_Foot_1.png": "res://assets/units/RX_77D/textures/RX_77D_Foot_1.png",
+            "RX_77D_LegL_1.png": "res://assets/units/RX_77_2/textures/RX_77_2_LegL_1.png",
+            "RX_77D_LegR_1.png": "res://assets/units/RX_77_2/textures/RX_77_2_LegR_1.png",
+            "RX_77D_Cannon_1.png": "res://assets/shared/equipment/RX_77D_Cannon_1.png",
+            "RX_77D.png": "res://assets/units/RX_77D/textures/RX_77D.png"
+          },
+          "icon": "res://assets/units/RX_77D/textures/RX_77D.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9.0,
+            "y": 0.0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9.0,
+            "y": 0.0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 10.0,
+            "y": -11.55,
+            "parent": "ArmL_WeaponRoot"
+          },
+          "RightWeapon": {
+            "x": -10.0,
+            "y": -11.55,
+            "parent": "ArmR_WeaponRoot"
+          },
+          "Attachment12": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0,
+            "parent": "Pelvis"
+          },
+          "ArmL_WeaponRoot": {
+            "x": -1.0,
+            "y": 11.55,
+            "endDirOffset": 0.0,
+            "parent": "LeftArm"
+          },
+          "Head_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Head"
+          },
+          "ShoulderR_WeaponRoot": {
+            "x": 2.5,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightShoulder"
+          },
+          "Body_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Body"
+          },
+          "LegR_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightLeg"
+          },
+          "ArmR_WeaponRoot": {
+            "x": 1.0,
+            "y": 11.55,
+            "endDirOffset": 0.0,
+            "parent": "RightArm"
+          },
+          "Crotch_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Pelvis"
+          },
+          "ShoulderL_WeaponRoot": {
+            "x": -2.5,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftShoulder"
+          },
+          "LegL_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftLeg"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "RX_77D_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RX_77D_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RX_77D_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RX_77D_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
+            "overrides": {
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "$delete": true
+                },
+                "kit": ["kit_2"],
+                "heldWeapon": {
+                  "not": ["EF_90mmMG"]
+                }
+              }
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RX_77D_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RX_77D_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RX_77D_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "RX_77D_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
+            "overrides": {
+              "visibleWhen": {
+                "kit": ["kit_2"],
+                "heldWeapon": ["EF_90mmMG"]
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RX_77D_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RX_77D_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RX_77D_Cannon",
+            "texture": "RX_77D_Cannon_1.png",
+            "bone": "Body",
+            "order": 6.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Head",
+            "texture": "RX_77D_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RX_77D_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          }
+        ],
+        "stats": {
+          "hp": 44000.0,
+          "move": 6.0,
+          "mobility": 110.0,
+          "cost": 550.0,
+          "counterLimit": 1.0,
+          "accuracy": 130.0,
+          "partStructuralStrength": 120.0,
+          "partsBreakable": true,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 50.0,
+            "air": 50.0,
+            "atmosphere": 0.0,
+            "mountain": 100.0,
+            "forest": 75.0,
+            "snow": 75.0,
+            "desert": 75.0,
+            "rubble": 75.0
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 8.0,
+            "radar": 10.0,
+            "antiDetection": 0.0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10.0,
+          "speed": 95.0
+        },
+        "attackBonuses": {
+          "melee": 10.0,
+          "shooting": 35.0,
+          "beam": 10.0,
+          "shell": 10.0
+        },
+        "defenses": {
+          "beam": {
+            "percent": 15.0,
+            "flat": 50.0
+          },
+          "shell": {
+            "percent": 15.0,
+            "flat": 87.5
+          },
+          "melee": {
+            "percent": 15.0,
+            "flat": 75.0
+          },
+          "dp": {
+            "percent": 15.0,
+            "flat": 7.5
+          },
+          "sp": {
+            "percent": 10.0,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 0.0,
+          "blockChance": 0.0,
+          "coverage": 0.0,
+          "defenses": {
+            "beam": {
+              "percent": 1.0,
+              "flat": 0.0
+            },
+            "shell": {
+              "percent": 1.0,
+              "flat": 0.0
+            },
+            "melee": {
+              "percent": 1.0,
+              "flat": 0.0
+            },
+            "dp": {
+              "percent": 1.0,
+              "flat": 0.0
+            }
+          },
+          "requiredParts": []
+        },
+        "sourceStats": {
+          "hp": 22500.0,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.35,
+          "turnSpeed": 1.65,
+          "reaction": 110.0,
+          "shooting": 135.0,
+          "melee": 110.0,
+          "nativeTags": ["RX_77D", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeSkills": [],
+          "accuracy": 130.0,
+          "partStructuralStrength": 120.0,
+          "enBeforeReduction": 900.0,
+          "enCapacityMultiplier": 1.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 50.0,
+            "air": 50.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 20.0,
+            "radar": 360.0,
+            "antiDetection": 0.0
+          },
+          "unitLevel": 1500.0,
+          "tacticalMoveBeforeBonus": 5.0,
+          "v17BaseHp": 22500.0,
+          "technologyEra": "0079T2",
+          "importedTechPage": 1.0,
+          "actionTurnSpeed": 1.65,
+          "mobilityMoveTarget": 6.0
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "量产型钢加农",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "量产型钢加农",
+            "description": "钢加农的量产型号,生产性较为优异"
+          },
+          "en": {
+            "name": "Guncannon Mass ProductionType",
+            "description": "The mass-production model of the Guncannon, with improved manufacturability"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          }
+        ],
+        "description": "钢加农的量产型号,生产性较为优异",
+        "skills": [],
+        "kitAliases": {
+          "kit_0": "kit_2",
+          "kit_1": "kit_2",
+          "kit_3": "kit_2",
+          "kit_4": "kit_2"
+        },
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 1500.0,
+          "levelMultiplier": 0.25,
+          "published": 375.0
+        },
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "pairedWeapons": [
+          {
+            "id": "Common_MortarDouble_Bombing_Shell",
+            "channels": [
+              {
+                "id": "Common_MortarDouble_Bombing_Shell",
+                "weaponId": "Common_MortarDouble_Bombing_Shell",
+                "muzzleIndex": 0.0,
+                "requiredParts": ["rightArm"],
+                "limb": null
+              },
+              {
+                "id": "Common_MortarDouble_Bombing_Shell_R",
+                "weaponId": "Common_MortarDouble_Bombing_Shell_R",
+                "muzzleIndex": 1.0,
+                "requiredParts": ["rightArm"],
+                "limb": null
+              }
+            ]
+          },
+          {
+            "id": "Common_DoubleCannon",
+            "channels": [
+              {
+                "id": "Common_DoubleCannon",
+                "weaponId": "Common_DoubleCannon",
+                "muzzleIndex": 0.0,
+                "requiredParts": ["backpack"],
+                "limb": null
+              },
+              {
+                "id": "Common_DoubleCannon_L",
+                "weaponId": "Common_DoubleCannon",
+                "muzzleIndex": 1.0,
+                "requiredParts": ["backpack"],
+                "limb": null
+              }
+            ]
+          }
+        ],
+        "availableFactions": ["EFSF", "AEUG", "TITANS"],
+        "wip": false,
+        "combatRole": "support",
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "mobility": {
+          "moveSpeed": 65.0,
+          "boostSpeed": 150.0,
+          "moveRotateSpeed": 170.0,
+          "boostRotateSpeed": 170.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 1.0,
+            "shieldBoostSpeedPerBuff": 1.0
+          },
+          "units": "mod_panel"
+        },
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_8.json"
+        },
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "tackleGrade": 2.0,
+        "boostCapacity": 130.0,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/tackle_72.json"
+          }
+        ],
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "muzzle": {
+              "layer": {
+                "$delete": true
+              },
+              "point": {
+                "$delete": true
+              },
+              "mounts": [
+                {
+                  "layer": "EF_90mmMG",
+                  "point": {
+                    "x": 0,
+                    "y": -14.0
+                  }
+                }
+              ]
+            },
+            "projectile": {
+              "forwardOffset": 0.0,
+              "clipAtMuzzle": true
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0.0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_DoubleCannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "unitMount": {
+              "$delete": true
+            },
+            "clip": "Common_Cannon_Shoot_A",
+            "projectile": {
+              "forwardOffset": 0.0,
+              "clipAtMuzzle": true
+            },
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "RX_77D_Cannon",
+                  "point": {
+                    "x": 6.0,
+                    "y": -14.0
+                  }
+                },
+                {
+                  "layer": "RX_77D_Cannon",
+                  "point": {
+                    "x": -6.0,
+                    "y": -14.0
+                  }
+                }
+              ]
+            },
+            "calibratedMuzzle": true,
+            "flashAdvance": 0.0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_MortarDouble_Bombing_Shell/weapon.json",
+          "overrides": {
+            "anyParts": {
+              "$delete": true
+            },
+            "requiredParts": ["rightArm"],
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "RX_77D_Cannon",
+                  "point": {
+                    "x": -6.0,
+                    "y": -14.0
+                  }
+                },
+                {
+                  "layer": "RX_77D_Cannon",
+                  "point": {
+                    "x": 6.0,
+                    "y": -14.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_Cqb_A/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "skills": [],
+      "main_slots": [3.0, 0.0, 2.0],
+      "secondary_slots": [1.0, 4.0],
+      "loadout": {
+        "library": {
+          "EF_90mmMG": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_90mmMG"
+          },
+          "Common_DoubleCannon": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_DoubleCannon"
+          },
+          "Common_MortarDouble_Bombing_Shell": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_MortarDouble_Bombing_Shell"
+          },
+          "Common_Cqb_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_Cqb_A"
+          },
+          "Common_DoubleVulcan_MS": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_DoubleVulcan_MS"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "RX_77D_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RX_77D_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RX_77D_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RX_77D_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
+            "overrides": {
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "$delete": true
+                },
+                "kit": ["kit_2"],
+                "heldWeapon": {
+                  "not": ["EF_90mmMG"]
+                }
+              }
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RX_77D_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RX_77D_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RX_77D_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "RX_77D_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
+            "overrides": {
+              "visibleWhen": {
+                "kit": ["kit_2"],
+                "heldWeapon": ["EF_90mmMG"]
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RX_77D_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RX_77D_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RX_77D_Cannon",
+            "texture": "RX_77D_Cannon_1.png",
+            "bone": "Body",
+            "order": 6.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Head",
+            "texture": "RX_77D_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RX_77D_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          }
+        ],
+        "groups": [],
+        "shields": {},
+        "default_shield": "",
+        "actions": []
+      }
+    }
+  ],
+  "purchasePrice": 1800.0,
+  "purchaseMaterials": 6000.0
+}

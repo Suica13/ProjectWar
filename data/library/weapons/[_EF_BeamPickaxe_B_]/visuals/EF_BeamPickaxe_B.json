@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_BeamPickaxe_B",
+    "texture": "EF_BeamPickaxe.png",
+    "bone": "RightWeapon",
+    "order": 4.5,
+    "scale": 1.0,
+    "scaleX": -1.0,
+    "rotation": -10.0,
+    "offset": {
+      "x": 7.0,
+      "y": 26.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_1", "kit_0"],
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["EF_BeamPickaxe_B"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_BeamPickaxe_B"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamPickaxe.png"
+}

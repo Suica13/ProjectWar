@@ -72,7 +72,7 @@
     {
       "id": "kit_2",
       "name": "标准套件",
-      "cost": 50.0,
+      "cost": 0.0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "MS_05SP",
@@ -490,8 +490,8 @@
           }
         ],
         "stats": {
-          "hp": 34800.0,
-          "cost": 250.0,
+          "hp": 35000.0,
+          "cost": 475.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -524,8 +524,8 @@
             "flat": 0.0
           },
           "sp": {
-            "flat": 0,
-            "percent": 10
+            "flat": 0.0,
+            "percent": 10.0
           }
         },
         "shield": {
@@ -1093,6 +1093,7 @@
       "overrides": {
         "id": "special_ZN_LongRangeBeamSniperRifle_Sniper_Aim",
         "name": "狙击蓄力",
+        "cost": 50.0,
         "unit": {
           "layers": [
             {
@@ -1337,6 +1338,9 @@
               }
             }
           ],
+          "stats": {
+            "hp": 34800.0
+          },
           "equipmentBoostSpeedPenalty": 0.0,
           "equipmentTurnSpeedPenalty": 0.0
         },
@@ -1678,5 +1682,7 @@
   "originalMod": {
     "unit": "MS_05SP",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MS_05SP/MS_05SP.ini"
-  }
+  },
+  "purchasePrice": 1500.0,
+  "purchaseMaterials": 5000.0
 }

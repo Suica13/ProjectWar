@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_75mmSniperRifle_Idle",
+    "texture": "EF_75mmSniperRifle.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.75,
+    "rotation": 0.0,
+    "offset": {
+      "x": 0.5,
+      "y": 12.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["kit_2"],
+      "heldAttacking": false,
+      "heldWeapon": ["EF_75mmSniperRifle"]
+    },
+    "equipmentOwners": ["EF_75mmSniperRifle"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_75mmSniperRifle.png"
+}

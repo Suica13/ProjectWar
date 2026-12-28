@@ -128,7 +128,7 @@ func run():
 							world.blade_trails.step(1.0/60)
 							for strip in world.blade_trails.records.values():
 								if strip.samples.size()>=2: moved = true
-							if tick==9 and w.id in ["ZN_HeatHawk_F","ZN_HeatSaber_AF_A","ZN_HeatSword_BF_B"]:
+							if tick==9 and w.id in ["ZN_HeatHawk_F","ZN_HeatSaber_AF_A","ZN_HeatSword_BF"]:
 								world.blade_trails.queue_redraw()
 								await capture(world,a,w.id)
 						swings += 1

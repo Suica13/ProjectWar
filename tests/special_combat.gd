@@ -29,6 +29,8 @@ func run() -> void:
 	check(b.stun_remaining > 0, "clash loser locked for finisher")
 	a.configure(session.default_config("MS_06K")); b.configure(session.default_config("RGM_79"))
 	a.position = Vector2(4000, 3000); b.position = Vector2(4300, 3000); a.facing = 0; b.invulnerable = 0
+	# Physics is paused here, so the visibility tick cannot reveal the relocated target.
+	b.fog_hidden = false
 	world.spatial.rebuild(world.actors)
 	var missile: int = a.weapon_ids.find("ZN_MS_06K_BigGun")
 	check(missile >= 0, "Zaku Cannon Big Gun imported")

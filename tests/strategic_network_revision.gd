@@ -38,7 +38,14 @@ func create_world(peer):
 func send(command):
 	sequence+=1
 	lobby.peer_id=2
-	var packet={"seq":sequence,"command":command,"owner":guest.network.owners.capture(guest.player)}
+	var net=guest.network
+	net.sequence=sequence
+	net.compact_inputs=true
+	net.command(command)
+	# Closing the map clears normal movement before the next 20 Hz sample.
+	if command.has("support_point"):net.command({"move":Vector2.ZERO,"fire":false})
+	var packet=net.input_packet(net.pending,Rect2(0,0,1600,900))
+	net.pending={}
 	lobby.peer_id=1
 	host.network.receive({"type":"battle_input","peer":2,"data":Codec.pack(packet)})
 
@@ -62,17 +69,33 @@ func run():
 	host=create_world(1)
 	guest=create_world(2)
 	var pos=guest.player.position+Vector2(96,0)
-	var call_device={"support_kind":"device","support_point":pos}
-	send(call_device)
-	check(host.strategic==null and guest.strategic==null and not host.network.make_snapshot().has("strategic"),"production online disabled and no snapshot payload")
-	# Internal opt-in on these two fixtures only. No lobby or console override.
-	host._init_strategic_support()
-	guest._init_strategic_support()
 	var s=host.strategic
 	var r=guest.strategic
+	check(s!=null and r!=null and host.network.make_snapshot().has("strategic"),"production tactical support enabled")
+	var hq=host.recall_bases(1)[0]
+	var enemy=host.recall_bases(0)[0]
+	var call_device={"support_kind":"device","support_point":Vector2(hq.x,hq.y)}
 	send(call_device)
-	send({"support_kind":"field","support_point":pos})
+	check(s.devices.is_empty(),"no credit for unaffordable orders")
+	host.gauge=[900,800]
+	step(60)
 	replicate()
+	check(guest.economy.tactical_points==[10.0,12.5] and r.paid_second==1,"team income including half points replicated")
+	host.economy.tactical_points=[1000.0,5000.0]
+	send({"support_kind":"device","support_point":Vector2(enemy.x,enemy.y)})
+	send({"support_kind":"device","support_point":pos})
+	check(s.devices.is_empty() and host.economy.tactical_points[1]==5000,"no enemy HQ or arbitrary deployment")
+	send(call_device)
+	send(call_device)
+	check(s.devices.size()==1 and s.devices[0].position.distance_to(call_device.support_point)<630 and host.economy.tactical_points[1]==3500,"one charge for repeated guest order at friendly HQ")
+	if s.devices.is_empty():quit(1);return
+	# Move it within reach of the pickup fixture after checking the actual HQ spawn.
+	s.devices[0].position=pos
+	send({"support_kind":"field","support_point":pos})
+	s.deploy("field",Vector2(enemy.x,enemy.y))
+	replicate()
+	check(r.jammed(Vector2(enemy.x,enemy.y)) and r.previous_remaining==60 and r.cooldown(1,"field")==180 and r.cooldown(1,"device")==180,"independent teams share two live jam zones and replicated deadlines")
+	check(guest.economy.tactical_points==[0.0,2500.0] and not r.deploy("bombing",pos),"only authority charges and launches support")
 	check(s.devices.size()==1 and r.devices.size()==1 and r.jammed(pos) and r.remaining==60,"authority deployment and jam snapshot")
 	if r.devices.is_empty():quit(1);return
 	var d=r.devices[0]
@@ -93,12 +116,12 @@ func run():
 	check(d.carrier==null and d.fuse<0 and guest.player.cargo==null,"remote manual drop")
 	send({"interact":true})
 	step(31)
-	for i in 60:
+	for i in 20:
 		send({"fire":true})
 		step(3)
 	step(31)
 	replicate()
-	check(d.fuse>4.8 and d.operator==guest.player,"host times three seconds and replicates operator")
+	check(d.fuse>4.8 and d.operator==guest.player,"host times one second and replicates operator")
 	guest.StrategicSync.present(r,6)
 	check(r.devices.size()==1 and r.bursts.is_empty(),"no client explosion on lost snapshots")
 	s.devices[0].hit(40000)

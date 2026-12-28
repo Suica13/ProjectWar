@@ -1,49 +1,204 @@
 {
-  "$resource": "res://data/library/weapons/ZN_HeatHawk_AF/weapon.json",
-  "overrides": {
-    "id": "ZN_HeatHawk_AF_Charge",
-    "name": "热能斧AF[高出力]",
-    "slot": "primary",
-    "localization": {
-      "zh": {
-        "name": "热能斧AF[高出力]"
-      },
-      "en": {
-        "name": "Heat Hawk AF [High Output]"
-      },
-      "ja": {
-        "name": "ヒート・ホークAF［高出力］"
-      }
+  "id": "ZN_HeatHawk_AF_Charge",
+  "name": "热能斧[高出力]",
+  "type": "melee",
+  "slot": "primary",
+  "clip": "Common_Dash_Hawk_Spin",
+  "damagePerShot": 11250,
+  "damageComponents": {
+    "melee": 5625,
+    "meleeShell": 5625
+  },
+  "partBreakModifier": 1.25,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/HeatHawk_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "category": "melee",
+  "nativePayload": {
+    "CqbDamage": 2250,
+    "CqbShellDamage": 2250,
+    "DpDamage": 750,
+    "PartBreakModifier": 1.25,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 35,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0.25,
+    "ProjectileAttackTimes": 1
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
     },
-    "chargeSeconds": 2,
-    "heatEdge": [
-      -1.5,
-      -8.5,
-      -1.5,
-      2.5,
-      "ff9128"
-    ],
-    "meleeCharge": {
-      "stageIndex": 1,
-      "raiseSeconds": 0.2,
-      "release": {
-        "clip": "Common_Dash_Hawk_Spin",
-        "sourceWindup": 0.15,
-        "hitStart": 0.4,
-        "hitEnd": 0.48,
-        "hitboxStartFrame": 24,
-        "hitboxEndFrame": 30,
-        "playbackRate": 1.25,
-        "animationDuration": 0.6533333333333333
-      },
-      "lungeMultiplier": 1.5,
-      "boostLungeSpeedPercent": 75,
-      "baseDamageMultiplier": 1.5,
-      "baseDpMultiplier": 1.5,
-      "fullDpMultiplier": 2,
-      "sweepScale": 1.2,
-      "damageMultiplier": 2,
-      "extraRecovery": 0.25
+    "large": {
+      "damage": 1.25
     }
+  },
+  "displayIndex": 1,
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "热能斧[高出力]"
+    },
+    "en": {
+      "name": "Heat Hawk [High Output]"
+    },
+    "ja": {
+      "name": "ヒート・ホーク［高出力］"
+    }
+  },
+  "requiredParts": [
+    "rightArm"
+  ],
+  "muzzle": {
+    "bone": "Body",
+    "offset": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 0.75,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.35,
+    "returnTime": 0.69
+  },
+  "recovery": 1,
+  "energyMode": "none",
+  "energyCost": 0,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "melee_Dash_Hawk_Spin",
+  "meleeEffects": [
+    [
+      "Cqb_Fire_1_White_L"
+    ]
+  ],
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 5625,
+        "meleeShell": 5625
+      },
+      "dp": 750
+    }
+  },
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 10,
+  "continuousFirePose": false,
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 24,
+      "hitboxEndFrame": 30,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Dash_Hawk_Spin",
+      "sourceWindup": 0.15,
+      "hitStart": 0.4,
+      "hitEnd": 0.48,
+      "playbackRate": 1.25,
+      "animationDuration": 1.28,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 5625,
+      "dpDamage": 750,
+      "swingEffects": [
+        "Cqb_Fire_1_White_L"
+      ],
+      "displayIndex": 1
+    }
+  ],
+  "clashFinish": {
+    "playOnFullBodyLayer": 0,
+    "attackSoundVolume": 0.15,
+    "effectStart": 0,
+    "effectPlaybackSpeed": 1,
+    "effectSkipSound": 0,
+    "hitEffectSkipSound": 0,
+    "hitFeedbackStrength": 1,
+    "hitboxStartFrame": 24,
+    "hitboxEndFrame": 30,
+    "comboAcceptStart": 0.5,
+    "comboHoldTime": 0.5,
+    "partBreakMultiplierPercent": 100,
+    "maxTargets": 2,
+    "damageFalloffRate": 1,
+    "additionalMovementStart": 0,
+    "additionalMovementEnd": 0.25,
+    "additionalMovementDirection": 0,
+    "additionalMovementBaseDistance": 2,
+    "additionalMovementMaxDistance": 4,
+    "additionalMovementSpeedFactor": 0.15,
+    "playBoostStartEffect": 0,
+    "clip": "Common_Dash_Hawk_Spin",
+    "sourceWindup": 0.15,
+    "hitStart": 0.4,
+    "hitEnd": 0.48,
+    "playbackRate": 1.25,
+    "animationDuration": 1.6,
+    "strikes": 1,
+    "displayIndex": 1,
+    "swingEffects": [
+      "Cqb_Fire_1_White_R"
+    ]
+  },
+  "damage": 11250,
+  "chargeSeconds": 2,
+  "heatEdge": [
+    -1.5,
+    -8.5,
+    -1.5,
+    2.5,
+    "ff9128"
+  ],
+  "meleeCharge": {
+    "raiseSeconds": 0.2,
+    "lungeMultiplier": 1.5,
+    "baseDamageMultiplier": 1.5,
+    "baseDpMultiplier": 1.5,
+    "fullDpMultiplier": 2,
+    "sweepScale": 1.2,
+    "damageMultiplier": 2,
+    "extraRecovery": 0.25
   }
 }

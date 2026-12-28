@@ -147,9 +147,7 @@ func _ready() -> void:
 	if Session.city.get("environment", "")=="space" and Session.city.terrainChunks.is_empty() and LobbyClient.worker_ticket.is_empty():preload("res://scripts/maps/orbital_terrain.gd").build_chunks(self,Session.city)
 	queue_redraw()
 
-# Keep the centre lane and both tower approaches accessible. Some city
-# blocks reach into the default wall sites, so try nearby clear positions.
-func _add_front_walls(base: Dictionary, id: String, obstacles: Array, sprites: Array) -> void:
+func _front_side(base: Dictionary) -> int:
 	var origin := Vector2(base.x,base.y)
 	var nearest := INF
 	var side := 1 if base.owner == 0 else -1
@@ -159,6 +157,13 @@ func _add_front_walls(base: Dictionary, id: String, obstacles: Array, sprites: A
 		if distance < nearest:
 			nearest = distance
 			if other.x != base.x: side = 1 if other.x > base.x else -1
+	return side
+
+# Keep the centre lane and both tower approaches accessible. Some city
+# blocks reach into the default wall sites, so try nearby clear positions.
+func _add_front_walls(base: Dictionary, id: String, obstacles: Array, sprites: Array) -> void:
+	var origin := Vector2(base.x,base.y)
+	var side := _front_side(base)
 	var footprint := Plans.footprint("wall1v")
 	var art: Array = Plans.STRUCTURES.wall1v
 	for flank in [-1,1]:
@@ -173,26 +178,67 @@ func _add_front_walls(base: Dictionary, id: String, obstacles: Array, sprites: A
 				"x":center.x,"y":center.y,"width":art[3].x,"height":art[3].y})
 			break
 
+# Deterministic on every peer. A base next to the map edge (e.g. New City)
+# may only have room behind one of its rear corners.
+func base_depot_position(base: Dictionary) -> Vector2:
+	var origin := Vector2(base.x,base.y)
+	var rear := -_front_side(base)
+	var angle := float(base.get("spriteAngle",0))
+	var size := Vector2(base.get("width",540),base.get("height",540)) * FortressRules.base_scale(base)
+	var extent := (Vector2.from_angle(angle).abs()*size.x + Vector2.from_angle(angle+PI/2).abs()*size.y)*0.5
+	var pad := Rect2(origin-extent,extent*2)
+	var half: Vector2 = Plans.STRUCTURES.depot[3]*0.5
+	var area := Rect2(Vector2.ZERO,Vector2(Session.city.width,Session.city.height))
+	var depth := minf(extent.x+half.x+96, (origin.x if rear<0 else area.end.x-origin.x)-half.x-20)
+	var approach := open_cell(origin-Vector2(rear*(extent.x+100),0))
+	for row in range(17):
+		var lateral := ceili(row*0.5)*120*(1 if row%2 else -1)
+		for d in [depth,depth-64,depth+80,depth+160,depth*0.6,depth*0.35,depth+240]:
+			if d < 40: continue
+			var point := origin + Vector2(rear*d,lateral)
+			var box := Rect2(point-half,half*2).grow(12)
+			if not area.encloses(box) or pad.intersects(box): continue
+			if nearby_buildings(point,half.length()+24).any(func(b):return b.wall.intersects(box)): continue
+			if not _depot_ground(point,half): continue
+			# Check the route before adding the depot's own solid footprint.
+			# A clear pad may still be enclosed by city blocks.
+			if grid.get_id_path(approach,cell_for(point)).is_empty(): continue
+			return point
+	return Vector2.INF
+
+func _depot_ground(point:Vector2, half:Vector2) -> bool:
+	const EnvironmentRules = preload("res://scripts/components/unit_environment.gd")
+	var height:float = relief.ground(point) if relief != null else 0.0
+	for x in [-1,0,1]:
+		for y in [-1,0,1]:
+			var sample := point + Vector2(x,y)*half
+			if EnvironmentRules.water_at(Session.city,sample): return false
+			if relief != null and absf(relief.ground(sample)-height)>10: return false
+	return true
+
 # Only solid, live cover gets a silhouette. Distant objects may use the same atlas cell.
-func _mark_orbital_cover(sprite: Sprite2D) -> int:
+func _mark_orbital_cover(sprite: Sprite2D) -> void:
 	if orbital_cover == null:
 		orbital_cover = ShaderMaterial.new()
 		orbital_cover.shader = preload("res://shaders/orbital_cover.gdshader")
 	sprite.material = orbital_cover
-	# Downsample 192 px scenery to 64 or 96 samples. Native ship pixels stay intact.
-	var step := 1
-	if sprite.hframes == 4 and sprite.vframes == 4:
-		step = 3 if sprite.scale.x < 2.3 else 2
-		sprite.set_instance_shader_parameter("pixel_step", float(step))
-	var count := Vector2(sprite.hframes, sprite.vframes)
-	var start := Vector2(sprite.frame_coords) / count
-	var end := start + Vector2.ONE / count
-	if sprite.texture is AtlasTexture:
-		var tex := sprite.texture as AtlasTexture
-		start = (tex.region.position + start * tex.region.size) / tex.atlas.get_size()
-		end = (tex.region.position + end * tex.region.size) / tex.atlas.get_size()
-	sprite.set_instance_shader_parameter("cell_uv", Vector4(start.x, start.y, end.x, end.y))
-	return step
+	# Keep native ship art. For solid scenery, let Sprite2D select the actual
+	# 64/96 px cell instead of computing per-instance UV limits in the shader.
+	if sprite.hframes == 4 and sprite.vframes == 4 and DisplayServer.get_name() != "headless":
+		props.reduce_sheet(sprite, 3 if sprite.scale.x < 2.3 else 2)
+
+func _settle_snow(item: Dictionary) -> void:
+	var debris: Sprite2D = item.sprite
+	var fresh: ShaderMaterial = snow_ruins.duplicate()
+	fresh.set_shader_parameter("settled", 0.05)
+	item.settling = fresh
+	debris.material = fresh
+	var tween := debris.create_tween()
+	tween.tween_property(fresh, "shader_parameter/settled", 1.0, 45.0)
+	tween.tween_callback(func():
+		if debris.material == fresh: debris.material = snow_ruins
+		item.erase("settling")
+	)
 
 # Share one material per surface type. Snow follows destroyed sprite swaps.
 func set_snow_cover(amount: float) -> void:
@@ -232,8 +278,12 @@ func set_snow_cover(amount: float) -> void:
 			node.material = snow_ground if amount > 0 else null
 	for id in building_sprites:
 		if str(id).begins_with("hq-") and not building_sprites[id].destroyed: continue
+		var item: Dictionary = building_sprites[id]
 		var snow := snow_ruins if buildings[id].hp <= 0 else snow_roofs
-		building_sprites[id].sprite.material = snow if amount > 0 else null
+		if item.has("settling"):
+			snow = item.settling
+			snow.set_shader_parameter("strength",amount)
+		item.sprite.material = snow if amount > 0 else null
 
 # One retained layer beneath the buildings. Only destruction needs a redraw.
 func _draw_building_shadows() -> void:
@@ -378,7 +428,7 @@ func apply_building_health(id: String, hp: float) -> void:
 	var was_alive: bool = building.hp > 0
 	building.hp = clampf(hp, 0, building.max_hp)
 	if was_alive and building.hp <= 0: _destroy_building(id)
-	elif not was_alive and building.hp > 0 and building.has("parent_hq"):
+	elif not was_alive and building.hp > 0 and (building.has("parent_hq") or building.has("base_depot")):
 		# The spatial indices survive destruction. Re-enable only this mount's
 		# share of the overlapping HQ navigation and collision footprint.
 		var body: StaticBody2D = building.body
@@ -398,7 +448,7 @@ func apply_building_health(id: String, hp: float) -> void:
 func _destroy_building(id: String) -> void:
 	var building: Dictionary = buildings[id]
 	var body: StaticBody2D = building.body
-	if building.headquarters or building.has("parent_hq"):
+	if building.headquarters or building.has("parent_hq") or building.has("base_depot"):
 		friendly_base_exclusions[building.owner].erase(body.get_rid())
 	if building.headquarters:
 		for site in tower_sites:
@@ -421,10 +471,7 @@ func _destroy_building(id: String) -> void:
 			if not building.headquarters and DisplayServer.get_name()!="headless":
 				item.rubble = NYRubble.dress(item.sprite,item.destroyed,id)
 			if snow_roofs != null and item.sprite.material == snow_roofs:
-				var debris: Sprite2D = item.sprite
-				debris.material = snow_ruins
-				debris.set_instance_shader_parameter("settled",0.05)
-				debris.create_tween().tween_method(func(value: float): debris.set_instance_shader_parameter("settled",value),0.05,1.0,45.0)
+				_settle_snow(item)
 		elif building.get("kind","") == "wall1v": item.sprite.hide()
 		else: item.sprite.modulate = Color(0.25, 0.25, 0.25)
 	if building_shadows != null:
@@ -560,9 +607,9 @@ func add_obstacle(item:Dictionary):
 	index_building(str(item.id),wall)
 	if not item.get("nonBlocking", false) and building_sprites.has(item.id):
 		var solid: Sprite2D = building_sprites[item.id].sprite
-		var step := _mark_orbital_cover(solid) if Session.city.get("environment") == "space" else 1
+		if Session.city.get("environment") == "space": _mark_orbital_cover(solid)
 		var fixed:bool = bool(item.get("indestructible",false)) or not item.get("destructible",true) or float(item.get("hp",0))>=1e9
-		outlines.attach(solid, fixed, step)
+		outlines.attach(solid, fixed)
 
 func retire_obstacle(id:String):
 	var b:Dictionary = buildings[id]

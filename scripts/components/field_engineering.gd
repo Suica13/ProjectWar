@@ -16,8 +16,12 @@ const DEPOT_RADIUS := 360.0
 const INTERACT_RADIUS := 220.0
 const FIRST_ID := 900000000
 var feedback = preload("res://scripts/components/repair_feedback.gd").new()
+var sfs = preload("res://scripts/components/sfs_support.gd").new(self)
 var world
+# Only player construction travels in the dynamic site list. Base depots
+# have stable map IDs, and follow the existing headquarters HP stream.
 var sites := {}
+var all_sites := {}
 var serial := FIRST_ID
 var jobs := {}
 var remote := {}
@@ -27,6 +31,13 @@ func _ready():
 	add_child(feedback)
 	z_index = 5
 	texture_filter = TEXTURE_FILTER_NEAREST
+	for base in Session.city.bases:
+		if base.id == "supply": continue
+		var point:Vector2 = world.city.base_depot_position(base)
+		if not point.is_finite():
+			push_warning("No clear rear depot position for "+str(base.id))
+			continue
+		spawn_site("depot-"+str(base.id),"depot",base.owner,point,true)
 
 static func equipped(a: WarCombatActor) -> bool:
 	return a != null and a.slot >= 0 and a.slot < a.weapon_ids.size() and a.weapon_ids[a.slot] == TOOL and a.hp > 0 and not a.awaiting_deployment and a.entry_remaining <= 0 and a.cargo == null
@@ -35,6 +46,7 @@ static func available(a) -> bool:
 	return equipped(a) and not a.arsenal.damage_blocked(a.slot) and not a.arsenal.action_locked() and not a.arsenal.melee_active() and a.stun_remaining <= 0 and a.tackle_remaining <= 0 and a.emergency_return_remaining < 0 and a.parked_by < 0 and a.exit_remaining <= 0
 
 func valid_site(a, point: Vector2, kind:="mg_a") -> bool:
+	if kind=="sfs" and a.in_space: return false
 	if not Plans.buildable(kind) or not available(a) or a.ammo[a.slot] < Plans.STROKE_COST: return false
 	var half := Plans.footprint(kind)*0.5
 	var bounds := Rect2(point-half,half*2)
@@ -58,16 +70,22 @@ func place(a, kind, point) -> bool:
 	serial += 1
 	return true
 
-func spawn_site(id:String, kind:String, team:int, point:Vector2):
+func spawn_site(id:String, kind:String, team:int, point:Vector2, base_depot:=false):
 	var city = world.city
 	var size := Plans.footprint(kind)
-	city.add_obstacle({"id":id,"x":point.x,"y":point.y,"width":size.x,"height":size.y,"owner":team,"hp":Plans.hp(kind)})
+	var hp := float(Plans.BASE_DEPOT_HP) if base_depot else Plans.hp(kind)
+	city.add_obstacle({"id":id,"x":point.x,"y":point.y,"width":size.x,"height":size.y,"owner":team,"hp":hp})
 	var b:Dictionary = city.buildings[id]
-	b.hp = 1.0
 	b.kind = kind
-	b.strokes = 0
-	b.online = false
-	sites[id] = b
+	all_sites[id] = b
+	if base_depot:
+		b.base_depot = true
+		b.online = true
+	else:
+		b.hp = 1.0
+		b.strokes = 0
+		b.online = false
+		sites[id] = b
 	if not kind.begins_with("wall"): city.friendly_base_exclusions[team].append(b.body.get_rid())
 	if Plans.TOWERS.has(kind):
 		if world.ground_defense == null:
@@ -90,31 +108,37 @@ func commission(b:Dictionary):
 
 func remove_site(id:String):
 	var b:Dictionary = sites[id]
+	if b.kind=="sfs": sfs.remove_site(id)
 	if b.hp > 0: world.city.apply_building_health(id,0)
 	if Plans.TOWERS.has(b.kind):
 		world.ground_defense.remove_field_tower(int(id))
 		if b.has("mount"): b.mount.queue_free()
 	world.city.retire_obstacle(id)
 	sites.erase(id)
+	all_sites.erase(id)
 	queue_redraw()
 
 func reset():
+	sfs.reset()
 	feedback.reset()
 	for id in sites.keys(): remove_site(id)
+	for id in all_sites:
+		world.city.apply_building_health(id,all_sites[id].max_hp)
+	queue_redraw()
 	jobs.clear()
 	remote.clear()
 	for a in world.actors: a.tool_motion = -1
 
 func add_supply_zones(zones: Dictionary) -> void:
-	for id in sites:
-		var b: Dictionary = sites[id]
+	for id in all_sites:
+		var b: Dictionary = all_sites[id]
 		if b.kind != "depot" or not b.online or b.hp <= 0: continue
 		if not zones.has(b.owner): zones[b.owner] = []
 		zones[b.owner].append({"center":b.body.position,"range_squared":DEPOT_RADIUS * DEPOT_RADIUS})
 
 func depot_available(actor, id: String) -> bool:
-	if not sites.has(id): return false
-	var b: Dictionary = sites[id]
+	if not all_sites.has(id): return false
+	var b: Dictionary = all_sites[id]
 	return (b.kind == "depot" and b.online and b.hp > 0 and b.owner == actor.team
 		and actor.position.distance_squared_to(b.body.position) <= INTERACT_RADIUS * INTERACT_RADIUS
 		and not actor.UnitEnvironment.airborne(actor)
@@ -123,9 +147,9 @@ func depot_available(actor, id: String) -> bool:
 func nearest_depot(actor) -> String:
 	var nearest := ""
 	var best := INF
-	for id in sites:
+	for id in all_sites:
 		if not depot_available(actor,id): continue
-		var distance: float = actor.position.distance_squared_to(sites[id].body.position)
+		var distance: float = actor.position.distance_squared_to(all_sites[id].body.position)
 		if distance < best:
 			best = distance
 			nearest = id
@@ -310,7 +334,10 @@ func snapshot() -> Dictionary:
 		rows.append(row)
 	var motions := {}
 	for id in jobs: motions[id] = world.actors[id].tool_motion
-	return {"next":serial,"sites":rows,"motions":motions}
+	var data := {"next":serial,"sites":rows,"motions":motions}
+	var flights:Dictionary = sfs.snapshot()
+	if not flights.is_empty(): data.sfs = flights
+	return data
 
 func restore(data:Dictionary):
 	serial = data.next
@@ -332,6 +359,7 @@ func restore(data:Dictionary):
 		if not keep.has(id): remove_site(id)
 	for a in world.actors:
 		if a != world.player: a.tool_motion = data.motions.get(a.actor_id,-1.0)
+	sfs.restore(data.get("sfs",{}))
 	queue_redraw()
 
 var showing_tower_ghosts := false
@@ -351,17 +379,18 @@ func update_tower_ghosts():
 
 func _physics_process(_delta):
 	update_tower_ghosts()
-	if sites.is_empty() or world.suspended or world.ended: return
-	for id in sites.keys():
-		if sites[id].hp <= 0: remove_site(id)
+	if all_sites.is_empty() or world.suspended or world.ended: return
+	if not sites.is_empty():
+		for id in sites.keys():
+			if sites[id].hp <= 0: remove_site(id)
 	if Engine.get_physics_frames()%6 == 0: queue_redraw()
 
 func _draw():
-	if sites.is_empty(): return
+	if all_sites.is_empty(): return
 	var player = world.player
-	var focused: String = player.emergency_return_destination.trim_prefix(player.REPAIR_PREFIX) if player.repairing_at_depot() else world.depot_interaction(player)
-	for id in sites:
-		var b: Dictionary = sites[id]
+	var focused: String = player.emergency_return_destination.trim_prefix(player.REPAIR_PREFIX) if player.repairing_at_depot() else world.facility_interaction(player)
+	for id in all_sites:
+		var b: Dictionary = all_sites[id]
 		if b.hp<=0:continue
 		var point:Vector2 = b.body.position
 		var tint := Color("59dbff") if b.owner == world.player.team else Color("ff7964")

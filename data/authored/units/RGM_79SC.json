@@ -1,0 +1,1798 @@
+{
+  "id": "RGM_79SC",
+  "defaultKit": "kit_0",
+  "originalMod": {
+    "unit": "RGM_79SC",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79SC/RGM_79SC.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_4.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_6.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_3.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A.json"
+    },
+    "Common_Shoot_Two_Handed_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_Two_Handed_A_2.json"
+    },
+    "Common_Shoot_Two_Handed_A_Stand": {
+      "$resource": "res://data/library/animations/Common_Shoot_Two_Handed_A_Stand.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA_2.json"
+    },
+    "Common_Shoot_A2": {
+      "$resource": "res://data/library/animations/Common_Shoot_A2_2.json"
+    },
+    "Common_Melee_B": {
+      "$resource": "res://data/library/animations/Common_Melee_B.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A_2.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "kit_0",
+      "name": "光束狙击枪套件",
+      "localization": {},
+      "cost": 0.0,
+      "boostSpeedDelta": 0.0,
+      "turnSpeedDelta": 0.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "RGM_79SC",
+        "code": "RGM-79SC",
+        "materials": {
+          "textures": {
+            "RGM_79SC_Crotch_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_Crotch_1.png",
+            "RGM_79SC_Body_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_Body_1.png",
+            "RGM_79SC_ArmL_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_ArmL_1.png",
+            "RGM_79SC_ArmR_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_ArmR_1.png",
+            "RGM_79SC_ShoulderL_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_ShoulderL_1.png",
+            "RGM_79SC_ShoulderR_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_ShoulderR_1.png",
+            "RGM_79SC_Head_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_Head_1.png",
+            "RGM_79SC_Head_1_Close.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_Head_1_Close.png",
+            "RGM_79SC_Head_Scope_1.png": "res://assets/shared/equipment/RGM_79SC_Head_Scope_1.png",
+            "RGM_79SC_Foot_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_Foot_1.png",
+            "RGM_79SC_LegL_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_LegL_1.png",
+            "RGM_79SC_LegR_1.png": "res://assets/units/RGM_79SC/textures/RGM_79SC_LegR_1.png",
+            "RGM_79SC.png": "res://assets/units/RGM_79SC/textures/RGM_79SC.png"
+          },
+          "icon": "res://assets/units/RGM_79SC/textures/RGM_79SC.png"
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9.0,
+            "y": 0.0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9.0,
+            "y": 0.0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 10.0,
+            "y": -11.55,
+            "parent": "ArmL_WeaponRoot"
+          },
+          "RightWeapon": {
+            "x": -10.0,
+            "y": -11.55,
+            "parent": "ArmR_WeaponRoot"
+          },
+          "Attachment12": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Attachment13": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Attachment15": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Head": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0.0,
+            "y": 0.0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0,
+            "parent": "Pelvis"
+          },
+          "ArmL_WeaponRoot": {
+            "x": -1.0,
+            "y": 11.55,
+            "endDirOffset": 0.0,
+            "parent": "LeftArm"
+          },
+          "Head_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Head"
+          },
+          "ShoulderR_WeaponRoot": {
+            "x": 2.5,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightShoulder"
+          },
+          "Body_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Body"
+          },
+          "LegR_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "RightLeg"
+          },
+          "ArmR_WeaponRoot": {
+            "x": 1.0,
+            "y": 11.55,
+            "endDirOffset": 0.0,
+            "parent": "RightArm"
+          },
+          "Crotch_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "Pelvis"
+          },
+          "ShoulderL_WeaponRoot": {
+            "x": -2.5,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftShoulder"
+          },
+          "LegL_WeaponRoot": {
+            "x": 0.0,
+            "y": 0.0,
+            "endDirOffset": 0.0,
+            "parent": "LeftLeg"
+          }
+        },
+        "layers": [
+          {
+            "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": ["kit_2"]
+              }
+            }
+          },
+          {
+            "name": "LeftFoot",
+            "texture": "RGM_79SC_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RGM_79SC_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/{ _not__ [_EF_R4_BeamSniperRifle_] }/visuals/EF_R4_BeamSniperRifle_NotUsing.json"
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RGM_79SC_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RGM_79SC_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "$delete": true
+                },
+                "kit": ["kit_0", "kit_2"],
+                "heldWeapon": {
+                  "not": ["EF_BeamSprayGun"]
+                }
+              }
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RGM_79SC_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RGM_79SC_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RGM_79SC_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/[_Common_ArmBeamSaber_AF_]/visuals/Common_ArmBeamSaber_AF.json"
+          },
+          {
+            "name": "Body",
+            "texture": "RGM_79SC_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_R4_BeamSniperRifle_]/visuals/EF_R4_BeamSniperRifle_Idle.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_R4_BeamSniperRifle_]/visuals/EF_R4_BeamSniperRifle_Attack.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": ["kit_0", "kit_2"],
+                "weaponDisplayIndex": 2.0,
+                "heldWeapon": ["EF_BeamSprayGun"]
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RGM_79SC_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RGM_79SC_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_HypeBazooka",
+            "texture": "EF_HypeBazooka.png",
+            "bone": "RightArm",
+            "order": 6.5,
+            "scale": 0.8,
+            "rotation": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 7.0
+            },
+            "visibleWhen": {
+              "kit": ["kit_2"],
+              "weaponDisplayIndex": 0.0
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "Head",
+            "texture": "RGM_79SC_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RGM_79SC_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Eye",
+            "texture": "RGM_79SC_Head_Scope_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "offset": {
+              "x": -0.5,
+              "y": 0.25
+            },
+            "visibleWhen": {
+              "visorClosed": false,
+              "scopeActive": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Eye_AimMode",
+            "texture": "RGM_79SC_Head_Scope_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "offset": {
+              "x": -0.5,
+              "y": 1.25
+            },
+            "requiredParts": ["head"],
+            "visibleWhen": {
+              "visorClosed": false,
+              "scopeActive": true
+            }
+          }
+        ],
+        "stats": {
+          "hp": 47500.0,
+          "move": 6.0,
+          "mobility": 115.0,
+          "cost": 550.0,
+          "counterLimit": 1.0,
+          "accuracy": 115.0,
+          "partStructuralStrength": 125.0,
+          "partsBreakable": true,
+          "movementType": "ground",
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 50.0,
+            "air": 10.0,
+            "atmosphere": 0.0,
+            "mountain": 100.0,
+            "forest": 75.0,
+            "snow": 75.0,
+            "desert": 75.0,
+            "rubble": 75.0
+          },
+          "ship": false,
+          "sensors": {
+            "sight": 9.0,
+            "radar": 11.0,
+            "antiDetection": 0.0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "actionPoints": 10.0,
+          "speed": 105.0
+        },
+        "attackBonuses": {
+          "melee": 20.0,
+          "shooting": 35.0,
+          "beam": 10.0,
+          "shell": 10.0
+        },
+        "defenses": {
+          "beam": {
+            "percent": 12.5,
+            "flat": 12.5
+          },
+          "shell": {
+            "percent": 17.5,
+            "flat": 62.5
+          },
+          "melee": {
+            "percent": 15.0,
+            "flat": 50.0
+          },
+          "dp": {
+            "percent": 15.0,
+            "flat": 7.5
+          },
+          "sp": {
+            "percent": 10.0,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 0.0,
+          "blockChance": 0.0,
+          "coverage": 0.0,
+          "defenses": {
+            "beam": {
+              "percent": 1.0,
+              "flat": 0.0
+            },
+            "shell": {
+              "percent": 1.0,
+              "flat": 0.0
+            },
+            "melee": {
+              "percent": 1.0,
+              "flat": 0.0
+            },
+            "dp": {
+              "percent": 1.0,
+              "flat": 0.0
+            }
+          },
+          "requiredParts": []
+        },
+        "sourceStats": {
+          "hp": 25000.0,
+          "walkSpeed": 0.65,
+          "boostSpeed": 1.5,
+          "turnSpeed": 1.85,
+          "reaction": 115.0,
+          "shooting": 135.0,
+          "melee": 120.0,
+          "nativeTags": ["RGM_79SC", "Unit", "MS", "EFSF", "0079", "UC"],
+          "nativeSkills": [],
+          "accuracy": 115.0,
+          "partStructuralStrength": 125.0,
+          "enBeforeReduction": 650.0,
+          "enCapacityMultiplier": 1.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 100.0,
+            "water": 50.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 22.0,
+            "radar": 396.0,
+            "antiDetection": 0.0
+          },
+          "unitLevel": 1500.0,
+          "tacticalMoveBeforeBonus": 5.0,
+          "v17BaseHp": 25000.0,
+          "technologyEra": "0079T2",
+          "importedTechPage": 1.0,
+          "actionTurnSpeed": 1.85,
+          "mobilityMoveTarget": 6.0
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "OnMovingWalk",
+          "movement": "boost",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "吉姆狙击特装型",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T2"],
+        "localization": {
+          "zh": {
+            "name": "吉姆狙击特装型",
+            "description": "吉姆的现地修改种之一,综合性能有大幅提升"
+          },
+          "en": {
+            "name": "GM Sniper Custom",
+            "description": "One of the field-modified variants of the GM, with greatly improved overall performance"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          }
+        ],
+        "description": "吉姆的现地修改种之一,综合性能有大幅提升",
+        "skills": [],
+        "kitAliases": {
+          "kit_1": "kit_0",
+          "kit_3": "kit_0"
+        },
+        "deferredWeapons": [],
+        "costBalance": {
+          "nativeLevel": 1500.0,
+          "levelMultiplier": 0.25,
+          "published": 375.0
+        },
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2.0,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "availableFactions": ["EFSF", "AEUG", "TITANS"],
+        "wip": false,
+        "combatRole": "support",
+        "duel": {
+          "groundHeight": 1.0,
+          "boostFuelStartUse": 20.0,
+          "boostFuelUsePerSecond": 10.0,
+          "boostRecoverSpeed": 25.0,
+          "boostOverHeatRecoverSpeed": 35.0,
+          "dpMax": 1000.0,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500.0,
+          "dpRecoveryDelay": 3.0,
+          "staggerRecoveryProtectionDuration": 3.0,
+          "dazeDuration": 1.0,
+          "staggerDuration": 2.0
+        },
+        "mobility": {
+          "moveSpeed": 65.0,
+          "boostSpeed": 150.0,
+          "moveRotateSpeed": 175.0,
+          "boostRotateSpeed": 175.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 1.0,
+            "shieldBoostSpeedPerBuff": 1.0
+          },
+          "units": "mod_panel"
+        },
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_8.json"
+        },
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 125.0,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/tackle.json"
+          }
+        ],
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_R4_BeamSniperRifle/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "clip": "Common_Shoot_A2",
+            "displayIndex": 2.0,
+            "muzzle": {
+              "layer": {
+                "$delete": true
+              },
+              "point": {
+                "$delete": true
+              },
+              "mounts": [
+                {
+                  "layer": "EF_BeamSprayGun",
+                  "point": {
+                    "x": -0.5,
+                    "y": -12.0
+                  }
+                }
+              ]
+            },
+            "projectile": {
+              "forwardOffset": 0.0,
+              "clipAtMuzzle": true
+            },
+            "readyDisplayIndex": 2.0,
+            "calibratedMuzzle": true,
+            "flashAdvance": 0.0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_ArmBeamSaber_AF/weapon.json",
+          "overrides": {
+            "clashFinish": {
+              "playOnFullBodyLayer": 0.0,
+              "attackSoundVolume": 0.15,
+              "effectStart": 0.0,
+              "effectPlaybackSpeed": 1.0,
+              "effectSkipSound": 0.0,
+              "hitEffectSkipSound": 0.0,
+              "hitFeedbackStrength": 1.0,
+              "hitboxStartFrame": 7.0,
+              "hitboxEndFrame": 23.0,
+              "comboAcceptStart": 0.5,
+              "comboHoldTime": 0.5,
+              "partBreakMultiplierPercent": 100.0,
+              "maxTargets": 2.0,
+              "damageFalloffRate": 1.0,
+              "additionalMovementStart": 0.0,
+              "additionalMovementEnd": 0.25,
+              "additionalMovementDirection": 0.0,
+              "additionalMovementBaseDistance": 2.0,
+              "additionalMovementMaxDistance": 4.0,
+              "additionalMovementSpeedFactor": 0.15,
+              "playBoostStartEffect": 0.0,
+              "clip": "Common_Melee_F",
+              "sourceWindup": 0.30000000000000004,
+              "hitStart": 0.2,
+              "hitEnd": 0.4,
+              "playbackRate": 1.25,
+              "animationDuration": 1.5599999999999998,
+              "strikes": 1.0,
+              "beamDamage": 0.0,
+              "shellDamage": 0.0,
+              "cqbDamage": 6250.0,
+              "dpDamage": 750.0,
+              "swingEffects": ["Cqb_Fire_1_Pink_L"],
+              "displayIndex": 1.0
+            }
+          }
+        }
+      ],
+      "skills": [],
+      "main_slots": [2.0, 0.0, 1.0],
+      "secondary_slots": [],
+      "loadout": {
+        "library": {
+          "EF_R4_BeamSniperRifle": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_R4_BeamSniperRifle"
+          },
+          "EF_BeamSprayGun": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSprayGun"
+          },
+          "Common_ArmBeamSaber_AF": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_ArmBeamSaber_AF"
+          }
+        },
+        "layers": [
+          {
+            "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": ["kit_2"]
+              }
+            }
+          },
+          {
+            "name": "LeftFoot",
+            "texture": "RGM_79SC_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RGM_79SC_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/{ _not__ [_EF_R4_BeamSniperRifle_] }/visuals/EF_R4_BeamSniperRifle_NotUsing.json"
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RGM_79SC_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RGM_79SC_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun_NotUsing.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "$delete": true
+                },
+                "kit": ["kit_0", "kit_2"],
+                "heldWeapon": {
+                  "not": ["EF_BeamSprayGun"]
+                }
+              }
+            }
+          },
+          {
+            "name": "Crotch",
+            "texture": "RGM_79SC_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RGM_79SC_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RGM_79SC_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/[_Common_ArmBeamSaber_AF_]/visuals/Common_ArmBeamSaber_AF.json"
+          },
+          {
+            "name": "Body",
+            "texture": "RGM_79SC_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_R4_BeamSniperRifle_]/visuals/EF_R4_BeamSniperRifle_Idle.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_R4_BeamSniperRifle_]/visuals/EF_R4_BeamSniperRifle_Attack.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "visibleWhen": {
+                "kit": ["kit_0", "kit_2"],
+                "weaponDisplayIndex": 2.0,
+                "heldWeapon": ["EF_BeamSprayGun"]
+              }
+            }
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RGM_79SC_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RGM_79SC_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6.0,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_HypeBazooka",
+            "texture": "EF_HypeBazooka.png",
+            "bone": "RightArm",
+            "order": 6.5,
+            "scale": 0.8,
+            "rotation": 0.0,
+            "offset": {
+              "x": 1.0,
+              "y": 7.0
+            },
+            "visibleWhen": {
+              "kit": ["kit_2"],
+              "weaponDisplayIndex": 0.0
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "Head",
+            "texture": "RGM_79SC_Head_1.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RGM_79SC_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7.0,
+            "offset": {
+              "x": -0.5,
+              "y": 0.0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Eye",
+            "texture": "RGM_79SC_Head_Scope_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "offset": {
+              "x": -0.5,
+              "y": 0.25
+            },
+            "visibleWhen": {
+              "visorClosed": false,
+              "scopeActive": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Eye_AimMode",
+            "texture": "RGM_79SC_Head_Scope_1.png",
+            "bone": "Eye",
+            "order": 7.5,
+            "offset": {
+              "x": -0.5,
+              "y": 1.25
+            },
+            "requiredParts": ["head"],
+            "visibleWhen": {
+              "visorClosed": false,
+              "scopeActive": true
+            }
+          }
+        ],
+        "groups": [],
+        "shields": {},
+        "default_shield": "",
+        "actions": []
+      }
+    },
+    {
+      "$variant": 0,
+      "id": "kit_2",
+      "overrides": {
+        "id": "kit_2",
+        "name": "火箭筒套件",
+        "cost": 25.0,
+        "boostSpeedDelta": -15.0,
+        "turnSpeedDelta": -30.0,
+        "unit": {
+          "layers": [
+            {
+              "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "weaponDisplayIndex": {
+                    "$delete": true
+                  },
+                  "kit": ["kit_2"],
+                  "heldWeapon": {
+                    "not": ["EF_HypeBazooka"]
+                  }
+                }
+              }
+            },
+            {
+              "name": "LeftFoot",
+              "texture": "RGM_79SC_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "RGM_79SC_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/_attachments/visuals/EF_R4_BeamSniperRifle_NotUsing.json"
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "RGM_79SC_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "RGM_79SC_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun_NotUsing.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "weaponDisplayIndex": {
+                    "$delete": true
+                  },
+                  "kit": ["kit_0", "kit_2"],
+                  "heldWeapon": {
+                    "not": ["EF_BeamSprayGun"]
+                  }
+                }
+              }
+            },
+            {
+              "name": "Crotch",
+              "texture": "RGM_79SC_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "RGM_79SC_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "RGM_79SC_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/[_Common_ArmBeamSaber_AF_]/visuals/Common_ArmBeamSaber_AF.json"
+            },
+            {
+              "name": "Body",
+              "texture": "RGM_79SC_Body_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_R4_BeamSniperRifle_Idle",
+              "texture": "EF_R4_BeamSniperRifle.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "scale": 0.85,
+              "rotation": 0.0,
+              "offset": {
+                "x": 0.5,
+                "y": 12.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {
+                "kit": ["kit_0"],
+                "weaponDisplayIndex": 0.0,
+                "heldAttacking": false
+              }
+            },
+            {
+              "name": "EF_R4_BeamSniperRifle_Attack",
+              "texture": "EF_R4_BeamSniperRifle.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "scale": 0.85,
+              "rotation": 0.0,
+              "offset": {
+                "x": 0.5,
+                "y": 12.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {
+                "kit": ["kit_0"],
+                "weaponDisplayIndex": 0.0,
+                "heldAttacking": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "kit_2"],
+                  "weaponDisplayIndex": 2.0,
+                  "heldWeapon": ["EF_BeamSprayGun"]
+                }
+              }
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "RGM_79SC_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "RGM_79SC_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": ["kit_2"],
+                  "heldWeapon": ["EF_HypeBazooka"]
+                }
+              }
+            },
+            {
+              "name": "Head",
+              "texture": "RGM_79SC_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": -0.5,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "RGM_79SC_Head_1_Close.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": -0.5,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Eye",
+              "texture": "RGM_79SC_Head_Scope_1.png",
+              "bone": "Eye",
+              "order": 7.5,
+              "offset": {
+                "x": -0.5,
+                "y": 0.25
+              },
+              "visibleWhen": {
+                "visorClosed": false,
+                "scopeActive": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Eye_AimMode",
+              "texture": "RGM_79SC_Head_Scope_1.png",
+              "bone": "Eye",
+              "order": 7.5,
+              "offset": {
+                "x": -0.5,
+                "y": 1.25
+              },
+              "requiredParts": ["head"],
+              "visibleWhen": {
+                "visorClosed": false,
+                "scopeActive": true
+              }
+            }
+          ]
+        },
+        "weapons": [
+          {
+            "$resource": "res://data/library/weapons/EF_HypeBazooka/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
+              "muzzle": {
+                "layer": {
+                  "$delete": true
+                },
+                "point": {
+                  "$delete": true
+                },
+                "mounts": [
+                  {
+                    "layer": "EF_HypeBazooka",
+                    "point": {
+                      "x": -0.5,
+                      "y": -33.0
+                    }
+                  }
+                ]
+              },
+              "projectile": {
+                "forwardOffset": 0.0,
+                "clipAtMuzzle": true
+              },
+              "calibratedMuzzle": true,
+              "flashAdvance": 0.0
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamSprayGun/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              },
+              "clip": "Common_Shoot_A2",
+              "displayIndex": 2.0,
+              "muzzle": {
+                "layer": {
+                  "$delete": true
+                },
+                "point": {
+                  "$delete": true
+                },
+                "mounts": [
+                  {
+                    "layer": "EF_BeamSprayGun",
+                    "point": {
+                      "x": -0.5,
+                      "y": -12.0
+                    }
+                  }
+                ]
+              },
+              "projectile": {
+                "forwardOffset": 0.0,
+                "clipAtMuzzle": true
+              },
+              "readyDisplayIndex": 2.0,
+              "calibratedMuzzle": true,
+              "flashAdvance": 0.0
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_ArmBeamSaber_AF/weapon.json",
+            "overrides": {
+              "clashFinish": {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 6250.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                "displayIndex": 1.0
+              }
+            }
+          }
+        ],
+        "loadout": {
+          "library": {
+            "EF_R4_BeamSniperRifle": {
+              "$delete": true
+            },
+            "EF_HypeBazooka": {
+              "portable": true,
+              "replaceable": true,
+              "bindings": [],
+              "weapon": "EF_HypeBazooka"
+            }
+          },
+          "layers": [
+            {
+              "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_NotUsing.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "weaponDisplayIndex": {
+                    "$delete": true
+                  },
+                  "kit": ["kit_2"],
+                  "heldWeapon": {
+                    "not": ["EF_HypeBazooka"]
+                  }
+                }
+              }
+            },
+            {
+              "name": "LeftFoot",
+              "texture": "RGM_79SC_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "RGM_79SC_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/_attachments/visuals/EF_R4_BeamSniperRifle_NotUsing.json"
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "RGM_79SC_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "RGM_79SC_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun_NotUsing.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "weaponDisplayIndex": {
+                    "$delete": true
+                  },
+                  "kit": ["kit_0", "kit_2"],
+                  "heldWeapon": {
+                    "not": ["EF_BeamSprayGun"]
+                  }
+                }
+              }
+            },
+            {
+              "name": "Crotch",
+              "texture": "RGM_79SC_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "RGM_79SC_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "RGM_79SC_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/[_Common_ArmBeamSaber_AF_]/visuals/Common_ArmBeamSaber_AF.json"
+            },
+            {
+              "name": "Body",
+              "texture": "RGM_79SC_Body_1.png",
+              "bone": "Body",
+              "order": 5.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_R4_BeamSniperRifle_Idle",
+              "texture": "EF_R4_BeamSniperRifle.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "scale": 0.85,
+              "rotation": 0.0,
+              "offset": {
+                "x": 0.5,
+                "y": 12.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {
+                "kit": ["kit_0"],
+                "weaponDisplayIndex": 0.0,
+                "heldAttacking": false
+              }
+            },
+            {
+              "name": "EF_R4_BeamSniperRifle_Attack",
+              "texture": "EF_R4_BeamSniperRifle.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "scale": 0.85,
+              "rotation": 0.0,
+              "offset": {
+                "x": 0.5,
+                "y": 12.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {
+                "kit": ["kit_0"],
+                "weaponDisplayIndex": 0.0,
+                "heldAttacking": true
+              }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSprayGun/visuals/EF_BeamSprayGun.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": ["kit_0", "kit_2"],
+                  "weaponDisplayIndex": 2.0,
+                  "heldWeapon": ["EF_BeamSprayGun"]
+                }
+              }
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "RGM_79SC_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "RGM_79SC_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6.0,
+              "offset": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka.json",
+              "overrides": {
+                "hidden": {
+                  "$delete": true
+                },
+                "visibleWhen": {
+                  "kit": ["kit_2"],
+                  "heldWeapon": ["EF_HypeBazooka"]
+                }
+              }
+            },
+            {
+              "name": "Head",
+              "texture": "RGM_79SC_Head_1.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": -0.5,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "RGM_79SC_Head_1_Close.png",
+              "bone": "Head",
+              "order": 7.0,
+              "offset": {
+                "x": -0.5,
+                "y": 0.0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Eye",
+              "texture": "RGM_79SC_Head_Scope_1.png",
+              "bone": "Eye",
+              "order": 7.5,
+              "offset": {
+                "x": -0.5,
+                "y": 0.25
+              },
+              "visibleWhen": {
+                "visorClosed": false,
+                "scopeActive": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Eye_AimMode",
+              "texture": "RGM_79SC_Head_Scope_1.png",
+              "bone": "Eye",
+              "order": 7.5,
+              "offset": {
+                "x": -0.5,
+                "y": 1.25
+              },
+              "requiredParts": ["head"],
+              "visibleWhen": {
+                "visorClosed": false,
+                "scopeActive": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "purchasePrice": 1700.0,
+  "purchaseMaterials": 3800.0
+}

@@ -23,7 +23,8 @@ func run():
  var charged="";var missile="";var cannon=""
  for id in ui.session.weapon_templates:
   var w=ui.session.weapon(id)
-  if float(w.get("chargeSeconds",0))>0:charged=id
+  # Charged melee also uses chargeSeconds but has no projectile to swap.
+  if float(w.get("chargeSeconds",0))>0 and w.has("projectile"):charged=id
   if Bullets.kind(w)=="missile":missile=id
   if Bullets.kind(w)=="cannon":cannon=id
  check(not charged.is_empty() and not missile.is_empty() and not cannon.is_empty(),"existing templates available")

@@ -807,7 +807,7 @@
           }
         ],
         "availableFactions": ["ZEON", "NEO_ZEON"],
-        "wip": true,
+        "wip": false,
         "combatRole": "raid",
         "duel": {
           "groundHeight": 1,

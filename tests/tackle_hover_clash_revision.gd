@@ -47,11 +47,28 @@ func run() -> void:
  a.visual.update_pose(0.18)
  check(a.visual.attack_clip.is_empty(),"recovery releases idle pose")
  a.configure(session.default_config("RGM_79")); b.configure(session.default_config("RGM_79"))
- a.slot=0; b.slot=0; a.arsenal.trigger(0); b.arsenal.trigger(0)
+ a.position=Vector2(4000,3000); b.position=Vector2(4060,3000)
+ for actor in [a,b]:
+  actor.slot=actor.model.main_slots[0]
+  actor.arsenal.trigger(actor.slot)
+  actor.velocity=Vector2(245,-33);actor.knockback=Vector2(120,75)
+  actor.order_move=Vector2.RIGHT;actor.order_boost=true
+  actor.motor.boost_impulse_pending=true
+  actor.visual.replica_lead=Vector2(18,0)
  a.arsenal.combo_age=.2; b.arsenal.combo_age=.2
  check(world.melee_system.try_clash(a,b),"clash engages")
- check(a.position.distance_to(b.position)<60,"clash pulls both combatants into contact")
- a.visual.update_pose(0)
+ check(is_equal_approx(a.position.distance_to(b.position),88.0) and ((a.position+b.position)*.5).is_equal_approx(Vector2(4030,3000)),"clash opens a half-body gap around the original midpoint")
+ var blade_contacts:Array[Vector2]=[]
+ var directions:Array[Vector2]=[]
+ for actor in [a,b]:
+  check(actor.velocity.is_zero_approx() and actor.knockback.is_zero_approx() and not actor.motor.boost_impulse_pending and not actor.order_boost and actor.order_move.is_zero_approx() and actor.visual.replica_lead.is_zero_approx(),"clash cancels pending boost, drift and render lead")
+  actor.visual.update_pose(0)
+  actor.visual.update_pose(0)
+  for saber in actor.visual.energy_sabers.values():
+   if not saber.sprite.visible: continue
+   blade_contacts.append(saber.sprite.to_global(Vector2(0,saber.grip.x-8)))
+   directions.append(saber.sprite.global_transform.y.normalized())
+ check(blade_contacts.size()==2 and blade_contacts[0].distance_to(blade_contacts[1])<1.0 and absf(directions[0].dot(directions[1]))<.5,"both displayed blades cross inside their cutting edges")
  check(a.visual.current_pose.get("Body",{}).get("dir",0)==-30.0,"clash forces dedicated pose")
  var arm:float=a.visual.current_pose.RightArm.dir
  var fixed=a.position

@@ -205,11 +205,11 @@ func _guide(beam: Dictionary, actor: WarCombatActor) -> void:
 	var axis := Vector2.from_angle(beam.angle)
 	var reach := _reach(actor,beam.muzzle,axis,beam.weapon.tuning.range)
 	var height: float = actor.relief.combat_height(actor) if actor.relief != null and not actor.UnitEnvironment.airborne(actor) else INF
-	var result := _contact(actor,beam.muzzle,axis,reach,beam.width,height)
+	var result := _contact(actor,beam.muzzle,axis,reach,beam.width,height,reach)
 	beam.guide = beam.origin+axis*float(result.get("distance",reach))
 	if beam.age < 0: beam.tip = beam.guide
 
-func _contact(actor: WarCombatActor, origin: Vector2, axis: Vector2, distance: float, width: float, height: float) -> Dictionary:
+func _contact(actor: WarCombatActor, origin: Vector2, axis: Vector2, distance: float, width: float, height: float, remaining := INF) -> Dictionary:
 	if distance <= 0.00001: return {}
 	var system = get_parent()
 	var world = system.world
@@ -218,6 +218,14 @@ func _contact(actor: WarCombatActor, origin: Vector2, axis: Vector2, distance: f
 	var best := origin.distance_to(terrain.position) if not terrain.is_empty() else distance+1.0
 	var victim: WarCombatActor
 	var shield := false
+	for field in system.i_fields:
+		if field.actor.team == actor.team: continue
+		var stop: float = field.intercept(origin,axis,distance,remaining,width)
+		if stop < best:
+			if is_finite(height) and actor.relief != null and not field.actor.UnitEnvironment.airborne(field.actor):
+				if not actor.relief.clear(origin,field.actor.position,height,actor.relief.combat_height(field.actor)): continue
+			best = stop
+			victim = field.actor
 	var reach := minf(distance,best)
 	world.spatial.query_into(candidates,origin+axis*reach*0.5,reach*0.5+100+width*0.5,true)
 	for target in candidates:
@@ -255,7 +263,7 @@ func _fly(beam: Dictionary, actor: WarCombatActor, p: Pulse) -> void:
 	var world = get_parent().world
 	var next := clampf((beam.age-p.born)*beam.speed,0,p.limit)
 	var start := p.origin+p.axis*p.distance
-	var hit := _contact(actor,start,p.axis,next-p.distance,beam.width,p.height if p.ground else INF)
+	var hit := _contact(actor,start,p.axis,next-p.distance,beam.width,p.height if p.ground else INF,p.limit-p.distance)
 	p.distance += float(hit.get("distance",next-p.distance))
 	p.point = p.start+p.axis*p.distance
 	if hit.is_empty() and next < p.limit: return
@@ -267,7 +275,7 @@ func _fly(beam: Dictionary, actor: WarCombatActor, p: Pulse) -> void:
 	if victim != null:
 		# Put the blast on the hull, allowing for the expanded hit radius.
 		p.point.y += p.origin.y-p.start.y-victim.elevation
-		if not hit.shield:
+		if not hit.shield and (victim.health.field == null or victim.health.field.charge <= 0):
 			var depth := (victim.position-p.origin).dot(p.axis)-p.distance
 			var inset := minf(p.limit-p.distance,12.0+0.5*float(beam.width))
 			p.point += p.axis*clampf(depth*0.72,0.0,inset)
@@ -280,7 +288,7 @@ func _fly(beam: Dictionary, actor: WarCombatActor, p: Pulse) -> void:
 		damage = _short_pulse(beam,p)
 	damage = get_parent().modules.fields.attenuate(damage,p.origin,p.point)
 	if victim != null:
-		victim.apply_weapon_hit(damage,p.origin,actor,hit.shield and victim.shield_hp>0)
+		victim.apply_weapon_hit(damage,p.point if victim.health.field != null else p.origin,actor,hit.shield and victim.shield_hp>0)
 	elif hit.has("device"):
 		hit.device.strike(actor,damage)
 	elif is_instance_valid(hit.get("building")):

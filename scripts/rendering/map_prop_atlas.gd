@@ -5,6 +5,24 @@ const SIZE := 512
 const LIMIT := 128
 var page: ImageTexture
 var regions := {}
+var reduced_sheets := {}
+
+## Cache each coarser grid once per map. Reducing the whole sheet preserves
+## frame indices when every cell is divisible by the requested sample pitch.
+func reduce_sheet(sprite: Sprite2D, pitch: int) -> void:
+	var source := sprite.texture
+	var size := Vector2i(source.get_size())
+	if pitch <= 1 or size.x % (sprite.hframes * pitch) or size.y % (sprite.vframes * pitch): return
+	if not reduced_sheets.has(source): reduced_sheets[source] = {}
+	var variants: Dictionary = reduced_sheets[source]
+	if not variants.has(pitch):
+		var image := source.get_image()
+		if not image or (image.is_compressed() and image.decompress() != OK): return
+		image.resize(size.x / pitch, size.y / pitch, Image.INTERPOLATE_NEAREST)
+		variants[pitch] = ImageTexture.create_from_image(image)
+	sprite.texture = variants[pitch]
+	sprite.scale *= pitch
+	sprite.offset /= pitch
 
 func prepare(items: Array) -> void:
 	var pending := {}

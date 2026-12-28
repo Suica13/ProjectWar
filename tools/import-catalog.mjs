@@ -32,15 +32,20 @@ function media(value,base=''){
 fs.mkdirSync(path.join(root,'data/units'),{recursive:true});
 setGlobalDefaults({audio:media(data.audio||{}),presentation:media(data.presentation||{})});
 const catalog=[];
+// Release decisions belong to the game, even when the upstream roster is older.
+const catalogFile=path.join(root,'data/catalog.json');
+const previousWip=new Map(fs.existsSync(catalogFile) ? JSON.parse(fs.readFileSync(catalogFile,'utf8')).units.map(u=>[u.id,u.wip]) : []);
 for(const raw of [data,...Object.values(data.roster)]){
  if(!raw.unit.tags?.includes('0079T1'))continue;
  const id=raw.unit.id,base=unitData(data,id),kits=base.unit.weaponKits.filter(k=>!k.id.startsWith('__'));
  const file=path.join(root,'data/units',id+'.json');
+ const wip=previousWip.get(id) ?? !!base.unit.wip;
  const hp=catalogHp(file,base.unit);
  const variants=[];
  for(const kit of kits){
   const m=unitData(data,{unitId:id,kit:kit.id});
   const unit=structuredClone(m.unit);
+  unit.wip=wip;
   unit.stats.hp=hp;
   Object.assign(unit,importedCombatStats(m.unit));
   unit.materials.textures=Object.fromEntries(Object.entries(unit.materials.textures).map(([key,value])=>[key,asset(value,'units/'+id+'/')]));
@@ -54,7 +59,7 @@ for(const raw of [data,...Object.values(data.roster)]){
  }
  const model={id,animations:base.animations,runtimeAnimations:base.runtimeAnimations||{},presentation:media(base.presentation||{}),audio:media(base.audio||{}),variants};
  writeUnit(file,model);
- catalog.push({id,wip:!!base.unit.wip,name:base.unit.name,tags:base.unit.tags,unit_tags:base.unit.unitTags||[],cost:base.unit.stats.cost,icon:variants[0]?.unit.materials.icon,file:'res://data/units/'+id+'.json',kits:variants.filter(v=>!v.id.startsWith('__')).map(v=>({id:v.id,name:v.name,cost:Number(v.unit.stats.cost||0)+v.cost})),vehicle:base.unit.vehicleController?.type||'mech'});
+ catalog.push({id,wip,name:base.unit.name,tags:base.unit.tags,unit_tags:base.unit.unitTags||[],cost:base.unit.stats.cost,icon:variants[0]?.unit.materials.icon,file:'res://data/units/'+id+'.json',kits:variants.filter(v=>!v.id.startsWith('__')).map(v=>({id:v.id,name:v.name,cost:Number(v.unit.stats.cost||0)+v.cost})),vehicle:base.unit.vehicleController?.type||'mech'});
 }
 for(const file of ['maps/pvp/hq.png',...Array.from({length:12},(_,i)=>`ui/system-filter/${String(i+1).padStart(2,'0')}.png`),'effects/textures/DMG_1.png','effects/textures/DMG_2.png'])asset(file);
 const effects=media(data.effects,'effects/');

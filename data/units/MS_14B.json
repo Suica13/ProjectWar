@@ -498,9 +498,9 @@
             "visibleWhen": {
               "kit": ["kit_0", "kit_1", "kit_2"],
               "weaponDisplayIndex": 1,
-              "heldWeapon": ["ZN_TwinBeamSword_AF_A"]
+              "heldWeapon": ["ZN_TwinBeamSword_AF"]
             },
-            "equipmentOwners": ["ZN_TwinBeamSword_AF_A"]
+            "equipmentOwners": ["ZN_TwinBeamSword_AF"]
           },
           {
             "name": "ShoulderL",
@@ -868,7 +868,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF_A/weapon.json"
+          "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF/weapon.json"
         }
       ],
       "skills": [],
@@ -1137,9 +1137,9 @@
               "visibleWhen": {
                 "kit": ["kit_0", "kit_1", "kit_2"],
                 "weaponDisplayIndex": 1,
-                "heldWeapon": ["ZN_TwinBeamSword_AF_A"]
+                "heldWeapon": ["ZN_TwinBeamSword_AF"]
               },
-              "equipmentOwners": ["ZN_TwinBeamSword_AF_A"]
+              "equipmentOwners": ["ZN_TwinBeamSword_AF"]
             },
             {
               "name": "ShoulderL",
@@ -1231,7 +1231,7 @@
             "$resource": "res://data/library/weapons/ZN_360mmBazookaShortVer/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF_A/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF/weapon.json"
           }
         ]
       }
@@ -1497,9 +1497,9 @@
               "visibleWhen": {
                 "kit": ["kit_0", "kit_1", "kit_2"],
                 "weaponDisplayIndex": 1,
-                "heldWeapon": ["ZN_TwinBeamSword_AF_A"]
+                "heldWeapon": ["ZN_TwinBeamSword_AF"]
               },
-              "equipmentOwners": ["ZN_TwinBeamSword_AF_A"]
+              "equipmentOwners": ["ZN_TwinBeamSword_AF"]
             },
             {
               "name": "ShoulderL",
@@ -1615,7 +1615,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF_A/weapon.json"
+            "$resource": "res://data/library/weapons/ZN_TwinBeamSword_AF/weapon.json"
           },
           {
             "$resource": "res://data/library/weapons/ZN_MMP80MG_Kai_GL/weapon.json"

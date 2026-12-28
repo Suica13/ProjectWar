@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_75mmSniperRifle_NotUsing",
+    "texture": "EF_75mmSniperRifle.png",
+    "bone": "Pelvis",
+    "order": 1.0,
+    "scale": 0.65,
+    "rotation": -90.0,
+    "offset": {
+      "x": 3.0,
+      "y": -7.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_2"],
+      "heldWeapon": {
+        "not": ["EF_75mmSniperRifle"]
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_75mmSniperRifle"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_75mmSniperRifle.png"
+}

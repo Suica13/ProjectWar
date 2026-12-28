@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Sampler = preload("res://scripts/core/pose_sampler.gd")
-const CLIPS = {"Saber_Sweep":28,"Hawk_Sweep":39,"Hawk_Spin":43,"Saber_Spin":43}
+const CLIPS = {"Saber_Sweep":28,"Hawk_Sweep":39,"Hawk_Spin":90,"Saber_Spin":90}
 
 func local_point(bone: Dictionary, grip: Vector2) -> Vector2:
 	return Vector2(bone.get("y",0),bone.get("x",0)-bone.get("height",0)) + grip.rotated(deg_to_rad(bone.dir))
@@ -22,6 +22,7 @@ func _initialize() -> void:
 				for value in bone.values():
 					if not is_finite(value): failures += 1
 			if absf(pose.RightWeapon.dir-previous)>52: failures += 1
+			if id.ends_with("_Spin") and frame>30 and absf(pose.RightWeapon.dir-previous)>4: failures += 1
 			previous = pose.RightWeapon.dir
 			if id.begins_with("Saber_"):
 				# RGM-79's shield sits at (-8,6) from the arm pivot, with 10 degrees of toe-out.

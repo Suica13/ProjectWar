@@ -134,14 +134,26 @@ func run():
 		check(system.active.size()==int(w.delivery.shots) and modules.groups.is_empty() and modules.detached.is_empty(),id+" salvos and recall")
 		system.active.clear()
 	ready_actor(a,"RX_78GP03D",start)
+	var fx=world.propulsion_fx
+	var rear=a.visual.sprites.Crotch_D
+	var ports=[Vector2(154.5,259.5),Vector2(208.5,259.5),Vector2(170.5,270.5),Vector2(192.5,270.5)]
+	var outlets=fx.mounts(a)
+	check(outlets.size()==ports.size(),"GP03D has four rear exhausts")
+	for j in mini(ports.size(),outlets.size()):
+		var actual=fx.exhaust_frame(a)*(Vector2(outlets[j].y,outlets[j].x)*fx.outlet_scale(a))
+		check(actual.distance_to(rear.to_global(rear.get_rect().position+ports[j]))<0.1,"GP03D nozzle "+str(j)+" follows rear plate")
 	var pod=a.weapon_data(a.weapon_ids.find("EF_GP_03D_MSL_AMS"))
 	system.fire(a,start,Vector2.RIGHT,pod)
 	a.visual.update_pose(0.05)
 	check(a.visual.sprites.MSC_L_2_B.visible and not a.visual.sprites.MSC_L_2_A.visible,"launch bay opens")
+	for key in ["MSC_L","MSC_R"]:
+		var sprites=a.visual.sprites
+		check(absf(angle_difference(sprites[key+"_2_B"].global_rotation,sprites[key].global_rotation))<0.001,key+" open lid aligned with bay")
 	modules.step(0.7)
 	check(system.active.is_empty(),"pod deploy phase")
 	modules.step(2.5)
 	check(system.active.size()==24 and modules.groups.is_empty() and system.active.all(func(p):return p.direction.x<0),"pod 24 reverse missiles")
+	check(system.active.all(func(p):return is_same(p.trail_data,system.AMS_TRAIL)),"AMS children use thin continuous trails")
 	a.visual.update_pose(0.05)
 	check(a.visual.sprites.MSC_L_2_A.visible and not a.visual.sprites.MSC_L_2_B.visible,"launch bay closes")
 	system.active.clear()
@@ -150,6 +162,7 @@ func run():
 	system.fire(a,start,Vector2.RIGHT,a.weapon_data(asp))
 	modules.step(1.2)
 	check(system.active.size()==3 and system.active[0].direction.y<0 and system.active[2].direction.y>0,"three-way pod split")
+	check(system.active.all(func(p):return not is_same(p.trail_data,system.AMS_TRAIL)),"ASP keeps heavy missile trails")
 	system.active.clear()
 	var chain=a.weapon_data(a.weapon_ids.find("Common_DemolitionChain_Back_Space_GP_03D"))
 	system.fire(a,start,Vector2.RIGHT,chain)

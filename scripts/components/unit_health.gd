@@ -6,8 +6,25 @@ var protection := 0.0
 var knocked_down := false
 var burn_weapon: Dictionary = {}
 var burn_owner
+const Field = preload("res://scripts/components/i_field.gd")
+var field: Field
+
+func reset_field() -> void:
+	var unit: Dictionary = actor.model.unit
+	var spec: Dictionary = unit.stats.get("iField",{}) if unit.id=="RX_78GP03D" else {}
+	if float(spec.get("capacity",0)) <= 0:
+		if field != null:
+			field.detach()
+			field.queue_free()
+			field = null
+		return
+	if field == null:
+		field = Field.new()
+		actor.add_child(field)
+	field.initialize(actor,spec)
 
 func step(delta: float) -> void:
+	if field != null and actor.hp > 0: field.recover(delta)
 	if actor.stun_remaining <= 0 and protection <= 0 and dp_delay <= 0 and actor.dp <= 0 and actor.burn_remaining <= 0: return
 	var was_stunned: bool = actor.stun_remaining > 0
 	protection = maxf(0, protection - delta)
@@ -62,6 +79,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 	var critical := 1.25 if not shielded and not weapon.get("areaDamage", false) and attacker != null and Vector2.from_angle(actor.facing).dot(towards) < 0 else 1.0
 	var defenses: Dictionary = unit.get("shield", {}).get("defenses", {}) if shielded else unit.get("defenses", {})
 	var amount := 0.0
+	var beam := 0.0
 	for kind in components:
 		var group: String = {"meleeBeam": "beam", "meleeShell": "shell"}.get(kind, kind)
 		var defense: Dictionary = defenses.get(group, {})
@@ -70,7 +88,10 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		attack += preload("res://scripts/core/unit_balance.gd").material_bonus(bonuses, kind)
 		if attacker is WarCombatActor: attack *= attacker.parts.attack_factor
 		var value := float(components[kind]) * (1.0 + attack / 100.0)
-		amount += maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
+		var component := maxf(0, value * (1.0 - float(defense.get("percent", 0)) / 100.0) - float(defense.get("flat", 0)))
+		amount += component
+		if kind == "beam": beam += component
+	var beam_share := beam / amount if beam > 0 else 0.0
 	amount = float(weapon.get("trueDamage", roundf(amount * critical * (0.75 if actor.guarding else 1.0))))
 	if actor.abilities.evasion > 0: amount *= 0.5
 	if actor.tackle_remaining > 0 and weapon.get("type", "") == "melee": amount *= 0.5
@@ -79,6 +100,8 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		if actor.hp <= -actor.attributes.hp * 0.25: actor.explode()
 		return
 	var hp_before := actor.hp
+	if field != null and beam_share > 0 and not shielded and not weapon.has("trueDamage") and weapon.get("type","") != "melee":
+		amount -= field.absorb(amount*beam_share,weapon,towards)
 	if shielded:
 		var spill := maxf(0, amount - actor.shield_hp)
 		actor.shield_hp = maxf(0, actor.shield_hp - amount)
@@ -130,6 +153,8 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 		if float(weapon.get("statusBurn", 0)) > 0:
 			ignite(float(weapon.statusBurn), attacker, weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
+	if amount > 0 and actor.get_parent() is WarBattleWorld:
+		actor.get_parent().engineering.sfs.hit(actor,hp_before-actor.hp)
 	if actor.hp < hp_before: actor.parts.on_hit(actor, weapon, hp_before - actor.hp, hp_before)
 	if amount > 0 and actor.get_parent().has_method("record_damage"): actor.get_parent().record_damage(actor, attacker, amount, str(weapon.get("category","")), weapon)
 	elif amount == 0 and actor.get_parent().has_method("interrupt_ai_supply"): actor.get_parent().interrupt_ai_supply(actor, attacker)

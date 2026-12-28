@@ -576,7 +576,7 @@
           "animationSpace": "legacy-model"
         },
         "abilities": [],
-        "wip": true,
+        "wip": false,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -45,
         "equipmentTurnSpeedPenalty": -15,

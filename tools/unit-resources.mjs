@@ -31,7 +31,14 @@ export function resolveResources(value,stack=[]){
    if(variant.unit?.$unit===0)variant.unit=applyPatch(result.variants[0].unit,variant.unit.overrides);
   }
  }
- if(result.variants?.[0]?.unit){bindVisuals(result);for(const variant of result.variants)convertLoadout(variant,false);}
+ if(result.variants?.[0]?.unit){
+  bindVisuals(result);
+  for(const variant of result.variants){
+   convertLoadout(variant,false);
+   if(variant.transformed)convertLoadout(variant.transformed,false);
+   for(const skill of variant.unit.abilities||[])if(skill.form)convertLoadout(skill.form,false);
+  }
+ }
  return result;
 }
 function resource(category,name,value){

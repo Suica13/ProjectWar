@@ -66,15 +66,18 @@ func cancel():
 	capture = -1
 	queue_redraw()
 
+func _blueprints() -> Array:
+	return Plans.SPACE_BLUEPRINTS if screen.world.player.in_space else Plans.BLUEPRINTS
+
 func select_at(direction:Vector2):
-	var count:int = Plans.BLUEPRINTS.size()
+	var count:int = _blueprints().size()
 	choice = -1 if direction.length()<0.26 else posmod(roundi((direction.angle()-PI)*count/TAU),count)
 	queue_redraw()
 
 func select_item():
 	if choice < 0: return
 	wheel = false
-	blueprint = Plans.BLUEPRINTS[choice]
+	blueprint = _blueprints()[choice]
 	screen.stick_aim_offset = Vector2.from_angle(screen.world.player.facing)*155
 	wait_release = true
 	update_marker()
@@ -215,7 +218,7 @@ func _draw_build_wheel(center:Vector2):
 	var actor = screen.world.player
 	var budget := int(actor.ammo[actor.slot])
 	var r := radius()
-	var items:Array = Plans.BLUEPRINTS
+	var items:Array = _blueprints()
 	var step := TAU/items.size()
 	var bearing := Vector2.from_angle(PI+choice*step) if choice>=0 else Vector2.ZERO
 	var cost := Plans.cost(items[choice]) if choice>=0 else 0
