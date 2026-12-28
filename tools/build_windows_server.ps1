@@ -1,6 +1,22 @@
 ﻿param([string]$Godot='F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe', [switch]$TestBuild, [string]$Label="")
 $ErrorActionPreference='Stop'
 if ($Label -notmatch '^[-A-Za-z0-9]*$') { throw 'Invalid package label' }
+function Invoke-ServerGodotStep([string]$Step, [string[]]$GodotArgs) {
+ # Godot can return 0 and write a PCK even when a preload failed to compile.
+ # Inspect both streams. Windows PowerShell wraps native stderr in ErrorRecords.
+ $ErrorActionPreference='Continue'
+ $firstError=$null
+ & $Godot --headless @GodotArgs 2>&1 | ForEach-Object {
+  $line=[string]$_
+  if (-not $firstError -and $line -match '(?m)^\s*(?:SCRIPT ERROR:|ERROR:|Export failed)') {
+   $firstError=$line
+  }
+  Write-Output $line
+ }
+ if ($LASTEXITCODE -ne 0 -or $firstError) {
+  throw "$Step failed (exit $LASTEXITCODE) $firstError"
+ }
+}
 $repo=Split-Path -Parent $PSScriptRoot
 New-Item -ItemType Directory -Force "$repo/Tester" | Out-Null
 New-Item -ItemType File -Force "$repo/Tester/.gdignore" | Out-Null
@@ -19,7 +35,7 @@ Copy-Item "$repo/server/windows/export_presets.cfg" $stage
 Copy-Item "$repo/server/*.gd","$repo/server/standalone.tscn" "$stage/server" -Exclude 'battle_worker.gd','worker_main.gd'
 New-Item -ItemType Directory -Force "$stage/scripts/ui","$stage/scripts/core" | Out-Null
 Copy-Item "$repo/scripts/ui/basic_widgets.gd" "$stage/scripts/ui"
-foreach ($name in 'formation_rules','map_rules','faction_rules') {
+foreach ($name in 'formation_rules','map_rules','faction_rules','throw_rules') {
  Copy-Item "$repo/scripts/core/$name.gd" "$stage/scripts/core"
 }
 foreach ($name in 'authority_link','battle_codec','battle_events','battle_interest','lobby_wire','paint_mapping','replica_codec','rtc_battle_transport','udp_battle_transport','snapshot_columns','snapshot_delta','snapshot_encoder','snapshot_fields','snapshot_resources','snapshot_schema') {
@@ -32,26 +48,19 @@ if (-not (Test-Path "$repo/.godot/mono/temp/bin/Debug/ProjectWar.dll")) {
  & "$repo/tools/build_managed.ps1" -Godot $Godot -ProjectRoot $repo
 }
 if (-not (Test-Path "$repo/.godot/imported")) {
- & $Godot --headless --path $repo --editor --import
- if ($LASTEXITCODE -ne 0) { throw 'Game import failed' }
+ Invoke-ServerGodotStep 'Game import' @('--path',$repo,'--editor','--import')
 }
 $profilePath = $env:APPDATA
 try {
  $env:APPDATA=Join-Path $repo "Tester/relay-bake-$stamp"
  New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
- & $Godot --headless --path $repo --script res://tools/compile_relay_catalog.gd -- "$stage/data"
- if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$stage/data/relay_catalog.bin")) { throw 'Relay catalog export failed' }
+ Invoke-ServerGodotStep 'Relay catalog export' @('--path',$repo,'--script','res://tools/compile_relay_catalog.gd','--',"$stage/data")
+ if (-not (Test-Path "$stage/data/relay_catalog.bin")) { throw 'Missing relay catalog' }
 } finally {
  $env:APPDATA = $profilePath
 }
-$ErrorActionPreference='Continue'
-& $Godot --headless --path $stage --editor --import
-$ErrorActionPreference='Stop'
-if ($LASTEXITCODE -ne 0) { throw 'Server import failed' }
-$ErrorActionPreference='Continue'
-& $Godot --headless --path $stage --export-release 'Windows Server' "$out/ProjectWarServer.exe"
-$ErrorActionPreference='Stop'
-if ($LASTEXITCODE -ne 0) { throw 'Server export failed' }
+Invoke-ServerGodotStep 'Server import' @('--path',$stage,'--editor','--import')
+Invoke-ServerGodotStep 'Server export' @('--path',$stage,'--export-release','Windows Server',"$out/ProjectWarServer.exe")
 if (-not (Test-Path "$out/ProjectWarServer.console.exe")) { throw "Missing console launcher" }
 Copy-Item "$repo/server/windows/server.cfg","$repo/server/windows/StartServer.cmd","$repo/server/windows/README.txt" $out
 Copy-Item "$repo/server/WINDOWS_DEPLOYMENT.md" $out
