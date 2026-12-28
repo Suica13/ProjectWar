@@ -188,7 +188,11 @@ func run():
 	for unit in ["RAG_79","RAG_79_G1"]:
 		ready_actor(a,unit,start)
 		var layer="AnchorL_2" if unit=="RAG_79" else "AnchorR_2"
-		var anchor=a.weapon_data(a.model.main_slots[0])
+		var anchor_id="EF_RAG_79_Anchor_L" if unit=="RAG_79" else "EF_RAG_79_Anchor"
+		var anchor_slot=a.weapon_ids.find(anchor_id)
+		check(anchor_slot>=0,unit+" anchor equipped")
+		if anchor_slot<0: continue
+		var anchor=a.weapon_data(anchor_slot)
 		system.fire(a,start,Vector2.RIGHT,anchor)
 		a.visual.update_pose(0.05)
 		check(not a.visual.sprites[layer].visible,unit+" anchor away")
@@ -207,7 +211,10 @@ func run():
 	b.position=start+Vector2.RIGHT*420
 	world.spatial.rebuild(world.actors)
 	hp=b.hp
+	a.order_target=b.position
 	system.fire(a,start,Vector2.RIGHT,mine)
+	check(fields.zones.is_empty() and system.active.size()==4,"mines fly before becoming active fields")
+	for i in 32:system.step(1.0/60)
 	check(fields.zones.size()==4,"four mines")
 	fields.step(0.8)
 	check(b.hp==hp,"arming delay")
@@ -284,6 +291,10 @@ func online():
 		w.network.phase="playing"
 		w.suspended=false
 	reset_pair()
+	check_online_pack()
+	reset_pair()
+	check_remote_throw()
+	reset_pair()
 	guest.network.compact_inputs=true
 	for peer_world in [host,guest]:
 		var pilot=peer_world.actors[1]
@@ -321,3 +332,86 @@ func online():
 	host.queue_free()
 	view.queue_free()
 	await process_frame
+
+func check_online_pack():
+	# Use a regular equipped weapon as an editor-authored dispenser on both peers.
+	for w in [host,guest]:
+		var dispenser=w.actors[0]
+		dispenser.position=Vector2(1830,1500)
+		var definition=dispenser.weapon_data(1).duplicate(true)
+		definition.delivery={"kind":"ammo_pack"}
+		preload("res://scripts/core/weapon_modules.gd").configure(definition)
+		dispenser.arsenal.active_weapons[1]=definition
+		w.actors[1].position=Vector2(2150,1500)
+		w.actors[1].arsenal.reserves.fill(0)
+		w.spatial.rebuild(w.actors)
+	deliver()
+	lobby.peer_id=1
+	var modules=host.projectile_system.modules
+	host.player.order_target=Vector2(1930,1500)
+	host.projectile_system.fire(host.player,host.player.position,Vector2.RIGHT,host.player.weapon_data(1))
+	snapshot()
+	check(guest.projectiles.size()==1 and guest.projectile_system.modules.fields.zones.is_empty(),"pack in flight on guest")
+	lobby.peer_id=1
+	host.projectile_system.step(0.2)
+	snapshot()
+	check(guest.projectile_system.modules.fields.zones.size()==1,"authored ammo pack replicated to guest")
+	guest.player.position=Vector2(1930,1500)
+	deliver()
+	lobby.peer_id=1
+	host.spatial.rebuild(host.actors)
+	modules.step(0.15)
+	snapshot()
+	var remote_fields=guest.projectile_system.modules.fields
+	check(remote_fields.lid_height(remote_fields.zones[0].age)==modules.fields.lid_height(modules.fields.zones[0].age) and remote_fields.lid_height(remote_fields.zones[0].age)<0,"snapshot resumes the opening lid without replaying touchdown")
+	lobby.peer_id=1
+	check(host.network.events.all(func(event):return event[0]!="supply"),"remote owner must interact before receiving a grant")
+	host.interact(host.actors[1])
+	var grants=host.network.events.filter(func(event):return event[0]=="supply")
+	check(grants.size()==1,"host sends one supply grant to remote owner")
+	snapshot()
+	var expected=ceili(guest.player.arsenal.reserve_capacity(1)*0.25)
+	check(expected>0 and guest.player.arsenal.reserves[1]==expected,"remote ammo pickup reaches the owning client")
+	host.network.events.clear()
+	deliver()
+	lobby.peer_id=1
+	modules.step(0.4)
+	snapshot()
+	check(guest.projectile_system.modules.fields.zones.is_empty() and guest.player.arsenal.reserves[1]==expected and host.actors[1].arsenal.reserves[1]==expected,"consumed pack disappears without double grant")
+
+func check_remote_throw():
+	# Release to the right, then immediately turn and move before the host
+	# receives the input. A late state update must not steer the throw.
+	for compact in [true,false]:
+		for w in [host,guest]:
+			var a=w.actors[1]
+			a.configure(session.default_config("YMS_15"))
+			a.set_deployment_pending(false)
+			a.entry_remaining=0
+			a.position=Vector2(1850,1500)
+			a.order_target=a.position+Vector2(900,0)
+			w.spatial.rebuild(w.actors)
+		lobby.peer_id=2
+		guest.network.compact_inputs=compact
+		var owner=guest.player
+		var slot=owner.weapon_ids.find("Common_MineLauncher_Continuous_Front_Space_YMS_15")
+		var gun=owner.weapon_data(slot).duplicate(true)
+		gun.runtime_slot=slot
+		guest._fire(owner,owner.position,Vector2.RIGHT,gun)
+		check(guest.projectiles.size()==4,"guest predicts the thrown mines")
+		owner.position+=Vector2.DOWN*24
+		owner.order_target=owner.position+Vector2.DOWN*150
+		deliver()
+		check(host.projectiles.size()==4 and host.projectiles.back().destination==Vector2(2450,1500),"host retains release target after turn, compact="+str(compact))
+		snapshot()
+		check(guest.projectiles.size()==4,"snapshot does not duplicate predicted throws")
+		for w in [host,guest]:
+			lobby.peer_id=1 if w==host else 2
+			w.projectile_system.step(0.8)
+		check(guest.projectile_system.modules.fields.zones.is_empty() and host.projectile_system.modules.fields.zones.size()==4,"authority places mines only once")
+		snapshot()
+		check(guest.projectile_system.modules.fields.zones.size()==4,"guest sees landed mines")
+		for w in [host,guest]:
+			w.projectile_system.modules.restore([])
+			w.projectiles.clear()
+		host.network.events.clear()

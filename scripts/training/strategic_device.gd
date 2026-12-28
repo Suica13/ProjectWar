@@ -3,6 +3,12 @@ extends Node2D
 const RADIUS := 36.0
 const GROUND_Z := -4 # Above unit shadows (-10), below the unit body.
 const MAX_HP := 40000.0
+const UPRIGHT = preload("res://assets/shared/field/strategic.png")
+const ACTIVE = preload("res://assets/shared/field/strategic_active.png")
+const HELD = preload("res://assets/shared/field/strategic_held.png")
+const FREIGHT = preload("res://assets/shared/field/cargo.png")
+const FREIGHT_HELD = preload("res://assets/shared/field/cargo_held.png")
+var freight := false
 var support
 var hp := MAX_HP
 var operator = null
@@ -16,6 +22,12 @@ var action := ""
 var pressed := false
 var held_until := -1.0
 var hold := 0.0
+# A carrier measures continuous input on its physics clock. Snapshots only
+# acknowledge placement, never rewind the owner's progress between packets.
+var local_hold := -1.0
+var arm_epoch := 0
+var remote_timed := false
+var stunned := false
 var fuse := -1.0
 var progress := 0.0
 var planting := false
@@ -26,28 +38,10 @@ var grip := 0.0
 var arm_layer: Sprite2D
 var impact := 0.0
 
-# The 0079 portable radar occupies roughly 20 x 44 pixels of a 55 x 64 canvas.
-static func whitebox(standing: bool) -> Texture2D:
-	var size := Vector2i(20,24) if standing else Vector2i(42,17)
-	var im := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
-	im.fill(Color("141c24"))
-	var w := size.x
-	var h := size.y
-	im.fill_rect(Rect2i(1,1,w-2,h-2),Color("a5b4bf"))
-	im.fill_rect(Rect2i(2,2,w-4,h-6),Color("f1f4f2"))
-	for x in [4,w-6]:
-		im.fill_rect(Rect2i(x,1,2,h-2),Color("556375"))
-	if standing:
-		for y in [2,14]:
-			im.fill_rect(Rect2i(1,y,w-2,2),Color("344858"))
-		im.fill_rect(Rect2i(6,6,8,6),Color("334354"))
-		im.fill_rect(Rect2i(7,7,6,2),Color("ffae4b"))
-		im.fill_rect(Rect2i(1,19,18,3),Color("667481"))
-	else:
-		im.fill_rect(Rect2i(15,5,12,7),Color("344858"))
-		im.fill_rect(Rect2i(17,7,8,3),Color("a9f8ff"))
-		im.fill_rect(Rect2i(31,3,3,8),Color("f3ab52"))
-	return ImageTexture.create_from_image(im)
+func sprite() -> Texture2D:
+	if freight: return FREIGHT_HELD if grip > 0.42 else FREIGHT
+	if fuse >= 0: return ACTIVE
+	return HELD if grip > 0.42 else UPRIGHT
 
 func _ready():
 	z_as_relative = false
@@ -59,6 +53,9 @@ func set_viewer_lock(value: bool):
 	queue_redraw()
 
 func pickup(a):
+	arm_epoch += 1
+	stunned = false
+	planting = false
 	from = position
 	carrier = a
 	a.cargo = self
@@ -76,15 +73,43 @@ func pickup(a):
 	a.visual.last_art_key = -1
 	a.visual.pose_valid = false
 
+func shown_hold() -> float:
+	if action != "": return 0.0
+	if not support.world.is_authority and local_hold >= 0: return local_hold
+	return hold
+
+func busy() -> bool:
+	return action != "" or shown_hold() > 0.0
+
+func predict_input(dt:float):
+	if action != "" or carrier.stun_remaining > 0 or not support.eligible(carrier,shown_hold()>0):
+		local_hold = -1.0
+	elif local_hold < support.HOLD_TIME:
+		local_hold = minf(support.HOLD_TIME,maxf(local_hold,0.0)+dt) if pressed else 0.0
+		if local_hold >= support.HOLD_TIME-0.00001: local_hold = support.HOLD_TIME
+	pressed = false
+
+func receive_hold(milliseconds:int):
+	if freight: return
+	if action != "" or carrier.stun_remaining > 0 or not support.eligible(carrier,hold>0): return
+	remote_timed = true
+	hold = clampf(milliseconds * 0.001,0.0,support.HOLD_TIME)
+	held_until = support.world.elapsed + 1.0
+	if hold >= support.HOLD_TIME: place(true)
+
 func place(activate: bool):
 	if not action.is_empty() or carrier == null: return
 	axis = carrier.facing
-	destination = carrier.position + Vector2.from_angle(axis)*86
-	if not support.world.line_clear(carrier.position,destination):
-		destination = carrier.position + Vector2.from_angle(axis)*30
-	destination = destination.clamp(Vector2.ZERO,Vector2(Session.city.width,Session.city.height))
+	if freight:
+		destination = support.freight_position(carrier)
+		if not destination.is_finite(): return
+	else:
+		destination = carrier.position + Vector2.from_angle(axis)*86
+		if not support.world.line_clear(carrier.position,destination):
+			destination = carrier.position + Vector2.from_angle(axis)*30
+		destination = destination.clamp(Vector2.ZERO,Vector2(Session.city.width,Session.city.height))
 	action = "place"
-	planting = activate
+	planting = activate and not freight
 	progress = 0
 	hold = 0
 
@@ -99,6 +124,8 @@ func detach():
 	z_index = GROUND_Z
 	visible = true
 	held_until = -1.0
+	local_hold = -1.0
+	remote_timed = false
 	action = ""
 	hold = 0
 	pressed = false
@@ -108,7 +135,8 @@ func detach():
 func retire():
 	hp = 0
 	detach()
-	support.devices.erase(self)
+	if freight: support.training_crate = null
+	else: support.devices.erase(self)
 	support.refresh_map()
 	queue_free()
 
@@ -132,12 +160,16 @@ func step(dt: float):
 			support.detonate(self)
 			return
 	if carrier != null:
-		if not support.eligible(carrier) or carrier.emergency_return_remaining >= 0:
+		# Arm damage prevents pickup but must not cancel a deployment already
+		# in progress. A real stagger still interrupts it below.
+		var deploying := hold > 0 or (action == "place" and planting)
+		if not support.eligible(carrier,deploying) or carrier.emergency_return_remaining >= 0:
 			if action != "pickup": position = carrier.position
 			detach()
 			support.refresh_map()
 			return
 		if carrier.stun_remaining > 0:
+			if not stunned: arm_epoch += 1
 			if action == "pickup":
 				position = from
 				detach()
@@ -147,10 +179,15 @@ func step(dt: float):
 			held_until = -1.0
 			hold = 0
 			pressed = false
-		if action == "":
-			hold = hold+dt if pressed or held_until > support.world.elapsed else 0.0
+		stunned = carrier.stun_remaining > 0
+		if action == "" and not freight:
+			if remote_timed:
+				# Loss may hide a release. Never arm from wall time alone.
+				if held_until <= support.world.elapsed: hold = 0.0
+			else:
+				hold = hold+dt if pressed or held_until > support.world.elapsed else 0.0
 			if hold >= support.HOLD_TIME-0.00001: place(true)
-		else:
+		elif action != "":
 			progress = minf(1,progress+dt/support.PLACE_TIME)
 			if progress >= 0.99999:
 				if action == "place":
@@ -208,21 +245,32 @@ func _draw():
 	if hp <= 0: return
 	var carrying := carrier != null
 	if fuse >= 0: danger()
-	var tex: Texture2D = support.horizontal if grip>0.42 else support.upright
-	var box := Rect2(-tex.get_size()*1.3,tex.get_size()*2.6)
-	var tint := Color("ff7660") if fuse >= 0 or impact > 0 else Color.WHITE
-	draw_set_transform(Vector2.ZERO,axis*grip)
-	draw_rect(Rect2(box.position+Vector2(-5,6),box.size),Color(0,0,0,0.38))
-	if highlight or targeted:
-		draw_rect(box.grow(3),Color("ffb456") if targeted else Color("5bfff4"),false,4)
+	var tex := sprite()
+	var box := Rect2(-tex.get_size()*1.2,tex.get_size()*2.4)
+	var tint := Color("ff7660") if impact > 0 else Color.WHITE
+	# The cage handle is above its center. Keep that point at the hand as
+	# the forearm rotates. The strategic device has a recessed central grip.
+	var offset := Vector2(0,14.4*grip).rotated(axis) if freight else Vector2.ZERO
+	draw_set_transform(offset,axis if grip > 0.42 else 0.0)
+	draw_texture_rect(tex,Rect2(box.position+Vector2(-5,6),box.size),false,Color(0,0,0,0.38))
+	if not carrying and (highlight or targeted):
+		var outline := Color("ffb456") if targeted else Color("5bfff4")
+		for sign_xy in [Vector2(-1,-1),Vector2(-1,1),Vector2(1,-1),Vector2(1,1)]:
+			var corner: Vector2 = sign_xy*Vector2(36,40)
+			draw_polyline(PackedVector2Array([corner-Vector2(12*sign_xy.x,0),corner,corner-Vector2(0,12*sign_xy.y)]),outline,2.0)
 	draw_texture_rect(tex,box,false,tint)
+	if fuse >= 0:
+		var glow := 0.08+0.08*(1.0+cos(fuse*TAU*2))
+		for lamp in [Vector2(-1,-8),Vector2(-6,0),Vector2(4.5,0)]:
+			draw_circle(lamp*2.4,11.0,Color(1,0.18,0.58,glow))
 	draw_set_transform(Vector2.ZERO)
+	if freight: return
 	if not carrying:
 		draw_rect(Rect2(-48,-55,96,10),Color("0b131b"))
 		draw_rect(Rect2(-46,-53,92*hp/MAX_HP,6),Color("ffbb66"))
-	elif hold > 0:
+	elif shown_hold() > 0:
 		draw_rect(Rect2(-55,55,110,10),Color("0b131b"))
-		draw_rect(Rect2(-53,57,106*hold/support.HOLD_TIME,6),Color("ffbf42"))
+		draw_rect(Rect2(-53,57,106*shown_hold()/support.HOLD_TIME,6),Color("ffbf42"))
 
 # Keep the danger line at the actual blast radius. Three layers of moving
 # sparks converge on the device without covering terrain or silhouettes.

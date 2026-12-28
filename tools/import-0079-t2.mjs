@@ -559,6 +559,14 @@ function variant(base,kit,ship) {
     }
   }
   if (ship) weapons.forEach(applyWeaponFx);
+  // The Bst trial is a per-kit override. Keep the common Pale Rider preset.
+  if (u.id==='RX_78_5_Bst') {
+    for (const w of weapons) if (w.id==='EF_Minigun') {
+      w.visualFx={...w.visualFx,shot:'rotary',fire:'rotary'};
+      // The source plays a separate action, leaving shoot_sound_vol at zero.
+      w.sound={file:'res://assets/sounds/BstGatling.ogg',volume:0.32};
+    }
+  }
   for (const gun of weapons) if (gun.clip && !u.animations[gun.clip]) gun.clip = null;
   u.skills=[];
   const main_slots=[],secondary_slots=[];
@@ -648,8 +656,8 @@ function convert(id) {
   u.tags = u.tags.map(t=>t==='UC_0079_T2'?'0079T2':t);
   // A T1 rebuild can replace the catalog before T2 runs. Keep the unit's release flag.
   const file = 'data/units/' + id + '.json';
-  const previousWip = fs.existsSync(file) ? read(file).variants[0].unit.wip : undefined;
-  u.wip = previousWip ?? (id!=='RGC_80');
+  const previous = fs.existsSync(file) ? read(file).variants[0].unit : undefined;
+  u.wip = previous?.wip ?? (id!=='RGC_80');
   u.combatRole = roles[id]?.role || 'normal';
   u.stats.hp = importedHp(u);
   u.stats.cost = id==='RGC_80'?400:Math.max(25,Math.round(u.stats.cost/25)*25);
@@ -668,6 +676,10 @@ function convert(id) {
   for (const s of u.skills||[]) if (['Common_FullBoost','Common_OverBoost','HADES'].includes(s.id)) abilities.add(s.id);
   tuneChassis(u,abilities,vehicle);
   u.abilities = [...abilities].map(key=>readUnit('data/library/abilities/'+key+'.json'));
+  // MOD conversions are actions, not skills. Preserve the linked Project War
+  // chassis, kit map and weapon aliases through a subsequent T2 rebuild.
+  const linked = previous?.abilities?.filter(a=>['armor_purge','ejection'].some(id=>a.id===id||a.$resource==='res://data/library/abilities/'+id+'.json'));
+  if (linked?.length) u.abilities.unshift(...linked);
   for (const ability of u.abilities) {
     if (ability.id==='tackle') ability.level=u.tackleGrade||1;
     if (ability.id!=='HADES') continue;

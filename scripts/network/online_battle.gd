@@ -6,6 +6,7 @@ const ACTOR_FIELDS=Schema.ACTOR_FIELDS
 const ARSENAL_FIELDS=Schema.ARSENAL_FIELDS
 static var clash_field := ACTOR_FIELDS.find("clash")
 static var parts_field := ACTOR_FIELDS.find("broken_parts")
+static var hp_field := ACTOR_FIELDS.find("hp")
 static var shield_field := ACTOR_FIELDS.find("shield_hp")
 const VISUAL_FIELDS=Schema.VISUAL_FIELDS
 const ABILITY_FIELDS=Schema.ABILITY_FIELDS
@@ -455,6 +456,11 @@ func _flush_critical_events()->void:
 func input_packet(command_data: Dictionary, view: Rect2, may_defer:=false) -> Dictionary:
  var packet := {"seq":sequence,"command":command_data,"view":view}
  if not owners.initialized or phase!="playing":return packet
+ var item=world.player.cargo
+ if item!=null and item.local_hold>=0 and item.action=="":
+  # Resend even after button-up until the host acknowledges a completed hold.
+  packet.command=command_data.duplicate()
+  packet.command.device_arm=[item.actor_id,item.arm_epoch,roundi(item.local_hold*1000.0)]
  var state:Dictionary=owners.capture(world.player)
  var full:bool=sequence%10==0
  if compact_inputs:
@@ -773,6 +779,15 @@ func apply_snapshot(data:Dictionary):
   var was_entering:bool=a.entry_remaining>0
   var local_motor:Array=values(a.motor,owners.MOTOR) if same_life else NONE
   var preserve:bool=same_life and incoming_revision==owners.revision(a) and a.broken_parts==row[3][parts_field]
+  var stage:String=row[2].get("authored_form","")
+  var previous_stage:String=a.config.get("authored_form","")
+  # Do not apply the abandoned hull's damage or slot arrays to a predicted
+  # craft. A new life, authoritative damage correction or death still wins.
+  if same_life and previous_stage=="ejection" and stage!="ejection" and incoming_revision==owners.revision(a) and row[3][hp_field]>0:continue
+  if stage in ["armor_purge","ejection"] and stage!=previous_stage:
+   preserve=false
+   if not new_life and targets.has(id) and a.hp>0 and a.visible and not a.silhouette and world.part_debris!=null:
+    world.part_debris.shed_armor(a,stage=="ejection")
   # A predicted victory may be contested even without a new damage revision.
   # Never restore a local attack over the authoritative press phase.
   if preserve and (not a.clash.is_empty() or (row[3][clash_field] is Dictionary and not row[3][clash_field].is_empty())):preserve=false
@@ -783,7 +798,7 @@ func apply_snapshot(data:Dictionary):
   # A deployment epoch is a complete initialization even for an identical loadout.
   # Never keep a previous life/system's cached motor, weapon or animation state.
   if new_life or (a.config!=row[2] and not preserve):a.configure(row[2])
-  if str(a.abilities.active.get("id",""))!=str(row[7]):
+  if not a.model.has("purge_source") and str(a.abilities.active.get("id",""))!=str(row[7]):
    a.abilities._system_visual(a.abilities.by_id.get(str(row[7]),{}))
   # Capture newly lost layers before the authoritative pose hides them.
   # Repeated snapshots, late joins and parked-machine transfers never replay debris.
@@ -1021,7 +1036,9 @@ func present(delta:float):
   if not locally_driven:a.visual.advance_animation(delta)
   a.visual.rotation=a.body_facing()+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
   if not a.clash.is_empty():world.melee_system.hold(a)
-  a.visual.weapon_slot=int(a.clash.slot) if not a.clash.is_empty() else a.arsenal.combo_slot if a.arsenal.melee_active() else a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding;a.visual.moving=a.velocity.length_squared()>4
+  a.visual.weapon_slot=int(a.clash.slot) if not a.clash.is_empty() else a.arsenal.combo_slot if a.arsenal.melee_active() else a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding
+  if a.cargo==null:a.visual.moving=a.velocity.length_squared()>4
+  elif a.cargo.busy():a.visual.moving=false
   if a.arsenal.artillery_slot >= 0:a.arsenal.artillery_age += delta
   var lead:=Vector2.ZERO
   if remote and phase=="playing" and lead_weight>0 and sample.get("lead",Vector2.ZERO)!=Vector2.ZERO and can_lead(a):

@@ -21,7 +21,7 @@
   "category": "other",
   "level": 1,
   "nativePayload": {
-    "DpDamage": 0
+    "DpDamage": 500
   },
   "damageComponents": {
     "shell": 4500
@@ -92,7 +92,7 @@
   "ammoCapacity": 1,
   "damageProfile": {
     "direct": {
-      "dp": 0,
+      "dp": 500,
       "components": {
         "shell": 4500
       }

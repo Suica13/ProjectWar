@@ -746,6 +746,7 @@
         "tackleGrade": 2,
         "boostCapacity": 150,
         "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"FA_78_1_NA"}},
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
           },

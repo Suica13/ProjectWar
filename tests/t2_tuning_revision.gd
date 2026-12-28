@@ -110,6 +110,9 @@ func verify(world, a, slot):
 	rounds_fired += emitted.size()
 	if w.projectile.has("tether"):
 		check(arsenal.capacity(slot)==0 and a.ammo[slot]==mag,label+" tether has no magazine")
+	elif w.get("energyMode")=="hybrid":
+		check(mag-a.ammo[slot]==n and reserve==arsenal.reserves[slot],label+" magazine usage")
+		check(arsenal.heats[slot]>0 and not arsenal.locked[slot],label+" hybrid heat")
 	elif w.has("heat"):
 		check(reserve-arsenal.reserves[slot]==n,label+" reserve usage")
 		check(w.heat.perShot*n<=100.01 and not arsenal.locked[slot],label+" heat")

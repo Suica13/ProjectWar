@@ -6,6 +6,45 @@ func check(ok:bool,title:String)->void:
  if not ok:failures+=1
  print("PASS: " if ok else "FAIL: ",title)
 func _initialize()->void:call_deferred("run")
+func route_recovery()->void:
+ var transport=load("res://scripts/network/udp_battle_transport.gd")
+ var server=transport.new()
+ var client=transport.new()
+ root.add_child(server)
+ root.add_child(client)
+ var lobby:={"clients":{12:{"udp_token":"loopback"}}}
+ if server.listen(lobby,"127.0.0.1",0)!=OK:
+  check(false,"bind loopback")
+  return
+ client.connect_to("127.0.0.1",server.peer.host.get_local_port(),"loopback")
+ var until:=Time.get_ticks_msec()+3000
+ while not client.ready() and Time.get_ticks_msec()<until:await process_frame
+ check(client.ready() and server.connections.has(12),"authenticated UDP seat")
+ var first:int=server.connections.get(12,-1)
+ server.connections.clear()
+ server.identities.clear()
+ server.streams.clear()
+ until=Time.get_ticks_msec()+3000
+ while not server.connections.has(12) and Time.get_ticks_msec()<until:await process_frame
+ check(first>0 and server.connections.get(12)==first and server.identities.get(first)==12,"silent route recovered without a new ENet peer")
+ server.streams[12]={"ack":99}
+ var last:int=client.hello_at
+ until=Time.get_ticks_msec()+3000
+ while client.hello_at==last and Time.get_ticks_msec()<until:await process_frame
+ while client.last_server_packet<client.hello_at and Time.get_ticks_msec()<until:await process_frame
+ check(client.hello_at>last and server.streams.get(12,{}).get("ack")==99,"healthy route recheck preserves confirmed anchor")
+ client.retry_at=Time.get_ticks_msec()+200
+ client.peer.disconnect_peer(1)
+ client.send_packet(1,{"type":"battle_input","battle_id":7,"data":PackedByteArray([1])})
+ check(not client.ready(),"no use of closed channels before the next frame")
+ await process_frame
+ until=Time.get_ticks_msec()+3000
+ while (not client.ready() or server.connections.get(12,-1)==first) and Time.get_ticks_msec()<until:await process_frame
+ check(client.ready() and server.connections.get(12,-1)>0 and server.connections[12]!=first,"disconnected guest reauthenticates")
+ client.queue_free()
+ server.queue_free()
+ await process_frame
+
 func frames(number:int,data:Dictionary)->Array:
  var bytes:=var_to_bytes(data);var count:=int(ceil(float(bytes.size())/1000));var result:Array=[]
  for i in range(count):result.append(["state",number,count,bytes.size(),i,bytes.slice(i*1000,mini(bytes.size(),(i+1)*1000))])
@@ -31,6 +70,10 @@ func run()->void:
  check(transport.state_interval()==0.1,"host applies feedback")
  transport._ack(1,{"battle_id":8,"seq":8})
  check(transport.state_interval()==0.05,"clear feedback when room load drops")
+ transport._ack(1,{"battle_id":8,"seq":9,"interval":0.1})
+ check(transport.state_interval()==0.1,"no active guest only needs 10 Hz checkpoints")
+ transport._ack(1,{"battle_id":8,"seq":10})
+ check(transport.state_interval()==0.05,"resume 20 Hz when a guest is back")
  transport.budgets.clear();transport.streams.clear();transport.reliable_rate=0
  var data:={"type":"battle_snapshot","data":"abcdef".repeat(900)}
  var packets:=frames(1,data)
@@ -86,5 +129,6 @@ func run()->void:
   check(restored==data,"parity repairs one missing fragment including short tail %d"%missing)
   receiver.free()
  transport.free()
+ await route_recovery()
  print("UDP TRANSPORT ",checks," checks, ",failures," failures")
  quit(1 if failures else 0)

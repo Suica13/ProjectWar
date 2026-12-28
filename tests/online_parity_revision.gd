@@ -24,6 +24,7 @@ func run():
  for w in shooter.model.weapons:
   if w.get("parameters",{}).get("kind","")=="grenade":grenade=w.duplicate(true);break
  grenade.runtime_ground_target=Vector2(4500,3000)
+ grenade.runtime_throw_origin=Vector2(4000,3000)
  host.projectile_system.rng.seed=123;guest.projectile_system.rng.seed=123
  host.projectile_system.fire(host.player,Vector2(4000,3000),Vector2.RIGHT,grenade)
  guest.projectile_system.fire(shooter,Vector2(4000,3000),Vector2.RIGHT,grenade)

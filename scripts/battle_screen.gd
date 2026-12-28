@@ -72,6 +72,7 @@ var interaction_fill := StyleBoxFlat.new()
 var interaction_outline = null
 var focused_depot := ""
 var focused_sfs := ""
+var focused_pack := false
 var sfs_progress:ProgressBar
 var repair_progress: ProgressBar
 const BOARD_TINT := Color("6bf5fa")
@@ -92,10 +93,26 @@ func _update_interaction() -> void:
 	focused_hull = world.pilots.boarding_target(world,driver) if available and driver.on_foot() else null
 	if focused_hull != null and focused_hull.fog_hidden: focused_hull = null
 	var site:String = world.facility_interaction(driver) if available and not driver.on_foot() else ""
+	focused_pack = false
 	focused_sfs = site if not site.is_empty() and world.engineering.all_sites[site].kind == "sfs" else ""
 	focused_depot = site if focused_sfs.is_empty() else ""
 	if focused_hull == null:
 		if interaction_outline != null and interaction_outline.visible: interaction_outline.clear()
+		if available and driver.sfs_unit.is_empty():
+			var pack: Dictionary = world.projectile_system.modules.fields.nearby_pack(driver)
+			if not pack.is_empty() and (world.strategic == null or world.strategic.nearby(driver) == null):
+				var can_take: bool = driver.arsenal.collect_ammo_pack(true)
+				if can_take or site.is_empty() and world.operation == null:
+					focused_pack = true
+					var binding := PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.interact)
+					var mobile := touch_mode and not Gamepad.active
+					var action := tr("点击拾取弹药包") if mobile else tr("拾取弹药包")
+					# A pack can be right under the driver. Clear the name and HP bar
+					# even when approaching it from the north.
+					var anchor := Vector2(pack.point.x,minf(pack.point.y,driver.position.y))
+					var clearance := maxf(70.0,world.camera.zoom.y*view_shrink*(36.0-driver.bar_top))
+					_show_interaction(action if can_take else tr("备弹已满"),Color("ffdc68"),anchor,clearance,binding if can_take and not mobile else "")
+					return
 		if available and (not focused_sfs.is_empty() or not driver.sfs_unit.is_empty()):
 			_show_sfs_interaction(driver)
 			return
@@ -106,7 +123,8 @@ func _update_interaction() -> void:
 		var key := PadBindings.caption(pad_keys.pilot) if Gamepad.active else Bindings.caption(keys.interact)
 		var touch := touch_mode and not Gamepad.active
 		var message := tr("点击更换备用零件") if touch else tr("更换备用零件")
-		_show_interaction(message,BOARD_TINT,station,maxf(78.0,world.camera.zoom.x * view_shrink * 125.0),"" if touch else key)
+		var station_clearance: float = world.engineering.Plans.STRUCTURES.depot[3].y * 0.5 + 32.0
+		_show_interaction(message,BOARD_TINT,station,maxf(78.0,world.camera.zoom.y * view_shrink * station_clearance),"" if touch else key)
 		return
 	var capture := focused_hull.team != driver.team
 	var color := CAPTURE_TINT if capture else BOARD_TINT
@@ -678,7 +696,7 @@ func _physics_process(_delta: float) -> void:
 		"secondary": weapon_wheel.pad_held(pad_keys.secondary) or secondary_input or Bindings.held(keys.secondary, allow_mouse),
 		"system": weapon_wheel.pad_held(pad_keys.system) or system_input or Bindings.held(keys.system, allow_mouse),
 		"flight": form_key and has_flight,
-		"transform": form_key and not has_flight and not world.player.abilities.transform_spec.is_empty()}
+		"transform": form_key and not has_flight and (not world.player.abilities.transform_spec.is_empty() or not world.player.abilities.ejection_spec.is_empty())}
 	if not world.player.motor.vehicle.is_empty():
 		command.drive_axes = not touch_mode and not Gamepad.active
 		if command.drive_axes and is_zero_approx(movement.y): command.boost = false
@@ -1040,7 +1058,7 @@ func _process(delta: float) -> void:
 	else:
 		reticle.position = aim_screen_position()
 	if weapon_wheel.visible or builder.modal(): reticle.hide()
-	var dynamic := scoped or is_instance_valid(lock_target)
+	var dynamic := scoped or is_instance_valid(lock_target) or Aim.show_throws(self)
 	if dynamic or overlay_dynamic: hud.queue_redraw()
 	overlay_dynamic = dynamic
 	ui_clock += delta
@@ -1106,7 +1124,7 @@ func _scale_by_height(delta:float) -> void:
 		actor.visual.height_factor=factor
 		var size_at_height: Vector2 = Vector2.ONE*actor.visual.world_scale*factor
 		if actor.visual.scale != size_at_height: actor.visual.scale=size_at_height
-		actor.plate.position.y = minf(0.0,actor.bar_top*(factor-1.0))
+		actor.align_plate(factor)
 
 func _update_player_marker() -> void:
 	if not is_inside_tree(): return
@@ -1299,7 +1317,7 @@ func _input(event: InputEvent) -> void:
 			support_ui.drop_pressed = true
 			get_viewport().set_input_as_handled()
 			return
-		if event is InputEventScreenTouch and event.pressed and not event.canceled and support_ui.prompt.visible and support_ui.prompt.get_global_rect().has_point(event.position) and world.player.cargo == null:
+		if event is InputEventScreenTouch and event.pressed and not event.canceled and support_ui.prompt.visible and support_ui.prompt.get_global_rect().has_point(event.position) and (world.player.cargo == null or world.player.cargo.freight):
 			_request_interaction()
 			get_viewport().set_input_as_handled()
 			return
@@ -1360,7 +1378,7 @@ func _input(event: InputEvent) -> void:
 				_request_interaction()
 				get_viewport().set_input_as_handled()
 				return
-			if prompt_hit and (not focused_depot.is_empty() or not focused_sfs.is_empty() or not world.player.sfs_unit.is_empty()):
+			if prompt_hit and (focused_pack or not focused_depot.is_empty() or not focused_sfs.is_empty() or not world.player.sfs_unit.is_empty()):
 				_request_interaction()
 				get_viewport().set_input_as_handled()
 				return
@@ -1483,11 +1501,14 @@ func _update_mobile_controls() -> void:
 	var available: bool = (player.abilities.flying or not player.boost_exhausted) if flight else not player.abilities.transform_spec.is_empty()
 	if flight and player.in_space: available = player.model.get("flight_armament", false)
 	form.visible = available and not player.abilities.form_blocked() and player.stun_remaining <= 0 and player.abilities.form_cooldown <= 0
+	var ejecting: bool = not player.abilities.ejection_spec.is_empty()
+	if ejecting: form.visible = player.abilities.can_start(player.abilities.ejection_spec)
 	form.held = form_input
 	var symbol := "Flight" if flight else "Transform"
-	if form.symbol != symbol:
+	var caption := "脱出" if ejecting else "飞行" if flight else "变形"
+	if form.symbol != symbol or form.caption != caption:
 		form.symbol = symbol
-		form.caption = "飞行" if flight else "变形"
+		form.caption = caption
 		form.queue_redraw()
 	for key in TouchLayout.PADS:
 		var pad=mobile_controls.get_node(key)

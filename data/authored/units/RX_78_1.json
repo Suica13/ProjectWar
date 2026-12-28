@@ -768,6 +768,7 @@
         "boostCapacity": 145.0,
         "combatRole": "raid",
         "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}},
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
@@ -1899,6 +1900,7 @@
             }
           ],
           "abilities": [
+            {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}},
             {
               "$resource": "res://data/library/abilities/emergency_evasion.json"
             },
@@ -2885,6 +2887,7 @@
             }
           ],
           "abilities": [
+            {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}},
             {
               "$resource": "res://data/library/abilities/emergency_evasion.json"
             },

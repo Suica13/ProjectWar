@@ -179,6 +179,48 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update59_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.59　投掷与补给"
+
+[node name="Update59_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "投掷时可以预览抛物线。手雷最远投出 4 个身位，弹药箱和地雷最远 10 个身位。"
+
+[node name="Update59_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "弹药箱落地后自动开盖。靠近后按互动键拾取，为各武器补充 25% 备弹。"
+
+[node name="Update59_3" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "更新补给站外观。光束机枪的备弹可支持五轮完整过热。"
+
+[node name="Update59_4" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "部分机体可爆甲或弹射。爆甲后无法复原，同名武器保留弹药和热量。"
+
+[node name="Update59_5" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "更新加特林、狙击枪和电磁炮特效，改善联机时的战略兵器部署和米诺夫斯基粒子显示。"
+
 [node name="Update58_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

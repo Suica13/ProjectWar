@@ -70,8 +70,9 @@ function utility(id,zh,en,ja,delivery,cooldown,icon='Mortar_1') {
     w.ammoCapacity=1;
     w.damage=w.damagePerShot=delivery.damage??0;
     w.damageComponents={shell:w.damage};
-    w.nativePayload={DpDamage:0};
-    w.damageProfile={direct:{dp:0,components:w.damageComponents}};
+    const dp=delivery.kind==='mine'?500:0;
+    w.nativePayload={DpDamage:dp};
+    w.damageProfile={direct:{dp,components:w.damageComponents}};
     w.muzzleEffects=[];
     w.muzzle={mounts:[{bone:'Body',offset:{x:0,y:0}}]};
     w.projectile={...w.projectile,spreadAngle:0};

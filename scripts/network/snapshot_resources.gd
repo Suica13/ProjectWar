@@ -30,6 +30,7 @@ func references(packet: Dictionary, writing: bool, shared: bool, compact := fals
  var prior: Array = anchors.get(packet.base, [])
  if prior.is_empty(): return false
  var templates := {}
+ var families := {}
  var maps = packet.get("maps")
  if not maps is Dictionary: return false
  for i in 2:
@@ -50,9 +51,15 @@ func references(packet: Dictionary, writing: bool, shared: bool, compact := fals
       for side in 2:
        for old_key in prior[side]:
         var old = prior[side][old_key]
-        if old is Dictionary and old.has("id"): templates[old.id] = [side, old_key]
+        if not old_key is int or not old is Dictionary or not old.has("id"):continue
+        var ref:=[side,old_key]
+        templates[old.id]=ref
+        # Different IDs in the same family share most fields. Use only
+        # acknowledged entries, and send every difference, including ID.
+        if old.has("category"):families[old.category]=ref
      var weapon: Dictionary = changes[key]
      var source = templates.get(weapon.get("id"))
+     if source==null:source=families.get(weapon.get("category"))
      if source != null:
       var old: Dictionary = prior[source[0]][source[1]]
       var overrides := {}
@@ -61,7 +68,7 @@ func references(packet: Dictionary, writing: bool, shared: bool, compact := fals
       var removed := []
       for field in old:
        if not weapon.has(field): removed.append(field)
-      if overrides.size() < weapon.size(): changes[key] = [source[0], source[1], overrides, removed]
+      if overrides.size()+removed.size()<weapon.size(): changes[key] = [source[0], source[1], overrides, removed]
    elif changes[key] is Array:
     var ref: Array = changes[key]
     if ref.size() != 4 or not ref[0] is int or ref[0] < 0 or ref[0] >= 2 or not ref[1] is int: return false

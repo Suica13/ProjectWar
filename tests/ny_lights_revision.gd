@@ -103,6 +103,15 @@ func run():
 	world.city.set_snow_cover(0.7)
 	for i in 3:await process_frame
 	await capture("ny_snow_ruin")
+	var burst = world.city.building_sprites.keys().filter(func(id):return str(id).begins_with("ny-") and world.city.buildings[id].hp>0).slice(0,3)
+	var tween_count := get_processed_tweens().size()
+	for key in burst:
+		world.city.apply_building_health(key,0)
+	var shared = world.city.building_sprites[burst[0]].sprite.material
+	check(get_processed_tweens().size()==tween_count+1 and shared!=world.city.snow_ruins and burst.all(func(id):return world.city.building_sprites[id].sprite.material==shared),"simultaneous collapses share one fresh snow material and tween")
+	var shared_snow: Tween = get_processed_tweens().back()
+	shared_snow.custom_step(46.0)
+	check(burst.all(func(id):return world.city.building_sprites[id].sprite.material==world.city.snow_ruins and not world.city.building_sprites[id].has("settling")),"whole group returns to settled snow")
 	world.city.set_snow_cover(0.0)
 	street.configure(map,true)
 	check(street.grid==null,"ruin preview dark")

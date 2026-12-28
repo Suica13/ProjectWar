@@ -66,11 +66,11 @@ func valid_site(a, point: Vector2, kind:="mg_a") -> bool:
 
 func place(a, kind, point) -> bool:
 	if not world.is_authority or world.ended or world.suspended or not Plans.buildable(kind) or not point is Vector2 or not valid_site(a,point,kind): return false
-	spawn_site(str(serial),kind,a.team,point)
+	spawn_site(str(serial),kind,a.team,point,false,a.actor_id)
 	serial += 1
 	return true
 
-func spawn_site(id:String, kind:String, team:int, point:Vector2, base_depot:=false):
+func spawn_site(id:String, kind:String, team:int, point:Vector2, base_depot:=false, builder_id:=-1):
 	var city = world.city
 	var size := Plans.footprint(kind)
 	var hp := float(Plans.BASE_DEPOT_HP) if base_depot else Plans.hp(kind)
@@ -88,6 +88,7 @@ func spawn_site(id:String, kind:String, team:int, point:Vector2, base_depot:=fal
 		sites[id] = b
 	if not kind.begins_with("wall"): city.friendly_base_exclusions[team].append(b.body.get_rid())
 	if Plans.TOWERS.has(kind):
+		if builder_id >= 0: b.builder_id = builder_id
 		if world.ground_defense == null:
 			world.ground_defense = DEFENSE.new()
 			world.add_child(world.ground_defense)
@@ -137,6 +138,7 @@ func add_supply_zones(zones: Dictionary) -> void:
 		zones[b.owner].append({"center":b.body.position,"range_squared":DEPOT_RADIUS * DEPOT_RADIUS})
 
 func depot_available(actor, id: String) -> bool:
+	if actor.config.get("authored_form","") == "armor_purge": return false
 	if not all_sites.has(id): return false
 	var b: Dictionary = all_sites[id]
 	return (b.kind == "depot" and b.online and b.hp > 0 and b.owner == actor.team
@@ -324,10 +326,12 @@ func hostile_coverage() -> PackedVector2Array:
 
 func snapshot() -> Dictionary:
 	var rows := []
+	var builders := {}
 	for id in sites:
 		var b:Dictionary = sites[id]
 		if b.hp<=0: continue
 		var row := [id,b.kind,b.owner,b.body.position,b.hp,b.online]
+		if b.has("builder_id"): builders[id] = b.builder_id
 		if b.kind=="radar" and b.online: row.append(b.scan_start)
 		elif b.kind=="aa_a" or not b.online: row.append(b.get("spotted_until",-1.0))
 		if not b.online: row.append(b.strokes)
@@ -335,6 +339,7 @@ func snapshot() -> Dictionary:
 	var motions := {}
 	for id in jobs: motions[id] = world.actors[id].tool_motion
 	var data := {"next":serial,"sites":rows,"motions":motions}
+	if not builders.is_empty(): data.builders = builders
 	var flights:Dictionary = sfs.snapshot()
 	if not flights.is_empty(): data.sfs = flights
 	return data
@@ -346,7 +351,7 @@ func restore(data:Dictionary):
 		if not Plans.known(row[1]): continue
 		var id:String = row[0]
 		keep[id] = true
-		if not sites.has(id): spawn_site(id,row[1],row[2],row[3])
+		if not sites.has(id): spawn_site(id,row[1],row[2],row[3],false,int(data.get("builders",{}).get(id,-1)))
 		var b:Dictionary = sites[id]
 		b.hp = row[4]
 		if row.size()>6:
@@ -396,7 +401,8 @@ func _draw():
 		var tint := Color("59dbff") if b.owner == world.player.team else Color("ff7964")
 		if Plans.STRUCTURES.has(b.kind):
 			Plans.draw_structure(self,b.kind,point,Color.WHITE if b.online else Color(0.35,0.86,1,0.45),1.0,b.online)
-			if b.online:
+			# The depot has a one-pixel black edge. Only overlay its interaction highlight.
+			if b.online and (b.kind != "depot" or id == focused):
 				var spec:Array=Plans.STRUCTURES[b.kind]
 				var texture:Texture2D=spec[2]
 				draw_set_transform(point+spec[4]-spec[3]*0.5,0,spec[3]/texture.get_size())
@@ -408,6 +414,9 @@ func _draw():
 			for n in 5:
 				var pos := box.position+Vector2(0,box.size.y*(n+0.5)/5)
 				draw_dashed_line(pos,pos+Vector2(box.size.x,0),Color(tint,0.5),1.0,6)
-		var bar := Vector2(point.x-42,box.position.y-15)
+		var top := box.position.y
+		if b.kind=="depot":
+			top=point.y-Plans.STRUCTURES.depot[3].y*0.5
+		var bar := Vector2(point.x-42,top-15)
 		draw_rect(Rect2(bar-Vector2(2,2),Vector2(88,10)),Color("091522"))
 		draw_rect(Rect2(bar,Vector2(84*b.hp/b.max_hp,6)),tint)

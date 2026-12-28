@@ -1,0 +1,85 @@
+{
+  "id": "Common_LandMine",
+  "name": "地雷",
+  "localization": {
+    "zh": {
+      "name": "地雷"
+    },
+    "en": {
+      "name": "Land mine"
+    },
+    "ja": {
+      "name": "地雷"
+    }
+  },
+  "type": "shell",
+  "slot": "primary",
+  "level": 1,
+  "template": "grenade",
+  "category": "other",
+  "icon": "res://assets/shared/field/mine.png",
+  "clip": "Common_Throw_A",
+  "fireMode": "semi",
+  "requiredParts": [
+    "rightArm"
+  ],
+  "displayIndex": 2,
+  "readyDisplayIndex": 2,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "ammoCapacity": 2,
+  "tuning": {
+    "magazine": 2,
+    "interval": 2.5,
+    "reload": 2,
+    "range": 600,
+    "speed": 900,
+    "lifetime": 1,
+    "windup": 0.35,
+    "switchTime": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/shared/field/mine_safe.png",
+    "scale": 0.3846153846153846,
+    "groundTarget": true
+  },
+  "sound": {
+    "file": "res://assets/sounds/Throw_1.ogg",
+    "volume": 0.6
+  },
+  "damage": 4500,
+  "damagePerShot": 4500,
+  "damageComponents": {
+    "shell": 4500
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 4500
+      },
+      "dp": 500
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 500
+  },
+  "delivery": {
+    "kind": "mine",
+    "count": 1,
+    "arming": 0.9,
+    "proximity": 80,
+    "radius": 145,
+    "duration": 30,
+    "damage": 4500,
+    "interval": 0.12
+  }
+}

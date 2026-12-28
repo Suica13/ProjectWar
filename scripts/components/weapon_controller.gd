@@ -47,6 +47,9 @@ class SlotPlan:
 	var secondary_repeat: bool
 	var wrist: bool
 	var has_heat: bool
+	# Heat controls the lockout. Only weapons without a separate magazine
+	# may spend a reserve round directly at the muzzle.
+	var reserve_feed: bool
 	var recovery: float
 	var hot_recovery: float
 	var reload_time: float
@@ -70,6 +73,7 @@ class SlotPlan:
 			secondary_repeat = true
 		wrist = w.get("symmetricWrist",false)
 		has_heat = w.get("heat") is Dictionary
+		reserve_feed = has_heat and w.get("energyMode") != "hybrid"
 		if has_heat:
 			recovery = float(w.heat.get("recovery", 7.5))
 			hot_recovery = float(w.heat.get("overheatRecovery", 7.5))
@@ -259,7 +263,7 @@ func reset() -> void:
 				plan.charged_release.dpDamage = dp * float(w.meleeCharge.get("fullDpMultiplier",w.meleeCharge.get("baseDpMultiplier",1.0)))
 		plans[index] = plan
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
-		actor.ammo.append(0 if plan.has_heat else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
+		actor.ammo.append(0 if plan.reserve_feed else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
 		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
 	zero_timers = weapon_ready.duplicate()
 	cold_slots = locked.duplicate()
@@ -391,7 +395,8 @@ func reload_weapon(index: int = -1) -> void:
 	if action_locked(): return
 	if index < 0: index = actor.slot
 	activate_slot(index)
-	if damage_blocked(index) or plans[index].has_heat or capacities[index] <= 0: return
+	if damage_blocked(index) or plans[index].reserve_feed or capacities[index] <= 0: return
+	if index == charge_slot or index == secondary_charge_slot: return
 	if actor.ammo[index] >= capacities[index] or reloads[index] > 0: return
 	if reserves[index] <= 0: return
 	reloads[index] = plans[index].reload_time
@@ -484,7 +489,7 @@ func _step_charge(index: int, delta: float, offhand: bool) -> void:
 		elapsed = 0.0
 	elif down:
 		if melee_active() or damage_blocked(index) or weapon_ready[index] > 0 or actor.guarding or locked[index] or reloads[index] > 0: return
-		if plan.ranged and actor.ammo[index] <= 0 and not (plan.has_heat and reserves[index] > 0): return
+		if plan.ranged and actor.ammo[index] <= 0 and not (plan.reserve_feed and reserves[index] > 0): return
 		if slot != index:
 			actor.feedback.emit(actor,"chargeStart",{"slot":index})
 			slot = index
@@ -534,7 +539,7 @@ func trigger(index: int, charged: bool = false) -> bool:
 		if not Modules.valid_lock(actor,guided_target(index),w): return false
 		if actor.get_parent().projectile_system.modules.busy(actor,w.id): return false
 	if Modules.kind(w) == "sonar" and not (actor.over_water or actor.submerged): return false
-	if index != resource_slot and capacity(index) > 0 and actor.ammo[index] <= 0 and not (w.get("heat") is Dictionary and reserves[index] > 0):
+	if index != resource_slot and capacity(index) > 0 and actor.ammo[index] <= 0 and not (plans[index].reserve_feed and reserves[index] > 0):
 		reload_weapon(index)
 		if not empty_notified[index]: actor.feedback.emit(actor, "empty", {}); empty_notified[index] = true
 		return false
@@ -688,7 +693,7 @@ func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int 
 	actor.invulnerable = 0
 	if capacity(index) > 0:
 		if actor.ammo[index] > 0: actor.ammo[index] -= 1
-		elif payload.get("heat") is Dictionary and reserves[index] > 0: reserves[index] -= 1
+		elif plan.reserve_feed and reserves[index] > 0: reserves[index] -= 1
 		else: return
 	var heat = payload.get("heat")
 	if heat is Dictionary:
@@ -723,7 +728,7 @@ func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int 
 			payload = payload.duplicate()
 			payload.wire_barrel = barrel
 		actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
-	if capacity(index) > 0 and actor.ammo[index] == 0 and not payload.get("heat") is Dictionary:
+	if capacity(index) > 0 and actor.ammo[index] == 0 and not plan.reserve_feed:
 		reload_weapon(index)
 		# A locking salvo can become reloadable only after its last job is removed.
 		if reloads[index] <= 0 and reserves[index] > 0: reload_candidates.append(index)
@@ -948,11 +953,28 @@ static func initial_reserve(w: Dictionary) -> int:
 	if w.has("reserveAmmo"): return maxi(0,int(w.reserveAmmo))
 	var limit := beam_reserve_limit(w)
 	if limit > 0: return limit
-	if w.get("heat") is Dictionary: return magazine_capacity(w)
+	if w.get("heat") is Dictionary and w.get("energyMode") != "hybrid": return magazine_capacity(w)
 	return magazine_capacity(w) * (3 if w.has("mortar") else 5)
 
 func reserve_capacity(index: int) -> int:
 	return plans[index].reserve_limit if index >= 0 and index < plans.size() else initial_reserve(weapon(index))
+
+# A pickup adds rounds to reserve-fed beams and magazine weapons alike.
+# Leave loaded rounds, heat, reload timers and construction resources alone.
+func collect_ammo_pack(preview := false) -> bool:
+	var changed := false
+	for i in reserves.size():
+		var limit := plans[i].reserve_limit
+		if i == resource_slot or limit <= int(reserves[i]) or limit <= 0: continue
+		# Some legacy Vulcans and beam guns carry infiniteAmmo metadata but
+		# still consume a finite reserve. The runtime slot is authoritative.
+		if not plans[i].ranged or capacities[i] <= 0: continue
+		if preview: return true
+		reserves[i] = mini(limit, int(reserves[i]) + ceili(limit * 0.25))
+		if reserves[i] == limit: supply_remainders.erase(i)
+		empty_notified[i] = false
+		changed = true
+	return changed
 
 func resupply(delta: float) -> void:
 	supply_elapsed += delta
@@ -964,7 +986,7 @@ func resupply(delta: float) -> void:
 		if index == resource_slot:
 			actor.ammo[index] = mini(capacities[index],actor.ammo[index] + rounds * ceili(capacities[index] / 5.0))
 			continue
-		var amount: float = float(supply_remainders.get(index,0.0)) + (plan.reserve_limit / 5.0 if plan.has_heat else capacities[index]) * rounds * 2.0
+		var amount: float = float(supply_remainders.get(index,0.0)) + (plan.reserve_limit / 5.0 if plan.reserve_feed else capacities[index]) * rounds * 2.0
 		var whole := floori(amount + 0.000001)
 		reserves[index] = mini(plan.reserve_limit, int(reserves[index]) + whole)
 		supply_remainders[index] = 0.0 if reserves[index] == plan.reserve_limit else amount - whole
@@ -996,7 +1018,7 @@ func step_timers_script(delta: float) -> void:
 				var rate := plan.hot_recovery if locked[i] else plan.recovery
 				heats[i] = maxf(0, heats[i] - rate * delta)
 				if heats[i] == 0: locked[i] = false
-		elif magazine[i] <= 0 and capacities[i] > 0 and reloads[i] == 0 and reserves[i] > 0:
+		if not plan.reserve_feed and magazine[i] <= 0 and capacities[i] > 0 and reloads[i] == 0 and reserves[i] > 0:
 			reload_candidates.append(i)
 
 # Keep column order in sync with snapshot_schema.ARSENAL_FIELDS.

@@ -972,7 +972,17 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_Minigun/weapon.json"
+          "$resource": "res://data/library/weapons/EF_Minigun/weapon.json",
+          "overrides": {
+            "sound": {
+              "file": "res://assets/sounds/BstGatling.ogg",
+              "volume": 0.32
+            },
+            "visualFx": {
+              "shot": "rotary",
+              "fire": "rotary"
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/Common_ArmBR_Pink/weapon.json",
@@ -1604,7 +1614,17 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_Minigun/weapon.json"
+            "$resource": "res://data/library/weapons/EF_Minigun/weapon.json",
+            "overrides": {
+              "sound": {
+                "file": "res://assets/sounds/BstGatling.ogg",
+                "volume": 0.32
+              },
+              "visualFx": {
+                "shot": "rotary",
+                "fire": "rotary"
+              }
+            }
           },
           {
             "$resource": "res://data/library/weapons/Common_ArmBR_Pink/weapon.json",

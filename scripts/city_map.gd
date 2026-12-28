@@ -27,6 +27,7 @@ var outlines := preload("res://scripts/rendering/cover_outline.gd").new()
 var snow_ground: ShaderMaterial
 var snow_roofs: ShaderMaterial
 var snow_ruins: ShaderMaterial
+var _fresh_ruins: Array[Dictionary] = []
 var snow_trees: ShaderMaterial
 var canopies: Array[CanvasItem] = []
 var street: Node2D
@@ -228,17 +229,25 @@ func _mark_orbital_cover(sprite: Sprite2D) -> void:
 		props.reduce_sheet(sprite, 3 if sprite.scale.x < 2.3 else 2)
 
 func _settle_snow(item: Dictionary) -> void:
-	var debris: Sprite2D = item.sprite
-	var fresh: ShaderMaterial = snow_ruins.duplicate()
-	fresh.set_shader_parameter("settled", 0.05)
-	item.settling = fresh
-	debris.material = fresh
-	var tween := debris.create_tween()
-	tween.tween_property(fresh, "shader_parameter/settled", 1.0, 45.0)
-	tween.tween_callback(func():
-		if debris.material == fresh: debris.material = snow_ruins
+	# A blast or a network snapshot may destroy many buildings in one frame.
+	# They share the same age until the tween starts advancing.
+	if _fresh_ruins.is_empty():
+		var fresh: ShaderMaterial = snow_ruins.duplicate()
+		fresh.set_shader_parameter("settled", 0.05)
+		var tween := create_tween()
+		tween.tween_callback(func(): _fresh_ruins = [])
+		tween.tween_property(fresh, "shader_parameter/settled", 1.0, 45.0)
+		tween.tween_callback(_finish_snow.bind(_fresh_ruins))
+		item.settling = fresh
+	else:
+		item.settling = _fresh_ruins[0].settling
+	item.sprite.material = item.settling
+	_fresh_ruins.append(item)
+
+func _finish_snow(ruins: Array[Dictionary]) -> void:
+	for item in ruins:
+		if item.sprite.material == item.settling: item.sprite.material = snow_ruins
 		item.erase("settling")
-	)
 
 # Share one material per surface type. Snow follows destroyed sprite swaps.
 func set_snow_cover(amount: float) -> void:

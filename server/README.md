@@ -1,4 +1,4 @@
-# ProjectWar Windows 服务端 0.1.58
+# ProjectWar Windows 服务端 0.1.59
 
 当前协议 **10**：TCP 大厅 + ENet/UDP 中心战斗服务器。无需 Linux、Docker、TURN、WebRTC 插件，也不要求玩家互相建立连接。Windows 包内有运行所需的 Godot 引擎与战斗资源。
 
@@ -24,12 +24,21 @@
 
 短时 TCP 掉线保留身份 60 秒，客户端自动重连；房主离线交接给可用候选中服务器 Ping 最低者。接管使用中心保存的全局快照。UDP 通道自行重连；连接失败会提示检查 UDP 防火墙。服务器重启后的持久化恢复不在本版本范围内。
 
+## 大厅延迟与流量排查
+
+大厅显示 TCP 请求至完整回包的往返耗时，包含服务器处理时间。客户端在探测期间短时观察套接字的可读字节数，超过 200 ms 后由主线程继续接收。界面在下一次刷新时显示结果。战斗快照使用独立的 UDP 通道。
+
+控制台每秒按实际经过时间采样，KB 按 1024 字节计算。总接收 RX 和总发送 TX 包含所有房间的 TCP 与 UDP 应用数据，不含底层协议头和 ENet 重传。房主快照接收与客机快照发送已计入相应总量。命令行可加 `--stats-seconds=1` 输出明细，日志中 `kbps` 按每秒 1000 比特计算。
+
+双人战斗中若在线人数为 2，UDP 连接降为 1，且客机快照发送持续为 0，请检查客机战斗连接。连续 1.5 秒未收到战斗数据时客户端会复核 UDP 身份。全房没有可达客机时，服务器通知房主将恢复快照降至每秒 10 次。客机重新上线后，下一次快照确认即恢复通常频率。模拟、输入与重要事件仍按原有节奏执行。
+
 ## 构建与验证
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build_windows_server.ps1
 python tools/build_clients.py --windows-only
 python tools/test_network_battle.py --capacity 18
+python tools/test_network_battle.py --capacity 36 --humans 2 --no-reconnect --battle-seconds 54
 python tools/test_network_battle.py --capacity 18 --udp-latency-ms 50 --udp-jitter-ms 15 --udp-loss 0.03
 ```
 

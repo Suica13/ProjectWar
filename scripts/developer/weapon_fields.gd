@@ -45,8 +45,8 @@ static func modules(ui,body,id,w,melee):
  var fields=grid(ui,body,"特殊发射与命中")
  var spec=w.get("delivery",{})
  var mode=spec.get("kind","")
- var choices=["","shock"] if melee else ["","wire","bits","pod","mine","chain","flash","scan","sonar"]
- var labels=["普通","环形冲击"] if melee else ["普通","有线制导","浮游炮","导弹货柜","连续布雷","后方爆导索","范围闪光","区域侦测","水下声呐"]
+ var choices=["","shock"] if melee else ["","wire","bits","pod","mine","chain","flash","scan","sonar","ammo_pack"]
+ var labels=["普通","环形冲击"] if melee else ["普通","有线制导","浮游炮","导弹货柜","连续布雷","后方爆导索","范围闪光","区域侦测","水下声呐","弹药包"]
  selector(ui,fields,"特殊发射",labels,choices,mode,func(value):
   if value==mode:return
   ui.session.change_weapon(id,["delivery"],{"kind":value})
@@ -56,6 +56,10 @@ static func modules(ui,body,id,w,melee):
  ui.weapon_number(fields,id,"直接命中燃烧 / 秒",["statusBurn"],0,0.1)
  if mode=="shock":ui.weapon_number(fields,id,"冲击力度",["delivery","force"],350,1)
  if melee:return
+ if mode=="ammo_pack":
+  ui.weapon_number(fields,id,"拾取半径",["delivery","radius"],48,1)
+  ui.weapon_number(fields,id,"存续 / 秒",["delivery","duration"],60,0.1)
+  return
  if mode=="wire":ui.weapon_number(fields,id,"制导角速度 / 弧度每秒",["delivery","turnRate"],2.8,0.1)
  if mode in ["bits","pod","chain","mine"]:
   ui.weapon_number(fields,id,"子体数量",["delivery","count"],2 if mode in ["bits","pod"] else 4,1)
@@ -172,10 +176,10 @@ static func build(ui,id):
   var reserve=preload("res://scripts/components/weapon_controller.gd").beam_reserve_limit(w)
   var capacity=preload("res://scripts/components/weapon_controller.gd").magazine_capacity(w)
   ui.weapon_number(fields,id,"备用弹药",["reserveAmmo"],reserve if reserve>0 else capacity*(3 if w.has("mortar") else 5),1)
-  if not w.has("heat") and reserve<=0:
+  if (not w.has("heat") and reserve<=0) or w.get("energyMode")=="hybrid":
    ui.number(fields,"弹匣容量",capacity,func(value):s.change_weapon(id,["ammoCapacity"],int(value));s.change_weapon(id,["tuning","magazine"],int(value)),true,1)
    ui.weapon_number(fields,id,"装填时间 / 秒",["tuning","reload"],1)
-  else:
+  if w.has("heat") or reserve>0:
    for f in [["单发热量 %","perShot",30],["散热 / 秒","recovery",10],["过热散热 / 秒","overheatRecovery",10]]:ui.weapon_number(fields,id,f[0],["heat",f[1]],f[2])
   if charged and w.has("heat"):ui.weapon_number(fields,id,"满蓄力热量 %",["fullCharge","heat","perShot"],float(Rules.charged_weapon(w).heat.get("perShot",30)))
   var burst="mortar" if w.has("mortar") else ("volley" if w.has("volley") else "burst")
@@ -341,6 +345,7 @@ static func visual_options(ui,parent,id,w,full):
  var energy=Beam.BEAM_STYLES.has(resolved) or resolved.is_empty() and w.get("type")=="beam"
  var choices:Dictionary=Beam.BEAM_STYLES.duplicate()
  choices.merge(Beam.SHELL_STYLES)
+ choices.rotary="多管加特林"
  choices.grenade="手榴弹"
  var defaults=w.duplicate()
  defaults.erase("visualFx")
@@ -352,7 +357,7 @@ static func visual_options(ui,parent,id,w,full):
   var config:Dictionary=ui.session.get_value(ui.session.weapon(id),prefix+["visualFx"],{}).duplicate()
   config.shot=value
   var next_beam=Beam.BEAM_STYLES.has(value) if value!="" else Beam.bolt_color(defaults).a>0
-  if value=="beam_magnum" or fx.get("shot")=="beam_magnum" or next_beam!=energy:
+  if value in ["beam_magnum","beam_sniper"] or fx.get("shot") in ["beam_magnum","beam_sniper"] or next_beam!=energy:
    config.fire="";config.impact=""
   ui.session.change_weapon(id,prefix+["visualFx"],config)
   ui.render())
@@ -360,13 +365,14 @@ static func visual_options(ui,parent,id,w,full):
  shot.tooltip_text="只修改射弹外观，保留伤害、射程和弹道"
  var flashes={"":"跟随射弹"}
  if energy:
-  flashes.merge({"beam":"光束闪光","beam_rocket":"重型光束迸发","beam_magnum":"高能脉冲迸发"})
+  flashes.merge({"beam":"光束闪光","beam_sniper":"狙击聚光","beam_rocket":"重型光束迸发","beam_magnum":"高能脉冲迸发"})
  else:
   flashes.small="小口径"
   flashes.merge(Beam.SHELL_STYLES)
+  flashes.rotary="多管加特林"
  flashes.none="无"
  var hits={"":"跟随射弹"}
- if energy:hits.merge({"beam_gun":"光束灼击","beam_rifle":"步枪冲击","beam_rocket":"光束爆炸","beam_magnum":"电弧崩散"})
+ if energy:hits.merge({"beam_gun":"光束灼击","beam_rifle":"步枪冲击","beam_sniper":"狙击穿击","beam_rocket":"光束爆炸","beam_magnum":"电弧崩散"})
  else:hits.merge(Beam.SHELL_STYLES)
  var fire=selector(ui,fields,"开火特效",flashes.values(),flashes.keys(),fx.get("fire",""),func(value):ui.session.change_weapon(id,prefix+["visualFx","fire"],value))
  fire.name="FlashStyle"

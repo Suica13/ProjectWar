@@ -289,10 +289,7 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	bar_top = -34.0 if on_foot() else -80.0
 	role_badge.position = Vector2(BAR_LEFT - BADGE_SIZE - 2, bar_top + (BAR_HEIGHT - BADGE_SIZE) / 2.0)
 	plate.queue_redraw()
-	var rig_factor := Visual.ShipScale.rig_factor(model.unit)
-	$BodyCollision.shape.radius = PILOT_RADIUS if on_foot() else RADIUS * rig_factor
-	hit_radius_squared = 14.0 * 14.0 if on_foot() else 40.0 * 40.0 * rig_factor * rig_factor
-	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
+	_configure_hull()
 	motor.configure(model)
 	weapon_ids = model.weapons.map(func(item): return item.id)
 	slot = _spawn_weapon_slot()
@@ -301,10 +298,16 @@ func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	visual.model = model
 	visual.weapon_slot = slot
 	visual.build_model()
+	restore(false)
+	reset_physics_interpolation()
+
+func _configure_hull() -> void:
+	var rig_factor := Visual.ShipScale.rig_factor(model.unit)
+	$BodyCollision.shape.radius = PILOT_RADIUS if on_foot() else RADIUS * rig_factor
+	hit_radius_squared = 14.0 * 14.0 if on_foot() else 40.0 * 40.0 * rig_factor * rig_factor
+	if role_badge != null: role_badge.role = preload("res://scripts/ui/unit_statistics.gd").menu_data().units.get(model.unit.id, {}).get("role", "general")
 	var vehicle: Dictionary = model.unit.get("vehicleController", {})
 	set_deferred("collision_mask", 2 if vehicle.get("type", "") in ["aircraft", "ship"] else 3)
-	restore()
-	reset_physics_interpolation()
 
 func weapon_data(index: int = -1) -> Dictionary:
 	return arsenal.weapon(slot if index < 0 else index)
@@ -324,7 +327,14 @@ func _spawn_weapon_slot() -> int:
 			return index
 	return 0
 
-func restore() -> void:
+func restore(new_sortie := true) -> void:
+	# A new training life starts in the original hull. Reboarding and snapshot
+	# configuration pass the live hull explicitly and must never re-arm it.
+	if new_sortie and config.get("authored_form","") in ["armor_purge","ejection"]:
+		var fresh := config.duplicate(true)
+		fresh.erase("authored_form")
+		configure(fresh)
+		return
 	if not sfs_unit.is_empty():
 		sfs_unit = {}
 		motor.configure(model)
@@ -554,6 +564,11 @@ func _friendly() -> bool:
 func plate_visible() -> bool:
 	return hp > 0 and not fog_hidden and not silhouette and not awaiting_deployment and exit_remaining <= 0 and (_friendly() or viewer_locked)
 
+func align_plate(factor: float) -> void:
+	# Aircraft rise above the old hull on separation. Keep the plate out of the cockpit.
+	var lift := minf(0.0,visual.position.y) if motor.airborne_vehicle else 0.0
+	plate.position.y = lift + minf(0.0,bar_top*(factor-1.0))
+
 func _sync_plate() -> void:
 	var show_plate := plate_visible()
 	if role_badge != null and (plate.visible != show_plate or role_badge.visible != show_plate):
@@ -606,30 +621,72 @@ func change_form(value: bool) -> void:
 		config.erase("flight_weapons")
 	apply_runtime_model(Session.model(config))
 
-func apply_runtime_model(next:Dictionary) -> void:
+func apply_runtime_model(next:Dictionary, purging := false) -> void:
 	var saved:Dictionary=form_weapon_state
 	var previous_slot:String=str(weapon_ids[slot]) if slot>=0 and slot<weapon_ids.size() else ""
+	var previous_secondary := secondary_slot
+	var previous_main := slot
+	var transfer := {}
+	var ejecting: bool = purging and next.purge_source.type == "ejection"
+	if purging:
+		if not ejecting or next.purge_source.get("preserveAmmo",false):
+			transfer = preload("res://scripts/core/armor_purge.gd").match_slots(model,next,next.purge_source.get("weaponAliases",{}))
+		saved = {}
 	for index in range(weapon_ids.size()):
-		saved[weapon_ids[index]]=[ammo[index],arsenal.reserves[index],arsenal.heats[index],arsenal.locked[index],arsenal.reloads[index],arsenal.weapon_ready[index]]
+		var key = index if purging else weapon_ids[index]
+		saved[key]=[ammo[index],arsenal.reserves[index],arsenal.heats[index],arsenal.locked[index],arsenal.reloads[index],arsenal.weapon_ready[index]]
 	var hp_ratio:float=hp/maxf(1,attributes.hp)
 	var shield_ratio:float=shield_hp/maxf(1,attributes.shield)
-	model=next;attributes=attributes.duplicate(true)
-	attributes.hp=float(model.unit.stats.hp);attributes.shield=float(model.unit.get("shield",{}).get("hp",0))
+	if ejecting:
+		# Retire damage against the old rig, before the number of slots changes.
+		# Keep the sortie, pilot, location and heading. No respawn invulnerability.
+		parts.reset(self)
+		health.burn_tick = 0; health.burn_owner = null; health.burn_weapon = {}
+		health.protection = 0; health.knocked_down = false; health.dp_delay = 0
+		burn_remaining = 0; dp = 0; energy = 0
+		boost_heat = 0; boost_exhausted = false; boosting = false
+		motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0
+		motor.boost_initial_speed = 0; motor.boost_impulse_pending = false
+		visual.state_clip = ""; visual.attack_time = 0; visual.reset_idle()
+		order_scoped = false; order_guard = false
+		hp_ratio = 1.0; shield_ratio = 1.0
+	model=next
+	attributes=Session.model_stats(model,config)
 	hp=hp_ratio*attributes.hp;shield_hp=shield_ratio*attributes.shield
-	var mobility:Dictionary=model.unit.get("mobility",{});var source:Dictionary=model.unit.get("sourceStats",{})
-	attributes.speed=preload("res://scripts/core/mobility_units.gd").speed(model.unit,"move")
-	attributes.boost=preload("res://scripts/core/mobility_units.gd").speed(model.unit,"boost")
+	if ejecting:
+		_configure_hull()
+		set_defense_bars(-1.0,-1.0)
+		health.reset_field()
 	motor.configure(model);abilities.refresh_specs()
 	weapon_ids=model.weapons.map(func(item):return item.id)
-	slot=weapon_ids.find(previous_slot)
+	slot=_spawn_weapon_slot() if ejecting else weapon_ids.find(previous_slot)
 	if slot<0 or not slot in model.main_slots:slot=int(model.main_slots[0]) if not model.main_slots.is_empty() else 0
 	secondary_slot=int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
+	if purging:
+		for dest in transfer:
+			if transfer[dest] == previous_main and dest in model.main_slots: slot = int(dest)
+			if transfer[dest] == previous_secondary and dest in model.secondary_slots: secondary_slot = int(dest)
+		form_weapon_state.clear()
+		turret_angles.clear()
+		visual.attack_clip = ""
+		visual.shield_visible = shield_hp > 0
+		guarding = false
 	arsenal.reset()
 	for index in range(weapon_ids.size()):
-		if not saved.has(weapon_ids[index]):continue
-		var row:Array=saved[weapon_ids[index]]
+		var key = transfer.get(index,-1) if purging else weapon_ids[index]
+		if not saved.has(key):continue
+		var row:Array=saved[key]
 		ammo[index]=mini(capacity(index),int(row[0]));arsenal.reserves[index]=mini(arsenal.reserve_capacity(index),int(row[1]));arsenal.heats[index]=row[2];arsenal.locked[index]=row[3];arsenal.reloads[index]=row[4];arsenal.weapon_ready[index]=row[5]
 	visual.model=model;visual.weapon_slot=slot;visual.build_model()
+	if purging:
+		if broken_parts.has(parts.shield_part):
+			shield_hp = 0.0
+			visual.shield_visible = false
+		arsenal.cancel_broken_weapons()
+		publish_weapon_state()
+		reload_slot = slot if reload_remaining > 0 else -1
+		visual.last_flags = -1
+		visual.pose_valid = false
 
 var plate_tick := -1
 var last_ui_team := -1

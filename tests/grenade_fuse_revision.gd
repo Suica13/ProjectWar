@@ -15,6 +15,7 @@ func run():
  check(is_equal_approx(w.tuning.interval,2.5) and is_equal_approx(w.tuning.speed,900) and is_equal_approx(w.tuning.lifetime,1.953125),"interval +1.5s speed -25 percent lifetime +25 percent")
  var system=world.projectile_system
  var origin=Vector2(4000,3000);w.runtime_ground_target=origin+Vector2(300,0)
+ a.position=origin
  system.fire(a,origin,Vector2.RIGHT,w)
  var p=system.active.back();var fuse:float=p.life
  check(p.life>p.flight,"fuse outlasts short throw flight")

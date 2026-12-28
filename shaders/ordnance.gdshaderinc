@@ -28,19 +28,66 @@ vec3 hot_fragments(vec2 p, float t, float arc, float bias) {
 	return sparks * vec3(2.4, 1.48, 0.57);
 }
 
+// Gas rolls out of both sides of the muzzle brake. The small asymmetry in
+// the drift keeps the two plumes from turning into mirrored cones.
+vec3 brake_exhaust(vec2 p, float t, float style) {
+	bool mortar = style > 8.5;
+	bool rocket = style > 3.5 && !mortar;
+	float u = t*(2.0-t);
+	float side = sign(p.y);
+	float reach = mortar ? 0.38 : rocket ? 0.56 : 0.62;
+	float drift = mortar ? 0.31 : rocket ? -0.34 : -0.14;
+	vec2 offset = vec2(0.035+(drift+0.055*side)*u,side*(0.06+reach*u)-0.06*t);
+	vec2 size = vec2(0.09+0.25*u,0.075+(mortar ? 0.30 : 0.17)*u);
+	vec2 q = (p-offset)/size;
+	float r = length(q);
+	if (r>1.64) return vec3(0.0);
+	float swirl = cloud(q*1.45+vec2(1.75*t,side));
+	float noise = 0.63*swirl+0.37*cloud(q*4.2+vec2(swirl*2.7,-t));
+	float density = 1.0-smoothstep(0.05,1.34,r+(0.50-noise)*0.94);
+	float fade = smoothstep(0.0,0.15,t)*(1.0-smoothstep(0.21,1.0,t));
+	vec3 gas = mix(vec3(0.58,0.37,0.19),vec3(0.33,0.34,0.35),smoothstep(0.04,0.34,t));
+	return gas*density*(0.28+noise)*fade;
+}
+
+// A thin condensation front perpendicular to the barrel, breaking into
+// vapour before the slower smoke plume clears. No energy-coloured outline.
+vec3 powder_wave(vec2 p, float t, float style, float detail) {
+	bool mortar = style>8.5;
+	bool rocket = style>3.5 && !mortar;
+	float u = min(1.0,t*(mortar ? 1.2 : 1.45));
+	u *= 2.0-u;
+	vec2 q = p-vec2((rocket ? 0.08 : mortar ? 0.26 : 0.14)*u,0.0);
+	float radius = 0.035+u*(mortar ? 0.58 : rocket ? 0.83 : 0.76);
+	if (abs(q.x)>0.54 || abs(q.y)>radius+0.19) return vec3(0.0);
+	float noise = detail>0.5 ? cloud(q*vec2(13.0,8.0)-vec2(0.0,2.0*t)) : 0.5;
+	vec2 rim = muzzle_front(q,radius+0.09*u*(noise-0.5),mortar ? 2.55 : 3.9,42.0);
+	float opacity = (rim.x*0.45+rim.y*0.24)*(0.18+1.52*noise);
+	return vec3(1.0,0.95,0.83)*opacity*(1.0-smoothstep(0.14,0.88,t));
+}
+
 vec3 rocket_smoke(vec2 p, float t) {
 	// Cool gas expands past the barrel once the short hot flash has faded.
 	vec2 q = (p - vec2(0.12 + 0.35*t, -0.10*t)) / (0.13 + 0.42*t);
 	float noise = cloud(q*2.4 - vec2(0.8,1.7)*t);
 	noise = 0.68*noise + 0.32*cloud(q*5.8 + noise*2.4);
 	float density = 1.0 - smoothstep(0.32,1.22,length(q) + (0.52-noise)*0.95);
-	return vec3(0.24,0.22,0.20)*density*(0.35+noise)*smoothstep(0.08,0.30,t)*(1.0-smoothstep(0.32,1.0,t));
+	return vec3(0.24,0.22,0.20)*density*(0.35+noise)*smoothstep(0.08,0.30,t)*(1.0-smoothstep(0.32,1.0,t))
+		+brake_exhaust(p,t,4.0);
 }
 
-vec3 powder_flash(vec2 p, float t, float style, float detail) {
+vec3 powder_flash(vec2 p, float age, float style, float detail) {
 	float r = length(p);
 	bool rocket = style > 3.5 && style < 4.5;
-	bool missile = style > 4.5;
+	bool mortar = style > 8.5;
+	bool missile = style > 4.5 && !mortar;
+	bool cannon = (style>1.5 && style<3.5) || mortar;
+	// The long-lived gas shares the flash quad. The flame still lasts 0.22 s.
+	float t = cannon ? age*(mortar ? 2.5 : 2.0) : age;
+	float gain = rocket ? 0.78 : style > 2.5 ? 0.54 : 1.0;
+	vec3 smoke = vec3(0.0);
+	if (cannon && detail>0.5) smoke = brake_exhaust(p,age,style);
+	if (t>=1.0) return smoke*gain;
 	float width = missile ? 0.19 : rocket ? 0.32 : style > 2.5 ? 0.34 : (style > 1.5 ? 0.30 : 0.23);
 	float fade = exp(-4.5 * t);
 	if (style < 1.5 || rocket) {
@@ -71,7 +118,8 @@ vec3 powder_flash(vec2 p, float t, float style, float detail) {
 		light += vec3(0.42,0.32,0.25) * dust * exp(-r*3.0) * (1.0-t);
 	}
 	// Paired howitzers overlap at the muzzle.
-	return light * (rocket ? 0.78 : style > 2.5 ? 0.54 : 1.0);
+	if (cannon || rocket) light += powder_wave(p,t,style,detail);
+	return (light+smoke)*gain;
 }
 
 vec3 steel_hit(vec2 p, float t, float detail) {

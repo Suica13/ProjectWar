@@ -845,6 +845,7 @@
         "tackleGrade": 2,
         "boostCapacity": 160,
         "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"RX_78_7"}},
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
           },

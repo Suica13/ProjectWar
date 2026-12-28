@@ -129,7 +129,7 @@ func run():
 	for hq in session.city.bases:
 		for suffix in ["-wall-top","-wall-bottom"]:
 			var wall: Dictionary = w.city.buildings["hq-"+str(hq.id)+suffix]
-			check(wall.max_hp == 40000,"front wall HP")
+			check(wall.max_hp == 60000,"front wall HP")
 			for shooter in [builder,a]:
 				var prior:float = wall.hp
 				w.city.damage_building(wall.body,defense.weapon,shooter)
@@ -144,7 +144,7 @@ func run():
 	for kind in plans.TOWERS:
 		check(plans.hp(kind)==(80000 if kind=="tower" else 40000),"turret HP "+kind)
 	for kind in ["wall1h","wall1v","wall2h","wall2v"]:
-		check(plans.hp(kind)==40000,"wall HP "+kind)
+		check(plans.hp(kind)==60000,"wall HP "+kind)
 	# Use the open centre of the destroyed HQ for deterministic physics checks.
 	var origin:Vector2 = base.wall.get_center()
 	eng.spawn_site("900011111","radar",builder.team,origin)

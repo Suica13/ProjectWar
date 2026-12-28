@@ -125,9 +125,10 @@ func run():
  var p=w.projectile_system.active.back(); var start:Vector2=p.position
  w.projectile_system.step(0.1)
  check(is_equal_approx(p.position.x-start.x,10),"space grenade drifts forward at doubled space speed")
- var offset:Vector2=w.projectile_system.visual_position(p)-p.position
- p.age=2
- check(w.projectile_system.visual_position(p)-p.position==offset,"space grenade has no arc or bounce")
+ p.age=p.flight*0.5
+ check(is_equal_approx(p.position.y-w.projectile_system.visual_position(p).y-p.elevation,100.0),"space grenade uses the same arc as its preview")
+ w.projectile_system.step(float(p.flight)+0.01)
+ check(p.position.is_equal_approx(start+Vector2.RIGHT*200) and p.life>0,"space grenade stays at the selected endpoint until fuse expiry")
  check(root.get_node("LobbyClient").servers[0].address=="101.43.110.226:13450","main server endpoint configured")
  session.city.erase("environment")
  screen.queue_free(); await process_frame; await process_frame

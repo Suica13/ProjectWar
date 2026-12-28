@@ -220,10 +220,14 @@ func report(text:String) -> void:
  GameAudio.cue("error")
  last_error=text;problem.emit(text);changed.emit()
 func send(packet:Dictionary) -> void:
- if state=="connected" and wire!=null:wire.send(packet)
+ if state=="connected" and wire!=null:
+  wire.send(packet)
+  wire.flush()
 func refresh_rooms() -> void:send({"type":"list"});ping()
 func ping() -> void:
- last_ping=Time.get_ticks_msec();send({"type":"ping","stamp":last_ping})
+ if state!="connected" or wire==null:return
+ last_ping=Time.get_ticks_msec()
+ wire.send_probe({"type":"ping","stamp":last_ping})
 func create_room(title:String,capacity:int,_authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":"host","formation":Session.submitted_formation()})
 func join_room(id:int, battle_id:int=0, team:int=-1) -> void:
  sync_paint()
@@ -326,6 +330,7 @@ func _process(_delta:float) -> void:
   var was_connecting:=state=="connecting";disconnect_server();report("连接失败或超时，请检查地址与服务端" if was_connecting else "与服务器的连接已断开，请重新连接");return
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
   wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true,"hot_join":true})
+  wire.flush()
  if state=="connected" and now-last_ping>=3000:ping()
 func _ready_room(state_data: Dictionary) -> bool:
  if state_data.get("state","") != "waiting": return false
@@ -405,7 +410,7 @@ func receive(p:Dictionary) -> void:
   "welcome":
    recoverable_sessions.erase(endpoint)
    resume_token=str(p.get("token",resume_token));reconnect_started=0
-   peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();sync_portrait();sync_paint();ping();changed.emit()
+   peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();ping();sync_portrait();sync_paint();changed.emit()
   "rtc_signal":
    if rtc!=null and int(p.battle_id)==int(battle.get("id",-1)):rtc.accept_signal(int(p.peer),p.signal)
   "portrait":portraits[str(p.key)]=str(p.value);room_changed.emit()
@@ -430,7 +435,10 @@ func receive(p:Dictionary) -> void:
   "kicked":room={};report(str(p.message));room_changed.emit()
   "ping_probe":send({"type":"ping_reply","stamp":p.stamp})
   "pong":
-   var stamp=int(p.get("stamp",last_received));latency_ms=maxi(0,last_received-stamp);players=int(p.get("players",players));changed.emit()
+   var stamp:=int(p.stamp)
+   if stamp!=last_ping:return
+   var received:int=wire.reply_ms if wire!=null and wire.reply_ms>=stamp else last_received
+   latency_ms=maxi(0,received-stamp);players=int(p.players);changed.emit()
   "error":
    var text=str(p.get("message","服务器拒绝了请求"))
    if state in ["connecting","reconnecting"] and not resume_token.is_empty() and ("重连" in text or "会话" in text):
@@ -455,11 +463,13 @@ func poll_probes() -> void:
   for packet in channel.poll():
    if packet.get("type")=="status":
     servers[i].state="在线" if packet.get("protocol")==PROTOCOL else "版本不兼容"
-    servers[i].players=int(packet.get("players",0));servers[i].latency=maxi(0,Time.get_ticks_msec()-int(probe.sent_at));done=true
+    var received:int=channel.reply_ms if channel.reply_ms>=0 else Time.get_ticks_msec()
+    servers[i].players=int(packet.get("players",0));servers[i].latency=maxi(0,received-int(probe.sent_at));done=true
   if not done and (channel.failed or channel.socket.get_status() in [StreamPeerTCP.STATUS_NONE,StreamPeerTCP.STATUS_ERROR] or Time.get_ticks_msec()-int(probe.start)>2500):servers[i].state="离线";done=true
   if done:channel.close();probes.erase(i);server_status_changed.emit();continue
   if channel.socket.get_status()==StreamPeerTCP.STATUS_CONNECTED and not probe.sent:
-   probe.sent=true;probe.sent_at=Time.get_ticks_msec();channel.send({"type":"status"})
+   channel.socket.set_no_delay(true)
+   probe.sent=true;probe.sent_at=Time.get_ticks_msec();channel.send_probe({"type":"status"})
 func _exit_tree() -> void:
  disconnect_server(false)
  if departing_wire!=null:departing_wire.close();departing_wire=null

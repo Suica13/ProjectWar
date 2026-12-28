@@ -5,6 +5,7 @@ var by_id: Dictionary = {}
 var active: Dictionary = {}
 var flight_spec: Dictionary = {}
 var transform_spec: Dictionary = {}
+var ejection_spec: Dictionary = {}
 var primary_system: Dictionary = {}
 var boost_system: Dictionary = {}
 var runtime_mechanics := false
@@ -43,10 +44,14 @@ func refresh_specs() -> void:
 		by_id[ability.id] = ability
 		if not by_type.has(ability.type): by_type[ability.type] = ability
 	flight_spec = find_type(["flight"]); transform_spec = find_type(["transform"])
+	ejection_spec = find_type(["ejection"])
 	primary_system = {}; boost_system = find_type(["fullboost", "overboost"])
 	for spec in actor.model.unit.get("abilities", []):
-		if spec.type in ["overdrive", "overboost", "fullboost"]: primary_system = spec; break
-	runtime_mechanics = not primary_system.is_empty() or not boost_system.is_empty() or not flight_spec.is_empty() or not transform_spec.is_empty() or has_passive("emergency_evasion")
+		if spec.type in ["overdrive", "overboost", "fullboost", "armor_purge"]: primary_system = spec; break
+	# Snapshots can arrive partway through the animation. Keep the spec for
+	# playback only, not in the new hull's activatable skills.
+	if actor.model.has("purge_source"): by_id[actor.model.purge_source.id] = actor.model.purge_source
+	runtime_mechanics = not ejection_spec.is_empty() or not primary_system.is_empty() or not boost_system.is_empty() or not flight_spec.is_empty() or not transform_spec.is_empty() or has_passive("emergency_evasion")
 	if not active.is_empty():by_id[active.id]=active
 
 func reset() -> void:
@@ -89,6 +94,11 @@ func form_blocked() -> bool:
 
 func cancel_damaged_form() -> void:
 	if actor.broken_parts.is_empty(): return
+	if actor.broken_parts.has("head"):
+		if active.get("id","") == "EXAM": finish_system()
+		if charging_id == "EXAM":
+			charge = 0.0
+			charging_id = ""
 	flying = false
 	if transformed or actor.config.get("transformed",false):
 		transformed = false
@@ -106,7 +116,7 @@ func step(delta: float) -> void:
 	boost_held = actor.order_boost
 	# Passive-only units need edge detection for evasion, not the full active
 	# system + form controller. Still consume releases and in-flight effects.
-	if actor.hp > 0 and active.is_empty() and detonation_remaining < 0 and not held and charge == 0 and charging_id.is_empty() and not actor.order_system and not actor.order_boost_system:
+	if actor.hp > 0 and active.is_empty() and detonation_remaining < 0 and not held and charge == 0 and charging_id.is_empty() and not actor.order_system and not actor.order_boost_system and not (actor.order_transform and not ejection_spec.is_empty()):
 		if not flying and not flight_held and not transform_held and not actor.order_flight and not actor.order_transform: return
 	else:
 		update_system(delta)
@@ -149,10 +159,17 @@ func _system_visual(spec: Dictionary) -> void:
 func speed_multiplier() -> float: return float(active.get("speedMultiplier", 1))
 func attack_bonus(kind: String) -> float: return float(active.get("attackBonus", {}).get(kind, 0))
 func system_spec(boost_only: bool = false) -> Dictionary:
-	return boost_system if boost_only else primary_system
+	var spec := boost_system if boost_only else primary_system
+	if spec.get("id","") == "EXAM" and actor.broken_parts.has("head"): return {}
+	return spec
 func can_start(spec: Dictionary) -> bool:
+	if spec.get("id","") == "EXAM" and actor.broken_parts.has("head"): return false
+	if spec.get("type","") in ["armor_purge","ejection"] and (not actor.sfs_unit.is_empty() or actor.emergency_return_remaining >= 0 or actor.tackle_remaining > 0 or evasion > 0 or not actor.clash.is_empty()): return false
 	if spec.get("permanent",false) and actor.config.get("authored_form","")==spec.get("id",""):return false
-	return not spec.is_empty() and actor.hp > actor.attributes.hp*float(spec.get("minHp",0)) and active.is_empty() and cooldown <= 0 and actor.stun_remaining <= 0 and actor.entry_remaining <= 0 and not actor.arsenal.action_locked() and not actor.arsenal.melee_active() and actor.arsenal.jobs.is_empty()
+	# GP01Fb can abandon its hull even during full boost or its cooldown.
+	var available := active.is_empty() and cooldown <= 0
+	if spec.get("type") == "ejection": available = active.is_empty() or active.get("type") == "fullboost"
+	return not spec.is_empty() and available and actor.hp > actor.attributes.hp*float(spec.get("minHp",0)) and actor.stun_remaining <= 0 and actor.entry_remaining <= 0 and not actor.arsenal.action_locked() and not actor.arsenal.melee_active() and actor.arsenal.jobs.is_empty()
 func update_system(delta: float, input_allowed: bool = true) -> void:
 	if actor.hp <= 0: cancel_on_death(); return
 	if detonation_remaining >= 0:
@@ -169,14 +186,20 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 		if drain > 0 and actor.get_parent().is_authority:
 			actor.hp = maxf(0 if active.type == "overboost" else actor.attributes.hp*float(active.get("stopHp",0.1)),actor.hp-actor.attributes.hp*drain*delta)
 			if actor.hp <= 0: actor.die(null); return
-		if remaining <= 0 or active.type == "overdrive" and actor.hp <= actor.attributes.hp*0.1: finish_system()
-	var holding: bool = actor.order_system or actor.order_boost_system
+		if remaining <= 0 or active.type == "overdrive" and actor.hp <= actor.attributes.hp*0.1 or active.id == "EXAM" and actor.broken_parts.has("head"): finish_system()
+	var ejecting := actor.order_transform and not ejection_spec.is_empty()
+	var holding: bool = ejecting or actor.order_system or actor.order_boost_system
 	if not holding: charge = 0; held = false; charging_id = ""; return
-	var spec := system_spec(actor.order_boost_system)
-	if not input_allowed or held or not can_start(spec): charge = 0; charging_id = ""; return
+	var spec := ejection_spec if ejecting else system_spec(actor.order_boost_system)
+	if not input_allowed or (held and not ejecting) or not can_start(spec): charge = 0; charging_id = ""; return
 	if charging_id != str(spec.id): charge = 0; charging_id = str(spec.id)
 	charge = minf(1,charge+delta/maxf(0.01,float(spec.get("chargeSeconds",1.0))))
 	if charge < 1-0.000001: return
+	if spec.type in ["armor_purge","ejection"]:
+		if purge_armor(spec):
+			# Send just the cue, without the linked chassis or localized text.
+			actor.feedback.emit(actor,"systemStart",{"id":spec.id,"type":spec.type,"sound":spec.get("sound"),"releaseSound":spec.get("releaseSound")})
+		return
 	active = spec; age = 0; remaining = float(spec.get("duration",60)); cooldown = remaining+float(spec.get("cooldown",30))
 
 	if float(spec.get("heal",0)) > 0 and actor.get_parent().is_authority: actor.hp = minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(spec.heal))
@@ -188,9 +211,41 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	if spec.get("permanent",false):actor.config["authored_form"]=str(spec.id)
 	if spec.has("form"): _system_visual(spec)
 	actor.feedback.emit(actor,"systemStart",spec)
+
+func purge_armor(spec: Dictionary) -> bool:
+	var ejecting: bool = spec.get("type") == "ejection"
+	if actor.hp <= 0: return false
+	if ejecting:
+		if ejection_spec.is_empty() or actor.config.get("authored_form","") not in ["","armor_purge"]: return false
+	elif actor.config.has("authored_form") or spec.get("type") != "armor_purge": return false
+	var config := actor.config.duplicate(true)
+	config.authored_form = spec.id
+	# A developer may be testing an unsaved kit. Resolve the current draft's
+	# target directly instead of looking up the last saved version of the kit.
+	var next := Catalog.purged_model(actor.model,spec,config) if OS.has_feature("editor") and Session.room.get("training",false) else Session.model(config)
+	if next.get("purge_source",{}).get("id") != spec.id: return false
+	var world = actor.get_parent()
+	if actor.presentation_active and actor.visible and not actor.silhouette and world is WarBattleWorld and not world.headless_worker and world.part_debris != null:
+		world.part_debris.shed_armor(actor,ejecting)
+	active = spec
+	actor.config = config
+	age = 0.0
+	remaining = float(spec.get("duration",1.875))
+	cooldown = 0.0
+	charging_id = ""
+	charge = 0.0
+	held = true
+	actor.apply_runtime_model(next,true)
+	if not ejecting and world.is_authority:
+		var recovery := clampf(float(spec.get("heal",0.25)),0.0,1.0)
+		actor.hp = minf(actor.attributes.hp,actor.hp + actor.attributes.hp * recovery)
+	return true
+
 func finish_system() -> void:
 	var expired := active
-	active = {}; remaining = 0; charge = 0; charging_id = ""
+	active = {}; remaining = 0
+	if charging_id != "ejection":
+		charge = 0; charging_id = ""
 	if expired.has("form"): _system_visual({})
 	if expired.get("type","") == "overdrive" and not expired.get("permanent",false):
 		actor.velocity = Vector2.ZERO; actor.boosting = false; actor.guarding = false

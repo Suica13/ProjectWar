@@ -28,4 +28,13 @@ static func switch(w:Dictionary, original:Dictionary) -> Dictionary:
 		result.explosionRadius = 90.0
 		result.explosionInnerRadius = 45.0
 		result.explosionDamageComponents = original.get("damageComponents",{"shell":original.get("damage",0)})
+		if original.has("fullCharge"):
+			# The alternate arc must land the charged payload, without adding
+			# splash to the shared direct-fire definition.
+			var full: Dictionary = original.fullCharge.duplicate()
+			if full.has("damageComponents") and not full.has("explosionDamageComponents"):
+				full.explosionDamageComponents = full.damageComponents
+			if full.has("dpDamage") and not full.has("explosionDp"):
+				full.explosionDp = full.dpDamage
+			result.fullCharge = full
 	return result

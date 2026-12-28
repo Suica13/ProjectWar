@@ -30,6 +30,9 @@ func run():
 	closer.set_deployment_pending(false)
 	closer.position=actor.position+Vector2(215,0); closer.hp=1000
 	enemy.set_deployment_pending(false)
+	# This fixture stops physics, so the fog pass never reveals the two targets.
+	enemy.set_fog(false,1.0,true)
+	closer.set_fog(false,1.0,true)
 	world.spatial.rebuild(world.actors)
 	screen.touch_mode=true; screen.lock_target=null; screen.displayed_zoom=0.5
 	screen._layout(); screen._update_mobile_controls()

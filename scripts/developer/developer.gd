@@ -416,11 +416,15 @@ func render_skills():
  if abilities.is_empty():label(right,"从左侧添加技能后编辑",18);return
  skill_index=clampi(skill_index,0,abilities.size()-1);var skill=abilities[skill_index];var row=box(right,true)
  asset(row,str(skill.get("icon","")),func(path):skill.icon=path;session.touch_unit(),3)
- var types={"passive":"被动","overdrive":"系统强化","overboost":"超限推进","fullboost":"全力推进","transform":"变形 / 展开","flight":"飞行"}
+ var types={"passive":"被动","overdrive":"系统强化","overboost":"超限推进","fullboost":"全力推进","transform":"变形 / 展开","flight":"飞行","armor_purge":"爆甲","ejection":"脱出"}
  label(row,"类型 · "+str(types.get(skill.get("type","passive"),skill.get("type","被动"))),16)
  text_field(right,"技能名称",str(skill.get("name",skill.id)),func(value):skill.name=value;session.touch_unit())
  var body=scroll(right);label(body,"操作与效果参数",18)
  label(body,"技能 ID · "+str(skill.id),12)
+ if skill.type in ["armor_purge","ejection"]:
+  text_field(body,"脱离后机体 ID",str(skill.get("targetUnit","")),func(value):skill.targetUnit=value.strip_edges();session.touch_unit())
+  var kit_id=str(session.variant().id)
+  text_field(body,"脱离后套件 ID",str(skill.get("targetKits",{}).get(kit_id,"" if skill.type=="ejection" else kit_id)),func(value):session.put(skill,["targetKits",kit_id],value.strip_edges());session.touch_unit())
  var controls={"emergency_evasion":"紧急回避键","tackle":"E / 冲撞","emergency_return":"Z / 紧急归投"}
  label(body,controls.get(str(skill.id),"操作键 · "+str(skill.key) if skill.has("key") else "按技能既定触发条件执行"),14)
  for field in [["duration","持续时间 / 秒"],["cooldown","冷却时间 / 秒"],["chargeSeconds","启动时间 / 秒"],["speedMultiplier","速度倍率"],["level","技能等级"],["heal","启动恢复耐久比例"],["hpDrain","每秒耐久消耗比例"],["minHp","最低启动耐久比例"],["stopHp","终止耐久比例"],["startDuration","发动演出时长"],["height","飞行高度"],["heatPerSecond","每秒推进器消耗"],["boostConsumptionMultiplier","推进器消耗倍率"],["boostRecoveryMultiplier","推进器恢复倍率"]]:

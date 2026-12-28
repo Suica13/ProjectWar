@@ -11,6 +11,14 @@ static func receive_input(world, actor, command: Dictionary):
 		if d != null: d.pickup(actor)
 	if actor.cargo == null: return
 	var device = actor.cargo
+	if command.has("device_arm"):
+		var arm = command.device_arm
+		if not arm is Array or arm.size()!=3 or arm[0]!=device.actor_id or arm[1]!=device.arm_epoch or not arm[2] is int: return
+		if command.get("drop_device") == true or command.get("secondary") == true:
+			device.place(false)
+		else:
+			device.receive_hold(arm[2])
+		return
 	if command.get("drop_device") == true or command.get("secondary") == true:
 		device.place(false)
 	# Remote controls arrive at 20 Hz. Do not finish arming on stale input.
@@ -21,7 +29,7 @@ static func snapshot(s) -> Dictionary:
 	for d in s.devices:
 		devices.append([d.actor_id,d.position,d.hp,d.fuse,d.axis,d.action,d.progress,d.grip,
 			d.hold,d.planting,d.from,d.destination,d.carrier.actor_id if d.carrier != null else -1,
-			d.operator.actor_id if d.operator != null else -1])
+			d.operator.actor_id if d.operator != null else -1,d.arm_epoch])
 	return {"raids":s.raids.runs.duplicate(true),"next":s.next_id,"devices":devices,
 		"ready_at":s.ready_at.duplicate(true),"paid_second":s.paid_second,
 		"field":s.field,"remaining":s.remaining,"previous_field":s.previous_field,
@@ -65,9 +73,15 @@ static func apply(s, state:Dictionary):
 		d.hp = row[2]
 		d.fuse = row[3]
 		d.axis = row[4]
+		var epoch:int = row[14] if row.size()>14 else d.arm_epoch
+		var same_action:bool = d.action != "" and d.action == row[5] and d.arm_epoch == epoch and d.carrier == s.world.player
 		d.action = row[5]
-		d.progress = row[6]
-		d.grip = row[7]
+		if epoch != d.arm_epoch or d.action != "": d.local_hold = -1.0
+		d.arm_epoch = epoch
+		# A delayed acknowledgement must not replay the hand lifting/lowering.
+		if not same_action or row[6] >= d.progress:
+			d.progress = row[6]
+			d.grip = row[7]
 		d.hold = row[8]
 		d.planting = row[9]
 		d.from = row[10]

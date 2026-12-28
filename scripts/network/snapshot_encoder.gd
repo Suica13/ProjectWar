@@ -65,6 +65,15 @@ func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false,v4:=false)->b
  var base_seq:=int(confirmed.get("seq",-1))
  var now:=Time.get_ticks_msec()
  var refresh:bool=(confirmed.is_empty() or int(snapshot.seq)-base_seq>=(PATCH_REFRESH if v2 else REFRESH_FRAMES)) and (candidate.is_empty() or now>=retry_at)
+ # Retain the first active volley sooner instead of sending every new
+ # weapon definition in six successive patches. Never chain unacked data.
+ if v4 and v3 and v2 and not refresh and candidate.is_empty() and snapshot.has("authority_state") and int(snapshot.seq)-base_seq>=2:
+  var tables:Array=delta.resources.anchors.get(base_seq,[])
+  if not tables.is_empty():
+   for key in snapshot.get("render_weapons",{}):
+    if not tables[0].has(key):
+     refresh=true
+     break
  var adaptive:=adaptive_retry_ms>0 and v3
  # A lost refresh doesn't invalidate the confirmed base. Retry a small
  # independent patch once, then recover with a full state if still needed.

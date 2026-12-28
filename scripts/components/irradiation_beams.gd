@@ -520,17 +520,51 @@ func _flare(center: Vector2, axis: Vector2, radius: float, alpha: float, tint: C
 		draw_polyline(points,Color(tint,alpha*0.62),maxf(1.0,radius*0.12),true)
 		draw_polyline(points,Color(Color.WHITE,alpha),maxf(1.0,radius*0.037),true)
 
-func _muzzle(a: Vector2, axis: Vector2, w: float, t: float, fade: float, color: Color, fast: bool, phase: float) -> void:
+func _stream_wave(a: Vector2, axis: Vector2, w: float, t: float, fade: float, color: Color) -> void:
+	# Run from emission time, never from the warning. Successive collars
+	# peel off the throat of a sustained beam and fade into the column.
+	var age := fmod(t,0.42)/0.42
+	var opening := t<0.42
+	var progress := age*(2.0-age)
+	var size := clampf(w,28.0,88.0)
+	var radius := size*(0.14+progress*(1.9 if opening else 1.33))
+	var center := a+axis*size*(0.12+age*1.42)
+	var opacity := fade*(0.42 if opening else 0.22)*smoothstep(0.0,0.12,age)*(1.0-smoothstep(0.21,1.0,age))
+	var normal := axis.orthogonal()
+	var fringe := PackedColorArray()
+	var edge := PackedColorArray()
+	var highlight := color.lerp(Color.WHITE,0.24)
+	for i in 17:
+		var alpha := opacity*sin(i*PI/16.0)
+		fringe.append(Color(color,alpha*0.31))
+		edge.append(Color(highlight,alpha))
+	for j in 2:
+		var points := PackedVector2Array()
+		for i in 17:
+			var angle := j*PI+0.12+age*0.42+i*0.154
+			points.append(center+(axis*cos(angle)*0.29+normal*sin(angle))*radius)
+		draw_polyline_colors(points,fringe,size*0.13,true)
+		draw_polyline_colors(points,edge,maxf(1.0,size*0.028),true)
+	if opening and Session.settings.particles:
+		for i in 10:
+			var direction := axis.rotated(1.05+float(i%5)*0.31+PI*(i/5))
+			var speed := 0.84+0.48*fmod(i*0.618,1.0)
+			var head := center+direction*radius*speed
+			_stroke(head-direction*size*(0.24-0.2*age),head,1.1,Color(highlight,opacity*1.7))
+
+func _muzzle(a: Vector2, axis: Vector2, w: float, t: float, fade: float, color: Color, fast: bool, phase: float, charged: bool) -> void:
 	var opening := clampf(t/0.21,0,1)
 	var surge := (1.0-opening)*(1.0-opening)
 	var collar := a+axis*w*(0.24+0.22*opening)
 	_glow(a,w*(1.45+0.65*surge),Color(color,fade*(0.52+0.36*surge)))
 	_glow(a,w*(0.45+0.18*surge),Color(Color.WHITE,fade))
-	# The pressure wave expands once. Keep only a faint collar under sustained fire.
-	var radius := w*(0.67+0.035*sin(phase))
-	_flare(collar,axis,radius,fade*(0.21 if fast else 0.32),color,t*1.25)
-	if opening < 1:
-		_flare(a+axis*w*0.13,axis,w*(0.25+opening*1.35),fade*(1.0-opening),color,-1.8*t)
+	if charged:
+		_stream_wave(a,axis,w,t,fade,color)
+	else:
+		var radius := w*(0.67+0.035*sin(phase))
+		_flare(collar,axis,radius,fade*(0.21 if fast else 0.32),color,t*1.25)
+		if opening < 1:
+			_flare(a+axis*w*0.13,axis,w*(0.25+opening*1.35),fade*(1.0-opening),color,-1.8*t)
 	for i in (3 if fast else 6):
 		var side := -1.0 if i%2 else 1.0
 		var out := axis.rotated(side*(0.34+i*0.16+0.13*sin(phase+i)))
@@ -662,7 +696,7 @@ func _draw_column(beam: Dictionary, ribbon: Ribbon, fade: float) -> void:
 			draw_primitive(PackedVector2Array([x-root,y-edge,y+edge,x+root]),colors,PackedVector2Array())
 			root = edge
 	if ribbon.attached:
-		_muzzle(a,axis,beam.width,t,fade,color,fast,phase)
+		_muzzle(a,axis,beam.width,t,fade,color,fast,phase,beam.weapon.get("chargeSeconds",0.0)>0.0)
 	# The MOD's end sheet has several asymmetric streaks converging on the tip.
 	for i in (3 if fast else 5):
 		var side := 1.0 if i%2 else -1.0

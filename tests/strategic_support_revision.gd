@@ -122,6 +122,12 @@ func run():
 	if a.cargo==null:quit(1);return
 	tick(30)
 	check(d.action=="" and d.grip==1,"right hand carry")
+	for slot in a.model.main_slots:
+		a.visual.weapon_slot=int(slot)
+		a.visual.update_pose(0)
+		check(a.visual.sprites.Body_BeamSaberL.visible and a.visual.energy_sabers.is_empty() and a.visual.last_visibility.heldWeapon=="","stowed GM saber with cargo slot "+str(slot))
+		check(not a.visual.active_layers.any(func(layer):return layer.bone in ["RightWeapon","ArmR_WeaponRoot"]),"empty weapon hand during carry "+str(slot))
+	a.visual.weapon_slot=a.slot
 	check(is_instance_valid(d.arm_layer) and d.z_index<d.arm_layer.z_index+a.visual.z_index+a.z_index,"grip behind right forearm")
 	await snap("hand")
 	var resting = d.position
@@ -140,6 +146,12 @@ func run():
 	a.visual.update_pose(0)
 	check(sys.z_index>d.z_index and sys.z_index>450 and sys.z_index<a.plate.z_index,"blast above devices and projectiles, under unit UI")
 	tick(59,{"fire":true})
+	a.visual.moving=true
+	a.visual.update_pose(0)
+	var planted_pose = a.visual.current_pose.duplicate(true)
+	a.visual.update_pose(0.23)
+	check(a.visual.current_pose==planted_pose,"stale motion cannot restart a walk while arming")
+	a.visual.moving=false
 	check(d.action=="" and d.fuse<0 and d.hold>0.95,"no early animation")
 	tick(1)
 	check(d.hold==0,"release cancels")
@@ -197,7 +209,7 @@ func run():
 	enemy.team=1-a.team
 	for unit in world.actors:
 		unit.invulnerable=0
-		unit.hp=70000
+		unit.hp=120000
 		unit.set_deployment_pending(false)
 	friend.hp=1000
 	friend.position=a.position+Vector2(100,300)
@@ -212,15 +224,15 @@ func run():
 	tick(2)
 	if audio.enabled:
 		check(audio.feedback.any(func(v):return v is AudioStreamPlayer and v.stream!=null and v.stream.resource_path.ends_with("NukeWeapon_Hit_1.ogg")),"global non-spatial blast sound")
-	check(a.hp<70000 and a.hp>20000 and friend.hp>0 and enemy.hp==70000,"damage starts gradually in center")
+	check(a.hp<120000 and a.hp>20000 and friend.hp>0 and enemy.hp==120000,"damage starts gradually in center")
 	tick(32)
 	check(friend.hp<=0 and world.stats_for(a).points==start-float(friend.model.cost)/2,"friendly kill penalty")
-	check(enemy.hp==70000 and far.hp==70000,"wave has not reached perimeter")
+	check(enemy.hp==120000 and far.hp==120000,"wave has not reached perimeter")
 	await snap("blast")
 	tick(35)
-	check(enemy.hp<70000 and enemy.hp>32500 and a.hp==20000,"edge damage starts after center")
+	check(enemy.hp<120000 and enemy.hp>45000 and a.hp==20000,"edge damage starts after center")
 	tick(60)
-	check(enemy.hp==32500 and far.hp==70000 and a.hp==20000,"75 percent edge, outside safe, full center")
+	check(enemy.hp==45000 and far.hp==120000 and a.hp==20000,"75000 edge, outside safe, 100000 center")
 	sys.reset()
 	friend.hp=20000
 	friend.position=Vector2(850,1500)

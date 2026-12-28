@@ -116,7 +116,7 @@
   },
   "energyMode": "heat",
   "infiniteAmmo": true,
-  "reserveAmmo": 25,
+  "reserveAmmo": 70,
   "visualFx": {
     "shot": "beam_gun",
     "fire": "beam",

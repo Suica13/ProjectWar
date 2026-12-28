@@ -11,8 +11,8 @@
       {
         "layer": "EF_RailBazooka",
         "point": {
-          "x": -1.999999999999999,
-          "y": -18
+          "x": 0,
+          "y": -28
         }
       }
     ]
@@ -61,6 +61,11 @@
     "space": 1
   },
   "muzzleEffects": ["Railgun_Fire_1"],
+  "visualFx": {
+    "shot": "railgun",
+    "fire": "railgun",
+    "impact": "railgun"
+  },
   "antiSize": {
     "small": {
       "damage": 0.75

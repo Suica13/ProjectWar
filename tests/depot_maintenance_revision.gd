@@ -36,6 +36,9 @@ func run():
 	a.invulnerable = 0
 	a.velocity = Vector2.ZERO
 	var eng = world.engineering
+	var spec: Array = eng.Plans.STRUCTURES.depot
+	var texture: Texture2D = spec[2]
+	check(texture.get_size()==spec[3] and eng.Plans.DEPOT_LIGHT.get_size()==texture.get_size(),"native depot scale and aligned LED layer")
 	var base = session.city.bases.filter(func(b):return b.owner == a.team)[0]
 	var fixed_id := "depot-"+str(base.id)
 	var fixed: Dictionary = eng.all_sites[fixed_id]
@@ -50,6 +53,7 @@ func run():
 	var station:Vector2 = a.position + Vector2.RIGHT * 180
 	eng.spawn_site(ID,"depot",a.team,station)
 	var depot:Dictionary = eng.sites[ID]
+	check(depot.wall.size==Vector2(150,134) and fixed.wall.size==depot.wall.size,"both stations use the service platform as hitbox")
 	check(world.depot_interaction(a).is_empty(),"unfinished station excluded")
 	depot.hp = depot.max_hp
 	eng.commission(depot)

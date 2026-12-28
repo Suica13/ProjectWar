@@ -6,9 +6,18 @@ const COLORS := {
 }
 # These names are also the values stored by the weapon editor. The empty
 # selection leaves an imported weapon's appearance intact.
-const BEAM_STYLES := {"beam_gun":"光束枪", "beam_rifle":"光束步枪", "beam_rocket":"光束火箭筒", "beam_magnum":"超大型光束弹"}
-const SHELL_STYLES := {"machine":"机枪", "cannon":"加农炮", "shell":"榴弹炮", "rocket":"火箭筒", "missile":"导弹"}
-const SHELL_IDS := {"machine":1, "cannon":2, "shell":3, "rocket":4, "missile":5}
+const BEAM_STYLES := {"beam_gun":"光束枪", "beam_rifle":"光束步枪", "beam_sniper":"光束狙击", "beam_rocket":"光束火箭筒", "beam_magnum":"超大型光束弹"}
+const SHELL_STYLES := {"machine":"机枪", "cannon":"加农炮", "shell":"榴弹炮", "rocket":"火箭筒", "missile":"导弹", "kinetic_sniper":"实弹狙击", "railgun":"磁轨炮"}
+const ROTARY_FLASH := 6
+const KINETIC_SNIPER := 7
+const RAILGUN := 8
+const MORTAR_FLASH := 9
+const SHELL_IDS := {"machine":1, "cannon":2, "shell":3, "rocket":4, "missile":5, "rotary":1, "kinetic_sniper":KINETIC_SNIPER, "railgun":RAILGUN}
+const SNIPER_WAKE := 320.0
+const RAIL_WAKE := 360.0
+const RAIL_LIGHT := Color("ffe3bd")
+const ROTARY_SPACING := 0.025
+const ROTARY_WAKE := 158.0
 const SHELL_ART := {
 	"machine":["MG_1",0.25,-10.0], "cannon":["Cannon_1",0.75,-5.0],
 	"shell":["Cannon_1",1.0,-5.0], "rocket":["Bazooka_1",1.0,-5.0],
@@ -45,6 +54,7 @@ const BARREL_ADVANCE := {
 }
 const WIDTH_SCALE := 0.75
 const RIFLE_STRETCH := 1.72
+const SNIPER_STRETCH := 2.86
 const REACH := 198.0
 const LINK_LIMIT := REACH * 2.0
 const HALF_HEIGHT := 24.0
@@ -123,6 +133,11 @@ static func shot_style(weapon: Dictionary) -> String:
 	if weapon.get("projectile") is Dictionary: return weapon.projectile.get("fxStyle","")
 	return ""
 
+static func charged_rail(weapon: Dictionary) -> bool:
+	# Owner hit confirmations can reference the pre-launch spec. Filtered
+	# spectators have only the compact projectile definition.
+	return weapon.get("visualFx",{}).get("railCharged",false) or weapon.get("projectile",{}).get("railCharged",false)
+
 static func prepare_shot(weapon: Dictionary) -> Dictionary:
 	var style := shot_style(weapon)
 	if style.is_empty(): return weapon
@@ -131,6 +146,16 @@ static func prepare_shot(weapon: Dictionary) -> Dictionary:
 	var data: Dictionary = weapon.projectile.duplicate()
 	result.projectile = data
 	data.fxStyle = style
+	if style in ["rotary","kinetic_sniper","railgun"]:
+		# One physical round and one instanced wake, also on filtered guests.
+		data.erase("trail")
+		data.erase("tracer")
+		data.texture = "res://assets/projectiles/MG_1.png" if style == "rotary" else "res://assets/projectiles/RailShell_1.png"
+		if style == "railgun" and charged_rail(weapon):
+			data.railCharged = true
+		data.forwardOffset = 0.0
+		data.clipAtMuzzle = true
+		return result
 	# MG rounds already include their streak. Keep the weapon's calibre,
 	# muzzle offset and tracer rather than stacking a fixed line on it.
 	if style == "machine" and data.get("texture","") == "res://assets/projectiles/MG_1.png":
@@ -148,7 +173,12 @@ static func prepare_shot(weapon: Dictionary) -> Dictionary:
 		# motor in reduced network snapshots. Only rescale replacement art.
 		if style != "rocket" or data.get("texture","") != texture_path: data.scale = art[1]
 		data.texture = texture_path
-		data.forwardOffset = 0.0 if weapon.get("calibratedMuzzle", false) else art[2]
+		# Body-mounted cannons already set their offset in UnitWeaponMounts.
+		# Applying the stock -5 here puts the round 13 world units behind its flash.
+		if weapon.get("calibratedMuzzle",false):
+			data.forwardOffset = 0.0
+		elif not (style in ["shell","cannon"] and data.get("clipAtMuzzle",false)):
+			data.forwardOffset = art[2]
 		data.frames = 1
 		data.rotation = 0.0
 		data.tracer = style == "machine"
@@ -220,7 +250,7 @@ static func muzzle_tip(mount: Vector2, angle: float, id: String, category: Strin
 
 static func long_pulse(weapon: Dictionary) -> bool:
 	var style := shot_style(weapon)
-	if not style.is_empty(): return style in ["beam_rifle","beam_rocket","beam_magnum"]
+	if not style.is_empty(): return style in ["beam_rifle","beam_sniper","beam_rocket","beam_magnum"]
 	return weapon.get("category", "") in ["beam_rifle", "sniper", "cannon", "bazooka"]
 
 func _ready() -> void:
@@ -244,16 +274,19 @@ func _ready() -> void:
 	bursts.custom_aabb = batch.custom_aabb
 	var layer := MultiMeshInstance2D.new()
 	layer.multimesh = bursts
+	layer.material = destruction_material(death_cells)
+	layer.show_behind_parent = true
+	add_child(layer)
+
+static func destruction_material(cells: Array[Vector2]) -> ShaderMaterial:
 	var cel_material := ShaderMaterial.new()
 	cel_material.shader = preload("res://shaders/unit_destruction.gdshader")
 	for medium in DEATH_ASSETS.size():
 		var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
 		var sheet: Texture2D = load(data.texture)
 		cel_material.set_shader_parameter(DEATH_UNIFORMS[medium], sheet)
-		death_cells.append(Vector2(sheet.get_width() / int(data.frames), sheet.get_height()))
-	layer.material = cel_material
-	layer.show_behind_parent = true
-	add_child(layer)
+		cells.append(Vector2(sheet.get_width() / int(data.frames), sheet.get_height()))
+	return cel_material
 
 func _draw() -> void:
 	draw_multimesh(batch, null)
@@ -291,7 +324,7 @@ static func wake_length(speed: float, stretch: float) -> float:
 	return minf(REACH, speed * WAKE_SECONDS / stretch)
 
 func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tint: Color,
-		particles: bool, speed: float, stopped_for: float = 0.0, heavy: bool = false, magnum: bool = false) -> void:
+		particles: bool, speed: float, stopped_for: float = 0.0, heavy: bool = false, magnum: bool = false, sniper: bool = false) -> void:
 	var delta := head - origin
 	var distance := delta.length()
 	if distance < 0.01: return
@@ -316,6 +349,9 @@ func bolt(head: Vector2, origin: Vector2, age: float, scale_factor: Vector2, tin
 		var radius := clampf(80.0 * scale_factor.y, 32.0, 105.0)
 		cast_glow(head - direction * (lit_span * 0.5), tint, radius,
 			(0.88 if heavy else 0.58) * minf(1.0, body / 32.0), direction, lit_span)
+	if sniper:
+		_emit(center, direction, size, tint, Color(age if particles else -1.0, body, trail_end, 36))
+		return
 	# Negative extent selects the heavy profile, also with particles disabled.
 	_emit(center, direction, size, tint, Color(-1.0-age if magnum else age, body, -trail_end if heavy else trail_end, -wake))
 
@@ -331,7 +367,7 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 	var scale_factor: Vector2 = data.size
 	var head := point - Vector2(0, data.elevation)
 	if data.stop:
-		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.get("heavy_body",data.has("fireball")),data.get("magnum_body",false))
+		bolt(head, data.beam_end, data.age + age, scale_factor, tint, particles, data.speed, age, data.get("heavy_body",data.has("fireball")),data.get("magnum_body",false),data.get("sniper_body",false))
 	if not data.contact: return
 	if data.get("arc_impact",false):
 		if age < MAGNUM_IMPACT_SECONDS:
@@ -350,6 +386,11 @@ func impact(point: Vector2, angle: float, age: float, data: Dictionary, particle
 				Color(age / FIREBALL_SECONDS, data.drain / FIREBALL_SECONDS, float(particles), 4.0))
 		return
 	if age >= IMPACT_SECONDS: return
+	if data.get("sniper_impact",false):
+		if darkness > 0: cast_glow(head,tint,156,1.98*(1.0-smoothstep(0,0.22,age)))
+		_emit(head, Vector2.from_angle(angle), Vector2(212,246) * scale_factor.y / WIDTH_SCALE, tint,
+			Color(age / IMPACT_SECONDS, data.drain / IMPACT_SECONDS, float(particles), 37))
+		return
 	var rifle: bool = data.get("rifle_impact", false)
 	if darkness > 0: cast_glow(head,tint,164 if rifle else 121,1.65*(1.0-smoothstep(0,IMPACT_SECONDS,age)))
 	var size := (Vector2(216, 204) if rifle else Vector2(152, 144)) * scale_factor.y / WIDTH_SCALE
@@ -375,6 +416,7 @@ const ROCKET := 4
 const MISSILE := 5
 const ROCKET_FLASH_SECONDS := 0.26
 const ROCKET_SMOKE_SECONDS := 0.49
+const CANNON_FLASH_SECONDS := 0.22
 const MG_FLASH_ADVANCE := 4.0
 # Stock sprite tip and old authored Y. Respect any user-edited barrel point.
 const ROCKET_TIPS := {
@@ -418,9 +460,16 @@ static func small_muzzle(weapon: Dictionary, effect: String) -> bool:
 
 static func shell_duration(data: Dictionary) -> float:
 	if data.has("shell_flash"):
+		if data.shell_flash == KINETIC_SNIPER: return 0.24
+		if data.shell_flash == RAILGUN: return 0.30 if data.get("rail_charged",false) else 0.23
+		if data.shell_flash == ROTARY_FLASH: return ROTARY_SPACING * 3.0
 		if data.shell_flash == ROCKET: return ROCKET_SMOKE_SECONDS
 		if data.shell_flash == MISSILE: return 0.15
+		if data.shell_flash == MORTAR_FLASH: return CANNON_FLASH_SECONDS * 2.5
+		if data.shell_flash == 2 or data.shell_flash == 3: return CANNON_FLASH_SECONDS * 2.0
 		return 0.165 if data.shell_flash == 1 else 0.22
+	if data.get("shell_hit") == KINETIC_SNIPER: return 0.36
+	if data.get("shell_hit") == RAILGUN: return 0.54 if data.get("blast_size",0.0) > 0 else 0.42
 	if data.get("blast_size", 0.0) <= 0: return SHELL_HIT_SECONDS
 	return BLAST_SECONDS * 1.25 if data.get("shell_hit") == ROCKET else BLAST_SECONDS
 
@@ -444,11 +493,29 @@ class Pulse:
 
 	func shell(point: Vector2, angle: float, data: Dictionary, duration: float) -> void:
 		if data.has("shell_flash"):
+			if data.shell_flash == KINETIC_SNIPER:
+				configure(point, angle, Vector2(320,204), 28, 0, duration)
+				return
+			if data.shell_flash == RAILGUN:
+				var full: bool = data.get("rail_charged",false)
+				# The torus is projected in barrel space by rail_launch.
+				configure(point, angle, Vector2.ONE * (202.0 if full else 156.0), 31, float(full), duration)
+				return
+			if data.shell_flash == ROTARY_FLASH:
+				configure(point, angle, Vector2(226, 146), 26, 0, duration)
+				return
 			var size := Vector2(158, 130) if data.shell_flash == 1 else Vector2(296, 242)
 			if data.get("small_muzzle", false): size *= 0.52
 			if data.shell_flash == ROCKET: size = Vector2(186, 150)
 			if data.shell_flash == MISSILE: size = Vector2(92, 68)
 			configure(point, angle, size, 8, data.shell_flash, duration)
+		elif data.shell_hit == KINETIC_SNIPER:
+			configure(point, angle, Vector2(242,208), 30, 0, duration)
+		elif data.shell_hit == RAILGUN:
+			var radius := float(data.get("blast_size",0.0))
+			var full: bool = data.get("rail_charged",false)
+			var extent := radius * 2.0 if radius > 0 else (304.0 if full else 238.0)
+			configure(point, angle, Vector2.ONE * extent, 33, 2.0 if radius > 0 else float(full), duration)
 		elif data.get("blast_size", 0.0) > 0:
 			configure(point, angle, Vector2.ONE * float(data.blast_size) * 2.0, 10, data.shell_hit, duration)
 		else:
@@ -481,8 +548,12 @@ static func prepare_pulse(item: Dictionary) -> void:
 		# Conservative bounds include the largest authored frame at its initial scale.
 		pulse.configure(item.position, 0, Vector2(600, 930), DEATH_KIND, data.destruction, item.duration)
 	elif data.has("bolt_tint"):
-		if data.get("magnum",false):
+		if data.get("sniper_flash",false):
+			pulse.configure(item.position,item.angle,Vector2(196,164),35,0,FLASH_SECONDS,data.bolt_tint)
+		elif data.get("magnum",false):
 			pulse.configure(item.position,item.angle,Vector2(368,344),24,0,HEAVY_FLASH_SECONDS,data.bolt_tint)
+		elif data.get("charged_rifle",false):
+			pulse.configure(item.position,item.angle,Vector2(246,206),38,0,FLASH_SECONDS,data.bolt_tint)
 		else:
 			pulse.flash(item.position, item.angle, data.bolt_tint, item.asset.ends_with("_S"), data.get("heavy", false))
 	else:
@@ -502,14 +573,22 @@ func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 			count += 1
 		if age >= ROCKET_FLASH_SECONDS: return
 		t = age / ROCKET_FLASH_SECONDS
+	# Exhaust remains visible after the flame has stopped lighting the scene.
+	var hot := t
+	if pulse.kind == 8 and (pulse.profile == 2 or pulse.profile == 3 or pulse.profile == MORTAR_FLASH):
+		hot = minf(1.0,age/CANNON_FLASH_SECONDS)
+		if hot >= 1.0 and not particles: return
 	if darkness > 0:
-		var fade := (1.0-t)*(1.0-t)
+		var fade := (1.0-hot)*(1.0-hot)
 		var point := pulse.transform.origin
 		var width := pulse.transform.x.length()
 		match pulse.kind:
-			1, 5: cast_glow(point,pulse.tint,width*0.80,2.0*fade)
+			1, 5, 35, 38: cast_glow(point,pulse.tint,width*0.80,2.0*fade)
 			24: cast_glow(point,pulse.tint,width*0.92,2.65*(1.0-smoothstep(0.02,0.80,t)))
 			8: cast_glow(point,FIRE,width*0.85,1.6*fade)
+			26: cast_glow(point,FIRE,148.0,1.9-1.05*fmod(t*3.0,1.0))
+			28, 30: cast_glow(point,FIRE,width*0.68,1.85*fade)
+			31, 33: cast_glow(point,RAIL_LIGHT,width*0.83,2.24*fade)
 			9: cast_glow(point,FIRE,width*0.67,1.15*fade)
 			10: cast_glow(point,FIRE,clampf(width*0.95,145,360),2.45*fade)
 			20, 21: cast_glow(point,FIRE,106,fade)
@@ -528,6 +607,28 @@ func tracer(center: Vector2, axis: Vector2, length: float, intensity: float) -> 
 	_emit(center,axis,Vector2(length+35,32),tint,Color(0,0,0,23))
 	cast_glow(center,FIRE,58,0.40*intensity)
 
+# In the same batch slot as the original round. Its nose stops at the real
+# hit point and the trailing streaks cannot reach behind the firing position.
+func rotary(head: Vector2, axis: Vector2, travel: float, speed: float, underwater: bool) -> void:
+	var spacing := minf(64.0, speed * ROTARY_SPACING)
+	var span := minf(travel, ROTARY_WAKE + spacing * 2.0)
+	if span < 0.1: return
+	var strength := 0.47 if underwater else 1.0
+	var separation := 3.6 + minf(15.0, travel * 0.032)
+	var center := head - axis * (span * 0.5)
+	_emit(center, axis, Vector2(span, 60), Color(1,1,1,strength), Color(span, spacing, separation, 27))
+	if darkness > 0: cast_glow(center, FIRE, 54.0, 0.44 * strength, axis, span)
+
+func kinetic_round(head: Vector2, axis: Vector2, travel: float, rail: bool, full: bool, underwater: bool) -> void:
+	var span := minf(travel, (RAIL_WAKE if full else 244.0) if rail else SNIPER_WAKE)
+	if span < 0.1: return
+	var center := head - axis * (span * 0.5)
+	var strength := 0.47 if underwater else 1.0
+	var state := Color(span, travel, float(Session.settings.particles) + (2.0 if full else 0.0), 32 if rail else 29)
+	_emit(center, axis, Vector2(span, 56 if rail else 42), Color(1,1,1,strength), state)
+	if darkness > 0:
+		cast_glow(head-axis*16.0, RAIL_LIGHT if rail else FIRE, 69 if rail else 45, strength*0.72, axis, minf(span,92.0))
+
 func rocket_jet(nozzle: Vector2, axis: Vector2, age: float) -> void:
 	var span := 74.0 * smoothstep(0.0, 0.055, age)
 	if span > 0.01:
@@ -545,18 +646,22 @@ func destruction(point: Vector2, t: float, medium: int, _particles: bool, second
 	if burst_count == 0 and bursts.instance_count < batch.instance_count:
 		bursts.instance_count = batch.instance_count
 	medium = clampi(medium, 0, DEATH_ASSETS.size() - 1)
-	var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
 	if darkness > 0:
 		var tint := Color("ff85bd") if medium == 2 else Color("96dfff") if medium == 1 else FIRE
 		cast_glow(point,tint,185 if secondary else 315,1.9*(1.0-smoothstep(0.10,0.65,t)))
+	write_destruction(bursts,burst_count,death_cells[medium],point,t,medium,angle,secondary)
+	burst_count += 1
+
+# Ejections use the same interpolated blast sheets in a layer under the escape craft.
+static func write_destruction(target: MultiMesh, index: int, cell: Vector2, point: Vector2, t: float, medium: int, angle: float, secondary: bool, factor := 1.0) -> void:
+	var data: Dictionary = Catalog.effects[DEATH_ASSETS[medium]]
 	var frame: float = float(data.startFrame) + t * (data.endFrame - data.startFrame + 1)
 	var opacity := float(data.alpha) * minf(1.0, data.endFrame + 1.0 - frame)
 	var size := 3.0 - t if secondary else lerpf(data.scaleFrom, data.scaleTo, t)
-	var dimensions := death_cells[medium] * size * 2.6
+	var dimensions := cell * size * 2.6 * factor
 	var pose := Transform2D(angle + deg_to_rad(data.rotation + 90.0), dimensions, 0, point)
-	bursts.set_instance_transform_2d(burst_count, pose)
-	bursts.set_instance_custom_data(burst_count, Color(minf(frame, data.endFrame), 3 if secondary else medium, data.frames, opacity))
-	burst_count += 1
+	target.set_instance_transform_2d(index, pose)
+	target.set_instance_custom_data(index, Color(minf(frame, data.endFrame), 3 if secondary else medium, data.frames, opacity))
 
 func electrical(point: Vector2, clock: float, dying: bool, particles: bool, backpack := false) -> void:
 	var diameter := 84 if backpack else (176 if dying else 144)
@@ -610,10 +715,14 @@ func gather(actor: WarCombatActor) -> void:
 		_at_barrel(actor, slot, weapon, Vector2(112, 112), tint, Color(progress, 0.0, float(Session.settings.particles), 2.0))
 
 func charge(actor: WarCombatActor, slot: int, elapsed: float, weapon: Dictionary) -> bool:
-	var tint := bolt_color(weapon)
-	if tint.a <= 0: return false
 	var seconds := maxf(0.01, float(weapon.get("chargeSeconds", 0)))
 	var progress := clampf(elapsed / seconds, 0, 1)
+	if shot_style(weapon) == "railgun":
+		var phase := elapsed - seconds if progress >= 1.0 else elapsed
+		_at_barrel(actor, slot, weapon, Vector2(164,116), Color("b0d9ed"), Color(phase,progress,float(Session.settings.particles),34))
+		return true
+	var tint := bolt_color(weapon)
+	if tint.a <= 0: return false
 	# Elapsed time continues beyond the ready threshold. No new emitter on loop.
 	var size := Vector2.ONE * (196.0 if heavy_beam(weapon) else 144.0)
 	_at_barrel(actor, slot, weapon, size, tint, Color(elapsed, progress, float(Session.settings.particles), 7.0 if progress < 1.0 else 6.0))

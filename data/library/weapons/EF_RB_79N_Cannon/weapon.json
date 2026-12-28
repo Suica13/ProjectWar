@@ -30,6 +30,11 @@
     "space": 1
   },
   "muzzleEffects": ["Railgun_Fire_1"],
+  "visualFx": {
+    "shot": "railgun",
+    "fire": "railgun",
+    "impact": "railgun"
+  },
   "category": "cannon",
   "nativePayload": {
     "ShellAPDamage": 2000,
@@ -67,9 +72,14 @@
     "mounts": [
       {
         "bone": "Body",
+        "layer": "Body_Turret",
+        "point": {
+          "x": 0,
+          "y": -61.5
+        },
         "offset": {
           "x": 0,
-          "y": 16
+          "y": 21.525
         }
       }
     ]

@@ -7,14 +7,14 @@
     "magazine": 3,
     "reload": 3.5,
     "interval": 1.5,
-    "windup": 0.35,
+    "windup": 0,
     "speed": 1680,
     "range": 1500,
     "switchTime": 0.65,
     "returnTime": 0.35,
     "lifetime": 3.1389508928571432
   },
-  "name": "磁轨炮",
+  "name": "蓄力磁轨炮",
   "type": "shell",
   "slot": "primary",
   "clip": "Common_Shoot_Two_Handed_A",
@@ -22,13 +22,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "磁轨炮"
+      "name": "蓄力磁轨炮"
     },
     "en": {
-      "name": "Railgun"
+      "name": "Charge Railgun"
     },
     "ja": {
-      "name": "レールガン"
+      "name": "チャージ・レールガン"
     }
   },
   "nativePayload": {
@@ -104,7 +104,8 @@
   },
   "damage": 10000,
   "displayIndex": 0,
-  "fireMode": "semi",
+  "fireMode": "charge",
+  "chargeSeconds": 2,
   "readyDisplayIndex": 0,
   "calibratedMuzzle": true,
   "flashAdvance": 0,
@@ -112,9 +113,30 @@
     "kind": "hand_cannon"
   },
   "pellets": 1,
-  "energyMode": "magazine",
+  "energyMode": "hybrid",
   "infiniteAmmo": false,
   "ammoCapacity": 3,
+  "reserveAmmo": 15,
+  "heat": {
+    "perShot": 50,
+    "fullCharge": 90,
+    "recovery": 7.5,
+    "overheatRecovery": 10
+  },
+  "fullCharge": {
+    "damage": 15000,
+    "damageComponents": {
+      "shell": 11250,
+      "shellAP": 3750
+    },
+    "dpDamage": 950,
+    "speed": 2100,
+    "lifetime": 3.923688616071429,
+    "spread": 0.15,
+    "visualFx": {
+      "railCharged": true
+    }
+  },
   "damageProfile": {
     "direct": {
       "components": {
@@ -122,11 +144,18 @@
         "shellAP": 2500
       },
       "dp": 625
+    },
+    "charged": {
+      "components": {
+        "shell": 11250,
+        "shellAP": 3750
+      },
+      "dp": 950
     }
   },
   "visualFx": {
-    "shot": "cannon",
-    "fire": "cannon",
-    "impact": "cannon"
+    "shot": "railgun",
+    "fire": "railgun",
+    "impact": "railgun"
   }
 }

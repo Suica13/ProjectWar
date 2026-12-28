@@ -3,14 +3,21 @@ extends Node2D
 # Area simulation is host-only. Peers animate the same age and impact point.
 var zones: Array[Dictionary] = []
 const Burning = preload("res://scripts/rendering/burning_fx.gd")
+const MINE_SAFE = preload("res://assets/shared/field/mine_safe.png")
+const MINE_ARMED = preload("res://assets/shared/field/mine.png")
+const AMMO_PACK = preload("res://assets/shared/field/ammo_pack.png")
+const AMMO_CLOSED = preload("res://assets/shared/field/ammo_pack_closed.png")
+const LID_SECONDS := 0.24
+const AMMO_TINT := Color("ffdc68")
 var flames := Burning.new()
 const CHAIN_STEP := 0.058
 const CHAIN_FADE := 0.38
 const COLORS := {"fire":Color("ff8d37"),"barrage":Color("ffc17a"),"electric":Color("79cfff"),
 	"diffusion":Color("a3d3eb"),"mine":Color("fa7854"),"chain":Color("ffb781"),
-	"flash":Color("fff7d8"),"scan":Color("72ffc2"),"sonar":Color("76c2ff")}
+	"flash":Color("fff7d8"),"scan":Color("72ffc2"),"sonar":Color("76c2ff"),"ammo_pack":AMMO_TINT}
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	flames.z_index = -12
 	add_child(flames)
 
@@ -21,7 +28,7 @@ func spawn(owner, weapon: Dictionary, point: Vector2, spec: Dictionary, ground: 
 	var zone := {"owner":owner,"team":owner.team,"id":weapon.id,"weapon":weapon,"point":point,
 		"spec":spec,"ground":ground,"age":-delay,"next":float(spec.get("arming",0)),"burst":false}
 	zones.append(zone)
-	if delay<=0 and zone.next<=0 and get_parent().get_parent().world.is_authority: _pulse(zone)
+	if kind!="ammo_pack" and delay<=0 and zone.next<=0 and get_parent().get_parent().world.is_authority: _pulse(zone)
 	queue_redraw()
 
 func _cable(origin: Vector2, axis: Vector2, s: Dictionary, segments: int = -1) -> PackedVector2Array:
@@ -95,6 +102,36 @@ func _draw_chain(z: Dictionary) -> void:
 			draw_circle(p,reach*0.35,Color(1,0.34,0.15,0.6*(1-age)))
 			draw_circle(p,reach*0.23,Color(1,0.92,0.66,1-age))
 
+func nearby_pack(actor: WarCombatActor) -> Dictionary:
+	if zones.is_empty() or actor.cargo != null or actor.hp <= 0 or actor.stun_remaining > 0: return {}
+	if actor.awaiting_deployment or actor.parked_by >= 0 or actor.entry_remaining > 0 or actor.exit_remaining > 0: return {}
+	if actor.emergency_return_remaining >= 0 or actor.UnitEnvironment.airborne(actor): return {}
+	var near := {}
+	var best := INF
+	for z in zones:
+		if z.spec.kind!="ammo_pack" or z.burst or z.age < 0: continue
+		var distance := actor.position.distance_squared_to(z.point)
+		var radius := float(z.spec.get("radius",48))
+		if distance >= best or distance > radius*radius or not actor.get_parent().line_clear(z.point,actor.position): continue
+		near = z
+		best = distance
+	return near
+
+func pickup_ammo(actor: WarCombatActor) -> bool:
+	var world = actor.get_parent()
+	if not world.is_authority: return false
+	var z := nearby_pack(actor)
+	if z.is_empty(): return false
+	var remote: bool = world.network != null and world.network.owners.remote(actor)
+	var before: Array = actor.arsenal.reserves.duplicate() if remote else []
+	if not actor.arsenal.collect_ammo_pack(): return false
+	if remote: world.sync_reserve_gain(actor,before)
+	if actor == world.player: GameAudio.cue("service_start",0.5)
+	z.burst = true
+	z.age = 0.0
+	queue_redraw()
+	return true
+
 func _pulse(z: Dictionary) -> void:
 	var world = get_parent().get_parent().world
 	var s: Dictionary = z.spec
@@ -114,10 +151,13 @@ func _pulse(z: Dictionary) -> void:
 	if mode in ["mine","flash"]:
 		z.burst = true
 		z.age = 0.0
-		if mode != "flash":
-			world.asset_effect("MG_Hit_1",z.point,0,false,false)
+		if mode == "mine":
+			world.asset_effect("Explosion_Hit_1_S",z.point)
 	var hit := {"id":z.id,"name":z.weapon.get("name",""),"icon":z.weapon.get("icon",""),"category":z.weapon.get("category","other"),
 		"type":"shell","areaDamage":true,"damage":float(s.get("damage",0)),"statusStun":float(s.get("stunSeconds",0))}
+	if mode=="mine":
+		var direct: Dictionary = z.weapon.get("damageProfile",{}).get("direct",{})
+		hit.damageProfile = {"direct":{"dp":direct.get("dp",z.weapon.get("nativePayload",{}).get("DpDamage",500))}}
 	for victim in victims:
 		if mode=="fire":
 			victim.health.ignite(float(s.get("burnSeconds",3.0)),z.owner,z.weapon)
@@ -134,7 +174,7 @@ func step(delta: float) -> void:
 			if _chain_step(z,world): zones.remove_at(i)
 			continue
 		var end := maxf(0.1,float(z.spec.get("duration",3.0)))
-		if world.is_authority and is_instance_valid(z.owner):
+		if z.spec.kind!="ammo_pack" and world.is_authority and is_instance_valid(z.owner):
 			while not z.burst and z.next < end and z.next <= z.age: _pulse(z)
 		if not is_instance_valid(z.owner) or z.age >= (0.35 if z.burst else end): zones.remove_at(i)
 	queue_redraw()
@@ -159,6 +199,53 @@ func attenuate(w: Dictionary, start: Vector2, end: Vector2) -> Dictionary:
 	shot.penetrationFalloff = factor
 	return preload("res://scripts/core/developer_weapon_rules.gd").attenuate(shot,1)
 
+# The hinge is at row 30 in the open sprite, 10 pixels above the landing
+# point. Project the 16-pixel lid onto the ground and swap faces edge-on.
+static func lid_height(age: float) -> int:
+	return roundi(16.0*cos(PI*smoothstep(0.02,LID_SECONDS,age)))
+
+func _draw_opening(center: Vector2, age: float) -> void:
+	var height := lid_height(age)
+	if height == 16:
+		draw_texture(AMMO_CLOSED,center-Vector2(32,32))
+		return
+	var hinge := center-Vector2(19,10)
+	draw_texture_rect_region(AMMO_PACK,Rect2(hinge,Vector2(37,21)),Rect2(13,30,37,21))
+	var light := 0.6+0.4*absf(height/16.0)
+	var shade := Color(light,light,light)
+	if height>0:
+		draw_texture_rect_region(AMMO_CLOSED,Rect2(hinge,Vector2(37,height)),Rect2(13,22,37,16),shade)
+	elif height<0:
+		draw_texture_rect_region(AMMO_PACK,Rect2(hinge+Vector2(0,height),Vector2(37,-height)),Rect2(13,14,37,16),shade)
+	else:
+		draw_rect(Rect2(hinge,Vector2(35,1)),Color.BLACK)
+	# A brief reflection across the exposed rounds, clipped to the brass.
+	var glint := sin(PI*clampf((age-0.11)/0.13,0.0,1.0))
+	if glint>0.0:
+		for x in range(-14,15,4):
+			draw_rect(Rect2(center+Vector2(x,-5),Vector2(3,6)),Color(1,0.94,0.69,glint*0.52))
+
+func _draw_ammo(center: Vector2, age: float, taken: bool) -> void:
+	if taken:
+		var label := center + Vector2(-33,-41 - 32*age)
+		draw_string_outline(ThemeDB.fallback_font,label,"+25%",HORIZONTAL_ALIGNMENT_CENTER,66,18,4,Color.BLACK)
+		draw_string(ThemeDB.fallback_font,label,"+25%",HORIZONTAL_ALIGNMENT_CENTER,66,18,AMMO_TINT)
+		return
+	if age<LID_SECONDS:
+		_draw_opening(center,age)
+	else:
+		draw_texture(AMMO_PACK,center-Vector2(32,40))
+	var reveal := smoothstep(0.07,LID_SECONDS,age)
+	if reveal<=0: return
+	var icon := center + Vector2(0,-44 + roundf(1.5*sin(age*3)+8.0*(1.0-reveal)))
+	var ink := Color(AMMO_TINT,reveal)
+	draw_rect(Rect2(icon-Vector2(11,8),Vector2(22,16)),Color(0.14,0.12,0.08,0.85*reveal))
+	draw_rect(Rect2(icon-Vector2(11,8),Vector2(22,16)),ink,false,1)
+	for x in [-6,-2,2,6]:
+		draw_rect(Rect2(icon+Vector2(x-1,-3),Vector2(2,8)),ink)
+		draw_line(icon+Vector2(x,-5),icon+Vector2(x,-3),ink)
+	draw_polyline(PackedVector2Array([icon+Vector2(-4,10),icon+Vector2(0,13),icon+Vector2(4,10)]),ink,2)
+
 func _draw() -> void:
 	flames.begin(zones.size() * (1 + Burning.FIELD_EMBERS))
 	var view := (get_viewport().get_canvas_transform().affine_inverse()*get_viewport_rect()).grow(80)
@@ -176,6 +263,9 @@ func _draw() -> void:
 		if s.kind=="fire":
 			flames.ground(center,r,age,float(s.duration),Session.settings.particles)
 			continue
+		if s.kind=="ammo_pack":
+			_draw_ammo(center,age,z.burst)
+			continue
 		if z.burst:
 			var t := clampf(age/0.35,0,1)
 			draw_circle(center,r*sqrt(t),Color(c,0.38*(1-t)))
@@ -185,9 +275,9 @@ func _draw() -> void:
 				draw_line(center+ray*0.4,center+ray,Color(c,1-t),2)
 			continue
 		if s.kind=="mine":
-			draw_circle(center,8,Color("172127"))
-			draw_arc(center,6,0,TAU,12,Color("9babae"),2)
-			draw_circle(center,3,Color(c,0.6+sin(age*12)*0.35))
+			var armed := age >= float(s.get("arming",0))
+			draw_texture(MINE_ARMED if armed else MINE_SAFE,center-Vector2(32,32))
+			if armed: draw_circle(center,2.2,Color(c,0.45+sin(age*10)*0.35))
 			continue
 		if s.kind in ["scan","sonar"]:
 			if get_parent().get_parent().world.player.team != z.team: continue

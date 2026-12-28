@@ -129,9 +129,9 @@
   "infiniteAmmo": true,
   "reserveAmmo": 15,
   "visualFx": {
-    "shot": "beam_rifle",
-    "fire": "beam",
-    "impact": "beam_rifle"
+    "shot": "beam_sniper",
+    "fire": "beam_sniper",
+    "impact": "beam_sniper"
   },
   "beamColor": "Yellow",
   "damageProfile": {

@@ -14,7 +14,7 @@ const Device = preload("res://scripts/training/strategic_device.gd")
 const FIELD_RADIUS := 3000.0
 const FIELD_SECONDS := 60.0
 const BLAST_RADIUS := 1500.0
-const DIRECT_DAMAGE := 50000.0
+const DIRECT_DAMAGE := 100000.0
 const REACH := 155.0
 const PLACE_TIME := 0.48
 const HOLD_TIME := 1.0
@@ -33,8 +33,8 @@ var remaining := 0.0
 var previous_field := Vector2.ZERO
 var previous_remaining := 0.0
 var was_inside := false
-var upright: Texture2D
-var horizontal: Texture2D
+# Local range prop. Keep it outside the target, blast and network device lists.
+var training_crate: Device
 var nuclear: Texture2D
 # The wave travels for one second. Each point is exposed for ten 100 ms pulses.
 const PULSE := 0.1
@@ -49,8 +49,6 @@ func _ready():
 	add_child(raids)
 	# Above mortar shells (450), below the HUD and unit plates (512).
 	z_index = 480
-	upright = Device.whitebox(true)
-	horizontal = Device.whitebox(false)
 
 func jam_at(center: Vector2, keep_active := false):
 	if keep_active and remaining > 0:
@@ -145,12 +143,37 @@ func spawn(point: Vector2, replica_id:int = -1):
 	refresh_map()
 	return d
 
-func eligible(a) -> bool:
+func freight_position(a) -> Vector2:
+	var bounds := Rect2(0,0,Session.city.width,Session.city.height).grow(-Device.RADIUS)
+	var forward := Vector2.from_angle(a.facing)
+	for angle in [0.0,0.48,-0.48,0.96,-0.96]:
+		for reach in [100.0,134.0]:
+			var point: Vector2 = a.position + forward.rotated(angle)*reach
+			if not bounds.has_point(point) or world.city.grid.is_point_solid(world.city.cell_for(point)): continue
+			if not world.line_clear(a.position,point): continue
+			if world.city.nearby_buildings(point,Device.RADIUS*2).any(func(b):return b.hp>0 and b.wall.grow(Device.RADIUS).has_point(point)): continue
+			if devices.any(func(d):return d.position.distance_to(point) < Device.RADIUS*2): continue
+			return point
+	return Vector2.INF
+
+func spawn_crate() -> bool:
+	if not training or not world.is_authority or world.player.cargo != null or world.player.hp <= 0: return false
+	var point := freight_position(world.player)
+	if not point.is_finite(): return false
+	if training_crate == null:
+		training_crate = Device.new()
+		training_crate.freight = true
+		training_crate.support = self
+		add_child(training_crate)
+	training_crate.position = point
+	return true
+
+func eligible(a, deploying:=false) -> bool:
 	var u: Dictionary = a.model.unit
 	# Claw rigs also have weapon sockets, but cannot grip the carrying handle.
 	if not u.get("hasHands",u.id not in ["MSM_03","MSM_04"]): return false
 	return "MS" in u.get("unitTags",[]) and not u.id in preload("res://scripts/core/humanoid_rig_adapter.gd").SPECIAL_CHASSIS \
-		and u.skeleton.has("RightArm") and (u.skeleton.has("RightWeapon") or u.skeleton.has("ArmR_WeaponRoot")) and not a.broken_parts.has("rightArm") \
+		and u.skeleton.has("RightArm") and (u.skeleton.has("RightWeapon") or u.skeleton.has("ArmR_WeaponRoot")) and (deploying or not a.broken_parts.has("rightArm")) \
 		and a.hp > 0 and not a.on_foot() and not a.awaiting_deployment and a.parked_by < 0 and a.entry_remaining <= 0 \
 		and not a.UnitEnvironment.airborne(a)
 
@@ -158,6 +181,11 @@ func nearby(a):
 	if a.cargo != null or not eligible(a) or not a.can_emergency_return(): return null
 	var best := REACH
 	var found = null
+	if training_crate != null and training_crate.carrier == null:
+		var distance: float = training_crate.position.distance_to(a.position)
+		if distance <= best and world.line_clear(a.position,training_crate.position):
+			best = distance
+			found = training_crate
 	for d in devices:
 		if d.carrier != null or d.fuse >= 0 or d.hp <= 0: continue
 		var dist: float = d.position.distance_to(a.position)
@@ -172,10 +200,11 @@ func handle(a, input: Dictionary) -> Dictionary:
 		if d != null: d.pickup(a)
 	if a.cargo == null: return input
 	var item = a.cargo
-	item.pressed = input.get("fire",false)
-	if world.is_authority and (input.get("drop_device",false) or input.get("secondary",false)):
+	item.pressed = not item.freight and input.get("fire",false)
+	var put_down: bool = item.freight and (input.get("interact",false) or input.get("fire",false))
+	if world.is_authority and (put_down or input.get("drop_device",false) or input.get("secondary",false)):
 		item.place(false)
-	var free: bool = item.action == "" and not item.pressed
+	var free: bool = item.action == "" and not item.pressed and item.local_hold < HOLD_TIME
 	return {"aim":input.get("aim",Vector2.from_angle(a.facing)) if item.action == "" else Vector2.from_angle(a.facing),
 		"move":input.get("move",Vector2.ZERO) if free else Vector2.ZERO, "boost":free and input.get("boost",false)}
 
@@ -191,8 +220,11 @@ func step(delta: float):
 		if inside != was_inside or remaining == 0 or (had_previous and previous_remaining == 0):
 			was_inside = inside
 			refresh_map()
-	if devices.is_empty() and bursts.is_empty(): return
-	var focus = nearby(world.player) if not devices.is_empty() else null
+	if training_crate == null and devices.is_empty() and bursts.is_empty(): return
+	var focus = nearby(world.player) if training_crate != null or not devices.is_empty() else null
+	if training_crate != null:
+		training_crate.highlight = training_crate == focus
+		training_crate.step(delta)
 	for d in devices.duplicate():
 		if d.hp <= 0: continue
 		d.highlight = d == focus
@@ -208,6 +240,7 @@ func step(delta: float):
 
 func reset():
 	raids.restore([])
+	if training_crate != null: training_crate.retire()
 	for d in devices.duplicate(): d.retire()
 	remaining = 0
 	previous_remaining = 0

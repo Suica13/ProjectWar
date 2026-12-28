@@ -808,6 +808,7 @@
         },
         "boostCapacity": 150,
         "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"RGM_79C","weaponAliases":{"EF_HypeBazookaKai":"EF_HypeBazooka"}}},
           {
             "$resource": "res://data/library/abilities/tackle.json"
           },

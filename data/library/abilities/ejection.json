@@ -1,0 +1,17 @@
+{
+  "id": "ejection",
+  "type": "ejection",
+  "name": "脱出",
+  "key": "T",
+  "permanent": true,
+  "chargeSeconds": 1.0,
+  "duration": 0.2,
+  "icon": "res://assets/ui/abilities/Exit_1.png",
+  "sound": {"file": "res://assets/sounds/Transform_4.ogg", "volume": 0.88},
+  "releaseSound": {"file": "res://assets/sounds/Explosion_Hit_1.ogg", "volume": 0.35},
+  "description": "长按变形键 1 秒脱出，改为操纵满耐久的脱出机。原机无法回收。",
+  "localization": {
+    "en": {"name": "Eject", "description": "Hold the form control for 1 second to eject into a fresh craft. The original hull cannot be recovered."},
+    "ja": {"name": "脱出", "description": "変形ボタンを1秒長押しして、耐久が満タンの脱出機に乗り換える。元の機体には戻れない。"}
+  }
+}

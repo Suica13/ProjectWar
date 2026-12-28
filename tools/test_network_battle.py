@@ -120,7 +120,7 @@ def run_host_battle():
  try:
   server_log=(logs/f'network-013-{mode}-server.log').open('w',encoding='utf-8');handles.append(server_log)
   command=[server_exe,'--headless'] if server_exe else [godot,'--headless','--path',str(root),'--script','server/main.gd']
-  server=launch(command+['--',f'--port={port}','--bind=127.0.0.1','--mute-audio'],server_log,'server');processes.append(server)
+  server=launch(command+['--',f'--port={port}','--bind=127.0.0.1','--stats-seconds=1','--mute-audio'],server_log,'server');processes.append(server)
   time.sleep(1)
   clients=[]
   for role in ['host']+['guest'+str(i) for i in range(1,opts.humans)]:

@@ -14,7 +14,7 @@ const TITLES := {
 	"up":"向上移动", "down":"向下移动", "left":"向左移动", "right":"向右移动",
 	"boost":"推进 / 双击回避", "guard":"防御", "fire":"主武器射击", "secondary":"副武器射击",
 	"lock":"锁定 / 瞄准镜", "tackle":"冲撞", "reload":"装填", "cycle":"切换副武器", "secondary_mode":"切换副武器射击模式", "primary_wheel":"主武器轮盘", "scoreboard":"积分榜",
-	"system":"系统", "form":"飞行 / 变形", "pilot":"登机 / 下机", "interact":"互动",
+	"system":"系统", "form":"飞行 / 变形 / 长按脱出", "pilot":"登机 / 下机", "interact":"互动",
 	"slot1":"武器槽 1", "slot2":"武器槽 2", "slot3":"武器槽 3", "slot4":"武器槽 4", "slot5":"武器槽 5", "slot6":"武器槽 6",
 	"slot7":"武器槽 7", "slot8":"武器槽 8", "slot9":"武器槽 9", "slot10":"武器槽 10",
 	"recall":"紧急归投", "map":"战术地图", "chat":"聊天", "zoom_in":"拉近视角", "zoom_out":"拉远视角",

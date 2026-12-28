@@ -10,6 +10,7 @@
   "partBreakModifier": 1,
   "projectile": {
     "texture": "res://assets/projectiles/Grenade_C4.png",
+    "throwArc": true,
     "scale": 1.5,
     "speed": 10,
     "forwardOffset": 0,

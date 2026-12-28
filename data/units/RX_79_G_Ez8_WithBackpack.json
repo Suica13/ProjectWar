@@ -698,6 +698,7 @@
         },
         "wip": true,
         "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"RX_79_G_Ez8"}},
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           }

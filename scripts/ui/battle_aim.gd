@@ -1,7 +1,47 @@
 ﻿extends RefCounted
+const Throws = preload("res://scripts/core/throw_rules.gd")
+
+static func show_throws(screen) -> bool:
+ if not screen._interaction_available() or screen.weapon_wheel.visible or screen.builder.modal(): return false
+ var actor = screen.world.player
+ if actor.hp<=0 or actor.cargo!=null or actor.awaiting_deployment or actor.entry_remaining>0 or actor.emergency_return_remaining>=0: return false
+ return Throws.applies(actor.weapon_data()) or (actor.secondary_slot>=0 and Throws.applies(actor.weapon_data(actor.secondary_slot)))
+
+static func draw_throws(screen):
+ var actor = screen.world.player
+ var hud: Control = screen.hud
+ for i in [actor.slot,actor.secondary_slot]:
+  if i<0:continue
+  var weapon: Dictionary = actor.weapon_data(i)
+  if not Throws.applies(weapon) or actor.arsenal.damage_blocked(i):continue
+  var aim: Vector2 = actor.order_target
+  var origin: Vector2 = actor.visual.muzzle_position(i,actor.arsenal.barrels[i],actor.arsenal.barrels[i])
+  var tint := Color("ffdb69") if Throws.item(weapon) else Color("83eeff")
+  var n := Throws.count(weapon)
+  var endpoint := Throws.destination(actor,weapon,aim,n-1)
+  var landing: float = actor.elevation if actor.in_space else screen.world.projectile_system._surface_elevation(endpoint)
+  var start: Vector2 = screen.world_to_hud(origin-Vector2.DOWN*actor.elevation)
+  var end: Vector2 = screen.world_to_hud(endpoint-Vector2.DOWN*landing)
+  var scale: Vector2 = screen.world_to_hud(origin-Vector2.DOWN)-screen.world_to_hud(origin)
+  var path := PackedVector2Array()
+  for k in 29:
+   var t := k/28.0
+   path.append(start.lerp(end,t)+scale*Throws.height(t))
+  hud.draw_polyline(path,Color("05161f9c"),3.5,true)
+  hud.draw_polyline(path,Color(tint,0.76),1.45,true)
+  for k in range(3,28,4):hud.draw_circle(path[k],2.3,tint)
+  for j in n:
+   var p := Throws.destination(actor,weapon,aim,j)
+   var h: float = actor.elevation if actor.in_space else screen.world.projectile_system._surface_elevation(p)
+   var mark: Vector2 = screen.world_to_hud(p-Vector2.DOWN*h)
+   var size := 9.0 if j==n-1 else 5.0
+   hud.draw_arc(mark,size,0,TAU,28,INK,4,true)
+   hud.draw_arc(mark,size,0,TAU,28,tint,2,true)
+   hud.draw_circle(mark,2,tint)
+
 static func lead(actor, target) -> Vector2:
  var w: Dictionary = actor.weapon_data()
- if w.get("type", "") == "melee" or float(w.get("lockSeconds", 0)) > 0 or w.get("projectile", {}).get("groundTarget", false): return target.position
+ if w.get("type", "") == "melee" or float(w.get("lockSeconds", 0)) > 0 or w.get("projectile", {}).get("groundTarget", false) or Throws.applies(w): return target.position
  var speed := float(w.get("tuning", {}).get("speed", 1000))
  if actor.arsenal.charge >= float(w.get("chargeSeconds", INF)): speed = float(w.get("fullCharge", {}).get("speed", speed * 1.25))
  var origin: Vector2 = actor.visual.muzzle_position(actor.slot)
@@ -125,7 +165,7 @@ class WeaponMeter extends Node2D:
   elif reload_time > 0:
    status = State.RELOAD
    fill = 1.0 - reload_time / plan.reload_time
-  elif capacity > 0 and actor.ammo[slot] <= 0 and (value < 0 or arsenal.reserves[slot] <= 0):
+  elif capacity > 0 and actor.ammo[slot] <= 0 and (not plan.reserve_feed or arsenal.reserves[slot] <= 0):
    # The last shot can precede the auto-reload timer by one tick.
    status = State.RELOAD if arsenal.reserves[slot] > 0 else State.EMPTY
    fill = 0.0
@@ -290,6 +330,7 @@ class Reticle extends Node2D:
 
 static func draw_tracking(screen):
  if screen.spectating: return
+ if show_throws(screen):draw_throws(screen)
  var actor = screen.world.player
  var hud = screen.hud
  var cursor: Vector2 = screen.aim_screen_position()

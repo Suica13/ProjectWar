@@ -91,6 +91,7 @@ var blade_trails
 var control_points: Array = []
 var base_threat_until: Dictionary = {}
 var objective_clock := 0.0
+var engine_clock := 0.0
 var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
 
@@ -454,10 +455,11 @@ func depot_interaction(actor: WarCombatActor) -> String:
 	return id if not id.is_empty() and engineering.all_sites[id].kind == "depot" else ""
 
 func interact(actor: WarCombatActor) -> void:
-	if not is_authority or actor.emergency_return_remaining >= 0: return
+	if not is_authority or actor.emergency_return_remaining >= 0 or actor.cargo != null: return
 	if not actor.sfs_unit.is_empty():
 		engineering.sfs.dismount(actor)
 		return
+	if projectile_system.modules.fields.pickup_ammo(actor): return
 	var station := facility_interaction(actor)
 	if not station.is_empty() and engineering.all_sites[station].kind == "sfs":
 		engineering.sfs.request(actor,station)
@@ -639,10 +641,17 @@ func _physics_process(delta: float) -> void:
 	if is_authority and not suspended and not ship_loss.wrecks.is_empty(): ship_loss.tick(self,delta)
 	if carrier_defense and not suspended and not ended: carrier_defense.tick(delta)
 	if ground_defense and not suspended and not ended: ground_defense.tick(delta)
+	# Movement loops are local to the listener, including on a non-host peer.
+	if not headless_worker and not ended and not suspended:
+		engine_clock += delta
+		if engine_clock >= 0.05:
+			GameAudio.update_engines(actors, player.position)
+			engine_clock = fmod(engine_clock, 0.05)
 	if not is_authority:
 		if network!=null and network.owners.initialized and network.phase=="playing" and not suspended and not ended and player.hp>0:
 			if commands.has(player.actor_id):
 				_apply_command(player,commands[player.actor_id]);commands.erase(player.actor_id)
+			if player.cargo != null: player.cargo.predict_input(delta)
 			if engineering.equipped(player) or player.tool_motion >= 0: engineering.step_actor(player,delta)
 			player.tick(delta)
 			melee_system.step_client(delta)
@@ -720,7 +729,6 @@ func _physics_process(delta: float) -> void:
 	objective_clock += delta
 	if objective_clock >= 0.1:
 		_step_objectives(objective_clock)
-		if not headless_worker: GameAudio.update_engines(actors, player.position)
 		objective_clock = 0
 	profile_totals.objectives += Time.get_ticks_usec() - mark
 	advance_lifetimes(effects, delta, effect_pool)
@@ -903,6 +911,13 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	var data: Dictionary = Catalog.effects[id]
 	if play_embedded_sound and attachment.has("ship_burst"):
 		GameAudio.play_at(ship_loss.SECONDARY_SOUND, point, player.position, "Sfx", 1.0, local_priority)
+	elif play_embedded_sound and attachment.has("shell_flash") and (attachment.has("shooter") or attachment.shell_flash == combat_fx.BeamBatch.ROTARY_FLASH):
+		# Replicas receive a silent flash event, with the weapon identified
+		# by its equipped slot. Locally fire() already played the authored SFX.
+		var owner_id := int(attachment.get("shooter",attachment.get("actor",-1)))
+		var slot := int(attachment.get("slot",-1))
+		if owner_id >= 0 and owner_id < actors.size() and slot >= 0 and slot < actors[owner_id].weapon_ids.size():
+			GameAudio.play_at(actors[owner_id].weapon_data(slot).get("sound",""), point, player.position)
 	elif play_embedded_sound:
 		for sound in data.get("sounds", []): GameAudio.play_at(sound, point, player.position, "Sfx", 1.0, local_priority)
 	if attachment.has("fire_ignition"):
@@ -911,6 +926,10 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	if effects.size() >= 256: return
 	# A scoped or free camera may be looking well beyond its follow target.
 	if point.distance_squared_to(camera.position + camera.offset) > 4000000: return
+	if attachment.get("shell_flash",0) == combat_fx.BeamBatch.ROTARY_FLASH:
+		var shooter := int(attachment.get("actor",-1))
+		if shooter >= 0 and shooter < actors.size():
+			actors[shooter].visual.spin_barrel(int(attachment.get("slot",-1)))
 	var duration: float = combat_fx.duration(id)
 	if attachment.has("melee_contact"):
 		duration = 0.36
@@ -1001,7 +1020,11 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		asset_effect(asset, actor.position + actor.visual.position, 0, actor == player, true, {"destruction":medium})
 	if event in ["ability", "systemStart"]:
 		GameAudio.play_at(details.get("sound"), actor.position, player.position, "Sfx", 1.0, actor == player)
-		if details.get("type", "") != "overdrive":
+		if details.get("type") in ["armor_purge","ejection"]:
+			# The release jets use the old rig's sockets at the hull change.
+			# Do not also relay an empty generic flash to every observer.
+			GameAudio.play_at(details.get("releaseSound"), actor.position, player.position, "Sfx", 1.0, actor == player)
+		elif details.get("type", "") != "overdrive":
 			var flash := {"opacity": 0.5} if details.get("type", "") == "flight" else {}
 			asset_effect(str(details.get("effect", "")), actor.position, 0.0, actor == player, true, flash)
 	elif event == "selfDestruct" and is_authority:
@@ -1011,8 +1034,8 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 	var key := event
 	var bus := "Sfx"
 	if event == "footstep":
-		if actor.in_space or actor.motor.tank: return
-		key = "tankMovement" if details.get("tank", false) else ("zakuFootstep" if "ZEON" in actor.model.unit.tags else "footstep")
+		if actor.in_space or actor.motor.track_audio: return
+		key = "zakuFootstep" if "ZEON" in actor.model.unit.tags else "footstep"
 		bus = "Footsteps"
 	elif event in ["boost", "boostStart"]: bus = "Propulsion"
 	var sound = weapon_event_sound(actor,key,details)
@@ -1103,11 +1126,14 @@ func _step_objectives(delta: float) -> void:
 			var remote: bool = network != null and network.owners.remote(actor)
 			var before_supply: Array = actor.arsenal.reserves.duplicate() if remote else []
 			actor.arsenal.resupply(active)
-			if remote and before_supply != actor.arsenal.reserves:
-				var grants:Array=[]
-				for i in range(before_supply.size()):grants.append(actor.arsenal.reserves[i]-before_supply[i])
-				network.events.append(["supply",actor.actor_id,grants])
+			if remote: sync_reserve_gain(actor,before_supply)
 	city.coverage.queue_redraw()
+
+func sync_reserve_gain(actor: WarCombatActor, before: Array) -> void:
+	if before == actor.arsenal.reserves: return
+	var grants := []
+	for i in before.size(): grants.append(actor.arsenal.reserves[i]-before[i])
+	network.events.append(["supply",actor.actor_id,grants])
 
 func base_radius(base: Dictionary) -> float:
 	return city.base_radius(base)
@@ -1196,7 +1222,14 @@ func confirm_hit(attacker, weapon: Dictionary, victim_id: int) -> void:
 	combat_event.emit(attacker, "hitConfirm", {"victim":victim_id, "silent":silent})
 
 func record_damage(victim, attacker, damage: float = 0.0, weapon_category: String = "", weapon: Dictionary = {}) -> void:
-	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==victim.team:return
+	if not is_authority or ended: return
+	# The tower owns the kill. Register the builder just before die() resolves assists.
+	if attacker == null and victim.hp <= 0 and weapon.has("tower_builder"):
+		var builder := int(weapon.tower_builder)
+		if builder >= 0 and builder < actors.size() and actors[builder].team != victim.team:
+			damage_contributors.get_or_add(victim.actor_id,{})[builder] = weapon_category
+		return
+	if not is_instance_valid(attacker) or attacker.team==victim.team:return
 	if damage > 0:
 		interrupt_ai_supply(victim, attacker)
 		if not weapon.is_empty(): confirm_hit(attacker, weapon, victim.actor_id)

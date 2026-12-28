@@ -1,12 +1,13 @@
 extends RefCounted
 
 # Delivery changes where a round originates. A warhead only runs on impact.
-const LAUNCHERS := ["bits","pod","mine","chain","scan","sonar","flash"]
+const LAUNCHERS := ["bits","pod","mine","ammo_pack","chain","scan","sonar","flash"]
 const NUCLEAR := ["EF_RX_78GP02A_Bombing_Nuke","ZN_MS_06C_Bombing_Nuke"]
 const DEFAULTS := {
 	"bits":{"count":2,"shots":8,"interval":0.13,"travel":0.8,"radius":220},
 	"pod":{"count":2,"shots":8,"interval":0.13,"travel":0.8,"radius":220},
 	"mine":{"count":4,"spacing":90,"arming":1,"radius":150,"duration":20,"damage":3500,"proximity":70,"interval":0.12},
+	"ammo_pack":{"radius":48,"duration":60,"interval":0.1},
 	"chain":{"count":4,"spacing":90,"arming":1,"radius":150,"duration":3,"damage":3500},
 	"flash":{"radius":150,"stunSeconds":2},
 	"scan":{"radius":900,"duration":6},"sonar":{"radius":900,"duration":6},

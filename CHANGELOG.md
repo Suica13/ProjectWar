@@ -1,3 +1,11 @@
+## 0.1.59 - 2026-12-28
+
+- Preview the trajectory of thrown items. Grenades travel up to four unit lengths and mines and ammo boxes up to ten. Ammo boxes open on landing and restore 25% of reserve ammunition on interaction.
+- Update supply station art, field construction and repairs. Add training cargo and revise the strategic weapon's appearance and deployment over weak connections.
+- Add armor purge and ejection for supported units. Purging armor preserves damage to parts, ammunition and heat for matching weapons.
+- Update Gatling, sniper and railgun fire, projectiles and impacts. Set beam machine gun reserves to five full overheat cycles.
+- Improve lobby and battle networking and update Minovsky field rendering.
+
 ## 0.1.58 - 2026-12-28
 
 - Share tactical points and cooldowns across each team. Earn 10 TP per second, or 12.5 when behind. Bombardment costs 500 TP (30s cooldown), and a 60s Minovsky field costs 1,000 TP (180s cooldown).

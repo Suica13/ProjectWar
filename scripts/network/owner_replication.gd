@@ -2,6 +2,7 @@ extends RefCounted
 # The owner runs its controls and weapons. The battle authority owns consequences.
 const MOTION = ["velocity", "facing", "boost_heat", "boost_exhausted", "slot", "secondary_slot", "ammo", "cooldown", "reload_remaining", "reload_slot", "elevation", "submerged", "over_water", "in_space", "boosting", "guarding", "turret_angles", "order_target", "order_aim", "order_zoom", "order_scoped", "order_move", "order_fire", "order_secondary", "order_boost", "order_guard", "tackle_remaining", "tackle_cooldown", "tackle_direction"]
 const WEAPONS = ["weapon_ready", "reserves", "reloads", "heats", "locked", "lock_progress", "switch_remaining", "charge", "charge_slot", "secondary_charge", "secondary_charge_slot", "combo", "combo_slot", "combo_age", "serial", "special_stage", "counter_stance", "channel_remaining", "artillery_slot", "artillery_age"]
+const Throws = preload("res://scripts/core/throw_rules.gd")
 const MOTOR = ["boost_age", "boost_held", "boost_initial_speed", "boost_cooldown", "foot_clock"]
 const SKILLS = ["age", "remaining", "cooldown", "charge", "charging_id", "detonation_remaining", "flying", "transformed", "evasion", "evade_direction"]
 const FEEDBACK = ["boostStart", "evasion", "waterTransition", "meleeSwing", "reloadStart", "reloadEnd", "switchMelee", "switchRanged", "chargeStart", "chargeReady", "empty", "systemStart", "systemEnd", "ability", "landing"]
@@ -57,21 +58,30 @@ func shot_payload(actor, weapon: Dictionary):
    source.erase("wire_barrel")
    source.erase("fixed_barrel")
    if source == actor.model.weapons[slot] or actor.model.weapons[slot].has("irradiation"):
-    return [slot,weapon.id,int(weapon.get("fixed_barrel",weapon.get("wrist_barrel",weapon.get("wire_barrel",0))))%2]
+    var ref := [slot,weapon.id,int(weapon.get("fixed_barrel",weapon.get("wrist_barrel",weapon.get("wire_barrel",0))))%2]
+    if Throws.applies(weapon):ref.append_array([weapon.get("runtime_ground_target",actor.order_target),actor.position])
+    return ref
  var payload:Dictionary=net.Codec.clean(weapon)
+ if Throws.applies(weapon):
+  payload["runtime_ground_target"]=weapon.get("runtime_ground_target",actor.order_target)
+  payload["runtime_throw_origin"]=actor.position
  payload.erase("guidance_target");payload.erase("hit_ids")
  payload.owner_event=local_events+1
  return payload
 
 static func resolve_shot(actor, ref: Variant, serial: int) -> Dictionary:
  if ref is Dictionary:return ref
- if not ref is Array or ref.size()!=3 or not ref[0] is int or not ref[1] is String or not ref[2] is int:return {}
+ if not ref is Array or ref.size() not in [3,5] or not ref[0] is int or not ref[1] is String or not ref[2] is int:return {}
  var slot:int=ref[0]
  if slot<0 or slot>=actor.model.weapons.size() or ref[2]<0 or ref[2]>1:return {}
  if slot not in actor.model.main_slots and slot not in actor.model.secondary_slots:return {}
  var template:Dictionary=actor.model.weapons[slot]
  if template.id!=ref[1] or not template.has("projectile") or template.has("mortar"):return {}
  var result:=template.duplicate()
+ if ref.size()==5:
+  if not Throws.applies(template) or not ref[3] is Vector2 or not ref[4] is Vector2 or not ref[3].is_finite() or not ref[4].is_finite():return {}
+  result["runtime_ground_target"]=ref[3]
+  result["runtime_throw_origin"]=ref[4]
  result["runtime_slot"]=slot
  result["owner_event"]=serial
  if result.get("symmetricWrist",false):result["wrist_barrel"]=ref[2]
@@ -171,7 +181,11 @@ func _accept_hit(actor,event:Array) -> void:
  if shot.used.size()>=maxi(1,int(weapon.get("pellets",1)))*maxi(1,int(weapon.get("penetrationCount",1))):shot_records.erase(key)
 
 func capture(actor) -> Dictionary:
- return {"epoch":epoch(actor),"revision":revision(actor),"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":actor.abilities.active.get("id",""),"transformed":actor.abilities.transformed,"events":outbox.duplicate(true)}
+ # The existing system lane also identifies the irreversible hull after its
+ # startup has ended. A delayed first sample can still change weapon counts.
+ var system:String=actor.abilities.active.get("id","")
+ if system.is_empty() and actor.model.has("purge_source"):system=actor.model.purge_source.id
+ return {"epoch":epoch(actor),"revision":revision(actor),"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":system,"transformed":actor.abilities.transformed,"events":outbox.duplicate(true)}
 func valid(state:Dictionary) -> bool:
  if not state.get("position") is Vector2 or not state.position.is_finite():return false
  for pair in [["motion",MOTION],["weapons",WEAPONS],["visual",net.VISUAL_FIELDS],["skills",SKILLS]]:
@@ -208,14 +222,27 @@ func accept(actor,state:Dictionary):
   if state.skills[SKILLS.find("evasion")]>0 or state.skills[SKILLS.find("flying")] or state.get("transformed",false):return
   if state.weapons[WEAPONS.find("artillery_slot")]>=0:return
   if state.motion[MOTION.find("tackle_remaining")]>0 and net.world.melee_system.tackle_grade(actor)<=0:return
+ if state.has("motor"):
+  for i in range(MOTOR.size()):
+   if typeof(actor.motor.get(MOTOR[i]))!=typeof(state.motor[i]):return
+ var incoming_system:=str(state.get("system",""))
+ if incoming_system=="EXAM" and actor.broken_parts.has("head"):return
+ var stage:String=actor.config.get("authored_form","")
+ if actor.model.has("purge_source") and incoming_system!=stage and not (stage=="armor_purge" and incoming_system=="ejection"):return
+ if incoming_system in ["armor_purge","ejection"] and incoming_system!=stage:
+  var purge:Dictionary=actor.abilities.ejection_spec if incoming_system=="ejection" else actor.abilities.system_spec()
+  if purge.get("type")!=incoming_system or not actor.abilities.can_start(purge) or state.get("transformed",false):return
+  var target_config:Dictionary=actor.config.duplicate()
+  target_config.authored_form=purge.id
+  var next:=Session.model(target_config)
+  if next.get("purge_source",{}).get("id")!=incoming_system or not compatible(actor,state,next.weapons.size()):return
+  if not actor.abilities.purge_armor(purge):return
+  net.snapshot_clock=maxf(net.snapshot_clock,0.1)
  var previous_form:bool=actor.abilities.transformed
  if bool(state.get("transformed",false))!=previous_form:actor.change_form(bool(state.transformed))
  if not compatible(actor,state):
   if previous_form!=bool(state.get("transformed",false)):actor.change_form(previous_form)
   return
- if state.has("motor"):
-  for i in range(MOTOR.size()):
-   if typeof(actor.motor.get(MOTOR[i]))!=typeof(state.motor[i]):return
  var previous_system:String=str(actor.abilities.active.get("id",""))
  var locked:bool=actor.stun_remaining>0 or not actor.clash.is_empty()
  if not locked:actor.position=state.position.clamp(Vector2(32,32),actor.motor.bounds)
@@ -227,9 +254,10 @@ func accept(actor,state:Dictionary):
  if actor.clash.is_empty():net.assign_values(actor.arsenal,WEAPONS,state.weapons)
  if actor.clash.is_empty() and actor.emergency_return_remaining<0:net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)
  net.assign_values(actor.abilities,SKILLS,state.skills)
- actor.abilities.active=actor.abilities.by_id.get(str(state.get("system","")),{})
+ if incoming_system in ["armor_purge","ejection"] and actor.abilities.remaining<=0:incoming_system=""
+ actor.abilities.active=actor.abilities.by_id.get(incoming_system,{})
  if previous_system!=str(actor.abilities.active.get("id","")):
-  actor.abilities._system_visual(actor.abilities.active)
+  if not actor.model.has("purge_source"):actor.abilities._system_visual(actor.abilities.active)
   actor.abilities.detonation=actor.abilities.active.get("selfDestruct",{}).duplicate()
  if locked:
   actor.boosting=false;actor.guarding=false;actor.arsenal.jobs.clear();actor.arsenal.combo=-1;actor.arsenal.special_stage={}
@@ -267,7 +295,12 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    if Modules.kind(authored) in Modules.LAUNCHERS:
     if weapon_index not in actor.model.main_slots and weapon_index not in actor.model.secondary_slots:continue
     if Modules.kind(authored)=="sonar" and not (actor.over_water or actor.submerged):continue
+    var request:=weapon
     weapon=authored.duplicate()
+    if Throws.item(authored):
+     weapon["runtime_ground_target"]=request.get("runtime_ground_target",actor.order_target)
+     weapon["runtime_throw_origin"]=request.get("runtime_throw_origin",actor.position)
+     weapon["owner_event"]=envelope[0]
     weapon.runtime_slot=weapon_index
    else:
     for key in ["delivery","warhead","statusBurn","statusStun"]:
@@ -302,7 +335,7 @@ func _accept_events(actor,state:Dictionary,locked:bool,combat_only:bool=false)->
    net.melee.accept(actor,e);net.snapshot_clock=maxf(net.snapshot_clock,0.1)
   elif e[0]=="hit":_accept_hit(actor,e)
   elif not combat_only and e[0]=="fx" and e.size()==3 and e[1] in FEEDBACK and e[2] is Dictionary:
-   if e[1]=="systemStart":actor.hp=minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(actor.abilities.active.get("heal",0)))
+   if e[1]=="systemStart" and not actor.model.has("purge_source"):actor.hp=minf(actor.attributes.hp,actor.hp+actor.attributes.hp*float(actor.abilities.active.get("heal",0)))
    if e[1]=="evasion":
     actor.dp=0;actor.stun_remaining=0;actor.health.knocked_down=false;actor.health.dp_delay=0;actor.visual.state_clip=""
     # The owner sample already includes the elapsed roll. Do not restart it on feedback.
@@ -342,15 +375,18 @@ func _apply_motion(actor,motion:Array):
   actor.ammo=actor.ammo.duplicate()
   actor.ammo[slot]=remaining
 
-func compatible(actor,state:Dictionary) -> bool:
+func compatible(actor,state:Dictionary,next_count:int=-1) -> bool:
  for pair in [[actor,MOTION,"motion"],[actor.arsenal,WEAPONS,"weapons"],[actor.visual,net.VISUAL_FIELDS,"visual"],[actor.abilities,SKILLS,"skills"]]:
   for i in range(pair[1].size()):
    var expected=pair[0].get(pair[1][i]);var incoming=state[pair[2]][i]
    if typeof(expected)!=typeof(incoming):return false
-   if expected is Array and expected.size()!=incoming.size():return false
+   if expected is Array:
+    var count:int=next_count if next_count>=0 and (pair[2]=="weapons" or pair[1][i]=="ammo") else expected.size()
+    if count!=incoming.size():return false
  var slot:int=state.motion[MOTION.find("slot")]
  var secondary:int=state.motion[MOTION.find("secondary_slot")]
- return slot>=0 and slot<actor.weapon_ids.size() and secondary>=-1 and secondary<actor.weapon_ids.size()
+ var size:int=next_count if next_count>=0 else actor.weapon_ids.size()
+ return slot>=0 and slot<size and secondary>=-1 and secondary<size
 func save_local(actor) -> Dictionary:
  return {"position":actor.position,"motor":net.values(actor.motor,MOTOR),"motion":net.values(actor,MOTION),"weapons":net.values(actor.arsenal,WEAPONS),"visual":net.values(actor.visual,net.VISUAL_FIELDS),"skills":net.values(actor.abilities,SKILLS),"system":actor.abilities.active,"jobs":actor.arsenal.jobs.duplicate(),"targets":actor.arsenal.lock_targets.duplicate()}
 func restore_local(actor,saved:Dictionary):

@@ -344,12 +344,14 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 	var tuning: Dictionary = w.get("tuning", {})
 	for pair in [["interval", "射击间隔"], ["range", "射程"], ["speed", "弹速"], ["reload", "换弹时间"]]:
 		if tuning.has(pair[0]): W.stat(grid, pair[1], tuning[pair[0]])
-	if w.get("energyMode", "") == "heat":
-		for pair in [["perShot", "单发过热"], ["recovery", "过热恢复 / 秒"], ["fullCharge", "满蓄力过热"]]:
+	if w.get("energyMode", "") in ["heat","hybrid"]:
+		for pair in [["perShot", "单发过热"], ["recovery", "过热恢复 / 秒"]]:
 			if w.get("heat", {}).has(pair[0]): W.stat(grid, pair[1], str(w.heat[pair[0]]) + "%")
+		var charged_heat = w.get("fullCharge", {}).get("heat", {}).get("perShot", w.get("heat", {}).get("fullCharge"))
+		if charged_heat != null: W.stat(grid, "满蓄力过热", str(charged_heat) + "%")
 	var capacity := preload("res://scripts/components/weapon_controller.gd").magazine_capacity(w)
 	if capacity > 0:
-		W.stat(grid, "弹匣容量", capacity); W.stat(grid, "备用弹药", capacity * 5)
+		W.stat(grid, "弹匣容量", capacity); W.stat(grid, "备用弹药", preload("res://scripts/components/weapon_controller.gd").initial_reserve(w))
 	var types := W.DAMAGE_TYPES
 	for key in w.get("damageComponents", {}):
 		if float(w.damageComponents[key]) > 0: W.stat(grid, "命中 · " + str(types.get(key, key)), w.damageComponents[key])

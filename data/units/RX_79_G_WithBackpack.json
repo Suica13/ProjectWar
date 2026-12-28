@@ -721,7 +721,9 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "abilities": [],
+        "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"RX_79_G","targetKits":{"kit_0":"bazooka","kit_1":"machine_gun","kit_2":"beam_rifle","kit_3":"cannon","kit_4":"missile_launcher"}}}
+        ],
         "wip": true,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": -30,

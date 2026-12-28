@@ -61,6 +61,13 @@ func step(n):
 		host.elapsed+=1.0/60.0
 		host.strategic.step(1.0/60.0)
 
+func guest_hold(ticks:int, pressed:=true):
+	lobby.peer_id=2
+	for i in ticks:
+		guest.transport.submit_command(guest.player.actor_id,{"fire":pressed})
+		guest._physics_process(1.0/60)
+	lobby.peer_id=1
+
 func run():
 	lobby=root.get_node("LobbyClient")
 	var config=root.get_node("Session").default_config("RGM_79")
@@ -97,6 +104,25 @@ func run():
 	check(r.jammed(Vector2(enemy.x,enemy.y)) and r.previous_remaining==60 and r.cooldown(1,"field")==180 and r.cooldown(1,"device")==180,"independent teams share two live jam zones and replicated deadlines")
 	check(guest.economy.tactical_points==[0.0,2500.0] and not r.deploy("bombing",pos),"only authority charges and launches support")
 	check(s.devices.size()==1 and r.devices.size()==1 and r.jammed(pos) and r.remaining==60,"authority deployment and jam snapshot")
+	var radar = preload("res://scripts/deployment_map.gd").new()
+	radar.radar=true
+	radar.size=Vector2(240,240)
+	root.add_child(radar)
+	radar.set_process(false)
+	radar._interference(guest)
+	check(radar.interference.visible and radar.interference.material==null and radar.interference.blind and radar.interference.centers.size()==2,"guest jam displays both zones on standard canvas")
+	var overlay = radar.interference
+	for i in 30:
+		guest.StrategicSync.apply(r,host.StrategicSync.snapshot(s))
+		radar._interference(guest)
+		if DisplayServer.get_name()!="headless":
+			await process_frame
+			await RenderingServer.frame_post_draw
+	radar._interference(null)
+	check(not overlay.visible,"interference clears on map exit")
+	radar._interference(guest)
+	check(radar.interference==overlay and overlay.get_child_count()==1,"guest reuses interference layer on repeated snapshots")
+	radar.queue_free()
 	if r.devices.is_empty():quit(1);return
 	var d=r.devices[0]
 	host.player.arsenal.lock_targets[0]=s.devices[0]
@@ -107,6 +133,59 @@ func run():
 	step(31)
 	replicate()
 	check(d.carrier==guest.player and unit.cargo==s.devices[0],"remote pickup and stable identity")
+	guest_hold(21)
+	send({"fire":true})
+	step(25)
+	replicate()
+	check(is_equal_approx(d.shown_hold(),0.35) and is_equal_approx(s.devices[0].hold,0.35),"420ms input gap does not reset or advance confirmed hold")
+	guest_hold(1,false)
+	send({"fire":false})
+	step(5)
+	check(s.devices[0].hold==0,"explicit early release cancels remote preparation")
+	guest_hold(60)
+	send({"fire":true})
+	step(5)
+	var before_stun=d.arm_epoch
+	check(s.devices[0].action=="place","completed local hold reaches placement")
+	unit.stun_remaining=0.1
+	step(1)
+	unit.stun_remaining=0.0
+	send({"fire":true})
+	check(s.devices[0].action=="" and s.devices[0].arm_epoch!=before_stun,"stagger interrupts and invalidates late completion packet")
+	replicate()
+	check(d.shown_hold()==0 and d.action=="","stun resets local progress on authority acknowledgement")
+	guest_hold(25)
+	send({"fire":true})
+	step(29)
+	guest_hold(35)
+	guest_hold(6,false)
+	step(10)
+	check(s.devices[0].action=="" and d.shown_hold()==1.0,"release after full charge retains request during packet loss")
+	send({"fire":false})
+	step(3)
+	var prior_hp=unit.hp
+	unit.apply_weapon_hit({"damage":1,"trueDamage":1,"category":"shell"},host.player.position,host.player)
+	unit.broken_parts["rightArm"]=true
+	send({"fire":false})
+	step(3)
+	replicate()
+	check(unit.hp<prior_hp and unit.stun_remaining==0 and d.action=="place" and d.progress>0.15,"ordinary damage and duplicate commit do not restart placement")
+	guest.StrategicSync.present(r,0.17)
+	var progress=d.progress
+	step(1)
+	replicate()
+	check(d.progress>=progress,"late snapshots do not rewind placement")
+	step(25)
+	replicate()
+	check(d.carrier==null and d.fuse>4.8,"weak network completes exactly one deployment")
+	unit.broken_parts.erase("rightArm")
+	s.devices[0].retire()
+	s.spawn(pos)
+	replicate()
+	d=r.devices[0]
+	send({"interact":true})
+	step(31)
+	replicate()
 	send({"fire":true})
 	step(45)
 	check(s.devices[0].hold==0,"missing inputs cancel hold")

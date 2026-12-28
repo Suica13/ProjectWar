@@ -65,6 +65,7 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
       var spec:Dictionary=snapshot.render_weapons[shot[11]]
       for field in VISUAL_FIELDS:
        if spec.has(field):visual[field]=spec[field]
+      if preload("res://scripts/core/throw_rules.gd").item(spec):visual.delivery={"kind":spec.delivery.kind}
       groups.visuals[shot[11]]=visual
      weapons[shot[11]]=groups.visuals[shot[11]]
   for event in snapshot.get("events",[]):

@@ -42,7 +42,7 @@ static func ammo_counts(actor, slot:int) -> Vector2i:
 	var reserve := int(arsenal.reserves[slot])
 	if slot == arsenal.resource_slot:
 		return Vector2i(rounds,maxi(1,actor.capacity(slot)))
-	if arsenal.plans[slot].has_heat:
+	if arsenal.plans[slot].reserve_feed:
 		return Vector2i(rounds+reserve,maxi(1,arsenal.plans[slot].reserve_limit))
 	return Vector2i(rounds,reserve)
 
@@ -98,7 +98,7 @@ func update_weapon(actor, slot: int, delta: float) -> void:
 		if busy:
 			var duration := float(data.get("recovery", data.get("tuning", {}).get("interval", 0.75)))
 			progress = 1.0 - remaining / maxf(0.01, duration)
-	elif plan.has_heat:
+	elif plan.reserve_feed or arsenal.locked[slot]:
 		busy = arsenal.locked[slot]
 		# The icon tracks available heat capacity. The label tracks the finite supply.
 		progress = 1.0 - float(arsenal.heats[slot]) / 100.0 if rounds > 0 or busy else 0.0

@@ -44,6 +44,17 @@ func _initialize():
  check(not Columns.unpack(corrupt),"duplicate actor rejected")
  packet=original.duplicate(true)
  check(resources.references(packet,true,true) and packet==original,"legacy fallback")
+ var family:=Resources.new()
+ var sibling:=gun.duplicate(true)
+ sibling.category="rifle"
+ family.remember({"seq":1,"render_weapons":{5:sibling}},-1,true)
+ var alternate:=sibling.duplicate(true)
+ alternate.id="second"
+ alternate.damage=3210
+ alternate.erase("runtime_slot")
+ var patch:={"base":1,"maps":{"render_weapons":{"set":{6:alternate}}}}
+ check(family.references(patch,true,true,true) and patch.maps.render_weapons.set[6] is Array,"related weapon uses confirmed template")
+ check(family.references(patch,false,true) and patch.maps.render_weapons.set[6]==alternate and sibling.id=="gun","retains distinct identity and stats")
  var extra:={"hp":0.0,"start":Vector2(100,99.1),"initial_elevation":1.0,"bomb_height":0.0,"target":-1,"remaining":490.0,"owner_event":-1}
  var shot:=[3,"gun",Vector2(300,99.1),Vector2.RIGHT,2000.0,0.1,0.4,1.0,false,Vector2.ZERO,1.0,50,extra]
  var brief=View.shot(shot,gun,true)

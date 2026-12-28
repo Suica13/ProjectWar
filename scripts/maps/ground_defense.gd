@@ -106,6 +106,10 @@ func add_tower(site:Dictionary):
 		attach_lamps(gun,model,hp)
 		hp.mount = base
 	var w := turret_weapon(kind)
+	# A profile is shared by all guns of this kind. Attribute only this emplacement.
+	if hp.has("builder_id"):
+		w = w.duplicate()
+		w.tower_builder = hp.builder_id
 	towers.append({"tower":site.get("serial",towers.size()),"team":site.owner,"center":center,"weapon":w,
 		"building":hp,"gun":gun,"yaw":site.rest,"rest":site.rest,"barrel":0,"tip":art[2],
 		"aa":model=="AA","profile":Batch.shell_profile(w),"volley":0,

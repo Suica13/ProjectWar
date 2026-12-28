@@ -14,6 +14,8 @@ var blade_layers: Array = []
 var blade_sources := {}
 const HammerThrow = preload("res://scripts/rendering/hammer_throw.gd")
 var hammer: HammerThrow
+const RotaryBarrel = preload("res://scripts/rendering/rotary_barrel.gd")
+var rotor: RotaryBarrel
 const EnergySaber = preload("res://scripts/rendering/energy_saber.gd")
 var energy_sabers: Dictionary = {}
 const ChargeAura = preload("res://scripts/rendering/saber_charge.gd")
@@ -23,6 +25,7 @@ var hierarchical := false
 var rig_batch_active := false
 
 const VisualRules = preload("res://scripts/core/weapon_visual_rules.gd")
+const EMPTY_HANDS := {"id":"", "type":""}
 const PaintRules = preload("res://scripts/network/unit_paints.gd")
 
 const PoseSampler = preload("res://scripts/core/pose_sampler.gd")
@@ -441,6 +444,10 @@ func build_model() -> void:
 		hammer.reset()
 		hammer.queue_free()
 		hammer = null
+	if rotor != null:
+		rotor.hide()
+		rotor.queue_free()
+		rotor = null
 	# Reuse a bounded set of layer sprites when a unit redeploys or changes form.
 	for index in range(sprite_pool.size()):
 		sprite_pool[index].hide();sprite_pool[index].name="PooledLayer_%d"%index
@@ -872,13 +879,6 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 			pose_valid = false
 			if apply_sprites: apply_pose()
 			return
-	if actor != null and actor.cargo != null and not dead:
-		current_pose = actor.cargo.carry_pose(pose_for("OnMovingWalk" if moving else "Common_Idle",clock))
-		pose_valid = false
-		if apply_sprites:
-			apply_pose()
-			actor.cargo.sync_grip(self)
-		return
 	if actor != null and not actor.clash.is_empty():
 		var custom: Dictionary = pose_for("Melee_Clash", float(actor.clash.record.elapsed))
 		# Never write the tremor into a shared baked animation sample.
@@ -910,6 +910,18 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 	if actor != null and actor.parked_by >= 0 and model.animations.has("NoPilotIdle"):
 		clip = "NoPilotIdle"
 	if not state_clip.is_empty(): clip = state_clip
+	if actor != null and actor.cargo != null and not dead:
+		# A carried device replaces the hands, not locomotion. Stop residual
+		# network velocity from restarting a walk while planting or picking up.
+		if state_clip.is_empty() and actor.cargo.busy():
+			clip = "Common_Idle"
+		var base := _idle_pose() if clip == "Common_Idle" and not actor.cargo.busy() else pose_for(clip,0.0 if clip == "Common_Idle" else clock,state_clip.is_empty())
+		current_pose = actor.cargo.carry_pose(base)
+		pose_valid = false
+		if apply_sprites:
+			apply_pose()
+			actor.cargo.sync_grip(self)
+		return
 	if attack_clip == "Common_Push_A" and is_tackle_pose() and not dead and state_clip.is_empty():
 		# Keep the pelvis, feet, shield and torso on one clock, even when the
 		# motor is still coasting. Blend directly into the next locomotion pose.
@@ -1049,7 +1061,7 @@ func update_pose(delta: float, apply_sprites: bool = true) -> void:
 		if not reload_clip.is_empty() and model.animations.has(reload_clip):
 			var progress:float = 1.0-reload_time/maxf(0.01,float(actor.weapon_data().tuning.get("reload",1)))
 			pose=blend_native(pose,pose_for(reload_clip,progress*float(model.animations[reload_clip].duration),false),1,false,true)
-	if actor != null and actor.abilities != null and not actor.abilities.active.is_empty() and not dead and actor.stun_remaining <= 0 and not actor.arsenal.attacking() and not guarding:
+	if actor != null and actor.abilities != null and not actor.abilities.active.is_empty() and actor.abilities.active.type != "ejection" and not dead and actor.stun_remaining <= 0 and not actor.arsenal.attacking() and not guarding:
 		var system_clip: Dictionary = model.animations.get("Common_System_A",{})
 		if actor.abilities.age < float(system_clip.get("duration",0)): pose = pose_for("Common_System_A",actor.abilities.age,false)
 	if actor != null and actor.arsenal != null and actor.arsenal.artillery_slot >= 0 and not dead and actor.stun_remaining <= 0:
@@ -1171,13 +1183,17 @@ func apply_pose() -> void:
 	ensure_rig_pose()
 	rig_batch_active = true
 	var index:=clampi(weapon_slot,0,model.weapons.size()-1)
-	var active_weapon:Dictionary=model.weapons[index]
-	var attacking := held_attacking()
+	var carrying := actor != null and actor.cargo != null
+	var active_weapon:Dictionary=EMPTY_HANDS if carrying else model.weapons[index]
+	var attacking := not carrying and held_attacking()
 	# Most clips change only the bone frame. Avoid resolving and rebinding
 	# every sprite at fire start/end unless the weapon uses alternate art.
 	var display:int
 	var uses_attack_art:bool
-	if index < weapon_art.size() and wrist_until < 0.0 and (actor.arsenal == null or actor.arsenal.combo < 0):
+	if carrying:
+		display = -1
+		uses_attack_art = false
+	elif index < weapon_art.size() and wrist_until < 0.0 and (actor.arsenal == null or actor.arsenal.combo < 0):
 		var art:=weapon_art[index]
 		uses_attack_art=attack_controls_visibility or art.uses_attack
 		display=art.attack if attacking else art.ready
@@ -1185,7 +1201,7 @@ func apply_pose() -> void:
 		uses_attack_art=attack_controls_visibility or active_weapon.has("attackTextures")
 		display=display_index(active_weapon, attacking)
 	var art_key := weapon_slot * 2 + int(attacking and uses_attack_art)
-	if actor != null and actor.cargo != null: art_key = -100
+	if carrying: art_key = -100
 	var flags := visibility_flags(visibility_mask)
 	# The wrist changes the arm variant, independently of the held weapon.
 	if clock < wrist_until and not dead:
@@ -1249,6 +1265,8 @@ func apply_pose() -> void:
 		if not sensor_flash.sample_pose(self, age): _clear_sensor_flash()
 	if hammer != null:
 		hammer.sample(attack_clip == HammerThrow.CLIP and active_weapon.id == HammerThrow.ID and not dead and state_clip.is_empty() and (actor == null or actor.stun_remaining <= 0), attack_time)
+	if rotor != null and rotor.visible:
+		rotor.sample(clock, dead or actor.hp <= 0 or actor.silhouette)
 	if actor != null and visibility_changed:
 		_sync_sabers(active_weapon.get("type") == "melee")
 	var heat_weapon := active_weapon.has("heatEdge") and active_weapon.has("meleeCharge")
@@ -1367,6 +1385,24 @@ func play_attack(clip: String) -> void:
 # Muzzle points belong to the weapon and use its sprite-local coordinates.
 # A unit may rename the equipped layer; bind to its unique held visual without
 # copying the muzzle into unit data or selecting a holstered weapon sprite.
+func spin_barrel(slot: int) -> void:
+	if actor == null or slot < 0 or slot >= model.weapons.size(): return
+	if rotor != null and rotor.slot == slot:
+		rotor.fire(clock)
+		return
+	var w: Dictionary = model.weapons[slot]
+	var mounts: Array = w.get("muzzle", {}).get("mounts", [])
+	if mounts.is_empty(): return
+	var layer := muzzle_layer(w, mounts[0])
+	var path := str(last_texture_paths.get(layer,"")).get_file()
+	if not RotaryBarrel.supports(path): return
+	if rotor != null:
+		rotor.hide()
+		rotor.queue_free()
+	rotor = RotaryBarrel.new(slot, path)
+	sprites[layer].add_child(rotor)
+	rotor.fire(clock)
+
 func muzzle_layer(weapon: Dictionary, muzzle: Dictionary) -> String:
 	if muzzle.has("submergedLayer") and actor != null and actor.submerged:
 		return str(muzzle.submergedLayer)
@@ -1453,7 +1489,11 @@ static func _matches_any(values: Array, actual: Variant) -> bool:
 
 func layer_visible(layer: Dictionary, vars: Dictionary = {}) -> bool:
 	if layer.get("hidden", false): return false
-	if actor != null and actor.cargo != null and (VisualRules.mode(layer) == "mount" or layer.bone in ["RightWeapon","ArmR_WeaponRoot"] or layer.get("visibleWhen",{}).has("heldWeapon")): return false
+	if actor != null and actor.cargo != null:
+		var conditions: Dictionary = layer.get("visibleWhen",{})
+		var hand := str(layer.bone) in ["RightWeapon","ArmR_WeaponRoot","LeftWeapon","ArmL_WeaponRoot"]
+		if hand and VisualRules.mode(layer) == "inherit" and not layer.get("shieldMounted",false) and not conditions.has("shieldVisible") and not layer.get("bodyMounted",false) and not "NotUsing" in layer.name:
+			return false
 	if layer.get("shieldMounted", false) and not shield_visible: return false
 	if hammer != null and vars.get("hammerOut", false) and (layer.get("tetherWeapon") == HammerThrow.ID or HammerThrow.ID in layer.get("equipmentOwners", [])): return false
 	if dead and layer.name in ["Eye", "Mortar_Eye"]: return false
@@ -1573,6 +1613,10 @@ func visibility_state(include_ammo := true) -> Dictionary:
 	return make_visibility(weapon, attacking, display_index(weapon, attacking), visibility_flags(-1), include_ammo)
 
 func make_visibility(weapon: Dictionary, attacking: bool, display: int, flags: int, include_ammo: bool) -> Dictionary:
+	if actor != null and actor.cargo != null:
+		weapon = EMPTY_HANDS
+		attacking = false
+		display = -1
 	var vars := {"kit": model.kit, "hammerOut": bool(flags & HAMMER_OUT), "heldWeapon": weapon.id, "heldAttacking": attacking, "weaponDisplayIndex": display,
 		"scopeActive":bool(flags & SCOPE_ACTIVE), "podOpen":bool(flags & POD_OPEN), "anchorLeftOut":bool(flags & ANCHOR_LEFT), "anchorRightOut":bool(flags & ANCHOR_RIGHT),
 		"shieldVisible": bool(flags & SHIELD), "visorClosed": bool(flags & VISOR_CLOSED), "moving": bool(flags & MOVING),

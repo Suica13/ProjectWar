@@ -701,11 +701,6 @@
             "stopHp": 0.1,
             "cooldown": 50.0,
             "startDuration": 1.875,
-            "speedMultiplier": 1.3333333333333333,
-            "attackBonus": {
-              "melee": 35.0,
-              "shooting": 30.0
-            },
             "form": {
               "layers": [
                 {

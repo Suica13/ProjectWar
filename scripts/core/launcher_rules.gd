@@ -1,7 +1,8 @@
 extends RefCounted
+const Throws = preload("res://scripts/core/throw_rules.gd")
 # Throws, indirect fire and free-fall bombs resolve their own landing point.
 static func independent_landing(w:Dictionary)->bool:
- return w.has("mortar") or w.has("airBomb") or w.get("category")=="grenade" or w.get("parameters",{}).get("kind")=="grenade"
+ return w.has("mortar") or w.has("airBomb") or Throws.applies(w)
 
 const GUIDED_LOCK_SCALE := 1.25
 const GUIDED_AIM_RADIUS := 110.0 * GUIDED_LOCK_SCALE
@@ -33,7 +34,7 @@ static func mortar_in_range(spec:Dictionary, distance:float)->bool:
  return distance + 0.001 >= mortar_min(spec) and distance <= float(spec.range) + 0.001
 
 static func ground_only(w:Dictionary)->bool:
- return w.has("mortar") or (not w.has("airBomb") and (w.get("category")=="grenade" or w.get("parameters",{}).get("kind")=="grenade"))
+ return w.has("mortar") or Throws.applies(w)
 
 static func kind(w:Dictionary)->String:
  if w.has("weaponClass"):return str(w.weaponClass)
@@ -75,7 +76,7 @@ static func normalize(source:Dictionary)->Dictionary:
  var missing_tracking:bool = (p is Dictionary and not p.has("trackingSeconds")
   and float(p.get("homingTurnRate",0))>0 and float(source.get("lockSeconds",0))>0
   and kind(source)=="guided" and not source.has("delivery"))
- if not missing_tracking and not wrist and not source.has("weaponClass") and not source.has("fireMode") and not source.has("shortBeam") and not source.has("delivery") and not source.has("warhead"):return source
+ if not missing_tracking and not wrist and not source.has("weaponClass") and not source.has("fireMode") and not source.has("shortBeam") and not source.has("delivery") and not source.has("warhead") and not Throws.applies(source):return source
  var w=source.duplicate(true)
  if missing_tracking: w.projectile.trackingSeconds = DEFAULT_TRACKING_SECONDS
  if w.has("shortBeam"):
@@ -103,4 +104,5 @@ static func normalize(source:Dictionary)->Dictionary:
   if w.fireMode in ["semi","auto"]:
    w.erase("burst");w.erase("volley")
  preload("res://scripts/core/weapon_modules.gd").configure(w)
+ Throws.configure(w)
  return w

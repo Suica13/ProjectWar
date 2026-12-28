@@ -74,8 +74,11 @@ func run():
 		check(not w.transport.submit_command(a.actor_id,{"build_kind":kind+"_invalid","build_point":center}),"unknown plan "+kind)
 		check(w.transport.submit_command(a.actor_id,{"build_kind":kind,"build_point":center}),"command "+kind)
 		w.commands.clear()
+		if kind=="sfs":
+			check(a.ammo[a.slot]==400,"two towers cost 600")
+			a.arsenal.resupply(10)
 		if kind=="radar":
-			check(a.ammo[a.slot]==0,"two towers and one SFS beacon cost 1000")
+			check(a.ammo[a.slot]==400,"one SFS beacon costs 600")
 			a.arsenal.resupply(10)
 		if kind=="depot":
 			check(a.ammo[a.slot]==700,"radar and wall cost 300")
@@ -95,7 +98,7 @@ func run():
 			check(defense.rounds.is_empty() and not site.lamps.visible,"unfinished "+kind)
 		var initial:int=a.ammo[a.slot]
 		var points:float=w.stats_for(a).points
-		var count:int=5 if kind=="wall1h" else (30 if kind in ["depot","sfs"] else 10)
+		var count:int={"mg_a":15,"aa_a":15,"radar":10,"wall1h":5,"wall1v":5,"depot":30,"sfs":30}[kind]
 		if kind=="depot":
 			check(site.max_hp==100000 and eng.nearest_depot(a).is_empty(),"unfinished depot unavailable")
 			var zones := {}

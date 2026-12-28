@@ -32,14 +32,6 @@ func launch(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> v
 	if mode == "chain":
 		fields.launch_chain(actor,weapon,-Vector2.from_angle(actor.facing))
 		return
-	if mode == "mine":
-		var last: Vector2 = actor.position
-		for i in clampi(int(spec.get("count",4)),1,16):
-			var next: Vector2 = last + axis * float(spec.get("spacing",90))
-			if not world.line_clear(last,next): break
-			fields.spawn(actor,weapon,next,spec,false,i * 0.13)
-			last = next
-		return
 	var group := {"owner":actor,"weapon":weapon,"target":target,"origin":origin,"axis":axis,"age":0.0,"fired":0,"return_at":-1.0,"pivot":origin}
 	if mode=="pod":
 		var reach := float(spec.get("radius",260))

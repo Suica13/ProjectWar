@@ -24,6 +24,7 @@ var engine_streams: Dictionary = {}
 var engine_candidates: Array[WarCombatActor] = []
 var engine_distances := PackedFloat32Array()
 var engine_assignments := PackedInt32Array()
+var track_fades: Array[Tween] = []
 var engine_play_starts := 0
 var sound_loads := 0
 
@@ -91,6 +92,7 @@ func _ready() -> void:
 	for index in range(12):
 		var voice := AudioStreamPlayer2D.new(); voice.bus = "Propulsion"; voice.max_distance = 1200; audio_root.add_child(voice); engines.append(voice)
 	engine_owners.resize(engines.size()); engine_owners.fill(-1)
+	track_fades.resize(engines.size())
 	engine_distances.resize(engines.size()); engine_assignments.resize(engines.size())
 	if enabled:
 		for i in 8:
@@ -177,6 +179,7 @@ func play_at(sound, point: Vector2, listener: Vector2, bus: String = "Sfx", volu
 
 func stop_battle() -> void:
 	set_underwater(false)
+	for i in track_fades.size(): _cancel_track_fade(i)
 	for voice in pool: voice.stop()
 	for voice in engines: voice.stop()
 	engine_owners.fill(-1)
@@ -184,6 +187,25 @@ func stop_battle() -> void:
 	recent.clear()
 	audio_view.world_2d = World2D.new()
 	play_music("menu")
+
+func _cancel_track_fade(index: int) -> void:
+	if track_fades[index] == null: return
+	track_fades[index].kill()
+	track_fades[index] = null
+
+func _release_engine(index: int) -> void:
+	if engine_owners[index] == -1: return
+	engine_owners[index] = -1
+	var voice := engines[index]
+	if not voice.playing: return
+	if voice.bus != &"Footsteps":
+		voice.stop()
+		return
+	# ProjectDuel uses one track recording per vehicle, fading out on stop.
+	var fade := create_tween()
+	track_fades[index] = fade
+	fade.tween_property(voice, "volume_db", -65.0, 0.05)
+	fade.tween_callback(voice.stop)
 
 func update_engines(actors: Array, listener: Vector2) -> void:
 	if not enabled: return
@@ -193,7 +215,10 @@ func update_engines(actors: Array, listener: Vector2) -> void:
 	# reassignment merely because two units swap their distance order.
 	for raw in actors:
 		var actor: WarCombatActor = raw
-		if actor.hp <= 0 or not (actor.abilities.evasion > 0 or actor.boosting or (actor.motor.hover or actor.motor.tank and not actor.in_space) and actor.velocity.length_squared() > 25): continue
+		if actor.hp <= 0 or actor.stun_remaining > 0 or not actor.sfs_unit.is_empty(): continue
+		var rolling := actor.motor.track_audio and not actor.in_space and actor.elevation <= 1.1 and not actor.awaiting_deployment
+		var hovering := actor.motor.hover and not actor.motor.track_audio
+		if not (actor.abilities.evasion > 0 or actor.boosting or (hovering or rolling) and actor.velocity.length_squared() > 25): continue
 		var distance := actor.position.distance_squared_to(listener)
 		if distance >= 1440000: continue
 		var at := engine_candidates.size()
@@ -215,12 +240,13 @@ func update_engines(actors: Array, listener: Vector2) -> void:
 		var voice := engines[index]
 		var selected := engine_assignments[index]
 		if selected < 0:
-			if voice.playing: voice.stop()
-			engine_owners[index] = -1
+			_release_engine(index)
 			continue
+		_cancel_track_fade(index)
 		var actor := engine_candidates[selected]
-		var sound_key := "tankMovement" if actor.motor.tank else "boost"
-		voice.bus = "Footsteps" if actor.motor.tank else "Propulsion"
+		var tracks := actor.motor.track_audio and not actor.boosting and actor.abilities.evasion <= 0
+		var sound_key := "tankMovement" if tracks else "boost"
+		voice.bus = "Footsteps" if tracks else "Propulsion"
 		var sound = actor.model.audio.get(sound_key, Catalog.audio.get(sound_key))
 		if sound == null:
 			voice.stop(); engine_owners[index] = -1; continue
@@ -236,7 +262,11 @@ func update_engines(actors: Array, listener: Vector2) -> void:
 				stream.loop_end = int(stream.get_length()*stream.mix_rate); stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			engine_streams[file] = stream
 		voice.position = actor.position
-		voice.volume_db = linear_to_db(float(sound.get("volume", 0.3)) * 0.35)
+		var gain := float(sound.get("volume", 0.3))
+		if tracks:
+			if not actor.is_player: gain *= float(sound.get("remoteVolume",0.6))
+		else: gain *= 0.35
+		voice.volume_db = linear_to_db(gain)
 		if engine_owners[index] != actor.actor_id or voice.stream != engine_streams[file] or not voice.playing:
 			voice.stream = engine_streams[file]
 			voice.play(); engine_play_starts += 1

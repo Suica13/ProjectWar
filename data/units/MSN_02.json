@@ -697,6 +697,7 @@
         },
         "boostCapacity": 185,
         "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"MSN_02_Head"}},
           {
             "$resource": "res://data/library/abilities/tackle.json"
           },

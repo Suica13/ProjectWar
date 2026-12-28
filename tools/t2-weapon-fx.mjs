@@ -44,9 +44,12 @@ export function applyWeaponFx(w) {
     const small = ['remote','machine_gun','beam_gun','beam_spray','beam_shotgun'].includes(category) ||
       /BMG|ArmBR/.test(id);
     if (blast) preset('beam_rocket');
+    else if (category === 'sniper') preset('beam_sniper');
     else preset(small ? 'beam_gun' : 'beam_rifle', 'beam');
     return;
   }
+  // Match only the gun because its auxiliary missiles share the same art.
+  if (id === 'EF_Railgun_79_D_RG') return preset('railgun');
   switch (category) {
     case 'he_machine_gun':
     case 'machine_gun':
@@ -57,7 +60,7 @@ export function applyWeaponFx(w) {
     case 'mortar': preset('shell'); break;
     case 'cannon': preset(w.parameters?.kind === 'shoulder_cannon' ? 'shell' : 'cannon'); break;
     case 'grenade_launcher': preset('cannon','missile'); break;
-    case 'sniper': preset('cannon'); break;
+    case 'sniper': preset('kinetic_sniper'); break;
     case 'bazooka': preset('rocket'); break;
     case 'missile': preset('missile'); break;
     case 'nuke': preset('missile','rocket','rocket'); break;

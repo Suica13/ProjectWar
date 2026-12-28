@@ -1,0 +1,25 @@
+{
+  "id": "armor_purge",
+  "type": "armor_purge",
+  "name": "爆甲",
+  "key": "F",
+  "permanent": true,
+  "chargeSeconds": 1.0,
+  "heal": 0.25,
+  "duration": 1.875,
+  "cooldown": 0,
+  "icon": "res://assets/ui/abilities/Transform.svg",
+  "sound": {
+    "file": "res://assets/sounds/Transform_4.ogg",
+    "volume": 0.88
+  },
+  "releaseSound": {
+    "file": "res://assets/sounds/duel-Action_3.ogg",
+    "volume": 0.32
+  },
+  "description": "长按系统键脱离装甲并恢复耐久。每次出击限用一次，保留部位损伤、同名武器的弹药及热量，无法重新装甲。",
+  "localization": {
+    "en": {"name": "Armor purge", "description": "Hold the system button to shed armor and recover HP once per sortie. Part damage, ammunition and weapon heat carry over."},
+    "ja": {"name": "装甲排除", "description": "システムボタン長押しで装甲を排除し、耐久を回復。部位損傷・同名武器の弾数と熱量を引き継ぐ。出撃中は元に戻せない。"}
+  }
+}

@@ -353,7 +353,9 @@
           "boostOverHeatRecoverSpeed": 35
         },
         "wip": true,
-        "abilities": [],
+        "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"MTank_Top","preserveAmmo":true}}
+        ],
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": 0,
         "equipmentTurnSpeedPenalty": 0

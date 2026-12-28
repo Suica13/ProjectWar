@@ -64,9 +64,8 @@ func think(actor: WarCombatActor) -> void:
 		if weapons.capacities[index] <= 0: continue
 		has_ranged = true
 		if actor.ammo[index] > 0 or weapons.reserves[index] > 0: ranged_empty = false
-		# Heat weapons always show an empty magazine. Do not attempt a
-		# conventional reload on them on every AI decision.
-		if actor.ammo[index] == 0 and weapons.reserves[index] > 0 and weapons.reloads[index] <= 0 and not weapons.plans[index].has_heat:
+		# Only a direct reserve feed skips reloading, even on a hot weapon.
+		if actor.ammo[index] == 0 and weapons.reserves[index] > 0 and weapons.reloads[index] <= 0 and not weapons.plans[index].reserve_feed:
 			weapons.reload_weapon(index)
 	if actor.hp < actor.attributes.hp * (0.18 if personality == 0 else 0.3 if personality == 1 else 0.42) or has_ranged and ranged_empty: retreat = true
 	if actor.hp >= actor.attributes.hp * (0.85 if personality == 2 else 0.95) and not (has_ranged and ranged_empty): retreat = false
@@ -138,7 +137,8 @@ func think(actor: WarCombatActor) -> void:
 		move = Staging.avoid_neighbors(self,actor,move,capturing or retreat)
 	var system: Dictionary = actor.abilities.system_spec()
 	var wants_system: bool = not repairing and target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
-	if wants_system: fire = false; secondary = false; guard = false
+	var wants_exit: bool = not repairing and not actor.abilities.ejection_spec.is_empty() and actor.hp > 0 and actor.hp < actor.attributes.hp * 0.25 and actor.sfs_unit.is_empty()
+	if wants_system or wants_exit: fire = false; secondary = false; guard = false
 	var fuel := float(actor.model.unit.get("boostCapacity", 100))
 	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
 	if not actor.motor.vehicle.is_empty() and not move.is_zero_approx():
@@ -169,10 +169,10 @@ func think(actor: WarCombatActor) -> void:
 	var command:Dictionary={"tackle": tackle,"move": move, "aim": aim, "target": plan.target if int(plan.artillery_slot)>=0 else actor.position + aim if target != null else destination, "scoped":plan.scoped, "fire": fire and not guard,
 		"secondary": secondary and not guard, "slot": selected, "guard": guard,
 		"boost": boosting,
-		"system": wants_system,
+		"system": wants_system and not wants_exit, "transform": wants_exit,
 		"flight": not repairing and target != null and not actor.in_space and not actor.abilities.flying and not actor.boost_exhausted and actor.boost_heat < float(actor.model.unit.get("boostCapacity",100))*0.35 and actor.abilities.form_cooldown == 0,
 		"reload": actor.capacity(selected) > 0 and actor.ammo[selected] < actor.capacity(selected) * (0.4 if target == null else 0.01)}
-	if int(plan.artillery_slot)>=0 and not repairing and not wants_system and not guard:command.artillery_slot=int(plan.artillery_slot)
+	if int(plan.artillery_slot)>=0 and not repairing and not wants_system and not wants_exit and not guard:command.artillery_slot=int(plan.artillery_slot)
 	if actor.relief != null and target != null and clear: command.aim_actor = target.actor_id
 	if command.fire or command.secondary or command.tackle or command.has("artillery_slot"):
 		Staging.exposed(actor,state,world.elapsed)

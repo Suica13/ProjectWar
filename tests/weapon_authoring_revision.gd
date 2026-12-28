@@ -63,7 +63,8 @@ func run():
  check(shooter.arsenal.special_stage.clip=="Common_Push_A","counter mode uses push animation")
  shooter.model.unit.counterMode="weapon_f";shooter.arsenal.begin_special(melee_index,w.clashFinish,world.actors[1],1,1)
  check(shooter.arsenal.special_stage.clip==Rules.canonical(str(w.clashFinish.clip)),"counter mode uses corresponding weapon F")
- var tank=root.get_node("Catalog").model({"unit":"Type61"});check(tank.unit.abilities.any(func(a):return a.id=="tackle"),"all unit types receive tackle skill")
+ var tank=root.get_node("Catalog").model({"unit":"Type61"})
+ check(not tank.unit.abilities.any(func(a):return a.id=="tackle"),"Type 61 tank has no tackle skill")
  world.queue_free();ui.queue_free();await process_frame;await process_frame
  print("WEAPON AUTHORING CHECKS ",checks," FAILURES ",failures);quit(failures)
 func collect_buttons(node,output):

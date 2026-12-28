@@ -8913,7 +8913,7 @@
       },
       "role": "general",
       "parts": [],
-      "equipment": "磁轨炮附属导弹 / 光束军刀 · A / 磁轨炮 / 近身格斗",
+      "equipment": "磁轨炮附属导弹 / 光束军刀 · A / 蓄力磁轨炮 / 近身格斗",
       "bindings": {
         "EF_Railgun_79_D_MS": "EF_Railgun_79_D_RG",
         "EF_BeamSaber_A": "无",

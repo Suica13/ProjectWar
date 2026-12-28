@@ -1,7 +1,7 @@
 extends RefCounted
 ## The map/legacy catalogue is broader than the player's build menu.
 const INTERCEPT_RADIUS := 800.0
-const WALL_HP := 40000
+const WALL_HP := 60000
 const TURRET_HP := 40000
 const BASE_TURRET_HP := 80000
 const BASE_DEPOT_HP := 200000
@@ -9,7 +9,7 @@ const BASE_DEPOT_HP := 200000
 const BLUEPRINTS := ["mg_a","aa_a","sfs","radar","wall1h","depot"]
 const SPACE_BLUEPRINTS := ["mg_a","aa_a","radar","wall1h","depot"]
 const STROKE_COST := 20
-const BUILD_STROKES := {"mg_a":10,"aa_a":10,"radar":10,"wall1h":5,"wall1v":5,"depot":30,"sfs":30}
+const BUILD_STROKES := {"mg_a":15,"aa_a":15,"radar":10,"wall1h":5,"wall1v":5,"depot":30,"sfs":30}
 
 static func buildable(kind) -> bool:
 	return kind is String and BUILD_STROKES.has(kind)
@@ -22,7 +22,7 @@ const SIGNAL := preload("res://assets/maps/pvp/Beacon_ACE_1.png")
 const SIGNAL_BASE := preload("res://assets/maps/pvp/Beacon_ACE_0.png")
 const DEPOT_LIGHT := preload("res://assets/maps/pvp/SupplyDepot_1_Light.png")
 const STRUCTURES := {
-	"depot":["补给站",100000,preload("res://assets/maps/pvp/SupplyDepot_1.png"),Vector2(160,198),Vector2.ZERO],
+	"depot":["补给站",100000,preload("res://assets/maps/pvp/SupplyDepot_1.png"),Vector2(160,140),Vector2.ZERO],
 	"beacon":["ACE 信标",20000,SIGNAL,Vector2(46,83),Vector2(0,-4.6)],
 	"sfs":["SFS 信标",40000,SIGNAL,Vector2(46,83),Vector2(0,-4.6)],
 	"radar":["雷达",10000,RADAR,Vector2(77,89.6),Vector2(-0.7,-8.4)],
@@ -82,7 +82,8 @@ static func hp(kind:String) -> float:
 
 static func footprint(kind:String) -> Vector2:
 	match kind:
-		"depot": return Vector2(154,190)
+		# Inset the collision box slightly from the edge of the service platform.
+		"depot": return Vector2(150,134)
 		"wall1h","wall2h": return Vector2(125,72)
 		"wall1v","wall2v": return Vector2(50,125)
 		# The mast and dish occupy x=21..35, y=18..58 of the 55x64 sprite.

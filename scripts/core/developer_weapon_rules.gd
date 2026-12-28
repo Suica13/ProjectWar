@@ -21,6 +21,11 @@ static func prepare(document:Dictionary):
    prepare({"variants":[alternate],"animations":alternate.get("animations",animations)})
   var unit:Dictionary=variant.unit
   if not unit.has("abilities"):unit.abilities=[]
+  # Old local editor saves can still carry the pre-form EXAM multipliers.
+  for spec in unit.abilities:
+   if spec.get("id","")=="EXAM":
+    spec.erase("speedMultiplier")
+    spec.erase("attackBonus")
   var default_grade:=0 if not unit.get("vehicleController",{}).is_empty() else 1
   var tackle_grade:=int(unit.get("tackleGrade",grades.get(str(unit.id),default_grade)))
   if tackle_grade>0 and not unit.get("tackleSkillConfigured",false) and not unit.abilities.any(func(a):return a.id=="tackle"):

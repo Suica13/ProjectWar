@@ -59,8 +59,9 @@ func run():
  session.reset_formation()
  session.create_room()
  session.select_map("DENSE_FOREST")
- session.room.team_size=50
- session.room.enemies=50
+ var per_side:=18 if "--18v18" in OS.get_cmdline_user_args() else 50
+ session.room.team_size=per_side
+ session.room.enemies=per_side
  seed(1818)
  var world=load("res://scripts/battle_world.gd").new()
  root.add_child(world)
@@ -112,7 +113,7 @@ func run():
        error=minf(error,pos.distance_to(shot[2]))
      worst=maxf(worst,error)
  # An empty scene or a silently disabled encoder must not appear to save bytes.
- if world.actors.size()!=100 or shot_count==0 or up.samples!=COUNT or down.samples!=COUNT-up.dropped or up.dropped==0 or down.dropped==0:
+ if world.actors.size()!=2*per_side or shot_count==0 or up.samples!=COUNT or down.samples!=COUNT-up.dropped or up.dropped==0 or down.dropped==0:
   push_error("Incomplete battle sample or loss simulation")
   failures+=1
  if worst>0.5 or (v4 and short==0) or (not v4 and short!=0):

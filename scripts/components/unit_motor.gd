@@ -14,6 +14,7 @@ var speeds := PackedFloat32Array()
 var turns := PackedFloat32Array()
 var bounds := Vector2.ZERO
 var tank := false
+var track_audio := false
 var hover := false
 var hover_skirt := 0.0
 var boost_capacity := 100.0
@@ -45,6 +46,8 @@ func configure(model: Dictionary) -> void:
 	tank = unit.get("presentation", {}).get("movement", "") == "tank" or vehicle.get("type", "") == "tank" or str(unit.id).begins_with("RX_75") or unit.id in ["RMV_1", "RTX_440", "Type61"]
 	boost_allowed = not tank or unit.id in ["RX_75", "RX_75R"]
 	hover = unit.get("abilities", []).any(func(ability): return ability.id == "hover_movement")
+	# Hybrid rigs can have MS or hover handling on a tracked chassis.
+	track_audio = (tank and not hover) or unit.id in ["MS_06V", "YMT_05"]
 	# The old effect sheet also encoded the footprint of the hover skirt.
 	hover_skirt = 1.0 if hover else 0.0
 	for layer in unit.get("layers", []):
@@ -275,10 +278,10 @@ func step_script(delta: float) -> void:
 	_footsteps(delta, actor.visual.moving and not actor.in_space and not tank and not actor.boosting and not hover and vehicle_type not in ["aircraft", "ship"])
 
 func _footsteps(delta: float, walking: bool) -> void:
-	if walking and not actor.parts.boost_pose and actor.elevation <= 1.1 and not actor.on_foot():
+	if walking and not track_audio and not actor.parts.boost_pose and actor.elevation <= 1.1 and not actor.on_foot():
 		var previous_step := foot_clock; foot_clock += delta
 		for contact in foot_contacts:
-			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {"tank": tank})
+			if floori((foot_clock - float(contact)) / foot_cycle) > floori((previous_step - float(contact)) / foot_cycle): actor.feedback.emit(actor, "footstep", {})
 	else:
 		foot_clock = 0
 

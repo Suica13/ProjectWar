@@ -1692,6 +1692,9 @@
           "abilities": [
             {
               "$resource": "res://data/library/abilities/tackle.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
             }
           ]
         },
@@ -2541,6 +2544,9 @@
           "abilities": [
             {
               "$resource": "res://data/library/abilities/tackle.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
             }
           ]
         },

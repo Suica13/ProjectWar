@@ -619,7 +619,9 @@
           "space": "legacy-model",
           "animationSpace": "legacy-model"
         },
-        "abilities": [],
+        "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}}
+        ],
         "wip": true,
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": 0,

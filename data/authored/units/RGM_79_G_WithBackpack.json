@@ -763,6 +763,7 @@
           "animationSpace": "legacy-model"
         },
         "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"RGM_79_G","targetKits":{"kit_0":"bazooka","kit_1":"machine_gun","kit_2":"beam_rifle","kit_3":"cannon","kit_4":"missile_launcher"}}},
           {
             "$resource": "res://data/library/abilities/tackle.json"
           }

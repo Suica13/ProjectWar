@@ -35,6 +35,10 @@ func _ready():
 	force.toggled.connect(func(value):force_tackle=value)
 	add_button(box,"补满耐久（含盾牌）",heal_player)
 	add_button(box,"补满弹药 / 消除武器过热",refill_ammo)
+	add_button(box,"在前方放置货柜",place_crate)
+	add_button(box,"投掷练习 · 手雷 / 弹药包 / 地雷",equip_throws)
+	add_button(box,"在前方放置弹药包",place_field.bind("ammo_pack"))
+	add_button(box,"在前方放置敌方地雷",place_field.bind("mine"))
 	add_button(box,"重置全部单位状态",reset_units)
 	var stations := HBoxContainer.new()
 	box.add_child(stations)
@@ -247,6 +251,62 @@ func _remove_destroyed_targets():
 	world.last_confirm.clear()
 	world.damage_contributors.clear()
 	world.hq_contributions.clear()
+
+func place_crate() -> void:
+	if world.player.cargo != null:
+		status.text=tr("请先放下手中的物品")
+	elif world.strategic.spawn_crate():
+		set_open(false)
+	else:
+		status.text=tr("请避开建筑")
+
+func equip_throws() -> void:
+	if not world.strategic.training: return
+	var actor: WarCombatActor = world.player
+	var model := actor.model.duplicate(true)
+	var armory = preload("res://scripts/core/shared_armory.gd")
+	var grenade = preload("res://scripts/core/unit_resources.gd").resolve({"$resource":"res://data/library/weapons/Common_Grenade_A/weapon.json"})
+	model.main_slots = []
+	for source in [grenade,armory.weapons.Common_AmmoPack,armory.weapons.Common_LandMine]:
+		var index: int = model.weapons.find_custom(func(w):return w.id==source.id)
+		if index < 0:
+			index = model.weapons.size()
+			model.weapons.append(armory.weapon(source))
+		model.main_slots.append(index)
+	# This is an in-memory range loadout, never a change to the hangar or catalog.
+	if actor.cargo != null: actor.cargo.detach()
+	actor.model = model
+	actor.weapon_ids = model.weapons.map(func(w):return w.id)
+	actor.slot = model.main_slots[0]
+	actor.arsenal.reset()
+	actor.visual.model = model
+	actor.visual.weapon_slot = actor.slot
+	actor.visual.build_model()
+	set_open(false)
+
+func place_field(kind: String) -> void:
+	if not world.is_authority or not world.strategic.training or world.player.hp <= 0: return
+	var point: Vector2 = world.strategic.freight_position(world.player)
+	if not point.is_finite():
+		status.text=tr("请避开建筑")
+		return
+	var fields = world.projectile_system.modules.fields
+	if kind == "mine":
+		var source = null
+		for other in world.actors:
+			if other.team != world.player.team:
+				source = other
+				break
+		if source == null:
+			status.text=tr("请先生成敌军")
+			return
+		var mine = preload("res://scripts/core/unit_resources.gd").resolve({"$resource":"res://data/library/weapons/Common_MineLauncher_Continuous_Front_Space_YMS_15/weapon.json"})
+		fields.spawn(source,mine,point,mine.delivery,true)
+	elif kind == "ammo_pack":
+		var spec := {"kind":"ammo_pack"}
+		spec.merge(preload("res://scripts/core/weapon_modules.gd").DEFAULTS.ammo_pack)
+		fields.spawn(world.player,{"id":"training_ammo_pack"},point,spec,true)
+	set_open(false)
 
 func reset_units():
 	world.engineering.reset()

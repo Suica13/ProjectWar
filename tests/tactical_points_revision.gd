@@ -16,6 +16,7 @@ func gun_visible(visual, name:String) -> bool:
 func check_weapons(session, a):
 	for kit in ["kit_2","kit_4","kit_0"]:
 		a.configure(session.default_config("RGM_79SP2",kit))
+		check(a.abilities.by_id.has("emergency_evasion"), "GM Sniper II emergency evasion "+kit)
 		a.set_deployment_pending(false)
 		a.entry_remaining = 0
 		a.presentation_active = true

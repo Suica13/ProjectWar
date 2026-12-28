@@ -636,6 +636,7 @@
         },
         "wip": true,
         "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}},
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },

@@ -24,8 +24,11 @@ func run():
    check(absf(angle_difference(system.visual_angle(projectile)-PI/2,flight.angle()))<0.0001,"shell texture points along travel")
    system.active.erase(projectile);system.pool.append(projectile)
  var flashes:Array[Vector2]=[]
+ var profiles:Array[int]=[]
  world.visual_effect.connect(func(_id,point,_angle,attachment):
-  if attachment.has("shell_flash"):flashes.append(point))
+  if attachment.has("shell_flash"):
+   flashes.append(point)
+   profiles.append(attachment.shell_flash))
  for indirect in [false,true]:
   for angle in [0.0,-PI/2,2.37]:
    actor.configure(session.default_config("RX_77_2","kit_2"))
@@ -38,6 +41,7 @@ func run():
    var slot=actor.weapon_ids.find("Common_MortarDouble" if indirect else "Common_DoubleCannon")
    system.active.clear()
    flashes.clear()
+   profiles.clear()
    if indirect:
     actor.slot=slot
     check(actor.arsenal.request_artillery(slot,actor.order_target),"Guncannon requests mortar while turning")
@@ -59,6 +63,7 @@ func run():
     check(absf(angle_difference(actor.visual.rotation,angle))<0.001,"launch uses current hull orientation")
     for i in range(end-2,end):
      var shot=system.active[i]
+     check(profiles[i]==(system.BeamBatch.MORTAR_FLASH if indirect else 3),"separate shoulder and mortar gas profiles")
      # Row 17 is a nearly transparent fringe. The solid barrel starts at row 18.
      var tip=sprite.to_global(Vector2(6 if i%2==0 else -6,-14))
      check((shot.start-Vector2.DOWN*actor.elevation).distance_to(tip)<0.01,"Guncannon launch at physical muzzle")

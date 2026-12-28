@@ -80,6 +80,18 @@ func run() -> void:
 	var rocket_radius := preload("res://scripts/core/weapon_distances.gd").outer(rocket)
 	check(is_equal_approx(layer.batch.get_instance_transform_2d(3).x.length(), 2 * rocket_radius), "shockwave stops at damage radius")
 	check(Beam.shell_duration(muzzle.attachment) >= 0.24 and Beam.shell_duration({"shell_flash": 1}) >= 0.15, "readable rocket and MG muzzle duration")
+	for profile in [2,3,Beam.MORTAR_FLASH]:
+		var launch := {"shell_flash":profile}
+		var age: float = Beam.CANNON_FLASH_SECONDS+0.02
+		layer.begin(1)
+		layer.shell(point,0,age,launch,true)
+		check(layer.count==1, "cannon exhaust outlasts the flame")
+		layer.begin(1)
+		layer.shell(point,0,age,launch,false)
+		check(layer.count==0, "no empty smoke pass on low detail")
+		layer.shell(point,0,Beam.shell_duration(launch),launch,true)
+		check(layer.count==0, "cannon exhaust expires")
+	layer.finish()
 	check(is_equal_approx(Beam.shell_duration(impact), Beam.BLAST_SECONDS * 1.25), "rocket explosion linger")
 	check(Beam.small_muzzle({"template": "head_vulcan_burst"}, "MG_Fire_1") and not Beam.small_muzzle({"template": "machine_gun_auto"}, "MG_Fire_1"), "vulcan flash differs from rifle calibre")
 	check(Beam.BLOCK_SECONDS <= 0.16, "shield flash is transient")
@@ -187,6 +199,15 @@ func run() -> void:
 			layer.gather(actor)
 			layer.finish()
 			check(layer.count == 1, "no blank frame before emission")
+			actor.arsenal.step(0.25)
+			var flash: Dictionary = world.effects.back()
+			check(flash.attachment.get("charged_rifle",false) and flash.pulse.kind==38, "charged rifle wave on release")
+			var remote := {"position":flash.position,"angle":flash.angle,"duration":flash.duration,
+				"attachment":Codec.unpack(Codec.pack(flash.attachment))}
+			Beam.prepare_pulse(remote)
+			check(remote.pulse.kind==38, "charged muzzle survives replication")
+			shots.fire(actor,actor.visual.muzzle_position(slot),Vector2.RIGHT,weapon)
+			check(world.effects.back().pulse.kind==1, "unmodified rifle tap keeps its standard flash")
 	actor.configure(session.default_config("WhiteBase", "standard"))
 	var cannon: Dictionary = actor.weapon_data(actor.weapon_ids.find("PegasusClass_Turret_MegaBeamCannon"))
 	shots.fire(actor, point, Vector2.RIGHT, cannon)

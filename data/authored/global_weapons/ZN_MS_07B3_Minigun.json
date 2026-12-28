@@ -1,5 +1,10 @@
 {
   "projectile_id": "ZN_MS_07B3_Minigun_projectile",
+  "visualFx": {
+    "shot": "rotary",
+    "fire": "rotary",
+    "impact": "machine"
+  },
   "ammoCapacity": 50,
   "tuning": {
     "magazine": 50,

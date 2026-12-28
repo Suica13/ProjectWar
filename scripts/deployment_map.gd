@@ -408,33 +408,25 @@ func _paint_blast_zone(canvas:CanvasItem,center:Vector2,radius:float,armed:bool)
 	for i in dots:
 		canvas.draw_circle(center+Vector2.from_angle(TAU*i/dots)*radius,1.7 if armed else 1.2,tint)
 
-var interference: ColorRect
+const Interference = preload("res://scripts/ui/map_interference.gd")
+var interference: Interference
 func _interference(live):
 	var support = live.strategic if is_instance_valid(live) and "strategic" in live else null
 	if support == null or support.remaining <= 0:
 		if interference != null: interference.hide()
 		return
-	if interference == null:
-		interference = ColorRect.new()
-		interference.mouse_filter = MOUSE_FILTER_IGNORE
-		interference.material = ShaderMaterial.new()
-		interference.material.shader = preload("res://shaders/minovsky.gdshader")
-		add_child(interference)
 	var rect := map_rect()
 	var area := rect.intersection(Rect2(Vector2.ZERO,size))
-	interference.visible = area.has_area()
-	if not interference.visible: return
-	interference.position = area.position
-	interference.size = area.size
+	if not area.has_area() or map.is_empty() or map.width <= 0 or map.height <= 0:
+		if interference != null: interference.hide()
+		return
+	if interference == null:
+		interference = Interference.new()
+		add_child(interference)
 	var factor := rect.size/Vector2(map.width,map.height)
-	var mat: ShaderMaterial = interference.material
-	mat.set_shader_parameter("center",(rect.position+support.field*factor-area.position)/area.size)
-	mat.set_shader_parameter("second_active",support.previous_remaining > 0)
-	if support.previous_remaining > 0:
-		mat.set_shader_parameter("second_center",(rect.position+support.previous_field*factor-area.position)/area.size)
-	mat.set_shader_parameter("aspect",area.size/area.size.x)
-	mat.set_shader_parameter("radius",support.FIELD_RADIUS*factor.x/area.size.x)
-	mat.set_shader_parameter("blind",radar and support.jammed(live.player.position))
+	var offset := rect.position-area.position
+	interference.display(area,offset+support.field*factor,offset+support.previous_field*factor,
+		support.previous_remaining>0,support.FIELD_RADIUS*factor.x,radar and support.jammed(live.player.position))
 
 func _process(_delta):
 	if Engine.is_editor_hint() or not is_visible_in_tree(): return

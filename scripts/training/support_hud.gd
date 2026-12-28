@@ -211,16 +211,17 @@ func _process(_delta):
 	var item = a.cargo
 	prompt.hide()
 	if screen.tactical.visible or screen.deploying or screen.world.suspended or screen.emergency_page.visible or screen.battle_chat.editing or a.hp<=0:return
-	var focus = support.nearby(a) if item==null and not support.devices.is_empty() else null
+	var focus = support.nearby(a) if item==null and (support.training_crate!=null or not support.devices.is_empty()) else null
 	if item!=null:
 		if item.action=="pickup":prompt.text=tr("拾取中")
 		elif item.action=="place":prompt.text=tr("放下并启动") if item.planting else tr("放下中")
-		elif item.hold>0:prompt.text=tr("启动准备")+"    %.1f / %.1f s"%[item.hold,support.HOLD_TIME]
+		elif item.freight:prompt.text=tr("货柜 · 互动或射击放下")
+		elif item.shown_hold()>0:prompt.text=tr("启动准备")+"    %.1f / %.1f s"%[item.shown_hold(),support.HOLD_TIME]
 		else:prompt.text=tr("长按主射 1 秒启动 · 右键或副射放下")
 	elif focus!=null:
 		var key = preload("res://scripts/core/battle_bindings.gd").caption(screen.keys.interact)
 		if Gamepad.active:key=preload("res://scripts/core/gamepad_bindings.gd").caption(screen.pad_keys.pilot)
-		prompt.text = (tr("点击拾取") if screen.touch_mode and not Gamepad.active else "["+key+"] "+tr("拾取"))+" · "+tr("战略兵器")
+		prompt.text = (tr("点击拾取") if screen.touch_mode and not Gamepad.active else "["+key+"] "+tr("拾取"))+" · "+(tr("货柜") if focus.freight else tr("战略兵器"))
 	else:return
 	prompt.show()
 	prompt.reset_size()

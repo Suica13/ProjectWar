@@ -36,6 +36,11 @@
   "partBreakModifier": 1,
   "muzzleEffects": ["Beam_Fire_1_Pink"],
   "category": "sniper",
+  "visualFx": {
+    "shot": "beam_sniper",
+    "fire": "beam_sniper",
+    "impact": "beam_sniper"
+  },
   "nativePayload": {
     "BeamDamage": 6000,
     "BeamAPDamage": 4000,

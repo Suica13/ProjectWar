@@ -62,9 +62,10 @@ static func weapon_ammo_text(weapon: Dictionary) -> String:
   var w=weapon.duplicate(true)
   if not w.get("heat") is Dictionary:w.heat={"perShot":float(w.get("parameters",{}).get("heat",30))}
   var rate=number(w.heat.get("perShot",30))+"%"
-  if w.get("charged",false):
+  if w.get("charged",false) or float(w.get("chargeSeconds",0))>0:
    var full=preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(w)
    rate+="/"+number(full.heat.perShot)+"%"
+  if w.get("energyMode")=="hybrid":return "弹匣%d/%d  过热率%s" % [capacity,reserve,rate]
   return "过热率"+rate+"  弹药"+str(reserve)
  return "弹匣%d/%d" % [capacity,reserve]
 

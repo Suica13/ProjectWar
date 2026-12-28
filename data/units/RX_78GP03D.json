@@ -901,7 +901,9 @@
           "animationSpace": "legacy-model"
         },
         "boostCapacity": 220,
-        "abilities": [],
+        "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"RX_78GP03S"}}
+        ],
         "tackleSkillConfigured": false
       },
       "weapons": [

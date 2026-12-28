@@ -708,6 +708,7 @@
         },
         "boostCapacity": 150,
         "abilities": [
+          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"RX_78NT_1","targetKits":{"default":"beam_rifle"},"weaponAliases":{"EF_NT_1_ArmMG":"EF_RX_78_NT_1_ArmMG"}}},
           {
             "$resource": "res://data/library/abilities/assault_armor.json"
           }

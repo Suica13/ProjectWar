@@ -15,6 +15,7 @@ func refresh(actor, delta: float) -> void:
 	var skills = actor.abilities
 	var running: bool = not skills.active.is_empty()
 	var spec: Dictionary = skills.active if running else skills.system_spec()
+	if spec.is_empty(): spec = skills.ejection_spec
 	visible = actor.hp > 0 and not spec.is_empty()
 	if not visible:
 		actor_id = 0

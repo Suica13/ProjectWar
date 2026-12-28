@@ -115,6 +115,29 @@ func effect_pose(effect: Dictionary) -> Transform2D:
 			return Transform2D(actor.facing,actor.position+actor.visual.position+Vector2(attached.get("offset",Vector2.ZERO)).rotated(actor.facing))
 	return Transform2D(float(effect.angle),effect.position)
 
+# Read the currently drawn gun without re-evaluating the rig from _draw.
+# A remote launch can arrive before the corresponding weapon swap.
+func rotary_pose(effect: Dictionary) -> Transform2D:
+	var fallback := Transform2D(effect.angle, effect.position)
+	var id := int(effect.attachment.get("actor",-1))
+	if id < 0 or id >= world.actors.size(): return fallback
+	var actor = world.actors[id]
+	var slot := int(effect.attachment.get("slot",-1))
+	if actor.hp <= 0 or not actor.presentation_active or slot < 0 or slot >= actor.model.weapons.size(): return fallback
+	var rotor = actor.visual.rotor
+	if rotor != null and rotor.slot == slot and rotor.visible and rotor.get_parent().visible:
+		var front: Vector2 = rotor.to_global(rotor.tip)
+		if front.distance_squared_to(effect.position) < 10000.0:
+			return Transform2D(rotor.global_rotation - PI * 0.5, front)
+	var weapon: Dictionary = actor.model.weapons[slot]
+	var muzzle: Dictionary = weapon.get("muzzle", {})
+	if not muzzle.get("mounts", []).is_empty(): muzzle = muzzle.mounts[0]
+	var sprite: Sprite2D = actor.visual.sprites.get(actor.visual.muzzle_layer(weapon,muzzle))
+	if sprite == null or not sprite.visible or not muzzle.has("point"): return fallback
+	var tip := sprite.to_global(Vector2(muzzle.point.x, muzzle.point.y))
+	if tip.distance_squared_to(effect.position) > 10000.0: return fallback
+	return Transform2D(sprite.global_rotation - PI * 0.5, tip)
+
 func _draw() -> void:
 	if flashes != null:
 		# Impact layers belong above the struck armour, including the near
@@ -167,6 +190,10 @@ func _draw() -> void:
 					flashes.block(effect.position - Vector2(0, effect.attachment.get("elevation", 0)), effect.angle, effect.duration - effect.life, particles)
 					if effect.attachment.get("block_only", false): continue
 				if flashes != null and (effect.attachment.has("shell_flash") or effect.attachment.has("shell_hit")):
+					if effect.attachment.get("shell_flash",0) == BeamBatch.ROTARY_FLASH:
+						var gun := rotary_pose(effect)
+						flashes.shell(gun.origin, gun.get_rotation(), effect.duration - effect.life, effect.attachment, particles)
+						continue
 					flashes.shell(effect.position - Vector2(0, effect.attachment.get("elevation", 0)), effect.angle, effect.duration - effect.life, effect.attachment, particles)
 					continue
 				if flashes != null and effect.attachment.has("beam_end"):

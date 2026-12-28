@@ -9,9 +9,13 @@ var clients:Dictionary={}
 var rooms:Dictionary={}
 const RECONNECT_GRACE_MS := 60000
 var ping_dirty:Dictionary={}
-var ping_publish_clock:=0.0
+var rate_sample_ms:=0
 var network_rates:=Vector2.ZERO
-var network_totals:=Vector2.ZERO
+var state_rates:=Vector2.ZERO
+var last_rx:=0
+var last_tx:=0
+var last_state_rx:=0
+var last_state_tx:=0
 var queued_bytes:=0
 var next_peer:=1
 var next_room:=1
@@ -20,14 +24,15 @@ var turn=preload("res://server/turn_credentials.gd").new()
 var turn_config_path:=OS.get_executable_path().get_base_dir().path_join("server.cfg")
 var port:=13450
 var bind_address:="127.0.0.1"
-const IDLE_USEC := 33333
-const LOBBY_USEC := 16666
+const IDLE_USEC := 16000
+const LOBBY_USEC := 8000
 const LIVE_USEC := 6944
 const JOB_USEC := 2000
 var next_control_poll:=0
 var list_dirty:=false
 var list_due:=0
-var closed_totals:=Vector2.ZERO
+var closed_rx:=0
+var closed_tx:=0
 var sample_period_ms:=0
 var sample_start_ms:=0
 var last_poll_ms:=0
@@ -44,6 +49,7 @@ static func configure_process() -> void:
  OS.low_processor_usage_mode_sleep_usec=IDLE_USEC
 func listen() -> Error:
  battles.server=self
+ rate_sample_ms=Time.get_ticks_msec()
  if dedicated:
   for arg in OS.get_cmdline_user_args():
    if arg.begins_with("--stats-seconds="):sample_period_ms=clampi(int(arg.get_slice("=",1)),0,3600)*1000
@@ -60,6 +66,26 @@ func listen() -> Error:
 func wake_for_job() -> void:
  if dedicated:OS.low_processor_usage_mode_sleep_usec=JOB_USEC
 
+func sample_rates(now:int)->void:
+ # Keep lifetime counters as int64: a float32 accumulator loses small
+ # transmissions on a busy relay. Use real elapsed time even during stalls.
+ var seconds:=(now-rate_sample_ms)/1000.0
+ if seconds<=0:return
+ var rx:int=closed_rx+udp.received_bytes
+ var tx:int=closed_tx+udp.sent_bytes
+ queued_bytes=0
+ for client in clients.values():
+  rx+=client.wire.received_bytes
+  tx+=client.wire.sent_bytes
+  queued_bytes+=client.wire.outgoing.size()
+ network_rates=Vector2(rx-last_rx,tx-last_tx)/seconds
+ state_rates=Vector2(udp.received_state_bytes-last_state_rx,udp.sent_state_bytes-last_state_tx)/seconds
+ last_rx=rx
+ last_tx=tx
+ last_state_rx=udp.received_state_bytes
+ last_state_tx=udp.sent_state_bytes
+ rate_sample_ms=now
+
 func _process(_delta:float) -> void:
  battles.tick()
  if dedicated:
@@ -69,26 +95,17 @@ func _process(_delta:float) -> void:
   if not battles.streams.is_empty() or not udp.connections.is_empty():sleep_us=LIVE_USEC
   if battles.waiting_for_worker:sleep_us=JOB_USEC
   OS.low_processor_usage_mode_sleep_usec=sleep_us
- ping_publish_clock+=_delta
  # Control traffic is separate from combat. Never poll all the TCP sockets
  # for each worker completion when many rooms are in flight.
  var now:=Time.get_ticks_msec()
- if sample_period_ms>0:sample_relay(now)
- if dedicated and now<next_control_poll:return
- next_control_poll=now+12
- if ping_publish_clock>=1.0:
-  var totals:=closed_totals
-  queued_bytes=0
-  for client in clients.values():
-   totals+=Vector2(client.wire.received_bytes,client.wire.sent_bytes)
-   queued_bytes+=client.wire.outgoing.size()
-  totals+=Vector2(udp.received_bytes,udp.sent_bytes)
-  network_rates=(totals-network_totals).max(Vector2.ZERO)/maxf(0.001,ping_publish_clock)
-  network_totals=totals
-  ping_publish_clock=0.0
+ if now-rate_sample_ms>=1000:
+  sample_rates(now)
   for rid in ping_dirty:
    if rooms.has(rid) and rooms[rid].state=="waiting":publish_room(rid)
   ping_dirty.clear()
+ if sample_period_ms>0:sample_relay(now)
+ if dedicated and now<next_control_poll:return
+ next_control_poll=now+6
  while listener.is_connection_available():
   var socket=listener.take_connection()
   if clients.size()>=128:socket.disconnect_from_host();continue
@@ -114,6 +131,9 @@ func _process(_delta:float) -> void:
    c.requests+=1
    if c.requests>(512 if packet.get("type")=="rtc_signal" else 128):wire.failed=true;break
    c.seen=Time.get_ticks_msec();handle(id,packet)
+  # Drain replies in this turn, including a welcome on a resumed socket.
+  # Leaving them for the next read poll adds an entire server tick.
+  wire.flush()
   if not clients.has(id) or c.get("detached",false):continue
   if wire.failed or wire.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED or now-int(c.seen)>30000 or (str(c.name).is_empty() and now-int(c.joined)>5000):detach(id)
  if list_dirty and now>=list_due:
@@ -133,9 +153,9 @@ func sample_relay(now:int) -> void:
  for channel in battles.streams.values():
   worst_age=maxi(worst_age,now-int(channel.get("last_good_ms",now)))
  var drawn:=Engine.get_frames_drawn()
- print("RELAY pid=%d players=%d battles=%d polls_s=%.1f draws_s=%.1f max_poll_ms=%d oldest_state_ms=%d rx_kbps=%.1f tx_kbps=%.1f queued=%d skipped_total=%d" % [
+ print("RELAY pid=%d players=%d battles=%d polls_s=%.1f draws_s=%.1f max_poll_ms=%d oldest_state_ms=%d rx_kbps=%.1f tx_kbps=%.1f queued=%d skipped_total=%d udp_peers=%d state_rx_kbps=%.1f state_tx_kbps=%.1f" % [
   OS.get_process_id(),player_count(),battles.streams.size(),sample_polls/span,
-  (drawn-sample_draws)/span,max_poll_gap_ms,worst_age,network_rates.x*0.008,network_rates.y*0.008,queued_bytes,udp.dropped_snapshots])
+  (drawn-sample_draws)/span,max_poll_gap_ms,worst_age,network_rates.x*0.008,network_rates.y*0.008,queued_bytes,udp.dropped_snapshots,udp.connections.size(),state_rates.x*0.008,state_rates.y*0.008])
  sample_polls=0;max_poll_gap_ms=0;sample_start_ms=now;sample_draws=drawn
 
 func send(id:int,message:Dictionary) -> void:
@@ -485,7 +505,8 @@ func drop(id:int) -> void:
  leave_room(id)
  paint_outbox.erase(id)
  var wire=clients[id].wire
- closed_totals+=Vector2(wire.received_bytes,wire.sent_bytes)
+ closed_rx+=wire.received_bytes
+ closed_tx+=wire.sent_bytes
  wire.close();clients.erase(id);broadcast_list()
 func _exit_tree() -> void:
  shutdown()
@@ -523,7 +544,8 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
   old.hot_join=p.get("hot_join",false)==true
   old.loading_progress=p.get("loading_progress",false)==true
-  closed_totals+=Vector2(old.wire.received_bytes,old.wire.sent_bytes)
+  closed_rx+=old.wire.received_bytes
+  closed_tx+=old.wire.sent_bytes
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
   paint_outbox.erase(new_id)
   clients.erase(new_id)

@@ -590,7 +590,9 @@
         },
         "boostCapacity": 115,
         "combatRole": "support",
-        "abilities": [],
+        "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}}
+        ],
         "wip": false,
         "duel": {
           "boostRecoverSpeed": 25,

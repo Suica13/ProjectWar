@@ -95,12 +95,12 @@ func run():
  check(a.abilities.active.get("id","")=="EXAM","EXAM starts after one continuous second")
  check(is_equal_approx(a.hp,a.attributes.hp*0.75),"EXAM restores twenty five percent maximum HP once")
  check(a.model.unit.materials.textures!=base_textures,"EXAM form textures applied")
- check(is_equal_approx(a.abilities.attack_bonus("shooting"),30) and a.abilities.speed_multiplier()>1.3,"EXAM damage and movement modifiers live")
+ check(a.abilities.attack_bonus("shooting")==0 and a.abilities.attack_bonus("melee")==0 and a.abilities.speed_multiplier()==1,"EXAM takes its stats exclusively from the active form")
  enemy.invulnerable=0;enemy.shield_hp=0;enemy.guarding=false;enemy.model=enemy.model.duplicate(true);enemy.model.unit.defenses={}
  var hp:float=enemy.hp
  enemy.apply_weapon_hit({"type":"shell","areaDamage":true,"damageComponents":{"shell":1000}},a.position,a)
- var expected:float=roundf(1000*(1+(float(a.model.unit.get("attackBonuses",{}).get("shooting",0))+float(a.model.unit.attackBonuses.shell)+30)/100))
- check(is_equal_approx(hp-enemy.hp,expected),"EXAM bonus reaches actual weapon damage resolution")
+ var expected:float=roundf(1000*(1+(float(a.model.unit.get("attackBonuses",{}).get("shooting",0))+float(a.model.unit.attackBonuses.shell))/100))
+ check(is_equal_approx(hp-enemy.hp,expected),"EXAM form damage is applied exactly once")
  check(events.count("systemStart")==1,"one startup event for sound and presentation")
  a.abilities.step(1)
  check(is_equal_approx(a.hp,a.attributes.hp*0.735),"EXAM drains one point five percent HP per second")

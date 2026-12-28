@@ -1,0 +1,80 @@
+{
+  "id": "Common_AmmoPack",
+  "name": "弹药包",
+  "localization": {
+    "zh": {
+      "name": "弹药包"
+    },
+    "en": {
+      "name": "Ammo pack"
+    },
+    "ja": {
+      "name": "弾薬パック"
+    }
+  },
+  "type": "shell",
+  "slot": "primary",
+  "level": 1,
+  "template": "grenade",
+  "category": "other",
+  "icon": "res://assets/shared/field/ammo_pack.png",
+  "clip": "Common_Throw_A",
+  "fireMode": "semi",
+  "requiredParts": [
+    "rightArm"
+  ],
+  "displayIndex": 2,
+  "readyDisplayIndex": 2,
+  "muzzle": {
+    "mounts": [
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 7,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "ammoCapacity": 2,
+  "tuning": {
+    "magazine": 2,
+    "interval": 2.5,
+    "reload": 2,
+    "range": 600,
+    "speed": 900,
+    "lifetime": 1,
+    "windup": 0.35,
+    "switchTime": 0.5
+  },
+  "projectile": {
+    "texture": "res://assets/shared/field/ammo_pack_closed.png",
+    "scale": 0.3846153846153846,
+    "groundTarget": true
+  },
+  "sound": {
+    "file": "res://assets/sounds/Throw_1.ogg",
+    "volume": 0.6
+  },
+  "damage": 0,
+  "damagePerShot": 0,
+  "damageComponents": {
+    "shell": 0
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 0
+      },
+      "dp": 0
+    }
+  },
+  "nativePayload": {
+    "DpDamage": 0
+  },
+  "delivery": {
+    "kind": "ammo_pack",
+    "radius": 48,
+    "duration": 60
+  }
+}

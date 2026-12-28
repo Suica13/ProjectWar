@@ -49,6 +49,16 @@ func run():
 
  var lobby = load("res://server/lobby_server.gd").new()
  lobby.battles.server=lobby
+ lobby.udp.received_bytes=1<<38
+ lobby.udp.sent_bytes=1<<37
+ lobby.sample_rates(1000)
+ lobby.udp.received_bytes+=250000
+ lobby.udp.sent_bytes+=600
+ lobby.udp.received_state_bytes+=240000
+ lobby.udp.sent_state_bytes+=500
+ lobby.sample_rates(3000)
+ check(lobby.network_rates==Vector2(125000,300),"small TX after large totals uses actual elapsed time")
+ check(lobby.state_rates==Vector2(120000,250),"snapshot rates exclude other traffic")
  var members:=[]
  for i in range(1,4):
   members.append({"id":i,"name":"Pilot %d"%i,"team":i%2,"ping":100-i*10})

@@ -818,6 +818,7 @@
         "tackleGrade": 2,
         "boostCapacity": 200,
         "abilities": [
+          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X_II_FB"}},
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
           },

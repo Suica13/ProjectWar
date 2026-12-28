@@ -1,4 +1,5 @@
 {
   "file": "res://assets/sounds/TankFoot_1.ogg",
-  "volume": 0.24
+  "volume": 0.075,
+  "remoteVolume": 0.6
 }

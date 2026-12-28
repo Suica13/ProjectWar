@@ -11,7 +11,7 @@ const titles = {
   EF_BeamLancer_Double_DF:['双持光束长矛','Dual Beam Lances','二刀流ビーム・ランス'],
   EF_RGM_79HC_ShieldMG:['盾牌机枪','Shield Machine Gun','シールド・マシンガン'],
   ZN_MS_15B_ShieldRocket:['盾牌火箭弹','Shield Rockets','シールド・ロケット弾'],
-  EF_Railgun_79_D_RG:['磁轨炮','Railgun','レールガン'],
+  EF_Railgun_79_D_RG:['蓄力磁轨炮','Charge Railgun','チャージ・レールガン'],
   EF_Railgun_79_D_MS:['磁轨炮附属导弹','Railgun Missiles','レールガン付属ミサイル'],
   EF_RGC_83_DoubleBeamCannon:['双联光束加农炮','Twin Beam Cannons','二連装ビーム・キャノン'],
   EF_AquaMissileLauncher:['水中用导弹发射器','Aqua Missile Launcher','水中用ミサイル・ランチャー'],
@@ -260,6 +260,10 @@ function energy(w,lib) {
   w.infiniteAmmo=true;
   w.heat={perShot:heat/n,recovery:7.5,overheatRecovery:10};
   w.reserveAmmo=Math.max(n*5,sniper?15:ref==='EF_BeamGun'||scattering?40:25);
+  // Five full overheat cycles including cooling between bursts / auto shots.
+  if (id==='ZN_MS_14JG_BMG' || id==='ZN_MS_14FS_BMG') {
+    w.reserveAmmo=lib.get(id)?.reserveAmmo ?? 5*(id==='ZN_MS_14JG_BMG'?14:17);
+  }
   if (['ZN_MS_14JG_BMG','ZN_MS_14FS_BMG','EF_RX_78GP04G_LBR_BMG','ZN_AGX_04_LBR','ZN_MS_17R_BR'].includes(id)) {
     w.visualFx={shot:'beam_gun',fire:'beam',impact:'beam_gun'};
     w.icon=lib.get('EF_BeamGun').icon;
@@ -351,6 +355,21 @@ function ordnance(w,lib) {
     inherit(w,lib,'EF_180mmCannon');
     ammo(w,3,3.5,1.5);
     damage(w,{shell:7500,shellAP:2500},625);
+    if (id==='EF_Railgun_79_D_RG') {
+      w.tuning.windup=0;
+      w.fireMode='charge';
+      w.chargeSeconds=2;
+      w.energyMode='hybrid';
+      w.reserveAmmo=15;
+      w.heat={perShot:50,fullCharge:90,recovery:7.5,overheatRecovery:10};
+      // Charged rounds skip both 1.25 lifetime factors in Launcher.flight_lifetime.
+      // Keep the normal shot's travel distance at 1.25 times its speed.
+      const components={shell:11250,shellAP:3750};
+      w.fullCharge={damage:15000,damageComponents:components,dpDamage:950,
+        speed:w.tuning.speed*1.25,lifetime:w.tuning.lifetime*1.25,spread:0.15,visualFx:{railCharged:true}};
+      w.damageProfile.charged={components:{...components},dp:950};
+      w.visualFx={shot:'railgun',fire:'railgun',impact:'railgun'};
+    }
   } else if (w.category==='mortar' && id!=='Common_DoubleCannon_NoStop') {
     const pair=id.includes('Double');
     const base=inherit(w,lib,pair?'Common_MortarDouble':'Common_Mortar');

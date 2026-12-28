@@ -129,7 +129,9 @@ func refresh_stats() -> void:
    for i in range(5):item.set_text(i,values[i])
  var summary:="在线玩家 %d    房间 %d    作战房间 %d    AI %d" % [players,rooms,active,bots]
  var display:=summary
- if is_instance_valid(server):display+="\nRX %.1f KB/s    TX %.1f KB/s    Queue %.1f KB" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0]+"  UDP skipped %d" % server.udp.dropped_snapshots
+ if is_instance_valid(server):
+  display+="\n总接收 RX %.1f KB/s    总发送 TX %.1f KB/s    排队 %.1f KB    跳帧 %d" % [server.network_rates.x/1024,server.network_rates.y/1024,server.queued_bytes/1024.0,server.udp.dropped_snapshots]
+  display+="\n其中房主快照接收 %.1f KB/s    客机快照发送 %.1f KB/s    UDP 连接 %d" % [server.state_rates.x/1024,server.state_rates.y/1024,server.udp.connections.size()]
  if stats.text!=display:stats.text=display
  if summary!=last_summary:
   if not last_summary.is_empty():append_log(summary)

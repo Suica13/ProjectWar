@@ -80,19 +80,26 @@ class Shot:
 	var bolt_tint := Color.TRANSPARENT
 	var bolt_scale := Vector2.ONE
 	var bolt_rifle := false
+	var bolt_sniper := false
 	var bolt_heavy := false
 	var bolt_magnum := false
 	var bolt_origin := Vector2.ZERO
 
-	func set_bolt(tint: Color, data: Dictionary, rifle: bool, origin: Vector2, heavy: bool = false) -> void:
+	func set_bolt(tint: Color, spec: Dictionary, rifle: bool, origin: Vector2, heavy: bool = false) -> void:
 		bolt_heavy = heavy
-		bolt_magnum = data.get("fxStyle","") == "beam_magnum"
+		# Owner confirmations carry the original visualFx, while reduced
+		# replicas carry only the prepared projectile's fxStyle.
+		var style := BeamBatch.shot_style(spec) if tint.a > 0 else ""
+		bolt_magnum = style == "beam_magnum"
+		bolt_sniper = style == "beam_sniper"
 		bolt_origin = origin
 		bolt_rifle = rifle
 		bolt_tint = tint
 		if tint.a <= 0: return
+		var data: Dictionary = spec.projectile
 		var size := maxf(0.01, float(data.get("scale", 1.0)))
 		var stretch := BeamBatch.RIFLE_STRETCH if bolt_rifle else 1.0
+		if bolt_sniper: stretch = BeamBatch.SNIPER_STRETCH
 		bolt_scale = (BeamBatch.HEAVY_SCALE if heavy else Vector2(stretch, BeamBatch.WIDTH_SCALE)) * size
 		bolt_scale.x *= maxf(0.01, float(data.get("lengthScale", 1.0)))
 
@@ -323,7 +330,13 @@ func _check_terrain_body(node: Node) -> void:
 
 func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> void:
 	if Modules.blocked(weapon,actor): return
-	if weapon.has("delivery") and Modules.kind(weapon) in Modules.LAUNCHERS:
+	var thrown := Launcher.Throws.applies(weapon)
+	var item := Launcher.Throws.item(weapon)
+	if item:
+		# Also support unsaved editor drafts that bypass catalog normalization.
+		weapon = weapon.duplicate()
+		Launcher.Throws.configure(weapon)
+	elif weapon.has("delivery") and Modules.kind(weapon) in Modules.LAUNCHERS:
 		modules.launch(actor,origin,direction,weapon)
 		return
 	if weapon.has("melee_stage") or weapon.get("type", "") == "melee" and not weapon.get("projectile", {}).has("tether"):
@@ -345,7 +358,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		tether.launch = origin - Vector2(0, actor.elevation)
 		tether.limit = float(weapon.tuning.range)
 		tethers.append(tether)
-	var count := maxi(1, int(weapon.get("pellets", 1)))
+	var count := Launcher.Throws.count(weapon) if thrown else maxi(1, int(weapon.get("pellets", 1)))
 	# All pellets share the launch rules, including the range before speed
 	# variation. Keep the per-pellet random draws in their original order.
 	var spread := float(data.get("spreadAngle", 0))
@@ -355,7 +368,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	var speed := float(tuning.get("speed", 1000))
 	var lifetime := preload("res://scripts/core/launcher_rules.gd").flight_lifetime(weapon)
 	var distance := speed * lifetime
-	var ground: bool = data.get("groundTarget", false) or weapon.has("mortar") or weapon.has("airBomb")
+	var ground: bool = thrown or data.get("groundTarget", false) or weapon.has("mortar") or weapon.has("airBomb")
 	var guidance = null
 	if float(data.get("trackingSeconds", 0)) > 0:
 		guidance = weapon.guidance_target if weapon.has("guidance_target") else actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))
@@ -374,7 +387,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		var angle := bearing + deg_to_rad(rng.randf_range(-spread, spread))
 		var p: Shot = Shot.new() if pool.is_empty() else pool.pop_back()
 		p.reset_optional()
-		p.set_bolt(tint, data, rifle, tip, heavy)
+		p.set_bolt(tint, weapon, rifle, tip, heavy)
 		p.position = origin
 		p.direction = Vector2.from_angle(angle)
 		p.owner = actor
@@ -410,11 +423,14 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.start = origin
 		if ground:
 			var target: Vector2 = weapon.get("runtime_ground_target", actor.order_target)
-			if target == Vector2.ZERO: target = origin + direction * distance
-			# Aimed shells use the cursor for fuse range, not a second yaw override.
-			if not preload("res://scripts/core/launcher_rules.gd").independent_landing(weapon):
-				target = origin + direction * origin.distance_to(target)
-			target = origin + (target - origin).limit_length(float(weapon.get("mortar", {}).get("range", weapon.tuning.get("range", 1500))))
+			if thrown:
+				target = Launcher.Throws.destination(actor,weapon,target,unused)
+			else:
+				if target == Vector2.ZERO: target = origin + direction * distance
+				# Aimed shells use the cursor for fuse range, not a second yaw override.
+				if not Launcher.independent_landing(weapon):
+					target = origin + direction * origin.distance_to(target)
+				target = origin + (target - origin).limit_length(float(weapon.get("mortar", {}).get("range", weapon.tuning.get("range", 1500))))
 			if weapon.has("mortar"):
 				# The firing client and host must resolve the same scatter for this shell.
 				var scatter := rng
@@ -427,7 +443,9 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 			if weapon.has("mortar"):
 				p.flight = Launcher.mortar_duration(weapon.mortar, p.flight)
 			# Grenade fuse is independent of touchdown; other ground shots retain impact timing.
-			if weapon.get("parameters", {}).get("kind", "") != "grenade": p.life = p.flight
+			if thrown and p.in_space: p.flight *= 2.0
+			if item or weapon.get("parameters", {}).get("kind", "") != "grenade": p.life = p.flight
+			elif thrown: p.life = maxf(p.life,p.flight)
 			if weapon.has("mortar"):
 				p.speed = origin.distance_to(target) / p.flight
 				_place_mortar(p)
@@ -469,23 +487,39 @@ func _profile_flash(actor, weapon: Dictionary, origin: Vector2, bearing: float, 
 	if style == "none": return
 	var embedded := not source.is_empty()
 	if tint.a > 0:
-		if style in ["beam","beam_rocket","beam_magnum"]: heavy = style != "beam"
+		if style in ["beam","beam_sniper","beam_rocket","beam_magnum"]: heavy = style in ["beam_rocket","beam_magnum"]
 		if not embedded:
 			var events: Array = weapon.get("muzzleEffects",[])
 			var small: bool = weapon.get("category","") in ["remote","beam_shotgun","machine_gun"] or (not events.is_empty() and str(events[0]).ends_with("_S"))
 			source = "Beam_Fire_1_Pink_S" if small and Catalog.effects.has("Beam_Fire_1_Pink_S") else "Beam_Fire_1_Pink"
 		var flash_data := {"bolt_tint":tint,"heavy":heavy}
+		if style=="beam_sniper" or (style.is_empty() and BeamBatch.shot_style(weapon)=="beam_sniper"):
+			flash_data.sniper_flash = true
 		if style=="beam_magnum" or (style.is_empty() and BeamBatch.shot_style(weapon)=="beam_magnum"):
 			flash_data.magnum = true
+		if weapon.get("charged",false) and not heavy and (weapon.get("category")=="beam_rifle" or BeamBatch.shot_style(weapon)=="beam_rifle"):
+			flash_data.charged_rifle = true
 		world.asset_effect(source,tip,bearing,actor == world.player,embedded,flash_data)
 		return
 	if not embedded and style.is_empty() and weapon.get("category") in ["grenade","bomb"]: return
 	profile = BeamBatch.SHELL_IDS.get(style,1 if style == "small" else profile)
 	var point := origin - Vector2(0,actor.elevation)
 	var flash := {"shell_flash":profile}
+	if profile in [2,3] and (weapon.has("mortar") or weapon.get("category")=="mortar"):
+		flash.shell_flash = BeamBatch.MORTAR_FLASH
+	if profile == BeamBatch.RAILGUN or profile == BeamBatch.KINETIC_SNIPER:
+		# Fixed flashes don't follow the actor. Peers only need a sound lookup.
+		flash.shooter = actor.actor_id
+		flash.slot = int(weapon.get("runtime_slot",actor.slot))
+	if profile == BeamBatch.RAILGUN and BeamBatch.charged_rail(weapon):
+		flash.rail_charged = true
 	if profile == 1 and (not embedded or weapon.get("category") in ["machine_gun","he_machine_gun"]):
 		point += Vector2.from_angle(bearing) * float(weapon.get("flashAdvance", BeamBatch.MG_FLASH_ADVANCE))
-		if style == "small" or style.is_empty() and BeamBatch.small_muzzle(weapon,source): flash.small_muzzle = true
+		if style == "rotary" or style.is_empty() and BeamBatch.shot_style(weapon) == "rotary":
+			flash.shell_flash = BeamBatch.ROTARY_FLASH
+			flash.actor = actor.actor_id
+			flash.slot = int(weapon.get("runtime_slot", actor.slot))
+		elif style == "small" or style.is_empty() and BeamBatch.small_muzzle(weapon,source): flash.small_muzzle = true
 	elif profile == BeamBatch.ROCKET:
 		point = BeamBatch.rocket_flash_point(actor.visual,weapon,point)
 	if not embedded: source = "MG_Fire_1_S" if profile == 1 else "BZ_Fire_1"
@@ -658,6 +692,7 @@ func _flight_trail(weapon: Dictionary, tint: Color, exhaust: float) -> Dictionar
 	if world.headless_worker or tint.a > 0: return NO_TRAIL
 	if exhaust > 0: return ROCKET_TRAIL
 	var style := BeamBatch.shot_style(weapon)
+	if style == "railgun" or style == "kinetic_sniper": return NO_TRAIL
 	if style == "missile":
 		return AMS_TRAIL if weapon.get("id","") == "EF_GP_03D_MSL_AMS" else MISSILE_TRAIL
 	if style in ["shell","cannon"] and not weapon.has("mortar") and not weapon.has("airBomb"):
@@ -863,14 +898,12 @@ func step(delta: float) -> void:
 					active.remove_at(index)
 					pool.append(p)
 					continue
-			elif p.in_space and weapon.get("parameters", {}).get("kind", "") == "grenade":
-				p.position += p.direction * p.speed * 0.5 * delta
 			else:
 				p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
 			if not p.in_space and not weapon.has("mortar") and not weapon.has("airBomb"):
 				var landing := _surface_elevation(p.destination)
 				p.elevation = lerpf(p.initial_elevation,landing,clampf(p.age/maxf(p.flight,0.01),0,1))
-			if weapon.get("parameters", {}).get("kind", "") == "grenade":
+			if Launcher.Throws.applies(weapon):
 				if particles and trail_room > 0 and trail_view.has_point(p.position):
 					_queue_trail(previous_visual, visual_position(p), grenade_style, GRENADE_TRAIL)
 			elif particles and is_same(p.trail_data, CANNON_TRAIL) and trail_room > 0 and trail_view.has_point(p.position):
@@ -1035,6 +1068,7 @@ func restore_row(row: Array, owner: WarCombatActor, weapon: Dictionary, target: 
 	shot.bolt_scale = Vector2.ONE
 	shot.bolt_heavy = false
 	shot.bolt_magnum = false
+	shot.bolt_sniper = false
 	shot.bolt_rifle = false
 	shot.bolt_origin = Vector2.ZERO
 	_present_restored(shot, extra)
@@ -1055,7 +1089,7 @@ func _restore_bolt(shot: Shot, data: Dictionary) -> void:
 	if tint.a > 0:
 		var tip: Vector2 = data.bolt_origin if data.has("bolt_origin") else BeamBatch.muzzle_tip(
 			shot.start - Vector2(0, shot.initial_elevation), shot.direction.angle(), shot.id, shot.weapon.category, shot.weapon.get("calibratedMuzzle", false))
-		shot.set_bolt(tint, shot.weapon.projectile, BeamBatch.long_pulse(shot.weapon), tip,
+		shot.set_bolt(tint, shot.weapon, BeamBatch.long_pulse(shot.weapon), tip,
 			data.bolt_heavy if data.has("bolt_heavy") else BeamBatch.heavy_beam(shot.weapon))
 
 func remote_owner_shot(p: Shot) -> bool:
@@ -1067,6 +1101,11 @@ func impact(record, victim, source: Vector2) -> void:
 	if record is Dictionary: _restore_bolt(p, record)
 	# Damage, splash and state changes may move or break a shield mid-volley.
 	shield_boxes.clear()
+	if Launcher.Throws.item(p.weapon):
+		# Landing is host-authoritative. Predicted item flights never report hits.
+		if world.is_authority:
+			modules.fields.spawn(p.owner,p.weapon,p.destination,p.weapon.delivery,true)
+		return
 	if not world.is_authority:
 		if not p.weapon.has("mortar") and world.network.owners.local(p.owner): world.network.owners.queue_hit(p.owner,p,victim,p.position,p.shield_hit)
 		return
@@ -1108,7 +1147,7 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 	# A piercing shot sparks on entry but keeps its body until the last hit.
 	var fx := {}
 	var style: String = weapon.get("visualFx",{}).get("impact","")
-	if p.bolt_tint.a > 0 and (weapon.has("visualFx") or p.bolt_heavy or str(weapon.get("hitEffect", "")).begins_with("Beam_Hit_")):
+	if p.bolt_tint.a > 0 and (weapon.has("visualFx") or p.bolt_heavy or p.bolt_sniper or str(weapon.get("hitEffect", "")).begins_with("Beam_Hit_")):
 		var head := p.position - Vector2(0, p.elevation)
 		var origin := p.bolt_origin if (head - p.bolt_origin).dot(p.direction) > 0 else head
 		var expired := not p.client_confirmed and (p.remaining <= 0 or p.life <= 0)
@@ -1122,10 +1161,13 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 		if not BeamBatch.BEAM_STYLES.has(style):
 			var shot_style := BeamBatch.shot_style(weapon)
 			if p.bolt_magnum: style = "beam_magnum"
+			elif p.bolt_sniper: style = "beam_sniper"
 			elif p.bolt_heavy: style = "beam_rocket"
 			elif shot_style == "beam_rifle" or (shot_style.is_empty() and weapon.get("category") == "beam_rifle"): style = "beam_rifle"
 			else: style = "beam_gun"
 		if p.bolt_magnum: fx.magnum_body = true
+		if p.bolt_sniper: fx.sniper_body = true
+		if fx.contact and style == "beam_sniper": fx.sniper_impact = true
 		if style == "beam_magnum": fx.arc_impact = true
 		if fx.contact and style == "beam_rifle":
 			fx.rifle_impact = true
@@ -1145,6 +1187,8 @@ func play_impact(p: Shot, weapon: Dictionary, victim) -> void:
 		if profile > 0 and (weapon.has("visualFx") or hit.begins_with("MG_Hit_") or hit.begins_with("Explosion_Hit_") or hit.begins_with("Mortar_Subdued_Explosion_Hit_")):
 			var blast := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 			fx = {"shell_hit": profile, "blast_size": blast, "elevation": p.elevation if not p.ground or p.elevation < 0 else 0.0}
+			if profile == BeamBatch.RAILGUN and BeamBatch.charged_rail(weapon):
+				fx.rail_charged = true
 			if victim != null and weapon.get("category") == "cannon":
 				fx.cannon_contact = true
 	if p.shield_hit and not weapon.has("trueDamage"):
@@ -1186,6 +1230,8 @@ class ShotArt:
 	var spin: float
 	var simple: bool
 	var clip_at_muzzle: bool
+	var round_style: String
+	var full_rail: bool
 
 	func _init(p: Shot, data: Dictionary, tex: Texture2D) -> void:
 		sheet = tex
@@ -1196,6 +1242,17 @@ class ShotArt:
 		dimensions.y *= float(data.get("lengthScale",1))
 		rect = Rect2(-dimensions/2, dimensions)
 		radius = dimensions.length()/2 + 65
+		match data.get("fxStyle",""):
+			"rotary":
+				round_style = "rotary"
+				radius = BeamBatch.ROTARY_WAKE + 128.0
+			"kinetic_sniper":
+				round_style = "kinetic_sniper"
+				radius = BeamBatch.SNIPER_WAKE
+			"railgun":
+				round_style = "railgun"
+				full_rail = data.get("railCharged",false)
+				radius = BeamBatch.RAIL_WAKE
 		if data.get("tracer",false) and not data.has("trail"):
 			tracer = minf(65, p.speed*0.035)
 		# Some native MG and cannon sheets include the bright streak in the
@@ -1302,6 +1359,22 @@ func _draw_mortar_trail(p: Shot) -> void:
 func _shadow_point(p: Shot, height: float) -> Vector2:
 	return p.position + world.city.shadow_direction*(7.0+maxf(0,height)*0.45)
 
+# The additive wake cannot darken the map. Keep the penetrator itself opaque
+# and draw it in the same canvas as the other physical shells.
+static var rail_slug_points := PackedVector2Array([
+	Vector2(0,-1.9), Vector2(-1.6,-3.1), Vector2(-16,-3.1),
+	Vector2(-16,3.1), Vector2(-1.6,3.1), Vector2(0,1.9)
+])
+
+func _rail_slug(point: Vector2, direction: Vector2, travel: float, full: bool, submerged: bool) -> void:
+	var size := minf(travel/16.0, 1.23 if full else 1.0)
+	if size <= 0.01: return
+	var opacity := 0.46 if submerged else 1.0
+	draw_set_transform(point,direction.angle(),Vector2.ONE*size)
+	draw_colored_polygon(rail_slug_points,Color(0.08,0.10,0.13,opacity))
+	draw_line(Vector2(-14,-1.2),Vector2(-2,-1.2),Color(0.78,0.83,0.84,opacity),1.2)
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
 	var defense = world.ground_defense
 	var rounds: int = defense.rounds.size() if defense != null else 0
@@ -1319,7 +1392,7 @@ func _draw() -> void:
 			var head := p.position - Vector2(0, p.elevation)
 			if world.presentation_contains(head, BeamBatch.LINK_LIMIT * p.bolt_scale.x):
 				if (head - p.bolt_origin).dot(p.direction) > 0.0:
-					bolts.bolt(head, p.bolt_origin, p.age, p.bolt_scale, p.bolt_tint, Session.settings.particles, p.speed, 0.0, p.bolt_heavy, p.bolt_magnum)
+					bolts.bolt(head, p.bolt_origin, p.age, p.bolt_scale, p.bolt_tint, Session.settings.particles, p.speed, 0.0, p.bolt_heavy, p.bolt_magnum, p.bolt_sniper)
 			continue
 		var art: ShotArt = p.art
 		if art == null:
@@ -1341,11 +1414,24 @@ func _draw() -> void:
 		var height := p.position.y + p.direction.y * art.forward * 2.6 - point.y
 		if not p.in_space and height >= 0.0:
 			var shadow := _shadow_point(p,height)
-			var half_extent := p.direction * clampf(art.rect.size.y*0.32,3.0,16.0)
 			draw_set_transform(Vector2.ZERO)
-			draw_line(shadow-half_extent,shadow+half_extent,Color(0.02,0.04,0.065,0.32/(1.0+height*0.009)),clampf(art.rect.size.x*0.55,2.0,9.0))
+			if not art.round_style.is_empty():
+				# Only the round casts a shadow, not the luminous train behind it.
+				draw_line(shadow-p.direction*9.0,shadow,Color(0.02,0.04,0.065,0.19/(1.0+height*0.009)),2.0)
+			else:
+				var half_extent := p.direction * clampf(art.rect.size.y*0.32,3.0,16.0)
+				draw_line(shadow-half_extent,shadow+half_extent,Color(0.02,0.04,0.065,0.32/(1.0+height*0.009)),clampf(art.rect.size.x*0.55,2.0,9.0))
 		if p.exhaust_offset > 0 and bolts != null:
 			bolts.rocket_jet(p.position - p.direction * p.exhaust_offset - Vector2(0, p.elevation), p.direction, age)
+		if not art.round_style.is_empty() and bolts != null:
+			var travel := (p.position-p.start).dot(p.direction)
+			if art.round_style == "rotary":
+				bolts.rotary(point,p.direction,travel,p.speed,height < 0.0)
+			else:
+				var rail := art.round_style == "railgun"
+				if rail: _rail_slug(point,p.direction,travel,art.full_rail,height < 0.0)
+				bolts.kinetic_round(point,p.direction,travel,rail,art.full_rail,height < 0.0)
+			continue
 		var frame := int(age * art.fps) % art.frames
 		draw_set_transform(point,angle)
 		if art.tracer > 0:
@@ -1539,11 +1625,12 @@ func visual_position(record) -> Vector2:
 	var elevation := float(p.elevation)
 	if p.weapon.has("mortar"):
 		return p.position - Vector2(0, elevation)
-	if p.ground and not p.in_space and p.weapon.get("parameters", {}).get("kind", "") == "grenade" and not p.weapon.has("airBomb"):
-		elevation += sin(clampf(float(p.age)/maxf(0.01,float(p.flight)),0,1)*PI)*100
+	if p.ground and Launcher.Throws.applies(p.weapon):
+		elevation += Launcher.Throws.height(clampf(float(p.age)/maxf(0.01,float(p.flight)),0,1))
 		var landed_age := float(p.age) - float(p.flight)
-		if landed_age > 0 and landed_age < 0.8:
+		if not p.in_space and landed_age > 0 and landed_age < 0.8:
 			elevation += absf(sin(landed_age * PI / 0.4)) * minf(20, float(p.speed)*0.02) * pow(1-landed_age/0.8,2)
+		return p.position - Vector2(0,elevation)
 	return p.position + p.direction * float(data.get("forwardOffset",0))*2.6 - Vector2(0,elevation)
 
 func visual_angle(record) -> float:

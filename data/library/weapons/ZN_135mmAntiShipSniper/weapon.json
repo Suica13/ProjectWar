@@ -145,8 +145,8 @@
   "readyDisplayIndex": 0,
   "damage": 10000,
   "visualFx": {
-    "shot": "cannon",
-    "fire": "cannon",
-    "impact": "cannon"
+    "shot": "kinetic_sniper",
+    "fire": "kinetic_sniper",
+    "impact": "kinetic_sniper"
   }
 }

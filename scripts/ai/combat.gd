@@ -23,7 +23,7 @@ static func operable(actor: WarCombatActor, index: int) -> bool:
 static func _has_round(actor: WarCombatActor, index: int) -> bool:
 	var weapons := actor.arsenal
 	if weapons.locked[index] or weapons.reloads[index] > 0: return false
-	if weapons.plans[index].has_heat: return weapons.reserves[index] > 0
+	if weapons.plans[index].reserve_feed: return weapons.reserves[index] > 0
 	return weapons.capacities[index] == 0 or actor.ammo[index] > 0
 
 static func ready(actor: WarCombatActor, index: int) -> bool:

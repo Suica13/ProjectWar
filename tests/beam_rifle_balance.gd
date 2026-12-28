@@ -10,6 +10,8 @@ func check(ok: bool, label: String):
 	if not ok: failures += 1
 
 func run():
+	var armory = load("res://scripts/core/shared_armory.gd")
+	var store = load("res://scripts/core/authored_catalog.gd")
 	var session = root.get_node("Session")
 	session.reset_formation()
 	session.create_room()
@@ -39,6 +41,11 @@ func run():
 		if slot < 0: continue
 		actor.slot = slot
 		var weapon: Dictionary = actor.weapon_data(slot)
+		var saved: Dictionary = {}
+		if spec[0] == "RX_77_2":
+			# The editor stores tap damage on the shared projectile and the
+			# charged override on the weapon. Read both before firing.
+			saved = armory.weapon(store.read("res://data/library/weapons/%s/weapon.json" % spec[2]))
 		if spec[0] == "RX_79_G":
 			reference = weapon
 		if spec[0] == "MS_06R_3S":
@@ -53,8 +60,13 @@ func run():
 			check(shots.size() == 1, spec[0] + " fires one shot")
 			if shots.is_empty(): continue
 			var shot := shots[0]
+			if spec[0] == "RX_77_2":
+				var stage: Dictionary = saved.fullCharge if full else saved
+				check(shot.damage == stage.damage and shot.damageComponents == stage.damageComponents,
+					"RX_77_2 %s matches editor damage %s" % ["charged" if full else "tap", stage.damage])
+				continue
 			var ap := 5000 if "Sniper" in spec[2] else 0
-			var beam := 15000 if full else 10000
+			var beam := 10000
 			check(shot.damageComponents.beam == beam and shot.damageComponents.get("beamAP",0) == ap and shot.damage == beam + ap, "%s beam %d, AP %d" % [spec[0], beam, ap])
 	world.queue_free()
 	await process_frame

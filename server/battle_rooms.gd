@@ -212,7 +212,16 @@ func poll_source(rid:int,channel:Dictionary):
  channel.last_seq=snapshot.seq
  channel.last_good_ms=Time.get_ticks_msec()
  server.udp.accepted_state(id)
- if job.refresh:server.udp.acknowledge(id,room.battle.id,snapshot.seq)
+ if job.refresh:
+  # Still keep a recovery checkpoint when the last guest loses UDP. Do not
+  # request 20 Hz world uploads while nobody else can consume those frames.
+  var standby:=true
+  for member in room.members:
+   var guest:=int(member.id)
+   if guest>0 and guest!=id and server.udp.connections.has(guest) and server.clients.has(guest) and not server.clients[guest].get("detached",false):
+    standby=false
+    break
+  server.udp.acknowledge(id,room.battle.id,snapshot.seq,standby)
  channel.latest=snapshot;channel.count+=1;channel.interest.groups.clear()
  var now:=Time.get_ticks_msec()
  var coarse:bool=now>=channel.get("map_due",0)
@@ -235,7 +244,9 @@ func poll_source(rid:int,channel:Dictionary):
    channel.event_queues[peer].append_array(critical)
    if channel.event_queues[peer].size()>2048:
     server.clients[peer].wire.failed=true;channel.event_queues.erase(peer);continue
-  if server.clients[peer].wire.outgoing.size()>65536:continue
+  # A TCP seat can outlive its UDP connection. Keep pending events but do
+  # not build a full legacy snapshot for an unreachable guest every 50 ms.
+  if not server.udp.connections.has(peer) or server.clients[peer].wire.outgoing.size()>65536:continue
   if not channel.peers.has(peer):channel.peers[peer]=Encoder.new()
   if channel.peers[peer].busy():continue
   var visible:Dictionary=channel.interest.select(snapshot,peer,coarse,server.udp.compact_view(peer),server.udp.streams.get(peer,{}).get("delta_v4",false))

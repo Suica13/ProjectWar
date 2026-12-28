@@ -237,6 +237,9 @@ func run():
 	if eng.sites.is_empty(): quit(1);return
 	var site:Dictionary=eng.sites.values()[0]
 	var tower:Dictionary=w.ground_defense.towers.back()
+	var starting_resources = a.ammo[a.slot]
+	for kind in ["mg_a","aa_a"]:
+		check(eng.Plans.cost(kind)==300 and eng.Plans.BUILD_STROKES[kind]==15,"15 strokes for 300 "+kind)
 	check(not site.online and site.hp==1,"unbuilt tower inactive")
 	check(not eng.valid_site(a,a.position+Vector2(420,0)) and not eng.valid_site(a,a.position),"placement bounds")
 	var poses=[]
@@ -249,7 +252,8 @@ func run():
 			poses.append(a.visual.sprites[eng.TOOL].transform)
 		if i==250:check(not site.online and site.hp>1,"partial progress")
 	check(poses.size()==2 and poses[0]!=poses[1],"alternating strokes animate tool")
-	check(site.hp==site.max_hp and site.online,"tower online only at full")
+	check(site.hp==site.max_hp and site.online and site.strokes==15 and starting_resources-a.ammo[a.slot]==300,"tower online after consuming 300")
+	check(eng.snapshot().builders[eng.sites.keys()[0]] == a.actor_id,"builder survives authority checkpoint")
 	var other=w.actors[1]
 	other.set_deployment_pending(false)
 	other.hp=other.attributes.hp
@@ -259,6 +263,7 @@ func run():
 	w.spatial.rebuild(w.actors)
 	w.ground_defense.tick(0.1)
 	check(tower.target==other and tower.wait>0,"completed turret engages enemy")
+	check(tower.weapon.tower_builder==a.actor_id and not w.ground_defense.turret_weapon("mg_a").has("tower_builder"),"tower attribution does not change shared profiles")
 	var loc:Vector2=a.position+Vector2(0,150)
 	check(eng.place(a,"radar",loc),"radar blueprint")
 	var radar:Dictionary=eng.sites.values().back()

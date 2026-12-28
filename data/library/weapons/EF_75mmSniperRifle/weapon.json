@@ -121,8 +121,8 @@
     }
   },
   "visualFx": {
-    "shot": "cannon",
-    "fire": "cannon",
-    "impact": "cannon"
+    "shot": "kinetic_sniper",
+    "fire": "kinetic_sniper",
+    "impact": "kinetic_sniper"
   }
 }

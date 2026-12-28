@@ -178,14 +178,9 @@ vec3 discharge(vec2 p, vec3 tint, float t, float detail) {
 			light+=(tint+vec3(0.38))*exp(-length(q)*76.0);
 		}
 	}
-	// A brief expanding sheet of energy separates from the persistent muzzle plume.
-	if (t < 0.52) {
+	if (t < 0.52 && detail > 0.5) {
 		float u = t / 0.52;
-		float front = 0.12 + 0.78 * (1.0 - (1.0 - u) * (1.0 - u));
-		float rim = abs(length(p * vec2(1.48, 1.0)) - front);
-		float shock = (exp(-rim * 56.0) + 0.36 * exp(-rim * 13.0)) * smoothstep(-0.07, 0.14, p.x);
-		float rays = detail > 0.5 ? energy_shards(p, u, 19.0) : 0.0;
-		light += (tint * 2.4 + vec3(0.78)) * (shock + rays * (0.42 + forward)) * (1.0 - u);
+		light += (tint * 2.4 + vec3(0.78)) * energy_shards(p, u, 19.0) * (0.42 + forward) * (1.0 - u);
 	}
 	return light*fade*(1.0-smoothstep(0.64,0.99,r));
 }
@@ -306,17 +301,47 @@ vec3 fireball(vec2 p, vec3 tint, float t, float drain, float detail) {
 }
 
 #include "res://shaders/high_energy_beam.gdshaderinc"
+#include "res://shaders/muzzle_waves.gdshaderinc"
 #include "res://shaders/ordnance.gdshaderinc"
+#include "res://shaders/rotary_gun.gdshaderinc"
+#include "res://shaders/kinetic_sniper.gdshaderinc"
+#include "res://shaders/beam_sniper.gdshaderinc"
+#include "res://shaders/railgun.gdshaderinc"
 #include "res://shaders/unit_feedback.gdshaderinc"
 
 void fragment() {
 	vec3 tint = COLOR.rgb * COLOR.rgb;
 	vec3 rgb;
 	vec2 local = UV*2.0-1.0;
-	if (state.w > 7.5) {
+	if (state.w > 37.5) {
+		rgb = charged_rifle_flash(local,tint,state.x,state.z);
+	} else if (state.w > 36.5) {
+		rgb = precision_hit(local,tint,state.x,state.y,state.z);
+	} else if (state.w > 35.5) {
+		rgb = precision_bolt(UV,tint,state.x,state.y,state.z);
+	} else if (state.w > 34.5) {
+		rgb = precision_flash(local,tint,state.x,state.z);
+	} else if (state.w > 33.5) {
+		rgb = rail_charge(local,state.x,state.y,state.z);
+	} else if (state.w > 32.5) {
+		rgb = rail_contact(local,state.x,state.y,state.z);
+	} else if (state.w > 31.5) {
+		rgb = rail_round(UV,state.x,state.y,state.z);
+	} else if (state.w > 30.5) {
+		rgb = rail_launch(local,state.x,state.y,state.z);
+	} else if (state.w > 29.5) {
+		rgb = sniper_contact(local,state.x,state.z);
+	} else if (state.w > 28.5) {
+		rgb = sniper_round(UV,state.x,state.y,state.z);
+	} else if (state.w > 27.5) {
+		rgb = sniper_launch(local,state.x,state.z);
+	} else if (state.w > 26.5) {
+		rgb = rotary_stream(UV,state.x,state.y,state.z);
+	} else if (state.w > 7.5) {
 		// Skip the transparent corners before evaluating noise and spark paths.
 		float edge = (state.w >= 9.5 && state.w <= 10.5) ? 1.0 : 0.99;
 		if (dot(local, local) >= edge * edge) rgb = vec3(0.0);
+		else if (state.w > 25.5) rgb = rotary_flash(local*vec2(113.0,73.0),state.x,state.z);
 		else if (state.w > 24.5) rgb = magnum_contact(local,tint,state.x,state.y,state.z);
 		else if (state.w > 23.5) rgb = magnum_launch(local,tint,state.x,state.z);
 		else if (state.w > 22.5) {
@@ -368,6 +393,7 @@ void fragment() {
 		rgb = charging(UV*2.0-1.0, tint, state.x, state.y, state.z);
 	} else if (state.w > 4.5) {
 		rgb = discharge(local * vec2(1.4, 1.52), tint, state.x, state.z);
+		rgb += heavy_discharge_waves(local,tint,state.x,state.z);
 		rgb += illumination(local, tint*0.72, state.x);
 	} else if (state.w > 3.5) {
 		rgb = fireball(UV*2.0-1.0, tint, state.x, state.y, state.z);

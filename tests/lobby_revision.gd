@@ -18,12 +18,18 @@ func run():
  var a=root.get_node("LobbyClient");var b=load("res://scripts/network/lobby_client.gd").new();root.add_child(b)
  check(a.parse_address("[::1]:7777").port==7777,"IPv6 endpoint parsing")
  for invalid in ["host","host:0","host:65536","http://host:7777","host:x"]:check(a.parse_address(invalid).is_empty(),"reject invalid address "+invalid)
- a.servers[0].address=endpoint;a.refresh_servers()
+ a.servers[0].address=endpoint;a.servers[1].address="";a.refresh_servers()
  check(await until(func():return a.servers[0].state=="在线"),"real status probe reports online")
  check(a.servers[0].players==0 and a.servers[0].latency>=0,"probe reports real population and round trip")
  a.connect_server(endpoint,"测试房主");b.connect_server(endpoint,"测试客户端")
  if not await until(func():return a.state=="connected" and b.state=="connected"):check(false,"two clients connect");quit(1);return
  check(await until(func():return a.players==2 and b.players==2),"two authenticated clients counted")
+ check(await until(func():return a.latency_ms>=0 and b.latency_ms>=0),"both first pings returned")
+ a.ping()
+ check(a.wire.outgoing.is_empty(),"ping submitted without waiting for the next frame")
+ var previous:int=a.latency_ms
+ a.receive({"type":"pong","players":2,"stamp":a.last_ping-1000})
+ check(a.latency_ms==previous,"late pong cannot replace the current measurement")
  a.create_room("联机测试房间",2)
  if not await until(func():return not a.room.is_empty()):check(false,"create room");quit(1);return
  var rid:=int(a.room.id)

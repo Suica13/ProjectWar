@@ -77,6 +77,32 @@ func run():
 	check(world.stats_for(killer).points==points,"parent collapse does not award bounty")
 	for key in ["structureScore","structureAssistScore"]:
 		check(Events.critical(["event",0,key,{}]),"reliable event "+key)
+	var key := str(serial+1)
+	var origin := Vector2(1350,1600)
+	var builder = world.player
+	world.engineering.spawn_site(key,"mg_a",builder.team,origin,false,builder.actor_id)
+	var structure = world.engineering.sites[key]
+	structure.hp = structure.max_hp
+	world.engineering.commission(structure)
+	var saved = world.engineering.snapshot()
+	world.engineering.remove_site(key)
+	world.engineering.restore(saved)
+	var gun = world.ground_defense.towers.back()
+	check(gun.building.builder_id==builder.actor_id and gun.weapon.tower_builder==builder.actor_id,"builder survives site reconstruction")
+	enemy.position=origin+Vector2.RIGHT*170
+	enemy.set_deployment_pending(false)
+	enemy.invulnerable=0
+	enemy.entry_remaining=0
+	enemy.shield_hp=0
+	enemy.hp=1
+	world.spatial.rebuild(world.actors)
+	var before = world.stats_for(builder).duplicate()
+	var start = world.economy.balance(builder.actor_id)
+	var shot={"ship":gun,"origin":origin,"point":enemy.position,"dir":Vector2.RIGHT,"age":0.05}
+	world.ground_defense.contact(shot,enemy.position-Vector2.RIGHT*50)
+	var stats = world.stats_for(builder)
+	check(enemy.hp<=0 and stats.kills==before.kills and stats.assists==before.assists+1,"turret kill gives one assist without personal damage")
+	check(stats.points==before.points+enemy.model.cost and world.economy.balance(builder.actor_id)==start+enemy.model.cost,"turret assist score and budget")
 	print("STRUCTURE SCORE failures=",failures)
 	quit(1 if failures else 0)
 

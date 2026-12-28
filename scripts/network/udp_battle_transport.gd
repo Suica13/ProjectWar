@@ -9,6 +9,7 @@ var pace_reliable:=false
 signal packet_received(peer:int,packet:Dictionary)
 signal transport_error(message:String)
 var peer:ENetMultiplayerPeer
+var relay_peer:ENetPacketPeer
 var server_mode:=false
 var lobby
 var endpoint:=""
@@ -19,8 +20,12 @@ var connections:Dictionary={}
 var identities:Dictionary={}
 var sent_bytes:=0
 var received_bytes:=0
+var received_state_bytes:=0
+var sent_state_bytes:=0
 var retry_at:=0
 var hello_at:=0
+var last_server_packet:=0
+const RECHECK_MS:=1500
 var connected_at:=0
 var reported:=false
 var serial:=0
@@ -49,7 +54,7 @@ var estimated_subscribers:=-1
 var estimated_frame_cost:=0.0
 const TRAFFIC_LIMIT:=3220000.0
 func state_interval()->float:
- var shared:=clampf(maxf(snapshot_interval,mean_frame/upload_budget),0.05,0.1) if upload_budget>0 else 0.05
+ var shared:=clampf(maxf(snapshot_interval,mean_frame/upload_budget),0.05,0.1) if upload_budget>0 else snapshot_interval
  return maxf(shared,uplink.interval(Time.get_ticks_msec())) if uplink!=null else shared
 
 func can_upload(encoder)->bool:
@@ -141,10 +146,11 @@ func missing_anchor(id:int,battle_id:int)->void:
  link.next_request=now+1500
  acknowledge(id,battle_id,-1)
 
-func acknowledge(source:int,battle_id:int,seq:int)->void:
+func acknowledge(source:int,battle_id:int,seq:int,standby:=false)->void:
  if not streams.has(source):return
  var ack:={"type":"state_ack","battle_id":battle_id,"seq":seq}
  if server_mode:_recommend(ack)
+ if server_mode and standby:ack.interval=0.1
  send_packet(source,ack)
 
 func _ack(id:int,packet:Dictionary)->void:
@@ -280,14 +286,16 @@ func connect_to(address:String,remote_port:int,credential:String)->void:
  endpoint=address;port=remote_port;token=credential;_connect()
 func _connect()->void:
  if peer!=null:peer.close()
+ relay_peer=null
  paced.clear()
  uplink=null;mean_frame=0;snapshot_interval=0.05;upload_budget=0
  streams.clear();partial.clear();latest.clear()
- authenticated=false;binary_ready=false;parity_ready=false;hello_at=0;peer=ENetMultiplayerPeer.new()
+ authenticated=false;binary_ready=false;parity_ready=false;hello_at=-500;last_server_packet=0;peer=ENetMultiplayerPeer.new()
  peer.create_client(endpoint,port,3);retry_at=Time.get_ticks_msec()+2000;connected_at=Time.get_ticks_msec();_signals()
 func _signals()->void:
  peer.peer_connected.connect(func(id):
   var remote:=peer.get_peer(id)
+  if not server_mode:relay_peer=remote
   remote.set_timeout(32,3000,8000)
   # Throttle complete states in allow_snapshot. ENet's random per-packet
   # throttle otherwise discards fragments of nearly every state after RTT spikes.
@@ -299,7 +307,10 @@ func _signals()->void:
    if int(connections.get(identity,0))==id:connections.erase(identity);budgets.erase(identity);binary_peers.erase(identity);parity_peers.erase(identity);streams.erase(identity)
    identities.erase(id)
   partial.erase(id);latest.erase(id)
-  if not server_mode:authenticated=false
+  if not server_mode:
+   relay_peer=null
+   connected_at=Time.get_ticks_msec()
+   authenticated=false
  )
 # Negotiate binary payloads so old protocol-7 peers still receive Base64 strings.
 func wire_packet(packet:Dictionary,binary:bool)->Dictionary:
@@ -323,6 +334,7 @@ func application_packet(packet:Dictionary)->Dictionary:
  return packet
 func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=true,same_view:=false)->void:
  if peer==null or peer.get_connection_status()!=MultiplayerPeer.CONNECTION_CONNECTED:return
+ if not server_mode and not _relay_connected():return
  var recipient:int=int(connections.get(target,0)) if server_mode else 1
  if recipient<=0:return
  var wire:=wire_packet(packet,bool(binary_peers.get(target,false)) if server_mode else binary_ready)
@@ -348,6 +360,7 @@ func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=tr
    use_parity=uplink.needs_parity(Time.get_ticks_msec())
   var overhead:=HEADER+52 if framed else var_to_bytes(["state_p" if use_parity else "state",0,count,bytes.size(),0,PackedByteArray()]).size()+52 # Variant padding, ENet, UDP and IPv4
   if not allow_snapshot(target,bytes.size()+count*overhead+(CHUNK+overhead if use_parity else 0)):return
+  var sent_before:=sent_bytes
   serial+=1
   var pace:=false
   if not server_mode and uplink!=null and framed:
@@ -371,11 +384,18 @@ func send_packet(target:int,packet:Dictionary,reliable:bool=true,protect:bool=tr
    if pace:paced.append(extra)
    else:transmit(recipient,extra,false)
   if pace:drain_paced(Time.get_ticks_usec())
+  if server_mode and wire.type=="battle_snapshot":sent_state_bytes+=sent_bytes-sent_before
 
-func ready()->bool:return authenticated and peer!=null and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED
+func _relay_connected()->bool:
+ # ENet may already have torn down its channels one tick before the
+ # multiplayer wrapper emits peer_disconnected.
+ return relay_peer!=null and relay_peer.get_state()==ENetPacketPeer.STATE_CONNECTED
+func ready()->bool:return authenticated and peer!=null and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and _relay_connected()
 func _process(_delta:float)->void:
  if peer==null:return
- peer.poll()
+ # ENet rejects poll() on a closed instance. Keep the retry timer running
+ # without flooding the log every render frame during an outage.
+ if peer.get_connection_status()!=MultiplayerPeer.CONNECTION_DISCONNECTED:peer.poll()
  if not paced.is_empty():drain_paced(Time.get_ticks_usec())
  if server_mode:
   var now:=Time.get_ticks_msec()
@@ -396,19 +416,28 @@ func _process(_delta:float)->void:
     if tick-int(frames[number].at)>(2800 if server_mode and frames[number].total>=12000 else 500):frames.erase(number)
    if frames.is_empty():partial.erase(source)
  if not server_mode:
+  if authenticated and not _relay_connected():
+   connected_at=tick
+   authenticated=false
   if not authenticated and not reported and Time.get_ticks_msec()-connected_at>8000:
    reported=true;transport_error.emit("战斗 UDP 通道未连接，请检查服务器 UDP 端口与防火墙；正在重试。")
   if peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTING and Time.get_ticks_msec()-connected_at>10000:_connect();return
   if peer.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
+   authenticated=false
    if Time.get_ticks_msec()>=retry_at:_connect()
    return
-  if not authenticated and peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and Time.get_ticks_msec()-hello_at>500:
-   hello_at=Time.get_ticks_msec();send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true,"delta_v3":true,"delta_v4":true,"flow_v1":true})
+  # TCP may still show the seat as online after the relay has lost its UDP
+  # route. Reuse the reliable hello on this peer before forcing a reconnect.
+  # A live route just repeats udp_ready and keeps its acknowledged anchors.
+  var silent:=authenticated and tick-maxi(last_server_packet,hello_at)>=RECHECK_MS and peer.get_available_packet_count()==0
+  if peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and (silent or (not authenticated and tick-hello_at>=500)):
+   hello_at=tick;send_packet(1,{"type":"udp_hello","token":token,"binary":true,"parity":true,"delta_v1":true,"view_v1":true,"delta_v2":true,"delta_v3":true,"delta_v4":true,"flow_v1":true})
  for i in range(mini(peer.get_available_packet_count(),1024 if server_mode else 256)):
   var source:=peer.get_packet_peer();var bytes:=peer.get_packet();received_bytes+=bytes.size()
   if bytes.size()>131072:continue
   if server_mode and not identities.has(source) and bytes.size()>512:continue
   if bytes.is_empty():continue
+  if not server_mode and source==1:last_server_packet=tick
   var packet
   if bytes[0]>=STATE:
    if bytes[0]==AuthorityLink.TAG:
@@ -417,13 +446,16 @@ func _process(_delta:float)->void:
    var link_id:int=identities.get(source,-1) if server_mode else 1
    var stream:Dictionary=streams.get(link_id,{})
    if not stream.get("delta_v2",false):continue
+   if server_mode and bytes[0] in [STATE,PROTECTED_STATE]:received_state_bytes+=bytes.size()
    packet=read_compact(source,bytes)
    if server_mode and stream.has("flow") and bytes.size()>HEADER and bytes.size()<=HEADER+CHUNK and bytes[0] in [STATE,PROTECTED_STATE]:
     var receipt:PackedByteArray=stream.flow.observe(bytes.decode_u32(1),bytes.size()+52,packet is Dictionary,Time.get_ticks_msec())
     if not receipt.is_empty():transmit(source,receipt,false)
   else:
    packet=bytes_to_var(bytes)
-   if packet is Array:packet=assemble(source,packet)
+   if packet is Array:
+    if server_mode:received_state_bytes+=bytes.size()
+    packet=assemble(source,packet)
   if not packet is Dictionary:continue
   # Owner inputs remain binary across the relay. Legacy recipients still
   # receive text from wire_packet when the connection lacks binary support.
@@ -458,6 +490,7 @@ func _process(_delta:float)->void:
    elif authenticated:packet_received.emit(1,packet)
 func shutdown()->void:
  uplink=null
+ relay_peer=null
  paced.clear()
  if peer!=null:peer.close();peer=null
  available=BURST_BYTES;replenished_at=0
