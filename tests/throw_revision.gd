@@ -71,14 +71,18 @@ func run():
 		actor.visual.weapon_slot=i
 		actor.visual.update_pose(0.1)
 		var w=actor.weapon_data()
-		var reach=240 if j==0 else 600
+		var reach=1500 if j==0 else 600
+		actor.order_target=actor.position+Vector2.RIGHT*1800
 		check(Rules.applies(w) and int(w.tuning.range)==reach,"catalog reach "+str(w.id))
 		check(Aim.show_throws(screen),"local preview")
 		screen.spectating=true
 		check(not Aim.show_throws(screen),"no observer preview")
 		screen.spectating=false
 		var endpoint=Rules.destination(actor,w,actor.order_target)
-		check(endpoint==actor.position+Vector2.RIGHT*reach,"clamp to MS diameter")
+		check(endpoint==actor.position+Vector2.RIGHT*reach,"clamp to throw range")
+		if j==0:
+			var mid=actor.position+Vector2.RIGHT*900
+			check(Rules.destination(actor,w,mid)==mid,"retain aimed grenade landing beyond four body lengths")
 		check(Rules.destination(actor,w,actor.position+Vector2(32,81))==actor.position+Vector2(32,81),"short aim retained")
 		check(actor.arsenal.trigger(i),"throw trigger")
 		actor.arsenal.step(0.18)
@@ -137,13 +141,20 @@ func run():
 	for id in ["Common_Grenade_A","Common_Grenade_B","Common_Grenade_B_Burned","Common_Grenade_D","EF_Grenade_A","ZN_Wappa_C4"]:
 		var source=resources.resolve({"$resource":"res://data/library/weapons/"+id+"/weapon.json"})
 		var weapon=preload("res://scripts/core/launcher_rules.gd").normalize(source)
-		var expected=1100 if id=="ZN_Wappa_C4" else 240
+		var expected=1100 if id=="ZN_Wappa_C4" else 1500
 		check(Rules.applies(weapon) and weapon.tuning.range==expected,"thrown explosive "+id)
 		actor.order_target=actor.position+Vector2.RIGHT*1800
 		system.fire(actor,actor.position,Vector2.RIGHT,weapon)
 		var projectile=system.active.back()
 		check(projectile.ground and projectile.destination==actor.position+Vector2.RIGHT*expected,"explosive clamp "+id)
 		system.active.clear()
+		if id=="Common_Grenade_A":
+			source.tuning=source.tuning.duplicate()
+			source.tuning.range=875
+			var custom=preload("res://scripts/core/launcher_rules.gd").normalize(source)
+			system.fire(actor,actor.position,Vector2.RIGHT,custom)
+			check(custom.tuning.range==875 and system.active.back().destination==actor.position+Vector2.RIGHT*875,"respect custom grenade range")
+			system.active.clear()
 	screen.queue_free()
 	await process_frame
 	print("THROWS failures=",failures)

@@ -6,13 +6,15 @@
   "category": "other",
   "rangeRole": "short_secondary",
   "level": 1,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "EF_HarpoonGun",
         "point": {
           "x": 0,
-          "y": 0.6666666666666666
+          "y": -39
         }
       }
     ]
@@ -36,7 +38,8 @@
     "texture": "res://assets/projectiles/Harpoon_1.png",
     "scale": 0.75,
     "speed": 75,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

@@ -50,7 +50,7 @@ const edges = {
 const ports = {
   EF_RX_80_PR_2_FrameLauncher_MG: [-2,-16],
   EF_RX_80_PR_2_FrameLauncher_MS: [3,-14],
-  EF_RX_80_PR_2_FrameLauncher_BR: [0,-19]
+  EF_RX_80_PR_2_FrameLauncher_BR: [0,-20.5]
 };
 
 function enableFor(layer, ids, stowed = false) {

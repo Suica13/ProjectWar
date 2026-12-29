@@ -688,11 +688,6 @@
         {
           "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
           "overrides": {
-            "muzzle": {
-              "point": {
-                "x": 0
-              }
-            },
             "boostSpeedPenalty": {
               "$delete": true
             },

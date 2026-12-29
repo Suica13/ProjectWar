@@ -238,12 +238,25 @@ func accept(actor,state:Dictionary):
   if next.get("purge_source",{}).get("id")!=incoming_system or not compatible(actor,state,next.weapons.size()):return
   if not actor.abilities.purge_armor(purge):return
   net.snapshot_clock=maxf(net.snapshot_clock,0.1)
- var previous_form:bool=actor.abilities.transformed
- if bool(state.get("transformed",false))!=previous_form:actor.change_form(bool(state.transformed))
- if not compatible(actor,state):
-  if previous_form!=bool(state.get("transformed",false)):actor.change_form(previous_form)
-  return
- var previous_system:String=str(actor.abilities.active.get("id",""))
+ var changing_form:bool=bool(state.get("transformed",false))!=actor.abilities.transformed
+ if incoming_system in ["armor_purge","ejection"]:
+  var remaining=state.skills[SKILLS.find("remaining")]
+  if not remaining is float:return
+  if remaining<=0:incoming_system=""
+ if not incoming_system.is_empty() and not actor.abilities.by_id.has(incoming_system):return
+ # EXAM can change the number of slots. Validate against the destination
+ # before touching the current loadout, including on return to the base kit.
+ var count:=-1
+ var config:Dictionary=actor.form_config(state.transformed) if changing_form else actor.config
+ if changing_form:count=Session.model(config).weapons.size()
+ if incoming_system!=actor.abilities.active.get("id","") and not actor.model.has("purge_source"):
+  var form:Dictionary=actor.abilities.by_id.get(incoming_system,{}).get("form",{})
+  if form.has("weapons"):count=form.weapons.size()
+  elif actor.get_meta("authored_system_form",false):count=Session.model(config).weapons.size()
+ if not compatible(actor,state,count):return
+ # Rebuilding a form resets the arsenal. Apply the received ammo and timers last.
+ if changing_form:actor.change_form(state.transformed)
+ actor.abilities.replicate_system(incoming_system)
  var locked:bool=actor.stun_remaining>0 or not actor.clash.is_empty()
  if not locked:actor.position=state.position.clamp(Vector2(32,32),actor.motor.bounds)
  _apply_motion(actor,state.motion)
@@ -254,11 +267,6 @@ func accept(actor,state:Dictionary):
  if actor.clash.is_empty():net.assign_values(actor.arsenal,WEAPONS,state.weapons)
  if actor.clash.is_empty() and actor.emergency_return_remaining<0:net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)
  net.assign_values(actor.abilities,SKILLS,state.skills)
- if incoming_system in ["armor_purge","ejection"] and actor.abilities.remaining<=0:incoming_system=""
- actor.abilities.active=actor.abilities.by_id.get(incoming_system,{})
- if previous_system!=str(actor.abilities.active.get("id","")):
-  if not actor.model.has("purge_source"):actor.abilities._system_visual(actor.abilities.active)
-  actor.abilities.detonation=actor.abilities.active.get("selfDestruct",{}).duplicate()
  if locked:
   actor.boosting=false;actor.guarding=false;actor.arsenal.jobs.clear();actor.arsenal.combo=-1;actor.arsenal.special_stage={}
  if not actor.clash.is_empty():net.world.melee_system.hold(actor)

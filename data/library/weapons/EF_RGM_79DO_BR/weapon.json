@@ -17,20 +17,22 @@
       "name": "ビーム・ライフル"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "EF_RGM_79DO_BR",
         "point": {
-          "x": -0.9999999999999992,
-          "y": -13
+          "x": -0.5,
+          "y": -16
         }
       },
       {
         "layer": "EF_RGM_79DO_BR",
         "point": {
-          "x": 1.0000000000000007,
-          "y": -12
+          "x": 0.5,
+          "y": -16
         }
       }
     ]
@@ -49,7 +51,8 @@
     "texture": "res://assets/projectiles/Beam_2.png",
     "scale": 1,
     "speed": 83.33333333333333,
-    "forwardOffset": -7.5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "beam",

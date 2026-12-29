@@ -605,14 +605,7 @@
           "$resource": "res://data/library/weapons/ZN_MS_09_ChestBeam/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
-          "overrides": {
-            "muzzle": {
-              "point": {
-                "x": 0
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/weapon.json",

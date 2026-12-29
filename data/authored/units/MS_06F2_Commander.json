@@ -924,7 +924,7 @@
             "muzzle": {
               "layer": "ZN_MMP80MG_ZN_MMP80MG",
               "point": {
-                "x": 0.55,
+                "x": -0.5,
                 "y": -20
               },
               "mounts": {

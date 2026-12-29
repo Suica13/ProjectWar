@@ -17,11 +17,13 @@
       "name": "陸戦型バズーカ (前期型)"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "EF_GroundTypeBazooka",
     "point": {
       "x": 0,
-      "y": -11.764705882352942
+      "y": -35
     }
   },
   "requiredParts": ["rightArm"],
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "scale": 1.15,
     "speed": 55,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

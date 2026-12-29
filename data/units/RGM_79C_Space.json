@@ -1708,8 +1708,8 @@
                   {
                     "layer": "EF_BeamSprayGunB2",
                     "point": {
-                      "x": 0,
-                      "y": -9
+                      "x": -0.5,
+                      "y": -13
                     }
                   }
                 ]

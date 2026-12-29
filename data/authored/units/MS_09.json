@@ -688,11 +688,6 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "point": {
-                "x": 0
-              }
             }
           }
         },
@@ -721,8 +716,8 @@
                 {
                   "layer": "ZN_120mmMG_Common_Shoot_A",
                   "point": {
-                    "x": 0,
-                    "y": -15.0
+                    "x": 0.5,
+                    "y": -19
                   }
                 }
               ]

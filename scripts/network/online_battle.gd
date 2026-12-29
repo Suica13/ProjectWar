@@ -8,6 +8,9 @@ static var clash_field := ACTOR_FIELDS.find("clash")
 static var parts_field := ACTOR_FIELDS.find("broken_parts")
 static var hp_field := ACTOR_FIELDS.find("hp")
 static var shield_field := ACTOR_FIELDS.find("shield_hp")
+static var recall_field := ACTOR_FIELDS.find("emergency_return_remaining")
+static var entry_field := ACTOR_FIELDS.find("entry_remaining")
+static var pending_field := ACTOR_FIELDS.find("awaiting_deployment")
 const VISUAL_FIELDS=Schema.VISUAL_FIELDS
 const ABILITY_FIELDS=Schema.ABILITY_FIELDS
 var world
@@ -791,6 +794,9 @@ func apply_snapshot(data:Dictionary):
   # A predicted victory may be contested even without a new damage revision.
   # Never restore a local attack over the authoritative press phase.
   if preserve and (not a.clash.is_empty() or (row[3][clash_field] is Dictionary and not row[3][clash_field].is_empty())):preserve=false
+  # Decide before applying any rig changes. Restoring the locally predicted
+  # timers alone cannot undo a stale snapshot rebuilding the previous model.
+  if preserve and (row[3][hp_field]<=0 or local_return_remaining>=0 or row[3][recall_field]>=0 or world.economy.at_base(id) or (not was_entering and not row[3][pending_field] and row[3][entry_field]>0)):preserve=false
   var saved:Dictionary=owners.save_local(a) if preserve else NO_MAP
   owners.epochs[id]=incoming_epoch;owners.revisions[id]=incoming_revision
   var was_dead:bool=a.hp<=0
@@ -798,8 +804,7 @@ func apply_snapshot(data:Dictionary):
   # A deployment epoch is a complete initialization even for an identical loadout.
   # Never keep a previous life/system's cached motor, weapon or animation state.
   if new_life or (a.config!=row[2] and not preserve):a.configure(row[2])
-  if not a.model.has("purge_source") and str(a.abilities.active.get("id",""))!=str(row[7]):
-   a.abilities._system_visual(a.abilities.by_id.get(str(row[7]),{}))
+  if not preserve:a.abilities.replicate_system(str(row[7]))
   # Capture newly lost layers before the authoritative pose hides them.
   # Repeated snapshots, late joins and parked-machine transfers never replay debris.
   var changed_parts:bool=a.broken_parts!=row[3][parts_field]
@@ -841,7 +846,7 @@ func apply_snapshot(data:Dictionary):
    var record:Dictionary=a.clash.record
    if int(record.a)<0 or int(record.a)>=world.actors.size() or int(record.b)<0 or int(record.b)>=world.actors.size():a.clash={}
    else:record.a=world.actors[int(record.a)];record.b=world.actors[int(record.b)]
-  a.abilities.active=a.abilities.by_id.get(str(row[7]),{});a.health.knocked_down=row[8];a.motor.boost_age=row[9]
+  a.health.knocked_down=row[8];a.motor.boost_age=row[9]
   if not same_life and (new_life or not targets.has(id) or was_dead and a.hp>0 or a.position.distance_squared_to(row[1])>160000):
    a.position=row[1];a.reset_physics_interpolation()
   if a.on_foot() and (new_life or not owned):

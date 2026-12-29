@@ -51,7 +51,7 @@ func verify_tubes(a, slot: int, label: String, world):
 			if spec.get("ammoWeapon") != w.id or not v.sprites[spec.name].visible: continue
 			count += 1
 			var full = rounds >= (2 if twin and not spec.name.ends_with("_L") else 1)
-			check(not "NotUsing" in spec.name and ("_Used" in spec.name) != full, label+" state "+str(rounds)+" "+spec.name)
+			check(not "NotUsing" in spec.name and spec.get("ammoState","loaded")==("loaded" if full else "empty"), label+" state "+str(rounds)+" "+spec.name)
 		check(count == size,label+" visible tubes "+str(rounds)+" got "+str(count))
 		if twin: await capture(world,a,"tubes"+str(rounds))
 	for other in a.model.main_slots:
@@ -66,22 +66,24 @@ func verify_tubes(a, slot: int, label: String, world):
 	equip(a,slot)
 	a.ammo[slot]=size
 	v.update_pose(0.02)
-	check(v.sprites[w.id].visible,label+" reload")
+	var mounts = w.muzzle.get("mounts",[w.muzzle])
+	check(v.sprites[v.muzzle_layer(w,mounts[0])].visible,label+" reload")
 	emitted.clear()
 	check(a.arsenal.trigger(slot),label+" fire")
 	var previous := 0.0
 	for i in size:
 		var due = a.arsenal.plans[slot].offsets[i] + 0.005
 		v.update_pose(due-previous)
-		var mount = w.muzzle.mounts[i]
-		var expected = v.combat_transform()*v.sprites[mount.layer].transform*Vector2(mount.point.x,mount.point.y)+Vector2(0,a.elevation)
+		var mount = mounts[i]
+		var tube = v.sprites[v.muzzle_layer(w,mount)]
+		var expected = v.combat_transform()*tube.transform*Vector2(mount.point.x,mount.point.y)+Vector2(0,a.elevation)
 		a.arsenal.step(due-previous)
 		previous = due
 		v.update_pose(0)
 		check(emitted.size()==i+1 and a.ammo[slot]==size-i-1,label+" fired tube "+str(i))
 		if emitted.size()>i:
 			check(emitted[i][1].distance_to(expected)<0.5,label+" origin "+str(i)+" expected "+str(expected)+" got "+str(emitted[i][1]))
-		check(not v.sprites[w.id+("_L" if i==1 else "")].visible,label+" spent tube "+str(i))
+		check(not tube.visible,label+" spent tube "+str(i))
 
 func run():
 	var Batch = load("res://scripts/components/beam_batch.gd")

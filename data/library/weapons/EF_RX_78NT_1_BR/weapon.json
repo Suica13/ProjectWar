@@ -49,10 +49,12 @@
       "name": "NT-1 专用光束步枪"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "EF_RX_78NT_1_BR",
     "point": {
-      "x": -1,
+      "x": -0.5,
       "y": -15
     }
   },
@@ -83,7 +85,8 @@
   "partBreakModifier": 1.0,
   "pellets": 1.0,
   "projectile": {
-    "forwardOffset": -7.5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0.0,
     "scale": 1.0,
     "speed": 75.0,

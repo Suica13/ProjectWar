@@ -179,6 +179,34 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update60_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.60　炮口与联机修复"
+
+[node name="Update60_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "修复客机启动 EXAM、HADES 或变身后立即恢复原状的问题。"
+
+[node name="Update60_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "校准兹达机枪等多款武器的开火特效和弹丸起点。"
+
+[node name="Update60_3" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "手雷恢复各自的设定射程。普通手雷射程为 1500，弹药箱和地雷仍为 600。"
+
 [node name="Update59_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3
@@ -191,7 +219,7 @@ layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
-text = "投掷时可以预览抛物线。手雷最远投出 4 个身位，弹药箱和地雷最远 10 个身位。"
+text = "投掷时可以预览抛物线。手雷射程由武器决定，弹药箱和地雷最远投出 10 个身位。"
 
 [node name="Update59_2" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2

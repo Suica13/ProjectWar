@@ -2,7 +2,7 @@ extends RefCounted
 
 # A body length is the standard MS collision diameter, independent of zoom.
 const BODY := 60.0
-const GRENADE_RANGE := 4.0 * BODY
+const DEFAULT_THROW_RANGE := 1500.0
 const ITEM_RANGE := 10.0 * BODY
 const ITEM_SPEED := 900.0
 const ITEM_SCALE := 1.0 / 2.6
@@ -17,10 +17,8 @@ static func applies(w: Dictionary) -> bool:
 
 static func reach(w: Dictionary) -> float:
 	if item(w): return ITEM_RANGE
-	# Other hand-thrown explosives (e.g. Wappa C4) keep their own range.
-	if w.get("projectile",{}).get("throwArc",false):
-		return maxf(0.0,float(w.get("tuning",{}).get("range",GRENADE_RANGE)))
-	return GRENADE_RANGE
+	# Grenades and other explosives use their authored range, including kit overrides.
+	return maxf(0.0,float(w.get("tuning",{}).get("range",DEFAULT_THROW_RANGE)))
 
 static func configure(w: Dictionary) -> void:
 	if not applies(w): return

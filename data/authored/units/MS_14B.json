@@ -856,10 +856,10 @@
               },
               "mounts": [
                 {
-                  "layer": "ZN_Panzerfaust",
+                  "layer": "ZN_Panzerfaust_ZN_Panzerfaust",
                   "point": {
-                    "x": -0.49999999999999906,
-                    "y": -15.0
+                    "x": 0,
+                    "y": -16
                   }
                 }
               ]
@@ -1540,10 +1540,10 @@
                 },
                 "mounts": [
                   {
-                    "layer": "ZN_Panzerfaust",
+                    "layer": "ZN_Panzerfaust_ZN_Panzerfaust",
                     "point": {
-                      "x": -0.49999999999999906,
-                      "y": -15.0
+                      "x": 0,
+                      "y": -16
                     }
                   }
                 ]
@@ -2246,10 +2246,10 @@
                 },
                 "mounts": [
                   {
-                    "layer": "ZN_Panzerfaust",
+                    "layer": "ZN_Panzerfaust_ZN_Panzerfaust",
                     "point": {
-                      "x": -0.49999999999999906,
-                      "y": -15.0
+                      "x": 0,
+                      "y": -16
                     }
                   }
                 ]

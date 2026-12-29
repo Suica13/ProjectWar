@@ -17,11 +17,13 @@
       "name": "Beam Spray Gun"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "EF_BeamSprayGun",
     "point": {
-      "x": -1.2500000000000002,
-      "y": 6.25
+      "x": -0.5,
+      "y": -12
     }
   },
   "requiredParts": ["rightArm"],
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/Beam_1.png",
     "scale": 1,
     "speed": 75,
-    "forwardOffset": -7.5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "beam",

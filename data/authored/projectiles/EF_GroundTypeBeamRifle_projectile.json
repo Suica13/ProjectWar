@@ -3,7 +3,7 @@
     "texture": "res://assets/projectiles/Beam_2.png",
     "scale": 1.0,
     "speed": 75.0,
-    "forwardOffset": -7.5,
+    "forwardOffset": 0.0,
     "rotation": 0.0,
     "trail": {
       "kind": "beam",

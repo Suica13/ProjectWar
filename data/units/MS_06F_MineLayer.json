@@ -613,8 +613,8 @@
             "muzzle": {
               "layer": "ZN_120mmMG",
               "point": {
-                "x": 0,
-                "y": -15
+                "x": 0.5,
+                "y": -19
               },
               "mounts": {
                 "$delete": true

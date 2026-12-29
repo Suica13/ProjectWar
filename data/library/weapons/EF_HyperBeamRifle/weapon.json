@@ -8,7 +8,8 @@
     "texture": "res://assets/projectiles/Beam_2.png",
     "scale": 1,
     "speed": 75,
-    "forwardOffset": -7.5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "beam",
@@ -56,13 +57,15 @@
     }
   },
   "requiredParts": ["rightArm"],
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "EF_HyperBeamRifle",
         "point": {
           "x": 0,
-          "y": -15.294117647058824
+          "y": -22
         }
       }
     ]

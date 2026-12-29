@@ -813,8 +813,8 @@
               },
               "layer": "EF_GroundTypeBeamRifle",
               "point": {
-                "x": -1.0,
-                "y": 0
+                "x": 0,
+                "y": -15
               }
             }
           }
@@ -1815,8 +1815,8 @@
                 },
                 "layer": "EF_GroundTypeBeamRifle",
                 "point": {
-                  "x": -1.0,
-                  "y": 0
+                  "x": 0,
+                  "y": -15
                 }
               }
             }
@@ -2729,8 +2729,8 @@
                 },
                 "layer": "EF_GroundTypeBeamRifle",
                 "point": {
-                  "x": -1.0,
-                  "y": 0
+                  "x": 0,
+                  "y": -15
                 }
               }
             }
@@ -3628,8 +3628,8 @@
                 },
                 "layer": "EF_GroundTypeBeamRifle",
                 "point": {
-                  "x": -1.0,
-                  "y": 0
+                  "x": 0,
+                  "y": -15
                 }
               }
             }
@@ -4523,8 +4523,8 @@
                 },
                 "layer": "EF_GroundTypeBeamRifle",
                 "point": {
-                  "x": -1.0,
-                  "y": 0
+                  "x": 0,
+                  "y": -15
                 }
               }
             }

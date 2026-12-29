@@ -989,8 +989,8 @@
                 {
                   "layer": "EF_GroundTypeBeamRifle_Blue",
                   "point": {
-                    "x": -1.0,
-                    "y": 0
+                    "x": 0,
+                    "y": -15
                   }
                 }
               ]

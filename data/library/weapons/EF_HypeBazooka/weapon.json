@@ -6,11 +6,13 @@
   "displayIndex": 0,
   "category": "bazooka",
   "level": 1,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "EF_HypeBazooka",
     "point": {
-      "x": 0,
-      "y": -12.5
+      "x": -0.5,
+      "y": -33
     }
   },
   "localization": {
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "scale": 1.15,
     "speed": 55,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

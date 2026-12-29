@@ -17,11 +17,13 @@
       "name": "270mmバズーカ"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "ZN_270mmBazooka",
     "point": {
-      "x": 0,
-      "y": -15.789473684210527
+      "x": 1,
+      "y": -27
     }
   },
   "requiredParts": [],
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "scale": 1.15,
     "speed": 55,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

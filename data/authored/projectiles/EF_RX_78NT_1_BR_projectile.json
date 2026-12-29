@@ -1,6 +1,6 @@
 {
   "projectile": {
-    "forwardOffset": -7.5,
+    "forwardOffset": 0.0,
     "rotation": 0.0,
     "scale": 1.0,
     "speed": 75.0,

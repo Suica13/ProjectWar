@@ -38,7 +38,9 @@ func run() -> void:
 	check(tint.is_equal_approx(Color("ff78c7")), "rifle inherits authored beam tint")
 	check(local.trail_style == -1, "no legacy beam segments")
 	var effect: Dictionary = world.effects.back()
-	var expected := point + Vector2(19.24, -actor.elevation)
+	var expected := point - Vector2(0, actor.elevation)
+	var mount: Dictionary = weapon.muzzle.get("mounts", [weapon.muzzle])[0]
+	check(weapon.get("calibratedMuzzle",false) and mount.point.y==-24,"RX-78 rifle supplies its own tip")
 	check(local.bolt_origin.is_equal_approx(expected) and effect.position.is_equal_approx(expected), "flash and pulse share corrected barrel tip")
 	check(local.start == point and local.position == point, "visual offset leaves collision start unchanged")
 	check(BeamBatch.muzzle_tip(Vector2.ZERO, PI / 2, "EF_BeamGun").is_equal_approx(Vector2(0, 26.65)), "gun correction rotates with barrel")

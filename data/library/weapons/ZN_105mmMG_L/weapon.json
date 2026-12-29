@@ -6,13 +6,15 @@
   "category": "machine_gun",
   "rangeRole": "short_secondary",
   "level": 1,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "ZN_105mmMG_L",
         "point": {
-          "x": 0,
-          "y": -15
+          "x": 0.5,
+          "y": -19
         }
       }
     ]
@@ -43,7 +45,8 @@
     "texture": "res://assets/projectiles/MG_1.png",
     "scale": 0.5,
     "speed": 75,
-    "forwardOffset": -10,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "tracer",

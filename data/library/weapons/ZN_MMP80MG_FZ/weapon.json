@@ -49,6 +49,8 @@
       "name": "MMP-80机枪"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "ZN_MMP80MG_FZ",
     "point": {
@@ -87,7 +89,8 @@
   "pellets": 1.0,
   "projectile": {
     "alpha": 1.0,
-    "forwardOffset": -10.0,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "groundTarget": false,
     "rotation": 0.0,
     "scale": 0.5,

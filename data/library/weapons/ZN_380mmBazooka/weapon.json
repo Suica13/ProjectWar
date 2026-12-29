@@ -17,11 +17,13 @@
       "name": "380mmバズーカ"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "ZN_380mmBazooka",
     "point": {
-      "x": -0.5555555555555545,
-      "y": -16.666666666666668
+      "x": 0.5,
+      "y": -30
     }
   },
   "requiredParts": ["rightArm"],
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "scale": 1.15,
     "speed": 55,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

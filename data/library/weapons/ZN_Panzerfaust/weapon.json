@@ -6,11 +6,13 @@
   "displayIndex": 4,
   "category": "bazooka",
   "level": 1,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "ZN_Panzerfaust",
     "point": {
-      "x": -0.49999999999999906,
-      "y": -15
+      "x": 0,
+      "y": -16
     }
   },
   "localization": {
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "scale": 1.15,
     "speed": 55,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

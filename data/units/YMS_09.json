@@ -650,26 +650,7 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
-          "overrides": {
-            "muzzle": {
-              "layer": {
-                "$delete": true
-              },
-              "point": {
-                "$delete": true
-              },
-              "mounts": [
-                {
-                  "layer": "ZN_380mmBazooka",
-                  "point": {
-                    "x": 0,
-                    "y": -16.666666666666668
-                  }
-                }
-              ]
-            }
-          }
+          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/ZN_MS_09_ChestBeam/weapon.json",

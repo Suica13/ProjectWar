@@ -6,13 +6,15 @@
   "displayIndex": 0,
   "category": "bazooka",
   "level": 1,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "EF_BalzacBazooka",
         "point": {
-          "x": -1.1764705882352933,
-          "y": -11.764705882352942
+          "x": 0.5,
+          "y": -28
         }
       }
     ]
@@ -41,7 +43,8 @@
     "texture": "res://assets/projectiles/Bazooka_1.png",
     "scale": 1.15,
     "speed": 55,
-    "forwardOffset": -5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "smoke",

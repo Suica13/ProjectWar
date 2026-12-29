@@ -1,6 +1,12 @@
+## 0.1.60 - 2026-12-29
+
+- Fix non-host players reverting to their original form immediately after activating EXAM, HADES or a transformation.
+- Realign muzzle flashes and shot origins on the Zudah and other units with shared weapons.
+- Restore each grenade's configured range. Standard grenades reach 1500, while ammo boxes and mines remain capped at 600.
+
 ## 0.1.59 - 2026-12-28
 
-- Preview the trajectory of thrown items. Grenades travel up to four unit lengths and mines and ammo boxes up to ten. Ammo boxes open on landing and restore 25% of reserve ammunition on interaction.
+- Preview the trajectory of thrown items. Grenade range varies by weapon. Mines and ammo boxes travel up to ten unit lengths. Ammo boxes open on landing and restore 25% of reserve ammunition on interaction.
 - Update supply station art, field construction and repairs. Add training cargo and revise the strategic weapon's appearance and deployment over weak connections.
 - Add armor purge and ejection for supported units. Purging armor preserves damage to parts, ammunition and heat for matching weapons.
 - Update Gatling, sniper and railgun fire, projectiles and impacts. Set beam machine gun reserves to five full overheat cycles.

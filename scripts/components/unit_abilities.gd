@@ -135,7 +135,7 @@ func step(delta: float) -> void:
 			actor.change_form(transformed)
 			form_cooldown = float(flight.get("cooldown", 0.5))
 	elif actor.order_flight and not flight_held and not flight.is_empty() and form_cooldown == 0 and not actor.boost_exhausted:
-		flying = not flying; form_cooldown = float(flight.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", flight)
+		flying = not flying; form_cooldown = float(flight.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", _cue(flight))
 	flight_held = actor.order_flight
 	if flying:
 		actor.boost_heat += boost_action_cost(float(flight.get("heatPerSecond", 12))) * delta
@@ -144,8 +144,27 @@ func step(delta: float) -> void:
 	if actor.order_transform and not transform_held and not transform.is_empty() and form_cooldown == 0 and not actor.arsenal.attacking():
 		transformed = not transformed
 		actor.change_form(transformed)
-		form_cooldown = float(transform.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", transform)
+		form_cooldown = float(transform.get("cooldown", 0.5)); actor.feedback.emit(actor, "ability", _cue(transform))
 	transform_held = actor.order_transform
+
+# Combat feedback is also sent over the network. Both peers already have the
+# rig, textures and weapon definitions for this ability in their catalog.
+static func _cue(spec: Dictionary) -> Dictionary:
+	var cue := {}
+	for key in ["id", "type", "sound", "releaseSound", "effect"]:
+		if spec.has(key): cue[key] = spec[key]
+	return cue
+
+func replicate_system(id: String) -> void:
+	if active.get("id", "") == id: return
+	var previous := active
+	active = by_id.get(id, {})
+	# Set active before rebuilding the rig so refresh_specs keeps the source
+	# ability even when the new loadout omits it.
+	if not actor.model.has("purge_source") and (previous.has("form") or active.has("form")):
+		_system_visual(active)
+	detonation = active.get("selfDestruct", {}).duplicate()
+
 func _system_visual(spec: Dictionary) -> void:
 	var base: Dictionary = Session.model(actor.config)
 	var form:Dictionary=spec.get("form",{})
@@ -197,8 +216,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	if charge < 1-0.000001: return
 	if spec.type in ["armor_purge","ejection"]:
 		if purge_armor(spec):
-			# Send just the cue, without the linked chassis or localized text.
-			actor.feedback.emit(actor,"systemStart",{"id":spec.id,"type":spec.type,"sound":spec.get("sound"),"releaseSound":spec.get("releaseSound")})
+			actor.feedback.emit(actor,"systemStart",_cue(spec))
 		return
 	active = spec; age = 0; remaining = float(spec.get("duration",60)); cooldown = remaining+float(spec.get("cooldown",30))
 
@@ -210,7 +228,7 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 	actor.guarding = false; held = true; charge = 0; charging_id = ""
 	if spec.get("permanent",false):actor.config["authored_form"]=str(spec.id)
 	if spec.has("form"): _system_visual(spec)
-	actor.feedback.emit(actor,"systemStart",spec)
+	actor.feedback.emit(actor,"systemStart",_cue(spec))
 
 func purge_armor(spec: Dictionary) -> bool:
 	var ejecting: bool = spec.get("type") == "ejection"
@@ -256,7 +274,7 @@ func finish_system() -> void:
 		if not actor.health.knocked_down:
 			actor.stun_remaining = maxf(actor.stun_remaining,1); actor.visual.state_clip = "Common_Stun"
 		actor.feedback.emit(actor,"stun",{})
-	actor.feedback.emit(actor,"systemEnd",expired)
+	actor.feedback.emit(actor,"systemEnd",_cue(expired))
 func cancel_on_death() -> void:
 	var restore_form := active.has("form")
 	active = {}; remaining = 0; charge = 0; charging_id = ""; detonation_remaining = -1; detonation.clear(); flying = false

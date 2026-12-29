@@ -582,14 +582,7 @@
           "$resource": "res://data/library/weapons/ZN_HeatSaber_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json",
-          "overrides": {
-            "muzzle": {
-              "point": {
-                "x": 0
-              }
-            }
-          }
+          "$resource": "res://data/library/weapons/ZN_380mmBazooka/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/ZN_MS_09_ChestBeam/weapon.json"

@@ -61,7 +61,7 @@ func run() -> void:
 		check(layer.bursts.visible_instance_count == 0, "destruction expires without looping to ignition")
 	check(muzzle.position.distance_to(actor.visual.sprites.EF_HypeBazooka.to_global(Vector2(-0.5, -33))) < 0.1, "rocket light starts at barrel edge")
 	var projectile = shots.active.back()
-	check(is_equal_approx(projectile.exhaust_offset, 24.96), "rocket motor follows texture tail including forward offset")
+	check(rocket.projectile.forwardOffset == 0 and is_equal_approx(projectile.exhaust_offset, 11.96), "rocket motor follows texture tail at calibrated muzzle")
 	check(shots.ROCKET_TRAIL.width > rocket.projectile.trail.width and shots.ROCKET_TRAIL.lifetime > rocket.projectile.trail.lifetime, "rocket smoke is wider and persists")
 	shots.restore_snapshot({"weapon":{"category":"bazooka","projectile":rocket.projectile}, "id":rocket.id,
 		"position":point,"direction":Vector2.RIGHT,"life":1.0,"age":0.1})

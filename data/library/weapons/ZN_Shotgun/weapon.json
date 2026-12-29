@@ -14,7 +14,8 @@
     "texture": "res://assets/projectiles/MG_1.png",
     "scale": 0.35,
     "speed": 55,
-    "forwardOffset": -10,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "spreadDegrees": 9,
     "trail": {
@@ -77,6 +78,8 @@
   "category": "shell_shotgun",
   "rangeRole": "short_secondary",
   "level": 1,
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {

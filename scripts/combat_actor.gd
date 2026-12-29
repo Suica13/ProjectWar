@@ -613,12 +613,17 @@ func _draw() -> void:
 	if invulnerable > 0: draw_arc(Vector2.ZERO, 43, 0, TAU, 24, Color(0.6, 0.9, 1, 0.4), 2)
 	if Session.settings.debug: draw_circle(Vector2.ZERO, $BodyCollision.shape.radius, Color(0.2, 1, 0.2, 0.2))
 
-func change_form(value: bool) -> void:
-	config["transformed"] = value
+func form_config(value: bool) -> Dictionary:
+	var next := config.duplicate()
+	next["transformed"] = value
 	if in_space and not abilities.flight_spec.is_empty() and value:
-		config["flight_weapons"] = true
+		next["flight_weapons"] = true
 	else:
-		config.erase("flight_weapons")
+		next.erase("flight_weapons")
+	return next
+
+func change_form(value: bool) -> void:
+	config = form_config(value)
 	apply_runtime_model(Session.model(config))
 
 func apply_runtime_model(next:Dictionary, purging := false) -> void:

@@ -786,11 +786,7 @@
               "layer": "EF_RX_80_PR_2_FrameLauncher"
             },
             "projectile": {
-              "speed": 83.33333333333333,
-              "forwardOffset": -7.5,
-              "clipAtMuzzle": {
-                "$delete": true
-              }
+              "speed": 83.33333333333333
             },
             "sound": {
               "file": "res://assets/sounds/BeamRifle_1.ogg"
@@ -828,12 +824,6 @@
             "turnSpeedPenalty": 0,
             "continuousFirePose": false,
             "importGroup": {
-              "$delete": true
-            },
-            "calibratedMuzzle": {
-              "$delete": true
-            },
-            "flashAdvance": {
               "$delete": true
             },
             "reserveAmmo": {

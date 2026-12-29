@@ -17,13 +17,15 @@
       "name": "ビーム・ライフル"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "EF_GroundTypeBeamRifle_LateType",
         "point": {
-          "x": -1,
-          "y": 0
+          "x": 0,
+          "y": -15
         }
       }
     ]
@@ -41,7 +43,8 @@
     "texture": "res://assets/projectiles/Beam_2.png",
     "scale": 1,
     "speed": 83.33333333333333,
-    "forwardOffset": -7.5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "beam",

@@ -17,13 +17,15 @@
       "name": "ビーム・ガン"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "mounts": [
       {
         "layer": "EF_BeamGun",
         "point": {
-          "x": -1.176470588235294,
-          "y": -2.9411764705882355
+          "x": 0,
+          "y": -15
         }
       }
     ]
@@ -41,7 +43,8 @@
     "texture": "res://assets/projectiles/Beam_1.png",
     "scale": 1,
     "speed": 75,
-    "forwardOffset": -7.5,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "beam",

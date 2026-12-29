@@ -17,11 +17,13 @@
       "name": "120mmマシンガン [両手] [3-Burst]"
     }
   },
+  "calibratedMuzzle": true,
+  "flashAdvance": 0,
   "muzzle": {
     "layer": "Armory_ZN_120mmMG_Burst3_ZN_120mmMG",
     "point": {
-      "x": 0,
-      "y": -15
+      "x": 0.5,
+      "y": -19
     }
   },
   "requiredParts": ["rightArm"],
@@ -37,7 +39,8 @@
     "texture": "res://assets/projectiles/MG_1.png",
     "scale": 0.5,
     "speed": 75,
-    "forwardOffset": -10,
+    "clipAtMuzzle": true,
+    "forwardOffset": 0,
     "rotation": 0,
     "trail": {
       "kind": "tracer",
