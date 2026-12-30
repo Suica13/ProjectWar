@@ -54,7 +54,7 @@ void vertex() {
 void fragment() {
 	if (spark_state.x < 0.0) {
 		float across = max(0.0,1.0-abs(UV.y*2.0-1.0));
-		float along = smoothstep(0.0,0.21,min(UV.x,1.0-UV.x));
+		float along = smoothstep(0.0,0.240,min(UV.x,1.0-UV.x));
 		COLOR = vec4(particle_tint.rgb + vec3(0.32)*pow(across,6.0),particle_tint.a*across*across*along);
 	} else {
 		float age = spark_state.x;
