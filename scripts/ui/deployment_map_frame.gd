@@ -17,9 +17,26 @@ func update_status(world) -> void:
 	var account: Dictionary = ledger.accounts.get(id, {})
 	var status := [world.gauge[team], world.gauge[1 - team], ledger.tactical_points[team],
 		int(world.remaining), account.get("income", 0), account.get("spent", 0), ledger.rates.opening, account.is_empty()]
+	var front = world.breakthrough
+	if front != null:
+		var captured := 0
+		var total := 0
+		for point in world.control_points:
+			if int(point.sector) != front.stage: continue
+			total += 1
+			if int(point.owner) == front.attacker: captured += 1
+		status[0] = world.gauge[front.attacker]
+		status[1] = captured
+		status.append(total)
+		status.append(ceili(maxf(0.0,front.retreat_until-world.elapsed)) if front.retreat_until > 0 else -1)
 	if status == previous_status: return
 	previous_status = status
-	for i in 3: $LeftFrame.set_amount(i, status[i])
+	if front != null:
+		$LeftFrame.set_front(front.attacker,team,status[1],status[8],status[9])
+	else:
+		$LeftFrame.set_amount(1, status[1])
+	$LeftFrame.set_amount(0, status[0])
+	$LeftFrame.set_amount(2, status[2])
 	$LeftFrame.set_clock(status[3])
 	if not account.is_empty():
 		$RightFrame.set_amount(0, ledger.rates.opening)

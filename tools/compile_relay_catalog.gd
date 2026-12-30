@@ -52,6 +52,8 @@ func bake() -> void:
 	if not write_json(folder.path_join("maps/catalog.json"), maps):
 		abort_build("Cannot write relay map index")
 		return
+	# The advance map belongs to its mode only, not the assault map picker.
+	maps.append({"id":preload("res://scripts/core/battle_modes.gd").ADVANCE_MAP})
 	for map in maps:
 		var filename := "maps/%s.json" % map.id
 		var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + filename))

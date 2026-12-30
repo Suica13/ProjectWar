@@ -5,6 +5,8 @@ const GOLD := Color("d1b46b")
 const STEEL := Color("313d42")
 
 static func paint(canvas:CanvasItem,map:Dictionary,factor:float=1.0):
+	factor *= float(map.get("battleScale",1.0))
+	map = map.get("deckSource",map)
 	canvas.draw_set_transform(Vector2.ZERO,0,Vector2.ONE*factor)
 	var bounds := Vector2(map.width,map.height)
 	_deck(canvas,Rect2(Vector2.ZERO,bounds),0)
@@ -39,7 +41,23 @@ static func paint(canvas:CanvasItem,map:Dictionary,factor:float=1.0):
 			for dy in [-64,0,64]:
 				var mid := p+Vector2(0,dy)
 				canvas.draw_polyline(PackedVector2Array([mid+Vector2(-16*dir,-22),mid+Vector2(9*dir,0),mid+Vector2(-16*dir,22)]),Color("c7d2c3"),6)
-	_label(canvas,Vector2(1560,1770),"R A N G E    /    0 0",29)
+	if map.has("sectors"):
+		for edge in map.sectors:
+			var x: float = edge if int(map.bases[0].owner)==1 else bounds.x-edge
+			canvas.draw_dashed_line(Vector2(x,0),Vector2(x,bounds.y),GOLD,8,72)
+		for p in map.points:
+			_label(canvas,Vector2(p.x,p.y-370),str(p.name),80)
+		for block in map.obstacles:
+			var r := Rect2(block.x-block.width/2,block.y-block.height/2,block.width,block.height)
+			canvas.draw_rect(Rect2(r.position+Vector2(18,20),r.size),Color("12191d85"))
+			canvas.draw_rect(r,STEEL)
+			canvas.draw_rect(r.grow(-6),Color("788384"))
+			canvas.draw_rect(r.grow(-17),Color("525d61"))
+			for y in [r.position.y+12,r.end.y-26]:
+				for i in 5:
+					canvas.draw_rect(Rect2(r.position.x+14+32*i,y,22,14),GOLD)
+	else:
+		_label(canvas,Vector2(1560,1770),"R A N G E    /    0 0",29)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 static func _label(canvas:CanvasItem,at:Vector2,value:String,pixels:int):

@@ -18,6 +18,18 @@ func run():
  fx.step(0.04); fx.jet_tick = -1; fx._process(0)
  check(fx.jet_batch.visible_instance_count > 0, "shader jets render without legacy sprites")
  check(not fx.trails.is_empty(), "mounted trails still emit")
+ var original = fx._outlets(actor)
+ var mounts = fx.mounts(actor)
+ check(original.size() == mounts.size() and not original.is_empty(), "compiled jets match authored mounts")
+ for i in mounts.size():
+  var point: Vector2 = Vector2(mounts[i].y,mounts[i].x) * fx.outlet_scale(actor)
+  check((original[i].jet * Vector2(15,0)).is_equal_approx(point), "quad origin stays on the moving nozzle")
+ var platform = actor.sfs_unit
+ actor.sfs_unit = {"id":"test_platform","vehicleController":{"exhausts":[{"x":2,"y":-30,"size":1.5}]}}
+ var mounted = fx._outlets(actor)
+ check(mounted.size() == 1 and mounted[0].point == Vector2(-30,2) and mounted[0].width == 1.5, "mounted SFS uses platform offsets at full scale")
+ actor.sfs_unit = platform
+ check(is_same(fx._outlets(actor),original), "dismount restores the cached hull without rebuilding")
  var flow = fx.exhausts[actor.actor_id]
  flow.update(10.0, actor.position, Vector2.RIGHT, Vector2.RIGHT*400)
  check(is_zero_approx(flow.bend), "straight flight has a stable exhaust")

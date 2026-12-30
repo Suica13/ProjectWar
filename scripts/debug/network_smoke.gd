@@ -42,7 +42,8 @@ func run():
  c.battle_closed.connect(func(reason):print("NETWORK CLOSED ",reason))
  c.connect_server(arg("endpoint","127.0.0.1:17778"),session.pilot_name)
  if not await until(func():return c.state=="connected"):check(false,"connection");get_tree().quit(1);return
- if role=="host":c.create_room("Battle-"+mode,capacity,mode,map_id)
+ var advance:=OS.get_environment("PROJECTWAR_TEST_BREAKTHROUGH")=="1"
+ if role=="host":c.create_room("Battle-"+mode,capacity,mode,map_id,"breakthrough" if advance else "base_assault")
  else:
   if not await until(func():return not c.rooms.is_empty()):check(false,"room discovery");get_tree().quit(1);return
   c.join_room(int(c.rooms[0].id))
@@ -52,6 +53,9 @@ func run():
  var test_fog:=OS.get_environment("PROJECTWAR_TEST_FOG")=="1"
  if role=="host":
   var setup:={"map":map_id,"duration":180,"faction":false}
+  if advance:
+   setup.erase("map")
+   setup["attacker"]=1
   if test_fog:setup["fog_of_war"]=true
   c.send({"type":"configure","settings":setup})
   await get_tree().create_timer(0.2).timeout
@@ -76,6 +80,8 @@ func run():
   check(await until(func():return c.portraits.has(key)),"remote pilot portrait fetched separately from room state")
  check(world.actors.size()==capacity,"actors share authoritative roster")
  check(world.actors.filter(func(a):return a.owner_peer>0).size()==humans,"human owners excluded from AI")
+ if advance:
+  check(world.breakthrough!=null and world.breakthrough.attacker==1 and world.gauge[1]<=10000 and world.deployment_choices(1).size()>=2,"breakthrough side, tickets and entry points")
  check(world.is_authority==(role=="host") and c.battle.mode=="host","correct authority selection "+mode+"/"+role)
  check(await until(func():return is_instance_valid(screen.overview) and world.network.phase=="overview" and world.network.intro_age>0.2),"synchronized map overview")
  check(not screen.deployment.is_visible_in_tree() and world.network.countdown==10.0 and world.elapsed==0.0,"overview does not consume deployment or battle time")
@@ -125,6 +131,14 @@ func run():
  check(await until(func():return panel.chat.get_node("History").text.contains("chat-host") and (humans==1 or panel.chat.get_node("History").text.contains("chat-guest1")),5),"battle chat delivers Enter and send button messages")
  # Prevent the UI input sampler from overwriting scripted player intentions.
  screen.set_physics_process(false)
+ if advance:
+  # Trigger a deterministic sector handoff, then exercise a live reconnect
+  # during retreat with the normal host snapshot/interest path.
+  if world.is_authority:
+   for point in world.control_points:
+    if int(point.sector)==0:point.owner=world.breakthrough.attacker
+   world.breakthrough.tick(world)
+  check(await until(func():return world.breakthrough.stage==1 and world.breakthrough.retreat_until>world.elapsed,4),"sector captured and retreat timer received")
  var reconnected:=false
  var captured:=false
  var next_diagnostic:=0
@@ -174,6 +188,9 @@ func run():
    await RenderingServer.frame_post_draw
    get_tree().root.get_texture().get_image().save_png(arg("capture",""))
   await get_tree().physics_frame
+ if advance:
+  check(world.breakthrough.stage>=1 and world.breakthrough.cost_limit()>=1000 and world.control_points[2].locked,"new sector and COST cap survive reconnect")
+  if seconds>=25:check(world.breakthrough.retreat_until<=0 and not world.control_points[4].locked,"next sector opens after retreat")
  var end_ms:=Time.get_ticks_msec()
  var span:=maxi(1,end_ms-start_ms)
  var rate:float=(c.udp.sent_bytes-tx_before)*8.0/span if is_instance_valid(initial_udp) and c.udp==initial_udp else -1.0

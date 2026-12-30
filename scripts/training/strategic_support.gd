@@ -74,6 +74,7 @@ func refresh_map():
 	if cache.world == world: cache.refresh()
 
 func income(team:int) -> float:
+	if Session.room.get("variant")=="breakthrough": return POINTS_PER_SECOND
 	return POINTS_PER_SECOND + (DEFICIT_BONUS if world.gauge[team] < world.gauge[1-team] else 0.0)
 
 func _pay_teams():

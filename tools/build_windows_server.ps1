@@ -35,7 +35,7 @@ Copy-Item "$repo/server/windows/export_presets.cfg" $stage
 Copy-Item "$repo/server/*.gd","$repo/server/standalone.tscn" "$stage/server" -Exclude 'battle_worker.gd','worker_main.gd'
 New-Item -ItemType Directory -Force "$stage/scripts/ui","$stage/scripts/core" | Out-Null
 Copy-Item "$repo/scripts/ui/basic_widgets.gd" "$stage/scripts/ui"
-foreach ($name in 'formation_rules','map_rules','faction_rules','throw_rules') {
+foreach ($name in 'formation_rules','battle_modes','map_rules','faction_rules','throw_rules') {
  Copy-Item "$repo/scripts/core/$name.gd" "$stage/scripts/core"
 }
 foreach ($name in 'authority_link','battle_codec','battle_events','battle_interest','lobby_wire','paint_mapping','replica_codec','rtc_battle_transport','udp_battle_transport','snapshot_columns','snapshot_delta','snapshot_encoder','snapshot_fields','snapshot_resources','snapshot_schema') {

@@ -394,6 +394,18 @@ func try_fire() -> bool:
 
 # Collect movement inputs on their owner. Direct script fields avoid repeated
 # property lookups through another node and keep the C# call scalar-only.
+# Check before fetching world-space sprite transforms and walking effect
+# resources. The simulation keeps these values even on remote replicas.
+func has_body_effects() -> bool:
+	if not presentation_active: return false
+	if emergency_return_remaining >= 0 and not emergency_return_ready: return true
+	if hp <= 0: return not exploded
+	if invulnerable > 0 or burn_remaining > 0 or boost_exhausted or stun_remaining > 0: return true
+	if tackle_remaining > 0 or not clash.is_empty() or broken_parts.has("backpack"): return true
+	if not abilities.active.is_empty() or not arsenal.jobs.is_empty() or arsenal.charge_slot >= 0 or arsenal.secondary_charge_slot >= 0: return true
+	const EMPTY := {}
+	return hp < attributes.hp * float(model.presentation.get("lowHp", EMPTY).get("threshold", 0.3))
+
 func motor_input_flags() -> int:
 	var flags := 0
 	if boosting: flags |= Motor.InputFlag.BOOSTING

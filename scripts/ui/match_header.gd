@@ -6,6 +6,25 @@ var totals:=Vector2i.ZERO
 var capacity:=1
 var clock_text:=""
 var mission:=-1
+var front: Control
+var objective:=""
+
+func sync_breakthrough(world, clock: String, show_orders: bool, mobile: bool) -> void:
+	if not front:
+		front = preload("res://scripts/ui/breakthrough_hud.gd").new()
+		front.name = "Breakthrough"
+		add_child(front)
+		front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		offset_bottom = offset_top + 58
+		queue_redraw()
+	objective = world.breakthrough.caption(world)
+	if accessibility_name != objective: accessibility_name = objective
+	front.sync(world, clock, show_orders, mobile)
+
+func occupied_height() -> float:
+	if front and front.orders.visible: return front.orders.clearance()
+	if front and front.focus >= 0: return 116.0 * front.display_scale
+	return size.y
 
 func sync(a:int,b:int,maximum:int,clock:String,done:=-1):
 	if totals.x==a and totals.y==b and maximum==capacity and clock_text==clock and mission==done:return
@@ -19,6 +38,7 @@ func text_at(value:String,x:float,y:float,width:float,px:int,color:Color,align:=
 	draw_string(get_theme_default_font(),Vector2(x,y),value,align,width,px,color)
 
 func _draw():
+	if front: return
 	var cx:=roundf(size.x/2)
 	if mission>=0:
 		draw_colored_polygon(PackedVector2Array([Vector2(cx-118,0),Vector2(cx+118,0),Vector2(cx+101,35),Vector2(cx-101,35)]),INK)

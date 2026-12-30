@@ -187,6 +187,16 @@ func run():
  host.repair_ally(engineer,ally,10000)
  ally.parked_by=-1
  check(host.stats_for(engineer).points==points_before+50 and ally.hp==ally.attributes.hp,"own parked machine can be repaired but earns no points")
+ # The two additional faction slots are host-resolved even when the guest
+ # has no matching trainer in their personal roster.
+ check(host.network._deployment_config(1,6).unit=="RGM_79T","federation trainer available on host")
+ var before_loan=host.economy.balance(target.actor_id)
+ target.hp=0;target.respawn_remaining=0;target.death_age=60
+ host.network.receive({"type":"battle_deploy","peer":2,"data":codec.pack({"slot":7,"base":0})})
+ check(target.hp>0 and target.config.unit=="MS_06T" and host.economy.balance(target.actor_id)==before_loan,"guest can deploy the last trainer for free")
+ await physics_frame
+ guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))
+ check(guest.network.active_slots[2]==7 and guest.network.slot_ready[2].size()==8 and guest.player.config.unit=="MS_06T","guest receives trainer and eight cooldowns")
  host.gauge=[0,1000];host.finish_match()
  await physics_frame
  guest.network.apply_snapshot(codec.unpack(codec.pack(host.network.make_snapshot())))

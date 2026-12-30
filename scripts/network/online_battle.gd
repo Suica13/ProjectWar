@@ -116,7 +116,7 @@ func _init_slots(actor):
  timers.fill(0.0)
  slot_ready[actor.owner_peer]=timers
  var member=member_for(actor.owner_peer)
- var roster:=Session.deployment_roster(member.formation,Session.room,actor.team,true)
+ var roster:Dictionary=world.deployment_roster(member.formation,actor.team,true)
  var first:int=roster.entries.find_custom(func(entry):return entry.allowed and world.economy.affordable(actor.actor_id,entry.index,entry.cost))
  active_slots[actor.owner_peer]=maxi(0,first)
  var initial_spawns:Array=world.deployment_choices(actor.team)
@@ -386,7 +386,7 @@ func receive(packet:Dictionary):
 func _deployment_config(peer:int,slot:int) -> Dictionary:
  var member:Dictionary=member_for(peer)
  if member.is_empty() or slot<0 or slot>=slot_ready.get(peer,[]).size():return {}
- var roster:=Session.deployment_roster(member.formation,Session.room,int(member.team),true)
+ var roster:Dictionary=world.deployment_roster(member.formation,int(member.team),true)
  if slot>=roster.entries.size() or not roster.entries[slot].allowed:return {}
  var actor=actor_for(peer)
  if actor==null or not world.economy.affordable(actor.actor_id,slot,roster.entries[slot].cost):return {}
@@ -683,6 +683,7 @@ func make_snapshot() -> Dictionary:
   var row:Dictionary=world.match_stats[id]
   standings[id]=[row.points,row.kills,row.assists,row.deaths]
  var packet={"input_layout":1,"radar_contacts":world.radar.scan(world),"budgets":world.economy.accounts.duplicate(true),"tactical_points":world.economy.tactical_points.duplicate(),"standings":standings,"parked_drivers":world.pilots.drivers.duplicate(),"pilot_state":world.pilots.snapshot(),"mission":world.operation.state.duplicate(true) if world.operation!=null else {},"authority_state":{"ai_orders":world.ai.orders.snapshot(),"actions":authority_actions,"formations":formations,"stats":world.match_stats.duplicate(true),"contributors":world.damage_contributors.duplicate(true),"hq_contributions":world.hq_contributions.duplicate(true),"hq_rewards_paid":world.hq_rewards_paid.duplicate(true),"hq_gauge_fraction":world.hq_gauge_fraction.duplicate(),"threats":world.base_threat_until.duplicate(true),"supply":world.supply_idle.duplicate(true),"seen_events":owners.seen_events.duplicate()},"headquarters":headquarters,"live_owner_shots":live_owner_shots,"owner_event_ack":owners.seen_events.duplicate(true),"active_owners":active_owners,"released_peers":released_peers.duplicate(true),"owner_actions":owner_actions,"owner_epochs":owners.epochs.duplicate(true),"owner_revisions":owners.revisions.duplicate(true),"artillery":artillery,"reinforcements":world.reinforcements.duplicate(true),"selections":selections.duplicate(true),"intro_age":intro_age,"supplying":supplying,"render_weapons":render_weapons,"flames":flames,"ai_updates":world.ai_updates,"tethers":tethers,"seq":snapshot_serial,"phase":phase,"countdown":countdown,"time":world.elapsed,"remaining":world.remaining,"score":world.score.duplicate(true),"gauge":world.gauge.duplicate(true),"points":world.control_points.duplicate(true),"actors":actors,"shots":shots,"events":events.duplicate(true),"buildings":dead_buildings,"ready":slot_ready.duplicate(true),"active":active_slots.duplicate(true),"result":Session.last_result.duplicate(true) if world.ended else {}}
+ if world.breakthrough!=null:packet.advance=world.breakthrough.snapshot()
  if not fields.is_empty():packet.i_fields=fields
  var modules=world.projectile_system.modules
  if not modules.groups.is_empty() or not modules.fields.zones.is_empty():packet.weapon_modules=modules.snapshot()
@@ -734,6 +735,7 @@ func apply_snapshot(data:Dictionary):
  world.reinforcements=data.get("reinforcements",{})
  world.suspended=phase in ["loading","overview","countdown","deployment"]
  world.elapsed=float(data.time);world.remaining=float(data.remaining);world.score.assign(data.score);world.gauge.assign(data.gauge)
+ if world.breakthrough!=null and data.has("advance"):world.breakthrough.restore(data.advance)
  world.control_points.assign(data.points);slot_ready=data.ready;active_slots=data.active
  if data.get("budgets") is Dictionary:world.economy.accounts=data.budgets.duplicate(true)
  if data.get("tactical_points") is Array:world.economy.tactical_points.assign(data.tactical_points)

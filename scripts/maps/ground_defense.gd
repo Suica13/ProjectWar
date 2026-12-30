@@ -84,6 +84,7 @@ func add_tower(site:Dictionary):
 	var kind:String = site.get("kind","tower")
 	var model:String = Plans.TOWERS[kind][1]
 	var art:Array = Plans.MOUNTS[model]
+	var scale_factor := float(site.get("mountScale",GUN_SCALE))
 	var gun: Sprite2D
 	if not world.headless_worker:
 		var base := Sprite2D.new()
@@ -91,12 +92,12 @@ func add_tower(site:Dictionary):
 		base.offset = Plans.pad_offset(model)
 		base.texture_filter = TEXTURE_FILTER_NEAREST
 		base.position = center
-		base.scale = Vector2.ONE * GUN_SCALE * Plans.pad_ratio(model)
+		base.scale = Vector2.ONE * scale_factor * Plans.pad_ratio(model)
 		world.city.add_child(base)
 		world.city.outlines.attach(base)
 		gun = Sprite2D.new()
 		gun.texture = art[1]
-		gun.scale = Vector2.ONE * GUN_SCALE / base.scale
+		gun.scale = Vector2.ONE * scale_factor / base.scale
 		gun.rotation = site.rest + PI/2
 		base.add_child(gun)
 		if art.size()>3:
@@ -111,7 +112,7 @@ func add_tower(site:Dictionary):
 		w = w.duplicate()
 		w.tower_builder = hp.builder_id
 	towers.append({"tower":site.get("serial",towers.size()),"team":site.owner,"center":center,"weapon":w,
-		"building":hp,"gun":gun,"yaw":site.rest,"rest":site.rest,"barrel":0,"tip":art[2],
+		"building":hp,"gun":gun,"yaw":site.rest,"rest":site.rest,"barrel":0,"tip":art[2]*scale_factor,
 		"aa":model=="AA","profile":Batch.shell_profile(w),"volley":0,
 		"bullet":null if world.headless_worker else load(w.projectile.texture),
 		"scan":0.025*(towers.size()%6),"wait":0.0,"target":null})
@@ -125,7 +126,7 @@ func remove_field_tower(id:int):
 func muzzle(tower: Dictionary) -> Vector2:
 	var offset:Vector2 = tower.tip
 	if tower.barrel==0: offset.y = -offset.y
-	return tower.center + offset.rotated(tower.yaw) * GUN_SCALE
+	return tower.center + offset.rotated(tower.yaw)
 
 func tick(delta: float) -> void:
 	for s in towers:

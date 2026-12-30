@@ -53,7 +53,17 @@ func think(actor: WarCombatActor) -> void:
 	var personality: int = int(state.get("personality", actor.actor_id % 3)) # 0 melee, 1 ranged, 2 survival
 	if world.elapsed < float(state.get("next_decision", 0)): return
 	state.next_decision = world.elapsed + (0.18 if personality == 0 else 0.22 if personality == 1 else 0.32)
-	var objective: Dictionary = orders.objective(actor, state, attack_objective(actor), world.elapsed)
+	var objective: Dictionary
+	if world.breakthrough != null:
+		objective = world.breakthrough.objective(world.control_points,actor)
+		if world.breakthrough.retreat_until > 0:
+			var rally: Vector2 = Staging.station(self,actor,state,objective.point,false) if objective.has("point") else objective.position
+			var direction := Staging.approach(world,actor,state,rally)
+			world.submit_ai_command(actor.actor_id,{"move":direction,"aim":direction,"target":rally,
+				"boost":direction.length_squared()>0.25 and not actor.boost_exhausted,"fire":false,"secondary":false})
+			return
+	else:
+		objective = orders.objective(actor, state, attack_objective(actor), world.elapsed)
 	var target = Perception.choose(self,actor,state,personality)
 	var destination: Vector2 = objective.position
 	var retreat: bool = state.get("retreat", false)
@@ -85,7 +95,7 @@ func think(actor: WarCombatActor) -> void:
 	elif capturing:
 		destination = Staging.station(self,actor,state,objective.point,false)
 	else:
-		state.erase("station_id")
+		if world.breakthrough == null or retreat: state.erase("station_id")
 	state.braking = false
 	var plan:Dictionary=Combat.plan(self,actor,state,target,destination,retreat,personality)
 	var aim:Vector2=plan.aim
@@ -116,6 +126,13 @@ func think(actor: WarCombatActor) -> void:
 		# commands (tackle, flight, aim_actor) while aiming at a structure.
 		target=null
 		destination=plan.target
+	# Assault groups keep moving into the circle while firing. Support and
+	# artillery retain their standoff behaviour and all actors can still dodge.
+	if world.breakthrough != null and clear and not retreat and target != null and actor.spawn_index % 3 != 2 and not plan.scoped and int(plan.artillery_slot) < 0:
+		var point: Dictionary = objective.point
+		if actor.position.distance_to(objective.position) > float(point.radius) * 0.87:
+			var station := Staging.station(self,actor,state,point,false)
+			move = Staging.approach(world,actor,state,station)
 	var order:Dictionary=state.get("order",{})
 	if not order.is_empty() and not retreat:
 		if order.kind in ["move","patrol"] or order.kind=="hold" and actor.position.distance_squared_to(objective.position)>float(order.radius)*float(order.radius):
@@ -178,7 +195,14 @@ func think(actor: WarCombatActor) -> void:
 		Staging.exposed(actor,state,world.elapsed)
 	world.submit_ai_command(actor.actor_id,command)
 func make_formation(team: int, serial: int) -> Array:
-	return Formation.make_formation(self, team, serial)
+	var slots := Formation.make_formation(self, team, serial)
+	if world.breakthrough != null and not world.breakthrough.permits(slots[0]):
+		var first := slots.find_custom(func(config): return world.breakthrough.permits(config))
+		if first >= 0:
+			var old: Dictionary = slots[0]
+			slots[0] = slots[first]
+			slots[first] = old
+	return slots
 
 func prepare() -> void:
 	if world.elapsed<next_threat_refresh:return

@@ -28,6 +28,8 @@ func _ready() -> void:
   var label: Label = $Panel/Column/Heading/TeamA if team==0 else $Panel/Column/Heading/TeamB
   label.add_theme_color_override("font_color",Color("4cc3e0") if team==player_team else Color("f06464"))
   label.text=tr("A · 守序" if team==0 else "B · 反抗")
+  if result.has("attacker"):
+   label.text=("A · " if team==0 else "B · ")+tr("进攻" if team==int(result.attacker) else "防守")
   if result.has("mission"):
    label.text=tr("行动目标  %d / 4")%int(result.mission.completed) if team==0 else tr("小队撤离  %d / %d")%[result.mission.evacuated,result.mission.players]
  $Panel/Column/Body/Standings.show_result(result, player_team, player_id)

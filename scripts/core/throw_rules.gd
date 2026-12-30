@@ -1,6 +1,7 @@
 extends RefCounted
 
 # A body length is the standard MS collision diameter, independent of zoom.
+const EMPTY := {}
 const BODY := 60.0
 const DEFAULT_THROW_RANGE := 1500.0
 const ITEM_RANGE := 10.0 * BODY
@@ -13,7 +14,7 @@ static func item(w: Dictionary) -> bool:
 static func applies(w: Dictionary) -> bool:
 	if item(w): return true
 	if w.has("mortar") or w.has("airBomb"): return false
-	return w.get("parameters",{}).get("kind",w.get("category"))=="grenade" or w.get("projectile",{}).get("throwArc",false)
+	return w.get("parameters",EMPTY).get("kind",w.get("category"))=="grenade" or w.get("projectile",EMPTY).get("throwArc",false)
 
 static func reach(w: Dictionary) -> float:
 	if item(w): return ITEM_RANGE

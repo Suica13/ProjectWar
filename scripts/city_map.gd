@@ -49,7 +49,7 @@ func _ready() -> void:
 	shadow_direction = preload("res://scripts/core/map_rules.gd").shadow_direction(Session.city)
 	coverage.name = "ObjectiveCoverage"; coverage.z_index = 3; add_child(coverage)
 	coverage.draw.connect(_draw_coverage)
-	grid.region = Rect2i(0, 0, int(Session.city.width / CELL), int(Session.city.height / CELL))
+	grid.region = Rect2i(0, 0, ceili(Session.city.width / CELL), ceili(Session.city.height / CELL))
 	grid.cell_size = Vector2.ONE * CELL
 	grid.offset = Vector2.ONE * CELL / 2
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -83,7 +83,7 @@ func _ready() -> void:
 		if file == FORTRESS and Session.city.get("environment","ground") != "space":
 			for i in PADS.size():
 				var center: Vector2 = Vector2(base.x,base.y)+PADS[i]*base_scale
-				var site := {"id":id+"-mg-"+str(i),"parent_hq":id,"owner":base.owner,"x":center.x,"y":center.y,
+				var site := {"id":id+"-mg-"+str(i),"parent_hq":id,"mountScale":2.5*base_scale,"owner":base.owner,"x":center.x,"y":center.y,
 					"width":76*base_scale,"height":76*base_scale,"hp":Plans.BASE_TURRET_HP,"rest":PADS[i].angle()}
 				tower_sites.append(site)
 				map_obstacles.append(site)
@@ -169,7 +169,7 @@ func _add_front_walls(base: Dictionary, id: String, obstacles: Array, sprites: A
 	var art: Array = Plans.STRUCTURES.wall1v
 	for flank in [-1,1]:
 		for offset in [Vector2(352,170),Vector2(352,150),Vector2(320,170),Vector2(295,170),Vector2(380,150),Vector2(352,210)]:
-			var center: Vector2 = origin + offset * Vector2(side,flank)
+			var center: Vector2 = origin + offset * Vector2(side,flank) * float(base.get("battleScale", 1.0))
 			var box := Rect2(center - footprint/2,footprint).grow(6)
 			if obstacles.any(func(o): return box.intersects(Rect2(o.x-o.width/2.0,o.y-o.height/2.0,o.width,o.height))): continue
 			var key := id + ("-wall-top" if flank < 0 else "-wall-bottom")
@@ -338,7 +338,7 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return grid.get_point_path(open_cell(from), open_cell(to))
 
 func _draw() -> void:
-	if Session.city.get("training",false):preload("res://scripts/maps/training_terrain.gd").paint(self,Session.city)
+	if Session.city.get("training",false) or Session.city.has("sectors"):preload("res://scripts/maps/training_terrain.gd").paint(self,Session.city)
 	pass
 
 func base_radius(base: Dictionary) -> float:
@@ -373,6 +373,7 @@ func _draw_coverage() -> void:
 	for index in range(control_points.size()):
 		var point:Dictionary=control_points[index]
 		var node=_coverage_marker("point-"+str(index),"point",point)
+		node.modulate.a = 0.4 if point.get("locked",false) and point.get("sector",-1)>=0 else 1.0
 		if point_beacons.has(point.id):
 			var owner := int(point.get("owner",-1))
 			point_beacons[point.id].modulate = Color("38e2ff") if owner == 0 else Color("ff5145") if owner == 1 else Color("ffcb59")
@@ -401,7 +402,7 @@ func damage_building(body: Object, weapon: Dictionary, attacker = null) -> void:
 	if not is_instance_valid(body) or not body.has_meta("building_id"): return
 	var id: String = body.get_meta("building_id")
 	var building: Dictionary = buildings[id]
-	if building.hp <= 0: return
+	if building.hp <= 0 or building.get("fixed",false): return
 	if protected_structure(building) and (attacker == null or attacker.team == building.owner): return
 	var damage := 0.0
 	var bonuses: Dictionary = attacker.model.unit.get("attackBonuses", {}) if attacker != null else {}
@@ -582,6 +583,8 @@ func add_obstacle(item:Dictionary):
 	body.position = center
 	body.set_meta("building_id", str(item.id))
 	buildings[str(item.id)] = {"hp": float(item.get("hp", 20000)), "max_hp": float(item.get("hp", 20000)), "body": body, "wall": wall, "index": walls.size() - 1, "headquarters": item.get("headquarters", false), "owner": int(item.get("owner", -1))}
+	if item.get("fixed",false) or (item.get("headquarters",false) and Session.city.has("sectors")):
+		buildings[str(item.id)].fixed = true
 	if item.get("base_wall",false):
 		buildings[str(item.id)].kind = "wall1v"
 		buildings[str(item.id)].online = true

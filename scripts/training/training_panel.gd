@@ -104,7 +104,7 @@ func initialize_range():
 	screen.deploying=false;screen.first_deployment=false;screen.intro_remaining=0;screen.deployment.hide()
 	world.suspended=false
 	for actor in world.actors:
-		actor.position=Vector2(3000,1100+actor.spawn_index*400) if actor.team==1 else Vector2(1200,1500)
+		actor.position=(Vector2(3000,1100+actor.spawn_index*400) if actor.team==1 else STATIONS[0])*float(Session.city.get("battleScale",1.0))
 		actor.initial_position=actor.position
 		actor.set_deployment_pending(false);actor.restore();actor.invulnerable=0
 		actor.facing=PI if actor.team==1 else 0
@@ -158,7 +158,7 @@ func _place_on_floor(actor) -> void:
 func jump_to(index:int) -> void:
 	var actor=world.player
 	if actor.hp <= 0: heal_player()
-	actor.position=STATIONS[index]
+	actor.position=STATIONS[index]*float(Session.city.get("battleScale",1.0))
 	actor.velocity=Vector2.ZERO
 	actor.knockback=Vector2.ZERO
 	_place_on_floor(actor)
@@ -338,6 +338,7 @@ func spawn_unit(config:Dictionary,location:int,team:int,percent:float):
 	if config.is_empty():return null
 	var point=Vector2(3000,1500) if location==0 else Vector2(3800,1500) if location==1 else Vector2(1000,1500)
 	if location>=3 and location<8:point=STATIONS[location-2]
+	point *= float(Session.city.get("battleScale",1.0))
 	var offset := (spawn_serial+1)%5-2
 	if location==8:
 		point = Vector2.INF

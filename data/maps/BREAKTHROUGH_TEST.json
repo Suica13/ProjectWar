@@ -1,0 +1,21 @@
+{
+  "id":"BREAKTHROUGH_TEST", "name":"[M] 推进演习场",
+  "width":8000, "height":4000, "columns":200, "rows":100, "tileWidth":40, "tileHeight":40,
+  "environment":"ground", "timeOfDay":"day", "weather":"clear",
+  "tilesets":[], "layers":[], "sprites":[], "obstacles":[], "terrainChunks":[],
+  "sectors":[1000,3000,5000,7000],
+  "bases":[{"id":"base-Z","name":"HQ","owner":1,"number":1,"x":7480,"y":2000,"angle":3.141592653589793}],
+  "points":[
+    {"id":"entry-1","name":"S1","x":460,"y":1100,"radius":130,"sector":-1},
+    {"id":"entry-2","name":"S2","x":460,"y":2900,"radius":130,"sector":-1},
+    {"id":"point-A1","name":"A1","x":1960,"y":1080,"radius":155,"sector":0},
+    {"id":"point-A2","name":"A2","x":2060,"y":2920,"radius":155,"sector":0},
+    {"id":"point-B1","name":"B1","x":4120,"y":1280,"radius":165,"sector":1},
+    {"id":"point-B2","name":"B2","x":3880,"y":2720,"radius":165,"sector":1},
+    {"id":"point-C1","name":"C1","x":5920,"y":900,"radius":155,"sector":2},
+    {"id":"point-C2","name":"C2","x":6080,"y":3100,"radius":155,"sector":2}
+  ],
+  "cover":[[1300,1550],[2700,2450],[1780,2050],[2240,1930],[1660,550],[2340,3450],
+    [3370,650],[4630,3350],[3470,2180],[4530,1820],[4020,450],[3980,3550],
+    [5350,1460],[6650,2540],[5780,2130],[6220,1870],[5600,3570],[6400,430]]
+}

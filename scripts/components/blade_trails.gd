@@ -50,10 +50,13 @@ func step(delta: float) -> void:
 	clock += delta
 	if not Session.settings.particles:
 		records.clear();return
+	var tick := Engine.get_physics_frames()
 	for actor in world.actors:
-		if not actor.presentation_active or actor.hp <= 0 or not actor.arsenal.melee_active(): continue
-		var weapon: Dictionary = actor.weapon_data(actor.arsenal.combo_slot)
-		var stage: Dictionary = actor.arsenal.current_stage()
+		if not actor.presentation_active or actor.hp <= 0: continue
+		var arsenal := actor.arsenal
+		if arsenal.combo < 0: continue
+		var weapon: Dictionary = arsenal.active_weapons[arsenal.combo_slot]
+		var stage: Dictionary = arsenal.current_stage()
 		var clip := str(stage.get("clip", ""))
 		if clip.begins_with("Common_Push"): continue
 		var damage: Dictionary = weapon.get("damageComponents", {})
@@ -64,14 +67,14 @@ func step(delta: float) -> void:
 		var kick := clip.contains("Kick")
 		# Keep short physical strikes out of windup and recovery.
 		if not beam and (actor.arsenal.combo_age < float(stage.get("hitStart",0.2))-0.115 or actor.arsenal.combo_age > float(stage.get("hitEnd",0.4))+0.035): continue
-		actor.visual.update_pose(0)
-		actor.visual.last_submit_tick = Engine.get_physics_frames()
+		var visual := actor.visual
+		visual.update_pose(0, true, visual.advanced_at_tick == tick)
+		visual.last_submit_tick = tick
 		if kick or not beam and not heat:
 			_limb_trails(actor, stage, kick)
 			continue
 		# The binding is stable until the visual is rebuilt. Visibility, frame
 		# and painted bounds still come from the live sprite for every sample.
-		var visual := actor.visual
 		if not visual.blade_sources.has(weapon.id):
 			var sources := {}
 			for layer in visual.blade_layers:

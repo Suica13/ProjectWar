@@ -6,6 +6,7 @@ func check(ok:bool,label:String):
  if not ok:failures+=1
 func hit(w,id:String,amount:float,actor):
  var bonus:float=1+(float(actor.model.unit.get("attackBonuses",{}).get("shooting",0))+actor.abilities.attack_bonus("shooting"))/100.0
+ bonus+=float(actor.model.unit.get("attackBonuses",{}).get("shell",0))/100.0
  w.city.damage_building(w.city.buildings[id].body,{"damageComponents":{"shell":amount*2/bonus}},actor)
 func run():
  create_timer(20).timeout.connect(func():quit(2))
@@ -17,7 +18,7 @@ func run():
  for id in w.city.buildings:
   var b:Dictionary=w.city.buildings[id]
   if b.headquarters and b.owner==1:ids.append(id);total+=b.max_hp
- check(ids.size()==3 and is_equal_approx(total,150000.0*ids.size()),"HQ physical durability is independent of strength mapping")
+ check(ids.size()==2 and is_equal_approx(total,150000.0*ids.size()),"HQ physical durability is independent of strength mapping")
  var id:String=ids[0];var hp:float=w.city.buildings[id].max_hp
  hit(w,id,hp*0.004,allies[0])
  check(w.stats_for(allies[0]).points==0,"sub-percent damage is retained without premature score")
@@ -44,8 +45,8 @@ func run():
  var snapshot:Dictionary=net.make_snapshot()
  check(snapshot.authority_state.hq_contributions==w.hq_contributions and snapshot.authority_state.hq_rewards_paid==w.hq_rewards_paid,"migration snapshot retains contribution and payout ledgers")
  net.free()
- hit(w,ids[1],hp*2,allies[0]);hit(w,ids[2],hp*2,allies[0])
+ for remaining in ids.slice(1):hit(w,remaining,hp*2,allies[0])
  check(w.gauge[1]==0 and w.ended,"all HQ destroyed exhausts strength and finishes battle")
- check(w.stats_for(allies[0]).points==13500,"final HQ bonus is recorded before final results")
+ check(w.stats_for(allies[0]).points==1500+6000*(ids.size()-1),"final HQ bonus is recorded before final results")
  w.queue_free();await process_frame;await process_frame
  print("HQ STRENGTH failures=",failures);quit(failures)

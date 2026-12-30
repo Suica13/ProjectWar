@@ -2,6 +2,7 @@ extends Control
 signal navigate(page:String)
 signal formation_requested
 const W=preload("res://scripts/ui/menu_widgets.gd")
+const Modes=preload("res://scripts/core/battle_modes.gd")
 @export var page:="create_battle"
 var selected_address:=""
 var row_signature:=""
@@ -65,16 +66,38 @@ func create_dialog() -> void:
  var map_select:OptionButton=dialog.get_node("Form/Map")
  var cancel:Button=dialog.get_node("Form/Actions/Cancel")
  var confirm:Button=dialog.get_node("Form/Actions/Confirm")
+ var picker=dialog.get_node("Form/Modes")
+ var matchup:OptionButton=dialog.get_node("Form/Skirmish/Matchup")
+ for key in Modes.MATCHUPS:matchup.add_item(Modes.LABELS[key])
+ var attacker:OptionButton=dialog.get_node("Form/Skirmish/Attacker")
+ for label in ["A 队进攻","B 队进攻"]:attacker.add_item(label)
  for map in Session.map_catalog:
   var seats:=preload("res://scripts/core/map_rules.gd").team_capacity(map.id)
   map_select.add_item("%s · %d vs %d" % [preload("res://scripts/core/map_rules.gd").map_label(map),seats,seats])
- title.text_changed.connect(func(value):confirm.disabled=value.strip_edges().is_empty())
+ var test_map:=Label.new()
+ test_map.text=tr(Modes.ADVANCE_TITLE)+" · 18 vs 18"
+ dialog.get_node("Form").add_child(test_map)
+ dialog.get_node("Form").move_child(test_map,map_select.get_index())
+ var update_confirm:=func():
+  test_map.visible=picker.selected_path[2]=="breakthrough"
+  dialog.get_node("Form/Skirmish").visible=picker.selected_path[0]=="skirmish" and LobbyClient.supports_breakthrough
+  attacker.visible=test_map.visible
+  map_select.visible=not test_map.visible
+  confirm.disabled=not picker.available() or title.text.strip_edges().is_empty()
+  confirm.text="确认创建" if picker.available() else "暂未开放"
+ title.text_changed.connect(func(_value):update_confirm.call())
+ picker.selection_changed.connect(update_confirm)
  confirm.pressed.connect(func():
-  if title.text.strip_edges().is_empty():return
-  LobbyClient.create_room(title.text.strip_edges(),preload("res://scripts/core/map_rules.gd").team_capacity(Session.map_catalog[map_select.selected].id)*2,"host",Session.map_catalog[map_select.selected].id)
+  if not picker.available() or title.text.strip_edges().is_empty():return
+  var map_id:String=Modes.ADVANCE_MAP if test_map.visible else Session.map_catalog[map_select.selected].id
+  var capacity:=preload("res://scripts/core/map_rules.gd").team_capacity(map_id)*2
+  LobbyClient.create_room(title.text.strip_edges(),capacity,"host",map_id,picker.selected_path[2],Modes.MATCHUPS[matchup.selected],attacker.selected)
   dialog.queue_free())
  cancel.pressed.connect(dialog.queue_free);dialog.close_requested.connect(dialog.queue_free)
- add_child(dialog);dialog.popup_centered(Vector2i(640,390));title.grab_focus()
+ add_child(dialog)
+ picker.project({},true,LobbyClient.supports_breakthrough)
+ update_confirm.call()
+ dialog.popup_centered();title.grab_focus()
 
 var room_nodes := {}
 var current_rooms := {}
@@ -183,6 +206,7 @@ func _refresh_teams(formation:Array):
   var card:=_team_card(side)
   var faction:=Factions.title(Factions.team_key(rules,side))
   card.get_node("Name").text=tr("队伍 A" if side==0 else "队伍 B")+"   ·   "+tr(faction)
+  if rules.get("variant")=="breakthrough":card.get_node("Name").text+=" · "+tr("进攻" if side==int(rules.get("attacker",0)) else "防守")
   card.get_node("Count").text=tr("真人 %d · AI %d")%[room.humans[side],room.bots[side]]
   var issues:=Session.formation_issues({"formation":formation,"team":side},rules)
   var available:bool=room.teams.any(func(team):return int(team)==side) and reason in ["","编组不符"]
@@ -260,7 +284,7 @@ func _refresh_rooms():
  for room in LobbyClient.rooms:
   # Older servers may still list unfinished maps.
   var map_id: String = room.get("settings",{}).get("map","")
-  if not map_id.is_empty() and not Session.map_catalog.any(func(item):return item.id==map_id):continue
+  if not map_id.is_empty() and map_id!=Modes.ADVANCE_MAP and not Session.map_catalog.any(func(item):return item.id==map_id):continue
   var id:=int(room.id)
   current_rooms[id]=room
   if not room_nodes.has(id):room_nodes[id]=_new_row(id)
@@ -275,16 +299,18 @@ func _refresh_rooms():
   row.visible=reason.is_empty() or not $Heading/Available.button_pressed
   if not row.visible:continue
   count+=1
-  var map_name:=""
+  var map_name:=tr(Modes.ADVANCE_TITLE) if rules.get("map")==Modes.ADVANCE_MAP else ""
   for item in Session.map_catalog:
    if item.id==rules.get("map"):map_name=preload("res://scripts/core/map_rules.gd").map_label(item);break
   var identity=row.get_node("Line/Identity")
   identity.get_node("Main").text=str(room.name)
   identity.get_node("Main").tooltip_text=str(room.name)
-  var mode:=str(rules.get("submode",""))
-  var subtitle:=tr({"order":"守序与反抗","UC0079":"0079","expedition":"特别行动"}.get(mode,"大规模战"))
+  var matchup:=str(rules.get("submode","order"))
+  var path:=Modes.from_room(rules)
+  var subtitle:=tr(Modes.LABELS[path[2]])
+  if matchup in Modes.MATCHUPS:subtitle+=" · "+tr("守序与反抗" if matchup=="order" else "0079")
   identity.get_node("Detail").text=map_name+"  ·  "+subtitle
-  identity.get_node("Detail").tooltip_text=identity.get_node("Detail").text
+  identity.get_node("Detail").tooltip_text=map_name+"\n"+Modes.title(path)+"\n"+tr(Modes.LABELS.get(matchup,""))
   var state=row.get_node("Line/State")
   var title=state.get_node("Main")
   var duration:=int(room.get("remaining",rules.get("duration",0)))
@@ -302,6 +328,10 @@ func _refresh_rooms():
    var value:float=clampf(float(room.gauge[side])/maxf(1,float(room.initial)),0.0,1.0) if live else float(humans[side]+bots[side])/maxf(1,float(room.capacity)*0.5)
    team.get_node("Gauge").value=100*value
    team.get_node("Count").text=("%d%%  "%roundi(100*value) if live else "")+tr("%d人")%int(humans[side])
+   if rules.get("variant")=="breakthrough":
+    var attack:bool=side==int(rules.get("attacker",0))
+    var status:=("%d%%"%roundi(100*value) if attack else "∞") if live else tr("进攻" if attack else "防守")
+    team.get_node("Count").text=status+"  "+tr("%d人")%int(humans[side])
    team.tooltip_text=tr("真人 %d · AI %d")%[humans[side],bots[side]]
   var caption:="加入房间" if waiting else ("返回战局" if room.get("returning",false) else "加入战斗")
   action.text=tr("连接中…" if pending_join==id else (reason if not reason.is_empty() else caption))

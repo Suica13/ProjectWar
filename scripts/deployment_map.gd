@@ -288,6 +288,45 @@ func _draw_coverage() -> void:
 		else:
 			coverage_layer.draw_polyline(PackedVector2Array([center+Vector2(-4,2),center+Vector2(0,-3),center+Vector2(4,2)]),color,2.2,true)
 
+# Both the briefing and the tactical map use the actual mirrored sector bounds.
+# The minimap only needs the active line and the withdrawal direction.
+func _paint_front(canvas: CanvasItem, rect: Rect2, live) -> void:
+	var front = live.breakthrough
+	var sx := rect.size.x/float(map.width)
+	var dir := 1 if front.attacker == 0 else -1
+	var next_line := rect.position.x+sx*float(front.depth(map.sectors[front.stage]))
+	var attack: bool = live.player.team == front.attacker
+	var withdraw: bool = front.retreat_until>0
+	var gold := Color("ffd069")
+	for index in range(map.sectors.size()-1):
+		var a := rect.position.x+sx*float(front.depth(map.sectors[index]))
+		var b := rect.position.x+sx*float(front.depth(map.sectors[index+1]))
+		var zone := Rect2(minf(a,b),rect.position.y,absf(a-b),rect.size.y)
+		var active: bool = index == front.stage
+		if active:
+			canvas.draw_rect(zone,Color(gold,0.09))
+			canvas.draw_rect(zone,Color(gold,0.65),false,1.5)
+		elif not radar:
+			canvas.draw_rect(zone,Color("05101b63"))
+		if radar or not (briefing or tactical_grid) or zone.size.x < 70: continue
+		var color := gold if active else Color("8297a5")
+		var badge := Rect2(zone.get_center().x-27,zone.position.y+6,54,20)
+		canvas.draw_rect(badge,Color("071a2bea"))
+		canvas.draw_rect(badge,color,false,1)
+		canvas.draw_string(get_theme_default_font(),badge.position+Vector2(0,15),"%02d"%(index+1),HORIZONTAL_ALIGNMENT_CENTER,54,14,color)
+		if active:
+			var tip := badge.get_center()+Vector2(dir*20,0)
+			canvas.draw_polyline(PackedVector2Array([tip+Vector2(-5*dir,-5),tip,tip+Vector2(-5*dir,5)]),color,2,true)
+	if not withdraw: return
+	var line := Vector2(next_line,rect.position.y)
+	canvas.draw_dashed_line(line,line+Vector2(0,rect.size.y),gold,3,8)
+	if attack: return
+	var danger := Rect2(rect.position.x if dir==1 else next_line,rect.position.y,absf(next_line-(rect.position.x if dir==1 else rect.end.x)),rect.size.y)
+	canvas.draw_rect(danger,Color("ee55452e"))
+	for i in 5:
+		var tip := line+Vector2(14*dir,rect.size.y*(i+0.5)/5.0)
+		canvas.draw_polyline(PackedVector2Array([tip+Vector2(-6*dir,-6),tip,tip+Vector2(-6*dir,6)]),gold,2.5,true)
+
 func _paint_markers(canvas: CanvasItem) -> void:
 	if map.is_empty(): return
 	var rect := map_rect()
@@ -305,12 +344,27 @@ func _paint_markers(canvas: CanvasItem) -> void:
 			canvas.draw_circle(pos,12,Color("142631"))
 			canvas.draw_arc(pos,12,0,TAU,24,tint,2)
 			canvas.draw_string(get_theme_default_font(),pos+Vector2(-12,5),tr(preload("res://scripts/maps/expedition.gd").SYMBOLS[key]),HORIZONTAL_ALIGNMENT_CENTER,24,14,tint)
+	if map.has("sectors") and not Engine.is_editor_hint():
+		var live=get_node("/root/MapCache").world
+		if is_instance_valid(live) and live.breakthrough != null:
+			_paint_front(canvas,rect,live)
 	for point in map.bases + ([] if map.has("expedition") else points):
 		var position_2d := rect.position + Vector2(point.x, point.y) * factor
 		var owner := int(point.get("owner", -1))
 		var destroyed_base: bool = not Engine.is_editor_hint() and get_node("/root/MapCache").destroyed.has("hq-" + str(point.id))
 		var color := Color("67d6ee") if owner == 0 else (Color("f77878") if owner == 1 else Color("e8d19b"))
 		if destroyed_base: color = Color("59636a")
+		if point.has("sector"):
+			if not point.get("locked",true):
+				var danger := preload("res://scripts/components/breakthrough.gd").under_attack(point)
+				if danger:
+					for corner in 4:
+						var start := PI * 0.5 * corner
+						canvas.draw_arc(position_2d,17,start+0.11,start+PI*0.5-0.11,10,Color("ffb24a"),3,true)
+				else:
+					canvas.draw_arc(position_2d,16,0,TAU,32,Color("ffcf64"),2,true)
+			elif int(point.sector)>=0:
+				color=color.lerp(Color("53626c"),0.62)
 		if true:
 			var is_base: bool = point in map.bases
 			var radius := 12.0
@@ -337,7 +391,7 @@ func _paint_markers(canvas: CanvasItem) -> void:
 				canvas.draw_arc(position_2d,radius,0,TAU,32,tint,2,true)
 			else:
 				canvas.draw_circle(position_2d,radius,Color("29454f"))
-				canvas.draw_arc(position_2d,radius,0,TAU,32,Color("b4c8ce"),2)
+				canvas.draw_arc(position_2d,radius,0,TAU,32,color if point.has("sector") else Color("b4c8ce"),2)
 			var number := preload("res://scripts/core/map_rules.gd").marker_label(map, point)
 			canvas.draw_string(get_theme_default_font(),position_2d+Vector2(-13,6),number,HORIZONTAL_ALIGNMENT_CENTER,26,17,Color.WHITE)
 			if is_base:
@@ -351,7 +405,7 @@ func _paint_markers(canvas: CanvasItem) -> void:
 				canvas.draw_rect(bar,Color("101b23"))
 				canvas.draw_rect(Rect2(bar.position,Vector2(bar.size.x*ratio,bar.size.y)),Color("54bfff") if owner==0 else Color("ff6068"))
 				canvas.draw_rect(bar,Color("77919a"),false,1)
-			if is_base and briefing and planned_counts.has(str(point.id)) and is_instance_valid(world) and owner == world.player.team:
+			if (is_base or point.get("sector",0)==-1) and briefing and planned_counts.has(str(point.id)) and is_instance_valid(world) and owner == world.player.team:
 				var box:=Rect2(position_2d+Vector2(-25,-37),Vector2(50,17))
 				canvas.draw_rect(box,Color("10232d"));canvas.draw_rect(box,color,false,1)
 				canvas.draw_string(get_theme_default_font(),box.position+Vector2(3,12),tr("预定 %d") % int(planned_counts.get(str(point.id),0)),HORIZONTAL_ALIGNMENT_CENTER,44,10,color)
@@ -460,8 +514,10 @@ func _process(_delta):
 		var live = cache.world
 		player_marker.visible=is_instance_valid(live) and live.player.hp>0 and not live.player.awaiting_deployment
 		if player_marker.visible:
-			var rect := map_rect()
-			player_marker.position=rect.position+live.player.position*rect.size/Vector2(map.width,map.height)
+			# The radar has already resolved the current camera target in _update_map_layout.
+			var rect := previous_rect if radar else map_rect()
+			var center: Vector2 = rect.position + live.player.position * rect.size / Vector2(map.width,map.height)
+			if player_marker.position != center: player_marker.position = center
 	if cached_revision != cache.revision:
 		cached_revision = cache.revision; map = cache.map; queue_redraw(); if_markers_redraw()
 func select_spawn_at(local_position: Vector2, radius: float = 42.0) -> int:

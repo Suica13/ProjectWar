@@ -37,7 +37,7 @@ func configure(config: Dictionary, entry: Dictionary, index: int, fee: int) -> v
 	info.get_node("Heading/Name").text = model.unit.name if entry.enabled else "未编入"
 	info.get_node("Equipment").text = str(model.get("kit_name", model.kit))
 	cost_label.text = str(fee)
-	cooldown_label.text = tr("%d 秒") % (int(model.cost) / 5)
+	cooldown_label.text = tr("%d 秒") % int(entry.get("repair_seconds",int(model.cost) / 5))
 	info.get_node("Heading/Number").text = "%02d" % (index + 1 if index < Session.PERSONAL_SLOTS else index + 1 - Session.PERSONAL_SLOTS)
 	var reasons: Array[String] = []
 	if not entry.allowed:

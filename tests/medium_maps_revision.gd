@@ -66,7 +66,7 @@ func run() -> void:
 	# The point sprite and capture trigger share the centre of the Tiled apron.
 	var pads := [Vector2(53,11),Vector2(53,85),Vector2(59,49),Vector2(84,48),Vector2(109,49),Vector2(116,11),Vector2(116,85)]
 	for point in forest.points:
-		var centre:Vector2 = pads[int(point.number)-1] * 80
+		var centre:Vector2 = pads[int(point.number)-1] * forest.tileWidth
 		check(centre==Vector2(point.x,point.y),"capture centre "+point.id)
 		check(city.point_beacons[point.id].get_parent().position==centre,"sprite centre "+point.id)
 		check(city.relief.ground(centre)==0.0,"level apron "+point.id)
@@ -79,13 +79,13 @@ func run() -> void:
 	check(forest.terrainChunks.size()==18,"terrain")
 	for page in forest.terrainChunks:
 		var tex=load("res://assets/"+page.file)
-		check(tex!=null and tex.get_size()==Vector2(page.width,page.height)/2.5+Vector2.ONE*4,"terrain "+page.file)
+		check(tex!=null and tex.get_size()==Vector2(page.width,page.height)/(2.5*forest.battleScale)+Vector2.ONE*4,"terrain "+page.file)
 	for team in 2:
 		check(world.recall_bases(team).size()==2,"both bases online")
 	for actor in world.actors:
 		check(not surface.water_at(forest,actor.position) and not city.grid.is_point_solid(city.cell_for(actor.position)),"spawn "+str(actor.actor_id))
 	for b in forest.bases:
-		var start:=Vector2(b.x,b.y)+Vector2(320 if b.owner==0 else -320,0)
+		var start:=Vector2(b.x,b.y)+Vector2(320 if b.owner==0 else -320,0)*float(forest.battleScale)
 		check(not city.grid.is_point_solid(city.cell_for(start)),"HQ approach "+b.id)
 		for point in forest.points:
 			var p:=Vector2(point.x,point.y)

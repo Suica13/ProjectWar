@@ -149,6 +149,7 @@ var connection_started:=0
 var initial_retries:=0
 var last_received:=0
 var last_ping:=0
+var supports_breakthrough:=false
 var hello_sent:=false
 var portraits:Dictionary={}
 var portrait_requests:Dictionary={}
@@ -228,7 +229,9 @@ func ping() -> void:
  if state!="connected" or wire==null:return
  last_ping=Time.get_ticks_msec()
  wire.send_probe({"type":"ping","stamp":last_ping})
-func create_room(title:String,capacity:int,_authority_mode:String="host",map_id:String="NEWCITY_01") -> void:sync_paint();send({"type":"create","name":title,"map":map_id,"capacity":capacity,"authority_mode":"host","formation":Session.submitted_formation()})
+func create_room(title:String,capacity:int,_authority_mode:String="host",map_id:String="NEWCITY_01",variant:String="base_assault",matchup:String="order",attacker:=0) -> void:
+ if variant=="breakthrough" and not supports_breakthrough:return
+ sync_paint();send({"type":"create","variant":variant,"matchup":matchup,"attacker":attacker,"name":title,"map":map_id,"capacity":capacity,"authority_mode":"host","formation":Session.submitted_formation()})
 func join_room(id:int, battle_id:int=0, team:int=-1) -> void:
  sync_paint()
  var request:={"type":"join","room_id":id,"formation":Session.submitted_formation()}
@@ -329,7 +332,7 @@ func _process(_delta:float) -> void:
    state="reconnecting";reconnect_next=now+850+posmod(peer_id*73,300);last_error="连接中断，正在自动重连…";changed.emit();return
   var was_connecting:=state=="connecting";disconnect_server();report("连接失败或超时，请检查地址与服务端" if was_connecting else "与服务器的连接已断开，请重新连接");return
  if status==StreamPeerTCP.STATUS_CONNECTED and not hello_sent:
-  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true,"hot_join":true})
+  wire.socket.set_no_delay(true);hello_sent=true;wire.send({"type":"worker","token":worker_ticket} if not worker_ticket.is_empty() else {"type":"hello","protocol":PROTOCOL,"name":pending_name,"resume":resume_token,"loading_progress":true,"hot_join":true,"breakthrough":true})
   wire.flush()
  if state=="connected" and now-last_ping>=3000:ping()
 func _ready_room(state_data: Dictionary) -> bool:
@@ -408,6 +411,7 @@ func receive(p:Dictionary) -> void:
     battle_packet.emit(p)
   "battle_closed":close_rtc();battle={};battle_closed.emit(str(p.get("reason","")))
   "welcome":
+   supports_breakthrough=p.get("breakthrough",false)==true
    recoverable_sessions.erase(endpoint)
    resume_token=str(p.get("token",resume_token));reconnect_started=0
    peer_id=int(p.get("peer_id",0));server_name=str(p.get("name","服务器"));state="connected";last_error="";portrait_requests.clear();ping();sync_portrait();sync_paint();changed.emit()

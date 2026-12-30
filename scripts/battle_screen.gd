@@ -11,7 +11,7 @@ var last_aim_slot := -1
 var last_aim_secondary := -1
 var last_aim_dynamic := true
 const World = preload("res://scripts/battle_world.gd")
-var world
+var world: WarBattleWorld
 var training_panel
 var support_ui = null
 var weapon_wheel = preload("res://scripts/ui/weapon_wheel.gd").new()
@@ -309,6 +309,9 @@ var minimap_rect := Rect2()
 var pause_button: Button
 var weapon_bar: Control
 var ui_clock := 0.0
+var _instruments_tick := -1
+var _instruments_delta := 0.0
+var _interaction_tick := -1
 var deployment: Control
 var deployment_info: Control
 var base_button: Button
@@ -796,13 +799,22 @@ func _sync_view_material() -> void:
 func _sync_match_header():
 	var clock:=tr("训练场") if Session.room.get("training",false) else "%02d:%02d" % [int(world.remaining)/60,int(world.remaining)%60]
 	var maximum:=5000*maxi(int(Session.room.team_size),int(Session.room.enemies))
+	if world.breakthrough != null:
+		maximum = world.breakthrough.budget()
+		world.breakthrough.update_boundary(world)
 	if not result_shown: GameAudio.update_battle_music(world, maximum)
-	hud.get_node("MatchFrame").sync(world.gauge[0],world.gauge[1],maximum,clock,world.operation.state.done.size() if world.operation!=null else -1)
+	var header = hud.get_node("MatchFrame")
+	if world.breakthrough != null:
+		var show_orders: bool = not (result_shown or deploying or spectating or tactical.visible or emergency_page.visible
+			or scoreboard.visible or is_instance_valid(settings_overlay) or artillery_map.visible)
+		header.sync_breakthrough(world, clock, show_orders, touch_mode)
+	else:
+		header.sync(world.gauge[0], world.gauge[1], maximum, clock, world.operation.state.done.size() if world.operation!=null else -1)
 
 func _update_view_filter(delta := 0.0) -> void:
 	if world.city.street:world.city.street.tick(world.elapsed)
 	if battle_clock.cycle_seconds > 0: _update_clock()
-	var player = _hud_actor()
+	var player: WarCombatActor = _hud_actor()
 	var wet: bool = player.submerged and (not deploying or spectating) and player.hp > 0
 	GameAudio.set_underwater(wet)
 	if weather > 0 and not wet:
@@ -872,9 +884,19 @@ func _process(delta: float) -> void:
 	if artillery_map.visible:
 		if not world.player.sfs_unit.is_empty(): _close_tactical()
 		else: artillery_map.update_cursor(delta)
-	_update_interaction()
+	# Render-rate input and aim remain independent of simulation-rate state.
+	# Keep tracking any visible hint while the camera interpolates. When
+	# nothing is nearby there is no reason to rescan facilities between ticks.
+	var tick := Engine.get_physics_frames()
+	if tick != _interaction_tick or interaction_prompt.visible or world.network != null:
+		_interaction_tick = tick
+		_update_interaction()
 	builder.refresh()
-	_update_instruments(delta)
+	_instruments_delta += delta
+	if tick != _instruments_tick or world.network != null or deploying or spectating:
+		_instruments_tick = tick
+		_update_instruments(_instruments_delta)
+		_instruments_delta = 0.0
 	if world.network != null and LobbyClient.state == "reconnecting":
 		hud.get_node("Notice").text = "连接中断，正在自动重连…"; hud.get_node("Notice").modulate.a = 1.0
 		return
@@ -912,7 +934,8 @@ func _process(delta: float) -> void:
 		hud.get_node("ScreenEffects").queue_redraw()
 		return
 
-	_update_entry_camera()
+	if entry_zoom_active or intro_remaining > 0 or world.player.entry_remaining > 0 or (world.network != null and world.network.phase == "deployment"):
+		_update_entry_camera()
 	var target_zoom: float = 1.0 if world.city.relief != null else world.player.visual.world_scale / world.player.visual.scale_at_height(world.player.elevation)
 	altitude_zoom = lerpf(altitude_zoom,target_zoom,1-exp(-minf(delta,0.1)/0.25))
 	displayed_zoom = lerpf(displayed_zoom, zoom_level, 1-exp(-delta/0.1))
@@ -961,11 +984,12 @@ func _process(delta: float) -> void:
 		hud.get_node("Notice").modulate.a = world.player.Entry.cutin_alpha(world.player.Entry.drop_age(world.network.intro_age))
 	elif notice_age == 0 and not hud.get_node("Notice").text.is_empty():
 		hud.get_node("Notice").text = ""; hud.get_node("Notice").modulate.a = 1.0
-	_update_launch()
+	if launch or intro_remaining > 0 or (world.network != null and world.network.phase == "deployment"):
+		_update_launch()
 	# Boost, bubbles and hit overlays use simulation time. Death and intro
 	# fades use wall time, and clearing an old overlay needs one last draw.
 	var needs_fade: bool = intro_remaining > 0 or deploying or world.player.hp <= 0 or (world.network != null and world.network.phase != "playing")
-	var pilot=world.player
+	var pilot := world.player
 	var moving_overlay:bool=pilot.boosting or pilot.submerged or pilot.stun_remaining>0 or pilot.elevation>1.0 or pilot.relief!=null or pilot.abilities.active.get("type","")=="overdrive"
 	if needs_fade or (moving_overlay and last_effects_time!=world.elapsed) or (effects_requested and not moving_overlay):
 		hud.get_node("ScreenEffects").queue_redraw()
@@ -1036,7 +1060,7 @@ func _process(delta: float) -> void:
 		return_cutin_active = false
 		warning_age = 0
 	var warning: Control = hud.get_node("WarningCutin")
-	warning.visible = warning_age > 0 and (not deploying or death_elapsed < death_transition_duration())
+	warning.visible = warning_age > 0 and not tactical.visible and (not deploying or death_elapsed < death_transition_duration())
 	if warning.visible:
 		warning.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		var aim_position: Vector2 = aim_screen_position()
@@ -1142,7 +1166,7 @@ func _update_player_marker() -> void:
 	player_marker.scale = Vector2.ONE * lerpf(0.5, near_scale, zoom_fraction) / canvas_scale
 
 func _update_instruments(delta: float) -> void:
-	var actor = _hud_actor()
+	var actor: WarCombatActor = _hud_actor()
 	altimeter.visible = not deploying and not actor.in_space and actor.hp > 0
 	if altimeter.visible: altimeter.refresh(actor)
 	if touch_mode:
@@ -1867,9 +1891,10 @@ func _open_deployment(first: bool) -> void:
 
 func _update_deployment_rules() -> void:
 	var key := str(hash(Session.formation)) + ":" + str(Session.room.get("unit_cost_limit", 0)) + ":" + str(Session.room.get("formation_cost_limit", 0)) + ":" + str(Session.room.get("faction", false)) + ":" + str(Session.room.get("submode", "order")) + ":" + str(Session.room.get("player_team", 0))
+	if world.breakthrough != null: key += ":" + str(world.breakthrough.stage)
 	if key == deployment_rules_key and not deployment_eligibility.is_empty(): return
 	deployment_rules_key = key
-	deployment_eligibility = Session.deployment_roster(Session.formation, Session.room, world.player.team)
+	deployment_eligibility = world.deployment_roster(Session.formation, world.player.team)
 	for index in deployment_cards.size():
 		var entry: Dictionary = deployment_eligibility.entries[index]
 		var fee: int = world.economy.price(index, entry.cost) if world.economy.accounts.has(world.player.actor_id) else 0
@@ -1903,6 +1928,9 @@ func _update_deployment() -> void:
 	if not locked: _refresh_spawns()
 	_update_deployment_rules()
 	var countdown: Label = deployment.find_child("Countdown", true, false)
+	if world.breakthrough != null:
+		var heading: Label = deployment.get_node("Column/Title")
+		heading.text = tr("战线推进") + "    /    " + world.breakthrough.caption(world)
 	countdown.text = "选择准备 %.1f 秒" % selection_remaining if selection_remaining > 0 else "选择机体及己方基地，确认后出击"
 	if flying:
 		selected_formation = int(route.slot)
@@ -2134,7 +2162,7 @@ static func _edge_pan_axis(offset: float, limit: float, stick: bool) -> float:
 	return signf(offset) * limit * minf(1.0, outer * outer)
 
 func _update_aim_pan(delta: float) -> void:
-	var actor = world.player
+	var actor := world.player
 	if deploying or spectating or world.suspended or world.ended or intro_remaining > 0 or actor.awaiting_deployment or actor.hp <= 0 or actor.entry_remaining > 0:
 		scope_pan = Vector2.ZERO
 		scope_return_travel = 0.0
@@ -2167,6 +2195,9 @@ func _update_aim_pan(delta: float) -> void:
 	var current := scope_pan * zoom
 	# Double both easing and travel cap only for the distance left by the scope.
 	# Moving the cursor during the return must not permanently speed up follow.
+	if current == desired:
+		scope_return_travel = 0.0
+		return
 	var distance := current.distance_to(desired)
 	if scope_return_travel < 0.0: scope_return_travel = distance
 	var speed := 2.0 if scope_return_travel > 0.0 else 1.0

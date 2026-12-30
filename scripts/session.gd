@@ -3,13 +3,15 @@ signal settings_changed
 signal room_chat_changed
 signal task_rewards_granted
 const PaintRules = preload("res://scripts/network/unit_paints.gd")
+const BattlefieldScale = preload("res://scripts/maps/battlefield_scale.gd")
+const BattleModes = preload("res://scripts/core/battle_modes.gd")
 var room_messages: Array[String] = []
 const SAVE_PATH := "user://offline_profile_v2.json"
 const PRIMARY_IDS := ["EF_BeamSprayGun", "EF_90mmMG", "EF_HypeBazooka"]
 const MODULE_NAMES := ["原版配置"]
 var save_path := SAVE_PATH
 var gm: Dictionary
-var map_catalog: Array = preload("res://scripts/core/map_rules.gd").catalog()
+var map_catalog: Array = BattlefieldScale.catalog()
 var loaded_operation := ""
 var city: Dictionary
 var formation_presets: Array = []
@@ -147,12 +149,16 @@ func _queue_task_progress_save() -> void:
 		save_profile())
 func record_task_event(event: Dictionary) -> void:
 	if task_states.is_empty(): return
+	var path := [event.get("mode",""), event.get("secondary_mode",""), event.get("submode","")]
+	var matchup := str(event.get("matchup",""))
+	if path[0] in ["large_battle","expedition"]:
+		matchup = str(event.get("submode","order")) if path[0]=="large_battle" else ""
+		path = BattleModes.DEFAULT if path[0]=="large_battle" else BattleModes.from_room({"submode":"expedition"})
 	var changed := false
 	for task in TaskCatalog.all():
 		var id := str(task.get("id",""))
 		if task_state(id) != "accepted": continue
-		if not task.get("modes",[]).is_empty() and not str(event.get("mode","") ) in task.modes: continue
-		if not task.get("submodes",[]).is_empty() and not str(event.get("submode","") ) in task.submodes: continue
+		if not BattleModes.matches(task,path,matchup): continue
 		if not task.get("factions",[]).is_empty() and not str(event.get("faction","") ) in task.factions: continue
 		if not task.get("eras",[]).is_empty() and not str(event.get("era","") ) in task.eras: continue
 		var progress: Dictionary = task_progress.get(id,{})
@@ -646,7 +652,7 @@ func create_room() -> void:
 	room_messages.clear()
 	post_room_message(pilot_name + " 加入了房间", true)
 	room = {"name": "离线演习室", "map": "NEWCITY_01", "enemies": 18, "team_size": 18,
-		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order", "ai_difficulty": "hard", "fog_of_war": true}
+		"duration": 600, "target": 100, "ready": false, "spawn": 1, "faction": true, "unit_cost_limit": 0, "formation_cost_limit": 0, "capacity": 18, "player_team": 0, "submode": "order", "variant":"base_assault", "attacker":0, "ai_difficulty": "hard", "fog_of_war": true}
 	select_map("NEWCITY_01")
 
 func room_count(team: int) -> int:
@@ -655,6 +661,7 @@ func set_room_count(team: int, count: int) -> void:
 	room["team_size" if team == 0 else "enemies"] = clampi(count, 1 if team == int(room.get("player_team", 0)) else 0, int(room.get("capacity", 50)))
 	room.ready = false
 func initial_strength() -> int:
+	if room.get("variant")=="breakthrough": return preload("res://scripts/core/battle_modes.gd").REINFORCEMENTS
 	return 5000 * maxi(1, maxi(room_count(0), room_count(1)))
 func post_room_message(message: String, system: bool = false) -> void:
 	var content := message.strip_edges().left(500)
@@ -674,38 +681,47 @@ func loadout_cost(config: Dictionary) -> int:
 	return int(data.cost)
 
 const PERSONAL_SLOTS := 4
-const FACTION_SLOTS := 2
+const FACTION_COPIES := 2
+const FACTION_SLOTS := 2 * FACTION_COPIES
 
 
 # These loans are resolved from team membership, never from the client loadout.
-# Each has its own sortie timer, and neither consumes the player's formation budget.
+# Each has its own sortie timer, and none consumes the player's formation budget.
 func deployment_roster(slots: Array, rules: Dictionary, team: int, submitted := false) -> Dictionary:
 	var result := formation_eligibility(slots, rules, team, submitted)
 	result.configs = slots.duplicate()
 	if slots.size() != PERSONAL_SLOTS or not has_faction_units(rules): return result
-	var config := default_config("RGM_79_E", "kit_0") if team == 0 else default_config("MS_06F", "machine_gun")
+	var machine_gun := default_config("RGM_79_E", "kit_0") if team == 0 else default_config("MS_06F", "machine_gun")
+	var trainer := default_config("RGM_79T" if team == 0 else "MS_06T")
+	var loans := [machine_gun, trainer]
 	var loan_rules := rules.duplicate()
 	loan_rules.formation_cost_limit = 0
-	var check: Dictionary = formation_eligibility([config], loan_rules, team, true).entries[0]
-	for index in FACTION_SLOTS:
-		var entry := check.duplicate(true)
-		entry.index = PERSONAL_SLOTS + index
-		result.configs.append(config.duplicate())
-		result.entries.append(entry)
-		if entry.allowed: result.available.append(entry)
+	var checks: Array = formation_eligibility(loans, loan_rules, team, true).entries
+	for kind in loans.size():
+		# The slot index owns the repair timer, even for identical kits.
+		for _copy in FACTION_COPIES:
+			var entry: Dictionary = checks[kind].duplicate(true)
+			entry.index = result.entries.size()
+			result.configs.append(loans[kind].duplicate(true))
+			result.entries.append(entry)
+			if entry.allowed: result.available.append(entry)
 	return result
 
 
 func select_map(id: String) -> void:
 	var expedition:bool=room.get("submode")=="expedition" and room.has("mission_seed")
 	var signature:=str(room.get("mission_seed")) if expedition else ""
-	if not expedition and id != "TRAINING" and not OS.has_feature("editor") and not map_catalog.any(func(item):return item.id == id): return
+	var advance: bool = room.get("variant") == "breakthrough" and not expedition and not room.get("training",false)
+	if advance: id = preload("res://scripts/core/battle_modes.gd").ADVANCE_MAP
+	if not advance and not expedition and id != "TRAINING" and not OS.has_feature("editor") and not map_catalog.any(func(item):return item.id == id): return
 	if expedition and signature==loaded_operation:return
 	loaded_operation=signature
 	var path := "res://data/maps/" + ("DENSE_FOREST" if expedition else id) + ".json"
 	if not FileAccess.file_exists(path): return
 	city = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if advance: preload("res://scripts/components/breakthrough.gd").orient(city, int(room.get("attacker",0)))
 	if expedition:preload("res://scripts/maps/expedition.gd").generate(city,int(room.mission_seed))
+	BattlefieldScale.apply(city)
 	room["map"] = id
 	if not room.get("online", false):
 		room.capacity = 5 if room.get("submode")=="expedition" else preload("res://scripts/core/map_rules.gd").team_capacity(id)

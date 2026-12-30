@@ -58,7 +58,7 @@ func run():
 		check(w.reinforcement_route(i/2,homes[i]).get("source","")==s.city.bases[i].id,"nearest live carrier for point "+str(homes[i].number))
 	var mid_targets=[0,0]
 	for a in w.actors:
-		if not a.is_player and w.ai.attack_objective(a).position==Vector2(9600,6400): mid_targets[a.team]+=1
+		if not a.is_player and w.ai.attack_objective(a).position==Vector2(s.city.width,s.city.height)*0.5: mid_targets[a.team]+=1
 	check(mid_targets.min()>0 and mid_targets.max()<team_size-1,"central detachment and lane push "+str(mid_targets))
 	for team in 2:
 		w.city.apply_building_health("hq-"+s.city.bases[2*team].id,0)

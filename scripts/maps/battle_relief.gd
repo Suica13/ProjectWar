@@ -28,7 +28,7 @@ func _init(map:Dictionary) -> void:
 		_fill(water,water.get("z",SHALLOW))
 	for ramp in map.ramps:
 		# Each 20-unit terrace has one walkable intermediate landing.
-		_fill({"x":ramp.x,"y":ramp.y,"width":240,"height":ramp.height},(ramp.low+ramp.high)*0.5)
+		_fill({"x":ramp.x,"y":ramp.y,"width":240.0*float(map.get("battleScale",1.0)),"height":ramp.height},(ramp.low+ramp.high)*0.5)
 	for value in heights: minimum_height = minf(minimum_height,value)
 
 func _fill(area:Dictionary,z:float) -> void:

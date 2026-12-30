@@ -15,7 +15,7 @@ func run() -> void:
  session.contact_trust = {"EFSF":0,"ZEON":0,"AEUG":0}
  session.technology = load("res://scripts/core/technology.gd").normalize({})
  var conditions=load("res://scripts/core/task_catalog.gd").conditions_text({"modes":["large_battle"],"submodes":["order"],"factions":["EFSF","ZEON"],"eras":["0079T1"]})
- check(conditions.contains("大规模战") and conditions.contains("守序 vs 反抗") and conditions.contains("地球联邦军、吉翁公国军") and conditions.contains("0079T1"),"battle requirements include mode, submode, factions and era")
+ check(conditions.contains("遭遇战") and conditions.contains("据点攻坚") and conditions.contains("守序 vs 反抗") and conditions.contains("地球联邦军、吉翁公国军") and conditions.contains("0079T1"),"battle requirements include mode, submode, factions and era")
  check(session.trust_level("EFSF") == 1, "trust starts at level one")
  session.contact_trust.EFSF = 1499
  check(session.trust_level("EFSF") == 1, "level two starts at 1500")
@@ -87,7 +87,7 @@ func run() -> void:
  faction_filter.select(0);faction_filter.item_selected.emit(0)
  var mode_options: Array = []
  for checkbox in editor.detail.find_children("*","CheckBox",true,false): mode_options.append(checkbox.text)
- check("大规模战" in mode_options and "守序 vs 反抗" in mode_options and "UC0079 联邦 vs 吉翁" in mode_options and not "远征" in mode_options and not "反抗对战" in mode_options, "task editor uses actual major and minor battle modes")
+ check("遭遇战" in mode_options and "战场" in mode_options and "战线推进" in mode_options and "守序 vs 反抗" in mode_options and "UC0079 联邦 vs 吉翁" in mode_options and not "远征" in mode_options and not "反抗对战" in mode_options, "task editor uses actual major and minor battle modes")
  var original_count: int = editor.tasks.size()
  editor._add()
  check(editor.tasks.size() == original_count + 1 and editor.dirty, "task editor adds task")

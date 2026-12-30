@@ -782,7 +782,7 @@ func _step_melee(delta: float) -> void:
 		return
 	actor.invulnerable = 0
 	combo_age += delta
-	var w := weapon(combo_slot)
+	var w := active_weapons[combo_slot]
 	var stage := current_stage()
 	if combo_age >= float(stage.get("hitStart", 0.24)) and combo_age <= float(stage.get("hitEnd", 0.44)):
 		actor.fired.emit(actor, actor.position, Vector2.from_angle(actor.body_facing()), melee_payload)
@@ -842,8 +842,8 @@ func lunge_velocity() -> Vector2:
 
 func current_stage() -> Dictionary:
 	if not special_stage.is_empty(): return special_stage
-	if not melee_active(): return {}
-	var stages: Array = weapon(combo_slot).combos
+	if combo < 0: return {}
+	var stages: Array = active_weapons[combo_slot].combos
 	if combo < stages.size(): return stages[combo]
 	return plans[combo_slot].charged_release if combo == stages.size() else plans[combo_slot].charge_stage
 
@@ -853,8 +853,8 @@ func _update_lock(index: int, delta: float) -> void:
 	var w := weapon(index)
 	if damage_blocked(index) or actor.guarding or actor.stun_remaining > 0 or reloads[index] > 0 or index == actor.slot and switch_remaining > 0:
 		lock_targets[index] = null; lock_progress[index] = 0.0; return
-	var world = actor.get_parent()
-	if not "spatial" in world: return
+	var world := actor.get_parent() as WarBattleWorld
+	if world == null: return
 	if world.strategic != null and world.strategic.jammed(actor.position):
 		lock_targets[index] = null
 		lock_progress[index] = 0.0
@@ -865,15 +865,23 @@ func _update_lock(index: int, delta: float) -> void:
 	var bits := Modules.kind(w)=="bits"
 	var best := INF
 	var target = null
+	var origin := actor.position
+	var team := actor.team
+	var local := actor.is_player
+	var bot := not local and actor.owner_peer == 0
+	var reach := float(w.tuning.get("range", 1500)) * Launcher.GUIDED_LOCK_SCALE if bot else INF
 	world.spatial.query_into(lock_candidates, point, radius)
 	for other in lock_candidates:
-		if other.team == actor.team or other.awaiting_deployment: continue
-		if bits and not Modules.valid_lock(actor,other,w): continue
-		if actor.is_player and other.fog_hidden: continue
-		if not actor.is_player and actor.owner_peer==0 and actor.position.distance_to(other.position) > float(w.tuning.get("range", 1500)) * Launcher.GUIDED_LOCK_SCALE: continue
-		if not actor.UnitEnvironment.can_shoot(actor,other) or not world.line_clear(actor.position, other.position): continue
-		var distance: float = point.distance_squared_to(other.position)
-		if distance < best: target = other; best = distance
+		if other.team == team or other.awaiting_deployment or (local and other.fog_hidden): continue
+		# Only candidates nearer to the reticle than the best clear target
+		# can win. Keep the original iteration order for equal distances.
+		var position := other.position
+		var distance := point.distance_squared_to(position)
+		if distance >= best or (bot and origin.distance_to(position) > reach): continue
+		if bits and not Modules.valid_lock(actor, other, w): continue
+		if not actor.UnitEnvironment.can_shoot(actor, other) or not world.line_clear(origin, position): continue
+		target = other
+		best = distance
 	if world.strategic != null and actor.is_player and not bits:
 		for device in world.strategic.devices:
 			if device.hp <= 0 or device.carrier != null: continue
@@ -1000,9 +1008,11 @@ func step_timers_script(delta: float) -> void:
 	reload_candidates.clear()
 	var magazine := actor.ammo
 	# The native array comparisons also catch in-place ammo/heat edits on takeover.
-	if weapon_ready == zero_timers and reloads == zero_timers and heats == zero_timers and locked == cold_slots and magazine == full_magazines:
+	var cool := heats == zero_timers and locked == cold_slots
+	if cool and weapon_ready == zero_timers and reloads == zero_timers and magazine == full_magazines:
 		return
 	for i in simulated_slots:
+		if cool and weapon_ready[i] <= 0 and reloads[i] <= 0 and magazine[i] > 0: continue
 		var plan := plans[i]
 		if weapon_ready[i] > 0: weapon_ready[i] = 0.0 if weapon_ready[i] <= delta + 0.0000001 else weapon_ready[i] - delta
 		if reloads[i] > 0:

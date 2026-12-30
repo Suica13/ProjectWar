@@ -31,7 +31,7 @@ func run():
 	world.set_physics_process(false)
 	var map = world.city
 	for base in city.bases:
-		var start = Vector2(base.x + (320 if base.owner == 0 else -320),base.y)
+		var start = Vector2(base.x + (320 if base.owner == 0 else -320)*city.battleScale,base.y)
 		for target in city.points:
 			var pos = Vector2(target.x,target.y)
 			check(not map.grid.is_point_solid(map.cell_for(pos)),target.name+" open")
@@ -43,10 +43,10 @@ func run():
 			check(not map.grid.is_point_solid(map.cell_for(spawn)),"deployment cell")
 			check(not map.route(spawn, Vector2(city.points[2].x,city.points[2].y)).is_empty(),"spawn route")
 	for coords in [[300,416],[982,416],[352,749],[927,57]]:
-		var p = Vector2(coords[0],coords[1])*10
+		var p = Vector2(coords[0],coords[1])*10*city.battleScale
 		check(not map.grid.is_point_solid(map.cell_for(p)),"bridge "+str(coords))
-	check(map.grid.is_point_solid(map.cell_for(Vector2(6050,4040))),"central rock")
-	var warehouse = city.sprites.filter(func(s):return s.width > 500)[0]
+	check(map.grid.is_point_solid(map.cell_for(Vector2(6050,4040)*city.battleScale)),"central rock")
+	var warehouse = city.sprites.filter(func(s):return s.width > 500*city.battleScale)[0]
 	var key = warehouse.buildingId
 	var center = map.cell_for(Vector2(warehouse.x,warehouse.y))
 	check(map.grid.is_point_solid(center),"warehouse collision")

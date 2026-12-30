@@ -5,6 +5,8 @@ const Burning = preload("res://scripts/rendering/burning_fx.gd")
 var flames: Burning
 var ground_pass := false
 var systems: Array[WarCombatActor] = []
+var bodies: Array[WarCombatActor] = []
+var drew_effects := true
 var last_draw_clock := -INF
 var last_particles_enabled := true
 var world: WarBattleWorld
@@ -207,8 +209,8 @@ func _draw() -> void:
 				render(effect.asset,pose.origin,pose.get_rotation(),effect.duration-effect.life,effect.attachment.get("opacity",1.0))
 			else:
 				render(effect.asset,effect.position,effect.angle,effect.duration-effect.life)
-	for actor in world.actors:
-		if not actor.presentation_active: continue
+	for actor in bodies:
+		if not is_instance_valid(actor) or not actor.presentation_active: continue
 		var point: Vector2 = actor.position + actor.visual.position
 		if flashes != null and actor.hp > 0 and not actor.silhouette:
 			if actor.tackle_remaining > 0:
@@ -277,10 +279,17 @@ func _process(_delta: float) -> void:
 			if world.elapsed - ignitions[id].birth >= duration("Boost_Start") or not is_instance_valid(ignitions[id].actor): ignitions.erase(id)
 	var erase_previous := not systems.is_empty()
 	systems.clear()
+	bodies.clear()
 	for actor in world.actors:
-		if actor.presentation_active and actor.hp > 0 and not actor.silhouette and actor.abilities.active.get("type", "") == "overdrive":
+		if not actor.has_body_effects(): continue
+		bodies.append(actor)
+		if actor.hp > 0 and not actor.silhouette and actor.abilities.active.get("type", "") == "overdrive":
 			systems.append(actor)
 	if erase_previous or not systems.is_empty():
 		world.system_ground_fx.systems = systems
 		world.system_ground_fx.queue_redraw()
-	queue_redraw()
+	# Keep the final empty submission to retire the previous flash batch.
+	var active: bool = not bodies.is_empty() or not ignitions.is_empty() or not world.effects.is_empty() \
+		or not world.projectile_system.flames.is_empty() or not world.projectile_system.irradiation.streams.is_empty()
+	if drew_effects or active: queue_redraw()
+	drew_effects = active

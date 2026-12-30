@@ -8,6 +8,7 @@ const COLORS := ["4cc3e0", "f06464", "5ce1b8", "e8f1f8", "f5b942", "5ce1b8", "9b
 @export var budget := false
 var values: Array[Label] = []
 var last_time := -1
+var front_team := -1
 
 func _ready() -> void:
 	$Rows/Title.text = "作战预算" if budget else "战况信息"
@@ -26,6 +27,21 @@ func _ready() -> void:
 		values.append(value)
 		row.draw.connect(_draw_metric.bind(row, kind))
 
+func set_front(attacker: int, team: int, captured: int, total: int, remaining: int) -> void:
+	if front_team != attacker:
+		front_team = attacker
+		$Rows/Metric0/Key.text = tr("进攻方战力")
+		values[0].add_theme_color_override("font_color", Color(COLORS[attacker]))
+		values[1].add_theme_color_override("font_color", Color("ffd069"))
+		$Rows/Metric0.queue_redraw()
+		$Rows/Metric1.queue_redraw()
+	if remaining >= 0:
+		$Rows/Metric1/Key.text = tr("等待推进") if team == attacker else tr("撤退倒计时")
+		values[1].text = "%02ds" % maxi(1,remaining)
+	else:
+		$Rows/Metric1/Key.text = tr("进攻方占点")
+		values[1].text = "%d / %d" % [captured,total]
+
 func set_amount(index: int, amount: float) -> void:
 	var label := values[index]
 	var digits := str(int(amount))
@@ -43,6 +59,7 @@ func set_clock(seconds: int) -> void:
 func _draw_metric(row: Control, kind: int) -> void:
 	row.draw_line(Vector2(0,-1), Vector2(row.size.x,-1), Color("284a6e" if kind % 4 == 0 else "1e3a56"))
 	var ink := Color(COLORS[kind])
+	if front_team >= 0 and kind < 2: ink = Color(COLORS[front_team]) if kind == 0 else Color("ffd069")
 	var center := Vector2(6, 8)
 	match kind:
 		0:

@@ -89,6 +89,8 @@ var environment_fx
 var propulsion_fx
 var blade_trails
 var control_points: Array = []
+const Advance = preload("res://scripts/components/breakthrough.gd")
+var breakthrough: Advance
 var base_threat_until: Dictionary = {}
 var objective_clock := 0.0
 var engine_clock := 0.0
@@ -112,6 +114,9 @@ func _ready() -> void:
 		seed(int(LobbyClient.battle.seed))
 		is_authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
 	if Session.room.get("submode")=="expedition":operation=preload("res://scripts/components/expedition_rules.gd").new(self)
+	if Session.room.get("variant") == "breakthrough" and operation == null and not Session.room.get("training",false):
+		if not Session.city.has("sectors"): Session.select_map(Advance.Modes.ADVANCE_MAP)
+		breakthrough = Advance.new(Session.city,int(Session.room.get("attacker",0)))
 	city = City.new()
 	part_debris.z_index = -1
 	add_child(part_debris)
@@ -137,9 +142,9 @@ func _ready() -> void:
 	)
 	control_points = Session.city.points.duplicate(true)
 	for point in control_points:
-		point["owner"] = -1
+		point["owner"] = int(point.owner) if breakthrough != null else -1
 		point["capturing"] = -1
-		point["progress"] = 0.0
+		point["progress"] = 1.0 if breakthrough != null else 0.0
 		point["radius"] = float(point.get("radius", 180.0)) * 2.0
 	city.control_points = control_points
 	projectile_system = load("res://scripts/components/projectile_system.gd").new()
@@ -157,11 +162,12 @@ func _ready() -> void:
 	remaining = float(Session.room.get("duration", 300))
 	spawn_origins.clear()
 	for team in range(2):
-		var base: Dictionary = Session.city.bases.filter(func(item): return int(item.owner) == team)[0]
+		var base: Dictionary = _origins(team)[0]
 		spawn_origins.append(Vector2(base.x,base.y))
 	var counts := [int(Session.room.get("team_size", 50)), int(Session.room.get("enemies", 50))]
 	if operation!=null:counts[1]=operation.Layout.ENEMIES
-	gauge = [5000 * maxi(counts[0], counts[1]), 5000 * maxi(counts[0], counts[1])]
+	var initial: int = breakthrough.budget() if breakthrough != null else 5000 * maxi(counts[0], counts[1])
+	gauge = [initial,initial]
 	for team in range(2):
 		for index in range(clampi(counts[team], 0, 50)):
 			var actor = Actor.new()
@@ -191,6 +197,8 @@ func _ready() -> void:
 				config = roster[0]
 			actor.config = config
 			actor.position = spawn_position(team, index)
+			if breakthrough != null and team != breakthrough.attacker and ai_formations.has(actor.actor_id):
+				actor.position = ai_respawn_position(actor)
 			if operation!=null:
 				if team==1:actor.position=city.grid.get_point_position(city.open_cell(operation.enemy_home(index)))
 				else:actor.position=deployment_position(team,index,operation.entrance())
@@ -245,14 +253,33 @@ const REINFORCEMENT_SECONDS := 5.0
 var reinforcements: Dictionary = {}
 signal reinforcement_arrived(route: Dictionary)
 
+func _origins(team: int) -> Array:
+	if breakthrough != null and team == breakthrough.attacker:
+		return control_points.filter(func(point): return int(point.sector) < 0)
+	return Session.city.bases.filter(func(base): return int(base.owner) == team)
+
+func deployment_roster(slots: Array, team: int, submitted := false) -> Dictionary:
+	var roster := Session.deployment_roster(slots, Session.room, team, submitted)
+	if breakthrough == null: return roster
+	for entry in roster.entries:
+		entry.repair_seconds = ceili(repair_delay(team,entry.cost))
+		if not entry.allowed or int(entry.cost) <= breakthrough.cost_limit(): continue
+		entry.reasons.append("stage")
+		entry.stage_limit = breakthrough.cost_limit()
+		entry.allowed = false
+		if int(entry.index) < slots.size(): roster.active_cost -= entry.cost
+		roster.available.erase(entry)
+	return roster
+
 func recall_bases(team: int) -> Array:
 	return Session.city.bases.filter(func(base): return int(base.owner) == team and city.base_alive(base))
 
 func deployment_choices(team: int) -> Array:
 	if operation!=null and team==0:return operation.choices()
 	var choices := recall_bases(team)
-	if choices.is_empty(): return []
+	if choices.is_empty() and (breakthrough == null or team != breakthrough.attacker): return []
 	for point in control_points:
+		if breakthrough != null and not breakthrough.deployable(point,team): continue
 		if int(point.owner) == team: choices.append(point)
 	return choices
 
@@ -262,9 +289,9 @@ func reinforcement_route(team: int, point: Dictionary) -> Dictionary:
 	var origin := Vector2.ZERO
 	var distance := INF
 	var source_id := ""
-	for base in Session.city.bases:
+	for base in _origins(team):
 		if str(base.id) == str(point.id): return {}
-		if int(base.owner) != team or not city.base_alive(base): continue
+		if not base.has("sector") and not city.base_alive(base): continue
 		var candidate := Vector2(base.x,base.y)
 		var length := candidate.distance_to(target)
 		if length < distance:
@@ -320,7 +347,7 @@ func reinforcement_landing(serial: int, route: Dictionary) -> Vector2:
 	return city.open_position(route.origin)
 
 func deployment_position(team: int, serial: int, point: Dictionary) -> Vector2:
-	var bases: Array = Session.city.bases.filter(func(base): return int(base.owner) == team)
+	var bases: Array = _origins(team)
 	for index in range(bases.size()):
 		if str(bases[index].id) == str(point.id): return spawn_position(team, serial, index)
 	var route := reinforcement_route(team,point)
@@ -336,6 +363,11 @@ func ai_respawn_position(actor: WarCombatActor) -> Vector2:
 func _ai_respawn_point(actor: WarCombatActor) -> Dictionary:
 	var all_choices := deployment_choices(actor.team)
 	if all_choices.is_empty(): return {}
+	if breakthrough != null:
+		var best := -2
+		for point in all_choices: best = maxi(best, int(point.get("sector",-2)))
+		var forward := all_choices.filter(func(point): return int(point.get("sector",-2)) == best)
+		return forward[actor.spawn_index % forward.size()]
 	var defend_base: bool = elapsed < float(base_threat_until.get(actor.team,0))
 	if defend_base: all_choices = all_choices.filter(func(point): return point in Session.city.bases)
 	if all_choices.is_empty(): return {}
@@ -377,12 +409,12 @@ func spawn_position(team: int, index: int, selected_base: int = -1) -> Vector2:
 	var key := team * 10000 + (selected_base + 1) * 100 + index
 	if spawn_points.has(key):
 		return spawn_points[key]
-	var bases: Array = Session.city.bases.filter(func(base): return int(base.owner) == team)
+	var bases: Array = _origins(team)
 	var ordinal := maxi(0, index)
 	var base: Dictionary = bases[(ordinal % bases.size()) if selected_base < 0 else clampi(selected_base, 0, bases.size()-1)]
 	var rank := ordinal / bases.size()
 	# Keep the two opening lines equally far from their objective, clear of the longer bow.
-	var approach := 280.0
+	var approach := 280.0 * float(Session.city.get("battleScale", 1.0))
 	if base.has("ship"):
 		for ship in Session.city.bases:
 			approach = maxf(approach, float(ship.get("height",0))*0.5 + 100.0)
@@ -470,7 +502,11 @@ func interact(actor: WarCombatActor) -> void:
 
 func repair_deadline(actor: WarCombatActor, withdrawal := false) -> float:
 	if operation != null and not withdrawal: return 1e12
-	return elapsed + pilots.sortie_cost(actor) / 5.0
+	return elapsed + repair_delay(actor.team,pilots.sortie_cost(actor))
+
+func repair_delay(team: int, cost: int) -> float:
+	var rate := Advance.Modes.DEFENDER_REPAIR if breakthrough != null and team != breakthrough.attacker else 1.0
+	return cost * rate / 5.0
 
 func _finish_emergency_return(actor: WarCombatActor) -> bool:
 	if not is_authority or ended or actor.hp <= 0 or actor.awaiting_deployment or actor.emergency_return_remaining != 0.0: return false
@@ -654,6 +690,7 @@ func _physics_process(delta: float) -> void:
 			if player.cargo != null: player.cargo.predict_input(delta)
 			if engineering.equipped(player) or player.tool_motion >= 0: engineering.step_actor(player,delta)
 			player.tick(delta)
+			if breakthrough != null: breakthrough.limit_movement(player)
 			melee_system.step_client(delta)
 		return
 	if suspended or ended:
@@ -691,11 +728,13 @@ func _physics_process(delta: float) -> void:
 		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
 			network.owners.step_remote(actor,delta)
 		else:actor.tick(delta)
+		if breakthrough != null: breakthrough.limit_movement(actor)
 		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0 and not reinforcements.has(actor.actor_id) and not economy.accounts.has(actor.actor_id):
 			var formation: Dictionary = ai_formations[actor.actor_id]
 			for offset in range(1, 5):
 				var next := (int(formation.active) + offset) % 4
 				if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
+				if breakthrough != null and not breakthrough.permits(formation.slots[next]): continue
 				var destination := _ai_respawn_point(actor)
 				if destination.is_empty(): break
 				if not launch_reinforcement(actor,destination,next):
@@ -811,12 +850,13 @@ func apply_task_event(event: Array) -> void:
 	for tag in tags:
 		if str(tag) in ["EFSF","ZEON","AEUG","OMNI","ZAFT"]: faction = str(tag)
 		elif str(tag).begins_with("0079") or str(tag).begins_with("UC"): era = str(tag)
-	var submode := str(Session.room.get("submode","order"))
+	var path := preload("res://scripts/core/battle_modes.gd").from_room(Session.room)
 	Session.record_task_event({
 		"kind":"match" if event[4] in ["complete","win","capture"] else "kill",
 		"player_unit":event[2], "player_cost":event[3], "metric":event[4],
 		"target_unit":event[5], "target_cost":event[6], "weapon":event[7], "amount":event[8], "building":event[9],
-		"mode":"expedition" if submode=="expedition" else "large_battle", "submode":submode, "faction":faction, "era":era})
+		"mode":path[0], "secondary_mode":path[1], "submode":path[2],
+		"matchup":Session.room.get("submode","order") if path[0]=="skirmish" else "", "faction":faction, "era":era})
 
 func _task_result(result: Dictionary) -> void:
 	if headless_worker or not is_instance_valid(player): return
@@ -835,7 +875,7 @@ func _destroyed(actor, _attacker) -> void:
 	var cost := int(loss.cost)
 	if ai_formations.has(actor.actor_id):
 		var formation: Dictionary = ai_formations[actor.actor_id]
-		formation.ready[int(formation.active)] = elapsed + cost / 5.0
+		formation.ready[int(formation.active)] = elapsed + repair_delay(actor.team,cost)
 	if operation!=null and actor.parked_by < 0:operation.died(actor)
 	if actor.parked_by < 0: stats_for(actor).deaths += 1
 	if is_instance_valid(_attacker) and _attacker != actor and _attacker.team == actor.team:
@@ -855,7 +895,7 @@ func _destroyed(actor, _attacker) -> void:
 		_task_event(actors[id],"kills_assists",target,str(damage_contributors[actor.actor_id][id]))
 	damage_contributors.erase(actor.actor_id)
 	score[1 - actor.team] += 1
-	if loss.debit: gauge[loss.team] = maxi(0, gauge[loss.team] - cost)
+	if loss.debit and (breakthrough == null or int(loss.team) == breakthrough.attacker): gauge[loss.team] = maxi(0, gauge[loss.team] - cost)
 	kills += 1
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
 	if _attacker == player and player.team != actor.team: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
@@ -872,6 +912,11 @@ func finish_match() -> void:
 	var result := {"score": score.duplicate(), "elapsed": elapsed,
 		"gauge": gauge.duplicate(), "winner": -1 if gauge[0] == gauge[1] else (0 if gauge[0] > gauge[1] else 1),
 		"participants": participants.size(), "initial_gauge": 5000 * maxi(int(Session.room.get("team_size", 1)), int(Session.room.get("enemies", 1))), "rows": participants.map(func(a): return stats_for(a).duplicate(true))}
+	if breakthrough != null:
+		result.winner = breakthrough.attacker if breakthrough.won else 1 - breakthrough.attacker
+		result.initial_gauge = breakthrough.budget()
+		result.attacker = breakthrough.attacker
+		result.stage = breakthrough.stage
 	if operation!=null:
 		result.winner=0 if operation.state.won else 1
 		result.mission={"completed":operation.state.done.size(),"evacuated":operation.state.evacuated.size(),"players":participants.filter(func(a):return a.team==0).size()}
@@ -1064,19 +1109,28 @@ func _capture_occupants(point: Dictionary) -> Array:
 func _step_objectives(delta: float) -> void:
 	if operation!=null:operation.step(delta)
 	for point in control_points:
+		if point.get("locked",false): continue
 		var occupants := _capture_occupants(point)
-		var owner := -1
-		var contested := false
+		var a := 0
+		var b := 0
 		for actor in occupants:
-			if owner >= 0 and owner != actor.team: contested = true; break
-			owner = actor.team
-		if contested: continue
+			if actor.team == 0: a += 1
+			else: b += 1
+		var step := delta / 8.0
+		if breakthrough != null:
+			point.units_a = a
+			point.units_b = b
+			if a == b and a > 0: continue
+			step *= Advance.capture_rate(a,b)
+		elif a > 0 and b > 0:
+			continue
+		var owner := 0 if a > b else (1 if b > a else -1)
 		if owner < 0:
 			point.progress = maxf(0, point.progress - delta / 24) if int(point.owner) < 0 else minf(1, point.progress + delta / 24)
 		elif int(point.owner) == owner:
-			point.progress = minf(1, point.progress + delta / 8)
+			point.progress = minf(1, point.progress + step)
 		elif int(point.owner) >= 0:
-			point.progress = maxf(0, point.progress - delta / 8)
+			point.progress = maxf(0, point.progress - step)
 			if is_zero_approx(float(point.progress)):
 				point.progress = 0.0
 				point.last_owner = point.owner
@@ -1084,12 +1138,12 @@ func _step_objectives(delta: float) -> void:
 				point.owner = -1
 				point.capturing = owner
 		elif int(point.capturing) != owner:
-			point.progress = maxf(0, point.progress - delta / 8)
+			point.progress = maxf(0, point.progress - step)
 			if is_zero_approx(float(point.progress)):
 				point.progress = 0.0
 				point.capturing = owner
 		else:
-			point.progress = minf(1, point.progress + delta / 8)
+			point.progress = minf(1, point.progress + step)
 			# The last 10 Hz step can land at 0.9999999999999999.
 			if is_equal_approx(float(point.progress),1.0):
 				point.progress = 1.0
@@ -1099,6 +1153,9 @@ func _step_objectives(delta: float) -> void:
 					_award_score(participant, "captureScore", economy.CAPTURE_POINTS, {"point": str(point.id)})
 					_task_event(participant,"capture")
 				score_changed.emit()
+	if breakthrough != null:
+		breakthrough.tick(self)
+		if ended: return
 	# Resolve dynamic HQ state once per objective tick, not once per unit.
 	var supply_zones := {}
 	engineering.add_supply_zones(supply_zones)
@@ -1158,7 +1215,7 @@ func presentation_contains(point: Vector2, margin: float = 200.0) -> bool:
 
 func deployment_counts(local_base: int) -> Dictionary:
 	var counts := {}
-	var bases: Array = Session.city.bases.filter(func(b): return int(b.owner) == player.team)
+	var bases: Array = _origins(player.team)
 	if bases.is_empty(): return counts
 	for base in bases: counts[str(base.id)] = 0
 	for actor in actors:

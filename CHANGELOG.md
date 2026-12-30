@@ -1,3 +1,10 @@
+## 0.1.61 - 2026-12-31
+
+- Organize rooms by mode, submode and variant. Add Breakthrough with sector capture, retreats and stage-specific deployment limits.
+- Increase map scale outside New City by 25%.
+- Add two free trainer slots per faction with independent repair timers.
+- Reduce repeated combat HUD, pose, projectile, lighting and visibility work in crowded battles.
+
 ## 0.1.60 - 2026-12-29
 
 - Fix non-host players reverting to their original form immediately after activating EXAM, HADES or a transformation.

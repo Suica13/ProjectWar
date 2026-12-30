@@ -1,6 +1,7 @@
 extends Control
 ## Live battlefield pass. The host owns phase changes; clients interpolate between snapshots.
 const DURATION := preload("res://scripts/network/online_battle.gd").OVERVIEW_DURATION
+const Modes := preload("res://scripts/core/battle_modes.gd")
 const REVEAL := DURATION - 0.45
 const ICE := Color("bce7f2")
 const CYAN := Color("54e3ed")
@@ -12,6 +13,7 @@ var age := 0.0
 var revealed := false
 var map_name: String
 var mode: String
+var mode_group: String
 var teams: String
 var sky: String
 var daylight: String
@@ -36,7 +38,9 @@ func setup(world, kind: int, period: String) -> void:
 	map_name = tr(str(city.name))
 	if map_name.begins_with("[") and "]" in map_name:
 		map_name = map_name.substr(map_name.find("]")+1).strip_edges()
-	mode = tr("合作模式" if world.operation != null else "大规模战")
+	var path := Modes.from_room(Session.room)
+	mode_group = Modes.title(path.slice(0, 2))
+	mode = tr(Modes.LABELS[path[2]])
 	var counts := [0, 0]
 	for actor in world.actors:
 		counts[actor.team] += 1
@@ -118,16 +122,20 @@ func _card(slide: float) -> void:
 	if fade <= 0: return
 	var font := get_theme_default_font()
 	var title_size := 34
-	while title_size > 17 and title_font.get_string_size(map_name,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x > 300:
+	var group_width := ceilf(font.get_string_size(mode_group,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)
+	var title_width := 372 - group_width
+	while title_size > 17 and title_font.get_string_size(map_name,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x > title_width:
 		title_size -= 1
-	draw_string(title_font,Vector2(21,48),map_name,HORIZONTAL_ALIGNMENT_LEFT,305,title_size,Color(Color.WHITE,fade))
-	draw_string(font,Vector2(328,42),"OPERATION",HORIZONTAL_ALIGNMENT_RIGHT,78,13,Color(ICE,fade))
+	draw_string(title_font,Vector2(21,48),map_name,HORIZONTAL_ALIGNMENT_LEFT,title_width,title_size,Color(Color.WHITE,fade))
+	draw_string(font,Vector2(406-group_width,42),mode_group,HORIZONTAL_ALIGNMENT_RIGHT,group_width,13,Color(ICE,fade))
 	for i in 3:
 		draw_line(Vector2(414+7*i,42),Vector2(419+7*i,31),Color(GOLD,fade),3,true)
 	var alpha := fade * smoothstep(1.07,1.53,age)
 	var ink := Color(Color.WHITE,alpha)
 	var accent := Color(CYAN,alpha)
-	draw_string(font,Vector2(21,103),mode,HORIZONTAL_ALIGNMENT_LEFT,107,17,ink)
+	var mode_size:=17
+	while mode_size>11 and font.get_string_size(mode,HORIZONTAL_ALIGNMENT_LEFT,-1,mode_size).x>107: mode_size-=1
+	draw_string(font,Vector2(21,103),mode,HORIZONTAL_ALIGNMENT_LEFT,107,mode_size,ink)
 	draw_line(Vector2(134,85),Vector2(134,105),Color(ICE,0.4*alpha),1)
 	draw_string(title_font,Vector2(142,103),teams,HORIZONTAL_ALIGNMENT_CENTER,108,18,ink)
 	draw_line(Vector2(259,85),Vector2(259,105),Color(ICE,0.4*alpha),1)

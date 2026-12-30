@@ -13,10 +13,10 @@ func run():
 	session.select_map("DENSE_FOREST")
 	var room=load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate()
 	root.add_child(room)
-	check(session.city.width==7500 and session.city.height==5000,"contract world dimensions expanded 25 percent")
+	check(session.city.width==9375 and session.city.height==6250,"contract world expands on top of its existing 7500 x 5000 layout")
 	check(session.room.capacity==5,"offline contract capacity is five")
-	check(room.settings.get_node("ModeSelector").selected==1 and room.settings.get_node("Submode").item_count==1,"contract is a cooperative submode")
-	check(room.briefing_panel==null and room.settings.get_node("ModeSelector").is_item_disabled(1),"contract entrance stays locked")
+	check(room.mode_picker.selected_path==["mission","contract","difficulty_1"] and room.mode_picker.selectors[2].item_count==5,"contract is a cooperative submode")
+	check(room.briefing_panel==null and room.get_node("Actions/Start").disabled,"contract entrance stays locked")
 	session.room.entry=0
 	room.queue_free()
 	var screen=load("res://scenes/battle/battle_screen.tscn").instantiate()

@@ -1,5 +1,6 @@
 extends Control
 const TaskCatalog = preload("res://scripts/core/task_catalog.gd")
+const Modes = preload("res://scripts/core/battle_modes.gd")
 const W = preload("res://scripts/ui/menu_widgets.gd")
 var tasks: Array = []
 var save_path := TaskCatalog.PATH
@@ -18,6 +19,7 @@ const REWARD_NAMES = ["资金","物资","指定单位库存","单位解锁购买
 func _ready() -> void:
  get_tree().auto_accept_quit = false
  tasks = TaskCatalog.all().duplicate(true)
+ for i in tasks.size():tasks[i]=Modes.task_filters(tasks[i])
  var bg := ColorRect.new(); bg.color = Color("081e27"); bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(bg)
  var root := VBoxContainer.new(); root.set_anchors_and_offsets_preset(PRESET_FULL_RECT); root.offset_left=12;root.offset_top=12;root.offset_right=-12;root.offset_bottom=-12; add_child(root)
  var bar := HBoxContainer.new(); root.add_child(bar)
@@ -114,8 +116,10 @@ func _render()->void:
   if not task.has("accept_rewards"):task.accept_rewards=[]
   task.accept_rewards.append({"kind":"credits","amount":100});_mark();_render())
  var filters:=_panel(detail,"模式任务条件 · 可多选，全不选为任意")
- _multi(filters,"modes",["large_battle"],["大规模战"],task)
- _multi(filters,"submodes",["order","UC0079"],["守序 vs 反抗","UC0079 联邦 vs 吉翁"],task)
+ for level in Modes.FILTERS.size():
+  var ids:=Modes.options(level)
+  _multi(filters,Modes.FILTERS[level],ids,ids.map(func(id):return Modes.LABELS[id]),task)
+ _multi(filters,"matchups",Modes.MATCHUPS,Modes.MATCHUPS.map(func(id):return Modes.LABELS[id]),task)
  _multi(filters,"factions",["EFSF","ZEON","AEUG"],["地球联邦军","吉翁公国军","阿纳海姆电子公司"],task)
  var eras: Array = []
  for entry in Catalog.entries:
@@ -133,7 +137,7 @@ func _render()->void:
  _button(rewards,"+ 添加奖励",func():task.rewards.append({"kind":"credits","amount":100});_mark();_render())
 func _multi(parent:Node,key:String,values:Array,names:Array,task:Dictionary)->void:
  var box:=VBoxContainer.new();parent.add_child(box)
- box.add_child(_label({"modes":"大模式","submodes":"小模式","factions":"出击阵营","eras":"年代"}[key]+"  (全不选=任意)",12))
+ box.add_child(_label({"modes":"主要模式","secondary_modes":"次要模式","submodes":"子模式","matchups":"阵营对阵","factions":"出击阵营","eras":"年代"}[key]+"  (全不选=任意)",12))
  var row:=HFlowContainer.new();box.add_child(row)
  for i in range(values.size()):
   var value:=str(values[i]);var check:=CheckBox.new();check.text=str(names[i]);check.button_pressed=value in task.get(key,[]);row.add_child(check)
@@ -216,13 +220,14 @@ func _back()->void:
 func _add()->void:
  var n:=1
  while tasks.any(func(t):return str(t.get("id",""))=="task_"+str(n)):n+=1
- tasks.append({"id":"task_"+str(n),"faction":faction_filter if faction_filter!="all" else "EFSF","title":"新任务","description":"","trust_level":1,"accept_rewards":[],"objectives":[],"rewards":[],"modes":[],"submodes":[],"factions":[],"eras":[],"requires":[]})
+ tasks.append({"id":"task_"+str(n),"faction":faction_filter if faction_filter!="all" else "EFSF","title":"新任务","description":"","trust_level":1,"accept_rewards":[],"objectives":[],"rewards":[],"modes":[],"secondary_modes":[],"submodes":[],"matchups":[],"factions":[],"eras":[],"requires":[]})
  selected=tasks.size()-1;_mark();_render()
 func _delete()->void:
  if selected<0:return
  tasks.remove_at(selected);selected=mini(selected,tasks.size()-1);_mark();_render()
 func _task_error(task:Dictionary)->String:
  var id:=str(task.get("id",""))
+ if not Modes.has_matching_path(task):return id+" 模式与阵营对阵条件无法同时满足"
  if task.get("objectives",[]).is_empty():
   return id+" 至少需要一个目标"
  for objective in task.objectives:

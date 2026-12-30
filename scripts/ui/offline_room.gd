@@ -4,6 +4,7 @@ signal formation_requested
 signal leave_requested
 const W = preload("res://scripts/ui/menu_widgets.gd")
 const Factions = preload("res://scripts/core/faction_rules.gd")
+const Modes = preload("res://scripts/core/battle_modes.gd")
 const CONTRACT_MODE_AVAILABLE := false
 @export var online_mode := false
 signal navigate(page: String)
@@ -12,6 +13,7 @@ var bindings := {}
 var pages := [0, 0]
 var invalid_formation := false
 @onready var settings: VBoxContainer = $Body/SettingsPanel/SettingsScroll/Settings
+@onready var mode_picker = settings.get_node("Modes")
 func _ready():
  if online_mode:
   project_online_room()
@@ -37,16 +39,12 @@ func _ready():
  _bind("DurationRow/Duration", [180, 300, 600, 1200], "duration", ["3 分钟", "5 分钟", "10 分钟", "20 分钟"])
  _bind("UnitCostRow/UnitCost", [0, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1250, 1500, 2000], "unit_cost_limit")
  _bind("FormationCostRow/FormationCost", [0, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 4000, 5000, 6000], "formation_cost_limit")
- var mode := OptionButton.new()
- mode.name = "ModeSelector"
- mode.add_item("大规模战模式"); mode.add_item("合作模式")
- mode.set_item_disabled(1, not CONTRACT_MODE_AVAILABLE)
- mode.set_item_text(1,"合作模式（合约暂未开放）")
- settings.add_child(mode); settings.move_child(mode, settings.get_node("Mode").get_index()+1)
- mode.item_selected.connect(func(index): change_submode("expedition" if index==1 else "order"))
- settings.get_node("Submode").item_selected.connect(func(index):
-  change_submode("expedition" if Session.room.get("submode")=="expedition" else ["order","UC0079"][index]))
+ mode_picker.selection_changed.connect(_mode_changed)
+ var matchup: OptionButton = settings.get_node("Matchup")
+ for key in Modes.MATCHUPS: matchup.add_item(Modes.LABELS[key])
+ matchup.item_selected.connect(func(index): change_submode(Modes.MATCHUPS[index]))
  _bind("FactionRow/Faction", [true, false], "faction", ["开启", "关闭"])
+ _bind("AttackerRow/Attacker", [0, 1], "attacker", ["A 队进攻", "B 队进攻"])
  _bind("FogRow/FogOfWar", [false, true], "fog_of_war", ["禁用", "启用"])
  _bind("AIDifficultyRow/AIDifficulty", ["easy", "normal", "hard"], "ai_difficulty", ["简单", "普通", "困难"])
  settings.get_node("Details").pressed.connect(func():
@@ -65,6 +63,8 @@ func _ready():
     if pages[team] * 6 + i >= Session.room_count(team): add_ai(team))
    column.get_node("Seats/Seat%d/Margin/Row/Remove" % i).pressed.connect(func(): remove_ai(team, pages[team] * 6 + i))
  $Actions/Start.pressed.connect(func():
+  if not mode_picker.available() and Session.room.get("submode")!="expedition":return
+  if mode_picker.selected_path!=Modes.from_room(Session.room):return
   if Session.room.get("submode")=="expedition" and not CONTRACT_MODE_AVAILABLE:return
   if Session.room.get("submode")=="expedition":
    if online_mode:
@@ -92,8 +92,26 @@ func _bind(path: String, values: Array, key: String, titles: Array = []):
  bindings[path] = {"key":key,"values":values}
  option.item_selected.connect(func(i):
   if online_mode: configure({key:values[i]}); return
-  Session.room[key] = values[i]; Session.room.ready = false; refresh())
+  Session.room[key] = values[i]; Session.room.ready = false
+  if key=="attacker":Session.select_map(Session.room.map)
+  refresh())
+func _mode_changed():
+ if mode_picker.available():
+  var changes: Dictionary = {}
+  if Session.room.get("submode")=="expedition":changes.submode="order"
+  if mode_picker.selected_path[2]!=Session.room.get("variant","base_assault"):changes.variant=mode_picker.selected_path[2]
+  if not changes.is_empty():
+   if online_mode:configure(changes)
+   else:
+    Session.room.merge(changes,true)
+    Session.room.ready=false
+    if changes.has("submode"):Session.room.briefing=false
+    Session.select_map(Session.map_catalog[settings.get_node("MapSelector").selected].id)
+ refresh()
+
 func change_submode(value: String):
+ if online_mode and not Session.room.get("is_host",true):return
+ if value not in Modes.MATCHUPS and value!="expedition":return
  if value=="expedition" and not CONTRACT_MODE_AVAILABLE:return
  if online_mode: configure({"submode":value}); return
  Session.room.submode=value; Session.room.briefing=false; Session.room.ready=false
@@ -103,17 +121,20 @@ func change_submode(value: String):
  refresh()
 
 func refresh_modes():
- var coop: bool = Session.room.get("submode")=="expedition"
- settings.get_node("Mode").text="游戏模式"
- settings.get_node("ModeSelector").select(1 if coop else 0)
- settings.get_node("ModeSelector").disabled=online_mode and not Session.room.get("is_host",true)
- var option: OptionButton = settings.get_node("Submode")
- option.clear()
- if coop: option.add_item("合约模式")
- else:
-  option.add_item("守序 vs 反抗"); option.add_item("UC0079 联邦 vs 吉翁")
- option.select(1 if Session.room.get("submode")=="UC0079" else 0)
- option.disabled=(coop and not CONTRACT_MODE_AVAILABLE) or (online_mode and not Session.room.get("is_host",true))
+ var editable: bool = not online_mode or (Session.room.get("is_host",true) and LobbyClient.room.get("state","waiting")=="waiting")
+ mode_picker.project(Session.room,editable,not online_mode or LobbyClient.supports_breakthrough)
+ var advancing:bool=mode_picker.selected_path[2]=="breakthrough"
+ settings.get_node("AttackerRow").visible=advancing
+ settings.get_node("AdvanceRules").visible=advancing
+ settings.get_node("AdvanceRules").text=tr("每阶段 +%d 战力 · 防守无限，维修 ×%.1f")%[Modes.REINFORCEMENTS,Modes.DEFENDER_REPAIR]+"\nCOST  "+" → ".join(Modes.COST_LIMITS)
+ if advancing:
+  settings.get_node("AdvanceRules").text+="\n"+tr("同时占领两点推进，守方须在 %d 秒内撤退。")%int(Modes.RETREAT_SECONDS)
+ settings.get_node("MapName").text=Session.city.name
+ var matchup:OptionButton=settings.get_node("Matchup")
+ matchup.select(maxi(0,Modes.MATCHUPS.find(Session.room.get("submode","order"))))
+ matchup.disabled=not editable or not mode_picker.available()
+ settings.get_node("MatchupLabel").visible=mode_picker.selected_path[0]=="skirmish"
+ matchup.visible=settings.get_node("MatchupLabel").visible
 
 func add_ai(team: int):
  if Session.room.get("submode")=="expedition":return
@@ -143,7 +164,7 @@ func join_team(team: int):
  pages[team] = 0; refresh()
 func refresh():
  refresh_modes()
- $Actions/Summary.text = "大规模战模式 / " + str(Session.city.name)
+ $Actions/Summary.text = Modes.title(mode_picker.selected_path) + " · " + tr(str(Session.city.name))
  var capacity := int(Session.room.get("capacity", 50)); var player_team := int(Session.room.get("player_team", 0))
  $Header/Title.text = "离线房间 / " + Session.pilot_name + "的房间"
  $Header/Population.text = "房间人数 %d / %d" % [Session.room_count(0) + Session.room_count(1), capacity * 2]
@@ -160,6 +181,8 @@ func refresh():
   var count := Session.room_count(team); var column = team_column(team)
   var page_count := int(ceil(capacity / 6.0)); pages[team] = clampi(pages[team], 0, page_count - 1)
   column.get_node("Head/Title").text = "队伍 %s %d / %d  %s" % ["A" if team == 0 else "B", count, capacity, Factions.title(Factions.team_key(Session.room, team))]
+  if mode_picker.selected_path[2]=="breakthrough":
+   column.get_node("Head/Title").text=("A" if team==0 else "B")+" · "+tr("进攻" if team==int(Session.room.get("attacker",0)) else "防守")+"  %d / %d  "%[Session.room_count(team),capacity]+tr(Factions.title(Factions.team_key(Session.room,team)))
   column.get_node("Head/Title").tint = Color("78d7fb") if team == 0 else Color("ff9da9")
   var swappable:bool = online_mode and LobbyClient.room.get("members",[]).any(func(m):return int(m.team)==team and m.get("bot",false))
   column.get_node("Head/Join").disabled = player_team == team or (count >= capacity and not swappable)
@@ -186,15 +209,24 @@ func refresh():
  for key in ["Join","Add","Fill"]:team_column(0).get_node("Head/"+key).visible=not coop
  $Actions/RemoveAI.visible=not coop
  for path in ["DurationRow","StrengthRow","FactionRow","FactionSummary"]:settings.get_node(path).visible=not coop
- settings.get_node("MapSelector").visible=not coop
+ settings.get_node("MapSelector").visible=not coop and mode_picker.selected_path[2]!="breakthrough"
+ if mode_picker.selected_path[0]!="skirmish":
+  for key in ["FactionRow","FactionSummary","StrengthRow"]:settings.get_node(key).hide()
+ elif mode_picker.selected_path[2]=="breakthrough":settings.get_node("StrengthRow").hide()
  if coop:
-  $Actions/Summary.text="合约模式 · 随机战区"
+  $Actions/Summary.text=Modes.title(mode_picker.selected_path)
   settings.get_node("MapName").text="边境随机战区"
   team_column(0).get_node("Head/Title").text="队伍 1　%d 人"%Session.room_count(0)
   $Header/Population.text="小队成员　%d / 5 人"%Session.room_count(0)
   $Actions/Start.text="进入作战简报" if Session.room.get("is_host",true) else "等待房主进入简报"
   $Actions/Start.disabled=not CONTRACT_MODE_AVAILABLE or not Session.room.get("is_host",true)
-  if not CONTRACT_MODE_AVAILABLE:$Actions/Start.text="合约模式暂未开放"
+ if not mode_picker.available() and not (coop and CONTRACT_MODE_AVAILABLE):
+  $Actions/Start.disabled=true
+  $Actions/Start.text="暂未开放"
+  $Actions/Summary.text=Modes.title(mode_picker.selected_path)
+ elif mode_picker.selected_path!=Modes.from_room(Session.room):
+  $Actions/Start.disabled=true
+ $Actions/Summary.tooltip_text=$Actions/Summary.text
  if coop and CONTRACT_MODE_AVAILABLE and Session.room.get("briefing",false):
   if not is_instance_valid(briefing_panel):
    briefing_panel=preload("res://scripts/ui/expedition_briefing.gd").new()
@@ -232,7 +264,9 @@ func online_refresh():
   Session.room = {}
   navigate.emit("room_browser" if LobbyClient.state == "connected" else "server_browser")
   return
- project_online_room(); refresh()
+ project_online_room()
+ if not LobbyClient.last_error.is_empty() and mode_picker.available():mode_picker.active_path=[]
+ refresh()
 func refresh_online_controls():
  var room: Dictionary = LobbyClient.room
  if room.is_empty(): return

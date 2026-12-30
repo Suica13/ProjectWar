@@ -204,7 +204,7 @@ func _process(_delta):
 		alert.text = "⚠  "+tr("侦测到战略兵器启动中")+"    %.1f s"%countdown
 		alert.reset_size()
 		var frame = screen.hud.get_node("MatchFrame")
-		alert.position = Vector2((size.x-alert.size.x)/2,maxf(frame.position.y+frame.size.y+6,62))
+		alert.position = Vector2((size.x-alert.size.x)/2,maxf(frame.position.y+frame.occupied_height()+6,62))
 		alert.modulate = Color(1,0.9+0.1*cos(countdown*10),0.85)
 	var a = screen.world.player
 	if a.cargo == null: drop_pressed = false

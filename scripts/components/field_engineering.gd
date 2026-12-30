@@ -22,6 +22,9 @@ var world
 # have stable map IDs, and follow the existing headquarters HP stream.
 var sites := {}
 var all_sites := {}
+# Map depots persist across resets, player-built depots leave with the site.
+# Keep references to the live structures so health and ownership stay current.
+var depots := {}
 var serial := FIRST_ID
 var jobs := {}
 var remote := {}
@@ -78,6 +81,7 @@ func spawn_site(id:String, kind:String, team:int, point:Vector2, base_depot:=fal
 	var b:Dictionary = city.buildings[id]
 	b.kind = kind
 	all_sites[id] = b
+	if kind == "depot": depots[id] = b
 	if base_depot:
 		b.base_depot = true
 		b.online = true
@@ -117,6 +121,7 @@ func remove_site(id:String):
 	world.city.retire_obstacle(id)
 	sites.erase(id)
 	all_sites.erase(id)
+	depots.erase(id)
 	queue_redraw()
 
 func reset():
@@ -131,9 +136,9 @@ func reset():
 	for a in world.actors: a.tool_motion = -1
 
 func add_supply_zones(zones: Dictionary) -> void:
-	for id in all_sites:
-		var b: Dictionary = all_sites[id]
-		if b.kind != "depot" or not b.online or b.hp <= 0: continue
+	for id in depots:
+		var b: Dictionary = depots[id]
+		if not b.online or b.hp <= 0: continue
 		if not zones.has(b.owner): zones[b.owner] = []
 		zones[b.owner].append({"center":b.body.position,"range_squared":DEPOT_RADIUS * DEPOT_RADIUS})
 
@@ -146,13 +151,14 @@ func depot_available(actor, id: String) -> bool:
 		and not actor.UnitEnvironment.airborne(actor)
 		and (actor.relief == null or absf(actor.relief.ground(actor.position)-actor.relief.ground(b.body.position)) <= 10))
 
-func nearest_depot(actor) -> String:
+func nearest_depot(actor: WarCombatActor) -> String:
 	var nearest := ""
 	var best := INF
-	for id in all_sites:
-		if not depot_available(actor,id): continue
-		var distance: float = actor.position.distance_squared_to(all_sites[id].body.position)
-		if distance < best:
+	var point := actor.position
+	for id in depots:
+		var distance: float = point.distance_squared_to(depots[id].body.position)
+		if distance > INTERACT_RADIUS * INTERACT_RADIUS: continue
+		if distance < best and depot_available(actor,id):
 			best = distance
 			nearest = id
 	return nearest

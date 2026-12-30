@@ -164,9 +164,16 @@ func run() -> void:
 			check(rear > 0.02 if drain == 0.0 else absf(rear) < 0.01, "light follows the retracting tail")
 		layer.begin(1)
 		layer.bolt(Vector2(160,180), Vector2(30,50), 0.2, Vector2.ONE, tint, false, 1800)
+		# Light selection is finalized with the rest of the MultiMesh batch.
+		layer.finish()
 		var lamp = layer.lights[0]
 		check(lamp.transform.x.normalized().is_equal_approx(Vector2.ONE.normalized()), "light follows shot direction")
+		layer.begin(1)
+		layer.bolt(Vector2(160,180), Vector2(30,50), 0.2, Vector2.ONE, tint, false, 1800)
 		layer.cast_glow(target, tint, 64, 2.0)
+		layer.cast_glow(Vector2.ZERO, tint, 64, 0.25)
+		layer.finish()
+		check(lamp.visible and layer.lights_used == 1 and is_equal_approx(lamp.energy, 2.0 * tint.a), "strongest glow wins the frame")
 		check(lamp.texture == BeamBatch.ROUND_LIGHT and lamp.transform.is_equal_approx(Transform2D(0, target)), "reuse restores round light")
 		layer.begin(0)
 		layer.finish()

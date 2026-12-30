@@ -12,7 +12,7 @@
 		"accept_rewards": [],
 		"trust_level": 1,
 		"modes": [
-			"large_battle"
+			"skirmish"
 		],
 		"objectives": [
 			{
@@ -41,7 +41,9 @@
 				"kind": "unit_stock"
 			}
 		],
-		"submodes": [],
+		"secondary_modes": ["battlefield"],
+		"matchups": [],
+		"submodes": ["base_assault"],
 		"title": "首秀"
 	},
 	{
@@ -57,7 +59,7 @@
 		"accept_rewards": [],
 		"trust_level": 1,
 		"modes": [
-			"large_battle"
+			"skirmish"
 		],
 		"objectives": [
 			{
@@ -85,7 +87,9 @@
 				"kind": "unit_stock"
 			}
 		],
-		"submodes": [],
+		"secondary_modes": ["battlefield"],
+		"matchups": [],
+		"submodes": ["base_assault"],
 		"title": "快车初体验"
 	},
 	{
@@ -101,7 +105,7 @@
 		"accept_rewards": [],
 		"trust_level": 1,
 		"modes": [
-			"large_battle"
+			"skirmish"
 		],
 		"objectives": [
 			{
@@ -129,7 +133,9 @@
 				"kind": "unit_stock"
 			}
 		],
-		"submodes": [],
+		"secondary_modes": ["battlefield"],
+		"matchups": [],
+		"submodes": ["base_assault"],
 		"title": "硝烟野餐"
 	},
 	{
@@ -145,7 +151,7 @@
 		"accept_rewards": [],
 		"trust_level": 1,
 		"modes": [
-			"large_battle"
+			"skirmish"
 		],
 		"objectives": [
 			{
@@ -173,7 +179,9 @@
 				"kind": "unit_stock"
 			}
 		],
-		"submodes": [],
+		"secondary_modes": ["battlefield"],
+		"matchups": [],
+		"submodes": ["base_assault"],
 		"title": "敲诈者"
 	}
 ]

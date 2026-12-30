@@ -23,6 +23,7 @@ func run():
 		var expected := "RGM_79_E" if team == 0 else "MS_06F"
 		var kit := "kit_0" if team == 0 else "machine_gun"
 		var gun := "EF_90mmMG_Burst3" if team == 0 else "ZN_120mmMG_Burst3"
+		var trainer := "RGM_79T" if team == 0 else "MS_06T"
 		var original: Array = session.formation.duplicate(true)
 		var rules: Dictionary = session.room.duplicate()
 		rules.formation_cost_limit = 400
@@ -31,6 +32,8 @@ func run():
 		check(roster.total == personal.total and roster.entries.slice(0,4) == personal.entries, "loan slots do not consume the personal budget")
 		for i in [4,5]:
 			check(roster.entries[i].allowed and roster.configs[i].unit == expected and roster.configs[i].kit == kit, "team %d loan %d" % [team,i])
+		for i in [6,7]:
+			check(roster.entries[i].allowed and roster.entries[i].index == i and roster.configs[i] == session.default_config(trainer), "team %d trainer %d" % [team,i])
 		rules.unit_cost_limit = session.model(roster.configs[4]).cost - 1
 		roster = session.deployment_roster(original, rules, team)
 		check(not roster.entries[4].allowed and not roster.entries[5].allowed, "room unit cap applies to both loans")
@@ -42,10 +45,9 @@ func run():
 		world.set_physics_process(false)
 		var cards = screen.deployment_cards
 		var right = screen.deployment.get_node("Column/Workspace/Right")
-		check(cards.size() == 6 and screen.ready_at.size() == 6 and not right.pager.visible, "four visible faction cells add only two real slots")
-		for i in [2, 3]:
-			var blank = right.grid.get_child(i)
-			check(blank.visible and blank.disabled and blank.mouse_filter == Control.MOUSE_FILTER_IGNORE and not blank.get_node("Margin").visible, "empty cell is inert")
+		check(cards.size() == 8 and screen.ready_at.size() == 8 and not right.pager.visible, "all four faction slots fit on one page")
+		for i in [6, 7]:
+			check(cards[i] == right.grid.get_child(i - 4) and cards[i].visible and not cards[i].disabled, "trainer can be selected")
 		screen.selection_remaining = 0
 		cards[4].pressed.emit()
 		screen._deploy()
@@ -65,6 +67,16 @@ func run():
 		cards[5].pressed.emit()
 		screen._deploy()
 		check(not screen.deploying and screen.deployed_slot == 5 and world.player.hp > 0 and world.player.config.unit == expected, "second loan is deployable")
+		for i in [6, 7]:
+			world.player.invulnerable = 0
+			world.player.entry_remaining = 0
+			world.player.die(null)
+			screen.selection_remaining = 0
+			screen._update_deployment()
+			check(screen.ready_at[i - 1] > world.elapsed and not cards[i].disabled, "trainer has an independent cooldown")
+			cards[i].pressed.emit()
+			screen._deploy()
+			check(not screen.deploying and screen.deployed_slot == i and world.player.hp > 0 and world.player.config.unit == trainer, "deploy trainer %s in slot %d" % [trainer,i])
 		check(session.formation == original, "personal loadouts unchanged")
 		screen.queue_free()
 		await process_frame

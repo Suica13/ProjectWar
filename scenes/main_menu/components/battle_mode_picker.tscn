@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_mode_picker.gd" id="picker"]
+
+[node name="Modes" type="GridContainer"]
+columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 5
+script = ExtResource("picker")
+
+[node name="PrimaryLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "主要模式"
+
+[node name="Primary" type="OptionButton" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+fit_to_longest_item = false
+
+[node name="SecondaryLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "次要模式"
+
+[node name="Secondary" type="OptionButton" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+fit_to_longest_item = false
+
+[node name="SubmodeLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "子模式"
+
+[node name="Submode" type="OptionButton" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+fit_to_longest_item = false

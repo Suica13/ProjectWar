@@ -1,11 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu/components/battle_mode_picker.tscn" id="modes"]
 
 [node name="CreateRoomDialog" type="Window"]
 title = "创建多人房间"
-size = Vector2i(640, 390)
-min_size = Vector2i(580, 350)
+size = Vector2i(640, 480)
+min_size = Vector2i(580, 450)
 visible = false
 unresizable = true
 transient = true
@@ -25,16 +26,12 @@ offset_left = 20.0
 offset_right = -20.0
 offset_top = 20.0
 offset_bottom = -20.0
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="Heading" type="Label" parent="Form"]
 text = "创建多人房间"
 theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(0.48,0.9,1,1)
-
-[node name="Details" type="Label" parent="Form"]
-text = "设置房间后点击确认创建，再邀请玩家或添加 AI。"
-autowrap_mode = 2
 
 [node name="Title" type="Label" parent="Form"]
 text = "房间名称"
@@ -43,6 +40,26 @@ text = "房间名称"
 max_length = 48
 placeholder_text = "请输入房间名称"
 custom_minimum_size = Vector2(0,42)
+
+[node name="Modes" parent="Form" instance=ExtResource("modes")]
+layout_mode = 2
+
+[node name="Skirmish" type="HBoxContainer" parent="Form"]
+theme_override_constants/separation = 12
+
+[node name="Caption" type="Label" parent="Form/Skirmish"]
+text = "阵营对阵"
+theme_override_font_sizes/font_size = 14
+
+[node name="Matchup" type="OptionButton" parent="Form/Skirmish"]
+size_flags_horizontal = 3
+fit_to_longest_item = false
+custom_minimum_size = Vector2(0, 36)
+
+[node name="Attacker" type="OptionButton" parent="Form/Skirmish"]
+visible = false
+fit_to_longest_item = false
+custom_minimum_size = Vector2(168, 36)
 
 [node name="MapTitle" type="Label" parent="Form"]
 text = "地图 / 玩家与 AI 席位"

@@ -172,6 +172,7 @@ func player_count() -> int:
  return count
 var portraits:Dictionary={}
 var paint_outbox:Dictionary={}
+const Modes=preload("res://scripts/core/battle_modes.gd")
 const PaintRules = preload("res://scripts/network/paint_mapping.gd")
 
 func paint_manifest(rid: int, changed_owner: int = -1) -> void:
@@ -204,10 +205,11 @@ func handle(id:int,p:Dictionary) -> void:
    resume_session(id,p);return
   var name:=clean_name(p.get("name"),24)
   if name.is_empty():fail(id,"玩家名称不能为空");return
+  c.breakthrough=p.get("breakthrough",false)==true
   c.hot_join=p.get("hot_join",false)==true
   c.loading_progress=p.get("loading_progress",false)==true
   c.name=name;c.token=Crypto.new().generate_random_bytes(32).hex_encode()
-  send(id,{"type":"welcome","peer_id":id,"name":server_name,"protocol":PROTOCOL,"token":c.token});broadcast_list();return
+  send(id,{"type":"welcome","breakthrough":true,"peer_id":id,"name":server_name,"protocol":PROTOCOL,"token":c.token});broadcast_list();return
  if str(c.name).is_empty():fail(id,"请先连接服务器");return
  if battles.handle(id,p):return
  if c.has("settlement") and kind in ["ready","team","configure","briefing"]:return
@@ -286,12 +288,21 @@ func handle(id:int,p:Dictionary) -> void:
    var name:=clean_name(p.get("name"),48)
    if name.is_empty():fail(id,"请输入房间名");return
    if p.has("capacity") and not (p.capacity is int or p.capacity is float):fail(id,"无效房间人数");return
-   var map_id=str(p.get("map","NEWCITY_01"))
+   var variant=p.get("variant","base_assault")
+   var attacking_team=p.get("attacker",0)
+   if p.get("matchup","order") not in Modes.MATCHUPS or (attacking_team!=0 and attacking_team!=1):fail(id,"无效房间设置");return
+   if variant not in Modes.PLAYABLE:fail(id,"无效房间设置");return
+   if variant=="breakthrough" and not c.get("breakthrough",false):fail(id,"战线推进需要更新客户端");return
+   var map_id=Modes.ADVANCE_MAP if variant=="breakthrough" else str(p.get("map","NEWCITY_01"))
+   if variant!="breakthrough" and map_id==Modes.ADVANCE_MAP:fail(id,"无效地图");return
    var capacity=preload("res://scripts/core/map_rules.gd").team_capacity(map_id)*2
    if capacity<=0:fail(id,"无效地图");return
    var loadout=battles.formation(p.get("formation",[]))
    var rid:=next_room;next_room+=1
    rooms[rid]={"id":rid,"name":name,"host":id,"capacity":int(capacity),"state":"waiting","members":[{"id":id,"name":c.name,"portrait":c.get("portrait",""),"ready":false,"team":0}],"authority_mode":"host","messages":[],"settings":{"map":map_id,"duration":600,"unit_cost_limit":0,"formation_cost_limit":0,"submode":"order","faction":true,"ai_difficulty":"hard","fog_of_war":true}}
+   rooms[rid].settings.variant=variant
+   rooms[rid].settings.attacker=int(attacking_team)
+   rooms[rid].settings.submode=p.get("matchup","order")
    rooms[rid].members[0]["formation"]=loadout
    c.room=rid;paint_manifest(rid);room_message(rid,"系统",str(c.name)+" 创建了房间");publish_room(rid);broadcast_list()
   "join":
@@ -299,6 +310,7 @@ func handle(id:int,p:Dictionary) -> void:
    var rid:=int(p.get("room_id",0)) if p.get("room_id") is float or p.get("room_id") is int else 0
    if not rooms.has(rid):fail(id,"房间不存在或已关闭");return
    var r:Dictionary=rooms[rid]
+   if r.settings.get("variant")=="breakthrough" and not c.get("breakthrough",false):fail(id,"战线推进需要更新客户端");return
    if p.has("battle_id"):
     if r.state!="playing":fail(id,"当前战斗已停止增援");return
     relief.request(self,id,r,p);return
@@ -375,10 +387,19 @@ func handle(id:int,p:Dictionary) -> void:
    var catalog=preload("res://scripts/core/map_rules.gd").catalog()
    var map_ids:Array=[]
    for item in catalog:map_ids.append(item.id)
+   allowed.variant=Modes.PLAYABLE
+   allowed.attacker=[0,1]
    allowed.map=map_ids
    for key in p.settings:
     if not allowed.has(key) or not allowed[key].any(func(value):return (typeof(value)==typeof(p.settings[key]) or (value is int and p.settings[key] is float)) and value==p.settings[key]):fail(id,"无效房间设置");return
    var next_coop:bool=p.settings.get("submode",r.settings.get("submode"))=="expedition"
+   var advance:bool=p.settings.get("variant",r.settings.get("variant"))=="breakthrough"
+   if advance:
+    if next_coop or p.settings.has("map"):fail(id,"无效房间设置");return
+    if r.members.any(func(m):return not m.get("bot",false) and not clients.get(int(m.id),{}).get("breakthrough",false)):
+     fail(id,"战线推进需要更新客户端");return
+    if r.settings.map!=Modes.ADVANCE_MAP:p.settings.map=Modes.ADVANCE_MAP
+   elif r.settings.map==Modes.ADVANCE_MAP and not p.settings.has("map"):p.settings.map="NEWCITY_01"
    if next_coop and r.members.filter(func(m):return not m.get("bot",false)).size()>5:
     fail(id,"合约模式最多支持 5 名玩家");return
    var changed:=false
@@ -542,6 +563,9 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   var old:Dictionary=clients[old_id]
   if old.get("token","")!=token:continue
   # Token possession restores the same peer identity; never duplicate a player or restart a battle.
+  if rooms.get(int(old.room),{}).get("settings",{}).get("variant")=="breakthrough" and p.get("breakthrough")!=true:
+   fail(new_id,"战线推进需要更新客户端");return
+  old.breakthrough=p.get("breakthrough",false)==true
   old.hot_join=p.get("hot_join",false)==true
   old.loading_progress=p.get("loading_progress",false)==true
   closed_rx+=old.wire.received_bytes
@@ -549,7 +573,7 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0
   paint_outbox.erase(new_id)
   clients.erase(new_id)
-  send(old_id,{"type":"welcome","peer_id":old_id,"name":server_name,"protocol":PROTOCOL,"token":token,"resumed":true})
+  send(old_id,{"type":"welcome","breakthrough":true,"peer_id":old_id,"name":server_name,"protocol":PROTOCOL,"token":token,"resumed":true})
   var rid=int(old.room)
   if rooms.has(rid):
    for member in rooms[rid].members:

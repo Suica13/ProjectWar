@@ -11,13 +11,14 @@ const LEGACY_POINT_ART := ["maps/PVP_HK_01/ControlPoint_A.png", "maps/PVP_HK_01/
 static func battlefield_sprites(map: Dictionary) -> Array:
  var items: Array = map.sprites.filter(func(item): return item.file not in LEGACY_POINT_ART)
  for point in map.points:
-  var size := minf(280.0, float(point.get("radius", 180)) * 1.4)
+  var size := minf(280.0 * float(map.get("battleScale",1.0)), float(point.get("radius", 180)) * 1.4)
   items.append({"file":CONTROL_POINT, "x":point.x, "y":point.y,
    "width":size, "height":size, "pointId":point.id})
  return items
 
 static func base_scale(base: Dictionary) -> float:
- return FORTRESS_SCALE if base.id != "supply" and base.get("file",FORTRESS)==FORTRESS else 1.0
+ var size := FORTRESS_SCALE if base.id != "supply" and base.get("file",FORTRESS)==FORTRESS else 1.0
+ return size * float(base.get("battleScale", 1.0))
 
 static func base_ruin(map: Dictionary, base: Dictionary) -> String:
  if base.has("ship"): return base.destroyedFile
@@ -105,7 +106,7 @@ static func map_label(item: Dictionary) -> String:
  return title
 
 static func team_capacity(map_id: String, include_wip: bool = OS.has_feature("editor")) -> int:
- if map_id=="TRAINING":return 18
+ if map_id in ["TRAINING",preload("res://scripts/core/battle_modes.gd").ADVANCE_MAP]:return 18
  for map in catalog(include_wip):
   if map.id == map_id:
    if str(map.name).begins_with("[S]"): return 9
@@ -115,7 +116,7 @@ static func team_capacity(map_id: String, include_wip: bool = OS.has_feature("ed
 
 # Display labels are independent of simulation/network IDs and capture ownership.
 static func marker_label(map: Dictionary, point: Dictionary) -> String:
- if map.get("training",false):return str(point.get("name",point.id))
+ if map.get("training",false) or map.has("sectors"):return str(point.get("name",point.id))
  var team_bases: Array = []
  for base in map.get("bases", []):
   if str(base.id) == str(point.id):

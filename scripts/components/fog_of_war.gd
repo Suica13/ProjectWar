@@ -33,9 +33,25 @@ func _sees(world: WarBattleWorld, viewer: WarCombatActor, unit: WarCombatActor, 
 	var eligible := viewer.UnitEnvironment.can_shoot(viewer,unit) if direct_view else Perception.in_sight(viewer,unit)
 	return eligible and world.line_clear(viewer.position,unit.position)
 
+# In open combat every opponent may already be in direct view. Build the
+# relays' coverage once on first occlusion, never on ticks that don't use it.
+var _need_relays := false
+
+func _prepare_relays(world: WarBattleWorld) -> void:
+	_need_relays = false
+	for ally: WarCombatActor in world.actors:
+		if ally != observer and ally.team == observer.team and TeamRadar.can_share(ally,world.strategic) and not world.pilots.abandoned.has(ally.actor_id):
+			# Cheap broad phase before any ray casts across the formation.
+			var radius := Perception.perception_radius(ally)
+			var half := Vector2.ONE * radius if radius > 1380.0 else Vector2(1200,675)
+			var area := Rect2(ally.position-half,half*2.0).grow(1.0)
+			_coverage = area if _linked.is_empty() else _coverage.merge(area)
+			_linked[ally] = area
+
 # Validate an existing sight line every tick, but stagger expensive searches for
 # a new observer behind cover. Radar echoes and unmanned devices never reveal models.
 func _shared_sight(world: WarBattleWorld, unit: WarCombatActor) -> bool:
+	if _need_relays: _prepare_relays(world)
 	if _linked.is_empty() or not _coverage.has_point(unit.position): return false
 	var last: WarCombatActor = _source.get(unit)
 	if last != null and _linked.has(last) and _sees(world,last,unit): return true
@@ -79,15 +95,7 @@ func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 		_source.clear()
 		_retry_at.clear()
 	_linked.clear()
-	if sharing:
-		for ally: WarCombatActor in world.actors:
-			if ally != observer and ally.team == observer.team and TeamRadar.can_share(ally,world.strategic) and not world.pilots.abandoned.has(ally.actor_id):
-				# Cheap broad phase before any ray casts across the formation.
-				var radius := Perception.perception_radius(ally)
-				var half := Vector2.ONE * radius if radius > 1380.0 else Vector2(1200,675)
-				var area := Rect2(ally.position-half,half*2.0).grow(1.0)
-				_coverage = area if _linked.is_empty() else _coverage.merge(area)
-				_linked[ally] = area
+	_need_relays = sharing
 	var size: Vector2 = world.get_viewport_rect().size / world.camera.zoom
 	var view := Rect2(world.camera.position + world.camera.offset - size * 0.5, size).grow(400.0)
 	var remote := not world.is_authority and world.network != null

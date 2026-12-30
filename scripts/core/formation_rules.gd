@@ -49,6 +49,7 @@ func formation_eligibility(slots: Array, rules: Dictionary, team: int, submitted
 func formation_reason_text(reason: String, entry: Dictionary = {}, rules: Dictionary = room, team: int = -1) -> String:
 	var actual_team := int(rules.get("player_team", 0)) if team < 0 else team
 	match reason:
+		"stage": return TranslationServer.translate("当前阶段 COST 上限 %d") % int(entry.stage_limit)
 		"unit": return "单位 COST 超出上限 (%d / %d)" % [int(entry.get("cost", 0)), int(rules.get("unit_cost_limit", 0))]
 		"formation": return "编组 COST 超出上限"
 		"faction": return "阵营不符合 (%s)" % Factions.title(Factions.team_key(rules, actual_team))

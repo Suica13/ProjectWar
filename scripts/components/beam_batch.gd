@@ -70,6 +70,14 @@ var death_cells: Array[Vector2] = []
 var darkness := 0.0
 var lights: Array[PointLight2D] = []
 var lights_used := 0
+# Compare candidate energies on the CPU. Only winners touch the light nodes,
+# avoiding repeated canvas invalidation and engine property reads on volleys.
+var light_power := PackedFloat32Array()
+var light_tint := PackedColorArray()
+var light_pose: Array[Transform2D] = []
+var light_beam: Array[bool] = []
+var weakest := -1
+var lights_shown := 0
 const FIRE := Color("ffab57")
 const ROUND_LIGHT := preload("res://shaders/combat_falloff.tres")
 static var beam_light: ImageTexture
@@ -91,10 +99,15 @@ func set_darkness(amount: float, limit: int) -> void:
 	darkness = amount
 	if amount <= 0.0:
 		lights_used = 0
+		lights_shown = 0
 		for light in lights: light.hide()
 		return
 	if not lights.is_empty() or DisplayServer.get_name() == "headless": return
 	_prepare_beam_light()
+	light_power.resize(limit)
+	light_tint.resize(limit)
+	light_pose.resize(limit)
+	light_beam.resize(limit)
 	for i in limit:
 		var light := PointLight2D.new()
 		light.texture = ROUND_LIGHT
@@ -108,24 +121,23 @@ func cast_glow(point: Vector2, tint: Color, radius: float, strength: float,
 	if power < 0.025 or lights.is_empty(): return
 	var slot := lights_used
 	if slot == lights.size():
-		slot = 0
-		for i in range(1,lights_used):
-			if lights[i].energy < lights[slot].energy: slot = i
-		if power <= lights[slot].energy: return
+		if weakest < 0:
+			weakest = 0
+			for i in range(1, lights_used):
+				if light_power[i] < light_power[weakest]: weakest = i
+		if power <= light_power[weakest]: return
+		slot = weakest
+		weakest = -1
 	else:
 		lights_used += 1
-	var light := lights[slot]
-	# A pooled slot can change from a beam to a circular flash in the same frame.
+	light_power[slot] = power
+	light_tint[slot] = Color(tint, 1.0)
+	light_beam[slot] = span > 0.0
 	if span > 0.0:
-		if light.texture != beam_light: light.texture = beam_light
-		light.transform = Transform2D(axis * ((span + radius * 1.2) / 128.0),
+		light_pose[slot] = Transform2D(axis * ((span + radius * 1.2) / 128.0),
 			Vector2(-axis.y, axis.x) * (radius / 32.0), point)
 	else:
-		if light.texture != ROUND_LIGHT: light.texture = ROUND_LIGHT
-		light.transform = Transform2D(0.0, point).scaled_local(Vector2.ONE * (radius / 64.0))
-	light.color = Color(tint,1.0)
-	light.energy = power
-	light.show()
+		light_pose[slot] = Transform2D(0.0, point).scaled_local(Vector2.ONE * (radius / 64.0))
 
 static func shot_style(weapon: Dictionary) -> String:
 	# Filtered multiplayer snapshots keep projectile data but omit launcher settings.
@@ -293,6 +305,7 @@ func _draw() -> void:
 
 func begin(maximum: int) -> void:
 	lights_used = 0
+	weakest = -1
 	count = 0
 	burst_count = 0
 	if maximum > batch.instance_count:
@@ -301,7 +314,16 @@ func begin(maximum: int) -> void:
 		queue_redraw()
 
 func finish() -> void:
-	for i in range(lights_used,lights.size()): lights[i].hide()
+	for i in lights_used:
+		var light := lights[i]
+		var sheet: Texture2D = beam_light if light_beam[i] else ROUND_LIGHT
+		if light.texture != sheet: light.texture = sheet
+		light.transform = light_pose[i]
+		light.color = light_tint[i]
+		light.energy = light_power[i]
+		if i >= lights_shown: light.show()
+	for i in range(lights_used, lights_shown): lights[i].hide()
+	lights_shown = lights_used
 	if burst_count != bursts.visible_instance_count:
 		bursts.visible_instance_count = burst_count
 	if count != batch.visible_instance_count:

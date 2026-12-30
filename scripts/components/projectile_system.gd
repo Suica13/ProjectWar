@@ -556,12 +556,21 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.90
 	reach *= float(stage.get("sweepScale",1.0))
 	if world.strategic != null: world.strategic.melee(actor,direction,reach,hit_ids,weapon)
-	for victim in world.spatial.nearby_damage(actor.position, reach + 40):
-		if victim.team == actor.team or hit_ids.has(victim.actor_id) or actor.position.distance_to(victim.position) > reach + 40 * 0.95: continue
-		if not actor.UnitEnvironment.melee_contact(actor, victim): continue
-		if Modules.kind(weapon)!="shock" and actor.position.distance_to(victim.position) > 81 and direction.dot(actor.position.direction_to(victim.position)) < cos(1.2): continue
-		if not world.line_clear(actor.position, victim.position): continue
-		if hit_ids.size() >= int(stage.get("maxTargets", 2)): break
+	# Once the unit hit budget is spent, keep testing structures and
+	# interceptable rounds without running another actor query or ray cast.
+	var limit := int(stage.get("maxTargets", 2))
+	var origin: Vector2 = actor.position
+	var team: int = actor.team
+	var shock := Modules.kind(weapon) == "shock"
+	const NONE := []
+	var targets: Array = world.spatial.nearby_damage(origin, reach + 40) if hit_ids.size() < limit else NONE
+	for victim: WarCombatActor in targets:
+		if hit_ids.size() >= limit: break
+		if victim.team == team or hit_ids.has(victim.actor_id): continue
+		var distance := origin.distance_to(victim.position)
+		if distance > reach + 38: continue
+		if not shock and distance > 81 and direction.dot(origin.direction_to(victim.position)) < cos(1.2): continue
+		if not actor.UnitEnvironment.melee_contact(actor, victim) or not world.line_clear(origin, victim.position): continue
 		if not weapon.get("special_finisher", false):
 			if world.melee_system.try_counter(victim, actor): return
 			if world.melee_system.try_clash(actor, victim): return
@@ -597,8 +606,8 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 		world.city.damage_building(building.body, payload, actor)
 		world.weapon_impact(weapon,nearest,0.0,actor==world.player)
 	for projectile in active:
-		if projectile.owner.team == actor.team or projectile.position.distance_to(actor.position) > reach: continue
-		if "melee" in projectile.weapon.projectile.get("interceptedBy", []): projectile.remaining = 0
+		if projectile.owner.team == team or projectile.position.distance_to(origin) > reach: continue
+		if "melee" in projectile.weapon.projectile.get("interceptedBy", NONE): projectile.remaining = 0
 
 # Large salvos share a broad phase. Indices remain stable while iterating
 # backwards. The first impact invalidates all remaining open segments.

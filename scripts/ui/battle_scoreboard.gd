@@ -232,15 +232,15 @@ func refresh() -> void:
 		var side := 0 if actor.team == world.player.team else 1
 		teams[side].append({"id":actor.actor_id, "name":actor.pilot_label(), "points":stats.get("points",0),
 			"kills":stats.get("kills",0), "assists":stats.get("assists",0), "deaths":stats.get("deaths",0)})
-	_populate(teams, world.player.team, world.player.actor_id, world.gauge, Session.initial_strength())
+	_populate(teams, world.player.team, world.player.actor_id, world.gauge, world.breakthrough.budget() if world.breakthrough!=null else Session.initial_strength(), world.breakthrough.attacker if world.breakthrough!=null else -1)
 
 func show_result(result: Dictionary, team: int, id: int) -> void:
 	var teams := [[], []]
 	for row in result.get("rows", []):
 		teams[0 if int(row.team) == team else 1].append(row)
-	_populate(teams, team, id, result.gauge, int(result.get("initial_gauge", 1)))
+	_populate(teams, team, id, result.gauge, int(result.get("initial_gauge", 1)), int(result.get("attacker",-1)))
 
-func _populate(teams: Array, local_team: int, id: int, gauge: Array, initial: int) -> void:
+func _populate(teams: Array, local_team: int, id: int, gauge: Array, initial: int, attacker:=-1) -> void:
 	for side in 2:
 		var team := local_team if side == 0 else 1 - local_team
 		teams[side].sort_custom(_higher)
@@ -250,6 +250,8 @@ func _populate(teams: Array, local_team: int, id: int, gauge: Array, initial: in
 		strengths[side].value = gauge[team]
 		gauges[side].text = "  %s   %d   " % [tr("战力"), gauge[team]]
 		if embedded: gauges[side].text = "  %s   %d / %d  " % [tr("战力"), gauge[team], initial]
+		if attacker >= 0:
+			gauges[side].text = "  " + (tr("进攻")+"  "+str(gauge[team]) if team == attacker else tr("防守")+"  ∞") + "  "
 		var table = tables[side]
 		if table.rows != teams[side] or table.local_id != id:
 			table.rows = teams[side]

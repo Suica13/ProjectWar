@@ -24,7 +24,7 @@ func run():
 	for site in city.points:
 		for suffix in ["_Light",""]:
 			check(city.sprites.any(func(item):return item.file.ends_with("/ControlPoint_A"+suffix+".png") and item.x==site.x and item.y==site.y),"point art "+site.id+suffix)
-	check(city.width==12800 and city.height==8000 and city.tileWidth==80 and city.tileHeight==80,"scaled city")
+	check(city.width==16000 and city.height==10000 and city.tileWidth==100 and city.tileHeight==100,"scaled city")
 	check(city.waterTileMask.length()==city.columns*city.rows, "mask dimensions")
 	var tile := float(city.tileWidth)
 	for side in [0,1]:
@@ -55,9 +55,9 @@ func run():
 		var target := Vector2(point.x,point.y)
 		check(not terrain.water_at(city,target),"dry point")
 		for wall in map.walls:
-			check(not wall.grow(180).has_point(target),"point clearance "+point.id)
+			check(not wall.grow(180*city.battleScale).has_point(target),"point clearance "+point.id)
 		for hq in city.bases:
-			var spawn := Vector2(hq.x,hq.y) + Vector2(320 if hq.owner==0 else -320,0)
+			var spawn := Vector2(hq.x,hq.y) + Vector2(320 if hq.owner==0 else -320,0)*float(city.battleScale)
 			check(not map.route(spawn,target).is_empty(),"route "+hq.id+" - "+point.id)
 	check(city.sprites.filter(func(s):return s.get("label")=="ControlPoint_A").size()==12,"six control points with lights")
 	for item in city.sprites:

@@ -44,7 +44,9 @@ func run():
  check(tactical.find_child("Map",true,false).tactical_grid,"tactical grid enabled")
  var support=tactical.find_child("Support",true,false)
  var slots=support.find_children("Support?","PanelContainer",false,false)
- check(slots.size()==6 and slots.all(func(slot):return slot.get_script()==null and slot.get_signal_connection_list("gui_input").is_empty()) and support.find_children("*","BaseButton",true,false).is_empty(),"six static support panels cannot activate")
+ check(slots.size()==6 and support.find_children("CallSupport","Button",true,false).size()==3,"only implemented support cards expose call buttons")
+ for slot in [2,3,5]:
+  check(not support.get_node("Support"+str(slot)).has_node("CallSupport"),"reserved support card %d stays inert"%slot)
  for i in range(6):await process_frame
  if capture:
   await RenderingServer.frame_post_draw
@@ -58,7 +60,9 @@ func run():
   root.get_texture().get_image().save_png("res://artifacts/verification/outside-map.png")
  screen.queue_free();await process_frame;await process_frame
  var room=load("res://scenes/main_menu/pages/lobby/room.tscn").instantiate();root.add_child(room)
- check(room.settings.get_node("ModeSelector").is_item_disabled(1),"contract entry is visibly locked")
+ room.mode_picker.selectors[0].item_selected.emit(1)
+ check(room.get_node("Actions/Start").disabled and not room.settings.get_node("Matchup").visible,"contract preview hides team matchup and prevents launch")
+ room.mode_picker.selectors[0].item_selected.emit(0)
  room.change_submode("expedition")
  check(session.room.submode!="expedition","locked mode cannot be selected")
  session.room.submode="expedition";session.room.briefing=true;room.refresh()

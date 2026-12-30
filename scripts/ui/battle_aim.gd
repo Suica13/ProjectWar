@@ -2,10 +2,10 @@
 const Throws = preload("res://scripts/core/throw_rules.gd")
 
 static func show_throws(screen) -> bool:
- if not screen._interaction_available() or screen.weapon_wheel.visible or screen.builder.modal(): return false
  var actor = screen.world.player
- if actor.hp<=0 or actor.cargo!=null or actor.awaiting_deployment or actor.entry_remaining>0 or actor.emergency_return_remaining>=0: return false
- return Throws.applies(actor.weapon_data()) or (actor.secondary_slot>=0 and Throws.applies(actor.weapon_data(actor.secondary_slot)))
+ if actor.hp <= 0 or actor.cargo != null or actor.awaiting_deployment or actor.entry_remaining > 0 or actor.emergency_return_remaining >= 0: return false
+ if not Throws.applies(actor.weapon_data()) and (actor.secondary_slot < 0 or not Throws.applies(actor.weapon_data(actor.secondary_slot))): return false
+ return screen._interaction_available() and not screen.weapon_wheel.visible and not screen.builder.modal()
 
 static func draw_throws(screen):
  var actor = screen.world.player

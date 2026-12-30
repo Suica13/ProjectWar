@@ -12,7 +12,7 @@ static func hit_id(hit: Dictionary) -> String:
  return "" if hit.is_empty() else str(hit.collider.get_meta("building_id",""))
 
 static func hostile(b: Dictionary, actor: WarCombatActor) -> bool:
- return not b.is_empty() and b.hp>0 and b.owner>=0 and b.owner!=actor.team and (b.headquarters or b.has("parent_hq") or b.has("kind"))
+ return not b.is_empty() and not b.get("fixed",false) and b.hp>0 and b.owner>=0 and b.owner!=actor.team and (b.headquarters or b.has("parent_hq") or b.has("kind"))
 
 static func wall(b: Dictionary) -> bool:
  return str(b.get("kind","")).begins_with("wall")

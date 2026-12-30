@@ -69,6 +69,8 @@ func summary(server, room: Dictionary) -> Dictionary:
  result.remaining=ceili(frame.remaining)
  result.gauge=frame.gauge
  result.initial=5000*maxi(humans[0]+bots[0],humans[1]+bots[1])
+ if room.settings.get("variant")=="breakthrough":
+  result.initial=preload("res://scripts/core/battle_modes.gd").REINFORCEMENTS*(1+int(frame.get("advance",{}).get("stage",0)))
  result.battle_id=battle.id
  if frame.remaining<CUTOFF or not Session.has_faction_units(room.settings):return result
  # Mixed-version matches retain the old fixed roster.

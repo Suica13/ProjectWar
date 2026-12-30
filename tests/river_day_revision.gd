@@ -30,14 +30,14 @@ func run() -> void:
 	var map: Dictionary = session.city
 	check(map.id==ID and map.name==selector.get_item_text(index) and session.room.map==ID,"room selection")
 	check(session.room.capacity==18 and map.timeOfDay=="random" and map.timeMode=="cycle","random start and capacity")
-	check(map.width==map.columns*80 and map.height==map.rows*80 and map.waterTileMask.length()==map.columns*map.rows,"map extents")
+	check(map.width==map.columns*100 and map.height==map.rows*100 and map.waterTileMask.length()==map.columns*map.rows,"map extents")
 	check(map.bases.size()==4 and map.spawns.size()==2 and map.points.size()==5,"anchors")
 	room.queue_free()
 	await process_frame
 	for y in int(map.rows):
 		for x in int(map.columns):
 			var wet: bool = x>=71 and x<=87 and not (y in [16,17,18,48,49,50,80,81,82] or x>=74 and x<=84 and y>=44 and y<=54)
-			if wet != environment_rules.water_at(map,Vector2(x+0.5,y+0.5)*80.0):
+			if wet != environment_rules.water_at(map,Vector2(x+0.5,y+0.5)*map.tileHeight):
 				check(false,"bridge or bank %d,%d"%[x,y])
 				break
 	session.room.team_size = 3
@@ -49,17 +49,17 @@ func run() -> void:
 	check(world.actors.size()>=6,"match spawned")
 	for chunk in map.terrainChunks:
 		var texture = load("res://assets/"+chunk.file)
-		check(texture and texture.get_size()==Vector2(chunk.width,chunk.height)/2.5+Vector2.ONE*4,"terrain "+chunk.file)
+		check(texture and texture.get_size()==Vector2(chunk.width,chunk.height)/(2.5*map.battleScale)+Vector2.ONE*4,"terrain "+chunk.file)
 	for hq in map.bases:
 		var pos := Vector2(hq.x,hq.y)
-		var spawn := pos+Vector2(320 if int(hq.owner)==0 else -320,0)
+		var spawn := pos+Vector2(320 if int(hq.owner)==0 else -320,0)*float(map.battleScale)
 		check(not environment_rules.water_at(map,pos) and not city.grid.is_point_solid(city.cell_for(spawn)),"safe HQ "+hq.name)
 		for point in map.points:
 			var center := Vector2(point.x,point.y)
 			check(not environment_rules.water_at(map,center),"dry point "+point.id)
 			check(not city.route(spawn,center).is_empty(),"route "+hq.name+" -> "+point.name)
 			for wall in city.walls:
-				check(not wall.grow(360).has_point(center),"objective clearance "+point.id)
+				check(not wall.grow(360*map.battleScale).has_point(center),"objective clearance "+point.id)
 	for item in map.sprites:
 		check(city.building_sprites.has(item.buildingId) and city.buildings.has(item.buildingId),"building "+item.file)
 	if DisplayServer.get_name()!="headless":

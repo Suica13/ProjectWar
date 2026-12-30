@@ -1,4 +1,5 @@
 extends RefCounted
+const Modes := preload("res://scripts/core/battle_modes.gd")
 const PATH := "res://data/tasks.json"
 static var cached: Array = []
 static var initialized := false
@@ -31,13 +32,14 @@ static func selector_text(selector: String, value: String) -> String:
   "building": return "主基地"
  return "任意单位"
 static func conditions_text(task: Dictionary) -> String:
- var labels := {"large_battle":"大规模战","order":"守序 vs 反抗","UC0079":"UC0079 联邦 vs 吉翁","EFSF":"地球联邦军","ZEON":"吉翁公国军","AEUG":"阿纳海姆电子公司"}
+ var filters := Modes.task_filters(task)
+ var labels := {"EFSF":"地球联邦军","ZEON":"吉翁公国军","AEUG":"阿纳海姆电子公司"}
  var values := []
- for key in ["modes","submodes","factions","eras"]:
+ for key in Modes.FILTERS + ["matchups","factions","eras"]:
   var names := PackedStringArray()
-  for value in task.get(key,[]): names.append(str(labels.get(value,value)))
+  for value in filters.get(key,[]): names.append(str(Modes.LABELS.get(value,labels.get(value,value))))
   values.append("任意" if names.is_empty() else "、".join(names))
- return "大模式  %s    小模式  %s\n出击阵营  %s    年代  %s" % values
+ return "主要模式  %s    次要模式  %s\n子模式  %s    阵营对阵  %s\n出击阵营  %s    年代  %s" % values
 
 static func objective_text(item: Dictionary) -> String:
  var kind := str(item.get("kind","kill"))

@@ -12,7 +12,7 @@ func run():
 	var screen=load("res://scenes/battle/battle_screen.tscn").instantiate();root.add_child(screen)
 	var world=screen.world;var panel=screen.training_panel
 	screen.set_physics_process(false);world.set_physics_process(false)
-	check(session.city.width==4800 and session.city.height==3000,"half width and height")
+	check(session.city.width==6000 and session.city.height==3750,"expanded training range")
 	check(session.city.bases.size()==2 and world.city.buildings.values().filter(func(b):return b.headquarters).size()==2,"one HQ per team")
 	check(world.actors.size()==4 and not world.ai_enabled,"three stationary targets")
 	check(not screen.deploying and not world.suspended,"direct training deployment")
@@ -42,7 +42,7 @@ func run():
 	for location in range(3):
 		var spawned=panel.spawn_enemy(config,location)
 		var expected=Vector2(3000,1500) if location==0 else Vector2(3800,1500) if location==1 else Vector2(1000,1500)
-		check(spawned.team==1 and spawned.position.distance_to(expected)<500,"spawn location "+str(location))
+		check(spawned.team==1 and spawned.position.distance_to(expected*session.city.battleScale)<500,"spawn location "+str(location))
 	var ally=panel.spawn_ally(config,8,50)
 	check(ally.team==actor.team and ally.hp==roundf(ally.attributes.hp*0.5),"spawn friendly at half durability")
 	panel.current_hp.value=1200

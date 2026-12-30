@@ -123,6 +123,29 @@ func mounts(actor: WarCombatActor) -> Array:
  var result: Array = vehicle.get("exhausts", defaults.get(actor.model.unit.id,[{"x":-5,"y":-7,"size":1},{"x":5,"y":-7,"size":1}]))
  cached_mounts[actor.model.unit.id] = result
  return result
+# Bind the unchanging local offsets once for each hull. Flames, smoke and
+# ignition use the same authored nozzle coordinates, including mounted SFS.
+class Outlet:
+ var point: Vector2
+ var width: float
+ var jet: Transform2D
+ func _init(source: Dictionary, scale_factor: float):
+  point = Vector2(source.y,source.x) * scale_factor
+  width = float(source.get("size",1))
+  jet = Transform2D(0,Vector2(0.84,1.375) * width,0,point)
+  # The flame quad is centered fifteen local pixels behind its nozzle.
+  jet.origin -= jet.x * 15.0
+
+var outlets_by_hull := {}
+func _outlets(actor: WarCombatActor) -> Array:
+ var key: String = actor.model.unit.id if actor.sfs_unit.is_empty() else "sfs/" + actor.sfs_unit.id
+ if outlets_by_hull.has(key): return outlets_by_hull[key]
+ var result: Array[Outlet] = []
+ var factor := outlet_scale(actor)
+ for nozzle in mounts(actor): result.append(Outlet.new(nozzle,factor))
+ outlets_by_hull[key] = result
+ return result
+
 static func landing_intensity(height: float) -> float:
  return clampf(sqrt(maxf(height,0.0)/89.0),0.0,1.0)
 static func landing_count(height: float) -> int:
@@ -184,10 +207,9 @@ func step(delta):
    var active: bool = ((cruise and moving) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
    if not active or actor.on_foot():
     last.erase(actor.actor_id); continue
-   var positions: Array = last.get_or_add(actor.actor_id, [])
-   var nozzles := mounts(actor)
+   var positions: Array = last[actor.actor_id] if last.has(actor.actor_id) else last.get_or_add(actor.actor_id, [])
+   var nozzles := _outlets(actor)
    var transform := exhaust_frame(actor)
-   var nozzle_scale := outlet_scale(actor)
    var life := 0.32 if cruise and not actor.boosting else 0.46
    var tint := Color("ff4a37") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("459bff")
    tint.a = 0.61*(0.64 if actor.submerged else 1.0)*(0.85 if cruise else 1.0)
@@ -196,14 +218,12 @@ func step(delta):
    var bend := flow.bend if flow != null else 0.0
    var offset := -axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5
    for i in range(nozzles.size()):
-    var mount: Dictionary = nozzles[i]
-    var local := Vector2(float(mount.y),float(mount.x))*nozzle_scale
-    var scale := float(mount.get("size",1))
-    var p: Vector2 = transform * local + offset*scale
+    var mount: Outlet = nozzles[i]
+    var p: Vector2 = transform * mount.point + offset * mount.width
     var end: Vector2 = positions[i] if positions.size() > i and p.distance_squared_to(positions[i]) < 22500 else p-axis*15
     if i < positions.size(): positions[i] = p
     else: positions.append(p)
-    submit_trail(p, end, -axis*94, scale*16.0, tint, life)
+    submit_trail(p, end, -axis*94, mount.width*16.0, tint, life)
    if positions.size() > nozzles.size(): positions.resize(nozzles.size())
 
 func _draw() -> void:
@@ -225,6 +245,7 @@ func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, ti
 func outlet_scale(actor: WarCombatActor) -> float:
  return 1.0 if not actor.sfs_unit.is_empty() or actor.model.unit.id=="RX_78GP03D" else 0.95
 
+const EMPTY_SPEC := {}
 func exhaust_frame(actor: WarCombatActor) -> Transform2D:
  if not actor.sfs_unit.is_empty(): return actor.global_transform * SfsMount.platform_frame(actor)
  if actor.model.unit.id=="RX_78GP03D":
@@ -232,19 +253,19 @@ func exhaust_frame(actor: WarCombatActor) -> Transform2D:
   if hull != null:
    # Follow the animated plate, including its sprite offset and local scale.
    return hull.global_transform * Transform2D(-PI/2, hull.get_rect().get_center())
- var bone: Dictionary = actor.model.unit.skeleton.get("Body", {})
- var pose: Dictionary = actor.visual.current_pose.get("Body", {})
+ var bone: Dictionary = actor.model.unit.skeleton.get("Body", EMPTY_SPEC)
+ var pose: Dictionary = actor.visual.current_pose.get("Body", EMPTY_SPEC)
  var angle := deg_to_rad(float(bone.get("endDirOffset",0))+float(pose.get("dir",0)))
  var origin := Vector2(float(bone.get("y",0))+float(pose.get("y",0)),float(bone.get("x",0))+float(pose.get("x",0)))
  return actor.visual.global_transform * Transform2D(angle, origin)
 
 func ignition_frame(actor: WarCombatActor) -> Transform2D:
  var body := exhaust_frame(actor)
- var outlets := mounts(actor)
+ var outlets := _outlets(actor)
  if not outlets.is_empty():
   var center := Vector2.ZERO
-  for nozzle in outlets: center += Vector2(nozzle.y, nozzle.x)
-  body.origin = body * (center * (outlet_scale(actor) / outlets.size()))
+  for nozzle: Outlet in outlets: center += nozzle.point
+  body.origin = body * (center / outlets.size())
  return body
 
 func _process(_delta: float) -> void:
@@ -280,16 +301,13 @@ func _process(_delta: float) -> void:
   exhaust.update(world.elapsed, actor.position, body.x.normalized(), actor.velocity)
   var pilot: bool = actor.on_foot()
   var jets := sfs_jets if mounted else (pilot_jets if pilot else jet_batch)
-  var nozzle_scale := outlet_scale(actor)
-  for nozzle in mounts(actor):
+  var available := jets.instance_count
+  var tint := Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend)
+  for nozzle: Outlet in _outlets(actor):
    var index := sfs_count if mounted else (pilot_count if pilot else count)
-   if index >= jets.instance_count: break
-   var factor := Vector2(0.84,1.375)*float(nozzle.get("size",1))
-   # Quad center is -15 in flame coordinates; its nozzle lies at local x=0.
-   var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*nozzle_scale)
-   transform.origin += transform.x*(-15.0)
-   jets.set_instance_transform_2d(index, transform)
-   jets.set_instance_custom_data(index,Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend))
+   if index >= available: break
+   jets.set_instance_transform_2d(index, body * nozzle.jet)
+   jets.set_instance_custom_data(index, tint)
    if mounted: sfs_count += 1
    elif pilot: pilot_count += 1
    else: count += 1
