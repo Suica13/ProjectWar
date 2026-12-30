@@ -75,9 +75,10 @@ func _ready():
  process_priority = 10
  jet_batch = MultiMesh.new(); jet_batch.transform_format = MultiMesh.TRANSFORM_2D; jet_batch.use_custom_data = true
  var jet_quad := QuadMesh.new(); jet_quad.size = Vector2(42,36); jet_batch.mesh = jet_quad
- jet_batch.instance_count = 512; jet_batch.visible_instance_count = 0
+ jet_batch.instance_count = 256; jet_batch.visible_instance_count = 0
  jet_drawer = MultiMeshInstance2D.new(); jet_drawer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; jet_drawer.multimesh = jet_batch; jet_drawer.z_index = 39
  jet_material = ShaderMaterial.new(); jet_material.shader = preload("res://shaders/propulsion_jet.gdshader")
+ jet_drawer.set_instance_shader_parameter("normal_gain", 2.0)
  jet_drawer.material = jet_material; add_child(jet_drawer)
  pilot_jets = _rear_jets("PilotJets",-1,64)
  sfs_jets = _rear_jets("SfsJets",WarCombatActor.UnitEnvironment.SFS_DECK_Z-1,192)
@@ -281,22 +282,18 @@ func _process(_delta: float) -> void:
   var pilot: bool = actor.on_foot()
   var jets := sfs_jets if mounted else (pilot_jets if pilot else jet_batch)
   var nozzle_scale := outlet_scale(actor)
-  # FX079 uses two identical additive layers on mechs only.
-  var layers := 2 if not (red or mounted or pilot) else 1
   for nozzle in mounts(actor):
    var index := sfs_count if mounted else (pilot_count if pilot else count)
-   if index + layers > jets.instance_count: break
+   if index >= jets.instance_count: break
    var factor := Vector2(0.84,1.375)*float(nozzle.get("size",1))
    # Quad center is -15 in flame coordinates; its nozzle lies at local x=0.
    var transform := body*Transform2D(0, factor, 0, Vector2(nozzle.y,nozzle.x)*nozzle_scale)
    transform.origin += transform.x*(-15.0)
-   var state := Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend)
-   for layer in layers:
-    jets.set_instance_transform_2d(index + layer, transform)
-    jets.set_instance_custom_data(index + layer, state)
-   if mounted: sfs_count += layers
-   elif pilot: pilot_count += layers
-   else: count += layers
+   jets.set_instance_transform_2d(index, transform)
+   jets.set_instance_custom_data(index,Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend))
+   if mounted: sfs_count += 1
+   elif pilot: pilot_count += 1
+   else: count += 1
  if sfs_jets.visible_instance_count != sfs_count: sfs_jets.visible_instance_count = sfs_count
  if pilot_jets.visible_instance_count != pilot_count: pilot_jets.visible_instance_count = pilot_count
  if jet_batch.visible_instance_count != count: jet_batch.visible_instance_count = count

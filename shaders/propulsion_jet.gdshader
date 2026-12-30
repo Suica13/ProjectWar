@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded, blend_add;
 uniform float simulation_time = 0.0;
+instance uniform float normal_gain = 1.0;
 varying vec4 jet_state;
 void vertex() { jet_state = INSTANCE_CUSTOM; }
 
@@ -46,6 +47,7 @@ void fragment() {
 		light += vec3(0.68,0.61,0.48)*exp(-abs(p.x)*0.64-y*0.75);
 		light *= exit_ramp*(1.0-smoothstep(0.86,1.20,x))*(1.0-smoothstep(10.0,16.0,y));
 		float alpha = min(1.0,max(light.r,max(light.g,light.b)));
-		COLOR = vec4(light/max(alpha,0.001), alpha*jet_state.z);
+		float gain = normal_gain * alpha * jet_state.z;
+		COLOR = vec4(light/max(alpha,0.001) * max(1.0,gain), min(1.0,gain));
 	}
 }
