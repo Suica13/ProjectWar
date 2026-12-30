@@ -1,3 +1,8 @@
+## 0.1.61 - 2026-12-30
+
+- Brighten normal mech exhaust with one shader pass per nozzle. Add twin amber arcs and a pulsing red core to overdrive jets.
+- Set the trail fade time to 0.24 seconds for both normal and overdrive propulsion.
+
 ## 0.1.60 - 2026-12-29
 
 - Fix non-host players reverting to their original form immediately after activating EXAM, HADES or a transformation.

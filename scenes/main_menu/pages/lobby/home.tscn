@@ -184,7 +184,7 @@ layout_mode = 2
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.45,0.84,1,1)
-text = "0.1.60　炮口与联机修复"
+text = "0.1.61　推进特效更新"
 
 [node name="Update60_1" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2

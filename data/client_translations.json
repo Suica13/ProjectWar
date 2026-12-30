@@ -15,7 +15,7 @@
   ["按 %s 脱离 SFS", "Press %s to dismount", "%s でSFSから降りる"],
   ["点击脱离 SFS", "Tap Interact to dismount", "操作ボタンでSFSから降りる"],
   ["SFS 下方有障碍物", "Landing area blocked", "障害物のため降下不可"],
-  ["0.1.60　炮口与联机修复", "0.1.60  Muzzle and multiplayer fixes", "0.1.60　銃口位置と通信の修正"],
+  ["0.1.61　推进特效更新", "0.1.61  Thruster effects update", "0.1.61　推進エフェクトの更新"],
   ["修复客机启动 EXAM、HADES 或变身后立即恢复原状的问题。", "Fixed an issue where EXAM, HADES or a transformation could end immediately for players other than the host.", "ホスト以外のプレイヤーが EXAM や HADES を発動したり、変身したりした直後に元の姿に戻る不具合を修正しました。"],
   ["校准兹达机枪等多款武器的开火特效和弹丸起点。", "Realigned muzzle flashes and projectile origins for the Zudah’s machine gun and other weapons.", "ヅダのマシンガンなど、複数の武器の発射エフェクトと弾の発射位置を調整しました。"],
   ["手雷恢复各自的设定射程。普通手雷射程为 1500，弹药箱和地雷仍为 600。", "Grenades use their individual ranges again. Standard grenades reach 1500. Ammo boxes and mines still reach 600.", "手榴弾の射程を武器ごとの設定値に戻しました。通常の手榴弾は 1500、弾薬箱と地雷は従来どおり 600 です。"],
