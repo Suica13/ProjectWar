@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project War · 千机同屏测试</title>
+<style>
+:root{color-scheme:dark;--ink:#e3eff4;--muted:#98acb9;--rule:#254154;--mint:#59e0d0;--gold:#ffcb78}
+*{box-sizing:border-box}
+body{max-width:1190px;margin:auto;background:#08121a;color:var(--ink);padding:36px 24px 70px;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+header,.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1,h2,p{margin:6px 0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:.03em}h2{font-size:19px}
+small,.note{color:var(--muted);font-size:13px}.kicker{letter-spacing:.14em;font:600 12px monospace;color:var(--mint)}
+button,select,.choose{font:inherit;background:#102130;color:var(--ink);padding:7px 13px;border-radius:5px;border:1px solid #375165;cursor:pointer}
+button:hover,.choose:hover,.active{border-color:var(--mint);color:var(--mint);background:#103339}
+#runs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 10px}
+section{border-top:1px solid var(--rule);padding-top:17px;margin-top:20px}
+.scroll{overflow:auto;margin:12px 0}
+table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule)}th{font-weight:500;color:var(--muted);font-size:13px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#08121a;z-index:1}
+td button{width:100%;text-align:right;min-width:82px;padding:8px;border:1px solid transparent;background:linear-gradient(to right,#154451 var(--pct),#0f202d var(--pct))}
+td button.hot{color:var(--gold)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:14px 0}
+.metric{background:#10202d;border-top:2px solid #345363;padding:11px 14px}b{font-size:22px;display:block;font-weight:550}
+.bar{display:grid;grid-template-columns:135px 1fr 90px;align-items:center;gap:8px;margin:8px 0}
+.track{background:#132737;border-radius:2px;overflow:hidden}.fill{background:#44b9bf;height:13px}.num{text-align:right}
+#alert{color:var(--gold)}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}.bar:nth-child(2n) .fill{background:#639cd6}
+@media(max-width:720px){body{padding:20px 12px}th,td{padding:6px 4px}.bar{grid-template-columns:108px 1fr 67px;font-size:13px}}
+</style></head>
+<body>
+<header><div><div class="kicker">PROJECT WAR  /  PERFORMANCE LAB</div><h1>千机同屏测试场</h1></div>
+<label class="choose">载入本地测量文件<input hidden id="files" type="file" accept=".json" multiple></label></header>
+<p id="meta" class="note">选择测试场输出的 measurements.json，可同时比较多次运行。</p>
+<nav id="runs"></nav><div id="alert" role="status"></div>
+<main hidden id="content">
+<section><div class="row"><h2 id="title"></h2><select id="metric" aria-label="数值"></select></div>
+<p id="hint" class="note"></p><div id="matrix" class="scroll"></div></section>
+<section><div class="row"><h2 id="detail"></h2><small><span id="visible"></span>　<a id="capture" hidden target="_blank" rel="noopener">查看现场截图 ↗</a></small></div>
+<div id="summary" class="metrics"></div><h2>战斗世界内的每步耗时</h2><div id="breakdown"></div>
+<div id="probe"></div><p id="explain" class="note"></p></section>
+<section><h2>读数说明</h2>
+<p>整机合图仅测两批预合成图。静止分件使用实际骨架贴图，骨骼动画再加姿态刷新和头顶信息。移动档开启正式战斗更新、碰撞和阴影。双向交火采用双方持续开火的指令。</p>
+<p>AI 档由真实 AI 自主选择行动，射量会变化。等频档把调度额度恢复到每个 AI 每模拟秒约 12 次，性格与技能冷却仍然生效。调度次数与实际决策次数分列。</p>
+<p>预热与截图不计入帧时。世界分项是每个物理步的 CPU 耗时，AI 项还含空间索引，弹丸项还含近战。视口 CPU、GPU 和世界计时可能重叠，不可直接相加。计时器返回零时显示为缺测。</p>
+<p class="note">训练场平地 · 无迷雾和联网 · 两种机枪机体 · 高耐久防减员 · 保留受击与硬直。Windows ANGLE 仅对照兼容渲染器与分辨率，手机性能需真机验证。</p>
+</section></main>
+<script type="application/json" id="data">[]</script>
+<script>
+const byId=id=>document.getElementById(id);
+const elem=(name,parent,txt='',cls='')=>{const n=document.createElement(name);n.textContent=txt;n.className=cls;parent.append(n);return n};
+const stages={baked:'整机合图',rig:'静止分件',pose:'骨骼动画',motion:'移动碰撞',fire:'双向交火',ai:'AI 原预算',equal_ai:'AI 等频'};
+const metrics={mean_ms:'平均帧时 · ms',p95_ms:'P95 帧时 · ms',tick_ms:'世界每步 · ms',draw_calls:'每帧绘制调用',ai_hz:'决策 / 台 / 模拟秒',frames_per_second:'实时 FPS',ticks_per_second:'实际物理步 / 秒'};
+const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
+const runs=JSON.parse(byId('data').textContent);
+let run,selection,metric='mean_ms';
+function choose(index){
+ run=runs[index];byId('content').hidden=false;
+ const nav=byId('runs');nav.replaceChildren();
+ runs.forEach((r,i)=>{const b=elem('button',nav,r.label||((i+1)+' · '+r.renderer+' '+(r.fixed?'定步':'实时')),i===index?'active':''); b.onclick=()=>choose(i)});
+ byId('meta').textContent=[run.cpu,run.hardware,run.width+' × '+run.height,run.engine,run.debug?'Debug':'Release'].join('   /   ');
+ byId('title').textContent=run.fixed?'固定一步 + 一次绘制':'实时推进与渲染';
+ byId('hint').textContent=(run.fixed?'固定物理步用于拆解每层成本，不能直接当作实际 FPS。':'实时测量保留引擎追帧。低于 '+run.physics_hz+' 步/秒意味着模拟也在变慢。')+' 点选表格中的数字查看分项。';
+ const dropdown=byId('metric');dropdown.replaceChildren();
+ for(const [id,label] of Object.entries(metrics)){
+  if(run.fixed && id.endsWith('_second'))continue;
+  elem('option',dropdown,label).value=id;
+ }
+ if(run.fixed && metric.endsWith('_second'))metric='mean_ms';
+ dropdown.value=metric;
+ selection=run.samples.find(x=>x.units===selection?.units&&x.stage===selection?.stage)||run.samples.at(-1);
+ draw();
+}
+function draw(){
+ const body=byId('matrix');body.replaceChildren();
+ const t=elem('table',body),head=elem('tr',t);
+ const counts=[...new Set(run.samples.map(x=>x.units))].sort((a,b)=>a-b);
+ elem('th',head,'测试层级');for(const n of counts)elem('th',head,n+' 台');
+ const max=Math.max(.01,...run.samples.filter(x=>x.valid).map(x=>x[metric]));
+ for(const [k,title] of Object.entries(stages)){
+  if(!run.samples.some(x=>x.stage===k))continue;
+  const tr=elem('tr',t);elem('td',tr,title);
+  for(const n of counts){
+   const s=run.samples.find(x=>x.units===n&&x.stage===k);
+   const td=elem('td',tr);
+   if(!s?.valid){td.textContent=s?'无效':'—';continue}
+   const btn=elem('button',td,fmt(s[metric],metric==='draw_calls'?0:1));
+   btn.style.setProperty('--pct',(100*s[metric]/max)+'%');
+   btn.classList.toggle('hot',metric.endsWith('_ms') && s[metric]>1000/run.physics_hz);
+   btn.classList.toggle('active',selection===s);
+   btn.onclick=()=>{selection=s;draw()};
+  }
+ }
+ show(selection);
+}
+function bars(root,pairs){
+ const max=Math.max(.01,...pairs.map(p=>p[1]));
+ for(const [key,value] of pairs){
+  let line=elem('div',root,'','bar');elem('span',line,key);
+  const track=elem('div',line,'','track');
+  elem('div',track,'','fill').style.width=100*value/max+'%';
+  elem('span',line,fmt(value,2)+' ms','num');
+ }
+}
+function show(s){
+ byId('detail').textContent=s.units+' 台  /  '+stages[s.stage];
+ byId('visible').textContent='同屏首尾 '+s.before.visible+' → '+s.after.visible+'   ·   '+s.frames+' 帧  /  '+s.ticks+' 步';
+ const link=byId('capture');
+ link.hidden=true;
+ if(s.capture!==false&&(run.folder==='.'||typeof run.folder==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(run.folder))&&Number.isInteger(s.units)&&Object.hasOwn(stages,s.stage)){
+  link.href='./'+run.folder+'/'+String(s.units).padStart(4,'0')+'_'+s.stage+'.png';
+  link.hidden=false;
+ }
+ const list=byId('summary');list.replaceChildren();
+ const add=(label,value)=>{let cell=elem('div',list,'','metric');elem('small',cell,label);elem('b',cell,value)};
+ add('平均帧时',fmt(s.mean_ms)+' ms');add('P95',fmt(s.p95_ms)+' ms');
+ if(!run.fixed){add('实时 FPS',fmt(s.frames_per_second));add('模拟速度',fmt(100*s.ticks_per_second/run.physics_hz,0)+'%')}
+ const steps = s.ticks / Math.max(1,s.frames);
+ if(!run.fixed && s.tick_ms>0){
+  add('物理步 / 帧',fmt(steps,2));
+  add('世界更新 / 帧',fmt(steps*s.tick_ms,2)+' ms');
+  add('单步预算占用',fmt(s.tick_ms*run.physics_hz/10,0)+'%');
+ }
+ add('战斗世界 / 步',fmt(s.tick_ms,2)+' ms');add('视口 GPU',s.gpu_ms>0?fmt(s.gpu_ms,2)+' ms':'—');
+ add('绘制调用 / 帧',fmt(s.draw_calls,0));add('开火事件',s.fired);
+ add('在飞峰值',s.max_projectiles);
+ if(s.cap_events) add('触及上限次数（含预热）',s.cap_events);
+ if(s.ai_calls){add('调度 / 台 / 模拟秒',fmt(s.ai_calls_hz,2));add('决策 / 台 / 模拟秒',fmt(s.ai_hz,2))}
+ const parts=byId('breakdown');parts.replaceChildren();
+ const labels={actors:'单位更新',projectiles:'弹丸与近战',ai:'索引与 AI',blade:'格斗轨迹',propulsion:'推进效果',environment:'环境效果',objectives:'战场目标'};
+ const pairs=Object.entries(labels).map(([id,name])=>[name,s.per_tick_ms[id]]).sort((a,b)=>b[1]-a[1]);
+ if(pairs[0][1])bars(parts,pairs);else elem('p',parts,'这一档没有启动战斗世界的完整物理循环。','note');
+ const sub=byId('probe');sub.replaceChildren();
+ if(s.probe_ms?.motor!=null){
+  elem('h2',sub,'独立组件计时 · 含计时开销');
+  const p=s.probe_ms;
+  bars(sub,[['移动 / 步',p.motor],['武器 / 步',p.weapons],['其中发射 / 步',p.fire],['技能 / 步',p.abilities],['动画推进 / 步',p.animation_clock],['姿态提交 / 帧',p.pose_submit],['头顶信息 / 帧',p.plates]]);
+  if(!run.fixed){
+   elem('h2',sub,'折算到一帧 · 毫秒');
+   bars(sub,[['武器',p.weapons*steps],['移动',p.motor*steps],['技能',p.abilities*steps],['动画推进',p.animation_clock*steps],['姿态提交',p.pose_submit],['头顶信息',p.plates]]);
+   elem('p',sub,'物理项按实际步数折算。姿态提交和头顶信息每帧采样一次。','note');
+  }
+  elem('p',sub,'组件计时覆盖额外生成的机体，发射计时覆盖全部单位。发射包含在武器更新中。','note')
+ }
+ byId('explain').textContent='采样 '+fmt(s.wall_seconds,2)+' 秒。'+(s.cap_events==null?'弹丸峰值按每步结束时统计。':'本档含预热累计触及弹丸数量上限 '+s.cap_events+' 次。');
+}
+byId('metric').onchange=e=>{metric=e.target.value;draw()};
+byId('files').onchange=async e=>{
+ byId('alert').textContent='';
+ for(const file of e.target.files){
+  try{const data=JSON.parse(await file.text());if(!data.samples?.length)throw Error();runs.push(data);choose(runs.length-1)}
+  catch{byId('alert').textContent='无法读取 '+file.name+'，请使用测试场生成的 measurements.json。'}
+ }
+};
+if(runs.length)choose(0);
+</script></body></html>

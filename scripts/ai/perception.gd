@@ -30,17 +30,22 @@ static func choose(ai, actor: WarCombatActor, state: Dictionary, personality: in
 		var origin := actor.position
 		var team := actor.team
 		var pressure: Dictionary = ai.target_pressure
-		var nearby: Array[WarCombatActor] = ai.nearby_actors
-		world.spatial.query_into(nearby, origin, radius)
-		# The grid already excludes wrecks and tests the full sensor radius.
-		# Only the standard sensor also needs its rectangular cutout.
-		for enemy in nearby:
-			if enemy.team == team or enemy.awaiting_deployment: continue
-			var offset := (enemy.position - origin).abs()
-			if radius <= 1380 and (offset.x > 1200 or offset.y > 675): continue
-			if actor.relief != null and not actor.UnitEnvironment.can_shoot(actor,enemy): continue
-			var score: float = offset.length_squared() * (0.7 + enemy.hp / maxf(1, enemy.attributes.hp)) * (1 + 0.12 * int(pressure.get(enemy.actor_id, 0)))
-			if score < best: best = score; target = enemy
+		if world.spatial.decisions != null and actor.relief == null:
+			target = world.spatial.decisions.choose_target(origin,team,radius,pressure)
+		else:
+			var nearby: Array[WarCombatActor] = ai.nearby_actors
+			world.spatial.query_into(nearby, origin, radius)
+			# The grid already excludes wrecks and tests the full sensor radius.
+			# Only the standard sensor also needs its rectangular cutout.
+			for enemy in nearby:
+				if enemy.team == team or enemy.awaiting_deployment: continue
+				var offset := (enemy.position - origin).abs()
+				if radius <= 1380 and (offset.x > 1200 or offset.y > 675): continue
+				var score: float = offset.length_squared() * (0.7 + enemy.hp / maxf(1, enemy.attributes.hp)) * (1 + 0.12 * int(pressure.get(enemy.actor_id, 0)))
+				if score >= best: continue
+				if actor.relief != null and not actor.UnitEnvironment.can_shoot(actor,enemy): continue
+				best = score
+				target = enemy
 		if target != state.target: state.fire_after = world.elapsed + (0.48 if personality == 0 else 0.65 if personality == 1 else 0.85) + float(actor.actor_id % 5)*0.07
 		state.target = target
 		state.rethink = world.elapsed + (0.7 if personality == 0 else 0.9 if personality == 1 else 1.2) + float(actor.actor_id % 7) * 0.07

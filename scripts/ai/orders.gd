@@ -2,6 +2,7 @@ extends RefCounted
 # Authority-owned intent, independent of game mode and client camera.
 # Each producer owns one replaceable order; priority wins, then newest serial.
 const MAX_SOURCES := 4
+const NO_ORDER := {}
 const MAX_WAYPOINTS := 32
 var entries: Dictionary = {}
 var serial := 0
@@ -33,7 +34,8 @@ func clear(actor_id: int, source: String = "") -> void:
 	bucket.erase(source)
 	if bucket.is_empty():entries.erase(actor_id)
 func active(actor_id: int, now: float) -> Dictionary:
-	var bucket:Dictionary=entries.get(actor_id,{})
+	if not entries.has(actor_id):return NO_ORDER
+	var bucket:Dictionary=entries[actor_id]
 	var best:Dictionary={}
 	for source in bucket.keys():
 		var order:Dictionary=bucket[source]

@@ -60,8 +60,16 @@ func run():
 			check(is_equal_approx(rise, system.MORTAR_GRAVITY * shell.flight * shell.flight / 8.0) and mid.y < first.lerp(landing, 0.5).y, "ballistic height at half flight")
 			check(shell.position.is_equal_approx(shell.start.lerp(landing, 0.5)), "shadow follows ground track")
 			check(not is_equal_approx(launch_angle, system.visual_angle(shell)), "shell turns along trajectory")
+			# Recycle drops the weapon definition at impact. Inspect the final
+			# ground coordinates and height before another shot can reuse a slot.
+			var salvo: Array = system.active.duplicate()
+			var targets := PackedVector2Array()
+			for round_in_flight in salvo: targets.append(round_in_flight.destination)
 			system.step(shell.life + 0.01)
-			check(system.active.is_empty() and system.visual_position(shell) == landing, "all shells impact their fixed targets on schedule")
+			check(system.active.is_empty(), "all shells impact on schedule")
+			for i in salvo.size():
+				check(salvo[i].position == targets[i] and is_zero_approx(salvo[i].elevation),
+					"shell %d reaches its own target at ground height" % i)
 	actor.configure(session.default_config("RX_75R"))
 	actor.position = Vector2(4000, 3000); actor.facing=0
 	actor.slot = actor.model.main_slots[2]

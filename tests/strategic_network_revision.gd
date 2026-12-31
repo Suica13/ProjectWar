@@ -104,7 +104,7 @@ func run():
 	check(r.jammed(Vector2(enemy.x,enemy.y)) and r.previous_remaining==60 and r.cooldown(1,"field")==180 and r.cooldown(1,"device")==180,"independent teams share two live jam zones and replicated deadlines")
 	check(guest.economy.tactical_points==[0.0,2500.0] and not r.deploy("bombing",pos),"only authority charges and launches support")
 	check(s.devices.size()==1 and r.devices.size()==1 and r.jammed(pos) and r.remaining==60,"authority deployment and jam snapshot")
-	var radar = preload("res://scripts/deployment_map.gd").new()
+	var radar = load("res://scripts/deployment_map.gd").new()
 	radar.radar=true
 	radar.size=Vector2(240,240)
 	root.add_child(radar)
@@ -233,7 +233,10 @@ func run():
 	guest.StrategicSync.present(r,8)
 	check(guest.actors[0].hp==health,"replica never decides bomb damage")
 	var previous_hp=host.player.hp
-	s.step(9)
+	# A run does not retire until the formation leaves the far boundary.
+	# Account for the map width, ingress clock and trailing aircraft.
+	var through: float = float(root.get_node("Session").city.width)+s.raids.TRAIL+300
+	s.step(-float(s.raids.runs[0].time) + maxf(through/s.raids.SPEED, s.raids.release_at(1,2)+s.raids.FALL) + 0.1)
 	replicate()
 	check(host.player.hp<previous_hp and r.raids.runs.is_empty(),"authority applies bomb damage and retires run")
 	target.position=unit.position+Vector2(70,0)

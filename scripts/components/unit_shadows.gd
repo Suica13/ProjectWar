@@ -22,6 +22,39 @@ var submitted_layers := 0
 var paint_usec:=0
 var soft_shadow:ImageTexture
 
+# All low-detail grounded footprints use the same texture, tint and projection.
+# Cache the 2x4 transform rows and patch just XY each draw. Keep the projection
+# on the draw command so panning never causes a second transform upload.
+var footprints: MultiMesh
+var rows := PackedFloat32Array()
+var used := 0
+var batching := false
+
+func _begin_footprints() -> void:
+ used = 0
+ batching = world.dense_presentation and world.presented_count >= 64
+ if not batching: return
+ if footprints == null:
+  footprints = MultiMesh.new()
+  var quad := QuadMesh.new()
+  quad.size = Vector2.ONE * (SIMPLE_RADIUS * 2.0)
+  footprints.transform_format = MultiMesh.TRANSFORM_2D
+  footprints.mesh = quad
+ if footprints.instance_count >= world.actors.size(): return
+ var capacity := nearest_po2(world.actors.size())
+ footprints.instance_count = capacity
+ rows.resize(capacity * 8)
+ for i in capacity:
+  rows[i * 8] = 1.0
+  rows[i * 8 + 5] = 1.0
+
+func _submit_footprints() -> void:
+ if used == 0: return
+ footprints.buffer = rows
+ footprints.visible_instance_count = used
+ painter.draw_set_transform_matrix(shadow_transform)
+ painter.draw_multimesh(footprints, soft_shadow)
+
 func _ready() -> void:
  z_index = -10
  if world.headless_worker: visible=false;set_process(false);return
@@ -70,6 +103,7 @@ func _process(delta: float) -> void:
 func paint() -> void:
  var begin:=Time.get_ticks_usec()
  detailed_units=0;simplified_units=0;submitted_layers=0
+ _begin_footprints()
  # The simulation keeps an extra band warm for fast camera pans. Don't submit
  # its off-screen skeletons to the mask or spend the detail budget on them.
  shadow_bounds=(shadow_transform.affine_inverse()*Rect2(Vector2.ZERO,Vector2(mask.size))).grow(150.0)
@@ -81,6 +115,7 @@ func paint() -> void:
   if actor==world.player or not eligible(actor):continue
   var detailed:bool=detailed_units<detail_limit and actor.position.distance_squared_to(focus)<distance_sq
   paint_actor(actor,detailed)
+ _submit_footprints()
  painter.draw_set_transform_matrix(Transform2D.IDENTITY)
  paint_usec=Time.get_ticks_usec()-begin
 func eligible(actor: WarCombatActor)->bool:
@@ -99,8 +134,13 @@ func paint_actor(actor: WarCombatActor,detailed:bool)->void:
  var distance:=12.0+maxf(0,actor.elevation)*0.45
  var origin:Vector2=actor.position+Vector2(visual.position.x,0)+direction*distance
  if not detailed:
-  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,origin))
-  painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
+  if batching and used < footprints.instance_count:
+   rows[used * 8 + 3] = origin.x
+   rows[used * 8 + 7] = origin.y
+   used += 1
+  else:
+   painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,origin))
+   painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
   simplified_units+=1;submitted_layers+=1
   return
  var projection:=Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)

@@ -7,7 +7,7 @@ var baseline:Dictionary={}
 var sequence:=-1
 func reset():
  baseline={};sequence=-1;anchors.clear();resources.anchors.clear()
-func encode(snapshot:Dictionary,full:bool=false,advance:bool=true,compact:=false,sparse:=false)->Dictionary:
+func encode(snapshot:Dictionary,full:bool=false,advance:bool=true,compact:=false,sparse:=false,shared_rows:Fields.SharedRows=null)->Dictionary:
  var seq:int=int(snapshot.seq)
  if baseline.is_empty() or full:
   baseline=snapshot.duplicate(true);sequence=seq
@@ -21,7 +21,7 @@ func encode(snapshot:Dictionary,full:bool=false,advance:bool=true,compact:=false
   elif not baseline.has(key) or baseline[key]!=snapshot[key]:changed[key]=snapshot[key]
  if sparse and compact and not advance:
   var packet:={"base":sequence,"seq":seq,"set":changed,"maps":maps}
-  if Fields.encode_rows(baseline.get("actors",[]),snapshot.get("actors",[]),packet):return packet
+  if Fields.encode_rows(baseline.get("actors",[]),snapshot.get("actors",[]),packet,shared_rows):return packet
  var previous:Dictionary={}
  for row in baseline.get("actors",[]):previous[int(row[0])]=row
  var rows:Array=[]

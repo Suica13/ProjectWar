@@ -61,6 +61,8 @@ func run():
  check(gauge.value>0 and fill.bg_color.r>fill.bg_color.b,"cooldown fills red")
  a.boost_exhausted=false;a.boost_heat=0;screen._update_ring(a)
  check(fill.bg_color==normal and track.bg_color==empty,"cooling restores normal gauge")
+ # A dry scene may have a full-screen weather effect. Isolate submersion.
+ screen.set_weather("clear",0.0)
  var view=screen.get_node("WorldView")
  check(view.material==null, "dry scene skips full-screen water filter")
  a.submerged=true;screen._process(0.01)
@@ -97,11 +99,32 @@ func run():
  var slot:int=a.slot
  touch(screen,3,screen.primary_card.get_global_rect().get_center(),true)
  check(screen.primary_card.fill_material!=screen.secondary_card.fill_material,"weapon icons have independent fill states")
- check(screen.requested_slot>=0 and screen.requested_slot!=slot,"main card touch cycles equipped main weapon")
+ var wheel = screen.weapon_wheel
+ check(wheel.visible and not wheel.secondary and wheel.slots.size()>1,"main card opens the weapon wheel")
+ if wheel.visible and wheel.slots.size()>1:
+  var index := 1 if wheel.slots[0]==slot else 0
+  var chosen: int = wheel.slots[index]
+  var at: Vector2 = wheel.global_position+wheel.size/2+Vector2.from_angle(index*TAU/wheel.slots.size()-PI/2)*wheel._radius()*0.8
+  drag(screen,3,at)
+  touch(screen,3,at,false)
+  check(not wheel.visible and screen.requested_slot==chosen and chosen!=slot,"sliding off the main card selects a specific weapon")
  var secondary:Button=screen.weapon_bar.get_node("Secondary")
  touch(screen,4,secondary.get_global_rect().get_center(),true)
- check(screen.requested_cycle_secondary and not screen.secondary_input,"secondary card cycles instead of firing")
+ check(wheel.visible and wheel.secondary and not screen.secondary_input,"secondary card opens the offhand wheel without firing")
+ if wheel.visible:
+  touch(screen,4,secondary.get_global_rect().get_center(),false)
+  var at: Vector2 = wheel.global_position+wheel.size/2-Vector2.DOWN*wheel._radius()*0.8
+  var chosen: int = wheel.slots[0]
+  touch(screen,6,at,true)
+  touch(screen,6,at,false)
+  check(not wheel.visible and screen.requested_secondary_slot==chosen and not screen.secondary_input,"tap selects a secondary weapon without firing")
  check(screen.touches.has(1) and screen.touches.has(2),"card touches preserve both held joysticks")
+ # Submit the two wheel choices and the neutral release before the next fire input.
+ var primary_target:int = screen.requested_slot
+ var offhand_target:int = screen.requested_secondary_slot
+ screen._physics_process(1.0/60.0)
+ var selected:Dictionary = w.commands[a.actor_id]
+ check(selected.get("slot",-1)==primary_target and selected.get("secondary_slot",-1)==offhand_target and not selected.fire and not selected.secondary and not wheel.wait_release,"weapon choices reach simulation without stray fire")
  touch(screen,5,screen.touch_zones.secondary,true)
  check(screen.secondary_input,"independent secondary firing button")
  touch(screen,5,screen.touch_zones.secondary,false);touch(screen,1,Vector2(230,500),false);touch(screen,2,Vector2(835,500),false)

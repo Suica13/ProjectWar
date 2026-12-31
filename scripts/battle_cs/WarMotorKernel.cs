@@ -10,6 +10,14 @@ public partial class WarMotorKernel : RefCounted
 {
     private readonly record struct Turret(Variant Bone, double Idle, double Arc);
 
+    private WarMotionSpace? _space;
+    private int _slot;
+    internal void BindSpace(WarMotionSpace space, int slot)
+    {
+        _space = space;
+        _slot = slot;
+    }
+
     private Node _motor = null!;
     private CharacterBody2D _actor = null!;
     private Node _weapons = null!;
@@ -25,8 +33,9 @@ public partial class WarMotorKernel : RefCounted
         EvasionVelocity = "evasion_velocity", Knockback = "knockback", TurretAngles = "turret_angles",
         TackleDirection = "tackle_direction", Facing = "facing", TransformSpec = "transform_spec",
         ApplyImpulse = "apply_start_impulse",
-        BoostStart = "_motor_ignition", Commit = "_motor_commit", Roof = "roof_exit", CheckRoof = "_check_roof";
+        BoostStart = "_motor_ignition", Roof = "roof_exit", CheckRoof = "_check_roof";
     private const double Degrees = Math.PI / 180;
+    private static readonly bool Classic = Array.IndexOf(OS.GetCmdlineUserArgs(), "--classic-crowd") >= 0;
 
     public void configure_motor(Node motor)
     {
@@ -119,9 +128,48 @@ public partial class WarMotorKernel : RefCounted
         DriveAxes = 1 << 21,
     }
 
-    private readonly Variant[] _commit = new Variant[9];
+    // Valid for one step only. Special finishers use their live custom
+    // motion through the original callbacks.
+    private WarWeaponController? _strikeController;
+    private int _strikeSlot, _strikeStage;
+    private double _strikeAge;
+    private bool _boostLunge;
 
-    public void step_motor(double delta, Vector2 move, Vector2 aimVector, double facing,
+    public void prepare_strike(WarWeaponController controller, int slot, int stage,
+        double elapsed, bool boosting)
+    {
+        _strikeController = controller;
+        _strikeSlot = slot;
+        _strikeStage = stage;
+        _strikeAge = elapsed;
+        _boostLunge = boosting;
+    }
+
+    // One typed result instead of a second cross-language call with nine
+    // boxed arguments. Keep the per-motor scratch space across physics ticks.
+    private readonly double[] _result = new double[4];
+    [Flags]
+    private enum Output { Boost = 1, Exhausted = 2, Guard = 4, Moving = 8, Walking = 16 }
+
+    // The common cruise case has no boost resource transition. Return only
+    // the flags rather than marshaling a packed double array for every walker.
+    // Same integrator, collision solver, facing and footstep test as step_motor.
+    public int cruise(double delta, Vector2 move, Vector2 aim, double facing, double terrain, int flags)
+    {
+        // Only flags allowed by unit_motor.CRUISE_INPUTS can skip the boost
+        // state machine. Preserve the full path for other direct callers.
+        const Input cruise = Input.Allowed | Input.Shield | Input.Space | Input.Scoped | Input.Guard |
+            Input.DriveAxes | Input.Stunned | Input.Flying | Input.Burning | Input.Held;
+        var input = (Input)flags;
+        if (Classic || (input & ~cruise) != 0)
+        {
+            step_motor(delta, move, aim, facing, 0, 0, 0, terrain, Vector2.Zero, flags);
+            return (int)_result[0];
+        }
+        return (int)Integrate(delta, move, aim, facing, terrain, Vector2.Zero, input, false, false, false, 1);
+    }
+
+    public double[] step_motor(double delta, Vector2 move, Vector2 aimVector, double facing,
         double heat, double cooldown, double age, double terrain, Vector2 knockback, int flags)
     {
         Input input = (Input)flags;
@@ -131,16 +179,18 @@ public partial class WarMotorKernel : RefCounted
         bool flying = (input & Input.Flying) != 0;
         bool space = (input & Input.Space) != 0;
         bool stunned = (input & Input.Stunned) != 0;
-        bool channeling = (input & Input.Channeling) != 0;
-        bool special = (input & Input.Special) != 0;
         bool pending = (input & Input.Pending) != 0;
         double consumption = 1, recovery = 1, speedBonus = 1;
-        bool unlimited = false;
+        bool unlimited = false, fullBoost = false;
         if ((input & Input.System) != 0)
         {
             using var active = _abilities.Get(Active).AsGodotDictionary();
             if (active.TryGetValue("type", out var id))
-                unlimited = id.AsString() == "overboost" && !active.ContainsKey("selfDestruct");
+            {
+                var type = id.AsString();
+                unlimited = type == "overboost" && !active.ContainsKey("selfDestruct");
+                fullBoost = type == "fullboost";
+            }
             consumption = Number(active, "boostConsumptionMultiplier", 1);
             recovery = Number(active, "boostRecoveryMultiplier", 1);
             speedBonus = Number(active, "speedMultiplier", 1);
@@ -158,7 +208,10 @@ public partial class WarMotorKernel : RefCounted
         {
             boosting = true;
             age = 0;
-            heat = Math.Min(_capacity, heat + _startCost * consumption);
+            // UnitAbilities.boost_action_cost applies the system discount
+            // to ignition only during full boost, not overboost or EXAM.
+            double startCost = (input & Input.Burning) != 0 ? _startCost * 1.25 : _startCost;
+            heat = Math.Min(_capacity, heat + (fullBoost ? _startCost * consumption : startCost));
             pending = true;
             _motor.Call(BoostStart, heat);
         }
@@ -187,6 +240,26 @@ public partial class WarMotorKernel : RefCounted
         }
         if (tackling) boosting = true;
 
+        var result = Integrate(delta, move, aimVector, facing, terrain, knockback, input, boosting, exhausted, pending, speedBonus);
+        _result[0] = (int)result;
+        _result[1] = heat;
+        _result[2] = age;
+        _result[3] = cooldown;
+        return _result;
+    }
+
+    // Both paths share steering, acceleration, collision and step events.
+    private Output Integrate(double delta, Vector2 move, Vector2 aimVector, double facing,
+        double terrain, Vector2 knockback, Input input, bool boosting, bool exhausted, bool pending, double speedBonus)
+    {
+        double originalFacing = facing;
+        bool flying = (input & Input.Flying) != 0;
+        bool space = (input & Input.Space) != 0;
+        bool stunned = (input & Input.Stunned) != 0;
+        bool channeling = (input & Input.Channeling) != 0;
+        bool special = (input & Input.Special) != 0;
+        bool tackling = (input & Input.Tackling) != 0;
+        bool evading = (input & Input.Evading) != 0;
         bool guarding = (input & Input.Guard) != 0 && !stunned;
         double turn = _turns[boosting ? 1 : 0] * (space ? 1.25 : 1);
         bool drive = _vehicle && !tackling && (input & Input.DriveAxes) != 0;
@@ -238,13 +311,21 @@ public partial class WarMotorKernel : RefCounted
         Vector2 target = _vehicle && !drive
             ? Vector2.FromAngle((float)facing) * direction.Length() * (float)speed
             : direction * (float)speed;
-        _actor.Set(Facing, facing);
+        // Special actions and engine callbacks can observe facing immediately.
+        if (originalFacing != facing || pending) _actor.Set(Facing, facing);
         double lunge = 1;
         if (melee)
         {
-            lunge = _weapons.Call(LungeFactor).AsDouble();
-            target = (target + _weapons.Call(MoveLunge).AsVector2()) * (float)lunge;
+            Vector2 strike;
+            if (_strikeController == null || !_strikeController.TryLunge(_strikeSlot, _strikeStage,
+                    _strikeAge, _boostLunge, facing, out lunge, out strike))
+            {
+                lunge = _weapons.Call(LungeFactor).AsDouble();
+                strike = _weapons.Call(MoveLunge).AsVector2();
+            }
+            target = (target + strike) * (float)lunge;
         }
+        _strikeController = null;
         if (stunned) direction = target = Vector2.Zero;
         bool driving = direction.LengthSquared() > 0.001 || boosting;
         double tau = Inertia(driving, space, flying, tackling);
@@ -267,20 +348,24 @@ public partial class WarMotorKernel : RefCounted
         }
         if (_actor.HasMeta(Roof)) _motor.Call(CheckRoof);
         _actor.Velocity = velocity;
-        _actor.MoveAndSlide();
-        Vector2 position = _actor.Position;
+        Vector2 position = default;
+        bool direct = _space != null && _space.TryStep(_slot, _actor, velocity, out position);
+        if (!direct)
+        {
+            _actor.MoveAndSlide();
+            position = _actor.Position;
+        }
         Vector2 bounded = position.Clamp(new Vector2(32, 32), _bounds);
         if (position != bounded) _actor.Position = bounded;
-        bool moving = !stunned && driving && _actor.Velocity.LengthSquared() > 25;
-        _commit[0] = boosting;
-        _commit[1] = heat;
-        _commit[2] = exhausted;
-        _commit[3] = guarding;
-        _commit[4] = age;
-        _commit[5] = cooldown;
-        _commit[6] = moving;
-        _commit[7] = moving && !space && !boosting && _canWalk;
-        _commit[8] = delta;
-        _motor.Call(Commit, _commit);
+        // A proven clear translation cannot alter velocity. Engine contacts
+        // may slide or stop, so only read it back on the fallback path.
+        bool moving = !stunned && driving && (direct ? velocity : _actor.Velocity).LengthSquared() > 25;
+        Output result = 0;
+        if (boosting) result |= Output.Boost;
+        if (exhausted) result |= Output.Exhausted;
+        if (guarding) result |= Output.Guard;
+        if (moving) result |= Output.Moving;
+        if (moving && !space && !boosting && _canWalk) result |= Output.Walking;
+        return result;
     }
 }

@@ -248,6 +248,16 @@ func _prepare_battle() -> void:
 		return
 
 	_launch_battle(packed)
+	# The battle is disabled until confirm_loaded. Yield to the loading UI
+	# and transport between slices. Don't hold up a mid-battle handover.
+	if not LobbyClient.battle.get("late_entry", false) and not LobbyClient.battle.get("returning", false) and "--defer-battle-warmup" not in OS.get_cmdline_user_args():
+		var deadline := Time.get_ticks_msec() + 1000
+		while Time.get_ticks_msec() < deadline:
+			var progress_ratio: float = battle_screen.world.prepare_deployment()
+			if progress_ratio >= 1.0: break
+			loading_screen.update_stage(70 + int(19 * progress_ratio), "正在初始化部队")
+			await get_tree().process_frame
+			if not is_instance_valid(loading_screen) or not is_instance_valid(battle_screen): return
 	loading_screen.update_stage(90,"正在同步部署信息")
 	await get_tree().process_frame
 	if not is_instance_valid(loading_screen):return

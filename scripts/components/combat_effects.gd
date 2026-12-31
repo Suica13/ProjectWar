@@ -81,6 +81,13 @@ class EffectSpec:
 		tint.a = float(data.get("alpha",1))
 		cross_fade = data.get("crossFade",false)
 
+func prepare_sheet(id: String, sheet: Texture2D) -> EffectSpec:
+	var data: Dictionary = Catalog.effects[id]
+	textures[data.texture] = sheet
+	var spec := EffectSpec.new(id, data, sheet, duration(id))
+	effect_specs[id] = spec
+	return spec
+
 func render(id: String, point: Vector2, angle: float, age: float, opacity: float = 1.0, size_factor: float = 1.0) -> void:
 	var spec: EffectSpec = effect_specs.get(id)
 	if spec == null:
@@ -88,9 +95,7 @@ func render(id: String, point: Vector2, angle: float, age: float, opacity: float
 		var data: Dictionary = Catalog.effects[id]
 		var path := str(data.get("texture",""))
 		if path.is_empty(): return
-		if not textures.has(path): textures[path] = load(path)
-		spec = EffectSpec.new(id,data,textures[path],duration(id))
-		effect_specs[id] = spec
+		spec = prepare_sheet(id, textures[path] if textures.has(path) else load(path))
 	if age < 0 or age >= spec.duration: return
 	var dimensions := spec.cell * size_factor * lerpf(spec.scale_from,spec.scale_to,age/maxf(0.01,spec.duration)) * 2.6
 	var center := point + Vector2(spec.forward + spec.drift*age,spec.lateral).rotated(angle)*2.6

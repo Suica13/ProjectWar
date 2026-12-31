@@ -95,7 +95,7 @@ func _recommend(ack:Dictionary):
  ack.interval=clampf(estimated_frame_cost/(state_budget()*0.93),0.05,0.1)
  ack.upload=maxf(80000.0,(TRAFFIC_LIMIT-21000.0*subscribers)/hosts)
 func compact_view(id:int)->bool:return streams.has(id) and streams[id].get("view_v1",false)
-func submit_snapshot(target:int,battle_id:int,encoder,snapshot:Dictionary)->bool:
+func submit_snapshot(target:int,battle_id:int,encoder,snapshot:Dictionary,shared_rows=null)->bool:
  if not streams.has(target):return encoder.submit(snapshot,true,true)
  var link:Dictionary=streams[target]
  if link.battle!=battle_id:
@@ -105,7 +105,7 @@ func submit_snapshot(target:int,battle_id:int,encoder,snapshot:Dictionary)->bool
  if not server_mode and uplink!=null:
   encoder.adaptive_retry_ms=uplink.retry_ms()
   encoder.constrained=uplink.limit>0
- if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false),link.get("delta_v3",false),link.get("delta_v4",false)):return false
+ if not encoder.submit_stream(snapshot,link.ack,link.get("delta_v2",false),link.get("delta_v3",false),link.get("delta_v4",false),shared_rows):return false
  link.bootstrap=encoder.bootstrap
  link.refresh=not encoder.independent_delta
  return true

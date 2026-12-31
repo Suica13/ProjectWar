@@ -4,12 +4,11 @@ extends RefCounted
 # Owner and migration rows use full floats and never enter this path.
 const WIDTH:=preload("res://scripts/network/replica_codec.gd").MOTION_BYTES
 static func write_motion(data:PackedByteArray,next:PackedByteArray,old:PackedByteArray):
- var diff:=PackedByteArray()
- diff.resize(WIDTH)
+ var offset:=data.size()
+ data.resize(offset+WIDTH)
  for i in range(0,24,4):
-  diff.encode_u32(i,(next.decode_u32(i)-old.decode_u32(i))&0xffffffff)
- diff.encode_u16(24,(next.decode_u16(24)-old.decode_u16(24))&65535)
- data.append_array(diff)
+  data.encode_u32(offset+i,(next.decode_u32(i)-old.decode_u32(i))&0xffffffff)
+ data.encode_u16(offset+24,(next.decode_u16(24)-old.decode_u16(24))&65535)
 
 static func transpose(data:PackedByteArray)->PackedByteArray:
  var result:=PackedByteArray()
@@ -41,7 +40,31 @@ const MOTION := 10
 const SLOT_LIST := 128
 const END_LIST := 255
 
-static func encode_rows(previous:Array,current:Array,packet:Dictionary)->bool:
+# One cache per relayed snapshot. The owner keeps its precise rows, and
+# different acknowledged anchors must never share their predicted changes.
+class RowPatch:
+ var before: Array
+ var current: Array
+ var layout := PackedByteArray()
+ var values := []
+ var motion := PackedByteArray()
+
+class SharedRows:
+ var patches := {}
+ var mutex := Mutex.new()
+
+ func lookup(id:int) -> RowPatch:
+  mutex.lock()
+  var result: RowPatch = patches.get(id)
+  mutex.unlock()
+  return result
+
+ func publish(id:int, patch:RowPatch) -> void:
+  mutex.lock()
+  patches[id] = patch
+  mutex.unlock()
+
+static func encode_rows(previous:Array,current:Array,packet:Dictionary,shared:SharedRows=null)->bool:
  # Matching by slot is free in the steady state. A unit entering the
  # view must not force every other unit back to the verbose row format.
  var stable:=previous.size()==current.size()
@@ -56,6 +79,9 @@ static func encode_rows(previous:Array,current:Array,packet:Dictionary)->bool:
  var layout:=PackedByteArray()
  var values:=[]
  var motion:=PackedByteArray()
+ var packet_motion:=motion
+ var packet_values:=values
+ var packet_layout:=layout
  for n in current.size():
   var row:Array=current[n]
   if not stable:
@@ -66,6 +92,23 @@ static func encode_rows(previous:Array,current:Array,packet:Dictionary)->bool:
     continue
   var old:Array=previous[n] if stable else previous_by_id[row[0]]
   if old.size()!=10:return false
+  # Write straight into the packet for single subscribers and private
+  # rows. Divert the first matching replica into a shareable patch.
+  var patch:RowPatch
+  if shared!=null and row[1] is PackedByteArray and old[1] is PackedByteArray:
+   var cached:=shared.lookup(row[0])
+   if cached==null:
+    patch=RowPatch.new()
+    patch.before=old
+    patch.current=row
+    layout=patch.layout
+    values=patch.values
+    motion=patch.motion
+   elif is_same(cached.before,old) and is_same(cached.current,row):
+    layout.append_array(cached.layout)
+    values.append_array(cached.values)
+    motion.append_array(cached.motion)
+    continue
   for i in range(1,10):
    var a=old[i]
    var b=row[i]
@@ -96,6 +139,14 @@ static func encode_rows(previous:Array,current:Array,packet:Dictionary)->bool:
     layout.append(i)
     values.append(b)
   layout.append(0)
+  if patch!=null:
+   shared.publish(row[0],patch)
+   layout=packet_layout
+   values=packet_values
+   motion=packet_motion
+   layout.append_array(patch.layout)
+   values.append_array(patch.values)
+   motion.append_array(patch.motion)
  packet.layout=layout
  packet.rows=values
  packet.ids=ids

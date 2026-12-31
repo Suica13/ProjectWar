@@ -19,17 +19,68 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/verify.ps1 -Battle
 
 | C# 文件 | 职责 | 单模块切回脚本 |
 | --- | --- | --- |
+| WarUnitState.cs | 伤害、DP、硬直保护、燃烧、系统技能、冲撞、入场与死亡倒计时。 | `--script-unit-state` |
+| WarWeaponController.cs | 主副武器输入、连射、独立炮位、蓄力、格斗阶段、实际发射消耗、装填和补给。 | `--script-weapons` |
 | WarMotorKernel.cs | 推进、行走、载具、炮塔和碰撞。配置时缓存机动参数，每步传入输入标志。 | `--script-motor` |
 | WarPoseSolver.cs | 解算未烘焙的动作及混合骨骼。按骨骼偏移打包通道，沿用引擎的旋转基向量。 | `--script-rigs` |
 | WarLayerBatch.cs | 绑定当前装备的贴图层，缓存不可变姿势数值，只写发生变化的变换。阴影的帧矩形由各实例独立持有。 | `--script-layers` 或仅 `--script-shadows` |
-| WarProjectileQuery.cs | 空间网格粗筛、静态地形排除和空弹道检测。名单或顺序改变时重新绑定，命中后回到实时查询。 | `--script-projectiles` |
+| WarProjectileQuery.cs | 空间网格粗筛、静态地形排除和空弹道检测。名单或顺序改变时重新绑定。普通直击更新相关单位的接触数据，范围及特殊命中仍清空整批缓存。 | `--script-projectiles` |
 | WarTrailBuffer.cs | 固定容量的轨迹池，按样式批量提交，回收后保持透明图层顺序。 | `--script-trails` |
+| WarBattleGrid.cs | 空间索引、近邻、导弹锁定、平地选敌和编队避让。保留原先跨格重排和等距顺序。 | `--script-grid`，仅关闭选敌和避让用 `--script-steering` |
+| WarMotionSpace.cs | 房主与本地战斗的移动预检。只在整段路径确定无接触时直接平移。 | `--engine-motion` |
+| WarThreatField.cs | 维护 AI 来弹和落点索引，批量接收实时位置和寿命，分别返回危险标志和躲避方向。 | `--script-threats` |
+| WarVisibilityPass.cs | 平面地图的视野、友军接力与遮挡重试。保留原始订阅、干扰和观战规则。 | `--script-fog` |
+| WarBladeRibbons.cs | 在每场战斗内复用刀轨、曲线采样与三角形提交缓冲。 | `--script-ribbons` |
+| WarExhaustStreams.cs | 喷口变换、轨迹环形队列、三个渲染层的喷焰批量提交。 | `--script-exhaust` |
 
 将参数放在 Godot 命令的 `--` 之后。`--script-battle` 一次切回全部脚本实现。实际加载结果看基准 JSON 中的 `battle_backend`。为兼容历史测试，部分字段仍使用 `native_` 前缀，不能据此判断加载的是哪种语言。
 
-武器计时继续在 `scripts/components/weapon_controller.gd` 处理。逐槽跨语言传递字典的试验增加了包装与调用开销。现在重配武器时生成 `SlotPlan`，预计算装填、热量恢复、连射时序及 AI 选武器所需的静态数据。运行时合并活动槽位的计时遍历，复用发射任务，不缓存可变的弹药、锁定、损坏或禁用状态。现有预测、补给、HUD 和网络快照仍能直接读写原来的状态数组。
+单位状态直接读取当步的生命值、DP 和计时器。受击反馈、击破归属、切换形态和节点生命周期仍由场景执行。每个单位独立复用数值返回缓冲，Godot 复制为 `PackedFloat64Array`，下一次调用不会覆盖脚本已收到的结果。
+
+武器在换装和重置时编译各槽位的固定参数、齐射时间表和格斗阶段。C# 控制器绑定原有的弹药、热量、冷却等数组。收到快照整体换列时重新绑定，原地修改的数值直接可见。仍由场景按原顺序提交射击事件、生成弹体并处理地形限制。武器计时的简单递减在脚本侧按列执行，跳过未启用、无弹匣或不发热的槽位。装填完成时按原槽位顺序触发回调。普通导弹首选目标受遮挡时，在平地按距离和原遍历顺序筛选备选目标，逐个检查视线直到命中。高差地图和浮游武器保留专用判断。
+
+`tests/managed_unit_state_revision.gd` 与 `tests/managed_weapons_revision.gd` 在同一场景对比两条执行路径，覆盖受击与事件顺序、替换快照数组、充能、格斗、补给和遮挡锁定。两项均需要 .NET 构建，已纳入 `tools/verify.ps1 -BattleOnly`。只比较本轮模块时使用 `-- --script-unit-state --script-weapons`，其余批量模块保持启用。
 
 `projectile_system.gd` 用可复用的类型化弹体保存飞行状态。在线快照与命中事件在边界转换为原有数据格式。动画继续优先读 `data/presentation/battle_motion.bin`，骨架或动作变化时动态计算。没有更改战斗物理频率、地图像素上限或默认特效设置。
+
+同屏人数分档、优先显示条件、移动返回值及逐步核对命令见[千机测试场](../tests/thousand/README.md)。
+
+## 同屏战斗的计算顺序与验证
+
+2026-12-31 更新。以下模块沿用原来的物理频率、武器数据、战斗指令和联机快照。每个战场分别创建并持有自己的缓存。需要访问场景树、物理空间和渲染对象的操作留在主线程。
+
+1. 每个物理步先按当前名单重建索引。只有 AI 决策阶段可以复用位置、存活状态和目标压力。决策结束后，移动跨格立即更新索引，命中查询读取实时属性。
+2. 来弹分区按原来的 0.1 秒周期刷新。两次刷新之间仍更新弹体位置、方向、阵营和寿命。回收并重新发射的弹体沿用原来脚本的引用语义。
+3. 移动预检使用物理服务器中的圆形碰撞体位置。未知碰撞体、几何变化、瞬移、可能碰墙或接触其他单位时，交回引擎原来的 `move_and_slide`。当步检查少于 64 次时，直接移动比例低于 75% 就暂停预检 30 步。检查达 64 次时，直接移动比例低于 25% 才暂停 8 步，让拥堵前线之外的单位仍有机会直接移动。验证时加 `--verify-motion`，对能直接平移的每一步执行引擎移动，对比位置、速度和接触结果。此开关会改变耗时。
+4. 视线穿过的所有地形格均为空时可略过物理射线。碰到可能有建筑的格子仍做原始检测。加入额外实体障碍时关闭静态捷径。地形起伏图沿用原来的视野判定。弹幕筛选保留盾牌等特殊命中判定，每次撞击使上一轮候选缓存失效。
+5. 刀轨、推进尾迹和喷焰只处理表现。关闭粒子、停止推进或离开画面会中断轨迹连接。驾驶员、机体和 SFS 各自提交到原有图层。
+
+### 复现百机压力测试
+
+先构建 C#，使用独立的测试存档目录。以下第一条运行实时战斗，第二条每绘制一帧只计算一个物理步，第三条检查脚本回退。第二条输出的步数吞吐不能用作实时 FPS。
+
+```powershell
+$godot = 'F:\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
+& $godot --path . --disable-vsync --audio-driver Dummy --script res://tests/rts_battle_profile.gd -- --side=50 --cluster --rounds=5 --seconds=23 --mute-audio
+& $godot --path . --disable-vsync --audio-driver Dummy --fixed-fps 60 --script res://tests/rts_battle_profile.gd -- --side=50 --cluster --rounds=3 --fixed-steps=540 --verify-motion --mute-audio
+& $godot --headless --path . --fixed-fps 60 --script res://tests/managed_battle_revision.gd -- --script-battle --mute-audio
+```
+
+在相同工作区关闭本次新增路径时，将下列开关一同放到 `--` 之后。保留已有的 C# 移动、骨骼、弹道和贴图模块。测试回退时去掉 `--verify-motion`。
+
+```text
+--engine-motion --script-ribbons --script-grid --engine-sight --script-fog --legacy-volleys --script-exhaust --script-threats
+```
+
+`tools/verify.ps1 -BattleOnly` 包含五组新对照。还可用真实渲染器单独运行 `tests/managed_exhaust_revision.gd` 核对每个实例的变换、颜色和自定义数据。无界面模式只验证队列和实例数量。桌面上启用 `--touch-profile` 能验证触控 HUD 和宽屏视口，手机帧率与发热需要单独真机验证。
+
+## 开战前预加载
+
+`scripts/rendering/battle_art.gd` 以本局出击名单、玩家与 AI 编组、双方阵营机为范围，补齐驾驶员、变形、爆甲与弹射后的可达形态。渲染端复用同一份特效图集参数和运行时弹体贴图。落在已有共享图集中的部件仍复用图集，世界销毁时释放本局额外持有的引用。现有机体缓存、图集页数与音频解码预算保持不变。
+
+常规开局在场景冻结期间按每批约 4 毫秒的预算准备弹体池、常用动作和各武器动作起始帧，达到 1 秒等待上限后转回原来的开局分帧路径。中途加入和重连直接走后者。单个资源解码或采样不会在中途强行中断。仅为验证使用 `--defer-battle-warmup` 可退回本轮扩展前的资源范围与开局后预热时机。专用转发端不做渲染预热。
+
+`tests/rts_battle_profile.gd` 输出的 `ROSTER READY` 将场景初始化和分帧准备分开计时。加 `--fixed-fps 60` 并在 `--` 后传 `--fixed-steps=280` 可查看 `INITIAL STEPS` 中从部署调用到首个物理帧及后续 179 步的耗时。固定物理步吞吐量不能当作实时 FPS。测量开局时应分别启动新进程，交错开关顺序。对比战斗状态记录时应保证两边的场景冻结方式及等待帧数相同。
 
 ## 武器状态开销
 

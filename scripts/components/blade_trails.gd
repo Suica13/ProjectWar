@@ -2,18 +2,20 @@ extends Node2D
 enum Style { BEAM, HEAT, STRIKE, CHARGED }
 var world: WarBattleWorld
 var records: Dictionary = {}
+var ribbons: RefCounted
 static var blade_cache: Dictionary = {}
 const Bounds := preload("res://scripts/rendering/blade_bounds.gd")
 static var runtime_scans:=0
 var had_records:=false
-var ribbon: ArrayMesh
+var submitted_triangles := 0
 var clock := 0.0
 var last_draw_clock := -INF
 var last_particles_enabled := true
 func _ready() -> void:
 	if world.headless_worker: visible=false; set_process(false); return
+	ribbons = preload("res://scripts/core/battle_backend.gd").create("WarBladeRibbons","--script-ribbons")
+	if ribbons != null: ribbons.bind(records)
 	Bounds.prepare()
-	ribbon=ArrayMesh.new()
 	var shader := ShaderMaterial.new(); shader.shader = preload("res://shaders/blade_ribbon.gdshader"); material = shader
 	z_index = 350
 static func heat_edge(weapon: Dictionary, texture_name: String):
@@ -51,10 +53,9 @@ func step(delta: float) -> void:
 	if not Session.settings.particles:
 		records.clear();return
 	var tick := Engine.get_physics_frames()
-	for actor in world.actors:
-		if not actor.presentation_active or actor.hp <= 0: continue
+	for actor: WarCombatActor in world.actors:
 		var arsenal := actor.arsenal
-		if arsenal.combo < 0: continue
+		if arsenal.combo < 0 or not actor.presentation_active or actor.hp <= 0: continue
 		var weapon: Dictionary = arsenal.active_weapons[arsenal.combo_slot]
 		var stage: Dictionary = arsenal.current_stage()
 		var clip := str(stage.get("clip", ""))
@@ -120,6 +121,9 @@ func step(delta: float) -> void:
 			var edge_style := Style.CHARGED if charged else (Style.HEAT if heat else Style.BEAM)
 			_sample_edge(actor, layer_name, sprite.to_global(a), sprite.to_global(b),
 				heat_tint if heat else spec.color, edge_life, PackedVector2Array(), edge_style, sweep)
+	if ribbons != null:
+		ribbons.expire(clock)
+		return
 	for key in records.keys():
 		var record: Strip = records[key]
 		var expired := maxi(record.samples.size()-(54 if record.profile == Style.CHARGED else 36),0)
@@ -171,7 +175,7 @@ func _limb_trails(actor: WarCombatActor, stage: Dictionary, kick: bool) -> void:
 class Strip:
 	var color: Color
 	var life: float
-	var strength: float
+	var lifetime_code: float
 	var stride: int
 	var profile: int
 	var weights := PackedFloat32Array()
@@ -179,15 +183,20 @@ class Strip:
 	var last_b: Vector2
 	var previous_row := -1
 	var samples := PackedFloat64Array()
-	var points := PackedVector3Array()
+	var points := PackedVector2Array()
 
 	func _init(tint: Color, duration: float, curve_size: int, kind: int):
 		color = tint.lerp(Color.WHITE, 0.08)
 		life = duration
 		stride = maxi(2, curve_size)
 		profile = kind
-		strength = 0.58 if kind == Style.STRIKE else 0.78
-		if kind == Style.CHARGED: strength = 1.15
+		# All authored lifetimes are in centiseconds. Keep the clock local
+		# to a two-second period so long matches cannot lose float precision.
+		lifetime_code = 2.0 * roundf(duration * 100.0)
+		# Match the previous mesh's 8-bit vertex tint.
+		color.r = floorf(color.r * 255.0) / 255.0
+		color.g = floorf(color.g * 255.0) / 255.0
+		color.b = floorf(color.b * 255.0) / 255.0
 
 	# Finish the preceding segment once the next real pose is known.
 	# Dot test avoids overshooting as the arm reverses at the end of a slash.
@@ -201,17 +210,38 @@ class Strip:
 				var prev := points[(previous_row-1)*stride+j] if previous_row > 0 else a
 				var left := a-prev
 				var right := b-a
-				var offset := Vector3.ZERO
+				var offset := Vector2.ZERO
 				if left.dot(right)>0 and left.length_squared()>0.01:
 					offset = (left.normalized()*right.length()-right)*0.125
 				points[mid*stride+j] = (a+b)*0.5+offset
 		previous_row = end
+
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	# Cache attributes only for samples that survive until a draw. Each
+	# vertex keeps its birth time; the shader fades it without a CPU pass.
+	func prepare_samples() -> void:
+		@warning_ignore("integer_division")
+		var start := colors.size() / stride
+		if start == samples.size(): return
+		colors.resize(samples.size() * stride)
+		uvs.resize(colors.size())
+		for row in range(start, samples.size()):
+			var birth := lifetime_code + minf(1.99999, fmod(samples[row], 2.0))
+			var tint := Color(color, weights[row])
+			for j in stride:
+				var n := row * stride + j
+				colors[n] = tint
+				uvs[n] = Vector2(birth, 2.0 * profile + float(j)/(stride - 1))
 
 	func trim(count: int) -> void:
 		previous_row = maxi(-1,previous_row-count)
 		samples = samples.slice(count)
 		weights = weights.slice(count)
 		points = points.slice(count * stride)
+		if not colors.is_empty():
+			colors = colors.slice(count * stride)
+			uvs = uvs.slice(count * stride)
 
 	# Every strip of the same width is a slice of a longer ribbon. There
 	# are only 'stride' possible alignments of the first vertex in the batch.
@@ -220,14 +250,14 @@ class Strip:
 	var cached_base := -1
 	var cached_size := -1
 	var indices := PackedInt32Array()
-	var uvs := PackedVector2Array()
 
 	func prepare(base: int) -> void:
+		prepare_samples()
 		if cached_base == base and cached_size == points.size(): return
 		cached_base = base
 		cached_size = points.size()
 		var alignment := base % stride
-		var key := Vector3i(stride, alignment, profile)
+		var key := Vector2i(stride, alignment)
 		var layout: RibbonLayout = layouts.get(key)
 		if layout == null:
 			layout = RibbonLayout.new()
@@ -241,19 +271,14 @@ class Strip:
 			alignment = base
 		var per_row := (stride - 1) * 6
 		var start := first * per_row
-		layout.extend_to(first + samples.size() - 1, stride, alignment, profile, samples.size())
+		layout.extend_to(first + samples.size() - 1, stride, alignment)
 		indices = layout.indices.slice(start, start + (samples.size() - 1) * per_row)
-		uvs = layout.uvs.slice(0, cached_size)
 
 class RibbonLayout:
 	var indices := PackedInt32Array()
-	var uvs := PackedVector2Array()
 	var rows := 0
 
-	func extend_to(count: int, stride: int, alignment: int, profile: int, samples: int) -> void:
-		while uvs.size() < samples * stride:
-			for j in stride:
-				uvs.append(Vector2(profile, float(j)/(stride-1)))
+	func extend_to(count: int, stride: int, alignment: int) -> void:
 		if count <= rows: return
 		var at := indices.size()
 		indices.resize(count * (stride-1) * 6)
@@ -270,6 +295,10 @@ class RibbonLayout:
 		rows = count
 
 func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector2, tint: Color, life: float, curve := PackedVector2Array(), profile := Style.BEAM, sweep := 1.0) -> void:
+	if ribbons != null:
+		var extension := (a-actor.global_position)*(sweep-1.0) if sweep != 1.0 else Vector2.ZERO
+		ribbons.sample_edge("%d:%s:%d" % [actor.actor_id,name_key,actor.arsenal.serial],clock,a,b,tint,life,curve,profile,extension)
+		return
 	# Ribbons run from tip to grip. Extend only the outer edge, leaving the
 	# weapon sprite and the saber's reusable curve attached to the hand.
 	if sweep != 1.0:
@@ -302,14 +331,18 @@ func _sample_edge(actor: WarCombatActor, name_key: String, a: Vector2, b: Vector
 	record.last_b = b
 	record.samples.append(clock)
 	if curve.is_empty():
-		record.points.append(Vector3(a.x,a.y,0))
-		record.points.append(Vector3(b.x,b.y,0))
+		record.points.append(a)
+		record.points.append(b)
 	else:
-		for point in curve: record.points.append(Vector3(point.x,point.y,0))
+		record.points.append_array(curve)
 	record.smooth_bend()
 
 func _draw() -> void:
-	var vertices := PackedVector3Array()
+	if ribbons != null:
+		submitted_triangles = ribbons.draw_batch(get_canvas_item())
+		if submitted_triangles > 0: material.set_shader_parameter(&"trail_clock", fmod(clock,2.0))
+		return
+	var vertices := PackedVector2Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
@@ -320,16 +353,14 @@ func _draw() -> void:
 		vertices.append_array(record.points)
 		uvs.append_array(record.uvs)
 		indices.append_array(record.indices)
-		for i in record.samples.size():
-			var fade := maxf(0,1-(clock-record.samples[i])/record.life)
-			var color := Color(record.color,fade*fade*record.strength*record.weights[i])
-			for j in record.stride: colors.append(color)
-	ribbon.clear_surfaces()
-	if vertices.is_empty(): return
-	var arrays := [];arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_COLOR]=colors;arrays[Mesh.ARRAY_TEX_UV]=uvs;arrays[Mesh.ARRAY_INDEX]=indices
-	ribbon.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	draw_mesh(ribbon,null)
+		colors.append_array(record.colors)
+	# Canvas redraws replace the previous command. Avoid creating a 3D mesh
+	# surface and uploading its buffers again for each new set of trail tips.
+	@warning_ignore("integer_division")
+	submitted_triangles = indices.size() / 3
+	if submitted_triangles > 0:
+		material.set_shader_parameter(&"trail_clock", fmod(clock, 2.0))
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, vertices, colors, uvs)
 
 func _process(_delta: float) -> void:
 	var enabled:=bool(Session.settings.particles)

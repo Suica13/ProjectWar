@@ -236,6 +236,9 @@ func poll_source(rid:int,channel:Dictionary):
  if not critical.is_empty():
   snapshot=snapshot.duplicate()
   snapshot.events=effects
+ # Share only during this fanout. Skip the extra objects and locks for
+ # small rooms. Only heavy fanout benefits from cross-worker reuse.
+ var shared_rows:=Delta.Fields.SharedRows.new() if channel.peers.size()>=8 and snapshot.get("actors",[]).size()>=24 else null
  for m in room.members:
   var peer:int=int(m.id)
   if peer<=0 or peer==id or not server.clients.has(peer) or server.clients[peer].get("detached",false):continue
@@ -253,7 +256,7 @@ func poll_source(rid:int,channel:Dictionary):
   if channel.event_queues.has(peer):
    visible.events=visible.events.duplicate()
    visible.events.append_array(channel.event_queues[peer])
-  if server.udp.submit_snapshot(peer,room.battle.id,channel.peers[peer],visible):
+  if server.udp.submit_snapshot(peer,room.battle.id,channel.peers[peer],visible,shared_rows):
    channel.encoding[peer]=channel.peers[peer]
    channel.event_queues.erase(peer)
 

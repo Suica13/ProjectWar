@@ -56,7 +56,7 @@ var last_full:=-1
 # A room otherwise sends its largest packets to every client on the same
 # tick. Vary the first periodic refresh only; retries and bootstrap stay urgent.
 var first_advance:=0
-func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false,v4:=false)->bool:
+func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false,v4:=false,shared_rows=null)->bool:
  if busy():return false
  if ack>=0 and candidate.get("seq",-1)==ack:
   confirmed=candidate;candidate={}
@@ -87,11 +87,11 @@ func submit_stream(snapshot:Dictionary,ack:int,v2:=false,v3:=false,v4:=false)->b
  # the entire uplink queue. Use the isolated reliable lane for recovery.
  bootstrap=v2 and refresh and (confirmed.is_empty() or (adaptive and constrained and retry and full))
  independent_delta=not refresh and not confirmed.is_empty()
- task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2,v3,v4),false,"Battle stream encoding")
+ task=WorkerThreadPool.add_task(_encode_stream.bind(snapshot,confirmed,refresh,full,v2,v3,v4,shared_rows),false,"Battle stream encoding")
  if refresh:retry_at=now+maxi(1100 if adaptive and bootstrap and retry else RETRY_MS,adaptive_retry_ms)
  return true
 
-func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool,v3:=false,v4:=false):
+func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v2:bool,v3:=false,v4:=false,shared_rows=null):
  var start:=Time.get_ticks_usec()
  if v2 and snapshot.has("authority_state"):snapshot=Codec.pool_salvos(snapshot)
  if v3 and v2 and snapshot.has("authority_state") and not snapshot.authority_state.has("salvos") and snapshot.authority_state.has("actions"):
@@ -105,7 +105,7 @@ func _encode_stream(snapshot:Dictionary,base:Dictionary,refresh:bool,full:bool,v
  else:
   delta.baseline=base
   delta.sequence=int(base.seq)
-  packet=delta.encode(snapshot,false,false,v2,v3)
+  packet=delta.encode(snapshot,false,false,v2,v3,shared_rows)
   delta.baseline={};delta.sequence=-1
  if refresh:
   candidate=snapshot

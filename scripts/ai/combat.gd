@@ -34,31 +34,37 @@ static func aligned(actor:WarCombatActor,w:Dictionary,direction:Vector2,threshol
 	if mount.has("mounts") and not mount.mounts.is_empty():mount=mount.mounts[0]
 	var angle:float=actor.facing+float(actor.turret_angles.get(mount.get("bone",""),0))
 	return Vector2.from_angle(angle).dot(direction.normalized())>threshold
-static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:float,personality:int)->int:
+static func select(ai,actor:WarCombatActor,state:Dictionary,target:WarCombatActor,distance:float,personality:int)->int:
+	return _select(ai,actor,state,target,distance,personality,target.UnitEnvironment.airborne(target),actor.UnitEnvironment.melee_contact(actor,target))
+
+static func _select(ai,actor:WarCombatActor,state:Dictionary,target:WarCombatActor,distance:float,personality:int,airborne:bool,melee_allowed:bool)->int:
+	# No rescoring or bombing prediction while a channel owns the slot.
+	if is_finite(actor.arsenal.stream_heading) or actor.arsenal.action_locked(): return actor.slot
 	var selected:=actor.slot
 	var best:float=-INF
+	const EMPTY := {}
 	var ranged:bool=ai.has_ranged_ammo(actor)
-	var melee_allowed := actor.UnitEnvironment.melee_contact(actor,target)
 	var bomb_window:=-1
 	for raw in actor.model.main_slots:
 		var index := int(raw)
 		if not operable(actor,index): continue
 		var w := actor.arsenal.active_weapons[index]
 		var spec := actor.arsenal.plans[index]
-		if w.get("counter",{}).get("active",false) and not target.arsenal.melee_active():continue
+		if w.get("counter",EMPTY).get("active",false) and not target.arsenal.melee_active():continue
 		var melee := not spec.ranged
 		if melee and not melee_allowed:continue
 		var available := _has_round(actor,index)
 		if not available and (melee or actor.ammo[index]+actor.arsenal.reserves[index]<=0):continue
-		if melee and ranged and distance>ai.melee_engage_range(w):continue
+		var in_reach: bool = melee and distance <= ai.melee_engage_range(w)
+		if melee and ranged and not in_reach:continue
 		if w.has("mortar") and distance<minimum_range(w):continue
-		if target.UnitEnvironment.airborne(target) and Launcher.ground_only(w):continue
+		if airborne and Launcher.ground_only(w):continue
 		var value := spec.damage_rate
 		if w.has("airBomb"):
-			if actor.elevation<=13 or target.UnitEnvironment.airborne(target):continue
+			if actor.elevation<=13 or airborne:continue
 			if available and Special.bombing_solution(actor,target,w,index).aligned:bomb_window=index
 		if not available:value*=0.001
-		if melee:value*= (5.0 if personality==0 else 1.6 if personality==1 else 2.6) if distance<=ai.melee_engage_range(w) else 0.01
+		if melee:value*= (5.0 if personality==0 else 1.6 if personality==1 else 2.6) if in_reach else 0.01
 		elif not w.has("airBomb") and distance>spec.max_range:value*=0.05
 		elif personality==1:value*=1.35
 		if spec.sniper and distance<400:value*=0.35
@@ -66,19 +72,16 @@ static func select(ai,actor:WarCombatActor,state:Dictionary,target,distance:floa
 		if index==actor.slot:value*=1.2
 		if value>best:best=value;selected=index
 	if bomb_window>=0:selected=bomb_window
-	var current:=actor.weapon_data()
+	var current:=actor.arsenal.active_weapons[actor.slot]
 	var usable:=ready(actor,actor.slot)
 	if not melee_allowed and not actor.arsenal.plans[actor.slot].ranged:usable=false
-	if ranged and not current.get("combos",[]).is_empty() and distance>ai.melee_engage_range(current) and not actor.arsenal.melee_active():usable=false
+	if ranged and not actor.arsenal.plans[actor.slot].ranged and distance>ai.melee_engage_range(current) and not actor.arsenal.melee_active():usable=false
 	if bomb_window>=0 and actor.slot!=bomb_window:usable=false
 	if current.has("mortar") and distance<minimum_range(current):usable=false
-	if target.UnitEnvironment.airborne(target) and Launcher.ground_only(current):usable=false
-	# Cooldown starts at discharge. Keep aiming through the full beam instead
-	# of discarding the emitter as soon as another weapon is available.
-	if is_finite(actor.arsenal.stream_heading):return actor.slot
-	if actor.arsenal.action_locked() or usable and (actor.arsenal.switch_remaining>0 or actor.arsenal.attacking() or ai.world.elapsed<float(state.get("weapon_until",0))):return actor.slot
+	if airborne and Launcher.ground_only(current):usable=false
+	if usable and (actor.arsenal.switch_remaining>0 or actor.arsenal.attacking() or ai.world.elapsed<float(state.get("weapon_until",0))):return actor.slot
 	if selected!=actor.slot:
-		var next:=actor.weapon_data(selected)
+		var next:=actor.arsenal.active_weapons[selected]
 		state.weapon_until=ai.world.elapsed+maxf(0.8,float(next.get("tuning",{}).get("switchTime",0.2))+maxf(actor.arsenal.plans[selected].charge,float(next.get("lockSeconds",0)))+0.25)
 	return selected
 static func wants_fire(actor:WarCombatActor,index:int,clear:bool,distance:float,secondary:bool=false)->bool:
@@ -99,13 +102,17 @@ static func artillery_safe(ai,actor:WarCombatActor,w:Dictionary,point:Vector2)->
 	for ally in ai.nearby_actors:
 		if ally.team==actor.team and ally.hp>0 and not ally.awaiting_deployment:return false
 	return true
-static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vector2,retreat:bool,personality:int)->Dictionary:
+static func plan(ai,actor:WarCombatActor,state:Dictionary,target:WarCombatActor,destination:Vector2,retreat:bool,personality:int)->Dictionary:
 	var result:Dictionary={"aim":Vector2.from_angle(actor.facing),"move":Vector2.ZERO,"fire":false,"secondary":false,"guard":false,"slot":actor.slot,"clear":false,"distance":INF,"destination":destination,"scoped":false,"artillery_slot":-1,"target":destination,"perceived":false}
 	if target==null:return result
 	var offset:Vector2=target.position-actor.position
 	var distance:=offset.length();result.distance=distance
-	var slot:=select(ai,actor,state,target,distance,personality);result.slot=slot
-	var w:=actor.weapon_data(slot)
+	# Both weapons use the same actor pair for this decision. Never cache
+	# elevation or slot data between decisions (flight, damage and modes).
+	var airborne := target.UnitEnvironment.airborne(target)
+	var melee_allowed := actor.UnitEnvironment.melee_contact(actor,target)
+	var slot:=_select(ai,actor,state,target,distance,personality,airborne,melee_allowed);result.slot=slot
+	var w:=actor.arsenal.active_weapons[slot]
 	var slot_plan := actor.arsenal.plans[slot]
 	var mortar:=w.has("mortar")
 	var scoped:=slot_plan.sniper
@@ -132,18 +139,18 @@ static func plan(ai,actor:WarCombatActor,state:Dictionary,target,destination:Vec
 	if mortar:
 		var point:Vector2=target.position+target.velocity*minf(1.0/Launcher.MORTAR_SPEED_SCALE,Launcher.mortar_duration(w.mortar)*0.35)
 		result.target=point;result.aim=point-actor.position
-		if result.clear and not retreat and ready(actor,slot) and actor.arsenal.weapon_ready[slot]<=0 and not actor.arsenal.attacking() and Launcher.mortar_in_range(w.mortar, actor.position.distance_to(point)) and not target.UnitEnvironment.airborne(target) and artillery_safe(ai,actor,w,point):result.artillery_slot=slot
+		if result.clear and not retreat and ready(actor,slot) and actor.arsenal.weapon_ready[slot]<=0 and not actor.arsenal.attacking() and Launcher.mortar_in_range(w.mortar, actor.position.distance_to(point)) and not airborne and artillery_safe(ai,actor,w,point):result.artillery_slot=slot
 	else:
 		var alignment:bool=aligned(actor,w,aim,0.5 if melee else 0.995 if scoped else 0.92)
-		result.fire=wants_fire(actor,slot,result.clear and alignment,distance) and not (target.UnitEnvironment.airborne(target) and Launcher.ground_only(w))
-		if melee:result.fire=actor.UnitEnvironment.melee_contact(actor,target) and ready(actor,slot) and result.clear and alignment and not actor.order_fire and distance<ai.melee_engage_range(w)
+		result.fire=wants_fire(actor,slot,result.clear and alignment,distance) and not (airborne and Launcher.ground_only(w))
+		if melee:result.fire=melee_allowed and ready(actor,slot) and result.clear and alignment and not actor.order_fire and distance<ai.melee_engage_range(w)
 	if actor.secondary_slot>=0:
-		var index:=actor.secondary_slot;var secondary:=actor.weapon_data(index)
+		var index:=actor.secondary_slot;var secondary:=actor.arsenal.active_weapons[index]
 		if secondary.has("mortar"):
-			if result.artillery_slot<0 and visible and reacted and not retreat and distance>=minimum_range(secondary) and distance<=reach(secondary) and not target.UnitEnvironment.airborne(target) and ready(actor,index) and actor.arsenal.weapon_ready[index]<=0 and not actor.arsenal.attacking() and artillery_safe(ai,actor,secondary,target.position):
+			if result.artillery_slot<0 and visible and reacted and not retreat and distance>=minimum_range(secondary) and distance<=reach(secondary) and not airborne and ready(actor,index) and actor.arsenal.weapon_ready[index]<=0 and not actor.arsenal.attacking() and artillery_safe(ai,actor,secondary,target.position):
 				result.artillery_slot=index;result.target=target.position;result.fire=false
-		elif actor.arsenal.plans[index].ranged or actor.UnitEnvironment.melee_contact(actor,target):
-			if not (target.UnitEnvironment.airborne(target) and Launcher.ground_only(secondary)):
+		elif actor.arsenal.plans[index].ranged or melee_allowed:
+			if not (airborne and Launcher.ground_only(secondary)):
 				result.secondary=wants_fire(actor,index,direct and reacted and aligned(actor,secondary,offset,0.92),distance,true)
 	result.guard=distance<(340 if personality==1 else 290) and target.arsenal.melee_active() and not actor.arsenal.melee_active()
 	if not retreat:

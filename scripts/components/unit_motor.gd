@@ -26,6 +26,7 @@ var vehicle_type := ""
 var airborne_vehicle := false
 var vehicle_inertia := -1.0
 var adaptability: Dictionary = {}
+var _ground_gain := 1.0
 var turrets: Array = []
 var forced_injection := false
 var foot_cycle := 0.95
@@ -99,6 +100,8 @@ func configure(model: Dictionary) -> void:
 			turns[i] = deg_to_rad(MobilityUnits.turn_degrees(carrier,mode))
 			var speed := MobilityUnits.speed(carrier,mode)
 			for j in 6: speeds[i*6+j] = speed
+	# SFS mounts and reconfiguration can replace the entire mobility table.
+	_ground_gain = maxf(0.0, float(adaptability.get("ground",100))) * 0.01
 	if native_kernel != null: native_kernel.configure_motor(self)
 var boost_initial_speed := 0.0
 var startup_accel := 0.0
@@ -141,6 +144,13 @@ enum InputFlag {
 	DRIVE_AXES = 1 << 21,
 }
 
+# Kept in sync with WarMotorKernel.Output. Audio stays on the scene thread.
+enum Output { BOOST = 1, EXHAUSTED = 2, GUARD = 4, MOVING = 8, WALKING = 16 }
+# With no pending ignition, heat, recoil, or boost, these states cannot
+# change resources. They still run the complete steering and collision solver.
+const CRUISE_INPUTS := InputFlag.ALLOWED | InputFlag.SHIELD | InputFlag.SPACE | InputFlag.SCOPED | InputFlag.GUARD | InputFlag.DRIVE_AXES | InputFlag.STUNNED | InputFlag.FLYING | InputFlag.BURNING | InputFlag.HELD
+var cruise_enabled := true
+
 func step(delta: float) -> void:
 	if actor.order_boost and not boost_held: boost_initial_speed = 0.0 if startup_from_rest else actor.velocity.length()
 	if native_kernel == null or not use_native:
@@ -148,9 +158,35 @@ func step(delta: float) -> void:
 		return
 	if unit.is_empty(): configure(actor.model)
 	var flags := actor.motor_input_flags()
-	var aim := Vector2.from_angle(actor.arsenal.stream_heading) if is_finite(actor.arsenal.stream_heading) else actor.order_aim
-	native_kernel.step_motor(delta, actor.order_move, aim, actor.facing, actor.boost_heat,
-		boost_cooldown, boost_age, terrain_mobility(), actor.knockback, flags)
+	var weapons := actor.arsenal
+	var heading := weapons.stream_heading
+	var aim := Vector2.from_angle(heading) if is_finite(heading) else actor.order_aim
+	if flags & InputFlag.MELEE and weapons.native_kernel != null and weapons.special_stage.is_empty():
+		native_kernel.prepare_strike(weapons.native_kernel, weapons.combo_slot, weapons.combo, weapons.combo_age, weapons.melee_payload.get("boost_lunge", false))
+	# Almost every walker on a flat map uses the same terrain multiplier.
+	# Keep the authoritative medium lookup for water, hills, space and flight.
+	var terrain := _ground_gain
+	if flags & (InputFlag.SPACE | InputFlag.FLYING) or airborne_vehicle or actor.submerged or actor.terrain_kind != "ground":
+		terrain = terrain_mobility()
+	var state: int
+	var heat := actor.boost_heat
+	var recoil := actor.knockback
+	if cruise_enabled and not (flags & ~CRUISE_INPUTS) and heat == 0.0 and boost_cooldown == 0.0 and recoil == Vector2.ZERO:
+		state = native_kernel.cruise(delta, actor.order_move, aim, actor.facing, terrain, flags)
+		boost_age += delta
+	else:
+		var result: PackedFloat64Array = native_kernel.step_motor(delta, actor.order_move, aim, actor.facing,
+			heat, boost_cooldown, boost_age, terrain, recoil, flags)
+		state = int(result[0])
+		heat = result[1]
+		boost_age = result[2]
+		boost_cooldown = result[3]
+	boost_held = actor.order_boost
+	actor.apply_motor_output(state, heat)
+	if state & Output.WALKING:
+		_footsteps(delta, true)
+	else:
+		foot_clock = 0.0
 
 func _motor_ignition(heat: float) -> void:
 	actor.boosting = true
@@ -161,21 +197,6 @@ func _motor_ignition(heat: float) -> void:
 
 func _check_roof() -> void:
 	actor.get_parent().city.update_roof_exit(actor)
-
-func _motor_commit(boosting: bool, heat: float, exhausted: bool, guarding: bool, age: float,
-		cooldown: float, moving: bool, walking: bool, delta: float) -> void:
-	actor.boosting = boosting
-	actor.boost_heat = heat
-	actor.boost_exhausted = exhausted
-	actor.guarding = guarding
-	boost_held = actor.order_boost
-	boost_age = age
-	boost_cooldown = cooldown
-	actor.visual.rotation = actor.body_facing()
-	actor.visual.boosting = boosting
-	actor.visual.guarding = guarding or actor.arsenal.counter_stance
-	actor.visual.moving = moving
-	_footsteps(delta, walking)
 
 func step_script(delta: float) -> void:
 	if unit.is_empty(): configure(actor.model)

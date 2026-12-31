@@ -47,8 +47,17 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
  if not groups.has(key):
   var rect:=Rect2(Vector2(low)*CELL,Vector2(high-low+Vector2i.ONE)*CELL)
   var near:Array=[];var selected:Array=[];var near_ids:Dictionary={};var shots:Array=[];var weapons:Dictionary={};var events:Array=[]
+  # All peers in this camera group consume identical replica rows except
+  # their own. Keep the slot index so that correction is constant time.
   for row in actors:
-   if rect.has_point(row[1]):near.append(int(row[0]));near_ids[int(row[0])]=true;selected.append(row)
+   if not rect.has_point(row[1]):continue
+   var id:=int(row[0])
+   near_ids[id]=near.size()
+   near.append(id)
+   if compact:
+    if not groups.has(id):groups[id]=Replica.actor(row)
+    selected.append(groups[id])
+   else:selected.append(row)
   var all_shots:Array=snapshot.get("shots",[])
   for index in all_shots.size():
    var shot:Array=all_shots[index]
@@ -72,33 +81,35 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
    if event[0]=="effect" and not rect.has_point(event[2]):continue
    if event[0]=="event" and not near_ids.has(int(event[1])) and event[2] in ["fire","landing","evasion","meleeHit"]:continue
    events.append(event)
-  groups[key]={"near":near,"actors":selected,"shots":shots,"render_weapons":weapons,"events":events}
+  groups[key]={"near":near,"indices":near_ids,"actors":selected,"shots":shots,"render_weapons":weapons,"events":events}
  var group:Dictionary=groups[key]
  var result:Dictionary=snapshot.duplicate()
  result.erase("authority_state")
  var routes:Dictionary=snapshot.get("reinforcements",{})
  if not routes.is_empty():result.reinforcements={own:routes[own]} if routes.has(own) else {}
  var near:Array=group.near
- # A camera offset or delayed view subscription must not split an active pair.
+ var indices:Dictionary=group.indices
  result.actors=actors if snapshot.phase!="playing" else group.actors
- if snapshot.phase=="playing" and ((own>=0 and own not in near) or (partner>=0 and partner not in near)):
-  near=near.duplicate()
+ if compact:
   result.actors=group.actors.duplicate()
+  if indices.has(own):result.actors[indices[own]]=groups.owners[peer]
+ # A camera offset or delayed view subscription must not split an active pair.
+ if snapshot.phase=="playing" and ((own>=0 and not indices.has(own)) or (partner>=0 and not indices.has(partner))):
+  near=near.duplicate()
+  indices=indices.duplicate()
+  if not compact:result.actors=group.actors.duplicate()
   for row in actors:
    var id:=int(row[0])
-   if (id==own or id==partner) and id not in near:
-    result.actors.append(row);near.append(id)
- elif own>=0 and own not in near:
+   if (id==own or id==partner) and not indices.has(id):
+    if compact and id!=own:
+     if not groups.has(id):groups[id]=Replica.actor(row)
+     result.actors.append(groups[id])
+    else:result.actors.append(row)
+    indices[id]=near.size()
+    near.append(id)
+ elif own>=0 and not indices.has(own):
   near=near.duplicate()
   near.append(own)
- if compact:
-  result.actors=result.actors.duplicate()
-  for i in result.actors.size():
-   var row:Array=result.actors[i]
-   var id:=int(row[0])
-   if id==own:continue
-   if not groups.has(id):groups[id]=Replica.actor(row)
-   result.actors[i]=groups[id]
  if coarse and not groups.has("map_actors"):
   groups["map_actors"]=actors.map(func(row):return [row[0],row[1],row[3][hp_index],row[3][exploded_index],row[3][facing_index]])
  result.map_actors=groups.get("map_actors",[]) if coarse else []
@@ -111,11 +122,11 @@ func select(snapshot:Dictionary,peer:int,coarse:bool,compact:bool=false,reduced:
  if snapshot.has("i_fields") and snapshot.phase=="playing":
   var fields:Dictionary={}
   for id in snapshot.i_fields:
-   if id in near:fields[id]=snapshot.i_fields[id]
+   if indices.has(id):fields[id]=snapshot.i_fields[id]
   if fields.is_empty():result.erase("i_fields")
   else:result.i_fields=fields
  result.shots=group.shots;result.render_weapons=group.render_weapons;result.events=group.events
  for category in ["flames","tethers"]:
   var entries:Array=snapshot.get(category,[])
-  result[category]=entries if entries.is_empty() else entries.filter(func(row):return int(row[0]) in near)
+  result[category]=entries if entries.is_empty() else entries.filter(func(row):return indices.has(int(row[0])) or int(row[0])==own)
  return result

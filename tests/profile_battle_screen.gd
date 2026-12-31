@@ -46,7 +46,7 @@ func _physics_process(delta:float):
 		snapshot_clock=clampf(snapshot_clock-interval,0.0,delta*0.99) if profile_stream else 0.0
 		var begin:=Time.get_ticks_usec()
 		if profile_stream:
-			snapshot_encoder.submit_stream(snapshot_probe.make_snapshot(),stream_ack,true,true,true)
+			snapshot_encoder.submit_stream(snapshot_probe.make_snapshot(true),stream_ack,true,true,true)
 		else:
 			snapshot_encoder.submit(snapshot_probe.make_snapshot(),snapshot_probe.snapshot_serial%20==0,true)
 		snapshot_times.append((Time.get_ticks_usec()-begin)/1000.0)

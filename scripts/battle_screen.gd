@@ -14,24 +14,26 @@ const World = preload("res://scripts/battle_world.gd")
 var world: WarBattleWorld
 var training_panel
 var support_ui = null
-var weapon_wheel = preload("res://scripts/ui/weapon_wheel.gd").new()
-var builder = preload("res://scripts/ui/engineering_hud.gd").new()
+# Allocate unparented nodes only when this screen enters the tree. A
+# preview or profiler may replace the script before _ready takes ownership.
+@onready var weapon_wheel = preload("res://scripts/ui/weapon_wheel.gd").new()
+@onready var builder = preload("res://scripts/ui/engineering_hud.gd").new()
 var view_shrink := 1
 const MIN_BATTLE_ZOOM := 0.4
 const MAX_BATTLE_ZOOM := 1.5
 var zoom_level := 0.5
 var altitude_zoom := 1.0
-var altimeter := preload("res://scripts/ui/altimeter.gd").new()
+@onready var altimeter := preload("res://scripts/ui/altimeter.gd").new()
 var displayed_zoom := 0.5
 var water_material: ShaderMaterial
 const MapRules = preload("res://scripts/core/map_rules.gd")
 var battle_clock: MapRules.BattleClock
 var sky_tint := Vector3.ONE
-var sunlight := CanvasModulate.new()
+@onready var sunlight := CanvasModulate.new()
 var last_clock_sample := -INF
 const WeatherSurface = preload("res://scripts/rendering/weather_surface.gd")
 const WEATHER := ["clear","rain","snow","fog","dust"]
-var weather_surface := WeatherSurface.new()
+@onready var weather_surface := WeatherSurface.new()
 var weather := 0
 var weather_strength := 0.0
 var weather_time := 0.0
@@ -47,10 +49,10 @@ var damaged_sensor := false
 var ring_material := ShaderMaterial.new()
 var scope_mask: ArrayMesh
 var scope_mask_radius := 0.0
-var player_marker := Line2D.new()
+@onready var player_marker := Line2D.new()
 const ScorePopup = preload("res://scripts/ui/score_popup.gd")
 var score_popup: ScorePopup
-var scoreboard := preload("res://scripts/ui/battle_scoreboard.gd").new()
+@onready var scoreboard := preload("res://scripts/ui/battle_scoreboard.gd").new()
 var hud: Control
 var pilot_hold := -1.0
 var pilot_request := ""

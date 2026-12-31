@@ -20,20 +20,12 @@ static func is_submerged(actor: WarCombatActor) -> bool:
  # Enter the underwater view partway through the shallowest 10-unit descent.
  return actor.over_water and actor.elevation <= SHALLOW*0.5
 
+const AIR_VEHICLES := ["aircraft","ship"]
+
 static func step(actor: WarCombatActor, delta: float) -> void:
- if actor.variable_terrain and actor.terrain_sample_position != actor.position: update_terrain(actor)
- actor.over_water = actor.terrain_water
- # Most grounded units are already at equilibrium. Terrain is still sampled after
- # movement, so shores, flight, boosting and landing enter the full transition path.
- var base := minf(0,actor.relief.ground(actor.position)) if actor.relief != null else (SHALLOW if actor.over_water else 0.0)
- var ground_target := 5.0 if actor.boosting and actor.stun_remaining <= 0 and not actor.motor.tank else 1.0
- ground_target += base
- const AIR_VEHICLES := ["aircraft","ship"]
- var mounted := not actor.sfs_unit.is_empty()
- if not mounted and not actor.cliff_fall and not actor.in_space and not actor.over_water and not actor.submerged and not actor.abilities.flying and actor.motor.vehicle_type not in AIR_VEHICLES and actor.elevation == ground_target and actor.environment_visual_height == actor.elevation and actor.collision_mask == 3:
-  actor.vertical_speed=0
-  if ground_target==1.0:actor.landing_peak=1.0
-  return
+ actor.resolve_height(delta)
+
+static func transition(actor: WarCombatActor, delta: float, base: float, ground_target: float, mounted: bool) -> void:
  var was_falling: bool = actor.cliff_fall
  var previous: float = actor.elevation
  actor.landing_peak = maxf(actor.landing_peak, previous)

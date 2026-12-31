@@ -2,15 +2,29 @@ extends RefCounted
 const Flights = preload("res://scripts/components/projectile_system.gd")
 const NO_SHELLS := []
 const NO_MORTAR := {}
+const MAX_RETAINED_CELLS := 512
 
 static func prepare(ai) -> void:
 	var cells: Dictionary = ai.projectile_cells
 	var pressure: Dictionary = ai.target_pressure
+	# Scratch buckets belong to the battle. Drop shot references at each
+	# refresh, including projectiles that have already returned to their pool.
+	var recycled: Array = ai.threat_buckets
+	for cell in cells:
+		if recycled.size() >= MAX_RETAINED_CELLS: break
+		var used: Array = cells[cell]
+		used.clear()
+		recycled.append(used)
 	cells.clear()
 	pressure.clear()
-	for state in ai.memory.values():
-		var target = state.get("target")
+	for id in ai.memory:
+		var target = ai.memory[id].get("target")
 		if is_instance_valid(target) and target.hp > 0: pressure[target.actor_id] = int(pressure.get(target.actor_id, 0)) + 1
+	if ai.threat_field != null:
+		ai.threat_slots.clear()
+		for projectile: Flights.Shot in ai.world.projectiles:
+			if projectile.life > 0: ai.threat_slots.append(projectile)
+		return
 	for projectile: Flights.Shot in ai.world.projectiles:
 		if projectile.life <= 0: continue
 		var origin:Vector2=projectile.destination if projectile.ground else projectile.position
@@ -22,10 +36,15 @@ static func prepare(ai) -> void:
 			for y in range(first.y, last.y + 1):
 				var cell := Vector2i(x, y)
 				var bucket = cells.get(cell)
-				if bucket == null: cells[cell] = [projectile]
-				else: bucket.append(projectile)
+				if bucket == null:
+					bucket = [] if recycled.is_empty() else recycled.pop_back()
+					cells[cell] = bucket
+				bucket.append(projectile)
 
 static func avoid_projectiles(ai, actor: WarCombatActor, probe_only:=false) -> Vector2:
+	if ai.threat_field != null:
+		if ai.threat_cells == 0: return Vector2.ZERO
+		return ai.threat_field.avoid(actor.position,actor.velocity,actor.team,probe_only)
 	var result := Vector2.ZERO
 	for projectile: Flights.Shot in ai.projectile_cells.get(Vector2i((actor.position / 320).floor()), NO_SHELLS):
 		if projectile.life<=0 or not is_instance_valid(projectile.owner) or projectile.owner.team == actor.team: continue

@@ -1,3 +1,9 @@
+## 0.1.62 - 2026-12-31
+
+- Reduce repeated movement, targeting, weapon, collision and visibility work during large battles. Batch thruster flames and melee trails.
+- Reuse common snapshot data across recipients on hosts and relays while retaining per-player filtering.
+- Add a separate C# simulation benchmark for up to 1,000 visible units. This experiment is excluded from the game build and leaves live room limits unchanged.
+
 ## 0.1.61 - 2026-12-31
 
 - Organize rooms by mode, submode and variant. Add Breakthrough with sector capture, retreats and stage-specific deployment limits.

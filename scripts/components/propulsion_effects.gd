@@ -7,6 +7,7 @@ var trail_count := 0
 # Build the ordered view only for diagnostics. The hot path uses GPU slot indices.
 var trails: PackedFloat64Array:
  get:
+  if streams != null: return streams.expiry()
   var oldest := (trail_cursor + LIMIT - trail_count) % LIMIT
   var times := trail_expiry.slice(oldest, mini(oldest + trail_count, LIMIT))
   if oldest + trail_count > LIMIT: times.append_array(trail_expiry.slice(0, trail_cursor))
@@ -26,6 +27,12 @@ var effect_clock := 0.0
 var particle_material: ShaderMaterial
 var pilot_jets: MultiMesh
 var sfs_jets: MultiMesh
+var streams: RefCounted
+var hulls := PackedInt32Array()
+var frames := PackedVector2Array()
+var colors := PackedColorArray()
+var ids := PackedInt32Array()
+var bends := PackedFloat64Array()
 const SfsMount = preload("res://scripts/components/sfs_mount.gd")
 # Nozzle lips relative to the centre of the GP03D rear hull, in source pixels.
 const ORCHIS_OUTLETS := [
@@ -86,6 +93,10 @@ func _ready():
  var quad := QuadMesh.new(); quad.size = Vector2.ONE; batch.mesh = quad
  batch.custom_aabb = AABB(Vector3(-1024,-1024,-1),Vector3(Session.city.width+2048,Session.city.height+2048,2))
  batch.instance_count = INSTANCE_LIMIT; batch.visible_instance_count = 0
+ streams = preload("res://scripts/core/battle_backend.gd").create("WarExhaustStreams", "--script-exhaust")
+ if streams != null:
+  streams.configure(batch,LIMIT)
+  streams.bind_jets(jet_batch,pilot_jets,sfs_jets)
  slot_generations.resize(INSTANCE_LIMIT);slot_generations.fill(-1)
  particle_material = ShaderMaterial.new(); particle_material.shader = preload("res://shaders/propulsion_particles.gdshader")
  material = particle_material
@@ -129,6 +140,7 @@ class Outlet:
  var point: Vector2
  var width: float
  var jet: Transform2D
+ var hull := -1
  func _init(source: Dictionary, scale_factor: float):
   point = Vector2(source.y,source.x) * scale_factor
   width = float(source.get("size",1))
@@ -143,6 +155,8 @@ func _outlets(actor: WarCombatActor) -> Array:
  var result: Array[Outlet] = []
  var factor := outlet_scale(actor)
  for nozzle in mounts(actor): result.append(Outlet.new(nozzle,factor))
+ if streams != null and not result.is_empty():
+  result[0].hull = streams.register_hull(result)
  outlets_by_hull[key] = result
  return result
 
@@ -182,13 +196,15 @@ func step(delta):
   if particles_enabled:
    for i in range(trail_high_water): batch.set_instance_color(i, Color.TRANSPARENT)
    for item in bursts: retire_particle(item)
+   if streams != null: streams.reset_paths()
   particles_enabled = false
   trail_count = 0; bursts.clear(); last.clear(); trail_cursor=0;burst_cursor=0;trail_high_water=0;burst_high_water=0;batch.visible_instance_count=0; return
  particles_enabled = true
  for i in range(bursts.size()-1,-1,-1):
   bursts[i].age += delta
   if bursts[i].age > 0.65: retire_particle(bursts[i]);bursts.remove_at(i)
- while trail_count > 0:
+ if streams != null and trail_count > 0: _ring(streams.retire(effect_clock))
+ while streams == null and trail_count > 0:
   var oldest := (trail_cursor + LIMIT - trail_count) % LIMIT
   if effect_clock < trail_expiry[oldest]: break
   batch.set_instance_color(oldest, Color.TRANSPARENT)
@@ -198,24 +214,38 @@ func step(delta):
  emission += delta
  if emission >= 1.0/30.0:
   emission = fmod(emission,1.0/30.0)
+  var submitted := 0
+  if streams != null: _reserve_frames()
   for actor in world.actors:
    if not actor.presentation_active or actor.hp <= 0 or actor.fog_hidden or actor.silhouette:
-    last.erase(actor.actor_id)
+    if streams == null: last.erase(actor.actor_id)
     continue
    var cruise: bool = actor.in_space or actor.parts.boost_pose
    var moving: bool = actor.velocity.length_squared() > 1 if actor.in_space else actor.visual.moving
    var active: bool = ((cruise and moving) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
    if not active or actor.on_foot():
-    last.erase(actor.actor_id); continue
-   var positions: Array = last[actor.actor_id] if last.has(actor.actor_id) else last.get_or_add(actor.actor_id, [])
+    if streams == null: last.erase(actor.actor_id)
+    continue
    var nozzles := _outlets(actor)
    var transform := exhaust_frame(actor)
    var life := 0.32 if cruise and not actor.boosting else 0.46
    var tint := Color("ff4a37") if actor.abilities.active.get("type","") in ["overdrive","overboost"] else Color("459bff")
    tint.a = 0.61*(0.64 if actor.submerged else 1.0)*(0.85 if cruise else 1.0)
-   var axis := transform.x.normalized()
    var flow: Exhaust = exhausts.get(actor.actor_id)
    var bend := flow.bend if flow != null else 0.0
+   if streams != null:
+    if nozzles.is_empty(): continue
+    ids[submitted] = actor.actor_id
+    hulls[submitted] = nozzles[0].hull * 2 + int(life == 0.32)
+    frames[submitted*3] = transform.x
+    frames[submitted*3+1] = transform.y
+    frames[submitted*3+2] = transform.origin
+    colors[submitted] = tint
+    bends[submitted] = bend
+    submitted += 1
+    continue
+   var positions: Array = last[actor.actor_id] if last.has(actor.actor_id) else last.get_or_add(actor.actor_id, [])
+   var axis := transform.x.normalized()
    var offset := -axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5
    for i in range(nozzles.size()):
     var mount: Outlet = nozzles[i]
@@ -226,10 +256,17 @@ func step(delta):
     submit_trail(p, end, -axis*94, mount.width*16.0, tint, life)
    if positions.size() > nozzles.size(): positions.resize(nozzles.size())
 
+  if streams != null:
+   if submitted > 0: _ring(streams.paths(effect_clock,submitted,ids,hulls,frames,colors,bends))
+   else: streams.break_paths()
+
 func _draw() -> void:
  draw_multimesh(batch,null)
 
 func submit_trail(start: Vector2, end: Vector2, drift: Vector2, width: float, tint: Color, life: float) -> void:
+ if streams != null:
+  _ring(streams.manual(effect_clock,start,end,drift,width,tint,life))
+  return
  trail_expiry[trail_cursor] = effect_clock + life
  trail_count = mini(LIMIT, trail_count + 1)
  var direction := end-start
@@ -268,6 +305,20 @@ func ignition_frame(actor: WarCombatActor) -> Transform2D:
   body.origin = body * (center / outlets.size())
  return body
 
+func _reserve_frames() -> void:
+ if hulls.size() >= world.actors.size(): return
+ var capacity := nearest_po2(world.actors.size())
+ hulls.resize(capacity)
+ frames.resize(capacity*3)
+ colors.resize(capacity)
+ ids.resize(capacity)
+ bends.resize(capacity)
+
+func _ring(state: Vector3i) -> void:
+ trail_cursor = state.x
+ trail_count = state.y
+ trail_high_water = state.z
+
 func _process(_delta: float) -> void:
  if uploaded_clock!=effect_clock:
   uploaded_clock=effect_clock;particle_material.set_shader_parameter("simulation_time",effect_clock)
@@ -280,6 +331,8 @@ func _process(_delta: float) -> void:
  var count := 0
  var pilot_count := 0
  var sfs_count := 0
+ var submitted := 0
+ if streams != null: _reserve_frames()
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
  for actor in world.actors:
   if not actor.presentation_active or actor.hp <= 0 or (actor.motor.tank and not actor.motor.boost_allowed) or actor.silhouette or actor.fog_hidden: continue
@@ -301,9 +354,19 @@ func _process(_delta: float) -> void:
   exhaust.update(world.elapsed, actor.position, body.x.normalized(), actor.velocity)
   var pilot: bool = actor.on_foot()
   var jets := sfs_jets if mounted else (pilot_jets if pilot else jet_batch)
-  var available := jets.instance_count
   var tint := Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend)
-  for nozzle: Outlet in _outlets(actor):
+  var nozzles := _outlets(actor)
+  if streams != null:
+   if nozzles.is_empty(): continue
+   hulls[submitted] = (nozzles[0].hull << 2) | (2 if mounted else int(pilot))
+   frames[submitted*3] = body.x
+   frames[submitted*3+1] = body.y
+   frames[submitted*3+2] = body.origin
+   colors[submitted] = tint
+   submitted += 1
+   continue
+  var available := jets.instance_count
+  for nozzle: Outlet in nozzles:
    var index := sfs_count if mounted else (pilot_count if pilot else count)
    if index >= available: break
    jets.set_instance_transform_2d(index, body * nozzle.jet)
@@ -311,6 +374,10 @@ func _process(_delta: float) -> void:
    if mounted: sfs_count += 1
    elif pilot: pilot_count += 1
    else: count += 1
+ if streams != null:
+  if submitted > 0: streams.flames(submitted,hulls,frames,colors)
+  else: streams.flush_jets()
+  return
  if sfs_jets.visible_instance_count != sfs_count: sfs_jets.visible_instance_count = sfs_count
  if pilot_jets.visible_instance_count != pilot_count: pilot_jets.visible_instance_count = pilot_count
  if jet_batch.visible_instance_count != count: jet_batch.visible_instance_count = count

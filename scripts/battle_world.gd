@@ -97,6 +97,48 @@ var engine_clock := 0.0
 var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
 
+# Managed broad phase is local to this battle. An unregistered body (including
+# a newly built obstacle) must never be skipped by a cached sweep.
+var motion_space: RefCounted
+var _refresh_motion := false
+
+func _init_motion_space() -> void:
+	if not is_authority: return
+	motion_space = preload("res://scripts/core/battle_backend.gd").create("WarMotionSpace", "--engine-motion")
+	if motion_space == null: return
+	get_tree().node_added.connect(_motion_scene_change)
+	get_tree().node_removed.connect(_motion_scene_change)
+	_refresh_motion = true
+
+func _motion_scene_change(node: Node) -> void:
+	if motion_space == null or _refresh_motion: return
+	if node is PhysicsBody2D or node is CollisionShape2D or node is CollisionPolygon2D:
+		_invalidate_motion()
+
+func _invalidate_motion() -> void:
+	if motion_space != null:
+		motion_space.invalidate()
+		_refresh_motion = true
+
+func _bind_motion_space() -> void:
+	_refresh_motion = false
+	var bodies: Array[WarCombatActor] = []
+	if city.global_transform != Transform2D.IDENTITY or global_transform != Transform2D.IDENTITY: return
+	for node in get_tree().root.find_children("*","PhysicsBody2D",true,false):
+		if node.get_world_2d() != get_world_2d(): continue
+		if node is StaticBody2D and node.get_parent() == city and city.buildings.has(node.get_meta("building_id","")):
+			continue
+		if not node is WarCombatActor or node.get_parent() != self: return
+		var shape: CollisionShape2D = node.get_node_or_null("BodyCollision")
+		if shape == null or not shape.shape is CircleShape2D or shape.transform != Transform2D.IDENTITY or node.get_shape_owners().size() != 1: return
+		if node.motion_mode != CharacterBody2D.MOTION_MODE_FLOATING or node.safe_margin > 1.0 or node.scale != Vector2.ONE or node.rotation != 0.0 or node.skew != 0.0: return
+		bodies.append(node)
+	motion_space.configure(city.shot_cells,city.grid.region.size.x,city.CELL)
+	for body in bodies:
+		var circle: CircleShape2D = body.get_node("BodyCollision").shape
+		if not circle.changed.is_connected(_invalidate_motion): circle.changed.connect(_invalidate_motion)
+		motion_space.register_body(body,circle,body.motor.native_kernel)
+
 func _init_strategic_support():
 	if strategic != null: return
 	strategic = preload("res://scripts/training/strategic_support.gd").new()
@@ -237,6 +279,7 @@ func _ready() -> void:
 	camera.add_child(listener)
 	listener.make_current()
 	spatial.rebuild(actors)
+	_init_motion_space()
 	environment_fx = load("res://scripts/components/environment_effects.gd").new(); environment_fx.world = self; add_child(environment_fx)
 	var shadows = preload("res://scripts/components/unit_shadows.gd").new(); shadows.world = self; add_child(shadows)
 	MapCache.world = self; MapCache.refresh()
@@ -571,14 +614,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 		actor.order_secondary = false; actor.order_system = false; actor.order_boost_system = false; actor.order_flight = false; actor.order_transform = false
 		actor.order_fire = command.get("fire", false) if not actor.clash.is_empty() and actor.tackle_remaining <= 0 else false
 		return
-	var movement: Vector2 = command.get("move", Vector2.ZERO)
-	var aim: Vector2 = command.get("aim", Vector2.from_angle(actor.facing))
-	actor.drive_axes = command.get("drive_axes", false) == true and not actor.motor.vehicle.is_empty()
-	if not movement.is_finite(): movement = Vector2.ZERO
-	# Steering and throttle are independent. W+D must keep full forward speed.
-	actor.order_move = movement.clamp(-Vector2.ONE, Vector2.ONE) if actor.drive_axes else movement.limit_length()
-	actor.order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
-	actor.order_target = command.get("target", actor.position + actor.order_aim * 1000)
+	actor.read_steering(command)
 	if actor.relief != null:
 		actor.aim_altitude = INF
 		var aim_id := int(command.get("aim_actor",-1))
@@ -587,22 +623,7 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 			if target.hp > 0 and not target.awaiting_deployment and target.team != actor.team:
 				actor.aim_altitude = actor.relief.HIGH_AIR if target.UnitEnvironment.airborne(target) else actor.relief.ground(target.position)
 	if command.has("build_kind"): engineering.place(actor,command.build_kind,command.get("build_point"))
-	actor.order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
-	actor.order_scoped = command.get("scoped", false) == true
-	actor.order_fire = command.get("fire", false) == true
-	actor.order_secondary = command.get("secondary", false) == true
-	actor.order_system = command.get("system", false) == true
-	actor.order_boost_system = command.get("boost_system",false) == true
-	actor.order_flight = command.get("flight", false) == true
-	actor.order_tackle = command.get("tackle", false) == true
-	actor.order_transform = command.get("transform", false) == true
-	actor.order_guard = command.get("guard", false) == true and not actor.on_foot()
-	actor.order_boost = command.get("boost", false) == true
-	# Only human controllers use directionless boost to thrust along the nose.
-	if actor.order_boost and not actor.is_player and actor.owner_peer == 0 and actor.order_move.length_squared() <= 0.04:
-		actor.order_boost = false
-	if actor.order_boost and command.get("stick_boost", false):
-		actor.abilities.hold_stick_boost()
+	actor.read_actions(command)
 	if command.get("evade",false) == true: actor.abilities.try_evade()
 	if actor.order_tackle and melee_system.try_tackle(actor): return
 	if actor.order_move.length_squared() > 0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost:
@@ -618,15 +639,23 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 			if actor.secondary_slot >= 0: actor.arsenal.reload_weapon(actor.secondary_slot)
 		else: actor.arsenal.reload_weapon(actor.slot)
 
-# Work through the roster once per clip. Only spend spare time during the
-# initial selection / arrival, never delay deployment for missing frames.
+# The loading screen warms the frozen roster in small slices. Direct-entry
+# tools and late joins may defer the rest to the initial selection / arrival.
 const WARM_CLIPS := ["OnMovingWalk", "OnMoving", "Common_Shoot_A", "Common_Idle"]
 var _warm_actor := 0
 var _warm_clip := 0
 
-func _warm_poses() -> void:
+# Progress is measured by completed actor/clip pairs. Do not tick the world,
+# consume combat RNG, play feedback or move any actor during this pass.
+func prepare_deployment(budget_usec: int = 4000) -> float:
+	if actors.is_empty() or headless_worker or _warm_clip > WARM_CLIPS.size(): return 1.0
+	_warm_poses(budget_usec)
+	return float(_warm_clip * actors.size() + _warm_actor) / ((WARM_CLIPS.size() + 1) * actors.size())
+
+func _warm_poses(budget_usec: int = 450) -> void:
 	if _warm_actor >= actors.size(): _warm_actor = 0
-	var deadline := Time.get_ticks_usec() + 450
+	var deadline := Time.get_ticks_usec() + budget_usec
+	if _warm_clip == 0: projectile_system.warm_shots(actors.size(), deadline)
 	while _warm_clip <= WARM_CLIPS.size() and not actors.is_empty():
 		var visual := actors[_warm_actor].visual
 		if visual != null:
@@ -639,7 +668,52 @@ func _warm_poses() -> void:
 			_warm_clip += 1
 		if Time.get_ticks_usec() >= deadline: break
 
+# Simulation, fire, pose clocks, hit tests and the client's interpolation
+# always run on their original clocks. Only coalesce visual submissions when
+# multiple physics ticks run before one draw. Limit the trail sample gap to
+# three ticks (50 ms) even during a long render stall.
+var _presentation_delta := 0.0
+var _trail_delta := 0.0
+var presented_count := 0
+
+func _submit_trails() -> void:
+	var started := Time.get_ticks_usec()
+	blade_trails.step(_trail_delta)
+	_trail_delta = 0.0
+	profile_totals.blade += Time.get_ticks_usec() - started
+
+func _submit_effects() -> void:
+	var delta := _presentation_delta
+	_presentation_delta = 0.0
+	var next := Time.get_ticks_usec()
+	propulsion_fx.step(delta)
+	var started := Time.get_ticks_usec()
+	profile_totals.propulsion += started - next
+	environment_fx.step(delta)
+	var viewer = camera_target if is_instance_valid(camera_target) and camera_target.hp > 0 else player
+	for actor: WarCombatActor in actors:
+		if actor.presentation_active and (actor.relief != null or actor.silhouette or actor.elevation < 1.0 or actor.water_shader_depth != 0):
+			actor.UnitEnvironment.present(actor,viewer)
+	profile_totals.environment += Time.get_ticks_usec() - started
+
+# One render budget for the whole visible roster. Advance the pose scheduler
+# once per draw even when Godot catches up eight simulation steps. Only very
+# distant, low-priority rigs use this clock. Their animation uses actual time.
+var pose_phase := 0
+var _last_draw_tick := -1
+var dense_presentation := not OS.get_cmdline_user_args().has("--classic-crowd")
+
+func advance_pose_phase(tick: int) -> void:
+	if _last_draw_tick < 0 or presented_count < 96 or not dense_presentation:
+		pose_phase = tick
+	else:
+		pose_phase += clampi(tick - _last_draw_tick, 0, 3)
+	_last_draw_tick = tick
+
 func _process(delta:float) -> void:
+	advance_pose_phase(Engine.get_physics_frames())
+	if _trail_delta > 0.0: _submit_trails()
+	if _presentation_delta > 0.0: _submit_effects()
 	if ended: return
 	if not headless_worker and elapsed < 2.5 and _warm_clip <= WARM_CLIPS.size() and is_physics_processing():
 		_warm_poses()
@@ -699,7 +773,7 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	_step_reinforcements()
 	remaining = maxf(0, remaining - delta)
-	spatial.rebuild(actors)
+	spatial.rebuild(actors,ai_enabled)
 	path_budget = PATHS_PER_TICK
 	if ai_enabled: ai.prepare()
 	# Reduce decision frequency by 10%; preserve simulation and weapon ticks.
@@ -711,18 +785,22 @@ func _physics_process(delta: float) -> void:
 		ai_cursor += 1
 		if ai_enabled and actor.parked_by < 0 and not actor.is_player and actor.owner_peer==0 and actor.hp > 0:
 			_think(actor)
+	spatial.finish_decisions()
 	profile_totals.ai += Time.get_ticks_usec() - started
 	var actor_started := Time.get_ticks_usec()
 	render_rect = Rect2(camera.position + camera.offset - get_viewport_rect().size / camera.zoom / 2, get_viewport_rect().size / camera.zoom)
 	var visible_rect := unit_render_rect()
-	for actor in actors:
-		actor.path_refresh = maxf(0, actor.path_refresh - delta)
-		var present := not headless_worker and actor.fog_visibility > 0.0 and not actor.awaiting_deployment and visible_rect.has_point(actor.position)
-		if actor.presentation_active != present: actor.presentation_active = present
-		if actor.visible != present: actor.visible = present
-		if commands.has(actor.actor_id):
-			_apply_command(actor, commands[actor.actor_id])
-			commands.erase(actor.actor_id)
+	presented_count = 0
+	if _refresh_motion: _bind_motion_space()
+	if motion_space != null: motion_space.begin_step()
+	for actor: WarCombatActor in actors:
+		if actor.begin_world_step(delta, visible_rect, not headless_worker): presented_count += 1
+		if not commands.is_empty():
+			var id := actor.actor_id
+			var command: Variant = commands.get(id)
+			if command != null:
+				_apply_command(actor, command)
+				commands.erase(id)
 		if engineering.equipped(actor) or actor.tool_motion >= 0 or engineering.jobs.has(actor.actor_id):
 			engineering.step_actor(actor,delta,network!=null and network.owners.remote(actor))
 		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
@@ -741,6 +819,7 @@ func _physics_process(delta: float) -> void:
 					_respawn_ai(actor,next,deployment_position(actor.team,actor.spawn_index,destination))
 				break
 		spatial.relocate(actor.actor_id)
+	if motion_space != null: motion_space.end_step()
 	engineering.sfs.step()
 	camera.position = camera_target.position if is_instance_valid(camera_target) and camera_target.hp > 0 else player.position
 	profile_totals.actors += Time.get_ticks_usec() - actor_started
@@ -751,20 +830,14 @@ func _physics_process(delta: float) -> void:
 	var mark := Time.get_ticks_usec()
 	profile_totals.projectiles += mark - projectile_started
 	if not headless_worker:
-		blade_trails.step(delta)
-		var next := Time.get_ticks_usec()
-		profile_totals.blade += next - mark
-		propulsion_fx.step(delta)
+		_trail_delta += delta
+		_presentation_delta += delta
+		var immediate := actors.size() < 48 or not is_processing()
+		if immediate or _trail_delta >= (0.05 if presented_count >= 64 else 1.0/30.0):
+			_submit_trails()
+		if immediate or _presentation_delta >= 1.0/30.0:
+			_submit_effects()
 		mark = Time.get_ticks_usec()
-		profile_totals.propulsion += mark - next
-		environment_fx.step(delta)
-		var viewer = camera_target if is_instance_valid(camera_target) and camera_target.hp > 0 else player
-		for actor in actors:
-			if not actor.presentation_active: continue
-			actor.UnitEnvironment.present(actor,viewer)
-		next = Time.get_ticks_usec()
-		profile_totals.environment += next - mark
-		mark = next
 	objective_clock += delta
 	if objective_clock >= 0.1:
 		_step_objectives(objective_clock)
@@ -797,6 +870,8 @@ func _think(actor) -> void:
 	ai.think(actor)
 
 func line_clear(from: Vector2, to: Vector2) -> bool:
+	if projectile_system != null and projectile_system.probe_sight and projectile_system.native_query.clear_corridor(from,to):
+		return true
 	line_query.from = from; line_query.to = to; line_query.collision_mask = 1
 	return get_world_2d().direct_space_state.intersect_ray(line_query).is_empty()
 

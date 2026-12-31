@@ -570,7 +570,7 @@ func _physics_process(delta:float):
  if snapshot_clock>=interval and not snapshot_encoder.busy() and LobbyClient.udp!=null and LobbyClient.udp.ready() and LobbyClient.udp.can_upload(snapshot_encoder) and (LobbyClient.wire==null or LobbyClient.wire.outgoing.size()<=65536):
   snapshot_clock=clampf(snapshot_clock-interval,0.0,delta*0.99)
   _flush_critical_events()
-  var snapshot=make_snapshot()
+  var snapshot=make_snapshot(true)
   snapshot_count+=1
   LobbyClient.udp.submit_snapshot(1,LobbyClient.battle.id,snapshot_encoder,snapshot)
   events.clear()
@@ -607,7 +607,22 @@ func recovery_jobs(jobs:Array) -> Array:
   queued["guidance_id"]=target.actor_id if is_instance_valid(target) else -1
   result.append(queued)
  return result
-func make_snapshot() -> Dictionary:
+# Published packets own their data. Between ticks a loadout or melee
+# payload is usually unchanged. Compare against the detached copy so that
+# in-place changes (form switches, melee hit IDs) still invalidate it.
+# Only the read-only transport path shares these copies; direct callers
+# receive an independent snapshot for editing and takeover.
+var _kits_by_actor := {}
+var _strikes_by_actor := {}
+
+static func _frozen(cache: Dictionary, slot: int, source: Dictionary) -> Dictionary:
+ var previous = cache.get(slot)
+ if previous != null and previous == source: return previous
+ var saved := source.duplicate(true)
+ cache[slot] = saved
+ return saved
+
+func make_snapshot(for_transport := false) -> Dictionary:
  snapshot_serial+=1
  var actors:Array=[]
  var owner_actions:Dictionary={}
@@ -624,7 +639,12 @@ func make_snapshot() -> Dictionary:
   if a.arsenal.artillery_slot>=0:artillery[a.actor_id]=[a.arsenal.artillery_slot,a.arsenal.artillery_age]
   if a.owner_peer>0:owners.refresh_consequences(a)
   # Finished attacks retain their local payload for reuse/debugging, but cannot resume.
-  var melee_payload:Dictionary=a.arsenal.melee_payload.duplicate(true) if a.arsenal.melee_active() else {}
+  var melee_payload:Dictionary={}
+  if a.arsenal.melee_active():
+   melee_payload=_frozen(_strikes_by_actor,a.actor_id,a.arsenal.melee_payload) if for_transport else a.arsenal.melee_payload.duplicate(true)
+  elif for_transport and not _strikes_by_actor.is_empty():
+   _strikes_by_actor.erase(a.actor_id)
+  var loadout:=_frozen(_kits_by_actor,a.actor_id,a.config) if for_transport else a.config.duplicate(true)
   authority_actions[a.actor_id]={"jobs":[] if a.arsenal.jobs.is_empty() else recovery_jobs(a.arsenal.jobs),"payload":melee_payload,"target":a.arsenal.channel_target,"motor":[a.motor.boost_age,a.motor.boost_held,a.motor.boost_initial_speed,a.motor.boost_cooldown,a.motor.foot_clock],"clash_ready":a.clash_ready,"health":[a.health.dp_delay,a.health.burn_tick,a.health.protection,a.health.knocked_down],"burn_weapon":{} if a.health.burn_weapon.is_empty() else a.health.burn_weapon.duplicate(true),"burn_owner":a.health.burn_owner.actor_id if is_instance_valid(a.health.burn_owner) else -1,"environment":[a.knockback,a.vertical_speed,a.landing_peak,a.fire_held]}
   if a.owner_peer>0:
    owner_actions[a.actor_id]={"payload":melee_payload,"target":a.arsenal.channel_target}
@@ -632,7 +652,7 @@ func make_snapshot() -> Dictionary:
   if a.owner_peer>0 and a.exit_remaining>0:
    owner_actions[a.actor_id].exit_walk=[a.exit_target,a.exit_remaining]
   if a.health.field!=null:fields[a.actor_id]=a.health.field.charge
-  actors.append([a.actor_id,a.position,a.config.duplicate(true),Schema.actor_values(a),Schema.arsenal_values(a.arsenal),Schema.visual_values(a.visual),Schema.ability_values(a.abilities),a.abilities.active.get("id",""),a.health.knocked_down,a.motor.boost_age])
+  actors.append([a.actor_id,a.position,loadout,Schema.actor_values(a),Schema.arsenal_values(a.arsenal),Schema.visual_values(a.visual),Schema.ability_values(a.abilities),a.abilities.active.get("id",""),a.health.knocked_down,a.motor.boost_age])
 
  var shots:Array=[]
  var live_owner_shots:Dictionary={}
@@ -1020,6 +1040,7 @@ func present(delta:float):
  var lead_weight:=1.0-smoothstep(blend_time+0.01,blend_time+0.13,target_age)
  const NO_SAMPLE := {}
  var driven:WarCombatActor=world.player if owners.initialized and phase=="playing" and owners.local(world.player) else null
+ world.presented_count=0
  for a:WarCombatActor in world.actors:
   if not interest_ids.has(a.actor_id):
    if a.presentation_active:a.presentation_active=false
@@ -1040,6 +1061,7 @@ func present(delta:float):
   if not visible_now:
    clear_lead(a)
    continue
+  if a.hp>0:world.presented_count+=1
   if not locally_driven:a.visual.advance_animation(delta)
   a.visual.rotation=a.body_facing()+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
   if not a.clash.is_empty():world.melee_system.hold(a)
@@ -1117,7 +1139,7 @@ func _restore_flights(snapshot:Dictionary,takeover:bool)->void:
     # Acknowledging a predicted shot must never rewind its visual flight.
     predicted.append(p)
     continue
-  system.pool.append(p)
+  system.recycle(p)
  world.projectiles.clear()
  var in_space:bool=Session.city.get("environment","")=="space"
  var weapons:Dictionary=snapshot.get("render_weapons",EMPTY)

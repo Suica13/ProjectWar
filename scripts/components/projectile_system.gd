@@ -11,21 +11,27 @@ var irradiation := preload("res://scripts/components/irradiation_beams.gd").new(
 # Active rounds are live state. Dictionaries are only used at the network and
 # event boundary, never as the per-pixel or per-tick flight representation.
 class Shot:
+	const EMPTY_SPEC := {}
+	const DEFAULT_INTERCEPT := ["melee","vulcan"]
 	var owner: WarCombatActor
 	var id: String
 	# Only requested by a network host. Frozen definitions may still belong to a
 	# worker/anchor when this slot is recycled, so detach instead of clearing.
 	var network_key := -1
-	var network_spec: Dictionary = {}
+	var network_spec: Dictionary = EMPTY_SPEC
 	var weapon: Dictionary:
 		set(value):
 			network_key = -1
-			if not network_spec.is_empty(): network_spec = {}
+			if not network_spec.is_empty(): network_spec = EMPTY_SPEC
 			weapon = value
+			if value.is_empty():
+				vulcan = false
+				interceptable = false
+				return
 			# The weapon definition stays constant for the life of this shot,
 			# including restored shots and slots reused from the pool.
-			vulcan = "vulcan" in str(value.get("category", "")) or value.get("parameters", {}).get("kind", "") == "head_vulcan"
-			interceptable = "vulcan" in value.get("projectile", {}).get("interceptedBy", ["melee","vulcan"])
+			vulcan = "vulcan" in str(value.get("category", "")) or value.get("parameters", EMPTY_SPEC).get("kind", "") == "head_vulcan"
+			interceptable = "vulcan" in value.get("projectile", EMPTY_SPEC).get("interceptedBy", DEFAULT_INTERCEPT)
 	var vulcan := false
 	var interceptable := false
 	var position: Vector2
@@ -104,7 +110,7 @@ class Shot:
 		bolt_scale.x *= maxf(0.01, float(data.get("lengthScale", 1.0)))
 
 	func reset_optional() -> void:
-		if not tether_flight.is_empty(): tether_flight = {}
+		if not tether_flight.is_empty(): tether_flight = EMPTY_SPEC
 		trail_anchor = Vector2.INF
 		aim_z = INF
 		firing_point = Vector2.INF
@@ -161,6 +167,25 @@ class Shot:
 
 var active: Array[Shot] = []
 var pool: Array[Shot] = []
+# An exceptional barrage may exceed this idle budget. Never evict live rounds.
+const MAX_IDLE_SHOTS := 768
+
+func warm_shots(roster: int, deadline: int) -> void:
+	var wanted := mini(roster * 2, 160) - active.size()
+	while pool.size() < wanted and Time.get_ticks_usec() < deadline:
+		pool.append(Shot.new())
+
+func recycle(p: Shot) -> void:
+	if pool.size() >= MAX_IDLE_SHOTS: return
+	# Drop heavy resources without touching dictionaries retained by worker
+	# tasks. Node references do not own their nodes. Keep the shooter valid
+	# through the current step's hit callbacks and overwrite on acquisition.
+	p.art = null
+	p.weapon = Shot.EMPTY_SPEC
+	p.trail_data = Shot.EMPTY_SPEC
+	p.tether_flight = Shot.EMPTY_SPEC
+	pool.append(p)
+
 # Trail vertices and lifetimes change at different rates. Keep immutable
 # draw geometry in reusable slots, and compact only the live indices.
 class TrailBuffer:
@@ -246,6 +271,44 @@ var trails: RefCounted = TrailBuffer.new()
 var native_query: RefCounted
 var _query_roster: Array[WarCombatActor] = []
 var managed_styles := false
+var dense_shots := true
+var cache_shield_shapes := false
+# Data shared only inside one battle. Never retain a launcher, owner event or
+# target in this cache. Scoped and edited projectile specs replace the entry.
+class ShellPlan:
+	var original: Dictionary
+	var projectile: Dictionary
+	var style: String
+	var calibrated: bool
+	var trail: Dictionary
+	var trail_index: int
+	var art: ShotArt
+	var art_speed: float
+
+var shell_plans := {}
+
+func _shell_plan(w: Dictionary, style: String) -> ShellPlan:
+	var id: String = w.id
+	var calibrated: bool = w.get("calibratedMuzzle", false)
+	var plan: ShellPlan = shell_plans.get(id)
+	if plan != null and plan.style == style and plan.calibrated == calibrated and plan.original == w.projectile:
+		return plan
+	# These two presets depend on the raw projectile, id, style and muzzle
+	# correction only. Leave charged, guided, indirect and beam presets alone.
+	var prepared := BeamBatch.prepare_shot(w)
+	plan = ShellPlan.new()
+	plan.original = w.projectile.duplicate(true)
+	# Decouple the immutable visual definition from later in-place editor
+	# changes, including nested tracer fields shared by the source weapons.
+	prepared.projectile = prepared.projectile.duplicate(true)
+	plan.projectile = prepared.projectile
+	plan.style = style
+	plan.calibrated = calibrated
+	plan.trail = _flight_trail(prepared, Color.TRANSPARENT, 0.0)
+	plan.trail_index = _trail_style(plan.trail, 0.0)
+	if shell_plans.size() >= 192: shell_plans.clear()
+	shell_plans[id] = plan
+	return plan
 var grenade_style := -1
 var rocket_style := -1
 var trail_points := PackedVector2Array()
@@ -253,7 +316,7 @@ var trail_indices := PackedInt32Array()
 var trail_room := 0
 var trail_view: Rect2
 var probe_terrain := false
-var terrain_bound := false
+var probe_sight := false
 var advance_clear := false
 var reuse_shields := false
 var flames: Array = []
@@ -305,6 +368,7 @@ func _ready() -> void:
 		mortar_layer.draw.connect(_draw_mortar_flight)
 		bolts = BeamBatch.new()
 		add_child(bolts)
+	dense_shots = not "--classic-crowd" in OS.get_cmdline_user_args()
 	reuse_shields = not "--uncached-shields" in OS.get_cmdline_user_args()
 	const Backend = preload("res://scripts/core/battle_backend.gd")
 	var managed_trails := Backend.create("WarTrailBuffer", "--script-trails")
@@ -316,16 +380,23 @@ func _ready() -> void:
 	native_query = Backend.create("WarProjectileQuery", "--script-projectiles")
 	if native_query != null:
 		native_query.bind_output(ray_candidates)
+		if native_query.has_method("cache_teams"): native_query.cache_teams(dense_shots)
+		cache_shield_shapes = dense_shots and reuse_shields and native_query.has_method("remember_shield")
 		batch_flights = not "--single-flight" in OS.get_cmdline_user_args()
+		filter_volleys = batch_flights and native_query.has_method("probe_segment") and not "--legacy-volleys" in OS.get_cmdline_user_args()
 		probe_terrain = native_query.has_method("probe") and not "--full-terrain-rays" in OS.get_cmdline_user_args()
 		advance_clear = native_query.has_method("probe_flight") and not "--script-flight" in OS.get_cmdline_user_args()
-		if probe_terrain: get_tree().node_added.connect(_check_terrain_body)
+		if probe_terrain:
+			native_query.set_terrain(world.city.shot_cells, world.city.grid.region.size.x, world.city.CELL)
+			probe_sight = not "--engine-sight" in OS.get_cmdline_user_args()
+			get_tree().node_added.connect(_check_terrain_body)
 
 func _check_terrain_body(node: Node) -> void:
 	# The map is built before this system. Dynamic obstacles are not part of
 	# the static coverage mask, so resume full ray tests for custom battles.
 	if node is PhysicsBody2D and not node is WarCombatActor and node.get_world_2d() == get_world_2d():
 		probe_terrain = false
+		probe_sight = false
 		get_tree().node_added.disconnect(_check_terrain_body)
 
 func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> void:
@@ -351,7 +422,19 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		GameAudio.play_at(weapon.get("sound", ""), origin, world.player.position, "Sfx", 1.0, actor == world.player)
 		return
 	if active.size() >= LIMIT or not weapon.has("projectile"): return
-	if weapon.has("visualFx"): weapon = BeamBatch.prepare_shot(weapon)
+	var plan: ShellPlan
+	if weapon.has("visualFx"):
+		var style_name: String = weapon.visualFx.get("shot","")
+		if dense_shots and (style_name == "machine" or style_name == "rotary") \
+				and not thrown and not weapon.has("mortar") and not weapon.has("airBomb") \
+				and not weapon.has("delivery") and not weapon.get("charged",false) \
+				and float(weapon.projectile.get("trackingSeconds",0)) <= 0:
+			plan = _shell_plan(weapon, style_name)
+			# The outer dictionary is mutable and belongs to this discharge only.
+			weapon = weapon.duplicate()
+			weapon.projectile = plan.projectile
+		else:
+			weapon = BeamBatch.prepare_shot(weapon)
 	var data: Dictionary = weapon.projectile
 	if data.has("tether"):
 		var tether := {"owner": actor, "weapon": weapon, "age": 0.0, "angle": direction.angle()}
@@ -372,8 +455,8 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	var guidance = null
 	if float(data.get("trackingSeconds", 0)) > 0:
 		guidance = weapon.guidance_target if weapon.has("guidance_target") else actor.arsenal.guided_target(int(weapon.get("runtime_slot", -1)))
-	var tint := BeamBatch.bolt_color(weapon)
-	var shell_profile := BeamBatch.shell_profile(weapon)
+	var tint := Color.TRANSPARENT if plan != null else BeamBatch.bolt_color(weapon)
+	var shell_profile := 1 if plan != null else BeamBatch.shell_profile(weapon)
 	var rifle := tint.a > 0 and BeamBatch.long_pulse(weapon)
 	var heavy := tint.a > 0 and BeamBatch.heavy_beam(weapon)
 	var flash_origin:Vector2 = actor.visual.displayed_muzzle(origin)
@@ -381,8 +464,12 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 	if tint.a > 0:
 		tip = BeamBatch.muzzle_tip(flash_origin - Vector2(0, actor.elevation), bearing, weapon.id, weapon.category, weapon.get("calibratedMuzzle", false))
 	var exhaust := _exhaust_offset(data) if shell_profile == BeamBatch.ROCKET else 0.0
-	var trail := _flight_trail(weapon, tint, exhaust)
-	var style := _trail_style(trail, exhaust)
+	var trail := plan.trail if plan != null else _flight_trail(weapon, tint, exhaust)
+	var style := plan.trail_index if plan != null else _trail_style(trail, exhaust)
+	var wire := Modules.kind(weapon) == "wire"
+	var ground_only := thrown or weapon.has("mortar")
+	var straight: bool = not ground and guidance == null and not wire
+	if wire: modules.wires = true
 	for unused in range(count):
 		var angle := bearing + deg_to_rad(rng.randf_range(-spread, spread))
 		var p: Shot = Shot.new() if pool.is_empty() else pool.pop_back()
@@ -397,7 +484,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.age = 0.0
 		p.weapon = weapon
 		if data.has("tether"): p.tether_flight = tethers.back()
-		p.ground_only = preload("res://scripts/core/launcher_rules.gd").ground_only(weapon)
+		p.ground_only = ground_only
 		p.hit_ordinal = 0
 		p.id = weapon.id
 		p.pellet_index = unused
@@ -416,8 +503,7 @@ func fire(actor, origin: Vector2, direction: Vector2, weapon: Dictionary) -> voi
 		p.exhaust_offset = exhaust
 		p.hp = float(data.get("hp", 0))
 		p.ground = ground
-		p.straight_flight = not ground and guidance == null and Modules.kind(weapon)!="wire"
-		if Modules.kind(weapon)=="wire": modules.wires=true
+		p.straight_flight = straight
 		if not ground and actor.elevation != 1.0:
 			p.descent_time = maxf(0.2, minf(1, float(tuning.get("range", 1500)) / maxf(1, p.speed)))
 		p.start = origin
@@ -617,6 +703,9 @@ var segment_lengths := PackedFloat64Array()
 var segment_owners := PackedInt32Array()
 var snapshot_valid := false
 var batch_flights := true
+var filter_volleys := false
+var volley_active := false
+var local_contacts := true
 
 func _check_flights(delta: float) -> void:
 	var count := active.size()
@@ -639,7 +728,11 @@ func advance_flight(shot: Shot, delta: float, clear: bool = false, flat_dry := f
 	var start: Vector2 = shot.position
 	var end: Vector2 = start + shot.direction * travel
 	if not clear:
-		var status: int = native_query.probe_flight(start, end, travel, shot.owner.actor_id)
+		var status: int
+		if volley_active and shot.tether_flight.is_empty():
+			status = native_query.probe_segment(start,end,shot.direction,travel,shot.owner.team)
+		else:
+			status = native_query.probe_flight(start, end, travel, shot.owner.actor_id)
 		if status != 1: return status
 	shot.position = end
 	shot.age += delta
@@ -749,6 +842,9 @@ func _queue_trail(start: Vector2, end: Vector2, style: int, data: Dictionary) ->
 
 func prepare_grid() -> void:
 	var grid := world.spatial
+	if grid.native_grid != null:
+		native_query.prepare_grid(grid.native_grid)
+		return
 	# Array equality compares the ordered actor references in-engine.
 	# Avoid marshalling the entire roster through .NET every physics tick.
 	if _query_roster != grid.actors:
@@ -841,7 +937,9 @@ func step(delta: float) -> void:
 	for i in range(fading_smoke.size() - 1, -1, -1):
 		var remnant := fading_smoke[i]
 		remnant.age += delta
-		if remnant.age >= remnant.flight + SMOKE_LIFETIME: fading_smoke.remove_at(i)
+		if remnant.age >= remnant.flight + SMOKE_LIFETIME:
+			fading_smoke.remove_at(i)
+			recycle(remnant)
 	for index in range(tethers.size() - 1, -1, -1):
 		var tether: Dictionary = tethers[index]
 		tether.age += delta
@@ -869,11 +967,9 @@ func step(delta: float) -> void:
 				break
 	if batch:
 		prepare_grid()
-		if probe_terrain and not terrain_bound:
-			terrain_bound = true
-			native_query.set_terrain(world.city.shot_cells, world.city.grid.region.size.x, world.city.CELL)
 	var fast: bool = batch and advance_clear and world.is_authority and (world.strategic == null or world.strategic.devices.is_empty())
-	snapshot_valid = fast and batch_flights and probe_terrain and active.size() >= 32
+	volley_active = fast and filter_volleys and probe_terrain
+	snapshot_valid = fast and not volley_active and batch_flights and probe_terrain and active.size() >= 32
 	if snapshot_valid: _check_flights(delta)
 	for index in range(active.size() - 1, -1, -1):
 		var p: Shot = active[index]
@@ -891,7 +987,7 @@ func step(delta: float) -> void:
 			if intercepted and p.weapon.has("warhead"):
 				if remote_owner_shot(p): world.network.owners.intercepted(p)
 			elif p.weapon.get("type", "") != "melee": impact(p, null, p.position)
-			active.remove_at(index); pool.append(p); continue
+			active.remove_at(index); recycle(p); continue
 		var shooter: WarCombatActor = p.owner
 		var simulate_contact: bool = world.is_authority or world.network.owners.local(shooter)
 		var weapon: Dictionary = p.weapon
@@ -905,7 +1001,7 @@ func step(delta: float) -> void:
 				var defense = world.ground_defense
 				if defense!=null and not defense.interceptors.is_empty() and defense.intercept_mortar(p,previous_ground,previous_visual):
 					active.remove_at(index)
-					pool.append(p)
+					recycle(p)
 					continue
 			else:
 				p.position = p.start.lerp(p.destination, clampf(p.age / p.flight, 0, 1))
@@ -921,7 +1017,7 @@ func step(delta: float) -> void:
 			if p.life <= 0:
 				if weapon.has("mortar") and particles and world.presentation_contains(p.destination, 390):
 					# The live Shot is pooled immediately after impact.
-					var remnant := Shot.new()
+					var remnant: Shot = Shot.new() if pool.is_empty() else pool.pop_back()
 					remnant.start = p.start
 					remnant.destination = p.destination
 					remnant.initial_elevation = p.initial_elevation
@@ -930,7 +1026,7 @@ func step(delta: float) -> void:
 					remnant.age = p.age
 					fading_smoke.append(remnant)
 				impact(p, null, p.start)
-				active.remove_at(index); pool.append(p)
+				active.remove_at(index); recycle(p)
 			continue
 		if p.target != null and world.strategic != null and world.strategic.remaining > 0:
 			var field = world.strategic
@@ -1035,8 +1131,9 @@ func step(delta: float) -> void:
 		if p.remaining <= 0 or p.life <= 0:
 			if not p.tether_flight.is_empty():
 				p.tether_flight.limit = p.start.distance_to(p.position)
-			active.remove_at(index); pool.append(p)
+			active.remove_at(index); recycle(p)
 	shield_boxes.clear()
+	volley_active = false
 	if batch: native_query.finish()
 	if not trail_indices.is_empty():
 		trails.emit_batch(trail_points, trail_indices)
@@ -1108,8 +1205,20 @@ func impact(record, victim, source: Vector2) -> void:
 	snapshot_valid = false
 	var p: Shot = Shot.from_record(record) if record is Dictionary else record
 	if record is Dictionary: _restore_bolt(p, record)
-	# Damage, splash and state changes may move or break a shield mid-volley.
-	shield_boxes.clear()
+	# Direct fire changes the shooter and target. Area effects, destruction
+	# and special payloads can affect arbitrary actors: discard the entire view.
+	var local_hit: bool = volley_active and local_contacts and victim != null and p.straight_flight \
+		and victim.hp > 0 and victim.sfs_unit.is_empty() and victim.cargo == null \
+		and not p.weapon.has("warhead") and not p.weapon.has("delivery") \
+		and preload("res://scripts/core/weapon_distances.gd").outer(p.weapon) <= 0
+	if local_hit:
+		shield_boxes.erase(victim)
+		shield_boxes.erase(p.owner)
+		native_query.invalidate_contact(victim.actor_id, victim)
+		native_query.invalidate_contact(p.owner.actor_id, p.owner)
+	else:
+		if volley_active: native_query.invalidate_volley()
+		shield_boxes.clear()
 	if Launcher.Throws.item(p.weapon):
 		# Landing is host-authoritative. Predicted item flights never report hits.
 		if world.is_authority:
@@ -1127,6 +1236,9 @@ func impact(record, victim, source: Vector2) -> void:
 	if victim != null and not p.reaches(victim): victim = null
 	if victim != null:
 		victim.apply_weapon_hit(weapon, source, p.owner, p.shield_hit)
+		if local_hit and victim.hp <= 0:
+			native_query.invalidate_volley()
+			shield_boxes.clear()
 	var native: Dictionary = weapon.get("nativePayload", {})
 	var inner := preload("res://scripts/core/weapon_distances.gd").inner(weapon)
 	var outer := preload("res://scripts/core/weapon_distances.gd").outer(weapon)
@@ -1222,8 +1334,8 @@ func texture(file: String) -> Texture2D:
 		textures[file] = load(file)
 	return textures[file]
 
-# Cache sheet geometry per flight. The pooled dictionary is replaced on
-# launch, and only gameplay fields are serialized in network snapshots.
+# Immutable sheet geometry can be shared by identical rounds. Only
+# gameplay fields are serialized in network snapshots.
 class ShotArt:
 	var sheet: Texture2D
 	var frames: int
@@ -1407,7 +1519,16 @@ func _draw() -> void:
 		if art == null:
 			var data: Dictionary = p.weapon.projectile
 			if data.get("texture","").is_empty() or data.has("tether"): continue
-			art = ShotArt.new(p,data,texture(data.texture))
+			# All geometric values are immutable except the speed-dependent
+			# tracer length. Compute once per shared round, not once per pellet.
+			var plan: ShellPlan = shell_plans.get(p.id) if not p.ground and not shell_plans.is_empty() else null
+			if plan != null and is_same(data,plan.projectile):
+				if plan.art == null or plan.art_speed != p.speed:
+					plan.art = ShotArt.new(p,data,texture(data.texture))
+					plan.art_speed = p.speed
+				art = plan.art
+			else:
+				art = ShotArt.new(p,data,texture(data.texture))
 			p.art = art
 		var age := float(p.age)
 		var point: Vector2
@@ -1528,14 +1649,17 @@ func shield_ray(actor: WarCombatActor, start: Vector2, end: Vector2, reuse: bool
 		for layer in visual.shield_layers:
 			if not visual.layer_visible(layer): continue
 			var sprite: Sprite2D = visual.sprites[layer.name]
-			visual.apply_layer_transform(layer, sprite)
+			var basis := visual.contact_layer(layer, sprite)
 			var dimensions: Dictionary = layer.get("shieldHitbox", {})
 			var box := ShieldBox.new()
 			box.half = Vector2(float(dimensions.get("width", 14)), float(dimensions.get("length", 62))) / 5.2
-			box.inverse = (visual.combat_transform() * sprite.transform).affine_inverse()
+			box.inverse = (visual.combat_transform() * basis).affine_inverse()
 			boxes.append(box)
 		if reuse and previous_clip == visual.attack_clip and previous_state == visual.state_clip:
 			shield_boxes[actor] = boxes
+			if cache_shield_shapes and volley_active and boxes.size() == 1:
+				var single := boxes[0]
+				native_query.remember_shield(actor.actor_id, actor, single.inverse, single.half, actor.elevation)
 	var nearest := INF
 	var height := Vector2(0, actor.elevation)
 	for box in boxes:
@@ -1554,6 +1678,11 @@ func shield_ray(actor: WarCombatActor, start: Vector2, end: Vector2, reuse: bool
 	return nearest
 
 var missiles: Array[Shot] = []
+# Interceptor cells only live for one query. Keep empty buffers across bursts,
+# never projectiles or actor references from the previous simulation step.
+var interceptor_cells := {}
+var interceptor_free: Array[Array] = []
+const RETAINED_INTERCEPT_CELLS := 128
 
 func _intercept(delta: float) -> void:
 	missiles.clear()
@@ -1563,27 +1692,40 @@ func _intercept(delta: float) -> void:
 		if p.vulcan: has_vulcan = true
 		if p.hp > 0 and p.interceptable: missiles.append(p)
 	if missiles.is_empty() or not has_vulcan: return
-	var cells := {}
+	var cells := interceptor_cells
 	const NO_BULLETS := []
 	for p: Shot in active:
 		if p.vulcan and p.life > 0:
-			var cell := Vector2i(Vector2(p.position) / 256)
-			if not cells.has(cell): cells[cell] = []
-			cells[cell].append(p)
+			var cell := Vector2i(p.position / 256)
+			var bucket = cells.get(cell)
+			if bucket == null:
+				bucket = [] if interceptor_free.is_empty() else interceptor_free.pop_back()
+				cells[cell] = bucket
+			bucket.append(p)
 	for missile: Shot in missiles:
-		var cell := Vector2i(Vector2(missile.position) / 256)
+		var cell := Vector2i(missile.position / 256)
+		var velocity := missile.direction * missile.speed
 		for x in range(-1, 2):
+			if missile.life <= 0: break
 			for y in range(-1, 2):
+				if missile.life <= 0: break
 				for bullet: Shot in cells.get(cell + Vector2i(x, y), NO_BULLETS):
 					if bullet.owner.team == missile.owner.team or bullet.life <= 0 or missile.life <= 0: continue
 					var relative: Vector2 = bullet.position - missile.position
-					var travel: Vector2 = (bullet.direction * bullet.speed - missile.direction * missile.speed) * delta
+					var travel: Vector2 = (bullet.direction * bullet.speed - velocity) * delta
 					var t := clampf(-relative.dot(travel) / maxf(0.0001, travel.length_squared()), 0, 1)
 					if (relative + travel * t).length_squared() > 900: continue
 					if not world.line_clear(bullet.position, missile.position): continue
 					missile.hp -= float(bullet.weapon.get("damage", 0)); bullet.life = 0
 					if missile.hp <= 0:
 						missile.life = 0
+						break
+	for key in cells:
+		if interceptor_free.size() == RETAINED_INTERCEPT_CELLS: break
+		var bucket: Array = cells[key]
+		bucket.clear()
+		interceptor_free.append(bucket)
+	cells.clear()
 
 func _step_flames(delta: float) -> void:
 	for index in range(flames.size() - 1, -1, -1):

@@ -6,6 +6,23 @@ float streak(float radius, float center, float width) {
 	return 1.0 - smoothstep(0.0, width, abs(radius-center));
 }
 
+// The strip has a fixed profile and lifetime. UV stores those integers
+// alongside birth time in [0, 2) and distance down the blade in [0, 1].
+uniform float trail_clock;
+
+void vertex() {
+	float life = floor(UV.x * 0.5) * 0.01;
+	float age = mod(trail_clock - mod(UV.x, 2.0), 2.0);
+	// A just-born sample can round a few microseconds past the uniform.
+	// Live trails are trimmed after 0.34 s, never anywhere near a full period.
+	if (age > 1.0) { age = 0.0; }
+	float profile = floor(UV.y * 0.5);
+	UV = vec2(profile, UV.y - 2.0 * profile);
+	float strength = profile == 2.0 ? 0.58 : (profile == 3.0 ? 1.15 : 0.78);
+	float fade = max(0.0, 1.0 - age / life);
+	COLOR.a = floor(min(COLOR.a * fade * fade * strength, 1.0) * 255.0) / 255.0;
+}
+
 void fragment() {
 	float y = clamp(UV.y,0.0,1.0);
 	float energy;

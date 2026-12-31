@@ -40,10 +40,20 @@ func run() -> void:
 		player.set_deployment_pending(false)
 		var system = battle.projectile_system
 		module(player.motor.native_kernel, "WarMotorKernel")
+		module(player.state_kernel, "WarUnitState")
+		module(player.arsenal.native_kernel, "WarWeaponController")
 		module(player.visual.battle_rig.solver, "WarPoseSolver")
 		module(player.visual.native_layers, "WarLayerBatch")
 		module(system.native_query, "WarProjectileQuery")
 		module(system.trails, "WarTrailBuffer")
+		module(battle.spatial.native_grid, "WarBattleGrid")
+		module(battle.ai.threat_field, "WarThreatField")
+		module(battle.motion_space, "WarMotionSpace")
+		if battle.fog_of_war != null:
+			module(battle.fog_of_war._pass, "WarVisibilityPass")
+		if not battle.headless_worker:
+			module(battle.blade_trails.ribbons, "WarBladeRibbons")
+			module(battle.propulsion_fx.streams, "WarExhaustStreams")
 		for tick in 15:
 			await physics_frame
 			player.order_move = Vector2.RIGHT

@@ -16,8 +16,15 @@ var memory: Dictionary = {}
 var nearby_actors: Array[WarCombatActor] = []
 var formation_choices: Dictionary = {}
 var formation_costs: Dictionary = {}
+var threat_field := preload("res://scripts/core/battle_backend.gd").create("WarThreatField","--script-threats")
+var threat_slots: Array = []
+var threat_vectors := PackedVector2Array()
+var threat_values := PackedFloat64Array()
+var threat_cells := 0
 var projectile_cells: Dictionary = {}
+var threat_buckets: Array[Array] = []
 var target_pressure: Dictionary = {}
+var station_rings: Dictionary = {}
 
 func _state(actor: WarCombatActor) -> Dictionary:
 	if not memory.has(actor.actor_id): memory[actor.actor_id] = {"target": null, "rethink": 0.0, "personality": actor.actor_id % 3, "next_tackle": world.elapsed + 20.0 + float(actor.actor_id % 13)}
@@ -50,8 +57,8 @@ func think(actor: WarCombatActor) -> void:
 		actor.cancel_emergency_return()
 		Staging.exposed(actor,state,world.elapsed)
 		state.next_decision=0.0
-	var personality: int = int(state.get("personality", actor.actor_id % 3)) # 0 melee, 1 ranged, 2 survival
 	if world.elapsed < float(state.get("next_decision", 0)): return
+	var personality: int = int(state.get("personality", actor.actor_id % 3)) # 0 melee, 1 ranged, 2 survival
 	state.next_decision = world.elapsed + (0.18 if personality == 0 else 0.22 if personality == 1 else 0.32)
 	var objective: Dictionary
 	if world.breakthrough != null:
@@ -63,7 +70,11 @@ func think(actor: WarCombatActor) -> void:
 				"boost":direction.length_squared()>0.25 and not actor.boost_exhausted,"fire":false,"secondary":false})
 			return
 	else:
-		objective = orders.objective(actor, state, attack_objective(actor), world.elapsed)
+		# Commanded squads do not need an HQ and point scan unless the
+		# order has expired or its target has disappeared.
+		const UNASSIGNED := {}
+		objective = orders.objective(actor, state, UNASSIGNED, world.elapsed)
+		if objective.is_empty(): objective = attack_objective(actor)
 	var target = Perception.choose(self,actor,state,personality)
 	var destination: Vector2 = objective.position
 	var retreat: bool = state.get("retreat", false)
@@ -152,12 +163,14 @@ func think(actor: WarCombatActor) -> void:
 		state.braking = true
 	else:
 		move = Staging.avoid_neighbors(self,actor,move,capturing or retreat)
-	var system: Dictionary = actor.abilities.system_spec()
-	var wants_system: bool = not repairing and target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty() and not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
+	var wants_system := false
+	if not repairing and target != null and actor.hp < actor.attributes.hp*0.65 and actor.abilities.cooldown <= 0 and actor.abilities.active.is_empty():
+		var system: Dictionary = actor.abilities.system_spec()
+		wants_system = not system.is_empty() and actor.hp > actor.attributes.hp*float(system.get("minHp",0))
 	var wants_exit: bool = not repairing and not actor.abilities.ejection_spec.is_empty() and actor.hp > 0 and actor.hp < actor.attributes.hp * 0.25 and actor.sfs_unit.is_empty()
 	if wants_system or wants_exit: fire = false; secondary = false; guard = false
 	var fuel := float(actor.model.unit.get("boostCapacity", 100))
-	var melee_chase: bool = target != null and not actor.weapon_data(selected).get("combos", []).is_empty() and distance > 100
+	var melee_chase: bool = target != null and distance > 100 and not weapons.plans[selected].ranged
 	if not actor.motor.vehicle.is_empty() and not move.is_zero_approx():
 		# Vehicles can only accelerate along their nose. Give them steering
 		# input while turning, without driving a large circle around the goal.
@@ -205,9 +218,36 @@ func make_formation(team: int, serial: int) -> Array:
 	return slots
 
 func prepare() -> void:
-	if world.elapsed<next_threat_refresh:return
-	next_threat_refresh=world.elapsed+THREAT_REFRESH_SECONDS
-	Threats.prepare(self)
+	var refresh := world.elapsed >= next_threat_refresh
+	if refresh:
+		next_threat_refresh = world.elapsed + THREAT_REFRESH_SECONDS
+		Threats.prepare(self)
+	if threat_field != null and (refresh or threat_cells > 0):
+		_sample_threats(refresh)
+
+# Keep references in the same slots until the next threat refresh. A pooled
+# shot may have expired, changed team or been reused since the last grid build.
+func _sample_threats(refresh: bool) -> void:
+	var slots: Array = threat_slots
+	var n := slots.size()
+	# PackedArray arguments cross into .NET by value. Do not keep copying a
+	# barrage's maximum capacity after the fighting moves elsewhere.
+	if refresh and (threat_vectors.size() < n*2 or threat_vectors.size() > maxi(32,n*8)):
+		var capacity := nearest_po2(maxi(n,8))
+		threat_vectors.resize(capacity*2)
+		threat_values.resize(capacity*4)
+	for i in n:
+		var shot: Threats.Flights.Shot = slots[i]
+		var j := i*4
+		threat_values[j] = shot.life
+		if shot.life <= 0: continue
+		threat_vectors[i*2] = shot.destination if shot.ground else shot.position
+		threat_vectors[i*2+1] = shot.direction
+		threat_values[j+1] = shot.speed
+		threat_values[j+2] = float(shot.weapon.get("mortar",Threats.NO_MORTAR).get("blastRadius",150))+60 if shot.ground else 0
+		threat_values[j+3] = shot.owner.team if is_instance_valid(shot.owner) else -2147483648
+	threat_cells = threat_field.update(n,threat_vectors,threat_values,refresh)
+
 func avoid_projectiles(actor:WarCombatActor)->Vector2:
 	return Threats.avoid_projectiles(self,actor)
 

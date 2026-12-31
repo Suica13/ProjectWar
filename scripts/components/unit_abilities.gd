@@ -105,8 +105,15 @@ func cancel_damaged_form() -> void:
 		actor.change_form(false)
 
 func step(delta: float) -> void:
-	cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
-	evasion = maxf(0, evasion - delta)
+	if cooldown != 0 or form_cooldown != 0 or evasion != 0:
+		if actor.state_kernel != null:
+			var clocks: PackedFloat64Array = actor.state_kernel.cooldowns(delta, cooldown, form_cooldown, evasion)
+			cooldown = clocks[0]
+			form_cooldown = clocks[1]
+			evasion = clocks[2]
+		else:
+			cooldown = maxf(0, cooldown - delta); form_cooldown = maxf(0, form_cooldown - delta)
+			evasion = maxf(0, evasion - delta)
 	if not runtime_mechanics and active.is_empty() and detonation_remaining < 0 and not flying and not transformed: return
 	if actor.order_boost and not boost_held and actor.sim_time >= evade_until and not actor.arsenal.action_locked():
 		if (actor.is_player or actor.owner_peer > 0) and actor.hp > 0 and evasion <= 0 and actor.sim_time - last_boost_tap <= 0.3 and has_passive("emergency_evasion") and not actor.boost_exhausted:
@@ -185,6 +192,12 @@ func can_start(spec: Dictionary) -> bool:
 	if spec.get("id","") == "EXAM" and actor.broken_parts.has("head"): return false
 	if spec.get("type","") in ["armor_purge","ejection"] and (not actor.sfs_unit.is_empty() or actor.emergency_return_remaining >= 0 or actor.tackle_remaining > 0 or evasion > 0 or not actor.clash.is_empty()): return false
 	if spec.get("permanent",false) and actor.config.get("authored_form","")==spec.get("id",""):return false
+	if spec.is_empty(): return false
+	if actor.state_kernel != null:
+		return actor.state_kernel.system_available(spec.get("type") == "ejection", not active.is_empty(),
+			active.get("type") == "fullboost", cooldown, actor.hp, actor.attributes.hp * float(spec.get("minHp", 0)),
+			actor.stun_remaining, actor.entry_remaining, actor.arsenal.action_locked(), actor.arsenal.melee_active(),
+			not actor.arsenal.jobs.is_empty())
 	# GP01Fb can abandon its hull even during full boost or its cooldown.
 	var available := active.is_empty() and cooldown <= 0
 	if spec.get("type") == "ejection": available = active.is_empty() or active.get("type") == "fullboost"
@@ -200,20 +213,38 @@ func update_system(delta: float, input_allowed: bool = true) -> void:
 			actor.feedback.emit(actor,"selfDestruct",payload)
 			actor.die(actor); return
 	if not active.is_empty():
-		age += delta; remaining = maxf(0,remaining-delta)
-		var drain := float(active.get("hpDrain",0))
-		if drain > 0 and actor.get_parent().is_authority:
-			actor.hp = maxf(0 if active.type == "overboost" else actor.attributes.hp*float(active.get("stopHp",0.1)),actor.hp-actor.attributes.hp*drain*delta)
+		if actor.state_kernel != null:
+			var status: PackedFloat64Array = actor.state_kernel.tick_system(delta, age, remaining,
+				actor.hp, actor.attributes.hp, float(active.get("hpDrain", 0)), float(active.get("stopHp", 0.1)),
+				active.type == "overboost", active.type == "overdrive", active.id == "EXAM" and actor.broken_parts.has("head"),
+				actor.get_parent().is_authority)
+			age = status[0]
+			remaining = status[1]
+			actor.hp = status[2]
 			if actor.hp <= 0: actor.die(null); return
-		if remaining <= 0 or active.type == "overdrive" and actor.hp <= actor.attributes.hp*0.1 or active.id == "EXAM" and actor.broken_parts.has("head"): finish_system()
+			if status[3] != 0: finish_system()
+		else:
+			age += delta; remaining = maxf(0,remaining-delta)
+			var drain := float(active.get("hpDrain",0))
+			if drain > 0 and actor.get_parent().is_authority:
+				actor.hp = maxf(0 if active.type == "overboost" else actor.attributes.hp*float(active.get("stopHp",0.1)),actor.hp-actor.attributes.hp*drain*delta)
+				if actor.hp <= 0: actor.die(null); return
+			if remaining <= 0 or active.type == "overdrive" and actor.hp <= actor.attributes.hp*0.1 or active.id == "EXAM" and actor.broken_parts.has("head"): finish_system()
 	var ejecting := actor.order_transform and not ejection_spec.is_empty()
 	var holding: bool = ejecting or actor.order_system or actor.order_boost_system
 	if not holding: charge = 0; held = false; charging_id = ""; return
 	var spec := ejection_spec if ejecting else system_spec(actor.order_boost_system)
 	if not input_allowed or (held and not ejecting) or not can_start(spec): charge = 0; charging_id = ""; return
-	if charging_id != str(spec.id): charge = 0; charging_id = str(spec.id)
-	charge = minf(1,charge+delta/maxf(0.01,float(spec.get("chargeSeconds",1.0))))
-	if charge < 1-0.000001: return
+	if actor.state_kernel != null:
+		var charged: PackedFloat64Array = actor.state_kernel.system_input(delta, charge,
+			float(spec.get("chargeSeconds", 1.0)), charging_id != str(spec.id))
+		charging_id = str(spec.id)
+		charge = charged[0]
+		if charged[1] == 0: return
+	else:
+		if charging_id != str(spec.id): charge = 0; charging_id = str(spec.id)
+		charge = minf(1,charge+delta/maxf(0.01,float(spec.get("chargeSeconds",1.0))))
+		if charge < 1-0.000001: return
 	if spec.type in ["armor_purge","ejection"]:
 		if purge_armor(spec):
 			actor.feedback.emit(actor,"systemStart",_cue(spec))

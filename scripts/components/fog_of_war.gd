@@ -75,6 +75,48 @@ func _visible_to_observer(world: WarBattleWorld, unit: WarCombatActor, in_view: 
 	if _sees(world,observer,unit,in_view): return true
 	return not friendly and _shared_sight(world,unit)
 
+# The observer's team, field state and network subscriptions remain live
+# script inputs. Only geometry, relay selection and retry clocks are batched.
+var _pass := preload("res://scripts/core/battle_backend.gd").create("WarVisibilityPass", "--script-fog")
+var _bound: Array = []
+var _flags := PackedByteArray()
+var _radii := PackedFloat64Array()
+const FRIENDLY := 1
+const LINKED := 2
+const RELAY := 4
+const TRACKED := 8
+const ON_SCREEN := 16
+const SEEN := 32
+
+func _flat_contacts(world: WarBattleWorld, view: Rect2, remote: bool, sharing: bool, cut: bool) -> PackedByteArray:
+	if world.actors != _bound:
+		_bound.assign(world.actors)
+		_pass.bind_roster(_bound)
+		_flags.resize(_bound.size())
+		_radii.resize(_bound.size())
+	var field = world.strategic
+	var jammed_area: bool = field != null and (field.remaining > 0 or field.previous_remaining > 0)
+	var link: bool = observer.team in [0,1] and (not jammed_area or not field.jammed(observer.position))
+	for i in _bound.size():
+		var unit: WarCombatActor = _bound[i]
+		var flags := 0
+		if unit != observer:
+			if not unit.awaiting_deployment and (not remote or world.network.interest_ids.has(unit.actor_id)):
+				flags |= TRACKED
+			if unit.team == observer.team:
+				flags |= FRIENDLY
+				if link and not world.pilots.abandoned.has(unit.actor_id) and (not jammed_area or not field.jammed(unit.position)):
+					flags |= LINKED
+					if sharing and unit.hp > 0 and not unit.exploded and not unit.awaiting_deployment and unit.parked_by < 0:
+						flags |= RELAY
+						_radii[i] = Perception.perception_radius(unit)
+			else:
+				flags |= (unit.actor_id % 3) << 6
+		_flags[i] = flags
+	var terrain: RefCounted = world.projectile_system.native_query if world.projectile_system != null and world.projectile_system.probe_sight else null
+	return _pass.evaluate(world.get_world_2d().direct_space_state,terrain,observer.position,
+		Perception.perception_radius(observer),view,_flags,_radii,_time,cut or not sharing)
+
 func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 	var had_contacts := not contacts.is_empty()
 	contacts.clear()
@@ -99,14 +141,26 @@ func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 	var size: Vector2 = world.get_viewport_rect().size / world.camera.zoom
 	var view := Rect2(world.camera.position + world.camera.offset - size * 0.5, size).grow(400.0)
 	var remote := not world.is_authority and world.network != null
-	for unit: WarCombatActor in world.actors:
+	var snapshot := PackedByteArray()
+	if _pass != null and live and world.city.relief == null:
+		snapshot = _flat_contacts(world,view,remote,sharing,cut)
+	for i in world.actors.size():
+		var unit: WarCombatActor = world.actors[i]
 		if unit == observer:
 			unit.set_fog(false,0.0,true)
 			continue
 		# A guest must not draw stale off-subscription replicas.
-		var tracked: bool = live and not unit.awaiting_deployment and (not remote or world.network.interest_ids.has(unit.actor_id))
-		var in_view := view.has_point(unit.position)
-		var seen := tracked and _visible_to_observer(world,unit,in_view)
+		var tracked: bool
+		var in_view: bool
+		var seen: bool
+		if snapshot.is_empty():
+			tracked = live and not unit.awaiting_deployment and (not remote or world.network.interest_ids.has(unit.actor_id))
+			in_view = view.has_point(unit.position)
+			seen = tracked and _visible_to_observer(world,unit,in_view)
+		else:
+			tracked = (snapshot[i] & TRACKED) != 0
+			in_view = (snapshot[i] & ON_SCREEN) != 0
+			seen = (snapshot[i] & SEEN) != 0
 		unit.set_fog(not seen,delta,cut or not tracked or unit.hp <= 0 or unit.exploded)
 		if unit.fog_visibility <= 0.0:
 			if unit.presentation_active: unit.presentation_active = false

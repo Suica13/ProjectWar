@@ -1,0 +1,101 @@
+# Run from a Godot .NET checkout with imported assets and ProjectWar.dll built.
+[CmdletBinding()]
+param(
+    [string]$Godot = $env:GODOT_BIN,
+    [ValidateSet('Desktop','Angle')][string]$Profile = 'Desktop',
+    [string]$Counts = '100,200,300,500,1000',
+    [string]$Stages = 'baked,rig,pose,motion,fire,ai,equal_ai',
+    [ValidateRange(1, 600)][int]$Warm = 30,
+    [ValidateRange(1, 3600)][int]$Frames = 90,
+    [ValidateRange(0, 60)][int]$LiveSeconds = 0,
+    [switch]$Capture,
+    [switch]$Probe,
+    [switch]$Trace,
+    [switch]$Lanes,
+    [switch]$ClassicCrowd,
+    [switch]$Control
+)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+if (!$Godot) {
+    $engine = Get-Command godot -ErrorAction SilentlyContinue
+    if ($engine) { $Godot = $engine.Source }
+    else {
+        $Godot = Join-Path (Split-Path -Qualifier $root) '\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe'
+    }
+}
+$Godot = (Resolve-Path -LiteralPath $Godot).Path
+if (!(Test-Path -LiteralPath "$root/.godot/mono/temp/bin/Debug/ProjectWar.dll")) {
+    throw 'Open the project in Godot .NET and build ProjectWar.csproj before benchmarking.'
+}
+$Counts = $Counts -replace '\s',''
+$Stages = $Stages -replace '\s',''
+foreach ($n in $Counts.Split(',')) {
+    if ($n -notmatch '^\d{1,4}$' -or [int]$n -lt 2 -or [int]$n -gt 1000 -or [int]$n % 2) {
+        throw "Expected an even unit count between 2 and 1000, got $n"
+    }
+}
+foreach ($key in $Stages.Split(',')) {
+    if ($key -cnotin 'baked','rig','pose','motion','fire','ai','equal_ai') { throw "Unknown stage $key" }
+}
+$mode = if ($LiveSeconds) { 'live' } else { 'fixed' }
+$tag = "$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')-$Profile-$mode"
+$out = Join-Path $root "Tester/Thousand/$tag"
+$oldProfile = $env:APPDATA
+$cli = @('--path','.', '--position','-30000,-30000','--windowed','--single-window',
+         '--disable-vsync','--max-fps','0','--audio-driver','Dummy')
+if ($Profile -eq 'Angle') {
+    $cli += @('--resolution','2400x1080','--rendering-method','gl_compatibility','--rendering-driver','opengl3_angle')
+} else {
+    $cli += @('--resolution','1600x900','--rendering-method','mobile','--rendering-driver','d3d12')
+}
+if (!$LiveSeconds) { $cli += @('--fixed-fps','60') }
+$cli += @('--log-file', ('"' + $out + '\engine.log"'), 'res://tests/thousand/arena.tscn',
+          '--','--mute-audio',"--counts=$Counts","--stages=$Stages","--warm=$Warm",
+          "--frames=$Frames","--seconds=$LiveSeconds","--out=res://Tester/Thousand/$tag")
+if ($Capture) { $cli += '--capture' }
+if ($Probe) { $cli += '--probe' }
+if ($Trace) { $cli += '--trace' }
+if ($Lanes) { $cli += '--lanes' }
+if ($Control -or $ClassicCrowd) { $cli += '--classic-crowd' }
+if ($Control) { $cli += @('--classic-poses','--full-motor','--flush-all-hits') }
+Write-Output "Output $out"
+try {
+    $env:APPDATA = (New-Item -ItemType Directory -Path "$out/profile" -Force).FullName
+    $child = Start-Process -FilePath $Godot -ArgumentList $cli -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/stdout.log" -RedirectStandardError "$out/stderr.log"
+} finally {
+    $env:APPDATA = $oldProfile
+}
+$previous = ''
+while (!$child.WaitForExit(3000)) {
+    $line = Get-Content -LiteralPath "$out/stdout.log" -Tail 1
+    if ($line -and $line -ne $previous) {
+        Write-Output $line.Substring(0, [Math]::Min(65,$line.Length))
+        $previous = $line
+    }
+}
+$child.WaitForExit()
+if ($child.ExitCode -ne 0 -or !(Test-Path -LiteralPath "$out/measurements.json") -or
+    (Select-String -Path "$out/stderr.log","$out/engine.log" -Pattern 'SCRIPT ERROR:|^ERROR:')) {
+    Get-Content -LiteralPath "$out/stderr.log" -TotalCount 16
+    throw "Benchmark failed. Inspect $out"
+}
+$data = Get-Content -Raw -LiteralPath "$out/measurements.json" | ConvertFrom-Json
+if ($data.samples.Count -ne ($Counts.Split(',').Count * $Stages.Split(',').Count) -or
+    ($data.samples | Where-Object { !$_.valid -or !$_.managed.weapons -or !$_.managed.motor })) {
+    throw "Incomplete samples or inactive C# backend. Inspect $out"
+}
+$csvOptions = @{}
+if ($PSVersionTable.PSVersion.Major -lt 6) { $csvOptions.NoTypeInformation = $true }
+$data.samples | Select-Object units,stage,mean_ms,p95_ms,tick_ms,ai_hz,fired,cap_events,
+    @{n='visible';e={$_.after.visible}},@{n='actors_ms';e={$_.per_tick_ms.actors}},
+    @{n='projectile_ms';e={$_.per_tick_ms.projectiles}},gpu_ms,draw_calls,
+    @{n='live_fps';e={if (!$data.fixed) {$_.frames_per_second}}},
+    @{n='live_ticks_per_second';e={if (!$data.fixed) {$_.ticks_per_second}}} |
+    Export-Csv -LiteralPath "$out/summary.csv" -Encoding utf8 @csvOptions
+$template = Get-Content -Raw -Encoding utf8 -LiteralPath "$root/tests/thousand/report.html"
+$json = (Get-Content -Raw -Encoding utf8 -LiteralPath "$out/measurements.json").Replace('<','\u003c')
+if ($Capture) { $json = $json.TrimStart() -replace '^\{','{"folder":".",' }
+$template.Replace('id="data">[]</script>', ('id="data">['+$json+']</script>')) |
+    Set-Content -LiteralPath "$out/report.html" -Encoding utf8
+Write-Output "DONE $out"

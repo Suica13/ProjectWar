@@ -87,10 +87,11 @@ func run():
 	check(ui.mode=="device","select strategic button")
 	if ui.mode=="":ui.select("device")
 	var rect=ui.map.map_rect()
+	var bounds := Vector2(ui.map.map.width,ui.map.map.height)
 	var base=world.recall_bases(a.team)[0]
 	var hq=Vector2(base.x,base.y)
 	var loc=sys.device_position(hq,a.team)
-	await click(ui.map,rect.position+hq*rect.size/Vector2(4800,3000))
+	await click(ui.map,rect.position+hq*rect.size/bounds)
 	check(sys.devices.size()==1 and not screen.tactical.visible,"request at friendly HQ in training")
 	if sys.devices.is_empty():quit(1);return
 	var d=sys.devices[0]
@@ -246,7 +247,7 @@ func run():
 	var particle_button=deck.get_node("Support1/CallSupport")
 	await click(particle_button,particle_button.size/2)
 	check(ui.mode=="field","select particle button")
-	await click(ui.map,rect.position+Vector2(300,1500)*rect.size/Vector2(4800,3000))
+	await click(ui.map,rect.position+Vector2(300,1500)*rect.size/bounds)
 	check(sys.remaining==60 and sys.field.distance_to(Vector2(300,1500))<2,"field placement")
 	if sys.remaining==0:sys.jam_at(Vector2(300,1500))
 	screen._close_tactical()
@@ -328,7 +329,7 @@ func run():
 	await click(raid_button,raid_button.size/2)
 	check(ui.mode=="bombing","bombing card")
 	await snap("raid-map")
-	await click(ui.map,rect.position+target*rect.size/Vector2(4800,3000))
+	await click(ui.map,rect.position+target*rect.size/bounds)
 	check(raids.runs.size()==1 and not screen.tactical.visible,"bombing map target")
 	if raids.runs.is_empty():quit(1);return
 	var run=raids.runs[0]

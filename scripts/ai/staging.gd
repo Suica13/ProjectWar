@@ -11,32 +11,43 @@ const CLOSE_THREAT := 550.0
 
 static func station(ai, actor: WarCombatActor, state: Dictionary, site: Dictionary, supply: bool) -> Vector2:
 	var now: float = ai.world.elapsed
-	var center := Vector2(site.x,site.y)
-	var radius: float = ai.world.base_radius(site) if supply else site.radius
 	if state.get("station_id") == site.id and state.get("station_until",0.0) > now:
 		state.station_until = now + 1.0
 		return state.station
+	var center := Vector2(site.x,site.y)
+	var radius: float = ai.world.base_radius(site) if supply else site.radius
+	var radius_squared := radius * radius
+	const EMPTY := {}
 	# Count both actors already standing here (including humans) and inbound
 	# AI. An expired reservation never blocks a later wave or a different order.
 	var taken := PackedVector2Array()
-	for other in ai.world.actors:
+	for other: WarCombatActor in ai.world.actors:
 		if other == actor or other.team != actor.team or other.hp <= 0 or other.awaiting_deployment: continue
-		var reserved: Dictionary = ai.memory.get(other.actor_id,{})
+		var reserved: Dictionary = ai.memory.get(other.actor_id,EMPTY)
 		if reserved.get("station_id") == site.id and reserved.get("station_until",0.0) > now:
 			taken.append(reserved.station)
-		elif center.distance_squared_to(other.position) < radius*radius:
+		elif center.distance_squared_to(other.position) < radius_squared:
 			taken.append(other.position)
+	# Reuse the radial offsets, never the result of obstacle or occupancy
+	# tests: construction, demolition and other waves change those live.
 	var distance := radius * (0.8 if supply else 0.69)
-	var count := clampi(floori(TAU * distance / SPACING),6,32)
+	var ring: PackedVector2Array = ai.station_rings.get(distance,PackedVector2Array())
+	if ring.is_empty():
+		var count := clampi(floori(TAU * distance / SPACING),6,32)
+		for i in count: ring.append(Vector2.from_angle(TAU*i/count)*distance)
+		if ai.station_rings.size() < 64: ai.station_rings[distance] = ring
 	var best := center
 	var best_score := INF
 	var city = ai.world.city
-	for i in range(count if supply else count+1):
-		var pos := center if i == count else center + Vector2.from_angle(TAU*i/count)*distance
-		if city.grid.is_point_solid(city.cell_for(pos)): continue
-		var score := pos.distance_to(actor.position)
+	var origin := actor.position
+	for i in range(ring.size() if supply else ring.size()+1):
+		var pos := center if i == ring.size() else center + ring[i]
+		var score := pos.distance_to(origin)
+		if score >= best_score or city.grid.is_point_solid(city.cell_for(pos)): continue
 		for busy in taken:
+			if pos.distance_squared_to(busy) >= SPACING*SPACING: continue
 			score += maxf(0,SPACING-pos.distance_to(busy))*30.0
+			if score >= best_score: break
 		if score < best_score:
 			best_score = score
 			best = pos
@@ -113,20 +124,35 @@ static func approach(world, actor: WarCombatActor, state: Dictionary, destinatio
 
 static func avoid_neighbors(ai, actor: WarCombatActor, move: Vector2, staging: bool) -> Vector2:
 	var separation := Vector2.ZERO
-	ai.world.spatial.query_into(ai.nearby_actors,actor.position,240 if staging else 110)
-	for other in ai.nearby_actors:
+	var origin := actor.position
+	var predict := staging and not move.is_zero_approx()
+	var travel := Vector2.ZERO
+	var forward := Vector2.ZERO
+	var lateral := Vector2.ZERO
+	if predict:
+		var velocity := actor.velocity
+		var intended := move * maxf(velocity.length(),actor.motor.speeds[6])
+		travel = intended.lerp(velocity,0.4)
+		forward = move.normalized()
+		lateral = forward.orthogonal()
+	var grid: RefCounted = ai.world.spatial.decisions
+	if grid != null:
+		var steer: Vector3 = grid.avoid_neighbors(actor.actor_id,actor.team,origin,move,travel,staging,predict,SPACING)
+		if steer.z != 0: ai.memory[actor.actor_id].braking = true
+		return Vector2(steer.x,steer.y)
+	ai.world.spatial.query_into(ai.nearby_actors,origin,240 if staging else 110)
+	for other: WarCombatActor in ai.nearby_actors:
 		if other == actor or other.awaiting_deployment: continue
-		var away: Vector2 = actor.position - other.position
+		var away: Vector2 = origin - other.position
 		var gap := away.length()
 		var friendly: bool = staging and other.team == actor.team
 		var spacing := SPACING if friendly else 110.0
 		if gap < spacing:
 			var outward := away/gap if gap > 1 else (Vector2.RIGHT if actor.actor_id < other.actor_id else Vector2.LEFT)
 			separation += outward * (1.0-gap/spacing) * (2.5 if friendly else 1.2)
-		if not friendly or move.is_zero_approx(): continue
+		if not friendly or not predict: continue
 		# Predict a crossing before applying the large boost-start impulse.
-		var intended := move * maxf(actor.velocity.length(),actor.motor.speeds[6])
-		var closing: Vector2 = intended.lerp(actor.velocity,0.4) - other.velocity
+		var closing := travel - other.velocity
 		if closing.dot(away) < 0:
 			var t := clampf(-away.dot(closing)/maxf(1,closing.length_squared()),0,0.58)
 			var miss := away + closing*t
@@ -138,8 +164,6 @@ static func avoid_neighbors(ai, actor: WarCombatActor, move: Vector2, staging: b
 		if move.dot(away) < 0:
 			# Pass on the right when closing head-on. For queues, yield to the
 			# unit ahead and pass on the side already closest to this lane.
-			var forward := move.normalized()
-			var lateral := forward.orthogonal()
 			var side := away.dot(lateral)
 			if absf(side) < 70.0:
 				var weight := clampf((160.0-gap)/85.0,0,1)*(1.0-absf(side)/70.0)

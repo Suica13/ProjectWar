@@ -18,6 +18,10 @@ const BADGE_SIZE := BAR_HEIGHT + 2.0
 const PLATE_EDGE := Color("08131c")
 const PLATE_TRACK := Color("20313e")
 var plate: Node2D
+var caption_layer: Node2D
+var _caption_key := ""
+var _caption_team := -1
+var _caption_top := INF
 var role_badge: Control
 var viewer_locked := false
 # Viewer-local result. Keep it out of combat and replicated state.
@@ -147,7 +151,10 @@ var slot := 1
 var secondary_slot := -1
 var tool_motion := -1.0
 var weapon_ids: Array = []
-var ammo: Array = []
+var ammo: Array = []:
+	set(value):
+		ammo = value
+		if arsenal != null: arsenal.columns_changed = true
 var heat := 0.0
 var overheated := false
 var boost_heat := 0.0
@@ -173,6 +180,7 @@ func body_facing() -> float:
 
 var arsenal: Arsenal
 var health: Health
+var state_kernel: RefCounted = preload("res://scripts/core/battle_backend.gd").create("WarUnitState", "--script-unit-state")
 var abilities: Abilities
 var defeat_weapon: Dictionary = {}
 var order_system := false
@@ -219,6 +227,7 @@ var presentation_active := true:
 		if is_instance_valid(visual): visual.set_process(value)
 		if value:
 			plate_tick = -1
+			if is_instance_valid(visual): visual.last_pose_window = -1
 			queue_redraw()
 var actor_id := 0
 var spawn_index := 0
@@ -257,6 +266,14 @@ func _ready() -> void:
 	plate.draw.connect(_draw_plate)
 	plate.hide()
 	add_child(plate)
+	# Keep the static glyph runs when only a meter changes. Draw names in a
+	# separate z band so the renderer can batch the meter rectangles together.
+	caption_layer = Node2D.new()
+	caption_layer.name = "Callsign"
+	caption_layer.use_parent_material = true
+	caption_layer.z_index = 1
+	caption_layer.draw.connect(_draw_caption)
+	plate.add_child(caption_layer)
 	role_badge = preload("res://scripts/ui/role_badge.gd").new()
 	if plate_font == null:
 		plate_font = FontVariation.new()
@@ -267,6 +284,7 @@ func _ready() -> void:
 	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	role_badge.hide()
 	role_badge.use_parent_material = true
+	role_badge.z_index = 2
 	plate.add_child(role_badge)
 	configure(config)
 
@@ -406,6 +424,20 @@ func has_body_effects() -> bool:
 	const EMPTY := {}
 	return hp < attributes.hp * float(model.presentation.get("lowHp", EMPTY).get("threshold", 0.3))
 
+# Consume the native result on the owning script. Keep movement state in
+# direct fields, including during prediction and when presentation is culled.
+func apply_motor_output(state: int, next_heat: float) -> void:
+	boosting = bool(state & Motor.Output.BOOST)
+	boost_heat = next_heat
+	boost_exhausted = bool(state & Motor.Output.EXHAUSTED)
+	guarding = bool(state & Motor.Output.GUARD)
+	var heading := facing if sfs_unit.is_empty() else body_facing()
+	# Changing this transform dirties every weapon and body layer.
+	if visual.rotation != heading: visual.rotation = heading
+	visual.boosting = boosting
+	visual.guarding = guarding or arsenal.counter_stance
+	visual.moving = bool(state & Motor.Output.MOVING)
+
 func motor_input_flags() -> int:
 	var flags := 0
 	if boosting: flags |= Motor.InputFlag.BOOSTING
@@ -417,7 +449,7 @@ func motor_input_flags() -> int:
 	if stun_remaining > 0: flags |= Motor.InputFlag.STUNNED
 	if not abilities.active.is_empty(): flags |= Motor.InputFlag.SYSTEM
 	if burn_remaining > 0: flags |= Motor.InputFlag.BURNING
-	if arsenal.channeling(): flags |= Motor.InputFlag.CHANNELING
+	if arsenal.channel_remaining > 0 or (not arsenal.jobs.is_empty() and arsenal.channeling()): flags |= Motor.InputFlag.CHANNELING
 	if not arsenal.special_stage.is_empty(): flags |= Motor.InputFlag.SPECIAL
 	if not clash.is_empty(): flags |= Motor.InputFlag.CLASH
 	if tackle_remaining > 0: flags |= Motor.InputFlag.TACKLING
@@ -440,9 +472,68 @@ func publish_weapon_state() -> void:
 	heat = arsenal.heats[slot]
 	overheated = arsenal.locked[slot]
 	burst_left = arsenal.jobs.size()
-	visual.weapon_slot = arsenal.combo_slot if arsenal.melee_active() else slot
+	visual.weapon_slot = arsenal.combo_slot if arsenal.combo >= 0 else slot
 	if arsenal.secondary_charge_slot >= 0 and not arsenal.plans[arsenal.secondary_charge_slot].charge_stage.is_empty():
 		visual.weapon_slot = arsenal.secondary_charge_slot
+
+# Keep hot input writes local to the owner. Target altitude and construction are
+# resolved by the world between these two calls, in the original event order.
+func read_steering(command: Dictionary) -> void:
+	var movement: Vector2 = command.get("move", Vector2.ZERO)
+	var aim: Vector2 = command.aim if command.has("aim") else Vector2.from_angle(facing)
+	drive_axes = command.get("drive_axes", false) == true and not motor.vehicle.is_empty()
+	if not movement.is_finite(): movement = Vector2.ZERO
+	# Steering and throttle are independent. W+D must keep full forward speed.
+	order_move = movement.clamp(-Vector2.ONE, Vector2.ONE) if drive_axes else movement.limit_length()
+	order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
+	order_target = command.target if command.has("target") else position + order_aim * 1000
+
+func read_actions(command: Dictionary) -> void:
+	order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
+	order_scoped = command.get("scoped", false) == true
+	order_fire = command.get("fire", false) == true
+	order_secondary = command.get("secondary", false) == true
+	order_system = command.get("system", false) == true
+	order_boost_system = command.get("boost_system",false) == true
+	order_flight = command.get("flight", false) == true
+	order_tackle = command.get("tackle", false) == true
+	order_transform = command.get("transform", false) == true
+	order_guard = command.get("guard", false) == true and not on_foot()
+	order_boost = command.get("boost", false) == true
+	# Only human controllers use directionless boost to thrust along the nose.
+	if order_boost and not is_player and owner_peer == 0 and order_move.length_squared() <= 0.04:
+		order_boost = false
+	if order_boost and command.get("stick_boost", false):
+		abilities.hold_stick_boost()
+
+func input_prevents_idle(prev_aim: Vector2, prev_target: Vector2) -> bool:
+	if order_move != Vector2.ZERO or order_fire or order_secondary or order_guard or order_scoped or order_boost \
+			or order_tackle or order_system or order_flight or order_transform or tool_motion >= 0: return true
+	return prev_aim.is_finite() and (prev_aim.distance_squared_to(order_aim) > 0.000001 \
+			or prev_target.distance_squared_to(order_target) > 0.25)
+
+func begin_world_step(delta: float, visible_rect: Rect2, render: bool) -> bool:
+	path_refresh = maxf(0, path_refresh - delta)
+	var present := render and fog_visibility > 0.0 and not awaiting_deployment and visible_rect.has_point(position)
+	if presentation_active != present: presentation_active = present
+	if visible != present: visible = present
+	return present and hp > 0
+
+# Every moving chassis resolves ground contact after movement. Most stay at
+# equilibrium and can avoid crossing the script boundary for every field.
+func resolve_height(delta: float) -> void:
+	if variable_terrain and terrain_sample_position != position: UnitEnvironment.update_terrain(self)
+	over_water = terrain_water
+	var base := minf(0, relief.ground(position)) if relief != null else (UnitEnvironment.SHALLOW if over_water else 0.0)
+	var target := base + (5.0 if boosting and stun_remaining <= 0 and not motor.tank else 1.0)
+	var mounted := not sfs_unit.is_empty()
+	if not mounted and not cliff_fall and not in_space and not over_water and not submerged \
+			and elevation == target and environment_visual_height == elevation and collision_mask == 3 \
+			and not abilities.flying and motor.vehicle_type not in UnitEnvironment.AIR_VEHICLES:
+		vertical_speed = 0
+		if target == 1.0: landing_peak = 1.0
+		return
+	UnitEnvironment.transition(self, delta, base, target, mounted)
 
 func tick(delta: float) -> void:
 	if awaiting_deployment: return
@@ -450,24 +541,41 @@ func tick(delta: float) -> void:
 	flash = maxf(0, flash - delta)
 	invulnerable = maxf(0, invulnerable - delta)
 	if hp <= 0:
-		death_age += delta
+		var delay := float(model.presentation.get("deathDelay", 2))
+		var detonate: bool
+		var next_respawn: float
+		if state_kernel != null:
+			var loss: PackedFloat64Array = state_kernel.wreck(delta, death_age, respawn_remaining, delay)
+			death_age = loss[0]
+			next_respawn = loss[1]
+			detonate = loss[2] != 0
+		else:
+			death_age += delta
+			next_respawn = maxf(0, respawn_remaining - delta)
+			detonate = death_age >= delay
 		if not exploded and motor.vehicle_type == "ship":
 			get_parent().ship_loss.ship(get_parent(), self, death_age - delta)
 		motor.brake(delta)
-		if not exploded and death_age >= float(model.presentation.get("deathDelay", 2)):
-			explode()
-		respawn_remaining = maxf(0, respawn_remaining - delta)
+		if not exploded and detonate: explode()
+		respawn_remaining = next_respawn
 		if not exploded: visual.advance_animation(delta)
 		return
 	if entry_remaining > 0:
 		over_water = UnitEnvironment.water_at(Session.city,position)
-		var previous := entry_remaining
-		entry_remaining = maxf(0, entry_remaining - delta)
+		var landed: bool
+		if state_kernel != null:
+			var drop: PackedFloat64Array = state_kernel.entry(delta, entry_remaining, Entry.SETTLE)
+			entry_remaining = drop[0]
+			landed = drop[1] != 0
+		else:
+			var previous := entry_remaining
+			entry_remaining = maxf(0, entry_remaining - delta)
+			landed = previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE
 		Entry.present(self, Entry.DROP + Entry.SETTLE - entry_remaining, 60)
-		if previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE: feedback.emit(self, "landing", {"height":59.0})
+		if landed: feedback.emit(self, "landing", {"height":59.0})
 		if entry_remaining == 0: Entry.reset(self); invulnerable = 3
 		return
-	if repairing_at_depot() and get_parent().is_authority:
+	if emergency_return_remaining >= 0 and repairing_at_depot() and get_parent().is_authority:
 		var station := emergency_return_destination.trim_prefix(REPAIR_PREFIX)
 		if not get_parent().engineering.depot_available(self,station):
 			cancel_emergency_return()
@@ -477,8 +585,14 @@ func tick(delta: float) -> void:
 			# Stay on the field until the authority has revalidated the chosen HQ.
 			if get_parent().is_authority: get_parent()._finish_emergency_return(self)
 			return
-	tackle_cooldown=maxf(0,tackle_cooldown-delta)
-	tackle_remaining=maxf(0,tackle_remaining-delta)
+	if tackle_cooldown != 0 or tackle_remaining != 0:
+		if state_kernel != null:
+			var timers: PackedFloat64Array = state_kernel.tackle(delta, tackle_cooldown, tackle_remaining)
+			tackle_cooldown = timers[0]
+			tackle_remaining = timers[1]
+		else:
+			tackle_cooldown=maxf(0,tackle_cooldown-delta)
+			tackle_remaining=maxf(0,tackle_remaining-delta)
 	health.step(delta)
 	if hp <= 0: return
 	if exit_remaining > 0:
@@ -507,7 +621,7 @@ func tick(delta: float) -> void:
 	if relief != null: relief.after_move(self,start_position)
 	var motor_heading := facing
 	if emergency_return_remaining >= 0: facing = emergency_return_facing
-	UnitEnvironment.step(self,delta)
+	resolve_height(delta)
 	arsenal.step(delta)
 	# The motor applied this rotation unless an action changed the heading.
 	if facing != motor_heading or abilities.evasion > 0:
@@ -604,14 +718,23 @@ func _draw_meter(top: float, height: float, fraction: float, fill: Color, segmen
 	for i in range(1, segments):
 		plate.draw_rect(Rect2(area.position.x + roundf(area.size.x * i / segments), top, 1, height), PLATE_EDGE)
 
+func _draw_caption() -> void:
+	_caption_key = pilot_label()
+	_caption_top = bar_top
+	_caption_team = team
+	var origin := Vector2(-80, _caption_top - 6)
+	caption_layer.draw_string_outline(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
+	caption_layer.draw_string(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if _caption_team == 0 else Color("ffccca"))
+
 func _draw_plate() -> void:
 	if plate_visible():
 		var blue := team == 0
 		var caption := pilot_label()
-		var origin := Vector2(-80, bar_top - 6)
-		var font := plate_font
-		plate.draw_string_outline(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
-		plate.draw_string(font, origin, caption, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if blue else Color("ffccca"))
+		if caption != _caption_key or team != _caption_team or bar_top != _caption_top:
+			_caption_key = caption
+			_caption_team = team
+			_caption_top = bar_top
+			caption_layer.queue_redraw()
 		_draw_meter(bar_top, BAR_HEIGHT, hp / maxf(1, attributes.hp), Color("53e6ff") if blue else Color("ff7475"))
 		var top := bar_top + BAR_HEIGHT + 1
 		if field_fraction >= 0:
@@ -720,11 +843,16 @@ func _process(_delta: float) -> void:
 	plate_tick = current
 	_sync_plate()
 	var shielded := invulnerable > 0
-	if hp != last_ui_hp or team != last_ui_team or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug:
+	var lost := (last_ui_hp <= 0) != (hp <= 0)
+	var redraw_base: bool = lost or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug
+	if redraw_base or hp != last_ui_hp or team != last_ui_team:
+		if plate.visible and (team != last_ui_team or hp != last_ui_hp): plate.queue_redraw()
 		last_ui_team = team
-		last_ui_hp = hp; last_ui_invulnerable = shielded; last_ui_silhouette = silhouette; last_ui_debug = Session.settings.debug
-		if plate.visible: plate.queue_redraw()
-		queue_redraw()
+		last_ui_hp = hp
+		last_ui_invulnerable = shielded
+		last_ui_silhouette = silhouette
+		last_ui_debug = Session.settings.debug
+		if redraw_base: queue_redraw()
 
 # Keep column order in sync with snapshot_schema.ACTOR_FIELDS.
 func snapshot_columns() -> Array:

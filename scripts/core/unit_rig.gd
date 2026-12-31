@@ -115,7 +115,9 @@ class BattleRig:
   var width := (bones.size() + 1) * 4
   if not tracks.has(track_key):
    if skeleton_key.is_empty(): skeleton_key = Archive.digest(skeleton)
-   if tracks.size() >= 64: tracks.clear()
+   # A missing track is cached too. A burst of rare attacks must not
+   # force every idle/walk clip to be decompressed again in one tick.
+   if tracks.size() >= 64: tracks.erase(tracks.keys()[0])
    tracks[track_key] = Archive.read_track(skeleton_key + track_key, width)
   var track: PackedFloat64Array = tracks[track_key]
   var start := frame * width
@@ -141,6 +143,40 @@ class BattleRig:
     baked_cursor = (baked_cursor + 1) % BAKED_LIMIT
   baked[sample_id] = frame
   return frame
+
+ # Many units share a chassis, a clip frame and the same walk phase.
+ # Keep only immutable upper/lower pose pairs. Object identity avoids hashes
+ # of animation dictionaries and survives eviction from the sample cache.
+ const MIX_LIMIT := 384
+ var _mixes: Dictionary = {}
+ var _mix_fifo: Array[PoseFrame] = []
+ var _mix_cursor := 0
+
+ func moving_attack(upper: PoseFrame, lower: PoseFrame) -> PoseFrame:
+  var matches: Dictionary = _mixes.get(upper, EMPTY_MIX)
+  var hit: PoseFrame = matches.get(lower)
+  if hit != null: return hit
+  var pose := upper.pose.duplicate()
+  for bone in LEGS:
+   pose[bone] = lower.pose.get(bone, EMPTY_MIX)
+  var frame := combine_legs(pose,upper,lower)
+  if frame == null: return null
+  if _mix_fifo.size() < MIX_LIMIT * 2:
+   _mix_fifo.append(upper)
+   _mix_fifo.append(lower)
+  else:
+   var old := _mix_fifo[_mix_cursor]
+   var bucket: Dictionary = _mixes[old]
+   bucket.erase(_mix_fifo[_mix_cursor + 1])
+   if bucket.is_empty(): _mixes.erase(old)
+   _mix_fifo[_mix_cursor] = upper
+   _mix_fifo[_mix_cursor + 1] = lower
+   _mix_cursor = (_mix_cursor + 2) % (MIX_LIMIT * 2)
+  if not _mixes.has(upper): _mixes[upper] = {}
+  _mixes[upper][lower] = frame
+  return frame
+
+ const EMPTY_MIX := {}
 
  # Legacy tracks are absolute model-space deltas. Copy only the four
  # overridden bones and their unkeyed descendants. Independently keyed

@@ -104,11 +104,42 @@ func check_combat_updates():
  world.advance_lifetimes(items,1.0)
  check(items.is_empty(),"all expired trails retire")
 
+func check_loading(world):
+ var before=world.player.arsenal.snapshot_columns()
+ var hp=world.player.hp
+ var clock=world.elapsed
+ var random_state=world.projectile_system.rng.state
+ var total=0.0
+ for iteration in 500:
+  var ratio=world.prepare_deployment(1000)
+  check(ratio>=total and ratio<=1.0,"loading is monotone")
+  total=ratio
+  if ratio==1.0:break
+ check(total==1.0 and world.prepare_deployment()==1.0,"one finite preparation pass")
+ check(world.projectile_system.pool.size()==mini(world.actors.size()*2,160),"roster-sized pool before deployment")
+ check(world.elapsed==clock and world.player.hp==hp and world.projectile_system.rng.state==random_state,"warmup leaves simulation untouched")
+ check(before==world.player.arsenal.snapshot_columns(),"warmup leaves weapon snapshot untouched")
+ var art=load("res://scripts/rendering/battle_art.gd")
+ var models={}
+ var configs={}
+ for id in ["MS_06V","MTank","FA_78_1"]:
+  var config=root.get_node("Session").default_config(id)
+  var key=JSON.stringify(config)
+  models[key]=root.get_node("Session").model(config)
+  configs[key]=config
+ var original=configs.duplicate(true)
+ art._alternates(models,configs,false)
+ for key in original:check(original[key]==configs[key],"no mutation of starting loadout")
+ check(configs.values().any(func(c):return c.get("transformed",false)),"alternate armament in preload list")
+ check(configs.values().any(func(c):return c.get("authored_form","")=="ejection"),"ejected turret in preload list")
+ check(configs.values().any(func(c):return c.get("authored_form","")=="armor_purge"),"purged hull in preload list")
+
 func run():
  check_combat_updates()
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
  session.unit_experience["RGM_79"]=2000 # Unlock the alternate kits exercised below.
  var w=load("res://scripts/battle_world.gd").new();root.add_child(w);w.set_physics_process(false)
+ check_loading(w)
  var a=w.player
  for kit in ["machine_gun","bazooka"]:
   a.configure({"unit":"RGM_79","kit":kit,"enabled":true})
@@ -135,7 +166,10 @@ func run():
  for mode in ["idle","walk","boost","guard"]:
   a.visual.moving=mode in ["walk","boost"];a.visual.boosting=mode=="boost";a.visual.guarding=mode=="guard"
   a.arsenal.switch_remaining=0;a.visual.update_pose(0,false)
+  # An input suspends idle breathing. Switching must preserve the rest
+  # pose in that case, and the current locomotion phase in all other cases.
   var base=a.visual.current_pose.duplicate(true)
+  if mode=="idle": base=a.visual.pose_for("Common_Idle",0.0).duplicate(true)
   a.arsenal.switch_remaining=float(a.weapon_data().tuning.get("switchTime",.2))*.5
   a.visual.update_pose(0,false)
   var stable=true
