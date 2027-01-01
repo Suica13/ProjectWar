@@ -51,8 +51,8 @@ public partial class FleetArena
         }
     }
 
-    private static readonly string[] Keys = {"H","X","E","F","HOME","SPACE","R"};
-    private static readonly string[] Titles = {"停航","自主索敌","出击","定位本舰","全景","暂停","重新开始"};
+    private static readonly string[] Keys = {"Q","H","X","E","F","HOME","SPACE","R"};
+    private static readonly string[] Titles = {"追加航点","停航","自主索敌","出击","定位本舰","全景","暂停","重新开始"};
     private void Orders()
     {
         ref readonly var player = ref _frame.Units[0];
@@ -69,6 +69,15 @@ public partial class FleetArena
                 DrawDashedLine(pos,goal,Blue,1.4f,7);
                 DrawArc(goal,10,0,Mathf.Tau,30,Blue,2);
                 DrawCircle(goal,2,Blue);
+            }
+            for (int j=0;j<_frame.Pending[0];j++)
+            {
+                Vector2 next=Screen(_frame.Waypoints[j]);
+                DrawDashedLine(goal,next,new Color(Blue,.7f),1.3f,6);
+                DrawCircle(next,10,Panel);
+                DrawArc(next,10,0,Mathf.Tau,24,Blue,1.4f);
+                Centered((j+2).ToString(),next.X-12,next.Y+4,24,Blue,12);
+                goal=next;
             }
         }
         int target=_frame.Focus[0];
@@ -111,7 +120,7 @@ public partial class FleetArena
 
         if (Captain)
         {
-            Border(new Rect2(16,82,181,179),Line);
+            Border(SidePanel,Line);
             TextAt("01    飞马级",29,108,White,18);
             float hp = _frame.Units[0].Hp;
             TextAt($"{hp:N0}  /  {_designs[0].Health:N0}",29,132,Blue,13);
@@ -122,33 +131,64 @@ public partial class FleetArena
             TextAt("火控",29,201,Dim,14);
             TextAt(_frame.Focus[0]<0?"自主索敌":"集中火力",80,201,_frame.Focus[0]<0?White:Red,14,103,HorizontalAlignment.Right);
             DrawLine(new(29,214),new(183,214),Line);
+            int active=0, aligned=0, ready=0;
+            var weapons=_designs[0].Guns;
+            for (int j=0;j<weapons.Length;j++)
+            {
+                ref readonly var gun=ref _frame.Guns[j];
+                bool working=hp>0 && gun.Damage<1;
+                bool tracking=working && gun.Target>=0;
+                bool loaded=working && gun.Ready<=_frame.Tick*FleetBattle.Dt;
+                if (working) active++;
+                if (tracking) aligned++;
+                if (loaded) ready++;
+                float step=154f/weapons.Length;
+                Color status = !working ? Red : loaded ? Blue : tracking ? Gold : Line;
+                DrawRect(new Rect2(29+step*j,251,step-1,8),status);
+            }
+            TextAt("可用炮位",29,239,Dim,14);
+            TextAt($"{active} / {weapons.Length}",105,239,active<weapons.Length?Red:White,14,78,HorizontalAlignment.Right);
+            TextAt($"跟踪 {aligned}    就绪 {ready}",29,280,Dim,13);
+            DrawLine(new(29,292),new(183,292),Line);
+            int focus=_frame.Focus[0];
+            if (focus>=0 && _frame.Units[focus].Hp>0)
+            {
+                ref readonly var victim=ref _frame.Units[focus];
+                float ratio=victim.Hp/_designs[victim.Design].Health;
+                string name=victim.Design switch { 1=>"契贝级", 3=>"扎古Ⅱ", _=>"战斗机" };
+                TextAt(name,29,315,Red,14);
+                TextAt($"{ratio:P0}",103,315,Red,14,80,HorizontalAlignment.Right);
+            }
+            else TextAt("未指定目标",29,315,Dim,14);
             string nav = hp<=0 ? "本舰已沉没" :
                 _frame.Orders[0] is { } end && (end-_frame.Units[0].Position).LengthSquared()>100 ? "驶向航点" : "保持位置";
-            TextAt(nav,29,241,hp<=0?Red:Blue);
+            TextAt(nav,29,342,hp<=0?Red:Blue);
         }
         else
         {
-            Border(new Rect2(16,82,181,114),Line);
+            Border(SidePanel,Line);
             TextAt("模拟统计",29,108,White,17);
             TextAt($"发射  {_frame.Fired:N0}",29,132,Blue);
             TextAt($"命中  {_frame.Hits:N0}",29,154,White);
             TextAt($"耐久重置  {_frame.Lost:N0}",29,176,Gold);
+            TextAt($"盾牌抵挡  {_frame.Blocks:N0}",29,198,White);
+            TextAt($"溅射命中  {_frame.Splash:N0}",29,220,White);
+            TextAt($"炮位损毁  {_frame.Disabled:N0}",29,242,Red);
         }
         DrawRect(new Rect2(0,h-100,w,100),Panel);
         DrawLine(new(0,h-100),new(w,h-100),Line);
-        string tip = Captain ? "点击空域设定航点     ·     点击敌舰指定目标     ·     拖动平移     ·     滚轮缩放" :
+        string tip = Captain ? "点空域设航点    ·    Shift 追加航点    ·    点敌方设目标    ·    拖动平移    ·    滚轮或双指缩放" :
             "自动交战     ·     击毁后立即恢复耐久     ·     拖动平移     ·     滚轮缩放";
         Centered(_notice>0?_message:tip,0,h-76,w,_notice>0?Gold:Dim,14);
-        for(int i=0;i<7;i++)
+        for(int i=Captain ? 0 : 5;i<8;i++)
         {
-            if(!Captain && i<4) continue;
             Rect2 box = ButtonBox(i);
-            bool inactive = (i<3 && (_frame.Units[0].Hp<=0 || (i==2 && _frame.Reserve[0]==0))) ||
-                (_frame.Result!=Outcome.Fighting && (i<3 || i==5));
-            bool on = !inactive && ((i==2 && _frame.Launching[0]) || (i==5 && _runner.Paused));
+            bool inactive = (i<4 && (_frame.Units[0].Hp<=0 || (i==3 && _frame.Reserve[0]==0))) ||
+                (_frame.Result!=Outcome.Fighting && (i<4 || i==6));
+            bool on = !inactive && ((i==0 && _append) || (i==3 && _frame.Launching[0]) || (i==6 && _runner.Paused));
             bool hover = !inactive && box.HasPoint(GetLocalMousePosition());
             Border(box, on || hover ? Blue : Line, on || hover);
-            string title = i switch { 2 => _frame.Reserve[0]==0?"机库已空":on?"暂停出击":"舰载机出击", 5 when on=>"继续", _=>Titles[i] };
+            string title = i switch { 3 => _frame.Reserve[0]==0?"机库已空":on?"暂停出击":"舰载机出击", 6 when on=>"继续", _=>Titles[i] };
             Centered(title,box.Position.X,h-41,box.Size.X,inactive?Dim:White,15);
             Centered(Keys[i],box.Position.X,h-25,box.Size.X,on?Gold:Blue,11);
         }

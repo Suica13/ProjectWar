@@ -8,7 +8,7 @@ namespace ProjectWar.Fleet;
 
 public partial class FleetArena : Control
 {
-    [Export(PropertyHint.Enum, "单舰指挥:0,百机压测:100,舰队压测:280,三百机压测:300,五百机压测:500")]
+    [Export(PropertyHint.Enum, "单舰指挥:0,百机压测:100,舰队压测:280,三百机压测:300,五百机压测:500,千机压测:1000")]
     public int Population { get; set; }
 
     private readonly Node2D _stage = new() { ZIndex = -10, PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off };
@@ -18,8 +18,14 @@ public partial class FleetArena : Control
     private Design[] _designs = null!;
     private Vector2 _camera, _press;
     private bool _panning, _dragged, _loaded, _captured;
-    private bool _demo;
-    private float _zoom, _elapsed, _notice;
+    internal const int Header=64, Footer=100;
+    private Rect2 SidePanel => new(16,82,181,Captain ? 280 : 180);
+    private bool _demo, _detail;
+    private bool _dirty = true;
+    private int _drawTick = -1, _firstTick, _minVisible;
+    private double _sumVisible;
+    private Vector2 _drawSize;
+    private float _zoom, _notice;
     private string _message = "", _capture = "";
     private int _bench;
     private long _last;
@@ -31,7 +37,9 @@ public partial class FleetArena : Control
     private static V Sim(Vector2 p) => new(p.X,p.Y);
     private static Vector2 G(V p) => new(p.X,p.Y);
     private bool Captain => Population == 0;
-    private Vector2 Center => Size * .5f + new Vector2(59,4);
+    private Vector2 PlaySize => new(Size.X,Math.Max(1,Size.Y-Header-Footer));
+    private Vector2 PlayCenter => PlaySize*.5f+Vector2.Down*Header;
+    private Vector2 Center => PlayCenter+new Vector2(85,0);
     private Vector2 Screen(V p) => Center + (G(p)-_camera)*_zoom;
     private V World(Vector2 p) => Sim(_camera+(p-Center)/_zoom);
 
@@ -44,6 +52,7 @@ public partial class FleetArena : Control
                 if (arg.StartsWith("--fleet=")) Population = int.Parse(arg[8..]);
                 if (arg.StartsWith("--bench=")) _bench = int.Parse(arg[8..]);
                 if (arg.StartsWith("--capture=")) _capture = arg[10..];
+                if (arg=="--detail") _detail=true;
                 if (arg=="--check-orders") _demo = true;
             }
             if (_bench>0)
@@ -67,6 +76,8 @@ public partial class FleetArena : Control
 
     private void StartBattle()
     {
+        _append=_panning=false;
+        _first=_second=-1;
         _runner?.Dispose();
         _runner = new FleetRunner(_designs,Population,!Captain,Captain);
         _frame = _runner.Read();
@@ -75,18 +86,24 @@ public partial class FleetArena : Control
         {
             Pick(Screen(new V(-1100,-680)));
             Pick(Screen(_frame.Units[_frame.Flagships[4]].Position));
-            Action(2);
+            Action(3);
+            Pick(Screen(new V(-780,-370)),true);
+            CheckGestures();
         }
         _last = Stopwatch.GetTimestamp();
-        _seconds = _elapsed = _notice = 0;
+        _seconds = _notice = 0;
         _samples.Clear();
+        _minVisible=int.MaxValue;
+        _firstTick=0;
+        _sumVisible=0;
+        _dirty=true;
     }
 
     private void Fit()
     {
         _camera = default;
-        _zoom = Captain ? Math.Min((Size.X-340)/4500,(Size.Y-195)/2900)
-                        : Math.Min((Size.X-260)/5800,(Size.Y-150)/6500);
+        _zoom = Captain ? Math.Min((Size.X-290)/4500,(PlaySize.Y-30)/2900)
+                        : Math.Min((Size.X-260)/6400,PlaySize.Y/(2*FleetBattle.Bounds.Y+300));
         _zoom = Math.Clamp(_zoom,.05f,1.6f);
     }
 
@@ -96,85 +113,9 @@ public partial class FleetArena : Control
     {
         if (!Captain || _frame.Result!=Outcome.Fighting || _frame.Units[0].Hp<=0) return;
         _runner!.Submit(new FleetOrder(0,kind,point,target));
-        Flash(kind switch { OrderKind.Navigate=>"航点已设定", OrderKind.Hold=>"停止前进",
+        Flash(kind switch { OrderKind.Navigate=>"航点已设定", OrderKind.Append=>"航点已追加", OrderKind.Hold=>"停止前进",
             OrderKind.Focus=>"指定优先目标", OrderKind.ClearFocus=>"恢复自主索敌",
             _=>_frame.Launching[0] ? "暂停弹射" : "舰载机依次出击" });
-    }
-
-    private void Pick(Vector2 p)
-    {
-        if (!Captain || p.Y<65 || p.Y>Size.Y-100 || new Rect2(16,82,181,179).HasPoint(p)) return;
-        int target=-1;
-        float best=float.MaxValue;
-        for(int i=0;i<_frame.Units.Length;i++)
-        {
-            ref readonly var u = ref _frame.Units[i];
-            if (u.Hp<=0 || u.Fleet<4) continue;
-            Vector2 local = (p-Screen(u.Position)).Rotated(-u.Angle);
-            float half = _designs[u.Design].HalfHull*_zoom;
-            local.X -= Math.Clamp(local.X,-half,half);
-            float d = local.Length();
-            if (d <= Math.Max(12,_designs[u.Design].Radius*_zoom+6) && d<best) { best=d;target=i; }
-        }
-        if (target>=0) Send(OrderKind.Focus,target:target);
-        else Send(OrderKind.Navigate, World(p));
-    }
-
-    private void Zoom(Vector2 pos,float factor)
-    {
-        var before = G(World(pos));
-        _zoom = Math.Clamp(_zoom * factor,.05f,1.6f);
-        _camera = before - (pos-Center)/_zoom;
-    }
-    private Rect2 ButtonBox(int i) => new(15+i*(Size.X-21)/7,Size.Y-62,(Size.X-21)/7-9,46);
-    private void Action(int i)
-    {
-        switch(i)
-        {
-            case 0: Send(OrderKind.Hold); break;
-            case 1: Send(OrderKind.ClearFocus); break;
-            case 2: if (_frame.Reserve[0]>0) Send(OrderKind.Launch); break;
-            case 3: _camera=G(_frame.Units[0].Position); _zoom=.65f; break;
-            case 4: Fit(); break;
-            case 5: if (_frame.Result==Outcome.Fighting) _runner!.Paused=!_runner.Paused; break;
-            case 6: StartBattle(); break;
-        }
-    }
-    public override void _Input(InputEvent e)
-    {
-        if (!_loaded || _runner==null) return;
-        if (e is InputEventKey {Pressed:true,Echo:false} k)
-        {
-            int index = k.Keycode switch { Key.H=>0, Key.X=>1, Key.E=>2, Key.F=>3, Key.Home=>4, Key.Space=>5, Key.R=>6, _=>-1 };
-            if (index>=0) Action(index);
-        }
-        if (e is InputEventMagnifyGesture mag) Zoom(mag.Position,mag.Factor);
-        if (e is InputEventMouseButton b)
-        {
-            if (b.ButtonIndex==MouseButton.WheelUp || b.ButtonIndex==MouseButton.WheelDown)
-            {
-                if (b.Pressed) Zoom(b.Position,b.ButtonIndex==MouseButton.WheelUp ? 1.18f : 1/1.18f);
-                return;
-            }
-            if (b.Pressed)
-            {
-                for (int i=0;i<7;i++)
-                    if (ButtonBox(i).HasPoint(b.Position)) { Action(i); return; }
-                _press=b.Position;
-                _panning=true;
-                _dragged=false;
-            }
-            else if (_panning)
-            {
-                _panning=false;
-                if (!_dragged && b.ButtonIndex!=MouseButton.Middle) Pick(b.Position);
-            }
-        }
-        if (_panning && e is InputEventMouseMotion m)
-        {
-            if (_press.DistanceTo(m.Position)>5) _dragged=true;
-            if (_dragged) _camera-=m.Relative/_zoom;
-        }
     }
 
     public override void _Process(double delta)
@@ -182,14 +123,27 @@ public partial class FleetArena : Control
         if (!_loaded || _runner==null) return;
         if (_runner.Fault != null) { GD.PushError(_runner.Fault.ToString()); GetTree().Quit(1); return; }
         _frame = _runner.Read();
-        _notice -= (float)delta;
-        _elapsed += (float)delta;
-        _stage.Position = Center - _camera*_zoom;
-        _stage.Scale = Vector2.One * _zoom;
+        if (_notice>0 && (_notice-=(float)delta)<=0) _dirty=true;
+        if (_detail && _frame.Tick>=200 && Captain)
+        {
+            _camera=G(_frame.Units[0].Position);
+            _zoom=1.45f;
+            _dirty=true;
+        }
+        bool redraw = _dirty || _drawTick!=_frame.Tick || _drawSize!=Size;
+        if (redraw)
+        {
+            _stage.Position = Center - _camera*_zoom;
+            _stage.Scale = Vector2.One * _zoom;
+            _drawTick=_frame.Tick;
+            _drawSize=Size;
+            _dirty=false;
+            QueueRedraw();
+        }
         float extra = _runner.Paused || _frame.Result!=Outcome.Fighting || _frame.Stamp==0 ? 0 :
             Math.Min(FleetBattle.Dt,(float)Stopwatch.GetElapsedTime(_frame.Stamp).TotalSeconds);
-        _batches.Present(_frame,_designs,Sim(_camera),Sim(Size*.5f/_zoom)+new V(60/_zoom),_zoom,extra, Captain ? 0 : -1);
-        QueueRedraw();
+        if (redraw || extra>0)
+            _batches.Present(_frame,_designs,World(PlayCenter),Sim(PlaySize*.5f/_zoom),_zoom,extra,Captain ? 0 : -1,SidePanel);
         if (_bench>0 || _capture.Length>0) Sample();
     }
 
@@ -199,28 +153,33 @@ public partial class FleetArena : Control
         double duration = (now-_last)/(double)Stopwatch.Frequency;
         _last=now;
         if (_frame.Tick < (_demo ? 228 : 120)) return;
+        if (!_captured && _demo && Captain && !OrdersApplied())
+        {
+            GD.PushError($"Gesture / navigation / focus / carrier check failed at {_frame.Tick}, waypoint {_frame.Orders[0]}, queued {_frame.Pending[0]}");
+            GetTree().Quit(3);
+            return;
+        }
         if (!_captured && _capture.Length>0)
         {
             _captured=true;
-            if (_demo && Captain && (_frame.Reserve[0]==12 || _frame.Focus[0]<0 ||
-                _frame.Orders[0] is not V order || V.Distance(order,new V(-1100,-680))>1))
-            {
-                GD.PushError("Navigation / focus / carrier check failed");
-                GetTree().Quit(3);
-                return;
-            }
             using var image = GetViewport().GetTexture().GetImage();
             GD.Print("Capture: ",image.SavePng(_capture));
             _last=Stopwatch.GetTimestamp();
             return;
         }
+        _captured=true;
         if (_bench<=0) return;
+        // Exclude PNG readback and the first frame after capture.
+        if (_firstTick==0) { _firstTick=_frame.Tick; return; }
+        _minVisible=Math.Min(_minVisible,_batches.Visible);
+        _sumVisible+=_batches.Visible;
         _seconds+=duration;
         _samples.Add(duration*1000);
         if (_seconds<_bench) return;
         _samples.Sort();
         int n=_samples.Count;
-        GD.Print($"FLEET N={Population} FPS={n/_seconds:F1} p95={_samples[(int)(n*.95)]:F2} p99={_samples[(int)(n*.99)]:F2} steps={_frame.Tick} hz={_frame.Hz:F1} visible={_batches.Visible} fired={_frame.Fired} hits={_frame.Hits} lost={_frame.Lost}");
-        GetTree().Quit(_frame.Hits>0 ? 0 : 2);
+        GD.Print($"FLEET N={Population} FPS={n/_seconds:F1} p95={_samples[(int)(n*.95)]:F2} p99={_samples[(int)(n*.99)]:F2} steps={_frame.Tick} hz={(_frame.Tick-_firstTick)/_seconds:F1} minVisible={_minVisible} avgVisible={_sumVisible/n:F1} visible={_batches.Visible} fired={_frame.Fired} hits={_frame.Hits} lost={_frame.Lost} blocked={_frame.Blocks} splash={_frame.Splash} disabled={_frame.Disabled}");
+        bool advancing = (_frame.Tick-_firstTick) >= 58*_seconds;
+        GetTree().Quit(_frame.Hits>0 && advancing ? 0 : 2);
     }
 }

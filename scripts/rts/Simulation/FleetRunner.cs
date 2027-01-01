@@ -11,11 +11,16 @@ namespace ProjectWar.Fleet;
 public sealed class FleetFrame
 {
     internal FleetBattle.Unit[] Units;
+    internal readonly record struct GunPose(float Traverse, float Damage, float Ready, int Target, int ShotTick, Vector2 Port);
+    internal readonly GunPose[] Guns;
+    public int Blocks, Splash, Disabled;
     internal FleetBattle.Projectile[] Rounds;
     internal FleetBattle.Flash[] Flashes;
     public readonly Vector2[] Centers = new Vector2[8];
     public readonly int[] Strength = new int[8];
     public readonly int[] Flagships = new int[8], Reserve = new int[8];
+    internal readonly Vector2[] Waypoints = new Vector2[FleetBattle.WingCount*(FleetBattle.MaxWaypoints-1)];
+    internal readonly int[] Pending = new int[FleetBattle.WingCount];
     public readonly Vector2?[] Orders = new Vector2?[8];
     public readonly int[] Focus = new int[8];
     public readonly bool[] Launching = new bool[8];
@@ -25,6 +30,7 @@ public sealed class FleetFrame
     public long Stamp;
     internal FleetFrame(FleetBattle battle)
     {
+        Guns = new GunPose[battle.GunCount];
         Units = new FleetBattle.Unit[battle.Units.Length];
         Rounds = new FleetBattle.Projectile[battle._rounds.Length];
         Flashes = new FleetBattle.Flash[battle.Flashes.Length];
@@ -38,6 +44,14 @@ public sealed class FleetFrame
         Hits = battle.Hits;
         Fired = battle.Fired;
         Lost = battle.Lost;
+        Blocks = battle.ShieldBlocks;
+        Splash = battle.SplashHits;
+        Disabled = battle.LostGuns;
+        for (int i=0;i<Guns.Length;i++)
+        {
+            ref readonly var gun = ref battle.Guns[i];
+            Guns[i] = new GunPose(gun.Traverse,gun.Damage,gun.Ready,gun.Target,gun.ShotTick,gun.LastPort);
+        }
         Array.Copy(battle.Units, Units, Units.Length);
         if (Count > Rounds.Length) Array.Resize(ref Rounds, battle._rounds.Length);
         Array.Copy(battle._rounds, Rounds, Count);
@@ -51,6 +65,9 @@ public sealed class FleetFrame
             Reserve[f] = battle.Reserve[f];
             Strength[f] = battle.Alive(f);
             Orders[f] = battle.OrderAt(f);
+            var points=battle.Pending(f);
+            Pending[f]=points.Length;
+            points.CopyTo(Waypoints.AsSpan(f*(FleetBattle.MaxWaypoints-1)));
         }
     }
 }

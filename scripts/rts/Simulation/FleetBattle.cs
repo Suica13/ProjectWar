@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace ProjectWar.Fleet;
 
-public enum OrderKind { Navigate, Hold, Focus, ClearFocus, Launch }
+public enum OrderKind { Navigate, Append, Hold, Focus, ClearFocus, Launch }
 public enum Outcome { Fighting, Victory, Defeat, Draw }
 public readonly record struct FleetOrder(int Fleet, OrderKind Kind, Vector2 Destination = default, int Target = -1);
 
@@ -26,13 +26,16 @@ public sealed partial class FleetBattle
     {
         public Vector2 Position, Velocity;
         public int Fleet, Squad, Design, FirstGun;
-        public float Angle, Hp;
+        public float Angle, Hp, Shield;
     }
     private struct Squad { public int Start, End, Enemy; }
-    private struct Battery { public int Burst, Ammo, Barrel; public float Ready; }
     internal readonly Unit[] Units;
     private readonly Squad[] _squads;
-    private readonly Battery[] _guns;
+    internal readonly Battery[] Guns;
+    public const int MaxWaypoints = 8;
+    private readonly int[] _queued = new int[WingCount];
+    private readonly Vector2[] _waypoints = new Vector2[WingCount*(MaxWaypoints-1)];
+    public ReadOnlySpan<Vector2> Pending(int fleet) => _waypoints.AsSpan(fleet*(MaxWaypoints-1),_queued[fleet]);
     private readonly Vector2?[] _destinations = new Vector2?[WingCount];
     private readonly Vector2[] _center = new Vector2[WingCount];
     private readonly int[] _alive = new int[WingCount];
@@ -43,7 +46,7 @@ public sealed partial class FleetBattle
     public int Lost { get; private set; }
     public int Peak { get; private set; }
     public int InFlight => _count;
-    public int GunCount => _guns.Length;
+    public int GunCount => Guns.Length;
     public Outcome Result { get; private set; }
     public int Alive(int fleet) => _alive[fleet];
     public Vector2 Center(int fleet) => _center[fleet];
@@ -56,6 +59,7 @@ public sealed partial class FleetBattle
         if (singleShip) count = FriendlyWings * (2 + designs[0].Hangar + designs[1].Hangar);
         if (count < 40 || count > 1000) throw new ArgumentOutOfRangeException(nameof(count));
         Designs = designs;
+        foreach (var d in designs) _maxExtent = Math.Max(_maxExtent,d.Radius + d.HalfHull);
         Array.Fill(Focus, -1);
         Array.Fill(Launching,true);
         Endurance = endurance;
@@ -100,25 +104,26 @@ public sealed partial class FleetBattle
                     if (singleShip) p = new Vector2(sign * (-1700 - 170 * (row % 2)), y);
                     Units[cursor++] = new Unit {
                         Fleet = f, Squad = squads.Count - 1, Design = type, FirstGun = guns.Count,
-                        Position = p,
+                        Position = p, Shield = spec.Shield,
                         Angle = sign > 0 ? 0 : MathF.PI, Hp = singleShip && role != 0 ? 0 : spec.Health
                     };
                     foreach (var gun in spec.Guns)
                     {
-                        float delay = role == 0 ? gun.Index * gun.Cooldown / gun.Count : 0;
-                        guns.Add(new Battery { Ammo = gun.Magazine, Ready = delay + Next() * .65f });
+                        float delay = role == 0 ? gun.Index * (gun.Cooldown + gun.Times[^1]) / gun.Count : 0;
+                        guns.Add(new Battery { Target = -1, Ammo = gun.Magazine, Ready = delay + Next() * .65f });
                     }
                 }
             }
         }
         _squads = squads.ToArray();
-        _guns = guns.ToArray();
+        Guns = guns.ToArray();
         if (singleShip)
         {
             _destinations[0] = Units[0].Position;
             Launching[0] = false;
             _launchTick[0] = 0;
         }
+        _impacts = new ImpactIndex(Units,designs);
         IndexUnits();
     }
 
@@ -136,10 +141,21 @@ public sealed partial class FleetBattle
         switch (order.Kind)
         {
             case OrderKind.Navigate:
-                if (float.IsFinite(order.Destination.X) && float.IsFinite(order.Destination.Y))
-                    _destinations[f] = Vector2.Clamp(order.Destination, -Bounds, Bounds);
+            case OrderKind.Append:
+                if (!float.IsFinite(order.Destination.X) || !float.IsFinite(order.Destination.Y)) break;
+                Vector2 point=Vector2.Clamp(order.Destination,-Bounds,Bounds);
+                if (order.Kind==OrderKind.Append && _destinations[f] is Vector2 goal &&
+                    (_queued[f]>0 || Vector2.DistanceSquared(goal,ship.Position)>64))
+                {
+                    if (_queued[f]<MaxWaypoints-1)
+                        _waypoints[f*(MaxWaypoints-1)+_queued[f]++]=point;
+                    break;
+                }
+                _queued[f]=0;
+                _destinations[f]=point;
                 break;
             case OrderKind.Hold:
+                _queued[f]=0;
                 // Let the existing velocity decay instead of turning back to
                 // the original order position as the hull coasts to a stop.
                 _destinations[f] = Vector2.Clamp(ship.Position + ship.Velocity * (24*Dt), -Bounds, Bounds);
@@ -159,7 +175,7 @@ public sealed partial class FleetBattle
     private static float Face(float from, Vector2 delta, float max)
     {
         float turn = MathF.IEEERemainder(MathF.Atan2(delta.Y, delta.X) - from, MathF.Tau);
-        return from + Math.Clamp(turn, -max, max);
+        return Wrap(from + Math.Clamp(turn, -max, max));
     }
 
     public void Step()
@@ -192,11 +208,21 @@ public sealed partial class FleetBattle
             if (u.Design < 2 && _destinations[u.Fleet] is Vector2 goal)
             {
                 // A captain sets a course. Traverse and weapon selection are independent.
+                int f=u.Fleet;
                 Vector2 course = goal - u.Position;
+                // Pass intermediate waypoints at speed. Only brake for the last one.
+                while (_queued[f]>0 && course.LengthSquared()<=48*48)
+                {
+                    int offset=f*(MaxWaypoints-1);
+                    goal=_waypoints[offset];
+                    _destinations[f]=goal;
+                    Array.Copy(_waypoints,offset+1,_waypoints,offset,--_queued[f]);
+                    course=goal-u.Position;
+                }
                 if (course.LengthSquared() > 64) u.Angle = Face(u.Angle, course, design.Turn * Dt);
                 var heading = Direction(u.Angle);
                 float speed = course.LengthSquared() <= 64 ? 0 :
-                    MathF.Min(1,course.Length()/150) * MathF.Max(0, Vector2.Dot(heading,Vector2.Normalize(course)));
+                    (_queued[f]>0 ? 1 : MathF.Min(1,course.Length()/150)) * MathF.Max(0, Vector2.Dot(heading,Vector2.Normalize(course)));
                 _steering[i] = heading * (speed * design.Speed) + Separation(i)*design.Speed*.3f;
                 continue;
             }
@@ -261,46 +287,4 @@ public sealed partial class FleetBattle
         }
     }
 
-    private void Fire(ref Unit u, int nearest)
-    {
-        var mounts = Designs[u.Design].Guns;
-        var facing = Direction(u.Angle);
-        float now = Tick * Dt;
-        for (int j = 0; j < mounts.Length; j++)
-        {
-            ref Battery gun = ref _guns[u.FirstGun + j];
-            if (now + .00001f < gun.Ready) continue;
-            var m = mounts[j];
-            var pivot = u.Position + Rotate(facing, m.Pivot);
-            int priority = u.Design < 2 ? Focus[u.Fleet] : -1;
-            int target = priority >= 0 && Vector2.DistanceSquared(Units[priority].Position,pivot) <= m.Range*m.Range
-                ? priority : nearest;
-            var delta = Units[target].Position - pivot;
-            var velocity = Units[target].Velocity;
-            if (delta.LengthSquared() > m.Range * m.Range) continue;
-            if (delta.LengthSquared() < 1) continue;
-            Vector2 lead = delta + velocity * (delta.Length() / m.Speed);
-            var axis = lead.LengthSquared() > 1 ? Vector2.Normalize(lead) : facing;
-            if (u.Design >= 2 && Vector2.Dot(axis, facing) < .92f) continue;
-            do
-            {
-                Vector2 offset = m.Muzzle;
-                offset.Y += (gun.Barrel++ & 1) * m.Alternate;
-                Vector2 origin = pivot + Rotate(axis,offset);
-                Vector2 ray = Rotate(axis, Direction((Next() - .5f) * m.Spread));
-                Launch(origin, ray, m, u.Fleet / 4);
-                bool empty = m.Magazine > 0 && --gun.Ammo == 0;
-                int previous = gun.Burst++;
-                if (gun.Burst == m.Times.Length || empty)
-                {
-                    gun.Burst = 0;
-                    gun.Ready = now + (empty ? m.Reload : m.Cooldown);
-                    if (empty) gun.Ammo = m.Magazine;
-                    break;
-                }
-                gun.Ready = now + m.Times[gun.Burst] - m.Times[previous];
-                // Identical salvo timestamps denote simultaneous barrels.
-            } while (gun.Ready <= now + .00001f);
-        }
-    }
 }
