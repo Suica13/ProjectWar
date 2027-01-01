@@ -139,8 +139,8 @@ public sealed partial class FleetBattle
     {
         public Vector2 Position, Ray;
         public RoundKind Kind;
-        public float Speed, Left, Damage;
-        public int Team, Target, TrackUntil;
+        public float Speed, Left, Damage, Dp, Stress;
+        public int Team, Target, TrackUntil, Owner, CheckAfter;
         public float TurnStep, Blast, Inner, Edge;
         public bool Yellow, SmoothEdge;
     }
@@ -214,7 +214,7 @@ public sealed partial class FleetBattle
             {
                 int j=links[k].Unit;
                 ref readonly var u=ref Units[j];
-                if (u.Hp<=0) continue;
+                if (u.Hp<=0 || (_ground!=null && _ground[j].EvadeUntil>Tick)) continue;
                 var shape = Designs[u.Design];
                 var rel = r.Position - u.Position;
                 float bound = shape.Radius + shape.HalfHull + nearest;
@@ -230,7 +230,15 @@ public sealed partial class FleetBattle
             }
             r.Position += length * r.Ray;
             r.Left -= length;
-            if (r.Left > 0) _rounds[keep++] = r;
+            if (r.Left <= 0) continue;
+            // Forecast in this pass, only for surviving shots, at most 10 Hz.
+            // The next decision step consumes the nearest warning per seat.
+            if (PredictThreats && r.CheckAfter<=Tick)
+            {
+                r.CheckAfter=Tick+6;
+                Forecast(r.Position,r.Ray,r.Speed,r.Left,r.Team);
+            }
+            _rounds[keep++] = r;
         }
         _count = keep;
     }

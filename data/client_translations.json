@@ -64,6 +64,8 @@
   ["按 %s 脱离 SFS", "Press %s to dismount", "%s でSFSから降りる"],
   ["点击脱离 SFS", "Tap Interact to dismount", "操作ボタンでSFSから降りる"],
   ["SFS 下方有障碍物", "Landing area blocked", "障害物のため降下不可"],
+  ["0.1.66　RTS 独立试验场", "0.1.66  RTS test scenes", "0.1.66　RTS テストシーン"],
+  ["编辑器新增舰队指挥和 200 台机体交战试验场。可在交战中接管友军，保留弹药、过热与部位损坏状态。", "New editor scenes test fleet orders and a 200-unit battle. Take control of an ally mid-battle with its ammunition, heat and damaged parts intact.", "エディターに艦隊指揮と200機交戦のテストシーンを追加しました。戦闘中に味方機へ操作を切り替えても、残弾や発熱、部位の損傷が引き継がれます。"],
   ["0.1.65　战斗模拟与语言设置", "0.1.65  Battle simulation and language settings", "0.1.65　戦闘シミュレーションと言語設定"],
   ["优化大量单位交战时的 AI 决策、武器计时和弹道判定。首次启动时自动匹配系统语言。", "Optimized AI decisions, weapon timing and projectile checks in large battles. The game now detects your system language on first launch.", "大規模戦闘時のAI判断、武装の時間管理、弾道判定を最適化しました。初回起動時にシステム言語を自動判別します。"],
   ["0.1.64　大规模交战优化", "0.1.64  Large battle performance", "0.1.64　大規模戦闘の軽量化"],

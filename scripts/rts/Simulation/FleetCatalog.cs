@@ -20,13 +20,13 @@ public sealed record Design(string Id, string Kit, int Slot, float Health, float
 
 public static class FleetCatalog
 {
-    public static Design[] Read(Func<string, string> read, bool carriers = false)
+    public static Design[] Read(Func<string, string> read, bool carriers = false, bool groundSquads = false)
     {
         var specs = new[] {
             (carriers ? "PegasusClass" : "SalamisClass","standard",1),
             (carriers ? "ChivvayClass" : "MusaiClass","standard",1),
             ("RGM_79","machine_gun",3), ("MS_06F","machine_gun",1),
-            ("FF_S3","standard",1), ("Gattle","standard",1)
+            groundSquads ? ("RGM_79","beam_spray",1) : ("FF_S3","standard",1), ("Gattle","standard",1)
         };
         var result = new Design[specs.Length];
         for (int k = 0; k < specs.Length; k++)
@@ -42,10 +42,11 @@ public static class FleetCatalog
             var unit = primary.GetProperty("unit");
             var mobility = unit.GetProperty("mobility");
             var slots = variant.GetProperty("weapons");
+            if (groundSquads && k is 2 or 3) slot = variant.GetProperty("main_slots")[1].GetInt32();
             var mounts = new List<Mount>();
             for (int i = 0; i < slots.GetArrayLength(); i++)
             {
-                bool selected = k < 2 ? i > 0 : (k < 4 ? i == slot : i is 1 or 3);
+                bool selected = k < 2 ? i > 0 : (k < 4 || (groundSquads && k == 4) ? i == slot : i is 1 or 3);
                 if (!selected) continue;
                 string path = slots[i].GetProperty("$resource").GetString()!;
                 using var data = JsonDocument.Parse(read(path["res://".Length..]));
@@ -59,7 +60,7 @@ public static class FleetCatalog
             result[k] = new Design(id, kit, slot, unit.GetProperty("stats").GetProperty("hp").GetSingle(),
                 mobility.GetProperty("moveSpeed").GetSingle() * 2.4f,
                 mobility.GetProperty("moveRotateSpeed").GetSingle() * 0.01f,
-                k < 2 ? (carriers ? 76 : 48) : k < 4 ? 30 : 18, k < 2 ? 118 : 0, hangar,
+                k < 2 ? (carriers ? 76 : 48) : groundSquads ? 40 : k < 4 ? 30 : 18, k < 2 ? 118 : 0, hangar,
                 Number(unit.GetProperty("shield"), "hp"), mounts.ToArray());
         }
         return result;

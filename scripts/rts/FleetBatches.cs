@@ -1,4 +1,5 @@
 using Godot;
+using ProjectWar.Battle;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -61,7 +62,7 @@ internal sealed class FleetBatches
 
     // Only changeable layers leave the baked hull. One batch per texture and depth,
     // shared across every instance, never a node per gun or per ship.
-    private readonly record struct Part(Batch Batch, int Station, V Offset, V Size, V ArtAxis);
+    private readonly record struct Part(Batch Batch, int Station, V Offset, V Size, V ArtAxis, int BrokenMask);
     private V[] _axes=Array.Empty<V>(), _bearings=Array.Empty<V>();
     private FleetFrame? _poseFrame;
     private int _poseTick=-1;
@@ -73,10 +74,10 @@ internal sealed class FleetBatches
         return result;
     }
     private readonly Dictionary<(Texture2D,int), Batch> _partBatches = new();
-    private readonly Part[][] _parts = new Part[6][];
-    private readonly Batch[] _hulls = new Batch[6];
-    private readonly int[] _size = new int[6];
-    private readonly V[][] _engines = new V[6][];
+    private readonly Part[][] _parts = new Part[8][];
+    private readonly Batch[] _hulls = new Batch[8];
+    private readonly int[] _size = new int[8];
+    private readonly V[][] _engines = new V[8][];
     private readonly Batch _traces, _health, _wakes, _glow;
     public int Visible { get; private set; }
     private static readonly Color Blue = new("62dbff"), Red = new("ff796e"),
@@ -106,7 +107,7 @@ internal sealed class FleetBatches
     private static V Rotate(V a, V b) => new(a.X*b.X-a.Y*b.Y,a.X*b.Y+a.Y*b.X);
     private static V Direction(float angle) => new(MathF.Cos(angle),MathF.Sin(angle));
 
-    private void ExtractParts(Node2D stage, Node2D model, Design spec, int h)
+    private void ExtractParts(Node2D stage, Node2D model, Design spec, int h, bool breakable)
     {
         var moving = new List<Part>();
         using var sprites = model.Get("sprites").AsGodotDictionary();
@@ -116,7 +117,7 @@ internal sealed class FleetBatches
             var sprite = entry.Value.As<Sprite2D>();
             if (!sprite.Visible || sprite.Texture==null) continue;
             using var layer = layers[entry.Key].AsGodotDictionary();
-            int station=-1, z=2;
+            int station=-1, z=2, mask=0;
             Vector2 offset;
             float rotation;
             if (h<2)
@@ -136,10 +137,20 @@ internal sealed class FleetBatches
             }
             else
             {
-                if (spec.Shield<=0 || !entry.Key.AsString().Equals("Shield",StringComparison.OrdinalIgnoreCase)) continue;
-                offset = sprite.Position*model.Scale;
+                if (entry.Key.AsString().Equals("Shield",StringComparison.OrdinalIgnoreCase) && spec.Shield>0)
+                    z=3;
+                else
+                {
+                    if (!breakable) continue;
+                    // Only a damaged unit needs individual sprite batches. Healthy
+                    // seats stay on the single baked quad regardless of rig size.
+                    station=-2;
+                    z=Math.Clamp(sprite.ZIndex,-32,2);
+                    string bone=layer.TryGetValue("bone",out var value) ? value.AsString() : "";
+                    mask=1 << (int)PartRules.Layer(entry.Key.AsString(),bone);
+                }
+                offset = (sprite.Position+(sprite.Offset*sprite.Scale).Rotated(sprite.Rotation))*model.Scale;
                 rotation = sprite.Rotation;
-                z=3;
             }
             Texture2D texture = sprite.Texture;
             if (!_partBatches.TryGetValue((texture,z),out var batch))
@@ -150,11 +161,11 @@ internal sealed class FleetBatches
             Vector2 size = texture.GetSize()*sprite.Scale*model.Scale;
             if (sprite.FlipH) size.X = -size.X;
             if (sprite.FlipV) size.Y = -size.Y;
-            moving.Add(new Part(batch,station,new(offset.X,offset.Y),new(size.X,size.Y),Direction(rotation)));
-            sprite.Hide();
+            moving.Add(new Part(batch,station,new(offset.X,offset.Y),new(size.X,size.Y),Direction(rotation),mask));
+            if (station!=-2) sprite.Hide();
         }
         int expected = h<2 ? Array.FindAll(spec.Guns,m=>m.HasSprite).Length : spec.Shield>0 ? 1 : 0;
-        if (moving.Count!=expected)
+        if (moving.FindAll(p=>p.Station!=-2).Count!=expected)
             throw new InvalidOperationException($"{spec.Id} has {moving.Count} dynamic layers, expected {expected}");
         _parts[h] = moving.ToArray();
         GD.Print($"Rig {spec.Id} parts={moving.Count} stations={spec.Guns.Length} shield={spec.Shield}");
@@ -183,8 +194,9 @@ internal sealed class FleetBatches
         return ports;
     }
 
-    public async Task Bake(Node2D stage, Design[] roster)
+    public async Task Bake(Node2D stage, Design[] roster, int[]? blades = null)
     {
+        bool groundOnly = blades != null;
         const int cell = 512;
         var atlas = new SubViewport {
             Size = new Vector2I(cell*3,cell*2), TransparentBg = true, World2D = new World2D(),
@@ -196,41 +208,44 @@ internal sealed class FleetBatches
         {
             var script = GD.Load<GDScript>("res://scripts/gm_visual.gd");
             var catalog = stage.GetNode("/root/Catalog");
-            for (int i=0;i<roster.Length;i++)
+            for (int i=groundOnly ? 2 : 0;i<(groundOnly ? 8 : roster.Length);i++)
             {
-                var spec = roster[i];
+                var spec = roster[groundOnly && i>=5 ? i-3 : i];
                 var model = script.New().As<Node2D>();
                 using var config = new Godot.Collections.Dictionary {
                     ["unit"] = spec.Id, ["kit"] = spec.Kit, ["shield"] = true, ["module"] = 0, ["primary"] = 0
                 };
                 model.Set("model", catalog.Call("model",config));
-                model.Set("weapon_slot",spec.Slot);
-                model.Position = new Vector2(i%3+.5f,i/3+.5f) * cell;
+                model.Set("weapon_slot",groundOnly && i>=5 ? blades![i-5] : spec.Slot);
+                int tileIndex=groundOnly ? i-2 : i;
+                model.Position = new Vector2(tileIndex%3+.5f,tileIndex/3+.5f) * cell;
                 atlas.AddChild(model);
                 model.Call("update_pose",0.0);
                 // gm_visual normally applies the action camera's 4.16x ship expansion.
                 // The tactical view works in authored mount coordinates.
-                model.Scale = Vector2.One * (i < 2 ? 1f : i < 4 ? 1.55f : .8f);
+                model.Scale = Vector2.One * (groundOnly ? 2.6f : i < 2 ? 1f : i < 4 ? 1.55f : .8f);
                 model.SetProcess(false);
-                ExtractParts(stage,model,spec,i);
+                ExtractParts(stage,model,spec,i,groundOnly);
             }
             for (int i=0;i<3;i++)
                 await stage.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             using var source = atlas.GetTexture().GetImage();
-            for (int i=0;i<roster.Length;i++)
+            for (int i=groundOnly ? 2 : 0;i<(groundOnly ? 8 : roster.Length);i++)
             {
-                Vector2I corner = new(i%3 * cell, i/3 * cell);
+                int unit=groundOnly && i>=5 ? i-3 : i;
+                int tileIndex=groundOnly ? i-2 : i;
+                Vector2I corner = new(tileIndex%3 * cell, tileIndex/3 * cell);
                 using var tile = source.GetRegion(new Rect2I(corner,new Vector2I(cell,cell)));
-                _engines[i]=EnginePorts(roster[i].Id,tile);
+                _engines[i]=EnginePorts(roster[unit].Id,tile);
                 Rect2I rect = tile.GetUsedRect();
                 if (!rect.HasArea() || rect.Position.X<=0 || rect.Position.Y<=0 || rect.End.X>=cell || rect.End.Y>=cell)
-                    throw new InvalidOperationException($"Invalid atlas tile {roster[i].Id} {rect}");
+                    throw new InvalidOperationException($"Invalid atlas tile {roster[unit].Id} {rect}");
                 var margin = Math.Max(0,Math.Min(Math.Min(rect.Position.X,rect.Position.Y),
                     cell-Math.Max(rect.End.X,rect.End.Y))-2);
                 int size = _size[i] = cell-2*margin;
                 using var trimmed = tile.GetRegion(new Rect2I(margin,margin,size,size));
                 _hulls[i] = new Batch(stage,ImageTexture.CreateFromImage(trimmed),i<2 ? 64 : 256,i<2 ? 1 : 2);
-                GD.Print($"Baked {roster[i].Id} bounds={rect}");
+                GD.Print($"Baked {roster[unit].Id} bounds={rect}");
             }
         }
         finally { atlas.QueueFree(); }
@@ -255,7 +270,7 @@ internal sealed class FleetBatches
         }
     }
 
-    public void Present(FleetFrame frame, Design[] designs, V camera, V extent, float zoom, float extra, int selected, Rect2 panel)
+    public void Present(FleetFrame frame, Design[] designs, V camera, V extent, float zoom, float extra, int selected, Rect2 panel, int pilot = -1)
     {
         UpdateAxes(frame,designs);
         Visible = 0;
@@ -264,7 +279,7 @@ internal sealed class FleetBatches
         for (int i=0;i<frame.Units.Length;i++)
         {
             ref readonly var u = ref frame.Units[i];
-            if (u.Hp <= 0) continue;
+            if (i == pilot || u.Hp <= 0) continue;
             var p = u.Position + extra * u.Velocity;
             var d = V.Abs(p - camera);
             if (d.X>safe.X || d.Y>safe.Y) continue;
@@ -276,8 +291,30 @@ internal sealed class FleetBatches
             int h = u.Design;
             V dir = _axes[i];
             Color color = u.Fleet<4 ? Blue : Red;
+            bool boost=false;
+            int broken=0;
+            if (frame.Ground != null)
+            {
+                ref readonly var status=ref frame.Ground[i];
+                boost=status.Powered;
+                if (status.EvadeUntil>frame.Tick)
+                    dir=Rotate(dir,Direction((status.EvadeUntil-frame.Tick)*MathF.Tau/42f));
+                broken=status.Broken;
+                if (status.BuffEnd>frame.Tick && zoom>.22f)
+                    _glow.Add(p-dir*22,dir,46,58,new Color(Highlight,.37f));
+                if (status.Swinging)
+                {
+                    h+=3;
+                    float age=frame.Tick-status.StageStart+extra/FleetBattle.Dt;
+                    float fraction=age/Math.Max(1,status.SwingUntil-status.StageStart);
+                    float swing=Math.Clamp((fraction-.35f)*5,-1,1)*(status.Stage%2==0 ? -1 : 1);
+                    dir=Rotate(dir,Direction(swing*.92f));
+                    if (MathF.Abs(swing)<1 && zoom>.18f)
+                        _glow.Add(p+dir*68,dir,108,16,new Color(u.Design==3 ? Missile : Beam,.72f));
+                }
+            }
             float size = _size[h];
-            _hulls[h].Add(p,dir,size,size,Colors.White);
+            if (broken==0) _hulls[h].Add(p,dir,size,size,Colors.White);
             foreach (ref readonly var part in _parts[h].AsSpan())
             {
                 V origin=p, heading=dir;
@@ -300,25 +337,29 @@ internal sealed class FleetBatches
                         _traces.Add(muzzle,heading,core*.7f,core*.35f,Colors.White);
                     }
                 }
+                else if (part.Station==-2)
+                {
+                    if (broken==0 || (part.BrokenMask & broken)!=0) continue;
+                }
                 else if (u.Shield<=0) continue;
                 part.Batch.Add(origin+Rotate(heading,part.Offset),Rotate(heading,part.ArtAxis),
                     part.Size.X,part.Size.Y,tint);
             }
-            var ratio = Math.Clamp(u.Hp/designs[h].Health,0,1);
+            var ratio = Math.Clamp(u.Hp/designs[u.Design].Health,0,1);
             float width = MathF.Max(h<2 ? 134 : 42, pixel*(h<2 ? 20 : 6));
-            var y = p - V.UnitY * ((h<2 ? 160 : h<4 ? 41 : 30) + 4*pixel);
+            var y = p - V.UnitY * ((h<2 ? 160 : pilot >= 0 ? 68 : h<4 ? 41 : 30) + 4*pixel);
             _health.Add(y,V.UnitX,width+pixel*2,4*pixel,new Color(.01f,.04f,.07f,.83f));
             _health.Add(y - V.UnitX*(1-ratio)*width*.5f,V.UnitX,width*ratio,2*pixel,
                 u.Fleet == selected ? Highlight : color);
             if (u.Shield>0 && zoom>=.22f)
             {
-                float shield = u.Shield/designs[h].Shield;
+                float shield = u.Shield/designs[u.Design].Shield;
                 _health.Add(y+V.UnitY*(3*pixel)-V.UnitX*(1-shield)*width*.5f,V.UnitX,width*shield,pixel,Gold);
             }
             float speed=V.Dot(u.Velocity,dir);
-            if (speed>12)
+            if (boost || (frame.Ground==null && speed>12))
             {
-                float thrust=Math.Min(1,speed/designs[h].Speed);
+                float thrust=boost ? 1 : Math.Min(1,speed/designs[h].Speed);
                 float wake=(h<2 ? 55 : 18)*(.4f+.6f*thrust);
                 float widthPx=MathF.Max(h<2 ? 21 : 6,2*pixel);
                 foreach (V nozzle in _engines[h])
@@ -369,7 +410,7 @@ internal sealed class FleetBatches
             }
         }
         foreach (var batch in _partBatches.Values) batch.Flush();
-        foreach (var batch in _hulls) batch.Flush();
+        foreach (var batch in _hulls) batch?.Flush();
         _health.Flush(); _traces.Flush(); _wakes.Flush(); _glow.Flush();
     }
 }

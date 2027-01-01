@@ -11,6 +11,7 @@ namespace ProjectWar.Fleet;
 public sealed class FleetFrame
 {
     internal FleetBattle.Unit[] Units;
+    internal readonly FleetBattle.GroundSeat[]? Ground;
     internal readonly record struct GunPose(float Traverse, float Damage, float Ready, int Target, int ShotTick, Vector2 Port);
     internal readonly GunPose[] Guns;
     public int Blocks, Splash, Disabled;
@@ -32,6 +33,7 @@ public sealed class FleetFrame
     {
         Guns = new GunPose[battle.GunCount];
         Units = new FleetBattle.Unit[battle.Units.Length];
+        if (battle._ground != null) Ground = new FleetBattle.GroundSeat[Units.Length];
         Rounds = new FleetBattle.Projectile[battle._rounds.Length];
         Flashes = new FleetBattle.Flash[battle.Flashes.Length];
         Copy(battle);
@@ -53,6 +55,7 @@ public sealed class FleetFrame
             Guns[i] = new GunPose(gun.Traverse,gun.Damage,gun.Ready,gun.Target,gun.ShotTick,gun.LastPort);
         }
         Array.Copy(battle.Units, Units, Units.Length);
+        if (Ground != null) Array.Copy(battle._ground!, Ground, Units.Length);
         if (Count > Rounds.Length) Array.Resize(ref Rounds, battle._rounds.Length);
         Array.Copy(battle._rounds, Rounds, Count);
         Array.Copy(battle.Flashes, Flashes, Flashes.Length);

@@ -8,6 +8,107 @@ static void Expect(bool ok, string msg)
 {
     if (!ok) throw new InvalidOperationException(msg);
 }
+var field = FleetCatalog.Read(File.ReadAllText,groundSquads:true);
+var exercise = new FleetBattle(field,200,groundSquads:true);
+Expect(exercise.GunCount==200 && exercise.Pilot==0, "Ground ownership");
+// Deliberately test incoming, receding, occluded, grazing and short-lived rounds.
+var lane = new FleetBattle(field,200,groundSquads:true);
+var bow = lane.Units[100].Position;
+lane.Units[101].Position=bow+new Vector2(92,0);
+lane.Step();
+Expect(lane.Forecast(bow-new Vector2(140,0),Vector2.UnitX,1800,700,0)==100,"First blocker");
+Expect(lane._ground![101].ThreatAt==0 && lane._ground[100].ThreatAt>0,"Threat leaked past blocker");
+Expect(lane.Forecast(bow-new Vector2(140,0),-Vector2.UnitX,1800,300,0)<0,"Receding round");
+Expect(lane.Forecast(bow-new Vector2(140,80),Vector2.UnitX,1800,300,0)<0,"Grazing round");
+Expect(lane.Forecast(bow-new Vector2(140,0),Vector2.UnitX,1800,75,0)<0,"Expired round");
+for(int k=2;k<=3;k++)
+    exercise.Kits[k].Main=exercise.Kits[k].Main with { Reserve=k==2 ? 7 : 9 };
+for (int i=0;i<200;i++) exercise.InitSeat(i);
+bool reloaded=false, empty=false;
+for(int step=0;step<1800;step++)
+{
+    exercise.Step();
+    for(int i=1;i<200;i++)
+    {
+        ref var seat=ref exercise._ground![i];
+        if (seat.Generation>0) continue;
+        var gun=seat.Primary.Feed;
+        int total=field[i<100?2:3].Guns[0].Magazine+(i<100?7:9);
+        Expect(gun.Rounds>=0 && gun.Reserve>=0 && seat.Shots+gun.Rounds+gun.Reserve==total,"Ammo accounting");
+        reloaded |= gun.Reserve==0 && gun.Rounds>0;
+        empty |= gun.Reserve==0 && gun.Rounds==0;
+    }
+}
+Expect(reloaded && empty && exercise._ground![0].Shots==0,"Finite reload or pilot control");
+Console.WriteLine($"Ground finite ammo PASS shots={exercise.Fired} lost={exercise.Lost}");
+// A damaged gun arm forces the secondary. Losing the head prevents
+// the vulcan from finishing its burst. Re-spawn resets both feeds.
+var parts=new FleetBattle(field,200,groundSquads:true);
+var kit=parts.Kits[2];
+var pulse=kit.Main with { Direct=true, Capacity=0, Reserve=6, Heat=30, Recovery=7.5f, HotRecovery=10 };
+var beam=new FleetBattle.GroundWeapon(pulse);
+for(int i=0;i<4;i++) beam.Spend(pulse);
+Expect(beam.Time.Locked && !beam.Usable && beam.Feed.Reserve==2,"Thermal lock");
+for(int i=0;i<300;i++) beam.Advance(pulse);
+Expect(beam.Time.Locked && Math.Abs(beam.Time.Heat-50)<.01,"Hot recovery rate");
+for(int i=0;i<301;i++) beam.Advance(pulse);
+Expect(beam.Usable && !beam.Time.Locked && beam.Feed.Reserve==2,"Thermal unlock");
+kit.Sub=kit.Main with { Capacity=16,Reserve=80,Mount=kit.Main.Mount with { Times=[0,.1f] } };
+parts.InitSeat(1);
+ref var seat1=ref parts._ground![1];
+seat1.Target=100;
+parts.Units[100].Position=parts.Units[1].Position+Vector2.UnitX*140;
+parts.Units[1].Angle=0;
+parts.SetParts(1,8|16|2);
+parts.FireGround(1);
+Expect(parts.SubShots==1 && seat1.Secondary.Feed.Rounds==15 && seat1.Secondary.Running,"Arm loss fallback");
+Expect(seat1.Walk==.9f && seat1.Turn==.85f && seat1.Thrust==.75f && seat1.Attack==.9f,"Damage penalties");
+parts.SetParts(1,seat1.Broken|1);
+parts.FireGround(1);
+Expect(parts.SubShots==1 && !seat1.Secondary.Running,"Broken vulcan");
+parts.Respawn(1);
+Expect(seat1.Broken==0 && seat1.Secondary.Feed.Rounds==16 && seat1.Walk==1,"Parts after respawn");
+var duelStage=new FleetBattle.Slash(0,8,12,24,2,170,1000,100,0,0,0,0,0,1);
+var close=new FleetBattle(field,200,groundSquads:true);
+for(int i=0;i<200;i++) if(i!=1 && i!=100) close.Units[i].Hp=0;
+close.Units[1].Position=new(0,0);
+close.Units[1].Angle=0;
+close.Units[100].Position=new(80,0);
+close.Units[100].Shield=0;
+close.Step();
+var beforeHp=close.Units[100].Hp;
+for(int stage=0;stage<2;stage++)
+{
+    close.BeginSlash(1,stage,duelStage,false);
+    Expect(close.Sweep(1,duelStage)==1 && close.Sweep(1,duelStage)==0,"Repeated melee damage");
+}
+Expect(close.Units[100].Hp==beforeHp-2000,"Second strike missing");
+close.SetParts(1,8);
+Expect(!close._ground![1].Swinging,"Broken arm failed to cancel attack");
+Console.WriteLine("PASS thermal lock, secondary fallback, part penalties, respawn and combo deduplication");
+// Compare identical trajectories. Do not let dodge decisions change the
+// workload in the isolated price measurement. Alternate order after warmup.
+static (int shots,int hits,int forecasts,int candidates,double us) SweepCost(Design[] field,bool forecast)
+{
+    var sim=new FleetBattle(field,200,groundSquads:true) { PredictThreats=forecast };
+    int decisions=0;
+    sim.GroundActions=()=>decisions++;
+    for (int i=0;i<360;i++) sim.Step();
+    int a=sim.Forecasts,b=sim.Candidates;
+    long time=Stopwatch.GetTimestamp();
+    for (int i=0;i<1200;i++) sim.Step();
+    double us=Stopwatch.GetElapsedTime(time).TotalMicroseconds/1200;
+    Expect(decisions==1560,"One AI pass per tick");
+    return (sim.Fired,sim.Hits,sim.Forecasts-a,sim.Candidates-b,us);
+}
+for(int round=0;round<4;round++)
+{
+    var a=SweepCost(field,round%2==0);
+    var b=SweepCost(field,round%2!=0);
+    if(round%2==0) (a,b)=(b,a);
+    Expect(a.shots==b.shots && a.hits==b.hits && a.forecasts==0 && b.forecasts>0,"Forecast perturbed trajectory");
+    Console.WriteLine($"Forecast {round} identical fire/hits={a.shots}/{a.hits} us/tick off={a.us:F2} on={b.us:F2} queries={b.forecasts} candidates={b.candidates}");
+}
 var designs = FleetCatalog.Read(File.ReadAllText);
 Expect(designs[0].Guns.Length == 16 && designs[1].Guns.Length == 8, "Ship battery count");
 Expect(designs[0].Guns[0].Cooldown == 7 && designs[0].Guns[6].Times.Length == 10, "Battery timing");

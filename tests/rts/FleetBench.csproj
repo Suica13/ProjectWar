@@ -6,5 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../scripts/rts/Simulation/*.cs" />
+    <Compile Include="../../scripts/battle_cs/PartRules.cs" />
+    <Compile Include="../../scripts/battle_cs/BattleWork.cs" />
+    <Compile Include="../../scripts/battle_cs/Simulation/WeaponClockBank.cs" />
   </ItemGroup>
 </Project>

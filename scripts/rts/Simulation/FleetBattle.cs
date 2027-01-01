@@ -53,8 +53,9 @@ public sealed partial class FleetBattle
     public Vector2? OrderAt(int fleet) => _destinations[fleet];
     private uint _seed = 0x5CA1AB1E;
 
-    public FleetBattle(Design[] designs, int count, bool endurance = false, bool singleShip = false)
+    public FleetBattle(Design[] designs, int count, bool endurance = false, bool singleShip = false, bool groundSquads = false)
     {
+        if (groundSquads && (singleShip || count%2 != 0)) throw new ArgumentException("Two equal ground teams required");
         SingleShip = singleShip;
         if (singleShip) count = FriendlyWings * (2 + designs[0].Hangar + designs[1].Hangar);
         if (count < 40 || count > 1000) throw new ArgumentOutOfRangeException(nameof(count));
@@ -73,9 +74,9 @@ public sealed partial class FleetBattle
         for (int f = 0; f < WingCount; f++)
         {
             int team = f / FriendlyWings, row = f % FriendlyWings;
-            int total = team == 0 ? count * 2 / 5 : count - count * 2 / 5;
+            int total = groundSquads ? count/2 : team == 0 ? count * 2 / 5 : count - count * 2 / 5;
             int size = total / 4 + (row < total % 4 ? 1 : 0);
-            int ships = Math.Max(1, (size + 3) / 7);
+            int ships = groundSquads ? 0 : Math.Max(1, (size + 3) / 7);
             Flagships[f] = cursor;
             if (singleShip)
             {
@@ -84,7 +85,7 @@ public sealed partial class FleetBattle
                 size = 1 + Reserve[f];
                 _launchTick[f] = 80 + row*38;
             }
-            int fighters = Math.Max(2, (size * 3 + 7) / 14);
+            int fighters = groundSquads ? 0 : Math.Max(2, (size * 3 + 7) / 14);
             int sign = team == 0 ? 1 : -1;
             float y = (row - 1.5f) * (singleShip ? 690 : 1580);
             for (int role = 0; role < 3; role++)
@@ -124,6 +125,7 @@ public sealed partial class FleetBattle
             _launchTick[0] = 0;
         }
         _impacts = new ImpactIndex(Units,designs);
+        if (groundSquads) InitGround();
         IndexUnits();
     }
 
@@ -168,7 +170,7 @@ public sealed partial class FleetBattle
             case OrderKind.Launch: Launching[f] = !Launching[f]; break;
         }
     }
-    private static Vector2 Direction(float a) => new(MathF.Cos(a), MathF.Sin(a));
+    internal static Vector2 Direction(float a) => new(MathF.Cos(a), MathF.Sin(a));
     private static Vector2 Rotate(Vector2 facing, Vector2 v) =>
         new(facing.X * v.X - facing.Y * v.Y, facing.Y * v.X + facing.X * v.Y);
     private static Vector2 Limit(Vector2 v) => v.LengthSquared() > 1 ? Vector2.Normalize(v) : v;
@@ -177,6 +179,8 @@ public sealed partial class FleetBattle
         float turn = MathF.IEEERemainder(MathF.Atan2(delta.Y, delta.X) - from, MathF.Tau);
         return Wrap(from + Math.Clamp(turn, -max, max));
     }
+
+    internal Action? GroundActions;
 
     public void Step()
     {
@@ -187,6 +191,52 @@ public sealed partial class FleetBattle
             for (int f=0; f<WingCount; f++)
                 if (Focus[f]>=0 && Units[Focus[f]].Hp<=0) Focus[f] = -1;
         }
+        if (_ground != null) PrepareGround();
+        PlanManeuvers(Pilot);
+        GroundActions?.Invoke();
+        // Commit movement together so steering always sees the previous complete state.
+        for (int i = 0; i < Units.Length; i++)
+        {
+            ref Unit u = ref Units[i];
+            if (i == Pilot || u.Hp <= 0) continue;
+            if (_ground != null && _ground[i].CommandUntil > Tick && _ground[i].Stun <= Tick)
+                _steering[i] = _ground[i].Command + Separation(i)*Designs[u.Design].Speed;
+            u.Velocity += (_steering[i] - u.Velocity) * (u.Design < 2 ? .04f : .15f);
+            u.Position = Vector2.Clamp(u.Position + u.Velocity * Dt, -Bounds, Bounds);
+            if (_ground != null && Units[Pilot].Hp > 0)
+            {
+                // Action movement stays authoritative; resolve overlap on the simulated side.
+                Vector2 offset=u.Position-Units[Pilot].Position;
+                float d2=offset.LengthSquared();
+                if (d2<64*64)
+                    u.Position=Units[Pilot].Position+64*(d2<.0001f ? Vector2.UnitX : offset/MathF.Sqrt(d2));
+            }
+        }
+        IndexUnits();
+        for (int i = 0; i < Units.Length; i++)
+        {
+            ref Unit u = ref Units[i];
+            if (i == Pilot || u.Hp <= 0) continue;
+            if (_ground != null) { FireGround(i); continue; }
+            int target = _squads[u.Squad].Enemy;
+            if (target >= 0) Fire(ref u, target);
+        }
+        Fly();
+        Tick++;
+        if (SingleShip)
+        {
+            bool friends = false, foes = false;
+            for (int f=0; f<FriendlyWings; f++)
+            {
+                friends |= Units[Flagships[f]].Hp > 0;
+                foes |= Units[Flagships[f+FriendlyWings]].Hp > 0;
+            }
+            if (!friends || !foes) Result = friends ? Outcome.Victory : foes ? Outcome.Defeat : Outcome.Draw;
+        }
+    }
+
+    private void PlanManeuvers(int pilot = -1)
+    {
         // Decisions are staggered. A group searches once for up to three members.
         for (int s = 0; s < _squads.Length; s++)
         {
@@ -199,9 +249,16 @@ public sealed partial class FleetBattle
         for (int i = 0; i < Units.Length; i++)
         {
             ref Unit u = ref Units[i];
-            if (u.Hp <= 0) continue;
+            if (i == pilot || u.Hp <= 0) continue;
             var design = Designs[u.Design];
             int enemy = _squads[u.Squad].Enemy;
+            if (_ground != null)
+            {
+                float range = design.Guns[0].Range;
+                if (enemy >= 0 && Vector2.DistanceSquared(u.Position, Units[enemy].Position) > range*range)
+                    enemy = Acquire(i);
+                _ground[i].Target = enemy;
+            }
             Vector2 aim = enemy >= 0 ? Units[enemy].Position : u.Position + Direction(u.Angle);
             Vector2 delta = aim - u.Position;
             Vector2 steer;
@@ -230,42 +287,26 @@ public sealed partial class FleetBattle
             {
                 float distance = MathF.Max(1, delta.Length());
                 Vector2 dir = delta / distance;
-                float reach = u.Design < 2 ? 2930 : u.Design < 4 ? 940 : 625;
-                float side = u.Design < 2 ? .04f : u.Design < 4 ? .34f : .72f;
+                float reach = u.Design < 2 ? 2930 : _ground != null || u.Design < 4 ? 940 : 625;
+                float side = u.Design < 2 ? .04f : _ground != null || u.Design < 4 ? .34f : .72f;
                 steer = dir * Math.Clamp((distance - reach - 50 * (i%5)) / 370, -.65f, 1)
                       + new Vector2(-dir.Y, dir.X) * (i%2 == 0 ? side : -side);
             }
             else steer = default;
-            _steering[i] = Limit(steer + Separation(i)) * design.Speed;
-            if (enemy >= 0) u.Angle = Face(u.Angle, delta, design.Turn * Dt);
-        }
-        // Commit movement together so steering always sees the previous complete state.
-        for (int i = 0; i < Units.Length; i++)
-        {
-            ref Unit u = ref Units[i];
-            if (u.Hp <= 0) continue;
-            u.Velocity += (_steering[i] - u.Velocity) * (u.Design < 2 ? .04f : .15f);
-            u.Position = Vector2.Clamp(u.Position + u.Velocity * Dt, -Bounds, Bounds);
-        }
-        IndexUnits();
-        for (int i = 0; i < Units.Length; i++)
-        {
-            ref Unit u = ref Units[i];
-            if (u.Hp <= 0) continue;
-            int target = _squads[u.Squad].Enemy;
-            if (target >= 0) Fire(ref u, target);
-        }
-        Fly();
-        Tick++;
-        if (SingleShip)
-        {
-            bool friends = false, foes = false;
-            for (int f=0; f<FriendlyWings; f++)
+            if (_ground != null)
             {
-                friends |= Units[Flagships[f]].Hp > 0;
-                foes |= Units[Flagships[f+FriendlyWings]].Hp > 0;
+                steer += (_ground[i].Home - u.Position) / 290f;
+                if (enemy >= 0) delta = Aim(delta, Units[enemy].Velocity, design.Guns[0].Speed);
+                if (_ground[i].Stun > Tick) { _steering[i] = default; continue; }
             }
-            if (!friends || !foes) Result = friends ? Outcome.Victory : foes ? Outcome.Defeat : Outcome.Draw;
+            _steering[i] = Limit(steer + Separation(i)) * design.Speed;
+            float turn = design.Turn;
+            if (_ground != null)
+            {
+                turn *= _ground[i].Turn;
+                _steering[i] *= _ground[i].Walk;
+            }
+            if (enemy >= 0) u.Angle = Face(u.Angle, delta, turn * Dt);
         }
     }
 

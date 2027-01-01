@@ -18,6 +18,17 @@ public sealed partial class FleetBattle
 
     internal void ResolveHit(in Projectile shot, int direct, Vector2 point)
     {
+        if (direct == Pilot)
+        {
+            // Resolve the player's real shield pose, resistances and stagger once in the actor.
+            Incoming.Add(new IncomingRound(shot.Owner,point,shot.Ray));
+            return;
+        }
+        if (_ground != null)
+        {
+            GroundHit(direct,point,shot.Ray,shot.Damage,shot.Dp,shot.Stress);
+            return;
+        }
         ApplyDamage(direct,point,-shot.Ray,shot.Damage,shot.Blast);
         if (shot.Blast<=0) return;
 
@@ -52,6 +63,7 @@ public sealed partial class FleetBattle
 
     private void ApplyDamage(int index, Vector2 contact, Vector2 incoming, float amount, float blast)
     {
+        if (_ground != null && (_ground[index].Grace > Tick || _ground[index].EvadeUntil > Tick)) return;
         ref Unit victim = ref Units[index];
         var spec = Designs[victim.Design];
         bool block = false, broken = false;
@@ -97,6 +109,7 @@ public sealed partial class FleetBattle
         if (killed)
         {
             Lost++;
+            if (_ground != null) LoseGroundSeat(index);
             if (Endurance)
             {
                 victim.Hp = spec.Health;

@@ -1,3 +1,8 @@
+## 0.1.66 - 2027-01-01
+
+- Add independent RTS scenes for fleet orders and a 200-unit skirmish with direct player control.
+- Track weapons, melee combos, damage and boost effects across pilot changes. Add input replay and sustained combat benchmarks.
+
 ## 0.1.65 - 2027-01-01
 
 - Move more AI, unit actions, weapon timing, projectile and objective updates into shared C# battle systems.
