@@ -148,6 +148,12 @@ func _case(n: int, index: int) -> void:
 	var prepared := Time.get_ticks_usec()
 	print("WARM ", tag, " ", (prepared-created)*0.001)
 	if "--trace" in OS.get_cmdline_user_args():
+		# Warm-up is time-budgeted. Start fixed traces at a common phase so
+		# different load speeds don't change which rigs sample on tick one.
+		if fixed:
+			while Engine.get_physics_frames() % 120 != 0:
+				await RenderingServer.frame_post_draw
+			print("TRACE START physics=", Engine.get_physics_frames())
 		world.trace = FileAccess.open(out_dir.path_join(tag+".csv"), FileAccess.WRITE)
 		if world.trace == null:
 			failed = true
@@ -155,7 +161,6 @@ func _case(n: int, index: int) -> void:
 	world.running = true
 	while world.steps < warmup_ticks: await RenderingServer.frame_post_draw
 	var before := world.census()
-	var phase_clock: float = world.actors[0].visual.clock
 	print("MEASURE ", tag, " ", (Time.get_ticks_usec()-prepared)*0.001)
 	# Exclude preparation, initial census, debug printing and screenshot readback.
 	await RenderingServer.frame_post_draw
@@ -184,12 +189,13 @@ func _case(n: int, index: int) -> void:
 	if world.trace: world.trace.close()
 	var after := world.census()
 	var valid: bool = before.visible == n and after.visible == n and world.actors.size() == n and not world.ended
-	if index >= World.Stage.POSE: valid = valid and after.animated == n and world.actors[0].visual.clock != phase_clock
+	if index >= World.Stage.POSE: valid = valid and after.animated == n and stats.animation.advanced
 	if index >= World.Stage.MOTION: valid = valid and after.moved > 0
 	if index == World.Stage.FIRE: valid = valid and stats.fired > 0 and world.peak_rounds > 0
 	if index >= World.Stage.AI:
 		valid = valid and stats.decisions > 0 and (world.steps < 60 or world.emissions > 0)
 	if fixed and stats.ticks != measured_frames: valid = false
+	if stats.get("valid", true) == false: valid = false
 	stats.merge({"units":n, "stage":STAGES[index], "valid":valid, "before":before, "after":after,
 		"preload_ms":(prepared-created)*0.001, "emissions_total":world.emissions, "zoom":world.camera.zoom.x, "spawn_ms":(created-start)/1000.0,
 		"weapons":[world.actors[0].weapon_data().id, world.actors[1].weapon_data().id],
@@ -200,6 +206,8 @@ func _case(n: int, index: int) -> void:
 		"engine_static_mb":OS.get_static_memory_usage()/1048576.0})
 	if world.unit_batch != null:
 		stats["batch"] = {"rigs":world.unit_batch.units, "parts":world.unit_batch.instances,
+			"snapshots":world.unit_batch.snapshots, "stable_layout":world.unit_batch.stable_submissions,
+			"unchanged_rigs":world.unit_batch.unchanged_rigs,
 			"planes":world.unit_batch.draws, "plane_uploads":world.unit_batch.uploads,
 			"pose_hits":world.unit_batch.pose_hits, "pose_misses":world.unit_batch.pose_misses,
 			"deferred_updates":world.unit_batch.deferred_updates,
@@ -282,7 +290,8 @@ func _case(n: int, index: int) -> void:
 	file.close()
 	if not valid:
 		failed = true
-		push_error("Invalid sample " + tag)
+		push_error("Invalid sample %s, before=%s after=%s ended=%s animation=%s decisions=%d captured=%s" % [
+			tag, before, after, world.ended, stats.animation, stats.decisions, capture])
 	world.queue_free()
 	for i in 3: await get_tree().process_frame
 
@@ -297,7 +306,15 @@ func _sample(world: World) -> Dictionary:
 	var costs := world.profile_totals.duplicate()
 	var meters := _meters(world)
 	var phys := world.tick_usec
+	# A stagger resets the clip clock. Its two endpoints can match even
+	# though animation advanced. Witness a change during the sample.
+	var visual = world.actors[0].visual
+	var phase_clock: float = visual.clock
+	var first_change := -1
 	var first_step := world.steps
+	var sim = world.simulation
+	var published: int = sim.published_steps
+	var merged: int = sim.coalesced_steps
 	var first_ai := world.ai_updates
 	var first_plans := world.ai_plans
 	var first_emit := world.emissions
@@ -311,6 +328,11 @@ func _sample(world: World) -> Dictionary:
 	var gpu := 0.0
 	var cpu := 0.0
 	var projectiles := 0
+	var phases = null
+	if world.section_probe:
+		phases = preload("res://tests/thousand/frame_timing.gd").new()
+		add_child(phases)
+		phases.reset(world)
 	var start := Time.get_ticks_usec()
 	var last := start
 	while true:
@@ -320,7 +342,9 @@ func _sample(world: World) -> Dictionary:
 		var now := Time.get_ticks_usec()
 		var duration := (now - last) * 0.001
 		times.append(duration)
+		if first_change < 0 and visual.clock != phase_clock: first_change = world.steps - first_step
 		var tier := mini(world.steps - prior_tick, 2)
+		if phases != null: phases.collect(last, now, tier, world)
 		frame_counts[tier] += 1
 		frame_costs[tier] += duration
 		prior_tick = world.steps
@@ -363,6 +387,8 @@ func _sample(world: World) -> Dictionary:
 		"ai_calls":decisions, "decisions":plans, "ai_hz":plans * float(Engine.physics_ticks_per_second) / maxi(1,ticks) / (world.population-1),
 		"ai_calls_hz":decisions * float(Engine.physics_ticks_per_second) / maxi(1,ticks) / (world.population-1)}
 
+	stats["animation"] = {"start":phase_clock,"end":visual.clock,"advanced":first_change >= 0,
+		"first_change_step":first_change,"clip":visual.state_clip}
 	if world.section_probe:
 		heap_cost["main_thread_bytes"] = world.spatial.native_grid.section_allocations()
 		stats["sections_ms"] = _sections(world, previous, stats)
@@ -372,6 +398,13 @@ func _sample(world: World) -> Dictionary:
 			stats["tick_p95_ms"] = costs_us[ceili(costs_us.size()*0.95)-1]*0.001
 			stats["tick_p99_ms"] = costs_us[ceili(costs_us.size()*0.99)-1]*0.001
 			stats["peak_tick"] = world.slowest
+		stats["frame_phases_ms"] = phases.report()
+		stats["view_steps"] = {"published":sim.published_steps - published,
+			"consumed":sim.presented_steps - published, "merged":sim.coalesced_steps - merged}
+		if world.stage >= World.Stage.MOTION and (sim.published_steps - published != ticks or sim.presented_steps != sim.published_steps):
+			stats.valid = false
+			push_error("Incomplete simulation to view handoff")
+		phases.queue_free()
 	return stats
 
 # Values are measured over the same window. Return disjoint contributions in
@@ -393,7 +426,7 @@ func _sections(world: World, previous: Dictionary, stats: Dictionary) -> Diction
 	for key in ["reinforcements", "index_prepare", "decisions", "index_finish"]:
 		physics[key] = native.get(key, 0.0)
 		physics.ai -= physics[key]
-	for key in ["admit", "actions", "move_prepare", "move_solve", "move_commit", "heights",
+	for key in ["view_latch", "admit", "actions", "move_prepare", "move_solve", "move_commit", "heights",
 			"weapon_prepare", "fire_rows", "animation"]:
 		physics[key] = native.get(key, 0.0)
 		physics.actors -= physics[key]
@@ -420,6 +453,9 @@ func _sections(world: World, previous: Dictionary, stats: Dictionary) -> Diction
 	display.idle -= display.roster + display.idle_blade + display.idle_propulsion + display.idle_environment
 	display.layers = native.get("layers", 0.0)
 	display.roster -= display.layers
+	for key in ["view_capture", "view_compose", "view_upload"]:
+		display[key] = native.get(key, 0.0)
+		display.layers -= display[key]
 	var outside: float = stats.mean_ms - sim_ms
 	for key in display: outside -= display[key]
 	return {"physics":physics, "display":display, "outside":outside}

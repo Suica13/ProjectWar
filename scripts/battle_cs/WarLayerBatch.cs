@@ -84,6 +84,7 @@ public partial class WarLayerBatch : RefCounted
         // A weapon swap can temporarily hide a baked layer. Keep its
         // immutable rig binding and revalidate it on the next eligible draw.
         _frameKey = 0;
+        _renderer?.InvalidateBindings();
         ++BindingVersion;
         ++PoseVersion;
         ReleaseParts();
@@ -126,7 +127,7 @@ public partial class WarLayerBatch : RefCounted
             if (!rotated && last![i] == values[i] && last[i + 1] == values[i + 1] &&
                 last[i + 3] == values[i + 3]) continue;
             ++layer.Revision;
-            var sample = pose == null ? layer.Bone.Solve(values, false) : pose[j];
+            var sample = pose == null ? layer.Bone.Solve(values, rotated && layer.Draw != null) : pose[j];
             if (pose != null && !layer.Socket && layer.Draw is { } part)
             {
                 // These leaves are masked on the scene canvas. Their sampled
@@ -142,7 +143,13 @@ public partial class WarLayerBatch : RefCounted
             if (!IsInstanceValid(sprite)) continue;
             sprite.Position = sample.Local.Origin;
             if (rotated) sprite.Rotation = sample.Rotation;
-            layer.Draw?.Move(sample.Local.Origin, rotated);
+            // Live sockets must still update their scene transform. The
+            // atlas already knows its authored basis; don't read it back.
+            if (layer.Draw is { } draw)
+            {
+                if (rotated) draw.Sample(sample.Local);
+                else draw.Move(sample.Local.Origin);
+            }
         }
         ++PoseVersion;
         _previous = values;
@@ -157,32 +164,24 @@ public partial class WarLayerBatch : RefCounted
         private static long _serial;
         private readonly long _token = ++_serial;
         private Transform2D _local;
-        private bool _dirty = true, _translated, _sampled;
+        private int _address;
+        private bool _translated, _sampled;
 
         internal void Sample(in Transform2D local)
         {
             _local = new Transform2D(local.X * size.X, local.Y * size.Y, local.Origin);
-            _dirty = false;
             _sampled = true;
         }
 
-        internal void Move(Vector2 position, bool rotated)
+        internal void Move(Vector2 position)
         {
-            _dirty |= rotated;
             _translated = true;
             _local.Origin = position;
         }
 
         internal void Emit(in Transform2D parent, in Color color, bool basis, bool moved, bool recolor)
         {
-            if (_dirty)
-            {
-                _dirty = false;
-                var local = sprite.Transform;
-                _local = new Transform2D(local.X * size.X, local.Y * size.Y, local.Origin);
-                basis = moved = true;
-            }
-            plane.Add(_token, parent, _local, color, tint, uv, basis || _sampled, moved || _translated || _sampled, recolor);
+            plane.Add(_token, ref _address, parent, _local, color, tint, uv, basis || _sampled, moved || _translated || _sampled, recolor);
             _sampled = _translated = false;
         }
 
@@ -224,19 +223,26 @@ public partial class WarLayerBatch : RefCounted
         _hasPrior = true;
     }
 
-    internal Transform2D Blend(Transform2D now, float fraction)
+    internal Transform2D Previous(in Transform2D now) =>
+        _hasPrior && now.Origin.DistanceSquaredTo(_prior.Origin) <= 96 * 96 ? _prior : now;
+
+    internal static Transform2D Blend(in Transform2D previous, Transform2D now, float fraction)
     {
-        if (!_hasPrior || fraction >= 1 || now == _prior ||
-            now.Origin.DistanceSquaredTo(_prior.Origin) > 96 * 96) return now;
-        if (fraction <= 0) return _prior;
-        if (_prior.X == now.X && _prior.Y == now.Y)
+        if (fraction >= 1 || now == previous) return now;
+        if (fraction <= 0) return previous;
+        if (previous.X == now.X && previous.Y == now.Y)
         {
-            now.Origin = _prior.Origin.Lerp(now.Origin, fraction);
+            now.Origin = previous.Origin.Lerp(now.Origin, fraction);
             return now;
         }
-        return _prior.InterpolateWith(now, fraction);
+        return previous.InterpolateWith(now, fraction);
     }
-    public void lights_changed() { ++BindingVersion; ++PoseVersion; }
+    public void lights_changed()
+    {
+        _renderer?.InvalidateBindings();
+        ++BindingVersion;
+        ++PoseVersion;
+    }
     private readonly List<Part> _parts = new();
     private WarUnitBatch? _renderer;
     private int _depth;
@@ -262,6 +268,7 @@ public partial class WarLayerBatch : RefCounted
         sync_nodes();
         _layout = null;
         _overlays = null;
+        _sheet = null;
         foreach (var layer in _layers) layer.Draw = null;
         foreach (var part in _parts) part.Restore();
         _parts.Clear();
@@ -270,7 +277,11 @@ public partial class WarLayerBatch : RefCounted
 
     public void release_draw()
     {
-        if (_renderer != null) ++BindingVersion;
+        if (_renderer != null)
+        {
+            _renderer.InvalidateBindings();
+            ++BindingVersion;
+        }
         ReleaseParts();
         _hasPrior = false;
     }
@@ -281,6 +292,7 @@ public partial class WarLayerBatch : RefCounted
         _depth = depth;
         _lensesChanged = false;
         _renderer = batch;
+        ++LayoutVersion;
         foreach (var layer in _layers)
         {
             var sprite = layer.Sprite;
@@ -304,27 +316,59 @@ public partial class WarLayerBatch : RefCounted
             var uv = new Vector4(offset.X, offset.Y, extent.X, extent.Y);
             var plane = batch.GetPlane(page, depth + sprite.ZIndex);
             layer.Draw = new Part(sprite, plane, size, sprite.Modulate * sprite.SelfModulate, uv);
+            layer.Draw.Sample(sprite.Transform);
             _parts.Add(layer.Draw);
             RenderingServer.CanvasItemSetVisibilityLayer(sprite.GetCanvasItem(), 0);
         }
     }
 
-    internal int Emit(WarUnitBatch batch, Transform2D parent, int depth, Color color)
+    internal long LayoutVersion { get; private set; }
+    private long _lastLayout = -1, _lastPose = -1;
+
+    internal void Capture(WarUnitBatch batch, int depth, in Color color)
     {
         if (_renderer != batch || depth != _depth || _lensesChanged) BindDraw(batch, depth);
-        bool basis = parent.X != _lastRoot.X || parent.Y != _lastRoot.Y;
-        bool moved = basis || parent.Origin != _lastRoot.Origin;
-        bool recolor = color != _lastColor;
-        if (!DrawSheet(batch, parent, color, depth, basis, moved, recolor, out int count))
+        var sheet = SelectSheet(batch, color, depth);
+        if (!ReferenceEquals(sheet, _sheet))
         {
-            foreach (var part in _parts) part.Emit(parent, color, basis, moved, recolor);
+            _sheet = sheet;
+            ++LayoutVersion;
+        }
+    }
+
+    internal int Emit(WarUnitBatch batch, in Transform2D parent, in Color color, bool reindex)
+    {
+        bool rebound = LayoutVersion != _lastLayout;
+        bool basis = rebound || parent.X != _lastRoot.X || parent.Y != _lastRoot.Y;
+        bool moved = basis || parent.Origin != _lastRoot.Origin;
+        bool recolor = rebound || color != _lastColor;
+        bool skip = !reindex && !moved && !recolor && _lastPose == PoseVersion;
+        if (skip) ++batch.unchanged_rigs;
+        int count;
+        if (_sheet != null)
+        {
+            count = 1 + _overlays!.Length;
+            if (!skip)
+            {
+                _sheet.Add(_identity, ref _sheetAddress, parent, Tile, color, Colors.White, _cellUv, basis, moved, recolor);
+                foreach (var part in _overlays) part.Emit(parent, color, basis, moved, recolor);
+            }
+            ++batch.total_baked_draws;
+            ++batch.baked_draws;
+            batch.saved_parts += _parts.Count - count;
+        }
+        else
+        {
             count = _parts.Count;
+            if (!skip)
+                foreach (var part in _parts) part.Emit(parent, color, basis, moved, recolor);
         }
         _lastRoot = parent;
         _lastColor = color;
+        _lastPose = PoseVersion;
+        _lastLayout = LayoutVersion;
         return count;
     }
-
 
     public void configure_shadows(GArray casters)
     {

@@ -11,7 +11,7 @@ public partial class WarUnitState
     public bool adaptive_poses { get; set; } = true;
 
     public int display_stride(Vector2 camera, Vector2 center, double zoom, int count,
-        int hz, bool focused, bool distant, bool busy = false)
+        int hz, bool focused, bool distant, bool busy)
     {
         if (focused || is_player || pose_interval <= 0 || tackle_remaining > 0 ||
             evasion > 0 || carrying || tool_motion >= 0 || clash.Count != 0)

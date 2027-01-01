@@ -22,22 +22,26 @@ public partial class WarShadowBatch : RefCounted
     public void begin(MultiMesh? mesh, int count)
     {
         detailed = simplified = used = 0;
+        bool changed = !ReferenceEquals(_mesh, mesh);
         _mesh = mesh;
-        if (mesh == null || _rows.Length >= count * 8) return;
-        int n = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)count);
+        if (mesh == null || (!changed && _rows.Length >= count * 8)) return;
+        if (_rows.Length < count * 8)
+        {
+            int n = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)count);
+            _rows = new float[n * 8];
+            for (int i = 0; i < _rows.Length; i += 8)
+                _rows[i] = _rows[i + 5] = 1;
+        }
         mesh.VisibleInstanceCount = -1;
-        mesh.InstanceCount = n;
-        _visible = 0;
+        mesh.InstanceCount = _rows.Length / 8;
+        _visible = -1;
         _dirty = true;
-        _rows = new float[n * 8];
-        for (int i = 0; i < _rows.Length; i += 8)
-            _rows[i] = _rows[i + 5] = 1;
     }
 
     public void submit()
     {
-        if (_mesh == null || used == 0) return;
-        if (_dirty)
+        if (_mesh == null) return;
+        if (_dirty && used != 0)
         {
             _mesh.Buffer = _rows;
             _dirty = false;

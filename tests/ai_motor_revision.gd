@@ -63,6 +63,12 @@ func run() -> void:
 				actor.stun_remaining = 0.1 if frame % 130 == 58 else 0.0
 				if frame == 9: actor.boost_heat = actor.motor.boost_capacity - 0.0001
 				if frame == 113: actor.boost_heat = 0.0
+				if unit == "RGM_79":
+					if frame == 129:
+						actor.clash = {"remaining": 0.1}
+						actor.boosting = true
+					if frame == 130: actor.motor.boost_cooldown = 0
+					if frame == 131: actor.clash = {}
 				if frame == 560: actor.knockback = Vector2(70, 0)
 			a.motor.step(1.0 / 60)
 			space.move_roster(world.spatial.native_grid, selected, 1.0 / 60)
@@ -80,6 +86,8 @@ func run() -> void:
 				if frame == 9: check(a.boost_exhausted and not a.boosting and a.motor.boost_cooldown == 0.1, "overheat")
 				if frame == 10: check(is_equal_approx(a.boost_heat, a.motor.boost_capacity - a.motor.boost_overheat_recover / 60.0), "cooling")
 				if frame == 113: check(a.boost_heat == 0 and not a.boost_exhausted, "zero heat correction")
+				if frame == 129: check(not a.boosting and a.motor.boost_cooldown == 0.1, "release during clash stops boost")
+				if frame == 130: check(not a.boosting and a.boost_heat == 0.0, "clash vetoes fresh boost after release")
 				if frame == 560: check(a.velocity == Vector2(70,0), "recoil overrides steering")
 	check(a.motor.native_kernel.steps() == b.motor.native_kernel.steps(), "identical submission counts")
 	check(space.row_counts()[0] == 4 * 620, "one submitted row per paired step")

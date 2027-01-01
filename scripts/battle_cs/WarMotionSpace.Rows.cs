@@ -9,25 +9,35 @@ public partial class WarMotionSpace
     // Compact the live prefix only. Gaps in the roster are spectators,
     // wrecks, or units still in an action that owns locomotion.
     private WarMotorKernel.DriveRow[] _rowsBuffer = [];
-    private Action<int>? _solveBlocks;
-    private int _moveCount;
+    private Action? _solvePrefix;
+    private int _prefixCount;
     private double _driveDelta;
     private long _solvedRows, _parallelRows;
     public long[] row_counts() => [_solvedRows, _parallelRows];
 
-    private void SolveBlocks(int block)
+    private void SolvePrefix() => SolveRange(0, _prefixCount, _driveDelta);
+
+    private void SolveRange(int start, int end, double delta)
     {
-        int end = Math.Min(_moveCount, (block + 1) * Chunk);
-        for (int n = block * Chunk; n < end; ++n)
-            WarMotorKernel.SolveDrive(ref _rowsBuffer[n], _driveDelta, _delta);
+        for (int n = start; n < end; ++n)
+            WarMotorKernel.SolveDrive(ref _rowsBuffer[n], delta, _delta);
+    }
+
+    private void SampleRange(WarBattleGrid grid, int[] indices, int start, int end)
+    {
+        var positions = grid.PositionRows;
+        var velocities = grid.VelocityRows;
+        var motors = grid.Motors;
+        for (int n = start; n < end; ++n)
+        {
+            int i = indices[n];
+            motors[i].SampleDrive(positions[i], velocities[i], out _rowsBuffer[n]);
+        }
     }
 
     internal void SolveRows(WarBattleGrid grid, int[] indices, int count, double delta)
     {
         if (count <= 0) return;
-        var positions = grid.PositionRows;
-        var velocities = grid.VelocityRows;
-        var motors = grid.Motors;
         var seats = grid.Seats;
         var costs = Costs;
         long stamp = costs?.Start() ?? 0;
@@ -35,28 +45,39 @@ public partial class WarMotionSpace
         ulong started = probe ? Time.GetTicksUsec() : 0;
         if (_rowsBuffer.Length < count)
             Array.Resize(ref _rowsBuffer, Math.Max(count, Math.Max(32, _rowsBuffer.Length * 2)));
-        for (int n = 0; n < count; ++n)
+        // Solve a sealed prefix during the remaining ordered input reads.
+        // The worker has only DriveRows and immutable tables. It never
+        // observes the live actor columns, command buffer or collision grid.
+        // Short groups do not submit anything to the thread pool.
+        Task? worker = null;
+        int split = 0;
+        if (count >= 512 && CanOverlap)
         {
-            int i = indices[n];
-            _rowsBuffer[n] = motors[i].SampleDrive(positions[i], velocities[i]);
-        }
-        if (costs != null) stamp = costs.Record(ref costs.Input, stamp);
-
-        // Input is complete for the entire phase. Workers only touch their
-        // numeric rows and immutable tuning tables, never actors or the grid.
-        _solvedRows += count;
-        if (count >= 512 && System.Environment.ProcessorCount >= 4)
-        {
-            _moveCount = count;
+            split = count * 2 / 3;
+            SampleRange(grid, indices, 0, split);
+            _prefixCount = split;
             _driveDelta = delta;
-            Parallel.For(0, (count + Chunk - 1) / Chunk, Options, _solveBlocks ??= SolveBlocks);
-            _parallelRows += count;
+            worker = Task.Run(_solvePrefix ??= SolvePrefix);
+            _parallelRows += split;
         }
-        else
+        try
         {
-            for (int n = 0; n < count; ++n)
-                WarMotorKernel.SolveDrive(ref _rowsBuffer[n], delta, _delta);
+            SampleRange(grid, indices, split, count);
+            if (costs != null) stamp = costs.Record(ref costs.Input, stamp);
+            SolveRange(split, count, delta);
         }
+        finally
+        {
+            // No publication, callback or buffer reuse until all rows are
+            // complete, even if collecting the tail throws.
+            if (worker != null)
+            {
+                long wait = costs?.Start() ?? 0;
+                worker.GetAwaiter().GetResult();
+                if (costs != null) costs.Record(ref costs.DriveWait, wait);
+            }
+        }
+        _solvedRows += count;
         if (costs != null) costs.Record(ref costs.Integration, stamp);
 
         if (probe) seats[indices[0]].motor_usec += (long)(Time.GetTicksUsec() - started);
@@ -85,7 +106,7 @@ public partial class WarMotionSpace
             ref var row = ref _rowsBuffer[n];
             if (row.Start != positions[i] || row.Initial != velocities[i])
             {
-                row = motors[i].SampleDrive(positions[i], velocities[i]);
+                motors[i].SampleDrive(positions[i], velocities[i], out row);
                 WarMotorKernel.SolveDrive(ref row, delta, _delta);
             }
             motors[i].ApplyDrive(ref row, delta, costs, ordered);

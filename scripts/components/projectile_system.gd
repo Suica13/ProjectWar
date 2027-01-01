@@ -310,7 +310,9 @@ const GRENADE_TRAIL := {"lifetime":0.35,"alpha":0.5}
 const Backend = preload("res://scripts/core/battle_backend.gd")
 var trails: RefCounted = Backend.required("WarTrailBuffer")
 var _batch_draw := not OS.get_cmdline_user_args().has("--individual-draw")
-var _has_drawn := false
+# Resident slots keep their sprite until released. Only bind the surviving
+# suffix on a draw, never load textures while resolving shots or catch-up ticks.
+var _art_prefix := 0
 var native_query: RefCounted = Backend.required("WarProjectileQuery")
 # Data shared only inside one battle. Never retain a launcher, owner event or
 # target in this cache. Scoped and edited projectile specs replace the entry.
@@ -743,6 +745,7 @@ func _register_shot(shot: Shot) -> void:
 	active.append(shot)
 
 func _retire_shot(index: int, shot: Shot) -> void:
+	if index < _art_prefix: _art_prefix -= 1
 	if _flight_mode >= 0:
 		_flight_actors.remove_at(index)
 		if shot.melee_interceptable: _melee_targets.erase(shot)
@@ -767,10 +770,6 @@ func _bind_flight(shot: Shot, visual_only: bool, fields: bool) -> int:
 	if not shot.in_space and shot.initial_elevation > 1.0 and shot.descent_time <= 0:
 		shot.descent_time = _descent_time(shot)
 	shot.bind(_flight_view,plain)
-	# Servers never instantiate sprite art. Clients bind immutable dimensions
-	# once per new flight, not once per presentation frame.
-	if _has_drawn and _batch_draw and shot.bolt_tint.a <= 0 and shot.weapon.projectile.get("texture","") == MG_SHEET:
-		_prepare_round_art(shot)
 	return shot.flight_row
 
 func _stage_flights(enabled: bool, visual_only: bool) -> void:
@@ -779,11 +778,14 @@ func _stage_flights(enabled: bool, visual_only: bool) -> void:
 	if mode == _flight_mode and not _flight_view.dirty and active == _flight_actors:
 		if not _order_changed: return
 		native_query.append_flights(_new_flights)
-		for i in range(active.size()-_new_flights, active.size()):
+		var start := active.size()-_new_flights
+		_art_prefix = mini(_art_prefix,start)
+		for i in range(start,active.size()):
 			if _bind_flight(active[i],visual_only,fields) == SPECIAL:
 				native_query.append_special()
 	else:
 		_flight_epoch += 1
+		_art_prefix = 0
 		_flight_mode = mode
 		var count := active.size() if enabled else 0
 		_flight_order.resize(count)
@@ -1622,11 +1624,19 @@ func _draw() -> void:
 		trails.paint_individual(self, trail_bounds)
 	var pending_sheet: Texture2D
 	airborne_mortars.clear()
-	_has_drawn = true
 	# Night glows, snapshot rewrites and immediate-mode editor changes need
 	# per-shot ordering. A resident run ends at the first such interruption.
 	var resident: bool = _batch_draw and _flight_mode >= 0 and _new_flights == 0 and not _flight_view.dirty \
 			and (bolts == null or bolts.darkness <= 0) and active == _flight_actors
+	if resident:
+		for index in range(_art_prefix,active.size()):
+			var shot := active[index]
+			if shot.view != null and shot.bolt_tint.a <= 0 and shot.weapon.projectile.get("texture","") == MG_SHEET:
+				_prepare_round_art(shot)
+		_art_prefix = active.size()
+	# Night and non-instanced ammunition share one lazy numerical view.
+	# Keep the age in double precision for sheet frame boundaries.
+	var snapshot: PackedFloat64Array
 	var i := 0
 	while i < active.size():
 		var p := active[i]
@@ -1648,28 +1658,40 @@ func _draw() -> void:
 			_draw_mortar_ground(p)
 			if world.presentation_contains(visual_position(p), 390): airborne_mortars.append(p)
 			continue
+		var center: Vector2
+		var elevation: float
+		var age: float
+		if p.view != null:
+			if snapshot.is_empty(): snapshot = _flight_view.data
+			var row := p.flight_row * 7
+			center = Vector2(snapshot[row],snapshot[row+1])
+			age = snapshot[row+4]
+			elevation = snapshot[row+6]
+		else:
+			center = p.position
+			age = p.age
+			elevation = p.elevation
 		if p.bolt_tint.a > 0 and bolts != null:
-			var head := p.position - Vector2(0, p.elevation)
+			var head := center - Vector2(0, elevation)
 			if world.presentation_contains(head, BeamBatch.LINK_LIMIT * p.bolt_scale.x):
 				if (head - p.bolt_origin).dot(p.direction) > 0.0:
-					bolts.bolt(head, p.bolt_origin, p.age, p.bolt_scale, p.bolt_tint, Session.settings.particles, p.speed, 0.0, p.bolt_heavy, p.bolt_magnum, p.bolt_sniper)
+					bolts.bolt(head, p.bolt_origin, age, p.bolt_scale, p.bolt_tint, Session.settings.particles, p.speed, 0.0, p.bolt_heavy, p.bolt_magnum, p.bolt_sniper)
 			continue
 		if p.art == null:
 			_prepare_round_art(p)
 			if p.art == null: continue
 		var art: ShotArt = p.art
-		var age := float(p.age)
 		var point: Vector2
 		var angle: float
 		if art.simple:
 			var direction: Vector2 = p.direction
-			point = p.position + direction * art.forward * 2.6 - Vector2(0,p.elevation)
+			point = center + direction * art.forward * 2.6 - Vector2(0,elevation)
 			angle = direction.angle() + PI/2 + deg_to_rad(art.rotation + art.spin * age)
 		else:
 			point = visual_position(p)
 			angle = visual_angle(p)
 		if not world.presentation_contains(point,art.radius): continue
-		var height := p.position.y + p.direction.y * art.forward * 2.6 - point.y
+		var height := center.y + p.direction.y * art.forward * 2.6 - point.y
 		var batch_round := _batch_draw and art.machine_sheet
 		if pending_sheet != null and (not batch_round or art.sheet != pending_sheet):
 			_flush_rounds(pending_sheet)
@@ -1685,9 +1707,9 @@ func _draw() -> void:
 				var half_extent := p.direction * clampf(art.rect.size.y*0.32,3.0,16.0)
 				draw_line(shadow-half_extent,shadow+half_extent,Color(0.02,0.04,0.065,0.32/(1.0+height*0.009)),clampf(art.rect.size.x*0.55,2.0,9.0))
 		if p.exhaust_offset > 0 and bolts != null:
-			bolts.rocket_jet(p.position - p.direction * p.exhaust_offset - Vector2(0, p.elevation), p.direction, age)
+			bolts.rocket_jet(center - p.direction * p.exhaust_offset - Vector2(0, elevation), p.direction, age)
 		if not art.round_style.is_empty() and bolts != null:
-			var travel := (p.position-p.start).dot(p.direction)
+			var travel := (center-p.start).dot(p.direction)
 			if art.round_style == "rotary":
 				bolts.rotary(point,p.direction,travel,p.speed,height < 0.0)
 			else:
@@ -1712,7 +1734,7 @@ func _draw() -> void:
 			_round_stream.append(Vector2(angle, height))
 			_round_stream.append(art.rect.size)
 			_round_stream.append(Vector2(art.alpha.a, art.tracer))
-			_round_stream.append(p.position if has_shadow else Vector2.INF)
+			_round_stream.append(center if has_shadow else Vector2.INF)
 			_round_stream.append(p.start - Vector2.DOWN * p.initial_elevation if art.clip_at_muzzle else Vector2.INF)
 			continue
 		var rect := art.rect

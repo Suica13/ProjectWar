@@ -680,23 +680,16 @@ func _warm_poses(budget_usec: int = 450) -> void:
 			if _warm_clip > WARM_CLIPS.size() and unit_batch != null: unit_batch.finish_baking()
 		if Time.get_ticks_usec() >= deadline: break
 
-# Simulation, fire, pose clocks, hit tests and the client's interpolation
-# always run on their original clocks. Only coalesce visual submissions when
-# multiple physics ticks run before one draw. Limit the trail sample gap to
-# three ticks (50 ms) even during a long render stall.
-var _presentation_delta := 0.0
-var _trail_delta := 0.0
+# Fixed ticks publish time only. Idle consumes the latest completed view,
+# then samples contacts from the very poses submitted to the renderer.
 var presented_count := 0
 
-func _submit_trails(painted_at := -1) -> void:
+func _submit_trails(delta: float, painted_at: int) -> void:
 	var started := Time.get_ticks_usec()
-	blade_trails.step(_trail_delta, painted_at)
-	_trail_delta = 0.0
+	blade_trails.step(delta, painted_at)
 	profile_totals.blade += Time.get_ticks_usec() - started
 
-func _submit_effects() -> void:
-	var delta := _presentation_delta
-	_presentation_delta = 0.0
+func _submit_effects(delta: float) -> void:
 	var next := Time.get_ticks_usec()
 	propulsion_fx.step(delta)
 	var started := Time.get_ticks_usec()
@@ -738,15 +731,16 @@ func advance_pose_phase(tick: int) -> void:
 
 func _process(delta:float) -> void:
 	advance_pose_phase(Engine.get_physics_frames())
-	if _presentation_delta > 0.0: _submit_effects()
-	if ended:
-		_submit_roster(delta)
-		return
-	if not headless_worker and elapsed < 2.5 and _warm_clip <= WARM_CLIPS.size() and is_physics_processing():
+	var completed: float = simulation.take_view_time() if is_authority and not headless_worker else 0.0
+	if completed > 0.0: _submit_effects(completed)
+	if not ended and not headless_worker and elapsed < 2.5 and _warm_clip <= WARM_CLIPS.size() and is_physics_processing():
 		_warm_poses()
-	if network!=null and not is_authority:network.present(minf(delta,0.1))
-	_update_rig_budget(_last_draw_tick)
+	if not ended:
+		if network != null and not is_authority: network.present(minf(delta, 0.1))
+		_update_rig_budget(_last_draw_tick)
 	_submit_roster(delta)
+	if completed > 0.0: _submit_trails(completed, _last_draw_tick)
+	if ended: return
 	if OS.has_feature("editor") and is_authority and not headless_worker:
 		if Session.settings.performanceStats and not suspended:
 			_sample_editor_frame()
@@ -780,7 +774,6 @@ func _submit_roster(_delta: float) -> void:
 	var tick := Engine.get_physics_frames()
 	var phase := pose_phase if _last_draw_tick == tick else tick
 	_project_view(tick, phase)
-	if _trail_delta > 0.0: _submit_trails(tick)
 
 # Include all catch-up physics steps between render frames. Wall time also
 # includes drawing and editor stalls, so report it separately from simulation.
@@ -826,6 +819,12 @@ func _physics_process(delta: float) -> void:
 			network.owners if network != null else null, breakthrough, melee_system, projectile_system,
 			engineering.jobs, decision_limit, not headless_worker, profile_totals)
 	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
+	# Tools can manually advance a battle with idle processing disabled.
+	if not headless_worker and not is_processing():
+		var completed: float = simulation.take_view_time()
+		if completed > 0.0:
+			_submit_effects(completed)
+			_submit_trails(completed, -1)
 
 func _prepare_decisions() -> bool:
 	spatial.rebuild(actors, ai_enabled)
@@ -843,15 +842,6 @@ func _prepare_view() -> Rect2:
 func _after_moves() -> void:
 	engineering.sfs.step()
 	camera.position = camera_target.position if is_instance_valid(camera_target) and camera_target.hp > 0 else player.position
-
-func _render_battle(delta: float) -> void:
-	_trail_delta += delta
-	_presentation_delta += delta
-	var immediate := actors.size() < 48 or not is_processing()
-	if immediate or _trail_delta >= (0.05 if presented_count >= 64 else 1.0/30.0):
-		_submit_trails()
-	if immediate or _presentation_delta >= 1.0/30.0:
-		_submit_effects()
 
 func _retire_effects(delta: float) -> void:
 	advance_lifetimes(effects, delta, effect_pool)

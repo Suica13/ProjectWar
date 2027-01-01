@@ -138,10 +138,10 @@ public partial class WarBattleSimulation
     // This keeps melee, deployment, support objects and network actions in
     // roster order without turning ordinary movement and shots into callbacks.
     private void AdvanceRoster(Node world, WarBattleGrid grid, WarMotionSpace? space, double dt,
-        Rect2 visible, bool render, GDictionary commands, GodotObject? owners, GodotObject? sector, GDictionary jobs)
+        GDictionary commands, GodotObject? owners, GodotObject? sector, GDictionary jobs)
     {
         long tick = (long)Engine.GetPhysicsFrames();
-        int count = 0, presented = 0;
+        int count = 0;
         var front = new FrontLimits(sector);
         var seats = grid.Seats;
         if (_work.Length < seats.Length) _work = new int[seats.Length];
@@ -158,13 +158,6 @@ public partial class WarBattleSimulation
                 var seat = seats[i];
                 seat.path_refresh = Math.Max(0, seat.path_refresh - dt);
                 var body = seat.Body;
-                bool show = render && seat.fog_visibility > 0 && !seat.awaiting_deployment &&
-                    visible.HasPoint(grid.PositionRows[i]);
-                if (show != seat.presentation_active) body.Set(Present, show);
-                if (show != body.Visible) body.Visible = show;
-                if (show && seat.hp > 0) ++presented;
-                if (show && seat.draw_rig is { } rig) rig.RecordRoot(body, seat.Display);
-
                 bool job = hasJobs && jobs.ContainsKey(seat.actor_id);
                 bool barrier = job || seat.owner_peer > 0 || seat.is_player ||
                     seat.awaiting_deployment || seat.hp <= 0 || seat.entry_remaining > 0 ||
@@ -221,6 +214,5 @@ public partial class WarBattleSimulation
             grid.EndWeapons();
             space?.end_step();
         }
-        world.Set(Presented, presented);
     }
 }

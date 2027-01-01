@@ -59,7 +59,19 @@ const REACH := 198.0
 const LINK_LIMIT := REACH * 2.0
 const HALF_HEIGHT := 24.0
 
-var batch := MultiMesh.new()
+# All flash, streak and contact instances share one ordered upload. A caller
+# inspecting the mesh before finish (e.g. an editor preview) sees current rows.
+const INSTANCE_FLOATS := 16
+var _batch := MultiMesh.new()
+var _rows := PackedFloat32Array()
+var _capacity := 0
+var _uploaded := 0
+var _burst_limit := 0
+var uploads := 0
+var batch: MultiMesh:
+	get:
+		_publish()
+		return _batch
 var count := 0
 var bursts := MultiMesh.new()
 var burst_count := 0
@@ -267,13 +279,13 @@ static func long_pulse(weapon: Dictionary) -> bool:
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	batch.transform_format = MultiMesh.TRANSFORM_2D
-	batch.use_colors = true
-	batch.use_custom_data = true
+	_batch.transform_format = MultiMesh.TRANSFORM_2D
+	_batch.use_colors = true
+	_batch.use_custom_data = true
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
-	batch.mesh = quad
-	batch.custom_aabb = AABB(Vector3(-256, -256, -1), Vector3(Session.city.width + 512, Session.city.height + 512, 2))
+	_batch.mesh = quad
+	_batch.custom_aabb = AABB(Vector3(-256, -256, -1), Vector3(Session.city.width + 512, Session.city.height + 512, 2))
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/beam_bolt.gdshader")
 	mat.set_shader_parameter("magnum_sheet",preload("res://assets/effects/textures/Beam_Magnum_Discharge.png"))
@@ -283,7 +295,7 @@ func _ready() -> void:
 	bursts.transform_format = MultiMesh.TRANSFORM_2D
 	bursts.use_custom_data = true
 	bursts.mesh = quad
-	bursts.custom_aabb = batch.custom_aabb
+	bursts.custom_aabb = _batch.custom_aabb
 	var layer := MultiMeshInstance2D.new()
 	layer.multimesh = bursts
 	layer.material = destruction_material(death_cells)
@@ -301,17 +313,15 @@ static func destruction_material(cells: Array[Vector2]) -> ShaderMaterial:
 	return cel_material
 
 func _draw() -> void:
-	draw_multimesh(batch, null)
+	draw_multimesh(_batch, null)
 
 func begin(maximum: int) -> void:
 	lights_used = 0
 	weakest = -1
 	count = 0
 	burst_count = 0
-	if maximum > batch.instance_count:
-		batch.instance_count = maxi(16, nearest_po2(maximum))
-		batch.visible_instance_count = 0
-		queue_redraw()
+	_uploaded = 0
+	_burst_limit = maximum
 
 func finish() -> void:
 	for i in lights_used:
@@ -326,15 +336,49 @@ func finish() -> void:
 	lights_shown = lights_used
 	if burst_count != bursts.visible_instance_count:
 		bursts.visible_instance_count = burst_count
-	if count != batch.visible_instance_count:
-		batch.visible_instance_count = count
+	_publish()
+	if count != _batch.visible_instance_count:
+		_batch.visible_instance_count = count
+
+func _publish() -> void:
+	if count == _uploaded: return
+	if _capacity != _batch.instance_count:
+		_batch.visible_instance_count = -1
+		_batch.instance_count = _capacity
+		_batch.visible_instance_count = 0
+		queue_redraw()
+	_batch.buffer = _rows
+	_uploaded = count
+	uploads += 1
+
+# Match Godot's padded 2D basis, RGBA and custom data. Grow with the
+# number actually seen, not four times the entire battle roster.
+func _instance(pose: Transform2D, tint: Color, state: Color) -> void:
+	if count == _capacity:
+		_capacity = maxi(16,_capacity*2)
+		_rows.resize(_capacity*INSTANCE_FLOATS)
+	var i := count*INSTANCE_FLOATS
+	_rows[i] = pose.x.x
+	_rows[i+1] = pose.y.x
+	_rows[i+2] = 0.0
+	_rows[i+3] = pose.origin.x
+	_rows[i+4] = pose.x.y
+	_rows[i+5] = pose.y.y
+	_rows[i+6] = 0.0
+	_rows[i+7] = pose.origin.y
+	_rows[i+8] = tint.r
+	_rows[i+9] = tint.g
+	_rows[i+10] = tint.b
+	_rows[i+11] = tint.a
+	_rows[i+12] = state.r
+	_rows[i+13] = state.g
+	_rows[i+14] = state.b
+	_rows[i+15] = state.a
+	count += 1
 
 func _emit(center: Vector2, axis: Vector2, size: Vector2, tint: Color, state: Color) -> void:
 	var side := Vector2(-axis.y, axis.x)
-	batch.set_instance_transform_2d(count, Transform2D(axis * size.x, side * size.y, center))
-	batch.set_instance_color(count, tint)
-	batch.set_instance_custom_data(count, state)
-	count += 1
+	_instance(Transform2D(axis * size.x, side * size.y, center),tint,state)
 
 # A short persistence in seconds keeps the same fade timing at different
 # muzzle velocities. All distances here are local to the scaled beam.
@@ -498,16 +542,36 @@ static func shell_duration(data: Dictionary) -> float:
 # Fixed shots keep their local drawing plan in the pooled world effect.
 # Network events only carry the original attachment, never rendering state.
 class Pulse:
-	var transform: Transform2D
-	var bounds: Rect2
+	# The simulation records immutable parameters. Resolve the basis and
+	# transformed culling bounds once, when a frame actually needs them.
+	var _point: Vector2
+	var _size: Vector2
+	var _angle: float
+	var _pending := false
+	var _unculled := false
+	var transform: Transform2D:
+		get:
+			if _pending:
+				transform = Transform2D(_angle,_size,0.0,_point)
+				_pending = false
+			return transform
+	var bounds: Rect2:
+		get:
+			if _unculled:
+				bounds = transform * Rect2(-0.5,-0.5,1,1)
+				_unculled = false
+			return bounds
 	var kind: int
 	var profile: float
 	var tint: Color
 	var seconds: float
 
 	func configure(point: Vector2, angle: float, size: Vector2, mode: int, variant: float, duration: float, color: Color = Color.WHITE) -> void:
-		transform = Transform2D(angle, size, 0.0, point)
-		bounds = transform * Rect2(-0.5, -0.5, 1, 1)
+		_point = point
+		_size = size
+		_angle = angle
+		_pending = true
+		_unculled = true
 		kind = mode
 		profile = variant
 		seconds = duration
@@ -584,15 +648,13 @@ static func prepare_pulse(item: Dictionary) -> void:
 func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 	if age < 0 or age >= pulse.seconds: return
 	var t := age / pulse.seconds
+	var pose := pulse.transform
 	if pulse.kind == DEATH_KIND:
-		destruction(pulse.transform.origin, t, int(pulse.profile), particles)
+		destruction(pose.origin, t, int(pulse.profile), particles)
 		return
 	if pulse.kind == 8 and pulse.profile == ROCKET:
 		if particles:
-			batch.set_instance_transform_2d(count, pulse.transform)
-			batch.set_instance_color(count, Color.WHITE)
-			batch.set_instance_custom_data(count, Color(t, 0, 0, 13))
-			count += 1
+			_instance(pose,Color.WHITE,Color(t,0,0,13))
 		if age >= ROCKET_FLASH_SECONDS: return
 		t = age / ROCKET_FLASH_SECONDS
 	# Exhaust remains visible after the flame has stopped lighting the scene.
@@ -602,8 +664,8 @@ func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 		if hot >= 1.0 and not particles: return
 	if darkness > 0:
 		var fade := (1.0-hot)*(1.0-hot)
-		var point := pulse.transform.origin
-		var width := pulse.transform.x.length()
+		var point := pose.origin
+		var width := pose.x.length()
 		match pulse.kind:
 			1, 5, 35, 38: cast_glow(point,pulse.tint,width*0.80,2.0*fade)
 			24: cast_glow(point,pulse.tint,width*0.92,2.65*(1.0-smoothstep(0.02,0.80,t)))
@@ -614,10 +676,7 @@ func submit_pulse(pulse: Pulse, age: float, particles: bool) -> void:
 			9: cast_glow(point,FIRE,width*0.67,1.15*fade)
 			10: cast_glow(point,FIRE,clampf(width*0.95,145,360),2.45*fade)
 			20, 21: cast_glow(point,FIRE,106,fade)
-	batch.set_instance_transform_2d(count, pulse.transform)
-	batch.set_instance_color(count, pulse.tint)
-	batch.set_instance_custom_data(count, Color(t, pulse.profile, float(particles), pulse.kind))
-	count += 1
+	_instance(pose,pulse.tint,Color(t,pulse.profile,float(particles),pulse.kind))
 
 func shell(point: Vector2, angle: float, age: float, data: Dictionary, particles: bool) -> void:
 	scratch.shell(point, angle, data, shell_duration(data))
@@ -665,8 +724,8 @@ const REACTION_SECONDS := {"daze":0.32, "stagger":0.55, "stun":0.24}
 func destruction(point: Vector2, t: float, medium: int, _particles: bool, secondary := false, angle := 0.0) -> void:
 	if t < 0.0 or t >= 1.0: return
 	# Resizing clears transforms. Reserve before the first submission only.
-	if burst_count == 0 and bursts.instance_count < batch.instance_count:
-		bursts.instance_count = batch.instance_count
+	if burst_count == 0 and bursts.instance_count < _burst_limit:
+		bursts.instance_count = maxi(16,nearest_po2(_burst_limit))
 	medium = clampi(medium, 0, DEATH_ASSETS.size() - 1)
 	if darkness > 0:
 		var tint := Color("ff85bd") if medium == 2 else Color("96dfff") if medium == 1 else FIRE

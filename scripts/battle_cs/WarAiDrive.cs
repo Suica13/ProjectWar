@@ -140,17 +140,20 @@ public partial class WarAiDrive : RefCounted
 
         // A reversal drops the pulse, allowing immediate counter-thrust. Do
         // not persist this extra brake in navigation's arrival state.
-        var previous = memory.TryGetValue(Direction, out var d) ? d.AsVector2() : default;
-        brake |= !previous.IsZeroApprox() && previous.Normalized().Dot(move.Normalized()) < 0.5f;
+        bool hadDirection = memory.TryGetValue(Direction, out var d);
+        var previous = hadDirection ? d.AsVector2() : default;
+        if (!brake && !previous.IsZeroApprox())
+            brake = previous.Normalized().Dot(move.Normalized()) < 0.5f;
         bool moving = move.LengthSquared() > 0.04;
         bool request = !brake && (drive & (Drive.Scoped | Drive.Artillery)) == 0 &&
             !repairing && moving && (retreating || distance > 700 || (drive & Drive.Chase) != 0 ||
             danger.LengthSquared() > 0.1);
         var weapons = unit.Weapons;
-        bool stop = brake || unit.stun_remaining > 0 ||
-            weapons.blocked(weapons.special_stage.Count != 0 || unit.clash.Count != 0, weapons.HasJobs) ||
+        // Test the live managed columns before touching any Godot dictionary.
+        bool stop = brake || !moving || repairing || unit.stun_remaining > 0 ||
             unit.entry_remaining > 0 || unit.evasion > 0 || unit.boost_exhausted ||
-            unit.boost_heat >= fuel * 0.85 || repairing || !moving;
+            unit.boost_heat >= fuel * 0.85 ||
+            weapons.blocked(weapons.special_stage.Count != 0 || unit.clash.Count != 0, weapons.HasJobs);
         bool boosting = update_boost(memory, now, request, stop, unit.boost_heat <= fuel * 0.3);
         if (boosting)
         {
@@ -162,7 +165,7 @@ public partial class WarAiDrive : RefCounted
             }
             memory[Direction] = move;
         }
-        else memory.Remove(Direction);
+        else if (hadDirection) memory.Remove(Direction);
         memory[SteerTime] = now;
         if (weapons.Channeling || (drive & Drive.Artillery) != 0)
         {

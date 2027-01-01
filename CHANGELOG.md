@@ -1,3 +1,9 @@
+## 0.1.64 - 2027-01-01
+
+- Separate fixed combat updates from display submissions and reuse unchanged unit layers, lights and shadows.
+- Batch muzzle and hit effects and defer projectile art binding until drawing.
+- Overlap large movement and collision batches with the next preparation work. Add simulation and rendering timing to the stress arena.
+
 ## 0.1.63 - 2027-01-01
 
 - Run movement, unit state, AI commands and weapon updates through the shared C# battle simulation.

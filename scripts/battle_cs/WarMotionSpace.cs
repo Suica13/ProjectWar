@@ -71,6 +71,7 @@ public partial class WarMotionSpace : RefCounted
 
     public void register_body(CharacterBody2D actor, CircleShape2D circle, WarMotorKernel motor)
     {
+        JoinProofs();
         if (!_valid) return;
         int id = _count++;
         if (_count > _bodies.Length)
@@ -92,6 +93,7 @@ public partial class WarMotionSpace : RefCounted
 
     public void invalidate()
     {
+        JoinProofs();
         _valid = _active = false;
         Array.Clear(_bodies, 0, _count);
         _byNode.Clear();
@@ -103,6 +105,7 @@ public partial class WarMotionSpace : RefCounted
 
     internal void BeginRoster(WarBattleGrid? grid)
     {
+        JoinProofs();
         _active = false;
         long started = Costs?.Start() ?? 0;
         if (!_valid || _count == 0 || !Engine.IsInPhysicsFrame()) return;
@@ -189,6 +192,7 @@ public partial class WarMotionSpace : RefCounted
     // next sync. A teleport no longer cancels sweeping the entire battlefield.
     internal void Committed(int id, Node2D node, Vector2 position)
     {
+        if (_proofPending != null) JoinProofs();
         if (!_active) return;
         if ((uint)id >= (uint)_count || !ReferenceEquals(node, _bodies[id].Node))
         {
@@ -226,6 +230,7 @@ public partial class WarMotionSpace : RefCounted
 
     public void end_step()
     {
+        JoinProofs();
         Costs?.Report(this);
         // In a packed melee the narrow phase handles most moves anyway.
         // Retry periodically when the crowd begins to disperse.
@@ -325,6 +330,7 @@ public partial class WarMotionSpace : RefCounted
 
     internal bool TryStep(int id, CharacterBody2D actor, Vector2 start, Vector2 end)
     {
+        if (_proofPending != null) JoinProofs();
         if (!_active || (uint)id >= (uint)_count || !ReferenceEquals(actor, _bodies[id].Node)) return false;
         _sweeps++;
         if (start != _circles[id].Center) return false;

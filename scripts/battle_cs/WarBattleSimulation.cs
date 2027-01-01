@@ -32,7 +32,7 @@ public partial class WarBattleSimulation : RefCounted
 
     private static readonly StringName Reinforce = "_step_reinforcements", PrepareAI = "_prepare_decisions",
         FinishAI = "finish_decisions", Frame = "_prepare_view", Follow = "_after_moves",
-        Step = "step", Submit = "_render_battle", Objectives = "_step_objectives",
+        Step = "step", Objectives = "_step_objectives",
         Finish = "finish_match", Retire = "_retire_effects", Operation = "operation",
         Motion = "motion_space", Strategic = "strategic";
     public double elapsed { get; set; }
@@ -60,9 +60,11 @@ public partial class WarBattleSimulation : RefCounted
             spatial.Call(FinishAI);
         ulong mark = Stamp(profile, "ai", start);
 
-        Rect2 visible = world.Call(Frame).AsRect2();
-        AdvanceRoster(world, grid, world.Get(Motion).As<WarMotionSpace>(), delta, visible,
-            render, commands, owners, sector, jobs);
+        // Latch the last complete root transforms before any actor moves.
+        using (grid.Sections?.Measure("view_latch"))
+            LatchRoots(world, grid, world.Call(Frame).AsRect2(), render);
+        AdvanceRoster(world, grid, world.Get(Motion).As<WarMotionSpace>(), delta,
+            commands, owners, sector, jobs);
         world.Call(Follow);
         mark = Stamp(profile, "actors", mark);
 
@@ -73,11 +75,6 @@ public partial class WarBattleSimulation : RefCounted
         using (grid.Sections?.Measure("strategic"))
             world.Get(Strategic).AsGodotObject()?.Call(Step, delta);
         mark = Stamp(profile, "projectiles", mark);
-        if (render)
-        {
-            world.Call(Submit, delta);
-            mark = Time.GetTicksUsec();
-        }
         objective_clock += delta;
         if (objective_clock >= 0.1)
         {
@@ -86,6 +83,7 @@ public partial class WarBattleSimulation : RefCounted
         }
         Stamp(profile, "objectives", mark);
         world.Call(Retire, delta);
+        if (render) PublishView(delta);
         if (remaining <= 0 && world.Get(Operation).AsGodotObject() == null) world.Call(Finish);
         return (long)(Time.GetTicksUsec() - start);
     }

@@ -37,6 +37,7 @@ public partial class WarUnitBatch : Node2D
         private int _allocated, _shown;
         private bool _dirty;
         internal int Count;
+        internal bool Reindex;
 
         internal Plane(WarUnitBatch parent, Texture2D page, int z)
         {
@@ -57,10 +58,10 @@ public partial class WarUnitBatch : Node2D
 
         // Stable order is important for overlapping sprites. A compacted
         // slot gets a full rewrite even if its new owner is standing still.
-        internal void Add(long token, in Transform2D root, in Transform2D local,
+        internal void Add(long token, ref int address, in Transform2D root, in Transform2D local,
             in Color color, in Color tint, in Vector4 uv, bool basis, bool moved, bool recolor)
         {
-            int slot = Count++;
+            int slot = Reindex ? (address = Count++) : address;
             if (slot == _owners.Length)
             {
                 int n = Math.Max(16, slot * 2);
@@ -69,7 +70,7 @@ public partial class WarUnitBatch : Node2D
             }
             int i = slot * Stride;
             var a = _data;
-            if (_owners[slot] != token || (token < 0 && (a[i+12] != uv.X || a[i+13] != uv.Y)))
+            if (slot >= _shown || _owners[slot] != token || (token < 0 && (a[i+12] != uv.X || a[i+13] != uv.Y)))
             {
                 _owners[slot] = token;
                 a[i+12] = uv.X; a[i+13] = uv.Y; a[i+14] = uv.Z; a[i+15] = uv.W;
@@ -135,78 +136,178 @@ public partial class WarUnitBatch : Node2D
 
     private WarUnitState[] _seats = [];
 
-    // Capture scene properties after simulation. Intermediate display frames
-    // interpolate the same roots without reading every Godot node again.
-    private readonly record struct DrawRow(WarLayerBatch Rig, Transform2D Root, Color Tint, int Depth, long Binding);
-    private DrawRow[] _view = [];
-    private int _length;
-
-    internal bool CanInterpolate(WarBattleGrid grid)
+    // Physical updates replace a complete frame in one pointer swap. Only
+    // the roots are double-buffered: immutable art, planes, joints and GPU
+    // buffers stay shared. No per-part copies on an interpolated frame.
+    private struct DrawRow
     {
-        if (_seats != grid.Seats || _length == 0) return false;
-        for (int i = 0; i < _length; ++i)
-            if (_view[i].Rig.BindingVersion != _view[i].Binding) return false;
-        return true;
+        internal WarLayerBatch Rig;
+        internal Transform2D Root, Prior;
+        internal Color Tint;
+        internal int Depth;
+        internal long Layout, Pose, Binding;
+        internal WarSensorBatch.Group? Lamps;
     }
+
+    private sealed class Frame
+    {
+        internal DrawRow[] Rows = [];
+        internal int Count;
+        internal void Reserve(int size)
+        {
+            if (Rows.Length < size) Array.Resize(ref Rows, Math.Max(size, Rows.Length * 2));
+        }
+        internal void Commit(int length)
+        {
+            if (length < Count) Array.Clear(Rows, length, Count - length);
+            Count = length;
+        }
+    }
+
+    private Frame _front = new(), _back = new();
+    private WarBattleGrid? _grid;
+    private WarSensorBatch? _lights;
+    private long _lightGeneration;
+    private bool _reindex, _invalid;
+    internal void InvalidateBindings() => _invalid = true;
+    internal bool CanInterpolate(WarBattleGrid grid) =>
+        !_invalid && _seats == grid.Seats && _front.Count != 0;
+
+    public long snapshots { get; private set; }
+    public long stable_submissions { get; private set; }
+    public long unchanged_rigs { get; internal set; }
 
     public override void _ExitTree()
     {
         foreach (var seat in _seats) seat.draw_rig?.release_draw();
         _seats = [];
-        _view = [];
-        _length = 0;
+        _front = new();
+        _back = new();
+        _grid = null;
+        _lights = null;
     }
 
     public void submit(WarBattleGrid grid, WarSensorBatch? sensors)
     {
-        Blending = IsPhysicsInterpolatedAndEnabled();
-        _seats = grid.Seats;
-        if (_view.Length < _seats.Length) Array.Resize(ref _view, _seats.Length);
-        int previous = _length;
-        _length = 0;
-        foreach (var seat in _seats)
+        _grid = grid;
+        using (grid.Sections?.Measure("view_capture"))
         {
-            var rig = seat.draw_rig;
-            if (rig == null) continue;
-            var body = seat.Body;
-            var visual = seat.Display;
-            if (grid.Seats.Length < 16 || !seat.presentation_active || seat.hp <= 0 ||
-                seat.fog_visibility < 1 || seat.is_player || seat.owner_peer > 0 ||
-                !visual.IsVisibleInTree() || visual.Material != null)
+            Blending = IsPhysicsInterpolatedAndEnabled();
+            _seats = grid.Seats;
+            _back.Reserve(_seats.Length);
+            int length = 0;
+            long lightGeneration = sensors?.Generation ?? 0;
+            bool sameLights = ReferenceEquals(_lights, sensors) && lightGeneration == _lightGeneration;
+            _lightGeneration = lightGeneration;
+            _lights = sensors;
+            _reindex = false;
+            foreach (var seat in _seats)
             {
-                rig.release_draw();
-                continue;
+                var rig = seat.draw_rig;
+                if (rig == null) continue;
+                var body = seat.Body;
+                var visual = seat.Display;
+                if (_seats.Length < 16 || !seat.presentation_active || seat.hp <= 0 ||
+                    seat.fog_visibility < 1 || seat.is_player || seat.owner_peer > 0 ||
+                    !visual.IsVisibleInTree() || visual.Material != null)
+                {
+                    rig.release_draw();
+                    continue;
+                }
+                ref var row = ref _back.Rows[length];
+                row.Rig = rig;
+                row.Root = WarLayerBatch.ReadRoot(body, visual);
+                row.Tint = body.Modulate * visual.Modulate;
+                row.Depth = body.ZIndex + visual.ZIndex;
+                ref readonly var old = ref (length < _front.Count ? ref _front.Rows[length] : ref row);
+                bool same = length < _front.Count && ReferenceEquals(old.Rig, rig);
+                row.Lamps = same && sameLights ? old.Lamps : sensors?.GroupFor(rig);
+                row.Binding = rig.BindingVersion;
+                if (!same || !sameLights || row.Lamps?.Dirty == true || row.Binding != old.Binding ||
+                    row.Depth != old.Depth || rig.PoseVersion != old.Pose)
+                    sensors?.Capture(row.Lamps, row.Depth);
+                rig.Capture(this, row.Depth, row.Tint);
+                row.Prior = rig.Previous(row.Root);
+                row.Layout = rig.LayoutVersion;
+                row.Pose = rig.PoseVersion;
+                if (!same || row.Layout != old.Layout) _reindex = true;
+                ++length;
             }
-            _view[_length++] = new(rig, WarLayerBatch.ReadRoot(body, visual), body.Modulate * visual.Modulate,
-                body.ZIndex + visual.ZIndex, rig.BindingVersion);
+            _reindex |= length != _front.Count;
+            _back.Commit(length);
+            (_front, _back) = (_back, _front);
+            _invalid = false;
+            ++snapshots;
         }
-        if (_length < previous) Array.Clear(_view, _length, previous - _length);
-        Present(sensors);
+        Render(sensors);
     }
 
     internal void Present(WarSensorBatch? sensors)
     {
+        if (_grid == null) return;
+        if (!ReferenceEquals(_lights, sensors) || _lightGeneration != (sensors?.Generation ?? 0) || !CanInterpolate(_grid))
+        {
+            submit(_grid, sensors);
+            return;
+        }
+        // An intermediate pose can change a cell or a lamp without
+        // changing the binding. Touch just those rows, never the actor nodes.
+        using (_grid.Sections?.Measure("view_capture"))
+        {
+            for (int i = 0; i < _front.Count; ++i)
+            {
+                ref var row = ref _front.Rows[i];
+                var rig = row.Rig;
+                if (row.Pose == rig.PoseVersion && row.Lamps?.Dirty != true) continue;
+                sensors?.Capture(row.Lamps, row.Depth);
+                rig.Capture(this, row.Depth, row.Tint);
+                row.Pose = rig.PoseVersion;
+                if (row.Layout != rig.LayoutVersion)
+                {
+                    row.Layout = rig.LayoutVersion;
+                    _reindex = true;
+                }
+            }
+        }
+        Render(sensors);
+    }
+
+    private void Render(WarSensorBatch? sensors)
+    {
+        var sections = _grid?.Sections;
         uploads = instances = draws = units = baked_draws = saved_parts = 0;
         float fraction = Blending ? (float)Engine.GetPhysicsInterpolationFraction() : 1f;
-        foreach (var plane in _planes.Values) plane.Count = 0;
         var root = GlobalTransform;
         bool transformed = root != Transform2D.Identity;
         var inverse = transformed ? root.AffineInverse() : Transform2D.Identity;
-        for (int i = 0; i < _length; ++i)
+        using (sections?.Measure("view_compose"))
         {
-            ref readonly var item = ref _view[i];
-            var world = item.Rig.Blend(item.Root, fraction);
-            if (transformed) world = inverse * world;
-            sensors?.Collect(item.Rig, world, item.Tint, item.Depth);
-            int count = item.Rig.Emit(this, world, item.Depth, item.Tint);
-            if (count != 0) ++units;
-            instances += count;
+            if (!_reindex) ++stable_submissions;
+            foreach (var plane in _planes.Values)
+            {
+                plane.Reindex = _reindex;
+                if (_reindex) plane.Count = 0;
+            }
+            for (int i = 0; i < _front.Count; ++i)
+            {
+                ref readonly var item = ref _front.Rows[i];
+                var world = WarLayerBatch.Blend(item.Prior, item.Root, fraction);
+                if (transformed) world = inverse * world;
+                sensors?.Collect(item.Lamps, world, item.Tint);
+                int count = item.Rig.Emit(this, world, item.Tint, _reindex);
+                if (count != 0) ++units;
+                instances += count;
+            }
+            _reindex = false;
         }
-        sensors?.submit();
-        foreach (var plane in _planes.Values)
+        using (sections?.Measure("view_upload"))
         {
-            if (plane.Count != 0) ++draws;
-            if (plane.Flush()) ++uploads;
+            sensors?.submit();
+            foreach (var plane in _planes.Values)
+            {
+                if (plane.Count != 0) ++draws;
+                if (plane.Flush()) ++uploads;
+            }
         }
     }
 }

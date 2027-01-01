@@ -20,7 +20,7 @@ public partial class WarSensorBatch : Node2D
     public int registered => _entries.Count;
     private static readonly StringName NativeLayers = "native_layers";
     private readonly List<Entry> _entries = new();
-    private readonly Dictionary<WarLayerBatch, List<Entry>> _rigs = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<WarLayerBatch, Group> _rigs = new(ReferenceEqualityComparer.Instance);
     private long _frame = 1;
     private int _submitted;
     private readonly Dictionary<ulong, Patch> _patches = new();
@@ -29,7 +29,16 @@ public partial class WarSensorBatch : Node2D
 
     // A lamp's texture and colour rarely change. Signal callbacks invalidate
     // that cache without polling scene properties for every light every draw.
-    private sealed class Entry(Sprite2D lamp, Sprite2D lens, WarLayerBatch rig)
+    internal sealed class Group
+    {
+        internal readonly List<Entry> Entries = new(2);
+        internal bool Dirty = true;
+    }
+
+    internal long Generation { get; private set; }
+    internal Group? GroupFor(WarLayerBatch rig) => _rigs.GetValueOrDefault(rig);
+
+    internal sealed class Entry(Sprite2D lamp, Sprite2D lens, WarLayerBatch rig, Group group)
     {
         public readonly Sprite2D Lamp = lamp, Lens = lens;
         public readonly WarLayerBatch Rig = rig;
@@ -45,10 +54,10 @@ public partial class WarSensorBatch : Node2D
         public int Offset;
         private bool _submitted;
 
-        public void Invalidate() => Dirty = true;
+        public void Invalidate() => group.Dirty = Dirty = true;
         public void Retire()
         {
-            Retired = true;
+            group.Dirty = Retired = true;
             Submit(false);
         }
 
@@ -77,18 +86,23 @@ public partial class WarSensorBatch : Node2D
             led.GetParent() is not Sprite2D lens || lens.GetParent() != visual ||
             visual.GetParent() != actor || !led.ZAsRelative || !lens.ZAsRelative ||
             !visual.ZAsRelative || !actor.ZAsRelative) return;
-        if (!_rigs.TryGetValue(rig, out var lights)) _rigs.Add(rig, lights = new(2));
-        var entry = new Entry(led, lens, rig);
-        lights.Add(entry);
+        if (!_rigs.TryGetValue(rig, out var lights))
+        {
+            _rigs.Add(rig, lights = new Group());
+            ++Generation;
+        }
+        var entry = new Entry(led, lens, rig, lights);
+        lights.Entries.Add(entry);
+        lights.Dirty = true;
         _entries.Add(entry);
         led.TextureChanged += entry.Invalidate;
         led.VisibilityChanged += entry.Invalidate;
         led.TreeExiting += entry.Retire;
     }
 
-    private readonly record struct Patch(int Page, Rect2 Local, Rect2 UV);
+    internal readonly record struct Patch(int Page, Rect2 Local, Rect2 UV);
 
-    private sealed class Page
+    internal sealed class Page
     {
         public readonly Image Pixels = Image.CreateEmpty(Side, Side, false, Image.Format.Rgba8);
         public ImageTexture? Texture;
@@ -152,7 +166,7 @@ public partial class WarSensorBatch : Node2D
         return patch.Page >= 0;
     }
 
-    private sealed class Plane
+    internal sealed class Plane
     {
         public readonly Rid Canvas;
         private int[] _indices = [];
@@ -263,15 +277,16 @@ public partial class WarSensorBatch : Node2D
         e.Offset = e.Lens.ZIndex + 1;
     }
 
-    // Actor transform, modulation and Z already belong to the body pass.
-    // An unchanged pose costs no property reads across the engine boundary.
-    internal void Collect(WarLayerBatch rig, Transform2D world, Color color, int z)
+    // All scene queries, changes to visibility masks and creation of a new
+    // plane happen at the snapshot boundary, never in the matrix loop.
+    internal void Capture(Group? lights, int z)
     {
-        if (!_rigs.TryGetValue(rig, out var lights)) return;
-        foreach (var e in lights)
+        if (lights == null) return;
+        lights.Dirty = false;
+        foreach (var e in lights.Entries)
         {
-            if (e.Retired || e.Seen == _frame) continue;
-            e.Seen = _frame;
+            if (e.Retired) continue;
+            var rig = e.Rig;
             if (e.Binding != rig.BindingVersion || (e.Grouped && e.Dirty))
                 Update(e);
             else if (e.Eligible)
@@ -300,7 +315,18 @@ public partial class WarSensorBatch : Node2D
                 e.Depth = depth;
                 e.Batch = plane;
             }
-            plane.Add(world * e.Local, e.Patch, color * e.Tint);
+        }
+    }
+
+    internal void Collect(Group? lights, in Transform2D world, in Color color)
+    {
+        if (lights == null) return;
+        foreach (var e in lights.Entries)
+        {
+            if (e.Retired || e.Seen == _frame) continue;
+            e.Seen = _frame;
+            if (!e.Eligible) continue;
+            e.Batch!.Add(world * e.Local, e.Patch, color * e.Tint);
             ++_submitted;
         }
     }
@@ -316,8 +342,12 @@ public partial class WarSensorBatch : Node2D
             if (!e.Retired) continue;
             e.Disconnect();
             var lights = _rigs[e.Rig];
-            lights.Remove(e);
-            if (lights.Count == 0) _rigs.Remove(e.Rig);
+            lights.Entries.Remove(e);
+            if (lights.Entries.Count == 0)
+            {
+                _rigs.Remove(e.Rig);
+                ++Generation;
+            }
             _entries[i] = _entries[^1];
             _entries.RemoveAt(_entries.Count - 1);
         }
@@ -331,6 +361,7 @@ public partial class WarSensorBatch : Node2D
     {
         foreach (var entry in _entries) entry.Disconnect();
         _rigs.Clear();
+        ++Generation;
         foreach (var plane in _planes.Values) RS.FreeRid(plane.Canvas);
         _planes.Clear();
         _patches.Clear();

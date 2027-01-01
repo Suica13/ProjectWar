@@ -183,22 +183,21 @@ public partial class WarLayerBatch
         return live.ToArray();
     }
 
-    private bool DrawSheet(WarUnitBatch batch, Transform2D root, Color color, int depth,
-        bool basis, bool moved, bool recolor, out int count)
+    private WarUnitBatch.Plane? _sheet;
+    private int _sheetAddress;
+    private Vector4 _cellUv;
+    private int _sheetPage;
+
+    private WarUnitBatch.Plane? SelectSheet(WarUnitBatch batch, in Color color, int depth)
     {
-        count = 0;
         if (!_distant || !batch.UseSheets || _book != batch || !batch.Published ||
             color.A != 1 || _strip == null || !_strip.Cells.TryGetValue(_frameKey, out var cell))
-            return false;
+            return null;
         _overlays ??= LiveParts();
-        if (_overlays.Length == _parts.Count) return false;
-        var plane = batch.SheetPlane(cell.Page, depth + _strip.Parts[^1].Z);
-        plane.Add(_identity, root, Tile, color, Colors.White, cell.UV, basis, moved, recolor);
-        foreach (var part in _overlays) part.Emit(root, color, basis, moved, recolor);
-        ++batch.total_baked_draws;
-        count = 1 + _overlays.Length;
-        ++batch.baked_draws;
-        batch.saved_parts += _parts.Count - count;
-        return true;
+        if (_overlays.Length == _parts.Count) return null;
+        _cellUv = cell.UV;
+        if (_sheet != null && _sheetPage == cell.Page) return _sheet;
+        _sheetPage = cell.Page;
+        return batch.SheetPlane(cell.Page, depth + _strip.Parts[^1].Z);
     }
 }

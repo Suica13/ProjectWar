@@ -18,7 +18,7 @@ public partial class WarMotionSpace
     // ticks so dense-room retries do not hide the real physics cost.
     internal sealed class MotionCosts
     {
-        internal long Snapshot, Sweeps, Input, Integration, Queries, Slide, Publish, Pose;
+        internal long Snapshot, Sweeps, Input, Integration, Queries, Slide, Publish, Pose, SweepWait, DriveWait;
         internal long Steps, Clear, Contacts;
         private int _ticks;
         internal long Start() => System.Diagnostics.Stopwatch.GetTimestamp();
@@ -39,9 +39,10 @@ public partial class WarMotionSpace
                 $"gaps={space._gapRejects} layers={space._layerRejects} bounds={space._foldedBounds} " +
                 $"frame_ms snapshot={Snapshot * scale:F3} sweeps={Sweeps * scale:F3} input={Input * scale:F3} " +
                 $"integrate={Integration * scale:F3} queries={Queries * scale:F3} slide={Slide * scale:F3} " +
-                $"publish={Publish * scale:F3} pose={Pose * scale:F3}");
+                $"publish={Publish * scale:F3} pose={Pose * scale:F3} " +
+                $"sweep_wait={SweepWait * scale:F3} drive_wait={DriveWait * scale:F3}");
             _ticks = 0;
-            Snapshot = Sweeps = Input = Integration = Queries = Slide = Publish = Pose = 0;
+            Snapshot = Sweeps = Input = Integration = Queries = Slide = Publish = Pose = SweepWait = DriveWait = 0;
             Steps = Clear = Contacts = 0;
         }
     }
@@ -61,9 +62,9 @@ public partial class WarMotionSpace
     private bool _planned;
     private ulong _frame, _generation;
     private long _reused, _confirmed, _accepted, _outliers, _parallel;
-    private const int Chunk = 128;
-    private Action<int>? _prepareChunk;
-    private static readonly ParallelOptions Options = new() { MaxDegreeOfParallelism = 3 };
+    private static readonly bool CanOverlap = System.Environment.ProcessorCount >= 4;
+    private Action? _proofWorker;
+    private Task? _proofPending;
 
     public long[] sweep_counts() => [_reused, _confirmed, _accepted, _outliers, _parallel];
 
@@ -71,22 +72,35 @@ public partial class WarMotionSpace
     {
         _planned = _count >= 64;
         if (!_planned) return;
-        // These workers never touch Godot objects. Finish all read-only
-        // contact tests before committing a single live movement or callback.
-        if (_count >= 768 && System.Environment.ProcessorCount >= 4)
+        // The immutable index now overlaps weapon preparation, status
+        // updates and motor input capture. No physics or node access here.
+        // A single pool job avoids a fork/join inside BeginRoster.
+        if (_count >= 768 && CanOverlap)
         {
             _parallel++;
-            Parallel.For(0, (_count + Chunk - 1) / Chunk, Options, _prepareChunk ??= PrepareChunk);
+            _proofPending = Task.Run(_proofWorker ??= PrepareProofs);
         }
-        else PrepareRange(0, _count);
+        else PrepareProofs();
     }
 
-    private void PrepareChunk(int chunk) =>
-        PrepareRange(chunk * Chunk, Math.Min(_count, (chunk + 1) * Chunk));
-
-    private void PrepareRange(int first, int limit)
+    // The scene thread owns this fence. The first reader or writer of
+    // sweep data joins once, including non-motor teleports and early exits.
+    private void JoinProofs()
     {
-        for (int i = first; i < limit; ++i)
+        var pending = _proofPending;
+        if (pending == null) return;
+        long start = Costs?.Start() ?? 0;
+        try { pending.GetAwaiter().GetResult(); }
+        finally
+        {
+            _proofPending = null;
+            if (Costs != null) Costs.Record(ref Costs.SweepWait, start);
+        }
+    }
+
+    private void PrepareProofs()
+    {
+        for (int i = 0; i < _count; ++i)
         {
             Vector2 p = _circles[i].Center;
             _motion[i].Cell = Math.Clamp((int)(p.Y / Cell), 0, _rows - 1) * _columns +

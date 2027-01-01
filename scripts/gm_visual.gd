@@ -1228,7 +1228,7 @@ func _display_stride(world) -> int:
 		and id < world.spatial.actors.size() and world.spatial.actors[id] == actor
 	return actor.state_kernel.display_stride(world.camera.position, world.camera.position + world.camera.offset,
 		world.camera.zoom.x, world.presented_count, Engine.physics_ticks_per_second,
-		world.camera_target == actor or world.player == actor, distant)
+		world.camera_target == actor or world.player == actor, distant, false)
 
 var adaptive_poses := true:
 	set(value):

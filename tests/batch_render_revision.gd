@@ -43,14 +43,55 @@ func run() -> void:
 	# identical. Changing one tint must invalidate its planes just once.
 	var tint: Color = actor.visual.modulate
 	batch.submit(w.spatial.native_grid, w.sensor_batch)
+	var steady: int = batch.stable_submissions
+	var reused: int = batch.unchanged_rigs
 	batch.submit(w.spatial.native_grid, w.sensor_batch)
 	check(batch.uploads == 0, "unchanged pose does not re-upload atlas rows")
+	check(batch.stable_submissions == steady + 1 and batch.unchanged_rigs >= reused + count,
+		"an unchanged view reuses all stable instance addresses")
 	actor.visual.modulate = Color(0.8, 0.5, 0.4, 1)
 	batch.submit(w.spatial.native_grid, w.sensor_batch)
 	check(batch.uploads > 0, "modulation invalidates the existing parts")
 	actor.visual.modulate = tint
 	batch.submit(w.spatial.native_grid, w.sensor_batch)
 	check(batch.uploads > 0 and batch.instances == instances, "restore modulation without rebinding")
+	# Same population, different rig. The previous compacted slots must not
+	# survive the ownership change, even when both models use identical art.
+	var other = w.actors[4]
+	actor.presentation_active = false
+	batch.submit(w.spatial.native_grid, w.sensor_batch)
+	steady = batch.stable_submissions
+	actor.presentation_active = true
+	other.presentation_active = false
+	batch.submit(w.spatial.native_grid, w.sensor_batch)
+	check(batch.units == count - 1 and batch.uploads > 0 and batch.stable_submissions == steady,
+		"same-sized roster replacement reindexes visible layers")
+	other.presentation_active = true
+	batch.submit(w.spatial.native_grid, w.sensor_batch)
+	check(batch.instances == instances and w.sensor_batch.batched == lights,
+		"same-sized replacement restores the right masks")
+	# Simulate an intermediate draw on which a previously deferred pose
+	# became available, without changing the authoritative root transform.
+	w.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	w._project_view(11000, 11000)
+	w._project_view(11000, 11000)
+	var captured: int = batch.snapshots
+	var rig = actor.visual.native_layers
+	var original = actor.visual.battle_frame
+	var sample_key := RefCounted.new()
+	var shifted: PackedFloat64Array = original.values.duplicate()
+	for joint in range(0, shifted.size(), 4):
+		shifted[joint] += 4.0
+	rig.submit(sample_key.get_instance_id(), shifted, true)
+	w._project_view(11000, 11000)
+	check(batch.snapshots == captured and batch.uploads > 0,
+		"changed intermediate pose updates atlas without rereading the roster")
+	w._project_view(11000, 11000)
+	check(batch.snapshots == captured and batch.uploads == 0,
+		"same intermediate pose needs no second transfer")
+	rig.submit(original.get_instance_id(), original.values, true)
+	w._project_view(11000, 11000)
+	check(batch.uploads > 0 and batch.instances == instances, "intermediate pose restored")
 	# Exercise a held far pose directly, without advancing the simulation.
 	# The two seats use the same visual and immutable animation frame.
 	var v = actor.visual

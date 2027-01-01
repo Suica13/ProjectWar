@@ -90,12 +90,12 @@ public partial class WarMotorKernel
     // Capture after all commands and ability transitions. Motor state,
     // targeting and weapons expose typed values. Scene callbacks which
     // resolve an action lock are confined to this main-thread phase.
-    internal DriveRow SampleDrive(Vector2 start, Vector2 initial)
+    internal void SampleDrive(Vector2 start, Vector2 initial, out DriveRow row)
     {
         Input flags = Commands(out var strike);
         double heading = _weapons.stream_heading;
         bool system = (flags & Input.System) != 0;
-        return new DriveRow
+        row = new DriveRow
         {
             Table = _driveTable, Start = start, Initial = initial, Flags = flags, Attack = strike,
             Move = _state.order_move, Aim = double.IsFinite(heading) ? Vector2.FromAngle((float)heading) : _state.order_aim,
@@ -103,7 +103,8 @@ public partial class WarMotorKernel
             Terrain = terrain_mobility(), Shielded = _state.shield_hp > 0,
             Tackling = _state.tackle_remaining > 0, Stunned = _state.stun_remaining > 0,
             Burning = _state.burn_remaining > 0, TackleDirection = _state.tackle_direction,
-            ChannelTarget = _weapons.channel_target, Evade = _state.evade_direction,
+            ChannelTarget = (flags & Input.Channeling) != 0 ? _weapons.channel_target : default,
+            Evade = (flags & Input.Evading) != 0 ? _state.evade_direction : default,
             Deployed = (flags & Input.Transformed) != 0 && _state.DeployedForm,
             Unlimited = system && _state.UnlimitedBoost, FullBoost = system && _state.FullBoost,
             SpeedFactor = system ? _state.SystemSpeed : 1, Consumption = system ? _state.BoostConsumption : 1,

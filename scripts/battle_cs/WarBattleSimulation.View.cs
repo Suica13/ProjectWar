@@ -7,6 +7,50 @@ namespace ProjectWar.Battle;
 // rig rows and atlas planes. No gameplay state is integrated here.
 public partial class WarBattleSimulation
 {
+    // The view consumes completed time once, irrespective of the ratio of
+    // physics to render frames. These counters belong to this battle only.
+    // All scene and canvas work remains on the main thread.
+    private double _unseenSeconds;
+    public long published_steps { get; private set; }
+    public long presented_steps { get; private set; }
+    public long coalesced_steps { get; private set; }
+
+    private void PublishView(double delta)
+    {
+        ++published_steps;
+        _unseenSeconds += delta;
+    }
+
+    public double take_view_time()
+    {
+        if (published_steps == presented_steps) return 0;
+        coalesced_steps += published_steps - presented_steps - 1;
+        presented_steps = published_steps;
+        double dt = _unseenSeconds;
+        _unseenSeconds = 0;
+        return dt;
+    }
+
+    // Capture the pre-move endpoint once for the entire batch. Visibility
+    // gates local feedback, but never gates simulation or network interest.
+    private static void LatchRoots(Node world, WarBattleGrid grid, Rect2 visible, bool render)
+    {
+        int presented = 0;
+        var seats = grid.Seats;
+        for (int i = 0; i < seats.Length; i++)
+        {
+            var seat = seats[i];
+            var body = seat.Body;
+            bool show = render && seat.fog_visibility > 0 && !seat.awaiting_deployment &&
+                visible.HasPoint(grid.PositionRows[i]);
+            if (show != seat.presentation_active) body.Set(Present, show);
+            if (show != body.Visible) body.Visible = show;
+            if (show && seat.hp > 0) ++presented;
+            if (show && seat.draw_rig is { } rig) rig.RecordRoot(body, seat.Display);
+        }
+        world.Set(Presented, presented);
+    }
+
     // Diagnostics read a copy on request only. The normal path consumes the
     // schedule and submits all planes without marshalling a per-seat array.
     public long poses_visited { get; private set; }
@@ -73,7 +117,8 @@ public partial class WarBattleSimulation
             Interpolate(grid, batch, sensors);
             return;
         }
-        bool lend = fixedView && draw && _intermediate && tick == _viewTick + 1 && batch is { Blending: true };
+        bool lend = fixedView && draw && _intermediate && tick == _viewTick + 1 &&
+            batch is { Blending: true } && batch.CanInterpolate(grid);
         _intermediate = false;
         _waitCount = 0;
         _posePhase = phase;
@@ -104,7 +149,10 @@ public partial class WarBattleSimulation
             _strides[i] = stride;
             if (!draw) continue;
             poses_visited++;
-            bool defer = lend && stride >= 3 && seat.adaptive_poses && seat.owner_peer == 0 && !focused;
+            // A spare frame may paint a continuing animation. Player input,
+            // nearby actions, changed equipment and contacts stay immediate.
+            bool defer = lend && stride > 1 && seat.adaptive_poses && seat.owner_peer == 0 &&
+                !focused && (distant || stride >= 3) && !seat.is_player;
             if (seat.Rig.SubmitRow(seat, tick, phase, stride, count >= 48, batch, i, defer ? this : null)) poses_drawn++;
         }
         if (budgeted)

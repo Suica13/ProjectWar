@@ -6,6 +6,14 @@ var flames: Burning
 var ground_pass := false
 var systems: Array[WarCombatActor] = []
 var bodies: Array[WarCombatActor] = []
+# Same bit order as WarUnitState.BodyChannels. Read only the animation
+# parameters of effects the managed presentation pass found on this body.
+enum Body {
+	RECALL = 1, DYING = 2, TACKLE = 4, CLASH = 8, PROTECTION = 16,
+	FIRE = 32, OVERBOOST = 64, BACKPACK = 128, STUN = 256, EXHAUSTED = 512,
+	LOW_HP = 1024, GATHERING = 2048, CHARGING = 4096,
+}
+var body_channels := PackedInt32Array()
 var drew_effects := true
 var last_draw_clock := -INF
 var last_particles_enabled := true
@@ -150,8 +158,10 @@ func _draw() -> void:
 		# Impact layers belong above the struck armour, including the near
 		# edge of a broad irradiation beam. Reuse the existing effect batch.
 		var beams = world.projectile_system.irradiation
-		flashes.begin(world.effects.size() * 3 + world.actors.size() * 4 + beams.impact_capacity())
-		flames.begin(world.actors.size() * (1 + Burning.HULL_EMBERS))
+		# One destruction per world event at most. Regular flash capacity grows
+		# from the emitted prefix and burning only sees filtered body emitters.
+		flashes.begin(world.effects.size())
+		flames.begin(bodies.size() * (1 + Burning.HULL_EMBERS))
 		if not beams.streams.is_empty(): beams.submit_impacts(flashes)
 	for actor in systems:
 		var id := "System_Red_Bot" if ground_pass else "System_Red_Top"
@@ -214,17 +224,20 @@ func _draw() -> void:
 				render(effect.asset,pose.origin,pose.get_rotation(),effect.duration-effect.life,effect.attachment.get("opacity",1.0))
 			else:
 				render(effect.asset,effect.position,effect.angle,effect.duration-effect.life)
-	for actor in bodies:
+	var time: float = world.elapsed
+	for index in bodies.size():
+		var actor := bodies[index]
 		if not is_instance_valid(actor) or not actor.presentation_active: continue
+		var channels := body_channels[index]
 		var point: Vector2 = actor.position + actor.visual.position
-		if flashes != null and actor.hp > 0 and not actor.silhouette:
-			if actor.tackle_remaining > 0:
+		if flashes != null and channels & (Body.TACKLE | Body.CLASH):
+			if channels & Body.TACKLE:
 				flashes.tackle(point, actor.tackle_direction, actor.tackle_remaining, particles)
-			if not actor.clash.is_empty() and actor.clash.side == 1:
+			if channels & Body.CLASH and not actor.clash.is_empty() and actor.clash.side == 1:
 				var pair: Dictionary = actor.clash.record
 				var other: Vector2 = pair.b.position + pair.b.visual.position
 				flashes.clash(point.lerp(other, 0.5), point.angle_to_point(other), pair.elapsed, particles)
-		if actor.emergency_return_remaining >= 0 and not actor.emergency_return_ready:
+		if channels & Body.RECALL:
 			draw_set_transform(Vector2.ZERO)
 			var phase := actor.sim_time * 2.1
 			var alpha := 0.55 + 0.25 * sin(actor.sim_time * TAU * 1.6)
@@ -233,24 +246,25 @@ func _draw() -> void:
 			for segment in range(3):
 				var start := phase + float(segment) * TAU / 3.0
 				draw_arc(point, 68, start, start + 0.55, 12, Color(1.0, 0.58, 0.16, alpha), 5.0, true)
-		var time: float = world.elapsed
-		if actor.hp > 0:
-			if actor.invulnerable > 0: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
-			if actor.burn_remaining > 0 and not actor.silhouette and not actor.fog_hidden and actor.visible and flames != null:
+		if channels & Body.DYING:
+			if flashes != null: flashes.electrical(point,time + actor.actor_id,true,particles)
+		else:
+			if channels & Body.PROTECTION: render("Protect_1", point, 0, fmod(time, duration("Protect_1")))
+			if channels & Body.FIRE and not actor.fog_hidden and actor.visible and flames != null:
 				flames.attached(actor,point,time,particles)
-			elif actor.abilities.active.get("type", "") == "overboost": render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
-			if flashes != null and not actor.silhouette and actor.broken_parts.has("backpack"):
+			elif channels & Body.OVERBOOST: render("Burned_1", point, 0, fmod(time * 0.5, duration("Burned_1")))
+			if flashes != null and channels & Body.BACKPACK:
 				var rear := point - Vector2.from_angle(actor.facing) * 19.0
 				flashes.electrical(rear, time + actor.actor_id, false, particles, true)
-			elif flashes != null and actor.stun_remaining > 0 and actor.visual.state_clip == "Common_Stun":
+			elif flashes != null and channels & Body.STUN:
 				flashes.electrical(point, time + actor.actor_id, false, particles)
-			if actor.boost_exhausted: render("Smoke_1", point, 0, fmod(time, duration("Smoke_1")), 0.64 if actor.submerged else 1.0)
-			var low: Dictionary = actor.model.presentation.get("lowHp", {})
-			if actor.hp < actor.attributes.hp * float(low.get("threshold", 0.3)):
+			if channels & Body.EXHAUSTED: render("Smoke_1", point, 0, fmod(time, duration("Smoke_1")), 0.64 if actor.submerged else 1.0)
+			if channels & Body.LOW_HP:
+				var low: Dictionary = actor.model.presentation.get("lowHp", {})
 				var id := str(low.get("effect", "Smoke_1")); render(id, point, 0, fmod(time, duration(id)))
-			if flashes != null and actor.arsenal.has_pending() and not actor.guarding and not actor.silhouette:
+			if flashes != null and channels & Body.GATHERING:
 				flashes.gather(actor)
-			if actor.silhouette or (actor.arsenal.charge_slot < 0 and actor.arsenal.secondary_charge_slot < 0): continue
+			if (channels & Body.CHARGING) == 0: continue
 			for slot in [actor.arsenal.charge_slot, actor.arsenal.secondary_charge_slot]:
 				if slot < 0: continue
 				var weapon: Dictionary = actor.weapon_data(slot)
@@ -261,8 +275,6 @@ func _draw() -> void:
 				var id := str(weapon.get("chargeFullEffect" if full else "chargeEffect", ""))
 				var age := fmod(maxf(0, elapsed - float(weapon.get("chargeSeconds", 0))), duration(id)) if full else minf(2.999, elapsed / maxf(0.01, float(weapon.get("chargeSeconds", 1))) * 3)
 				render(id, actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot)) - Vector2(0, actor.elevation), actor.facing, age)
-		elif flashes != null and not actor.exploded:
-			flashes.electrical(point, time + actor.actor_id, true, particles)
 	for flame in world.projectile_system.flames:
 		var id := str(flame.weapon.flame.effect)
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.direction.angle(), fmod(float(flame.age), duration(id)))
@@ -283,12 +295,12 @@ func _process(_delta: float) -> void:
 		for id in ignitions.keys():
 			if world.elapsed - ignitions[id].birth >= duration("Boost_Start") or not is_instance_valid(ignitions[id].actor): ignitions.erase(id)
 	var erase_previous := not systems.is_empty()
-	world.spatial.native_grid.body_emitters(bodies, systems)
+	body_channels = world.spatial.native_grid.body_emitters(bodies, systems)
 	if erase_previous or not systems.is_empty():
 		world.system_ground_fx.systems = systems
 		world.system_ground_fx.queue_redraw()
 	# Keep the final empty submission to retire the previous flash batch.
-	var active: bool = not bodies.is_empty() or not ignitions.is_empty() or not world.effects.is_empty() \
+	var active: bool = not bodies.is_empty() or not systems.is_empty() or not ignitions.is_empty() or not world.effects.is_empty() \
 		or not world.projectile_system.flames.is_empty() or not world.projectile_system.irradiation.streams.is_empty()
 	if drew_effects or active: queue_redraw()
 	drew_effects = active

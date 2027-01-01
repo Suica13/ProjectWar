@@ -105,7 +105,7 @@ const sectionNames={
   weapon_prepare:'批量武器计时预计算',fire_rows:'武器、枪口与事件派发',emission:'开火回调与弹丸生成',swing:'格斗挥击',interception:'挥击拦截弹丸',animation:'骨骼逻辑时钟',actors:'名册、输入与其他单位工作',
   melee:'格斗交互',grid:'弹道碰撞网格',flight_staging:'弹道批次绑定',hit:'命中与受击处理',flight:'弹丸运动、检测及其他',strategic:'战略兵器',projectiles:'弹道阶段其余耗时',
   blade:'物理步 · 格斗轨迹',propulsion:'物理步 · 推进特效',environment:'物理步 · 环境',objectives:'据点与战场目标',other_tick:'世界其余物理逻辑',
-  idle:'相机、显示调度与其他',roster:'姿态、血条与骨骼挂点',layers:'图集与图层提交',projectile_idle:'弹丸显示更新',projectile_draw:'弹丸绘制回调',
+  idle:'相机、显示调度与其他',roster:'姿态、血条与骨骼挂点',view_latch:'记录上一帧位置',view_capture:'采集可见图层',view_compose:'合成图层与灯光',view_upload:'更新批次缓冲区',layers:'其他图层开销',projectile_idle:'弹丸显示更新',projectile_draw:'弹丸绘制回调',
   idle_blade:'绘制帧 · 格斗轨迹',idle_propulsion:'绘制帧 · 推进特效',idle_environment:'绘制帧 · 环境',outside:'引擎、其他节点与等待（差额）'
 };
 function showSections(root,s){
@@ -153,6 +153,16 @@ function show(s){
  if(!run.fixed&&s.frames_by_steps){
   add('8.33 ms 内完成',fmt(100*(1-s.late_120/s.frames),1)+'%');
   s.frames_by_steps.forEach((n,i)=>{if(n)add(['无模拟步','一步','追帧 ≥ 2 步'][i],fmt(s.total_ms_by_steps[i]/n,2)+' ms × '+n)});
+ }
+ if(s.view_steps) add('发布 / 消费 / 合并步数',[s.view_steps.published,s.view_steps.consumed,s.view_steps.merged].join(' / '));
+ if(s.frame_phases_ms){
+  const [zero,one]=s.frame_phases_ms;
+  if(zero.frames&&one.frames){
+   const extra=['start','physics','post_physics','idle','flush','draw'].reduce((cost,key)=>cost+one[key]-zero[key],0)-one.world_step;
+   add('多出一步的非模拟耗时',fmt(extra,2)+' ms');
+   for(const [key,label] of [['idle','场景更新'],['flush','绘制前处理'],['draw','绘制阶段']])
+    add(label+'差值',fmt(one[key]-zero[key],2)+' ms');
+  }
  }
  add('平均帧时',fmt(s.mean_ms)+' ms');add('P95',fmt(s.p95_ms)+' ms');
  if(!run.fixed){add('实时 FPS',fmt(s.frames_per_second));add('模拟速度',fmt(100*s.ticks_per_second/run.physics_hz,0)+'%')}

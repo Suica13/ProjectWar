@@ -292,7 +292,6 @@ public partial class WarMotorKernel : RefCounted
         if (_state.active_system) input |= Input.System;
         if (_weapons.Channeling) input |= Input.Channeling;
         if (_weapons.special_stage.Count != 0) input |= Input.Special;
-        if (_state.clash.Count != 0) input |= Input.Clash;
         if (_state.order_guard)
         {
             input |= Input.Guard;
@@ -306,7 +305,13 @@ public partial class WarMotorKernel : RefCounted
             strike = new Strike(_weapons.combo_slot, combo, _weapons.combo_age, lunge);
         }
         if (_weapons.counter_stance) input |= Input.Counter;
-        if (_state.order_boost) input |= Input.Pressed;
+        if (_state.order_boost)
+        {
+            input |= Input.Pressed;
+            // Clash only vetoes a held/restarted boost. With no input,
+            // SolveDrive releases it unconditionally.
+            if (_state.clash.Count != 0) input |= Input.Clash;
+        }
         if (_state.order_scoped) input |= Input.Scoped;
         if (_state.evasion > 0) input |= Input.Evading;
         if (_state.drive_axes) input |= Input.DriveAxes;
@@ -339,7 +344,7 @@ public partial class WarMotorKernel : RefCounted
     {
         // Prediction and editor callers supply a single row to the same
         // integration and contact code used by the ordered battlefield.
-        var row = SampleDrive(start, _actor.Velocity);
+        SampleDrive(start, _actor.Velocity, out var row);
         SolveDrive(ref row, delta, _space?.PhysicalStep ?? 0);
         ApplyDrive(ref row, delta, _space?.Costs);
         return row.End;

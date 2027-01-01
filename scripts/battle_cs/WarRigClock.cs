@@ -208,6 +208,7 @@ public partial class WarRigClock : RefCounted
         return (attack ? Fire : 0) | (moving ? Walking : 0) | (glide ? Gliding : 0);
     }
 
+    private long _deferredAt = -1;
     private static readonly StringName Paint = "_commit_pose", Lights = "_sync_light_group",
         DamageChanged = "_damage_changed";
 
@@ -254,13 +255,17 @@ public partial class WarRigClock : RefCounted
                 last_submit_tick = tick;
                 return false;
             }
-            // Commit the window only when painted. If the next frame already
-            // has another physics step, a missed window stays due and cannot
-            // be postponed twice. Equipment changes and swings never wait.
+            // Commit only when painted. The first reaction pose and all
+            // visibility edges cleared the window above. Later samples of
+            // the same distant stagger may use an interpolated frame too.
+            // Never postpone a swing, guard, or two successive ticks.
             if (spare != null && last_pose_window >= 0 && stride == _lastStride &&
-                !FullRate && !attack_controls_visibility && seat.Weapons.combo < 0 &&
-                tick <= PaintedAt + stride && advanced_at_tick == tick)
+                (!FullRate || state_clip is "Common_Daze" or "Common_Stagger" or "Common_Stun") &&
+                seat.Weapons.combo < 0 && !seat.guarding &&
+                (!attack_controls_visibility || !_lastAttack) &&
+                tick > _deferredAt + 1 && tick <= PaintedAt + stride && advanced_at_tick == tick)
             {
+                _deferredAt = tick;
                 spare.QueuePose(row);
                 return false;
             }
