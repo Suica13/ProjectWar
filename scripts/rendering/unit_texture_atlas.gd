@@ -42,13 +42,17 @@ static func prepare(actors: Array, standby: Dictionary = {}) -> void:
    if x+size.x+2>PAGE_SIZE: x=2;y+=row_height+4;row_height=0
    if y+size.y+2>PAGE_SIZE: break
    image.blit_rect(picture,Rect2i(Vector2i.ZERO,size),Vector2i(x,y))
-   occupied.append({"file":entry.file,"rect":Rect2(x,y,size.x,size.y)})
+   occupied.append({"file":entry.file,"image":picture,"rect":Rect2(x,y,size.x,size.y)})
    row_height=maxi(row_height,size.y);x+=size.x+4
   if occupied.is_empty(): break
   var page := ImageTexture.create_from_image(image)
   pages.append(page)
   for entry in occupied:
    var region := AtlasTexture.new();region.atlas=page;region.region=entry.rect;region.filter_clip=true;region.set_meta("source_file",entry.file)
+   # Keep only the small original cells needed to bake bodies, never read
+   # the large GPU page back onto the CPU during the first combat frame.
+   if max(entry.image.get_width(), entry.image.get_height()) <= 96:
+    region.set_meta("_war_rgba", entry.image.get_data())
    regions[entry.file]=region
   pending=pending.slice(occupied.size())
  # Resolve the current pose and its paint first. Only unpainted layers use the atlas.

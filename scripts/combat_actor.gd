@@ -3,6 +3,8 @@ extends CharacterBody2D
 signal fired(actor, origin, direction, weapon_data)
 signal destroyed(actor, attacker)
 signal feedback(actor, event, details)
+var state_kernel: RefCounted = preload("res://scripts/core/battle_backend.gd").required("WarUnitState")
+var combat_view: Dictionary = state_kernel.view
 const Visual = preload("res://scripts/gm_visual.gd")
 const Motor = preload("res://scripts/components/unit_motor.gd")
 const Arsenal = preload("res://scripts/components/weapon_controller.gd")
@@ -19,21 +21,33 @@ const PLATE_EDGE := Color("08131c")
 const PLATE_TRACK := Color("20313e")
 var plate: Node2D
 var caption_layer: Node2D
+static var _split_callsigns := not OS.get_cmdline_user_args().has("--individual-draw")
+var _caption_outline := RID()
 var _caption_key := ""
 var _caption_team := -1
 var _caption_top := INF
 var role_badge: Control
-var viewer_locked := false
+var viewer_locked := false:
+	set(value):
+		if viewer_locked == value: return
+		viewer_locked = value
+		state_kernel.viewer_locked = value
+		state_kernel.invalidate_plate()
 # Viewer-local result. Keep it out of combat and replicated state.
-var fog_hidden := false
-var fog_visibility := 1.0
+var fog_hidden := false:
+	set(value):
+		if fog_hidden == value: return
+		fog_hidden = value
+		state_kernel.invalidate_plate()
+var fog_visibility: float:
+	get: return combat_view.fog_visibility
+	set(value): state_kernel.fog_visibility = value
 
 # Targeting and plates lose contact immediately. Only the artwork crossfades.
 func set_fog(hidden: bool, delta: float, instant: bool) -> void:
 	var goal := 0.0 if hidden else 1.0
 	if hidden != fog_hidden:
 		fog_hidden = hidden
-		plate_tick = -1
 		if hidden and plate != null: plate.hide()
 	if fog_visibility == goal: return
 	fog_visibility = goal if instant else move_toward(fog_visibility,goal,delta / (0.15 if hidden else 0.23))
@@ -42,11 +56,19 @@ func set_fog(hidden: bool, delta: float, instant: bool) -> void:
 # Optional durability fractions, negative when the unit lacks this defense.
 var field_fraction := -1.0
 var armor_fraction := -1.0
-var entry_remaining := 0.0
-var awaiting_deployment := false
-var parked_by := -1
+var entry_remaining: float:
+	get: return combat_view.entry_remaining
+	set(value): state_kernel.entry_remaining = value
+var awaiting_deployment: bool:
+	get: return combat_view.awaiting_deployment
+	set(value): state_kernel.awaiting_deployment = value
+var parked_by: int:
+	get: return combat_view.parked_by
+	set(value): state_kernel.parked_by = value
 const EXIT_WALK_TIME := 0.5
-var exit_remaining := 0.0
+var exit_remaining: float:
+	get: return combat_view.exit_remaining
+	set(value): state_kernel.exit_remaining = value
 var exit_target := Vector2.ZERO
 
 func update_exit_visual() -> void:
@@ -64,10 +86,14 @@ func on_foot() -> bool:
 # The recall channel already replicates the timer, pose and destination.
 # A repair token is issued only by the battle authority, never a client.
 const REPAIR_PREFIX := "repair:"
-var emergency_return_remaining := -1.0
+var emergency_return_remaining: float:
+	get: return combat_view.emergency_return_remaining
+	set(value): state_kernel.emergency_return_remaining = value
 var emergency_return_facing := 0.0
 var emergency_return_destination := ""
-var emergency_return_ready := false
+var emergency_return_ready: bool:
+	get: return state_kernel.emergency_return_ready
+	set(value): state_kernel.emergency_return_ready = value
 var initial_position := Vector2.ZERO
 func set_deployment_pending(pending: bool) -> void:
 	awaiting_deployment = pending
@@ -112,127 +138,279 @@ func cancel_emergency_return() -> void:
 	if visual.attack_clip in ["QuitPilot",Visual.CROUCH]: visual.attack_clip = ""; visual.pose_valid = false
 
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
-var terrain_cell := Vector2i(-2147483648, -2147483648)
-var terrain_kind := "ground"
-var terrain_sample_position := Vector2.INF
-var terrain_sample_bounds := Rect2()
-var environment_visual_height := NAN
-var terrain_water := false
-var variable_terrain := true
-var vertical_speed := 0.0
-var submerged := false
-var over_water := false
-var in_space := false
-var silhouette := false
-var water_shader_depth := 0
-var supplying := false
-var landing_peak := 1.0
+var terrain_kind: String:
+	get: return state_kernel.terrain_kind
+	set(value): state_kernel.terrain_kind = value
+var environment_visual_height: float:
+	get: return state_kernel.environment_visual_height
+	set(value): state_kernel.environment_visual_height = value
+var terrain_water: bool:
+	get: return state_kernel.terrain_water
+	set(value): state_kernel.terrain_water = value
+var variable_terrain: bool:
+	get: return combat_view.variable_terrain
+	set(value): state_kernel.variable_terrain = value
+var vertical_speed: float:
+	get: return state_kernel.vertical_speed
+	set(value): state_kernel.vertical_speed = value
+var submerged: bool:
+	get: return combat_view.submerged
+	set(value): state_kernel.submerged = value
+var over_water: bool:
+	get: return state_kernel.over_water
+	set(value): state_kernel.over_water = value
+var in_space: bool:
+	get: return combat_view.in_space
+	set(value): state_kernel.in_space = value
+var silhouette := false:
+	set(value):
+		if silhouette == value: return
+		silhouette = value
+		state_kernel.silhouette = value
+		state_kernel.invalidate_plate()
+var water_shader_depth: int:
+	get: return state_kernel.water_shader_depth
+	set(value): state_kernel.water_shader_depth = value
+var supplying: bool:
+	get: return state_kernel.supplying
+	set(value): state_kernel.supplying = value
+var landing_peak: float:
+	get: return state_kernel.landing_peak
+	set(value): state_kernel.landing_peak = value
 const Relief = preload("res://scripts/maps/battle_relief.gd")
 var relief: Relief
-var cliff_fall := false
-var cliff_altitude := 0.0 # Absolute height during a fall, independent of sprite clearance.
-var elevation := 1.0
-var cargo = null
+var cliff_fall: bool:
+	get: return state_kernel.cliff_fall
+	set(value): state_kernel.cliff_fall = value
+var cliff_altitude: float:
+	get: return state_kernel.cliff_altitude
+	set(value): state_kernel.cliff_altitude = value # Absolute height during a fall, independent of sprite clearance.
+var elevation: float:
+	get: return combat_view.elevation
+	set(value): state_kernel.elevation = value
+var cargo = null:
+	set(value):
+		cargo = value
+		state_kernel.carrying = value != null
 const RADIUS := 30.0
 const PILOT_RADIUS := 11.0
-var team := 0
-var owner_peer:=0
+var team: int:
+	get: return combat_view.team
+	set(value): state_kernel.team = value
+var owner_peer: int:
+	get: return combat_view.owner_peer
+	set(value): state_kernel.owner_peer = value
 var network_name:=""
-var is_player := false
+var is_player: bool:
+	get: return combat_view.is_player
+	set(value): state_kernel.is_player = value
 var config: Dictionary
-var model: Dictionary
-var attributes: Dictionary
-var hp := 0.0
+var model: Dictionary:
+	set(value):
+		model = value
+		state_kernel.smoke_threshold = float(value.get("presentation", {}).get("lowHp", {}).get("threshold", 0.3))
+var attributes: Dictionary:
+	set(value):
+		attributes = value
+		state_kernel.maximum_hp = float(value.get("hp",1))
+var hp: float:
+	get: return combat_view.hp
+	set(value): state_kernel.hp = value
 # Reserved for protocol 5 snapshot compatibility; EN is no longer a unit stat.
 var energy := 0.0
-var shield_hp := 0.0
-var facing := 0.0
-var slot := 1
-var secondary_slot := -1
-var tool_motion := -1.0
+var shield_hp: float:
+	get: return combat_view.shield_hp
+	set(value): state_kernel.shield_hp = value
+var facing: float:
+	get: return combat_view.facing
+	set(value): state_kernel.facing = value
+var slot: int:
+	get: return combat_view.slot
+	set(value): state_kernel.slot = value
+var secondary_slot: int:
+	get: return combat_view.secondary_slot
+	set(value): state_kernel.secondary_slot = value
+var tool_motion := -1.0:
+	set(value):
+		tool_motion = value
+		state_kernel.tool_motion = value
 var weapon_ids: Array = []
 var ammo: Array = []:
+	get:
+		if arsenal != null: arsenal.observe_ammo()
+		return ammo
 	set(value):
+		if arsenal != null: arsenal.observe_ammo()
 		ammo = value
 		if arsenal != null: arsenal.columns_changed = true
-var heat := 0.0
-var overheated := false
-var boost_heat := 0.0
-var boost_exhausted := false
-var cooldown := 0.0
-var reload_remaining := 0.0
+var heat: float:
+	get: return state_kernel.heat
+	set(value): state_kernel.heat = value
+var overheated: bool:
+	get: return state_kernel.overheated
+	set(value): state_kernel.overheated = value
+var boost_heat: float:
+	get: return combat_view.boost_heat
+	set(value): state_kernel.boost_heat = value
+var boost_exhausted: bool:
+	get: return combat_view.boost_exhausted
+	set(value): state_kernel.boost_exhausted = value
+var cooldown: float:
+	get: return state_kernel.cooldown
+	set(value): state_kernel.cooldown = value
+var reload_remaining: float:
+	get: return state_kernel.reload_remaining
+	set(value): state_kernel.reload_remaining = value
 var reload_slot := -1
-var respawn_remaining := 0.0
-var death_age := 0.0
-var exploded := false
-var burst_left := 0
+var respawn_remaining: float:
+	get: return state_kernel.respawn_remaining
+	set(value): state_kernel.respawn_remaining = value
+var death_age: float:
+	get: return state_kernel.death_age
+	set(value): state_kernel.death_age = value
+var exploded: bool:
+	get: return combat_view.exploded
+	set(value): state_kernel.exploded = value
+var burst_left: int:
+	get: return state_kernel.burst_left
+	set(value): state_kernel.burst_left = value
 var visual: Visual
 var motor: Motor
 # The rider keeps its own weapons, pilot and sortie. Only locomotion is borrowed.
-var sfs_unit: Dictionary = {}
-const SFS_YAW := PI / 12.0
+var sfs_unit: Dictionary = {}:
+	set(value):
+		sfs_unit = value
+		state_kernel.mount_info = value
 
-# Facing drives the aircraft. The rider aims relative to it, using the same
-# aim vector already replicated for the owner, host and observers.
 func body_facing() -> float:
-	if sfs_unit.is_empty() or order_aim.length_squared() < 0.001: return facing
-	return facing + clampf(angle_difference(facing,order_aim.angle()),-SFS_YAW,SFS_YAW)
+	return state_kernel.body_facing()
 
 var arsenal: Arsenal
 var health: Health
-var state_kernel: RefCounted = preload("res://scripts/core/battle_backend.gd").create("WarUnitState", "--script-unit-state")
 var abilities: Abilities
 var defeat_weapon: Dictionary = {}
-var order_system := false
-var order_boost_system := false
-var order_flight := false
-var order_transform := false
-var clash: Dictionary = {}
-var clash_ready := 0.0
-var tackle_remaining := 0.0
-var tackle_cooldown := 0.0
-var tackle_direction := 0.0
-var tackle_hits: Dictionary = {}
-var order_tackle := false
-var knockback := Vector2.ZERO
-var guarding := false
-var boosting := false
-var dp := 0.0
-var stun_remaining := 0.0
-var burn_remaining := 0.0
-var broken_parts: Dictionary = {}
-var parts := preload("res://scripts/components/unit_parts.gd").new()
-var turret_angles: Dictionary = {}
-var order_move := Vector2.ZERO
-var drive_axes := false
-var order_aim := Vector2.RIGHT
-var order_target := Vector2.ZERO
-var aim_altitude := INF # Free aim samples the cursor tile when firing.
-var order_zoom := 0.5
-var order_scoped := false
-var order_fire := false
-var order_secondary := false
-var order_boost := false
-var order_guard := false
-var path := PackedVector2Array()
-var path_refresh := 0.0
-var flash := 0.0
-var invulnerable := 0.0
-var presentation_active := true:
+var order_system: bool:
+	get: return combat_view.order_system
+	set(value): state_kernel.order_system = value
+var order_boost_system: bool:
+	get: return combat_view.order_boost_system
+	set(value): state_kernel.order_boost_system = value
+var order_flight: bool:
+	get: return combat_view.order_flight
+	set(value): state_kernel.order_flight = value
+var order_transform: bool:
+	get: return combat_view.order_transform
+	set(value): state_kernel.order_transform = value
+# Both clients and authority can replace the record. A clear mutates the
+# shared dictionary, only a replacement needs to rebind the reference.
+var clash: Dictionary = state_kernel.clash:
 	set(value):
-		if presentation_active == value: return
-		presentation_active = value
+		clash = value
+		state_kernel.clash = value
+var clash_ready := 0.0
+var tackle_remaining: float:
+	get: return state_kernel.tackle_remaining
+	set(value): state_kernel.tackle_remaining = value
+var tackle_cooldown: float:
+	get: return state_kernel.tackle_cooldown
+	set(value): state_kernel.tackle_cooldown = value
+var tackle_direction: float:
+	get: return combat_view.tackle_direction
+	set(value): state_kernel.tackle_direction = value
+var tackle_hits: Dictionary = {}
+var order_tackle: bool:
+	get: return combat_view.order_tackle
+	set(value): state_kernel.order_tackle = value
+var knockback: Vector2:
+	get: return combat_view.knockback
+	set(value): state_kernel.knockback = value
+var guarding: bool:
+	get: return combat_view.guarding
+	set(value): state_kernel.guarding = value
+var boosting: bool:
+	get: return combat_view.boosting
+	set(value): state_kernel.boosting = value
+var dp: float:
+	get: return combat_view.dp
+	set(value): state_kernel.dp = value
+var stun_remaining: float:
+	get: return combat_view.stun_remaining
+	set(value): state_kernel.stun_remaining = value
+var burn_remaining: float:
+	get: return combat_view.burn_remaining
+	set(value): state_kernel.burn_remaining = value
+var broken_parts: Dictionary = {}:
+	set(value):
+		broken_parts = value
+		state_kernel.part_damage = value
+var parts := preload("res://scripts/components/unit_parts.gd").new()
+var turret_angles: Dictionary = state_kernel.turret_angles:
+	set(value):
+		turret_angles = value
+		state_kernel.turret_angles = value
+var order_move: Vector2:
+	get: return combat_view.order_move
+	set(value): state_kernel.order_move = value
+var drive_axes: bool:
+	get: return combat_view.drive_axes
+	set(value): state_kernel.drive_axes = value
+var order_aim: Vector2:
+	get: return combat_view.order_aim
+	set(value): state_kernel.order_aim = value
+var order_target: Vector2:
+	get: return combat_view.order_target
+	set(value): state_kernel.order_target = value
+var aim_altitude := INF # Free aim samples the cursor tile when firing.
+var order_zoom: float:
+	get: return combat_view.order_zoom
+	set(value): state_kernel.order_zoom = value
+var order_scoped: bool:
+	get: return combat_view.order_scoped
+	set(value): state_kernel.order_scoped = value
+var order_fire: bool:
+	get: return combat_view.order_fire
+	set(value): state_kernel.order_fire = value
+var order_secondary: bool:
+	get: return combat_view.order_secondary
+	set(value): state_kernel.order_secondary = value
+var order_boost: bool:
+	get: return combat_view.order_boost
+	set(value): state_kernel.order_boost = value
+var order_guard: bool:
+	get: return combat_view.order_guard
+	set(value): state_kernel.order_guard = value
+var path := PackedVector2Array()
+var path_refresh: float:
+	get: return state_kernel.path_refresh
+	set(value): state_kernel.path_refresh = value
+var flash: float:
+	get: return state_kernel.flash
+	set(value): state_kernel.flash = value
+var invulnerable: float:
+	get: return state_kernel.invulnerable
+	set(value): state_kernel.invulnerable = value
+var _batched_view := false
+var presentation_active: bool:
+	get: return combat_view.presentation_active
+	set(value):
+		if combat_view.presentation_active == value: return
+		state_kernel.presentation_active = value
 		# The battle world still ticks simulation. Only per-render-frame presentation sleeps.
-		set_process(value)
-		if is_instance_valid(visual): visual.set_process(value)
+		if not _batched_view:
+			set_process(value)
+			if is_instance_valid(visual): visual.set_process(value)
 		if value:
-			plate_tick = -1
+			state_kernel.invalidate_plate()
 			if is_instance_valid(visual): visual.last_pose_window = -1
 			queue_redraw()
-var actor_id := 0
+var actor_id: int:
+	get: return combat_view.actor_id
+	set(value): state_kernel.actor_id = value
 var spawn_index := 0
 var render_accumulator := 0.0
-var sim_time := 0.0
+var sim_time: float:
+	get: return state_kernel.sim_time
+	set(value): state_kernel.sim_time = value
 var fire_held: bool:
 	get: return arsenal.primary_held if arsenal != null else false
 
@@ -271,7 +449,7 @@ func _ready() -> void:
 	caption_layer = Node2D.new()
 	caption_layer.name = "Callsign"
 	caption_layer.use_parent_material = true
-	caption_layer.z_index = 1
+	caption_layer.z_index = 2 if _split_callsigns else 1
 	caption_layer.draw.connect(_draw_caption)
 	plate.add_child(caption_layer)
 	role_badge = preload("res://scripts/ui/role_badge.gd").new()
@@ -282,25 +460,24 @@ func _ready() -> void:
 	role_badge.custom_minimum_size = Vector2.ONE * BADGE_SIZE
 	role_badge.size = role_badge.custom_minimum_size
 	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role_badge.set("split_symbol", _split_callsigns)
 	role_badge.hide()
 	role_badge.use_parent_material = true
-	role_badge.z_index = 2
+	role_badge.z_index = caption_layer.z_index + 1
 	plate.add_child(role_badge)
 	configure(config)
 
 var form_weapon_state:Dictionary={}
 func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
+	_batched_view = get_parent() is WarBattleWorld
+	if _batched_view:
+		set_process(false)
+		visual.set_process(false)
+	state_kernel.invalidate_plate()
+	state_kernel.bind_unit(self, motor, health, abilities, arsenal, visual, relief, Entry.SETTLE, abilities.EVASION_DURATION)
 	tool_motion = -1.0
 	form_weapon_state.clear();set_meta("authored_system_form",false)
-	terrain_cell = Vector2i(-2147483648, -2147483648)
-	terrain_sample_position = Vector2.INF
-	terrain_sample_bounds = Rect2()
-	# Skip terrain sampling on maps without water, mountains or forest.
-	# A room has a fixed terrain definition until its next configuration.
-	var terrain: Dictionary = Session.city
-	variable_terrain = terrain.has("waterTileMask") or terrain.has("forestTileMask") or terrain.has("mountainTileMask") or not terrain.get("waterRegions", []).is_empty()
-	terrain_kind = "ground"
-	terrain_water = false
+	state_kernel.bind_surface(get_parent().simulation if _batched_view else null, Session.city, UnitEnvironment.SHALLOW, Relief.HIGH_AIR)
 	config = loadout.duplicate(true)
 	model = draft.duplicate(true) if not draft.is_empty() and OS.has_feature("editor") and Session.room.get("training",false) else Session.model(config)
 	attributes = Session.model_stats(model,config)
@@ -410,226 +587,51 @@ func reload_weapon() -> void:
 func try_fire() -> bool:
 	return arsenal.trigger(slot)
 
-# Collect movement inputs on their owner. Direct script fields avoid repeated
-# property lookups through another node and keep the C# call scalar-only.
-# Check before fetching world-space sprite transforms and walking effect
-# resources. The simulation keeps these values even on remote replicas.
-func has_body_effects() -> bool:
-	if not presentation_active: return false
-	if emergency_return_remaining >= 0 and not emergency_return_ready: return true
-	if hp <= 0: return not exploded
-	if invulnerable > 0 or burn_remaining > 0 or boost_exhausted or stun_remaining > 0: return true
-	if tackle_remaining > 0 or not clash.is_empty() or broken_parts.has("backpack"): return true
-	if not abilities.active.is_empty() or not arsenal.jobs.is_empty() or arsenal.charge_slot >= 0 or arsenal.secondary_charge_slot >= 0: return true
-	const EMPTY := {}
-	return hp < attributes.hp * float(model.presentation.get("lowHp", EMPTY).get("threshold", 0.3))
-
-# Consume the native result on the owning script. Keep movement state in
-# direct fields, including during prediction and when presentation is culled.
-func apply_motor_output(state: int, next_heat: float) -> void:
-	boosting = bool(state & Motor.Output.BOOST)
-	boost_heat = next_heat
-	boost_exhausted = bool(state & Motor.Output.EXHAUSTED)
-	guarding = bool(state & Motor.Output.GUARD)
-	var heading := facing if sfs_unit.is_empty() else body_facing()
-	# Changing this transform dirties every weapon and body layer.
-	if visual.rotation != heading: visual.rotation = heading
-	visual.boosting = boosting
-	visual.guarding = guarding or arsenal.counter_stance
-	visual.moving = bool(state & Motor.Output.MOVING)
-
-func motor_input_flags() -> int:
-	var flags := 0
-	if boosting: flags |= Motor.InputFlag.BOOSTING
-	if boost_exhausted: flags |= Motor.InputFlag.EXHAUSTED
-	if order_boost: flags |= Motor.InputFlag.PRESSED
-	if motor.boost_held: flags |= Motor.InputFlag.HELD
-	if in_space: flags |= Motor.InputFlag.SPACE
-	if abilities.flying and not in_space: flags |= Motor.InputFlag.FLYING
-	if stun_remaining > 0: flags |= Motor.InputFlag.STUNNED
-	if not abilities.active.is_empty(): flags |= Motor.InputFlag.SYSTEM
-	if burn_remaining > 0: flags |= Motor.InputFlag.BURNING
-	if arsenal.channel_remaining > 0 or (not arsenal.jobs.is_empty() and arsenal.channeling()): flags |= Motor.InputFlag.CHANNELING
-	if not arsenal.special_stage.is_empty(): flags |= Motor.InputFlag.SPECIAL
-	if not clash.is_empty(): flags |= Motor.InputFlag.CLASH
-	if tackle_remaining > 0: flags |= Motor.InputFlag.TACKLING
-	if motor.boost_allowed: flags |= Motor.InputFlag.ALLOWED
-	if order_guard and not arsenal.attacking(): flags |= Motor.InputFlag.GUARD
-	if arsenal.combo >= 0: flags |= Motor.InputFlag.MELEE
-	if shield_hp > 0: flags |= Motor.InputFlag.SHIELD
-	if order_scoped: flags |= Motor.InputFlag.SCOPED
-	if abilities.transformed and not config.get("flight_weapons",false): flags |= Motor.InputFlag.TRANSFORMED
-	if drive_axes: flags |= Motor.InputFlag.DRIVE_AXES
-	if motor.boost_impulse_pending: flags |= Motor.InputFlag.PENDING
-	if abilities.evasion > 0: flags |= Motor.InputFlag.EVADING
-	return flags
-
 # Replication can replace the slot arrays, and callbacks can switch weapons.
 # Read the final active slot only after processing bursts and reloads.
-func publish_weapon_state() -> void:
-	cooldown = arsenal.weapon_ready[slot]
-	reload_remaining = arsenal.reloads[slot]
-	heat = arsenal.heats[slot]
-	overheated = arsenal.locked[slot]
-	burst_left = arsenal.jobs.size()
+func publish_weapon_state(display_slot: int = -1) -> void:
+	state_kernel.publish_panel()
+	if display_slot >= 0:
+		visual.weapon_slot = display_slot
+		return
 	visual.weapon_slot = arsenal.combo_slot if arsenal.combo >= 0 else slot
 	if arsenal.secondary_charge_slot >= 0 and not arsenal.plans[arsenal.secondary_charge_slot].charge_stage.is_empty():
 		visual.weapon_slot = arsenal.secondary_charge_slot
 
-# Keep hot input writes local to the owner. Target altitude and construction are
-# resolved by the world between these two calls, in the original event order.
 func read_steering(command: Dictionary) -> void:
-	var movement: Vector2 = command.get("move", Vector2.ZERO)
-	var aim: Vector2 = command.aim if command.has("aim") else Vector2.from_angle(facing)
-	drive_axes = command.get("drive_axes", false) == true and not motor.vehicle.is_empty()
-	if not movement.is_finite(): movement = Vector2.ZERO
-	# Steering and throttle are independent. W+D must keep full forward speed.
-	order_move = movement.clamp(-Vector2.ONE, Vector2.ONE) if drive_axes else movement.limit_length()
-	order_aim = aim.normalized() if aim.is_finite() else Vector2.RIGHT
-	order_target = command.target if command.has("target") else position + order_aim * 1000
+	state_kernel.read_steering(command, position, not motor.vehicle.is_empty())
 
 func read_actions(command: Dictionary) -> void:
-	order_zoom = clampf(float(command.get("aim_zoom", 0.5)), 0.1, 3)
-	order_scoped = command.get("scoped", false) == true
-	order_fire = command.get("fire", false) == true
-	order_secondary = command.get("secondary", false) == true
-	order_system = command.get("system", false) == true
-	order_boost_system = command.get("boost_system",false) == true
-	order_flight = command.get("flight", false) == true
-	order_tackle = command.get("tackle", false) == true
-	order_transform = command.get("transform", false) == true
-	order_guard = command.get("guard", false) == true and not on_foot()
-	order_boost = command.get("boost", false) == true
-	# Only human controllers use directionless boost to thrust along the nose.
-	if order_boost and not is_player and owner_peer == 0 and order_move.length_squared() <= 0.04:
-		order_boost = false
-	if order_boost and command.get("stick_boost", false):
-		abilities.hold_stick_boost()
+	state_kernel.read_actions(command, on_foot())
 
 func input_prevents_idle(prev_aim: Vector2, prev_target: Vector2) -> bool:
-	if order_move != Vector2.ZERO or order_fire or order_secondary or order_guard or order_scoped or order_boost \
-			or order_tackle or order_system or order_flight or order_transform or tool_motion >= 0: return true
-	return prev_aim.is_finite() and (prev_aim.distance_squared_to(order_aim) > 0.000001 \
-			or prev_target.distance_squared_to(order_target) > 0.25)
+	return state_kernel.prevents_idle(prev_aim, prev_target, tool_motion)
 
-func begin_world_step(delta: float, visible_rect: Rect2, render: bool) -> bool:
-	path_refresh = maxf(0, path_refresh - delta)
-	var present := render and fog_visibility > 0.0 and not awaiting_deployment and visible_rect.has_point(position)
-	if presentation_active != present: presentation_active = present
-	if visible != present: visible = present
-	return present and hp > 0
-
-# Every moving chassis resolves ground contact after movement. Most stay at
-# equilibrium and can avoid crossing the script boundary for every field.
 func resolve_height(delta: float) -> void:
-	if variable_terrain and terrain_sample_position != position: UnitEnvironment.update_terrain(self)
-	over_water = terrain_water
-	var base := minf(0, relief.ground(position)) if relief != null else (UnitEnvironment.SHALLOW if over_water else 0.0)
-	var target := base + (5.0 if boosting and stun_remaining <= 0 and not motor.tank else 1.0)
-	var mounted := not sfs_unit.is_empty()
-	if not mounted and not cliff_fall and not in_space and not over_water and not submerged \
-			and elevation == target and environment_visual_height == elevation and collision_mask == 3 \
-			and not abilities.flying and motor.vehicle_type not in UnitEnvironment.AIR_VEHICLES:
-		vertical_speed = 0
-		if target == 1.0: landing_peak = 1.0
-		return
-	UnitEnvironment.transition(self, delta, base, target, mounted)
+	state_kernel.resolve_height(delta)
+
+func _present_surface(viewer: WarCombatActor) -> void:
+	UnitEnvironment.present(self, viewer)
 
 func tick(delta: float) -> void:
-	if awaiting_deployment: return
-	sim_time += delta
-	flash = maxf(0, flash - delta)
-	invulnerable = maxf(0, invulnerable - delta)
-	if hp <= 0:
-		var delay := float(model.presentation.get("deathDelay", 2))
-		var detonate: bool
-		var next_respawn: float
-		if state_kernel != null:
-			var loss: PackedFloat64Array = state_kernel.wreck(delta, death_age, respawn_remaining, delay)
-			death_age = loss[0]
-			next_respawn = loss[1]
-			detonate = loss[2] != 0
-		else:
-			death_age += delta
-			next_respawn = maxf(0, respawn_remaining - delta)
-			detonate = death_age >= delay
-		if not exploded and motor.vehicle_type == "ship":
-			get_parent().ship_loss.ship(get_parent(), self, death_age - delta)
-		motor.brake(delta)
-		if not exploded and detonate: explode()
-		respawn_remaining = next_respawn
-		if not exploded: visual.advance_animation(delta)
-		return
-	if entry_remaining > 0:
-		over_water = UnitEnvironment.water_at(Session.city,position)
-		var landed: bool
-		if state_kernel != null:
-			var drop: PackedFloat64Array = state_kernel.entry(delta, entry_remaining, Entry.SETTLE)
-			entry_remaining = drop[0]
-			landed = drop[1] != 0
-		else:
-			var previous := entry_remaining
-			entry_remaining = maxf(0, entry_remaining - delta)
-			landed = previous > Entry.SETTLE and entry_remaining <= Entry.SETTLE
-		Entry.present(self, Entry.DROP + Entry.SETTLE - entry_remaining, 60)
-		if landed: feedback.emit(self, "landing", {"height":59.0})
-		if entry_remaining == 0: Entry.reset(self); invulnerable = 3
-		return
-	if emergency_return_remaining >= 0 and repairing_at_depot() and get_parent().is_authority:
+	state_kernel.tick(delta)
+
+func _validate_depot() -> void:
+	if repairing_at_depot() and get_parent().is_authority:
 		var station := emergency_return_destination.trim_prefix(REPAIR_PREFIX)
 		if not get_parent().engineering.depot_available(self,station):
 			cancel_emergency_return()
-	if emergency_return_remaining >= 0:
-		emergency_return_remaining = maxf(0, emergency_return_remaining - delta)
-		if emergency_return_remaining <= 0:
-			# Stay on the field until the authority has revalidated the chosen HQ.
-			if get_parent().is_authority: get_parent()._finish_emergency_return(self)
-			return
-	if tackle_cooldown != 0 or tackle_remaining != 0:
-		if state_kernel != null:
-			var timers: PackedFloat64Array = state_kernel.tackle(delta, tackle_cooldown, tackle_remaining)
-			tackle_cooldown = timers[0]
-			tackle_remaining = timers[1]
-		else:
-			tackle_cooldown=maxf(0,tackle_cooldown-delta)
-			tackle_remaining=maxf(0,tackle_remaining-delta)
-	health.step(delta)
-	if hp <= 0: return
-	if exit_remaining > 0:
-		# The initial position overlaps the parked hull. Follow the checked path
-		# without move_and_slide's overlap recovery until the pilot clears it.
-		position = position.lerp(exit_target, minf(delta / exit_remaining, 1.0))
-		exit_remaining = maxf(0.0, exit_remaining - delta)
-		if exit_remaining < 0.00001:
-			position = exit_target
-			exit_remaining = 0.0
-		update_exit_visual()
-		visual.advance_animation(delta)
-		return
-	if parked_by >= 0 or visual.attack_clip == "EnterPilot":
-		velocity = Vector2.ZERO
-		visual.advance_animation(delta)
-		return
-	if not clash.is_empty():
-		abilities.cooldown = maxf(0,abilities.cooldown-delta); abilities.update_system(delta,false)
-		UnitEnvironment.step(self,delta); return
-	abilities.step(delta)
-	if variable_terrain and terrain_sample_position != position: UnitEnvironment.update_terrain(self)
-	if hp <= 0: return
-	var start_position := position
-	motor.step(delta)
-	if relief != null: relief.after_move(self,start_position)
-	var motor_heading := facing
-	if emergency_return_remaining >= 0: facing = emergency_return_facing
-	resolve_height(delta)
-	arsenal.step(delta)
-	# The motor applied this rotation unless an action changed the heading.
-	if facing != motor_heading or abilities.evasion > 0:
-		visual.rotation = body_facing() + abilities.evasion_rotation()
-	visual.shield_visible = shield_hp > 0
-	visual.advance_animation(delta)
-	if presentation_active and (tool_motion>=0 or not visual.last_work_pose.is_empty()):
-		visual.submit_work_pose()
+
+func _present_loss(delta: float) -> float:
+	if not exploded and motor.vehicle_type == "ship":
+		get_parent().ship_loss.ship(get_parent(), self, death_age - delta)
+	return float(model.presentation.get("deathDelay", 2))
+
+func _present_entry(landed: bool) -> void:
+	over_water = UnitEnvironment.water_at(Session.city,position)
+	Entry.present(self, Entry.DROP + Entry.SETTLE - entry_remaining, 60)
+	if landed: feedback.emit(self, "landing", {"height":59.0})
+	if entry_remaining == 0: Entry.reset(self)
 
 func take_damage(amount: float, source_position: Vector2, attacker, kind: String = "shell") -> void:
 	health.apply({"damage": amount, "damageComponents": {kind: amount}}, source_position, attacker)
@@ -644,7 +646,7 @@ func die(attacker) -> void:
 	invulnerable = 0
 	abilities.cancel_on_death()
 	arsenal.interrupt_artillery()
-	arsenal.jobs.clear(); arsenal.combo = -1
+	arsenal.clear_pending(); arsenal.combo = -1
 	visual.dead = true; visual.clock = 0; visual.boosting = false
 	if role_badge != null:
 		role_badge.hide()
@@ -718,12 +720,31 @@ func _draw_meter(top: float, height: float, fraction: float, fill: Color, segmen
 	for i in range(1, segments):
 		plate.draw_rect(Rect2(area.position.x + roundf(area.size.x * i / segments), top, 1, height), PLATE_EDGE)
 
+func _release_caption_outline() -> void:
+	if _caption_outline.is_valid():
+		RenderingServer.free_rid(_caption_outline)
+		_caption_outline = RID()
+
 func _draw_caption() -> void:
 	_caption_key = pilot_label()
 	_caption_top = bar_top
 	_caption_team = team
 	var origin := Vector2(-80, _caption_top - 6)
-	caption_layer.draw_string_outline(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
+	# Glyphs and outlines use different font atlas pages. Submit all outlines
+	# one band below the fills instead of switching pages twice per callsign.
+	# The child canvas item inherits motion, visibility, fades and material.
+	if _split_callsigns:
+		if not _caption_outline.is_valid():
+			_caption_outline = RenderingServer.canvas_item_create()
+			RenderingServer.canvas_item_set_parent(_caption_outline, caption_layer.get_canvas_item())
+			RenderingServer.canvas_item_set_use_parent_material(_caption_outline, true)
+			RenderingServer.canvas_item_set_z_index(_caption_outline, -1)
+			caption_layer.tree_exiting.connect(_release_caption_outline, CONNECT_ONE_SHOT)
+		else:
+			RenderingServer.canvas_item_clear(_caption_outline)
+		plate_font.draw_string_outline(_caption_outline, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
+	else:
+		caption_layer.draw_string_outline(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
 	caption_layer.draw_string(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if _caption_team == 0 else Color("ffccca"))
 
 func _draw_plate() -> void:
@@ -797,6 +818,8 @@ func apply_runtime_model(next:Dictionary, purging := false) -> void:
 		_configure_hull()
 		set_defense_bars(-1.0,-1.0)
 		health.reset_field()
+	else:
+		health.configure_recovery()
 	motor.configure(model);abilities.refresh_specs()
 	weapon_ids=model.weapons.map(func(item):return item.id)
 	slot=_spawn_weapon_slot() if ejecting else weapon_ids.find(previous_slot)
@@ -828,31 +851,15 @@ func apply_runtime_model(next:Dictionary, purging := false) -> void:
 		visual.last_flags = -1
 		visual.pose_valid = false
 
-var plate_tick := -1
-var last_ui_team := -1
-var last_ui_hp := -INF
-var last_ui_invulnerable := false
-var last_ui_silhouette := false
-var last_ui_debug := false
 func _process(_delta: float) -> void:
 	if not presentation_active: return
-	# At high display rates an unchanged actor can be submitted several times
-	# between ticks. Lock changes bypass this gate via set_viewer_lock().
-	var current := Engine.get_physics_frames()
-	if current == plate_tick and hp == last_ui_hp and team == last_ui_team and silhouette == last_ui_silhouette: return
-	plate_tick = current
+	var world := get_parent()
+	var viewer_team: int = world.player.team if world is WarBattleWorld and is_instance_valid(world.player) else -1
+	state_kernel.present_plate(viewer_team, Session.settings.debug)
+
+func _refresh_plate(health_changed: bool) -> void:
 	_sync_plate()
-	var shielded := invulnerable > 0
-	var lost := (last_ui_hp <= 0) != (hp <= 0)
-	var redraw_base: bool = lost or shielded != last_ui_invulnerable or silhouette != last_ui_silhouette or Session.settings.debug != last_ui_debug
-	if redraw_base or hp != last_ui_hp or team != last_ui_team:
-		if plate.visible and (team != last_ui_team or hp != last_ui_hp): plate.queue_redraw()
-		last_ui_team = team
-		last_ui_hp = hp
-		last_ui_invulnerable = shielded
-		last_ui_silhouette = silhouette
-		last_ui_debug = Session.settings.debug
-		if redraw_base: queue_redraw()
+	if health_changed and plate.visible: plate.queue_redraw()
 
 # Keep column order in sync with snapshot_schema.ACTOR_FIELDS.
 func snapshot_columns() -> Array:

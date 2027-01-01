@@ -10,51 +10,47 @@ func start(a,boost:=false):
  a.order_system=not boost;a.order_boost_system=boost
  for i in range(60):a.abilities.step(1.0/60)
 func check_full_boost(a,session):
- for use_native in [false,true]:
-  if use_native and a.motor.native_kernel==null:continue
-  var backend="C# " if use_native else "GDScript "
-  a.motor.use_native=use_native
-  a.configure(session.default_config("MS_11"))
-  a.order_boost=false;a.in_space=false;a.entry_remaining=0;a.boost_heat=8.0
-  start(a)
-  var full_boost:Dictionary=a.abilities.active
-  check(a.abilities.remaining==15 and a.abilities.speed_multiplier()==1 and a.boost_heat==8.0,backend+"15 s full boost without refill or extra speed")
-  a.order_system=false;a.order_boost=true;a.motor.step(0.1)
-  check(is_equal_approx(a.boost_heat,8.0+0.5*(a.motor.boost_start_use+0.1*a.motor.boost_use)),backend+"half ignition and sustained consumption")
-  a.in_space=true
-  var before:float=a.boost_heat
-  a.motor.step(0.1)
-  check(is_equal_approx(a.boost_heat-before,0.5*0.75*0.1*a.motor.boost_use),backend+"space modifier stacks with full boost")
-  a.in_space=false;a.boost_heat=a.motor.boost_capacity-0.01;a.motor.step(0.1)
-  check(a.boost_exhausted and not a.boosting,backend+"full boost can overheat")
-  a.order_boost=false
-  before=a.boost_heat
-  a.motor.step(0.1)
-  check(is_equal_approx(before-a.boost_heat,a.motor.boost_overheat_recover*0.125),backend+"full boost overheat recovery x1.25")
-  a.boost_exhausted=false
-  before=a.boost_heat
-  a.motor.step(0.1)
-  check(is_equal_approx(before-a.boost_heat,a.motor.boost_recover*0.125),backend+"full boost recovery x1.25")
-  a.abilities.step(15.0)
-  check(a.abilities.active.is_empty() and a.abilities.cooldown==90,backend+"full boost expires on time")
-  before=a.boost_heat
-  a.motor.step(0.1)
-  check(is_equal_approx(before-a.boost_heat,a.motor.boost_recover*0.1),backend+"normal recovery after full boost")
-  a.configure(session.default_config("RGM_79"))
-  a.entry_remaining=0;a.boost_heat=5;a.order_boost=true
-  check(a.abilities.try_evade(),backend+"evade while boost pressed")
-  a.motor.step(0.1)
-  check(a.boost_heat==130 and not a.boost_exhausted,backend+"roll costs 125 without extra ignition")
-  a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-125
-  check(a.abilities.try_evade() and a.boost_exhausted,backend+"exactly empty roll overheats")
-  a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-15
-  check(a.abilities.try_evade() and a.boost_heat==a.motor.boost_capacity and a.boost_exhausted,backend+"low fuel roll clamps consumption and overheats")
-  a.restore();a.entry_remaining=0;a.order_boost=false
-  a.abilities.active=full_boost
-  check(a.abilities.try_evade() and a.boost_heat==125 and not a.boost_exhausted,backend+"full boost does not discount evasion")
-  a.restore();a.entry_remaining=0;a.abilities.active=full_boost;a.boost_heat=a.motor.boost_capacity-75
-  check(a.abilities.try_evade() and a.boost_exhausted and a.boost_heat==a.motor.boost_capacity,backend+"full boost still overheats on low fuel roll")
- a.motor.use_native=true
+ var backend="C# "
+ a.configure(session.default_config("MS_11"))
+ a.order_boost=false;a.in_space=false;a.entry_remaining=0;a.boost_heat=8.0
+ start(a)
+ var full_boost:Dictionary=a.abilities.active
+ check(a.abilities.remaining==15 and a.abilities.speed_multiplier()==1 and a.boost_heat==8.0,backend+"15 s full boost without refill or extra speed")
+ a.order_system=false;a.order_boost=true;a.motor.step(0.1)
+ check(is_equal_approx(a.boost_heat,8.0+0.5*(a.motor.boost_start_use+0.1*a.motor.boost_use)),backend+"half ignition and sustained consumption")
+ a.in_space=true
+ var before:float=a.boost_heat
+ a.motor.step(0.1)
+ check(is_equal_approx(a.boost_heat-before,0.5*0.75*0.1*a.motor.boost_use),backend+"space modifier stacks with full boost")
+ a.in_space=false;a.boost_heat=a.motor.boost_capacity-0.01;a.motor.step(0.1)
+ check(a.boost_exhausted and not a.boosting,backend+"full boost can overheat")
+ a.order_boost=false
+ before=a.boost_heat
+ a.motor.step(0.1)
+ check(is_equal_approx(before-a.boost_heat,a.motor.boost_overheat_recover*0.125),backend+"full boost overheat recovery x1.25")
+ a.boost_exhausted=false
+ before=a.boost_heat
+ a.motor.step(0.1)
+ check(is_equal_approx(before-a.boost_heat,a.motor.boost_recover*0.125),backend+"full boost recovery x1.25")
+ a.abilities.step(15.0)
+ check(a.abilities.active.is_empty() and a.abilities.cooldown==90,backend+"full boost expires on time")
+ before=a.boost_heat
+ a.motor.step(0.1)
+ check(is_equal_approx(before-a.boost_heat,a.motor.boost_recover*0.1),backend+"normal recovery after full boost")
+ a.configure(session.default_config("RGM_79"))
+ a.entry_remaining=0;a.boost_heat=5;a.order_boost=true
+ check(a.abilities.try_evade(),backend+"evade while boost pressed")
+ a.motor.step(0.1)
+ check(a.boost_heat==130 and not a.boost_exhausted,backend+"roll costs 125 without extra ignition")
+ a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-125
+ check(a.abilities.try_evade() and a.boost_exhausted,backend+"exactly empty roll overheats")
+ a.restore();a.entry_remaining=0;a.boost_heat=a.motor.boost_capacity-15
+ check(a.abilities.try_evade() and a.boost_heat==a.motor.boost_capacity and a.boost_exhausted,backend+"low fuel roll clamps consumption and overheats")
+ a.restore();a.entry_remaining=0;a.order_boost=false
+ a.abilities.active=full_boost
+ check(a.abilities.try_evade() and a.boost_heat==125 and not a.boost_exhausted,backend+"full boost does not discount evasion")
+ a.restore();a.entry_remaining=0;a.abilities.active=full_boost;a.boost_heat=a.motor.boost_capacity-75
+ check(a.abilities.try_evade() and a.boost_exhausted and a.boost_heat==a.motor.boost_capacity,backend+"full boost still overheats on low fuel roll")
 func key_step(screen,code:Key,pressed:bool):
  var key:=InputEventKey.new()
  key.physical_keycode=code

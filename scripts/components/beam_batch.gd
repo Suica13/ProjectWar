@@ -716,7 +716,8 @@ func block(point: Vector2, angle: float, age: float, particles: bool) -> void:
 func gather(actor: WarCombatActor) -> void:
 	# Local jobs have precise timing. Remote presentation jobs only carry locks,
 	# so derive the same windup from the replicated attack animation there.
-	var job: Dictionary = actor.arsenal.jobs[0]
+	var job: Dictionary = actor.arsenal.first_pending()
+	if job.is_empty(): return
 	var slot := int(job.get("slot", actor.slot))
 	var weapon: Dictionary = job.payload if job.has("slot") else actor.weapon_data(slot)
 	if job.get("charge_elapsed", 0.0) > 0:

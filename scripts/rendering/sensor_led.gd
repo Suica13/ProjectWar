@@ -90,4 +90,9 @@ static func _bake(path: String, closed: String, paint: ImageTexture, indices: Ar
 		center.a = power
 		halo.set_pixel(x-left+PAD,y+PAD,center)
 		lit = true
-	return ImageTexture.create_from_image(halo) if lit else null
+	if not lit: return null
+	# The shared batch packs the original halo without a GPU readback.
+	# Keep it on this cached mask so paint and animation frames stay distinct.
+	var mask := ImageTexture.create_from_image(halo)
+	mask.set_meta(&"_sensor_halo_source", halo)
+	return mask

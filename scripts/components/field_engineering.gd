@@ -143,7 +143,6 @@ func add_supply_zones(zones: Dictionary) -> void:
 		zones[b.owner].append({"center":b.body.position,"range_squared":DEPOT_RADIUS * DEPOT_RADIUS})
 
 func depot_available(actor, id: String) -> bool:
-	if actor.config.get("authored_form","") == "armor_purge": return false
 	if not all_sites.has(id): return false
 	var b: Dictionary = all_sites[id]
 	return (b.kind == "depot" and b.online and b.hp > 0 and b.owner == actor.team

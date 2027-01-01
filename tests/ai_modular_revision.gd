@@ -57,6 +57,7 @@ func run():
  check(not plan.scoped and plan.move.x<0,"sniper retreats and leaves scope when rushed")
  a.broken_parts["rightArm"]=true
  check(not Combat.ready(a,0),"broken weapon arm excludes unusable weapon")
+ check(w.ai.inventory(a)[0]==0,"broken mount never supplies an AI readiness or stock bit")
  var fallback:=rifle.duplicate(true);fallback.id="head_probe";fallback.requiredParts=[]
  equip(a,[rifle,fallback],[0,1]);state.weapon_until=0
  check(Combat.select(w.ai,a,state,b,200,1)==1,"broken primary yields to an operable alternative")
@@ -67,6 +68,15 @@ func run():
  equip(a,[rifle,charge],[0],[1]);b.position=a.position+Vector2(1000,0)
  plan=Combat.plan(w.ai,a,state,b,b.position,false,1)
  check(plan.secondary,"secondary charge starts independently")
+ var inventory:PackedByteArray=w.ai.inventory(a)
+ for i in a.arsenal.simulated_slots:
+  check(Combat.ready(a,i,inventory)==Combat.ready(a,i),"one decision sees current readiness %d"%i)
+  check(bool(inventory[i]&Combat.STOCK)==a.arsenal.native_kernel.in_stock(i),"one decision sees reserve stock %d"%i)
+ var clocks:Array=a.arsenal.reloads
+ clocks[1]=2.0
+ var edited:PackedByteArray=w.ai.inventory(a)
+ check(not Combat.ready(a,1,edited) and Combat.ready(a,1,inventory),"retained reload edits affect only the next read")
+ clocks[1]=0.0
  a.arsenal.secondary_charge=0.5
  check(not Combat.plan(w.ai,a,state,b,b.position,false,1).secondary,"secondary releases at full charge")
  var turret:=rifle.duplicate(true);turret.muzzle={"bone":"Turret"};a.facing=PI/2;a.turret_angles={"Turret":-PI/2}

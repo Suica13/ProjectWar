@@ -26,9 +26,47 @@ func run():
    last_start=now
   previous=current
  check(safe,"oscillating AI demand cannot create double-tap evasion")
+ check_drive()
  check(Aim.charge_color(0.49,false)==Color("ff605a"),"charge below half is red")
  check(Aim.charge_color(0.5,false)==Color("ffda50"),"half charge turns yellow")
  check(Aim.charge_color(0.99,false)==Color("ffda50"),"99 percent stays yellow")
  check(Aim.charge_color(0.9999,false)==Color("ffda50"),"do not signal completion early")
  check(Aim.charge_color(1.0,false)==Color("67f59f"),"full charge turns green")
  print("AI BOOST CHARGE failures=",failures);quit(failures)
+
+func check_drive() -> void:
+ var memory: Dictionary = {}
+ var active := false
+ var hold_until := 0.0
+ var resume_at := 0.0
+ var mismatch := -1
+ for i in 600:
+  var now := i / 60.0
+  var wants := i % 109 < 18 or i % 109 >= 53
+  var stop := i % 97 == 64
+  var ready := i % 113 < 80
+  if active:
+   if stop or (not wants and now >= hold_until):
+    active = false
+    resume_at = now + 0.6
+  elif ready and wants and not stop and now >= resume_at:
+   active = true
+   hold_until = now + 0.45
+  var result: bool = AI.update_boost(memory,now,wants,stop,ready)
+  if result != active or memory.get("boost_hold_until",0.0) != hold_until or memory.get("boost_restart_at",0.0) != resume_at:
+   mismatch = i
+   break
+ check(mismatch == -1,"boost release, heat and restart timings match 600 ordered decisions, mismatch frame %d" % mismatch)
+ var unit = preload("res://scripts/core/battle_backend.gd").required("WarUnitState")
+ var drive = preload("res://scripts/core/battle_backend.gd").required("WarAiDrive")
+ unit.maximum_hp = 10000.0
+ for p in 3:
+  unit.hp = [1800.0,3000.0,4200.0][p]
+  check(not drive.retreat(unit,p,false,false),"retreat threshold exclusive %d" % p)
+  unit.hp -= 1.0
+  check(drive.retreat(unit,p,false,false),"low HP retreat %d" % p)
+  unit.hp = 8500.0 if p == 2 else 9500.0
+  check(not drive.retreat(unit,p,true,false),"return threshold inclusive %d" % p)
+  check(drive.retreat(unit,p,false,true),"empty ranged inventory forces retreat %d" % p)
+  unit.hp -= 1.0
+  check(drive.retreat(unit,p,true,false) and not drive.retreat(unit,p,false,false),"retain prior decision in recovery band %d" % p)

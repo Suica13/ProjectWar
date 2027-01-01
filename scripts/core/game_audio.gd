@@ -22,7 +22,7 @@ var engines: Array[AudioStreamPlayer2D] = []
 var engine_owners := PackedInt32Array()
 var engine_streams: Dictionary = {}
 var engine_candidates: Array[WarCombatActor] = []
-var engine_distances := PackedFloat32Array()
+var _preview_engines: RefCounted
 var engine_assignments := PackedInt32Array()
 var track_fades: Array[Tween] = []
 var engine_play_starts := 0
@@ -93,7 +93,7 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer2D.new(); voice.bus = "Propulsion"; voice.max_distance = 1200; audio_root.add_child(voice); engines.append(voice)
 	engine_owners.resize(engines.size()); engine_owners.fill(-1)
 	track_fades.resize(engines.size())
-	engine_distances.resize(engines.size()); engine_assignments.resize(engines.size())
+	engine_assignments.resize(engines.size())
 	if enabled:
 		for i in 8:
 			var voice := AudioStreamPlayer.new()
@@ -207,27 +207,16 @@ func _release_engine(index: int) -> void:
 	fade.tween_property(voice, "volume_db", -65.0, 0.05)
 	fade.tween_callback(voice.stop)
 
-func update_engines(actors: Array, listener: Vector2) -> void:
+func update_engines(actors: Array, listener: Vector2, roster: RefCounted = null) -> void:
 	if not enabled: return
 	listener_node.position = listener
-	engine_candidates.clear()
-	# Bounded nearest-voice selection; no filter/sort allocations and no playback
-	# reassignment merely because two units swap their distance order.
-	for raw in actors:
-		var actor: WarCombatActor = raw
-		if actor.hp <= 0 or actor.stun_remaining > 0 or not actor.sfs_unit.is_empty(): continue
-		var rolling := actor.motor.track_audio and not actor.in_space and actor.elevation <= 1.1 and not actor.awaiting_deployment
-		var hovering := actor.motor.hover and not actor.motor.track_audio
-		if not (actor.abilities.evasion > 0 or actor.boosting or (hovering or rolling) and actor.velocity.length_squared() > 25): continue
-		var distance := actor.position.distance_squared_to(listener)
-		if distance >= 1440000: continue
-		var at := engine_candidates.size()
-		while at > 0 and distance < engine_distances[at-1]: at -= 1
-		if at >= engines.size(): continue
-		if engine_candidates.size() == engines.size(): engine_candidates.pop_back()
-		engine_candidates.insert(at, actor)
-		for i in range(engine_candidates.size()-1, at, -1): engine_distances[i] = engine_distances[i-1]
-		engine_distances[at] = distance
+	# Standalone previews may listen to an arbitrary selection of live actors.
+	# Do not rebind an existing battle grid or replace its simulation state.
+	if roster == null:
+		if _preview_engines == null:
+			_preview_engines = preload("res://scripts/core/battle_backend.gd").required("WarBattleGrid")
+		roster = _preview_engines
+	roster.select_engines(actors, listener, engines.size(), engine_candidates)
 	engine_assignments.fill(-1)
 	for i in range(engine_candidates.size()):
 		var old := engine_owners.find(engine_candidates[i].actor_id)

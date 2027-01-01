@@ -41,20 +41,18 @@ func run():
 	for i in 23:b.health.step(0.1)
 	check(absf(hp-b.hp-450)<0.01 and b.burn_remaining==0,"burn fixed DPS, final fraction and refresh")
 	check(not world.effects.any(func(fx):return fx.asset=="Burned_1"),"burn ticks leave no stationary duplicate")
-	for native in [false,true]:
-		ready_actor(a,"RGM_79",start)
-		a.motor.use_native=native
-		a.motor.boost_held=false
-		a.motor.boost_cooldown=0
-		a.burn_remaining=3
-		a.order_move=Vector2.RIGHT
-		a.order_boost=true
-		a.motor.step(0.1)
-		check(absf(a.boost_heat-(a.motor.boost_start_use+0.1*a.motor.boost_use)*1.25)<0.01,"burn boost use "+str(native))
-		a.order_boost=false
-		var before=a.boost_heat
-		a.motor.step(0.05)
-		check(absf(before-a.boost_heat-0.05*a.motor.boost_recover)<0.01,"unpenalized recovery "+str(native))
+	ready_actor(a,"RGM_79",start)
+	a.motor.boost_held=false
+	a.motor.boost_cooldown=0
+	a.burn_remaining=3
+	a.order_move=Vector2.RIGHT
+	a.order_boost=true
+	a.motor.step(0.1)
+	check(absf(a.boost_heat-(a.motor.boost_start_use+0.1*a.motor.boost_use)*1.25)<0.01,"burn boost use")
+	a.order_boost=false
+	var before=a.boost_heat
+	a.motor.step(0.05)
+	check(absf(before-a.boost_heat-0.05*a.motor.boost_recover)<0.01,"unpenalized recovery")
 	for id in ["EF_RX_78GP02A_Bombing_Nuke","ZN_MS_06C_Bombing_Nuke"]:
 		var n=weapon(id)
 		n.erase("disabled")

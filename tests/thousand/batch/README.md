@@ -1,45 +1,12 @@
-# 独立 C# 批量战斗实验
+# 独立 C# 批量战斗实验（已归档）
 
-用同一场交火对照不同的骨骼预算，分别看每帧开销和模拟能否跟上 60 Hz。要测完整的角色、技能和 AI，请使用[原千机测试场](../README.md)。
+实验程序和运行脚本保存在历史提交 `8fb9352c` 中。这里保留[实测数据与结论](RESULTS.md)，包括硬件、采样时长和各档负载限制。简化机枪对射的帧率不能代表完整战斗。
 
-这里没有修改主场景、房间上限或协议的开关。目录带有 `.gdignore`，正式的 `ProjectWar.csproj` 只编译 `scripts/**/*.cs`。图形测试把地图、脚本和资源复制到忽略提交的 `Tester/Thousand/batch_work`，只在副本中换启动场景、编译测试程序集。游戏与测试使用独立存档路径。
+当前测试使用[正式千机测试场](../README.md)。在 Godot .NET 中打开 [arena.tscn](../arena.tscn) 并按 F6，或从项目根目录运行 [benchmark_thousand.ps1](../../../tools/benchmark_thousand.ps1)。
 
-## 首次运行
+## 历史样本的读法
 
-命令都在项目根目录执行。只跑逻辑需要 .NET 8 或可构建 net8.0 的 SDK 及其运行时。图形测试另需 Windows、PowerShell、Python 3.9+、Godot 4.7.2 .NET 的控制台程序和对应导出模板。先在主项目完成一次导入、还原 NuGet 包。可设置 `GODOT_BIN` 或传入 `-Godot` 覆盖引擎路径。
-
-```powershell
-# 单线程和最多 4 线程各跑 36、100、200、300、500、1000 台
-dotnet run --project tests/thousand/batch/Batch.csproj -c Release -- 6000
-
-# 首次单独导出实验程序。在后台跑 5 档，保留截图
-.\tools\benchmark_batch.ps1 -Seconds 6 -Cover -Capture
-
-# 用同一份实验程序在 2400×1080 的 Windows ANGLE 下复测
-.\tools\benchmark_batch.ps1 -Reuse -Counts '100,300,1000' -Profile Angle -Seconds 6 -Cover -Capture
-
-# 亲自操纵一台。WASD 移动，Shift 推进，鼠标瞄准，左键射击，R 换弹，Esc 退出
-.\tools\benchmark_batch.ps1 -Reuse -Play -Counts 1000 -Cover
-
-# 后台长测。每 30 秒输出一次存活且在场内的数量、步速、帧率和弹丸统计
-.\tools\benchmark_batch.ps1 -Reuse -Counts 1000 -Seconds 1470 -Cover -Cap 120 -Capture
-```
-
-每次输出到 `Tester/Thousand/batch-配置-时间戳/`。打开 `report.html` 选择样本，或读取 `batch.json`、`stdout.log`。截图保存在同一目录。改代码或资源后，第一次测试省略 `-Reuse`。复用时不会编译变更，勿在旧实验进程运行时覆盖同一个可执行文件。
-
-## 隔离显示成本
-
-```powershell
-# 每个渲染帧严格前进一个模拟步。暖机 30 步，统计 180 步
-$fixed = @{Reuse=$true; Counts='100,300,1000'; Seconds=0; Frames=180; Capture=$true}
-.\tools\benchmark_batch.ps1 @fixed -Rigs 1000 -Stride 1
-.\tools\benchmark_batch.ps1 @fixed -Rigs 32 -Stride 2
-.\tools\benchmark_batch.ps1 @fixed -Rigs 0
-
-# 在仅运行上述三次后，汇总最新三组并自动对照相同负载的事件总数
-$runs = @(Get-ChildItem Tester/Thousand/batch-*/batch.json | Sort-Object LastWriteTime -Descending | Select-Object -First 3 -ExpandProperty DirectoryName)
-python -B tests/thousand/batch/report.py @runs --compare --capture -o Tester/Thousand/comparison.html
-```
+实验把主场景、地图和资源复制到隔离目录。每组历史输出包含 `batch.json`、`stdout.log` 和生成的 `report.html`，开启截图时还保存对应画面。
 
 - `Rigs` 是玩家之外的分件骨骼预算。设 0 仍保留玩家。每队分别选离玩家近的单位，每秒重排 5 次。已入选者的距离平方乘 0.8，避免边缘机体反复切换。
 - `Stride` 仅控制非玩家的分件姿态更新间隔。位置和朝向照常更新，开火、破盾、切入近景会刷新姿态。超出预算的机体用入场时从当前模型烘焙的姿态图集。每队 8×8 格，按待机、移动、推进、射击及盾牌状态分行。逐格检查透明边距。机体、阴影、弹丸和火花按图层批量提交。

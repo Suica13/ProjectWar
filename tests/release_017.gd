@@ -89,7 +89,7 @@ func run():
  a.ammo[vulcan]=1; a.arsenal.reserves[vulcan]=10
  a.arsenal._emit(vulcan,a.weapon_data(vulcan).duplicate(true))
  check(a.ammo[vulcan]==0 and a.arsenal.reloads[vulcan]==1.0,"last vulcan shot starts one-second reload without held trigger")
- a.arsenal.step_timers_script(1.0)
+ a.arsenal.step_timers(1.0)
  check(a.ammo[vulcan]==10 and a.arsenal.reserves[vulcan]==0,"reload transfers reserve ammunition")
  a.configure(session.default_config("RX_75R"))
  var mortar: int = a.model.weapons.find_custom(func(weapon):return weapon.has("mortar"))
@@ -112,7 +112,7 @@ func run():
  a.slot=sniper; screen.lock_target=bot; screen.deploying=false; screen.intro_remaining=0; w.suspended=false
  screen._physics_process(0.016)
  check(screen.lock_target==null,"scope-capable weapon clears target lock")
- a.configure(session.default_config("RGM_79")); a.abilities.by_id["emergency_evasion"]={}; a.abilities.runtime_mechanics=true
+ a.configure(session.default_config("RGM_79")); a.abilities.by_id["emergency_evasion"]={}; a.state_kernel.has_actions=true
  a.is_player=false; a.owner_peer=0; a.abilities.last_boost_tap=a.sim_time-0.1; a.order_boost=true; a.abilities.boost_held=false
  a.abilities.step(0.016)
  check(a.abilities.evasion==0,"AI boost input cannot be misread as player double-tap dodge")

@@ -118,51 +118,8 @@ func shot_range(origin:Vector2, direction:Vector2, reach:float, launch_z:float, 
 			ty += dy
 	return reach
 
-func after_move(actor,start:Vector2) -> void:
-	if actor.position == start: return
-	var old_floor := ground(start)
-	var new_floor := ground(actor.position)
-	if old_floor == new_floor: return
-	var z:float = actor.cliff_altitude if actor.cliff_fall else maxf(0,old_floor)+actor.elevation-1.0
-	var flying:bool = not actor.sfs_unit.is_empty() or actor.abilities.flying or actor.motor.vehicle_type in ["aircraft","ship"]
-	if not flying and new_floor-old_floor > STEP and (not actor.boosting or new_floor-z > STEP):
-		# Keep the free axis when sliding against a vertical step.
-		var moved:Vector2 = actor.position
-		actor.position = start
-		if ground(Vector2(start.x,moved.y)) <= old_floor+STEP:
-			actor.position.y = moved.y
-			actor.velocity.x = 0
-		elif ground(Vector2(moved.x,start.y)) <= old_floor+STEP:
-			actor.position.x = moved.x
-			actor.velocity.y = 0
-		else: actor.velocity = Vector2.ZERO
-		return
-	if flying:
-		actor.elevation = maxf(new_floor,z)-maxf(0,new_floor)+1.0
-		actor.cliff_fall = false
-		actor.vertical_speed = 0.0
-	elif actor.cliff_fall or absf(old_floor-new_floor) > STEP:
-		actor.cliff_fall = z-new_floor > STEP
-		if actor.cliff_fall:
-			actor.cliff_altitude = z
-		else:
-			actor.elevation = maxf(new_floor,z)-maxf(0,new_floor)+1.0
-			actor.vertical_speed = 0.0
-	# Walkable shores use the normal sinking and surfacing animation.
-
-func fall(actor, delta:float) -> void:
-	var gliding:bool = actor.boosting and actor.stun_remaining <= 0 and not actor.submerged
-	actor.vertical_speed = maxf(-48.0, actor.vertical_speed - delta*(13.0 if gliding else 72.0))
-	var floor_z := ground(actor.position)
-	var hover := 4.0 if gliding else 0.0
-	var landing := floor_z + hover
-	actor.cliff_altitude = maxf(landing,actor.cliff_altitude+actor.vertical_speed*delta)
-	# The camera, muzzle and model all use local clearance. A lower floor
-	# must not lift the sprite or zoom out the camera on the first frame.
-	actor.elevation = minf(actor.cliff_altitude,hover)+1.0
-	if actor.cliff_altitude <= landing:
-		actor.cliff_fall = false
-		actor.vertical_speed = 0.0
+func after_move(actor, start: Vector2) -> void:
+	actor.state_kernel.after_move(start)
 
 func mark_cliffs(grid:AStarGrid2D) -> void:
 	# AI follows the ramps. Player boost can cross the steep cells freely.

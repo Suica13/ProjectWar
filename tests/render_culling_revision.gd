@@ -21,8 +21,11 @@ func run():
  check(hidden.sim_time>age,"offscreen actor simulation continues")
  check(not hidden.is_processing() and not hidden.visual.is_processing(),"offscreen render callbacks sleep while simulation continues")
  hidden.presentation_active=true
- check(hidden.is_processing() and hidden.visual.is_processing(),"view entry wakes both render callbacks")
+ check(not hidden.is_processing() and not hidden.visual.is_processing(),"no duplicate per-node rendering")
+ var view=w._collect_view()
+ check(view.size()==w.spatial.actors.size() and view[w.spatial.actors.find(hidden)]>0,"one positive sample stride per visible actor")
  hidden.presentation_active=false
+ check(w._collect_view()[w.spatial.actors.find(hidden)]==0,"sleeping actor has no draw slot")
  var draws=[];a.draw.connect(func():draws.append(a.hp));a.queue_redraw();await frame()
  check(not draws.is_empty() and draws[-1]>0,"living overhead UI submitted")
  a.invulnerable=0;a.hp=10;a.apply_weapon_hit({"trueDamage":20,"damage":20},a.position,null);await frame()

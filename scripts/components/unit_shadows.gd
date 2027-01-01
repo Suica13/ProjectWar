@@ -26,32 +26,26 @@ var soft_shadow:ImageTexture
 # Cache the 2x4 transform rows and patch just XY each draw. Keep the projection
 # on the draw command so panning never causes a second transform upload.
 var footprints: MultiMesh
-var rows := PackedFloat32Array()
-var used := 0
+var _batch := preload("res://scripts/core/battle_backend.gd").required("WarShadowBatch")
+var rows: PackedFloat32Array:
+ get: return _batch.rows()
+var used: int:
+ get: return _batch.used
 var batching := false
 
 func _begin_footprints() -> void:
- used = 0
- batching = world.dense_presentation and world.presented_count >= 64
- if not batching: return
- if footprints == null:
+ batching = world.presented_count >= 64
+ if batching and footprints == null:
   footprints = MultiMesh.new()
   var quad := QuadMesh.new()
   quad.size = Vector2.ONE * (SIMPLE_RADIUS * 2.0)
   footprints.transform_format = MultiMesh.TRANSFORM_2D
   footprints.mesh = quad
- if footprints.instance_count >= world.actors.size(): return
- var capacity := nearest_po2(world.actors.size())
- footprints.instance_count = capacity
- rows.resize(capacity * 8)
- for i in capacity:
-  rows[i * 8] = 1.0
-  rows[i * 8 + 5] = 1.0
+ _batch.begin(footprints if batching else null, world.actors.size())
 
 func _submit_footprints() -> void:
  if used == 0: return
- footprints.buffer = rows
- footprints.visible_instance_count = used
+ _batch.submit()
  painter.draw_set_transform_matrix(shadow_transform)
  painter.draw_multimesh(footprints, soft_shadow)
 
@@ -109,46 +103,39 @@ func paint() -> void:
  shadow_bounds=(shadow_transform.affine_inverse()*Rect2(Vector2.ZERO,Vector2(mask.size))).grow(150.0)
  var focus:=world.camera.position+world.camera.offset
  var distance_sq:=detail_distance*detail_distance
- # The player's shadow remains detailed even in crowded views.
- if world.player!=null and eligible(world.player):paint_actor(world.player,true)
- for actor in world.actors:
-  if actor==world.player or not eligible(actor):continue
-  var detailed:bool=detailed_units<detail_limit and actor.position.distance_squared_to(focus)<distance_sq
-  paint_actor(actor,detailed)
+ var player := world.player
+ _batch.collect(world.spatial.native_grid, player.state_kernel if player != null else null,
+  self, shadow_bounds, world.city.shadow_direction, focus, distance_sq, detail_limit)
+ _update_counts()
  _submit_footprints()
  painter.draw_set_transform_matrix(Transform2D.IDENTITY)
  paint_usec=Time.get_ticks_usec()-begin
-func eligible(actor: WarCombatActor)->bool:
- return actor.presentation_active and not actor.exploded and not actor.silhouette and not actor.submerged and not actor.in_space and (shadow_bounds.has_point(actor.position) or actor.motor.vehicle_type=="ship" or actor.is_player)
+
+func _update_counts() -> void:
+ detailed_units = _batch.detailed
+ submitted_layers += int(_batch.simplified) - simplified_units
+ simplified_units = _batch.simplified
+
 func paint_actor(actor: WarCombatActor,detailed:bool)->void:
- var visual:=actor.visual
- var direction: Vector2 = world.city.shadow_direction
- # Keep overlapping sprite layers from making a high-altitude shadow opaque.
- if actor.UnitEnvironment.airborne(actor):
-  var altitude := clampf(actor.elevation / 30.0, 0.0, 1.0)
+ _batch.paint_one(actor.state_kernel,self,world.city.shadow_direction,detailed)
+ _update_counts()
+
+func _draw_soft(origin:Vector2,airborne:bool,elevation:float)->void:
+ painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,origin))
+ if airborne:
+  var altitude := clampf(elevation / 30.0, 0.0, 1.0)
   var radii := Vector2(1.4, 0.88) * SIMPLE_RADIUS
-  painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,actor.position+direction*12.73))
   painter.draw_texture_rect(soft_shadow,Rect2(-radii,radii*2),false,Color(1,1,1,lerpf(0.6,0.32,altitude)))
-  simplified_units+=1;submitted_layers+=1
-  return
- var distance:=12.0+maxf(0,actor.elevation)*0.45
- var origin:Vector2=actor.position+Vector2(visual.position.x,0)+direction*distance
- if not detailed:
-  if batching and used < footprints.instance_count:
-   rows[used * 8 + 3] = origin.x
-   rows[used * 8 + 7] = origin.y
-   used += 1
-  else:
-   painter.draw_set_transform_matrix(shadow_transform*Transform2D(0,origin))
-   painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
-  simplified_units+=1;submitted_layers+=1
-  return
- var projection:=Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)
- detailed_units+=1
+ else:
+  painter.draw_texture_rect(soft_shadow,Rect2(Vector2.ONE*-SIMPLE_RADIUS,Vector2.ONE*SIMPLE_RADIUS*2),false)
+
+func _draw_detail(visual,origin:Vector2)->void:
+ var projection:Transform2D=Transform2D(Vector2(1,0),Vector2(0,0.65),origin)*Transform2D(visual.rotation,visual.scale,0,Vector2.ZERO)
  var projected := shadow_transform*projection
  if visual.native_shadows:
   submitted_layers += int(visual.native_layers.paint_shadows(painter, projected))
   return
+ visual.sync_pose_nodes()
  for caster in visual.shadow_layers:
   var sprite:Sprite2D=caster.sprite
   if not sprite.visible or sprite.texture==null:continue

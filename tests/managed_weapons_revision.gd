@@ -1,6 +1,6 @@
 extends SceneTree
-# Trace every controller transition, not just end-of-battle totals. The two
-# actors share no mutable ammunition, shot payloads or cooldown arrays.
+# Compare uninterrupted simulation with repeated replacement of replicated
+# columns. Shot totals come from the pre-migration dual-controller traces.
 var checks := 0
 var failures := 0
 var pulses := [[], []]
@@ -37,10 +37,20 @@ func state(a) -> Array:
 func compare(pair: Array, step: int) -> void:
 	var left := state(pair[0])
 	var right := state(pair[1])
-	if left != right and failures == 0: print("managed ", left, "\nscript ", right)
+	if left != right and failures == 0: print("live ", left, "\nrebound ", right)
 	check(left == right, "weapon state mismatch at step %d" % step)
 	check(pulses[0] == pulses[1], "weapon event order mismatch at step %d" % step)
 	for log in pulses: log.clear()
+
+func replace_columns(a) -> void:
+	var w = a.arsenal
+	a.ammo = a.ammo.duplicate()
+	w.reserves = w.reserves.duplicate()
+	w.heats = w.heats.duplicate()
+	w.reloads = w.reloads.duplicate()
+	w.locked = w.locked.duplicate()
+	w.weapon_ready = w.weapon_ready.duplicate()
+	w.empty_notified = w.empty_notified.duplicate()
 
 func correct(a) -> void:
 	# Replace some references, mutate the rest in place, like a handover.
@@ -130,7 +140,11 @@ func check_strikes(pair: Array, session) -> void:
 						a.facing = -1.25
 						a.arsenal.combo_age = age
 						a.motor.step(1.0 / 60)
+						var before: int = fired_counts[0] if a == pair[0] else fired_counts[1]
 						a.arsenal._step_melee(0.0)
+						var after: int = fired_counts[0] if a == pair[0] else fired_counts[1]
+						check(after - before == int(age >= hit_start and age <= hit_end), "melee contact interval")
+						check(a.arsenal.melee_active() == (age < length), "melee recovery boundary")
 					check(pair[0].position == pair[1].position and pair[0].velocity == pair[1].velocity,
 						"%s strike motion %d at %s" % [unit, stage, age])
 					compare(pair, checked)
@@ -139,7 +153,8 @@ func check_strikes(pair: Array, session) -> void:
 	check(checked >= 40 and charges >= 4, "regular, partial and fully charged strikes")
 
 func check_seekers(session) -> void:
-	# Same roster and lock time, but one controller takes the live script scan.
+	# Compare against an exhaustive occlusion query, including lock reset
+	# when the best target changes between consecutive frames.
 	session.create_room()
 	session.room.team_size = 18
 	session.room.enemies = 18
@@ -156,10 +171,11 @@ func check_seekers(session) -> void:
 		return
 	shooter.slot = slot
 	shooter.order_zoom = 0.5
-	var legacy = load("res://scripts/components/weapon_controller.gd").new()
-	legacy.native_kernel = null
-	legacy.actor = shooter
-	legacy.reset()
+	var expected = null
+	var expected_progress := 0.0
+	var duration := float(shooter.arsenal.lock_seconds[slot])
+	var radius: float = shooter.arsenal.Launcher.GUIDED_AIM_RADIUS / shooter.order_zoom
+	var reach: float = shooter.weapon_data(slot).tuning.get("range", 1500) * shooter.arsenal.Launcher.GUIDED_LOCK_SCALE
 	var center := Vector2(4000, 3000)
 	for i in world.actors.size():
 		var unit = world.actors[i]
@@ -173,16 +189,27 @@ func check_seekers(session) -> void:
 	var probes := [0, 0]
 	for i in 500:
 		shooter.order_target = center + Vector2(rng.randi_range(-350,350), rng.randi_range(-350,350))
-		for k in 2:
-			world.probes = 0
-			var arsenal = legacy if k == 0 else shooter.arsenal
-			arsenal._update_lock(slot, 0.01)
-			probes[k] += world.probes
-		check(legacy.lock_targets[slot] == shooter.arsenal.lock_targets[slot] and
-			legacy.lock_progress[slot] == shooter.arsenal.lock_progress[slot], "occluded seeker target %d" % i)
+		var nearest = null
+		var best := INF
+		world.probes = 0
+		for unit in world.actors:
+			if unit.team == shooter.team or unit.awaiting_deployment or unit.exploded or unit.hp <= 0: continue
+			var distance: float = shooter.order_target.distance_squared_to(unit.position)
+			if distance > radius * radius or shooter.position.distance_to(unit.position) > reach: continue
+			if world.line_clear(shooter.position, unit.position) and distance < best:
+				best = distance
+				nearest = unit
+		probes[0] += world.probes
+		if nearest != expected: expected_progress = 0.0
+		expected = nearest
+		if expected != null: expected_progress = minf(1.0, expected_progress + 0.01 / duration)
+		world.probes = 0
+		shooter.arsenal._update_lock(slot, 0.01)
+		probes[1] += world.probes
+		check(expected == shooter.arsenal.lock_targets[slot] and
+			expected_progress == shooter.arsenal.lock_progress[slot], "occluded seeker target %d" % i)
 	check(probes[1] < probes[0], "fewer probes on blocked targets %s" % [probes])
 	print("SEEKER PROBES ", probes)
-	legacy.free()
 	world.queue_free()
 
 func run() -> void:
@@ -198,7 +225,7 @@ func run() -> void:
 	world.ai_enabled = false
 	var pair := [world.player, world.actors[1]]
 	check(pair[0].arsenal.native_kernel != null, "C# weapon controller loaded")
-	pair[1].arsenal.native_kernel = null
+	check(pair[1].arsenal.native_kernel != null, "second actor uses the same managed controller type")
 	for k in 2:
 		var a = pair[k]
 		for c in a.fired.get_connections(): a.fired.disconnect(c.callable)
@@ -224,10 +251,12 @@ func run() -> void:
 			a.stun_remaining = 0.3 if i % 113 == 97 else 0
 			a.order_fire = i % 41 < 36
 			a.order_secondary = i % 29 < 17
+			if a == pair[1]: replace_columns(a)
 			w.step(delta)
 		compare(pair, i)
 	check(fired_counts[0] == fired_counts[1] and fired_counts[0] > 100, "substantial shot sample")
 	check_strikes(pair, session)
+	check(fired_counts == [566,566], "historical combined ranged and melee count")
 	world.queue_free()
 	await process_frame
 	await process_frame

@@ -8,8 +8,45 @@ namespace ProjectWar.Battle;
 /// <summary>One instance per visual build. Timed cells still advance in gm_visual.gd.</summary>
 public partial class WarLayerBatch : RefCounted
 {
-    private readonly record struct Layer(Sprite2D Sprite, int Index, double X, double Y,
-        double Height, double Angle, double Rotation, Vector2 Offset);
+    internal sealed class Layer(Sprite2D sprite, Bone bone, int attachment)
+    {
+        internal readonly Sprite2D Sprite = sprite;
+        internal readonly Bone Bone = bone;
+        internal readonly bool Socket = attachment != 0;
+        internal readonly bool OwnDraw = attachment == 2;
+        internal Part? Draw;
+        internal long Revision;
+        internal Joint Sample;
+        internal bool Pending;
+
+        internal void Sync()
+        {
+            if (!Pending) return;
+            Pending = false;
+            if (!IsInstanceValid(Sprite)) return;
+            Sprite.Position = Sample.Local.Origin;
+            Sprite.Rotation = Sample.Rotation;
+            Sprite.ResetPhysicsInterpolation();
+        }
+    }
+
+    private Layout? _layout;
+    private bool _distant, _pending;
+
+    // Expensive readback consumers (debris, contact masks and interaction
+    // outlines) call this on demand. Normal muzzle/arm sockets stay live.
+    public void sync_nodes()
+    {
+        if (!_pending) return;
+        foreach (var layer in _layers) layer.Sync();
+        _pending = false;
+    }
+
+    internal void SetDistant(bool distant)
+    {
+        if (!distant) sync_nodes();
+        _distant = distant;
+    }
 
     private readonly List<Layer> _bindings = new();
     private readonly List<Layer> _layers = new();
@@ -19,6 +56,9 @@ public partial class WarLayerBatch : RefCounted
         public Texture2D? Sheet;
         public Rect2 Rect, Source;
         public int Frame = -1;
+        public long Binding = -1, Revision;
+        public Layer? Track;
+        public Transform2D Local;
     }
 
     private readonly List<Caster> _casters = new();
@@ -33,14 +73,20 @@ public partial class WarLayerBatch : RefCounted
     private static int _cursor;
 
     public int register_layer(Sprite2D sprite, int index, double x, double y, double height,
-        double angle, double rotation, Vector2 offset)
+        double angle, double rotation, Vector2 offset, Vector2 scale, int attachment)
     {
-        _bindings.Add(new Layer(sprite, index, x, y, height, angle, rotation, offset));
+        _bindings.Add(new Layer(sprite, new Bone(index, x, y, height, angle, rotation, offset, scale), attachment));
         return _bindings.Count - 1;
     }
 
     public void configure(int[] active)
     {
+        // A weapon swap can temporarily hide a baked layer. Keep its
+        // immutable rig binding and revalidate it on the next eligible draw.
+        _frameKey = 0;
+        ++BindingVersion;
+        ++PoseVersion;
+        ReleaseParts();
         _layers.Clear();
         _previous = null;
         foreach (int index in active)
@@ -57,24 +103,228 @@ public partial class WarLayerBatch : RefCounted
             Keys[_cursor] = key;
             _cursor = (_cursor + 1) % FrameLimit;
         }
+        ApplyFrame(key, values, force);
+    }
+
+    private void ApplyFrame(long key, double[] values, bool force)
+    {
+        _frameKey = key;
         var last = !force && _previous?.Length == values.Length ? _previous : null;
-        foreach (var layer in _layers)
+        var batch = _distant ? _renderer : null;
+        Joint[]? pose = null;
+        if (batch != null && _parts.Count > 0)
         {
-            int i = layer.Index;
+            _layout ??= batch.LayoutFor(_layers);
+            pose = _layout.Solve(key, values, batch);
+        }
+        for (int j = 0; j < _layers.Count; j++)
+        {
+            var layer = _layers[j];
+            int i = layer.Bone.Index;
             if (i < 0 || i + 3 >= values.Length) continue;
             bool rotated = last == null || last[i + 2] != values[i + 2];
             if (!rotated && last![i] == values[i] && last[i + 1] == values[i + 1] &&
                 last[i + 3] == values[i + 3]) continue;
+            ++layer.Revision;
+            var sample = pose == null ? layer.Bone.Solve(values, false) : pose[j];
+            if (pose != null && !layer.Socket && layer.Draw is { } part)
+            {
+                // These leaves are masked on the scene canvas. Their sampled
+                // matrix is already final; never write it to Godot to read it
+                // straight back on the next MultiMesh submission.
+                layer.Sample = sample;
+                layer.Pending = _pending = true;
+                part.Sample(sample.Local);
+                ++batch!.deferred_updates;
+                continue;
+            }
             var sprite = layer.Sprite;
             if (!IsInstanceValid(sprite)) continue;
-            double angle = (layer.Angle + values[i + 2]) * (Math.PI / 180);
-            var center = new Vector2((float)(layer.Y + values[i + 1]),
-                (float)(layer.X + values[i] - layer.Height - values[i + 3]));
-            sprite.Position = layer.Offset == Vector2.Zero ? center : center + layer.Offset.Rotated((float)angle);
-            if (rotated) sprite.Rotation = (float)(angle + Math.PI / 2 + layer.Rotation);
+            sprite.Position = sample.Local.Origin;
+            if (rotated) sprite.Rotation = sample.Rotation;
+            layer.Draw?.Move(sample.Local.Origin, rotated);
         }
+        ++PoseVersion;
         _previous = values;
     }
+
+    // Keep logical visibility intact. Only mask the ordinary canvas command
+    // for layers transferred to the common atlas.
+    internal sealed class Part(Sprite2D sprite, WarUnitBatch.Plane plane, Vector2 size,
+        Color tint, Vector4 uv)
+    {
+        // Numeric identity avoids keeping a Sprite alive through a vacant slot.
+        private static long _serial;
+        private readonly long _token = ++_serial;
+        private Transform2D _local;
+        private bool _dirty = true, _translated, _sampled;
+
+        internal void Sample(in Transform2D local)
+        {
+            _local = new Transform2D(local.X * size.X, local.Y * size.Y, local.Origin);
+            _dirty = false;
+            _sampled = true;
+        }
+
+        internal void Move(Vector2 position, bool rotated)
+        {
+            _dirty |= rotated;
+            _translated = true;
+            _local.Origin = position;
+        }
+
+        internal void Emit(in Transform2D parent, in Color color, bool basis, bool moved, bool recolor)
+        {
+            if (_dirty)
+            {
+                _dirty = false;
+                var local = sprite.Transform;
+                _local = new Transform2D(local.X * size.X, local.Y * size.Y, local.Origin);
+                basis = moved = true;
+            }
+            plane.Add(_token, parent, _local, color, tint, uv, basis || _sampled, moved || _translated || _sampled, recolor);
+            _sampled = _translated = false;
+        }
+
+        internal void Restore()
+        {
+            if (IsInstanceValid(sprite))
+                RenderingServer.CanvasItemSetVisibilityLayer(sprite.GetCanvasItem(), sprite.VisibilityLayer);
+        }
+    }
+
+    internal Layer? Track(Sprite2D sprite)
+    {
+        foreach (var layer in _layers)
+            if (layer.Sprite == sprite) return layer;
+        return null;
+    }
+
+    private Transform2D _lastRoot;
+    private Color _lastColor;
+    internal long BindingVersion { get; private set; }
+    internal long PoseVersion { get; private set; }
+    private Transform2D _prior;
+    private bool _hasPrior;
+    // Presentation is a direct child of the physical body. Reading the
+    // visual's world transform primes Godot's entire invalidation walk under
+    // that node on every subsequent move. Compose at the boundary instead:
+    // sockets can still request their live world transform when actually used.
+    internal static Transform2D ReadRoot(Node2D body, Node2D visual) =>
+        visual.TopLevel ? visual.Transform : body.GlobalTransform * visual.Transform;
+
+    internal void RecordRoot(Node2D body, Node2D visual)
+    {
+        if (_renderer == null || !_renderer.Blending)
+        {
+            _hasPrior = false;
+            return;
+        }
+        _prior = ReadRoot(body, visual);
+        _hasPrior = true;
+    }
+
+    internal Transform2D Blend(Transform2D now, float fraction)
+    {
+        if (!_hasPrior || fraction >= 1 || now == _prior ||
+            now.Origin.DistanceSquaredTo(_prior.Origin) > 96 * 96) return now;
+        if (fraction <= 0) return _prior;
+        if (_prior.X == now.X && _prior.Y == now.Y)
+        {
+            now.Origin = _prior.Origin.Lerp(now.Origin, fraction);
+            return now;
+        }
+        return _prior.InterpolateWith(now, fraction);
+    }
+    public void lights_changed() { ++BindingVersion; ++PoseVersion; }
+    private readonly List<Part> _parts = new();
+    private WarUnitBatch? _renderer;
+    private int _depth;
+    private HashSet<Sprite2D>? _groupedLenses;
+    private bool _lensesChanged;
+
+    // A grouped LED already lives in the sensor pass. Its parent sprite
+    // can now be instanced as long as no other attachment relies on its
+    // canvas layer. Material/visibility fallback restores them together.
+    internal void SetGroupedLens(Sprite2D lens, bool grouped)
+    {
+        if (grouped)
+        {
+            _groupedLenses ??= new(ReferenceEqualityComparer.Instance);
+            _lensesChanged |= _groupedLenses.Add(lens);
+        }
+        else if (_groupedLenses != null) _lensesChanged |= _groupedLenses.Remove(lens);
+    }
+
+    private void ReleaseParts()
+    {
+        if (_renderer == null) return;
+        sync_nodes();
+        _layout = null;
+        _overlays = null;
+        foreach (var layer in _layers) layer.Draw = null;
+        foreach (var part in _parts) part.Restore();
+        _parts.Clear();
+        _renderer = null;
+    }
+
+    public void release_draw()
+    {
+        if (_renderer != null) ++BindingVersion;
+        ReleaseParts();
+        _hasPrior = false;
+    }
+
+    private void BindDraw(WarUnitBatch batch, int depth)
+    {
+        ReleaseParts();
+        _depth = depth;
+        _lensesChanged = false;
+        _renderer = batch;
+        foreach (var layer in _layers)
+        {
+            var sprite = layer.Sprite;
+            // Timed tracks are not registered in this list. Leave custom
+            // shaders, attachments, painted and non-atlased art on the scene.
+            if (layer.OwnDraw || !sprite.Visible || !sprite.UseParentMaterial || sprite.Material != null ||
+                sprite.RegionEnabled || !sprite.Centered ||
+                sprite.Offset != Vector2.Zero || sprite.Texture is not AtlasTexture atlas ||
+                atlas.Atlas is not { } page || atlas.Margin != default) continue;
+            int children = sprite.GetChildCount();
+            if (children != 0 && (children != 1 || _groupedLenses?.Contains(sprite) != true)) continue;
+            var r = atlas.Region;
+            var size = r.Size / new Vector2(sprite.Hframes, sprite.Vframes);
+            var offset = r.Position + size * (Vector2)sprite.FrameCoords;
+            var extent = size;
+            if (sprite.FlipH) { offset.X += size.X; extent.X = -size.X; }
+            if (sprite.FlipV) { offset.Y += size.Y; extent.Y = -size.Y; }
+            var dimensions = page.GetSize();
+            offset /= dimensions;
+            extent /= dimensions;
+            var uv = new Vector4(offset.X, offset.Y, extent.X, extent.Y);
+            var plane = batch.GetPlane(page, depth + sprite.ZIndex);
+            layer.Draw = new Part(sprite, plane, size, sprite.Modulate * sprite.SelfModulate, uv);
+            _parts.Add(layer.Draw);
+            RenderingServer.CanvasItemSetVisibilityLayer(sprite.GetCanvasItem(), 0);
+        }
+    }
+
+    internal int Emit(WarUnitBatch batch, Transform2D parent, int depth, Color color)
+    {
+        if (_renderer != batch || depth != _depth || _lensesChanged) BindDraw(batch, depth);
+        bool basis = parent.X != _lastRoot.X || parent.Y != _lastRoot.Y;
+        bool moved = basis || parent.Origin != _lastRoot.Origin;
+        bool recolor = color != _lastColor;
+        if (!DrawSheet(batch, parent, color, depth, basis, moved, recolor, out int count))
+        {
+            foreach (var part in _parts) part.Emit(parent, color, basis, moved, recolor);
+            count = _parts.Count;
+        }
+        _lastRoot = parent;
+        _lastColor = color;
+        return count;
+    }
+
 
     public void configure_shadows(GArray casters)
     {
@@ -94,8 +344,21 @@ public partial class WarLayerBatch : RefCounted
         foreach (var caster in _casters)
         {
             var sprite = caster.Sprite;
-            if (!IsInstanceValid(sprite) || !sprite.Visible || sprite.Texture is not { } texture) continue;
-            int frame = sprite.Frame;
+            if (caster.Binding != BindingVersion)
+            {
+                caster.Binding = BindingVersion;
+                caster.Track = Track(sprite);
+                caster.Revision = -1;
+            }
+            // Batched layers have immutable sprite sheets and frame indices
+            // until the next configure(). Leave animated or unbound casters live.
+            var track = caster.Track;
+            bool bound = track?.Draw != null;
+            if (!bound && (!IsInstanceValid(sprite) || !sprite.Visible)) continue;
+            bool reuse = bound && caster.Revision >= 0 && caster.Sheet != null;
+            var texture = reuse ? caster.Sheet : sprite.Texture;
+            if (texture == null) continue;
+            int frame = reuse ? caster.Frame : sprite.Frame;
             if (texture != caster.Sheet || frame != caster.Frame)
             {
                 caster.Frame = frame;
@@ -104,7 +367,12 @@ public partial class WarLayerBatch : RefCounted
                 caster.Rect = new Rect2(cell * -0.5f, cell);
                 caster.Source = new Rect2((Vector2)sprite.FrameCoords * cell, cell);
             }
-            canvas.DrawSetTransformMatrix(projection * sprite.Transform);
+            if (!bound || caster.Revision != track!.Revision)
+            {
+                caster.Local = track is { Pending: true } ? track.Sample.Local : sprite.Transform;
+                caster.Revision = bound ? track!.Revision : -1;
+            }
+            canvas.DrawSetTransformMatrix(projection * caster.Local);
             canvas.DrawTextureRectRegion(texture, caster.Rect, caster.Source, Colors.Black);
             count++;
         }

@@ -4,7 +4,15 @@ const Plans := preload("res://scripts/maps/field_structures.gd")
 const MAX_RAYS := 4
 const BREACH_DISTANCE := 420.0
 
-static func obstacle(ai, actor: WarCombatActor, point: Vector2) -> Dictionary:
+# This mask is conservative and is invalidated by custom physics bodies.
+# Only an empty corridor bypasses the ray. Ambiguous cells still need the
+# exact rooftop and friendly HQ exclusions, then the ordinary path test.
+static func clear_corridor(ai, origin: Vector2, point: Vector2) -> bool:
+ var shots = ai.world.projectile_system
+ return shots.probe_sight and shots.native_query.clear_corridor(origin,point)
+
+static func obstacle(ai, actor: WarCombatActor, point: Vector2, probe := true) -> Dictionary:
+ if probe and clear_corridor(ai,actor.position,point):return {}
  var query: PhysicsRayQueryParameters2D = ai.world.projectile_system.terrain_query(actor, actor.team, actor.position, point)
  return ai.world.get_world_2d().direct_space_state.intersect_ray(query)
 

@@ -179,6 +179,27 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update63_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.63　同屏交战与动画优化"
+
+[node name="Update63_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "优化大量机体同时移动、瞄准和开火时的性能，减少骨骼动画、炮塔和弹道特效的重复计算。"
+
+[node name="Update63_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "修复爆甲后受损部件无法维修的问题。爆甲或脱出后被击破时，按出击时的机体计算积分。"
+
 [node name="Update62_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

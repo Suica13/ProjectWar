@@ -44,6 +44,7 @@ func highlight(node: Node2D, sprites: Dictionary, tint: Color) -> void:
 
 func _paint_mask() -> void:
 	if not is_instance_valid(subject): return
+	if subject.has_method("sync_pose_nodes"): subject.call("sync_pose_nodes")
 	var origin := Transform2D(0,Vector2.ONE * (SIDE / 2.0) - subject.global_position)
 	for sprite: Sprite2D in layers.values():
 		if not is_instance_valid(sprite) or not sprite.is_visible_in_tree() or sprite.texture == null: continue

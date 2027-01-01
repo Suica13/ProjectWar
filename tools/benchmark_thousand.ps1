@@ -3,16 +3,25 @@
 param(
     [string]$Godot = $env:GODOT_BIN,
     [ValidateSet('Desktop','Angle')][string]$Profile = 'Desktop',
+    [ValidateSet('ms','tanks')][string]$Roster = 'ms',
+    [ValidateRange(0,4000)][int]$Margin = 0,
     [string]$Counts = '100,200,300,500,1000',
     [string]$Stages = 'baked,rig,pose,motion,fire,ai,equal_ai',
     [ValidateRange(1, 600)][int]$Warm = 30,
     [ValidateRange(1, 3600)][int]$Frames = 90,
     [ValidateRange(0, 60)][int]$LiveSeconds = 0,
+    [ValidateRange(0, 1000)][int]$FrameCap = 0,
     [switch]$Capture,
     [switch]$Probe,
+    [switch]$Sections,
+    [switch]$ProfileMotion,
+    [switch]$NoBakedBodies,
     [switch]$Trace,
+    [switch]$VerifyMotion,
     [switch]$Lanes,
-    [switch]$ClassicCrowd,
+    [switch]$NoRigBudget,
+    [switch]$LocalLeds,
+    [switch]$IndividualDraw,
     [switch]$Control
 )
 $ErrorActionPreference = 'Stop'
@@ -49,16 +58,23 @@ if ($Profile -eq 'Angle') {
 } else {
     $cli += @('--resolution','1600x900','--rendering-method','mobile','--rendering-driver','d3d12')
 }
+if ($FrameCap -and !$LiveSeconds) { throw 'FrameCap requires LiveSeconds.' }
 if (!$LiveSeconds) { $cli += @('--fixed-fps','60') }
 $cli += @('--log-file', ('"' + $out + '\engine.log"'), 'res://tests/thousand/arena.tscn',
-          '--','--mute-audio',"--counts=$Counts","--stages=$Stages","--warm=$Warm",
-          "--frames=$Frames","--seconds=$LiveSeconds","--out=res://Tester/Thousand/$tag")
+          '--','--mute-audio',"--roster=$Roster","--margin=$Margin","--counts=$Counts","--stages=$Stages","--warm=$Warm",
+          "--frames=$Frames","--seconds=$LiveSeconds","--frame-cap=$FrameCap","--out=res://Tester/Thousand/$tag")
+if ($IndividualDraw) { $cli += '--individual-draw' }
 if ($Capture) { $cli += '--capture' }
+if ($NoRigBudget -or $Control) { $cli += '--no-rig-budget' }
+if ($LocalLeds -or $Control) { $cli += '--local-leds' }
 if ($Probe) { $cli += '--probe' }
+if ($Sections) { $cli += '--sections' }
+if ($ProfileMotion) { $cli += '--profile-motion' }
+if ($NoBakedBodies) { $cli += '--no-baked-bodies' }
 if ($Trace) { $cli += '--trace' }
+if ($VerifyMotion) { $cli += '--verify-motion' }
 if ($Lanes) { $cli += '--lanes' }
-if ($Control -or $ClassicCrowd) { $cli += '--classic-crowd' }
-if ($Control) { $cli += @('--classic-poses','--full-motor','--flush-all-hits') }
+if ($Control) { $cli += '--classic-poses' }
 Write-Output "Output $out"
 try {
     $env:APPDATA = (New-Item -ItemType Directory -Path "$out/profile" -Force).FullName
@@ -81,15 +97,28 @@ if ($child.ExitCode -ne 0 -or !(Test-Path -LiteralPath "$out/measurements.json")
     throw "Benchmark failed. Inspect $out"
 }
 $data = Get-Content -Raw -LiteralPath "$out/measurements.json" | ConvertFrom-Json
+if ($data.max_fps -ne $FrameCap) {
+    throw "Expected frame cap $FrameCap but engine reports $($data.max_fps). Inspect $out"
+}
 if ($data.samples.Count -ne ($Counts.Split(',').Count * $Stages.Split(',').Count) -or
     ($data.samples | Where-Object { !$_.valid -or !$_.managed.weapons -or !$_.managed.motor })) {
     throw "Incomplete samples or inactive C# backend. Inspect $out"
 }
 $csvOptions = @{}
 if ($PSVersionTable.PSVersion.Major -lt 6) { $csvOptions.NoTypeInformation = $true }
-$data.samples | Select-Object units,stage,mean_ms,p95_ms,tick_ms,ai_hz,fired,cap_events,
+$data.samples | Select-Object units,stage,mean_ms,p95_ms,p99_ms,tick_ms,tick_p95_ms,tick_p99_ms,ai_hz,fired,cap_events,
+    @{n='roster';e={$data.roster}},@{n='zoom';e={$_.zoom}},@{n='frame_cap';e={$data.max_fps}},
+    @{n='within_120hz_pct';e={if (!$data.fixed) {100 * ($_.frames - $_.late_120) / $_.frames}}},
+    @{n='no_step_ms';e={if ($_.frames_by_steps[0]) {$_.total_ms_by_steps[0] / $_.frames_by_steps[0]}}},
+    @{n='one_step_ms';e={if ($_.frames_by_steps[1]) {$_.total_ms_by_steps[1] / $_.frames_by_steps[1]}}},
+    @{n='catchup_ms';e={if ($_.frames_by_steps[2]) {$_.total_ms_by_steps[2] / $_.frames_by_steps[2]}}},
+    @{n='state_steps';e={$_.simulation_steps.state}},@{n='motor_steps';e={$_.simulation_steps.motor}},@{n='weapon_steps';e={$_.simulation_steps.weapons}},
     @{n='visible';e={$_.after.visible}},@{n='actors_ms';e={$_.per_tick_ms.actors}},
     @{n='projectile_ms';e={$_.per_tick_ms.projectiles}},gpu_ms,draw_calls,
+    @{n='batch_rigs';e={$_.batch.rigs}},@{n='batch_parts';e={$_.batch.parts}},@{n='body_draws';e={$_.batch.planes}},
+    @{n='batch_leds';e={$_.batch.leds}},@{n='led_draws';e={$_.batch.light_planes}},
+    @{n='batch_rounds';e={$_.batch.rounds}},@{n='round_draws';e={$_.batch.round_draws}},
+    @{n='visible_trails';e={$_.batch.trails}},@{n='trail_draws';e={$_.batch.trail_draws}},
     @{n='live_fps';e={if (!$data.fixed) {$_.frames_per_second}}},
     @{n='live_ticks_per_second';e={if (!$data.fixed) {$_.ticks_per_second}}} |
     Export-Csv -LiteralPath "$out/summary.csv" -Encoding utf8 @csvOptions

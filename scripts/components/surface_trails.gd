@@ -7,6 +7,9 @@ var snow := 0.0
 var rain := 0.0
 var accumulated := 0.0
 var contacts := {}
+var _previous := {}
+var grid: RefCounted
+const NO_TRAIL := {}
 var ground: Batch
 var water: Batch
 
@@ -111,37 +114,45 @@ func _ready():
 	water = Batch.new(768,1.25,true)
 	add_child(water)
 
-func step(actors: Array, delta: float, now: float, enabled: bool):
+func step(actors: Array, delta: float, now: float, enabled: bool, roster := false):
 	if not enabled:
 		if ground and ground.count: ground.reset()
 		if water.count: water.reset()
 		contacts.clear()
+		_previous.clear()
 		return
 	if ground: ground.retire(now)
 	water.retire(now)
 	accumulated += delta
 	if accumulated < SAMPLE_INTERVAL: return
 	accumulated = fmod(accumulated,SAMPLE_INTERVAL)
-	for actor: WarCombatActor in actors:
-		if not actor.presentation_active or actor.hp <= 0 or actor.in_space or actor.awaiting_deployment or actor.entry_remaining > 0 or actor.cliff_fall or actor.abilities.flying or actor.motor.airborne_vehicle or actor.on_foot():
-			contacts.erase(actor.actor_id)
-			continue
-		# Dry terrain never generates marks. Only explicitly configured wheels
-		# leave tire tracks in rain or snow. All vehicles can still churn water.
-		if actor.over_water:
-			if actor.elevation > 8.0:
-				contacts.erase(actor.actor_id)
-				continue
-		elif (snow <= 0 and rain <= 0) or actor.elevation > 2 or actor.motor.hover or actor.model.unit.get("surfaceTrail",{}).get("type") != "tire":
-			contacts.erase(actor.actor_id)
-			continue
-		var last: Contact = contacts.get(actor.actor_id)
-		if last == null or last.wet != actor.over_water or not is_same(last.unit,actor.model.unit) or now-last.at > 0.3 or last.center.distance_squared_to(actor.position) > 64*64:
+	# Keep contacts from consecutive samples only. A vehicle reappearing
+	# after a gap must not draw a line through the skipped region.
+	if grid == null: grid = preload("res://scripts/core/battle_backend.gd").required("WarBattleGrid")
+	var weather := snow > 0 or rain > 0
+	var candidates: PackedInt32Array = grid.contact_emitters(weather) if roster else grid.contact_subset(weather, actors)
+	if candidates[0] == 0:
+		if not contacts.is_empty(): contacts.clear()
+		return
+	var swap := _previous
+	_previous = contacts
+	contacts = swap
+	contacts.clear()
+	for index in candidates[0]:
+		var actor: WarCombatActor = actors[candidates[index+1]]
+		if actor.motor.airborne_vehicle or actor.on_foot(): continue
+		var wet := actor.over_water
+		var unit: Dictionary = actor.model.unit
+		if not wet and (actor.motor.hover or unit.get("surfaceTrail",NO_TRAIL).get("type") != "tire"): continue
+		var id := actor.actor_id
+		var last: Contact = _previous.get(id)
+		if last == null or last.wet != wet or not is_same(last.unit,unit) or now-last.at > 0.3 or last.center.distance_squared_to(actor.position) > 64*64:
 			last = _new_contact(actor)
 			last.at = now
-			contacts[actor.actor_id] = last
-			continue
-		_sample(actor,last,now)
+		else:
+			_sample(actor,last,now)
+		contacts[id] = last
+	_previous.clear()
 
 func _sample(actor: WarCombatActor, last: Contact, now: float):
 	var pos := actor.position

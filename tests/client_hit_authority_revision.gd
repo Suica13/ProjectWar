@@ -80,5 +80,46 @@ func run():
   previous=remote_victim.hp
   host.network.owners._accept_hit(remote_shooter,["hit",777,0,remote_victim.actor_id,remote_victim.position,false,ordinal])
   check(remote_victim.hp==previous,"network penetration replay ignored "+str(ordinal))
+ # A former player's seat is handed to a bot, then to a new peer. The seat
+ # keeps its actor id, but the replacement owner's event stream starts at 1.
+ var id:int=remote_shooter.actor_id
+ remote_shooter.hp=remote_shooter.attributes.hp
+ host.network.owners.seen_events[id]=4200
+ host.network.release_peer(2)
+ host.network.restore_peer(2)
+ var update=host.network.make_snapshot()
+ lobby.peer_id=2
+ guest.network.owners.local_events=0
+ guest.network.owners.initialized=false
+ guest.network.owners.outbox.clear()
+ guest.network.apply_snapshot(update)
+ check(guest.network.owners.local_events==4200,"fresh reconnect resumes acknowledged shot ids")
+ lobby.peer_id=1
+ host.network.release_peer(2)
+ var replacement={"id":3,"name":"Replacement","team":1,"formation":formation,"relief":true}
+ lobby.battle.members[1]=replacement
+ host.network._sync_reinforcements()
+ check(remote_shooter.owner_peer==3 and remote_shooter.awaiting_deployment,"new peer takes released bot seat")
+ host.network.complete_spawn(remote_shooter,0,Vector2(1000,1000))
+ remote_shooter.entry_remaining=0
+ check(not remote_shooter.awaiting_deployment and host.network.owners.epoch(remote_shooter)>0,"replacement deployed")
+ var first:Dictionary=host.network.owners.capture(remote_shooter)
+ first.events=[[1,["shot",origin,Vector2.RIGHT,weapon,-1]],[2,["hit",1,0,0,remote_victim.position,false,0]]]
+ var prior=first.duplicate(true)
+ prior.epoch-=1
+ prior.events[0][0]=9900
+ host.network.owners.accept(remote_shooter,prior)
+ for is_bot in [false,true]:
+  remote_victim.owner_peer=0 if is_bot else 1
+  remote_victim.is_player=not is_bot
+  var hp_start:float=remote_victim.hp
+  host.network.owners.accept(remote_shooter,first)
+  var hp_end:float=remote_victim.hp
+  check(hp_end<hp_start,"replacement damages %s immediately"%("AI" if is_bot else "player"))
+  host.network.owners.accept(remote_shooter,first)
+  check(remote_victim.hp==hp_end,"duplicate remains harmless after seat handoff")
+  first.events[0][0]+=2
+  first.events[1][0]+=2
+  first.events[1][1][1]+=2
  host.queue_free();guest.queue_free();lobby.battle={};await process_frame
  print("CLIENT HIT AUTHORITY failures=",failures);quit(failures)

@@ -57,7 +57,7 @@ func run():
  screen._update_instruments(0.01)
  check(screen.primary_card.recovering and screen.primary_card.fill==0,"automatic reload starts with red icon")
  check(screen.primary_card.ammo_label.text=="0/%d"%arsenal.reserves[1],"ammo counts remain visible during reload")
- arsenal.step_timers_script(arsenal.plans[1].reload_time/2)
+ arsenal.step_timers(arsenal.plans[1].reload_time/2)
  screen._update_instruments(0.01)
  check(is_equal_approx(screen.primary_card.fill,0.5),"reload fills halfway from left")
  arsenal.reload_weapon(1);arsenal.step(30)

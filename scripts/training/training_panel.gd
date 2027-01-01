@@ -124,7 +124,7 @@ func set_enemies_active(value:bool):
 		world.commands.erase(actor.actor_id);actor.order_move=Vector2.ZERO;actor.velocity=Vector2.ZERO;actor.path=PackedVector2Array()
 		actor.order_fire=false;actor.order_secondary=false;actor.order_tackle=false;actor.order_boost=false;actor.order_guard=false
 		actor.order_system=false;actor.order_flight=false;actor.order_transform=false;actor.order_boost_system=false
-		actor.arsenal.jobs.clear();actor.arsenal.combo=-1;actor.arsenal.charge=0;actor.arsenal.secondary_charge=0
+		actor.arsenal.clear_pending();actor.arsenal.combo=-1;actor.arsenal.charge=0;actor.arsenal.secondary_charge=0
 		actor.arsenal.special_stage.clear();actor.tackle_remaining=0
 		actor.visual.attack_clip="";actor.visual.state_clip="";actor.visual.moving=false;actor.visual.boosting=false
 	world.ai.memory.clear()

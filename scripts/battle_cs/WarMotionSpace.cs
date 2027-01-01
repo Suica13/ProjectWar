@@ -17,26 +17,37 @@ public partial class WarMotionSpace : RefCounted
     private int[] _heads = [];
     private byte[] _terrain = [];
     private bool _hasTerrain;
-    private readonly bool _classic = Array.IndexOf(OS.GetCmdlineUserArgs(), "--classic-crowd") >= 0;
     private int _width, _height;
     private float _tile, _largest;
     private bool _valid, _active;
-    private readonly List<Body> _bodies = [];
+    internal bool Collecting => _active;
+    // Keep reference types out of the neighbour loop. The first half holds
+    // physical poses from the sync point, the second holds committed poses.
+    private struct Circle
+    {
+        public Vector2 Center;
+        public float Radius;
+        public int Next;
+    }
+    private struct Binding
+    {
+        public CharacterBody2D Node;
+        public Rid Rid;
+        public PhysicsDirectBodyState2D? Physics;
+        public bool Committed;
+    }
+    private Binding[] _bodies = [];
+    private Circle[] _circles = [];
+    private int _count;
+    private readonly Dictionary<Node2D, int> _byNode = new(ReferenceEqualityComparer.Instance);
+    private long _typedReads, _fallbackReads, _commits, _maskReads;
+    private long _gapRejects, _layerRejects, _foldedBounds;
+    public long[] contact_counts() => [_gapRejects, _layerRejects, _foldedBounds];
     private long _sweeps, _direct, _differences;
     private long _startSweeps, _startDirect;
     private int _cooldown;
     private float _delta;
     private readonly bool _audit = Array.IndexOf(OS.GetCmdlineUserArgs(), "--verify-motion") >= 0;
-
-    private sealed class Body(CharacterBody2D node, CircleShape2D circle)
-    {
-        internal readonly CharacterBody2D Node = node;
-        // The shape's Changed signal invalidates the entire binding.
-        internal readonly float Radius = circle.Radius;
-        internal Vector2 Center;
-        internal readonly Rid Rid = node.GetRid();
-        internal int Next;
-    }
 
     public void configure(byte[] terrain, int width, float tile)
     {
@@ -45,65 +56,177 @@ public partial class WarMotionSpace : RefCounted
             terrain.Length % width != 0) return;
         _largest = 0;
         _terrain = terrain;
-        _hasTerrain = _classic || terrain.AsSpan().IndexOfAnyExcept((byte)0) >= 0;
+        _hasTerrain = terrain.AsSpan().IndexOfAnyExcept((byte)0) >= 0;
         _width = width;
         _height = terrain.Length / width;
         _tile = tile;
         _columns = (int)Math.Ceiling(_width * tile / Cell);
         _rows = (int)Math.Ceiling(_height * tile / Cell);
         _heads = new int[_columns * _rows];
+        _invalid = new ulong[_heads.Length];
         Array.Fill(_heads, -1);
         _cooldown = 0;
         _valid = true;
     }
 
-    public void register_body(CharacterBody2D actor, CircleShape2D circle, WarMotorKernel? motor)
+    public void register_body(CharacterBody2D actor, CircleShape2D circle, WarMotorKernel motor)
     {
         if (!_valid) return;
-        int id = _bodies.Count;
-        _bodies.Add(new Body(actor, circle));
-        _largest = Math.Max(_largest, circle.Radius);
-        motor?.BindSpace(this, id);
+        int id = _count++;
+        if (_count > _bodies.Length)
+        {
+            int capacity = Math.Max(32, _bodies.Length * 2);
+            Array.Resize(ref _bodies, capacity);
+            Array.Resize(ref _circles, capacity * 2);
+            Array.Resize(ref _motion, capacity);
+            Array.Resize(ref _proof, capacity);
+        }
+        _bodies[id] = new Binding { Node = actor, Rid = actor.GetRid() };
+        _byNode[actor] = id;
+        _motion[id] = default;
+        float radius = circle.Radius; // shape changes invalidate all bindings
+        _circles[id] = new Circle { Radius = radius };
+        _largest = Math.Max(_largest, radius);
+        motor.BindSpace(this, id);
     }
 
     public void invalidate()
     {
         _valid = _active = false;
-        _bodies.Clear();
+        Array.Clear(_bodies, 0, _count);
+        _byNode.Clear();
+        _count = 0;
     }
 
-    public void begin_step()
+    public void begin_step() => BeginRoster(null);
+    public void begin_roster(WarBattleGrid grid) => BeginRoster(grid);
+
+    internal void BeginRoster(WarBattleGrid? grid)
     {
         _active = false;
-        if (!_valid || _bodies.Count == 0 || !Engine.IsInPhysicsFrame()) return;
+        long started = Costs?.Start() ?? 0;
+        if (!_valid || _count == 0 || !Engine.IsInPhysicsFrame()) return;
         if (_cooldown > 0) { _cooldown--; return; }
         _active = true;
         _startSweeps = _sweeps;
         _startDirect = _direct;
         _delta = (float)_bodies[0].Node.GetPhysicsProcessDeltaTime();
         Array.Fill(_heads, -1);
-        // The physics server can hold the previous transform while a node
-        // already has a new position. Read each collider once, before any
-        // movement. In particular do not test against the next rider in a
-        // queue using their already updated presentation transform.
-        for (int i = 0; i < _bodies.Count; i++)
+        _frame = Engine.GetPhysicsFrames();
+        ++_generation;
+        // Kinematic transforms can lag scene positions during a fixed tick.
+        // Read the physics server, not interpolated sprites. A direct state is
+        // owned by its RID and only read here during synchronous physics.
+        for (int i = 0; i < _count; i++)
         {
-            var b = _bodies[i];
-            using var state = PhysicsServer2D.BodyGetState(b.Rid, PhysicsServer2D.BodyState.Transform);
-            Vector2 p = state.AsTransform2D().Origin;
-            if (p.DistanceSquaredTo(b.Center) > 32 * 32)
-                _active = false; // teleport or spawn
-            b.Center = p;
-            int x = Math.Clamp((int)(p.X / Cell), 0, _columns - 1);
-            int y = Math.Clamp((int)(p.Y / Cell), 0, _rows - 1);
-            int index = y * _columns + x;
-            b.Next = _heads[index];
-            _heads[index] = i;
+            ref var body = ref _bodies[i];
+            body.Committed = false;
+            ref var motion = ref _motion[i];
+            // A floating body never moves autonomously. A completed fixed step
+            // plus the next decision snapshot can confirm the synchronized pose.
+            // Replacements, corrections and skipped frames use the server pose.
+            bool aligned = grid != null && i < grid.Units.Length && ReferenceEquals(grid.Units[i], body.Node);
+            bool reuse = aligned && motion.Finished && motion.Frame + 1 == _frame &&
+                         grid!.HasDecisionPosition(i) && motion.End == grid.DecisionPositions[i];
+            motion.Finished = false;
+            motion.Travel = Math.Clamp(motion.Velocity.Length() * _delta + 1f, 1f, MaxTravel);
+            if (reuse && !_audit)
+            {
+                Index(i, motion.End);
+                _reused++;
+                continue;
+            }
+            if (body.Physics == null || !IsInstanceValid(body.Physics))
+                body.Physics = PhysicsServer2D.BodyGetDirectState(body.Rid);
+            Vector2 center;
+            if (body.Physics != null)
+            {
+                center = body.Physics.Transform.Origin;
+                _typedReads++;
+            }
+            else
+            {
+                center = ReadServer(body.Rid);
+                _fallbackReads++;
+            }
+            if (_audit && body.Physics != null && center != ReadServer(body.Rid))
+            {
+                if (++_differences <= 4) GD.PushError($"Motion snapshot disagrees with the physics server for slot {i}");
+                _active = false;
+                return;
+            }
+            if (reuse)
+            {
+                if (motion.End == center) _confirmed++;
+                else if (++_differences <= 4)
+                    GD.PushError($"Motion sync disagrees for slot {i}: {motion.End}, server {center}");
+            }
+            Index(i, center);
         }
+        if (Costs != null) started = Costs.Record(ref Costs.Snapshot, started);
+        PrepareSweeps();
+        if (Costs != null) Costs.Record(ref Costs.Sweeps, started);
+    }
+
+    private static Vector2 ReadServer(Rid rid)
+    {
+        using var state = PhysicsServer2D.BodyGetState(rid, PhysicsServer2D.BodyState.Transform);
+        return state.AsTransform2D().Origin;
+    }
+
+    private void Index(int index, Vector2 center)
+    {
+        int x = Math.Clamp((int)(center.X / Cell), 0, _columns - 1);
+        int y = Math.Clamp((int)(center.Y / Cell), 0, _rows - 1);
+        int cell = y * _columns + x;
+        _circles[index].Center = center;
+        _circles[index].Next = _heads[cell];
+        _heads[cell] = index;
+    }
+
+    // A newly arrived body must block later movers even if its server-side
+    // transform still names the old position. Keep BOTH locations until the
+    // next sync. A teleport no longer cancels sweeping the entire battlefield.
+    internal void Committed(int id, Node2D node, Vector2 position)
+    {
+        if (!_active) return;
+        if ((uint)id >= (uint)_count || !ReferenceEquals(node, _bodies[id].Node))
+        {
+            if (!_byNode.TryGetValue(node, out id)) { _active = false; return; }
+        }
+        ref var motion = ref _motion[id];
+        if (_bodies[id].Committed)
+        {
+            if (motion.End == position) return;
+            // An extra sector correction replaces the landing, while the
+            // original sync pose stays indexed for the rest of the turn.
+            if (motion.End != _circles[id].Center) RemoveLanding(id + _count, motion.End);
+        }
+        _bodies[id].Committed = true;
+        motion.End = position;
+        motion.Finished = true;
+        motion.Frame = _frame;
+        if (position == _circles[id].Center) return;
+        if (_planned && position.DistanceSquaredTo(_circles[id].Center) > motion.Travel * motion.Travel)
+            InvalidateArrival(position, _circles[id].Radius);
+        int index = id + _count;
+        _circles[index].Radius = _circles[id].Radius;
+        Index(index, position);
+        _commits++;
+    }
+
+    private void RemoveLanding(int index, Vector2 center)
+    {
+        int x = Math.Clamp((int)(center.X / Cell), 0, _columns - 1);
+        int y = Math.Clamp((int)(center.Y / Cell), 0, _rows - 1);
+        ref var link = ref _heads[y * _columns + x];
+        while (link >= 0 && link != index) link = ref _circles[link].Next;
+        if (link == index) link = _circles[index].Next;
     }
 
     public void end_step()
     {
+        Costs?.Report(this);
         // In a packed melee the narrow phase handles most moves anyway.
         // Retry periodically when the crowd begins to disperse.
         // A congested front line must not switch off the open-field shortcut
@@ -111,7 +234,7 @@ public partial class WarMotionSpace : RefCounted
         if (_active && !_audit)
         {
             long clear = _direct - _startDirect, total = _sweeps - _startSweeps;
-            if (!_classic && total >= 64)
+            if (total >= 64)
             {
                 if (clear * 4 < total) _cooldown = 8;
             }
@@ -121,61 +244,128 @@ public partial class WarMotionSpace : RefCounted
     }
     public long[] counts() => [_sweeps, _direct, _differences];
 
-    internal bool TryStep(int id, CharacterBody2D actor, Vector2 velocity, out Vector2 end)
+    private bool TerrainOverlap(float left, float right, float top, float bottom, float radius)
     {
-        end = default;
-        if (!_active || (uint)id >= _bodies.Count || actor != _bodies[id].Node) return false;
+        int x0 = (int)(left / _tile), x1 = (int)(right / _tile);
+        int y0 = (int)(top / _tile), y1 = (int)(bottom / _tile);
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++)
+            {
+                if (_terrain[y * _width + x] == 0) continue;
+                // Cell corners outside even the rounded box around the
+                // motion cannot touch the actual swept disc.
+                float dx = Math.Max(0, Math.Max(left + radius - (x + 1) * _tile, x * _tile - (right - radius)));
+                float dy = Math.Max(0, Math.Max(top + radius - (y + 1) * _tile, y * _tile - (bottom - radius)));
+                if (dx * dx + dy * dy <= radius * radius) return true;
+            }
+        return false;
+    }
+
+    private bool NearCircle(int id, CharacterBody2D actor, Vector2 start, Vector2 end,
+        float left, float right, float top, float bottom, float radius, uint? mask)
+    {
+        int x0 = Math.Max(0, (int)((left - _largest) / Cell));
+        int x1 = Math.Min(_columns - 1, (int)((right + _largest) / Cell));
+        int y0 = Math.Max(0, (int)((top - _largest) / Cell));
+        int y1 = Math.Min(_rows - 1, (int)((bottom + _largest) / Cell));
+        Vector2 motion = end - start;
+        float lengthSquared = motion.LengthSquared();
+        float margin = -1;
+        for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+        {
+            for (int i = _heads[y * _columns + x]; i >= 0; i = _circles[i].Next)
+            {
+                if (i == id || i == id + _count) continue;
+                ref readonly var other = ref _circles[i];
+                Vector2 p = other.Center;
+                float r = other.Radius;
+                if (p.X + r < left || p.X - r > right ||
+                    p.Y + r < top || p.Y - r > bottom) continue;
+                // Exact capsule against a circle with a conservative margin.
+                // Stationary overlaps must still reach the engine's recovery.
+                Vector2 offset = p - start;
+                float t = lengthSquared == 0 ? 0 : Math.Clamp(offset.Dot(motion) / lengthSquared, 0, 1);
+                float distance = (offset - motion * t).LengthSquared();
+                if (distance > (radius + r) * (radius + r)) continue;
+
+                // The broad margin also covers terrain rasterization. For
+                // circle pairs, use the mover's live recovery margin plus a
+                // rounding cushion. No touching pair is integrated here.
+                float contact = _circles[id].Radius + r;
+                if (distance > contact * contact)
+                {
+                    if (margin < 0) margin = actor.SafeMargin + 0.125f;
+                    float reach = contact + margin;
+                    if (distance > reach * reach)
+                    {
+                        ++_gapRejects;
+                        continue;
+                    }
+                }
+                if (!mask.HasValue)
+                {
+                    mask = actor.CollisionMask;
+                    ++_maskReads;
+                    if (mask.Value == 0) return false;
+                }
+                // Flight/landing and deployment can change both ends of
+                // this pair inside a tick. Never cache layer bits per frame.
+                int owner = i < _count ? i : i - _count;
+                if ((mask.Value & _bodies[owner].Node.CollisionLayer) != 0) return true;
+                ++_layerRejects;
+            }
+        }
+        return false;
+    }
+
+    public long[] batch_counts() => [_typedReads, _fallbackReads, _commits, _maskReads];
+
+    internal float PhysicalStep => _delta;
+
+    internal bool TryStep(int id, CharacterBody2D actor, Vector2 start, Vector2 end)
+    {
+        if (!_active || (uint)id >= (uint)_count || !ReferenceEquals(actor, _bodies[id].Node)) return false;
         _sweeps++;
-        Vector2 start = actor.Position;
-        if (start != _bodies[id].Center) return false;
-        end = start + velocity * _delta;
-        float radius = _bodies[id].Radius + Margin;
+        if (start != _circles[id].Center) return false;
+        ref var motion = ref _motion[id];
+        if (_planned)
+        {
+            if (_proof[id] == Sweep.Clear && (end - start).LengthSquared() <= motion.Travel * motion.Travel &&
+                _invalid[motion.Cell] != _generation)
+            {
+                _accepted++;
+                return true;
+            }
+        }
+        float radius = _circles[id].Radius + Margin;
         float left = Math.Min(start.X, end.X) - radius, right = Math.Max(start.X, end.X) + radius;
         float top = Math.Min(start.Y, end.Y) - radius, bottom = Math.Max(start.Y, end.Y) + radius;
         if (!(left >= 0 && top >= 0 && right < _width * _tile && bottom < _height * _tile))
             return false;
-        uint mask = actor.CollisionMask;
-        if (_hasTerrain && (mask & 1) != 0)
+        // Query the live mask only if something is actually close. Flight,
+        // boarding and deployment can all change it inside a roster step.
+        uint? mask = null;
+        if (_hasTerrain && TerrainOverlap(left, right, top, bottom, radius))
         {
-            int x0 = (int)(left / _tile), x1 = (int)(right / _tile);
-            int y0 = (int)(top / _tile), y1 = (int)(bottom / _tile);
-            for (int y = y0; y <= y1; y++)
-                for (int x = x0; x <= x1; x++)
-                    if (_terrain[y * _width + x] != 0) return false;
+            mask = actor.CollisionMask;
+            _maskReads++;
+            if ((mask.Value & 1) != 0) return false;
         }
-        if ((mask & ~1u) != 0)
-        {
-            int x0 = Math.Max(0, (int)((left - _largest) / Cell));
-            int x1 = Math.Min(_columns - 1, (int)((right + _largest) / Cell));
-            int y0 = Math.Max(0, (int)((top - _largest) / Cell));
-            int y1 = Math.Min(_rows - 1, (int)((bottom + _largest) / Cell));
-            for (int y = y0; y <= y1; y++)
-            for (int x = x0; x <= x1; x++)
-            {
-                for (int i = _heads[y * _columns + x]; i >= 0; i = _bodies[i].Next)
-                {
-                    if (i == id) continue;
-                    var b = _bodies[i];
-                    Vector2 p = b.Center;
-                    // _largest bounds the *cell* search. Use the actual
-                    // neighbour radius for the candidate sweep so one ship
-                    // cannot send all nearby MS back to the engine.
-                    float other = _classic ? _largest : b.Radius;
-                    if (p.X + other < left || p.X - other > right ||
-                        p.Y + other < top || p.Y - other > bottom) continue;
-                    // Distance to the AABB enclosing the line segment is
-                    // always a lower bound on the distance to the segment.
-                    float dx = Math.Max(0, Math.Abs(p.X - start.X) - Math.Abs(end.X - start.X));
-                    float dy = Math.Max(0, Math.Abs(p.Y - start.Y) - Math.Abs(end.Y - start.Y));
-                    if (dx * dx + dy * dy > (radius + other) * (radius + other)) continue;
-                    if ((b.Node.CollisionLayer & mask) != 0) return false;
-                }
-            }
-        }
+        return mask == 0 || !NearCircle(id, actor, start, end, left, right, top, bottom, radius, mask);
+    }
 
-        // Only a translation in an untransformed world. There is no slide,
-        // recovery, moving platform or velocity change on this path.
+    // Shared movement columns receive the result first. Publish only changes
+    // to the scene, synchronously: later weapons and contacts observe them.
+    // Committed() updates this row once more after sector/height correction.
+    internal void PublishClear(int id, CharacterBody2D actor, Vector2 start, Vector2 initial,
+        Vector2 velocity, Vector2 bounds, ref Vector2 end)
+    {
         _direct++;
+        ref var motion = ref _motion[id];
+        motion.Velocity = velocity;
+        if (initial != velocity) actor.Velocity = velocity;
+        var prior = start;
         if (_audit)
         {
             bool hit = actor.MoveAndSlide();
@@ -184,9 +374,14 @@ public partial class WarMotionSpace : RefCounted
                 if (++_differences <= 4)
                     GD.PushError($"Motion mismatch frame {Engine.GetPhysicsFrames()} slot {id} at {start} -> {end}, engine {actor.Position}, hit {hit}");
             }
-            end = actor.Position;
+            prior = end = actor.Position;
         }
-        else if (end != start) actor.Position = end;
-        return true;
+        // No callbacks or contacts occur between the clear result and
+        // map bounds. Avoid notifying the visual subtree twice for actors
+        // pushing against a boundary.
+        var bounded = end.Clamp(new Vector2(32, 32), bounds);
+        if (bounded != end) ++_foldedBounds;
+        end = bounded;
+        if (end != prior) actor.Position = end;
     }
 }

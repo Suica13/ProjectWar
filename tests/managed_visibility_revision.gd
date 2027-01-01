@@ -1,5 +1,7 @@
 extends SceneTree
-## Compare each visibility transition with the legacy line-of-sight path.
+## Compare terrain culling against direct physics rays, then check the recorded
+## pre-migration visibility, fade and contact ordering for this exact scenario.
+const VISIBILITY_DIGEST := 2708283385
 ## Run headless with --fixed-fps 60, optionally add -- --timings.
 var checks := 0
 var failures := 0
@@ -29,7 +31,7 @@ func run() -> void:
 	w.ai_enabled = false
 	var fast = w.fog_of_war
 	var original = load("res://scripts/components/fog_of_war.gd").new()
-	original._pass = null
+	var use_grid: bool = w.projectile_system.probe_terrain
 	w.add_child(original)
 	if fast._pass == null or w.city.relief != null:
 		push_error("Requires a flat map and the managed assembly")
@@ -38,6 +40,7 @@ func run() -> void:
 	var count: int = w.actors.size()
 	var start := Vector2(3660,2920)
 	var before := PackedFloat64Array()
+	var signature := 0
 	var expected := PackedFloat64Array()
 	var flags := PackedInt32Array()
 	before.resize(count)
@@ -69,28 +72,34 @@ func run() -> void:
 			else: w.pilots.abandoned.erase(actor.actor_id)
 			before[i] = actor.fog_visibility
 			flags[i] = int(actor.fog_hidden)
+		w.projectile_system.probe_terrain = false
 		original.refresh(w)
+		w.projectile_system.probe_terrain = use_grid
 		for i in count:
 			var actor = w.actors[i]
 			expected[i] = actor.fog_visibility
 			if actor.fog_hidden: flags[i] |= 2
 			actor.fog_visibility = before[i]
 			actor.fog_hidden = (flags[i] & 1) != 0
+		signature = hash([signature, flags, expected, original.contacts.map(func(a): return a.actor_id)])
 		fast.refresh(w)
 		check(original.contacts == fast.contacts,"contact ordering on step %d"%step)
 		for i in count:
 			var actor = w.actors[i]
 			check(actor.fog_hidden == ((flags[i] & 2) != 0) and actor.fog_visibility == expected[i],
 				"visibility mismatch on step %d, actor %d"%[step,i])
+	check(signature == VISIBILITY_DIGEST,"pre-migration visibility digest %d" % signature)
 	if "--timings" in OS.get_cmdline_user_args():
 		for scenario in ["open","city"]:
 			for actor in w.actors:
 				actor.position = start + Vector2(randf_range(-60,60),randf_range(-60,60)) if scenario == "open" else start + Vector2(randf_range(-1800,1800),randf_range(-1800,1800))
 			for pass_node in [original,fast,fast,original]:
+				w.projectile_system.probe_terrain = use_grid and pass_node == fast
 				for tick in 15: pass_node.refresh(w)
 				var timer := Time.get_ticks_usec()
 				for tick in 480: pass_node.refresh(w)
-				print("FOG ",scenario," ",("script" if pass_node == original else "managed")," us ", (Time.get_ticks_usec()-timer)/480.0)
+				print("FOG ",scenario," ",("rays" if pass_node == original else "grid")," us ", (Time.get_ticks_usec()-timer)/480.0)
+	w.projectile_system.probe_terrain = use_grid
 	print("FOG CHECKS ",checks," failures ",failures)
 	w.queue_free()
 	await process_frame

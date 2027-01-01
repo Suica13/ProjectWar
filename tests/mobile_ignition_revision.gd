@@ -149,7 +149,7 @@ func run():
  var cancel:=InputEventScreenTouch.new();cancel.index=9;cancel.position=fire;cancel.canceled=true;screen._input(cancel)
  screen._physics_process(0.016)
  check(not w.commands[a.actor_id].fire,"canceled touch cannot leave fire held")
- screen._clear_inputs();a.abilities.by_id.emergency_evasion={};a.abilities.runtime_mechanics=true;a.boost_exhausted=false;a.abilities.evasion=0
+ screen._clear_inputs();a.abilities.by_id.emergency_evasion={};a.state_kernel.has_actions=true;a.boost_exhausted=false;a.abilities.evasion=0
  screen._update_mobile_controls()
  check(not screen.hud.get_node("MapButton").visible,"phone uses radar instead of separate map button")
  touch(screen,8,screen.minimap_rect.get_center(),true)
@@ -178,7 +178,7 @@ func run():
  screen._physics_process(0.016);w._apply_command(a,w.commands[a.actor_id])
  check(a.abilities.evasion>0 and a.invulnerable>0,"phone evasion button executes actual dodge and protection")
  screen._clear_inputs()
- a.abilities.reset();a.abilities.by_id.emergency_evasion={};a.abilities.runtime_mechanics=true;a.boost_exhausted=false;a.boost_heat=0
+ a.abilities.reset();a.abilities.by_id.emergency_evasion={};a.state_kernel.has_actions=true;a.boost_exhausted=false;a.boost_heat=0
  for pressed in [true,false,true]:
   w.submit_command(a.actor_id,{"boost":pressed})
   w._apply_command(a,w.commands[a.actor_id]);a.abilities.step(0.016)
@@ -190,10 +190,9 @@ func run():
  check(not screen.mobile_controls.get_node("Skills/System").visible,"unavailable system hidden")
  a.configure(session.default_config("RGM_79"));a.entry_remaining=0;a.order_guard=false;a.order_fire=false;a.order_move=Vector2.RIGHT;a.order_aim=Vector2.RIGHT;a.order_boost=true;a.presentation_active=true
  session.settings.particles=false
- for native in [false,true]:
-  a.motor.use_native=native;a.motor.boost_held=false;a.motor.boost_cooldown=0;a.boost_exhausted=false;a.boost_heat=0;a.stun_remaining=0
-  w.combat_fx.ignitions.clear();a.motor.step(0.016)
-  check(w.combat_fx.ignitions.has(a.actor_id),"real ignition triggers effect with particles disabled, native="+str(native))
+ a.motor.boost_held=false;a.motor.boost_cooldown=0;a.boost_exhausted=false;a.boost_heat=0;a.stun_remaining=0
+ w.combat_fx.ignitions.clear();a.motor.step(0.016)
+ check(w.combat_fx.ignitions.has(a.actor_id),"real ignition triggers effect with particles disabled")
  w.elapsed+=0.7;w.combat_fx._process(0)
  check(w.combat_fx.ignitions.is_empty(),"ignition expires without lingering allocations")
  for angle in [0.0,1.7,-2.6]:

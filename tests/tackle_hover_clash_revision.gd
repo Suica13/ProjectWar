@@ -106,12 +106,15 @@ func run() -> void:
  a.dp=0; a.tackle_remaining=1
  a.health.apply(probe,a.position+Vector2(100,0),b)
  check(normal_dp>0 and absf(a.dp-normal_dp*0.5)<0.01,"tackle halves final DP damage")
- a.tackle_remaining=0; a.motor.use_native=false; a.motor.startup_accel=0; a.motor.startup_hold=0; a.motor.startup_decel=0
+ a.tackle_remaining=0
  a.position=Vector2(4000,3000); a.velocity=Vector2.ZERO; a.order_move=Vector2.RIGHT; a.order_boost=true; a.boosting=true; a.boost_exhausted=false; a.boost_heat=0; a.motor.boost_held=true
- a.motor.step_script(0.016)
+ a.motor.step(0.016)
  var hover_velocity:float=a.velocity.length()
- a.position=Vector2(4000,3000); a.velocity=Vector2.ZERO; a.boosting=true; a.boost_exhausted=false; a.boost_heat=0; a.motor.boost_held=true; a.motor.hover=false
- a.motor.step_script(0.016)
+ a.position=Vector2(4000,3000); a.velocity=Vector2.ZERO; a.boosting=true; a.boost_exhausted=false; a.boost_heat=0; a.motor.boost_held=true
+ var standard:Dictionary=a.model.duplicate(true)
+ standard.unit.abilities=standard.unit.abilities.filter(func(skill):return skill.id!="hover_movement")
+ a.motor.configure(standard)
+ a.motor.step(0.016)
  var ordinary_velocity:float=a.velocity.length()
  check(hover_velocity>0 and ordinary_velocity>0 and absf(hover_velocity/ordinary_velocity-0.51)<0.08,"hover boost acceleration follows twofold inertia")
  a.configure(session.default_config("RGM_79"));b.configure(session.default_config("RGM_79"))

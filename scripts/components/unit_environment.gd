@@ -25,50 +25,6 @@ const AIR_VEHICLES := ["aircraft","ship"]
 static func step(actor: WarCombatActor, delta: float) -> void:
  actor.resolve_height(delta)
 
-static func transition(actor: WarCombatActor, delta: float, base: float, ground_target: float, mounted: bool) -> void:
- var was_falling: bool = actor.cliff_fall
- var previous: float = actor.elevation
- actor.landing_peak = maxf(actor.landing_peak, previous)
- var vehicle: Dictionary = actor.motor.vehicle
- var flying: bool = mounted or ((actor.abilities.flying or vehicle.get("type", "") in AIR_VEHICLES) and actor.stun_remaining <= 0)
- var floor_height := base+1.0
- if actor.in_space:
-  actor.vertical_speed = 0
- elif flying:
-  var target := float(actor.abilities.flight_spec.get("height",30)) if actor.abilities.flying else float(vehicle.get("flightHeight",30))
-  if mounted: target = float(actor.sfs_unit.vehicleController.flightHeight)
-  if actor.relief != null:
-   actor.cliff_fall = false
-   target = actor.relief.HIGH_AIR - maxf(0,actor.relief.ground(actor.position)) + 1
-  actor.vertical_speed = 0
-  actor.elevation += clampf(target-previous,-80*delta,45*delta)
- elif actor.cliff_fall:
-  var drop: float = actor.cliff_altitude-actor.relief.ground(actor.position)
-  actor.landing_peak = maxf(actor.landing_peak,drop+floor_height)
-  actor.relief.fall(actor,delta)
- elif actor.over_water and (previous < floor_height or actor.submerged):
-  actor.vertical_speed = 0
-  actor.elevation = move_toward(previous,floor_height,45*delta)
- elif actor.over_water:
-  actor.vertical_speed = maxf(-35,actor.vertical_speed-30*delta)
-  actor.elevation = maxf(floor_height,previous+actor.vertical_speed*delta)
-  if actor.elevation == floor_height: actor.vertical_speed = 0
- else:
-  actor.vertical_speed = 0
-  actor.elevation += clampf(ground_target-previous,-80*delta,45*delta)
- var wet := is_submerged(actor)
- if wet != actor.submerged: actor.feedback.emit(actor,"waterTransition",{})
- actor.submerged = wet
- if (previous > floor_height or was_falling) and not actor.cliff_fall and actor.elevation == floor_height and not wet and not actor.in_space:
-  actor.feedback.emit(actor,"landing",{"height":maxf(0,actor.landing_peak-floor_height)})
- if not actor.cliff_fall and actor.elevation <= floor_height: actor.landing_peak = floor_height
- if actor.environment_visual_height != actor.elevation:
-  actor.environment_visual_height = actor.elevation
-  actor.visual.position.y = -actor.elevation
-  if actor.relief == null: actor.visual.scale = Vector2.ONE*actor.visual.scale_at_height(actor.elevation)
- var mask := SFS_BODY if mounted else (1 if actor.in_space else (GROUND_BODY if flying else 3))
- if mounted and actor.collision_layer != SFS_BODY: actor.collision_layer = SFS_BODY
- if actor.collision_mask != mask: actor.collision_mask = mask
 static func friendly_link(actor: WarCombatActor, viewer: WarCombatActor) -> bool:
  if actor.team != viewer.team or actor.team not in [0,1]: return false
  var world := viewer.get_parent() as WarBattleWorld
@@ -145,29 +101,4 @@ static func mobility(actor: WarCombatActor) -> float:
  return maxf(0,float(stats.get(key,100)))/100.0
 
 static func update_terrain(actor: WarCombatActor) -> void:
- var point := actor.position
- if point == actor.terrain_sample_position: return
- actor.terrain_sample_position = point
- # The previous raster cell is still valid for small steps. Region-based
- # shorelines are deliberately never cached across different coordinates.
- if actor.terrain_sample_bounds.has_point(point): return
- var map: Dictionary = Session.city
- var cell := Vector2i(floori(point.x/float(map.tileWidth)), floori(point.y/float(map.tileHeight)))
- var tiled := map.has("waterTileMask")
- # Region shorelines can cross a tile. Only raster masks are constant inside it.
- if not tiled: actor.terrain_water = water_at(map, point)
- if cell == actor.terrain_cell: return
- if tiled or map.get("waterRegions",[]).is_empty():
-  var span := Vector2(map.tileWidth,map.tileHeight)
-  actor.terrain_sample_bounds = Rect2(Vector2(cell)*span,span)
- actor.terrain_cell = cell
- actor.terrain_kind = "ground"
- if cell.x < 0 or cell.y < 0 or cell.x >= int(map.columns) or cell.y >= int(map.get("rows", 0)):
-  if tiled: actor.terrain_water = false
-  return
- var index := cell.y*int(map.columns)+cell.x
- if tiled: actor.terrain_water = map.waterTileMask[index] == "1"
- var mountain: String = map.get("mountainTileMask", "")
- var forest: String = map.get("forestTileMask", "")
- if not mountain.is_empty() and mountain[index] == "1": actor.terrain_kind = "mountain"
- elif not forest.is_empty() and forest[index] == "1": actor.terrain_kind = "forest"
+ actor.state_kernel.sample_terrain()

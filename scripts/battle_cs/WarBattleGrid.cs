@@ -10,8 +10,39 @@ namespace ProjectWar.Battle;
 /// </summary>
 public partial class WarBattleGrid : RefCounted
 {
-    private static readonly StringName Hp = "hp", Exploded = "exploded", Team = "team",
-        Pending = "awaiting_deployment", Hidden = "fog_hidden";
+    private static readonly StringName State = "state_kernel", Hidden = "fog_hidden";
+    internal WarUnitState[] Seats = [];
+    internal UnitColumns StateColumns = new(0);
+    // The melee pass runs after movement. Keep reading the live columns
+    // between contacts: a counter can cancel the next actor's tackle.
+    public int next_tackler(int start)
+    {
+        var data = StateColumns;
+        for (int row = Math.Max(start, 0); row < data.tackle_remaining.Length; ++row)
+            if (data.tackle_remaining[row] > 0 && data.hp[row] > 0)
+                return row;
+        return -1;
+    }
+
+    // The decision snapshot is immutable until finish_decisions. Movement
+    // then writes these same rows. Later phases read the committed positions.
+    internal Vector2[] PositionRows => _positions;
+    internal Vector2[] VelocityRows = [];
+    internal WarMotorKernel[] Motors = [];
+    internal bool Isolated { get; private set; }
+    internal readonly int[] SingleWork = [0];
+    internal double[] MovementHeading = [];
+
+    // A detached one-row view uses the caller's existing columns and inventory.
+    // Do not attach the controller to a new bank during client prediction.
+    internal static WarBattleGrid Preview() => new()
+    {
+        Isolated = true, Seats = new WarUnitState[1], Units = new Node2D[1],
+        Motors = new WarMotorKernel[1], MovementHeading = new double[1], _positions = new Vector2[1], VelocityRows = new Vector2[1]
+    };
+
+    internal Vector2[] DecisionPositions => _positions;
+    internal bool HasDecisionPosition(int i) => (uint)i < (uint)_cells.Length && _cells[i] >= 0;
     internal Node2D[] Units = [];
     internal int[] Heads = [], Links = [];
     internal int Columns, Living;
@@ -31,8 +62,46 @@ public partial class WarBattleGrid : RefCounted
 
     public void finish_decisions() => _thinking = false;
 
-    // X/Y are the steering result, Z preserves the braking side effect. The
-    // accumulation order and scalar -> Vector2 rounding mirror staging.gd.
+    // Sample only velocities needed by avoidance. One member can be a
+    // neighbor to many searchers. As with positions, never consult the
+    // snapshot after movement starts or for an unbound preview actor.
+    private int[] _velocityRound = [];
+    private Vector2 DecisionVelocity(int i)
+    {
+        if (!_thinking) return ((CharacterBody2D)Units[i]).Velocity;
+        if (_velocityRound[i] != _round)
+        {
+            _velocityRound[i] = _round;
+            VelocityRows[i] = ((CharacterBody2D)Units[i]).Velocity;
+        }
+        return VelocityRows[i];
+    }
+
+    internal void SteeringSample(WarUnitState unit, bool wantVelocity, out Vector2 position, out Vector2 velocity)
+    {
+        int i = unit.actor_id;
+        if (_thinking && (uint)i < Seats.Length && Seats[i] == unit && _cells[i] >= 0)
+        {
+            position = _positions[i];
+            velocity = wantVelocity ? DecisionVelocity(i) : default;
+            return;
+        }
+        position = unit.Body.Position;
+        velocity = wantVelocity ? unit.Body.Velocity : default;
+    }
+
+    // Outside the read-only decision round, use the current seat data.
+    // Both sources feed the same steering and scoring rules.
+    private static readonly StringName Sight = "sight";
+
+    private bool Eligible(int i) => _thinking ? (_state[i] & 7) == 3 :
+        !Seats[i].exploded && Seats[i].hp > 0 && !Seats[i].awaiting_deployment;
+    private int Seat(int i) => Seats[i].actor_id;
+    private int Side(int i) => _thinking ? _state[i] >> 3 : Seats[i].team;
+    private Vector2 Location(int i) => _thinking ? _positions[i] : Units[i].Position;
+    private double HealthWeight(int i) => _thinking ? _healthWeights[i] : Seats[i].TargetWeight;
+
+    // X/Y are the steering result, Z preserves the braking side effect.
     public Vector3 avoid_neighbors(int actor, int team, Vector2 origin, Vector2 move,
         Vector2 travel, bool staging, bool predict, double spacing)
     {
@@ -44,20 +113,20 @@ public partial class WarBattleGrid : RefCounted
         var cursor = new Cursor(this, origin, radius);
         for (int i = cursor.Next(); i >= 0; i = cursor.Next())
         {
-            if (i == actor || (_state[i] & 7) != 3) continue;
-            Vector2 away = origin - _positions[i];
+            if (!Eligible(i) || Seat(i) == actor) continue;
+            Vector2 away = origin - Location(i);
             if (away.LengthSquared() > radius * radius) continue;
             double gap = away.Length();
-            bool friendly = staging && (_state[i] >> 3) == team;
+            bool friendly = staging && Side(i) == team;
             double limit = friendly ? spacing : 110;
             if (gap < limit)
             {
                 var outward = gap > 1 ? away / (float)gap :
-                    actor < i ? Vector2.Right : Vector2.Left;
+                    actor < Seat(i) ? Vector2.Right : Vector2.Left;
                 separation += outward * (float)(1.0 - gap / limit) * (friendly ? 2.5f : 1.2f);
             }
             if (!friendly || !predict) continue;
-            Vector2 velocity = ((CharacterBody2D)Units[i]).Velocity;
+            Vector2 velocity = DecisionVelocity(i);
             var closing = travel - velocity;
             if (closing.Dot(away) < 0)
             {
@@ -86,41 +155,6 @@ public partial class WarBattleGrid : RefCounted
         return new Vector3(result.X, result.Y, brake ? 1 : 0);
     }
 
-    // Only flat maps can skip the height/cover predicate. The pressure
-    // dictionary belongs to this exact AI round, including the original
-    // threat-refresh interval. A first-hit tie always keeps the earlier unit.
-    public Node2D? choose_target(Vector2 origin, int team, double radius, Godot.Collections.Dictionary pressure)
-    {
-        var cursor = new Cursor(this, origin, radius);
-        Node2D? target = null;
-        double best = double.PositiveInfinity;
-        for (int i = cursor.Next(); i >= 0; i = cursor.Next())
-        {
-            if ((_state[i] & 7) != 3 || (_state[i] >> 3) == team) continue;
-            Vector2 offset = (_positions[i] - origin).Abs();
-            if (radius <= 1380 && (offset.X > 1200 || offset.Y > 675)) continue;
-            double squared = offset.LengthSquared();
-            if (squared > radius * radius) continue;
-            // Many searchers visit the same enemy. Fetch its focus once
-            // per decision round, after the optional threat refresh.
-            ref int focus = ref _focus[i];
-            if (focus < 0)
-            {
-                if (pressure.TryGetValue(i, out var p))
-                {
-                    focus = p.AsInt32();
-                    p.Dispose();
-                }
-                else focus = 0;
-            }
-            double score = squared * _healthWeights[i] * (1.0 + 0.12 * focus);
-            if (score >= best) continue;
-            target = Units[i];
-            best = score;
-        }
-        return target;
-    }
-
     private int[] _focus = [];
     private double[] _healthWeights = [];
 
@@ -135,15 +169,78 @@ public partial class WarBattleGrid : RefCounted
 
     public void bind_roster(GArray actors)
     {
+        // The roster can change without changing length (pilot transfers).
+        // Never let a removed seat retain the storage of an entire match.
+        var prior = Seats;
+        var previous = StateColumns;
         int n = actors.Count;
+        var weapons = new WeaponRow[n];
         Units = new Node2D[n];
+        Seats = new WarUnitState[n];
+        StateColumns = new UnitColumns(n);
+        _published = false;
+        _state = new byte[n];
+        _healthWeights = new double[n];
+        Array.Clear(_detail);
         Links = new int[n];
         _positions = new Vector2[n];
+        VelocityRows = new Vector2[n];
+        _velocityRound = new int[n];
+        _pressureRevision = -1;
+        Motors = new WarMotorKernel[n];
+        MovementHeading = new double[n];
         _previous = new int[n];
         _cells = new int[n];
         _focus = new int[n];
         for (int i = 0; i < n; i++)
+        {
             Units[i] = (Node2D)actors[i].AsGodotObject();
+            Seats[i] = Units[i].Get(State).As<WarUnitState>();
+            Seats[i].Attach(StateColumns, i);
+            Motors[i] = Seats[i].Motor;
+            Seats[i].Weapons?.Attach(weapons, i);
+        }
+        // Surviving seats copied directly to the new columns. Detaching
+        // everyone first allocated an entire set of one-row columns for
+        // each unchanged seat whenever a pilot switched units.
+        for (int i = 0; i < prior.Length; ++i)
+        {
+            var old = prior[i];
+            if (!old.Owns(previous, i)) continue;
+            old.draw_rig?.release_draw();
+            old.Detach();
+            old.Weapons?.Detach();
+        }
+    }
+
+    // Reuse the same columns
+    // across selections. The previous detail band gets a small advantage so
+    // two nearby actors do not trade places with each camera movement.
+    private float[] _distance = [];
+    private int[] _rank = [];
+    private byte[] _detail = [];
+
+    public byte[] rig_budget(Vector2 camera, int quota)
+    {
+        int n = Units.Length;
+        if (_detail.Length != n)
+        {
+            _distance = new float[n];
+            _rank = new int[n];
+            _detail = new byte[n];
+        }
+        int visible = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            var unit = Units[i];
+            if (!IsInstanceValid(unit) || !unit.IsVisibleInTree()) continue;
+            _distance[visible] = unit.Position.DistanceSquaredTo(camera) * (_detail[i] == 1 ? .8f : 1f);
+            _rank[visible++] = i;
+        }
+        Array.Sort(_distance, _rank, 0, visible);
+        Array.Clear(_detail);
+        for (int i = 0; i < visible; ++i) _detail[_rank[i]] = (byte)(i < quota ? 1 : 2);
+        return _detail;
     }
 
     private int Column(double x) => Math.Clamp((int)(x / Size), 0, Columns - 1);
@@ -164,27 +261,72 @@ public partial class WarBattleGrid : RefCounted
 
     // Eligibility is sampled in the existing roster pass. A newly spawned actor
     // may join later in the same tick, so query live flags for actual hits.
-    public int[] rebuild(byte[] included, int living, double[] healthWeights, bool thinking)
+    private bool _published;
+    private int _hittable;
+
+    public bool rebuild(GArray living, GArray hittable, bool thinking)
     {
+        // Most frames have identical membership. Rebuild a typed scene list
+        // only if its contents changed, without assuming the count is enough.
+        bool refresh = !_published || living.Count != Living || hittable.Count != _hittable;
+        var data = StateColumns;
+        for (int i = 0; i < Seats.Length; ++i)
+        {
+            var seat = Seats[i];
+            // A secondary query index can outlive a bind on the main one.
+            bool local = seat.Owns(data, i);
+            bool alive = (local ? data.hp[i] : seat.hp) > 0;
+            bool gone = local ? data.exploded[i] : seat.exploded;
+            byte status = (byte)(gone ? 0 : alive ? 3 : 1);
+            refresh |= (_state[i] & 3) != status;
+            _state[i] = status;
+            if (!thinking || status == 0) continue;
+            if (seat.actor_id != i || (uint)seat.team > 31)
+            {
+                thinking = false;
+                continue;
+            }
+            _state[i] |= (byte)((seat.team << 3) | (seat.awaiting_deployment ? 4 : 0));
+            if (alive) _healthWeights[i] = seat.TargetWeight;
+        }
+        ++_round;
         _thinking = thinking;
         if (thinking) Array.Fill(_focus, -1);
-        _healthWeights = healthWeights;
-        _state = included;
-        Living = living;
+        if (refresh)
+        {
+            living.Clear();
+            hittable.Clear();
+            for (int i = 0; i < Units.Length; ++i)
+            {
+                if ((_state[i] & 1) == 0) continue;
+                hittable.Add(Units[i]);
+                if ((_state[i] & 2) != 0) living.Add(Units[i]);
+            }
+            Living = living.Count;
+            _hittable = hittable.Count;
+            _published = true;
+        }
         Array.Fill(Heads, -1);
         for (int i = Units.Length - 1; i >= 0; i--)
         {
-            if ((included[i] & 1) != 0) Insert(i, Cell(_positions[i] = Units[i].Position));
+            if ((_state[i] & 1) != 0) Insert(i, Cell(_positions[i] = Units[i].Position));
             else _cells[i] = -1;
         }
-        // PackedInt32Array is copied once. The actor loop can now avoid a
-        // managed call for every move that stays inside the same bucket.
-        return _cells;
+        return thinking;
     }
+
+    // Only diagnostics need a complete copy of the cell column.
+    public int[] snapshot_cells() => _cells;
 
     public void relocate(int i, Vector2 at)
     {
-        int old = _cells[i], cell = Cell(at);
+        _positions[i] = at;
+        RelocateTo(i, Cell(at));
+    }
+
+    private void RelocateTo(int i, int cell)
+    {
+        int old = _cells[i];
         if (cell == old) return;
         if (old >= 0)
         {
@@ -244,7 +386,7 @@ public partial class WarBattleGrid : RefCounted
                 continue;
             }
             if (at.DistanceSquaredTo(other.Position) <= limit &&
-                !other.Get(Exploded).AsBool() && (wrecks || other.Get(Hp).AsDouble() > 0))
+                !Seats[i].exploded && (wrecks || Seats[i].hp > 0))
                 result.Add(other);
         }
     }
@@ -279,9 +421,8 @@ public partial class WarBattleGrid : RefCounted
         {
             Node2D other = Units[entry.Index];
             Vector2 pos = other.Position;
-            if (origin.DistanceTo(pos) > reach || other.Get(Team).AsInt32() == team ||
-                other.Get(Exploded).AsBool() || other.Get(Hp).AsDouble() <= 0 ||
-                other.Get(Pending).AsBool() || (local && other.Get(Hidden).AsBool())) continue;
+            if (origin.DistanceTo(pos) > reach || Seats[entry.Index].team == team ||
+                !Seats[entry.Index].CanTarget || (local && other.Get(Hidden).AsBool())) continue;
             if (world.Call(LineClear, origin, pos).AsBool()) return other;
         }
         return null;
@@ -298,8 +439,7 @@ public partial class WarBattleGrid : RefCounted
             var pos = other.Position;
             double d = at.DistanceSquaredTo(pos);
             if (d >= best || d > limit || origin.DistanceTo(pos) > reach ||
-                other.Get(Team).AsInt32() == team || other.Get(Exploded).AsBool() ||
-                other.Get(Hp).AsDouble() <= 0 || other.Get(Pending).AsBool() ||
+                Seats[i].team == team || !Seats[i].CanTarget ||
                 (local && other.Get(Hidden).AsBool())) continue;
             best = d;
             target = other;

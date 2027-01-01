@@ -11,6 +11,7 @@ namespace ProjectWar.Battle;
 /// </summary>
 public partial class WarUnitState : RefCounted
 {
+    public double path_refresh { get => _data.path_refresh[_row]; set => _data.path_refresh[_row] = value; }
     // Godot copies double[] into a PackedFloat64Array at the binding boundary.
     // Reuse the managed staging buffer by length. The actor's live state is
     // never read from this storage, and earlier script results stay independent.
@@ -23,38 +24,6 @@ public partial class WarUnitState : RefCounted
     }
 
     private static double Decay(double time, double delta) => Math.Max(0.0, time - delta);
-
-    // Return the exact elapsed burn slice, including a short final tick. Only
-    // authority accumulates damage. Clients still advance the duration locally.
-    public double[] recover(double delta, double stun, double protection, bool down,
-        double delay, double dp, double burn, double accumulator, bool authority,
-        double recovery, double grace)
-    {
-        bool stoodUp = stun > 0 && stun <= delta;
-        protection = stoodUp && down ? grace : Decay(protection, delta);
-        stun = Decay(stun, delta);
-        delay = Decay(delay, delta);
-        if (stoodUp)
-        {
-            dp = delay = 0;
-            down = false;
-        }
-        else if (delay == 0 && stun <= 0)
-            dp = Math.Max(0, dp - recovery * delta);
-        double slice = Math.Min(burn, delta);
-        burn = Decay(burn, delta);
-        double damage = 0;
-        if (slice > 0 && authority)
-        {
-            accumulator += slice;
-            if (accumulator >= 0.25 || burn == 0)
-            {
-                damage = 200 * accumulator;
-                accumulator = 0;
-            }
-        }
-        return Reply([stun, protection, down ? 1 : 0, delay, dp, burn, accumulator, damage]);
-    }
 
     // Preserve event order. A daze may be followed by a longer status stun
     // in the very same attack. Only a knockdown grants recovery protection.
@@ -92,7 +61,7 @@ public partial class WarUnitState : RefCounted
 
     public double[] resolve_hit(GDictionary components, GDictionary bonuses, GDictionary defenses,
         double baseBonus, double parts, double critical, bool guarding, bool evading,
-        bool tackleMelee, double trueDamage)
+        bool tackleMelee, double trueDamage, double shieldHp)
     {
         double total = 0, beam = 0;
         foreach (var component in components)
@@ -121,7 +90,30 @@ public partial class WarUnitState : RefCounted
             : trueDamage;
         if (evading) amount *= 0.5;
         if (tackleMelee) amount *= 0.5;
-        return Reply([amount, beam > 0 ? beam / total : 0.0]);
+        // Shield overflow bypasses DP. Contact effects and break events run
+        // in the scene after both the shield and the hull have been updated.
+        return Reply([amount, beam > 0 ? beam / total : 0.0,
+            Math.Max(0, shieldHp - amount), Math.Max(0, amount - shieldHp)]);
+    }
+
+    // A roll is allowed with less than one action's worth of heat left.
+    // A stale replicated animation alone cannot bypass the local input guard.
+    public double evasion_heat(double hp, double entryTime, double now, double until,
+        double remaining, bool exhausted, bool equipped, bool locked,
+        double heat, double capacity, double cost)
+    {
+        if (hp <= 0 || entryTime > 0 || now < until || remaining > 0 || exhausted ||
+            !equipped || locked || capacity <= 0) return -1;
+        return Math.Min(capacity, heat + cost);
+    }
+
+    public double detonation_time(double time, double delta) => Decay(time, delta);
+
+    public double system_heal(double hp, double maxHp, double fraction, bool purge)
+    {
+        if (purge) fraction = Math.Clamp(fraction, 0, 1);
+        else if (fraction <= 0) return hp;
+        return Math.Min(maxHp, hp + maxHp * fraction);
     }
 
     // Active systems advance even during a melee clash. The actor may change
@@ -152,23 +144,6 @@ public partial class WarUnitState : RefCounted
         return Reply([value, value >= 1 - 0.000001 ? 1 : 0]);
     }
 
-    // Scene code keeps the order of entry feedback, ship loss and final
-    // explosion effects. Death advances a separate timer even while exploded.
-    public double[] wreck(double delta, double age, double respawn, double delay)
-    {
-        age += delta;
-        return Reply([age, Decay(respawn, delta), age >= delay ? 1 : 0]);
-    }
-
-    public double[] entry(double delta, double time, double settle)
-    {
-        double next = Decay(time, delta);
-        return Reply([next, time > settle && next <= settle ? 1 : 0]);
-    }
-
     public double[] cooldowns(double delta, double system, double form, double evade)
         => Reply([Decay(system, delta), Decay(form, delta), Decay(evade, delta)]);
-
-    public double[] tackle(double delta, double cooldown, double duration)
-        => Reply([Decay(cooldown, delta), Decay(duration, delta)]);
 }

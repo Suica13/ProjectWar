@@ -11,14 +11,24 @@ namespace ProjectWar.Battle;
 public partial class WarProjectileQuery : RefCounted
 {
     private int[] _heads = [], _next = [];
+    private WarUnitState[] _seats = [];
     private Node2D[] _actors = [];
+    private Vector2[] _positions = [];
+    private bool _publishedGrid;
+    private int[] _pendingHits = [];
     private int _columns, _rows, _living;
     private double _cell;
     private byte[] _walls = [];
     private int _wallColumns, _wallRows;
     private double _wallCell;
     private GArray _candidates = null!;
-    private Vector2[] _positions = [];
+    private Node2D? _resolver;
+    private static readonly StringName ShieldRay = "shield_ray";
+    public bool event_shield { get; private set; }
+    public long shield_tests { get; private set; }
+    public long shield_samples { get; private set; }
+    public long shield_events { get; private set; }
+    public void bind_shields(Node2D resolver) => _resolver = resolver;
 
     // Within one ordered volley the grid's links are fixed. Once every unit
     // in a bucket is known to be friendly, skip that entire linked list.
@@ -28,39 +38,26 @@ public partial class WarProjectileQuery : RefCounted
         public int Team;
     }
     private FriendlyCell[] _friendly = [];
-    private bool _cacheTeams;
-    public void cache_teams(bool enabled) => _cacheTeams = enabled;
     public void bind_output(GArray candidates) => _candidates = candidates;
-
-    // Bound on roster changes, including swaps at constant population.
-    // A Node reference does not own the node. Positions always come from
-    // the live scene, and this instance belongs to one battle only.
-    public void bind_actors(GArray actors)
-    {
-        _actors = new Node2D[actors.Count];
-        for (int i = 0; i < _actors.Length; i++)
-            _actors[i] = (Node2D)actors[i].AsGodotObject();
-    }
 
     // Share the world's ordered grid. Do not marshal packed arrays or rebuild
     // a second actor list for every volley.
     public void prepare_grid(WarBattleGrid grid)
     {
         _actors = grid.Units;
-        prepare(grid.Heads, grid.Links, grid.Columns, grid.Living, grid.Size);
-    }
-
-    public void prepare(int[] heads, int[] links, int columns, int living, double cell)
-    {
+        _positions = grid.PositionRows;
+        _publishedGrid = true;
+        if (_pendingHits.Length < _actors.Length) _pendingHits = new int[_actors.Length];
+        _seats = grid.Seats;
         ++_generation;
         if (_contacts.Length != _actors.Length) _contacts = new Contact[_actors.Length];
-        if (_cacheTeams && _friendly.Length != heads.Length) _friendly = new FriendlyCell[heads.Length];
-        _heads = heads;
-        _next = links;
-        _cell = cell;
-        _columns = columns;
-        _rows = columns > 0 && _actors.Length == links.Length ? heads.Length / columns : 0;
-        _living = living;
+        if (_friendly.Length != grid.Heads.Length) _friendly = new FriendlyCell[grid.Heads.Length];
+        _heads = grid.Heads;
+        _next = grid.Links;
+        _cell = grid.Size;
+        _columns = grid.Columns;
+        _rows = _columns > 0 && _actors.Length == _next.Length ? _heads.Length / _columns : 0;
+        _living = grid.Living;
     }
 
     private static int Cell(double pos, double size, int count) =>
@@ -68,10 +65,10 @@ public partial class WarProjectileQuery : RefCounted
 
     // A weapon hit may destroy a shield, eject its pilot, or move a target.
     // Keep a lazy view per physics tick. Direct hits evict only their contacts.
-    private static readonly StringName Team = "team", Shield = "shield_hp", HitRadius = "hit_radius_squared";
+    private static readonly StringName HitRadius = "hit_radius_squared";
     private struct Contact
     {
-        public long Seen, Inspected, Defense;
+        public long Seen, Inspected, Defense, Changed;
         public Vector2 Position;
         public int Team;
         public bool Shield;
@@ -83,7 +80,7 @@ public partial class WarProjectileQuery : RefCounted
     }
     private Contact[] _contacts = [];
     private long _generation;
-    private readonly record struct Attack(Vector2 Origin, Vector2 Direction, int Team, double Range, Vector2 End);
+    private readonly record struct Attack(Vector2 Origin, Vector2 Direction, int Team, double Range, Vector2 End, bool Direct);
 
     // A hull may be missed while an outstretched shield is hit. Never narrow
     // these rays until the live resolver has already evaluated that exact pose
@@ -96,8 +93,31 @@ public partial class WarProjectileQuery : RefCounted
         c.Inverse = inverse;
         c.Half = half;
         c.Elevation = new Vector2(0, (float)elevation);
-        c.RadiusSquared = unit.Get(HitRadius).AsDouble();
         c.ShieldPose = _generation;
+    }
+
+    // Same segment-vs-oriented-box calculation for ordinary rounds and
+    // authored contact queries. Both endpoints are transformed before the
+    // subtraction, using float vectors and double division as in the scene.
+    public double shield_fraction(Transform2D inverse, Vector2 half, Vector2 height, Vector2 start, Vector2 end)
+    {
+        Vector2 a = inverse * (start - height);
+        Vector2 d = inverse * (end - height) - a;
+        double lo = 0, hi = 1;
+        for (int axis = 0; axis < 2; ++axis)
+        {
+            double origin = a[axis], delta = d[axis], r = half[axis];
+            if (Math.Abs(delta) < 0.00001)
+            {
+                if (Math.Abs(origin) > r) return double.PositiveInfinity;
+                continue;
+            }
+            double enter = (-r - origin) / delta, leave = (r - origin) / delta;
+            lo = Math.Max(lo, Math.Min(enter, leave));
+            hi = Math.Min(hi, Math.Max(enter, leave));
+            if (lo > hi) return double.PositiveInfinity;
+        }
+        return lo;
     }
 
     private static bool MayTouchShield(in Contact c, in Attack shot)
@@ -114,7 +134,17 @@ public partial class WarProjectileQuery : RefCounted
                  (a.Y >  extent.Y && b.Y >  extent.Y));
     }
 
-    public void invalidate_volley() => ++_generation;
+    public void invalidate_volley()
+    {
+        ++_generation;
+        _publishedGrid = false;
+    }
+
+    public void invalidate_pair(int targetIndex, Node2D target, int ownerIndex, Node2D owner)
+    {
+        invalidate_contact(targetIndex, target);
+        invalidate_contact(ownerIndex, owner);
+    }
 
     public void invalidate_contact(int index, Node2D unit)
     {
@@ -125,92 +155,146 @@ public partial class WarProjectileQuery : RefCounted
             return;
         }
         int slot = _contacts[index].FriendlySlot;
-        if (_cacheTeams && (uint)slot < _friendly.Length) _friendly[slot].Generation = 0;
-        _contacts[index] = default;
+        if ((uint)slot < _friendly.Length) _friendly[slot].Generation = 0;
+        _contacts[index] = new Contact { Changed = _generation };
     }
 
-    private bool Possible(int index, Vector2 midpoint, double squared, in Attack shot)
+    // For plain hull hits the broad phase already computes the exact chord.
+    // Keep its double precision distance and original ordering. The ordered
+    // broad-phase API still defers any possible shield to its caller.
+    public int body_row { get; private set; }
+    public double body_distance { get; private set; }
+    private int _candidateCount;
+    private bool _shieldRequired;
+
+    private bool Possible(int index, Vector2 midpoint, double squared, in Attack shot, out double distance, out bool shieldHit)
     {
+        distance = double.PositiveInfinity;
+        shieldHit = false;
         ref Contact c = ref _contacts[index];
-        if (c.Inspected == _generation && c.Team == shot.Team) return false;
-        Node2D actor = _actors[index];
-        if (c.Seen != _generation)
-        {
-            if (!IsInstanceValid(actor)) return false;
-            c.Position = actor.Position;
-            c.Seen = _generation;
-        }
-        if (midpoint.DistanceSquaredTo(c.Position) > squared) return false;
         if (c.Inspected != _generation)
         {
-            c.Team = actor.Get(Team).AsInt32();
-            // Most flight segments are still inside friendly formation.
-            // Resolve expensive defensive properties only for a hostile probe.
+            // Read the contiguous seat data before entering the scene tree.
+            // A friendly formation needs neither transforms nor a hull radius.
+            c.Team = _seats[index].team;
             c.Defense = 0;
             c.Inspected = _generation;
         }
         if (c.Team == shot.Team) return false;
+        Node2D actor = _actors[index];
+        if (c.Seen != _generation)
+        {
+            if (_publishedGrid && c.Changed != _generation) c.Position = _positions[index];
+            else
+            {
+                if (!IsInstanceValid(actor)) return false;
+                c.Position = actor.Position;
+            }
+            c.Seen = _generation;
+        }
+        if (midpoint.DistanceSquaredTo(c.Position) > squared) return false;
         if (c.Defense != _generation)
         {
-            c.Shield = actor.Get(Shield).AsDouble() > 0;
-            if (!c.Shield) c.RadiusSquared = actor.Get(HitRadius).AsDouble();
+            c.Shield = _seats[index].shield_hp > 0;
+            c.RadiusSquared = actor.Get(HitRadius).AsDouble();
             c.Defense = _generation;
         }
-        if (c.Shield && (shot.Range < 0 || c.ShieldPose != _generation || MayTouchShield(in c, in shot)))
-            return true;
+        if (c.Shield && (c.ShieldPose != _generation || MayTouchShield(in c, in shot)))
+        {
+            if (!shot.Direct || _resolver == null)
+            {
+                _shieldRequired = true;
+                return true;
+            }
+            if (_seats[index].exploded) return false;
+            ++shield_tests;
+            // The first test samples the live rig, including multiple shields.
+            // remember_shield stores only unambiguous, stable single boxes.
+            double fraction;
+            if (c.ShieldPose == _generation)
+                fraction = shield_fraction(c.Inverse, c.Half, c.Elevation, shot.Origin, shot.End);
+            else
+            {
+                ++shield_samples;
+                fraction = _resolver.Call(ShieldRay, actor, shot.Origin, shot.End, true).AsDouble();
+            }
+            if (fraction <= 1)
+            {
+                distance = shot.Range * fraction;
+                shieldHit = true;
+            }
+        }
         var offset = shot.Origin - c.Position;
         double b = offset.Dot(shot.Direction);
         // The exact resolver uses the same float vector products followed by
         // double arithmetic. Treat tangents as possible, including rounding.
         double squaredDistance = offset.LengthSquared();
         double discriminant = b * b - squaredDistance + c.RadiusSquared;
-        if (discriminant < -0.01) return false;
-        if (shot.Range < 0 || discriminant < 0) return true;
+        if (discriminant < -0.01) return shieldHit;
+        if (discriminant < 0) return true;
         // Reject contacts on the infinite line that lie outside this tick's
         // segment. Mirror the resolver's float Dot / double subtraction order.
         var chord = Math.Sqrt(discriminant);
-        return -b - chord <= shot.Range + 0.0001 &&
-               (squaredDistance <= c.RadiusSquared || -b + chord >= -0.0001);
+        double entry = Math.Max(0.0, -b - chord);
+        bool inside = squaredDistance <= c.RadiusSquared;
+        // Shield wins an exact tie with its own hull, and the first
+        // actor wins ties across the ordered grid.
+        if (entry < distance && entry <= shot.Range && (inside || -b + chord >= 0))
+        {
+            distance = entry;
+            shieldHit = false;
+        }
+        return shieldHit || (-b - chord <= shot.Range + 0.0001 && (inside || -b + chord >= -0.0001));
     }
 
-    public int probe_volley(Vector2 from, Vector2 to, Vector2 direction, double travel, int team)
+    public int probe_segment(Vector2 from, Vector2 to, Vector2 direction, double travel, int team) =>
+        Probe(from, to, direction, travel, team, false);
+
+    private int Probe(Vector2 from, Vector2 to, Vector2 direction, double travel, int team, bool plain)
     {
         if (_rows == 0 || _cell <= 0 || MayCrossWall(from, to)) return 0;
-        return Collect((from + to) * 0.5f, travel * 0.5 + 80, -1, _candidates,
-            new Attack(from, direction, team, -1, to)) ? 2 : 1;
+        body_row = -1;
+        body_distance = double.PositiveInfinity;
+        _candidateCount = 0;
+        _shieldRequired = false;
+        event_shield = false;
+        bool found = Collect((from + to) * 0.5f, travel * 0.5 + 80, -1, _candidates,
+            new Attack(from, direction, team, travel, to, plain));
+        if (_shieldRequired) body_row = -1;
+        if (!found) return 1;
+        // No Godot array for a resolved hull or shield. Authored payloads
+        // and standalone broad-phase probes retain the ordered candidate list.
+        if (plain && body_row >= 0) return 3;
+        _candidates.Clear();
+        for (int i = 0; i < _candidateCount; ++i) _candidates.Add(_actors[_pendingHits[i]]);
+        return 2;
     }
 
-    public int probe_segment(Vector2 from, Vector2 to, Vector2 direction, double travel, int team)
-    {
-        if (_rows == 0 || _cell <= 0 || MayCrossWall(from, to)) return 0;
-        return Collect((from + to) * 0.5f, travel * 0.5 + 80, -1, _candidates,
-            new Attack(from, direction, team, travel, to)) ? 2 : 1;
-    }
-
-    // With an output buffer we need ALL live candidates, in grid order.
-    // Without one we only need to prove an empty corridor. Use the snapshot
-    // of this tick and stop looking at the first possible contact.
-    private struct Search(Vector2 point, double squared, int owner, GArray? output, Attack? attack)
+    // Preserve roster order for equal-distance contacts. A tether uses
+    // the full candidate list since it can have a different collision radius.
+    private struct Search(Vector2 point, double squared, int owner, GArray output, Attack? attack)
     {
         private Node2D? _ownerFirst;
         public bool HasContact { get; private set; }
 
-        public bool Visit(int index, WarProjectileQuery grid)
+        public void Visit(int index, WarProjectileQuery grid)
         {
-            if (output == null)
-                return index != owner && point.DistanceSquaredTo(grid._positions[index]) <= squared;
-
             if (attack is { } shot)
             {
-                if (!grid.Possible(index, point, squared, in shot)) return false;
-                if (!HasContact) output.Clear();
+                if (!grid.Possible(index, point, squared, in shot, out var distance, out bool shieldHit)) return;
+                if (!grid._shieldRequired && distance < grid.body_distance && !grid._seats[index].exploded)
+                {
+                    grid.body_row = grid._candidateCount;
+                    grid.body_distance = distance;
+                    grid.event_shield = shieldHit;
+                }
+                grid._pendingHits[grid._candidateCount++] = index;
                 HasContact = true;
-                output.Add(grid._actors[index]);
-                return false;
+                return;
             }
 
             var unit = grid._actors[index];
-            if (!IsInstanceValid(unit) || point.DistanceSquaredTo(unit.Position) > squared) return false;
+            if (!IsInstanceValid(unit) || point.DistanceSquaredTo(unit.Position) > squared) return;
             if (!HasContact)
             {
                 // A shooter alone is not a contact. Keep the old ordering if
@@ -219,14 +303,14 @@ public partial class WarProjectileQuery : RefCounted
                 if (index == owner)
                 {
                     _ownerFirst = unit;
-                    return false;
+                    return;
                 }
                 if (owner >= 0) output.Clear();
                 if (_ownerFirst != null) output.Add(_ownerFirst);
                 HasContact = true;
             }
             output.Add(unit);
-            return false;
+            return;
         }
     }
 
@@ -251,9 +335,9 @@ public partial class WarProjectileQuery : RefCounted
         return true;
     }
 
-    private bool Collect(Vector2 point, double radius, int owner, GArray? output, Attack? attack = null)
+    private bool Collect(Vector2 point, double radius, int owner, GArray output, Attack? attack = null)
     {
-        if (owner < 0 && attack == null) output?.Clear();
+        if (owner < 0 && attack == null) output.Clear();
         if (_rows == 0 || _cell <= 0) return false;
         int x0 = Cell(point.X - radius, _cell, _columns), x1 = Cell(point.X + radius, _cell, _columns);
         int y0 = Cell(point.Y - radius, _cell, _rows), y1 = Cell(point.Y + radius, _cell, _rows);
@@ -261,7 +345,7 @@ public partial class WarProjectileQuery : RefCounted
         if ((x1 - x0 + 1) * (y1 - y0 + 1) > _living)
         {
             for (int i = 0; i < _actors.Length; i++)
-                if (search.Visit(i, this)) return true;
+                search.Visit(i, this);
             return search.HasContact;
         }
         for (int x = x0; x <= x1; x++)
@@ -270,11 +354,11 @@ public partial class WarProjectileQuery : RefCounted
             int cell = y * _columns + x;
             int i = _heads[cell];
             if (i < 0) continue;
-            if (_cacheTeams && attack is { } shot && _actors.Length >= 96 &&
+            if (attack is { } shot && _actors.Length >= 96 &&
                 AllFriendly(cell, i, shot.Team)) continue;
             for (int left = _next.Length; left > 0 && (uint)i < _next.Length; left--)
             {
-                if (search.Visit(i, this)) return true;
+                search.Visit(i, this);
                 i = _next[i];
             }
         }
@@ -354,32 +438,8 @@ public partial class WarProjectileQuery : RefCounted
     public int probe_flight(Vector2 from, Vector2 to, double travel, int ownerIndex)
     {
         if (_rows == 0 || _cell <= 0 || MayCrossWall(from, to)) return 0;
+        body_row = -1;
         return Collect((from + to) * 0.5f, travel * 0.5 + 80, ownerIndex, _candidates) ? 2 : 1;
-    }
-
-    // Certify only empty corridors for this tick. A hit invalidates the
-    // certificates, and ambiguous segments always use live ordered queries.
-    public byte[] open_flights(Vector4[] segments, double[] distances, int[] owners)
-    {
-        byte[] clear = new byte[segments.Length];
-        if (_rows == 0 || _cell <= 0 || segments.Length != distances.Length ||
-            segments.Length != owners.Length) return clear;
-        if (_positions.Length != _actors.Length) _positions = new Vector2[_actors.Length];
-        for (int i = 0; i < _actors.Length; i++)
-        {
-            if (!IsInstanceValid(_actors[i])) return clear;
-            _positions[i] = _actors[i].Position;
-        }
-        for (int i = 0; i < segments.Length; i++)
-        {
-            if (distances[i] <= 0) continue;
-            ref readonly var path = ref segments[i];
-            Vector2 origin = new(path.X, path.Y);
-            Vector2 end = origin + new Vector2(path.Z, path.W) * (float)distances[i];
-            if (!MayCrossWall(origin, end) &&
-                !Collect((origin + end) * 0.5f, distances[i] * 0.5 + 80, owners[i], null)) clear[i] = 1;
-        }
-        return clear;
     }
 
     public void finish()

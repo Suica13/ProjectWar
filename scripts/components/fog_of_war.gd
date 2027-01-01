@@ -9,13 +9,9 @@ const UNKNOWN := Color("f4f8ff")
 const MAX_OPACITY := 0.25
 var contacts: Array[WarCombatActor] = []
 var masks: Masks
-var _coverage := Rect2()
 var observer: WarCombatActor
 # The local death replay can receive sight, but cannot relay it to teammates.
 var death_view := false
-var _linked: Dictionary = {}
-var _source: Dictionary = {}
-var _retry_at: Dictionary = {}
 var _time := 0.0
 var _live := false
 
@@ -27,57 +23,13 @@ func _ready() -> void:
 	material = rim
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
-func _sees(world: WarBattleWorld, viewer: WarCombatActor, unit: WarCombatActor, direct_view := false) -> bool:
-	# Particle fields disrupt signals, not the camera's direct line of sight.
-	# Keep terrain occlusion in both cases and limit relayed sightings to sensors.
-	var eligible := viewer.UnitEnvironment.can_shoot(viewer,unit) if direct_view else Perception.in_sight(viewer,unit)
-	return eligible and world.line_clear(viewer.position,unit.position)
-
-# In open combat every opponent may already be in direct view. Build the
-# relays' coverage once on first occlusion, never on ticks that don't use it.
-var _need_relays := false
-
-func _prepare_relays(world: WarBattleWorld) -> void:
-	_need_relays = false
-	for ally: WarCombatActor in world.actors:
-		if ally != observer and ally.team == observer.team and TeamRadar.can_share(ally,world.strategic) and not world.pilots.abandoned.has(ally.actor_id):
-			# Cheap broad phase before any ray casts across the formation.
-			var radius := Perception.perception_radius(ally)
-			var half := Vector2.ONE * radius if radius > 1380.0 else Vector2(1200,675)
-			var area := Rect2(ally.position-half,half*2.0).grow(1.0)
-			_coverage = area if _linked.is_empty() else _coverage.merge(area)
-			_linked[ally] = area
-
-# Validate an existing sight line every tick, but stagger expensive searches for
-# a new observer behind cover. Radar echoes and unmanned devices never reveal models.
-func _shared_sight(world: WarBattleWorld, unit: WarCombatActor) -> bool:
-	if _need_relays: _prepare_relays(world)
-	if _linked.is_empty() or not _coverage.has_point(unit.position): return false
-	var last: WarCombatActor = _source.get(unit)
-	if last != null and _linked.has(last) and _sees(world,last,unit): return true
-	if _time < _retry_at.get(unit,0.0): return false
-	for ally: WarCombatActor in _linked:
-		if ally != last and _linked[ally].has_point(unit.position) and _sees(world,ally,unit):
-			_source[unit] = ally
-			_retry_at.erase(unit)
-			return true
-	_source.erase(unit)
-	_retry_at[unit] = _time + (4 + unit.actor_id % 3) / 60.0
-	return false
-
 func _near(unit: WarCombatActor) -> bool:
 	return Perception.in_range(observer,unit,Perception.perception_radius(observer),0.5)
 
-func _visible_to_observer(world: WarBattleWorld, unit: WarCombatActor, in_view: bool) -> bool:
-	var friendly := unit.team == observer.team
-	# Parked friendly hulls are identifiable, but never relay sight to the team.
-	if friendly and (_linked.has(unit) or unit.UnitEnvironment.friendly_link(unit,observer)): return true
-	if _sees(world,observer,unit,in_view): return true
-	return not friendly and _shared_sight(world,unit)
 
 # The observer's team, field state and network subscriptions remain live
 # script inputs. Only geometry, relay selection and retry clocks are batched.
-var _pass := preload("res://scripts/core/battle_backend.gd").create("WarVisibilityPass", "--script-fog")
+var _pass := preload("res://scripts/core/battle_backend.gd").required("WarVisibilityPass")
 var _bound: Array = []
 var _flags := PackedByteArray()
 var _radii := PackedFloat64Array()
@@ -88,7 +40,7 @@ const TRACKED := 8
 const ON_SCREEN := 16
 const SEEN := 32
 
-func _flat_contacts(world: WarBattleWorld, view: Rect2, remote: bool, sharing: bool, cut: bool) -> PackedByteArray:
+func _contacts(world: WarBattleWorld, view: Rect2, remote: bool, sharing: bool, cut: bool) -> PackedByteArray:
 	if world.actors != _bound:
 		_bound.assign(world.actors)
 		_pass.bind_roster(_bound)
@@ -114,7 +66,7 @@ func _flat_contacts(world: WarBattleWorld, view: Rect2, remote: bool, sharing: b
 				flags |= (unit.actor_id % 3) << 6
 		_flags[i] = flags
 	var terrain: RefCounted = world.projectile_system.native_query if world.projectile_system != null and world.projectile_system.probe_sight else null
-	return _pass.evaluate(world.get_world_2d().direct_space_state,terrain,observer.position,
+	return _pass.evaluate(world.get_world_2d().direct_space_state,terrain,observer,world.city.relief,
 		Perception.perception_radius(observer),view,_flags,_radii,_time,cut or not sharing)
 
 func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
@@ -133,34 +85,22 @@ func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
 	var sharing := live and TeamRadar.can_share(observer,world.strategic)
 	if death_view:
 		sharing = world.strategic == null or not world.strategic.jammed(observer.position)
-	if cut or not sharing:
-		_source.clear()
-		_retry_at.clear()
-	_linked.clear()
-	_need_relays = sharing
 	var size: Vector2 = world.get_viewport_rect().size / world.camera.zoom
 	var view := Rect2(world.camera.position + world.camera.offset - size * 0.5, size).grow(400.0)
 	var remote := not world.is_authority and world.network != null
 	var snapshot := PackedByteArray()
-	if _pass != null and live and world.city.relief == null:
-		snapshot = _flat_contacts(world,view,remote,sharing,cut)
+	if live:
+		snapshot = _contacts(world,view,remote,sharing,cut)
 	for i in world.actors.size():
 		var unit: WarCombatActor = world.actors[i]
 		if unit == observer:
 			unit.set_fog(false,0.0,true)
 			continue
 		# A guest must not draw stale off-subscription replicas.
-		var tracked: bool
-		var in_view: bool
-		var seen: bool
-		if snapshot.is_empty():
-			tracked = live and not unit.awaiting_deployment and (not remote or world.network.interest_ids.has(unit.actor_id))
-			in_view = view.has_point(unit.position)
-			seen = tracked and _visible_to_observer(world,unit,in_view)
-		else:
-			tracked = (snapshot[i] & TRACKED) != 0
-			in_view = (snapshot[i] & ON_SCREEN) != 0
-			seen = (snapshot[i] & SEEN) != 0
+		var flags := snapshot[i] if live else 0
+		var tracked := (flags & TRACKED) != 0
+		var in_view := (flags & ON_SCREEN) != 0
+		var seen := (flags & SEEN) != 0
 		unit.set_fog(not seen,delta,cut or not tracked or unit.hp <= 0 or unit.exploded)
 		if unit.fog_visibility <= 0.0:
 			if unit.presentation_active: unit.presentation_active = false

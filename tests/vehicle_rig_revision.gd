@@ -18,6 +18,16 @@ func run():
   check(Rig.validate(template).is_empty(), "valid vehicle template")
   var world = Rig.worlds(template, {str(template.Body.parent): {"dir": 45}}, Rig.worlds(template), false)
   check(is_equal_approx(Rig.angle(world.Body), 45.0), "body follows vehicle root")
+ var rig = Rig.compile_battle({"Hull":{"parent":""}, "Turret":{"parent":"Hull","endDirOffset":7},
+  "Gun":{"parent":"Turret","endDirOffset":-1}, "MG":{"parent":"Hull","endDirOffset":20}})
+ var hull := {"Hull":{"dir":18},"Gun":{"height":2,"x":4},"MG":{"y":-1}}
+ var unchanged = rig.solve(hull, true, hash(hull)).values.duplicate()
+ for rotation in [-179.9, 0.0, 30.5, 179.9]:
+  var aimed := hull.merged({"Gun":{"dir":rotation}, "MG":{"dir":-rotation}}, true)
+  var live = rig.aim_leaves(hull, aimed, {"Gun":rotation,"MG":-rotation})
+  check(live.values == rig.solve(aimed, true, hash(aimed)).values, "independent turret poses")
+  check(rig.solve(hull, true, hash(hull)).values == unchanged, "shared hull unchanged")
+ check(rig.aim_leaves(hull, hull, {"Turret":1}) == null, "articulated turret needs full solve")
  var adapted := 0
  var configurations := 0
  var ships := 0

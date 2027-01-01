@@ -1,3 +1,10 @@
+## 0.1.63 - 2027-01-01
+
+- Run movement, unit state, AI commands and weapon updates through the shared C# battle simulation.
+- Share baked skeletal poses, update turret bearings independently and batch unit layers, lighting, shadows and projectile trails.
+- Fix damaged limb repairs after armor purge and use the original sortie form for destruction scoring. Improve hit handling after joining an ongoing battle.
+- Replace the isolated crowd simulator with tests using the game battle path, including a 200-tank scenario and frame-time reports.
+
 ## 0.1.62 - 2026-12-31
 
 - Reduce repeated movement, targeting, weapon, collision and visibility work during large battles. Batch thruster flames and melee trails.

@@ -66,7 +66,7 @@ func sample(world):
 		for bot in world._capture_occupants(point): teams |= 1 << int(bot.team)
 		if teams == 3: stats.contested += 1
 	high_shots = maxi(high_shots,world.projectiles.size())
-	high_buckets = maxi(high_buckets,world.ai.threat_cells if world.ai.threat_field != null else world.ai.projectile_cells.size())
+	high_buckets = maxi(high_buckets,world.ai.threat_cells)
 	for bot in world.actors:
 		if bot.is_player: continue
 		var id:int = bot.actor_id
@@ -145,7 +145,12 @@ func run():
 	var map_id := "NEWCITY_01"
 	var side := 50
 	var seconds := 90
+	var expected_digest := -1
 	for option in OS.get_cmdline_user_args():
+		if option.begins_with("--expect-digest="):
+			var raw := option.trim_prefix("--expect-digest=")
+			check(raw.is_valid_int() and int(raw) >= 0,"invalid comparison digest")
+			expected_digest = int(raw)
 		if option.begins_with("--map="): map_id = option.trim_prefix("--map=")
 		if option.begins_with("--seconds="): seconds = clampi(int(option.trim_prefix("--seconds=")),30,1500)
 		if option.begins_with("--side="): side = clampi(int(option.trim_prefix("--side=")),4,50)
@@ -201,6 +206,9 @@ func run():
 		print("RETREAT ",JSON.stringify(retreat_checks))
 	if scripted_orders and seconds >= 90 and side >= 18:
 		check(orders_issued > 0 and adopted.has_all(["move","hold","patrol","attack","free"]),"missing orders or no fallback")
+	# Opt in only when comparing identical engine, platform, data and options.
+	if expected_digest >= 0:
+		check(digest == expected_digest, "expected digest %d, got %d" % [expected_digest,digest])
 	# Same scope as the live battle profiler: reinforcement, spatial rebuild,
 	# threat index and decisions. Report wall time separately from fixed steps.
 	var wall_ms := (Time.get_ticks_usec()-start)/1000.0

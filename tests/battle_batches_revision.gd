@@ -68,11 +68,8 @@ func check_flight(system, query, grid, city) -> void:
 		"owner":grid.actors[0],"remaining":100.0,"speed":40.0,"trail_clock":0.0,
 		"initial_elevation":5.0,"elevation":5.0,"descent_time":0.5,"shield_hit":true}
 	var Shot = load("res://scripts/components/projectile_system.gd").Shot
-	var segments := PackedVector4Array([Vector4(60,70,1,0), Vector4(340,320,1,0)])
-	var travel := PackedFloat64Array([5.0,5.0])
-	var owners := PackedInt32Array([0,0])
-	var certificates: PackedByteArray = query.open_flights(segments,travel,owners)
-	check(certificates == PackedByteArray([1,0]), "batch distinguishes empty and occupied corridors")
+	check(query.probe_flight(Vector2(60,70),Vector2(65,70),5.0,0)==1, "empty corridor")
+	check(query.probe_flight(Vector2(340,320),Vector2(345,320),5.0,0)==2, "occupied corridor")
 	var p = Shot.from_record(shot)
 	check(system.advance_flight(p,0.125)==1, "unobstructed straight flight")
 	check(p.position==Vector2(65,70) and p.remaining==95.0 and p.elevation==4.0, "flight position and descent")
@@ -88,7 +85,8 @@ func check_flight(system, query, grid, city) -> void:
 		check(original.keys().all(func(k):return p.get(k)==original[k]), "a delegated shot must not advance twice")
 	empty.fill(1)
 	query.set_terrain(empty, city.grid.region.size.x, city.CELL)
-	check(query.open_flights(segments,travel,owners) == PackedByteArray([0,0]), "wall blocks batch shortcut")
+	check(query.probe_flight(Vector2(60,70),Vector2(65,70),5.0,0)==0, "wall blocks open flight")
+	check(query.probe_segment(Vector2(340,320),Vector2(345,320),Vector2.RIGHT,5.0,0)==0, "wall blocks occupied segment")
 	p = Shot.from_record(shot)
 	check(system.advance_flight(p,0.125)==0 and shot.keys().all(func(k):return p.get(k)==shot[k]), "possible wall always delegates")
 
@@ -116,41 +114,40 @@ func run() -> void:
 		check(trails.start_at(i+800).x==2000+i,"trail slots stay unique")
 	trails.clear()
 	check(trails.is_empty(),"training reset clears trails")
-	if query != null:
-		for i in world.actors.size():
-			world.actors[i].position = Vector2(315+i*29, 318+(i%3)*41)
-		grid.rebuild(world.actors)
-		world.actors[3].position += Vector2(320, 0)
-		grid.relocate(3)
-		system.prepare_grid()
-		var actual = system.ray_candidates
-		for center in [Vector2.ZERO,Vector2(320,320),Vector2(639,375),Vector2(500,337)]:
-			for radius in [25.0,80.0,240.0,1000.0]:
-				query.nearby(actual,center,radius)
-				check(actual == grid.nearby_damage(center,radius),"native candidate ordering")
-		if query.has_method("probe"):
-			await physics_frame
-			check(system.probe_terrain, "static map enables terrain rejection")
-			check_segments(system, world.city, grid, query)
-			if query.has_method("probe_flight"): check_flight(system, query, grid, world.city)
-			var extra := StaticBody2D.new()
-			world.add_child(extra)
-			check(not system.probe_terrain, "external collider returns to full rays")
-		query.finish()
-		query.nearby(actual,Vector2(320,320),80.0)
-		check(actual.is_empty(), "finished query releases the grid")
-		var swapped = world.actors.duplicate()
-		swapped.reverse()
-		grid.rebuild(swapped)
-		system.prepare_grid()
-		query.nearby(actual,Vector2(320,320),240.0)
-		check(actual == grid.nearby_damage(Vector2(320,320),240.0), "swapped roster rebinds before collision")
-		query.finish()
-		grid.rebuild(world.actors)
-		system.prepare_grid()
-		query.nearby(actual,Vector2(320,320),240.0)
-		check(actual == grid.nearby_damage(Vector2(320,320),240.0), "original ordering restored")
-		query.finish()
+	check(query != null, "mandatory projectile query")
+	for i in world.actors.size():
+		world.actors[i].position = Vector2(315+i*29, 318+(i%3)*41)
+	grid.rebuild(world.actors)
+	world.actors[3].position += Vector2(320, 0)
+	grid.relocate(3)
+	system.prepare_grid()
+	var actual = system.ray_candidates
+	for center in [Vector2.ZERO,Vector2(320,320),Vector2(639,375),Vector2(500,337)]:
+		for radius in [25.0,80.0,240.0,1000.0]:
+			query.nearby(actual,center,radius)
+			check(actual == grid.nearby_damage(center,radius),"native candidate ordering")
+	await physics_frame
+	check(system.probe_terrain, "static map enables terrain rejection")
+	check_segments(system, world.city, grid, query)
+	check_flight(system, query, grid, world.city)
+	var extra := StaticBody2D.new()
+	world.add_child(extra)
+	check(not system.probe_terrain, "external collider returns to full rays")
+	query.finish()
+	query.nearby(actual,Vector2(320,320),80.0)
+	check(actual.is_empty(), "finished query releases the grid")
+	var swapped = world.actors.duplicate()
+	swapped.reverse()
+	grid.rebuild(swapped)
+	system.prepare_grid()
+	query.nearby(actual,Vector2(320,320),240.0)
+	check(actual == grid.nearby_damage(Vector2(320,320),240.0), "swapped roster rebinds before collision")
+	query.finish()
+	grid.rebuild(world.actors)
+	system.prepare_grid()
+	query.nearby(actual,Vector2(320,320),240.0)
+	check(actual == grid.nearby_damage(Vector2(320,320),240.0), "original ordering restored")
+	query.finish()
 	var v = world.player.visual
 	var rig = v.battle_rig
 	var sampler = v._clip_sampler("OnMovingWalk")

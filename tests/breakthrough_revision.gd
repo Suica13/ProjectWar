@@ -132,7 +132,7 @@ func run():
 		defender.position=Vector2(session.city.bases[0].x,2000)
 		world._step_objectives(20)
 		check(points[0].owner==side and points[4].owner!=side and points[4].progress==1.0,"fixed entries and future objectives")
-		front.limit_movement(attacker)
+		world.simulation.predict(world,attacker.state_kernel,1.0/60.0,{},front)
 		check(front.depth(attacker.position.x)==front.boundaries[1],"cannot pre-position in next sector")
 		capture(world,attacker,points[2])
 		attacker.position=Vector2(points[0].x,points[0].y+600)

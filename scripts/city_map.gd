@@ -495,19 +495,9 @@ func _destroy_building(id: String) -> void:
 	if not building.has("parent_hq"): building_destroyed.emit(body.position)
 
 func allow_roof_exit(actor) -> void:
-	var bodies: Array = []
 	for building in buildings.values():
 		if (building.headquarters or building.has("parent_hq")) and building.wall.grow(35).has_point(actor.position):
-			actor.add_collision_exception_with(building.body); bodies.append(building.body)
-	if not bodies.is_empty(): actor.set_meta("roof_exit", bodies)
-
-func update_roof_exit(actor) -> void:
-	var bodies: Array = actor.get_meta("roof_exit", [])
-	for index in range(bodies.size() - 1, -1, -1):
-		var building: Dictionary = buildings[str(bodies[index].get_meta("building_id"))]
-		if not building.wall.grow(40).has_point(actor.position):
-			actor.remove_collision_exception_with(bodies[index]); bodies.remove_at(index)
-	if bodies.is_empty(): actor.remove_meta("roof_exit")
+			actor.state_kernel.allow_roof_exit(building.body, building.wall)
 
 # Use the same hull for AI clearance, area damage and melee as for physics rays.
 func building_contact(building: Dictionary, point: Vector2) -> Vector2:

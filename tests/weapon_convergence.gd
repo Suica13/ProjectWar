@@ -55,7 +55,9 @@ func run():
 	actor.configure(session.default_config("RGM_79","machine_gun"))
 	actor.position = point
 	actor.facing = 0.0
+	check(is_same(actor.turret_angles,actor.state_kernel.turret_angles),"live initial turret angles")
 	actor.turret_angles = {"Port": PI / 2, "Starboard": -PI / 2}
+	check(is_same(actor.turret_angles,actor.state_kernel.turret_angles),"network replacement rebinds turret angles")
 	var weapon: Dictionary = actor.weapon_data(actor.slot).duplicate(true)
 	weapon.requiredParts = []
 	weapon.muzzle = {"mounts":[{"bone":"Port"},{"bone":"Starboard"}]}

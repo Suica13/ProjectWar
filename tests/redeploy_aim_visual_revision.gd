@@ -107,21 +107,20 @@ func run():
  check(not a.visual.sprites.ZN_Panzerfaust_Unloaded.visible and a.visual.sprites.ZN_Panzerfaust_NotUsing_Unloaded.visible,"F2 holsters only after switching weapons")
  check(screen.hud.get_node("Vitals/Thruster").step==0,"fuel bar allows fractional levels")
  for unit_id in ["RGM_79","MS_06F2","MS_09"]:
-  for native in [false,true]:
-   a.configure(session.default_config(unit_id));a.motor.use_native=native
-   a.entry_remaining=0;a.stun_remaining=0;a.order_move=Vector2.RIGHT;a.order_boost=true
-   a.boosting=true;a.motor.boost_held=true;a.boost_heat=a.motor.boost_capacity-25
-   var smooth:=true
-   var previous:=25.0
-   for frame in range(180):
-    a.awaiting_deployment=false;a.tick(1.0/60);screen._update_ring(a)
-    var remaining:float=a.motor.boost_capacity-a.boost_heat
-    if previous-remaining>0.5 or absf(screen.ring_remaining.y*a.motor.boost_capacity-remaining)>0.5 or screen.hud.get_node("Vitals/Thruster").value!=screen.ring_remaining.y:smooth=false
-    if a.boost_exhausted:
-     if previous>0.5:smooth=false
-     break
-    previous=remaining
-   check(smooth and a.boost_exhausted,unit_id+" continuous last 25 fuel, native="+str(native))
+  a.configure(session.default_config(unit_id))
+  a.entry_remaining=0;a.stun_remaining=0;a.order_move=Vector2.RIGHT;a.order_boost=true
+  a.boosting=true;a.motor.boost_held=true;a.boost_heat=a.motor.boost_capacity-25
+  var smooth:=true
+  var previous:=25.0
+  for frame in range(180):
+   a.awaiting_deployment=false;a.tick(1.0/60);screen._update_ring(a)
+   var remaining:float=a.motor.boost_capacity-a.boost_heat
+   if previous-remaining>0.5 or absf(screen.ring_remaining.y*a.motor.boost_capacity-remaining)>0.5 or screen.hud.get_node("Vitals/Thruster").value!=screen.ring_remaining.y:smooth=false
+   if a.boost_exhausted:
+    if previous>0.5:smooth=false
+    break
+   previous=remaining
+  check(smooth and a.boost_exhausted,unit_id+" continuous last 25 fuel")
  var net=load("res://scripts/network/online_battle.gd").new();net.authority=true
  net._authority_visual_effect("swing",Vector2.ZERO,0,{"actor":a.actor_id,"offset":Vector2(80,0)})
  check(net.events[0].size()==6 and net.events[0][5].actor==a.actor_id,"network effect packet preserves attachment")

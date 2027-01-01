@@ -7,7 +7,7 @@ func check(ok:bool,title:String):
 func run():
  var session=root.get_node("Session");session.reset_formation();session.create_room();session.room.team_size=1;session.room.enemies=1
  var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
- var a=world.player;a.configure(session.default_config("RGM_79"));a.abilities.by_id.emergency_evasion={};a.abilities.runtime_mechanics=true
+ var a=world.player;a.configure(session.default_config("RGM_79"));a.abilities.by_id.emergency_evasion={};a.state_kernel.has_actions=true
  for knocked in [false,true]:
   a.sim_time+=1.0;a.abilities.evasion=0 # Start each case after the previous roll guard expires.
   a.stun_remaining=2;a.health.knocked_down=knocked;a.dp=1000;a.visual.state_clip="Common_Dead";a.boost_exhausted=false;a.boost_heat=0

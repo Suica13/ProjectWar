@@ -201,7 +201,7 @@ func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
 			else:
 				hull.team = world.actors[owner].team
 		else:
-			sortie_costs[id] = Session.loadout_cost(driver.config)
+			sortie_costs[id] = score_identity(driver).cost
 			if hull == null: hull = reserve_hull(world,driver)
 			outstanding[hull.actor_id] = driver.team
 		hull.position = driver.position
@@ -294,9 +294,15 @@ func restore_state(actor, config: Dictionary, state: Dictionary) -> void:
 	actor.visual.weapon_slot = actor.slot
 	actor.visual.shield_visible = actor.shield_hp > 0
 
+# Credit the machine's original deployment even if its current operator
+# boarded a captured hull. The pilot's personal repair timer is separate.
+func score_identity(actor) -> Dictionary:
+	var model: Dictionary = actor.model
+	return model.get("sortie_identity", model)
+
 func sortie_cost(actor) -> int:
 	if sortie_costs.has(actor.actor_id): return int(sortie_costs[actor.actor_id])
-	return Session.loadout_cost(actor.config)
+	return int(score_identity(actor).cost)
 
 func _settle_hull(world, index: int, loss: Dictionary) -> void:
 	loss.debit = outstanding.has(index)
@@ -307,7 +313,7 @@ func _settle_hull(world, index: int, loss: Dictionary) -> void:
 
 func on_death(world, actor) -> Dictionary:
 	var id: int = actor.actor_id
-	var loss := {"target":actor,"cost":Session.loadout_cost(actor.config),"debit":true,"team":actor.team}
+	var loss := {"target":actor,"cost":score_identity(actor).cost,"debit":true,"team":actor.team}
 	if actor.parked_by >= 0:
 		_settle_hull(world,id,loss)
 		abandoned.erase(id)

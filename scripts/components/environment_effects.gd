@@ -40,6 +40,7 @@ func _ready():
  z_index = 8
  if Session.city.get("environment","ground") != "space":
   trails = preload("res://scripts/components/surface_trails.gd").new()
+  trails.grid = world.spatial.native_grid
   add_child(trails)
  if dust == null:
   var stamp := Image.create(64,64,false,Image.FORMAT_RGBA8)
@@ -102,7 +103,7 @@ func _surface_contact(actor:WarCombatActor)->bool:
 func step(delta: float):
  if world.headless_worker:return
  clock += delta; wake_clock += delta
- if trails != null: trails.step(world.actors,delta,clock,Session.settings.particles)
+ if trails != null: trails.step(world.actors,delta,clock,Session.settings.particles,true)
  for list in [splashes,wakes]:
   var expired:=0
   while expired<list.size() and clock-float(list[expired].birth)>=WAKE_LIFETIME:
@@ -113,18 +114,26 @@ func step(delta: float):
   wake_clock = fmod(wake_clock,0.11)
   if Session.settings.particles:
    var emitted:=0
-   var visited:=0
-   while visited<world.actors.size() and emitted<MAX_WAKE_EMITTERS:
-    var actor=world.actors[emitter_cursor%world.actors.size()]
-    emitter_cursor+=1;visited+=1
-    if not _surface_contact(actor):continue
+   var size := world.actors.size()
+   for visited in size:
+    if emitted >= MAX_WAKE_EMITTERS: break
+    var actor := world.actors[emitter_cursor % size]
+    emitter_cursor += 1
+    # Most ground units have no skirt and are not boosting. Reject before
+    # inspecting surface properties, but advance the round-robin cursor.
+    if actor.motor.hover_skirt <= 0 and not actor.combat_view.boosting: continue
+    if not _surface_contact(actor): continue
     if actor.motor.hover_skirt > 0 and not actor.submerged and not actor.on_foot():
      if emit_skirt(actor): emitted+=1
      continue
     if not actor.boosting:continue
     emitted+=1
+    var angle := actor.facing
+    var point := actor.position
+    var wet := actor.submerged
+    var water := actor.over_water
     for side in [-1,1]:
-     append_wake({"p":actor.position+Vector2(-18,side*18).rotated(actor.facing),"angle":actor.facing,"birth":clock,"wet":actor.submerged,"water":actor.over_water})
+     append_wake({"p":point+Vector2(-18,side*18).rotated(angle),"angle":angle,"birth":clock,"wet":wet,"water":water})
  while wakes.size() > MAX_WAKES: retire_wake(wakes.pop_front())
 func emit_skirt(actor: WarCombatActor) -> bool:
  var velocity := actor.velocity

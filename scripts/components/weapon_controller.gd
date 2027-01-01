@@ -2,16 +2,35 @@ extends Node
 const MAX_CONVERGENCE := deg_to_rad(10.0)
 const Launcher = preload("res://scripts/core/launcher_rules.gd")
 var actor: WarCombatActor
-var native_kernel: RefCounted = preload("res://scripts/core/battle_backend.gd").create("WarWeaponController", "--script-weapons")
-# Owner corrections may replace any one array. Mark only reference swaps.
-# In-place writes are already shared with the controller.
-var columns_changed := true
-# The script controller and the validation switch retain the original path.
-static var _compact_default := not OS.get_cmdline_user_args().has("--classic-crowd")
-var compact_dispatch := _compact_default
+var native_kernel: RefCounted = preload("res://scripts/core/battle_backend.gd").required("WarWeaponController")
+# Stable read view from WarWeaponController.Storage. The C# row owns all
+# writes, including corrections, and updates the view at each changed field.
+var _display: Array = native_kernel.presentation
+enum Display { SWITCH_REMAINING, CHANNEL_REMAINING, CHARGE, SECONDARY_CHARGE, ARTILLERY_SLOT, AIMING_ARTILLERY, CHARGE_SLOT, SECONDARY_CHARGE_SLOT, COMBO, COMBO_SLOT, PRIMARY_HELD, SECONDARY_HELD, WRIST_ACTIVE, COMBO_BUFFERED, COUNTER_STANCE, PENDING }
+# The kernel owns these columns until a script obtains an Array reference.
+# A retained alias may be edited at any later tick, even inside a signal.
+enum Column { READY = 1, RELOAD = 2, HEAT = 4, LOCKED = 8, AMMO = 16, RESERVE = 32 }
+const ALL_COLUMNS := 63
+var _exposed := ALL_COLUMNS
+
+func _observe_column(bit: int) -> void:
+	_exposed |= bit
+	native_kernel.observe_column(bit)
+
+func observe_ammo() -> void:
+	if not (_exposed & Column.AMMO): _observe_column(Column.AMMO)
+
+var columns_changed := true:
+	set(value):
+		if value and not columns_changed: native_kernel.invalidate_columns()
+		columns_changed = value
 
 func _bind_columns() -> void:
+	# Internal reference wiring alone does not publish arrays to callers.
+	var exposed := _exposed
+	_exposed = ALL_COLUMNS
 	native_kernel.bind_columns(actor.ammo, reserves, weapon_ready, reloads, heats, locked, empty_notified)
+	_exposed = exposed
 	columns_changed = false
 
 # One entry per rotating mount, even on multi-barrel turrets. Each trigger
@@ -36,15 +55,7 @@ class Battery:
 		cycle = float(w.turretTiming.offsets.back()) + float(w.turretTiming.cooldown)
 
 	func reserve(now: float) -> int:
-		var station := -1
-		if kernel != null:
-			station = kernel.next_station(ready_at, cursor, now)
-		else:
-			for i in stations.size():
-				var candidate := (i + cursor) % stations.size()
-				if ready_at[candidate] <= now + 0.000001:
-					station = candidate
-					break
+		var station: int = kernel.next_station(ready_at, cursor, now)
 		if station >= 0:
 			ready_at[station] = now + cycle
 			cursor = (station + 1) % stations.size()
@@ -54,7 +65,9 @@ class Battery:
 		var barrels: Array = stations[station]
 		return barrels[round_index % barrels.size()]
 
-var battery_clock := 0.0
+var battery_clock: float:
+	get: return native_kernel.battery_clock
+	set(value): native_kernel.battery_clock = value
 # Immutable for the lifetime of a loadout. Dynamic ammo, timers and heat
 # stay in the original arrays used by prediction, supply and the HUD.
 class SlotPlan:
@@ -84,6 +97,8 @@ class SlotPlan:
 	var artillery_start := 0.0
 
 	func _init(w: Dictionary, reserve: int, controller: RefCounted = null) -> void:
+		# Editor previews can compile an isolated slot without a live actor.
+		if controller == null: controller = preload("res://scripts/core/battle_backend.gd").required("WarWeaponController")
 		reserve_limit = reserve
 		charge = float(w.get("chargeSeconds", 0))
 		primary_repeat = w.get("combos", []).is_empty() and Launcher.repeats(w)
@@ -127,56 +142,40 @@ class SlotPlan:
 		var windup := float(tuning.get("windup", 0))
 		var schedule: Array = burst.get("schedule", [])
 		var recovery := float(w.get("burstRecovery", 0.05 if count > 1 else 0.0))
-		if controller != null:
-			var mounts: int = w.get("muzzle", {}).get("mounts", []).size() if burst.get("fixedBarrels", false) else 0
-			var channel := float(burst.get("channel", 3)) if w.get("locksActions", true) else 0.0
-			var sequence: Array = controller.compile_sequence(count, interval, windup, recovery,
-				float(tuning.get("interval", 0.5)), schedule, mounts, w.has("mortar"), channel)
-			cooldown = sequence[0]
-			artillery_start = sequence[1]
-			offsets = sequence[2]
-			fixed_barrels = sequence[3]
-			return
-		cooldown = maxf(0.01, maxf(float(tuning.get("interval", 0.5)), windup + (count - 1) * interval + recovery))
-		# Imported mortar clips and shell schedules share the source timeline.
-		# Start at the first discharge, even when a new port also sets tuning.windup.
-		if w.has("mortar"):
-			if w.get("locksActions", true): cooldown = maxf(cooldown, float(burst.get("channel", 3)))
-			windup = 0.0
-			if not schedule.is_empty(): artillery_start = maxf(0.0, float(schedule[0].get("time", 0)))
-		offsets.resize(count)
-		var mount_count: int = w.get("muzzle", {}).get("mounts", []).size()
-		if burst.get("fixedBarrels", false) and mount_count > 0:
-			fixed_barrels.resize(count)
-		for number in count:
-			var offset := number * interval
-			if number < schedule.size(): offset = float(schedule[number].get("time", artillery_start + offset)) - artillery_start
-			offsets[number] = windup + offset
-			if not fixed_barrels.is_empty():
-				var barrel := int(schedule[number].get("barrel",number)) if number < schedule.size() else number
-				fixed_barrels[number] = posmod(barrel,mount_count)
+		var mounts: int = w.get("muzzle", {}).get("mounts", []).size() if burst.get("fixedBarrels", false) else 0
+		var channel := float(burst.get("channel", 3)) if w.get("locksActions", true) else 0.0
+		var sequence: Array = controller.compile_sequence(count, interval, windup, recovery,
+			float(tuning.get("interval", 0.5)), schedule, mounts, w.has("mortar"), channel)
+		cooldown = sequence[0]
+		artillery_start = sequence[1]
+		offsets = sequence[2]
+		fixed_barrels = sequence[3]
 
 var plans: Array[SlotPlan] = []
-var reload_candidates := PackedInt32Array()
+var reload_candidates: PackedInt32Array:
+	get: return native_kernel.reload_queue()
 var _free_jobs: Array[Dictionary] = []
 
 var reserves: Array = []:
+	get:
+		if not (_exposed & Column.RESERVE): _observe_column(Column.RESERVE)
+		return reserves
 	set(value):
+		if not (_exposed & Column.RESERVE): _observe_column(Column.RESERVE)
 		reserves = value
 		columns_changed = true
 var capacities := PackedInt32Array()
 const TOOL_ID := "Common_MultiTool"
 var resource_slot := -1
 var simulated_slots := PackedInt32Array()
-var _clock_plan_dirty := true
-var _thermal_slots := PackedInt32Array()
-var _magazine_slots := PackedInt32Array()
 var sensor_reach := 0.0
 var lock_seconds := PackedFloat32Array()
 var lock_candidates: Array[WarCombatActor] = []
 var active_weapons: Array[Dictionary] = []
 const AMMO_SUPPLY_INTERVAL := 2.0
-var supply_elapsed := 0.0
+var supply_elapsed: float:
+	get: return native_kernel.supply_elapsed
+	set(value): native_kernel.supply_elapsed = value
 var supply_remainders: Dictionary = {}
 var empty_notified: Array = []:
 	set(value):
@@ -184,55 +183,128 @@ var empty_notified: Array = []:
 		columns_changed = true
 var lock_targets: Array = []
 var lock_progress: Array = []
-var switch_remaining := 0.0
-# Value sentinels, never aliases of the state replaced by network corrections.
-var zero_timers: Array = []
-var cold_slots: Array = []
+var switch_remaining: float:
+	get: return _display[Display.SWITCH_REMAINING]
+	set(value): native_kernel.switch_remaining = value
 var full_magazines: Array = []
-# Every reloadable magazine in this sentinel is positive. A zero count in a live
-# magazine therefore always forces a scan, including after in-place corrections.
-var _loaded_columns: Array = []
-var _recent_timer := -1
-var _thermal_possible := false
 var weapon_ready: Array = []:
+	get:
+		if not (_exposed & Column.READY): _observe_column(Column.READY)
+		return weapon_ready
 	set(value):
+		if not (_exposed & Column.READY): _observe_column(Column.READY)
 		weapon_ready = value
 		columns_changed = true
 var reloads: Array = []:
+	get:
+		if not (_exposed & Column.RELOAD): _observe_column(Column.RELOAD)
+		return reloads
 	set(value):
+		if not (_exposed & Column.RELOAD): _observe_column(Column.RELOAD)
 		reloads = value
 		columns_changed = true
 var heats: Array = []:
+	get:
+		if not (_exposed & Column.HEAT): _observe_column(Column.HEAT)
+		return heats
 	set(value):
+		if not (_exposed & Column.HEAT): _observe_column(Column.HEAT)
 		heats = value
 		columns_changed = true
 var locked: Array = []:
+	get:
+		if not (_exposed & Column.LOCKED): _observe_column(Column.LOCKED)
+		return locked
 	set(value):
+		if not (_exposed & Column.LOCKED): _observe_column(Column.LOCKED)
 		locked = value
 		columns_changed = true
 var barrels: Array = []
-var jobs: Array = []
-var primary_held := false
-var wrist_active := false
-var stream_heading := INF
-var secondary_held := false
-var secondary_charge := 0.0
-var secondary_charge_slot := -1
-var charge := 0.0
-var charge_slot := -1
-var combo := -1
-var combo_slot := -1
-var combo_age := 0.0
-var combo_buffered := false
-var melee_payload: Dictionary = {}
+# The display entry is a boolean for an internal queue and the actual Array
+# once an editor or a network listener retains a writable alias.
+var jobs: Array:
+	get:
+		var view = _display[Display.PENDING]
+		return view if view is Array else native_kernel.jobs
+	set(value): native_kernel.jobs = value
+
+func has_pending() -> bool:
+	var view = _display[Display.PENDING]
+	return not view.is_empty() if view is Array else view
+
+# A writable jobs reference belongs to an actual reader (editor or snapshot).
+# Interrupts only need to clear the existing representation.
+func clear_pending() -> void:
+	native_kernel.clear_pending()
+
+func first_pending() -> Dictionary:
+	var view = _display[Display.PENDING]
+	if view is Array: return {} if view.is_empty() else view[0]
+	return native_kernel.first_pending()
+
+var primary_held: bool:
+	get: return _display[Display.PRIMARY_HELD]
+	set(value): native_kernel.primary_held = value
+var wrist_active: bool:
+	get: return _display[Display.WRIST_ACTIVE]
+	set(value): native_kernel.wrist_active = value
+var stream_heading: float:
+	get: return native_kernel.stream_heading
+	set(value): native_kernel.stream_heading = value
+var secondary_held: bool:
+	get: return _display[Display.SECONDARY_HELD]
+	set(value): native_kernel.secondary_held = value
+var secondary_charge: float:
+	get: return _display[Display.SECONDARY_CHARGE]
+	set(value): native_kernel.secondary_charge = value
+var secondary_charge_slot: int:
+	get: return _display[Display.SECONDARY_CHARGE_SLOT]
+	set(value): native_kernel.secondary_charge_slot = value
+var charge: float:
+	get: return _display[Display.CHARGE]
+	set(value): native_kernel.charge = value
+var charge_slot: int:
+	get: return _display[Display.CHARGE_SLOT]
+	set(value): native_kernel.charge_slot = value
+var combo: int:
+	get: return _display[Display.COMBO]
+	set(value): native_kernel.combo = value
+var combo_slot: int:
+	get: return _display[Display.COMBO_SLOT]
+	set(value): native_kernel.combo_slot = value
+var combo_age: float:
+	get: return native_kernel.combo_age
+	set(value): native_kernel.combo_age = value
+var combo_buffered: bool:
+	get: return _display[Display.COMBO_BUFFERED]
+	set(value): native_kernel.combo_buffered = value
+var melee_payload: Dictionary = {}:
+	set(value):
+		melee_payload = value
+		native_kernel.melee_payload = value
 var serial := 0
-var special_stage: Dictionary = {}
-var counter_stance := false
-var aiming_artillery := -1
-var artillery_slot := -1
-var artillery_age := 0.0
-var channel_remaining := 0.0
-var channel_target := Vector2.ZERO
+var special_stage: Dictionary = {}:
+	set(value):
+		special_stage = value
+		native_kernel.special_stage = value
+var counter_stance: bool:
+	get: return _display[Display.COUNTER_STANCE]
+	set(value): native_kernel.counter_stance = value
+var aiming_artillery: int:
+	get: return _display[Display.AIMING_ARTILLERY]
+	set(value): native_kernel.aiming_artillery = value
+var artillery_slot: int:
+	get: return _display[Display.ARTILLERY_SLOT]
+	set(value): native_kernel.artillery_slot = value
+var artillery_age: float:
+	get: return native_kernel.artillery_age
+	set(value): native_kernel.artillery_age = value
+var channel_remaining: float:
+	get: return _display[Display.CHANNEL_REMAINING]
+	set(value): native_kernel.channel_remaining = value
+var channel_target: Vector2:
+	get: return native_kernel.channel_target
+	set(value): native_kernel.channel_target = value
 
 # Prepare local timing once per loadout. Never retime the shared catalog,
 # clash finisher, or an already adjusted stage on respawn.
@@ -280,22 +352,20 @@ static func timed_melee_weapon(source: Dictionary, animations: Dictionary = {}) 
 	return weapon_copy
 
 func reset() -> void:
+	_exposed = ALL_COLUMNS
 	stream_heading = INF
-	battery_clock = 0.0
 	resource_slot = actor.weapon_ids.find(TOOL_ID)
-	wrist_active = false
 	var count: int = actor.model.weapons.size()
-	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; reserves = []; empty_notified = []; supply_elapsed = 0.0; supply_remainders.clear()
+	weapon_ready = []; reloads = []; heats = []; locked = []; barrels = []; actor.ammo = []; reserves = []; empty_notified = []; supply_remainders.clear()
 	capacities.resize(count); lock_seconds.resize(count)
 	active_weapons.assign(actor.model.weapons)
 	plans.resize(count)
-	if native_kernel != null: native_kernel.reset_loadout(self, count)
+	native_kernel.reset_loadout(self, count, actor.state_kernel, resource_slot)
 	_free_jobs.clear()
+	native_kernel.bind_triggers(active_weapons, _free_jobs)
 	simulated_slots.clear()
-	_clock_plan_dirty = true
-	_thermal_possible = false
 	for slot in actor.model.main_slots + actor.model.secondary_slots:
-		activate_slot(int(slot))
+		if not simulated_slots.has(int(slot)): simulated_slots.append(int(slot))
 	for index in range(count):
 		var w := active_weapons[index]
 		if not w.get("combos", []).is_empty():
@@ -307,7 +377,6 @@ func reset() -> void:
 		capacities[index] = magazine_capacity(w)
 		lock_seconds[index] = float(w.get("lockSeconds", 0))
 		var plan := SlotPlan.new(w, initial_reserve(w), native_kernel)
-		_thermal_possible = _thermal_possible or plan.has_heat
 		if not plan.ranged:
 			plan.cooldown = MELEE_COOLDOWN
 			if plan.charge > 0 and w.has("meleeCharge"):
@@ -324,22 +393,34 @@ func reset() -> void:
 				plan.charged_release = _charged_release(w,strike)
 				plan.charged_release.dpDamage = dp * float(w.meleeCharge.get("fullDpMultiplier",w.meleeCharge.get("baseDpMultiplier",1.0)))
 		plans[index] = plan
-		if native_kernel != null:
-			native_kernel.define_slot(index, capacities[index], plan.reserve_limit, plan.reserve_feed,
-				plan.has_heat, plan.reload_time, plan.ranged,
-				plan.charge, plan.cooldown, plan.primary_repeat, plan.secondary_repeat, plan.wrist,
-				plan.offsets.size() == 1 and plan.offsets[0] == 0.0)
-			if not plan.ranged:
-				native_kernel.define_melee(index, w.combos, plan.charged_release, plan.charge_stage,
-					float(w.get("meleeMotion", {}).get("lungeDuration", NAN)), float(w.get("boostLungeSpeedPercent", 50)))
+		native_kernel.define_slot(index, capacities[index], plan.reserve_limit, plan.reserve_feed,
+			plan.has_heat, plan.reload_time, plan.ranged,
+			plan.charge, plan.cooldown, plan.primary_repeat, plan.secondary_repeat, plan.wrist,
+			plan.offsets.size() == 1 and plan.offsets[0] == 0.0, plan.recovery, plan.hot_recovery)
+		native_kernel.define_handling(index, w.get("fireMode") == "auto", w.has("irradiation"),
+			lock_seconds[index] > 0, float(w.get("mortar", {}).get("channel", 3.0)),
+			float(w.get("recovery", w.get("tuning", {}).get("interval", 0.75))), not plan.charge_stage.is_empty(),
+			not plan.fixed_barrels.is_empty())
+		native_kernel.define_order(index, _ordered_weapon(w), plan.ranged)
+		if not plan.ranged:
+			native_kernel.define_melee(index, w.combos, plan.charged_release, plan.charge_stage,
+				float(w.get("meleeMotion", {}).get("lungeDuration", NAN)), float(w.get("boostLungeSpeedPercent", 50)))
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
 		actor.ammo.append(0 if plan.reserve_feed else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
 		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
-	zero_timers = weapon_ready.duplicate()
-	cold_slots = locked.duplicate()
+		var immediate: bool = w.has("mortar") or w.get("type") == "welder"
+		var ordinary: bool = plan.ranged and plan.battery == null and not immediate and not plan.wrist \
+			and plan.charge <= 0 and lock_seconds[index] <= 0 and not w.has("delivery") \
+			and not w.has("counter") and not w.has("irradiation") and not w.get("placeholder", false) \
+			and w.get("id") != "none" and w.get("id") != TOOL_ID and float(w.get("stopToFireDuration",0)) <= 0 \
+			and not preload("res://scripts/core/weapon_modules.gd").blocked(w,actor)
+		var clip: String = w.clip if w.get("clip") is String else ""
+		var duration: float = float(actor.model.get("animations",{}).get(clip,{}).get("duration",0.5)) if not clip.is_empty() else 0.5
+		native_kernel.define_burst(index, plan.offsets, immediate, ordinary, clip, duration)
 	full_magazines = actor.ammo.duplicate()
-	_loaded_columns = full_magazines.duplicate()
-	_recent_timer = -1
+	_bind_columns()
+	native_kernel.seal_loadout(simulated_slots)
+	_exposed = 0
 	# Only an equipped sniper or mortar extends AI sight. Rebuild with the
 	# loadout, including form changes, rather than scanning it per target.
 	sensor_reach = 0.0
@@ -347,11 +428,8 @@ func reset() -> void:
 		var plan := plans[index]
 		if plan.sniper or active_weapons[index].has("mortar"):
 			sensor_reach = maxf(sensor_reach, plan.max_range)
-	switch_remaining = 0; channel_remaining = 0; aiming_artillery = -1; artillery_slot = -1; artillery_age = 0
 	lock_targets.resize(count); lock_targets.fill(null); lock_progress.resize(count); lock_progress.fill(0.0)
-	secondary_charge = 0; secondary_charge_slot = -1
-	jobs.clear(); special_stage = {}; counter_stance = false; combo = -1; charge = 0; charge_slot = -1; primary_held = false; secondary_held = false
-	combo_slot = -1; combo_age = 0; combo_buffered = false; melee_payload = {}; channel_target = Vector2.ZERO
+	clear_pending(); special_stage = {}; melee_payload = {}; channel_target = Vector2.ZERO
 
 const Modes = preload("res://scripts/core/cannon_modes.gd")
 
@@ -360,6 +438,7 @@ func cycle_mode(index:int) -> bool:
 	var w := active_weapons[index]
 	if not Modes.supports(w): return false
 	active_weapons[index] = Modes.switch(w,actor.model.weapons[index])
+	native_kernel.define_order(index, _ordered_weapon(active_weapons[index]), plans[index].ranged)
 	actor.feedback.emit(actor, "switchRanged", {})
 	return true
 
@@ -384,19 +463,21 @@ func melee_active() -> bool:
 func clash_finishing() -> bool:
 	return melee_active() and not special_stage.is_empty() and melee_payload.get("clash_finisher", false)
 func attacking() -> bool:
-	return melee_active() or not jobs.is_empty() or charge_slot >= 0 or secondary_charge_slot >= 0
+	return has_pending() or combo >= 0 or charge_slot >= 0 or secondary_charge_slot >= 0
 func channeling() -> bool:
-	if channel_remaining > 0: return true
-	if jobs.is_empty(): return false
-	for job in jobs:
-		if job.payload.get("locksActions", false): return true
-	return false
+	return channel_remaining > 0 or (has_pending() and native_kernel.channeling())
+# These can change another seat before that seat moves. Ordinary bullets
+# resolve in the projectile phase and stay in the wide roster batch.
+func _ordered_weapon(w: Dictionary) -> bool:
+	var projectile = w.get("projectile")
+	var delivery = w.get("delivery")
+	return w.get("type") in ["melee","welder"] or w.has("melee_stage") or not w.get("combos", []).is_empty() \
+		or w.has("counter") or w.has("irradiation") or (projectile is Dictionary and projectile.has("tether")) \
+		or (delivery is Dictionary and delivery.get("kind") in ["flash","sonar","scan","chain","wire"])
+
 func action_locked() -> bool:
-	# Wind-up occupies the weapon without entering the artillery motor's
-	# channel_target steering mode. The player can still aim and move.
-	for job in jobs:
-		if job.payload.get("id") == "EF_SHM": return true
-	return aiming_artillery >= 0 or channeling() or not special_stage.is_empty() or not actor.clash.is_empty()
+	return native_kernel.blocked(not special_stage.is_empty() or not actor.clash.is_empty(), has_pending())
+
 func shield_blocked(index: int) -> bool:
 	return actor.shield_hp <= 0 and weapon(index).get("requiresIntactShield", false)
 
@@ -422,16 +503,15 @@ func damage_blocked(index: int) -> bool:
 func interrupt_wrist() -> void:
 	actor.visual.stop_wrist_fire()
 	if not wrist_active: return
-	for i in range(jobs.size()-1,-1,-1):
-		if jobs[i].payload.get("symmetricWrist",false): jobs.remove_at(i)
+	if has_pending():
+		native_kernel.cancel_wrist_rounds()
 	wrist_active = false
 
 func cancel_broken_weapons() -> void:
 	if (wrist_active or actor.visual.wrist_until >= 0) and actor.broken_parts.has("leftArm" if actor.visual.wrist_barrel==0 else "rightArm"):
 		interrupt_wrist()
 	if artillery_slot >= 0 and damage_blocked(artillery_slot): interrupt_artillery()
-	for i in range(jobs.size() - 1, -1, -1):
-		if jobs[i].has("slot") and damage_blocked(jobs[i].slot): jobs.remove_at(i)
+	if has_pending(): native_kernel.cancel_broken_rounds()
 	if charge_slot >= 0 and damage_blocked(charge_slot):
 		charge_slot = -1
 		charge = 0.0
@@ -454,291 +534,65 @@ func cancel_broken_weapons() -> void:
 			reloads[index] = 0.0
 
 func switch_to(index: int) -> void:
-	if action_locked() or actor.stun_remaining > 0: return
-	if index == actor.slot or index < 0 or index >= weapon_ready.size() or melee_active(): return
-	if weapon(index).get("disabled", false) or weapon(index).get("placeholder", false): return
-	counter_stance = false
+	if index < 0 or index >= plans.size(): return
+	var w := weapon(index)
+	if w.get("disabled", false) or w.get("placeholder", false): return
+	if not native_kernel.select(index, false, float(w.get("tuning", {}).get("switchTime", 0.2))): return
 	actor.slot = index
-	actor.visual.attack_clip = ""; actor.visual.attack_time = 0; actor.visual.attack_rate = 1
-	actor.visual.pose_valid = false
+	_clear_attack()
+	actor.visual.attack_time = 0; actor.visual.attack_rate = 1
 	activate_slot(index)
-	switch_remaining = float(weapon(index).get("tuning", {}).get("switchTime", 0.2))
-	weapon_ready[index] = maxf(weapon_ready[index], switch_remaining)
-	charge = 0; charge_slot = -1
 	lock_targets[index] = null; lock_progress[index] = 0.0
-	actor.feedback.emit(actor, "switchMelee" if weapon(index).get("type", "") == "melee" else "switchRanged", {})
+	actor.feedback.emit(actor, "switchMelee" if w.get("type", "") == "melee" else "switchRanged", {})
 
 func reload_weapon(index: int = -1) -> void:
-	if action_locked(): return
 	if index < 0: index = actor.slot
-	activate_slot(index)
-	if damage_blocked(index): return
-	if native_kernel != null:
-		if columns_changed: _bind_columns()
-		if not native_kernel.begin_reload(index, charge_slot, secondary_charge_slot): return
-	else:
-		if plans[index].reserve_feed or capacities[index] <= 0: return
-		if index == charge_slot or index == secondary_charge_slot: return
-		if actor.ammo[index] >= capacities[index] or reloads[index] > 0: return
-		if reserves[index] <= 0: return
-		reloads[index] = plans[index].reload_time
+	native_kernel.reload_weapon(index)
+
+func _reload_started(index: int) -> void:
 	actor.feedback.emit(actor, "reloadStart", {"slot":index})
+	if columns_changed: _bind_columns()
 
 func interrupt_artillery() -> void:
 	aiming_artillery = -1
 	if artillery_slot < 0: return
-	artillery_slot = -1; artillery_age = 0; channel_remaining = 0; jobs.clear()
+	artillery_slot = -1; artillery_age = 0; channel_remaining = 0; clear_pending()
 	actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 
 # A symmetric wrist weapon owns the firing input through the last round.
 # Dedicated alternating launchers keep their existing barrel schedule.
 func wrist_busy() -> bool:
-	for job in jobs:
-		if job.payload.get("symmetricWrist",false): return true
-	return false
+	return native_kernel.wrist_busy()
 
+func _reload_finished(index: int) -> void:
+	actor.feedback.emit(actor, "reloadEnd", {"slot":index})
+
+func step_timers(delta: float) -> void:
+	native_kernel.tick_clocks(delta)
+
+# Standalone, editor and training callers share the roster's native entry.
 func step(delta: float) -> void:
-	battery_clock += delta
-	wrist_active = wrist_active and wrist_busy()
-	if not actor.clash.is_empty():
-		primary_held = actor.order_fire; secondary_held = actor.order_secondary
-		return
-	if switch_remaining != 0: switch_remaining = maxf(0, switch_remaining - delta)
-	if artillery_slot >= 0:
-		artillery_age += delta
-		if artillery_age >= float(weapon(artillery_slot).mortar.channel) or actor.hp <= 0 or actor.stun_remaining > 0:
-			artillery_slot = -1; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
-	if channel_remaining != 0: channel_remaining = maxf(0, channel_remaining - delta)
-	var main := actor.slot
-	var offhand := actor.secondary_slot
-	if lock_seconds[main] > 0: _update_lock(main, delta)
-	if offhand >= 0 and lock_seconds[offhand] > 0: _update_lock(offhand, delta)
-	var main_before: float = weapon_ready[main] if actor.order_fire and primary_held else 0.0
-	var sub_before: float = weapon_ready[offhand] if offhand >= 0 and actor.order_secondary and secondary_held else 0.0
-	step_timers_script(delta)
-	if actor.cargo != null: return
-	# No edge or job is due on an unchanged primary hold. The timers above
-	# still update every slot and the public HUD / network columns stay live.
-	if native_kernel != null and actor.order_fire and primary_held and weapon_ready[main] > 0 \
-			and not actor.order_secondary and not secondary_held and not wrist_active \
-			and plans[main].charge <= 0 and actor.stun_remaining <= 0 and aiming_artillery < 0 \
-			and reload_candidates.is_empty() and not attacking():
-		actor.publish_weapon_state()
-		return
-	if compact_dispatch and native_kernel != null and not actor.order_fire and not primary_held and offhand >= 0 \
-			and actor.order_secondary and secondary_held and weapon_ready[offhand] > 0 \
-			and not plans[offhand].wrist and plans[offhand].charge <= 0 and actor.stun_remaining <= 0 \
-			and aiming_artillery < 0 and reload_candidates.is_empty() and not attacking():
-		actor.publish_weapon_state()
-		return
-	if not actor.order_fire and not actor.order_secondary and not primary_held and not secondary_held and actor.stun_remaining <= 0 and aiming_artillery < 0 and reload_candidates.is_empty() and not attacking():
-		actor.publish_weapon_state()
-		return
-	if aiming_artillery >= 0:
-		_turn_artillery(delta)
-		return
-	if actor.stun_remaining > 0:
-		jobs.clear(); channel_remaining = 0; combo = -1; charge_slot = -1; charge = 0; secondary_charge = 0; secondary_charge_slot = -1; counter_stance = false
-		if not special_stage.is_empty(): special_stage = {}
-	else:
-		if melee_active(): _step_melee(delta)
-		if not jobs.is_empty():
-			for index in range(jobs.size() - 1, -1, -1):
-				var job: Dictionary = jobs[index]
-				var next: float = job.remaining - delta
-				job.remaining = next
-				if next <= 0:
-					_emit(job.slot, job.payload, job.get("station", -1), job.get("round_index", 0))
-					jobs.remove_at(index)
-					job.clear()
-					_free_jobs.append(job)
-		for i in reload_candidates:
-			if actor.ammo[i] <= 0 and reloads[i] <= 0 and reserves[i] > 0: reload_weapon(i)
-		if native_kernel != null:
-			if actor.order_fire or actor.order_secondary or primary_held or secondary_held or charge_slot >= 0 or secondary_charge_slot >= 0:
-				_managed_input(delta, main_before, sub_before)
-		else:
-			_script_input(delta, main_before, sub_before)
-	primary_held = actor.order_fire and not wrist_active
-	secondary_held = actor.order_secondary
-	actor.publish_weapon_state()
+	native_kernel.advance(delta)
 
-enum InputAction { WRIST = 1, PRIMARY_CHARGE = 2, PRIMARY_FIRE = 4, BUFFER = 8, SECONDARY_CHARGE = 16, SECONDARY_FIRE = 32 }
-enum ChargeAction { KEEP = -1, CANCEL = -2, RELEASE = -3, FULL = -4 }
-enum TriggerState { BLOCKED, READY, EMPTY }
+func _clear_attack() -> void:
+	actor.visual.attack_clip = ""
+	actor.visual.pose_valid = false
 
-func _managed_input(delta: float, main_before: float, sub_before: float) -> void:
-	var main := actor.slot
-	var sub := actor.secondary_slot
-	# A held charge has already been routed. Continue that single channel
-	# until another hand, an interruption or a release requires arbitration.
-	if not wrist_active and actor.order_fire and not actor.order_secondary and not secondary_held and secondary_charge_slot < 0:
-		if plans[main].charge > 0:
-			_step_charge(main, delta, false)
-			return
-		if primary_held and weapon_ready[main] > 0: return
-		if compact_dispatch and main != resource_slot and plans[main].ranged and not plans[main].wrist and charge_slot < 0:
-			_single_round(main, false, primary_held, main_before, delta)
-			return
-	elif not actor.order_fire and not primary_held and charge_slot < 0 and sub >= 0 and actor.order_secondary and not plans[sub].wrist:
-		if plans[sub].charge > 0:
-			_step_charge(sub, delta, true)
-			return
-		if secondary_held and weapon_ready[sub] > 0: return
-		if compact_dispatch and sub != resource_slot and plans[sub].ranged and secondary_charge_slot < 0 and not wrist_active:
-			_single_round(sub, true, secondary_held, sub_before, delta)
-			return
-	var wrist_auto: bool = sub >= 0 and plans[sub].wrist and secondary_held and active_weapons[sub].get("fireMode") == "auto"
-	var actions: int = native_kernel.input_actions(main, sub, actor.order_fire, actor.order_secondary,
-		primary_held, secondary_held, charge_slot, secondary_charge_slot, weapon_ready[main] <= 0,
-		sub >= 0 and weapon_ready[sub] <= 0, combo_slot if melee_active() else -1, wrist_auto)
-	if actions & InputAction.WRIST: trigger(sub)
-	if not wrist_active:
-		if actions & InputAction.PRIMARY_CHARGE:
-			_step_charge(main, delta, false)
-		elif actions & InputAction.PRIMARY_FIRE:
-			_fire_held(main, main_before, delta)
-		elif actions & InputAction.BUFFER:
-			combo_buffered = true
-	if actions & InputAction.SECONDARY_CHARGE:
-		_step_charge(sub, delta, true)
-	elif actions & InputAction.SECONDARY_FIRE and actor.order_secondary:
-		_fire_held(sub, sub_before, delta)
+func _clear_special() -> void:
+	special_stage = {}
 
-# Ordinary single-hand presses do not need the general two-hand action mask,
-# a separate carry lookup and a third native eligibility call. Keep dispatch
-# and all side effects in the same order as trigger(), including dry fire.
-func _single_round(index: int, secondary: bool, held: bool, previous: float, delta: float) -> void:
-	if columns_changed: _bind_columns()
-	var result: float = native_kernel.single_round(index, secondary, held, previous, delta, switch_remaining)
-	if result == ROUND_IGNORE: return
-	activate_slot(index)
-	if result == ROUND_BLOCKED or actor.hp <= 0 or actor.guarding or actor.stun_remaining > 0: return
-	if melee_active() or action_locked(): return
-	if _commit_trigger(index, false, active_weapons[index], result == ROUND_EMPTY) and result > 0.0:
-		_continue_fire(index, result)
+func _charge_feedback(index: int, charged: bool) -> void:
+	actor.feedback.emit(actor, "chargeReady" if charged else "chargeStart", {"slot":index})
 
-const ROUND_IGNORE := -1.0
-const ROUND_BLOCKED := -2.0
-const ROUND_EMPTY := -3.0
+func trigger(index: int, charged := false, previous := 0.0, delta := 0.0) -> bool:
+	return native_kernel.trigger(index, charged, previous, delta)
 
-func _script_input(delta: float, main_before: float, sub_before: float) -> void:
-	var wrist:bool = (actor.order_secondary or secondary_held or secondary_charge_slot >= 0) and actor.secondary_slot >= 0 and plans[actor.secondary_slot].wrist
-	if wrist and actor.order_secondary and (not secondary_held or weapon(actor.secondary_slot).get("fireMode")=="auto"):
-		trigger(actor.secondary_slot)
-	if not wrist_active and (actor.order_fire or primary_held or charge_slot >= 0):
-		var plan := plans[actor.slot]
-		if plan.charge > 0:
-			_step_charge(actor.slot,delta,false)
-		elif actor.order_fire and (not primary_held or weapon_ready[actor.slot] <= 0 and plan.primary_repeat):
-			if melee_active():
-				if not primary_held and combo_slot == actor.slot: combo_buffered = true
-			else: _fire_held(actor.slot, main_before, delta)
-	if not wrist and actor.secondary_slot >= 0 and (actor.order_secondary or secondary_held or secondary_charge_slot >= 0):
-		var secondary := plans[actor.secondary_slot]
-		if secondary.charge > 0:
-			_step_charge(actor.secondary_slot,delta,true)
-		elif actor.order_secondary and (not secondary_held or weapon_ready[actor.secondary_slot] <= 0 and secondary.secondary_repeat):
-			_fire_held(actor.secondary_slot, sub_before, delta)
-
-func _step_charge(index: int, delta: float, offhand: bool) -> void:
-	var plan := plans[index]
-	var down: bool = actor.order_secondary if offhand else actor.order_fire
-	var slot := secondary_charge_slot if offhand else charge_slot
-	var elapsed := secondary_charge if offhand else charge
-	if native_kernel != null:
-		# A held ranged trigger cannot change charge during a thermal lock
-		# or reload. Release must still reach the controller immediately.
-		if down and plan.ranged and (locked[index] or weapon_ready[index] > 0 or reloads[index] > 0): return
-		if columns_changed: _bind_columns()
-		var result: float = native_kernel.charge_input(index, slot, elapsed, delta, down,
-			melee_active(), actor.guarding, actor.hp <= 0, not plan.ranged and action_locked(),
-			damage_blocked(index), not down and weapon(index).has("irradiation"))
-		if result == ChargeAction.KEEP: return
-		if result < 0:
-			# Trigger reads the old elapsed time to resume a charged melee clip.
-			if result != ChargeAction.CANCEL: trigger(index, result == ChargeAction.FULL)
-			slot = -1
-			elapsed = 0.0
-		else:
-			if slot != index:
-				actor.feedback.emit(actor, "chargeStart", {"slot":index})
-				slot = index
-				elapsed = 0.0
-			if elapsed < plan.charge and result >= plan.charge:
-				actor.feedback.emit(actor, "chargeReady", {"slot":index})
-			elapsed = result
-	else:
-		if not plan.ranged and melee_active(): return
-		if not plan.ranged and (actor.guarding or actor.hp <= 0 or action_locked() or damage_blocked(index)):
-			slot = -1
-			elapsed = 0.0
-		elif down:
-			if melee_active() or damage_blocked(index) or weapon_ready[index] > 0 or actor.guarding or locked[index] or reloads[index] > 0: return
-			if plan.ranged and actor.ammo[index] <= 0 and not (plan.reserve_feed and reserves[index] > 0): return
-			if slot != index:
-				actor.feedback.emit(actor,"chargeStart",{"slot":index})
-				slot = index
-				elapsed = 0.0
-			var was_full := elapsed >= plan.charge
-			elapsed += delta
-			if not was_full and elapsed >= plan.charge-0.000001:
-				elapsed = maxf(elapsed,plan.charge)
-				actor.feedback.emit(actor,"chargeReady",{"slot":index})
-		elif slot >= 0:
-			if slot == index and (elapsed >= plan.charge or not weapon(slot).has("irradiation")):
-				trigger(slot,elapsed >= plan.charge)
-			slot = -1
-			elapsed = 0.0
-	if offhand:
-		secondary_charge_slot = slot
-		secondary_charge = elapsed
-	else:
-		charge_slot = slot
-		charge = elapsed
-
-# Preserve the fractional part of a held automatic weapon's cooldown across ticks.
-# Never accumulate shots while idle, switching weapons, or waiting for a reload.
-func _fire_held(index: int, previous: float, delta: float) -> void:
-	var plan := plans[index]
-	var carry := 0.0
-	if native_kernel != null:
-		if previous > 0.0: carry = native_kernel.carry_time(index, previous, delta, switch_remaining)
-	else:
-		if previous > 0.0 and previous <= plan.cooldown and plan.ranged and plan.offsets.size() == 1 and plan.offsets[0] == 0.0 and switch_remaining <= 0.0:
-			carry = clampf(delta - previous, 0.0, 0.1)
-	if trigger(index) and carry > 0.0: _continue_fire(index, carry)
-
-func _continue_fire(index: int, carry: float) -> void:
-	while carry > 0.0 and weapon_ready[index] > 0.0:
-		var remaining: float = weapon_ready[index] - carry
-		weapon_ready[index] = maxf(0.0, remaining)
-		if remaining > 0.0 or not trigger(index): return
-		carry = -remaining
-
-func trigger(index: int, charged: bool = false) -> bool:
-	activate_slot(index)
-	if action_locked() or melee_active(): return false
+# Special triggers may finish here (melee, counters, empty feedback) or
+# return a prepared payload to the shared native burst scheduler.
+func _commit_trigger(index: int, charged: bool, empty: bool) -> Variant:
 	var w := weapon(index)
-	var empty: bool
-	if native_kernel != null:
-		if columns_changed: _bind_columns()
-		var eligibility: int = native_kernel.trigger_state(index, index == actor.slot, wrist_active,
-			charge_slot >= 0, not jobs.is_empty(), actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0,
-			index == resource_slot)
-		if eligibility == TriggerState.BLOCKED: return false
-		empty = eligibility == TriggerState.EMPTY
-	else:
-		if plans[index].wrist:
-			if charge_slot >= 0 or not jobs.is_empty(): return false
-		elif index == actor.slot and wrist_active: return false
-		if actor.hp <= 0 or actor.stun_remaining > 0 or actor.guarding or channel_remaining > 0 or weapon_ready[index] > 0 or reloads[index] > 0 or locked[index]: return false
-		empty = index != resource_slot and capacity(index) > 0 and actor.ammo[index] <= 0 and not (plans[index].reserve_feed and reserves[index] > 0)
-	return _commit_trigger(index, charged, w, empty)
-
-func _commit_trigger(index: int, charged: bool, w: Dictionary, empty: bool) -> bool:
 	const Modules = preload("res://scripts/core/weapon_modules.gd")
-	if damage_blocked(index) or Modules.blocked(w,actor) or w.get("placeholder", false) or w.id == "none": return false
+	if Modules.blocked(w,actor) or w.get("placeholder", false) or w.id == "none": return false
 	var delivery := Modules.kind(w) if w.has("delivery") else ""
 	if delivery == "bits":
 		if not Modules.valid_lock(actor,guided_target(index),w): return false
@@ -802,34 +656,17 @@ func _commit_trigger(index: int, charged: bool, w: Dictionary, empty: bool) -> b
 		# the current barrel heading, not the previous artillery target.
 		actor.order_aim = Vector2.from_angle(actor.facing)
 		channel_target = actor.position + actor.order_aim * maxf(1.0, float(w.tuning.get("range", 1500)))
-	channel_remaining = maxf(channel_remaining, stop_duration)
+	if stop_duration > channel_remaining: channel_remaining = stop_duration
 	if charged:
 		shot = preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(shot)
 	if actor.order_scoped and shot.get("projectile", {}).has("scopedSpreadAngle"):
 		if not charged: shot.projectile = shot.projectile.duplicate()
 		shot.projectile.spreadAngle = float(shot.projectile.scopedSpreadAngle)
 	weapon_ready[index] = maxf(plan.cooldown, channel_remaining)
-	_recent_timer = index
 	var clip = shot.get("clip")
 	if not plans[index].wrist and clip is String and not clip.is_empty(): actor.visual.play_attack(clip)
-	for number in plan.offsets.size():
-		var delay := plan.offsets[number]
-		if (station >= 0 or is_mortar or w.get("type") == "welder") and delay <= 0.0:
-			_emit(index, shot, station, number)
-			continue
-		var job: Dictionary = {} if _free_jobs.is_empty() else _free_jobs.pop_back()
-		job.remaining = delay
-		job.slot = index
-		job.payload = shot
-		if station >= 0:
-			job.station = station
-		if station >= 0 or not plan.fixed_barrels.is_empty():
-			job.round_index = number
-		# Keep the last frame of a held charge lit until the queued shot emits.
-		if plan.charge > 0 and delay == plan.offsets[0]:
-			job.charge_elapsed = charge if index == charge_slot else secondary_charge
-		jobs.append(job)
-	return true
+	return [shot, station, plan.offsets, is_mortar or w.get("type") == "welder",
+		not plan.fixed_barrels.is_empty(), plan.charge > 0]
 
 # Range comes from the reticle, but yaw still follows the motor. Correct only
 # the lateral muzzle offset, before projectile spread and owner replication.
@@ -884,8 +721,8 @@ func barrel_blocked(w: Dictionary, barrel: int) -> bool:
 	var layer: String = actor.visual.muzzle_layer(w, mounts[barrel])
 	return actor.broken_parts.has(actor.parts.layers.get(layer, ""))
 
-func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int = 0) -> void:
-	if actor.hp <= 0 or actor.guarding or locked[index] or damage_blocked(index): return
+func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int = 0, paid := false) -> void:
+	if not paid and not native_kernel.can_discharge(index): return
 	# A paired launcher owns specific rounds in the salvo. Check at discharge
 	# so losing a hand during windup cancels only that hand, before charging ammo.
 	var plan := plans[index]
@@ -898,25 +735,12 @@ func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int 
 	if payload.get("symmetricWrist",false):
 		if actor.broken_parts.has("leftArm" if payload.wrist_barrel==0 else "rightArm"): return
 		actor.visual.show_wrist_fire(payload.wrist_barrel)
-	actor.invulnerable = 0
-	if native_kernel != null:
-		if columns_changed: _bind_columns()
+	if not paid:
 		var thermal = payload.get("heat")
 		if not native_kernel.discharge(index, float(thermal.get("perShot", 30)) if thermal is Dictionary else NAN): return
-		if compact_dispatch and actor.ammo[index] > 0:
-			_loaded_columns[index] = actor.ammo[index]
-	else:
-		if capacity(index) > 0:
-			if actor.ammo[index] > 0: actor.ammo[index] -= 1
-			elif plan.reserve_feed and reserves[index] > 0: reserves[index] -= 1
-			else: return
-		var heat = payload.get("heat")
-		if heat is Dictionary:
-			heats[index] += float(heat.get("perShot", 30))
-			if heats[index] >= 100: heats[index] = 100; locked[index] = true
 	if payload.get("individualTubes", false):
 		# A partially used launcher can be reloaded between volleys.
-		barrels[index] = capacity(index) - actor.ammo[index] - 1
+		barrels[index] = capacity(index) - native_kernel.rounds_left(index) - 1
 	elif payload.get("symmetricWrist",false):
 		# Choose once per burst. A broken arm cancels the queued rounds.
 		barrels[index] = payload.wrist_barrel
@@ -943,10 +767,8 @@ func _emit(index: int, payload: Dictionary, station: int = -1, round_index: int 
 			payload = payload.duplicate()
 			payload.wire_barrel = barrel
 		actor.fired.emit(actor, origin, Vector2.from_angle(angle), payload)
-	if capacity(index) > 0 and actor.ammo[index] == 0 and not plan.reserve_feed:
-		reload_weapon(index)
-		# A locking salvo can become reloadable only after its last job is removed.
-		if reloads[index] <= 0 and reserves[index] > 0: reload_candidates.append(index)
+	# The managed volley loop performs this check itself for prepaid shots.
+	if not paid: native_kernel.finish_discharge(index)
 
 static func _charged_release(w: Dictionary, release: Dictionary) -> Dictionary:
 	var stage: Dictionary = release.duplicate()
@@ -990,39 +812,19 @@ func _begin_melee(index: int, number: int, prepared := 0.0) -> void:
 	actor.visual.play_attack(stage.get("clip", w.get("clip", "Common_Melee_A")))
 	actor.feedback.emit(actor, "meleeSwing", {"effects": stage.get("swingEffects", []), "weapon": w})
 
-enum MeleeAction { HIT = 1, CHAIN = 2, FINISH = 4 }
-
 func _step_melee(delta: float) -> void:
-	if not melee_active(): return
-	if damage_blocked(combo_slot):
-		cancel_broken_weapons()
-		return
-	actor.invulnerable = 0
-	combo_age += delta
-	var w := active_weapons[combo_slot]
-	var actions := -1
-	if native_kernel != null and special_stage.is_empty():
-		actions = native_kernel.melee_actions(combo_slot, combo, combo_age, combo_buffered)
-	if actions < 0:
-		var stage := current_stage()
-		actions = MeleeAction.HIT if combo_age >= float(stage.get("hitStart", 0.24)) and combo_age <= float(stage.get("hitEnd", 0.44)) else 0
-		if special_stage.is_empty() and combo_buffered and not stage.has("chargeReleaseTime") and combo + 1 < w.combos.size() and combo_age >= float(stage.get("hitEnd", 0.4)) + 0.08:
-			actions |= MeleeAction.CHAIN
-		elif combo_age >= float(stage.get("animationDuration", 1.2)):
-			actions |= MeleeAction.FINISH
-	if actions & MeleeAction.HIT:
-		actor.fired.emit(actor, actor.position, Vector2.from_angle(actor.body_facing()), melee_payload)
-	if actions & MeleeAction.CHAIN:
-		_begin_melee(combo_slot, combo + 1)
-	elif actions & MeleeAction.FINISH:
-		var stage := current_stage()
-		if special_stage.is_empty() and actor.visual.attack_clip == stage.get("clip", w.get("clip", "Common_Melee_A")):
-			actor.visual.attack_clip = ""
-			actor.visual.pose_valid = false
-		weapon_ready[combo_slot] = float(w.get("recovery", w.get("tuning", {}).get("interval", 0.75)))
-		combo = -1
-		special_stage = {}
-		actor.visual.attack_rate = 1
+	if columns_changed: _bind_columns()
+	native_kernel.step_melee(delta, not special_stage.is_empty())
+
+func _strike_hit() -> void:
+	actor.fired.emit(actor, actor.position, Vector2.from_angle(actor.body_facing()), melee_payload)
+
+func _finish_melee() -> void:
+	var stage := current_stage()
+	if special_stage.is_empty() and actor.visual.attack_clip == stage.get("clip", active_weapons[combo_slot].get("clip", "Common_Melee_A")):
+		_clear_attack()
+	special_stage = {}
+	actor.visual.attack_rate = 1
 
 func begin_special(index: int, stage: Dictionary, target, damage_multiplier: float, dp_multiplier: float) -> void:
 	actor.invulnerable = 0
@@ -1046,28 +848,14 @@ func begin_special(index: int, stage: Dictionary, target, damage_multiplier: flo
 func _strike_vector(angle: float, distance: float, duration: float) -> Vector2:
 	return Vector2.from_angle(angle) * distance / duration
 
-func _lunge_age(stage: Dictionary) -> float:
-	# A held windup is already part of combo_age on release. Do not consume
-	# the forward movement while the weapon is raised.
-	return combo_age-float(stage.get("chargeReleaseTime",0.0))
-
 func boost_lunge_multiplier() -> float:
 	if not melee_active() or not special_stage.is_empty() or not melee_payload.get("boost_lunge", false): return 1.0
-	var w := weapon(combo_slot)
-	var stage := current_stage()
-	var end := float(w.get("meleeMotion", {}).get("lungeDuration", minf(float(stage.get("additionalMovementEnd", 0.24)), float(stage.get("hitStart", 0.24)))))
-	var age := _lunge_age(stage)
-	return 1.0 + float(stage.get("boostLungeSpeedPercent",w.get("boostLungeSpeedPercent",50))) / 100.0 if age >= 0 and age < end else 1.0
+	return native_kernel.lunge_multiplier(combo_slot, combo, combo_age)
 
 func lunge_velocity() -> Vector2:
 	if not melee_active(): return Vector2.ZERO
-	var stage := current_stage()
-	var start := float(stage.get("additionalMovementStart", 0))
-	var end := float(stage.get("additionalMovementEnd", 0))
-	var age := _lunge_age(stage)
-	if age < start or age >= end or end <= start: return Vector2.ZERO
-	var distance := float(stage.get("additionalMovementBaseDistance", 0)) * 26
-	return Vector2.from_angle(actor.facing + deg_to_rad(float(stage.get("additionalMovementDirection", 0)))) * distance / (end - start)
+	if not special_stage.is_empty(): return native_kernel.special_velocity(special_stage, combo_age, actor.facing)
+	return native_kernel.lunge_velocity(combo_slot, combo, combo_age, actor.facing)
 
 func current_stage() -> Dictionary:
 	if not special_stage.is_empty(): return special_stage
@@ -1105,7 +893,7 @@ func _update_lock(index: int, delta: float) -> void:
 		if target != null:
 			if world.line_clear(origin, target.position):
 				best = point.distance_squared_to(target.position)
-			elif native_kernel != null and world.spatial.native_grid != null and world.spatial.decisions == null:
+			elif world.spatial.decisions == null:
 				target = world.spatial.native_grid.visible_alternative(world, origin, team, local, point, radius, reach, target)
 				if target != null: best = point.distance_squared_to(target.position)
 			else:
@@ -1134,10 +922,14 @@ func _update_lock(index: int, delta: float) -> void:
 			if distance <= radius*radius and distance < best and world.line_clear(actor.position,device.position):
 				target = device
 				best = distance
-	if target != lock_targets[index]: lock_progress[index] = 0.0
-	lock_targets[index] = target
-	if target == null: lock_progress[index] = 0.0; return
+	if target != lock_targets[index]:
+		lock_progress[index] = 0.0
+		lock_targets[index] = target
+	if target == null:
+		if lock_progress[index] != 0.0: lock_progress[index] = 0.0
+		return
 	var previous := float(lock_progress[index])
+	if previous == 1.0: return
 	lock_progress[index] = minf(1, previous + delta / duration)
 	if previous < 1 and lock_progress[index] >= 1: actor.feedback.emit(actor, "missileLockReady", {})
 
@@ -1150,17 +942,17 @@ func cycle_secondary() -> void:
 	if choices.is_empty(): return
 	select_secondary(int(choices[(choices.find(actor.secondary_slot)+1)%choices.size()]))
 
-func select_secondary(slot:int) -> void:
-	if action_locked() or actor.stun_remaining > 0 or slot==actor.secondary_slot: return
+func select_secondary(slot: int) -> void:
 	if slot not in actor.model.secondary_slots: return
+	var draw_time := float(weapon(slot).get("tuning", {}).get("switchTime", 0.1))
+	if not native_kernel.select(slot, true, draw_time): return
 	if wrist_active: interrupt_wrist()
 	actor.secondary_slot = slot
-	secondary_charge = 0
-	secondary_charge_slot = -1
-	jobs = jobs.filter(func(job): return int(job.slot) == actor.slot or job.has("station"))
-	var draw_time := float(weapon(slot).get("tuning", {}).get("switchTime", 0.1))
-	weapon_ready[slot] = maxf(draw_time, weapon_ready[slot])
-	lock_targets[actor.secondary_slot] = null; lock_progress[actor.secondary_slot] = 0.0
+	if _display[Display.PENDING] is Array:
+		jobs = jobs.filter(func(job): return int(job.slot) == actor.slot or job.has("station"))
+	elif has_pending():
+		native_kernel.retain_main_rounds(actor.slot)
+	lock_targets[slot] = null; lock_progress[slot] = 0.0
 	actor.feedback.emit(actor, "switchRanged", {})
 
 func _legal_artillery_target(spec: Dictionary, target: Vector2) -> bool:
@@ -1215,126 +1007,36 @@ func reserve_capacity(index: int) -> int:
 # A pickup adds rounds to reserve-fed beams and magazine weapons alike.
 # Leave loaded rounds, heat, reload timers and construction resources alone.
 func collect_ammo_pack(preview := false) -> bool:
-	if native_kernel != null:
-		if columns_changed: _bind_columns()
-		return native_kernel.pickup(preview, resource_slot, supply_remainders)
-	var changed := false
-	for i in reserves.size():
-		var limit := plans[i].reserve_limit
-		if i == resource_slot or limit <= int(reserves[i]) or limit <= 0: continue
-		# Some legacy Vulcans and beam guns carry infiniteAmmo metadata but
-		# still consume a finite reserve. The runtime slot is authoritative.
-		if not plans[i].ranged or capacities[i] <= 0: continue
-		if preview: return true
-		reserves[i] = mini(limit, int(reserves[i]) + ceili(limit * 0.25))
-		if reserves[i] == limit: supply_remainders.erase(i)
-		empty_notified[i] = false
-		changed = true
-	return changed
+	if columns_changed: _bind_columns()
+	return native_kernel.pickup(preview, resource_slot, supply_remainders)
 
 func resupply(delta: float) -> void:
-	supply_elapsed += delta
-	var rounds := int(floor((supply_elapsed + 0.000001) / AMMO_SUPPLY_INTERVAL))
-	if rounds <= 0: return
-	supply_elapsed = maxf(0, supply_elapsed - rounds * AMMO_SUPPLY_INTERVAL)
-	if native_kernel != null:
-		if columns_changed: _bind_columns()
-		native_kernel.supply(rounds, resource_slot, supply_remainders)
-		return
-	for index in range(reserves.size()):
-		var plan := plans[index]
-		if index == resource_slot:
-			actor.ammo[index] = mini(capacities[index],actor.ammo[index] + rounds * ceili(capacities[index] / 5.0))
-			continue
-		var amount: float = float(supply_remainders.get(index,0.0)) + (plan.reserve_limit / 5.0 if plan.reserve_feed else capacities[index]) * rounds * 2.0
-		var whole := floori(amount + 0.000001)
-		reserves[index] = mini(plan.reserve_limit, int(reserves[index]) + whole)
-		supply_remainders[index] = 0.0 if reserves[index] == plan.reserve_limit else amount - whole
+	if columns_changed: _bind_columns()
+	native_kernel.supply(delta, AMMO_SUPPLY_INTERVAL, supply_remainders)
 
 func activate_slot(index: int) -> void:
 	if not simulated_slots.has(index):
 		simulated_slots.append(index)
-		_clock_plan_dirty = true
-
-# Keep the native Godot Array storage in place. For ordinary ticks these
-# columns only need a decrement. Route discrete transitions to the controller.
-func step_timers_script(delta: float) -> void:
-	reload_candidates.clear()
-	var hot := (native_kernel == null or _thermal_possible and (_clock_plan_dirty or not _thermal_slots.is_empty())) and (heats != zero_timers or locked != cold_slots)
-	var delayed := weapon_ready != zero_timers
-	var loading := reloads != zero_timers
-	var magazine := actor.ammo
-	var partial := magazine != (_loaded_columns if compact_dispatch and native_kernel != null and not loading else full_magazines)
-	if not hot and not delayed and not loading and not partial: return
-	if native_kernel != null and not loading:
-		# No reloadEnd callbacks can observe intermediate results. Advance
-		# the enabled columns together and preserve the candidate order.
-		if delayed:
-			# Array.count executes in the engine. The hint alone is never
-			# trusted because a remote snapshot can change any timer in place.
-			if compact_dispatch and _recent_timer >= 0 and weapon_ready[_recent_timer] > 0 \
-					and weapon_ready.count(0.0) == weapon_ready.size() - 1:
-				var remaining: float = weapon_ready[_recent_timer]
-				weapon_ready[_recent_timer] = 0.0 if remaining <= delta + 0.0000001 else remaining - delta
-			else:
-				for i in simulated_slots:
-					var remaining: float = weapon_ready[i]
-					if remaining > 0: weapon_ready[i] = 0.0 if remaining <= delta + 0.0000001 else remaining - delta
-		if hot or partial:
-			if _clock_plan_dirty:
-				var selected: Array = native_kernel.clock_plan(simulated_slots)
-				_thermal_slots = selected[0]
-				_magazine_slots = selected[1]
-				_clock_plan_dirty = false
-			if hot:
-				for i in _thermal_slots:
-					if heats[i] == 0 and not locked[i]: continue
-					var rate := plans[i].hot_recovery if locked[i] else plans[i].recovery
-					heats[i] = maxf(0, heats[i] - rate * delta)
-					if heats[i] == 0: locked[i] = false
-			if partial:
-				for i in _magazine_slots:
-					if magazine[i] <= 0:
-						if reserves[i] > 0: reload_candidates.append(i)
-					elif compact_dispatch:
-						_loaded_columns[i] = magazine[i]
-		return
-	for i in simulated_slots:
-		if delayed:
-			var remaining: float = weapon_ready[i]
-			if remaining > 0: weapon_ready[i] = 0.0 if remaining <= delta + 0.0000001 else remaining - delta
-		if loading and reloads[i] > 0:
-			reloads[i] = maxf(0, reloads[i] - delta)
-			if reloads[i] == 0:
-				if native_kernel != null:
-					if columns_changed: _bind_columns()
-					native_kernel.complete_reload(i)
-				else:
-					var transferred := mini(capacities[i] - int(magazine[i]), int(reserves[i]))
-					magazine[i] += transferred
-					reserves[i] -= transferred
-					empty_notified[i] = false
-				actor.feedback.emit(actor, "reloadEnd", {"slot":i})
-		if hot and (heats[i] != 0 or locked[i]) and plans[i].has_heat:
-			var rate := plans[i].hot_recovery if locked[i] else plans[i].recovery
-			heats[i] = maxf(0, heats[i] - rate * delta)
-			if heats[i] == 0: locked[i] = false
-		if partial and magazine[i] <= 0 and capacities[i] > 0 and reserves[i] > 0 and reloads[i] == 0 and not plans[i].reserve_feed:
-			reload_candidates.append(i)
+		native_kernel.clock_plan(simulated_slots)
 
 # Keep column order in sync with snapshot_schema.ARSENAL_FIELDS.
 func snapshot_columns() -> Array:
 	var public_jobs:=[]
-	const EMPTY:={}
-	for job in jobs:
-		public_jobs.append({"payload":{"locksActions":job.get("payload",EMPTY).get("locksActions",false)}})
+	if has_pending():
+		for mask in native_kernel.snapshot_locks():
+			public_jobs.append({"payload":{"locksActions":mask != 0}})
 	# One direct pass avoids a callable per weapon per soldier. Do not retain
 	# references to live targets in the snapshot sent to worker threads.
 	var locks:Array=lock_targets.duplicate()
 	for i in locks.size():
 		var target=locks[i]
 		locks[i]=target.actor_id if target!=null and is_instance_valid(target) else -1
-	return [weapon_ready.duplicate(),
+	# Only duplicates escape. Avoid pinning private timers on every AI
+	# just because a remote client needs a snapshot of this battle.
+	var exposed := _exposed
+	if exposed != ALL_COLUMNS: native_kernel.prepare_snapshot()
+	_exposed = ALL_COLUMNS
+	var snapshot := [weapon_ready.duplicate(),
 		public_jobs,
 		locks,
 		reserves.duplicate(),
@@ -1354,3 +1056,5 @@ func snapshot_columns() -> Array:
 		preload("res://scripts/network/battle_codec.gd").clean(special_stage),
 		counter_stance,
 		channel_remaining]
+	_exposed = exposed
+	return snapshot

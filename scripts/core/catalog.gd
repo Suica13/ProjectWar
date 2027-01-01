@@ -122,6 +122,10 @@ func purged_model(base: Dictionary, spec: Dictionary, config: Dictionary) -> Dic
 		next = _build_model(chassis, variant, target_config)
 	# A change of hull cannot change the purchase price, score or respawn slot.
 	for k in ["cost","base_cost","kit_cost"]: next[k] = base[k]
+	# Preserve the original kit across a second separation (armor -> hull ->
+	# escape craft). This is local model data, never an extra network field.
+	next.sortie_identity = base.get("sortie_identity", {
+		"unit":{"id":base.unit.id, "name":base.unit.name}, "cost":int(base.cost)})
 	next.purge_source = spec
 	if spec.type == "ejection": return next
 	next.animations = next.animations.duplicate()

@@ -30,27 +30,25 @@ func run():
 		a.terrain_kind = "ground"
 		a.submerged = false
 		check(Adapter.fixed_gun(a.model.unit)==(id=="Type61_SPG"),id+" category")
-		for native in [true,false]:
-			a.motor.use_native = native
-			a.position = Vector2(3000,3000)
-			a.facing = 0
-			a.velocity = Vector2.ZERO
-			w._apply_command(a,{"drive_axes":true,"move":Vector2.UP})
-			for i in 180: a.motor.step(1.0/60)
-			print(id," native=",native," forward=",a.velocity," expected=",a.motor.speeds[0])
-			check(absf(a.velocity.x-a.motor.speeds[0])<1.0 and absf(a.velocity.y)<0.01,id+" forward")
-			w._apply_command(a,{"drive_axes":true,"move":Vector2.DOWN})
-			for i in 180: a.motor.step(1.0/60)
-			check(a.velocity.x < -1 and absf(a.facing)<0.001,id+" reverse")
-			a.velocity = Vector2.ZERO
-			w._apply_command(a,{"drive_axes":true,"move":Vector2.RIGHT})
-			a.motor.step(0.1)
-			check(a.facing>0 and a.velocity.is_zero_approx(),id+" rotate")
-			w._apply_command(a,{"drive_axes":true,"move":Vector2(-1,-1)})
-			a.motor.step(0.1)
-			check(absf(a.facing)<0.001 and a.velocity.x>0,id+" throttle + steer")
-			w._apply_command(a,{"move":Vector2.RIGHT})
-			check(not a.drive_axes,id+" stick retains world axes")
+		a.position = Vector2(3000,3000)
+		a.facing = 0
+		a.velocity = Vector2.ZERO
+		w._apply_command(a,{"drive_axes":true,"move":Vector2.UP})
+		for i in 180: a.motor.step(1.0/60)
+		print(id," forward=",a.velocity," expected=",a.motor.speeds[0])
+		check(absf(a.velocity.x-a.motor.speeds[0])<1.0 and absf(a.velocity.y)<0.01,id+" forward")
+		w._apply_command(a,{"drive_axes":true,"move":Vector2.DOWN})
+		for i in 180: a.motor.step(1.0/60)
+		check(a.velocity.x < -1 and absf(a.facing)<0.001,id+" reverse")
+		a.velocity = Vector2.ZERO
+		w._apply_command(a,{"drive_axes":true,"move":Vector2.RIGHT})
+		a.motor.step(0.1)
+		check(a.facing>0 and a.velocity.is_zero_approx(),id+" rotate")
+		w._apply_command(a,{"drive_axes":true,"move":Vector2(-1,-1)})
+		a.motor.step(0.1)
+		check(absf(a.facing)<0.001 and a.velocity.x>0,id+" throttle + steer")
+		w._apply_command(a,{"move":Vector2.RIGHT})
+		check(not a.drive_axes,id+" stick retains world axes")
 	for id in ["RX_75","RX_75R"]:
 		a.configure(session.default_config(id))
 		a.presentation_active = true

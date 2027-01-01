@@ -20,12 +20,11 @@ func run():
   if not is_equal_approx(float(a.visual.current_pose.get("RightArm",{}).get(key,0)),float(expected.get("RightArm",{}).get(key,0))):matched=false
  check(matched,"scope applies weapon holding pose")
  a.configure(session.default_config("RGM_79"));a.collision_layer=0;a.collision_mask=0;a.position=Vector2(4000,3000);a.facing=0;a.order_move=Vector2.RIGHT;a.order_aim=Vector2.RIGHT;a.order_boost=false;a.stun_remaining=0
- for native in [false,true]:
-  a.motor.use_native=native;a.order_scoped=false
-  for i in range(180):a.motor.step(1.0/60)
-  var normal:float=a.velocity.length();a.order_scoped=true
-  for i in range(180):a.motor.step(1.0/60)
-  check(absf(a.velocity.length()/normal-0.75)<0.001,"scope movement is 75 percent, native="+str(native))
+ a.order_scoped=false
+ for i in range(180):a.motor.step(1.0/60)
+ var normal:float=a.velocity.length();a.order_scoped=true
+ for i in range(180):a.motor.step(1.0/60)
+ check(absf(a.velocity.length()/normal-0.75)<0.001,"scope movement is 75 percent")
  check(is_equal_approx(a.motor.startup_bonus,120.0),"normal startup adds 50 panel points")
  var p={"ground":true,"age":0.3,"flight":0.2,"life":2.0,"position":Vector2(100,100),"direction":Vector2.RIGHT,"elevation":1.0,"speed":900,"weapon":{"parameters":{"kind":"grenade"},"projectile":{}}}
  var high:float=world.projectile_system.visual_position(p).y;p.speed=450

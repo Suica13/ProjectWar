@@ -248,7 +248,7 @@ func _draw() -> void:
 			var low: Dictionary = actor.model.presentation.get("lowHp", {})
 			if actor.hp < actor.attributes.hp * float(low.get("threshold", 0.3)):
 				var id := str(low.get("effect", "Smoke_1")); render(id, point, 0, fmod(time, duration(id)))
-			if flashes != null and not actor.arsenal.jobs.is_empty() and not actor.guarding and not actor.silhouette:
+			if flashes != null and actor.arsenal.has_pending() and not actor.guarding and not actor.silhouette:
 				flashes.gather(actor)
 			if actor.silhouette or (actor.arsenal.charge_slot < 0 and actor.arsenal.secondary_charge_slot < 0): continue
 			for slot in [actor.arsenal.charge_slot, actor.arsenal.secondary_charge_slot]:
@@ -283,13 +283,7 @@ func _process(_delta: float) -> void:
 		for id in ignitions.keys():
 			if world.elapsed - ignitions[id].birth >= duration("Boost_Start") or not is_instance_valid(ignitions[id].actor): ignitions.erase(id)
 	var erase_previous := not systems.is_empty()
-	systems.clear()
-	bodies.clear()
-	for actor in world.actors:
-		if not actor.has_body_effects(): continue
-		bodies.append(actor)
-		if actor.hp > 0 and not actor.silhouette and actor.abilities.active.get("type", "") == "overdrive":
-			systems.append(actor)
+	world.spatial.native_grid.body_emitters(bodies, systems)
 	if erase_previous or not systems.is_empty():
 		world.system_ground_fx.systems = systems
 		world.system_ground_fx.queue_redraw()

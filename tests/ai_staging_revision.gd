@@ -51,6 +51,7 @@ func simulate(orbit: bool):
 	check(point.owner==0,"capture completed")
 	if not orbit:
 		check_approach(w,home,bots)
+		check_reservations(w,bots)
 		w.queue_free()
 		await process_frame
 		return
@@ -112,6 +113,38 @@ func simulate(orbit: bool):
 	check(first.y*second.y<0 and first.x<0.9,"oncoming allies slow and steer apart")
 	w.queue_free()
 	await process_frame
+
+func check_reservations(w,bots):
+	var site := Vector2(3200,2800)
+	var left := site + Vector2.LEFT*100
+	var right := site + Vector2.RIGHT*100
+	var choices := PackedVector2Array([left,right])
+	var claims := PackedInt32Array()
+	var points := PackedVector2Array()
+	claims.resize(w.actors.size())
+	points.resize(w.actors.size())
+	for bot in bots:
+		bot.position = site + Vector2.LEFT*400
+		bot.hp = 10000
+		bot.awaiting_deployment = false
+	var grid = w.spatial.native_grid
+	w.spatial.rebuild(w.actors,true)
+	grid.seed_stations(claims,points)
+	check(grid.choose_station(bots[0].state_kernel,1,site,150,94,choices)==left,"first inbound bot prefers nearest spot")
+	check(grid.choose_station(bots[1].state_kernel,1,site,150,94,choices)==right,"later arrival respects new claim in same wave")
+	grid.release_station(bots[0].actor_id)
+	check(grid.choose_station(bots[2].state_kernel,1,site,150,94,choices)==left,"immediate cancellation frees the spot")
+	w.spatial.finish_decisions()
+	bots[0].position = left
+	w.spatial.rebuild(w.actors,true)
+	claims[bots[0].actor_id] = 1
+	points[bots[0].actor_id] = right
+	grid.seed_stations(claims,points)
+	check(grid.choose_station(bots[1].state_kernel,1,site,150,94,choices)==left,"reservation overrides current location")
+	grid.release_station(bots[0].actor_id)
+	check(grid.choose_station(bots[1].state_kernel,1,site,150,94,choices)==right,"standing unit still blocks its physical spot")
+	check(grid.choose_station(bots[1].state_kernel,1,site,150,94,PackedVector2Array())==site,"solid ring preserves center fallback")
+	w.spatial.finish_decisions()
 
 func check_approach(w,home,bots):
 	for i in bots.size():

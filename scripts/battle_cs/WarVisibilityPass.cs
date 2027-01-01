@@ -6,7 +6,7 @@ using GArray = Godot.Collections.Array;
 namespace ProjectWar.Battle;
 
 /// <summary>
-/// Local fog for flat maps. Snapshot one team once per physics step, then test
+/// Local fog for all maps. Snapshot one team once per physics step, then test
 /// direct sight and shared contacts in roster order. No networking side effects.
 /// </summary>
 public partial class WarVisibilityPass : RefCounted
@@ -47,8 +47,13 @@ public partial class WarVisibilityPass : RefCounted
         _relays = new int[next.Length];
     }
 
-    private bool Clear(PhysicsDirectSpaceState2D space, WarProjectileQuery? terrain, Vector2 a, Vector2 b)
+    private static readonly StringName Sight = "sight";
+
+    private bool Clear(PhysicsDirectSpaceState2D space, WarProjectileQuery? terrain,
+        GodotObject? relief, Node2D viewer, Vector2 a, Contact target)
     {
+        if (relief != null && !relief.Call(Sight, viewer, target.Actor).AsBool()) return false;
+        var b = target.Position;
         if (terrain != null && terrain.clear_corridor(a, b)) return true;
         _ray.From = a;
         _ray.To = b;
@@ -63,9 +68,10 @@ public partial class WarVisibilityPass : RefCounted
         return d.X <= 1200 && d.Y <= 675;
     }
 
-    public byte[] evaluate(PhysicsDirectSpaceState2D space, WarProjectileQuery? terrain, Vector2 eye,
+    public byte[] evaluate(PhysicsDirectSpaceState2D space, WarProjectileQuery? terrain, Node2D observer, GodotObject? relief,
         double range, Rect2 view, byte[] state, double[] radii, double time, bool reset)
     {
+        Vector2 eye = observer.Position;
         int count = 0;
         Rect2 coverage = default;
         for (int i = 0; i < _contacts.Length; i++)
@@ -93,7 +99,7 @@ public partial class WarVisibilityPass : RefCounted
             var p = c.Position;
             bool direct = view.HasPoint(p);
             if (direct) state[i] |= OnScreen;
-            if ((flags & Linked) != 0 || ((direct || Covers(eye, p, range)) && Clear(space, terrain, eye, p)))
+            if ((flags & Linked) != 0 || ((direct || Covers(eye, p, range)) && Clear(space, terrain, relief, observer, eye, c)))
             {
                 state[i] |= Seen;
                 continue;
@@ -102,7 +108,7 @@ public partial class WarVisibilityPass : RefCounted
 
             int last = c.Source;
             if (last >= 0 && (state[last] & Relay) != 0 &&
-                Covers(_contacts[last].Position, p, radii[last]) && Clear(space, terrain, _contacts[last].Position, p))
+                Covers(_contacts[last].Position, p, radii[last]) && Clear(space, terrain, relief, _contacts[last].Actor, _contacts[last].Position, c))
             {
                 state[i] |= Seen;
                 continue;
@@ -112,7 +118,7 @@ public partial class WarVisibilityPass : RefCounted
             {
                 int j = _relays[r];
                 var a = _contacts[j].Position;
-                if (j == last || !_contacts[j].Area.HasPoint(p) || !Covers(a, p, radii[j]) || !Clear(space, terrain, a, p)) continue;
+                if (j == last || !_contacts[j].Area.HasPoint(p) || !Covers(a, p, radii[j]) || !Clear(space, terrain, relief, _contacts[j].Actor, a, c)) continue;
                 c.Source = j;
                 c.Retry = 0;
                 state[i] |= Seen;

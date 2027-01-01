@@ -216,16 +216,15 @@ func step(delta):
   emission = fmod(emission,1.0/30.0)
   var submitted := 0
   if streams != null: _reserve_frames()
-  for actor in world.actors:
-   if not actor.presentation_active or actor.hp <= 0 or actor.fog_hidden or actor.silhouette:
-    if streams == null: last.erase(actor.actor_id)
-    continue
+  # Physics and draw sample different movement flags. Both use the same
+  # live grid as the match, including pilots and carrier transfers.
+  var candidates: PackedInt32Array = world.spatial.native_grid.exhaust_emitters(false)
+  var previous := last
+  if streams == null: last = {}
+  for index in candidates[0]:
+   var actor := world.actors[candidates[index+1]]
+   if actor.fog_hidden or actor.on_foot(): continue
    var cruise: bool = actor.in_space or actor.parts.boost_pose
-   var moving: bool = actor.velocity.length_squared() > 1 if actor.in_space else actor.visual.moving
-   var active: bool = ((cruise and moving) or actor.boosting or actor.tackle_remaining > 0 or actor.abilities.evasion > 0 or (actor.abilities.flying and not actor.in_space) or actor.motor.vehicle_type == "aircraft")
-   if not active or actor.on_foot():
-    if streams == null: last.erase(actor.actor_id)
-    continue
    var nozzles := _outlets(actor)
    var transform := exhaust_frame(actor)
    var life := 0.32 if cruise and not actor.boosting else 0.46
@@ -244,7 +243,8 @@ func step(delta):
     bends[submitted] = bend
     submitted += 1
     continue
-   var positions: Array = last[actor.actor_id] if last.has(actor.actor_id) else last.get_or_add(actor.actor_id, [])
+   var positions: Array = previous.get(actor.actor_id, [])
+   last[actor.actor_id] = positions
    var axis := transform.x.normalized()
    var offset := -axis*24.0 + Vector2(-axis.y, axis.x)*bend*6.5
    for i in range(nozzles.size()):
@@ -334,16 +334,16 @@ func _process(_delta: float) -> void:
  var submitted := 0
  if streams != null: _reserve_frames()
  jet_material.set_shader_parameter("simulation_time", world.elapsed)
- for actor in world.actors:
-  if not actor.presentation_active or actor.hp <= 0 or (actor.motor.tank and not actor.motor.boost_allowed) or actor.silhouette or actor.fog_hidden: continue
+ var candidates: PackedInt32Array = world.spatial.native_grid.exhaust_emitters(true)
+ for candidate in candidates[0]:
+  var actor := world.actors[candidates[candidate+1]]
+  if actor.fog_hidden: continue
   var mounted := not actor.sfs_unit.is_empty()
   var permanent := actor.motor.vehicle_type == "aircraft"
-  var evading: bool = actor.abilities.evasion > 0
   var cruise: bool = actor.in_space or actor.parts.boost_pose
-  var active := evading or (actor.parts.boost_pose and actor.visual.moving) or permanent or actor.tackle_remaining > 0 or (actor.visual.moving if actor.in_space else (actor.visual.boosting or actor.abilities.flying))
-  if not active or (not evading and actor.tackle_remaining <= 0 and not permanent and not cruise and actor.boost_exhausted and actor.abilities.active.get("type", "") != "overboost"): continue
   var body := exhaust_frame(actor)
-  var reversed := actor.velocity.length_squared()>0.01 and actor.velocity.normalized().dot(Vector2.from_angle(actor.facing)) < -0.25
+  var velocity := actor.velocity
+  var reversed := velocity.length_squared()>0.01 and velocity.normalized().dot(Vector2.from_angle(actor.facing)) < -0.25
   var boosting:bool = actor.boosting if mounted else actor.visual.boosting
   var reach := (0.5 if reversed else 1.0)*(0.6 if (permanent or cruise) and not boosting else 1.0)
   var red: bool = actor.abilities.active.get("type", "") in ["overdrive", "overboost"]
@@ -351,7 +351,7 @@ func _process(_delta: float) -> void:
   if exhaust == null:
    exhaust = Exhaust.new()
    exhausts[actor.actor_id] = exhaust
-  exhaust.update(world.elapsed, actor.position, body.x.normalized(), actor.velocity)
+  exhaust.update(world.elapsed, actor.position, body.x.normalized(), velocity)
   var pilot: bool = actor.on_foot()
   var jets := sfs_jets if mounted else (pilot_jets if pilot else jet_batch)
   var tint := Color(1 if red else 0,reach,0.63 if cruise else 0.81,exhaust.bend)

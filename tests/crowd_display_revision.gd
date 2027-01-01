@@ -40,7 +40,28 @@ func run() -> void:
 		check(stride >= previous and stride <= 8, "distance bands %d" % count)
 		previous = stride
 	check(previous == 8, "1000 units at tactical zoom")
-	battle.dense_presentation = true
+	a.presentation_active = true
+	a.visible = true
+	display.visible = true
+	battle._update_rig_budget(1)
+	check(battle.rig_bands.size() == battle.actors.size(), "real roster ranked")
+	battle.rig_bands[a.actor_id] = 2
+	check(display._display_stride(battle) == 10, "distant rig tier")
+	battle.rig_bands[a.actor_id] = 1
+	check(display._display_stride(battle) == 8, "priority rig tier")
+	battle.camera.zoom = Vector2.ONE
+	battle._update_rig_budget(2)
+	check(battle.rig_bands.is_empty(), "zoom restores normal sampling")
+	battle.camera.zoom = Vector2.ONE * 0.28
+	check(not display.sensor_leds.is_empty(), "lens fixture")
+	display.last_submit_tick = -1
+	display._process(0.0)
+	for led in display.sensor_leds.values(): check(led.z_index == 1, "dense LED layer")
+	a.set_viewer_lock(true)
+	display.last_submit_tick = -1
+	display._process(0.0)
+	for led in display.sensor_leds.values(): check(led.z_index == 0, "locked LED restored")
+	a.set_viewer_lock(false)
 	battle.advance_pose_phase(33)
 	battle.advance_pose_phase(41)
 	check(battle.pose_phase == 36, "catch-up retains a staggered presentation budget")

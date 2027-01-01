@@ -7,16 +7,15 @@ namespace ProjectWar.Battle;
 
 /// <summary>
 /// One controller per combatant. Slot definitions are fixed until the next
-/// loadout. The live ammunition and timers remain the same Godot arrays read
-/// by the HUD, AI, snapshot encoder and owner prediction. Never advance a
-/// private copy after a network correction.
+/// loadout. Private columns remain managed. HUD, AI and network callers
+/// transparently publish only the mutable arrays they actually request.
 /// </summary>
 public partial class WarWeaponController : RefCounted
 {
     private readonly record struct Slot(int Capacity, int Limit, bool ReserveFeed,
         bool Thermal, double Reload, bool Ranged,
         double Charge, double Cooldown, bool RepeatMain, bool RepeatSub, bool Wrist,
-        bool Immediate);
+        bool Immediate, double Recovery, double HotRecovery);
 
     private static readonly StringName StrikeVector = "_strike_vector";
     private Node _scene = null!;
@@ -24,9 +23,16 @@ public partial class WarWeaponController : RefCounted
     private GArray _ammo = null!, _reserve = null!, _ready = null!, _reload = null!,
         _heat = null!, _locked = null!, _empty = null!;
 
-    public void reset_loadout(Node scene, int count)
+    public void reset_loadout(Node scene, int count, WarUnitState state, int resource)
     {
         _scene = scene;
+        _state = state;
+        _actor = (Node)scene.Get("actor").AsGodotObject();
+        _timesVerified = false;
+        ResetClocks(count);
+        _tool = resource;
+        ResetInputs(count);
+        _enabled = [];
         _slots = new Slot[count];
         _strikes = new Strike[count][];
     }
@@ -34,26 +40,10 @@ public partial class WarWeaponController : RefCounted
     public void define_slot(int index, int capacity, int limit, bool reserveFeed,
         bool thermal, double reload, bool ranged,
         double charge, double cooldown, bool repeatMain, bool repeatSub, bool wrist,
-        bool immediate)
+        bool immediate, double recovery, double hotRecovery)
     {
         _slots[index] = new Slot(capacity, limit, reserveFeed, thermal,
-            reload, ranged, charge, cooldown, repeatMain, repeatSub, wrist, immediate);
-    }
-
-    // Only enabled slots take part. Prepare sparse work lists at equip time
-    // and whenever a normally hidden slot becomes available. A hybrid weapon
-    // participates in both columns, a melee weapon in neither.
-    public GArray clock_plan(int[] enabled)
-    {
-        var thermal = new System.Collections.Generic.List<int>(enabled.Length);
-        var magazines = new System.Collections.Generic.List<int>(enabled.Length);
-        foreach (int index in enabled)
-        {
-            ref readonly Slot slot = ref _slots[index];
-            if (slot.Thermal) thermal.Add(index);
-            if (!slot.ReserveFeed && slot.Capacity > 0) magazines.Add(index);
-        }
-        return [thermal.ToArray(), magazines.ToArray()];
+            reload, ranged, charge, cooldown, repeatMain, repeatSub, wrist, immediate, recovery, hotRecovery);
     }
 
     public void bind_columns(GArray ammo, GArray reserve, GArray ready,
@@ -66,53 +56,128 @@ public partial class WarWeaponController : RefCounted
         _heat = heat;
         _locked = locked;
         _empty = empty;
+        BindViews();
+        _timesVerified = false;
+        _columnsDirty = false;
     }
 
-    // Bits match the scene's InputAction flags. A wrist trigger can fail
-    // (for example a damaged mount). Commit it before checking wrist_active
-    // for the main hand, and re-check secondary input after mortar aiming.
+    private static readonly StringName ReloadFinished = "_reload_finished";
+    private int[] _enabled = [];
+    private long _steps;
+    public long steps() => _steps;
+
     [Flags]
-    private enum Action
+    private enum Work
     {
-        None = 0, Wrist = 1, PrimaryCharge = 2, PrimaryFire = 4, Buffer = 8,
-        SecondaryCharge = 16, SecondaryFire = 32
+        Main = 1, Sub = 2, Clash = 4, Carry = 8, Special = 16, HasJobs = 32
     }
 
-    public int input_actions(int main, int sub, bool pressMain, bool pressSub,
-        bool heldMain, bool heldSub, int chargingMain, int chargingSub,
-        bool readyMain, bool readySub, int meleeSlot, bool autoWrist)
+    private bool _columnsDirty;
+    public void invalidate_columns()
     {
-        ref readonly Slot primary = ref _slots[main];
-        var actions = Action.None;
-        if (pressMain || heldMain || chargingMain >= 0)
+        _timesVerified = false;
+        _columnsDirty = true;
+    }
+    private void EnsureColumns()
+    {
+        if (_columnsDirty) _scene.Call(BindColumns);
+    }
+
+    // A managed step validates its live columns once. Between the clock
+    // pass and a scene callback we can read them without crossing the engine
+    // boundary. Unrelated script calls and late panel refreshes stay live.
+    private bool _timesVerified;
+    private double ReadyAt(int i) => _timesVerified || (_exposed & Column.Ready) == 0
+        ? _times[i].Ready : _ready[i].AsDouble();
+    // AI and pose sampling consume values, never mutable Array references.
+    // Reading a retained script column directly preserves corrections made
+    // since the last tick without publishing every other weapon column.
+    private int RoundsAt(int i) => (_exposed & Column.Ammo) == 0
+        ? _stock[i].Rounds : _ammo[i].AsInt32();
+    private int ReserveAt(int i) => (_exposed & Column.Reserve) == 0
+        ? _stock[i].Reserve : _reserve[i].AsInt32();
+    private double ReloadAt(int i) => (_exposed & Column.Reload) == 0
+        ? _times[i].Reload : _reload[i].AsDouble();
+
+    public int rounds_left(int index)
+    {
+        EnsureColumns();
+        return RoundsAt(index);
+    }
+
+    public bool in_stock(int index)
+    {
+        EnsureColumns();
+        return RoundsAt(index) + ReserveAt(index) > 0;
+    }
+
+    public double reload_time(int index)
+    {
+        EnsureColumns();
+        return (uint)index < (uint)_slots.Length ? ReloadAt(index) : 0;
+    }
+
+    public bool has_round(int index)
+    {
+        EnsureColumns();
+        bool locked = (_exposed & Column.Locked) == 0 ? _times[index].Locked : _locked[index].AsBool();
+        if (locked || ReloadAt(index) > 0) return false;
+        ref readonly var slot = ref _slots[index];
+        return slot.ReserveFeed ? ReserveAt(index) > 0 : slot.Capacity == 0 || RoundsAt(index) > 0;
+    }
+
+    // Called at AI decision cadence, in authored order so that a reload can
+    // synchronously change the next mount. The stock check precedes payment.
+    public bool prepare_supply()
+    {
+        EnsureColumns();
+        bool any = false, exhausted = true;
+        foreach (int i in _enabled)
         {
-            if (primary.Charge > 0) actions |= Action.PrimaryCharge;
-            else if (pressMain && (!heldMain || (readyMain && primary.RepeatMain)))
-            {
-                if (meleeSlot < 0) actions |= Action.PrimaryFire;
-                else if (!heldMain && meleeSlot == main) actions |= Action.Buffer;
-            }
+            if (_slots[i].Capacity <= 0) continue;
+            any = true;
+            int ammo = RoundsAt(i), reserve = ReserveAt(i);
+            if (ammo > 0 || reserve > 0) exhausted = false;
+            if (ammo != 0 || reserve <= 0 || _slots[i].ReserveFeed || ReloadAt(i) > 0) continue;
+            reload_weapon(i);
+            EnsureColumns();
         }
-        if (sub >= 0 && (pressSub || heldSub || chargingSub >= 0))
+        return any && exhausted;
+    }
+
+    private WeaponGate GateAt(int i)
+    {
+        if (!_timesVerified)
         {
-            ref readonly Slot secondary = ref _slots[sub];
-            if (secondary.Wrist)
-            {
-                if (pressSub && (!heldSub || autoWrist)) actions |= Action.Wrist;
-            }
-            else if (secondary.Charge > 0) actions |= Action.SecondaryCharge;
-            else if (pressSub && (!heldSub || (readySub && secondary.RepeatSub)))
-                actions |= Action.SecondaryFire;
+            EnsureColumns();
+            ReadClockEdits();
         }
-        return (int)actions;
+        return _gates[i];
+    }
+
+    // Publish only after all synchronous callbacks, including loadout changes
+    // and owner corrections. Empty kits never have a valid display slot.
+    internal void PublishPanel(WarUnitState seat)
+    {
+        EnsureColumns();
+        int slot = seat.slot;
+        if ((uint)slot >= (uint)_slots.Length) return;
+        if (!_timesVerified) ReadClockEdits();
+        var values = _times[slot];
+        _timesVerified = false;
+        seat.cooldown = values.Ready;
+        seat.reload_remaining = values.Reload;
+        seat.heat = values.Heat;
+        seat.overheated = values.Locked;
+        seat.burst_left = JobCount;
     }
 
     // A normal charged gun may release early. An irradiation needs full
     // charge. Negative results are terminal commands; non-negative values
     // are the next elapsed time and preserve single-tick threshold crossing.
     private const double Keep = -1, Cancel = -2, Release = -3, ReleaseFull = -4;
-    public double charge_input(int index, int slot, double elapsed, double delta, bool down,
-        bool inMelee, bool guarding, bool dead, bool lockedAction, bool broken, bool irradiation)
+    private double ChargeInput(int index, int slot, double elapsed, double delta, bool down,
+        bool inMelee, bool guarding, bool dead, bool lockedAction, bool broken, bool irradiation, WeaponGate gate)
     {
         ref readonly Slot plan = ref _slots[index];
         if (!plan.Ranged && inMelee) return Keep;
@@ -124,53 +189,25 @@ public partial class WarWeaponController : RefCounted
             if (elapsed >= plan.Charge) return ReleaseFull;
             return irradiation ? Cancel : Release;
         }
-        if (inMelee || broken || guarding || _ready[index].AsDouble() > 0 ||
-            _locked[index].AsBool() || _reload[index].AsDouble() > 0) return Keep;
-        if (plan.Ranged && _ammo[index].AsInt32() <= 0 &&
-            !(plan.ReserveFeed && _reserve[index].AsInt32() > 0)) return Keep;
+        if (inMelee || broken || guarding || (gate & WeaponGate.Waiting) != 0) return Keep;
+        if (plan.Ranged && (gate & WeaponGate.Fed) == 0) return Keep;
         if (slot != index) elapsed = 0;
         double next = elapsed + delta;
         return elapsed < plan.Charge && next >= plan.Charge - 0.000001 ? Math.Max(next, plan.Charge) : next;
     }
 
-    // Reuse only the overshoot of a held instant round, never carry idle,
-    // reload, switch or burst time into the next trigger.
-    public double carry_time(int index, double previous, double delta, double switching)
+    // Nonnegative results are the fractional cadence carry for this round.
+    // Check eligibility again after the other hand and queued jobs have fired.
+    private double TriggerRound(int index, bool main, bool wristActive, bool charging,
+        bool pending, bool disabled, bool resource, double previous, double delta, double switching)
     {
-        ref readonly Slot plan = ref _slots[index];
-        return previous > 0 && previous <= plan.Cooldown && plan.Ranged && plan.Immediate && switching <= 0
+        ref readonly Slot slot = ref _slots[index];
+        if (disabled || (slot.Wrist ? charging || pending : main && wristActive)) return -1;
+        WeaponGate gate = GateAt(index);
+        if ((gate & WeaponGate.Waiting) != 0) return -1;
+        if (!resource && (gate & WeaponGate.Empty) != 0) return -2;
+        return previous > 0 && previous <= slot.Cooldown && slot.Ranged && slot.Immediate && switching <= 0
             ? Math.Clamp(delta - previous, 0, 0.1) : 0;
-    }
-
-    // The scene still validates map-dependent restrictions (broken mounts,
-    // water, active drones, guidance). Do that before announcing an empty gun.
-    public int trigger_state(int index, bool main, bool wristActive, bool charging,
-        bool pending, bool disabled, bool resource)
-    {
-        ref readonly Slot slot = ref _slots[index];
-        if (disabled || (slot.Wrist ? charging || pending : main && wristActive) ||
-            _ready[index].AsDouble() > 0 || _reload[index].AsDouble() > 0 || _locked[index].AsBool())
-            return 0;
-        return !resource && slot.Capacity > 0 && _ammo[index].AsInt32() <= 0 &&
-            !(slot.ReserveFeed && _reserve[index].AsInt32() > 0) ? 2 : 1;
-    }
-
-    // Only a single, non-charging, non-wrist gun reaches this route. Negative
-    // results match ROUND_* in weapon_controller.gd. Nonnegative results are
-    // the same fractional carry used by the general trigger loop.
-    public double single_round(int index, bool secondary, bool held, double previous,
-        double delta, double switching)
-    {
-        ref readonly Slot slot = ref _slots[index];
-        if (held && !(secondary ? slot.RepeatSub : slot.RepeatMain)) return -1;
-        // The caller handles active charge, resource, wrist, guard and
-        // interruption states. Reuse the normal readiness and ammo checks.
-        return trigger_state(index, !secondary, false, false, false, false, false) switch
-        {
-            0 => -2,
-            2 => -3,
-            _ => carry_time(index, previous, delta, switching)
-        };
     }
 
     // Stages are compiled after playback-rate scaling and charged strike
@@ -178,7 +215,36 @@ public partial class WarWeaponController : RefCounted
     // including after a correction that skips the local wind-up.
     private readonly record struct Strike(double Start, double End, double Chain,
         double Duration, double Raise, double MoveStart, double MoveEnd,
-        double Distance, double Angle, double BoostEnd, double Multiplier);
+        double Distance, double Angle, double BoostEnd, double Multiplier, SwingClock Playback);
+
+    // An attack has a gameplay window and a source clip. Sample the very
+    // same time for a hit query, a full rig and a distant instanced rig.
+    private readonly record struct SwingClock(double Start, double Windup, double End,
+        double PlaybackRate, double ReturnRate)
+    {
+        internal static SwingClock Compile(GDictionary stage)
+        {
+            double start = Number(stage, "chargeReleaseTime", Number(stage, "hitStart", 0.2));
+            return new(start, Number(stage, "sourceWindup", start), Number(stage, "hitEnd", 0.44),
+                Number(stage, "playbackRate", 1), Number(stage, "returnRate", 1));
+        }
+
+        internal double Sample(double age)
+        {
+            if (age < Start) return Windup * age / Math.Max(0.001, Start);
+            double tail = Math.Max(0, age - End);
+            return Windup + (age - Start + tail * (ReturnRate - 1)) * PlaybackRate;
+        }
+    }
+
+    public double swing_time()
+    {
+        if (special_stage.Count != 0) return SwingClock.Compile(special_stage).Sample(combo_age);
+        return HasStrike(combo_slot, combo) ? _strikes[combo_slot][combo].Playback.Sample(combo_age) : combo_age;
+    }
+
+    internal bool CanSampleSwing => HasStrike(combo_slot, combo) && special_stage.Count == 0 &&
+        combo_age >= _strikes[combo_slot][combo].Raise;
     private Strike[][] _strikes = [];
 
     private static double Number(GDictionary source, Variant key, double defaultValue) =>
@@ -203,7 +269,8 @@ public partial class WarWeaponController : RefCounted
                 Number(stage, "additionalMovementBaseDistance", 0) * 26,
                 Number(stage, "additionalMovementDirection", 0) * (Math.PI / 180),
                 double.IsNaN(boostDuration) ? Math.Min(end, startHit) : boostDuration,
-                1 + Number(stage, "boostLungeSpeedPercent", defaultPercent) / 100.0);
+                1 + Number(stage, "boostLungeSpeedPercent", defaultPercent) / 100.0,
+                SwingClock.Compile(stage));
         }
         _strikes[index] = set;
     }
@@ -213,13 +280,48 @@ public partial class WarWeaponController : RefCounted
 
     // Bit 0 = contact, bit 1 = buffered combo, bit 2 = recovery. Hits still
     // dispatch through the existing authority path before entering recovery.
-    public int melee_actions(int slot, int stage, double age, bool buffered)
+    private int MeleeActions(int slot, int stage, double age, bool buffered)
     {
-        if (!HasStrike(slot, stage)) return -1;
+        if (!HasStrike(slot, stage)) return 4;
         ref readonly Strike s = ref _strikes[slot][stage];
-        int result = age >= s.Start && age <= s.End ? 1 : 0;
-        if (buffered && age >= s.Chain) return result | 2;
-        return age >= s.Duration ? result | 4 : result;
+        return StrikeActions(age, s.Start, s.End, s.Duration, buffered ? s.Chain : double.PositiveInfinity);
+    }
+
+    // Counter and clash finishers are authored at the point of contact.
+    // They have no compiled slot and cannot chain into another attack.
+    private int SpecialActions(GDictionary stage, double age) =>
+        StrikeActions(age, Number(stage, "hitStart", 0.24), Number(stage, "hitEnd", 0.44),
+            Number(stage, "animationDuration", 1.2), double.PositiveInfinity);
+
+    private static int StrikeActions(double age, double start, double end, double duration, double chain)
+    {
+        int result = age >= start && age <= end ? 1 : 0;
+        if (age >= chain) return result | 2;
+        return age >= duration ? result | 4 : result;
+    }
+
+    public double lunge_multiplier(int slot, int stage, double elapsed)
+    {
+        if (!HasStrike(slot, stage)) return 1;
+        ref readonly Strike s = ref _strikes[slot][stage];
+        double age = elapsed - s.Raise;
+        return age >= 0 && age < s.BoostEnd ? s.Multiplier : 1;
+    }
+
+    public Vector2 lunge_velocity(int slot, int stage, double elapsed, double facing)
+    {
+        TryLunge(slot, stage, elapsed, false, facing, out _, out Vector2 velocity);
+        return velocity;
+    }
+
+    public Vector2 special_velocity(GDictionary stage, double elapsed, double facing)
+    {
+        double age = elapsed - Number(stage, "chargeReleaseTime", 0);
+        double start = Number(stage, "additionalMovementStart", 0);
+        double end = Number(stage, "additionalMovementEnd", 0);
+        if (age < start || age >= end) return Vector2.Zero;
+        return _scene.Call(StrikeVector, facing + Number(stage, "additionalMovementDirection", 0) * (Math.PI / 180),
+            26 * Number(stage, "additionalMovementBaseDistance", 0), end - start).AsVector2();
     }
 
     internal bool TryLunge(int slot, int stage, double elapsed, bool boosting, double facing,
@@ -230,7 +332,7 @@ public partial class WarWeaponController : RefCounted
         if (!HasStrike(slot, stage)) return false;
         ref readonly Strike s = ref _strikes[slot][stage];
         double age = elapsed - s.Raise;
-        if (boosting && age >= 0 && age < s.BoostEnd) multiplier = s.Multiplier;
+        if (boosting) multiplier = lunge_multiplier(slot, stage, elapsed);
         if (age >= s.MoveStart && age < s.MoveEnd)
             // Match the engine's exact float rotation and division. CLR trig
             // can differ by one ULP and diverge after repeated contacts.
@@ -284,13 +386,12 @@ public partial class WarWeaponController : RefCounted
         return -1;
     }
 
-    public bool begin_reload(int index, int charge, int secondaryCharge)
+    private bool BeginReload(int index)
     {
         ref readonly Slot slot = ref _slots[index];
-        if (slot.ReserveFeed || slot.Capacity <= 0 || index == charge || index == secondaryCharge ||
-            _ammo[index].AsInt32() >= slot.Capacity || _reload[index].AsDouble() > 0 ||
-            _reserve[index].AsInt32() <= 0) return false;
-        _reload[index] = slot.Reload;
+        if (index == charge_slot || index == secondary_charge_slot ||
+            (GateAt(index) & WeaponGate.Reload) == 0) return false;
+        StoreClock(index, _times[index] with { Reload = slot.Reload });
         return true;
     }
 
@@ -298,75 +399,78 @@ public partial class WarWeaponController : RefCounted
     // volleys have been filtered), even if several linked muzzles emit.
     public bool discharge(int index, double heat)
     {
-        ref readonly Slot slot = ref _slots[index];
-        if (slot.Capacity > 0)
+        if (!_timesVerified)
         {
-            int rounds = _ammo[index].AsInt32();
-            if (rounds > 0)
-                _ammo[index] = rounds - 1;
-            else if (slot.ReserveFeed && _reserve[index].AsInt32() > 0)
-                _reserve[index] = _reserve[index].AsInt32() - 1;
-            else
-                return false;
+            EnsureColumns();
+            ReadClockEdits();
         }
+        return SpendRound(index, heat);
+    }
+
+    private bool SpendRound(int index, double heat)
+    {
+        if (_state.invulnerable != 0) _state.invulnerable = 0;
+        var feed = _stock[index];
+        if (feed.Capacity > 0)
+        {
+            if (feed.Rounds > 0) feed = feed with { Rounds = feed.Rounds - 1 };
+            else if (feed.Direct && feed.Reserve > 0) feed = feed with { Reserve = feed.Reserve - 1 };
+            else return false;
+        }
+        var clock = _times[index];
         if (!double.IsNaN(heat))
         {
-            double temperature = _heat[index].AsDouble() + heat;
-            if (temperature >= 100)
-            {
-                _heat[index] = 100;
-                _locked[index] = true;
-            }
-            else
-                _heat[index] = temperature;
+            double temperature = clock.Heat + heat;
+            clock = clock with { Heat = Math.Min(100, temperature), Locked = temperature >= 100 || clock.Locked };
         }
+        Store(index, WeaponResult.Resolve(clock, feed));
         return true;
     }
 
-    // On a timed reload the transfer must happen before the reloadEnd
-    // event, even when the magazine has been changed by reconciliation.
-    public void complete_reload(int index)
+    public void supply(double delta, double interval, GDictionary fractions)
     {
-        int loaded = _ammo[index].AsInt32();
-        int reserve = _reserve[index].AsInt32();
-        int transfer = Math.Min(_slots[index].Capacity - loaded, reserve);
-        _ammo[index] = loaded + transfer;
-        _reserve[index] = reserve - transfer;
-        _empty[index] = false;
-    }
-
-    public void supply(int rounds, int tool, GDictionary fractions)
-    {
+        supply_elapsed += delta;
+        int rounds = (int)Math.Floor((supply_elapsed + 0.000001) / interval);
+        if (rounds <= 0) return;
+        supply_elapsed = Math.Max(0, supply_elapsed - rounds * interval);
+        EnsureColumns();
+        ReadClockEdits();
+        int tool = _tool;
         for (int i = 0; i < _slots.Length; ++i)
         {
             ref readonly Slot slot = ref _slots[i];
             if (i == tool)
             {
-                _ammo[i] = Math.Min(slot.Capacity,
-                    _ammo[i].AsInt32() + rounds * (int)Math.Ceiling(slot.Capacity / 5.0));
+                int roundsLeft = Math.Min(slot.Capacity,
+                    _stock[i].Rounds + rounds * (int)Math.Ceiling(slot.Capacity / 5.0));
+                if (roundsLeft != _stock[i].Rounds)
+                    Store(i, WeaponResult.Resolve(_times[i], _stock[i] with { Rounds = roundsLeft }));
                 continue;
             }
             double remainder = fractions.TryGetValue(i, out var value) ? value.AsDouble() : 0;
             double amount = remainder + (slot.ReserveFeed ? slot.Limit / 5.0 : slot.Capacity) * rounds * 2.0;
             int whole = (int)Math.Floor(amount + 0.000001);
-            int next = Math.Min(slot.Limit, _reserve[i].AsInt32() + whole);
-            _reserve[i] = next;
+            int next = Math.Min(slot.Limit, _stock[i].Reserve + whole);
+            if (next != _stock[i].Reserve)
+                Store(i, WeaponResult.Resolve(_times[i], _stock[i] with { Reserve = next }));
             fractions[i] = next == slot.Limit ? 0.0 : amount - whole;
         }
     }
 
     public bool pickup(bool preview, int tool, GDictionary fractions)
     {
+        EnsureColumns();
+        ReadClockEdits();
         bool changed = false;
         for (int i = 0; i < _slots.Length; ++i)
         {
             ref readonly Slot slot = ref _slots[i];
             if (i == tool || slot.Limit <= 0 || !slot.Ranged || slot.Capacity <= 0) continue;
-            int current = _reserve[i].AsInt32();
+            int current = _stock[i].Reserve;
             if (current >= slot.Limit) continue;
             if (preview) return true;
             int next = Math.Min(slot.Limit, current + (int)Math.Ceiling(slot.Limit * 0.25));
-            _reserve[i] = next;
+            Store(i, WeaponResult.Resolve(_times[i], _stock[i] with { Reserve = next }));
             if (next == slot.Limit) fractions.Remove(i);
             _empty[i] = false;
             changed = true;

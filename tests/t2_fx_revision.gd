@@ -210,11 +210,18 @@ func run():
 				world.effects.clear()
 				p.hit_ordinal=limit-1
 				p.hit_actors.clear()
-				target.position=p.position+p.direction*100
+				target.position=p.position+p.direction*minf(100.0,p.remaining*0.75)
 				world.spatial.rebuild(world.actors)
+				# asset_effect culls beyond 2000 from the camera. Follow the
+				# last contact even when running without screenshot captures.
+				var camera_before = world.camera.position
+				var hp_before = target.hp
+				world.camera.position = target.position
 				for i in 8:
 					world.projectile_system.step(DT)
 					if shots.is_empty(): break
+				world.camera.position = camera_before
+				check(target.hp<hp_before,item[0]+" final penetration damages target")
 				verify_magnum_hit(item[0])
 			check(shots.is_empty(),item[0]+" final impact stops bolt")
 			target.position = source+Vector2(-1200,800)

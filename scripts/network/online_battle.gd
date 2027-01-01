@@ -188,6 +188,14 @@ func _admit(actor,member:Dictionary):
  actor.is_player=actor==world.player
  world.stats_for(actor)
  world.economy.reinforce(id,world.elapsed)
+ # A new pilot inherits the actor index, never the previous pilot's event
+ # sequence. spawned() below advances the life epoch to reject old packets.
+ owners.seen_events.erase(id)
+ owners.next_weld.erase(id)
+ owners.combat_signatures.erase(id)
+ owner_decoders.erase(peer)
+ input_sequences.erase(peer)
+ input_times.erase(peer)
  _init_slots(actor)
  owners.spawned(actor)
  world.pilots.clear_sortie(world,actor)
@@ -645,7 +653,7 @@ func make_snapshot(for_transport := false) -> Dictionary:
   elif for_transport and not _strikes_by_actor.is_empty():
    _strikes_by_actor.erase(a.actor_id)
   var loadout:=_frozen(_kits_by_actor,a.actor_id,a.config) if for_transport else a.config.duplicate(true)
-  authority_actions[a.actor_id]={"jobs":[] if a.arsenal.jobs.is_empty() else recovery_jobs(a.arsenal.jobs),"payload":melee_payload,"target":a.arsenal.channel_target,"motor":[a.motor.boost_age,a.motor.boost_held,a.motor.boost_initial_speed,a.motor.boost_cooldown,a.motor.foot_clock],"clash_ready":a.clash_ready,"health":[a.health.dp_delay,a.health.burn_tick,a.health.protection,a.health.knocked_down],"burn_weapon":{} if a.health.burn_weapon.is_empty() else a.health.burn_weapon.duplicate(true),"burn_owner":a.health.burn_owner.actor_id if is_instance_valid(a.health.burn_owner) else -1,"environment":[a.knockback,a.vertical_speed,a.landing_peak,a.fire_held]}
+  authority_actions[a.actor_id]={"jobs":[] if not a.arsenal.has_pending() else recovery_jobs(a.arsenal.jobs),"payload":melee_payload,"target":a.arsenal.channel_target,"motor":[a.motor.boost_age,a.motor.boost_held,a.motor.boost_initial_speed,a.motor.boost_cooldown,a.motor.foot_clock],"clash_ready":a.clash_ready,"health":[a.health.dp_delay,a.health.burn_tick,a.health.protection,a.health.knocked_down],"burn_weapon":{} if a.health.burn_weapon.is_empty() else a.health.burn_weapon.duplicate(true),"burn_owner":a.health.burn_owner.actor_id if is_instance_valid(a.health.burn_owner) else -1,"environment":[a.knockback,a.vertical_speed,a.landing_peak,a.fire_held]}
   if a.owner_peer>0:
    owner_actions[a.actor_id]={"payload":melee_payload,"target":a.arsenal.channel_target}
    if a.emergency_return_remaining>=0:owner_actions[a.actor_id].recall=a.emergency_return_destination
@@ -902,7 +910,7 @@ func apply_snapshot(data:Dictionary):
     owners.outbox.clear()
     pending.clear()
     world.commands.erase(id)
-   a.arsenal.jobs.clear();a.arsenal.primary_held=false
+   a.arsenal.clear_pending();a.arsenal.primary_held=false
    var action:Dictionary=owner_update
    a.arsenal.melee_payload=action.get("payload",{})
    a.arsenal.channel_target=action.get("target",a.position)
@@ -915,6 +923,9 @@ func apply_snapshot(data:Dictionary):
    if owned and not a.awaiting_deployment and local_return_pending and local_position.x < -9000:a.position=row[1]
    assign_values(a.motor,owners.MOTOR,local_motor)
   if owned:
+   # Reconnecting to the same life keeps replay protection. A newly loaded
+   # scene must continue after the host's last acknowledged event number.
+   owners.local_events=maxi(owners.local_events,int(data.get("owner_event_ack",NO_MAP).get(id,0)))
    owners.initialized=true
    if a.stun_remaining>0:
     a.visual.state_clip="Common_Stagger" if a.health.knocked_down else "Common_Daze"

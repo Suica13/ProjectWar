@@ -90,15 +90,6 @@ func _draw_boundary() -> void:
 				var tip := middle+Vector2(direction*17,0)
 				marker.draw_polyline(PackedVector2Array([middle-Vector2(0,19),tip,middle+Vector2(0,19)]),shade,5)
 
-func limit_movement(actor) -> void:
-	if actor.awaiting_deployment or actor.hp <= 0 or actor.parked_by >= 0: return
-	var current := depth(actor.position.x)
-	if actor.team == attacker:
-		var end: float = boundaries[stage if retreat_until > 0 else stage + 1]
-		if current > end: actor.position.x = depth(end)
-	elif retreat_until <= 0 and current < boundaries[stage]:
-		actor.position.x = depth(boundaries[stage])
-
 # Cached on the objective tick and replicated with the two active flags.
 # Net advantage drives capture. Opposition also slows a superior force.
 static func capture_rate(a: int, b: int) -> float:

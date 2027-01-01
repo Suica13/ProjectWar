@@ -12,6 +12,8 @@ var output: FileAccess
 var index := {}
 var samples := {}
 var kits := 0
+var forms := 0
+var available_forms := 0
 var frames := 0
 var failed := false
 var verify := "--verify" in OS.get_cmdline_user_args()
@@ -48,12 +50,77 @@ func collect_clips(data: Variant, names: Dictionary) -> void:
 	elif data is Array:
 		for item in data: collect_clips(item,names)
 
-func bake(model: Dictionary) -> void:
+# Enumerate the same flat authored_form keys that Catalog.model can restore.
+# Preserve the original unit + kit across separation. Only ejection can be
+# resolved through an intermediate hull. Do not follow an arbitrary graph of
+# linked chassis (an editor draft may contain a back edge or an invalid id).
+static func _target_exists(catalog, root_id: String, source: String, target: String) -> bool:
+	if target.is_empty() or target == source or target == root_id: return false
+	if target == "MTank_Top": return source == "MTank"
+	if catalog.index.has(target): return true
+	# These are the private hulls accepted by Catalog.purged_model even
+	# without a catalog row. Never let an invalid id select the default GM.
+	if not ((source == "RGM_79FP" and target == "RGM_79C") or target in [
+			"FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S","FA_78_1_NA"]):
+		return false
+	return ResourceLoader.exists("res://resources/units/" + target + ".tres")
+
+static func _resolve_form(catalog, config: Dictionary, source: Dictionary, spec: Dictionary) -> Dictionary:
+	var id := str(spec.get("id", ""))
+	if id.is_empty() or not spec.get("permanent",false): return {}
+	var kind := str(spec.get("type",""))
+	var target := str(spec.get("targetUnit",""))
+	var linked := kind in ["armor_purge","ejection"]
+	if linked:
+		if not _target_exists(catalog,config.unit,source.unit.id,target): return {}
+	elif not spec.get("form") is Dictionary or spec.form.is_empty():
+		return {}
+	var next := config.duplicate()
+	next.authored_form = id
+	var result: Dictionary = catalog.model(next)
+	if linked and result.unit.id != target: return {}
+	return result
+
+static func models_for_kit(catalog, unit_id: String, kit_id: String) -> Dictionary:
+	var config := {"unit":unit_id,"kit":kit_id}
+	var base: Dictionary = catalog.model(config)
+	var models := {"":base}
+	var direct_exit := {}
+	var purge := {}
+	var seen := {}
+	for spec in base.unit.get("abilities",[]):
+		var id := str(spec.get("id",""))
+		if spec.get("type") == "armor_purge" and purge.is_empty(): purge = spec
+		if id.is_empty() or seen.has(id) or not spec.get("permanent",false): continue
+		seen[id] = true
+		if id == "ejection":
+			direct_exit = spec
+			continue
+		var next := _resolve_form(catalog,config,base,spec)
+		if not next.is_empty(): models[id] = next
+	# Catalog resolves an ejected snapshot against the first stripped hull
+	# with an ejection skill, even if the initial unit had no such skill.
+	var source := base
+	if not purge.is_empty():
+		var hull: Dictionary = models.get(purge.get("id",""),{})
+		if hull.is_empty(): return models
+		for skill in hull.unit.get("abilities",[]):
+			if skill.get("type") != "ejection": continue
+			source = hull
+			direct_exit = skill if skill.get("id") == "ejection" else {}
+			break
+	if not direct_exit.is_empty():
+		var ejected := _resolve_form(catalog,config,source,direct_exit)
+		if not ejected.is_empty(): models["ejection"] = ejected
+	return models
+
+func bake(model: Dictionary, alternate: bool) -> void:
 	var unit: Dictionary = model.unit
 	if not unit.skeleton.values().any(func(b): return b.has("parent")): return
 	var rig := Rig.compile_battle(unit.skeleton)
 	if rig == null: return
-	kits += 1
+	if alternate: forms += 1
+	else: kits += 1
 	var names := {}
 	for name in COMMON: names[name] = true
 	collect_clips(model.weapons,names)
@@ -97,9 +164,11 @@ func run() -> void:
 	var catalog = root.get_node("Catalog")
 	for entry in catalog.entries:
 		for kit in entry.kits:
-			bake(catalog.model({"unit":entry.id,"kit":kit.id}))
+			var models := models_for_kit(catalog,entry.id,kit.id)
+			available_forms += models.size() - 1
+			for key in models: bake(models[key],key != "")
 	if verify:
-		print("MOTION CHECK kits=",kits," tracks=",index.size()," frames=",frames," identical=",not failed)
+		print("MOTION CHECK kits=",kits," tracks=",index.size()," frames=",frames," identical=",not failed," forms=",forms," available_forms=",available_forms)
 		quit(1 if failed or frames==0 else 0)
 		return
 	var offset := output.get_position()
@@ -114,5 +183,5 @@ func run() -> void:
 		push_error("Failed to publish motion pack")
 		quit(1)
 		return
-	print("MOTION kits=",kits," clips=",samples.size()," tracks=",index.size()," frames=",frames," bytes=",bytes)
+	print("MOTION kits=",kits," clips=",samples.size()," tracks=",index.size()," frames=",frames," bytes=",bytes," forms=",forms," available_forms=",available_forms)
 	quit()

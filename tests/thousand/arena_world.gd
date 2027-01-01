@@ -3,6 +3,8 @@ extends WarBattleWorld
 enum Stage { BAKED, RIG, POSE, MOTION, FIRE, AI, EQUAL_AI }
 
 var population := 100
+var enemy_loadout: Dictionary
+var extra_margin := 0
 var stage := Stage.BAKED
 var running := false
 var trace: FileAccess
@@ -18,13 +20,91 @@ var tick_usec := 0
 var batches: Array[MultiMeshInstance2D] = []
 var anchors := PackedVector2Array()
 
+# Optional timing boundaries. The arena calls the actual battle systems and
+# snapshots cumulative counters outside the frame interval. Physics may submit
+# effects too, so keep the two sets of presentation time separate.
+var section_probe := false
+var timing := {"idle":0, "idle_blade":0, "idle_propulsion":0,
+	"idle_environment":0, "roster":0, "emission":0, "hit":0, "grid":0,
+	"swing":0, "interception":0, "flight_staging":0, "projectile_draw":0, "projectile_idle":0}
+
+class MeteredShots extends "res://scripts/components/projectile_system.gd":
+	var totals: Dictionary
+
+	func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
+		var t := Time.get_ticks_usec()
+		super.melee(actor, direction, weapon)
+		totals.swing += Time.get_ticks_usec() - t
+
+	func _intercept_melee(team: int, origin: Vector2, reach: float) -> void:
+		var t := Time.get_ticks_usec()
+		super._intercept_melee(team, origin, reach)
+		totals.interception += Time.get_ticks_usec() - t
+
+	func impact(record, victim, source: Vector2) -> void:
+		var t := Time.get_ticks_usec()
+		super.impact(record, victim, source)
+		totals.hit += Time.get_ticks_usec() - t
+
+	func prepare_grid() -> void:
+		var t := Time.get_ticks_usec()
+		super.prepare_grid()
+		totals.grid += Time.get_ticks_usec() - t
+
+	func _stage_flights(enabled: bool, visual_only: bool) -> void:
+		var t := Time.get_ticks_usec()
+		super._stage_flights(enabled, visual_only)
+		totals.flight_staging += Time.get_ticks_usec() - t
+
+	func _draw() -> void:
+		var t := Time.get_ticks_usec()
+		super._draw()
+		totals.projectile_draw += Time.get_ticks_usec() - t
+
+	func _process(delta: float) -> void:
+		var t := Time.get_ticks_usec()
+		super._process(delta)
+		totals.projectile_idle += Time.get_ticks_usec() - t
+
+func _make_projectile_system():
+	if not section_probe: return super._make_projectile_system()
+	var shots := MeteredShots.new()
+	shots.totals = timing
+	return shots
+
+func _process(delta: float) -> void:
+	if not section_probe:
+		super._process(delta)
+		return
+	var blade: int = profile_totals.blade
+	var propulsion: int = profile_totals.propulsion
+	var environment: int = profile_totals.environment
+	var t := Time.get_ticks_usec()
+	super._process(delta)
+	timing.idle += Time.get_ticks_usec() - t
+	timing.idle_blade += profile_totals.blade - blade
+	timing.idle_propulsion += profile_totals.propulsion - propulsion
+	timing.idle_environment += profile_totals.environment - environment
+
+func _submit_roster(delta: float) -> void:
+	if not section_probe:
+		super._submit_roster(delta)
+		return
+	var blade: int = profile_totals.blade
+	var t := Time.get_ticks_usec()
+	super._submit_roster(delta)
+	timing.roster += Time.get_ticks_usec() - t - (profile_totals.blade - blade)
+
+func _training_opponent() -> Dictionary:
+	return super._training_opponent() if enemy_loadout.is_empty() else enemy_loadout.duplicate(true)
+
 func _ready() -> void:
 	super._ready()
 	var cols := ceili(sqrt(population * 16.0 / 9.0) / 2.0) * 2
 	var rows := ceili(float(population) / cols)
 	midpoint = Vector2(Session.city.width, Session.city.height) / 2
 	var pitch := Vector2(86, 86)
-	var extent := Vector2(cols, rows) * pitch + Vector2(620, 580)
+	var extent := Vector2(cols, rows) * pitch + Vector2(620, 580) + Vector2.ONE * extra_margin * 2
 	var fit := get_viewport_rect().size / extent
 	camera.zoom = Vector2.ONE * minf(fit.x, fit.y)
 	camera.position = midpoint
@@ -59,10 +139,8 @@ func _ready() -> void:
 		actors.append(unit)
 	var flags := OS.get_cmdline_user_args()
 	var lanes := "--lanes" in flags
-	projectile_system.local_contacts = not "--flush-all-hits" in flags
 	for unit: WarCombatActor in actors:
 		unit.visual.adaptive_poses = not "--classic-poses" in flags
-		unit.motor.cruise_enabled = not "--full-motor" in flags
 		var i := unit.actor_id
 		var p := anchors[i]
 		unit.set_deployment_pending(false)
@@ -108,9 +186,10 @@ func _think(unit) -> void:
 func _fire(unit, origin: Vector2, direction: Vector2, data: Dictionary) -> void:
 	emissions += 1
 	if projectiles.size() >= projectile_system.LIMIT and data.has("projectile"): blocked_by_cap += 1
-	var start := Time.get_ticks_usec() if probe else 0
+	var start := Time.get_ticks_usec() if probe or section_probe else 0
 	super._fire(unit, origin, direction, data)
 	if probe: meters.fire += Time.get_ticks_usec() - start
+	if section_probe: timing.emission += Time.get_ticks_usec() - start
 	peak_rounds = maxi(peak_rounds,projectiles.size())
 
 # A reference floor for drawing: two real unit previews, one persistent texture per team.
@@ -153,8 +232,18 @@ func bake() -> bool:
 		batches.append(batch)
 	return true
 
+# Capture tails separately. A volley can dominate a tick even if its cost
+# spread across the whole recording is small. These are nested timings.
+var tick_costs := PackedInt64Array()
+var slowest: Dictionary
 func _physics_process(delta: float) -> void:
 	if not running: return
+	var shots := emissions
+	var ai_time: int = profile_totals.ai
+	var actor_time: int = profile_totals.actors
+	var flight_time: int = profile_totals.projectiles
+	var hit_time: int = timing.hit
+	var emit_time: int = timing.emission
 	var start := Time.get_ticks_usec()
 	if stage == Stage.POSE:
 		for unit: WarCombatActor in actors:
@@ -162,12 +251,20 @@ func _physics_process(delta: float) -> void:
 	elif stage >= Stage.MOTION:
 		if stage == Stage.EQUAL_AI:
 			# Restore the 100-unit decision cadence without changing production budgets.
-			ai_decision_budget += maxf(0.0, ceili(population / 4.0) - AI_PER_TICK) * 0.8
+			decision_limit = population
 		super._physics_process(delta)
 		camera.position = midpoint
 		peak_rounds = maxi(peak_rounds, projectiles.size())
 	steps += 1
-	tick_usec += Time.get_ticks_usec() - start
+	var duration := Time.get_ticks_usec() - start
+	tick_usec += duration
+	if section_probe:
+		tick_costs.append(duration)
+		if duration > slowest.get("total_us",0):
+			slowest = {"tick":steps,"total_us":duration,"shots":emissions-shots,"rounds":projectiles.size(),
+				"ai_us":profile_totals.ai-ai_time,"actors_us":profile_totals.actors-actor_time,
+				"projectiles_us":profile_totals.projectiles-flight_time,"hit_us":timing.hit-hit_time,
+				"fire_us":timing.emission-emit_time}
 	if trace: _record_step()
 
 # Trace only in diagnostic runs. Hash the simulation, never draw timing or LOD.

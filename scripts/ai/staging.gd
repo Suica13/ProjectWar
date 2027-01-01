@@ -16,18 +16,25 @@ static func station(ai, actor: WarCombatActor, state: Dictionary, site: Dictiona
 		return state.station
 	var center := Vector2(site.x,site.y)
 	var radius: float = ai.world.base_radius(site) if supply else site.radius
-	var radius_squared := radius * radius
-	const EMPTY := {}
-	# Count both actors already standing here (including humans) and inbound
-	# AI. An expired reservation never blocks a later wave or a different order.
-	var taken := PackedVector2Array()
-	for other: WarCombatActor in ai.world.actors:
-		if other == actor or other.team != actor.team or other.hp <= 0 or other.awaiting_deployment: continue
-		var reserved: Dictionary = ai.memory.get(other.actor_id,EMPTY)
-		if reserved.get("station_id") == site.id and reserved.get("station_until",0.0) > now:
-			taken.append(reserved.station)
-		elif center.distance_squared_to(other.position) < radius_squared:
-			taken.append(other.position)
+	# The first new assignment of a decision round snapshots live claims.
+	# Subsequent assignments update this snapshot in actor order. Manual
+	# decisions outside the roster sample live AI memory on every call.
+	var grid = ai.world.spatial.native_grid
+	var codes: Dictionary = ai.station_codes
+	if codes.is_empty() or ai.world.spatial.decisions == null:
+		codes.clear()
+		var tags := PackedInt32Array()
+		var positions := PackedVector2Array()
+		tags.resize(ai.world.actors.size())
+		positions.resize(tags.size())
+		for id in ai.memory:
+			var reserved: Dictionary = ai.memory[id]
+			if not reserved.has("station_id") or reserved.get("station_until",0.0) <= now: continue
+			if id < 0 or id >= tags.size(): continue
+			tags[id] = codes.get_or_add(reserved.station_id,codes.size()+1)
+			positions[id] = reserved.station
+		grid.seed_stations(tags,positions)
+	var code: int = codes.get_or_add(site.id,codes.size()+1)
 	# Reuse the radial offsets, never the result of obstacle or occupancy
 	# tests: construction, demolition and other waves change those live.
 	var distance := radius * (0.8 if supply else 0.69)
@@ -36,21 +43,12 @@ static func station(ai, actor: WarCombatActor, state: Dictionary, site: Dictiona
 		var count := clampi(floori(TAU * distance / SPACING),6,32)
 		for i in count: ring.append(Vector2.from_angle(TAU*i/count)*distance)
 		if ai.station_rings.size() < 64: ai.station_rings[distance] = ring
-	var best := center
-	var best_score := INF
 	var city = ai.world.city
-	var origin := actor.position
+	var candidates := PackedVector2Array()
 	for i in range(ring.size() if supply else ring.size()+1):
 		var pos := center if i == ring.size() else center + ring[i]
-		var score := pos.distance_to(origin)
-		if score >= best_score or city.grid.is_point_solid(city.cell_for(pos)): continue
-		for busy in taken:
-			if pos.distance_squared_to(busy) >= SPACING*SPACING: continue
-			score += maxf(0,SPACING-pos.distance_to(busy))*30.0
-			if score >= best_score: break
-		if score < best_score:
-			best_score = score
-			best = pos
+		if not city.grid.is_point_solid(city.cell_for(pos)): candidates.append(pos)
+	var best: Vector2 = grid.choose_station(actor.state_kernel,code,center,radius,SPACING,candidates)
 	state.station_id = site.id
 	state.station = best
 	state.station_until = now + 1.0
@@ -71,10 +69,7 @@ static func unsafe(ai, actor: WarCombatActor, target) -> bool:
 		if int(base.owner)!=actor.team and actor.position.distance_squared_to(Vector2(base.x,base.y))<DANGER_RADIUS*DANGER_RADIUS and world.city.base_alive(base):return true
 	# Include pursuers outside the forward engagement area and unselected
 	# enemies. A single corner is not reliable cover at close range.
-	world.spatial.query_into(ai.nearby_actors,actor.position,DANGER_RADIUS)
-	for other in ai.nearby_actors:
-		if other.team==actor.team or other.awaiting_deployment or other.hp<=0 or other.parked_by>=0:continue
-		if actor.position.distance_squared_to(other.position)<CLOSE_THREAT*CLOSE_THREAT or world.line_clear(actor.position,other.position):return true
+	if world.spatial.native_grid.recall_threat(world,actor.position,actor.team,DANGER_RADIUS,CLOSE_THREAT):return true
 	return is_instance_valid(target) and target.hp>0 and not target.awaiting_deployment and ai.in_sight(actor,target) and world.line_clear(actor.position,target.position)
 
 static func return_if_safe(ai, actor: WarCombatActor, state: Dictionary, base: Dictionary, target) -> bool:
@@ -123,50 +118,7 @@ static func approach(world, actor: WarCombatActor, state: Dictionary, destinatio
 	return (correction / maxf(55,actor.motor.speeds[0]*coast)).limit_length()
 
 static func avoid_neighbors(ai, actor: WarCombatActor, move: Vector2, staging: bool) -> Vector2:
-	var separation := Vector2.ZERO
-	var origin := actor.position
-	var predict := staging and not move.is_zero_approx()
-	var travel := Vector2.ZERO
-	var forward := Vector2.ZERO
-	var lateral := Vector2.ZERO
-	if predict:
-		var velocity := actor.velocity
-		var intended := move * maxf(velocity.length(),actor.motor.speeds[6])
-		travel = intended.lerp(velocity,0.4)
-		forward = move.normalized()
-		lateral = forward.orthogonal()
-	var grid: RefCounted = ai.world.spatial.decisions
-	if grid != null:
-		var steer: Vector3 = grid.avoid_neighbors(actor.actor_id,actor.team,origin,move,travel,staging,predict,SPACING)
-		if steer.z != 0: ai.memory[actor.actor_id].braking = true
-		return Vector2(steer.x,steer.y)
-	ai.world.spatial.query_into(ai.nearby_actors,origin,240 if staging else 110)
-	for other: WarCombatActor in ai.nearby_actors:
-		if other == actor or other.awaiting_deployment: continue
-		var away: Vector2 = origin - other.position
-		var gap := away.length()
-		var friendly: bool = staging and other.team == actor.team
-		var spacing := SPACING if friendly else 110.0
-		if gap < spacing:
-			var outward := away/gap if gap > 1 else (Vector2.RIGHT if actor.actor_id < other.actor_id else Vector2.LEFT)
-			separation += outward * (1.0-gap/spacing) * (2.5 if friendly else 1.2)
-		if not friendly or not predict: continue
-		# Predict a crossing before applying the large boost-start impulse.
-		var closing := travel - other.velocity
-		if closing.dot(away) < 0:
-			var t := clampf(-away.dot(closing)/maxf(1,closing.length_squared()),0,0.58)
-			var miss := away + closing*t
-			if miss.length_squared() < SPACING*SPACING:
-				ai.memory[actor.actor_id].braking = true
-				var weight := 1.0-miss.length()/SPACING
-				separation += away.normalized()*weight
-				if miss.length_squared() > 16: separation += miss.normalized()*weight
-		if move.dot(away) < 0:
-			# Pass on the right when closing head-on. For queues, yield to the
-			# unit ahead and pass on the side already closest to this lane.
-			var side := away.dot(lateral)
-			if absf(side) < 70.0:
-				var weight := clampf((160.0-gap)/85.0,0,1)*(1.0-absf(side)/70.0)
-				var pass_sign := 1.0 if absf(side)<8 or other.velocity.dot(forward)<-20 else signf(side)
-				separation += (lateral*pass_sign - forward*0.75)*weight
-	return (move+separation).limit_length()
+	var steer: Vector3 = ai._drive.neighbors(actor.state_kernel,ai.world.spatial.native_grid,
+			move,staging,actor.motor.speeds[6],SPACING)
+	if steer.z != 0: ai.memory[actor.actor_id].braking = true
+	return Vector2(steer.x,steer.y)

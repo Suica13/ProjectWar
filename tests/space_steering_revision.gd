@@ -92,12 +92,11 @@ func run():
 		check(spin < TAU * 0.2 and fires > 60 and a.position.distance_to(w.player.position) < 180,
 			"%s close combat turns %.3f fire ticks %d" % [model, spin / TAU, fires])
 	a.configure(session.default_config("RGM_79"))
-	for native in [false, true]:
-		if native and a.motor.native_kernel == null: continue
-		a.motor.use_native = native
+	for space in [false, true]:
+		a.in_space = space
 		var low := dodge(a, 100)
 		var high := dodge(a, 200)
-		check(low > 0 and absf(high - 2 * low) < 0.1, "dodge native=%s distances=%.2f / %.2f" % [native, low, high])
+		check(low > 0 and absf(high - 2 * low) < 0.1, "dodge space=%s distances=%.2f / %.2f" % [space, low, high])
 	w.queue_free()
 	await process_frame
 	quit(failures)
@@ -110,7 +109,6 @@ func dodge(actor, speed: float) -> float:
 	actor.position = Vector2(3400, 3000)
 	actor.velocity = Vector2.ZERO
 	actor.facing = 0
-	actor.in_space = true
 	actor.shield_hp = 0
 	actor.order_move = Vector2.ZERO
 	actor.order_aim = Vector2.RIGHT

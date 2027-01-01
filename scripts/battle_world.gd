@@ -13,6 +13,8 @@ var fog_of_war: FogOfWar
 var radar := preload("res://scripts/components/team_radar.gd").new()
 var headless_worker:=false
 var sensor_material := ShaderMaterial.new()
+var unit_batch: Node2D
+var sensor_batch: Node2D
 var part_debris := preload("res://scripts/components/part_debris.gd").new()
 signal match_finished(result)
 signal score_changed
@@ -41,14 +43,18 @@ var effect_pool: Array[Dictionary] = []
 var score := [0, 0]
 var gauge := [0, 0]
 var economy := preload("res://scripts/core/battle_budget.gd").new()
-var remaining := 300.0
-var elapsed := 0.0
+var remaining: float:
+	get: return simulation.remaining
+	set(value): simulation.remaining = value
+var elapsed: float:
+	get: return simulation.elapsed
+	set(value): simulation.elapsed = value
 var ended := false
 var suspended := false
 var pilots := preload("res://scripts/components/pilot_system.gd").new()
-var ai_cursor := 0
-var ai_decision_budget := 0.0
 var ai_enabled := true
+var decision_limit := AI_PER_TICK
+var simulation: RefCounted = preload("res://scripts/core/battle_backend.gd").required("WarBattleSimulation")
 var path_budget := PATHS_PER_TICK
 var commands: Dictionary = {}
 var line_query := PhysicsRayQueryParameters2D.new()
@@ -92,7 +98,9 @@ var control_points: Array = []
 const Advance = preload("res://scripts/components/breakthrough.gd")
 var breakthrough: Advance
 var base_threat_until: Dictionary = {}
-var objective_clock := 0.0
+var objective_clock: float:
+	get: return simulation.objective_clock
+	set(value): simulation.objective_clock = value
 var engine_clock := 0.0
 var supply_idle: Dictionary = {}
 var ai_formations: Dictionary = {}
@@ -104,8 +112,7 @@ var _refresh_motion := false
 
 func _init_motion_space() -> void:
 	if not is_authority: return
-	motion_space = preload("res://scripts/core/battle_backend.gd").create("WarMotionSpace", "--engine-motion")
-	if motion_space == null: return
+	motion_space = preload("res://scripts/core/battle_backend.gd").required("WarMotionSpace")
 	get_tree().node_added.connect(_motion_scene_change)
 	get_tree().node_removed.connect(_motion_scene_change)
 	_refresh_motion = true
@@ -144,10 +151,24 @@ func _init_strategic_support():
 	strategic = preload("res://scripts/training/strategic_support.gd").new()
 	add_child(strategic)
 
+func _make_projectile_system():
+	return load("res://scripts/components/projectile_system.gd").new()
+
+# The training opponent is resolved before gathering textures and loadouts.
+func _training_opponent() -> Dictionary:
+	return Session.default_config("MS_06F")
+
 func _ready() -> void:
 	_init_strategic_support()
 	sensor_material.shader = preload("res://shaders/sensor_led.gdshader")
 	headless_worker = not LobbyClient.worker_ticket.is_empty()
+	if not headless_worker and DisplayServer.get_name() != "headless" and not "--individual-draw" in OS.get_cmdline_user_args():
+		unit_batch = (load("res://scripts/battle_cs/WarUnitBatch.cs") as Script).new()
+		add_child(unit_batch)
+		if not "--local-leds" in OS.get_cmdline_user_args():
+			sensor_batch = (load("res://scripts/battle_cs/WarSensorBatch.cs") as Script).new()
+			sensor_batch.material = sensor_material
+			add_child(sensor_batch)
 	if headless_worker: visible=false
 	elif Session.room.get("fog_of_war",false):
 		fog_of_war = FogOfWar.new()
@@ -189,7 +210,7 @@ func _ready() -> void:
 		point["progress"] = 1.0 if breakthrough != null else 0.0
 		point["radius"] = float(point.get("radius", 180.0)) * 2.0
 	city.control_points = control_points
-	projectile_system = load("res://scripts/components/projectile_system.gd").new()
+	projectile_system = _make_projectile_system()
 	projectile_system.world = self
 	add_child(projectile_system)
 	projectiles = projectile_system.active
@@ -232,7 +253,7 @@ func _ready() -> void:
 			elif actor.is_player:
 				config = Session.formation.filter(func(item): return item.enabled)[0].duplicate(true)
 			elif Session.room.get("training",false):
-				config = Session.default_config("MS_06F")
+				config = _training_opponent()
 			else:
 				var roster: Array = ai.make_formation(team, index)
 				ai_formations[actor.actor_id] = {"slots": roster, "ready": [0.0, 0.0, 0.0, 0.0], "active": 0}
@@ -600,21 +621,9 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 		_begin_emergency_return(actor, str(command.return_destination))
 		return
 	if command.get("interact",false): interact(actor)
-	if actor.awaiting_deployment: return
-	if actor.emergency_return_remaining >= 0 and (Vector2(command.get("move", Vector2.ZERO)).length_squared() > 0.0001 or command.get("fire", false) or command.get("secondary", false) or command.get("boost", false) or command.get("tackle", false)):
-		actor.cancel_emergency_return()
-	if actor.emergency_return_remaining >= 0:
-		actor.order_move = Vector2.ZERO; actor.order_aim = Vector2.from_angle(actor.emergency_return_facing)
-		actor.order_target = actor.position + actor.order_aim * 1000.0
-		actor.order_fire = false; actor.order_secondary = false; actor.order_boost = false
-		actor.order_guard = false; actor.order_tackle = false
-		return
-	if actor.arsenal.action_locked() or actor.tackle_remaining > 0:
-		actor.order_move = Vector2.ZERO; actor.order_boost = false; actor.order_guard = false
-		actor.order_secondary = false; actor.order_system = false; actor.order_boost_system = false; actor.order_flight = false; actor.order_transform = false
-		actor.order_fire = command.get("fire", false) if not actor.clash.is_empty() and actor.tackle_remaining <= 0 else false
-		return
-	actor.read_steering(command)
+	actor.state_kernel.apply_controls(self, command, supply_idle)
+
+func _aim_and_place(actor: WarCombatActor, command: Dictionary) -> void:
 	if actor.relief != null:
 		actor.aim_altitude = INF
 		var aim_id := int(command.get("aim_actor",-1))
@@ -623,11 +632,12 @@ func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
 			if target.hp > 0 and not target.awaiting_deployment and target.team != actor.team:
 				actor.aim_altitude = actor.relief.HIGH_AIR if target.UnitEnvironment.airborne(target) else actor.relief.ground(target.position)
 	if command.has("build_kind"): engineering.place(actor,command.build_kind,command.get("build_point"))
-	actor.read_actions(command)
+
+func _movement_skill(actor: WarCombatActor, command: Dictionary) -> bool:
 	if command.get("evade",false) == true: actor.abilities.try_evade()
-	if actor.order_tackle and melee_system.try_tackle(actor): return
-	if actor.order_move.length_squared() > 0.0001 or actor.order_fire or actor.order_secondary or actor.order_boost:
-		supply_idle[actor.actor_id] = 0.0; actor.supplying = false; actor.arsenal.supply_elapsed = 0.0
+	return actor.order_tackle and melee_system.try_tackle(actor)
+
+func _select_equipment(actor: WarCombatActor, command: Dictionary) -> void:
 	if command.has("slot"):
 		var selected := clampi(int(command.slot), 0, actor.weapon_ids.size() - 1)
 		if selected != actor.slot and (network==null or actor.model.main_slots.any(func(slot):return int(slot)==selected)): actor.switch_weapon(selected)
@@ -661,11 +671,13 @@ func _warm_poses(budget_usec: int = 450) -> void:
 		if visual != null:
 			if _warm_clip == WARM_CLIPS.size():
 				if not visual.warm_loadout(deadline): break
+				if actors.size() >= 48 and unit_batch != null and not visual.warm_body(unit_batch, WARM_CLIPS, deadline): break
 			elif not visual.warm_clip(WARM_CLIPS[_warm_clip], deadline): break
 		_warm_actor += 1
 		if _warm_actor >= actors.size():
 			_warm_actor = 0
 			_warm_clip += 1
+			if _warm_clip > WARM_CLIPS.size() and unit_batch != null: unit_batch.finish_baking()
 		if Time.get_ticks_usec() >= deadline: break
 
 # Simulation, fire, pose clocks, hit tests and the client's interpolation
@@ -676,9 +688,9 @@ var _presentation_delta := 0.0
 var _trail_delta := 0.0
 var presented_count := 0
 
-func _submit_trails() -> void:
+func _submit_trails(painted_at := -1) -> void:
 	var started := Time.get_ticks_usec()
-	blade_trails.step(_trail_delta)
+	blade_trails.step(_trail_delta, painted_at)
 	_trail_delta = 0.0
 	profile_totals.blade += Time.get_ticks_usec() - started
 
@@ -691,9 +703,7 @@ func _submit_effects() -> void:
 	profile_totals.propulsion += started - next
 	environment_fx.step(delta)
 	var viewer = camera_target if is_instance_valid(camera_target) and camera_target.hp > 0 else player
-	for actor: WarCombatActor in actors:
-		if actor.presentation_active and (actor.relief != null or actor.silhouette or actor.elevation < 1.0 or actor.water_shader_depth != 0):
-			actor.UnitEnvironment.present(actor,viewer)
+	simulation.present_environment(spatial.native_grid, viewer)
 	profile_totals.environment += Time.get_ticks_usec() - started
 
 # One render budget for the whole visible roster. Advance the pose scheduler
@@ -701,10 +711,26 @@ func _submit_effects() -> void:
 # distant, low-priority rigs use this clock. Their animation uses actual time.
 var pose_phase := 0
 var _last_draw_tick := -1
-var dense_presentation := not OS.get_cmdline_user_args().has("--classic-crowd")
+
+var rig_bands := PackedByteArray()
+var _next_rig_budget := -1
+var _budget_center := Vector2.ZERO
+var _budget_rigs := not "--no-rig-budget" in OS.get_cmdline_user_args()
+
+func _update_rig_budget(tick: int) -> void:
+	if not _budget_rigs or headless_worker or presented_count < 96 \
+			or camera == null or camera.zoom.x >= 0.7:
+		if not rig_bands.is_empty(): rig_bands.clear()
+		return
+	var center := camera.position + camera.offset
+	if tick < _next_rig_budget and rig_bands.size() == actors.size() and center.distance_squared_to(_budget_center) < 240.0 * 240.0:
+		return
+	_budget_center = center
+	_next_rig_budget = tick + maxi(1, roundi(Engine.physics_ticks_per_second * 0.2))
+	rig_bands = spatial.native_grid.rig_budget(center, 24)
 
 func advance_pose_phase(tick: int) -> void:
-	if _last_draw_tick < 0 or presented_count < 96 or not dense_presentation:
+	if _last_draw_tick < 0 or presented_count < 96:
 		pose_phase = tick
 	else:
 		pose_phase += clampi(tick - _last_draw_tick, 0, 3)
@@ -712,17 +738,49 @@ func advance_pose_phase(tick: int) -> void:
 
 func _process(delta:float) -> void:
 	advance_pose_phase(Engine.get_physics_frames())
-	if _trail_delta > 0.0: _submit_trails()
 	if _presentation_delta > 0.0: _submit_effects()
-	if ended: return
+	if ended:
+		_submit_roster(delta)
+		return
 	if not headless_worker and elapsed < 2.5 and _warm_clip <= WARM_CLIPS.size() and is_physics_processing():
 		_warm_poses()
 	if network!=null and not is_authority:network.present(minf(delta,0.1))
+	_update_rig_budget(_last_draw_tick)
+	_submit_roster(delta)
 	if OS.has_feature("editor") and is_authority and not headless_worker:
 		if Session.settings.performanceStats and not suspended:
 			_sample_editor_frame()
 		else:
 			_frame_sample_usec = 0
+
+# The camera and peer interpolation have already settled. Submit plates and
+# bone poses once per draw, even after several catch-up physics steps.
+func _project_view(tick: int, phase: int) -> void:
+	var viewer_team := player.team if is_instance_valid(player) else -1
+	simulation.submit_view(spatial.native_grid, camera, camera_target if is_instance_valid(camera_target) else null,
+		player if is_instance_valid(player) else null, viewer_team, presented_count,
+		Engine.physics_ticks_per_second, rig_bands, Session.settings.debug, tick, phase, unit_batch, sensor_batch,
+		is_authority and presented_count >= 48 and not suspended and not ended)
+	if tick >= 0 and unit_batch != null:
+		var publications: Array = unit_batch.pose_publications()
+		for k in range(0, publications.size(), 2):
+			var visual = actors[publications[k]].visual
+			var frame = publications[k + 1]
+			visual.current_pose = frame.pose
+			visual.battle_frame = frame
+			visual.submitted_frame = frame
+		publications.clear()
+
+func _collect_view() -> PackedInt32Array:
+	_project_view(-1, -1)
+	return simulation.view_strides
+
+func _submit_roster(_delta: float) -> void:
+	if headless_worker: return
+	var tick := Engine.get_physics_frames()
+	var phase := pose_phase if _last_draw_tick == tick else tick
+	_project_view(tick, phase)
+	if _trail_delta > 0.0: _submit_trails(tick)
 
 # Include all catch-up physics steps between render frames. Wall time also
 # includes drawing and editor stalls, so report it separately from simulation.
@@ -755,99 +813,48 @@ func _physics_process(delta: float) -> void:
 	if not headless_worker and not ended and not suspended:
 		engine_clock += delta
 		if engine_clock >= 0.05:
-			GameAudio.update_engines(actors, player.position)
+			GameAudio.update_engines(actors, player.position, spatial.native_grid if spatial.actors == actors else null)
 			engine_clock = fmod(engine_clock, 0.05)
 	if not is_authority:
 		if network!=null and network.owners.initialized and network.phase=="playing" and not suspended and not ended and player.hp>0:
-			if commands.has(player.actor_id):
-				_apply_command(player,commands[player.actor_id]);commands.erase(player.actor_id)
-			if player.cargo != null: player.cargo.predict_input(delta)
-			if engineering.equipped(player) or player.tool_motion >= 0: engineering.step_actor(player,delta)
-			player.tick(delta)
-			if breakthrough != null: breakthrough.limit_movement(player)
+			simulation.predict(self, player.state_kernel, delta, commands, breakthrough)
 			melee_system.step_client(delta)
 		return
 	if suspended or ended:
 		return
-	var started := Time.get_ticks_usec()
-	elapsed += delta
-	_step_reinforcements()
-	remaining = maxf(0, remaining - delta)
-	spatial.rebuild(actors,ai_enabled)
+	physics_usec = simulation.advance(self, delta, spatial, spatial.native_grid, commands,
+			network.owners if network != null else null, breakthrough, melee_system, projectile_system,
+			engineering.jobs, decision_limit, not headless_worker, profile_totals)
+	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
+
+func _prepare_decisions() -> bool:
+	spatial.rebuild(actors, ai_enabled)
 	path_budget = PATHS_PER_TICK
 	if ai_enabled: ai.prepare()
-	# Reduce decision frequency by 10%; preserve simulation and weapon ticks.
-	ai_decision_budget += float(mini(AI_PER_TICK, maxi(1, ceili(actors.size() / 4.0)))) * 0.8
-	var decisions := floori(ai_decision_budget)
-	ai_decision_budget -= decisions
-	for unused in range(decisions):
-		var actor = actors[ai_cursor % actors.size()]
-		ai_cursor += 1
-		if ai_enabled and actor.parked_by < 0 and not actor.is_player and actor.owner_peer==0 and actor.hp > 0:
-			_think(actor)
-	spatial.finish_decisions()
-	profile_totals.ai += Time.get_ticks_usec() - started
-	var actor_started := Time.get_ticks_usec()
-	render_rect = Rect2(camera.position + camera.offset - get_viewport_rect().size / camera.zoom / 2, get_viewport_rect().size / camera.zoom)
-	var visible_rect := unit_render_rect()
+	return ai_enabled
+
+func _prepare_view() -> Rect2:
+	var size := get_viewport_rect().size / camera.zoom
+	render_rect = Rect2(camera.position + camera.offset - size / 2, size)
 	presented_count = 0
 	if _refresh_motion: _bind_motion_space()
-	if motion_space != null: motion_space.begin_step()
-	for actor: WarCombatActor in actors:
-		if actor.begin_world_step(delta, visible_rect, not headless_worker): presented_count += 1
-		if not commands.is_empty():
-			var id := actor.actor_id
-			var command: Variant = commands.get(id)
-			if command != null:
-				_apply_command(actor, command)
-				commands.erase(id)
-		if engineering.equipped(actor) or actor.tool_motion >= 0 or engineering.jobs.has(actor.actor_id):
-			engineering.step_actor(actor,delta,network!=null and network.owners.remote(actor))
-		if network!=null and not actor.awaiting_deployment and network.owners.remote(actor) and actor.hp>0 and actor.entry_remaining<=0 and actor.emergency_return_remaining<0:
-			network.owners.step_remote(actor,delta)
-		else:actor.tick(delta)
-		if breakthrough != null: breakthrough.limit_movement(actor)
-		if operation==null and not actor.is_player and ai_formations.has(actor.actor_id) and actor.hp <= 0 and actor.respawn_remaining <= 0 and not reinforcements.has(actor.actor_id) and not economy.accounts.has(actor.actor_id):
-			var formation: Dictionary = ai_formations[actor.actor_id]
-			for offset in range(1, 5):
-				var next := (int(formation.active) + offset) % 4
-				if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
-				if breakthrough != null and not breakthrough.permits(formation.slots[next]): continue
-				var destination := _ai_respawn_point(actor)
-				if destination.is_empty(): break
-				if not launch_reinforcement(actor,destination,next):
-					_respawn_ai(actor,next,deployment_position(actor.team,actor.spawn_index,destination))
-				break
-		spatial.relocate(actor.actor_id)
-	if motion_space != null: motion_space.end_step()
+	return unit_render_rect()
+
+func _after_moves() -> void:
 	engineering.sfs.step()
 	camera.position = camera_target.position if is_instance_valid(camera_target) and camera_target.hp > 0 else player.position
-	profile_totals.actors += Time.get_ticks_usec() - actor_started
-	var projectile_started := Time.get_ticks_usec()
-	melee_system.step(delta)
-	projectile_system.step(delta)
-	if strategic != null: strategic.step(delta)
-	var mark := Time.get_ticks_usec()
-	profile_totals.projectiles += mark - projectile_started
-	if not headless_worker:
-		_trail_delta += delta
-		_presentation_delta += delta
-		var immediate := actors.size() < 48 or not is_processing()
-		if immediate or _trail_delta >= (0.05 if presented_count >= 64 else 1.0/30.0):
-			_submit_trails()
-		if immediate or _presentation_delta >= 1.0/30.0:
-			_submit_effects()
-		mark = Time.get_ticks_usec()
-	objective_clock += delta
-	if objective_clock >= 0.1:
-		_step_objectives(objective_clock)
-		objective_clock = 0
-	profile_totals.objectives += Time.get_ticks_usec() - mark
+
+func _render_battle(delta: float) -> void:
+	_trail_delta += delta
+	_presentation_delta += delta
+	var immediate := actors.size() < 48 or not is_processing()
+	if immediate or _trail_delta >= (0.05 if presented_count >= 64 else 1.0/30.0):
+		_submit_trails()
+	if immediate or _presentation_delta >= 1.0/30.0:
+		_submit_effects()
+
+func _retire_effects(delta: float) -> void:
 	advance_lifetimes(effects, delta, effect_pool)
-	if operation==null and remaining <= 0:
-		finish_match()
-	physics_usec = Time.get_ticks_usec() - started
-	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
 
 # Preserve draw order while retiring a burst of trails/impacts in a single pass.
 static func advance_lifetimes(items: Array, delta: float, pool = null) -> void:
@@ -864,6 +871,33 @@ static func advance_lifetimes(items: Array, delta: float, pool = null) -> void:
 		if i != kept: items[kept] = item
 		kept += 1
 	if kept < items.size(): items.resize(kept)
+
+# Resolve scene interactions after the command, which may have changed seats.
+func _prepare_scene_input(actor: WarCombatActor, delta: float, predicting: bool) -> bool:
+	if predicting and actor.cargo != null: actor.cargo.predict_input(delta)
+	var remote: bool = not predicting and network != null and network.owners.remote(actor)
+	if engineering.equipped(actor) or actor.tool_motion >= 0 or (not predicting and engineering.jobs.has(actor.actor_id)):
+		engineering.step_actor(actor, delta, remote)
+	return remote
+
+func _try_redeploy(actor: WarCombatActor) -> void:
+	if operation == null and ai_formations.has(actor.actor_id) and not reinforcements.has(actor.actor_id) and not economy.accounts.has(actor.actor_id):
+		var formation: Dictionary = ai_formations[actor.actor_id]
+		for offset in range(1, 5):
+			var next := (int(formation.active) + offset) % 4
+			if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
+			if breakthrough != null and not breakthrough.permits(formation.slots[next]): continue
+			var destination := _ai_respawn_point(actor)
+			if destination.is_empty(): break
+			if not launch_reinforcement(actor,destination,next):
+				_respawn_ai(actor,next,deployment_position(actor.team,actor.spawn_index,destination))
+			break
+
+func _think_roster(indices: PackedInt32Array, count: int) -> void:
+	if spatial.decisions != null and count >= 8:
+		ai.prepare_targets(indices, count)
+	for i in count:
+		_think(actors[indices[i]])
 
 func _think(actor) -> void:
 	if actor.awaiting_deployment or operation!=null and actor.team==0:return
@@ -910,8 +944,10 @@ func _task_event(source, metric: String, target = null, weapon: String = "", amo
 	elif source.owner_peer <= 0: return
 	# Capture unit and kit cost before either actor can redeploy. Only the owner
 	# evaluates this event against their accepted tasks and writes their profile.
-	var event := ["task", source.owner_peer, source.config.unit, int(source.model.cost), metric,
-		target.config.unit if is_instance_valid(target) else "", int(target.model.cost) if is_instance_valid(target) else 0,
+	var scorer := pilots.score_identity(source)
+	var victim := pilots.score_identity(target) if is_instance_valid(target) else {}
+	var event := ["task", source.owner_peer, scorer.unit.id, int(scorer.cost), metric,
+		victim.unit.id if not victim.is_empty() else "", int(victim.get("cost",0)),
 		weapon, amount, building]
 	if network == null or source.owner_peer == LobbyClient.peer_id:
 		apply_task_event(event)
@@ -954,10 +990,10 @@ func _destroyed(actor, _attacker) -> void:
 	if operation!=null and actor.parked_by < 0:operation.died(actor)
 	if actor.parked_by < 0: stats_for(actor).deaths += 1
 	if is_instance_valid(_attacker) and _attacker != actor and _attacker.team == actor.team:
-		_award_score(_attacker,"friendlyLoss",-0.5*cost,{"name":target.model.unit.name})
+		_award_score(_attacker,"friendlyLoss",-0.5*cost,{"name":pilots.score_identity(target).unit.name})
 	if is_instance_valid(_attacker) and _attacker.team != actor.team:
 		stats_for(_attacker).kills += 1
-		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": target.model.unit.name})
+		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": pilots.score_identity(target).unit.name})
 		if _attacker == player or _attacker.owner_peer > 0:
 			var weapons: Array = _attacker.model.get("weapons",[])
 			var weapon_category := str(actor.defeat_weapon.get("category",""))
@@ -1239,27 +1275,16 @@ func _step_objectives(delta: float) -> void:
 		var team := int(base.owner)
 		if not supply_zones.has(team): supply_zones[team] = []
 		supply_zones[team].append({"center":Vector2(base.x, base.y), "range_squared":pow(base_radius(base), 2)})
-	for actor in actors:
-		var idle: bool = actor.parked_by < 0 and not actor.awaiting_deployment and actor.hp > 0 and actor.entry_remaining <= 0 and actor.stun_remaining <= 0 and actor.velocity.length_squared() < 4.0 and actor.order_move.length_squared() < 0.0001 and not actor.order_fire and not actor.order_secondary and not actor.boosting and not actor.arsenal.attacking()
-		if idle:
-			idle = false
-			for zone in supply_zones.get(actor.team, []):
-				if actor.position.distance_squared_to(zone.center) < zone.range_squared:
-					idle = true
-					break
-		if idle and ai.defending_supply(actor): idle = false
-		var previous := float(supply_idle.get(actor.actor_id, 0))
-		supply_idle[actor.actor_id] = previous + delta if idle else 0.0
-		var active := maxf(0, float(supply_idle[actor.actor_id]) - 2) - maxf(0, previous - 2) if idle else 0.0
-		actor.supplying = idle and float(supply_idle[actor.actor_id]) >= 2.0
-		if not idle: actor.arsenal.supply_elapsed = 0.0
-		if active > 0:
-			actor.hp = minf(actor.attributes.hp, actor.hp + actor.attributes.hp * 0.05 * active)
-			var remote: bool = network != null and network.owners.remote(actor)
-			var before_supply: Array = actor.arsenal.reserves.duplicate() if remote else []
-			actor.arsenal.resupply(active)
-			if remote: sync_reserve_gain(actor,before_supply)
+	spatial.native_grid.step_supply(actors, supply_zones, supply_idle, ai, self, delta)
 	city.coverage.queue_redraw()
+
+# Only active grants cross back to the scene. Resupply binds any replaced
+# ammunition columns before the owner receives its exact per-slot change.
+func _supply_reserves(actor: WarCombatActor, active: float) -> void:
+	var remote: bool = network != null and network.owners.remote(actor)
+	var before_supply: Array = actor.arsenal.reserves.duplicate() if remote else []
+	actor.arsenal.resupply(active)
+	if remote: sync_reserve_gain(actor,before_supply)
 
 func sync_reserve_gain(actor: WarCombatActor, before: Array) -> void:
 	if before == actor.arsenal.reserves: return

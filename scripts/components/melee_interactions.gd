@@ -78,7 +78,7 @@ func start_clash(a,b,slot_a:int,slot_b:int,id:String="") -> void:
 		actor.stun_remaining=0
 		actor.visual.attack_clip = ""; actor.visual.state_clip = ""; actor.visual.pose_valid = false
 		actor.arsenal.combo = -1; actor.arsenal.special_stage = {}; actor.arsenal.melee_payload = {}
-		actor.arsenal.jobs.clear(); actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
+		actor.arsenal.clear_pending(); actor.arsenal.charge = 0; actor.arsenal.charge_slot = -1
 		actor.arsenal.combo_buffered = false
 		hold(actor)
 		actor.reset_physics_interpolation()
@@ -108,23 +108,32 @@ func step(delta: float) -> void:
 	step_tackles()
 	_step_clashes(delta,false)
 func step_tackles(only_actor=null) -> void:
-	for actor in ([only_actor] if only_actor!=null else world.actors):
-		if actor.tackle_remaining<=0 or actor.hp<=0:continue
-		if world.network!=null and world.network.melee.remote_actor(actor):continue
-		for victim in world.spatial.nearby_damage(actor.position,WarCombatActor.RADIUS*2.5):
-			if victim==actor or victim.team==actor.team or victim.exploded or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
-			if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.5:continue
-			if not actor.UnitEnvironment.melee_contact(actor,victim) or not world.line_clear(actor.position,victim.position):continue
-			actor.tackle_hits[victim.actor_id]=true
-			var force_counter:bool=world.training!=null and world.training.force_tackle
-			if victim.hp>0 and (force_counter or (victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty())):
-				if _tackle_counter(actor,victim):break
-			if world.network!=null and world.network.melee.local_actor(actor):
-				world.network.melee.report_pair("tackle_hit",actor,victim)
-				actor.tackle_remaining=0
-			else:tackle_damage(actor,victim)
-			break
-		if actor.tackle_remaining>0: tackle_wall(actor)
+	if only_actor != null:
+		_resolve_tackle(only_actor)
+		return
+	var grid = world.spatial.native_grid
+	var row: int = grid.next_tackler(0)
+	while row >= 0:
+		_resolve_tackle(world.actors[row])
+		row = grid.next_tackler(row + 1)
+
+func _resolve_tackle(actor) -> void:
+	if actor.tackle_remaining<=0 or actor.hp<=0:return
+	if world.network!=null and world.network.melee.remote_actor(actor):return
+	for victim in world.spatial.nearby_damage(actor.position,WarCombatActor.RADIUS*2.5):
+		if victim==actor or victim.team==actor.team or victim.exploded or victim.awaiting_deployment or actor.tackle_hits.has(victim.actor_id):continue
+		if actor.position.distance_to(victim.position)>WarCombatActor.RADIUS*2.5:continue
+		if not actor.UnitEnvironment.melee_contact(actor,victim) or not world.line_clear(actor.position,victim.position):continue
+		actor.tackle_hits[victim.actor_id]=true
+		var force_counter:bool=world.training!=null and world.training.force_tackle
+		if victim.hp>0 and (force_counter or (victim.arsenal.melee_active() and victim.arsenal.special_stage.is_empty())):
+			if _tackle_counter(actor,victim):break
+		if world.network!=null and world.network.melee.local_actor(actor):
+			world.network.melee.report_pair("tackle_hit",actor,victim)
+			actor.tackle_remaining=0
+		else:tackle_damage(actor,victim)
+		break
+	if actor.tackle_remaining>0: tackle_wall(actor)
 
 func tackle_wall(actor,origin:Vector2=Vector2.INF) -> void:
 	if not origin.is_finite(): origin=actor.position
@@ -253,7 +262,7 @@ func try_counter(defender, attacker) -> bool:
 	return true
 func apply_counter(defender,attacker,counter:Dictionary) -> void:
 	defender.arsenal.counter_stance = false
-	attacker.arsenal.combo = -1; attacker.arsenal.jobs.clear(); attacker.stun_remaining = float(counter.get("stunSeconds", 1.5))
+	attacker.arsenal.combo = -1; attacker.arsenal.clear_pending(); attacker.stun_remaining = float(counter.get("stunSeconds", 1.5))
 	attacker.visual.state_clip = "Common_Stagger"; attacker.health.knocked_down = true
 	defender.facing = defender.position.angle_to_point(attacker.position)
 	defender.arsenal.begin_special(defender.slot, counter.stage, attacker, 1, 1)
@@ -267,7 +276,7 @@ func try_tackle(actor) -> bool:
 	actor.tackle_direction=actor.facing
 	actor.tackle_hits.clear()
 	actor.order_fire=false; actor.order_secondary=false; actor.order_guard=false; actor.order_boost=false
-	actor.arsenal.jobs.clear(); actor.arsenal.combo=-1
+	actor.arsenal.clear_pending(); actor.arsenal.combo=-1
 	actor.boost_heat = minf(actor.motor.boost_capacity, actor.boost_heat + TACKLE_HEAT)
 	actor.boost_exhausted = actor.boost_heat >= actor.motor.boost_capacity
 	actor.visual.play_attack("Common_Push_A")
@@ -291,7 +300,7 @@ func _tackle_counter(winner, loser) -> bool:
 	winner.facing=winner.position.angle_to_point(loser.position)
 	loser.facing=loser.position.angle_to_point(winner.position)
 	winner.visual.rotation=winner.facing;loser.visual.rotation=loser.facing
-	loser.arsenal.combo=-1; loser.arsenal.jobs.clear()
+	loser.arsenal.combo=-1; loser.arsenal.clear_pending()
 	var weapon:Dictionary=winner.weapon_data(slot)
 	winner.arsenal.begin_special(slot,weapon.get("clashFinish",{"clip":"Common_Push_A","animationDuration":1.0,"hitStart":0.1,"hitEnd":0.4,"damageComponents":{"melee":2000},"dpDamage":500}),loser,1.5,2.0)
 	winner.arsenal.melee_payload["clash_knockback"]=420.0

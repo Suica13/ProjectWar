@@ -30,6 +30,7 @@ func _blast_centers(actor: WarCombatActor, origin: Vector2) -> PackedVector2Arra
 func shed_armor(actor: WarCombatActor, ejecting := false) -> void:
 	var visual := actor.visual
 	visual.update_pose(0.0)
+	visual.sync_pose_nodes()
 	var origin := to_local(visual.global_position)
 	var local_space := global_transform.affine_inverse()
 	var forward := (local_space * visual.global_transform).x.normalized()
@@ -72,6 +73,7 @@ func shed_armor(actor: WarCombatActor, ejecting := false) -> void:
 func capture(actor: WarCombatActor, part: String) -> void:
 	var visual := actor.visual
 	visual.update_pose(0.0)
+	visual.sync_pose_nodes()
 	var fragments: Array[Dictionary] = []
 	var attachments: Array[Dictionary] = []
 	var local_space := global_transform.affine_inverse()

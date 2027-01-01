@@ -1,6 +1,6 @@
 extends SceneTree
-# Launch, collide and retire real volleys. Match signatures across runs with
-# and without --script-projectiles before comparing headless CPU timings.
+# Launch, collide and retire real volleys. Compare signatures across builds
+# before comparing headless CPU timings.
 const DT := 1.0 / 60.0
 const SHOT := {
 	"id":"flow", "type":"shell", "damage":1.0, "damageComponents":{"shell":1.0},

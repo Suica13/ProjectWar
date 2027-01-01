@@ -13,6 +13,60 @@ func check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	call_deferred("run")
 
+func _round(owner, location: Vector2, spec: Dictionary):
+	var shot = load("res://scripts/components/projectile_system.gd").Shot.from_record({
+		"owner":owner,"position":location,"weapon":{"type":"shell","projectile":spec},
+		"age":0.0,"life":2.0,"direction":Vector2.RIGHT,"remaining":500.0,"speed":90.0,"elevation":1.0})
+	shot.straight_flight = true
+	return shot
+
+func check_melee_index(world, system, center: Vector2) -> void:
+	var friend = world.actors[0]
+	var enemy = world.actors[1]
+	friend.team = 0
+	enemy.team = 1
+	var missile := {"interceptedBy":["melee"]}
+	var shell = _round(enemy, center, {})
+	var vulcan_only = _round(enemy, center, {"interceptedBy":["vulcan"]})
+	var far = _round(enemy, center + Vector2(101,0), missile)
+	var ally = _round(friend, center, missile)
+	var edge = _round(enemy, center + Vector2(100,0), missile)
+	for p in [shell, vulcan_only, far, ally]: system._register_shot(p)
+	system._stage_flights(true, false)
+	system._register_shot(edge)
+	check(system._melee_targets == [far, ally, edge], "only explicit melee targets enter the interception list")
+	system._intercept_melee(0, center, 100.0)
+	check(edge.remaining == 0 and ally.remaining == 500 and far.remaining == 500,
+		"same-tick launch on the boundary, friendly and out-of-reach protection")
+	check(shell.remaining == 500 and vulcan_only.remaining == 500, "gunfire and vulcan-only missiles pass through")
+	system._retire_shot(4, edge)
+	var reused = system.pool.pop_back()
+	reused.weapon = {"type":"shell","projectile":{}}
+	reused.remaining = 400.0
+	system._register_shot(reused)
+	check(not reused.melee_interceptable and not system._melee_targets.has(reused), "pool reuse clears membership")
+	# A network snapshot can replace a projectile without changing the size.
+	var replacement = _round(enemy, center, missile)
+	system.active[2] = replacement
+	system._intercept_melee(0, center, 100.0)
+	check(replacement.remaining == 0 and reused.remaining == 400, "same-size replacement before flight bind")
+	system._stage_flights(true, false)
+	check(system._melee_targets == [replacement, ally], "new roster rebuilt in projectile order")
+	system._stage_flights(false, false)
+	check(system._melee_targets.is_empty(), "closing flight batch releases projectile references")
+	system.active.clear()
+
+	var grid = world.spatial.native_grid
+	friend.tackle_remaining = 0.3
+	enemy.tackle_remaining = 0.2
+	friend.hp = 1000
+	enemy.hp = 1000
+	check(grid.next_tackler(0) == 0 and grid.next_tackler(1) == 1, "live tackle order")
+	enemy.tackle_remaining = 0
+	check(grid.next_tackler(1) == -1, "counter can cancel the next actor before contact")
+	friend.hp = 0
+	check(grid.next_tackler(0) == -1, "dead actor has no tackle contact")
+
 func run() -> void:
 	var session = root.get_node("Session")
 	session.reset_formation()
@@ -26,10 +80,7 @@ func run() -> void:
 	world.set_physics_process(false)
 	var system = world.projectile_system
 	var query = system.native_query
-	if query == null or not query.has_method("remember_shield"):
-		push_error("Build the managed project first.")
-		quit(1)
-		return
+	check(query != null, "mandatory projectile query")
 	var center := Vector2(3000,2600)
 	for actor in world.actors:
 		actor.set_deployment_pending(false)
@@ -62,6 +113,23 @@ func run() -> void:
 	check(query.probe_segment(center,b,Vector2.RIGHT,42,0) == 2,"hull contact")
 	query.invalidate_volley()
 	check(query.probe_segment(a+miss,b+miss,Vector2.RIGHT,12,0) == 2,"unknown pose after reset")
+	check(query.body_row < 0, "a shield always defers to the full resolver")
+	var peer = world.actors[1]
+	peer.team = 1
+	target.shield_hp = 0.0
+	query.invalidate_volley()
+	check(query.probe_segment(center - Vector2(14,0), center, Vector2.RIGHT,14,0) == 2 and
+		query.body_row == 0 and query.body_distance == 4.0 and system.ray_candidates[0] == target,
+		"equal hull contacts keep the original visit order")
+	peer.position = center - Vector2(2,0)
+	query.invalidate_contact(1,peer)
+	check(query.probe_segment(center - Vector2(14,0), center, Vector2.RIGHT,14,0) == 2 and
+		query.body_row == 1 and query.body_distance == 2.0 and system.ray_candidates[1] == peer,
+		"a closer hull wins even if encountered later")
+	target.shield_hp = 600.0
+	query.invalidate_contact(0,target)
+	check(query.probe_segment(center - Vector2(14,0), center, Vector2.RIGHT,14,0) == 2 and
+		query.body_row < 0, "a potential shield suppresses the cached hull result")
 	query.finish()
 	var w := {"id":"test_mg","visualFx":{"shot":"machine"},"projectile":{
 		"texture":"res://assets/projectiles/MG_1.png","trail":{"width":4.0},"spreadAngle":0.0}}
@@ -75,6 +143,7 @@ func run() -> void:
 	w.visualFx.shot = "rotary"
 	var rotary = system._shell_plan(w,"rotary")
 	check(rotary.projectile.fxStyle == "rotary" and not rotary.projectile.has("trail") and w.projectile.has("trail"),"rotary art isolated")
+	check_melee_index(world, system, center)
 	print("DENSE PROJECTILE ", checks, " checks, ", failures, " failures")
 	world.queue_free()
 	await process_frame

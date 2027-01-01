@@ -51,6 +51,7 @@ func _paint() -> void:
 	for index in _units.size():
 		var unit := _units[index]
 		if not is_instance_valid(unit): continue
+		unit.visual.sync_pose_nodes()
 		var parts: Array = unit.visual.shadow_layers
 		var bounds := Rect2()
 		for part in parts:

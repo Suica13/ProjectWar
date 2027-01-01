@@ -30,7 +30,12 @@ func run():
   check(not ui.document.dirty, "preview does not modify data")
   print("PREVIEW ", id, " clips=", preview.animation_names().size())
  ui.load_unit("RGM_79")
- check(ui.document.unit().skeleton["$resource"].ends_with("ProjectDuel_Humanoid.json"), "RGM uses common MS rig")
+ # The editor opens the authored variant, whose bone overrides can be
+ # inline. Check the shared reference on the original catalog definition.
+ var source := Doc.new()
+ source.load_unit("res://data/units/RGM_79.json")
+ check(source.unit().skeleton["$resource"].ends_with("ProjectDuel_Humanoid.json"), "RGM uses common MS rig")
+ check(ui.document.bones() == preview.unit.skeleton, "active rig resolves the editor's authored overrides")
  check(not FileAccess.file_exists("res://data/library/skeletons/ProjectDuel_RGM_79.json"), "no independent RGM template")
  preview.select_animation("OnMovingWalk"); preview.seek(preview.duration * 0.3)
  var before = preview.world_bones.duplicate(true)

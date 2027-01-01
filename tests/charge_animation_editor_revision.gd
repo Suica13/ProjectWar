@@ -25,7 +25,12 @@ func run():
  play[0].pressed.emit();ui.render();check(ui.preview_clip.is_empty(),"rebuilding inspector stops stale preview")
  var id=""
  for key in ui.session.weapon_templates:
-  if float(ui.session.weapon(key).get("chargeSeconds",0))>0:id=key;break
+  var spec: Dictionary = ui.session.weapon(key)
+  # A two-stage projectile editor has different controls from a charged
+  # melee or sustained beam, all of which have chargeSeconds.
+  if float(spec.get("chargeSeconds",0))>0 and spec.get("combos",[]).is_empty() and not spec.has("irradiation"):
+   id=key
+   break
  check(not id.is_empty(),"existing charged weapon discovered")
  ui.clear(ui.right);load("res://scripts/developer/weapon_fields.gd").build(ui,id)
  controls.clear();collect(ui.right,controls)

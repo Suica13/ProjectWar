@@ -268,7 +268,7 @@ func accept(actor,state:Dictionary):
  if actor.clash.is_empty() and actor.emergency_return_remaining<0:net.assign_values(actor.visual,net.VISUAL_FIELDS,state.visual)
  net.assign_values(actor.abilities,SKILLS,state.skills)
  if locked:
-  actor.boosting=false;actor.guarding=false;actor.arsenal.jobs.clear();actor.arsenal.combo=-1;actor.arsenal.special_stage={}
+  actor.boosting=false;actor.guarding=false;actor.arsenal.clear_pending();actor.arsenal.combo=-1;actor.arsenal.special_stage={}
  if not actor.clash.is_empty():net.world.melee_system.hold(actor)
  if actor.stun_remaining>0:actor.visual.state_clip="Common_Stagger" if actor.health.knocked_down else "Common_Daze"
  elif actor.visual.state_clip in ["Common_Daze","Common_Stagger","Common_Stun"]:
@@ -355,7 +355,7 @@ func step_remote(actor,delta:float):
   # Invalidate the previous attack before the next inbound owner sample.
   if not actor.arsenal.clash_finishing():refresh_consequences(actor)
   return
- actor.sim_time+=delta;actor.invulnerable=maxf(0,actor.invulnerable-delta)
+ actor.state_kernel.advance_replica(delta)
  actor.health.step(delta)
  if actor.hp<=0:return
  actor.abilities.evasion=maxf(0.0,actor.abilities.evasion-delta)

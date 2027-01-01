@@ -84,21 +84,18 @@ func run():
 	a.motor.adaptability={}
 	a.collision_mask=0
 	a.shield_hp=0
-	for native in [false,true]:
-		if native and a.motor.native_kernel==null:continue
-		a.motor.use_native=native
-		var speeds=[]
-		for flight in [false,true]:
-			a.abilities.flying=flight
-			a.position=Vector2(4000,3000)
-			a.velocity=Vector2.ZERO
-			a.boost_heat=0
-			a.boosting=true
-			a.motor.boost_held=true
-			a.motor.boost_impulse_pending=false
-			for i in 180: a.motor.step(1.0/60)
-			speeds.append(a.velocity.x)
-		check(absf(speeds[1]-speeds[0]-120)<0.15,("C# " if native else "GDScript ")+"flight adds 50 panel points "+str(speeds))
+	var speeds=[]
+	for flight in [false,true]:
+		a.abilities.flying=flight
+		a.position=Vector2(4000,3000)
+		a.velocity=Vector2.ZERO
+		a.boost_heat=0
+		a.boosting=true
+		a.motor.boost_held=true
+		a.motor.boost_impulse_pending=false
+		for i in 180: a.motor.step(1.0/60)
+		speeds.append(a.velocity.x)
+	check(absf(speeds[1]-speeds[0]-120)<0.15,"C# flight adds 50 panel points "+str(speeds))
 	a.configure(session.default_config("RGM_79"))
 	a.entry_remaining=0
 	a.invulnerable=0

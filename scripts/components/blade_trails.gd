@@ -47,15 +47,16 @@ func bounds(sprite: Sprite2D) -> Dictionary:
 	var result := Bounds.scan(source, sprite.hframes, sprite.frame)
 	blade_cache[key] = result
 	return result
-func step(delta: float) -> void:
+func step(delta: float, painted_at := -1) -> void:
 	if world.headless_worker: return
 	clock += delta
 	if not Session.settings.particles:
 		records.clear();return
 	var tick := Engine.get_physics_frames()
-	for actor: WarCombatActor in world.actors:
+	var candidates: PackedInt32Array = world.spatial.native_grid.blade_emitters(painted_at)
+	for i in range(1, candidates[0] + 1):
+		var actor: WarCombatActor = world.actors[candidates[i]]
 		var arsenal := actor.arsenal
-		if arsenal.combo < 0 or not actor.presentation_active or actor.hp <= 0: continue
 		var weapon: Dictionary = arsenal.active_weapons[arsenal.combo_slot]
 		var stage: Dictionary = arsenal.current_stage()
 		var clip := str(stage.get("clip", ""))
@@ -69,8 +70,11 @@ func step(delta: float) -> void:
 		# Keep short physical strikes out of windup and recovery.
 		if not beam and (actor.arsenal.combo_age < float(stage.get("hitStart",0.2))-0.115 or actor.arsenal.combo_age > float(stage.get("hitEnd",0.4))+0.035): continue
 		var visual := actor.visual
-		visual.update_pose(0, true, visual.advanced_at_tick == tick)
-		visual.last_submit_tick = tick
+		# When the display pass has sampled this limb, use that exact pose.
+		# Intermediate physics samples still need to resolve their own edge.
+		if painted_at < 0:
+			visual.update_pose(0, true, visual.advanced_at_tick == tick)
+			visual.last_submit_tick = tick
 		if kick or not beam and not heat:
 			_limb_trails(actor, stage, kick)
 			continue

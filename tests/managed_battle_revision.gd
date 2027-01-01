@@ -1,10 +1,8 @@
 extends SceneTree
 
 # Fail loudly if the machine silently runs a fallback during a C# benchmark.
-# Run a second time with -- --script-battle to exercise the portable path.
 var failures := 0
 var checks := 0
-var fallback := "--script-battle" in OS.get_cmdline_user_args()
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -17,11 +15,8 @@ func check(ok: bool, reason: String) -> void:
 
 func module(instance, name: String) -> void:
 	check(not ClassDB.class_exists(name), "Legacy extension still registered " + name)
-	if fallback:
-		check(instance == null or (name == "WarTrailBuffer" and instance is RefCounted and instance.get_script() is GDScript), "Script fallback " + name)
-	else:
-		var source: Script = instance.get_script() if instance != null else null
-		check(source != null and source.resource_path == "res://scripts/battle_cs/%s.cs" % name, "Managed backend " + name)
+	var source: Script = instance.get_script() if instance != null else null
+	check(source != null and source.resource_path == "res://scripts/battle_cs/%s.cs" % name, "Managed backend " + name)
 
 func run() -> void:
 	var session = root.get_node("Session")
@@ -46,6 +41,7 @@ func run() -> void:
 		module(player.visual.native_layers, "WarLayerBatch")
 		module(system.native_query, "WarProjectileQuery")
 		module(system.trails, "WarTrailBuffer")
+		module(battle.simulation, "WarBattleSimulation")
 		module(battle.spatial.native_grid, "WarBattleGrid")
 		module(battle.ai.threat_field, "WarThreatField")
 		module(battle.motion_space, "WarMotionSpace")
@@ -64,5 +60,5 @@ func run() -> void:
 		battle.queue_free()
 		await process_frame
 		await process_frame
-	print("BACKEND mode=", "script" if fallback else "C#", " checks=", checks, " failures=", failures)
+	print("BACKEND mode=", "C#", " checks=", checks, " failures=", failures)
 	quit(1 if failures else 0)

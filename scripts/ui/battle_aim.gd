@@ -171,7 +171,7 @@ class WeaponMeter extends Node2D:
    fill = 0.0
   elif ((blocked and not channel_tick) or (not secondary and arsenal.wrist_active)
     or (arsenal.melee_active() and arsenal.combo_slot == slot)
-    or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or not arsenal.jobs.is_empty()))):
+    or (plan.wrist and (arsenal.melee_active() or arsenal.charge_slot >= 0 or arsenal.has_pending()))):
    status = State.BUSY
    fill = 0.0
   elif remaining > 0 and not rapid:

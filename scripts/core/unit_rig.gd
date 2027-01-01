@@ -87,6 +87,7 @@ class BattleRig:
  var skeleton: Dictionary
  var rest: Dictionary
  var bones: Array[Bone] = []
+ var leaf_offsets := {}
  var poses := {}
  var order: Array[int] = []
  var cursor := 0
@@ -103,6 +104,16 @@ class BattleRig:
  const BAKED_LIMIT := 768
  var baked := {}
  var warm_frames := {}
+ # Per-skeleton loops are shared across the roster. Keep these short tracks
+ # pinned even when a burst of mixed shots churns through the general FIFO.
+ var loops := {}
+ func loop_frames(id: int, legacy: bool) -> Array:
+  var key := (id << 1) | int(legacy)
+  if not loops.has(key):
+   if loops.size() >= 12: loops.erase(loops.keys()[0])
+   loops[key] = []
+  return loops[key]
+
  var baked_order: Array[int] = []
  var baked_cursor := 0
  const LEGS := ["LeftFoot", "RightFoot", "LeftLeg", "RightLeg"]
@@ -197,6 +208,26 @@ class BattleRig:
    values[i+1] = legs[i+1]
    values[i+2] = legs[i+2]
    values[i+3] = legs[i+3]
+  frame.values = values
+  return frame
+
+ # A model-space turret on a leaf bone cannot change its siblings.
+ # Keep the shared hull in the pose cache. Only the returned frame owns
+ # live bearings. Articulated and local-space mounts use the full solver.
+ func aim_leaves(hull: Dictionary, aimed: Dictionary, mounts: Dictionary) -> PoseFrame:
+  for id in mounts:
+   if not leaf_offsets.has(id): return null
+  var frame := PoseFrame.new()
+  frame.pose = aimed
+  frame.legacy = true
+  var values := solve(hull, true, hash(hull)).values.duplicate()
+  for id in mounts:
+   var offset: int = leaf_offsets[id]
+   var rest_dir := bones[(offset >> 2) - 1].rest_dir
+   values[offset] = 0.0
+   values[offset + 1] = 0.0
+   values[offset + 2] = (rest_dir + float(aimed[id].dir)) - rest_dir
+   values[offset + 3] = 0.0
   frame.values = values
   return frame
 
@@ -306,6 +337,8 @@ static func compile_battle(skeleton: Dictionary) -> BattleRig:
   by_id[id] = b
   rig.bones.append(b)
   rig.offsets[id] = rig.bones.size()*4
+  rig.leaf_offsets[id] = rig.offsets[id]
+  rig.leaf_offsets.erase(b.parent.id)
   if id in BattleRig.LEGS: rig.leg_indices.append(rig.offsets[id])
   elif parent_name(base) in BattleRig.LEGS or parent_name(base) in rig.leg_children:
    rig.leg_children.append(id)

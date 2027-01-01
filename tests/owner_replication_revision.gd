@@ -82,7 +82,7 @@ func run():
  target.abilities.evasion=0;target.boost_exhausted=false;target.boost_heat=0
  seq+=1;snapshot=host.network.make_snapshot();snapshot.seq=seq;guest.network.apply_snapshot(snapshot)
  check(is_equal_approx(a.abilities.evasion,roll_time) and a.boost_heat==125 and not a.boost_exhausted,"a stale correction preserves the active roll and remaining fuel")
- a.abilities.evasion=0;a.boost_exhausted=false;a.abilities.runtime_mechanics=true
+ a.abilities.evasion=0;a.boost_exhausted=false;a.state_kernel.has_actions=true
  for i in 6:
   a.order_boost=bool(i%2);a.sim_time+=0.02;a.abilities.step(0.02)
  check(a.abilities.evasion==0 and not a.abilities.try_evade(),"rapid Shift edges cannot retrigger after rollback")

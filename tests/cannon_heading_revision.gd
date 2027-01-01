@@ -99,32 +99,29 @@ func run():
      check(shell.weapon.projectile.get("clipAtMuzzle",false) and axis.dot(shell.direction)>0.98,"direct shot clears barrel forwards")
      system.step(0.05)
      check((system.visual_position(shell)-tip).dot(axis)>50,"shell travels ahead of the gun")
- # The stopping variant channels for longer than its windup. Both motors
+ # The stopping variant channels for longer than its windup. The motor
  # must use this shot's facing, never the map origin or a previous mortar target.
- for native in [false,true]:
-  if native and actor.motor.native_kernel==null:continue
-  for stale in [Vector2.ZERO,Vector2(2400,3000)]:
-   actor.configure(session.default_config("MS_06K","machine_gun"))
-   actor.set_deployment_pending(false)
-   actor.motor.use_native=native
-   actor.entry_remaining=0
-   actor.position=Vector2(4000,3000)
-   actor.velocity=Vector2.ZERO
-   actor.order_move=Vector2.ZERO
-   actor.facing=0
-   actor.visual.rotation=0
-   actor.order_aim=Vector2.RIGHT
-   actor.order_target=actor.position+Vector2.RIGHT*1250
-   actor.arsenal.channel_target=stale
-   system.active.clear()
-   check(actor.arsenal.trigger(actor.secondary_slot),"stopping cannon starts windup")
-   for tick in 115:
-    actor.motor.step(1.0/60)
-    actor.visual.rotation=actor.facing
-    actor.arsenal.step(1.0/60)
-   var backend="C# " if native else "GDScript "
-   check(system.active.size()==1 and system.active[0].direction.x>0.98,backend+"stopping cannon fires forward after motor ticks")
-   check(absf(angle_difference(actor.facing,0))<0.01,backend+"heading held after firing")
+ for stale in [Vector2.ZERO,Vector2(2400,3000)]:
+  actor.configure(session.default_config("MS_06K","machine_gun"))
+  actor.set_deployment_pending(false)
+  actor.entry_remaining=0
+  actor.position=Vector2(4000,3000)
+  actor.velocity=Vector2.ZERO
+  actor.order_move=Vector2.ZERO
+  actor.facing=0
+  actor.visual.rotation=0
+  actor.order_aim=Vector2.RIGHT
+  actor.order_target=actor.position+Vector2.RIGHT*1250
+  actor.arsenal.channel_target=stale
+  system.active.clear()
+  check(actor.arsenal.trigger(actor.secondary_slot),"stopping cannon starts windup")
+  for tick in 115:
+   actor.motor.step(1.0/60)
+   actor.visual.rotation=actor.facing
+   actor.arsenal.step(1.0/60)
+  var backend="C# "
+  check(system.active.size()==1 and system.active[0].direction.x>0.98,backend+"stopping cannon fires forward after motor ticks")
+  check(absf(angle_difference(actor.facing,0))<0.01,backend+"heading held after firing")
  # Space retains the launch plane, even for smoke after impact.
  actor.arsenal.interrupt_artillery()
  actor.in_space=true
