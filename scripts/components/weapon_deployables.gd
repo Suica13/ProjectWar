@@ -67,25 +67,10 @@ func _mount(g: Dictionary, i: int) -> Vector2:
 
 func _position(g: Dictionary, i: int) -> Vector2:
 	var spec: Dictionary = g.weapon.delivery
-	var n := clampi(int(spec.get("count",2)),1,16)
-	var trip := maxf(0.1,float(spec.get("travel",0.8)))
-	var t := smoothstep(0.0,trip,g.age)
-	var side := -1.0 if i%2 == 0 else 1.0
-	var axis: Vector2 = g.axis
-	var reach := float(spec.get("radius",220))
-	if spec.kind == "pod":
-		return g.origin.lerp(g.pivot,t) + axis.orthogonal() * (i-(n-1)*0.5)*115.0*t
-	var phase := TAU * float(i) / n + axis.angle() + PI*0.62 + minf(g.age,g.return_at if g.return_at>=0 else g.age) * 0.6
-	var offset := Vector2.from_angle(phase) * reach
-	if spec.get("wired",false):
-		var extent := float(g.weapon.tuning.range) * 0.9
-		offset = axis.orthogonal()*side*reach*(0.8 + 0.2*sin(phase)) - axis*reach*(0.45+0.6*int(i/2))
-		var desired: Vector2 = g.pivot + offset - g.owner.position
-		offset = g.owner.position + desired.limit_length(extent) - g.pivot
-	var pos: Vector2 = _mount(g,i).lerp(g.pivot+offset,t) + axis.orthogonal()*sin(t*PI)*reach*side
-	if g.return_at >= 0:
-		pos = pos.lerp(_mount(g,i),smoothstep(0.0,trip,g.age-g.return_at))
-	return pos
+	var pod: bool = spec.kind == "pod"
+	return get_parent().native_query.seeker_position(g.origin,g.origin if pod else _mount(g,i),g.axis,
+		g.owner.position,g.pivot,i,int(spec.get("count",2)),float(spec.get("travel",0.8)),g.age,g.return_at,
+		float(spec.get("radius",220)),pod,spec.get("wired",false),float(g.weapon.tuning.get("range",0)))
 
 func _shoot(g: Dictionary, number: int) -> void:
 	var spec: Dictionary = g.weapon.delivery
@@ -101,11 +86,8 @@ func _shoot(g: Dictionary, number: int) -> void:
 	if spec.kind == "pod":
 		shot.projectile = shot.projectile.duplicate()
 		shot.projectile.erase("container")
-		var reverse: bool = spec.get("reverse",false)
-		var fan := deg_to_rad(float(spec.get("spread",35)))
-		var shots := clampi(int(spec.get("shots",8)),1,128)
-		var phase := float(number)/maxi(1,shots-1) if shots<=3 else fmod(0.5+number*0.618034,1.0)
-		aim = Vector2(g.axis).rotated((PI if reverse else 0.0)+fan*(phase-0.5))
+		aim = get_parent().native_query.pod_axis(g.axis,number,int(spec.get("shots",8)),
+			spec.get("reverse",false),float(spec.get("spread",35)))
 	get_parent().fire(g.owner,point,aim,shot)
 
 func step(delta: float) -> void:
@@ -123,34 +105,23 @@ func step(delta: float) -> void:
 		var g := groups[j]
 		var actor = g.owner
 		var spec: Dictionary = g.weapon.delivery
-		var trip := maxf(0.1,float(spec.get("travel",0.8)))
-		var slot: int = actor.weapon_ids.find(g.weapon.id) if is_instance_valid(actor) else -1
-		if slot < 0 or actor.hp <= 0 or actor.awaiting_deployment or actor.arsenal.damage_blocked(slot):
-			groups.remove_at(j)
-			changed = true
-			continue
-		g.age += delta
-		if g.return_at >= 0:
-			if g.age - g.return_at >= trip:
-				groups.remove_at(j)
-				changed = true
-			continue
-		if spec.kind == "bits":
-			if not is_instance_valid(g.target) or g.target.hp <= 0 or g.target.team == actor.team or g.target.awaiting_deployment or actor.position.distance_to(g.target.position) > float(g.weapon.tuning.range)*1.25:
-				g.return_at = g.age
-				continue
-			g.pivot = g.pivot.move_toward(g.target.position, delta*900.0)
-		if not get_parent().world.is_authority: continue
-		var total := clampi(int(spec.get("shots",8)),1,128)
-		var spacing := maxf(0.03,float(spec.get("interval",0.13)))
-		while g.fired < total and g.age >= trip + spacing*g.fired:
+		var valid := is_instance_valid(actor)
+		var slot: int = actor.weapon_ids.find(g.weapon.id) if valid else -1
+		var armed: bool = slot >= 0 and actor.hp > 0 and not actor.awaiting_deployment and not actor.arsenal.damage_blocked(slot)
+		var tracking: bool = armed and spec.kind == "bits" and is_instance_valid(g.target) and g.target.hp > 0 and g.target.team != actor.team and not g.target.awaiting_deployment
+		var plan: PackedFloat64Array = get_parent().native_query.seeker_step(g.age,delta,g.return_at,
+			float(spec.get("travel",0.8)),int(spec.get("shots",8)),g.fired,float(spec.get("interval",0.13)),
+			get_parent().world.is_authority,spec.kind=="bits",armed,tracking,actor.position if valid else Vector2.ZERO,
+			g.target.position if tracking else Vector2.ZERO,float(g.weapon.tuning.get("range",0)),g.pivot)
+		g.age = plan[0]
+		g.pivot = Vector2(plan[2],plan[3])
+		while g.fired < int(plan[4]):
 			_shoot(g,g.fired)
 			g.fired += 1
-		if g.fired == total:
-			if spec.kind == "bits": g.return_at = g.age
-			else:
-				groups.remove_at(j)
-				changed = true
+		g.return_at = plan[1]
+		if plan[5] != 0:
+			groups.remove_at(j)
+			changed = true
 	if changed:
 		_restore_mounts()
 		for g in groups: _hide_mounts(g)

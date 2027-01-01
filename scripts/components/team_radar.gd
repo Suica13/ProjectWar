@@ -21,7 +21,10 @@ func _visible(world, observers: Array, target: WarCombatActor) -> bool:
 		if world.line_clear(scout.position,target.position): return true
 	return false
 
+var pending_scan := false
+
 func scan(world) -> PackedVector3Array:
+	pending_scan = false
 	if not world.is_authority: return contacts
 	var now: float = world.elapsed
 	if now < last_scan:
@@ -31,6 +34,11 @@ func scan(world) -> PackedVector3Array:
 	# Loading and initial deployment must not seed first contact.
 	if now <= 0.0: return contacts
 	if now-last_scan < SCAN_SECONDS-0.001 and contacts.size() == world.actors.size(): return contacts
+	# A minimap redraw can request a scan between simulation steps.
+	# Keep the previous contacts (and the scan timestamp) until it runs.
+	if WarBattleWorld.physics_locked():
+		pending_scan = true
+		return contacts
 	var since := last_scan
 	last_scan = now
 	var field = world.strategic if "strategic" in world else null

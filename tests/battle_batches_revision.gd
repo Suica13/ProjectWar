@@ -130,6 +130,21 @@ func run() -> void:
 	check(system.probe_terrain, "static map enables terrain rejection")
 	check_segments(system, world.city, grid, query)
 	check_flight(system, query, grid, world.city)
+	var city = world.city
+	query.set_terrain(city.shot_cells, city.grid.region.size.x, city.CELL)
+	var vacant: int = city.shot_cells.find(0)
+	var columns: int = city.grid.region.size.x
+	var spot := Vector2(vacant % columns + 0.5, floori(float(vacant) / columns) + 0.5) * float(city.CELL)
+	check(query.clear_corridor(spot, spot + Vector2.RIGHT), "construction site starts open")
+	city.add_obstacle({"id":"test_wall", "x":spot.x, "y":spot.y, "width":90, "height":30, "owner":0})
+	check(system.probe_terrain and not query.clear_corridor(spot, spot + Vector2.RIGHT), "live wall updates terrain without disabling volleys")
+	for i in city.shot_cells.size():
+		var center := Vector2(i % columns + 0.5, floori(float(i) / columns) + 0.5) * float(city.CELL)
+		if query.clear_corridor(center, center) != (city.shot_cells[i] == 0):
+			check(false, "live grid disagrees with map at cell %d" % i)
+			break
+	city.retire_obstacle("test_wall")
+	check(system.probe_terrain, "removing wall preserves terrain rejection")
 	var extra := StaticBody2D.new()
 	world.add_child(extra)
 	check(not system.probe_terrain, "external collider returns to full rays")

@@ -1,10 +1,14 @@
 using System;
+using static ProjectWar.Battle.UnitActionBatch;
 using Godot;
 
 namespace ProjectWar.Battle;
 
 public partial class WarUnitState
 {
+    // Changes only when the active hull is configured, including pilot swaps.
+    public double hit_radius_squared { get; set; } = 1600.0;
+
     private static readonly StringName RecoverField = "recover", ClearClip = "state_clip",
         BurnPulse = "_burn_pulse";
     private double _dpSpeed = 500, _knockdownGrace = 3;
@@ -22,13 +26,15 @@ public partial class WarUnitState
 
     // The field owns both the visible charge and the interception volume.
     // Recover it before the hull, even on frames with no stagger or burn.
-    internal void StepHealth(double delta)
+    internal void StepHealth(double delta, in Plan plan = default)
     {
         if (hp > 0) recovery_field?.Call(RecoverField, delta);
         if (!recovery_pending) return;
         // Ownership can change mid-match. Query authority only on burn ticks.
         bool authority = burn_remaining > 0 && hp > 0 && Body.GetParent().Get(Authority).AsBool();
-        double loss = AdvanceHealth(delta, authority, _dpSpeed, _knockdownGrace, out bool cleared);
+        var input = RecoveryInput.Read(_data, _row, authority, _dpSpeed, _knockdownGrace);
+        var result = plan.HasRecovery && plan.RecoveryInput == input ? plan.Recovery : input.Evaluate(delta);
+        double loss = ApplyHealth(result, out bool cleared);
         if (cleared) _displayNode.Set(ClearClip, "");
         if (loss > 0) _healthNode.Call(BurnPulse, loss);
     }
@@ -36,46 +42,15 @@ public partial class WarUnitState
     // Owner replication and isolated editor updates share the exact same turn.
     public void step_health(double delta) => StepHealth(delta);
 
-    private readonly record struct Recovery(double Stun, double Protection, bool Down,
-        double Delay, double Dp, double Burn, double Tick, double Damage);
-
-    // Return the exact elapsed burn slice, including a short final tick. Only
-    // authority accumulates damage. Clients still advance the duration locally.
-    private static Recovery Recover(double delta, double stun, double protection, bool down,
-        double delay, double dp, double burn, double accumulator, bool authority,
-        double recovery, double grace)
-    {
-        bool stoodUp = stun > 0 && stun <= delta;
-        protection = stoodUp && down ? grace : Decay(protection, delta);
-        stun = Decay(stun, delta);
-        delay = Decay(delay, delta);
-        if (stoodUp)
-        {
-            dp = delay = 0;
-            down = false;
-        }
-        else if (delay == 0 && stun <= 0)
-            dp = Math.Max(0, dp - recovery * delta);
-        double slice = Math.Min(burn, delta);
-        burn = Decay(burn, delta);
-        double damage = 0;
-        if (slice > 0 && authority)
-        {
-            accumulator += slice;
-            if (accumulator >= 0.25 || burn == 0)
-            {
-                damage = 200 * accumulator;
-                accumulator = 0;
-            }
-        }
-        return new Recovery(stun, protection, down, delay, dp, burn, accumulator, damage);
-    }
-
     private double AdvanceHealth(double delta, bool authority, double speed, double grace, out bool cleared)
     {
+        var input = RecoveryInput.Read(_data, _row, hp > 0 && authority, speed, grace);
+        return ApplyHealth(input.Evaluate(delta), out cleared);
+    }
+
+    private double ApplyHealth(in Recovery r, out bool cleared)
+    {
         bool stunned = stun_remaining > 0;
-        var r = Recover(delta, stun_remaining, protection, knocked_down, dp_delay, dp,
-            burn_remaining, burn_tick, hp > 0 && authority, speed, grace);
         stun_remaining = r.Stun;
         protection = r.Protection;
         knocked_down = r.Down;

@@ -24,6 +24,10 @@ func run() -> void:
 	world.set_physics_process(false)
 	world.ai_enabled = false
 	var shots = world.projectile_system
+	if "--field-wall" in OS.get_cmdline_user_args():
+		# A player-built wall outside the firing lanes must not disable batching.
+		world.city.add_obstacle({"id":"flow_wall", "x":500, "y":500, "width":90, "height":30, "owner":0})
+		print("PROJECTILES field-wall terrain=", shots.probe_terrain)
 	world.render_rect = Rect2(1000, 500, 2600, 2000)
 	var elevated := "--airborne" in OS.get_cmdline_user_args()
 	var shields := "--shields" in OS.get_cmdline_user_args()

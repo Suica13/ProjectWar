@@ -42,7 +42,8 @@ public partial class WarWeaponController
     // immediate writes from event listeners or replication. This avoids a
     // managed property call on every pose, AI and HUD read.
     public GArray presentation { get; } = [
-        0d, 0d, 0d, 0d, -1, -1, -1, -1, -1, -1, false, false, false, false, false, false
+        0d, 0d, 0d, 0d, -1, -1, -1, -1, -1, -1, false, false, false, false, false, false,
+        new Godot.Collections.Dictionary(), new Godot.Collections.Dictionary()
     ];
 
     private void Write(ref double field, double value, int index)

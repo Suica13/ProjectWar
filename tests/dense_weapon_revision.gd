@@ -324,13 +324,45 @@ func check_pending_rounds(a, session) -> void:
 	w.clear_pending()
 	check(aliases[0].is_empty(), "external array observes clear")
 
+func check_worker_batch(world, grid, session) -> void:
+	# This roster reaches the threaded dispatch threshold. A listener on the
+	# first discharge changes the last row after its request was calculated.
+	var indices := PackedInt32Array()
+	var sequence := []
+	var last = world.actors.back()
+	for i in world.actors.size():
+		var actor = world.actors[i]
+		for connection in actor.fired.get_connections(): actor.fired.disconnect(connection.callable)
+		for connection in actor.feedback.get_connections(): actor.feedback.disconnect(connection.callable)
+		setup(actor, session.default_config("RGM_79"))
+		actor.order_fire = true
+		actor.order_secondary = false
+		actor.fired.connect(func(owner, _origin, _direction, _payload):
+			if sequence.is_empty():
+				last.order_fire = false
+				last.arsenal.weapon_ready[0] = 0.25
+			sequence.append(owner.actor_id)
+		)
+		indices.append(i)
+	grid.start_simulation()
+	var before: int = grid.worker_batches
+	for delta in [0.01, 0.075]:
+		grid.PrepareWeapons(delta)
+		grid.fire_rows(indices, delta)
+		grid.EndWeapons()
+	check(indices.size() >= 16 and grid.worker_batches >= before + 2, "weapon rows dispatched on worker")
+	check(PackedInt32Array(sequence) == indices, "worker discharges commit in roster order")
+	check(last.ammo[0] == 4 and last.burst_left == 0 and is_equal_approx(last.cooldown, 0.175),
+		"last seat retains corrected clock and no automatic repeat")
+	check(world.actors[1].burst_left == 1, "untouched seat queues its next round")
+
 func run() -> void:
 	var session = root.get_node("Session")
 	session.reset_formation()
 	session.create_room()
 	session.select_map("TRAINING")
-	session.room.team_size = 1
-	session.room.enemies = 1
+	session.room.team_size = 8
+	session.room.enemies = 8
 	var world = load("res://scripts/battle_world.gd").new()
 	root.add_child(world)
 	world.set_physics_process(false)
@@ -400,6 +432,7 @@ func run() -> void:
 	check_batch_feed(pair[0], grid, session)
 	check_fire_rows(pair, grid, session)
 	check_private_columns(pair[0], grid, session)
+	check_worker_batch(world, grid, session)
 	world.queue_free()
 	await process_frame
 	await process_frame

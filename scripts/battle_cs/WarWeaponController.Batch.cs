@@ -4,155 +4,20 @@ using GArray = Godot.Collections.Array;
 
 namespace ProjectWar.Battle;
 
-// Each active slot has one dense row in the battle's numeric work list.
-// No node or native Godot container is touched by the integration pass.
-// Results are provisional: the turn of an earlier actor can still disarm,
-// transform, stun or resupply a later actor before its clocks are due.
-internal readonly record struct WeaponTimes(double Ready, double Reload, double Heat, bool Locked)
-{
-    internal bool Warm => Heat != 0 || Locked;
-    internal bool Running(bool thermal) => Ready > 0 || Reload > 0 || (thermal && Warm);
-}
-
-// A loaded cartridge and a round available through the energy reserve are
-// different from an empty, reloadable magazine. Compile those decisions beside
-// the clock result, before considering live input, hand damage or action locks.
-[Flags]
-internal enum WeaponGate : byte
-{
-    Waiting = 1, Fed = 2, Empty = 4, Reload = 8, AutoReload = 16
-}
-
-internal readonly record struct WeaponFeed(int Rounds, int Reserve, int Capacity, bool Direct)
-{
-    internal WeaponGate Evaluate(WeaponTimes time)
-    {
-        WeaponGate flags = time.Ready > 0 || time.Reload > 0 || time.Locked ? WeaponGate.Waiting : 0;
-        if (Rounds > 0 || (Direct && Reserve > 0)) flags |= WeaponGate.Fed;
-        else if (Capacity > 0) flags |= WeaponGate.Empty;
-        if (!Direct && Capacity > 0 && Rounds < Capacity && Reserve > 0 && time.Reload <= 0)
-        {
-            flags |= WeaponGate.Reload;
-            if (Rounds <= 0) flags |= WeaponGate.AutoReload;
-        }
-        return flags;
-    }
-
-    internal WeaponFeed Fill()
-    {
-        int transfer = Math.Min(Capacity - Rounds, Reserve);
-        return this with { Rounds = Rounds + transfer, Reserve = Reserve - transfer };
-    }
-}
-
-internal readonly record struct WeaponResult(WeaponTimes Time, WeaponFeed Feed, WeaponGate Gate)
-{
-    internal static WeaponResult Resolve(WeaponTimes time, WeaponFeed feed) =>
-        new(time, feed, feed.Evaluate(time));
-}
-
-internal readonly record struct WeaponWork(WeaponTimes Source, WeaponFeed Feed, bool Thermal, double Recovery)
-{
-    internal WeaponResult Integrate(double dt)
-    {
-        var (ready, reload, heat, locked) = Source;
-        if (ready > 0) ready = ready <= dt + 0.0000001 ? 0 : ready - dt;
-        if (reload > 0) reload = Math.Max(0, reload - dt);
-        if (Thermal && (heat != 0 || locked))
-        {
-            heat = Math.Max(0, heat - Recovery * dt);
-            if (heat == 0) locked = false;
-        }
-        // The transfer is speculative too. Only the owning actor's turn
-        // may publish the new counts and notify reload listeners.
-        var stock = Source.Reload > 0 && reload == 0 ? Feed.Fill() : Feed;
-        return WeaponResult.Resolve(new(ready, reload, heat, locked), stock);
-    }
-}
-
-internal sealed class WeaponClockBank
-{
-    // Keep ownership out of the arithmetic loop. Swap removal only changes
-    // one reverse address. Slot order at commit is always the equipped order.
-    private readonly record struct Address(int[] Map, int Slot);
-    private WeaponWork[] _input = [];
-    private WeaponResult[] _output = [];
-    private Address[] _owner = [];
-    private bool[] _valid = [];
-    private int _count;
-    private double _delta;
-    private bool _open;
-    internal long Prepared, Applied;
-
-    internal void Prepare(double delta)
-    {
-        _delta = delta;
-        _open = true;
-        int count = _count;
-        for (int i = 0; i < count; ++i)
-            _output[i] = _input[i].Integrate(delta);
-        Array.Fill(_valid, true, 0, count);
-        Prepared += count;
-    }
-
-    internal void End() => _open = false;
-
-    internal bool Due(int row) => row >= 0 && _open && _valid[row] && _output[row].Time.Ready <= 0;
-
-    internal void Put(int[] map, int slot, WeaponWork work)
-    {
-        int row = map[slot];
-        if (row < 0)
-        {
-            if (_count == _input.Length)
-            {
-                int capacity = Math.Max(32, _count * 2);
-                Array.Resize(ref _input, capacity);
-                Array.Resize(ref _output, capacity);
-                Array.Resize(ref _owner, capacity);
-                Array.Resize(ref _valid, capacity);
-            }
-            row = map[slot] = _count++;
-            _owner[row] = new(map, slot);
-        }
-        _input[row] = work;
-        _valid[row] = false;
-    }
-
-    internal void Remove(int[] map, int slot)
-    {
-        int row = map[slot];
-        if (row < 0) return;
-        map[slot] = -1;
-        int last = --_count;
-        if (row != last)
-        {
-            var moved = _owner[last];
-            _owner[row] = moved;
-            moved.Map[moved.Slot] = row;
-            _input[row] = _input[last];
-            _output[row] = _output[last];
-            _valid[row] = _valid[last];
-        }
-        _owner[last] = default;
-    }
-
-    internal WeaponResult Consume(int row, double delta)
-    {
-        if (!_open || !_valid[row] || _delta != delta)
-            return _input[row].Integrate(delta);
-        _valid[row] = false;
-        ++Applied;
-        return _output[row];
-    }
-}
-
 public partial class WarBattleGrid
 {
-    private readonly WeaponClockBank _weaponBank = new();
+    private WeaponClockBank _weaponBank => Simulation.Weapons;
     private WarUnitState[]? _weaponRoster;
     public long weapon_slots_prepared => _weaponBank.Prepared;
     public long weapon_slots_applied => _weaponBank.Applied;
+
+    public double[] weapon_work() => _weaponBank.WorkStats();
+    internal void ScheduleClocks(double delta)
+    {
+        if (!Isolated && ReferenceEquals(_weaponRoster, Seats))
+            _weaponBank.ComputeDuringDecisions(delta);
+    }
+    internal void JoinClocks() => _weaponBank.Join();
 
     public void PrepareWeapons(double delta)
     {
@@ -206,12 +71,19 @@ public partial class WarWeaponController
             if (_times[i].Running(_slots[i].Thermal)) bank.Put(_indices, i, WorkFor(i));
     }
 
+    private void ReleaseShown()
+    {
+        _shownReady?.Dispose(); _shownReload?.Dispose(); _shownHeat?.Dispose();
+        _shownLocked?.Dispose(); _shownAmmo?.Dispose(); _shownReserve?.Dispose();
+    }
+
     private void ResetClocks(int count)
     {
         DropRows();
         _exposed = _stale = 0;
         _visibleTimes.Clear();
         _publishedTimes.Clear();
+        ReleaseShown();
         _shownReady = _shownReload = _shownHeat = _shownLocked = _shownAmmo = _shownReserve = null!;
         _times = new WeaponTimes[count];
         _stock = new WeaponFeed[count];
@@ -494,7 +366,7 @@ public partial class WarWeaponController
                     Store(i, WeaponResult.Resolve(next with { Heat = current.Heat, Locked = current.Locked }, result.Feed));
                     _empty[i] = false;
                     notified = true;
-                    _scene.Call(ReloadFinished, i);
+                    SlotNotice(i, "reloadEnd");
                     EnsureColumns();
                     if (!ReferenceEquals(loadout, _slots)) return true;
                     ReadClockEdits();

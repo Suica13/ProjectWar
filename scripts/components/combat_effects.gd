@@ -287,6 +287,7 @@ func invalidate() -> void:
 	last_draw_clock = -INF
 
 func _process(_delta: float) -> void:
+	if world.defer_transients: return
 	var particles := bool(Session.settings.particles)
 	if last_draw_clock == world.elapsed and last_particles_enabled == particles: return
 	last_draw_clock = world.elapsed

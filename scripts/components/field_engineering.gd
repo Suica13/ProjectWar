@@ -20,6 +20,9 @@ var sfs = preload("res://scripts/components/sfs_support.gd").new(self)
 var world
 # Only player construction travels in the dynamic site list. Base depots
 # have stable map IDs, and follow the existing headquarters HP stream.
+# Published by the same physics query as the interaction prompt. Drawing an
+# SFS outline must never query the space again from the render callback.
+var focused_site := ""
 var sites := {}
 var all_sites := {}
 # Map depots persist across resets, player-built depots leave with the site.
@@ -43,20 +46,18 @@ func _ready():
 		spawn_site("depot-"+str(base.id),"depot",base.owner,point,true)
 
 static func equipped(a: WarCombatActor) -> bool:
-	return a != null and a.slot >= 0 and a.slot < a.weapon_ids.size() and a.weapon_ids[a.slot] == TOOL and a.hp > 0 and not a.awaiting_deployment and a.entry_remaining <= 0 and a.cargo == null
+	return a != null and a.state_kernel.tool_equipped(a.weapon_ids, TOOL, false)
 
 static func available(a) -> bool:
-	return equipped(a) and not a.arsenal.damage_blocked(a.slot) and not a.arsenal.action_locked() and not a.arsenal.melee_active() and a.stun_remaining <= 0 and a.tackle_remaining <= 0 and a.emergency_return_remaining < 0 and a.parked_by < 0 and a.exit_remaining <= 0
+	return a != null and a.state_kernel.tool_equipped(a.weapon_ids, TOOL, true)
 
 func valid_site(a, point: Vector2, kind:="mg_a") -> bool:
-	if kind=="sfs" and a.in_space: return false
-	if not Plans.buildable(kind) or not available(a) or a.ammo[a.slot] < Plans.STROKE_COST: return false
+	if not Plans.buildable(kind) or not available(a): return false
 	var half := Plans.footprint(kind)*0.5
 	var bounds := Rect2(point-half,half*2)
-	if not point.is_finite() or a.UnitEnvironment.airborne(a): return false
-	if a.position.distance_squared_to(point) > BUILD_DISTANCE*BUILD_DISTANCE: return false
-	var area := Rect2(Vector2.ZERO,Vector2(Session.city.width,Session.city.height))
-	if not area.encloses(bounds) or not world.line_clear(a.position,point): return false
+	if not a.state_kernel.can_place(kind == "sfs", a.UnitEnvironment.airborne(a), point, bounds,
+		Vector2(Session.city.width,Session.city.height), BUILD_DISTANCE, a.ammo[a.slot], Plans.STROKE_COST): return false
+	if not world.line_clear(a.position,point): return false
 	if a.relief != null:
 		for corner in [Vector2.ZERO,Vector2(-1,-1),Vector2(-1,1),Vector2(1,-1),Vector2(1,1)]:
 			if absf(a.relief.ground(point+corner*half)-a.relief.ground(a.position)) > 10: return false
@@ -136,17 +137,12 @@ func reset():
 	for a in world.actors: a.tool_motion = -1
 
 func add_supply_zones(zones: Dictionary) -> void:
-	for id in depots:
-		var b: Dictionary = depots[id]
-		if not b.online or b.hp <= 0: continue
-		if not zones.has(b.owner): zones[b.owner] = []
-		zones[b.owner].append({"center":b.body.position,"range_squared":DEPOT_RADIUS * DEPOT_RADIUS})
+	world.spatial.native_grid.depot_zones(depots, DEPOT_RADIUS, zones)
 
 func depot_available(actor, id: String) -> bool:
 	if not all_sites.has(id): return false
 	var b: Dictionary = all_sites[id]
-	return (b.kind == "depot" and b.online and b.hp > 0 and b.owner == actor.team
-		and actor.position.distance_squared_to(b.body.position) <= INTERACT_RADIUS * INTERACT_RADIUS
+	return (actor.state_kernel.serviceable(b, "depot", b.body.position, INTERACT_RADIUS)
 		and not actor.UnitEnvironment.airborne(actor)
 		and (actor.relief == null or absf(actor.relief.ground(actor.position)-actor.relief.ground(b.body.position)) <= 10))
 
@@ -206,7 +202,7 @@ func step_actor(a, dt:float, guest:=false):
 	var id:int = a.actor_id
 	var input:Array = remote.get(id,[]) if guest else []
 	var firing:bool = (not input.is_empty() and input[0] >= world.elapsed) if guest else a.order_fire
-	if not firing or not available(a) or a.guarding or a.order_guard or a.abilities.evasion>0 or a.order_tackle:
+	if not firing or not available(a) or not a.state_kernel.tool_swing_allowed():
 		stop(a)
 		return
 	var target := target_at(a,input[1] if guest else a.order_target)
@@ -219,17 +215,16 @@ func step_actor(a, dt:float, guest:=false):
 	var obj = target.object
 	var capacity:float = obj.max_hp if obj is Dictionary else obj.attributes.hp
 	var building: bool = obj is Dictionary and obj.has("kind") and not obj.online and Plans.buildable(obj.kind)
-	if (building and a.ammo[a.slot] < Plans.STROKE_COST) or (not building and obj.hp >= capacity) or a.arsenal.weapon_ready[a.slot] > 0 or a.position.distance_to(target.point) > REACH or a.arsenal.switch_remaining > 0 or absf(angle_difference(a.facing,a.position.angle_to_point(target.point))) > 1.2:
+	if not a.state_kernel.tool_reaches(building, a.ammo[a.slot], Plans.STROKE_COST, obj.hp, capacity,
+		a.arsenal.weapon_ready[a.slot], target.point, REACH):
 		stop(a)
 		return
 	if not jobs.has(id) or jobs[id].target != target.id:
 		jobs[id] = {"target":target.id,"time":0.0}
 	var job:Dictionary = jobs[id]
-	a.invulnerable = 0
-	var before := float(job.time)
-	job.time = fposmod(before+dt,STROKE*2)
+	var struck: bool = a.state_kernel.stroke_step(job, dt, STROKE, CONTACT_PHASE)
 	a.tool_motion = job.time / STROKE
-	if floori(before/STROKE+1.0-CONTACT_PHASE) == floori((before+dt)/STROKE+1.0-CONTACT_PHASE): return
+	if not struck: return
 	if world.is_authority:
 		if not obj is Dictionary:
 			world.repair_ally(a, obj, UNIT_REPAIR)
@@ -238,10 +233,7 @@ func step_actor(a, dt:float, guest:=false):
 			# Construction is measured in strokes. Battle damage remains
 			# repairable after commissioning and cannot reset the score gate.
 			var required := int(Plans.BUILD_STROKES[obj.kind])
-			obj.strokes += 1
-			obj.hp = minf(capacity, obj.hp + (capacity - 1.0) / required)
-			if obj.strokes >= required:
-				if obj.hp > capacity - 0.01: obj.hp = capacity
+			if a.state_kernel.assemble(obj, required, capacity):
 				commission(obj)
 				world._award_score(a,"buildScore",Plans.cost(obj.kind),{"kind":obj.kind})
 		elif obj.has("parent_hq"):
@@ -398,7 +390,7 @@ func _physics_process(_delta):
 func _draw():
 	if all_sites.is_empty(): return
 	var player = world.player
-	var focused: String = player.emergency_return_destination.trim_prefix(player.REPAIR_PREFIX) if player.repairing_at_depot() else world.facility_interaction(player)
+	var focused: String = player.emergency_return_destination.trim_prefix(player.REPAIR_PREFIX) if player.repairing_at_depot() else focused_site
 	for id in all_sites:
 		var b: Dictionary = all_sites[id]
 		if b.hp<=0:continue

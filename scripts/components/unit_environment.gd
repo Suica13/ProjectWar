@@ -76,7 +76,7 @@ static func tint(actor:WarCombatActor, viewer:WarCombatActor) -> Color:
 
 # Boosting and hovering stay below the 15-unit ground targeting ceiling.
 static func airborne(actor: WarCombatActor) -> bool:
- return not actor.in_space and (not actor.sfs_unit.is_empty() or actor.abilities.flying or (actor.elevation > 15.0 and not actor.cliff_fall) or (actor.motor.vehicle_type in ["aircraft","ship"] and actor.stun_remaining <= 0))
+ return actor.state_kernel.is_airborne()
 
 static func melee_contact(a: WarCombatActor, b: WarCombatActor) -> bool:
  if airborne(a) != airborne(b):return false

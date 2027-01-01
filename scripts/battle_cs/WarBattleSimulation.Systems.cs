@@ -94,7 +94,12 @@ public partial class WarBattleSimulation
         single.Seats[0] = seat;
         single.Units[0] = seat.Body;
         single.Motors[0] = seat.Motor;
-        try { Systems(single, single.SingleWork, 1, null, dt, tick); }
+        try
+        {
+            WarUnitState.ScheduleActions(single, dt);
+            single.Worker.Join();
+            Systems(single, single.SingleWork, 1, null, dt, tick);
+        }
         finally
         {
             single.Seats[0] = null!;
@@ -104,20 +109,22 @@ public partial class WarBattleSimulation
         }
     }
 
-    private static void ApplyInput(Node world, WarUnitState seat, GDictionary commands)
+    private void ApplyInput(Node world, WarUnitState seat, GDictionary commands, GDictionary idle)
     {
         int id = seat.actor_id;
         if (!commands.TryGetValue(id, out var input)) return;
-        using (input) world.Call(Apply, seat.Body, input);
+        using (input)
+        using (var command = input.AsGodotDictionary()) dispatch(world, seat, command, idle);
         commands.Remove(id);
     }
 
     public void predict(Node world, WarUnitState seat, double delta, GDictionary commands, GodotObject? sector)
     {
         if (seat.hp <= 0) return;
-        ApplyInput(world, seat, commands);
+        using var idle = world.Get(Idle).AsGodotDictionary();
+        ApplyInput(world, seat, commands, idle);
         if (seat.carrying || seat.Weapons.HoldingTool || seat.tool_motion >= 0)
-            world.Call(Prepare, seat.Body, delta, true);
+            PrepareOwner(world, seat, delta, null, false, true);
         RunOne(seat, delta, (long)Engine.GetPhysicsFrames());
         new FrontLimits(sector).Constrain(seat);
     }
@@ -138,7 +145,7 @@ public partial class WarBattleSimulation
     // This keeps melee, deployment, support objects and network actions in
     // roster order without turning ordinary movement and shots into callbacks.
     private void AdvanceRoster(Node world, WarBattleGrid grid, WarMotionSpace? space, double dt,
-        GDictionary commands, GodotObject? owners, GodotObject? sector, GDictionary jobs)
+        GDictionary commands, GodotObject? owners, GodotObject? sector, GDictionary jobs, Rect2 visible, bool render)
     {
         long tick = (long)Engine.GetPhysicsFrames();
         int count = 0;
@@ -151,8 +158,21 @@ public partial class WarBattleSimulation
             space?.BeginRoster(grid);
         try
         {
-            using (grid.Sections?.Measure("weapon_prepare"))
-                grid.PrepareWeapons(dt);
+            WarUnitState.ScheduleActions(grid, dt);
+            try
+            {
+                using (grid.Sections?.Measure("view_latch"))
+                    LatchRoots(world, grid, visible, render);
+            }
+            finally { grid.Worker.Join(); }
+            using (grid.Sections?.Measure("move_prepare"))
+                space?.ScheduleRoster(grid, dt);
+            try
+            {
+                using (grid.Sections?.Measure("weapon_prepare"))
+                    grid.PrepareWeapons(dt);
+            }
+            finally { grid.Worker.Join(); }
             for (int i = 0; i < seats.Length; i++)
             {
                 var seat = seats[i];
@@ -177,10 +197,10 @@ public partial class WarBattleSimulation
                 }
                 Drain(grid, space, count, dt, tick, front);
                 count = 0;
-                if (command) ApplyInput(world, seat, commands);
+                if (command) ApplyInput(world, seat, commands, idle);
                 bool external = owners != null && seat.owner_peer > 0;
                 bool scene = external || seat.Weapons.HoldingTool || seat.tool_motion >= 0 || job;
-                bool remote = scene && world.Call(Prepare, body, dt, false).AsBool();
+                bool remote = scene && PrepareOwner(world, seat, dt, owners, job, false);
                 bool moved = false;
                 if (remote && owners != null && !seat.awaiting_deployment && seat.hp > 0 &&
                     seat.entry_remaining <= 0 && seat.emergency_return_remaining < 0)
@@ -196,7 +216,7 @@ public partial class WarBattleSimulation
                 hasJobs = jobs.Count != 0;
                 front.Constrain(seat);
                 if (!seat.is_player && seat.hp <= 0 && seat.respawn_remaining <= 0)
-                    world.Call(Redeploy, body);
+                    RedeploySeat(world, seat, sector);
                 if (seat.exploded) continue;
                 Vector2 position = body.Position;
                 if (!moved || grid.PositionRows[i] != position)

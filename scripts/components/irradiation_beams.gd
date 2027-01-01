@@ -154,9 +154,8 @@ func step(delta: float) -> void:
 		if previous < beam.stop:
 			beam.muzzle = actor.visual.muzzle_position(beam.slot,beam.barrel)
 			beam.origin = actor.visual.displayed_muzzle(beam.muzzle)-Vector2.DOWN*actor.elevation
-			var slew_time := clampf(beam.age,0,beam.stop)-maxf(previous,0)
-			if slew_time > 0 and spec.turnRate > 0 and actor.order_target != Vector2.ZERO:
-				beam.angle = rotate_toward(beam.angle, beam.muzzle.angle_to_point(actor.order_target), deg_to_rad(spec.turnRate)*slew_time)
+			beam.angle = get_parent().native_query.stream_turn(beam.angle,beam.muzzle,actor.order_target,
+				spec.turnRate,previous,beam.age,beam.stop)
 			if beam.primary: actor.arsenal.stream_heading = beam.angle+beam.convergence
 			if beam.age >= beam.stop: _release(beam)
 			else: _guide(beam,actor)
@@ -168,18 +167,16 @@ func step(delta: float) -> void:
 				GameAudio.play_at(beam.weapon.get("sound",""),beam.muzzle,world.player.position,"Sfx",1.0,actor == world.player)
 		# Reconstruct launches between updates even at low simulation rates.
 		# The final, cosmetic sample closes the tail at the end of emission.
-		var spacing: float = beam.spacing
-		while beam.emitted <= 2*spec.ticks:
-			var born: float = beam.emitted*spacing
-			if born > minf(beam.age,beam.stop)+0.000001: break
-			var f := clampf((born-previous)/maxf(delta,0.000001),0,1) if previous>=0 else 1.0
-			var turn := clampf((born-maxf(previous,0))/maxf(0.000001,minf(beam.age,beam.stop)-maxf(previous,0)),0,1)
+		var births: PackedFloat64Array = get_parent().native_query.stream_launch(beam.emitted,spec.ticks,beam.spacing,
+			previous,delta,beam.age,beam.stop,old_muzzle,beam.muzzle,old_origin,beam.origin,old_angle,beam.angle)
+		for launch in int(births[0]):
+			var offset := 1 + launch * 8
 			var p := Pulse.new()
-			p.born = born
-			p.damaging = beam.emitted%2==0 and beam.emitted<2*spec.ticks
-			p.origin = old_muzzle.lerp(beam.muzzle,f)
-			p.start = old_origin.lerp(beam.origin,f)
-			p.axis = Vector2.from_angle(lerp_angle(old_angle,beam.angle,turn))
+			p.born = births[offset]
+			p.damaging = births[offset+1] != 0
+			p.origin = Vector2(births[offset+2],births[offset+3])
+			p.start = Vector2(births[offset+4],births[offset+5])
+			p.axis = Vector2(births[offset+6],births[offset+7])
 			p.point = p.start
 			p.ground = actor.relief != null and not actor.UnitEnvironment.airborne(actor)
 			p.height = actor.relief.combat_height(actor) if p.ground else 0.0
@@ -190,9 +187,8 @@ func step(delta: float) -> void:
 	queue_redraw()
 
 func _interrupted(actor: WarCombatActor, beam: Dictionary) -> bool:
-	if actor.hp <= 0 or actor.awaiting_deployment: return true
-	if actor.stun_remaining > 0 or actor.guarding or not actor.clash.is_empty(): return true
-	if not is_finite(actor.arsenal.stream_heading) or beam.slot not in [actor.slot,actor.secondary_slot]: return true
+	if get_parent().native_query.stream_interrupted(actor.state_kernel,not actor.clash.is_empty(),
+			actor.arsenal.stream_heading,beam.slot,actor.slot,actor.secondary_slot): return true
 	return actor.weapon_data(beam.slot).id != beam.weapon.id or actor.arsenal.damage_blocked(beam.slot)
 
 func _reach(actor: WarCombatActor, start: Vector2, axis: Vector2, distance: float) -> float:
@@ -229,29 +225,13 @@ func _contact(actor: WarCombatActor, origin: Vector2, axis: Vector2, distance: f
 	var reach := minf(distance,best)
 	world.spatial.query_into(candidates,origin+axis*reach*0.5,reach*0.5+100+width*0.5,true)
 	for target in candidates:
-		if target.team == actor.team or target.exploded or target.hp <= 0 or target.awaiting_deployment: continue
-		var offset := target.position-origin
-		var along := offset.dot(axis)
-		var radius := sqrt(target.hit_radius_squared)+width*0.5
-		var lateral := offset.cross(axis)
-		if along < -radius-40 or along-radius-40 >= best or absf(lateral) > radius+40: continue
 		if is_finite(height) and actor.relief != null and not target.UnitEnvironment.airborne(target):
 			if not actor.relief.clear(origin,target.position,height,actor.relief.combat_height(target)): continue
-		if target.shield_hp > 0:
-			var hit: float = system.shield_ray(target,origin,end)*distance
-			if hit <= distance and hit < best:
-				victim = target
-				best = hit
-				shield = true
-				if hit <= along: continue
-		if absf(lateral) > radius: continue
-		var half := sqrt(maxf(0,radius*radius-lateral*lateral))
-		if along+half<0: continue
-		var entry := maxf(0,along-half)
-		if entry < best and entry <= distance:
+		var contact: float = system.native_query.stream_contact(target.state_kernel,actor.team,origin,axis,distance,width,best)
+		if contact < best:
 			victim = target
-			best = entry
-			shield = false
+			best = contact
+			shield = system.native_query.event_shield
 	if world.strategic != null and not world.strategic.devices.is_empty():
 		var collision: Array = world.strategic.ray(origin,axis,minf(best,distance))
 		if collision[0] != null: return {"distance":collision[1],"device":collision[0]}
@@ -261,7 +241,7 @@ func _contact(actor: WarCombatActor, origin: Vector2, axis: Vector2, distance: f
 
 func _fly(beam: Dictionary, actor: WarCombatActor, p: Pulse) -> void:
 	var world = get_parent().world
-	var next := clampf((beam.age-p.born)*beam.speed,0,p.limit)
+	var next: float = get_parent().native_query.stream_front(beam.age,p.born,beam.speed,p.limit)
 	var start := p.origin+p.axis*p.distance
 	var hit := _contact(actor,start,p.axis,next-p.distance,beam.width,p.height if p.ground else INF,p.limit-p.distance)
 	p.distance += float(hit.get("distance",next-p.distance))
@@ -297,26 +277,7 @@ func _fly(beam: Dictionary, actor: WarCombatActor, p: Pulse) -> void:
 # Short cannons store the total damage per discharge. Split each component
 # by cumulative rounding so even non-divisible totals survive a full hit.
 func _short_pulse(beam: Dictionary, pulse: Pulse) -> Dictionary:
-	var src: Dictionary = beam.weapon
-	var ticks := int(src.irradiation.ticks)
-	var i := clampi(roundi(pulse.born / (2.0 * beam.spacing)),0,ticks-1)
-	var result := src.duplicate()
-	var parts: Dictionary = src.get("damageComponents",{"beam":src.get("damage",0)}).duplicate()
-	var total := 0.0
-	for key in parts:
-		var amount := float(parts[key])/ticks
-		parts[key] = roundf(amount*(i+1)) - roundf(amount*i)
-		total += float(parts[key])
-	result.damageComponents = parts
-	result.damage = total
-	result.damagePerShot = total
-	result.damageProfile = src.get("damageProfile",{}).duplicate()
-	var direct: Dictionary = result.damageProfile.get("direct",{}).duplicate()
-	direct.components = parts
-	var dp := float(direct.get("dp",src.get("nativePayload",{}).get("DpDamage",0)))/ticks
-	direct.dp = roundf(dp*(i+1))-roundf(dp*i)
-	result.damageProfile.direct = direct
-	return result
+	return get_parent().native_query.short_payload(beam.weapon,int(beam.weapon.irradiation.ticks),pulse.born,beam.spacing)
 
 func _advance_pulses(beam: Dictionary, actor: WarCombatActor, dt: float) -> void:
 	var world = get_parent().world

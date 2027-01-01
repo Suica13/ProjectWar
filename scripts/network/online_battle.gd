@@ -100,7 +100,7 @@ static func configure_session():
 func _ready():
  authority=int(LobbyClient.battle.authority)==LobbyClient.peer_id
  world.is_authority=authority;world.suspended=true
- LobbyClient.battle_packet.connect(receive)
+ LobbyClient.battle_packet.connect(_route_packet)
  LobbyClient.changed.connect(_connection_changed)
  for actor in world.actors:
   if actor.owner_peer>0:
@@ -300,6 +300,27 @@ func _finish_read(wait:bool,discard:=false)->void:
  # Never advance weapons, collision, authority or the prediction ceiling.
  if received_sequence>previous:
   target_age=minf(blend_time,(Time.get_ticks_usec()-job.started)/1000000.0)
+
+# Owner hits, placement and boarding can query physics. Defer their packet
+# and its ordered suffix together, including a host handoff. Unrelated guest
+# snapshots may still start background decoding immediately.
+var _physics_inbox: Array[Dictionary] = []
+
+func _route_packet(packet:Dictionary) -> void:
+ if not _physics_inbox.is_empty():
+  _physics_inbox.append(packet)
+ elif (packet.type=="battle_input" or packet.type=="battle_takeover") and WarBattleWorld.physics_locked():
+  _physics_inbox.append(packet)
+  get_tree().physics_frame.connect(_drain_packets,CONNECT_ONE_SHOT)
+ else:
+  receive(packet)
+
+func _drain_packets() -> void:
+ var batch := _physics_inbox
+ _physics_inbox = []
+ for packet in batch:
+  if not is_inside_tree() or is_queued_for_deletion(): break
+  receive(packet)
 
 func receive(packet:Dictionary):
  # Preserve wire order even when a reliable event or host handoff follows
@@ -1100,7 +1121,6 @@ func present(delta:float):
  if spatial_clock>=1.0/60.0:
   spatial_clock=fmod(spatial_clock,1.0/60.0)
   world.spatial.rebuild(world.actors)
- world.projectile_system.step(delta)
  world.projectile_system.queue_redraw()
  world.blade_trails.step(delta);world.propulsion_fx.step(delta);world.environment_fx.step(delta)
  WarBattleWorld.advance_lifetimes(world.effects,delta,world.effect_pool)
@@ -1218,6 +1238,7 @@ func _restore_simulation(snapshot:Dictionary)->void:
  snapshot_encoder.reset()
 
 func _exit_tree():
+ _physics_inbox.clear()
  _finish_read(true,true)
  snapshot_encoder.reset()
 

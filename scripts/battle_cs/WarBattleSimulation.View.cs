@@ -105,7 +105,7 @@ public partial class WarBattleSimulation
 
     public void submit_view(WarBattleGrid grid, Camera2D? camera, Node2D? viewer,
         Node2D? player, int viewerTeam, int count, int hz, byte[] bands, bool debug, long tick, long phase,
-        WarUnitBatch? batch, WarSensorBatch? sensors, bool fixedView)
+        WarUnitBatch? batch, WarSensorBatch? sensors, bool fixedView, bool spreadDraw)
     {
         using var timing = grid.Sections?.Measure("view_total");
         var seats = grid.Seats;
@@ -148,7 +148,22 @@ public partial class WarBattleSimulation
             int stride = seat.display_stride(eye, center, zoom, count, hz, focused, distant, budgeted && _busyPoses);
             _strides[i] = stride;
             if (!draw) continue;
+            // The 47px blade is only ~14px in this overview. Use the authored
+            // extended frame for background AI, with hysteresis at both edges.
+            var rig = seat.Rig;
+            bool overview = rig.compact_blades ? count >= 80 && zoom < 0.35 : count >= 96 && zoom <= 0.30;
+            rig.SetBladeDetail(seat, overview && batch != null && seat.adaptive_poses &&
+                !focused && !seat.is_player && seat.owner_peer == 0 && seat.clash.Count == 0);
             poses_visited++;
+            // Interpolate every root on the physics draw. Publish the distant
+            // pose with its trails on the very next draw at the same clock.
+            // Player/target, network players and non-adaptive rigs stay live.
+            if (lend && spreadDraw && !focused && seat.adaptive_poses && !seat.is_player &&
+                seat.owner_peer == 0 && stride > 1)
+            {
+                QueuePose(i);
+                continue;
+            }
             // A spare frame may paint a continuing animation. Player input,
             // nearby actions, changed equipment and contacts stay immediate.
             bool defer = lend && stride > 1 && seat.adaptive_poses && seat.owner_peer == 0 &&

@@ -102,14 +102,14 @@ func run():
  check(w.ai.issue_order(a.actor_id,"map_script",{"kind":"move","position":Vector2(2000,2000),"priority":20,"ttl":1}),"map script can override by explicit priority")
  check(w.ai.orders.active(a.actor_id,w.elapsed).kind=="move","higher priority wins")
  check(w.ai.orders.active(a.actor_id,w.elapsed+2).kind=="hold","expiry resumes lower priority producer")
- var snapshot:Dictionary=w.ai.orders.snapshot();var restored=load("res://scripts/ai/orders.gd").new();restored.restore(snapshot)
+ var snapshot:Dictionary=w.ai.orders.snapshot();var restored=load("res://scripts/battle_cs/WarAiOrders.cs").new();restored.restore(snapshot)
  check(restored.active(a.actor_id,w.elapsed+2).kind=="hold","authority migration retains intent and expiry")
  w.is_authority=false
  check(not w.ai.issue_order(a.actor_id,"commander",{"kind":"move"}),"non-authority cannot inject orders")
  w.is_authority=true
  check(not w.ai.orders.issue(a.actor_id,"bad",{"kind":"patrol","waypoints":[Vector2.INF]},w.elapsed),"invalid waypoint is rejected")
  check(not w.ai.orders.issue(a.actor_id,"bad",{"kind":"patrol","waypoints":"invalid"},w.elapsed),"non-array patrol data is rejected")
- var bounded=load("res://scripts/ai/orders.gd").new()
+ var bounded=load("res://scripts/battle_cs/WarAiOrders.cs").new()
  for producer in range(4):bounded.issue(a.actor_id,"producer"+str(producer),{"kind":"hold","ttl":1},0)
  check(not bounded.issue(a.actor_id,"fifth",{"kind":"hold"},0),"simultaneous command producers remain bounded")
  check(bounded.issue(a.actor_id,"fresh",{"kind":"hold"},2),"expired command producers release their slots before the next think")

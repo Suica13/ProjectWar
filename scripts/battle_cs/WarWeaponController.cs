@@ -46,9 +46,34 @@ public partial class WarWeaponController : RefCounted
             reload, ranged, charge, cooldown, repeatMain, repeatSub, wrist, immediate, recovery, hotRecovery);
     }
 
+    // These wrappers own references, not the contents. Rebinding a column
+    // must not invalidate aliases held by the editor or replication code.
+    private void ReleaseColumns()
+    {
+        _ammo?.Dispose(); _reserve?.Dispose(); _ready?.Dispose(); _reload?.Dispose();
+        _heat?.Dispose(); _locked?.Dispose(); _empty?.Dispose();
+    }
+
+    private void ReleaseTriggers()
+    {
+        _activeSources?.Dispose(); _plans?.Dispose(); _barrels?.Dispose(); _freeRounds?.Dispose();
+    }
+
+    public void release_views()
+    {
+        ReleaseColumns();
+        ReleaseTriggers();
+        ReleaseShown();
+        _targets?.Dispose(); _progress?.Dispose();
+        _visibleTimes.Dispose(); _publishedTimes.Dispose();
+        _publicJobs?.Dispose();
+        presentation.Dispose();
+    }
+
     public void bind_columns(GArray ammo, GArray reserve, GArray ready,
         GArray reload, GArray heat, GArray locked, GArray empty)
     {
+        ReleaseColumns();
         _ammo = ammo;
         _reserve = reserve;
         _ready = ready;
@@ -61,7 +86,6 @@ public partial class WarWeaponController : RefCounted
         _columnsDirty = false;
     }
 
-    private static readonly StringName ReloadFinished = "_reload_finished";
     private int[] _enabled = [];
     private long _steps;
     public long steps() => _steps;
@@ -176,38 +200,33 @@ public partial class WarWeaponController : RefCounted
     // charge. Negative results are terminal commands; non-negative values
     // are the next elapsed time and preserve single-tick threshold crossing.
     private const double Keep = -1, Cancel = -2, Release = -3, ReleaseFull = -4;
-    private double ChargeInput(int index, int slot, double elapsed, double delta, bool down,
-        bool inMelee, bool guarding, bool dead, bool lockedAction, bool broken, bool irradiation, WeaponGate gate)
+    private static double ChargeInput(in Hand hand, double delta)
     {
-        ref readonly Slot plan = ref _slots[index];
-        if (!plan.Ranged && inMelee) return Keep;
-        if (!plan.Ranged && (guarding || dead || lockedAction || broken)) return Cancel;
-        if (!down)
+        if (!hand.Ranged && hand.InMelee) return Keep;
+        if (!hand.Ranged && (hand.Disabled || hand.Blocked || hand.Broken)) return Cancel;
+        if (!hand.Down)
         {
-            if (slot < 0) return Keep;
-            if (slot != index) return Cancel;
-            if (elapsed >= plan.Charge) return ReleaseFull;
-            return irradiation ? Cancel : Release;
+            if (hand.ChargedSlot < 0) return Keep;
+            if (hand.ChargedSlot != hand.Index) return Cancel;
+            if (hand.Elapsed >= hand.Duration) return ReleaseFull;
+            return hand.Stream ? Cancel : Release;
         }
-        if (inMelee || broken || guarding || (gate & WeaponGate.Waiting) != 0) return Keep;
-        if (plan.Ranged && (gate & WeaponGate.Fed) == 0) return Keep;
-        if (slot != index) elapsed = 0;
+        if (hand.InMelee || hand.Broken || hand.Disabled || (hand.Gate & WeaponGate.Waiting) != 0) return Keep;
+        if (hand.Ranged && (hand.Gate & WeaponGate.Fed) == 0) return Keep;
+        double elapsed = hand.ChargedSlot == hand.Index ? hand.Elapsed : 0;
         double next = elapsed + delta;
-        return elapsed < plan.Charge && next >= plan.Charge - 0.000001 ? Math.Max(next, plan.Charge) : next;
+        return elapsed < hand.Duration && next >= hand.Duration - 0.000001 ? Math.Max(next, hand.Duration) : next;
     }
 
     // Nonnegative results are the fractional cadence carry for this round.
-    // Check eligibility again after the other hand and queued jobs have fired.
-    private double TriggerRound(int index, bool main, bool wristActive, bool charging,
-        bool pending, bool disabled, bool resource, double previous, double delta, double switching)
+    // A callback changing the other hand invalidates its prepared command.
+    private static double TriggerRound(in Hand hand, double switching, double delta)
     {
-        ref readonly Slot slot = ref _slots[index];
-        if (disabled || (slot.Wrist ? charging || pending : main && wristActive)) return -1;
-        WeaponGate gate = GateAt(index);
-        if ((gate & WeaponGate.Waiting) != 0) return -1;
-        if (!resource && (gate & WeaponGate.Empty) != 0) return -2;
-        return previous > 0 && previous <= slot.Cooldown && slot.Ranged && slot.Immediate && switching <= 0
-            ? Math.Clamp(delta - previous, 0, 0.1) : 0;
+        if (hand.Disabled || hand.Charging || hand.Blocked || hand.InMelee ||
+            (hand.Wrist && hand.Pending) || (hand.Gate & WeaponGate.Waiting) != 0) return -1;
+        if (!hand.Resource && (hand.Gate & WeaponGate.Empty) != 0) return -2;
+        return hand.Previous > 0 && hand.Previous <= hand.Cooldown && hand.Ranged && hand.CanCarry && switching <= 0
+            ? Math.Clamp(delta - hand.Previous, 0, 0.1) : 0;
     }
 
     // Stages are compiled after playback-rate scaling and charged strike
@@ -278,21 +297,7 @@ public partial class WarWeaponController : RefCounted
     private bool HasStrike(int slot, int stage) =>
         (uint)slot < (uint)_strikes.Length && _strikes[slot] is { } set && (uint)stage < (uint)set.Length;
 
-    // Bit 0 = contact, bit 1 = buffered combo, bit 2 = recovery. Hits still
-    // dispatch through the existing authority path before entering recovery.
-    private int MeleeActions(int slot, int stage, double age, bool buffered)
-    {
-        if (!HasStrike(slot, stage)) return 4;
-        ref readonly Strike s = ref _strikes[slot][stage];
-        return StrikeActions(age, s.Start, s.End, s.Duration, buffered ? s.Chain : double.PositiveInfinity);
-    }
-
-    // Counter and clash finishers are authored at the point of contact.
-    // They have no compiled slot and cannot chain into another attack.
-    private int SpecialActions(GDictionary stage, double age) =>
-        StrikeActions(age, Number(stage, "hitStart", 0.24), Number(stage, "hitEnd", 0.44),
-            Number(stage, "animationDuration", 1.2), double.PositiveInfinity);
-
+    // Bit 0 = contact, bit 1 = buffered combo, bit 2 = recovery.
     private static int StrikeActions(double age, double start, double end, double duration, double chain)
     {
         int result = age >= start && age <= end ? 1 : 0;
@@ -376,14 +381,11 @@ public partial class WarWeaponController : RefCounted
         return [cooldown, lead, offsets, barrels];
     }
 
-    public int next_station(double[] ready, int cursor, double now)
+    public WarWeaponControllerBattery compile_battery(Godot.Collections.Array mounts, bool fixedMounts, double period)
     {
-        for (int i = 0; i < ready.Length; i++)
-        {
-            int index = (i + cursor) % ready.Length;
-            if (ready[index] <= now + 0.000001) return index;
-        }
-        return -1;
+        var bank = new WarWeaponControllerBattery();
+        bank.Setup(mounts, fixedMounts, period);
+        return bank;
     }
 
     private bool BeginReload(int index)

@@ -28,17 +28,21 @@ func spawn(owner, weapon: Dictionary, point: Vector2, spec: Dictionary, ground: 
 	var zone := {"owner":owner,"team":owner.team,"id":weapon.id,"weapon":weapon,"point":point,
 		"spec":spec,"ground":ground,"age":-delay,"next":float(spec.get("arming",0)),"burst":false}
 	zones.append(zone)
-	if kind!="ammo_pack" and delay<=0 and zone.next<=0 and get_parent().get_parent().world.is_authority: _pulse(zone)
+	var system = get_parent().get_parent()
+	var deadline: float = system.native_query.first_pulse(system.world.is_authority,kind=="ammo_pack",delay,zone.next,spec.get("interval",0.5))
+	if deadline != zone.next:
+		zone.next = deadline
+		_pulse(zone)
 	queue_redraw()
 
 func _cable(origin: Vector2, axis: Vector2, s: Dictionary, segments: int = -1) -> PackedVector2Array:
-	var length := float(s.get("spacing",90))*clampi(int(s.get("count",8)),2,16)
-	var points := PackedVector2Array([origin])
-	for i in range(1,33 if segments<0 else segments+1):
-		var t := i/32.0
-		var point := origin + axis*length*t + axis.orthogonal()*length*0.16*sin(t*TAU*0.92)*sin(t*PI)
-		if segments<0 and not get_parent().get_parent().world.line_clear(points[-1],point): break
-		points.append(point)
+	var system = get_parent().get_parent()
+	var points: PackedVector2Array = system.native_query.cable_path(origin,axis,s.get("spacing",90),s.get("count",8),segments)
+	if segments < 0:
+		for i in range(1,points.size()):
+			if not system.world.line_clear(points[i-1],points[i]):
+				points.resize(i)
+				break
 	return points
 
 func launch_chain(actor, weapon: Dictionary, axis: Vector2) -> void:
@@ -61,22 +65,17 @@ func _chain_point(z: Dictionary, u: float, age: float) -> Vector2:
 	var t := clampf(age/maxf(0.25,float(z.spec.arming)),0,1)
 	return p+normal*65.0*sin(9*u-8*t)*sin(PI*t)*u
 
-func _chain_step(z: Dictionary, world) -> bool:
+func _chain_hits(z: Dictionary, world, first: int, due: int) -> void:
 	var count := clampi(int(z.spec.count),2,16)
 	var fuse := maxf(0.25,float(z.spec.arming))
-	if world.is_authority:
-		# The detonation follows the cable, with a single hit per victim.
-		while z.age>=z.next and z.next<fuse+CHAIN_STEP*(count-0.5):
-			var i := roundi((z.next-fuse)/CHAIN_STEP)
-			z.next += CHAIN_STEP
-			var center := _chain_point(z,(i+0.5)/count,fuse)
-			var radius := float(z.spec.radius)
-			for victim in world.spatial.nearby_damage(center,radius):
-				if victim.team==z.team or victim.hp<=0 or victim.actor_id in z.hit: continue
-				if center.distance_to(victim.position)>radius or not world.line_clear(center,victim.position):continue
-				z.hit.append(victim.actor_id)
-				victim.apply_weapon_hit({"id":z.id,"name":z.weapon.name,"icon":z.weapon.icon,"type":"shell","category":"other","areaDamage":true,"damage":float(z.spec.damage)},center,z.owner)
-	return z.age >= fuse+CHAIN_STEP*count+CHAIN_FADE
+	var radius := float(z.spec.radius)
+	for i in range(first,first+due):
+		var center := _chain_point(z,(i+0.5)/count,fuse)
+		for victim in world.spatial.nearby_damage(center,radius):
+			if victim.team==z.team or victim.hp<=0 or victim.actor_id in z.hit: continue
+			if center.distance_to(victim.position)>radius or not world.line_clear(center,victim.position):continue
+			z.hit.append(victim.actor_id)
+			victim.apply_weapon_hit({"id":z.id,"name":z.weapon.name,"icon":z.weapon.icon,"type":"shell","category":"other","areaDamage":true,"damage":float(z.spec.damage)},center,z.owner)
 
 func _draw_chain(z: Dictionary) -> void:
 	var count := clampi(int(z.spec.count),2,16)
@@ -103,9 +102,7 @@ func _draw_chain(z: Dictionary) -> void:
 			draw_circle(p,reach*0.23,Color(1,0.92,0.66,1-age))
 
 func nearby_pack(actor: WarCombatActor) -> Dictionary:
-	if zones.is_empty() or actor.cargo != null or actor.hp <= 0 or actor.stun_remaining > 0: return {}
-	if actor.awaiting_deployment or actor.parked_by >= 0 or actor.entry_remaining > 0 or actor.exit_remaining > 0: return {}
-	if actor.emergency_return_remaining >= 0 or actor.UnitEnvironment.airborne(actor): return {}
+	if zones.is_empty() or not get_parent().get_parent().native_query.pack_ready(actor.state_kernel,actor.cargo != null): return {}
 	var near := {}
 	var best := INF
 	for z in zones:
@@ -136,15 +133,13 @@ func _pulse(z: Dictionary) -> void:
 	var world = get_parent().get_parent().world
 	var s: Dictionary = z.spec
 	var mode: String = s.kind
-	z.next += maxf(0.1,float(s.get("interval",0.5)))
 	if mode in ["scan","sonar","diffusion"]: return
 	var reach := maxf(1,float(s.get("radius",150)))
 	var victims: Array = []
 	var triggered := mode != "mine"
+	var query = get_parent().get_parent().native_query
 	for other in world.spatial.nearby_damage(z.point,reach):
-		if other.team==z.team or other.hp<=0 or other.awaiting_deployment: continue
-		if z.ground and other.UnitEnvironment.airborne(other): continue
-		if z.point.distance_squared_to(other.position)>reach*reach or not world.line_clear(z.point,other.position): continue
+		if not query.field_contact(other.state_kernel,z.team,z.ground,z.point,reach) or not world.line_clear(z.point,other.position): continue
 		if mode=="mine" and z.point.distance_to(other.position)<=float(s.get("proximity",70)): triggered = true
 		victims.append(other)
 	if not triggered: return
@@ -166,24 +161,38 @@ func _pulse(z: Dictionary) -> void:
 
 func step(delta: float) -> void:
 	if zones.is_empty(): return
-	var world = get_parent().get_parent().world
+	var system = get_parent().get_parent()
+	var query = system.native_query
+	query.begin_fields(zones.size(),delta,system.world.is_authority,CHAIN_STEP,CHAIN_FADE)
+	for zone in zones:
+		var s: Dictionary = zone.spec
+		query.queue_field(zone.age,zone.next,s.get("duration",3.0),s.get("interval",0.5),is_instance_valid(zone.owner),
+			zone.burst,s.kind=="ammo_pack",zone.has("cable"),s.get("count",8),s.get("arming",1.0))
+	var samples: PackedFloat64Array = query.evaluate_fields()
 	for i in range(zones.size()-1,-1,-1):
 		var z := zones[i]
-		z.age += delta
-		if z.has("cable"):
-			if _chain_step(z,world): zones.remove_at(i)
-			continue
-		var end := maxf(0.1,float(z.spec.get("duration",3.0)))
-		if z.spec.kind!="ammo_pack" and world.is_authority and is_instance_valid(z.owner):
-			while not z.burst and z.next < end and z.next <= z.age: _pulse(z)
-		if not is_instance_valid(z.owner) or z.age >= (0.35 if z.burst else end): zones.remove_at(i)
+		var offset := 5*i
+		z.age = samples[offset]
+		z.next = samples[offset+1]
+		var due := int(samples[offset+2])
+		if due > 0:
+			if z.has("cable"):
+				_chain_hits(z,system.world,int(samples[offset+3]),due)
+			else:
+				for pulse in due:
+					_pulse(z)
+					if z.burst:
+						# A triggered mine or flash starts its own short visual lifetime.
+						z.next = samples[offset+3]
+						break
+				if z.burst: continue
+		if samples[offset+4] != 0: zones.remove_at(i)
 	queue_redraw()
 
 func detects(team: int, victim) -> bool:
 	for z in zones:
 		if z.team != team or z.age<0 or z.spec.kind not in ["scan","sonar"]: continue
-		if z.spec.kind=="sonar" and not (victim.over_water or victim.submerged): continue
-		if z.point.distance_to(victim.position)<=float(z.spec.get("radius",900)): return true
+		if get_parent().get_parent().native_query.field_reveal(victim.state_kernel,z.spec.kind=="sonar",z.point,z.spec.get("radius",900)): return true
 	return false
 
 func attenuate(w: Dictionary, start: Vector2, end: Vector2) -> Dictionary:
@@ -191,9 +200,8 @@ func attenuate(w: Dictionary, start: Vector2, end: Vector2) -> Dictionary:
 	var factor := 1.0
 	for z in zones:
 		if z.spec.kind!="diffusion" or z.age<0: continue
-		var nearest := Geometry2D.get_closest_point_to_segment(z.point,start,end)
-		if nearest.distance_to(z.point)<=float(z.spec.get("radius",450)):
-			factor = minf(factor,clampf(float(z.spec.get("multiplier",0.5)),0,1))
+		factor = get_parent().get_parent().native_query.field_transmission(start,end,z.point,
+			z.spec.get("radius",450),z.spec.get("multiplier",0.5),factor)
 	if factor >= 1: return w
 	var shot := w.duplicate()
 	shot.penetrationFalloff = factor

@@ -1,12 +1,25 @@
 extends RefCounted
 
 const Modes = preload("res://scripts/core/battle_modes.gd")
-var attacker: int
-var stage := 0
-var retreat_until := 0.0
-var won := false
+const Backend = preload("res://scripts/core/battle_backend.gd")
+var _front = Backend.required("WarFront")
+static var _point_rules
+var attacker: int:
+	get: return _front.attacker
+	set(value): _front.attacker = value
+var stage: int:
+	get: return _front.stage
+	set(value): _front.stage = value
+var retreat_until: float:
+	get: return _front.retreat_until
+	set(value): _front.retreat_until = value
+var won: bool:
+	get: return _front.won
+	set(value): _front.won = value
 var boundaries: Array
-var width: float
+var width: float:
+	get: return _front.width
+	set(value): _front.width = value
 var cost_cache := {}
 var marker: Node2D
 var last_limit := -1
@@ -32,39 +45,37 @@ static func orient(map: Dictionary, side: int) -> void:
 			"width":180, "height":320, "owner":-1, "hp":1000000000, "fixed":true})
 
 func _init(map: Dictionary, side: int) -> void:
-	attacker = side
 	boundaries = map.sectors
-	width = map.width
+	_front.configure(side, map.width, PackedFloat64Array(boundaries), PackedInt32Array(Modes.COST_LIMITS), Modes.REINFORCEMENTS, Modes.RETREAT_SECONDS)
 
 func budget() -> int:
-	return (stage + 1) * Modes.REINFORCEMENTS
+	return _front.budget()
 
 func cost_limit() -> int:
-	return Modes.COST_LIMITS[stage]
+	return _front.cost_limit()
 
 func permits(config: Dictionary) -> bool:
 	if config.is_empty(): return false
 	var key := str(config.unit) + "/" + str(config.get("kit",""))
 	if not cost_cache.has(key): cost_cache[key] = Session.loadout_cost(config)
-	return cost_cache[key] <= cost_limit()
+	return _front.permits(cost_cache[key])
 
 func snapshot() -> Dictionary:
 	return {"stage":stage, "until":retreat_until}
 
 func restore(state: Dictionary) -> void:
-	stage = clampi(int(state.stage), 0, Modes.COST_LIMITS.size()-1)
-	retreat_until = float(state.until)
+	_front.restore(int(state.stage), float(state.until))
 
 func depth(x: float) -> float:
-	return x if attacker == 0 else width - x
+	return _front.depth(x)
 
 func behind(actor) -> bool:
-	return actor.team != attacker and depth(actor.position.x) < boundaries[stage]
+	return _front.behind(actor.team, actor.position.x)
 
 func update_boundary(world) -> void:
 	var retreat := retreat_until > 0.0
 	var attack: bool = world.player.team == attacker
-	var edge := stage + 1 if attack and not retreat else stage
+	var edge: int = _front.boundary(world.player.team)
 	var guide := retreat and not attack
 	if edge == last_limit and last_retreat == retreat and guide_retreat == guide: return
 	last_limit = edge
@@ -90,76 +101,30 @@ func _draw_boundary() -> void:
 				var tip := middle+Vector2(direction*17,0)
 				marker.draw_polyline(PackedVector2Array([middle-Vector2(0,19),tip,middle+Vector2(0,19)]),shade,5)
 
-# Cached on the objective tick and replicated with the two active flags.
-# Net advantage drives capture. Opposition also slows a superior force.
-static func capture_rate(a: int, b: int) -> float:
-	var advantage := absi(a - b)
-	if advantage == 0: return 0.0
-	var speed := 1.0 + minf(1.0, (advantage - 1) * 0.35)
-	return speed * (0.7 if mini(a,b) > 0 else 1.0)
+enum Transition { NONE, EXPIRE, SECURED, ADVANCE, END_RETREAT }
 
 static func under_attack(point: Dictionary) -> bool:
-	if point.get("locked",true): return false
-	if int(point.owner) < 0: return true
-	return int(point.get("units_b" if int(point.owner)==0 else "units_a",0)) > 0
+	if _point_rules == null: _point_rules = Backend.required("WarFront")
+	return _point_rules.under_attack(point)
 
 func deployable(point: Dictionary, team: int) -> bool:
-	return int(point.sector) <= stage and int(point.owner) == team and not under_attack(point)
+	return _front.deployable(point, team)
 
 func objective(points: Array, actor, in_transit := false) -> Dictionary:
-	var targets := []
-	var priority := []
-	for point in points:
-		if int(point.sector) != stage: continue
-		targets.append(point)
-		if int(point.owner) != actor.team or under_attack(point): priority.append(point)
-	# Keep a pair of sentries on their own lanes when everyone else reinforces.
-	var guard_lane := int(actor.spawn_index) % 6 >= 4
-	var pool := targets if guard_lane or priority.is_empty() else priority
-	var target: Dictionary = pool[actor.spawn_index % pool.size()]
-	var destination := Vector2(target.x,target.y)
-	if retreat_until > 0:
-		if actor.team == attacker:
-			# Form a staggered line rather than stacking on two pixels.
-			var rank := int(actor.spawn_index / targets.size())
-			destination.x = depth(boundaries[stage] - 140.0 - (rank / 5) * 140.0)
-			destination.y += ((rank + 2) % 5 - 2) * 145.0
-			return {"position":destination,"hq":false}
-		if not in_transit and behind(actor):
-			# Cross the nearest part of the safe line first, then redistribute.
-			destination.x = depth(boundaries[stage] + 175.0)
-			destination.y = actor.position.y
-			return {"position":destination,"hq":false}
-	return {"position":destination,"point":target,"hq":false}
+	return _front.objective(points, actor.team, actor.spawn_index, actor.position, in_transit)
 
 func tick(world) -> void:
 	if world.ended: return
-	if world.remaining <= 0 or world.gauge[attacker] <= 0:
-		world.finish_match()
-		return
-	if retreat_until > 0:
-		if world.elapsed < retreat_until: return
+	var change: int = _front.next(world.simulation, world.control_points, world.gauge[attacker], world.remaining)
+	if change == Transition.NONE: return
+	if change == Transition.END_RETREAT:
 		for actor in world.actors:
-			if actor.hp > 0 and not actor.awaiting_deployment and actor.parked_by < 0 and behind(actor):
-				actor.die(null)
-		retreat_until = 0.0
-		for point in world.control_points:
-			if int(point.sector) == stage: point.locked = false
-		return
-	for point in world.control_points:
-		if int(point.sector) == stage and int(point.owner) != attacker: return
-	if stage == Modes.COST_LIMITS.size()-1:
-		won = true
+			if _front.stranded(actor.state_kernel, actor.position.x): actor.die(null)
+	_front.apply(change, world.elapsed, world.gauge, world.control_points)
+	if change == Transition.EXPIRE or change == Transition.SECURED:
 		world.finish_match()
 		return
-	stage += 1
-	retreat_until = world.elapsed + Modes.RETREAT_SECONDS
-	world.gauge[attacker] += Modes.REINFORCEMENTS
-	world.gauge[1-attacker] = budget()
-	for point in world.control_points:
-		point.locked = true
-		point.erase("units_a")
-		point.erase("units_b")
+	if change != Transition.ADVANCE: return
 	# Transports launched just before a sector fell must not land behind
 	# the new line after the retreat order.
 	for id in world.reinforcements:
@@ -177,7 +142,7 @@ func caption(world) -> String:
 		var stranded: bool = not attack and not world.player.awaiting_deployment and world.player.hp > 0 and behind(world.player)
 		var status := "等待推进" if attack else ("立即撤退，超时击毁" if stranded else "整备防线")
 		var arrow := " →" if attacker == 0 else " ←"
-		return text + "   " + TranslationServer.translate(status) + arrow + "  %ds" % ceili(maxf(0,retreat_until-world.elapsed))
+		return text + "   " + TranslationServer.translate(status) + arrow + "  %ds" % _front.remaining(world.elapsed)
 	var names := PackedStringArray()
 	for p in world.control_points:
 		if int(p.sector) == stage: names.append(("✓" if int(p.owner)==attacker else "")+str(p.name))

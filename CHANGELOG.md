@@ -1,3 +1,9 @@
+## 0.1.65 - 2027-01-01
+
+- Move more AI, unit actions, weapon timing, projectile and objective updates into shared C# battle systems.
+- Use Vulkan by default on Windows. Add more detailed battle timing and standalone simulation checks.
+- Select the system language on first launch when a supported translation is available.
+
 ## 0.1.64 - 2027-01-01
 
 - Separate fixed combat updates from display submissions and reuse unchanged unit layers, lights and shadows.

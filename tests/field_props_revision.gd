@@ -166,6 +166,7 @@ func run():
 	audio.update_engines([actor],actor.position)
 	await create_timer(0.12).timeout
 	check(audio.engines.all(func(voice):return not voice.playing),"stop fades out")
+	await physics_frame
 	world.is_authority=false
 	actor.velocity=Vector2.RIGHT*98
 	world._physics_process(0.05)

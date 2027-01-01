@@ -1,4 +1,5 @@
 using Godot;
+using static ProjectWar.Battle.UnitActionBatch;
 
 namespace ProjectWar.Battle;
 
@@ -39,8 +40,8 @@ public partial class WarUnitState
     public double burn_remaining { get => Data.burn_remaining; set => Set(ref Data.burn_remaining, value, Key.burn_remaining); }
     public double stun_remaining { get => _data.stun_remaining[_row]; set => Set(ref _data.stun_remaining[_row], value, Key.stun_remaining); }
     public double shield_hp { get => _data.shield_hp[_row]; set => Set(ref _data.shield_hp[_row], value, Key.shield_hp); }
-    public double death_age { get; set; }
-    public double respawn_remaining { get; set; }
+    public double death_age { get => Data.death_age; set => Data.death_age = value; }
+    public double respawn_remaining { get => Data.respawn_remaining; set => Data.respawn_remaining = value; }
     public bool awaiting_deployment { get => _data.awaiting_deployment[_row]; set => Set(ref _data.awaiting_deployment[_row], value, Key.awaiting_deployment); }
     public bool exploded { get => _data.exploded[_row]; set => Set(ref _data.exploded[_row], value, Key.exploded); }
     public bool boosting { get => Data.boosting; set => Set(ref Data.boosting, value, Key.boosting); }
@@ -77,8 +78,7 @@ public partial class WarUnitState
         ValidateDepot = "_validate_depot", Land = "_present_entry", Loss = "_present_loss",
         Recall = "_finish_emergency_return", Authority = "is_authority",
         Explode = "explode", ExitTarget = "exit_target", ExitPose = "update_exit_visual",
-        AttackClip = "attack_clip",
-        RecallFacing = "emergency_return_facing";
+        AttackClip = "attack_clip";
 
     public void bind_unit(CharacterBody2D body, Node drive, Node durability, Node abilities,
         Node arsenal, Node2D visual, GodotObject? terrain, double settle, double evasionDuration)
@@ -98,46 +98,39 @@ public partial class WarUnitState
 
     // Replicated movement and weapons belong to the owner. Damage protection
     // still expires on the authority even when the next packet is late.
-    public void advance_replica(double delta) => AdvanceClock(_data, _row, delta);
+    public void advance_replica(double delta) => ApplyClock(Clock.Advance(sim_time, invulnerable, delta));
 
-    private static void AdvanceClock(UnitColumns data, int row, double dt)
+    private void ApplyClock(in Clock result)
     {
-        data.sim_time[row] += dt;
-        data.invulnerable[row] = Decay(data.invulnerable[row], dt);
+        sim_time = result.Time;
+        invulnerable = result.Invulnerability;
     }
 
-    private bool Transition(double delta)
+    private bool Transition(double delta, in ClockResult result)
     {
-        if (hp <= 0)
+        switch (result.Kind)
         {
-            death_age += delta;
-            double next = Decay(respawn_remaining, delta);
-            double delay = Body.Call(Loss, delta).AsDouble();
-            _motor.Brake(delta);
-            if (!exploded && death_age >= delay) Body.Call(Explode);
-            respawn_remaining = next;
-            if (!exploded) AdvanceClip(delta);
-            return true;
-        }
-        if (entry_remaining > 0)
-        {
-            double before = entry_remaining;
-            entry_remaining = Decay(before, delta);
-            Body.Call(Land, before > _settle && entry_remaining <= _settle);
-            if (entry_remaining == 0) invulnerable = 3;
-            return true;
-        }
-        if (emergency_return_remaining >= 0)
-        {
-            emergency_return_remaining = Decay(emergency_return_remaining, delta);
-            if (emergency_return_remaining == 0)
-            {
+            case TransitionKind.Loss:
+                death_age = result.Elapsed;
+                double delay = Body.Call(Loss, delta).AsDouble();
+                _motor.Brake(delta);
+                if (!exploded && death_age >= delay) Body.Call(Explode);
+                respawn_remaining = result.Remaining;
+                if (!exploded) AdvanceClip(delta);
+                return true;
+            case TransitionKind.Entry:
+                entry_remaining = result.Remaining;
+                Body.Call(Land, result.Settled);
+                if (entry_remaining == 0) invulnerable = 3;
+                return true;
+            case TransitionKind.Recall:
+                emergency_return_remaining = result.Remaining;
+                if (result.Remaining > 0) return false;
                 var world = Body.GetParent();
                 if (world.Get(Authority).AsBool()) world.Call(Recall, Body);
                 return true;
-            }
+            default: return false;
         }
-        return false;
     }
 
     // Keep component callbacks synchronous. Burn, skill activation, terrain
@@ -171,32 +164,46 @@ public partial class WarUnitState
     public void tick(double delta) =>
         WarBattleSimulation.RunOne(this, delta, (long)Engine.GetPhysicsFrames());
 
-    // Timers are advanced once for the admitted rows. Entries, exits and
-    // casualties are consumed here and never enter the motion/fire queues.
+    // Produce once, before any scene callback. Ordering fences and short
+    // batches share this pulse and only re-evaluate a changed input.
+    internal static void ScheduleActions(WarBattleGrid grid, double dt)
+    {
+        var batch = grid.ActionBatch;
+        var seats = grid.Seats;
+        batch.Begin(seats.Length, dt);
+        for (int row = 0; row < seats.Length; ++row)
+        {
+            var seat = seats[row];
+            bool authority = seat.burn_remaining > 0 && seat.hp > 0 && seat.Body.GetParent().Get(Authority).AsBool();
+            batch.Bind(row, seat._data, seat._row, seat._settle, seat._dpSpeed, seat._knockdownGrace, authority);
+        }
+        grid.Worker.Submit(batch.Compute);
+    }
+
     internal static int Admit(WarBattleGrid grid, int[] work, int count, double dt, long tick)
     {
-        int next = 0;
+        var batch = grid.ActionBatch;
         var seats = grid.Seats;
+        int next = 0;
         for (int k = 0; k < count; ++k)
         {
             int row = work[k];
             var state = seats[row];
             state._physicsTick = tick;
-            // Multiple spatial indexes can reference a unit. Only its
-            // current binding owns its clocks, including client prediction.
-            var data = state._data;
-            int i = state._row;
-            if (data.awaiting_deployment[i]) continue;
-            bool recall = data.Other[i].emergency_return_remaining >= 0;
-            if (recall && data.hp[i] > 0 && data.entry_remaining[i] <= 0)
+            if (state.awaiting_deployment) continue;
+            if (state.emergency_return_remaining >= 0 && state.hp > 0 && state.entry_remaining <= 0)
                 state.Body.Call(ValidateDepot);
             ++state.simulation_steps;
-            AdvanceClock(data, i, dt);
-            data.flash[i] = Decay(data.flash[i], dt);
-            if ((data.hp[i] <= 0 || data.entry_remaining[i] > 0 || recall) && state.Transition(dt))
-                continue;
-            data.tackle_cooldown[i] = Decay(data.tackle_cooldown[i], dt);
-            data.tackle_remaining[i] = Decay(data.tackle_remaining[i], dt);
+            // A previous landing, death, or supply callback can have replaced
+            // this hull or cancelled recall. Only commit a matching plan.
+            ref readonly var plan = ref batch.Rows[row];
+            var live = ClockInput.Read(state._data, state._row, state._settle);
+            var result = live == plan.Start ? plan.Clock : live.Evaluate(dt);
+            state.ApplyClock(result.Now);
+            state.flash = result.Flash;
+            if (result.Kind != TransitionKind.None && state.Transition(dt, result)) continue;
+            state.tackle_cooldown = result.Cooldown;
+            state.tackle_remaining = result.Tackle;
             work[next++] = row;
         }
         return next;
@@ -211,10 +218,12 @@ public partial class WarUnitState
             int i = work[k];
             var state = seats[i];
             bool health = state.recovery_pending || state.field_active;
-            if (health) state.StepHealth(dt);
+            ref readonly var plan = ref grid.ActionBatch.Rows[i];
+            if (health) state.StepHealth(dt, plan);
             if (state.hp <= 0 || state.ActionOccupied(dt)) continue;
             ulong mark = state.probe ? Time.GetTicksUsec() : 0;
-            state.step_abilities(dt);
+            var input = Command.Read(state._data, state._row, state.sim_time);
+            state.PublishAbilities(dt, input == plan.Command ? plan.Ability : input.Evaluate(dt));
             if (state.probe) state.abilities_usec += (long)(Time.GetTicksUsec() - mark);
             // Inputs, terrain and skill callbacks may replace a hull in place.
             var body = state.Body;
@@ -265,7 +274,7 @@ public partial class WarUnitState
             int i = work[k];
             var state = grid.Seats[i];
             if (state.emergency_return_remaining >= 0)
-                state.facing = state.Body.Get(RecallFacing).AsDouble();
+                state.facing = state.recall_facing;
             state.ResolveHeight(delta, grid.PositionRows[i]);
         }
     }

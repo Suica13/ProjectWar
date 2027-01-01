@@ -12,6 +12,19 @@
 
 100 台同屏、200 台坦克的复测命令及分工见[同屏交战帧预算](FRAME_BUDGET.md)。
 
+## 分区交战录像
+
+在检查器中打开 `Fronts`，或在命令行加 `-Fronts`。沿用训练场的高耐久设置，给两队 12 个分散的交战区。AI 按各自的巡逻路线移动，照常选择目标、射击和规避。中央两排从基地内侧出发，外侧两排有更长的接敌距离。单次最多 200 台，仅用于 `ai` 和 `equal_ai`。保留原来密集编队作为默认压力测试。
+
+```powershell
+./tools/benchmark_thousand.ps1 -Fronts -Roster ms -Warm 120 -LiveSeconds 15 -Capture
+./tools/benchmark_thousand.ps1 -Fronts -Roster tanks -Warm 120 -LiveSeconds 15 -Capture
+```
+
+检查建造后弹道开销时，给百机分区测试加 `-FieldWall`，让测试在弹道系统初始化后、各交战区之外添加一面墙。对照组再加 `-FullRays` 关闭弹道和视线的空格跳过判定。两组保留相同的移动碰撞加速。比较 `per_tick_ms.projectiles`、`p95_ms` 和 `late_120_by_steps`，同时核对移动扫描数与首尾在屏数。独立弹群测试 `tests/projectile_flow_profile.gd` 也接受 `--field-wall`。
+
+如需录制，使用 Godot 的电影制作模式，设为 60 FPS。场景输出 `FRONTS START` 和 `FRONTS END` 对应的起止帧，便于裁掉加载画面。固定步录制速度受写盘和编码影响，不能与实时测量比较。分区交战的镜头范围和索敌密度也与密集编队不同。
+
 ## 分项计时
 
 ```powershell

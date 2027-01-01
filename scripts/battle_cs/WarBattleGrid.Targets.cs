@@ -64,13 +64,21 @@ public partial class WarBattleGrid
         _lastPressure.CopyTo(_focus, 0);
         _searchers = indices;
         searches_prepared += count;
-        if (count >= 24 && Seats.Length >= 384 && System.Environment.ProcessorCount >= 4)
+        _searchCount = count;
+        try { Worker.Run(_searchBatch ??= SearchBatch); }
+        finally { _searchers = []; }
+    }
+
+    private int _searchCount;
+    private Action? _searchBatch;
+    private void SearchBatch()
+    {
+        if (_searchCount >= 24 && _state.Length >= 384 && System.Environment.ProcessorCount >= 4)
         {
-            parallel_searches += count;
-            Parallel.For(0, count, SearchWorkers, _findTarget ??= Search);
+            parallel_searches += _searchCount;
+            Parallel.For(0, _searchCount, SearchWorkers, _findTarget ??= Search);
         }
-        else for (int j = 0; j < count; ++j) Search(j);
-        _searchers = [];
+        else for (int j = 0; j < _searchCount; ++j) Search(j);
     }
 
     private void Search(int j)

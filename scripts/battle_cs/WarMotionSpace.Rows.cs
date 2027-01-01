@@ -1,6 +1,5 @@
 using Godot;
 using System;
-using System.Threading.Tasks;
 
 namespace ProjectWar.Battle;
 
@@ -8,19 +7,36 @@ public partial class WarMotionSpace
 {
     // Compact the live prefix only. Gaps in the roster are spectators,
     // wrecks, or units still in an action that owns locomotion.
-    private WarMotorKernel.DriveRow[] _rowsBuffer = [];
-    private Action? _solvePrefix;
-    private int _prefixCount;
-    private double _driveDelta;
-    private long _solvedRows, _parallelRows;
-    public long[] row_counts() => [_solvedRows, _parallelRows];
-
-    private void SolvePrefix() => SolveRange(0, _prefixCount, _driveDelta);
-
-    private void SolveRange(int start, int end, double delta)
+    private readonly MotorFrame _drive, _roster;
+    private bool _predicted;
+    public WarMotionSpace()
     {
-        for (int n = start; n < end; ++n)
-            WarMotorKernel.SolveDrive(ref _rowsBuffer[n], delta, _delta);
+        _drive = new MotorFrame(_field);
+        _roster = new MotorFrame(_field);
+    }
+
+    private long _solvedRows, _parallelRows, _changed;
+    public long[] row_counts() => [_solvedRows, _parallelRows, _changed];
+
+    // Movement has no inter-seat reads until collision. Predict all drives at
+    // once, before ordered events split the roster into short commit ranges.
+    // Do not run collision or receive scene callbacks on the simulation thread.
+    internal void ScheduleRoster(WarBattleGrid grid, double dt)
+    {
+        var seats = grid.Seats;
+        _roster.Reserve(seats.Length, dt, _delta);
+        for (int i = 0; i < seats.Length; ++i)
+        {
+            var unit = seats[i];
+            ref var input = ref _roster.Inputs[i];
+            if (unit.hp <= 0 || unit.awaiting_deployment || unit.entry_remaining > 0 ||
+                unit.parked_by >= 0 || unit.exit_remaining > 0 || unit.emergency_return_remaining >= 0)
+                input = default;
+            else unit.Motor.SampleDrive(grid.PositionRows[i], grid.VelocityRows[i], out input);
+            _roster.Rows[i] = input;
+        }
+        _predicted = true;
+        grid.Worker.Submit(_roster.Integrate);
     }
 
     private void SampleRange(WarBattleGrid grid, int[] indices, int start, int end)
@@ -31,7 +47,7 @@ public partial class WarMotionSpace
         for (int n = start; n < end; ++n)
         {
             int i = indices[n];
-            motors[i].SampleDrive(positions[i], velocities[i], out _rowsBuffer[n]);
+            motors[i].SampleDrive(positions[i], velocities[i], out _drive.Rows[n]);
         }
     }
 
@@ -43,39 +59,34 @@ public partial class WarMotionSpace
         long stamp = costs?.Start() ?? 0;
         bool probe = seats[indices[0]].probe;
         ulong started = probe ? Time.GetTicksUsec() : 0;
-        if (_rowsBuffer.Length < count)
-            Array.Resize(ref _rowsBuffer, Math.Max(count, Math.Max(32, _rowsBuffer.Length * 2)));
-        // Solve a sealed prefix during the remaining ordered input reads.
-        // The worker has only DriveRows and immutable tables. It never
-        // observes the live actor columns, command buffer or collision grid.
-        // Short groups do not submit anything to the thread pool.
-        Task? worker = null;
-        int split = 0;
-        if (count >= 512 && CanOverlap)
+        _drive.Begin(count, delta, _delta);
+        SampleRange(grid, indices, 0, count);
+        if (costs != null) stamp = costs.Record(ref costs.Input, stamp);
+
+        if (_predicted)
         {
-            split = count * 2 / 3;
-            SampleRange(grid, indices, 0, split);
-            _prefixCount = split;
-            _driveDelta = delta;
-            worker = Task.Run(_solvePrefix ??= SolvePrefix);
-            _parallelRows += split;
-        }
-        try
-        {
-            SampleRange(grid, indices, split, count);
-            if (costs != null) stamp = costs.Record(ref costs.Input, stamp);
-            SolveRange(split, count, delta);
-        }
-        finally
-        {
-            // No publication, callback or buffer reuse until all rows are
-            // complete, even if collecting the tail throws.
-            if (worker != null)
+            // Record equality includes immutable tuning identity and every
+            // sampled control, status and timer. Never trust a partial key.
+            for (int n = 0; n < count; ++n)
             {
-                long wait = costs?.Start() ?? 0;
-                worker.GetAwaiter().GetResult();
-                if (costs != null) costs.Record(ref costs.DriveWait, wait);
+                int slot = indices[n];
+                ref var live = ref _drive.Rows[n];
+                if (live.Equals(_roster.Inputs[slot]))
+                {
+                    live = _roster.Rows[slot];
+                    if (grid.Worker.Active) ++_parallelRows;
+                }
+                else
+                {
+                    ++_changed;
+                    MotorFrame.SolveDrive(ref live, delta, _delta);
+                }
             }
+        }
+        else
+        {
+            grid.Worker.Run(_drive.Integrate);
+            if (grid.Worker.Active) _parallelRows += count;
         }
         _solvedRows += count;
         if (costs != null) costs.Record(ref costs.Integration, stamp);
@@ -100,14 +111,14 @@ public partial class WarMotionSpace
         int n = start;
         while (n < count)
         {
-            if (ordered && n != start && _rowsBuffer[n].Ignited) break;
+            if (ordered && n != start && _drive.Rows[n].Ignited) break;
             int i = indices[n];
             var seat = seats[i];
-            ref var row = ref _rowsBuffer[n];
+            ref var row = ref _drive.Rows[n];
             if (row.Start != positions[i] || row.Initial != velocities[i])
             {
                 motors[i].SampleDrive(positions[i], velocities[i], out row);
-                WarMotorKernel.SolveDrive(ref row, delta, _delta);
+                MotorFrame.SolveDrive(ref row, delta, _delta);
             }
             motors[i].ApplyDrive(ref row, delta, costs, ordered);
             Vector2 end = seat.AdjustGround(row.Start, row.End);

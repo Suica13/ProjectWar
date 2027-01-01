@@ -4,6 +4,10 @@ extends Node
 const KEYS := ["start", "physics", "post_physics", "idle", "flush", "draw"]
 var totals: Array[PackedInt64Array] = []
 var counts := PackedInt32Array([0,0,0])
+# The frame limiter can sleep before the first callback. Measure the interval
+# from that callback through post-draw separately from presentation cadence.
+var active_usec: Array[PackedInt64Array] = [PackedInt64Array(), PackedInt64Array(), PackedInt64Array()]
+var missed := PackedInt32Array([0,0,0])
 var first := 0
 var physics_end := 0
 var idle := 0
@@ -50,6 +54,8 @@ func collect(previous: int, now: int, tier: int, world) -> void:
 	var b := idle if tier == 0 else physics_end
 	if previous <= a and a <= b and b <= idle and idle <= flush and flush <= draw and draw <= now:
 		counts[tier] += 1
+		active_usec[tier].append(now - a)
+		if (now - a) * 120 > 1000000: missed[tier] += 1
 		var data := totals[tier]
 		data[0] += a - previous
 		data[1] += b - a
@@ -66,7 +72,11 @@ func report() -> Array:
 	var results := []
 	for tier in 3:
 		var data := totals[tier]
-		var row := {"frames":counts[tier]}
+		var row := {"frames":counts[tier], "active_late_120":missed[tier]}
+		var times := active_usec[tier]
+		if not times.is_empty():
+			times.sort()
+			row["active_p95_ms"] = times[ceili(times.size() * 0.95) - 1] * 0.001
 		var scale := 0.001 / maxi(1, counts[tier])
 		for i in KEYS.size():
 			row[KEYS[i]] = data[i] * scale

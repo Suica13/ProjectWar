@@ -297,6 +297,7 @@ func run():
 	sys.step(60)
 	control.lock_seconds[slot] = duration
 	ps.fire(a,a.position+Vector2(75,0),Vector2.RIGHT,gun)
+	await physics_frame
 	for i in 12:ps.step(1.0/60)
 	check(d.hp<40000,"projectile collision")
 	var shell=gun.duplicate(true)

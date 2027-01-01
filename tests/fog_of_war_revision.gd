@@ -248,6 +248,7 @@ func run():
 	w.camera.position = origin
 	w.player.arsenal.sensor_reach = 1380.0
 	fog = w.fog_of_war
+	await physics_frame
 	var host_unit = w.actors[0]
 	host_unit.position = origin + Vector2(1350,0)
 	fog.refresh(w)

@@ -98,6 +98,17 @@ func run() -> void:
 	var b := a + Vector2(12, 0)
 	for i in 3:
 		check(query.probe_segment(a,b,Vector2.RIGHT,12,0) == 1,"friendly cell %d" % i)
+	var device := Node2D.new()
+	device.position = a + Vector2(0, 90)
+	query.watch_devices([device], 36.0)
+	check(query.probe_segment(a,b,Vector2.RIGHT,12,0) == 1, "remote device keeps straight flight batched")
+	device.position = b + Vector2(0,36)
+	check(query.probe_segment(a,b,Vector2.RIGHT,12,0) == 0, "device tangent uses exact resolver")
+	check(query.probe_flight(a,b,12,0) == 0, "device also stops owner-bound probe")
+	query.finish()
+	system.prepare_grid()
+	check(query.probe_segment(a,b,Vector2.RIGHT,12,0) == 1, "device registration ends with volley")
+	device.free()
 	var target = world.actors[0]
 	target.team = 1
 	target.shield_hp = 600

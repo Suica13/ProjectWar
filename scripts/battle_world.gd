@@ -78,9 +78,6 @@ var ai_updates := 0
 var paths_computed := 0
 var match_stats: Dictionary = {}
 var damage_contributors: Dictionary = {}
-const HQ_POINTS_PER_PERCENT := 50
-const HQ_ASSIST_PERCENT := 10
-const HQ_DESTROY_BONUS := 1000
 var hq_contributions: Dictionary = {}
 var hq_rewards_paid: Dictionary = {}
 var hq_gauge_fraction := [0.0, 0.0]
@@ -157,6 +154,13 @@ func _make_projectile_system():
 # The training opponent is resolved before gathering textures and loadouts.
 func _training_opponent() -> Dictionary:
 	return Session.default_config("MS_06F")
+
+func _enter_tree() -> void:
+	simulation.attach(spatial.native_grid)
+	spatial.native_grid.start_simulation()
+
+func _exit_tree() -> void:
+	spatial.native_grid.stop_simulation()
 
 func _ready() -> void:
 	_init_strategic_support()
@@ -375,19 +379,7 @@ func launch_reinforcement(actor: WarCombatActor, point: Dictionary, slot: int) -
 	return true
 
 func _step_reinforcements() -> void:
-	if reinforcements.is_empty(): return
-	for id in reinforcements.keys():
-		var route: Dictionary = reinforcements[id]
-		if elapsed < route.start + route.duration: continue
-		reinforcements.erase(id)
-		var actor: WarCombatActor = actors[id]
-		var landing := reinforcement_landing(actor.spawn_index,route)
-		if actor.owner_peer > 0 and network != null:
-			network.complete_spawn(actor,int(route.slot),landing)
-		elif actor == player:
-			reinforcement_arrived.emit(route)
-		elif ai_formations.has(id):
-			_respawn_ai(actor,int(route.slot),landing)
+	simulation.land_due(self, reinforcements)
 
 func reinforcement_landing(serial: int, route: Dictionary) -> Vector2:
 	var target: Vector2 = route.target
@@ -614,40 +606,7 @@ func _land_emergency_return(actor: WarCombatActor, landing: Vector2) -> void:
 		camera.reset_smoothing()
 
 func _apply_command(actor: WarCombatActor, command: Dictionary) -> void:
-	if actor.exit_remaining > 0 or actor.parked_by >= 0 or actor.visual.attack_clip == "EnterPilot": return
-	if strategic != null and (actor.cargo != null or command.get("interact",false)): command = strategic.handle(actor,command)
-	if is_authority and command.has("pilot") and pilots.transfer(self, actor, command.pilot == "board", command.get("board_target",-1)): return
-	if command.has("return_destination"):
-		_begin_emergency_return(actor, str(command.return_destination))
-		return
-	if command.get("interact",false): interact(actor)
-	actor.state_kernel.apply_controls(self, command, supply_idle)
-
-func _aim_and_place(actor: WarCombatActor, command: Dictionary) -> void:
-	if actor.relief != null:
-		actor.aim_altitude = INF
-		var aim_id := int(command.get("aim_actor",-1))
-		if aim_id >= 0 and aim_id < actors.size():
-			var target = actors[aim_id]
-			if target.hp > 0 and not target.awaiting_deployment and target.team != actor.team:
-				actor.aim_altitude = actor.relief.HIGH_AIR if target.UnitEnvironment.airborne(target) else actor.relief.ground(target.position)
-	if command.has("build_kind"): engineering.place(actor,command.build_kind,command.get("build_point"))
-
-func _movement_skill(actor: WarCombatActor, command: Dictionary) -> bool:
-	if command.get("evade",false) == true: actor.abilities.try_evade()
-	return actor.order_tackle and melee_system.try_tackle(actor)
-
-func _select_equipment(actor: WarCombatActor, command: Dictionary) -> void:
-	if command.has("slot"):
-		var selected := clampi(int(command.slot), 0, actor.weapon_ids.size() - 1)
-		if selected != actor.slot and (network==null or actor.model.main_slots.any(func(slot):return int(slot)==selected)): actor.switch_weapon(selected)
-	if command.has("artillery_slot"): actor.arsenal.request_artillery(int(command.artillery_slot), actor.order_target)
-	if command.has("secondary_slot"): actor.arsenal.select_secondary(int(command.secondary_slot))
-	elif command.get("cycle_secondary", false): actor.arsenal.cycle_secondary()
-	if command.get("reload", false):
-		if command.get("reload_secondary", false):
-			if actor.secondary_slot >= 0: actor.arsenal.reload_weapon(actor.secondary_slot)
-		else: actor.arsenal.reload_weapon(actor.slot)
+	simulation.dispatch(self, actor.state_kernel, command, supply_idle)
 
 # The loading screen warms the frozen roster in small slices. Direct-entry
 # tools and late joins may defer the rest to the initial selection / arrival.
@@ -729,9 +688,29 @@ func advance_pose_phase(tick: int) -> void:
 		pose_phase += clampi(tick - _last_draw_tick, 0, 3)
 	_last_draw_tick = tick
 
+# On a busy overview the first draw of a physics tick is still near the
+# previous position. Give its next interpolated draw the projectile artwork
+# and non-focused poses. Never hold two draws or wait on a slow screen.
+var defer_transients := false
+var _had_interpolation := false
+var _held_visual_time := 0.0
+var deferred_draws := 0
+
 func _process(delta:float) -> void:
 	advance_pose_phase(Engine.get_physics_frames())
 	var completed: float = simulation.take_view_time() if is_authority and not headless_worker else 0.0
+	defer_transients = completed > 0.0 and _had_interpolation and _held_visual_time == 0.0 \
+		and not ended and not suspended and presented_count >= 80 and camera != null \
+		and camera.zoom.x < 0.7 and unit_batch != null and unit_batch.is_physics_interpolated_and_enabled() \
+		and Engine.get_physics_interpolation_fraction() < 0.55
+	_had_interpolation = completed == 0.0 and not suspended and not ended
+	if defer_transients:
+		deferred_draws += 1
+		_held_visual_time = completed
+		completed = 0.0
+	elif _held_visual_time > 0.0:
+		completed += _held_visual_time
+		_held_visual_time = 0.0
 	if completed > 0.0: _submit_effects(completed)
 	if not ended and not headless_worker and elapsed < 2.5 and _warm_clip <= WARM_CLIPS.size() and is_physics_processing():
 		_warm_poses()
@@ -754,7 +733,7 @@ func _project_view(tick: int, phase: int) -> void:
 	simulation.submit_view(spatial.native_grid, camera, camera_target if is_instance_valid(camera_target) else null,
 		player if is_instance_valid(player) else null, viewer_team, presented_count,
 		Engine.physics_ticks_per_second, rig_bands, Session.settings.debug, tick, phase, unit_batch, sensor_batch,
-		is_authority and presented_count >= 48 and not suspended and not ended)
+		is_authority and presented_count >= 48 and not suspended and not ended, defer_transients)
 	if tick >= 0 and unit_batch != null:
 		var publications: Array = unit_batch.pose_publications()
 		for k in range(0, publications.size(), 2):
@@ -798,33 +777,26 @@ func _sample_editor_frame() -> void:
 		_frame_sample_totals[key] = profile_totals[key]
 
 func _physics_process(delta: float) -> void:
-	if fog_of_war != null and not ended: fog_of_war.refresh(self,delta)
-	if is_authority and not suspended and not ship_loss.wrecks.is_empty(): ship_loss.tick(self,delta)
-	if carrier_defense and not suspended and not ended: carrier_defense.tick(delta)
-	if ground_defense and not suspended and not ended: ground_defense.tick(delta)
-	# Movement loops are local to the listener, including on a non-host peer.
-	if not headless_worker and not ended and not suspended:
-		engine_clock += delta
-		if engine_clock >= 0.05:
-			GameAudio.update_engines(actors, player.position, spatial.native_grid if spatial.actors == actors else null)
-			engine_clock = fmod(engine_clock, 0.05)
-	if not is_authority:
-		if network!=null and network.owners.initialized and network.phase=="playing" and not suspended and not ended and player.hp>0:
-			simulation.predict(self, player.state_kernel, delta, commands, breakthrough)
-			melee_system.step_client(delta)
-		return
-	if suspended or ended:
-		return
-	physics_usec = simulation.advance(self, delta, spatial, spatial.native_grid, commands,
-			network.owners if network != null else null, breakthrough, melee_system, projectile_system,
-			engineering.jobs, decision_limit, not headless_worker, profile_totals)
-	peak_physics_usec = maxi(peak_physics_usec, physics_usec)
-	# Tools can manually advance a battle with idle processing disabled.
-	if not headless_worker and not is_processing():
+	# UI, listener and fog presentation remain local. The scheduler chooses
+	# authoritative or predicted work using the same live seat bindings.
+	var duration: int = simulation.tick_world(self, delta, spatial, spatial.native_grid, commands,
+			network, breakthrough, melee_system, projectile_system, engineering.jobs, decision_limit,
+			not headless_worker, profile_totals, LobbyClient.state == "reconnecting")
+	if duration < 0: return
+	physics_usec = duration
+	peak_physics_usec = maxi(peak_physics_usec, duration)
+	# Tests and editor previews may drive physics manually without rendering.
+	if not headless_worker and (not is_processing() or not is_physics_processing()):
 		var completed: float = simulation.take_view_time()
 		if completed > 0.0:
 			_submit_effects(completed)
 			_submit_trails(completed, -1)
+
+func _listener_update(delta: float) -> void:
+	engine_clock += delta
+	if engine_clock >= 0.05:
+		GameAudio.update_engines(actors, player.position, spatial.native_grid if spatial.actors == actors else null)
+		engine_clock = fmod(engine_clock, 0.05)
 
 func _prepare_decisions() -> bool:
 	spatial.rebuild(actors, ai_enabled)
@@ -862,36 +834,21 @@ static func advance_lifetimes(items: Array, delta: float, pool = null) -> void:
 		kept += 1
 	if kept < items.size(): items.resize(kept)
 
-# Resolve scene interactions after the command, which may have changed seats.
-func _prepare_scene_input(actor: WarCombatActor, delta: float, predicting: bool) -> bool:
-	if predicting and actor.cargo != null: actor.cargo.predict_input(delta)
-	var remote: bool = not predicting and network != null and network.owners.remote(actor)
-	if engineering.equipped(actor) or actor.tool_motion >= 0 or (not predicting and engineering.jobs.has(actor.actor_id)):
-		engineering.step_actor(actor, delta, remote)
-	return remote
-
-func _try_redeploy(actor: WarCombatActor) -> void:
-	if operation == null and ai_formations.has(actor.actor_id) and not reinforcements.has(actor.actor_id) and not economy.accounts.has(actor.actor_id):
-		var formation: Dictionary = ai_formations[actor.actor_id]
-		for offset in range(1, 5):
-			var next := (int(formation.active) + offset) % 4
-			if formation.slots[next].is_empty() or float(formation.ready[next]) > elapsed: continue
-			if breakthrough != null and not breakthrough.permits(formation.slots[next]): continue
-			var destination := _ai_respawn_point(actor)
-			if destination.is_empty(): break
-			if not launch_reinforcement(actor,destination,next):
-				_respawn_ai(actor,next,deployment_position(actor.team,actor.spawn_index,destination))
-			break
-
 func _think_roster(indices: PackedInt32Array, count: int) -> void:
 	if spatial.decisions != null and count >= 8:
 		ai.prepare_targets(indices, count)
-	for i in count:
-		_think(actors[indices[i]])
+	ai.think_roster(indices, count)
 
 func _think(actor) -> void:
 	if actor.awaiting_deployment or operation!=null and actor.team==0:return
 	ai.think(actor)
+
+# A threaded PhysicsServer2D only exposes direct space state during a
+# physics step. Read the effective platform setting once at startup.
+static var _threaded_space := bool(ProjectSettings.get_setting_with_override("physics/2d/run_on_separate_thread"))
+
+static func physics_locked() -> bool:
+	return _threaded_space and not Engine.is_in_physics_frame()
 
 func line_clear(from: Vector2, to: Vector2) -> bool:
 	if projectile_system != null and projectile_system.probe_sight and projectile_system.native_query.clear_corridor(from,to):
@@ -965,44 +922,11 @@ func _task_result(result: Dictionary) -> void:
 	if int(result.winner) == player.team: _task_event(player,"win")
 
 func _destroyed(actor, _attacker) -> void:
-	if not is_authority:return
-	if ended:
-		return
-	var loss := pilots.on_death(self,actor)
-	if loss.is_empty():
-		damage_contributors.erase(actor.actor_id)
-		return
-	var target = loss.target
-	var cost := int(loss.cost)
-	if ai_formations.has(actor.actor_id):
-		var formation: Dictionary = ai_formations[actor.actor_id]
-		formation.ready[int(formation.active)] = elapsed + repair_delay(actor.team,cost)
-	if operation!=null and actor.parked_by < 0:operation.died(actor)
-	if actor.parked_by < 0: stats_for(actor).deaths += 1
-	if is_instance_valid(_attacker) and _attacker != actor and _attacker.team == actor.team:
-		_award_score(_attacker,"friendlyLoss",-0.5*cost,{"name":pilots.score_identity(target).unit.name})
-	if is_instance_valid(_attacker) and _attacker.team != actor.team:
-		stats_for(_attacker).kills += 1
-		_award_score(_attacker, "killScore", cost * economy.KILL_MULTIPLIER, {"name": pilots.score_identity(target).unit.name})
-		if _attacker == player or _attacker.owner_peer > 0:
-			var weapons: Array = _attacker.model.get("weapons",[])
-			var weapon_category := str(actor.defeat_weapon.get("category",""))
-			if weapon_category.is_empty() and _attacker.slot >= 0 and _attacker.slot < weapons.size(): weapon_category = str(weapons[_attacker.slot].get("category",""))
-			_task_event(_attacker,"kills",target,weapon_category)
-	for id in damage_contributors.get(actor.actor_id, {}):
-		if id < 0 or id >= actors.size() or actors[id] == _attacker or actors[id].team == actor.team: continue
-		stats_for(actors[id]).assists += 1
-		_award_score(actors[id], "assistScore", cost, {"victim": actor.actor_id})
-		_task_event(actors[id],"kills_assists",target,str(damage_contributors[actor.actor_id][id]))
-	damage_contributors.erase(actor.actor_id)
-	score[1 - actor.team] += 1
-	if loss.debit and (breakthrough == null or int(loss.team) == breakthrough.attacker): gauge[loss.team] = maxi(0, gauge[loss.team] - cost)
-	kills += 1
+	simulation.score_destroyed(self, actor.state_kernel, _attacker.state_kernel if is_instance_valid(_attacker) else null)
+
+func _play_loss(actor, local_kill: bool) -> void:
 	GameAudio.play_at(Catalog.audio.get("death"), actor.position, player.position, "Sfx", 1.0, actor == player)
-	if _attacker == player and player.team != actor.team: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
-	score_changed.emit()
-	if operation==null and gauge[loss.team] <= 0:
-		finish_match()
+	if local_kill: GameAudio.play_at(Catalog.audio.get("kill"), player.position, player.position, "Sfx", 1.0, true)
 
 func finish_match() -> void:
 	if Session.room.get("training",false):return
@@ -1101,8 +1025,8 @@ func asset_effect(id: String, point: Vector2, angle: float = 0.0, local_priority
 	effects.append(item)
 	combat_fx.invalidate()
 
-func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false, visual: Dictionary = {}) -> void:
-	var blast: float = preload("res://scripts/core/weapon_distances.gd").outer(weapon)
+func weapon_impact(weapon: Dictionary, point: Vector2, angle: float, local_priority: bool = false, visual: Dictionary = {}, blast := -1.0) -> void:
+	if blast < 0.0: blast = preload("res://scripts/core/weapon_distances.gd").outer(weapon)
 	var melee: bool = weapon.get("type") == "melee" or weapon.has("melee_stage")
 	# Preserve the authored sound while rendering the strike above the victim.
 	var contact := {"melee_contact":true} if melee else visual
@@ -1197,76 +1121,13 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 		GameAudio.play_at(details.get("weapon", {}).get("sound", ""), actor.position, player.position, "Sfx", 1.0, actor == player)
 
 func _capture_occupants(point: Dictionary) -> Array:
-	var occupants: Array = []
-	var center := Vector2(point.x, point.y)
-	var radius_squared := float(point.radius) * float(point.radius)
-	# Sample all live positions on the 10 Hz objective tick. Contact resolution
-	# and network corrections may move actors after the spatial grid was updated.
-	for actor in actors:
-		if actor.parked_by >= 0 or actor.hp <= 0 or actor.awaiting_deployment or actor.exploded: continue
-		if center.distance_squared_to(actor.position) <= radius_squared: occupants.append(actor)
-	return occupants
+	return simulation.occupants(spatial.native_grid, actors, point)
 
 func _step_objectives(delta: float) -> void:
-	if operation!=null:operation.step(delta)
-	for point in control_points:
-		if point.get("locked",false): continue
-		var occupants := _capture_occupants(point)
-		var a := 0
-		var b := 0
-		for actor in occupants:
-			if actor.team == 0: a += 1
-			else: b += 1
-		var step := delta / 8.0
-		if breakthrough != null:
-			point.units_a = a
-			point.units_b = b
-			if a == b and a > 0: continue
-			step *= Advance.capture_rate(a,b)
-		elif a > 0 and b > 0:
-			continue
-		var owner := 0 if a > b else (1 if b > a else -1)
-		if owner < 0:
-			point.progress = maxf(0, point.progress - delta / 24) if int(point.owner) < 0 else minf(1, point.progress + delta / 24)
-		elif int(point.owner) == owner:
-			point.progress = minf(1, point.progress + step)
-		elif int(point.owner) >= 0:
-			point.progress = maxf(0, point.progress - step)
-			if is_zero_approx(float(point.progress)):
-				point.progress = 0.0
-				point.last_owner = point.owner
-				point.lost_at = elapsed
-				point.owner = -1
-				point.capturing = owner
-		elif int(point.capturing) != owner:
-			point.progress = maxf(0, point.progress - step)
-			if is_zero_approx(float(point.progress)):
-				point.progress = 0.0
-				point.capturing = owner
-		else:
-			point.progress = minf(1, point.progress + step)
-			# The last 10 Hz step can land at 0.9999999999999999.
-			if is_equal_approx(float(point.progress),1.0):
-				point.progress = 1.0
-				point.owner = owner
-				for participant in occupants:
-					if participant.team != owner: continue
-					_award_score(participant, "captureScore", economy.CAPTURE_POINTS, {"point": str(point.id)})
-					_task_event(participant,"capture")
-				score_changed.emit()
-	if breakthrough != null:
-		breakthrough.tick(self)
-		if ended: return
-	# Resolve dynamic HQ state once per objective tick, not once per unit.
-	var supply_zones := {}
-	engineering.add_supply_zones(supply_zones)
-	for base in Session.city.bases:
-		if not city.base_alive(base): continue
-		var team := int(base.owner)
-		if not supply_zones.has(team): supply_zones[team] = []
-		supply_zones[team].append({"center":Vector2(base.x, base.y), "range_squared":pow(base_radius(base), 2)})
-	spatial.native_grid.step_supply(actors, supply_zones, supply_idle, ai, self, delta)
-	city.coverage.queue_redraw()
+	simulation.advance_objectives(self, spatial.native_grid, operation, breakthrough, actors,
+			control_points, city, Session.city.bases, engineering.depots, engineering.DEPOT_RADIUS,
+			supply_idle, ai, delta)
+	if not ended: city.coverage.queue_redraw()
 
 # Only active grants cross back to the scene. Resupply binds any replaced
 # ammunition columns before the owner receives its exact per-slot change.
@@ -1286,15 +1147,7 @@ func base_radius(base: Dictionary) -> float:
 	return city.base_radius(base)
 
 func repair_base(actor: WarCombatActor) -> Dictionary:
-	var nearest := {}
-	var distance := INF
-	for base in Session.city.bases:
-		if int(base.owner) != actor.team or not city.base_alive(base): continue
-		var cost := actor.position.distance_squared_to(Vector2(base.x,base.y))
-		if cost < distance:
-			distance = cost
-			nearest = base
-	return nearest
+	return simulation.nearest_base(actor.state_kernel, city, Session.city.bases)
 
 func repair_destination(actor: WarCombatActor) -> Vector2:
 	var base := repair_base(actor)
@@ -1319,135 +1172,49 @@ func deployment_counts(local_base: int) -> Dictionary:
 		counts[id] = int(counts.get(id,0)) + 1
 	return counts
 
-const REPAIR_STEP := 10000.0
-const REPAIR_POINTS := 50
-
-# Keep partial credit across targets, sorties and host migrations.
+# Keep the live ledger dictionaries accessible to replication and the HUD.
 func repair_ally(actor: WarCombatActor, target: WarCombatActor, amount: float) -> void:
-	if not is_authority or ended or target.team != actor.team or target.hp <= 0 or amount <= 0: return
-	var restored := minf(amount, target.attributes.hp - target.hp)
-	if restored <= 0: return
-	target.hp += restored
-	if target == actor or target.parked_by == actor.actor_id: return
-	var stats := stats_for(actor)
-	var total := float(stats.get("repair_progress", 0.0)) + restored
-	var steps := floori(total / REPAIR_STEP)
-	stats["repair_progress"] = total - steps * REPAIR_STEP
-	if steps > 0:
-		_award_score(actor, "repairScore", steps * REPAIR_POINTS, {})
+	simulation.repair_ally(self, actor.state_kernel, target.state_kernel, amount, target.attributes.hp)
 
 func _award_score(actor: WarCombatActor, event: String, points: float, details: Dictionary) -> void:
-	if not is_authority or ended or (points <= 0 and event != "friendlyLoss"): return
-	var stats := stats_for(actor)
-	stats.points += points
-	economy.record_score(actor.actor_id, stats.points)
-	# The event codec preserves String keys. Dot assignment creates a StringName.
-	details["score"] = points
-	combat_event.emit(actor, event, details)
+	simulation.award_score(self, actor.state_kernel, event, points, details)
 
 func stats_for(actor) -> Dictionary:
-	if not match_stats.has(actor.actor_id):match_stats[actor.actor_id] = {"id":actor.actor_id,"name":actor.pilot_label(),"team":actor.team,"kills":0,"deaths":0,"assists":0,"points":0}
-	return match_stats[actor.actor_id]
-func interrupt_ai_supply(victim, attacker) -> void:
-	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team == victim.team: return
-	if victim.hp > 0 and not victim.is_player and victim.owner_peer == 0 and victim.parked_by < 0:
-		ai.under_fire(victim)
-		if not attacker is WarCombatActor:return
-		if victim.supplying or supply_idle.get(victim.actor_id, 0.0) > 0.0 or ai.defending_supply(victim):
-			victim.supplying = false
-			supply_idle[victim.actor_id] = 0.0
-			victim.arsenal.supply_elapsed = 0.0
-			ai.interrupt_supply(victim, attacker)
+	return simulation.score_row(self, actor.state_kernel)
 
-# Confirm applied damage once per burst, including splash, shields and HQ hits.
+func interrupt_ai_supply(victim, attacker) -> void:
+	if is_instance_valid(attacker):
+		simulation.interrupt_supply(self, victim.state_kernel, attacker, attacker is WarCombatActor)
+
 var last_confirm := {}
 func confirm_hit(attacker, weapon: Dictionary, victim_id: int) -> void:
-	if not attacker.is_player and attacker.owner_peer <= 0: return
-	if elapsed - float(last_confirm.get(attacker.actor_id, -1.0)) < 0.055: return
-	last_confirm[attacker.actor_id] = elapsed
-	var silent := str(weapon.get("type","")) in ["melee","tackle"] or weapon.has("melee_stage")
-	combat_event.emit(attacker, "hitConfirm", {"victim":victim_id, "silent":silent})
+	simulation.confirm_hit(self, attacker.state_kernel, weapon, victim_id)
 
 func record_damage(victim, attacker, damage: float = 0.0, weapon_category: String = "", weapon: Dictionary = {}) -> void:
-	if not is_authority or ended: return
-	# The tower owns the kill. Register the builder just before die() resolves assists.
-	if attacker == null and victim.hp <= 0 and weapon.has("tower_builder"):
-		var builder := int(weapon.tower_builder)
-		if builder >= 0 and builder < actors.size() and actors[builder].team != victim.team:
-			damage_contributors.get_or_add(victim.actor_id,{})[builder] = weapon_category
-		return
-	if not is_instance_valid(attacker) or attacker.team==victim.team:return
-	if damage > 0:
-		interrupt_ai_supply(victim, attacker)
-		if not weapon.is_empty(): confirm_hit(attacker, weapon, victim.actor_id)
-	if not damage_contributors.has(victim.actor_id):damage_contributors[victim.actor_id]={}
-	damage_contributors[victim.actor_id][attacker.actor_id]=weapon_category
-	if damage > 0: _task_event(attacker,"damage",victim,weapon_category,roundi(damage))
+	simulation.record_damage(self, victim.state_kernel,
+		attacker.state_kernel if is_instance_valid(attacker) else null, damage, weapon_category, weapon)
 
 func unit_render_rect() -> Rect2:
 	var area := render_rect.grow(150)
 	return Rect2(area.get_center() - area.size * 0.625, area.size * 1.25)
 
 func _defense_hit(building: Dictionary, attacker, weapon: Dictionary) -> void:
-	if not is_authority or ended or not attacker is WarCombatActor or attacker.team == building.owner: return
-	confirm_hit(attacker,weapon,-1)
-	if not building.get("online",true) or building.get("bounty_paid",false): return
-	var kind: String = "tower" if building.has("parent_hq") else building.kind
+	if not attacker is WarCombatActor: return
+	var kind: String = "tower" if building.has("parent_hq") else building.get("kind", "")
 	var cost := preload("res://scripts/maps/field_structures.gd").combat_cost(kind)
-	if cost <= 0: return
-	var contributors: Dictionary = building.get_or_add("defense_contributors",{})
-	if building.hp > 0:
-		contributors[attacker.actor_id] = true
-		return
-	# Only the actual killing blow awards points. Parent HQ collapse and
-	# network health updates never pass through this damage handler.
-	building.bounty_paid = true
-	_award_score(attacker,"structureScore",cost * economy.KILL_MULTIPLIER,{"kind":kind})
-	for id in contributors:
-		if id < 0 or id >= actors.size() or actors[id] == attacker or actors[id].team == building.owner: continue
-		_award_score(actors[id],"structureAssistScore",cost,{"kind":kind})
-	building.erase("defense_contributors")
-	score_changed.emit()
+	simulation.defense_hit(self, building, attacker.state_kernel, weapon, kind, cost)
 
 func _headquarters_hit(id: String, team: int, damage: float, attacker, weapon: Dictionary = {}) -> void:
-	if not is_authority or ended or not is_instance_valid(attacker) or attacker.team==team:return
-	if damage > 0: confirm_hit(attacker, weapon, -1)
-	base_threat_until[team]=elapsed+15.0
-	if damage > 0: _task_event(attacker,"damage",null,str(attacker.weapon_data().get("category","")),roundi(damage),"main_base")
-	var hq:Dictionary=city.buildings[id]
-	if not hq_contributions.has(id):hq_contributions[id]={}
-	var previous:float=hq_contributions[id].get(attacker.actor_id,0.0)
-	var total:float=minf(hq.max_hp,previous+damage)
-	hq_contributions[id][attacker.actor_id]=total
-	var before_percent:=floori(previous/float(hq.max_hp)*100+0.0000001)
-	var after_percent:=floori(total/float(hq.max_hp)*100+0.0000001)
-	var points:=(after_percent-before_percent)*HQ_POINTS_PER_PERCENT
-	if points>0:
-		_award_score(attacker, "baseDamageScore", points, {"base": id})
-	_deduct_hq_strength(team, 0.5 * damage / float(hq.max_hp))
-	score_changed.emit()
-	# Award destruction participation before saving results on a fatal hit.
-	if operation==null and gauge[team]<=0 and hq.hp>0:finish_match()
+	if is_instance_valid(attacker):
+		simulation.base_hit(self, id, team, damage, attacker.state_kernel, weapon)
 
 func _deduct_hq_strength(team: int, fraction: float) -> void:
-	var count:int=Session.city.bases.filter(func(base):return int(base.owner)==team).size()
-	var share := Session.initial_strength()*preload("res://scripts/core/map_rules.gd").HQ_STRENGTH_SHARE/maxi(1,count)
-	var loss:=fraction*share+float(hq_gauge_fraction[team])
-	var whole:=floori(loss+0.0000001)
-	hq_gauge_fraction[team]=maxf(0,loss-whole)
-	gauge[team]=maxi(0,int(gauge[team])-whole)
+	var count: int = Session.city.bases.filter(func(base): return int(base.owner) == team).size()
+	var share := Session.initial_strength() * preload("res://scripts/core/map_rules.gd").HQ_STRENGTH_SHARE / maxi(1, count)
+	simulation.base_strength(gauge, hq_gauge_fraction, team, share, fraction)
+
+func _any_living_hq(team: int) -> bool:
+	return Session.city.bases.any(func(base): return int(base.owner) == team and city.base_alive(base))
 
 func _headquarters_destroyed(id: String, team: int, _attacker) -> void:
-	if not is_authority or ended or hq_rewards_paid.has(id):return
-	hq_rewards_paid[id]=true
-	_deduct_hq_strength(team, 0.5)
-	if is_instance_valid(_attacker): _task_event(_attacker,"kills",null,str(_attacker.weapon_data().get("category","")),1,"main_base")
-	var threshold:float=city.buildings[id].max_hp*HQ_ASSIST_PERCENT/100.0
-	for actor in actors:
-		if actor.team==team:continue
-		if float(hq_contributions.get(id,{}).get(actor.actor_id,0.0))+0.0000001<threshold:continue
-		_award_score(actor, "baseScore", HQ_DESTROY_BONUS, {"base": id})
-	if not Session.city.bases.any(func(base):return int(base.owner)==team and city.base_alive(base)):
-		gauge[team]=0
-	score_changed.emit()
-	if operation==null and gauge[team]<=0:finish_match()
+	simulation.base_destroyed(self, id, team, _attacker.state_kernel if is_instance_valid(_attacker) else null)

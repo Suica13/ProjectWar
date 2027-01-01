@@ -46,12 +46,7 @@ func sync_state(world, data: Dictionary) -> void:
 	next_action = data.get("next",{}).duplicate()
 
 func can_transfer(world, driver, board: bool) -> bool:
-	if not driver.sfs_unit.is_empty(): return false
-	if world.ended or driver.parked_by >= 0 or not (driver.is_player or driver.owner_peer > 0): return false
-	if driver.exit_remaining > 0 or board != driver.on_foot() or world.elapsed < next_action.get(driver.actor_id,0.0): return false
-	if driver.hp <= 0 or driver.awaiting_deployment or driver.entry_remaining > 0 or driver.emergency_return_remaining >= 0: return false
-	if driver.stun_remaining > 0 or not driver.clash.is_empty() or driver.tackle_remaining > 0 or driver.abilities.evasion > 0: return false
-	return not (driver.arsenal.attacking() or driver.arsenal.action_locked() or driver.abilities.transformed or not driver.abilities.active.is_empty())
+	return driver.state_kernel.pilot_transfer(world.ended, board, driver.on_foot(), world.elapsed, next_action.get(driver.actor_id,0.0))
 
 func boarding_target(world, driver, requested_id: int = -1) -> WarCombatActor:
 	if not can_transfer(world,driver,true): return null
@@ -65,10 +60,9 @@ func boarding_target(world, driver, requested_id: int = -1) -> WarCombatActor:
 	for index in abandoned:
 		options.append(world.actors[index])
 	for hull in options:
-		if requested_id >= 0 and hull.actor_id != requested_id: continue
-		if hull.hp <= 0 or hull.exploded or hull.awaiting_deployment or hull.stun_remaining > 0: continue
 		var d: float = driver.position.distance_squared_to(hull.position)
-		if d > distance or (d == distance and best != null) or not world.line_clear(driver.position,hull.position): continue
+		if not hull.state_kernel.board_candidate(requested_id, d, distance, best != null): continue
+		if not world.line_clear(driver.position,hull.position): continue
 		distance = d
 		best = hull
 	return best
@@ -175,9 +169,8 @@ func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
 	if board:
 		hull = boarding_target(world,driver,requested_id)
 		if hull == null: return false
-		if hull != hulls.get(id):
-			captured[id] = hull.actor_id
-			if hull.team != driver.team: world.damage_contributors.erase(hull.actor_id)
+		if driver.state_kernel.reserve_capture(hull.actor_id, hull == hulls.get(id), hull.team, captured):
+			world.damage_contributors.erase(hull.actor_id)
 		infantry[id] = save_state(driver)
 		# Retire the old collider before enlarging the pilot at the machine's anchor.
 		var machine := save_state(hull)
@@ -188,7 +181,7 @@ func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
 		restore_state(driver, hull.config, machine)
 		transfer_damage(world, hull.actor_id, id)
 	else:
-		if not can_transfer(world,driver,false) or driver.motor.vehicle_type in ["aircraft", "ship"] or driver.boosting: return false
+		if not can_transfer(world,driver,false) or not driver.state_kernel.pilot_exit(): return false
 		var p := exit_point(world, driver)
 		if not p.is_finite(): return false
 		if captured.has(id):
@@ -201,9 +194,8 @@ func transfer(world, driver, board: bool, requested_id: int = -1) -> bool:
 			else:
 				hull.team = world.actors[owner].team
 		else:
-			sortie_costs[id] = score_identity(driver).cost
 			if hull == null: hull = reserve_hull(world,driver)
-			outstanding[hull.actor_id] = driver.team
+			driver.state_kernel.reserve_sortie(hull.actor_id, score_identity(driver).cost, sortie_costs, outstanding)
 		hull.position = driver.position
 		hull.facing = driver.facing
 		restore_state(hull, driver.config, save_state(driver))
@@ -304,39 +296,19 @@ func sortie_cost(actor) -> int:
 	if sortie_costs.has(actor.actor_id): return int(sortie_costs[actor.actor_id])
 	return int(score_identity(actor).cost)
 
-func _settle_hull(world, index: int, loss: Dictionary) -> void:
-	loss.debit = outstanding.has(index)
-	loss.team = int(outstanding.get(index, loss.team))
-	outstanding.erase(index)
-	var owner = hulls.find_key(world.actors[index])
-	if owner != null: hulls.erase(owner)
-
 func on_death(world, actor) -> Dictionary:
 	var id: int = actor.actor_id
-	var loss := {"target":actor,"cost":score_identity(actor).cost,"debit":true,"team":actor.team}
-	if actor.parked_by >= 0:
-		_settle_hull(world,id,loss)
-		abandoned.erase(id)
-		return loss
-	infantry.erase(id)
-	if captured.has(id):
-		# Score against the operator, debit only the original launch team.
-		var carried: int = captured[id]
-		_settle_hull(world,carried,loss)
-		abandoned.erase(carried)
-		captured.erase(id)
-		_retire_hulls(world,actor)
-	elif actor.on_foot():
-		loss.debit = false
-		if hulls.has(id):
-			var hull = hulls[id]
-			# The physical actor is stowed while someone else drives it.
-			loss.target = hull
-			loss.cost = sortie_cost(actor)
-			_settle_hull(world,hull.actor_id,loss)
-			abandoned[hull.actor_id] = actor.team
-			world.damage_contributors.erase(hull.actor_id)
-	elif hulls.has(id):
-		# Owner reboarded their own machine.
-		_settle_hull(world,hulls[id].actor_id,loss)
-	return loss
+	var reserved: int = hulls[id].actor_id if hulls.has(id) else -1
+	var loss: Dictionary = actor.state_kernel.pilot_loss(actor.on_foot(), reserved, score_identity(actor).cost,
+		sortie_cost(actor), captured, outstanding, abandoned)
+	var target = actor
+	if actor.parked_by < 0: infantry.erase(id)
+	if loss.hull >= 0:
+		var hull = world.actors[loss.hull]
+		var owner = hulls.find_key(hull)
+		if owner != null: hulls.erase(owner)
+		if loss.pilot:
+			target = hull
+			world.damage_contributors.erase(loss.hull)
+	if loss.retire: _retire_hulls(world,actor)
+	return {"target":target,"cost":loss.cost,"debit":loss.debit,"team":loss.team}

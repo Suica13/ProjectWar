@@ -14,30 +14,86 @@ var ray := PhysicsRayQueryParameters2D.new()
 static func base_weapon() -> Dictionary:
 	return preload("res://scripts/maps/emplacement_weapon.gd").make("MG",SHELL_DAMAGE,DP_DAMAGE,INTERVAL,1500,1800)
 
-func ready_to_fire(s: Dictionary, delta: float) -> bool:
-	s.scan -= delta
-	if s.scan <= 0:
-		s.scan = 0.15
-		s.target = null
-		var best := INF
-		world.spatial.query_into(candidates,s.center,s.weapon.tuning.range)
-		for actor in candidates:
-			if not valid_target(s,actor): continue
-			var distance := actor.position.distance_squared_to(s.center)
-			if distance < best and clear_path(s,s.center,actor.position):
-				s.target = actor
-				best = distance
-	s.wait = maxf(0.0,s.wait-delta)
-	var aiming := valid_target(s,s.target)
-	var bearing: float = s.rest
-	if aiming:
-		var lead: Vector2 = s.target.position + s.target.velocity * (s.center.distance_to(s.target.position)/s.weapon.tuning.speed)
-		bearing = s.center.angle_to_point(lead)
-	s.yaw = rotate_toward(s.yaw,bearing,delta*PI*1.5)
+# Scene sampling and event publication surround two numerical batches.
+# Preserve existing dictionaries for construction, live editing and replay.
+var _mounted: Array[Dictionary] = []
+const MOUNT_STRIDE := 8
+const SHELL_STRIDE := 6
+
+func _mounts(delta: float, ground: bool) -> PackedFloat64Array:
+	var solver = world.projectile_system.native_query
+	solver.begin_defense(_mounted.size(),delta,true,world.is_authority)
+	for s in _mounted:
+		var interceptor: bool = ground and s.aa
+		if not interceptor and s.scan <= delta:
+			s.target = null
+			world.spatial.native_grid.turret_targets(candidates, s.center, s.weapon.tuning.range, s.team)
+			for actor in candidates:
+				if clear_path(s, s.center, actor.position):
+					s.target = actor
+					break
+		var tip: Vector2 = s.tip if ground else Vector2(6,s.side)
+		if ground and s.barrel == 0: tip.y = -tip.y
+		var tuning: Dictionary = s.weapon.tuning
+		solver.queue_mount(s.center,tip,1.0 if ground else s.mount_scale,tuning.speed,tuning.range,
+			tuning.interval,s.yaw,s.rest,s.wait,s.scan,s.team,s.volley if ground else 0,
+			ground and s.weapon.category=="missile",interceptor,
+			s.target.state_kernel if is_instance_valid(s.target) else null)
+	return solver.evaluate_defense(true)
+
+func _drive_gun(s: Dictionary, result: PackedFloat64Array, offset: int) -> Vector2:
+	s.wait = result[offset]
+	if s.get("aa",false): return Vector2.INF
+	s.scan = result[offset+1]
+	s.yaw = result[offset+2]
 	if s.gun: s.gun.rotation = s.yaw + PI/2
-	if not world.is_authority or not aiming or s.wait > 0.00001: return false
-	if absf(angle_difference(s.yaw,bearing)) > 0.06: return false
-	return true
+	if result[offset+3] == 0: return Vector2.INF
+	var origin := Vector2(result[offset+4],result[offset+5])
+	if not clear_path(s,origin,s.target.position): return Vector2.INF
+	s.wait = result[offset+6]
+	return origin
+
+func _advance_rounds(delta: float, ground: bool) -> void:
+	var solver = world.projectile_system.native_query
+	solver.begin_defense(rounds.size(),delta,false,world.is_authority)
+	for shot: Dictionary in rounds:
+		var t = shot.get("target")
+		var tracked := is_instance_valid(t)
+		var jammed: bool = tracked and world.strategic != null and (world.strategic.jammed(shot.point) or world.strategic.jammed(t.position))
+		var w: Dictionary = shot.ship.weapon
+		solver.queue_tower_shot(shot.point,shot.dir,shot.get("age",0.0),shot.left,w.tuning.speed,
+			w.projectile.trackingSeconds if tracked else 0.0,w.projectile.homingTurnRate if tracked else 0.0,
+			shot.ship.team,t.state_kernel if tracked else null,jammed)
+	var result: PackedFloat64Array = solver.evaluate_defense(false)
+	var changed := false
+	for i in range(rounds.size()-1,-1,-1):
+		var shot: Dictionary = rounds[i]
+		var start: Vector2 = shot.point
+		var sample := result
+		var offset := i * SHELL_STRIDE
+		if ground:
+			if changed and shot.target != null:
+				sample = solver.verify_guide(i,shot.target.state_kernel if is_instance_valid(shot.target) else null)
+				offset = 0
+			if sample[offset+5] == 0: shot.target = null
+			shot.age += delta
+		shot.point = Vector2(sample[offset],sample[offset+1])
+		shot.dir = Vector2(sample[offset+2],sample[offset+3])
+		shot.left = sample[offset+4]
+		# Carrier shells expire before collision. Ground fire still checks
+		# the last segment and can detonate against an obstruction.
+		if not ground and shot.left <= 0:
+			rounds.remove_at(i)
+		elif not clear_path(shot.ship,start,shot.point):
+			if ground and world.is_authority:
+				impact(shot,shot.point,null,false)
+				changed = true
+			rounds.remove_at(i)
+		elif (ground or world.is_authority) and contact(shot,start):
+			rounds.remove_at(i)
+			changed = true
+		elif shot.left <= 0:
+			rounds.remove_at(i)
 
 func setup(battle, bases: Array) -> void:
 	world = battle
@@ -74,13 +130,14 @@ func setup(battle, bases: Array) -> void:
 				node.rotation = angle+PI/2
 				world.city.add_child(node)
 			guns.append({"center":center+offset.rotated(base.spriteAngle),"yaw":angle,"rest":angle,"gun":node,
-				"team":base.owner,"weapon":weapon,"target":null,"side":2.0,"scan":guns.size()*INTERVAL/4.0,"wait":0.0})
+				"team":base.owner,"weapon":weapon,"target":null,"side":2.0,"mount_scale":scale_unit,"scan":guns.size()*INTERVAL/4.0,"wait":0.0})
 		ships.append({"key":key,"center":center,"team":base.owner,"guns":guns,"weapon":weapon,"mount_scale":scale_unit})
 
-func valid_target(s: Dictionary, a) -> bool:
-	return is_instance_valid(a) and a.team!=s.team and a.hp>0 and not a.awaiting_deployment and a.entry_remaining<=0 and a.invulnerable<=0 and a.position.distance_squared_to(s.center)<=s.weapon.tuning.range**2
-
 func clear_path(s: Dictionary, start: Vector2, end: Vector2) -> bool:
+	# Use the projectile system's conservative mask only to prove empty space.
+	# In occupied cells the physics ray still excludes this team's live base.
+	var shots = world.projectile_system
+	if shots.probe_sight and shots.native_query.clear_corridor(start, end): return true
 	ray.from=start
 	ray.to=end
 	ray.collision_mask=1
@@ -88,30 +145,25 @@ func clear_path(s: Dictionary, start: Vector2, end: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 func tick(delta: float) -> void:
-	for s in ships:
-		if world.city.buildings[s.key].hp<=0:
-			for mount in s.guns:
+	_mounted.clear()
+	for ship in ships:
+		if world.city.buildings[ship.key].hp <= 0:
+			for mount in ship.guns:
 				if mount.gun: mount.gun.modulate = Color(0.49,0.53,0.58)
 				mount.target = null
-			continue
-		for mount in s.guns:
-			if not ready_to_fire(mount,delta): continue
-			# Both ship INIs specify barrelY=6, barrelX=2, odd-shot offset=-4.
-			var origin: Vector2 = mount.center + Vector2(6,mount.side).rotated(mount.yaw)*s.mount_scale
-			if not clear_path(s,origin,mount.target.position): continue
+		else:
+			_mounted.append_array(ship.guns)
+	if not _mounted.is_empty():
+		var result := _mounts(delta,false)
+		for i in _mounted.size():
+			var mount := _mounted[i]
+			var origin := _drive_gun(mount,result,i*MOUNT_STRIDE)
+			if not origin.is_finite(): continue
 			mount.side = -mount.side
-			var aim: float = mount.yaw+deg_to_rad(randf_range(-0.5,0.5)*s.weapon.projectile.spreadDegrees)
-			world.asset_effect(s.weapon.muzzleEffects[0],origin,aim,false,true,{"base_aa":int(s.team)})
-			mount.wait = INTERVAL
+			var aim: float = mount.yaw+deg_to_rad(randf_range(-0.5,0.5)*mount.weapon.projectile.spreadDegrees)
+			world.asset_effect(mount.weapon.muzzleEffects[0],origin,aim,false,true,{"base_aa":int(mount.team)})
 	if rounds.is_empty(): return
-	for i in range(rounds.size()-1,-1,-1):
-		var shot: Dictionary = rounds[i]
-		var step := minf(shot.left,shot.ship.weapon.tuning.speed*delta)
-		var start: Vector2 = shot.point
-		shot.point+=shot.dir*step
-		shot.left-=step
-		if shot.left<=0 or not clear_path(shot.ship,start,shot.point) or (world.is_authority and contact(shot,start)):
-			rounds.remove_at(i)
+	_advance_rounds(delta,false)
 	queue_redraw()
 
 # Replayed through the existing shot effect event on remote clients.
@@ -132,13 +184,11 @@ func launch(team: int, origin: Vector2, angle: float) -> void:
 func contact(shot: Dictionary, start: Vector2) -> bool:
 	var s: Dictionary = shot.ship
 	world.spatial.query_into(nearby_units,start.lerp(shot.point,0.5),120.0+start.distance_to(shot.point)*0.5)
+	var solver = world.projectile_system.native_query
 	for actor in nearby_units:
-		if actor.team==s.team or actor.hp<=0 or actor.awaiting_deployment or actor.entry_remaining>0: continue
-		var nearest := Geometry2D.get_closest_point_to_segment(actor.position,start,shot.point)
-		var distance: float = nearest.distance_squared_to(actor.position)
-		if distance>14400.0: continue
-		var shielded: bool = world.projectile_system.shield_ray(actor,start,shot.point)<=1
-		if not shielded and distance>actor.hit_radius_squared: continue
+		var nearest: Vector2 = solver.turret_contact(actor.state_kernel,s.team,start,shot.point)
+		if not nearest.is_finite(): continue
+		var shielded: bool = solver.event_shield
 		if not world.is_authority: return true
 		actor.cancel_emergency_return()
 		actor.apply_weapon_hit(s.weapon,start,null,shielded)

@@ -1,4 +1,5 @@
 using System;
+using static ProjectWar.Battle.UnitActionBatch;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
@@ -8,17 +9,17 @@ namespace ProjectWar.Battle;
 // exact properties. Numeric decisions never read back a scene node's fields.
 public partial class WarUnitState
 {
-    public double dp_delay { get; set; }
-    public double burn_tick { get; set; }
-    public double protection { get; set; }
-    public bool knocked_down { get; set; }
+    public double dp_delay { get => Data.dp_delay; set => Data.dp_delay = value; }
+    public double burn_tick { get => Data.burn_tick; set => Data.burn_tick = value; }
+    public double protection { get => Data.protection; set => Data.protection = value; }
+    public bool knocked_down { get => Data.knocked_down; set => Data.knocked_down = value; }
 
     public double skill_age { get => Data.skill_age; set => Set(ref Data.skill_age, value, Key.skill_age); }
     public double skill_remaining { get => Data.skill_remaining; set => Set(ref Data.skill_remaining, value, Key.skill_remaining); }
     public double skill_cooldown { get => Data.skill_cooldown; set => Set(ref Data.skill_cooldown, value, Key.skill_cooldown); }
     public double skill_charge { get => Data.skill_charge; set => Set(ref Data.skill_charge, value, Key.skill_charge); }
-    public string charging_id { get; set; } = "";
-    public double detonation_remaining { get; set; } = -1;
+    public string charging_id { get => Data.charging_id; set => Data.charging_id = value; }
+    public double detonation_remaining { get => Data.detonation_remaining; set => Data.detonation_remaining = value; }
     public double form_cooldown { get => Data.form_cooldown; set => Set(ref Data.form_cooldown, value, Key.form_cooldown); }
     public double evasion { get => Data.evasion; set => Set(ref Data.evasion, value, Key.evasion); }
     public double evade_until { get => Data.evade_until; set => Set(ref Data.evade_until, value, Key.evade_until); }
@@ -37,63 +38,6 @@ public partial class WarUnitState
         if (burn_remaining <= 0) burn_tick = 0;
         burn_remaining = duration;
         return true;
-    }
-
-    private static readonly StringName Absorb = "absorb";
-    private enum Contact { Hull, Shield, Wrecked, Shattered }
-
-    // Scene-side ray tests supply contact, not outcomes. No I-field reduction
-    // is applied to a shield, true damage, melee, or an already-dead wreck.
-    public double[] resolve_contact(GDictionary components, GDictionary bonuses,
-        GDictionary hull, GDictionary shield, double skillBonus, double attackFactor,
-        bool melee, bool shieldContact, bool rear, double trueDamage, double maxHp,
-        GodotObject? field, GDictionary weapon, Vector2 towards)
-    {
-        bool bypass = !double.IsNaN(trueDamage);
-        bool blocked = hp > 0 && shieldContact && shield_hp > 0 && !bypass;
-        double critical = !blocked && rear ? 1.25 : 1.0;
-        double bonus = skillBonus + Number(bonuses, melee ? "melee" : "shooting");
-        var hit = resolve_hit(components, bonuses, blocked ? shield : hull, bonus, attackFactor,
-            critical, guarding, evasion > 0, tackle_remaining > 0 && melee, trueDamage, blocked ? shield_hp : 0);
-        double amount = hit[0], spill = 0, before = hp;
-        Contact contact;
-        if (hp <= 0)
-        {
-            hp -= amount;
-            contact = hp <= -maxHp * 0.25 ? Contact.Shattered : Contact.Wrecked;
-        }
-        else if (blocked)
-        {
-            shield_hp = hit[2];
-            spill = hit[3];
-            hp -= spill;
-            contact = Contact.Shield;
-        }
-        else
-        {
-            if (field != null && hit[1] > 0 && !bypass && !melee)
-                amount -= field.Call(Absorb, amount * hit[1], weapon, towards).AsDouble();
-            hp -= amount;
-            contact = Contact.Hull;
-        }
-        return Reply([(int)contact, amount, before, critical, spill]);
-    }
-
-    // A shock impulse is published between hull damage and this transition.
-    // An explicit stun follows the daze callback, which must see the daze time.
-    public double[] hit_response(double damage, double critical, bool assaultArmor,
-        bool comboControl, double percent, double flat, double factor,
-        double maximum, double threshold, double stagger, double daze, double extra, double delay)
-    {
-        var hit = impact(dp, stun_remaining, knocked_down, protection, damage, critical, guarding,
-            boosting && assaultArmor, comboControl, percent, flat, factor, tackle_remaining > 0,
-            evasion > 0, maximum, threshold, stagger, daze, extra);
-        dp = hit[0];
-        stun_remaining = hit[1];
-        knocked_down = hit[2] != 0;
-        dp_delay = delay;
-        if (hit[3] != 0) tackle_remaining = 0;
-        return Reply([hit[3], hit[4]]);
     }
 
     // Corresponds to snapshot_schema.ABILITY_FIELDS in network column order.
@@ -156,10 +100,9 @@ public partial class WarUnitState
         return true;
     }
 
-    private const int Tap = 1, SystemPhase = 2, FormPhase = 4;
-    public bool has_actions { get; set; }
-    public bool has_ejection { get; set; }
-    public bool active_system { get; private set; }
+    public bool has_actions { get => Data.has_actions; set => Data.has_actions = value; }
+    public bool has_ejection { get => Data.has_ejection; set => Data.has_ejection = value; }
+    public bool active_system { get => Data.active_system; private set => Data.active_system = value; }
     // These are live aliases. In-place changes and replacement dictionaries
     // from reconciliation are both visible without re-reading actor nodes.
     // Live alias for network snapshots and weapons. A replacement dictionary
@@ -179,13 +122,6 @@ public partial class WarUnitState
     internal double BoostConsumption { get; private set; } = 1;
     internal double BoostRecovery { get; private set; } = 1;
     internal double SystemSpeed { get; private set; } = 1;
-
-    public void bind_skills(GDictionary passives, bool ejection, bool available)
-    {
-        _passives = passives;
-        has_actions = available;
-        has_ejection = ejection;
-    }
 
     public void bind_flight(bool equipped, bool armament, double rate, double cooldown, double height)
     {
@@ -223,19 +159,29 @@ public partial class WarUnitState
     // Match the scene's AbilityEvent values. Only a transition that needs a
     // scene side effect crosses the boundary. A transition may replace the
     // loadout synchronously, so read the next edge from the live state.
-    private enum AbilityEvent { Evade, Hold, Flight, SpaceLoadout, Transform, Dead, Detonate, Drained, Expired }
+    private enum AbilityEvent { Evade, Flight, Dead = 4, Detonate, Drained, Expired }
     private void NotifyAbility(double delta, AbilityEvent kind) =>
         _actionNode.Call(DispatchAbility, delta, (int)kind);
     private bool ActionLocked => Weapons.blocked(Weapons.special_stage.Count != 0 || clash.Count != 0, Weapons.HasJobs);
 
     public void step_abilities(double delta)
     {
-        int phases = AbilityInput(delta);
+        var input = Command.Read(_data, _row, sim_time);
+        PublishAbilities(delta, input.Evaluate(delta));
+    }
+
+    private void PublishAbilities(double delta, in Ability result)
+    {
+        skill_cooldown = result.Skill;
+        form_cooldown = result.Form;
+        evasion = result.Evasion;
+        boost_held = result.BoostHeld;
+        int phases = result.Phases;
         if (phases == 0) return;
         if ((phases & Tap) != 0)
         {
             bool human = is_player || owner_peer > 0;
-            if (boost_pressed(human, human && _passives.ContainsKey(EvadeTag), ActionLocked))
+            if (boost_pressed(human, human && _passives.ContainsKey(EvadeTag), ActionLocked) && try_evade())
                 NotifyAbility(delta, AbilityEvent.Evade);
         }
         if ((phases & SystemPhase) != 0) StepSystem(delta, true);
@@ -249,11 +195,24 @@ public partial class WarUnitState
             ActionLocked, in_space, _canFly, _flightWeapons, order_flight && in_space && Weapons.attacking, _flightDelay);
         if (flight == Flight.Blocked) return;
         double heat = _flightHeat;
-        if (flight == Flight.SpaceLoadout) NotifyAbility(delta, AbilityEvent.SpaceLoadout);
+        if (flight == Flight.SpaceLoadout)
+        {
+            double delay = _flightDelay;
+            Body.Call("change_form", transformed);
+            form_cooldown = delay;
+        }
         else if (flight == Flight.Toggle) NotifyAbility(delta, AbilityEvent.Flight);
         if (change_transform(delta, order_flight, order_transform, heat, FullBoost ? BoostConsumption : 1,
             _canTransform, order_transform && Weapons.attacking))
-            NotifyAbility(delta, AbilityEvent.Transform);
+        {
+            // A rig swap can install a different transform spec synchronously.
+            double delay = _transformDelay;
+            var previous = transform_ability;
+            Body.Call("change_form", transformed);
+            form_cooldown = delay;
+            _actionNode.Call("_present_transform", previous);
+            transform_held = order_transform;
+        }
     }
 
     public void step_system(double delta, bool inputAllowed) => StepSystem(delta, inputAllowed);
@@ -284,28 +243,7 @@ public partial class WarUnitState
             if (charging_id.Length != 0) charging_id = "";
             return;
         }
-        NotifyAbility(delta, AbilityEvent.Hold);
-    }
-
-    private int AbilityInput(double delta)
-    {
-        bool equipped = has_actions, active = active_system, boost = order_boost;
-        bool system = order_system || order_boost_system;
-        bool flight = order_flight, transform = order_transform, hasEjection = has_ejection;
-        if (skill_cooldown != 0) skill_cooldown = Decay(skill_cooldown, delta);
-        if (form_cooldown != 0) form_cooldown = Decay(form_cooldown, delta);
-        if (evasion != 0) evasion = Decay(evasion, delta);
-        if (!equipped && !active && detonation_remaining < 0 && !flying && !transformed) return 0;
-        int phases = boost && !boost_held && sim_time >= evade_until ? Tap : 0;
-        if (boost_held != boost) boost_held = boost;
-        if (hp <= 0 || active || detonation_remaining >= 0 || skill_held || skill_charge != 0 ||
-            charging_id.Length != 0 || system || (transform && hasEjection))
-            return phases | SystemPhase | FormPhase;
-        // Held form buttons without an edge cannot toggle a form. Only
-        // active flight has a continuous cost. System/charge handling above
-        // must still see a new stun or lock before this idle shortcut.
-        if (flying || flight != flight_held || transform != transform_held) phases |= FormPhase;
-        return phases;
+        HoldAbility(delta, eject);
     }
 
     public bool boost_pressed(bool human, bool emergency, bool locked)

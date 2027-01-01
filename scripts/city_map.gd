@@ -101,17 +101,22 @@ func _ready() -> void:
 		building_shadows.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(building_shadows)
 		building_shadows.draw.connect(_draw_building_shadows)
+	# Batching must retain the same sampler as standalone sprites, especially
+	# for snow shaders whose coverage depends on the sampled tree color.
+	var pixel_terrain: bool = Session.city.get("cityStyle")=="hongkong" or Session.city.id in ["PVP_NY_1", "ORBITAL_FRONT_3BASE", "NEWCITY_01"]
 	var batched_canopy: MeshInstance2D
 	if LobbyClient.worker_ticket.is_empty() and DisplayServer.get_name() != "headless" and use_prop_atlas:
 		props.prepare(map_sprites)
 		batched_canopy = props.batch_canopy(self, map_sprites)
-		if batched_canopy: canopies.append(batched_canopy)
+		if batched_canopy:
+			if pixel_terrain: batched_canopy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			canopies.append(batched_canopy)
 	for item in map_sprites if LobbyClient.worker_ticket.is_empty() else []:
 		if batched_canopy and item.get("canopy", false): continue
 		var sprite := Sprite2D.new()
 		sprite.texture = props.texture(item.file)
 		# Match pixel terrain, including the rubble texture on destruction.
-		if Session.city.get("cityStyle")=="hongkong" or item.has("pointId") or item.file == FORTRESS or Session.city.id in ["PVP_NY_1", "ORBITAL_FRONT_3BASE", "NEWCITY_01"]:
+		if pixel_terrain or item.has("pointId") or item.file == FORTRESS:
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.position = Vector2(item.x, item.y)
 		sprite.rotation = float(item.get("angle", 0))
@@ -517,6 +522,13 @@ func building_contact(building: Dictionary, point: Vector2) -> Vector2:
 			previous = vertex
 	return best
 
+# Both the city grid and the live ballistic query need the same conservative
+# footprint, including polygons that touch a neighbouring cell at an edge.
+func shot_cell_bounds(wall: Rect2) -> Rect2i:
+	var bounds := wall.grow(1.0)
+	var first := cell_for(bounds.position)
+	return Rect2i(first, cell_for(bounds.end) - first + Vector2i.ONE)
+
 func index_building(id:String,wall:Rect2)->void:
 	var low:=Vector2i((wall.position/BUILDING_CELL).floor());var high:=Vector2i((wall.end/BUILDING_CELL).floor())
 	for x in range(low.x,high.x+1):
@@ -524,13 +536,9 @@ func index_building(id:String,wall:Rect2)->void:
 			var cell:=Vector2i(x,y)
 			if not building_cells.has(cell):building_cells[cell]=[]
 			building_cells[cell].append(id)
-	# Use the enclosing box as a conservative broad phase. Include both endpoint cells and a
-	# small margin to cover boundaries at exact tile coordinates.
-	var bounds := wall.grow(1.0)
-	var cell_min := cell_for(bounds.position)
-	var cell_max := cell_for(bounds.end)
-	for y in range(cell_min.y, cell_max.y+1):
-		for x in range(cell_min.x, cell_max.x+1):
+	var covered := shot_cell_bounds(wall)
+	for y in range(covered.position.y, covered.end.y):
+		for x in range(covered.position.x, covered.end.x):
 			shot_cells[y*grid.region.size.x+x] = 1
 	var clearance:=wall.grow(42)
 	var first:=cell_for(clearance.position);var last:=cell_for(clearance.end)

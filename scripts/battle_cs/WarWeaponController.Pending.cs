@@ -30,6 +30,7 @@ public partial class WarWeaponController
         public int Slot, Station, Number;
         public long Group;
         public Restraint Conditions;
+        public bool? Independent;
 
         public readonly void Write(GDictionary row)
         {
@@ -174,7 +175,7 @@ public partial class WarWeaponController
                 if (!row.TryGetValue(SlotKey, out var value)) continue;
                 slot = value.AsInt32();
             }
-            if (_scene.Call(DamageBlocked, slot).AsBool()) CancelRound(j);
+            if (damage_blocked(slot)) CancelRound(j);
         }
     }
 
@@ -225,7 +226,7 @@ public partial class WarWeaponController
 
     // The mode of a queue may change in mid-event. In particular, a listener
     // can obtain the entire pending Array for the first time during discharge.
-    private bool AdvanceVolley(double delta)
+    private bool AdvanceVolley(double delta, int start, int prepared, double[]? before, double[]? after)
     {
         bool emitted = false;
         for (int j = JobCount - 1; j >= 0; --j)
@@ -235,7 +236,8 @@ public partial class WarWeaponController
             DeferredRound round;
             if (row == null)
             {
-                _rounds[j].Time -= delta;
+                double current = _rounds[j].Time;
+                _rounds[j].Time = j < prepared && current == before![start+j] ? after![start+j] : current - delta;
                 if (_rounds[j].Time > 0) continue;
                 round = _rounds[j];
             }
@@ -255,14 +257,12 @@ public partial class WarWeaponController
             }
             emitted = true;
             using var borrowed = row != null ? round.Shot : default(Variant);
-            var disposition = PrepareJob(round.Slot, round.Shot);
-            _timesVerified = false;
-            if (disposition != Discharge.Cancel)
+            if (round.Shot.VariantType == Variant.Type.Dictionary)
             {
-                bool paid = disposition == Discharge.Paid;
-                _scene.Call(EmitDirect, round.Slot, round.Shot, round.Station, Math.Max(0, round.Number), paid);
-                if (paid) finish_discharge(round.Slot);
+                using var shot = round.Shot.AsGodotDictionary();
+                Emit(round.Slot, shot, round.Station, Math.Max(0, round.Number), false, round.Independent);
             }
+            _timesVerified = false;
             if (j >= JobCount) continue;
             if (_publicJobs == null) RemovePrivate(j);
             else

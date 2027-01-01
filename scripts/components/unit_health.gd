@@ -66,20 +66,16 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 	if actor.exploded or (actor.hp > 0 and actor.invulnerable > 0): return
 	if actor.repairing_at_depot(): actor.cancel_emergency_return()
 	var unit: Dictionary = actor.model.unit
-	var components: Dictionary = weapon.get("damageComponents", {})
-	if components.is_empty(): components = {weapon.get("type", "shell"): float(weapon.get("damage", 0))}
 	var bonuses: Dictionary = attacker.model.unit.get("attackBonuses", {}) if attacker != null else {}
 	var towards: Vector2 = actor.position.direction_to(source)
 	var shield_fraction: float = actor.get_parent().projectile_system.shield_ray(actor, source, actor.position) if weapon.get("type", "") == "melee" and attacker != null else INF
 	var melee_contact := shield_fraction <= 1.0
 	var melee: bool = weapon.get("type", "") == "melee"
 	var channel := "melee" if melee else "shooting"
-	var rear: bool = attacker != null and not weapon.get("areaDamage", false) and Vector2.from_angle(actor.facing).dot(towards) < 0
-	var resolved: PackedFloat64Array = actor.state_kernel.resolve_contact(components, bonuses,
-		unit.get("defenses", {}), unit.get("shield", {}).get("defenses", {}),
+	var resolved: PackedFloat64Array = actor.state_kernel.weapon_contact(unit, weapon, bonuses,
 		attacker.abilities.attack_bonus(channel) if attacker != null else 0.0,
-		attacker.parts.attack_factor if attacker is WarCombatActor else 1.0, melee, shield_hit or melee_contact,
-		rear, float(weapon.get("trueDamage", NAN)), actor.attributes.hp, field, weapon, towards)
+		attacker.parts.attack_factor if attacker is WarCombatActor else 1.0, attacker != null, shield_hit or melee_contact,
+		actor.attributes.hp, towards)
 	var contact := int(resolved[0])
 	if contact >= Contact.WRECKED:
 		if contact == Contact.SHATTERED: actor.explode()
@@ -99,20 +95,13 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.arsenal.cancel_broken_weapons()
 			actor.feedback.emit(actor, "shieldBreak", {})
 	else:
-		if weapon.get("delivery",{}).get("kind")=="shock":
-			actor.knockback -= towards * float(weapon.delivery.get("force",350))
+		if not is_nan(resolved[5]):
+			actor.knockback -= towards * resolved[5]
 			if actor.get_parent().network!=null and actor.get_parent().is_authority:
 				actor.get_parent().network.events.append(["impulse",actor.actor_id,actor.knockback])
-		var dp_damage := float(weapon.get("damageProfile", {}).get("direct", {}).get("dp", weapon.get("nativePayload", {}).get("DpDamage", 0)))
-		var duel: Dictionary = unit.get("duel", {})
-		var dp_defense: Dictionary = unit.get("defenses", {}).get("dp", {})
-		var maximum := float(duel.get("dpMax", 1000))
-		var response: PackedFloat64Array = actor.state_kernel.hit_response(dp_damage, critical,
+		var response: PackedFloat64Array = actor.state_kernel.weapon_response(unit, weapon, critical,
 			actor.abilities.has_passive("assault_armor"),
-			actor.arsenal.melee_active() and actor.abilities.has_passive("melee_combo_control"),
-			float(dp_defense.get("percent", 0)), float(dp_defense.get("flat", 0)), actor.parts.dp_factor,
-			maximum, float(duel.get("dazeThresholdRate", 0.75)), float(duel.get("staggerDuration", 2)),
-			float(duel.get("dazeDuration", 1)), float(weapon.get("statusStun", 0)), float(duel.get("dpRecoveryDelay", 3)))
+			actor.arsenal.melee_active() and actor.abilities.has_passive("melee_combo_control"), actor.parts.dp_factor)
 		var event_id := int(response[0])
 		var extra_stun := response[1]
 		if event_id:
@@ -124,8 +113,8 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.visual.state_clip = "Common_Stun"
 			actor.visual.clock = 0; actor.visual.attack_clip = ""; actor.visual.pose_valid = false
 			actor.feedback.emit(actor, "stun", {})
-		if float(weapon.get("statusBurn", 0)) > 0:
-			ignite(float(weapon.statusBurn), attacker, weapon)
+		if resolved[6] > 0:
+			ignite(resolved[6], attacker, weapon)
 		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
 	if amount > 0 and actor.get_parent() is WarBattleWorld:
 		actor.get_parent().engineering.sfs.hit(actor,hp_before-actor.hp)

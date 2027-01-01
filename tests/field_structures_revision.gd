@@ -66,7 +66,9 @@ func run():
 		var kind:String = choices[i]
 		hud.wheel = true
 		hud.select_at(Vector2.from_angle(PI+TAU*i/choices.size()))
-		if i==0: await process_frame
+		if i==0:
+			await process_frame
+			await physics_frame
 		hud.select_item()
 		check((hud.blueprint==kind or kind=="wall1h" and hud.blueprint=="wall1v") and not seen.has(kind),"unique wheel sector "+kind)
 		seen[kind] = true
@@ -139,7 +141,9 @@ func run():
 			if not defense.rounds.is_empty():
 				var shot:Dictionary = defense.rounds.back()
 				check(shot.ship==gun,"correct turret fires "+kind)
-				check(shot.origin.is_equal_approx(gun.gun.to_global(Vector2(-gun.tip.y,-gun.tip.x))),"muzzle "+kind)
+				# gun.tip is already world-scaled. Transform the local sprite tip once.
+				var sprite_tip: Vector2 = Plans.MOUNTS[Plans.TOWERS[kind][1]][2]
+				check(shot.origin.is_equal_approx(gun.gun.to_global(Vector2(-sprite_tip.y,-sprite_tip.x))),"muzzle "+kind)
 				if gun.weapon.category=="missile":
 					check(shot.target==other,"guidance "+kind)
 					for n in 3: defense.tick(0.201)

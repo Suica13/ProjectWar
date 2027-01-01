@@ -11,9 +11,8 @@ namespace ProjectWar.Battle;
 /// </summary>
 public partial class WarBattleSimulation : RefCounted
 {
-    private static readonly StringName Think = "_think_roster", Apply = "_apply_command",
-        Prepare = "_prepare_scene_input", Present = "presentation_active",
-        Remote = "step_remote", Redeploy = "_try_redeploy",
+    private static readonly StringName Think = "_think_roster",
+        Present = "presentation_active", Remote = "step_remote",
         Presented = "presented_count";
     internal BattleSurface? Surface;
     private static readonly StringName PresentSurface = "_present_surface";
@@ -25,46 +24,63 @@ public partial class WarBattleSimulation : RefCounted
                 seat.Body.Call(PresentSurface, viewer);
     }
 
-    private int[] _decisionIds = [];
-    private long _nextDecision;
-    private double _decisionCredit;
+    private MatchClock _clock = new();
+    public void attach(WarBattleGrid grid)
+    {
+        if (ReferenceEquals(_clock, grid.Simulation.Clock)) return;
+        // A mission can specify time limits before it is added to the tree.
+        grid.Simulation.Clock.CopyFrom(_clock);
+        _clock = grid.Simulation.Clock;
+    }
     public long committed_moves { get; private set; }
 
-    private static readonly StringName Reinforce = "_step_reinforcements", PrepareAI = "_prepare_decisions",
+    private static readonly StringName PrepareAI = "_prepare_decisions",
         FinishAI = "finish_decisions", Frame = "_prepare_view", Follow = "_after_moves",
         Step = "step", Objectives = "_step_objectives",
         Finish = "finish_match", Retire = "_retire_effects", Operation = "operation",
         Motion = "motion_space", Strategic = "strategic";
-    public double elapsed { get; set; }
-    public double remaining { get; set; } = 300;
-    public double objective_clock { get; set; }
+    public double elapsed { get => _clock.Elapsed; set => _clock.Elapsed = value; }
+    public double remaining { get => _clock.Remaining; set => _clock.Remaining = value; }
+    public double objective_clock { get => _clock.ObjectiveClock; set => _clock.ObjectiveClock = value; }
 
     // This is the whole authority tick, including the ordering between
     // movement, melee, projectiles and objectives. The scene supplies map,
     // equipment, networking and rendering services.
-    public long advance(Node world, double delta, RefCounted spatial, WarBattleGrid grid,
+    private long Advance(Node world, double delta, RefCounted spatial, WarBattleGrid grid,
         GDictionary commands, GodotObject? owners, GodotObject? sector, GodotObject melee,
         GodotObject projectiles, GDictionary jobs, int decisionLimit, bool render, GDictionary profile)
     {
         ulong start = Time.GetTicksUsec();
         elapsed += delta;
         using (grid.Sections?.Measure("reinforcements"))
-            world.Call(Reinforce);
+        {
+            using var routes = world.Get(Flights).AsGodotDictionary();
+            land_due(world, routes);
+        }
         remaining = Math.Max(0, remaining - delta);
         bool enabled;
         using (grid.Sections?.Measure("index_prepare"))
             enabled = world.Call(PrepareAI).AsBool();
-        using (grid.Sections?.Measure("decisions"))
-            Decide(world, grid, decisionLimit, enabled);
-        using (grid.Sections?.Measure("index_finish"))
-            spatial.Call(FinishAI);
+        var simulation = grid.Simulation;
+        simulation.ScheduleDecisions(decisionLimit, enabled);
+        try { grid.ScheduleClocks(delta); }
+        finally { grid.Worker.Join(); }
+        try
+        {
+            using (grid.Sections?.Measure("decisions"))
+                if (simulation.Ready > 0) world.Call(Think, simulation.Decisions, simulation.Ready);
+            using (grid.Sections?.Measure("index_finish"))
+                spatial.Call(FinishAI);
+        }
+        finally { grid.JoinClocks(); }
         ulong mark = Stamp(profile, "ai", start);
 
-        // Latch the last complete root transforms before any actor moves.
+        // This call can rebind motion space. Take the snapshot afterwards.
+        Rect2 visible;
         using (grid.Sections?.Measure("view_latch"))
-            LatchRoots(world, grid, world.Call(Frame).AsRect2(), render);
+            visible = world.Call(Frame).AsRect2();
         AdvanceRoster(world, grid, world.Get(Motion).As<WarMotionSpace>(), delta,
-            commands, owners, sector, jobs);
+            commands, owners, sector, jobs, visible, render);
         world.Call(Follow);
         mark = Stamp(profile, "actors", mark);
 
@@ -75,12 +91,8 @@ public partial class WarBattleSimulation : RefCounted
         using (grid.Sections?.Measure("strategic"))
             world.Get(Strategic).AsGodotObject()?.Call(Step, delta);
         mark = Stamp(profile, "projectiles", mark);
-        objective_clock += delta;
-        if (objective_clock >= 0.1)
-        {
-            world.Call(Objectives, objective_clock);
-            objective_clock = 0;
-        }
+        double pulse = _clock.ObjectivePulse(delta);
+        if (pulse > 0) world.Call(Objectives, pulse);
         Stamp(profile, "objectives", mark);
         world.Call(Retire, delta);
         if (render) PublishView(delta);
@@ -93,26 +105,6 @@ public partial class WarBattleSimulation : RefCounted
         ulong now = Time.GetTicksUsec();
         totals[key] = totals[key].AsInt64() + (long)(now - from);
         return now;
-    }
-
-    private void Decide(Node world, WarBattleGrid grid, int limit, bool enabled)
-    {
-        int n = grid.Seats.Length;
-        if (n == 0) return;
-        _decisionCredit += Math.Min(limit, (n + 3) / 4) * 0.8;
-        int count = (int)_decisionCredit;
-        _decisionCredit -= count;
-        if (_decisionIds.Length < count) _decisionIds = new int[count];
-        int ready = 0;
-        var data = grid.StateColumns;
-        for (int i = 0; i < count; ++i)
-        {
-            int index = (int)(_nextDecision++ % n);
-            if (enabled && !data.is_player[index] && data.owner_peer[index] == 0 && data.hp[index] > 0
-                && data.Other[index].parked_by < 0)
-                _decisionIds[ready++] = index;
-        }
-        if (ready != 0) world.Call(Think, _decisionIds, ready);
     }
 
     // Sectors advance after the roster tick. The host and the predicted

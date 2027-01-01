@@ -10,9 +10,16 @@ namespace ProjectWar.Battle;
 /// </summary>
 public partial class WarBattleGrid : RefCounted
 {
+    internal BattleThread Worker => Simulation.Worker;
+    internal readonly BattleState Simulation = new();
+    internal UnitActionBatch ActionBatch => Simulation.Actions;
+    public long worker_batches => Worker.Batches;
+    public void start_simulation() => Worker.Start();
+    public void stop_simulation() => Worker.Dispose();
+
     private static readonly StringName State = "state_kernel", Hidden = "fog_hidden";
     internal WarUnitState[] Seats = [];
-    internal UnitColumns StateColumns = new(0);
+    internal UnitColumns StateColumns => Simulation.Units;
     // The melee pass runs after movement. Keep reading the live columns
     // between contacts: a counter can cancel the next actor's tackle.
     public int next_tackler(int start)
@@ -27,19 +34,23 @@ public partial class WarBattleGrid : RefCounted
     // The decision snapshot is immutable until finish_decisions. Movement
     // then writes these same rows. Later phases read the committed positions.
     internal Vector2[] PositionRows => _positions;
-    internal Vector2[] VelocityRows = [];
+    internal Vector2[] VelocityRows => Simulation.Velocities;
     internal WarMotorKernel[] Motors = [];
     internal bool Isolated { get; private set; }
     internal readonly int[] SingleWork = [0];
-    internal double[] MovementHeading = [];
+    internal double[] MovementHeading => Simulation.Headings;
 
-    // A detached one-row view uses the caller's existing columns and inventory.
-    // Do not attach the controller to a new bank during client prediction.
-    internal static WarBattleGrid Preview() => new()
+    // Prediction borrows the live seat. Its scratch positions never replace
+    // the authority's weapon bindings or its network-visible columns.
+    internal static WarBattleGrid Preview()
     {
-        Isolated = true, Seats = new WarUnitState[1], Units = new Node2D[1],
-        Motors = new WarMotorKernel[1], MovementHeading = new double[1], _positions = new Vector2[1], VelocityRows = new Vector2[1]
-    };
+        var view = new WarBattleGrid
+        {
+            Isolated = true, Seats = new WarUnitState[1], Units = new Node2D[1], Motors = new WarMotorKernel[1]
+        };
+        view.Simulation.Resize(1);
+        return view;
+    }
 
     internal Vector2[] DecisionPositions => _positions;
     internal bool HasDecisionPosition(int i) => (uint)i < (uint)_cells.Length && _cells[i] >= 0;
@@ -56,7 +67,7 @@ public partial class WarBattleGrid : RefCounted
 
     // A decision round precedes movement, damage and projectile resolution.
     // Snapshot positions and admission bits only for that read-only round.
-    private Vector2[] _positions = [];
+    private Vector2[] _positions => Simulation.Positions;
     private byte[] _state = [];
     private bool _thinking;
 
@@ -177,18 +188,15 @@ public partial class WarBattleGrid : RefCounted
         var weapons = new WeaponRow[n];
         Units = new Node2D[n];
         Seats = new WarUnitState[n];
-        StateColumns = new UnitColumns(n);
+        Simulation.Resize(n);
         _published = false;
         _state = new byte[n];
         _healthWeights = new double[n];
         Array.Clear(_detail);
         Links = new int[n];
-        _positions = new Vector2[n];
-        VelocityRows = new Vector2[n];
         _velocityRound = new int[n];
         _pressureRevision = -1;
         Motors = new WarMotorKernel[n];
-        MovementHeading = new double[n];
         _previous = new int[n];
         _cells = new int[n];
         _focus = new int[n];
@@ -393,6 +401,31 @@ public partial class WarBattleGrid : RefCounted
 
     private static readonly StringName LineClear = "line_clear";
     private (float Distance, int Rank, int Index)[] _lockOrder = [];
+
+    // Static guns use the live grid before movement. Never return the whole
+    // friendly formation to script just to reject it there. For acquisition
+    // try the closest candidate first. Keep traversal order for equal ranges.
+    public void turret_targets(GArray result, Vector2 center, double radius, int team)
+    {
+        result.Clear();
+        if (Units.Length == 0) return;
+        var cursor = new Cursor(this, center, radius);
+        if (_lockOrder.Length < Units.Length) _lockOrder = new (float, int, int)[Units.Length];
+        int count = 0;
+        double limit = radius * radius;
+        for (int i = cursor.Next(); i >= 0; i = cursor.Next())
+        {
+            var seat = Seats[i];
+            if (seat.team == team || !seat.CanTarget || seat.entry_remaining > 0 || seat.invulnerable > 0) continue;
+            float distance = center.DistanceSquaredTo(Units[i].Position);
+            if (distance > limit) continue;
+            _lockOrder[count] = (distance, count, i);
+            ++count;
+        }
+        var list = _lockOrder.AsSpan(0, count);
+        list.Sort();
+        foreach (var entry in list) result.Add(Units[entry.Index]);
+    }
 
     // Only needed when the nearest conventional seeker target was occluded.
     // Sort cheap geometry first, then stop at the first live, visible target.

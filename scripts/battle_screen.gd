@@ -95,6 +95,9 @@ func _update_interaction() -> void:
 	focused_hull = world.pilots.boarding_target(world,driver) if available and driver.on_foot() else null
 	if focused_hull != null and focused_hull.fog_hidden: focused_hull = null
 	var site:String = world.facility_interaction(driver) if available and not driver.on_foot() else ""
+	if world.engineering.focused_site != site:
+		world.engineering.focused_site = site
+		world.engineering.queue_redraw()
 	focused_pack = false
 	focused_sfs = site if not site.is_empty() and world.engineering.all_sites[site].kind == "sfs" else ""
 	focused_depot = site if focused_sfs.is_empty() else ""
@@ -226,11 +229,6 @@ func _pilot_released(canceled := false) -> void:
 		_request_interaction()
 		return
 	if pilot_boarding and world.player.on_foot():
-		var target: WarCombatActor = world.pilots.boarding_target(world,world.player,pilot_target_id)
-		if target == null:
-			_show_warning("请靠近自己的机体或遗弃机体", false)
-			return
-		pilot_target_id = target.actor_id
 		pilot_request = "board"
 
 var status: Label
@@ -297,10 +295,12 @@ var lock_target = null:
 			value.set_viewer_lock(true)
 			GameAudio.cue("lock")
 var scope_return_travel := 0.0
+var scope_stop := Vector2.INF
 var scoped := false:
 	set(value):
 		if scoped == value: return
 		scoped = value
+		scope_stop = Vector2.INF
 		# Measure the trip back to the normal follow position on the next camera tick.
 		scope_return_travel = 0.0 if value else -1.0
 # Fractions of center-to-edge distance. Only the outer half of each axis pans.
@@ -313,7 +313,9 @@ var weapon_bar: Control
 var ui_clock := 0.0
 var _instruments_tick := -1
 var _instruments_delta := 0.0
-var _interaction_tick := -1
+# Screen-space input may move between a click and the next simulation
+# frame. Freeze the world point, never the visibility or target list.
+var _lock_request := Vector2.INF
 var deployment: Control
 var deployment_info: Control
 var base_button: Button
@@ -656,7 +658,14 @@ func begin_overview() -> void:
 	deployment.hide()
 
 func _physics_process(_delta: float) -> void:
+	var lock_point := _lock_request
+	_lock_request = Vector2.INF
 	if overview: return
+	if scoped and not spectating and not world.ended:
+		var origin: Vector2 = world.player.visual.muzzle_position(world.player.slot)
+		scope_stop = world.projectile_system.scope_endpoint(world.player,origin,_aim_world_position())
+	_update_interaction()
+	builder.refresh()
 	# A neutral input must not overwrite the request before the authority consumes it.
 	if emergency_page.visible: return
 	if return_request_until > 0:
@@ -686,6 +695,8 @@ func _physics_process(_delta: float) -> void:
 	var cursor := _aim_world_position()
 	if builder.field.equipped(world.player): lock_target = null
 	else:
+		if lock_point.is_finite() and not spectating and world.player.hp > 0 and not world.player.awaiting_deployment:
+			_acquire_lock(lock_point)
 		_update_target_lock(_delta, cursor)
 		if held_aim_position.is_finite() and (Gamepad.active or touch_mode): cursor = held_aim_position
 	var target_point: Vector2 = Aim.lead(world.player,lock_target) if is_instance_valid(lock_target) else cursor
@@ -708,8 +719,15 @@ func _physics_process(_delta: float) -> void:
 	if world.player.relief != null and is_instance_valid(lock_target):
 		command.aim_actor = lock_target.actor_id
 	if not pilot_request.is_empty():
-		command.pilot = pilot_request
-		if pilot_request == "board": command.board_target = pilot_target_id
+		if pilot_request == "board":
+			var target := world.pilots.boarding_target(world,world.player,pilot_target_id)
+			if target == null:
+				_show_warning("请靠近自己的机体或遗弃机体", false)
+			else:
+				command.pilot = "board"
+				command.board_target = target.actor_id
+		else:
+			command.pilot = pilot_request
 		pilot_request = ""
 	if boost_input and not boost_button: command.stick_boost = true
 	mobile_fire_pending = false
@@ -886,14 +904,7 @@ func _process(delta: float) -> void:
 	if artillery_map.visible:
 		if not world.player.sfs_unit.is_empty(): _close_tactical()
 		else: artillery_map.update_cursor(delta)
-	# Render-rate input and aim remain independent of simulation-rate state.
-	# Keep tracking any visible hint while the camera interpolates. When
-	# nothing is nearby there is no reason to rescan facilities between ticks.
 	var tick := Engine.get_physics_frames()
-	if tick != _interaction_tick or interaction_prompt.visible or world.network != null:
-		_interaction_tick = tick
-		_update_interaction()
-	builder.refresh()
 	_instruments_delta += delta
 	if tick != _instruments_tick or world.network != null or deploying or spectating:
 		_instruments_tick = tick
@@ -1579,6 +1590,7 @@ func _update_touch() -> void:
 			"secondary": secondary_input=true
 
 func _clear_inputs(reset_aim := false) -> void:
+	_lock_request = Vector2.INF
 	weapon_wheel.cancel()
 	weapon_wheel.navigation_keys.clear()
 	requested_secondary_slot = -1
@@ -1605,13 +1617,20 @@ func _clear_inputs(reset_aim := false) -> void:
 		world.submit_command(world.player.actor_id, {"move": Vector2.ZERO, "fire": false, "boost": false, "guard": false, "secondary": false})
 
 func _toggle_lock() -> void:
+	if _lock_request.is_finite():
+		_lock_request = Vector2.INF
+		return
 	if scope_capable(world.player.weapon_data()):
 		scoped = not scoped
 		return
 	if lock_target != null:
 		lock_target = null
 		return
-	_acquire_lock(_aim_world_position())
+	var point := _aim_world_position()
+	if WarBattleWorld.physics_locked():
+		_lock_request = point
+	else:
+		_acquire_lock(point)
 
 func _guided_equipped() -> bool:
 	var actor = world.player

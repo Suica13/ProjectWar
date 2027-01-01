@@ -101,16 +101,9 @@ static func apply(s, state:Dictionary):
 static func present(s,delta:float):
 	# Extrapolate visuals only. A packet gap must never detonate a disarmed device.
 	s.raids.step(delta)
-	var focus = s.nearby(s.world.player) if not s.devices.is_empty() else null
 	for d in s.devices:
-		d.highlight = d == focus
-		d.impact = maxf(0,d.impact-delta)
-		if d.fuse > 0: d.fuse = maxf(0,d.fuse-delta)
+		d.present(delta)
 		if d.carrier != null:
-			if d.action != "":
-				d.progress = minf(1,d.progress+delta/s.PLACE_TIME)
-				var t := smoothstep(0.12,0.88,d.progress)
-				d.grip = t if d.action == "pickup" else 1-t
 			d.sync_grip(d.carrier.visual)
 			d.visible = d.carrier.visible
 		else: d.visible = true

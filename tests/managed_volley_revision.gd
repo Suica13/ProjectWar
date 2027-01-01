@@ -190,6 +190,33 @@ func check_barriers(world, system, query) -> void:
 		check(state.size()==101 and var_to_bytes(state)==var_to_bytes(reference),"mixed volley lifecycle and exact float order")
 	system.active.clear()
 
+func check_grazing(world, system, query, walls: PackedByteArray) -> void:
+	# Deliberately mark empty floor as suspect. Only one shot in the
+	# middle of the order visits it. Exact rays must leave clocks intact.
+	var width: int = world.city.grid.region.size.x
+	var cell: float = world.city.CELL
+	var spot := Vector2(300,240)
+	walls[int(spot.y/cell)*width+int(spot.x/cell)] = 1
+	query.set_terrain(walls,width,cell)
+	var shot = load("res://scripts/components/projectile_system.gd").Shot
+	for x in [100,300,500]:
+		var p = shot.from_record({"owner":world.actors[0],"position":Vector2(x,240),
+			"weapon":{"type":"shell","projectile":{}},"life":10.0,"direction":Vector2.RIGHT,
+			"remaining":500.0,"speed":50.0,"elevation":1.0,"initial_elevation":1.0})
+		p.straight_flight = true
+		system.active.append(p)
+	var stops: int = query.wall_stops
+	system.step(0.02)
+	var changes: int = query.order_changes
+	for step in 4:
+		system.step(0.02)
+		check(system.active.size() == 3 and system.active[1].position == spot + Vector2(step+2,0),
+			"grazing shot advances once between two other rounds")
+	check(query.wall_stops == stops + 5 and changes == query.order_changes, "exact miss keeps order")
+	walls.fill(0)
+	query.set_terrain(walls,width,cell)
+	system.active.clear()
+
 func run() -> void:
 	seed(51420)
 	var session = root.get_node("Session")
@@ -276,6 +303,7 @@ func run() -> void:
 	system.prepare_grid()
 	check_shields(world,system,query)
 	check_barriers(world,system,query)
+	check_grazing(world,system,query,walls)
 	var shot_script = load("res://scripts/components/projectile_system.gd").Shot
 	check(system.probe_terrain,"terrain and flight probes available")
 	var repeat := 240 if "--timings" in OS.get_cmdline_user_args() else 10

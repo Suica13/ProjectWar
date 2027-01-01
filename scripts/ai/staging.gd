@@ -1,11 +1,7 @@
 extends RefCounted
 ## Assign a destination inside the objective, without changing which objective
 ## was chosen. Only the authority needs to remember the approach positions.
-const Navigation = preload("res://scripts/ai/navigation.gd")
 const SPACING := 94.0
-const RECALL_TRAVEL_TIME := 13.0
-const SAFE_SECONDS := 4.0
-const DISENGAGE_DISTANCE := 300.0
 const DANGER_RADIUS := 1600.0
 const CLOSE_THREAT := 550.0
 
@@ -56,12 +52,6 @@ static func station(ai, actor: WarCombatActor, state: Dictionary, site: Dictiona
 	actor.path_refresh = 0
 	return best
 
-# Remember the last exposed position, not just the current target. Breaking
-# line of sight or losing target selection alone must not start a recall.
-static func exposed(actor: WarCombatActor, state: Dictionary, now: float) -> void:
-	state.last_exposure = actor.position
-	state.retry_return = now + SAFE_SECONDS
-
 static func unsafe(ai, actor: WarCombatActor, target) -> bool:
 	var world=ai.world
 	if actor.burn_remaining>0 or ai.Threats.avoid_projectiles(ai,actor,true)!=Vector2.ZERO:return true
@@ -73,49 +63,7 @@ static func unsafe(ai, actor: WarCombatActor, target) -> bool:
 	return is_instance_valid(target) and target.hp>0 and not target.awaiting_deployment and ai.in_sight(actor,target) and world.line_clear(actor.position,target.position)
 
 static func return_if_safe(ai, actor: WarCombatActor, state: Dictionary, base: Dictionary, target) -> bool:
-	var world = ai.world
-	if world.operation != null or actor.cargo != null or not actor.can_emergency_return(): return false
-	var distance := actor.position.distance_to(Vector2(base.x,base.y)) - float(world.base_radius(base))
-	var speed := maxf(actor.motor.speeds[0],(actor.motor.speeds[0]+actor.motor.speeds[6])*0.5)
-	if actor.in_space: speed *= 1.25
-	if distance < maxf(2000.0, speed * RECALL_TRAVEL_TIME): return false
-	if unsafe(ai,actor,target):
-		exposed(actor,state,world.elapsed)
-		return false
-	if world.elapsed < float(state.get("retry_return",0.0)): return false
-	if state.has("last_exposure") and actor.position.distance_squared_to(state.last_exposure)<DISENGAGE_DISTANCE*DISENGAGE_DISTANCE:return false
-	state.next_safety_check = world.elapsed + 0.2
-	state.retry_return = world.elapsed + 5.0
-	state.boost = false
-	state.erase("boost_direction")
-	actor.path.clear()
-	actor.path_refresh = 0
-	world.submit_ai_command(actor.actor_id,{"return_destination":str(base.id)})
-	return true
-
-static func approach(world, actor: WarCombatActor, state: Dictionary, destination: Vector2) -> Vector2:
-	var offset := destination - actor.position
-	if offset.length_squared() > 230*230:
-		# On open ground follow the individual approach lane, not a shared
-		# diagonal grid waypoint. Keep normal pathfinding near obstacles/cliffs.
-		if not actor.in_space and actor.relief == null and offset.length_squared() < 1800*1800:
-			var side := offset.normalized().orthogonal() * WarCombatActor.RADIUS
-			if world.line_clear(actor.position,destination) and world.line_clear(actor.position+side,destination+side) and world.line_clear(actor.position-side,destination-side):
-				actor.path.clear()
-				state.braking = offset.length() < 230 + actor.velocity.length() * 0.5
-				return offset.normalized()
-		return Navigation.follow(world,actor,state,destination)
-	if not world.line_clear(actor.position,destination):
-		return Navigation.follow(world,actor,state,destination)
-	# The A* waypoint tolerance is almost one body wide. Finish with precise
-	# steering so two adjacent slots don't collapse onto the same grid cell.
-	state.braking = true
-	actor.path.clear()
-	var coast := Navigation.space_drag(actor) if actor.in_space else (0.64 if actor.motor.hover else 0.32)
-	var correction := offset - actor.velocity * coast
-	if offset.length_squared() < 18*18 or correction.length_squared() < 12*12: return Vector2.ZERO
-	if not actor.motor.vehicle.is_empty() and correction.dot(offset) <= 0: return Vector2.ZERO
-	return (correction / maxf(55,actor.motor.speeds[0]*coast)).limit_length()
+	return ai._drive.recall(ai.world, ai, actor.state_kernel, state, base, target, ai.world.elapsed)
 
 static func avoid_neighbors(ai, actor: WarCombatActor, move: Vector2, staging: bool) -> Vector2:
 	var steer: Vector3 = ai._drive.neighbors(actor.state_kernel,ai.world.spatial.native_grid,

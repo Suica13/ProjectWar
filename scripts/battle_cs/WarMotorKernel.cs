@@ -1,5 +1,7 @@
 using Godot;
 using System;
+using static ProjectWar.Battle.MotorFrame;
+using Input = ProjectWar.Battle.MotorFrame.Input;
 using GDictionary = Godot.Collections.Dictionary;
 
 namespace ProjectWar.Battle;
@@ -27,6 +29,7 @@ public partial class WarMotorKernel : RefCounted
     private Vector2 _bounds;
     private bool _hover, _vehicle, _aircraft, _ship, _canWalk;
     internal bool Hover => _hover;
+    internal double Capacity => _capacity;
     internal bool IsTank { get; private set; }
     internal bool Flies => _aircraft || _ship;
     internal double CruiseHeight { get; private set; }
@@ -133,11 +136,9 @@ public partial class WarMotorKernel : RefCounted
         motor.Set("hover_skirt", skirt);
         motor.Set("forced_injection", forced);
 
-        int legs = (broken.ContainsKey("leftLeg") ? 1 : 0) + (broken.ContainsKey("rightLeg") ? 1 : 0);
-        int arms = (broken.ContainsKey("leftArm") ? 1 : 0) + (broken.ContainsKey("rightArm") ? 1 : 0);
-        double walk = 1.0 - legs * 0.10, turn = walk - arms * 0.05;
-        double thrust = broken.ContainsKey("backpack") ? 0.75 : 1.0;
-        boost_pose = _allowed && legs > 0;
+        var lost = WarUnitState.PartLoss(broken);
+        double walk = lost.Walk, turn = lost.Turn, thrust = lost.Thrust;
+        boost_pose = _allowed && lost.Legs > 0;
         _canWalk = !_hover && !tank && !_aircraft && !_ship;
         _canStep = !tracks && !boost_pose && id != "Pilot";
         using var animation = Section(model, "animations");
@@ -201,7 +202,9 @@ public partial class WarMotorKernel : RefCounted
         }
         motor.Set("speeds", _speeds);
         motor.Set("turns", _turns);
-        _driveTable = new DriveTable(this);
+        _driveTable = new DriveTable(_speeds, _turns, _vehicle, _allowed, _launchFromRest,
+            _flightBoostBonus, _startCost, _capacity, _hover, _aircraft, _ship,
+            _inertia, _startupBonus, _consumption, _recovery, _overheatRecovery);
         using var turrets = ListOf(vehicle, "turrets");
         _turrets = new Turret[turrets.Count];
         for (int i = 0; i < _turrets.Length; i++)
@@ -252,10 +255,6 @@ public partial class WarMotorKernel : RefCounted
     private static double Number(GDictionary source, Variant key, double fallback) =>
         source.TryGetValue(key, out var v) ? v.AsDouble() : fallback;
 
-    private static double Wrap(double angle) => angle - Math.Tau * Math.Floor((angle + Math.PI) / Math.Tau);
-    private static double Turn(double from, double to, double max) =>
-        from + Math.Clamp(Wrap(to - from), -max, max);
-
     private void AimTurrets(double aim, double facing, double delta)
     {
         if (_turrets.Length == 0) return;
@@ -269,17 +268,6 @@ public partial class WarMotorKernel : RefCounted
     }
 
     // Snapshot commands before feedback callbacks can alter the current action.
-    [Flags]
-    internal enum Input
-    {
-        Pressed = 1 << 0, Space = 1 << 1, Flying = 1 << 2, System = 1 << 3,
-        Channeling = 1 << 4, Special = 1 << 5, Clash = 1 << 6, Guard = 1 << 7,
-        Melee = 1 << 8, Scoped = 1 << 9, Transformed = 1 << 10, Evading = 1 << 11,
-        DriveAxes = 1 << 12, Attacking = 1 << 13, Counter = 1 << 14
-    }
-
-    internal readonly record struct Strike(int Slot, int Stage, double Age, bool Boosting);
-
     [Flags]
     private enum Output { Boost = 1, Guard = 2, Moving = 4 }
 
@@ -380,50 +368,6 @@ public partial class WarMotorKernel : RefCounted
         _actor.Velocity = velocity.MoveToward(Vector2.Zero, (float)((space ? 262.5 : 525) * delta));
         _actor.MoveAndSlide();
     }
-
-    private static int Bearing(Vector2 direction, double facing)
-    {
-        double angle = Math.Abs(Wrap(direction.Angle() - facing));
-        return angle < Math.PI * 0.25 ? 0 : angle > Math.PI * 0.75 ? 2 : 1;
-    }
-
-    internal readonly record struct Course(Vector2 Direction, double Facing, double Aim, int Bearing);
-    internal readonly record struct Steering(Vector2 Move, Vector2 Aim, double Facing, double Turn, bool Boosting);
-
-    // Numerical only. Worker planning, ordered corrections, prediction and
-    // special actions use identical direction, turning and speed-table math.
-    internal static Course Steer(in Steering input, double delta, bool vehicle = false,
-        bool drive = false, bool stunned = false, bool special = false, bool melee = false,
-        bool tackling = false, bool channeling = false, double forcedHeading = 0)
-    {
-        double facing = input.Facing;
-        var direction = input.Move.LimitLength();
-        if (input.Boosting && direction.IsZeroApprox()) direction = Vector2.FromAngle((float)facing);
-        if (tackling || channeling)
-        {
-            facing = forcedHeading;
-            direction = channeling ? Vector2.Zero : Vector2.FromAngle((float)facing);
-        }
-        double aim = input.Aim.LengthSquared() > 0.001 && !special ? input.Aim.Angle() : facing;
-        if (vehicle)
-        {
-            if (drive)
-            {
-                direction = Vector2.Zero;
-                if (!channeling && !stunned)
-                {
-                    facing = Wrap(facing + input.Move.X * input.Turn * delta);
-                    direction = Vector2.FromAngle((float)facing) * -input.Move.Y;
-                }
-            }
-            else if (direction.LengthSquared() > 0.001)
-                facing = Turn(facing, direction.Angle(), input.Turn * delta);
-        }
-        else facing = Turn(facing, aim, input.Turn * delta * (melee ? 0.5 : 1));
-        return new Course(direction, facing, aim, Bearing(direction, facing));
-    }
-
-    internal static double TurnRate(float baseTurn, bool space) => baseTurn * (space ? 1.25 : 1);
 
     public Vector2 start_impulse(Vector2 velocity, Vector2 direction, double facing,
         double speed, bool space, bool stunned, bool boosting)

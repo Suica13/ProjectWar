@@ -70,6 +70,9 @@ func _contacts(world: WarBattleWorld, view: Rect2, remote: bool, sharing: bool, 
 		Perception.perception_radius(observer),view,_flags,_radii,_time,cut or not sharing)
 
 func refresh(world: WarBattleWorld, delta := 1.0/60.0) -> void:
+	# Spectator camera cuts can also arrive between ticks. The next regular
+	# pass will observe the new camera before publishing any contacts.
+	if WarBattleWorld.physics_locked(): return
 	var had_contacts := not contacts.is_empty()
 	contacts.clear()
 	_time += delta

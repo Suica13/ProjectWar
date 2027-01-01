@@ -41,6 +41,9 @@ func _run() -> void:
 	var canvas := SubViewport.new()
 	canvas.size = Vector2i(1024,640)
 	canvas.transparent_bg = true
+	# This texture is read back, never attached to an on-screen control.
+	# Draw both samples explicitly even if the backend culls unused targets.
+	canvas.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	canvas.world_2d = w.get_world_2d()
 	canvas.canvas_cull_mask = 1 << 17
 	root.add_child(canvas)
@@ -134,6 +137,32 @@ func _run() -> void:
 			v.update_pose(0.0,true,true)
 			check(pose.values == v.submitted_frame.values,"late pose differs from live skeleton")
 	check(w.simulation.spare_poses > before_spare,"interpolated displays used spare pose budget")
+	# Cross both overview thresholds while an ordinary sword stays equipped.
+	# Locking switches just this AI back to a fully extended dynamic blade.
+	var bot = w.actors[2]
+	var visual = bot.visual
+	var blade: int = bot.model.main_slots[0]
+	bot.slot = blade
+	visual.weapon_slot = blade
+	visual.update_pose(0.0)
+	check(not visual.energy_sabers.is_empty(), "normal distance uses mesh")
+	if not visual.energy_sabers.is_empty():
+		var sprite: Sprite2D = visual.energy_sabers.values()[0].sprite
+		var slot: int = bot.slot
+		var serial := 40000
+		for zoom in [0.24, 0.32, 0.32, 0.24, 0.40]:
+			serial += 1
+			bot.viewer_locked = serial == 40003
+			w.camera.zoom = Vector2.ONE * zoom
+			visual.timeline.advance(bot.state_kernel,1.0/60,serial)
+			w._project_view(serial,serial)
+			var sheet := serial in [40001, 40002, 40004]
+			check(visual.energy_sabers.is_empty() == sheet, "blade detail at step %d" % serial)
+			check(sprite.visible and sprite.frame == 1 and (sprite.material == null) == sheet, "one deployed blade")
+			check(not w.player.visual.timeline.compact_blades and bot.slot == slot, "player and weapon unchanged")
+			if not sheet and not visual.energy_sabers.is_empty():
+				check(visual.energy_sabers.values()[0].shape.x == 1.0, "do not replay extension")
+			await RenderingServer.frame_post_draw
 	print("RIG STREAM checks=",checks," shared=",compared," images=",STEPS," swings=",swings," reactions=",reactions," failures=",failures)
 	canvas.queue_free()
 	w.queue_free()

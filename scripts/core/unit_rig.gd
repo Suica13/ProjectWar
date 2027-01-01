@@ -214,13 +214,15 @@ class BattleRig:
  # A model-space turret on a leaf bone cannot change its siblings.
  # Keep the shared hull in the pose cache. Only the returned frame owns
  # live bearings. Articulated and local-space mounts use the full solver.
- func aim_leaves(hull: Dictionary, aimed: Dictionary, mounts: Dictionary) -> PoseFrame:
+ func aim_leaves(hull: Dictionary, aimed: Dictionary, mounts: Dictionary, baked: PoseFrame = null) -> PoseFrame:
   for id in mounts:
    if not leaf_offsets.has(id): return null
   var frame := PoseFrame.new()
   frame.pose = aimed
   frame.legacy = true
-  var values := solve(hull, true, hash(hull)).values.duplicate()
+  if baked == null or not baked.legacy or not is_same(baked.pose, hull):
+   baked = solve(hull, true, hash(hull))
+  var values := baked.values.duplicate()
   for id in mounts:
    var offset: int = leaf_offsets[id]
    var rest_dir := bones[(offset >> 2) - 1].rest_dir

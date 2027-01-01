@@ -14,6 +14,7 @@ var wheel := false:
 var choice := -1
 var blueprint := ""
 var pending := {}
+var _confirm_point := Vector2.INF
 var wait_release := false
 var outline
 var focus := {}
@@ -49,6 +50,7 @@ func cancel_rect() -> Rect2:
 	return Rect2(size.x*0.5-(76 if wheel else 164),size.y*0.80,152,54)
 
 func open():
+	_confirm_point = Vector2.INF
 	screen._clear_inputs()
 	screen.lock_target = null
 	screen.held_aim_position = Vector2.INF
@@ -60,6 +62,8 @@ func open():
 	queue_redraw()
 
 func cancel():
+	_confirm_point = Vector2.INF
+	can_place = false
 	if modal(): wait_release = true
 	wheel = false
 	blueprint = ""
@@ -83,20 +87,28 @@ func select_item():
 	update_marker()
 	queue_redraw()
 
-func update_marker():
-	marker = screen._aim_world_position()
-	if touch_point.is_finite():
-		marker = screen.world.get_global_transform_with_canvas().affine_inverse() * ((touch_point + global_position)/screen.view_shrink)
-	if blueprint.begins_with("wall"):
-		var delta: Vector2 = marker - screen.world.player.position
-		blueprint = "wall1v" if absf(delta.x)>absf(delta.y) else "wall1h"
+func update_marker(confirm := false):
+	# Latch the click and wall orientation together until the next space query.
+	if not _confirm_point.is_finite():
+		marker = screen._aim_world_position()
+		if touch_point.is_finite():
+			marker = screen.world.get_global_transform_with_canvas().affine_inverse() * ((touch_point + global_position)/screen.view_shrink)
+		if blueprint.begins_with("wall"):
+			var delta: Vector2 = marker - screen.world.player.position
+			blueprint = "wall1v" if absf(delta.x)>absf(delta.y) else "wall1h"
+		if confirm: _confirm_point = marker
+	else:
+		marker = _confirm_point
+	if WarBattleWorld.physics_locked(): return
 	can_place = field.valid_site(screen.world.player,marker,blueprint)
+	if _confirm_point.is_finite():
+		_confirm_point = Vector2.INF
+		if can_place:
+			pending = {"build_kind":blueprint,"build_point":marker}
+			cancel()
 
 func place():
-	update_marker()
-	if not can_place: return
-	pending = {"build_kind":blueprint,"build_point":marker}
-	cancel()
+	if not blueprint.is_empty(): update_marker(true)
 
 func input(event:InputEvent) -> bool:
 	if not enabled() or get_viewport().gui_get_focus_owner() is LineEdit: return false

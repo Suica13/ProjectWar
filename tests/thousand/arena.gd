@@ -6,11 +6,14 @@ const LABELS := ["整机合图", "静止分件", "骨骼动画", "移动与碰�
 const SEED_VALUE := 132739
 @export_enum("ms", "tanks") var roster := "ms"
 @export_range(0, 4000) var extra_margin := 0
-@export var populations := "100,200,300,500,1000"
-@export var stages := "baked,rig,pose,motion,fire,ai,equal_ai"
+const ALL_COUNTS := "100,200,300,500,1000"
+const ALL_STAGES := "baked,rig,pose,motion,fire,ai,equal_ai"
+@export var populations := ALL_COUNTS
+@export var stages := ALL_STAGES
 @export_range(1, 600) var warmup_ticks := 30
 @export_range(1, 3600) var measured_frames := 90
 @export_range(0.0, 60.0) var live_seconds := 3.0
+@export var fronts := false
 @export var capture := false
 @export var probe := false
 var out_dir := "user://thousand"
@@ -35,9 +38,14 @@ func _ready() -> void:
 			"--seconds": live_seconds = value.to_float()
 			"--out": out_dir = value
 			"--capture": capture = true
+			"--fronts": fronts = true
 			"--probe": probe = true
-		if arg in ["--individual-draw","--no-rig-budget","--local-leds","--classic-poses","--lanes","--trace","--probe","--sections","--profile-motion","--verify-motion","--audit-loop-sampling","--no-baked-bodies"]:
+		if arg in ["--individual-draw","--no-rig-budget","--local-leds","--classic-poses","--lanes","--trace","--probe","--sections","--profile-motion","--verify-motion","--audit-loop-sampling","--no-baked-bodies","--field-wall","--full-rays"]:
 			options.append(arg)
+	if fronts:
+		if stages == ALL_STAGES: stages = "equal_ai"
+		if populations == ALL_COUNTS: populations = "200" if roster == "tanks" else "100"
+		if not options.has("--fronts"): options.append("--fronts")
 	fixed = live_seconds == 0.0
 	if roster not in ["ms","tanks"] or extra_margin < 0:
 		push_error("Expected --roster=ms|tanks and nonnegative --margin.")
@@ -117,6 +125,12 @@ func _case(n: int, index: int) -> void:
 	var tag := "%04d_%s" % [n, STAGES[index]]
 	banner.text = "PROJECT WAR    /    %d 台    ·    %02d  %s    /    %s" % [
 		n, index + 1, LABELS[index], "每帧一步" if fixed else "实时"]
+	if fronts:
+		if index < World.Stage.MOTION or n > 200:
+			push_error("Use --fronts with motion, fire, ai or equal_ai and up to 200 units.")
+			failed = true
+			return
+		banner.text = "PROJECT WAR    /    %d 台    ·    %s    /    %s" % [n, "装甲部队" if roster == "tanks" else "机动部队", LABELS[index]]
 	print("START ", tag)
 	seed(SEED_VALUE)
 	Session.select_map("TRAINING")
@@ -124,6 +138,7 @@ func _case(n: int, index: int) -> void:
 	Session.settings.shadows = index >= World.Stage.MOTION
 	var start := Time.get_ticks_usec()
 	var world := World.new()
+	world.fronts = fronts
 	world.population = n
 	world.extra_margin = extra_margin
 	if roster == "tanks": world.enemy_loadout = Session.default_config("MTank")
@@ -158,6 +173,7 @@ func _case(n: int, index: int) -> void:
 		if world.trace == null:
 			failed = true
 			return
+	if fronts: print("FRONTS START frame=", Engine.get_frames_drawn(), " zoom=", world.camera.zoom)
 	world.running = true
 	while world.steps < warmup_ticks: await RenderingServer.frame_post_draw
 	var before := world.census()
@@ -183,11 +199,15 @@ func _case(n: int, index: int) -> void:
 		var motors = world.motion_space.row_counts()
 		stats.rts["motor_rows"] = motors[0]
 		stats.rts["parallel_rows"] = motors[1]
+		stats.rts["revised_motor_rows"] = motors[2]
+		stats.rts["worker_batches"] = world.spatial.native_grid.worker_batches
 	stats["pose_visits"] = world.simulation.poses_visited - visited
+	stats["deferred_draws"] = world.deferred_draws
 	stats["pose_samples"] = world.simulation.poses_drawn - drawn
 	world.running = false
 	if world.trace: world.trace.close()
 	var after := world.census()
+	if fronts: print("FRONTS END frame=", Engine.get_frames_drawn())
 	var valid: bool = before.visible == n and after.visible == n and world.actors.size() == n and not world.ended
 	if index >= World.Stage.POSE: valid = valid and after.animated == n and stats.animation.advanced
 	if index >= World.Stage.MOTION: valid = valid and after.moved > 0
@@ -204,7 +224,9 @@ func _case(n: int, index: int) -> void:
 			"weapons":world.player.arsenal.native_kernel != null, "motion":world.motion_space != null},
 		"pool":world.projectile_system.pool.size(), "committed_moves":world.simulation.committed_moves, "far_candidates":world.rig_bands.count(2),
 		"engine_static_mb":OS.get_static_memory_usage()/1048576.0})
+	stats["workers"] = {}
 	if world.unit_batch != null:
+		stats.workers["layers"] = _work_sample(world.unit_batch.composition_work())
 		stats["batch"] = {"rigs":world.unit_batch.units, "parts":world.unit_batch.instances,
 			"snapshots":world.unit_batch.snapshots, "stable_layout":world.unit_batch.stable_submissions,
 			"unchanged_rigs":world.unit_batch.unchanged_rigs,
@@ -244,10 +266,12 @@ func _case(n: int, index: int) -> void:
 	stats.simulation_steps = {"state":state_steps, "motor":motor_steps, "weapons":weapon_steps}
 	if index >= World.Stage.MOTION:
 		var kernel = world.spatial.native_grid
+		stats.workers["weapons"] = _work_sample(kernel.weapon_work())
 		stats["prepared"] = {"searches":kernel.searches_prepared,"parallel":kernel.parallel_searches,
 			"used":kernel.searches_used, "weapon_slots":kernel.weapon_slots_prepared,
 			"weapons_used":kernel.weapon_slots_applied}
 		if world.motion_space != null:
+			stats.workers["sweeps"] = _work_sample(world.motion_space.sweep_work())
 			var scan: PackedInt64Array = world.motion_space.sweep_counts()
 			stats["prepared"].merge({"reused":scan[0],"confirmed":scan[1],"sweeps":scan[2],
 				"outliers":scan[3],"worker_steps":scan[4]})
@@ -284,7 +308,9 @@ func _case(n: int, index: int) -> void:
 		return
 	file.store_string(JSON.stringify({"hardware":RenderingServer.get_video_adapter_name(),
 		"os":OS.get_name(), "cpu":OS.get_processor_name(), "engine":Engine.get_version_info().string,
-		"renderer":RenderingServer.get_current_rendering_driver_name(), "debug":OS.is_debug_build(),
+		"renderer":RenderingServer.get_current_rendering_driver_name(),
+		"physics_2d":ProjectSettings.get_setting("physics/2d/physics_engine"),
+		"threaded_2d":ProjectSettings.get_setting_with_override("physics/2d/run_on_separate_thread"), "debug":OS.is_debug_build(),
 		"width":get_window().size.x, "height":get_window().size.y, "physics_hz":Engine.physics_ticks_per_second,
 		"options":options, "max_fps":Engine.max_fps, "roster":roster, "extra_margin":extra_margin, "fixed":fixed, "warmup_ticks":warmup_ticks, "seed":SEED_VALUE, "samples":rows}, "\t"))
 	file.close()
@@ -306,6 +332,7 @@ func _sample(world: World) -> Dictionary:
 	var costs := world.profile_totals.duplicate()
 	var meters := _meters(world)
 	var phys := world.tick_usec
+	var outside := world.outside_usec
 	# A stagger resets the clip clock. Its two endpoints can match even
 	# though animation advanced. Witness a change during the sample.
 	var visual = world.actors[0].visual
@@ -333,6 +360,7 @@ func _sample(world: World) -> Dictionary:
 		phases = preload("res://tests/thousand/frame_timing.gd").new()
 		add_child(phases)
 		phases.reset(world)
+	var late_by_steps := PackedInt32Array([0,0,0])
 	var start := Time.get_ticks_usec()
 	var last := start
 	while true:
@@ -348,7 +376,9 @@ func _sample(world: World) -> Dictionary:
 		frame_counts[tier] += 1
 		frame_costs[tier] += duration
 		prior_tick = world.steps
-		if duration > 1000.0 / 120.0: late += 1
+		if duration > 1000.0 / 120.0:
+			late += 1
+			late_by_steps[tier] += 1
 		last = now
 		calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
@@ -380,7 +410,7 @@ func _sample(world: World) -> Dictionary:
 	var stats := {"heap":heap_cost, "probe_ms":meters, "frames":frames, "ticks":ticks, "wall_seconds":seconds, "frames_per_second":frames/seconds,
 		"ticks_per_second":ticks/seconds, "mean_ms":seconds * 1000.0 / frames,
 		"frames_by_steps":Array(frame_counts), "total_ms_by_steps":Array(frame_costs),
-		"late_120":late, "p50_ms":times[ceili(frames * 0.5)-1], "p95_ms":times[ceili(frames * 0.95)-1], "p99_ms":times[ceili(frames * 0.99)-1],
+		"late_120_by_steps":Array(late_by_steps), "late_120":late, "p50_ms":times[ceili(frames * 0.5)-1], "p95_ms":times[ceili(frames * 0.95)-1], "p99_ms":times[ceili(frames * 0.99)-1],
 		"tick_ms":(world.tick_usec-phys)*0.001/maxi(1,ticks), "per_tick_ms":costs,
 		"render_cpu_ms":cpu/frames, "gpu_ms":gpu/frames, "draw_calls":calls/frames,
 		"fired":world.emissions-first_emit, "rounds_mean":float(projectiles)/frames,
@@ -391,6 +421,7 @@ func _sample(world: World) -> Dictionary:
 		"first_change_step":first_change,"clip":visual.state_clip}
 	if world.section_probe:
 		heap_cost["main_thread_bytes"] = world.spatial.native_grid.section_allocations()
+		costs["outside_simulation"] = (world.outside_usec - outside) * 0.001 / maxi(1, ticks)
 		stats["sections_ms"] = _sections(world, previous, stats)
 		var costs_us := world.tick_costs
 		if not costs_us.is_empty():
@@ -469,3 +500,9 @@ func _meters(world) -> Dictionary:
 			result.abilities += actor.state_kernel.abilities_usec
 			result.weapons += actor.state_kernel.weapon_usec
 	return result
+
+# Cumulative over the full scene, including warmup. A delayed task reclaimed
+# by the scene thread must not be reported as parallel work.
+func _work_sample(counts: PackedFloat64Array) -> Dictionary:
+	return {"worker":int(counts[0]), "reclaimed":int(counts[1]),
+		"worker_ms":counts[2], "wait_ms":counts[3]}

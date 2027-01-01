@@ -88,6 +88,18 @@ func contract(kernel) -> void:
 	var hit: PackedFloat64Array = kernel.resolve_hit({"shell":100,"beam":100},{"beam":20},{"shell":{"flat":20}},0,1,1,false,false,false,NAN,175)
 	check(hit == PackedFloat64Array([200,0.6,0,25]),"beam fraction and shield overflow")
 
+	for kind in ["shell","beam"]:
+		var amount := {kind: 1150.0}
+		var defense := {kind: {"percent": 12.5, "flat": 130.0}}
+		var bonuses := {kind: 10.0}
+		for flat in [0.0,130.0,2000.0]:
+			defense[kind].flat = flat
+			var direct: PackedFloat64Array = kernel.resolve_hit(amount,bonuses,defense,5,0.8,1.25,true,true,false,NAN,350)
+			var mixed := amount.duplicate()
+			mixed["shellAP"] = 0.0
+			check(direct == kernel.resolve_hit(mixed,bonuses,defense,5,0.8,1.25,true,true,false,NAN,350),
+				"ordinary %s matches mixed payload with live defense %f" % [kind,flat])
+
 	# Check the mutable, scene-facing transitions too. The same objects are
 	# written by reconciliation while a skill or a burn pulse is in progress.
 	replica.hp = 100

@@ -113,7 +113,7 @@ public partial class WarLayerBatch : RefCounted
         var last = !force && _previous?.Length == values.Length ? _previous : null;
         var batch = _distant ? _renderer : null;
         Joint[]? pose = null;
-        if (batch != null && _parts.Count > 0)
+        if (batch != null && Parts.Layers.Count > 0)
         {
             _layout ??= batch.LayoutFor(_layers);
             pose = _layout.Solve(key, values, batch);
@@ -157,7 +157,7 @@ public partial class WarLayerBatch : RefCounted
 
     // Keep logical visibility intact. Only mask the ordinary canvas command
     // for layers transferred to the common atlas.
-    internal sealed class Part(Sprite2D sprite, WarUnitBatch.Plane plane, Vector2 size,
+    internal sealed class Part(WarUnitBatch.InstanceBuffer plane, Vector2 size,
         Color tint, Vector4 uv)
     {
         // Numeric identity avoids keeping a Sprite alive through a vacant slot.
@@ -184,12 +184,6 @@ public partial class WarLayerBatch : RefCounted
             plane.Add(_token, ref _address, parent, _local, color, tint, uv, basis || _sampled, moved || _translated || _sampled, recolor);
             _sampled = _translated = false;
         }
-
-        internal void Restore()
-        {
-            if (IsInstanceValid(sprite))
-                RenderingServer.CanvasItemSetVisibilityLayer(sprite.GetCanvasItem(), sprite.VisibilityLayer);
-        }
     }
 
     internal Layer? Track(Sprite2D sprite)
@@ -199,8 +193,6 @@ public partial class WarLayerBatch : RefCounted
         return null;
     }
 
-    private Transform2D _lastRoot;
-    private Color _lastColor;
     internal long BindingVersion { get; private set; }
     internal long PoseVersion { get; private set; }
     private Transform2D _prior;
@@ -243,7 +235,7 @@ public partial class WarLayerBatch : RefCounted
         ++BindingVersion;
         ++PoseVersion;
     }
-    private readonly List<Part> _parts = new();
+    internal readonly Composition Parts = new();
     private WarUnitBatch? _renderer;
     private int _depth;
     private HashSet<Sprite2D>? _groupedLenses;
@@ -267,11 +259,17 @@ public partial class WarLayerBatch : RefCounted
         if (_renderer == null) return;
         sync_nodes();
         _layout = null;
-        _overlays = null;
-        _sheet = null;
-        foreach (var layer in _layers) layer.Draw = null;
-        foreach (var part in _parts) part.Restore();
-        _parts.Clear();
+        Parts.Overlays = null;
+        Parts.Sheet = null;
+        foreach (var layer in _layers)
+        {
+            if (layer.Draw == null) continue;
+            layer.Draw = null;
+            var sprite = layer.Sprite;
+            if (IsInstanceValid(sprite))
+                RenderingServer.CanvasItemSetVisibilityLayer(sprite.GetCanvasItem(), sprite.VisibilityLayer);
+        }
+        Parts.Layers.Clear();
         _renderer = null;
     }
 
@@ -315,59 +313,75 @@ public partial class WarLayerBatch : RefCounted
             extent /= dimensions;
             var uv = new Vector4(offset.X, offset.Y, extent.X, extent.Y);
             var plane = batch.GetPlane(page, depth + sprite.ZIndex);
-            layer.Draw = new Part(sprite, plane, size, sprite.Modulate * sprite.SelfModulate, uv);
+            layer.Draw = new Part(plane, size, sprite.Modulate * sprite.SelfModulate, uv);
             layer.Draw.Sample(sprite.Transform);
-            _parts.Add(layer.Draw);
+            Parts.Layers.Add(layer.Draw);
             RenderingServer.CanvasItemSetVisibilityLayer(sprite.GetCanvasItem(), 0);
         }
     }
 
     internal long LayoutVersion { get; private set; }
-    private long _lastLayout = -1, _lastPose = -1;
 
     internal void Capture(WarUnitBatch batch, int depth, in Color color)
     {
         if (_renderer != batch || depth != _depth || _lensesChanged) BindDraw(batch, depth);
         var sheet = SelectSheet(batch, color, depth);
-        if (!ReferenceEquals(sheet, _sheet))
+        if (!ReferenceEquals(sheet, Parts.Sheet))
         {
-            _sheet = sheet;
+            Parts.Sheet = sheet;
             ++LayoutVersion;
         }
     }
 
-    internal int Emit(WarUnitBatch batch, in Transform2D parent, in Color color, bool reindex)
+    // Bound once on the scene thread. The worker can update only slot
+    // addresses, cached transforms and CPU buffers until the render fence.
+    internal sealed class Composition
     {
-        bool rebound = LayoutVersion != _lastLayout;
-        bool basis = rebound || parent.X != _lastRoot.X || parent.Y != _lastRoot.Y;
-        bool moved = basis || parent.Origin != _lastRoot.Origin;
-        bool recolor = rebound || color != _lastColor;
-        bool skip = !reindex && !moved && !recolor && _lastPose == PoseVersion;
-        if (skip) ++batch.unchanged_rigs;
-        int count;
-        if (_sheet != null)
+        internal readonly List<Part> Layers = new();
+        internal Part[]? Overlays;
+        internal WarUnitBatch.InstanceBuffer? Sheet;
+        internal Vector4 CellUv;
+        private static long _sequence;
+        private readonly long _identity = --_sequence;
+        private static readonly Transform2D Tile = new(new(WarUnitBatch.Side, 0), new(0, WarUnitBatch.Side), default);
+        private int _sheetAddress;
+        private Transform2D _lastRoot;
+        private Color _lastColor;
+        private long _lastLayout = -1, _lastPose = -1;
+
+        internal int Emit(ref WarUnitBatch.Totals totals, in Transform2D parent, in Color color,
+            bool reindex, long layout, long pose)
         {
-            count = 1 + _overlays!.Length;
-            if (!skip)
+            bool rebound = layout != _lastLayout;
+            bool basis = rebound || parent.X != _lastRoot.X || parent.Y != _lastRoot.Y;
+            bool moved = basis || parent.Origin != _lastRoot.Origin;
+            bool recolor = rebound || color != _lastColor;
+            bool skip = !reindex && !moved && !recolor && _lastPose == pose;
+            if (skip) ++totals.Unchanged;
+            int count;
+            if (Sheet != null)
             {
-                _sheet.Add(_identity, ref _sheetAddress, parent, Tile, color, Colors.White, _cellUv, basis, moved, recolor);
-                foreach (var part in _overlays) part.Emit(parent, color, basis, moved, recolor);
+                count = 1 + Overlays!.Length;
+                if (!skip)
+                {
+                    Sheet.Add(_identity, ref _sheetAddress, parent, Tile, color, Colors.White, CellUv, basis, moved, recolor);
+                    foreach (var part in Overlays) part.Emit(parent, color, basis, moved, recolor);
+                }
+                ++totals.Baked;
+                totals.Saved += Layers.Count - count;
             }
-            ++batch.total_baked_draws;
-            ++batch.baked_draws;
-            batch.saved_parts += _parts.Count - count;
+            else
+            {
+                count = Layers.Count;
+                if (!skip)
+                    foreach (var part in Layers) part.Emit(parent, color, basis, moved, recolor);
+            }
+            _lastRoot = parent;
+            _lastColor = color;
+            _lastPose = pose;
+            _lastLayout = layout;
+            return count;
         }
-        else
-        {
-            count = _parts.Count;
-            if (!skip)
-                foreach (var part in _parts) part.Emit(parent, color, basis, moved, recolor);
-        }
-        _lastRoot = parent;
-        _lastColor = color;
-        _lastPose = PoseVersion;
-        _lastLayout = LayoutVersion;
-        return count;
     }
 
     public void configure_shadows(GArray casters)

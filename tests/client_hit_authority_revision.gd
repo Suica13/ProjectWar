@@ -28,6 +28,7 @@ func run():
  var origin:=Vector2(1080,1000)
  guest.network.owners.shot(shooter,origin,Vector2.RIGHT,weapon)
  for i in range(180):
+  guest._physics_process(1.0/60.0)
   guest.network.present(1.0/60.0)
   if guest.network.owners.outbox.any(func(row):return row[1][0]=="hit"):break
  var reports=guest.network.owners.outbox.filter(func(row):return row[1][0]=="hit")
@@ -59,6 +60,7 @@ func run():
  lobby.peer_id=2
  guest.network.owners.shot(shooter,origin,Vector2.RIGHT,weapon)
  for i in range(180):
+  guest._physics_process(1.0/60.0)
   guest.network.present(1.0/60.0)
   if guest.network.owners.outbox.filter(func(row):return row[1][0]=="hit").size()>1:break
  var before_trade:float=remote_victim.hp

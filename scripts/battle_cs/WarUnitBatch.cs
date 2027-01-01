@@ -27,34 +27,17 @@ public partial class WarUnitBatch : Node2D
     public int draws { get; private set; }
     public int units { get; private set; }
 
-    internal sealed class Plane
+    // The composer owns these dense rows until the join. It cannot reach a
+    // sprite, a mesh, a material or the canvas via an instance buffer.
+    internal sealed class InstanceBuffer
     {
-        private readonly MultiMesh _mesh;
-        private readonly MultiMeshInstance2D _draw;
         private const int Stride = 16;
-        private float[] _data = [];
-        private long[] _owners = [];
-        private int _allocated, _shown;
-        private bool _dirty;
+        internal float[] _data = [];
+        internal long[] _owners = [];
+        internal int _shown;
+        internal bool _dirty;
         internal int Count;
         internal bool Reindex;
-
-        internal Plane(WarUnitBatch parent, Texture2D page, int z)
-        {
-            _mesh = new MultiMesh
-            {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform2D,
-                UseColors = true, UseCustomData = true, Mesh = parent._quad
-            };
-            _draw = new MultiMeshInstance2D
-            {
-                Multimesh = _mesh, Texture = page, ZIndex = z,
-                Material = parent._atlas, Visible = false,
-                TextureFilter = TextureFilterEnum.Nearest,
-                PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off
-            };
-            parent.AddChild(_draw);
-        }
 
         // Stable order is important for overlapping sprites. A compacted
         // slot gets a full rewrite even if its new owner is standing still.
@@ -96,42 +79,67 @@ public partial class WarUnitBatch : Node2D
                 a[i+10] = tint.B * color.B; a[i+11] = tint.A * color.A;
             }
         }
+    }
+
+    internal sealed class Plane
+    {
+        private readonly MultiMesh _mesh;
+        private readonly MultiMeshInstance2D _draw;
+        internal readonly InstanceBuffer Buffer = new();
+        private int _allocated;
+
+        internal Plane(WarUnitBatch parent, Texture2D page, int z)
+        {
+            _mesh = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform2D,
+                UseColors = true, UseCustomData = true, Mesh = parent._quad
+            };
+            _draw = new MultiMeshInstance2D
+            {
+                Multimesh = _mesh, Texture = page, ZIndex = z,
+                Material = parent._atlas, Visible = false,
+                TextureFilter = TextureFilterEnum.Nearest,
+                PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off
+            };
+            parent.AddChild(_draw);
+        }
 
         internal bool Flush()
         {
-            if (Count == 0)
+            if (Buffer.Count == 0)
             {
-                if (_shown != 0) _draw.Hide();
-                _shown = 0;
+                if (Buffer._shown != 0) _draw.Hide();
+                Buffer._shown = 0;
                 return false;
             }
-            if (_allocated != _owners.Length)
+            if (_allocated != Buffer._owners.Length)
             {
                 _mesh.VisibleInstanceCount = -1;
-                _mesh.InstanceCount = _allocated = _owners.Length;
+                _mesh.InstanceCount = _allocated = Buffer._owners.Length;
             }
-            bool upload = _dirty;
+            bool upload = Buffer._dirty;
             if (upload)
             {
-                _mesh.Buffer = _data;
-                _dirty = false;
+                _mesh.Buffer = Buffer._data;
+                Buffer._dirty = false;
             }
-            if (_shown != Count)
+            if (Buffer._shown != Buffer.Count)
             {
-                _mesh.VisibleInstanceCount = Count;
-                if (_shown == 0) _draw.Show();
-                _shown = Count;
+                _mesh.VisibleInstanceCount = Buffer.Count;
+                if (Buffer._shown == 0) _draw.Show();
+                Buffer._shown = Buffer.Count;
             }
             return upload;
         }
     }
 
-    internal Plane GetPlane(Texture2D page, int z)
+    internal InstanceBuffer GetPlane(Texture2D page, int z)
     {
         var key = new Key(page, z);
         if (!_planes.TryGetValue(key, out var plane))
             _planes.Add(key, plane = new Plane(this, page, z));
-        return plane;
+        return plane.Buffer;
     }
 
     private WarUnitState[] _seats = [];
@@ -152,14 +160,21 @@ public partial class WarUnitBatch : Node2D
     private sealed class Frame
     {
         internal DrawRow[] Rows = [];
+        internal Pose[] Output = [];
         internal int Count;
         internal void Reserve(int size)
         {
-            if (Rows.Length < size) Array.Resize(ref Rows, Math.Max(size, Rows.Length * 2));
+            if (Rows.Length >= size) return;
+            Array.Resize(ref Rows, Math.Max(size, Rows.Length * 2));
+            Array.Resize(ref Output, Rows.Length);
         }
         internal void Commit(int length)
         {
-            if (length < Count) Array.Clear(Rows, length, Count - length);
+            if (length < Count)
+            {
+                Array.Clear(Rows, length, Count - length);
+                Array.Clear(Output, length, Count - length);
+            }
             Count = length;
         }
     }
@@ -272,10 +287,62 @@ public partial class WarUnitBatch : Node2D
         Render(sensors);
     }
 
+    // Only these plain managed references and values cross the thread
+    // boundary. The same interpolation result feeds the LEDs and the rig.
+    private readonly record struct Pose(WarLayerBatch.Composition Parts,
+        Transform2D World, Color Tint, long Layout, long Revision);
+
+    internal struct Totals
+    {
+        internal int Units, Instances, Baked, Saved, Unchanged;
+    }
+
+    private sealed class Composer
+    {
+        private Pose[] _poses = [];
+        private int _length;
+        private bool _reindex;
+        internal Totals Result;
+        private BattleWork? _work;
+        internal double[] Stats() => _work?.Statistics() ?? [0, 0, 0, 0];
+
+        internal void Start(Pose[] poses, int length, bool reindex)
+        {
+            _poses = poses;
+            _length = length;
+            _reindex = reindex;
+            if (length >= 80 && BattleWork.Available)
+                (_work ??= new BattleWork(Pack)).Start();
+            else Pack();
+        }
+
+        private void Pack()
+        {
+            Totals totals = default;
+            for (int i = 0; i < _length; ++i)
+            {
+                ref readonly var row = ref _poses[i];
+                int count = row.Parts.Emit(ref totals, row.World, row.Tint, _reindex, row.Layout, row.Revision);
+                if (count != 0) ++totals.Units;
+                totals.Instances += count;
+            }
+            Result = totals;
+        }
+
+        internal void Finish()
+        {
+            try { _work?.Finish(); }
+            finally { _poses = []; }
+        }
+    }
+
+    private readonly Composer _composer = new();
+    public double[] composition_work() => _composer.Stats();
+
     private void Render(WarSensorBatch? sensors)
     {
         var sections = _grid?.Sections;
-        uploads = instances = draws = units = baked_draws = saved_parts = 0;
+        uploads = draws = 0;
         float fraction = Blending ? (float)Engine.GetPhysicsInterpolationFraction() : 1f;
         var root = GlobalTransform;
         bool transformed = root != Transform2D.Identity;
@@ -285,27 +352,44 @@ public partial class WarUnitBatch : Node2D
             if (!_reindex) ++stable_submissions;
             foreach (var plane in _planes.Values)
             {
-                plane.Reindex = _reindex;
-                if (_reindex) plane.Count = 0;
+                plane.Buffer.Reindex = _reindex;
+                if (_reindex) plane.Buffer.Count = 0;
             }
             for (int i = 0; i < _front.Count; ++i)
             {
                 ref readonly var item = ref _front.Rows[i];
                 var world = WarLayerBatch.Blend(item.Prior, item.Root, fraction);
                 if (transformed) world = inverse * world;
-                sensors?.Collect(item.Lamps, world, item.Tint);
-                int count = item.Rig.Emit(this, world, item.Tint, _reindex);
-                if (count != 0) ++units;
-                instances += count;
+                _front.Output[i] = new Pose(item.Rig.Parts, world, item.Tint, item.Layout, item.Pose);
             }
+            _composer.Start(_front.Output, _front.Count, _reindex);
             _reindex = false;
         }
         using (sections?.Measure("view_upload"))
         {
-            sensors?.submit();
+            try
+            {
+                if (sensors != null)
+                {
+                    for (int i = 0; i < _front.Count; ++i)
+                    {
+                        ref readonly var pose = ref _front.Output[i];
+                        sensors.Collect(_front.Rows[i].Lamps, pose.World, pose.Tint);
+                    }
+                    sensors.submit();
+                }
+            }
+            finally { _composer.Finish(); }
+            var result = _composer.Result;
+            units = result.Units;
+            instances = result.Instances;
+            baked_draws = result.Baked;
+            total_baked_draws += result.Baked;
+            saved_parts = result.Saved;
+            unchanged_rigs += result.Unchanged;
             foreach (var plane in _planes.Values)
             {
-                if (plane.Count != 0) ++draws;
+                if (plane.Buffer.Count != 0) ++draws;
                 if (plane.Flush()) ++uploads;
             }
         }

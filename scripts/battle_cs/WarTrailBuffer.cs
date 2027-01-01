@@ -8,6 +8,7 @@ namespace ProjectWar.Battle;
 public partial class WarTrailBuffer : RefCounted
 {
     private const int Capacity = 1600;
+    private const int TextureBatchSize = 8;
     private struct Segment
     {
         public Vector2 Start, End;
@@ -173,7 +174,7 @@ public partial class WarTrailBuffer : RefCounted
             int n = end - first;
             // A short run costs more to repack than a direct command. The
             // original quad also preserves exact edge sampling for mixed art.
-            if (n < 4)
+            if (n < (path.Length == 0 ? 4 : TextureBatchSize))
             {
                 var sheet = path.Length == 0 ? null : Sheet(canvas, path);
                 for (int j = first; j < end; ++j)
@@ -214,7 +215,7 @@ public partial class WarTrailBuffer : RefCounted
                 if (texture == null) continue;
                 // A canvas command references its MultiMesh until redraw.
                 // Never overwrite it with a later run from the same frame.
-                if (n == count && n >= 8) DrawInstances(canvas, texture, n);
+                if (n == count) DrawInstances(canvas, texture, n);
                 else
                 {
                     for (int j = first; j < end; ++j)

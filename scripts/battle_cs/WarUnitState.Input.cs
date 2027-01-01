@@ -65,7 +65,7 @@ public partial class WarUnitState
             if (emergency_return_remaining >= 0)
             {
                 order_move = default;
-                order_aim = Vector2.FromAngle((float)Body.Get(RecallFacing).AsDouble());
+                order_aim = Vector2.FromAngle((float)recall_facing);
                 order_target = Body.Position + order_aim * 1000;
                 order_fire = order_secondary = order_boost = order_guard = order_tackle = false;
                 return false;

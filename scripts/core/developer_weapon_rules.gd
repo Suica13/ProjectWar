@@ -42,22 +42,19 @@ static func prepare(document:Dictionary):
    if w.has("clashFinish"):w.clashFinish.clip=canonical(str(w.clashFinish.get("clip","Common_Melee_F")))
 static func stage_components(stage:Dictionary,weapon:Dictionary)->Dictionary:
  return stage.get("damageComponents",weapon.get("damageComponents",{}))
+# Load only when a combat calculation is requested. Catalogue and standalone
+# relay startup use prepare() without creating any battle objects.
+static var _ballistics: RefCounted
+static func ballistics() -> RefCounted:
+ if _ballistics == null:
+  _ballistics = preload("res://scripts/core/battle_backend.gd").required("WarProjectileQuery")
+ return _ballistics
+
 static func attenuate(weapon:Dictionary,ordinal:int)->Dictionary:
- if ordinal<=0:return weapon
- var result=weapon.duplicate(true);var factor=pow(clampf(float(weapon.get("penetrationFalloff",1)),0,1),ordinal)
- for key in ["damageComponents","explosionDamageComponents"]:
-  for kind in result.get(key,{}):result[key][kind]*=factor
- for key in ["damage","damagePerShot","explosionDamage","explosionDp"]:
-  if result.has(key):result[key]*=factor
- for profile in result.get("damageProfile",{}).values():
-  if profile.has("dp"):profile.dp*=factor
-  for kind in profile.get("components",{}):profile.components[kind]*=factor
- if result.has("nativePayload"):result.nativePayload.DpDamage=float(result.nativePayload.get("DpDamage",0))*factor
- return result
+ return weapon if ordinal<=0 else ballistics().attenuate(weapon,ordinal)
+
 static func falloff(weapon:Dictionary,distance:float,inner:float,outer:float)->float:
- if weapon.has("explosionEdgeMultiplier"):
-  return lerpf(1,clampf(float(weapon.explosionEdgeMultiplier),0,1),clampf((distance-inner)/maxf(0.001,outer-inner),0,1))
- return 1.0 if distance<=inner else float(weapon.get("nativePayload",{}).get("ProjectileBlastDamageModifier",0.2))
+ return ballistics().falloff(weapon,distance,inner,outer)
 
 static func validate(weapon:Dictionary)->String:
  for key in ["damageComponents","explosionDamageComponents"]:

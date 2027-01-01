@@ -48,6 +48,7 @@ func interception_checks(world) -> void:
 	system.active.clear()
 	# Exercise the same bucket with new objects. Two guns can meet the
 	# same missile in one step but the second round must survive the kill.
+	var capacity := 0
 	for cycle in 3:
 		var missile = flights.Shot.new()
 		missile.weapon = {"category":"missile"}
@@ -65,7 +66,9 @@ func interception_checks(world) -> void:
 			system.active.append(bullet)
 		system._intercept(1.0/60.0)
 		check(missile.life == 0 and system.active[1].life == 0 and system.active[2].life > 0, "Interception changed hit order")
-		check(system.interceptor_cells.is_empty() and system.interceptor_free.size() == 1 and system.interceptor_free[0].is_empty(), "Stale interception grid")
+		if cycle == 0: capacity = system.native_query.interception_capacity
+		check(system.native_query.active_interception_cells == 0 and system.native_query.interception_candidates == 2, "Stale interception grid")
+		check(capacity >= 3 and capacity == system.native_query.interception_capacity, "Interception pool was not reused")
 		system.active.clear()
 
 func lock_checks(world) -> void:

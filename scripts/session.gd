@@ -6,6 +6,8 @@ const PaintRules = preload("res://scripts/network/unit_paints.gd")
 const BattlefieldScale = preload("res://scripts/maps/battlefield_scale.gd")
 const BattleModes = preload("res://scripts/core/battle_modes.gd")
 var room_messages: Array[String] = []
+const SETTINGS_PATH := "user://settings.json"
+const LANGUAGES := ["zh", "en", "ja"]
 const SAVE_PATH := "user://offline_profile_v2.json"
 const PRIMARY_IDS := ["EF_BeamSprayGun", "EF_90mmMG", "EF_HypeBazooka"]
 const MODULE_NAMES := ["原版配置"]
@@ -32,6 +34,7 @@ func _exit_tree() -> void:
 	# Detach scripted resources before the script runtime shuts down.
 	for translation in client_translations:
 		TranslationServer.remove_translation(translation)
+	preload("res://scripts/core/battle_backend.gd").shutdown()
 
 func _ready() -> void:
 	gm = JSON.parse_string(FileAccess.get_file_as_string("res://data/gm.json"))
@@ -45,14 +48,29 @@ func _ready() -> void:
 		TranslationServer.add_translation(translation)
 	reset_formation()
 	load_profile()
-	if FileAccess.file_exists("user://settings.json"):
-		var saved = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
-		if saved is Dictionary:
+	_load_settings()
+
+func _load_settings() -> void:
+	# Godot initializes this locale from the system before autoloads run.
+	# Save the resolved choice once, including for older profiles without it.
+	var saved: Dictionary = {}
+	var writable := true
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+		if parsed is Dictionary:
+			saved = parsed
 			for key in settings:
 				if saved.has(key): settings[key] = saved[key]
-
+		else:
+			writable = false # Leave unreadable settings intact for recovery.
+	if saved.get("language") not in LANGUAGES:
+		var language := TranslationServer.get_locale().get_slice("_", 0)
+		settings.language = language if language in LANGUAGES else "zh"
+		if writable and not OS.has_feature("dedicated_server"):
+			saved.language = settings.language
+			_write_settings(saved)
 	if settings.cameraFollow not in CAMERA_MODES: settings.cameraFollow = "edge"
-	TranslationServer.set_locale(str(settings.language))
+	TranslationServer.set_locale(settings.language)
 
 const Technology = preload("res://scripts/core/technology.gd")
 var technology: Dictionary = Technology.normalize({})
@@ -603,12 +621,15 @@ func save_profile() -> bool:
 	save_error = "" if file.get_error() == OK else "保存失败，请检查存储空间"
 	return save_error.is_empty()
 
+func _write_settings(values: Dictionary) -> void:
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if file: file.store_string(JSON.stringify(values, "\t"))
+
 func set_setting(key: String, value) -> void:
-	if not settings.has(key): return
+	if not settings.has(key) or (key == "language" and value not in LANGUAGES): return
 	settings[key] = value
 	if key == "language": TranslationServer.set_locale(str(value))
-	var file := FileAccess.open("user://settings.json", FileAccess.WRITE)
-	if file: file.store_string(JSON.stringify(settings, "\t"))
+	_write_settings(settings)
 	settings_changed.emit()
 
 func weapon(id: String) -> Dictionary:

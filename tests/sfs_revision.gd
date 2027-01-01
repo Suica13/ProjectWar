@@ -97,6 +97,7 @@ func run():
 	var meter:Rect2 = screen.sfs_progress.get_global_rect()
 	check(screen.interaction_value.text=="1.5 秒" and not screen.interaction_key.visible and not text_box.intersects(number_box),"separate countdown")
 	check(meter.size.y>=5 and meter.position.y>maxf(number_box.end.y,text_box.end.y) and screen.interaction_prompt.get_global_rect().encloses(meter),"meter clears label and stays in panel")
+	await physics_frame
 	a.position-=Vector2.RIGHT*300
 	s.step()
 	check(s.calls.is_empty() and s.cooldowns.is_empty(),"leaving range cancels without cooldown")
@@ -250,7 +251,9 @@ func online():
 	replicate(host,guest,100)
 	var owner=guest.network.owners.capture(guest.player)
 	c.peer_id=1
-	host.network.receive({"type":"battle_input","peer":2,"data":host.network.Codec.pack({"seq":101,"command":{"interact":true},"owner":owner})})
+	await process_frame
+	host.network._route_packet({"type":"battle_input","peer":2,"data":host.network.Codec.pack({"seq":101,"command":{"interact":true},"owner":owner})})
+	await physics_frame
 	host._physics_process(0.016)
 	replicate(host,guest,101)
 	check(guest.engineering.sfs.calls.has(ID),"guest input and timer replicated")

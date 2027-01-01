@@ -68,7 +68,7 @@ public partial class WarUnitBatch
         _sealed = true;
     }
 
-    internal Plane SheetPlane(int page, int z) => GetPlane(_pages[page], z);
+    internal InstanceBuffer SheetPlane(int page, int z) => GetPlane(_pages[page], z);
     internal bool Published => _sealed;
 }
 
@@ -88,11 +88,7 @@ public partial class WarLayerBatch
     private Strip? _strip;
     private WarUnitBatch? _book;
     private Layer[] _members = [];
-    private Part[]? _overlays;
     private long _frameKey;
-    private static long _sequence;
-    private readonly long _identity = --_sequence;
-    private static readonly Transform2D Tile = new(new(WarUnitBatch.Side, 0), new(0, WarUnitBatch.Side), default);
 
     // Only prepare repeated rigs. Sort stably by the original canvas Z,
     // retaining the original order of parts with equal depth.
@@ -127,7 +123,7 @@ public partial class WarLayerBatch
         for (int j = 0; j < n; j++) (_members[j], stamps[j]) = list[j];
         _book = book;
         _strip = book.Share(stamps, animation);
-        _overlays = null;
+        Parts.Overlays = null;
         if (++_strip.Visits != 2) return false;
         var sources = _strip.Sources = new WarSpriteBake.Slice[n];
         for (int j = 0; j < n; j++)
@@ -166,37 +162,34 @@ public partial class WarLayerBatch
         for (int j = 0; j < _members.Length; ++j)
         {
             var member = _members[j];
-            if (member.Draw == null) return _parts.ToArray();
+            if (member.Draw == null) return Parts.Layers.ToArray();
             var s = member.Sprite;
             ref readonly var stamp = ref stamps[j];
             if (s.Texture != stamp.Art || s.ZIndex != stamp.Z || s.FlipH != stamp.FlipX ||
                 s.FlipV != stamp.FlipY || s.Hframes != 1 || s.Vframes != 1 ||
-                s.Modulate * s.SelfModulate != stamp.Tint) return _parts.ToArray();
+                s.Modulate * s.SelfModulate != stamp.Tint) return Parts.Layers.ToArray();
         }
-        var live = new List<Part>(_parts.Count - _members.Length);
+        var live = new List<Part>(Parts.Layers.Count - _members.Length);
         foreach (var layer in _layers)
         {
             if (Array.IndexOf(_members, layer) >= 0) continue;
-            if (layer.Sprite.ZIndex <= stamps[^1].Z) return _parts.ToArray();
+            if (layer.Sprite.ZIndex <= stamps[^1].Z) return Parts.Layers.ToArray();
             if (layer.Draw != null) live.Add(layer.Draw);
         }
         return live.ToArray();
     }
 
-    private WarUnitBatch.Plane? _sheet;
-    private int _sheetAddress;
-    private Vector4 _cellUv;
     private int _sheetPage;
 
-    private WarUnitBatch.Plane? SelectSheet(WarUnitBatch batch, in Color color, int depth)
+    private WarUnitBatch.InstanceBuffer? SelectSheet(WarUnitBatch batch, in Color color, int depth)
     {
         if (!_distant || !batch.UseSheets || _book != batch || !batch.Published ||
             color.A != 1 || _strip == null || !_strip.Cells.TryGetValue(_frameKey, out var cell))
             return null;
-        _overlays ??= LiveParts();
-        if (_overlays.Length == _parts.Count) return null;
-        _cellUv = cell.UV;
-        if (_sheet != null && _sheetPage == cell.Page) return _sheet;
+        Parts.Overlays ??= LiveParts();
+        if (Parts.Overlays.Length == Parts.Layers.Count) return null;
+        Parts.CellUv = cell.UV;
+        if (Parts.Sheet != null && _sheetPage == cell.Page) return Parts.Sheet;
         _sheetPage = cell.Page;
         return batch.SheetPlane(cell.Page, depth + _strip.Parts[^1].Z);
     }

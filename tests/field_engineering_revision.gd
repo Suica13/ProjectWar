@@ -226,9 +226,12 @@ func run():
 	var point:Vector2=a.position+Vector2(155,0)
 	hud.touch_point=screen.world_to_hud(point)-hud.global_position
 	hud.place()
+	hud.touch_point = Vector2.ZERO
+	await physics_frame
+	hud.refresh()
 	var cmd={"fire":true,"secondary":false,"target":point}
 	hud.filter_command(cmd)
-	check(cmd.has("build_kind") and not cmd.fire,"confirm consumes swing")
+	check(cmd.has("build_kind") and not cmd.fire and cmd.build_point.is_equal_approx(point),"confirm consumes swing and keeps clicked point")
 	w.submit_command(a.actor_id,cmd)
 	check(w.commands[a.actor_id].has("build_point"),"authority transport retains blueprint")
 	w._apply_command(a,w.commands[a.actor_id])

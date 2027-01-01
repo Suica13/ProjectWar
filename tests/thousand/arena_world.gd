@@ -3,6 +3,7 @@ extends WarBattleWorld
 enum Stage { BAKED, RIG, POSE, MOTION, FIRE, AI, EQUAL_AI }
 
 var population := 100
+var fronts := false
 var enemy_loadout: Dictionary
 var extra_margin := 0
 var stage := Stage.BAKED
@@ -14,9 +15,13 @@ var probe := false
 var meters := {"motor":0, "weapons":0, "abilities":0, "animation_clock":0, "pose_submit":0, "plates":0, "fire":0}
 var blocked_by_cap := 0
 var emissions := 0
-var ai_plans := 0
+var ai_plans: int:
+	get: return spatial.native_grid.decisions_issued
 var peak_rounds := 0
 var tick_usec := 0
+# Wall time outside WarBattleSimulation.advance includes base guns, radar,
+# vision and engine audio. Keep it separate from weapon and projectile ticks.
+var outside_usec := 0
 var batches: Array[MultiMeshInstance2D] = []
 var anchors := PackedVector2Array()
 
@@ -41,9 +46,9 @@ class MeteredShots extends "res://scripts/components/projectile_system.gd":
 		super._intercept_melee(team, origin, reach)
 		totals.interception += Time.get_ticks_usec() - t
 
-	func impact(record, victim, source: Vector2) -> void:
+	func impact(record, victim, source: Vector2, expired_in_clear_space := false) -> void:
 		var t := Time.get_ticks_usec()
-		super.impact(record, victim, source)
+		super.impact(record, victim, source, expired_in_clear_space)
 		totals.hit += Time.get_ticks_usec() - t
 
 	func prepare_grid() -> void:
@@ -98,13 +103,49 @@ func _submit_roster(delta: float) -> void:
 func _training_opponent() -> Dictionary:
 	return super._training_opponent() if enemy_loadout.is_empty() else enemy_loadout.duplicate(true)
 
+# Split paired opponents into staggered skirmishes on the training map.
+# Only deployment and patrol orders change. No per-frame repositioning,
+# target assignment, or override of the combat and steering controllers.
+func _front_route(i: int) -> PackedVector2Array:
+	var pair := i >> 1
+	var section := pair % 12
+	var rank := pair / 12
+	var row := section / 3
+	var column := section % 3
+	# The middle rows pass between both HQs. Keep the flanks on their
+	# own side and leave room for the outer rank to turn past the walls.
+	var inside := row == 1 or row == 2
+	var side := -1.0 if (i + column) % 2 == 0 else 1.0
+	var phase := section * 2.4
+	var x: float = (column - 1) * 1310.0 if inside else (column - 1) * 1580 + 88 * sin(phase)
+	var center := midpoint + Vector2(x, (row - 1.5) * 655 + 51 * cos(phase))
+	var axis := Vector2.from_angle((0.12 if inside else 0.23) * sin(phase + 1.1))
+	var cross := axis.orthogonal()
+	var depth := rank / 3
+	var lane := (rank + section) % 3 - 1
+	var flank := cross * (lane * 163 + 34 * (depth % 2) + 26 * sin(i * 1.8))
+	var start := 308 + depth * 108 + 22 * sin(i * 2.3) if inside else 454 + depth * 133 + 53 * sin(i * 2.3)
+	var stop := 155 + depth * 102 + 24 * cos(i * 0.9) if inside else 182 + depth * 150 + 67 * cos(i * 0.9)
+	var origin := center + flank + axis * side * start
+	var advance := center + flank + axis * side * stop
+	var shift := cross * (90 * cos(phase + depth))
+	return PackedVector2Array([origin, advance + shift, origin - shift, advance - shift])
+
 func _ready() -> void:
 	super._ready()
+	if fronts and "--field-wall" in OS.get_cmdline_user_args():
+		# Away from the combat lanes, isolate the cost of a live map change.
+		city.add_obstacle({"id":"flow_wall","x":500,"y":500,"width":90,"height":30,"owner":0})
+		# Compare against the normal full-ray fallback, without adding any
+		# external colliders (that would also invalidate movement sweeps).
+		if "--full-rays" in OS.get_cmdline_user_args(): projectile_system.probe_terrain = false
+		print("FRONTS field-wall terrain=", projectile_system.probe_terrain)
 	var cols := ceili(sqrt(population * 16.0 / 9.0) / 2.0) * 2
 	var rows := ceili(float(population) / cols)
 	midpoint = Vector2(Session.city.width, Session.city.height) / 2
 	var pitch := Vector2(86, 86)
 	var extent := Vector2(cols, rows) * pitch + Vector2(620, 580) + Vector2.ONE * extra_margin * 2
+	if fronts: extent = Vector2(5480,3080) + Vector2.ONE * extra_margin * 2
 	var fit := get_viewport_rect().size / extent
 	camera.zoom = Vector2.ONE * minf(fit.x, fit.y)
 	camera.position = midpoint
@@ -115,6 +156,9 @@ func _ready() -> void:
 	# Spawn at the final position. A thousand transient overlaps at the origin
 	# would create half a million broad-phase pairs before the first step.
 	for i in population:
+		if fronts:
+			anchors.append(_front_route(i)[0])
+			continue
 		var pair := (i % cols) >> 1
 		var col := pair if i % 2 == 0 else cols - 1 - pair
 		var cell := Vector2(col, floori(float(i) / cols))
@@ -148,6 +192,11 @@ func _ready() -> void:
 		unit.initial_position = p
 		unit.path_refresh = (i % 10) * 0.11
 		unit.facing = 0.0 if unit.team == 0 else PI
+		if fronts:
+			var route := _front_route(i)
+			unit.facing = p.angle_to_point(route[1])
+			if ai_enabled and not unit.is_player:
+				ai.issue_order(i, "arena", {"kind":"patrol", "waypoints":Array(route.slice(1))})
 		unit.visual.rotation = unit.facing
 		unit.order_aim = Vector2.RIGHT.rotated(unit.facing)
 		unit.order_target = p + unit.order_aim * 1200.0
@@ -175,13 +224,6 @@ func _ready() -> void:
 	spatial.rebuild(actors)
 	_refresh_motion = true
 	economy.setup(Session.room, actors)
-
-func _think(unit) -> void:
-	# Think() includes a per-personality cooldown. Count new decisions separately.
-	var prior: float = ai.memory.get(unit.actor_id, {}).get("next_decision", 0.0)
-	super._think(unit)
-	if ai.memory.get(unit.actor_id, {}).get("next_decision", 0.0) > prior:
-		ai_plans += 1
 
 func _fire(unit, origin: Vector2, direction: Vector2, data: Dictionary) -> void:
 	emissions += 1
@@ -259,6 +301,7 @@ func _physics_process(delta: float) -> void:
 	var duration := Time.get_ticks_usec() - start
 	tick_usec += duration
 	if section_probe:
+		if stage >= Stage.MOTION: outside_usec += duration - physics_usec
 		tick_costs.append(duration)
 		if duration > slowest.get("total_us",0):
 			slowest = {"tick":steps,"total_us":duration,"shots":emissions-shots,"rounds":projectiles.size(),

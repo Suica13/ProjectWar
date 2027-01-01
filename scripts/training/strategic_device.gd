@@ -8,6 +8,9 @@ const ACTIVE = preload("res://assets/shared/field/strategic_active.png")
 const HELD = preload("res://assets/shared/field/strategic_held.png")
 const FREIGHT = preload("res://assets/shared/field/cargo.png")
 const FREIGHT_HELD = preload("res://assets/shared/field/cargo_held.png")
+var _clock = preload("res://scripts/core/battle_backend.gd").required("WarDeviceClock")
+# Corresponds to StrategicRules.CargoEvent.
+enum CargoEvent { NONE, DETONATE, DROP, RETURN_PICKUP, ARM, PLACE, ARMED }
 var freight := false
 var support
 var hp := MAX_HP
@@ -18,25 +21,51 @@ var targeted := false
 var velocity := Vector2.ZERO
 var actor_id := -1
 var team := -1
-var action := ""
-var pressed := false
-var held_until := -1.0
-var hold := 0.0
+var action: String:
+	get: return _clock.action
+	set(value): _clock.action = value
+var pressed: bool:
+	get: return _clock.pressed
+	set(value): _clock.pressed = value
+var held_until: float:
+	get: return _clock.held_until
+	set(value): _clock.held_until = value
+var hold: float:
+	get: return _clock.hold
+	set(value): _clock.hold = value
 # A carrier measures continuous input on its physics clock. Snapshots only
 # acknowledge placement, never rewind the owner's progress between packets.
-var local_hold := -1.0
-var arm_epoch := 0
-var remote_timed := false
-var stunned := false
-var fuse := -1.0
-var progress := 0.0
-var planting := false
+var local_hold: float:
+	get: return _clock.local_hold
+	set(value): _clock.local_hold = value
+var arm_epoch: int:
+	get: return _clock.arm_epoch
+	set(value): _clock.arm_epoch = value
+var remote_timed: bool:
+	get: return _clock.remote_timed
+	set(value): _clock.remote_timed = value
+var stunned: bool:
+	get: return _clock.stunned
+	set(value): _clock.stunned = value
+var fuse: float:
+	get: return _clock.fuse
+	set(value): _clock.fuse = value
+var progress: float:
+	get: return _clock.progress
+	set(value): _clock.progress = value
+var planting: bool:
+	get: return _clock.planting
+	set(value): _clock.planting = value
 var from := Vector2.ZERO
 var destination := Vector2.ZERO
 var axis := 0.0
-var grip := 0.0
+var grip: float:
+	get: return _clock.grip
+	set(value): _clock.grip = value
 var arm_layer: Sprite2D
-var impact := 0.0
+var impact: float:
+	get: return _clock.impact
+	set(value): _clock.impact = value
 
 func sprite() -> Texture2D:
 	if freight: return FREIGHT_HELD if grip > 0.42 else FREIGHT
@@ -53,9 +82,7 @@ func set_viewer_lock(value: bool):
 	queue_redraw()
 
 func pickup(a):
-	arm_epoch += 1
-	stunned = false
-	planting = false
+	_clock.pickup()
 	from = position
 	carrier = a
 	a.cargo = self
@@ -82,20 +109,13 @@ func busy() -> bool:
 	return action != "" or shown_hold() > 0.0
 
 func predict_input(dt:float):
-	if action != "" or carrier.stun_remaining > 0 or not support.eligible(carrier,shown_hold()>0):
-		local_hold = -1.0
-	elif local_hold < support.HOLD_TIME:
-		local_hold = minf(support.HOLD_TIME,maxf(local_hold,0.0)+dt) if pressed else 0.0
-		if local_hold >= support.HOLD_TIME-0.00001: local_hold = support.HOLD_TIME
-	pressed = false
+	_clock.predict(dt, action == "" and carrier.stun_remaining <= 0 and support.eligible(carrier,shown_hold()>0),
+		support.HOLD_TIME)
 
 func receive_hold(milliseconds:int):
 	if freight: return
 	if action != "" or carrier.stun_remaining > 0 or not support.eligible(carrier,hold>0): return
-	remote_timed = true
-	hold = clampf(milliseconds * 0.001,0.0,support.HOLD_TIME)
-	held_until = support.world.elapsed + 1.0
-	if hold >= support.HOLD_TIME: place(true)
+	if _clock.confirm(milliseconds, support.world.elapsed, support.HOLD_TIME): place(true)
 
 func place(activate: bool):
 	if not action.is_empty() or carrier == null: return
@@ -108,10 +128,7 @@ func place(activate: bool):
 		if not support.world.line_clear(carrier.position,destination):
 			destination = carrier.position + Vector2.from_angle(axis)*30
 		destination = destination.clamp(Vector2.ZERO,Vector2(Session.city.width,Session.city.height))
-	action = "place"
-	planting = activate and not freight
-	progress = 0
-	hold = 0
+	_clock.place(activate and not freight)
 
 func detach():
 	if is_instance_valid(carrier):
@@ -123,13 +140,7 @@ func detach():
 	arm_layer = null
 	z_index = GROUND_Z
 	visible = true
-	held_until = -1.0
-	local_hold = -1.0
-	remote_timed = false
-	action = ""
-	hold = 0
-	pressed = false
-	grip = 0
+	_clock.release()
 	queue_redraw()
 
 func retire():
@@ -153,58 +164,39 @@ func hit(amount: float):
 		retire()
 
 func step(dt: float):
-	impact = maxf(0,impact-dt)
-	if fuse >= 0:
-		fuse -= dt
-		if fuse <= 0:
+	var carried := carrier != null
+	var deploying := hold > 0 or (action == "place" and planting)
+	var valid: bool = carried and support.eligible(carrier,deploying) and carrier.emergency_return_remaining < 0
+	var event: int = _clock.step(dt, support.world.elapsed, carried, valid, carried and carrier.stun_remaining > 0,
+		freight, support.HOLD_TIME, support.PLACE_TIME, support.COUNTDOWN)
+	match event:
+		CargoEvent.DETONATE:
 			support.detonate(self)
 			return
-	if carrier != null:
-		# Arm damage prevents pickup but must not cancel a deployment already
-		# in progress. A real stagger still interrupts it below.
-		var deploying := hold > 0 or (action == "place" and planting)
-		if not support.eligible(carrier,deploying) or carrier.emergency_return_remaining >= 0:
-			if action != "pickup": position = carrier.position
+		CargoEvent.DROP, CargoEvent.RETURN_PICKUP:
+			if event == CargoEvent.RETURN_PICKUP: position = from
+			elif action != "pickup": position = carrier.position
 			detach()
 			support.refresh_map()
 			return
-		if carrier.stun_remaining > 0:
-			if not stunned: arm_epoch += 1
-			if action == "pickup":
-				position = from
-				detach()
-				support.refresh_map()
-				return
-			action = ""
-			held_until = -1.0
-			hold = 0
-			pressed = false
-		stunned = carrier.stun_remaining > 0
-		if action == "" and not freight:
-			if remote_timed:
-				# Loss may hide a release. Never arm from wall time alone.
-				if held_until <= support.world.elapsed: hold = 0.0
-			else:
-				hold = hold+dt if pressed or held_until > support.world.elapsed else 0.0
-			if hold >= support.HOLD_TIME-0.00001: place(true)
-		elif action != "":
-			progress = minf(1,progress+dt/support.PLACE_TIME)
-			if progress >= 0.99999:
-				if action == "place":
-					position = destination
-					if planting:
-						operator = carrier
-						fuse = support.COUNTDOWN
-						GameAudio.cue("warning")
-					detach()
-					support.refresh_map()
-					return
-				action = ""
-		var t := smoothstep(0.12,0.88,progress)
-		grip = t if action == "pickup" else (1-t if action == "place" else 1.0)
+		CargoEvent.ARM:
+			place(true)
+		CargoEvent.PLACE, CargoEvent.ARMED:
+			position = destination
+			if event == CargoEvent.ARMED:
+				operator = carrier
+				GameAudio.cue("warning")
+			detach()
+			support.refresh_map()
+			return
+	if carried:
+		_clock.pose()
 		sync_grip(carrier.visual)
 		pressed = false
 	queue_redraw()
+
+func present(delta:float) -> void:
+	_clock.present(delta, support.PLACE_TIME, carrier != null)
 
 # Sample the same resolved frame as the visible arm, including visual height
 # and client-side movement interpolation. Legacy rigs use a model-space mount.

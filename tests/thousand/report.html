@@ -105,7 +105,7 @@ const sectionNames={
   weapon_prepare:'批量武器计时预计算',fire_rows:'武器、枪口与事件派发',emission:'开火回调与弹丸生成',swing:'格斗挥击',interception:'挥击拦截弹丸',animation:'骨骼逻辑时钟',actors:'名册、输入与其他单位工作',
   melee:'格斗交互',grid:'弹道碰撞网格',flight_staging:'弹道批次绑定',hit:'命中与受击处理',flight:'弹丸运动、检测及其他',strategic:'战略兵器',projectiles:'弹道阶段其余耗时',
   blade:'物理步 · 格斗轨迹',propulsion:'物理步 · 推进特效',environment:'物理步 · 环境',objectives:'据点与战场目标',other_tick:'世界其余物理逻辑',
-  idle:'相机、显示调度与其他',roster:'姿态、血条与骨骼挂点',view_latch:'记录上一帧位置',view_capture:'采集可见图层',view_compose:'合成图层与灯光',view_upload:'更新批次缓冲区',layers:'其他图层开销',projectile_idle:'弹丸显示更新',projectile_draw:'弹丸绘制回调',
+  idle:'相机、显示调度与其他',roster:'姿态、血条与骨骼挂点',view_latch:'记录上一帧位置',view_capture:'采集可见图层',view_compose:'插值与图层准备',view_upload:'灯光、合成等待与上传',layers:'其他图层开销',projectile_idle:'弹丸显示更新',projectile_draw:'弹丸绘制回调',
   idle_blade:'绘制帧 · 格斗轨迹',idle_propulsion:'绘制帧 · 推进特效',idle_environment:'绘制帧 · 环境',outside:'引擎、其他节点与等待（差额）'
 };
 function showSections(root,s){
@@ -157,6 +157,11 @@ function show(s){
  if(s.view_steps) add('发布 / 消费 / 合并步数',[s.view_steps.published,s.view_steps.consumed,s.view_steps.merged].join(' / '));
  if(s.frame_phases_ms){
   const [zero,one]=s.frame_phases_ms;
+  s.frame_phases_ms.forEach((p,i)=>{
+   if(!p.frames || p.active_p95_ms == null)return;
+   add(['无模拟步','一步','追帧 ≥ 2 步'][i]+' · 首次回调至绘制结束 P95',
+    fmt(p.active_p95_ms,2)+' ms · 超 8.33 ms '+fmt(100*p.active_late_120/p.frames,1)+'%');
+  });
   if(zero.frames&&one.frames){
    const extra=['start','physics','post_physics','idle','flush','draw'].reduce((cost,key)=>cost+one[key]-zero[key],0)-one.world_step;
    add('多出一步的非模拟耗时',fmt(extra,2)+' ms');
@@ -181,6 +186,15 @@ function show(s){
   add('LED / 批次',b.leds+' / '+b.light_planes);
   add('机枪弹 / 批次',b.rounds+' / '+b.round_draws);
   add('尾迹 / 批次',b.trails+' / '+b.trail_draws);
+ }
+ if(s.workers){
+  for (const [key,label] of [['layers','图层合成'],['sweeps','移动预检'],['weapons','武器计时']]){
+   const job=s.workers[key];
+   if(!job || !(job.worker+job.reclaimed))continue;
+   const duration=job.worker ? fmt(job.worker_ms*1000/job.worker,1)+' μs' : '—';
+   add(label+' · 后台 / 主线程接回（含预热）',job.worker+' / '+job.reclaimed);
+   add(label+' · 后台每批 / 累计等待',duration+' / '+fmt(job.wait_ms,3)+' ms');
+  }
  }
  if(s.batch?.streamed_frames!==undefined) add('共享动画采样（含预热）',s.batch.streamed_frames);
  if(s.rts?.private_banks!==undefined) add('武器数据留在 C# · 末帧',s.rts.private_banks+' / '+s.units);

@@ -14,27 +14,5 @@ const SHOTS := {
 }
 
 static func make(family:String,damage:int,dp:int,interval:float,distance:float,speed:float) -> Dictionary:
-	var spec:Dictionary = SHOTS[family]
-	var beam := family=="BM"
-	var components := {"beam":damage} if beam else {"shell":damage}
-	var native := {"DpDamage":dp}
-	native["BeamDamage" if beam else "ShellDamage"] = damage
-	var projectile := {"texture":"res://assets/projectiles/%s.png"%spec.art,"scale":spec.scale,
-		"forwardOffset":spec.offset,"spreadAngle":spec.spread,"spreadDegrees":spec.spread}
-	if family=="MS":
-		projectile.homingTurnRate = deg_to_rad(125)
-		projectile.trackingSeconds = 1.5
-	var w := {"id":"Tower_"+family,"category":spec.category,"type":"beam" if beam else "shell",
-		"tuning":{"interval":interval,"range":distance,"speed":speed,"lifetime":distance/speed},
-		"damage":damage,"damagePerShot":damage,"damageComponents":components,"nativePayload":native,
-		"damageProfile":{"direct":{"components":components,"dp":dp}},"projectile":projectile,
-		"muzzleEffects":[spec.flash],"hitEffect":spec.hit,
-		"sound":{"file":"res://assets/sounds/%s.ogg"%spec.sound,"volume":spec.volume}}
-	if family in ["CN","MS"]:
-		w.explosionRadius = 130.0 if family=="CN" else 91.0
-		w.explosionInnerRadius = w.explosionRadius*0.5
-		w.explosionDamage = damage
-		w.explosionDp = dp
-		w.explosionDamageComponents = components
-		w.damageProfile.area = w.damageProfile.direct
-	return w
+	return preload("res://scripts/core/developer_weapon_rules.gd").ballistics().emplacement(
+		family, SHOTS[family], damage, dp, interval, distance, speed)

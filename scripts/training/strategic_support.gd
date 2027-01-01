@@ -7,9 +7,12 @@ const RULES := {
 }
 const POINTS_PER_SECOND := 10.0
 const DEFICIT_BONUS := 2.5
+var _rules = preload("res://scripts/core/battle_backend.gd").required("WarStrategicSupport")
 var training := false
 var ready_at := [{}, {}]
-var paid_second := 0
+var paid_second: int:
+	get: return _rules.paid_second
+	set(value): _rules.paid_second = value
 const Device = preload("res://scripts/training/strategic_device.gd")
 const FIELD_RADIUS := 3000.0
 const FIELD_SECONDS := 60.0
@@ -26,13 +29,23 @@ var devices: Array = []
 # Negative IDs below -1 leave actor IDs and the "no target" sentinel intact.
 var next_id := -2
 var bursts: Array = []
-var field := Vector2.ZERO
-var remaining := 0.0
+var field: Vector2:
+	get: return _rules.field
+	set(value): _rules.field = value
+var remaining: float:
+	get: return _rules.remaining
+	set(value): _rules.remaining = value
 # A team cannot launch another field until its previous one has expired.
 # The newest field always expires last.
-var previous_field := Vector2.ZERO
-var previous_remaining := 0.0
-var was_inside := false
+var previous_field: Vector2:
+	get: return _rules.previous_field
+	set(value): _rules.previous_field = value
+var previous_remaining: float:
+	get: return _rules.previous_remaining
+	set(value): _rules.previous_remaining = value
+var was_inside: bool:
+	get: return _rules.was_inside
+	set(value): _rules.was_inside = value
 # Local range prop. Keep it outside the target, blast and network device lists.
 var training_crate: Device
 var nuclear: Texture2D
@@ -41,6 +54,10 @@ const PULSE := 0.1
 const TRAVEL_STEPS := 10
 const EXPOSURE := 10
 const ACTIVE_SECONDS := (TRAVEL_STEPS+EXPOSURE)*PULSE
+
+func _init():
+	_rules.configure(RULES, POINTS_PER_SECOND, DEFICIT_BONUS, FIELD_RADIUS, BLAST_RADIUS,
+		DIRECT_DAMAGE, TRAVEL_STEPS, EXPOSURE, PULSE)
 
 func _ready():
 	world = get_parent()
@@ -51,47 +68,31 @@ func _ready():
 	z_index = 480
 
 func jam_at(center: Vector2, keep_active := false):
-	if keep_active and remaining > 0:
-		previous_field = field
-		previous_remaining = remaining
-	else:
-		previous_remaining = 0
-	field = center
-	remaining = FIELD_SECONDS
-	was_inside = jammed(world.player.position)
+	_rules.jam(center, keep_active, FIELD_SECONDS, world.player.position)
 	refresh_map()
 
 func jammed(point: Vector2) -> bool:
-	return (remaining > 0 and point.distance_squared_to(field) <= FIELD_RADIUS*FIELD_RADIUS) \
-		or (previous_remaining > 0 and point.distance_squared_to(previous_field) <= FIELD_RADIUS*FIELD_RADIUS)
+	return _rules.jammed(point)
 
 func crosses_field(start: Vector2, end: Vector2) -> bool:
-	if remaining > 0 and field.distance_squared_to(Geometry2D.get_closest_point_to_segment(field,start,end)) <= FIELD_RADIUS*FIELD_RADIUS: return true
-	return previous_remaining > 0 and previous_field.distance_squared_to(Geometry2D.get_closest_point_to_segment(previous_field,start,end)) <= FIELD_RADIUS*FIELD_RADIUS
+	return _rules.crosses(start, end)
 
 func refresh_map():
 	var cache = get_node("/root/MapCache")
 	if cache.world == world: cache.refresh()
 
 func income(team:int) -> float:
-	if Session.room.get("variant")=="breakthrough": return POINTS_PER_SECOND
-	return POINTS_PER_SECOND + (DEFICIT_BONUS if world.gauge[team] < world.gauge[1-team] else 0.0)
+	return _rules.income(Session.room.get("variant") == "breakthrough", world.gauge[team], world.gauge[1-team])
 
 func _pay_teams():
-	var second := floori(world.elapsed + 0.00001)
-	if second <= paid_second: return
-	for team in 2:
-		world.economy.tactical_points[team] += (second - paid_second) * income(team)
-	paid_second = second
+	_rules.pay(world.elapsed, Session.room.get("variant") == "breakthrough", world.gauge, world.economy.tactical_points)
 
 func cooldown(team:int, kind:String) -> float:
-	var seconds:float = float(ready_at[team].get(kind,0.0)) - world.elapsed
-	return seconds if seconds > 0.00001 else 0.0
+	return _rules.cooldown(ready_at[team], kind, world.elapsed)
 
 func available(actor, kind:String) -> bool:
-	if not RULES.has(kind) or world.ended or world.suspended or actor == null or actor.hp <= 0 or actor.awaiting_deployment: return false
-	var team:int = actor.team
-	return team in [0,1] and (training or (cooldown(team,kind) <= 0 and world.economy.tactical_points[team] >= RULES[kind].cost))
+	return actor != null and _rules.available(actor.state_kernel, kind, training,
+		world.ended or world.suspended, world.elapsed, ready_at, world.economy.tactical_points)
 
 func device_position(center:Vector2, team:int) -> Vector2:
 	var bounds := Rect2(0,0,Session.city.width,Session.city.height).grow(-Device.RADIUS)
@@ -117,8 +118,7 @@ func deploy(kind,point:Vector2,requester=null) -> bool:
 		point = device_position(point,team)
 		if not point.is_finite(): return false
 	if not training:
-		world.economy.tactical_points[team] -= RULES[kind].cost
-		ready_at[team][kind] = world.elapsed + RULES[kind].cooldown
+		_rules.purchase(team, kind, world.elapsed, ready_at[team], world.economy.tactical_points)
 	if kind == "bombing":
 		raids.request(actor,point,next_id)
 		next_id -= 1
@@ -172,11 +172,10 @@ func spawn_crate() -> bool:
 func eligible(a, deploying:=false) -> bool:
 	var u: Dictionary = a.model.unit
 	# Claw rigs also have weapon sockets, but cannot grip the carrying handle.
-	if not u.get("hasHands",u.id not in ["MSM_03","MSM_04"]): return false
-	return "MS" in u.get("unitTags",[]) and not u.id in preload("res://scripts/core/humanoid_rig_adapter.gd").SPECIAL_CHASSIS \
-		and u.skeleton.has("RightArm") and (u.skeleton.has("RightWeapon") or u.skeleton.has("ArmR_WeaponRoot")) and (deploying or not a.broken_parts.has("rightArm")) \
-		and a.hp > 0 and not a.on_foot() and not a.awaiting_deployment and a.parked_by < 0 and a.entry_remaining <= 0 \
-		and not a.UnitEnvironment.airborne(a)
+	return _rules.eligible(a.state_kernel, deploying, a.on_foot(), a.UnitEnvironment.airborne(a),
+		u.get("hasHands",u.id not in ["MSM_03","MSM_04"]), "MS" in u.get("unitTags",[]),
+		u.id in preload("res://scripts/core/humanoid_rig_adapter.gd").SPECIAL_CHASSIS,
+		u.skeleton.has("RightArm") and (u.skeleton.has("RightWeapon") or u.skeleton.has("ArmR_WeaponRoot")))
 
 func nearby(a):
 	if a.cargo != null or not eligible(a) or not a.can_emergency_return(): return null
@@ -209,26 +208,25 @@ func handle(a, input: Dictionary) -> Dictionary:
 	return {"aim":input.get("aim",Vector2.from_angle(a.facing)) if item.action == "" else Vector2.from_angle(a.facing),
 		"move":input.get("move",Vector2.ZERO) if free else Vector2.ZERO, "boost":free and input.get("boost",false)}
 
+# Both the replica and authority resolve the interaction ray on the physics clock.
+var focused_item
+
+func update_focus() -> void:
+	focused_item = nearby(world.player) if training_crate != null or not devices.is_empty() else null
+	if training_crate != null: training_crate.highlight = training_crate == focused_item
+	for d in devices: d.highlight = d == focused_item
+
 func step(delta: float):
 	if not world.is_authority or world.suspended or world.ended: return
 	if not training: _pay_teams()
 	raids.step(delta)
-	if remaining > 0:
-		remaining = maxf(0,remaining-delta)
-		var had_previous := previous_remaining > 0
-		previous_remaining = maxf(0,previous_remaining-delta)
-		var inside := jammed(world.player.position)
-		if inside != was_inside or remaining == 0 or (had_previous and previous_remaining == 0):
-			was_inside = inside
-			refresh_map()
+	if remaining > 0 and _rules.advance_field(delta, world.player.position):
+		refresh_map()
+	update_focus()
 	if training_crate == null and devices.is_empty() and bursts.is_empty(): return
-	var focus = nearby(world.player) if training_crate != null or not devices.is_empty() else null
-	if training_crate != null:
-		training_crate.highlight = training_crate == focus
-		training_crate.step(delta)
+	if training_crate != null: training_crate.step(delta)
 	for d in devices.duplicate():
 		if d.hp <= 0: continue
-		d.highlight = d == focus
 		d.step(delta)
 	for b in bursts:
 		var previous: float = b.age
@@ -265,7 +263,7 @@ func show_burst(id:int, center:Vector2, age:float, owner:int=-1):
 func _advance_damage(b:Dictionary):
 	if not world.is_authority: return
 	var source = world.actors[b.owner] if b.owner >= 0 and b.owner < world.actors.size() else null
-	var last := mini(TRAVEL_STEPS+EXPOSURE-1,floori((b.age+0.000001)/PULSE))
+	var last: int = _rules.last_tick(b.age)
 	while b.next_tick <= last:
 		var tick: int = b.next_tick
 		b.next_tick += 1
@@ -281,14 +279,7 @@ func _advance_damage(b:Dictionary):
 			if amount > 0: other.hit(amount)
 
 func _pulse_damage(b:Dictionary,target,tick:int) -> float:
-	var fraction: float = target.position.distance_to(b.center)/BLAST_RADIUS
-	if fraction > 1.0: return 0
-	var arrival := ceili(fraction*TRAVEL_STEPS)
-	if tick < arrival or tick >= arrival+EXPOSURE: return 0
-	var count := int(b.hits.get(target.actor_id,0))
-	if count >= EXPOSURE: return 0
-	b.hits[target.actor_id] = count+1
-	return DIRECT_DAMAGE*(1.0-0.25*fraction)/EXPOSURE
+	return _rules.pulse(b.hits, target.actor_id, target.position, b.center, tick)
 
 func visible_signal(point:Vector2) -> bool:
 	return not jammed(world.player.position) and not jammed(point)
@@ -308,13 +299,8 @@ func ray(start: Vector2, direction: Vector2, distance: float):
 	var nearest = null
 	for d in devices:
 		if d.hp <= 0 or d.carrier != null: continue
-		var delta: Vector2 = d.position-start
-		var along := delta.dot(direction)
-		var disc: float = Device.RADIUS*Device.RADIUS - delta.length_squared()+along*along
-		if disc < 0: continue
-		var half := sqrt(disc)
-		var t := maxf(0,along-half)
-		if along+half >= 0 and t < distance:
+		var t: float = _rules.ray(start, direction, d.position, Device.RADIUS)
+		if t < distance:
 			distance = t
 			nearest = d
 	return [nearest,distance]

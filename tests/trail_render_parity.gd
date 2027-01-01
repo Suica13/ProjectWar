@@ -150,6 +150,30 @@ func _run() -> void:
 	# A homogeneous stream must also exercise the instanced draw itself.
 	var tracer := {"alpha":0.75, "width":6, "lifetime":0.5,
 		"texture":"res://assets/effects/trails/RocketTrailLine_1.png"}
+	# Exercise the triangle buffer, distinct from short individual draws and
+	# from a single MultiMesh. Include overlapping, slanted, faded quads.
+	for band in 2:
+		var style := tracer.duplicate()
+		if band == 1: style.texture = "res://assets/effects/trails/Beam_TrailLine_1_Pink.png"
+		for i in 16:
+			var origin := Vector2(35 + 32*(i%8), 40 + 64*(i>>3) + band*14)
+			for buffer in [script, native]:
+				buffer.emit(origin,origin+Vector2(27,20-30*band),style)
+	canvas.buffer = script
+	canvas.queue_redraw()
+	await RenderingServer.frame_post_draw
+	var mixed := viewport.get_texture().get_image()
+	native.begin_draw()
+	canvas.buffer = native
+	canvas.queue_redraw()
+	await RenderingServer.frame_post_draw
+	var batched := viewport.get_texture().get_image()
+	if native.visible_trails != 32 or native.trail_draws != 2 or not mixed.get_used_rect().has_area() or mixed.get_data() != batched.get_data():
+		push_error("Mixed trail mismatch %s" % mixed.compute_image_metrics(batched,false))
+		quit(1)
+		return
+	script.clear()
+	native.clear()
 	for i in 64:
 		var start := Vector2(28 + (i % 8) * 35, 19 + (i >> 3) * 19)
 		var end := start + Vector2(28, 0)

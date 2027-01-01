@@ -23,15 +23,13 @@ func _model(team:int) -> Dictionary:
 	return PLATFORMS[team].variant("standard").unit
 
 func can_ride(a:WarCombatActor) -> bool:
-	if a.in_space or not a.sfs_unit.is_empty() or a.cargo != null or not a.can_emergency_return(): return false
-	if a.exit_remaining > 0 or a.visual.attack_clip == "EnterPilot" or a.abilities.transformed or a.abilities.evasion > 0 or a.cliff_fall: return false
-	if a.UnitEnvironment.airborne(a) or a.motor.tank or not a.motor.vehicle.is_empty(): return false
-	return "CanUseSFS" in a.model.unit.get("transport",{}).get("loadTags",[])
+	return a.state_kernel.can_ride(a.can_emergency_return(), a.visual.attack_clip == "EnterPilot",
+		a.UnitEnvironment.airborne(a), not a.motor.vehicle.is_empty(),
+		"CanUseSFS" in a.model.unit.get("transport",{}).get("loadTags",[]))
 
 func _in_range(a:WarCombatActor, b:Dictionary) -> bool:
-	if b.kind != "sfs" or not b.online or b.hp <= 0 or b.owner != a.team: return false
 	var p:Vector2 = b.body.position
-	if a.position.distance_squared_to(p)>RANGE*RANGE: return false
+	if not a.state_kernel.serviceable(b, "sfs", p, RANGE): return false
 	if a.relief != null and absf(a.relief.ground(a.position)-a.relief.ground(p))>10: return false
 	return field.world.line_clear(a.position,field.world.city.building_contact(b,a.position).move_toward(a.position,3))
 
@@ -53,11 +51,8 @@ func nearest(a:WarCombatActor) -> String:
 func request(a:WarCombatActor, id:String) -> bool:
 	var world = field.world
 	if not world.is_authority or world.ended or world.suspended or not field.sites.has(id): return false
-	if calls.has(id) or cooldowns.get(id,0.0) > world.elapsed or not can_ride(a) or not _in_range(a,field.sites[id]): return false
-	for pending in calls.values():
-		if pending[0] == a.actor_id: return false
-	calls[id] = [a.actor_id,world.elapsed+CALL_SECONDS]
-	return true
+	if not can_ride(a) or not _in_range(a,field.sites[id]): return false
+	return a.state_kernel.call_sfs(calls, cooldowns, id, world.elapsed, CALL_SECONDS)
 
 func remove_site(id:String) -> void:
 	calls.erase(id)
@@ -73,11 +68,8 @@ func step() -> void:
 		for id in calls.keys():
 			var pending:Array = calls[id]
 			var a:WarCombatActor = world.actors[pending[0]]
-			if not field.sites.has(id) or not can_ride(a) or not _in_range(a,field.sites[id]):
-				calls.erase(id)
-			elif world.elapsed + 0.00001 >= pending[1]:
-				calls.erase(id)
-				cooldowns[id] = world.elapsed + COOLDOWN
+			var valid: bool = field.sites.has(id) and can_ride(a) and _in_range(a,field.sites[id])
+			if a.state_kernel.launch_sfs(calls, cooldowns, id, valid, world.elapsed, pending[1], COOLDOWN):
 				_mount(a,float(_model(a.team).stats.hp))
 	if not riders.is_empty():
 		for index in riders.keys():
@@ -111,11 +103,7 @@ func _mount(a:WarCombatActor, hp:float) -> void:
 	if not a.sfs_unit.is_empty(): return
 	_change_platform(a,_model(a.team))
 	a.arsenal.interrupt_artillery()
-	a.abilities.evasion = 0.0
-	a.tackle_remaining = 0.0
-	a.velocity = a.velocity.project(Vector2.from_angle(a.facing))
-	a.cliff_fall = false
-	a.vertical_speed = 0
+	a.state_kernel.mount_sfs()
 	if not field.world.headless_worker:
 		var mount := MOUNT.new()
 		mount.name = "SfsMount"
@@ -131,8 +119,7 @@ func _detach(a:WarCombatActor) -> void:
 	_change_platform(a,{})
 
 func dismount(a:WarCombatActor) -> void:
-	if not field.world.is_authority or a.sfs_unit.is_empty() or a.hp<=0: return
-	if a.stun_remaining > 0 or not a.clash.is_empty() or a.tackle_remaining > 0: return
+	if not a.state_kernel.can_dismount(field.world.is_authority): return
 	# Never drop through the roof of a solid building.
 	if not clear_below(a): return
 	_detach(a)
@@ -145,13 +132,7 @@ func clear_below(a:WarCombatActor) -> bool:
 
 func hit(a:WarCombatActor, hull_damage:float) -> void:
 	if not field.world.is_authority: return
-	for id in calls:
-		if calls[id][0] == a.actor_id:
-			calls.erase(id)
-			break
-	if not riders.has(a.actor_id) or hull_damage <= 0: return
-	riders[a.actor_id] -= hull_damage
-	if riders[a.actor_id] > 0: return
+	if not a.state_kernel.damage_sfs(calls, riders, hull_damage): return
 	field.world.asset_effect("Explosion_Hit_1",a.position,a.facing,false,true,{"elevation":a.elevation})
 	if a.hp > 0 and not clear_below(a):
 		a.position = field.world.city.open_position(a.position)

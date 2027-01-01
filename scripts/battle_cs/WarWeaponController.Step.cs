@@ -10,8 +10,26 @@ namespace ProjectWar.Battle;
 public partial class WarWeaponController
 {
     private WarUnitState _state = null!;
-    public Godot.Collections.Dictionary special_stage { get; set; } = new();
-    public Godot.Collections.Dictionary melee_payload { get; set; } = new();
+    // Keep an independent managed wrapper for the same live dictionary.
+    // A just-built payload is commonly disposed by its producer after the
+    // callback. Its script alias must still refer to this exact dictionary.
+    private Godot.Collections.Dictionary _specialStage = new(), _meleePayload = new();
+    private Godot.Collections.Dictionary ShareCombatView(int column, Godot.Collections.Dictionary value)
+    {
+        presentation[column] = value;
+        using var stored = presentation[column];
+        return stored.AsGodotDictionary();
+    }
+    public Godot.Collections.Dictionary special_stage
+    {
+        get => _specialStage;
+        set => _specialStage = ShareCombatView(16, value);
+    }
+    public Godot.Collections.Dictionary melee_payload
+    {
+        get => _meleePayload;
+        set => _meleePayload = ShareCombatView(17, value);
+    }
     public Vector2 channel_target { get; set; }
     public double stream_heading { get; set; } = double.PositiveInfinity;
     private int _tool;
@@ -21,13 +39,8 @@ public partial class WarWeaponController
     private Handling[] _handling = [];
 
     private Node _actor = null!;
-    private static readonly StringName Publish = "publish_weapon_state", BindColumns = "_bind_columns", Activate = "activate_slot",
-        LockTarget = "_update_lock", Turn = "_turn_artillery",
-        ClearAttack = "_clear_attack", ReloadStarted = "_reload_started",
-        ChargeFeedback = "_charge_feedback", DamageBlocked = "damage_blocked",
-        CommitTrigger = "_commit_trigger", BeginMelee = "_begin_melee", StrikeHit = "_strike_hit",
-        FinishMelee = "_finish_melee", CancelBroken = "cancel_broken_weapons",
-        ClearSpecial = "_clear_special";
+    private static readonly StringName BindColumns = "_bind_columns", Activate = "activate_slot",
+        LockTarget = "_update_lock";
     private static readonly Variant Remaining = "remaining", SlotKey = "slot", Payload = "payload",
         HeatKey = "heat", PerShot = "perShot", SymmetricWrist = "symmetricWrist";
 
@@ -69,6 +82,12 @@ public partial class WarWeaponController
         if (special_stage.Count != 0) work |= Work.Special;
         if (HasJobs) work |= Work.HasJobs;
         return new(_state.slot, _state.secondary_slot, (int)work);
+    }
+
+    private void SlotNotice(int index, string name)
+    {
+        using var info = new Godot.Collections.Dictionary { ["slot"] = index };
+        _actor.EmitSignal(Feedback, _actor, name, info);
     }
 
     private static bool Has(Vector3I command, Work flag) => (command.Z & (int)flag) != 0;
@@ -115,12 +134,7 @@ public partial class WarWeaponController
 
     public void reload_weapon(int index) => TryReload(index, Refresh());
 
-    // GDScript resolves mode-specific mounts and authored part alternatives
-    // only if an actual constraint may be active. These references follow
-    // in-place damage and dictionary replacement from authoritative snapshots.
-    private bool MountBlocked(int index) =>
-        (_state.shield_hp <= 0 || _state.part_damage.Count != 0 || _state.mount_info.Count != 0) &&
-        _scene.Call(DamageBlocked, index).AsBool();
+    private bool MountBlocked(int index) => damage_blocked(index);
 
     private void TryReload(int index, Vector3I command)
     {
@@ -128,7 +142,8 @@ public partial class WarWeaponController
         ActivateIfHidden(index);
         if (MountBlocked(index) || !BeginReload(index)) return;
         _timesVerified = false;
-        _scene.Call(ReloadStarted, index);
+        SlotNotice(index, "reloadStart");
+        EnsureColumns();
     }
 
     // Both the authoritative roster and standalone actors enter here.
@@ -136,25 +151,27 @@ public partial class WarWeaponController
     public void advance(double delta)
     {
         int visible = Step(delta);
-        if (visible >= 0) _actor.Call(Publish, visible);
+        if (visible < 0) return;
+        PublishPanel(_state);
+        _state.Rig.weapon_slot = visible;
     }
 
     internal int Step(double delta)
     {
-        var sample = Sample();
+        var sample = Sample(delta);
         return Commit(delta, sample, Resolve(sample, delta));
     }
 
-    private int Commit(double delta, in Inputs sample, in Orders orders)
+    private int Commit(double delta, in Inputs sample, in Orders orders, double[]? pending = null, double[]? after = null)
     {
-        if (!Tick(delta, sample, orders)) return -1;
+        if (!Tick(delta, sample, orders, pending, after)) return -1;
         int visible = combo >= 0 ? combo_slot : _state.slot;
         if ((uint)secondary_charge_slot < (uint)_handling.Length && _handling[secondary_charge_slot].ChargePose)
             visible = secondary_charge_slot;
         return visible;
     }
 
-    private bool Tick(double delta, in Inputs sample, in Orders orders)
+    private bool Tick(double delta, in Inputs sample, in Orders orders, double[]? pending, double[]? after)
     {
         ++_steps;
         var command = Refresh();
@@ -171,11 +188,11 @@ public partial class WarWeaponController
             ? orders.Switching : Math.Max(0, switch_remaining - delta);
         if (artillery_slot >= 0)
         {
-            artillery_age += delta;
+            artillery_age = artillery_age == sample.ArtilleryAge ? orders.ArtilleryAge : artillery_age + delta;
             if (artillery_age >= _handling[artillery_slot].Channel || _state.hp <= 0 || _state.stun_remaining > 0)
             {
                 artillery_slot = -1;
-                _scene.Call(ClearAttack);
+                ClearAttackClip();
             }
         }
         if (channel_remaining != 0) channel_remaining = channel_remaining == sample.Channel
@@ -188,7 +205,7 @@ public partial class WarWeaponController
         if (Has(command, Work.Carry)) return false;
         if (aiming_artillery >= 0)
         {
-            _scene.Call(Turn, delta);
+            TurnArtillery(delta);
             return false;
         }
 
@@ -202,7 +219,7 @@ public partial class WarWeaponController
             if (Has(command, Work.Special))
             {
                 _timesVerified = false;
-                _scene.Call(ClearSpecial);
+                ClearSpecialStage();
             }
         }
         else
@@ -210,9 +227,9 @@ public partial class WarWeaponController
             if (combo >= 0)
             {
                 _timesVerified = false;
-                if (step_melee(delta, Has(command, Work.Special))) command = Refresh();
+                if (AdvanceMelee(delta, Has(command, Work.Special), sample.Swing, orders.Strike)) command = Refresh();
             }
-            if (Has(command, Work.HasJobs) && AdvanceVolley(delta)) command = Refresh();
+            if (Has(command, Work.HasJobs) && AdvanceVolley(delta, sample.DueStart, sample.DueCount, pending, after)) command = Refresh();
             // Delayed rounds can empty a magazine while the last job still
             // owns the action lock. Retry after removal, before new inputs.
             for (int j = 0; j < _candidates.Count; ++j)
@@ -229,41 +246,13 @@ public partial class WarWeaponController
             {
                 var request = Reconcile(command, sample, orders.Actions);
                 if (request != Request.None)
-                    command = Dispatch(command, request, delta, beforeMain, beforeSub);
+                    command = Dispatch(command, request, delta, beforeMain, beforeSub, sample, orders);
             }
         }
 
         primary_held = Has(command, Work.Main) && !wrist_active;
         secondary_held = Has(command, Work.Sub);
         return true;
-    }
-
-    // At commit the payload may be a corrected copy. Inspect the actual job,
-    // not the weapon currently selected. Wrist and paired mounts must choose
-    // their barrel before paying, and charged payloads can override heat.
-    private enum Discharge { Cancel, AtMuzzle, Paid }
-
-    private Discharge PrepareJob(int index, Variant data)
-    {
-        if ((uint)index >= (uint)_slots.Length) return Discharge.Cancel;
-        if (_handling[index].FixedBarrels || _slots[index].Wrist)
-            return Discharge.AtMuzzle;
-        if (!can_discharge(index)) return Discharge.Cancel;
-        using var payload = data.AsGodotDictionary();
-        if (payload.TryGetValue(SymmetricWrist, out var wrist) && wrist.AsBool()) return Discharge.AtMuzzle;
-        double heat = double.NaN;
-        if (payload.TryGetValue(HeatKey, out var thermal))
-        {
-            using (thermal)
-            {
-                if (thermal.VariantType == Variant.Type.Dictionary)
-                {
-                    using var spec = thermal.AsGodotDictionary();
-                    heat = Number(spec, PerShot, 30);
-                }
-            }
-        }
-        return SpendRound(index, heat) ? Discharge.Paid : Discharge.Cancel;
     }
 
     public bool can_discharge(int index)
@@ -277,18 +266,18 @@ public partial class WarWeaponController
         return !_times[index].Locked && !MountBlocked(index);
     }
 
-    private Vector3I Dispatch(Vector3I command, Request request, double delta, double beforeMain, double beforeSub)
+    private Vector3I Dispatch(Vector3I command, Request request, double delta, double beforeMain, double beforeSub, in Inputs sample, in Orders orders)
     {
         int main = command.X, sub = command.Y;
         // A broken wrist can release the main hand on the same frame.
-        if ((request & Request.Wrist) != 0 && Fire(sub, false, 0, 0, command))
+        if ((request & Request.Wrist) != 0 && Fire(sub, false, 0, 0, command, sample.Right, orders.Right.Carry, orders.Switching))
             command = Refresh();
 
         if (!wrist_active)
         {
             if ((request & Request.Charge) != 0)
             {
-                if (AdvanceCharge(main, false, delta, command)) command = Refresh();
+                if (AdvanceCharge(main, false, delta, command, sample.Left, orders.Left.Charge)) command = Refresh();
             }
             else if ((request & Request.Main) != 0)
             {
@@ -296,19 +285,19 @@ public partial class WarWeaponController
                 {
                     if (!primary_held && combo_slot == main) combo_buffered = true;
                 }
-                else if (Fire(main, false, beforeMain, delta, command)) command = Refresh();
+                else if (Fire(main, false, beforeMain, delta, command, sample.Left, orders.Left.Carry, orders.Switching)) command = Refresh();
             }
         }
         if ((request & Request.ChargeSub) != 0)
         {
-            if (AdvanceCharge(sub, true, delta, command)) command = Refresh();
+            if (AdvanceCharge(sub, true, delta, command, sample.Right, orders.Right.Charge)) command = Refresh();
         }
-        else if ((request & Request.Offhand) != 0 && Has(command, Work.Sub) && Fire(sub, false, beforeSub, delta, command))
+        else if ((request & Request.Offhand) != 0 && Has(command, Work.Sub) && Fire(sub, false, beforeSub, delta, command, sample.Right, orders.Right.Carry, orders.Switching))
             command = Refresh();
         return command;
     }
 
-    private bool AdvanceCharge(int index, bool offhand, double delta, Vector3I command)
+    private bool AdvanceCharge(int index, bool offhand, double delta, Vector3I command, in Hand prepared, double result)
     {
         bool down = Has(command, offhand ? Work.Sub : Work.Main);
         int slot = offhand ? secondary_charge_slot : charge_slot;
@@ -316,9 +305,9 @@ public partial class WarWeaponController
         ref readonly Slot plan = ref _slots[index];
         var gate = GateAt(index);
         if (down && plan.Ranged && (gate & WeaponGate.Waiting) != 0) return false;
-        double result = ChargeInput(index, slot, elapsed, delta, down, combo >= 0, _state.guarding,
-            _state.hp <= 0, !plan.Ranged && Blocked(command), MountBlocked(index),
-            _handling[index].Irradiation, gate);
+        var live = CaptureHand(index, !offhand, down, Has(command, Work.HasJobs), !plan.Ranged && Blocked(command),
+            MountBlocked(index), gate, 0);
+        if (live != prepared) result = ChargeInput(live, delta);
         if (result == Keep) return false;
         bool notified = false;
         if (result < 0)
@@ -334,7 +323,7 @@ public partial class WarWeaponController
             {
                 notified = true;
                 _timesVerified = false;
-                _scene.Call(ChargeFeedback, index, false);
+                SlotNotice(index, "chargeStart");
                 slot = index;
                 elapsed = 0;
             }
@@ -342,7 +331,7 @@ public partial class WarWeaponController
             {
                 notified = true;
                 _timesVerified = false;
-                _scene.Call(ChargeFeedback, index, true);
+                SlotNotice(index, "chargeReady");
             }
             elapsed = result;
         }
@@ -354,7 +343,8 @@ public partial class WarWeaponController
     public bool trigger(int index, bool charged, double previous, double delta) =>
         Fire(index, charged, previous, delta, Refresh());
 
-    private bool Fire(int index, bool charged, double previous, double delta, Vector3I command)
+    private bool Fire(int index, bool charged, double previous, double delta, Vector3I command,
+        in Hand prepared = default, double proposal = -1, double switching = -1)
     {
         ActivateIfHidden(index);
         bool fired = false;
@@ -364,10 +354,14 @@ public partial class WarWeaponController
             // Ordinary held fire is usually still cooling. Avoid inspecting
             // every live volley payload for a lock until this slot is due.
             if (combo >= 0) return fired;
-            double carry = TriggerRound(index, index == command.X, wrist_active, charge_slot >= 0,
-                Has(command, Work.HasJobs), _state.hp <= 0 || _state.stun_remaining > 0 || _state.guarding,
-                index == _tool, previous, delta, switch_remaining);
-            if (carry == -1 || Blocked(command)) return fired;
+            var gate = GateAt(index);
+            if ((gate & WeaponGate.Waiting) != 0) return fired;
+            bool main = index == command.X;
+            var current = CaptureHand(index, main, Has(command, main ? Work.Main : Work.Sub),
+                Has(command, Work.HasJobs), Blocked(command), false, gate, previous);
+            double carry = !fired && switching == switch_remaining && current == prepared
+                ? proposal : TriggerRound(current, switch_remaining, delta);
+            if (carry == -1) return fired;
             if (carry == -2 && (_gates[index] & WeaponGate.Reload) == 0 && _empty[index].AsBool())
                 return fired;
             if (MountBlocked(index)) return fired;
@@ -391,27 +385,25 @@ public partial class WarWeaponController
         }
     }
 
-    public bool step_melee(double delta, bool special)
+    public bool step_melee(double delta, bool special) => AdvanceMelee(delta, special, default, 0);
+
+    private bool AdvanceMelee(double delta, bool special, in SwingWindow projected, int actions)
     {
         if (combo < 0) return false;
         if (MountBlocked(combo_slot))
         {
-            _scene.Call(CancelBroken);
+            cancel_broken();
             return true;
         }
         _state.invulnerable = 0;
+        var window = CaptureSwing(special);
         combo_age += delta;
-        int actions;
-        if (special)
-        {
-            actions = SpecialActions(special_stage, combo_age);
-        }
-        else actions = MeleeActions(combo_slot, combo, combo_age, combo_buffered);
-        if ((actions & 1) != 0) _scene.Call(StrikeHit);
-        if ((actions & 2) != 0) _scene.Call(BeginMelee, combo_slot, combo + 1);
+        if (projected == default || window != projected) actions = window.Advance(delta);
+        if ((actions & 1) != 0) _actor.EmitSignal(ShotSignal, _actor, _state.Body.Position, Vector2.FromAngle((float)_state.body_facing()), melee_payload);
+        if ((actions & 2) != 0) begin_melee(combo_slot, combo + 1, 0);
         else if ((actions & 4) != 0)
         {
-            _scene.Call(FinishMelee);
+            FinishStrike();
             SetCooldown(combo_slot, _handling[combo_slot].Recovery);
             combo = -1;
         }

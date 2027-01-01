@@ -19,6 +19,7 @@ const RotaryBarrel = preload("res://scripts/rendering/rotary_barrel.gd")
 var rotor: RotaryBarrel
 const EnergySaber = preload("res://scripts/rendering/energy_saber.gd")
 var energy_sabers: Dictionary = {}
+var _blade_sheet := false
 const ChargeAura = preload("res://scripts/rendering/saber_charge.gd")
 var heat_charge: ChargeAura
 var strike_limbs := {}
@@ -523,6 +524,7 @@ func build_model() -> void:
 	last_pose_window = -1
 	for saber: EnergySaber in energy_sabers.values(): saber.detach()
 	energy_sabers.clear()
+	_blade_sheet = false
 	if heat_charge != null:
 		heat_charge.hide()
 		heat_charge.queue_free()
@@ -1022,7 +1024,7 @@ func _attack_sample(clip: String, moving_now: bool, glide: bool, melee: bool, si
 enum SocketPose { FIRE = 1, WALK = 2, GLIDE = 4, SWING = 8, STAGGER = 16 }
 var _sampled_loop := 0
 func _sample_baked_pose(advanced: bool) -> bool:
-	if battle_rig == null or actor == null or not actor.turret_angles.is_empty(): return false
+	if battle_rig == null or actor == null: return false
 	var weapons := actor.arsenal
 	if weapons == null or actor.slot < 0 or actor.slot >= weapons.plans.size() or weapons.native_kernel.reload_time(actor.slot) > 0: return false
 	var flags: int = timeline.socket_pose(actor.state_kernel, advanced)
@@ -1034,7 +1036,11 @@ func _sample_baked_pose(advanced: bool) -> bool:
 		current_pose = _attack_sample(clip, walk, glide, false, true, weapons)
 	else:
 		_plain_locomotion(clip, false)
-		if advanced: _sampled_loop = flags
+	# Bearings are live inputs, never part of a reusable hull or streamed loop.
+	if not actor.turret_angles.is_empty():
+		_aim_turrets()
+	elif advanced and not (flags & SocketPose.FIRE):
+		_sampled_loop = flags
 	return true
 
 func update_pose(delta: float, apply_sprites: bool = true, after_tick := false) -> void:
@@ -1209,14 +1215,16 @@ func update_pose(delta: float, apply_sprites: bool = true, after_tick := false) 
 		pose = pose_for(clip, clock, not dead and state_clip.is_empty())
 	current_pose = pose
 	if actor != null and not actor.turret_angles.is_empty() and weapons.artillery_slot < 0:
-		pose = pose.duplicate()
-		for bone in actor.turret_angles:
-			pose[bone] = {"dir": rad_to_deg(actor.turret_angles[bone]) - float(model.unit.skeleton.get(bone, {}).get("endDirOffset", 0))}
-		if battle_rig != null and default_legacy and not pose.has("$space"):
-			battle_frame = battle_rig.aim_leaves(current_pose, pose, actor.turret_angles)
-		current_pose = pose
-	if not apply_sprites: return
-	apply_pose()
+		_aim_turrets()
+	if apply_sprites: apply_pose()
+
+func _aim_turrets() -> void:
+	var pose := current_pose.duplicate()
+	for bone in actor.turret_angles:
+		pose[bone] = {"dir": rad_to_deg(actor.turret_angles[bone]) - float(model.unit.skeleton.get(bone, {}).get("endDirOffset", 0))}
+	if battle_rig != null and default_legacy and not pose.has("$space"):
+		battle_frame = battle_rig.aim_leaves(current_pose, pose, actor.turret_angles, battle_frame)
+	current_pose = pose
 
 # Physics ticks between presentation samples only. Gameplay queries still sample
 # the current simulation clock, even between two visible frames.
@@ -1395,7 +1403,10 @@ func apply_pose() -> void:
 	var initial_flags := last_flags < 0
 	var visor_changed := not initial_flags and ((flags ^ last_flags) & VISOR_CLOSED) != 0
 	# Only construct the full rule dictionary when a layer's inputs change.
-	var visibility_changed: bool = flags != last_flags or art_key != last_art_key or last_display != display \
+	var melee: bool = active_weapon.get("type") == "melee"
+	var sheet: bool = melee and timeline.compact_blades and not active_weapon.has("meleeCharge")
+	var expand := _blade_sheet and not sheet and last_art_key == art_key
+	var visibility_changed: bool = sheet != _blade_sheet or flags != last_flags or art_key != last_art_key or last_display != display \
 		or (battle_rig == null and (last_visibility.heldWeapon != active_weapon.id or last_visibility.kit != model.kit)) \
 		or (actor != null and last_parts != actor.broken_parts) or (track_ammo and ammo_visibility_changed())
 	if visibility_changed:
@@ -1458,7 +1469,8 @@ func apply_pose() -> void:
 	if rotor != null and rotor.visible:
 		rotor.sample(clock, dead or actor.hp <= 0 or actor.silhouette)
 	if actor != null and visibility_changed:
-		_sync_sabers(active_weapon.get("type") == "melee")
+		_blade_sheet = sheet
+		_sync_sabers(melee, expand)
 	var heat_weapon := active_weapon.has("heatEdge") and active_weapon.has("meleeCharge")
 	if heat_charge != null and not heat_weapon: heat_charge.hide()
 	if actor != null and (heat_weapon or not energy_sabers.is_empty()):
@@ -1506,13 +1518,18 @@ func _update_heat_charge(weapon: Dictionary, state: Vector2) -> void:
 
 const LANCER_POSES := ["EF_BeamLancer_ModeA.png", "EF_BeamLancer_ModeB.png"]
 
-func _sync_sabers(drawn: bool) -> void:
+# The atlas already includes the extended blade. Keep animated split and
+# multi-edge weapons on their own meshes, even in a distant crowd.
+const SHEET_BLADES := [EnergySaber.PINK, EnergySaber.YELLOW, EnergySaber.GREEN, EnergySaber.ARM]
+
+func _sync_sabers(drawn: bool, expand := false) -> void:
 	# The second swing turns the same fork sideways. Keep both blades lit.
 	var lance_age := 0.0
 	if not energy_sabers.is_empty():
 		for key in energy_sabers.keys():
 			var saber: EnergySaber = energy_sabers[key]
-			if drawn and saber.source_path == last_texture_paths[key] and EnergySaber.deployed(saber.source_path, saber.sprite): continue
+			if drawn and not (_blade_sheet and saber.source_path in SHEET_BLADES) \
+					and saber.source_path == last_texture_paths[key] and EnergySaber.deployed(saber.source_path, saber.sprite): continue
 			if drawn and saber.source_path.get_file() in LANCER_POSES:
 				lance_age = saber.extension_age
 			saber.detach()
@@ -1520,11 +1537,14 @@ func _sync_sabers(drawn: bool) -> void:
 	if not drawn: return
 	for layer in active_layers:
 		var key: String = layer.name
-		if energy_sabers.has(key): continue
+		if energy_sabers.has(key) or (_blade_sheet and last_texture_paths[key] in SHEET_BLADES): continue
 		var sprite: Sprite2D = sprites[key]
 		if EnergySaber.deployed(last_texture_paths[key], sprite):
 			var path: String = last_texture_paths[key]
-			energy_sabers[key] = EnergySaber.new(sprite, clock, path, lance_age if path.get_file() in LANCER_POSES else 0.0)
+			var age := lance_age if path.get_file() in LANCER_POSES else 0.0
+			# Focusing an already drawn sword must not restart its ignition.
+			if expand and path in SHEET_BLADES: age = EnergySaber.EXTEND_TIME
+			energy_sabers[key] = EnergySaber.new(sprite, clock, path, age)
 
 func apply_mounted_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 	ensure_rig_pose()

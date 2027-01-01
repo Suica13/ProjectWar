@@ -27,7 +27,7 @@ func run() -> void:
 	var a = world.actors[1]
 	var v = a.visual
 	var fast := 0
-	for unit in ["RGM_79", "MS_06F", "MS_09", "RX_77_2"]:
+	for unit in ["RGM_79", "MS_06F", "MS_09", "RX_77_2", "Type61A5", "MTank"]:
 		var config = session.default_config(unit, "kit_2") if unit == "RX_77_2" else session.default_config(unit)
 		a.configure(config)
 		a.set_deployment_pending(false)
@@ -47,7 +47,13 @@ func run() -> void:
 		var clip := str(a.weapon_data(slot).get("clip", "Common_Shoot_A"))
 		if clip.is_empty(): clip = "Common_Shoot_A"
 		var duration := float(a.model.animations.get(clip, {}).get("duration", 0.5))
+		var mounts: Array = a.model.unit.get("vehicleController", {}).get("turrets", [])
+		if unit == "Type61A5": check(mounts.size() == 2, "independent gun and MG bearings")
+		if unit == "MTank": check(mounts.is_empty(), "fixed gun fixture")
+		var initial_fast := fast
 		for frame in 40:
+			for i in mounts.size():
+				a.turret_angles[mounts[i].bone] = sin(frame * 0.37 + i) * PI
 			var label: String = unit + "/" + str(frame)
 			v.clock = frame * 0.171
 			v.rotation = frame * 0.21
@@ -71,6 +77,8 @@ func run() -> void:
 			check(channels == v.battle_frame.values, label + " current bone sample")
 			check(fast_origin == full_origin and hold == v.idle_hold_until, label + " world-space barrel and idle deadline")
 		a.viewer_locked = false
+		if not mounts.is_empty():
+			check(fast > initial_fast, unit + " sampled live turret bearings")
 		var fallback_before: int = v.timeline.socket_samples
 		a.arsenal.reloads[a.slot] = 0.3
 		v.muzzle_position(slot)

@@ -334,11 +334,10 @@ static func draw_tracking(screen):
  var actor = screen.world.player
  var hud = screen.hud
  var cursor: Vector2 = screen.aim_screen_position()
- if screen.scoped:
+ if screen.scoped and screen.scope_stop.is_finite():
   var origin: Vector2 = actor.visual.muzzle_position(actor.slot)
   var muzzle: Vector2 = screen.world_to_hud(actor.visual.displayed_muzzle(origin))
-  var stop: Vector2 = screen.world.projectile_system.scope_endpoint(actor,origin,screen._aim_world_position())
-  var endpoint: Vector2 = screen.world_to_hud(stop)
+  var endpoint: Vector2 = screen.world_to_hud(screen.scope_stop)
   if muzzle.distance_squared_to(endpoint) > 1:
    hud.draw_dashed_line(muzzle,endpoint,Color("ff3b3b"),1.5,8,true)
  var target = screen.lock_target

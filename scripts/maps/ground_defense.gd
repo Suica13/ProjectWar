@@ -126,28 +126,26 @@ func remove_field_tower(id:int):
 func muzzle(tower: Dictionary) -> Vector2:
 	var offset:Vector2 = tower.tip
 	if tower.barrel==0: offset.y = -offset.y
-	return tower.center + offset.rotated(tower.yaw)
+	return world.projectile_system.native_query.turret_tip(tower.center,offset,tower.yaw)
 
 func tick(delta: float) -> void:
-	for s in towers:
-		if s.building.hp <= 0 or not s.building.get("online",true): continue
-		if s.aa:
-			s.wait = maxf(0.0,s.wait-delta)
-			continue
-		if not ready_to_fire(s,delta): continue
-		var origin := muzzle(s)
-		if not clear_path(s,origin,s.target.position): continue
+	_mounted.clear()
+	for tower in towers:
+		if tower.building.hp > 0 and tower.building.get("online",true): _mounted.append(tower)
+	var result := _mounts(delta,true)
+	for i in _mounted.size():
+		var s := _mounted[i]
+		var origin := _drive_gun(s,result,i*MOUNT_STRIDE)
+		if not origin.is_finite(): continue
 		var w:Dictionary = s.weapon
 		var spread := deg_to_rad(float(w.projectile.spreadAngle))*0.5
 		var angle: float = s.yaw + randf_range(-spread,spread)
 		var flash := {"tower_shot":s.tower}
 		if w.has("tower_tint"): flash.bolt_tint = w.tower_tint
 		else: flash.shell_flash = s.profile
-		s.wait = w.tuning.interval
 		if s.profile==Batch.MISSILE:
 			flash.tower_target = s.target.actor_id
-			s.volley = (s.volley+1)%4
-			if s.volley==0: s.wait = 5.0
+			s.volley = int(result[i*MOUNT_STRIDE+7])
 		world.asset_effect(w.muzzleEffects[0],origin,angle,false,false,flash)
 		s.barrel ^= 1
 	if not intercept_streaks.is_empty():
@@ -156,20 +154,7 @@ func tick(delta: float) -> void:
 			if intercept_streaks[i].time<=0: intercept_streaks.remove_at(i)
 		world.projectile_system.queue_redraw()
 	if rounds.is_empty(): return
-	for i in range(rounds.size()-1,-1,-1):
-		var shot: Dictionary = rounds[i]
-		var w:Dictionary = shot.ship.weapon
-		var distance := minf(shot.left,w.tuning.speed*delta)
-		var start: Vector2 = shot.point
-		if shot.target != null: guide(shot,delta)
-		shot.age += delta
-		shot.point += shot.dir*distance
-		shot.left -= distance
-		if not clear_path(shot.ship,start,shot.point):
-			if world.is_authority: impact(shot,shot.point,null,false)
-			rounds.remove_at(i)
-		elif contact(shot,start) or shot.left <= 0:
-			rounds.remove_at(i)
+	_advance_rounds(delta,true)
 	world.projectile_system.queue_redraw()
 
 # Resolve the ground track against the coverage disk, but aim and draw at the
@@ -177,12 +162,11 @@ func tick(delta: float) -> void:
 func intercept_mortar(p, previous:Vector2, previous_visual:Vector2) -> bool:
 	if not world.is_authority: return false
 	for s in interceptors:
-		if s.team==p.owner.team or not s.building.online or s.building.hp<=0 or s.wait>0: continue
-		var nearest:Vector2 = previous if previous==p.position else Geometry2D.get_closest_point_to_segment(s.center,previous,p.position)
-		if nearest.distance_squared_to(s.center)>Plans.INTERCEPT_RADIUS**2: continue
-		var ratio := clampf(previous.distance_to(nearest)/maxf(0.001,previous.distance_to(p.position)),0,1)
-		var hit := previous_visual.lerp(p.position-Vector2(0,p.elevation),ratio)
-		s.yaw = s.center.angle_to_point(hit)
+		var result: PackedFloat64Array = world.projectile_system.native_query.intercept_arc(s.center,Plans.INTERCEPT_RADIUS,
+			previous,p.position,previous_visual,p.elevation,s.team,p.owner.team,s.building.online,s.building.hp,s.wait)
+		if result.is_empty(): continue
+		var hit := Vector2(result[0],result[1])
+		s.yaw = result[2]
 		s.wait = s.weapon.tuning.interval
 		var tip := muzzle(s)
 		s.barrel ^= 1
@@ -202,18 +186,6 @@ func play_intercept(index:int, tip:Vector2, angle:float, hit:Vector2):
 			intercept_streaks.append({"start":tip,"end":hit,"time":0.11})
 			world.projectile_system.queue_redraw()
 		return
-
-func guide(shot:Dictionary,delta:float):
-	var p:Dictionary = shot.ship.weapon.projectile
-	var target = shot.target
-	if not is_instance_valid(target) or target.hp<=0 or target.awaiting_deployment or target.team==shot.ship.team or shot.age>=p.trackingSeconds:
-		shot.target = null
-		return
-	var field = world.strategic
-	if field!=null and (field.jammed(shot.point) or field.jammed(target.position)):
-		shot.target = null
-		return
-	shot.dir = Vector2.from_angle(rotate_toward(shot.dir.angle(),shot.point.angle_to_point(target.position),p.homingTurnRate*delta))
 
 func launch(index: int, origin: Vector2, angle: float, target_id:=-1) -> void:
 	if index >= towers.size():
@@ -246,10 +218,9 @@ func impact(shot:Dictionary, point:Vector2, victim, shielded:bool):
 	if blast<=0: return
 	world.spatial.query_into(splash_targets,point,blast)
 	for a in splash_targets:
-		if a==victim or a.team==s.team or a.hp<=0 or a.awaiting_deployment or a.entry_remaining>0: continue
-		var distance := a.position.distance_to(point)
-		if distance>blast or not clear_path(s,point,a.position): continue
-		var falloff := 1.0-0.5*smoothstep(blast*0.5,blast,distance)
+		if a == victim: continue
+		var falloff: float = world.projectile_system.native_query.turret_splash(a.state_kernel,s.team,point,blast)
+		if falloff <= 0 or not clear_path(s,point,a.position): continue
 		var area:Dictionary = world.projectile_system.scaled_splash(w,falloff,w.damageProfile.direct.dp)
 		area.areaDamage = true
 		a.cancel_emergency_return()

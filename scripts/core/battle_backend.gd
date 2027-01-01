@@ -3,6 +3,13 @@ extends RefCounted
 ## and catalog tools can read resources without creating a battle.
 static var _scripts := {}
 static var _args := OS.get_cmdline_user_args()
+static var _lifetime: RefCounted
+
+# The relay can read these scripts without loading the .NET battle assembly.
+static func shutdown() -> void:
+	if _lifetime != null:
+		_lifetime.drain()
+		_lifetime = null
 
 static func required(module: String) -> RefCounted:
 	if not _scripts.has(module):
@@ -13,6 +20,8 @@ static func required(module: String) -> RefCounted:
 			return null
 		_scripts[module] = source
 	var script: Script = _scripts[module]
+	if module == "WarBattleGrid" and _lifetime == null:
+		_lifetime = required("WarBattleLifetime")
 	return script.new()
 
 # Optional presentation and diagnostic helpers only.

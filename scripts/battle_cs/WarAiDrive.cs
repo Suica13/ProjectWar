@@ -4,6 +4,86 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace ProjectWar.Battle;
 
+// Native dictionary keys are allocated once at the scene boundary. Constructing
+// a Variant from a string at every AI lookup also allocates a finalizer object.
+internal static class BattleKey
+{
+    internal static readonly Variant Aim = "aim";
+    internal static readonly Variant AimActor = "aim_actor";
+    internal static readonly Variant ArtillerySlot = "artillery_slot";
+    internal static readonly Variant BoardTarget = "board_target";
+    internal static readonly Variant Body = "body";
+    internal static readonly Variant Boost = "boost";
+    internal static readonly Variant Braking = "braking";
+    internal static readonly Variant Breach = "breach";
+    internal static readonly Variant BuildPoint = "build_point";
+    internal static readonly Variant Clear = "clear";
+    internal static readonly Variant Collider = "collider";
+    internal static readonly Variant CycleSecondary = "cycle_secondary";
+    internal static readonly Variant DefendUntil = "defend_until";
+    internal static readonly Variant Destination = "destination";
+    internal static readonly Variant Distance = "distance";
+    internal static readonly Variant Entries = "entries";
+    internal static readonly Variant Expires = "expires";
+    internal static readonly Variant Fire = "fire";
+    internal static readonly Variant FireAfter = "fire_after";
+    internal static readonly Variant FlankDetour = "flankDetour";
+    internal static readonly Variant Flight = "flight";
+    internal static readonly Variant Guard = "guard";
+    internal static readonly Variant Hp = "hp";
+    internal static readonly Variant Hq = "hq";
+    internal static readonly Variant Id = "id";
+    internal static readonly Variant Interact = "interact";
+    internal static readonly Variant Kind = "kind";
+    internal static readonly Variant LastExposure = "last_exposure";
+    internal static readonly Variant MainSlots = "main_slots";
+    internal static readonly Variant Move = "move";
+    internal static readonly Variant NavGoal = "nav_goal";
+    internal static readonly Variant NavPosition = "nav_position";
+    internal static readonly Variant NavSample = "nav_sample";
+    internal static readonly Variant NavTime = "nav_time";
+    internal static readonly Variant NextDecision = "next_decision";
+    internal static readonly Variant NextSafetyCheck = "next_safety_check";
+    internal static readonly Variant NextTackle = "next_tackle";
+    internal static readonly Variant Order = "order";
+    internal static readonly Variant OrderSerial = "order_serial";
+    internal static readonly Variant Ordered = "ordered";
+    internal static readonly Variant Owner = "owner";
+    internal static readonly Variant ParentHq = "parent_hq";
+    internal static readonly Variant PatrolLeg = "patrol_leg";
+    internal static readonly Variant Perceived = "perceived";
+    internal static readonly Variant Personality = "personality";
+    internal static readonly Variant Pilot = "pilot";
+    internal static readonly Variant Point = "point";
+    internal static readonly Variant Position = "position";
+    internal static readonly Variant Priority = "priority";
+    internal static readonly Variant Radius = "radius";
+    internal static readonly Variant Reload = "reload";
+    internal static readonly Variant ReloadSecondary = "reload_secondary";
+    internal static readonly Variant Rethink = "rethink";
+    internal static readonly Variant Retreat = "retreat";
+    internal static readonly Variant RetryReturn = "retry_return";
+    internal static readonly Variant ReturnDestination = "return_destination";
+    internal static readonly Variant Scoped = "scoped";
+    internal static readonly Variant Secondary = "secondary";
+    internal static readonly Variant SecondarySlot = "secondary_slot";
+    internal static readonly Variant SecondarySlots = "secondary_slots";
+    internal static readonly Variant Serial = "serial";
+    internal static readonly Variant Slot = "slot";
+    internal static readonly Variant StationId = "station_id";
+    internal static readonly Variant Structure = "structure";
+    internal static readonly Variant StructureId = "structure_id";
+    internal static readonly Variant StructureScan = "structure_scan";
+    internal static readonly Variant System = "system";
+    internal static readonly Variant Tackle = "tackle";
+    internal static readonly Variant Target = "target";
+    internal static readonly Variant Transform = "transform";
+    internal static readonly Variant Waypoints = "waypoints";
+    internal static readonly Variant WeaponUntil = "weapon_until";
+    internal static readonly Variant X = "x";
+    internal static readonly Variant Y = "y";
+}
+
 // Decisions share the existing AI memory. Orders, forced retreats, station
 // arrivals and handovers can clear that same state before the next decision.
 public partial class WarAiDrive : RefCounted
@@ -91,8 +171,7 @@ public partial class WarAiDrive : RefCounted
         return grid.avoid_neighbors(unit.actor_id, unit.team, origin, move, travel, staging, predict, spacing);
     }
 
-    // Input bits match BattleAI.Drive. Output XY is the full analog steering
-    // vector, Z packs boost, emergency shield and flight for the same command.
+    // The steering vector carries boost, emergency shield and flight in Z.
     [Flags]
     private enum Drive
     {

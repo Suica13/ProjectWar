@@ -36,6 +36,25 @@ func run():
 	world.spatial.rebuild(world.actors)
 	screen.touch_mode=true; screen.lock_target=null; screen.displayed_zoom=0.5
 	screen._layout(); screen._update_mobile_controls()
+	actor.set_deployment_pending(false)
+	# A click arrives between physics ticks. Moving the reticle afterwards must
+	# not change the locked target, even with a separate physics server.
+	screen.set_physics_process(false)
+	await process_frame
+	screen.stick_aim_offset=enemy.position-actor.position
+	screen._toggle_lock()
+	screen._toggle_lock()
+	await physics_frame
+	screen._physics_process(1.0/60)
+	check(screen.lock_target==null,"second tap cancels even before next physics tick")
+	await process_frame
+	screen.stick_aim_offset=enemy.position-actor.position
+	screen._toggle_lock()
+	screen.stick_aim_offset=closer.position-actor.position
+	await physics_frame
+	screen._physics_process(1.0/60)
+	check(screen.lock_target==enemy,"lock uses point at tap rather than next tick")
+	screen.lock_target=null
 	screen.stick_aim_offset=Vector2(740,0)
 	screen._toggle_lock()
 	check(screen.lock_target==null,"touch lock ignores enemies outside the reticle radius")
@@ -48,7 +67,6 @@ func run():
 	check(enemy.BAR_LEFT+enemy.BAR_WIDTH/2.0==0,"durability centered below player ID")
 	screen._toggle_lock(); check(screen.lock_target==null and not enemy.plate_visible() and not enemy.role_badge.visible,"mobile unlock hides enemy label")
 	check(not screen.touch_layout.bounds.has("auto_lock") and not screen.mobile_controls.has_node("auto_lock"),"no on-screen auto toggle")
-	actor.set_deployment_pending(false)
 	session.settings.mobileAutoLock=true
 	session.settings.gamepadAutoLock=false
 	screen.stick_aim_offset=Vector2(550,0)

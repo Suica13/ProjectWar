@@ -78,7 +78,9 @@ func update_exit_visual() -> void:
 	visual.position.y = -elevation
 	visual.moving = walking
 
-var hit_radius_squared := 1600.0
+var hit_radius_squared: float:
+	get: return state_kernel.hit_radius_squared
+	set(value): state_kernel.hit_radius_squared = value
 
 func on_foot() -> bool:
 	return config.get("unit") == "Pilot"
@@ -89,8 +91,12 @@ const REPAIR_PREFIX := "repair:"
 var emergency_return_remaining: float:
 	get: return combat_view.emergency_return_remaining
 	set(value): state_kernel.emergency_return_remaining = value
-var emergency_return_facing := 0.0
-var emergency_return_destination := ""
+var emergency_return_facing: float:
+	get: return state_kernel.recall_facing
+	set(value): state_kernel.recall_facing = value
+var emergency_return_destination: String:
+	get: return state_kernel.recall_destination
+	set(value): state_kernel.recall_destination = value
 var emergency_return_ready: bool:
 	get: return state_kernel.emergency_return_ready
 	set(value): state_kernel.emergency_return_ready = value
@@ -110,31 +116,20 @@ func set_deployment_pending(pending: bool) -> void:
 		reset_physics_interpolation()
 
 func can_emergency_return() -> bool:
-	if not sfs_unit.is_empty(): return false
-	if abilities.flying or (not abilities.flight_spec.is_empty() and UnitEnvironment.airborne(self)): return false
-	return not (on_foot() or parked_by >= 0 or emergency_return_remaining >= 0 or hp <= 0 or awaiting_deployment or entry_remaining > 0 or stun_remaining > 0 or not clash.is_empty() or tackle_remaining > 0 or arsenal.attacking() or arsenal.action_locked())
+	return state_kernel.may_recall(on_foot())
 
 func repairing_at_depot() -> bool:
-	return emergency_return_remaining >= 0 and emergency_return_destination.begins_with(REPAIR_PREFIX)
+	return state_kernel.depot_repair(REPAIR_PREFIX)
 
 func begin_emergency_return(destination := "") -> bool:
-	if destination.is_empty() or not can_emergency_return(): return false
-	emergency_return_destination = destination
-	emergency_return_remaining = 10.0
-	emergency_return_facing = facing
-	if model.animations.has("QuitPilot"): visual.play_attack(Visual.CROUCH if repairing_at_depot() else "QuitPilot")
-	if repairing_at_depot():
-		velocity = Vector2.ZERO
-		order_guard = false; order_tackle = false; order_scoped = false
-		order_system = false; order_flight = false; order_transform = false
-	order_move = Vector2.ZERO; order_fire = false; order_secondary = false; order_boost = false
+	if not state_kernel.start_recall(on_foot(),destination): return false
+	var repair := repairing_at_depot()
+	if model.animations.has("QuitPilot"): visual.play_attack(Visual.CROUCH if repair else "QuitPilot")
+	state_kernel.release_recall_input(repair)
 	return true
 
 func cancel_emergency_return() -> void:
-	if emergency_return_remaining < 0: return
-	emergency_return_destination = ""
-	emergency_return_ready = false
-	emergency_return_remaining = -1.0
+	if not state_kernel.stop_recall(): return
 	if visual.attack_clip in ["QuitPilot",Visual.CROUCH]: visual.attack_clip = ""; visual.pose_valid = false
 
 const UnitEnvironment = preload("res://scripts/components/unit_environment.gd")
@@ -379,7 +374,9 @@ var order_boost: bool:
 var order_guard: bool:
 	get: return combat_view.order_guard
 	set(value): state_kernel.order_guard = value
-var path := PackedVector2Array()
+var path: PackedVector2Array:
+	get: return state_kernel.route_points
+	set(value): state_kernel.route_points = value
 var path_refresh: float:
 	get: return state_kernel.path_refresh
 	set(value): state_kernel.path_refresh = value
@@ -467,7 +464,9 @@ func _ready() -> void:
 	plate.add_child(role_badge)
 	configure(config)
 
-var form_weapon_state:Dictionary={}
+var form_weapon_state: Dictionary:
+	get: return state_kernel.form_stock
+	set(value): state_kernel.form_stock = value
 func configure(loadout: Dictionary, draft: Dictionary = {}) -> void:
 	_batched_view = get_parent() is WarBattleWorld
 	if _batched_view:
@@ -510,22 +509,12 @@ func capacity(index: int) -> int:
 	return arsenal.capacity(index)
 
 func _spawn_weapon_slot() -> int:
-	if model.unit.id == "Pilot": return 0
-	# The numbers on the HUD index main_slots, not the weapon library.
-	var mains: Array = model.main_slots
-	for i in range(mini(2, mains.size()) - 1, -1, -1):
-		var index := int(mains[i])
-		if index < 0 or index >= model.weapons.size(): continue
-		var weapon: Dictionary = model.weapons[index]
-		if weapon.get("id", "none") in ["none", ""] or weapon.get("placeholder", false): continue
-		if not weapon.get("disabled", false) and not weapon.get("binding_unavailable", false):
-			return index
-	return 0
+	return state_kernel.spawn_slot(model.unit.id == "Pilot", model.main_slots, model.weapons)
 
 func restore(new_sortie := true) -> void:
 	# A new training life starts in the original hull. Reboarding and snapshot
 	# configuration pass the live hull explicitly and must never re-arm it.
-	if new_sortie and config.get("authored_form","") in ["armor_purge","ejection"]:
+	if new_sortie and state_kernel.needs_original_hull(config):
 		var fresh := config.duplicate(true)
 		fresh.erase("authored_form")
 		configure(fresh)
@@ -539,43 +528,32 @@ func restore(new_sortie := true) -> void:
 	visual.z_index = 0
 	form_weapon_state.clear()
 	defeat_weapon.clear()
-	emergency_return_destination = ""
-	emergency_return_remaining = -1.0; emergency_return_ready = false
-	emergency_return_destination = ""
-	environment_visual_height = NAN
-	velocity = Vector2.ZERO
-	drive_axes = false
-	order_move = Vector2.ZERO; order_aim = Vector2.from_angle(facing); order_target = position
+	state_kernel.restore_life(Session.city.get("environment","") == "space",
+		float(model.unit.get("vehicleController",{}).get("flightHeight",1)), attributes.hp, attributes.shield)
 	aim_altitude = INF
-	order_fire = false; order_secondary = false; order_boost = false; order_guard = false; order_tackle = false
-	order_system = false; order_boost_system = false; order_flight = false; order_transform = false; order_scoped = false
-	boosting = false; guarding = false
-	path = PackedVector2Array(); path_refresh = 0
-	supplying = false
-	cliff_fall = false
-	vertical_speed = 0; submerged = false; over_water = false; silhouette = false; in_space = Session.city.get("environment", "") == "space"
-	elevation = float(model.unit.get("vehicleController", {}).get("flightHeight", 1)); entry_remaining = 0
-	landing_peak = elevation
-	death_age = 0; exploded = false; water_shader_depth = 0; visual.replica_lead = Vector2.ZERO; visual.show(); visual.modulate = Color.WHITE; visual.material = null; visual.position = Vector2.ZERO
-	hp = attributes.hp; energy = 0; shield_hp = attributes.shield
+	silhouette = false
+	energy = 0
+	reload_slot = -1
+	visual.replica_lead = Vector2.ZERO
+	visual.show()
+	visual.modulate = Color.WHITE
+	visual.material = null
+	visual.position = Vector2.ZERO
 	visual.shield_visible = shield_hp > 0
-	heat = 0; overheated = false; boost_heat = 0; boost_exhausted = false; cooldown = 0
-	reload_remaining = 0; reload_slot = -1; respawn_remaining = 0; dp = 0; stun_remaining = 0; burn_remaining = 0
-	invulnerable = 3.0
 	render_accumulator = fmod(actor_id * 0.013, 1.0 / 30.0)
 	parts.reset(self)
-	turret_angles.clear(); clash.clear(); knockback = Vector2.ZERO; clash_ready = 0; tackle_remaining = 0; tackle_cooldown = 0; tackle_hits.clear()
+	state_kernel.reset_contacts()
+	clash_ready = 0
+	tackle_hits.clear()
 	slot = _spawn_weapon_slot()
 	visual.weapon_slot = slot
 	arsenal.reset()
 	abilities.reset()
-	motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0; motor.foot_clock = 0
-	health.protection = 0; health.knocked_down = false; health.dp_delay = 0; health.burn_tick = 0
+	state_kernel.reset_drive(false)
 	visual.dead = false; visual.clock = 0; visual.attack_clip = ""; visual.state_clip = ""
 	visual.attack_time = 0; visual.attack_rate = 1; visual.reset_idle()
 	visual.last_work_pose = {}; tool_motion = -1
 	visual.boosting = false; visual.moving = false; visual.guarding = false; visual.pose_valid = false
-	motor.boost_initial_speed = 0; motor.boost_impulse_pending = false
 	queue_redraw()
 	set_deferred("collision_layer", 2)
 	set_deferred("collision_mask", 1 if in_space else 3)
@@ -641,21 +619,16 @@ func apply_weapon_hit(weapon: Dictionary, source_position: Vector2, attacker, sh
 
 func die(attacker) -> void:
 	cancel_emergency_return()
-	death_age = 0; exploded = false
-	hp = minf(hp, 0)
-	invulnerable = 0
+	state_kernel.begin_loss()
 	abilities.cancel_on_death()
-	arsenal.interrupt_artillery()
-	arsenal.clear_pending(); arsenal.combo = -1
+	state_kernel.disarm_loss()
 	visual.dead = true; visual.clock = 0; visual.boosting = false
 	if role_badge != null:
 		role_badge.hide()
 		plate.hide()
 	queue_redraw()
-	guarding = false; boosting = false; tackle_remaining = 0
-	respawn_remaining = 10
 	destroyed.emit(self, attacker)
-	if hp <= -attributes.hp * 0.25 and motor.vehicle_type != "ship": explode()
+	if state_kernel.immediate_loss(motor.vehicle_type == "ship"): explode()
 
 func explode() -> void:
 	if exploded: return
@@ -770,50 +743,37 @@ func _draw() -> void:
 	if Session.settings.debug: draw_circle(Vector2.ZERO, $BodyCollision.shape.radius, Color(0.2, 1, 0.2, 0.2))
 
 func form_config(value: bool) -> Dictionary:
-	var next := config.duplicate()
-	next["transformed"] = value
-	if in_space and not abilities.flight_spec.is_empty() and value:
-		next["flight_weapons"] = true
-	else:
-		next.erase("flight_weapons")
-	return next
+	return state_kernel.form_loadout(config, value)
 
 func change_form(value: bool) -> void:
 	config = form_config(value)
 	apply_runtime_model(Session.model(config))
 
+func _exchange_form_stock(save: bool, purging: bool, saved: Dictionary, transfer: Dictionary) -> void:
+	state_kernel.exchange_stock(save, purging, saved, transfer, weapon_ids, arsenal.capacities,
+		ammo, arsenal.reserves, arsenal.heats, arsenal.locked, arsenal.reloads, arsenal.weapon_ready)
+
 func apply_runtime_model(next:Dictionary, purging := false) -> void:
-	var saved:Dictionary=form_weapon_state
-	var previous_slot:String=str(weapon_ids[slot]) if slot>=0 and slot<weapon_ids.size() else ""
-	var previous_secondary := secondary_slot
-	var previous_main := slot
+	var saved: Dictionary = {} if purging else form_weapon_state
 	var transfer := {}
 	var ejecting: bool = purging and next.purge_source.type == "ejection"
 	if purging:
-		if not ejecting or next.purge_source.get("preserveAmmo",false):
+		if state_kernel.retain_stock(next.purge_source):
 			transfer = preload("res://scripts/core/armor_purge.gd").match_slots(model,next,next.purge_source.get("weaponAliases",{}))
-		saved = {}
-	for index in range(weapon_ids.size()):
-		var key = index if purging else weapon_ids[index]
-		saved[key]=[ammo[index],arsenal.reserves[index],arsenal.heats[index],arsenal.locked[index],arsenal.reloads[index],arsenal.weapon_ready[index]]
-	var hp_ratio:float=hp/maxf(1,attributes.hp)
-	var shield_ratio:float=shield_hp/maxf(1,attributes.shield)
+	state_kernel.preserve_hull(attributes.shield,ejecting,weapon_ids)
+	_exchange_form_stock(true,purging,saved,transfer)
 	if ejecting:
 		# Retire damage against the old rig, before the number of slots changes.
 		# Keep the sortie, pilot, location and heading. No respawn invulnerability.
 		parts.reset(self)
-		health.burn_tick = 0; health.burn_owner = null; health.burn_weapon = {}
-		health.protection = 0; health.knocked_down = false; health.dp_delay = 0
-		burn_remaining = 0; dp = 0; energy = 0
-		boost_heat = 0; boost_exhausted = false; boosting = false
-		motor.boost_held = false; motor.boost_age = 0; motor.boost_cooldown = 0
-		motor.boost_initial_speed = 0; motor.boost_impulse_pending = false
+		state_kernel.reset_drive(true)
+		health.burn_owner = null
+		health.burn_weapon = {}
+		energy = 0
 		visual.state_clip = ""; visual.attack_time = 0; visual.reset_idle()
-		order_scoped = false; order_guard = false
-		hp_ratio = 1.0; shield_ratio = 1.0
 	model=next
 	attributes=Session.model_stats(model,config)
-	hp=hp_ratio*attributes.hp;shield_hp=shield_ratio*attributes.shield
+	state_kernel.inherit_health(attributes.shield)
 	if ejecting:
 		_configure_hull()
 		set_defense_bars(-1.0,-1.0)
@@ -822,24 +782,12 @@ func apply_runtime_model(next:Dictionary, purging := false) -> void:
 		health.configure_recovery()
 	motor.configure(model);abilities.refresh_specs()
 	weapon_ids=model.weapons.map(func(item):return item.id)
-	slot=_spawn_weapon_slot() if ejecting else weapon_ids.find(previous_slot)
-	if slot<0 or not slot in model.main_slots:slot=int(model.main_slots[0]) if not model.main_slots.is_empty() else 0
-	secondary_slot=int(model.secondary_slots[0]) if not model.secondary_slots.is_empty() else -1
+	state_kernel.inherit_slots(model, weapon_ids, transfer, ejecting, purging)
 	if purging:
-		for dest in transfer:
-			if transfer[dest] == previous_main and dest in model.main_slots: slot = int(dest)
-			if transfer[dest] == previous_secondary and dest in model.secondary_slots: secondary_slot = int(dest)
-		form_weapon_state.clear()
-		turret_angles.clear()
 		visual.attack_clip = ""
 		visual.shield_visible = shield_hp > 0
-		guarding = false
 	arsenal.reset()
-	for index in range(weapon_ids.size()):
-		var key = transfer.get(index,-1) if purging else weapon_ids[index]
-		if not saved.has(key):continue
-		var row:Array=saved[key]
-		ammo[index]=mini(capacity(index),int(row[0]));arsenal.reserves[index]=mini(arsenal.reserve_capacity(index),int(row[1]));arsenal.heats[index]=row[2];arsenal.locked[index]=row[3];arsenal.reloads[index]=row[4];arsenal.weapon_ready[index]=row[5]
+	_exchange_form_stock(false,purging,saved,transfer)
 	visual.model=model;visual.weapon_slot=slot;visual.build_model()
 	if purging:
 		if broken_parts.has(parts.shield_part):

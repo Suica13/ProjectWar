@@ -19,6 +19,22 @@ func run() -> void:
 	var settings = load("res://scenes/shared/settings.tscn").instantiate()
 	root.add_child(settings)
 	var picker: OptionButton = settings.get_node("Panel/Column/Tabs/Language/Locale")
+	# Pass --language ja_JP before -- and --expect-language=ja after it.
+	# Reuse the same isolated user directory with a different system locale
+	# on the next launch to verify that a saved selection takes precedence.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--expect-language="):
+			var expected := arg.trim_prefix("--expect-language=")
+			check(original == expected, "Startup language " + original + " expected " + expected)
+			check(TranslationServer.get_locale() == expected, "Translation locale on first frame")
+			check(picker.selected == session.LANGUAGES.find(expected), "Language picker on first frame")
+			var saved = JSON.parse_string(FileAccess.get_file_as_string(session.SETTINGS_PATH))
+			check(saved is Dictionary and saved.get("language") == expected, "Startup choice persisted")
+			print("STARTUP LANGUAGE ", original, " checks=", checks, " failures=", failures)
+	if "--startup-only" in OS.get_cmdline_user_args():
+		settings.queue_free()
+		quit(1 if failures else 0)
+		return
 	var source := Label.new()
 	source.text = "可用科技点  750"
 	root.add_child(source)

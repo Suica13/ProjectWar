@@ -213,6 +213,17 @@ public partial class WarRigClock : RefCounted
         DamageChanged = "_damage_changed";
 
     public bool grouped => _grouped;
+    public bool compact_blades { get; private set; }
+
+    internal void SetBladeDetail(WarUnitState seat, bool compact)
+    {
+        if (compact == compact_blades) return;
+        compact_blades = compact;
+        // A streamed loop bypasses the sprite/material binding pass.
+        seat.draw_rig?.InvalidateLoop();
+        last_pose_window = -1;
+    }
+
     internal bool FullRate => dead || state_clip.Length > 0;
 
     // Entry for tools or manual animation sampling outside the world scheduler.

@@ -253,6 +253,9 @@ func _remove_destroyed_targets():
 	world.hq_contributions.clear()
 
 func place_crate() -> void:
+	if WarBattleWorld.physics_locked():
+		await get_tree().physics_frame
+		if not is_inside_tree() or not visible: return
 	if world.player.cargo != null:
 		status.text=tr("请先放下手中的物品")
 	elif world.strategic.spawn_crate():
@@ -285,6 +288,9 @@ func equip_throws() -> void:
 	set_open(false)
 
 func place_field(kind: String) -> void:
+	if WarBattleWorld.physics_locked():
+		await get_tree().physics_frame
+		if not is_inside_tree() or not visible: return
 	if not world.is_authority or not world.strategic.training or world.player.hp <= 0: return
 	var point: Vector2 = world.strategic.freight_position(world.player)
 	if not point.is_finite():

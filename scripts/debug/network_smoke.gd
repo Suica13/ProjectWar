@@ -274,10 +274,5 @@ func test_budget(screen,session,c,menu):
 
 func finish():
  preload("res://scripts/core/unit_rig.gd").battle_rigs.clear()
- if OS.has_feature("editor") and ClassDB.class_exists("CSharpScript") and FileAccess.file_exists("res://.godot/mono/temp/bin/Debug/ProjectWar.dll"):
-  var cleanup=load("res://scripts/debug/NetworkSmokeCleanup.cs")
-  if cleanup!=null and cleanup.can_instantiate():
-   cleanup.new().drain()
-   await get_tree().process_frame
  print("NETWORK BATTLE ",checks," checks, ",failures," failures")
  get_tree().quit(1 if failures else 0)

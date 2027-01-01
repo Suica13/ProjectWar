@@ -44,6 +44,15 @@ func run():
 	a.position = s.center+Vector2.UP*300
 	a.velocity = Vector2.ZERO
 	w.spatial.rebuild(w.actors)
+	var nearby: Array = defense.candidates
+	w.spatial.native_grid.turret_targets(nearby, s.center, 300.0, s.team)
+	check(nearby.size() == 1 and nearby[0] == a, "scan includes target on boundary")
+	a.invulnerable = 0.1
+	w.spatial.native_grid.turret_targets(nearby, s.center, 300.0, s.team)
+	check(nearby.is_empty(), "live protection excludes target between grid rebuilds")
+	a.invulnerable = 0.0
+	w.spatial.native_grid.turret_targets(nearby, s.center, 299.0, s.team)
+	check(nearby.is_empty(), "scan excludes target outside range")
 	for tower in defense.towers: tower.scan = 100
 	s.scan = 0
 	s.yaw = -PI/2
