@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_BeamSaber_F_FA_78_1B_EF_BeamSaber_F_FA_78_1B_2",
+    "texture": "EF_BeamSaber_F_FA_78_1B_Common_ArmBeamSaber.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "frames": 5.0,
+    "frame": 1.0,
+    "offset": {
+      "x": -4.0,
+      "y": 20.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["EF_BeamSaber_F_FA_78_1B"]
+    },
+    "equipmentOwners": ["EF_BeamSaber_F_FA_78_1B"]
+  },
+  "texturePath": "res://assets/shared/equipment/Common_ArmBeamSaber.png"
+}

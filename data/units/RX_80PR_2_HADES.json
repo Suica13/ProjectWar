@@ -660,26 +660,7 @@
           }
         },
         "shield": {
-          "id": "EF_RX_80PR_2_Shield_B",
-          "hp": 5000,
-          "defenses": {
-            "beam": {
-              "flat": 0,
-              "percent": 0
-            },
-            "dp": {
-              "flat": 15,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 5
-            },
-            "shell": {
-              "flat": 15,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_RX_80PR_2_Shield_B.json"
         },
         "sourceStats": {
           "enBeforeReduction": 950,

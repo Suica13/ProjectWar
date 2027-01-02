@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Sampler = preload("res://scripts/core/pose_sampler.gd")
-const CLIPS = {"Saber_Sweep":28,"Hawk_Sweep":39,"Hawk_Spin":90,"Saber_Spin":90}
+const CLIPS = {"Saber_Sweep":56,"Hawk_Sweep":78,"Hawk_Spin":90,"Saber_Spin":90,"Thrust":42,"Dash":52}
 
 func local_point(bone: Dictionary, grip: Vector2) -> Vector2:
 	return Vector2(bone.get("y",0),bone.get("x",0)-bone.get("height",0)) + grip.rotated(deg_to_rad(bone.dir))
@@ -9,7 +9,8 @@ func local_point(bone: Dictionary, grip: Vector2) -> Vector2:
 func _initialize() -> void:
 	var failures := 0
 	for id in CLIPS:
-		var path := "res://data/library/animations/Common_Dash_%s.json" % id
+		var name := "Common_Melee_%s_A" % id if id in ["Thrust","Dash"] else "Common_Dash_%s" % id
+		var path := "res://data/library/animations/%s.json" % name
 		var clip: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		var sampler := Sampler.new(clip,CLIPS[id])
 		var previous := 0.0

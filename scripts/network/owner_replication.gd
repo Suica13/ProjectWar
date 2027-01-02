@@ -57,8 +57,12 @@ func shot_payload(actor, weapon: Dictionary):
    source.erase("wrist_barrel")
    source.erase("wire_barrel")
    source.erase("fixed_barrel")
+   # Linked muzzles share one sound. Preserve the silent shot in the compact reference.
+   var silent:bool = bool(source.get("simultaneousMounts",false)) and not source.has("sound") and actor.model.weapons[slot].has("sound")
+   if silent:source.sound=actor.model.weapons[slot].sound
    if source == actor.model.weapons[slot] or actor.model.weapons[slot].has("irradiation"):
     var ref := [slot,weapon.id,int(weapon.get("fixed_barrel",weapon.get("wrist_barrel",weapon.get("wire_barrel",0))))%2]
+    if silent:ref[2]=1
     if Throws.applies(weapon):ref.append_array([weapon.get("runtime_ground_target",actor.order_target),actor.position])
     return ref
  var payload:Dictionary=net.Codec.clean(weapon)
@@ -84,6 +88,7 @@ static func resolve_shot(actor, ref: Variant, serial: int) -> Dictionary:
   result["runtime_throw_origin"]=ref[4]
  result["runtime_slot"]=slot
  result["owner_event"]=serial
+ if result.get("simultaneousMounts",false) and ref[2]==1:result.erase("sound")
  if result.get("symmetricWrist",false):result["wrist_barrel"]=ref[2]
  if result.get("volley",{}).get("fixedBarrels",false):result.fixed_barrel=ref[2]
  if result.get("delivery",{}).get("kind")=="wire":result.wire_barrel=ref[2]

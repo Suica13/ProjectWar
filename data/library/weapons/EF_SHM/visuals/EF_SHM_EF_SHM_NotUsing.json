@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_SHM_EF_SHM_NotUsing",
+    "texture": "EF_SHM_EF_SHM.png",
+    "bone": "Body_WeaponRoot",
+    "order": 5.0,
+    "scale": 0.55,
+    "rotation": 180.0,
+    "offset": {
+      "x": -10.0,
+      "y": -10.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0.0
+      },
+      "kit": ["main_2"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_SHM"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_SHM.png"
+}

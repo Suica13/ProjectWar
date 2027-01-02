@@ -22,7 +22,7 @@ public partial class WarBattleGrid
         for (int i = 0; i < Seats.Length; i++)
         {
             var seat = Seats[i];
-            if (seat.presentation_active && seat.hp > 0 && seat.Weapons.combo >= 0 &&
+            if (seat.presentation_active && seat.hp > 0 && seat.Weapons.combo >= 0 && seat.Weapons.DashSpeed == 0 &&
                 (paintedAt < 0 || seat.Rig.PaintedAt == paintedAt))
                 output[++count] = i;
         }

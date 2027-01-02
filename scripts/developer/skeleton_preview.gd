@@ -22,6 +22,8 @@ var bindings: Array = []
 
 func animation_names() -> Array:
  var names: Array = rig_visual.model.get("animations", {}).keys()
+ for key in preload("res://scripts/core/melee_library.gd").clips:
+  if not key in names: names.append(key)
  for key in unit.get("animationBindings", {}):
   if not key in names: names.append(key)
  for key in unit.get("animationOverrides", {}):
@@ -32,6 +34,7 @@ func animation_names() -> Array:
 func select_animation(id: String) -> void:
  animation = id; playback_time = 0; playing = false
  var resolved = str(unit.get("animationBindings", {}).get(id, id))
+ preload("res://scripts/core/melee_library.gd").include_clip(rig_visual.model,resolved)
  var clip: Dictionary = unit.get("animationOverrides", {}).get(resolved, rig_visual.model.get("animations", {}).get(resolved, {}))
  duration = maxf(0, float(clip.get("duration", 0)))
  apply_animation()

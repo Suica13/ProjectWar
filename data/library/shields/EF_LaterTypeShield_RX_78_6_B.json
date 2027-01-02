@@ -1,0 +1,56 @@
+{
+  "hp": 10000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 5,
+      "flat": 25
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 25
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 150
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "EF_LaterTypeShield_RX_78_6_B",
+  "name": "EF_LaterTypeShield_RX_78_6_B",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/EF_LaterTypeShield_RX_78_6_B.png",
+  "texture": "EF_LaterTypeShield_RX_78_6_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_LaterTypeShield_RX_78_6_B.png",
+    "bone": "LeftArm",
+    "order": 6.4,
+    "scale": 1,
+    "rotation": 15,
+    "offset": {
+      "x": -4,
+      "y": 6
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

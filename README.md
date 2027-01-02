@@ -1,4 +1,4 @@
-# ProjectWar 0.1.68
+# ProjectWar 0.1.69
 
 Windows and Android clients with a host-authoritative relay server (protocol 10). Use Settings → Language to switch between Simplified Chinese, English and Japanese.
 

@@ -38,6 +38,9 @@ func audit_mounts(visual,model,label):
    if w.id=="EF_RX_80_PR_2_FrameLauncher_MS":tip=Vector2(3,-14)
    if w.id=="EF_RX_80_PR_2_FrameLauncher_MG":tip=Vector2(-2,-16)
    if w.id=="EF_RGM_79DO_BR":tip.x=-0.5 if i==0 else 0.5
+   # The shorter barrel on the new right forearm ends a pixel behind its twin.
+   if tex=="EF_FA_78_1_BR.png" and model.unit.id in ["FA_78_1","FA_78_1_NA"]:
+    tip=Vector2(-2.5,-15) if i==0 else Vector2(0,-16)
    visual.weapon_slot=slot
    visual.attack_clip=w.clip if w.get("clip") is String else ""
    visual.attack_time=0.08
@@ -104,6 +107,22 @@ func run():
    var tip=sprite.get_rect().position+Vector2(9,11)
    check(muzzle.is_equal_approx(sprite.to_global(tip)),id+" muzzle follows 120mm barrel at "+str(angle))
   covered+=1
+ # Keep the back-mounted cannon above the shoulder plate without rotating with the arm.
+ visual.model=catalog.model({"unit":"FA_78_1","kit":"standard"})
+ var cannon_slot=visual.model.weapons.find_custom(func(w):return w.id=="Common_Cannon")
+ visual.weapon_slot=cannon_slot
+ visual.build_model()
+ var cannon=visual.sprites.FA_78_1_Cannon
+ check(visual.layer_specs.FA_78_1_Cannon.bone=="Body","FA-78-1 cannon follows the torso")
+ check(visual.sprites.ShoulderR.z_index<cannon.z_index and cannon.z_index<visual.sprites.Head.z_index,"FA-78-1 shoulder, cannon, head draw order")
+ for angle in [0.0,PI/4,PI/2,PI]:
+  visual.rotation=angle
+  visual.attack_clip="Common_Cannon_Shoot_A"
+  visual.attack_time=0.25
+  var origin=visual.muzzle_position(cannon_slot)
+  check(cannon.scale.is_equal_approx(Vector2.ONE) and is_zero_approx(cannon.skew),"FA-78-1 cannon keeps its pixel aspect")
+  check(origin.is_equal_approx(cannon.to_global(Vector2(0,-13.5))),"FA-78-1 cannon muzzle follows the tip")
+ covered+=1
  # A deliberate unit override still has priority and uses the supplied point.
  visual.model=catalog.model({"unit":"RX_79_G","kit":"machine_gun"})
  var index=visual.model.main_slots.filter(func(i):return visual.model.weapons[i].id=="EF_100mmMG")[0]

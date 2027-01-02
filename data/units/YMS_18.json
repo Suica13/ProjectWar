@@ -526,11 +526,10 @@
           }
         ],
         "stats": {
-          "hp": 62000,
-          "en": 900,
-          "move": 7,
-          "mobility": 160,
-          "cost": 500,
+          "hp": 60000,
+          "move": 8,
+          "mobility": 175,
+          "cost": 1000,
           "counterLimit": 1,
           "accuracy": 130,
           "partStructuralStrength": 125,
@@ -559,11 +558,11 @@
             "stealthAqua": false,
             "antiDetectAqua": false
           },
-          "actionPoints": 11,
-          "speed": 115
+          "actionPoints": 10,
+          "speed": 130
         },
         "attackBonuses": {
-          "melee": 30,
+          "melee": 35,
           "shooting": 35,
           "beam": 10,
           "shell": 10
@@ -571,11 +570,11 @@
         "defenses": {
           "beam": {
             "percent": 12.5,
-            "flat": 75
+            "flat": 25
           },
           "shell": {
             "percent": 15,
-            "flat": 75
+            "flat": 50
           },
           "melee": {
             "percent": 15,
@@ -727,13 +726,13 @@
         ],
         "availableFactions": ["ZEON", "NEO_ZEON"],
         "wip": true,
-        "combatRole": "general",
+        "combatRole": "raid",
         "duel": {
           "groundHeight": 1,
           "boostFuelStartUse": 20,
           "boostFuelUsePerSecond": 10,
-          "boostRecoverSpeed": 20.666666666666668,
-          "boostOverHeatRecoverSpeed": 31,
+          "boostRecoverSpeed": 24.666666666666668,
+          "boostOverHeatRecoverSpeed": 37,
           "dpMax": 1000,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500,
@@ -743,10 +742,10 @@
           "staggerDuration": 2
         },
         "mobility": {
-          "moveSpeed": 70,
-          "boostSpeed": 195,
-          "moveRotateSpeed": 225,
-          "boostRotateSpeed": 225,
+          "moveSpeed": 75,
+          "boostSpeed": 255,
+          "moveRotateSpeed": 270,
+          "boostRotateSpeed": 270,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1,
           "moveSideSpeedModifier": 0.9,
@@ -772,10 +771,14 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "boostCapacity": 155,
+        "boostCapacity": 185,
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle.json"
+            "$resource": "res://data/library/abilities/tackle.json",
+            "overrides": {
+              "level": 2,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+            }
           },
           {
             "$resource": "res://data/library/abilities/Common_FullBoost.json"
@@ -784,10 +787,22 @@
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
           {
-            "$resource": "res://data/library/abilities/forced_injection.json"
+            "$resource": "res://data/library/abilities/forced_injection.json",
+            "overrides": {
+              "level": 2,
+              "description": "起步推进速度额外提高100点。"
+            }
+          },
+          {
+            "$resource": "res://data/library/abilities/assault_armor.json",
+            "overrides": {
+              "level": 2,
+              "description": "推进中，DP 伤害减少35%。"
+            }
           }
         ],
-        "tackleSkillConfigured": true
+        "tackleSkillConfigured": true,
+        "tackleGrade": 2
       },
       "weapons": [
         {

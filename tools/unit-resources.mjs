@@ -50,6 +50,12 @@ function resource(category,name,value){
  while(fs.existsSync(path.join(root,ref.slice(6)))){
   const existing=JSON.parse(fs.readFileSync(path.join(root,ref.slice(6)),'utf8'));
   if(isDeepStrictEqual(existing,packed))return {$resource:ref};
+  if(category==='shields' && existing.id===packed.id){
+   const patch=diff(existing,packed);
+   const local=["layer","bindings","bindingMode","operableAfterBreak","requiredParts","blockChance","coverage","damagedArt"];
+   const overrides=Object.fromEntries(Object.entries(patch).filter(([key])=>local.includes(key)));
+   return Object.keys(overrides).length?{$resource:ref,overrides}:{$resource:ref};
+  }
   if((category==='weapons'||(category==='abilities' && (Object.hasOwn(skillGrades,name) || ['EXAM','HADES'].includes(name)))) && existing.id===packed.id)
    return {$resource:ref,overrides:diff(existing,packed)};
   ref=stem+'_'+(number++)+'.json';
@@ -80,6 +86,8 @@ export function packResources(value){
   if(metadata.has(key))continue;
   if(['animations','runtimeAnimations'].includes(key)&&v&&!Array.isArray(v)&&typeof v==='object')
    result[key]=Object.fromEntries(Object.entries(v).map(([name,clip])=>[name,typeof clip==='object'&&clip!==null?resource('animations',name,clip):clip]));
+  else if(key==='shield' && v?.id && (v.art || v.integrated))result[key]=resource('shields',v.id,v);
+  else if(key==='shields' && v && 'default_shield' in value)result[key]=Object.fromEntries(Object.entries(v).map(([id,s])=>[id,resource('shields',id,s)]));
   else if(['weapons','skills','abilities'].includes(key)&&Array.isArray(v))result[key]=v.map(item=>typeof item==='object'&&item!==null?resource(key,item.id||key,item):item);
   else if(key==='godotMotion'&&v&&typeof v==='object')result[key]=resource('motions','motion',v);
   else if(['audio','presentation','effects'].includes(key)&&v&&typeof v==='object')result[key]=Object.fromEntries(Object.entries(v).map(([name,item])=>[name,typeof item==='object'&&item!==null?resource(key,name,item):item]));

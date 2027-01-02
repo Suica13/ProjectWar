@@ -5,6 +5,29 @@
 import fs from 'node:fs';
 import {formatJson} from './unit-resources.mjs';
 const clips={
+  // The MOD holds a single pose while the chassis advances. Blend into
+  // that stance and follow through without rotating the planted shoulder.
+  Common_Melee_Thrust_A:[
+    [0,0,0,0,0,0,0,0,0,0],
+    [7,24,4,32,47,10,-2,-4,10,1],
+    [11,19,2,27,29,4,-1,-3,8,2],
+    [15,-22,-4,-15,16,-34,3,3,-15,0],
+    [19,-31,-4,-18,16,-44,6,6,-21,0],
+    [28,-31,-4,-18,16,-44,6,6,-21,0],
+    [34,-16,-2,-10,12,-25,2,2,-10,0],
+    [42,0,0,0,0,0,0,0,0,0]
+  ],
+  Common_Melee_Dash_A:[
+    [0,0,0,0,0,0,0,0,0,0],
+    [7,-13,-7,-38,-56,-26,-1,-3,-12,2],
+    [11,-32,-8,-45,-37,-40,1,-3,-23,2],
+    [15,-55,-9,-19,-11,-67,4,4,-36,1],
+    [22,-60,-10,-6,23,-69,6,7,-42,0],
+    [32,-56,-7,7,47,-66,6,5,-32,0],
+    [36,-29,-3,44,76,-41,5,4,-6,0],
+    [42,11,4,54,85,-10,2,3,10,0],
+    [52,0,0,0,0,0,0,0,0,0]
+  ],
   Common_Dash_Saber_Sweep:[
     // Keep the shield outside the left socket. Tuck it back on the wind-up
     // and let it follow the torso through the cut.
@@ -67,6 +90,8 @@ function turn(angle,x,y) {
   return [x*Math.cos(r)+y*Math.sin(r),y*Math.cos(r)-x*Math.sin(r)];
 }
 for(const [id,keys] of Object.entries(clips)){
+  // Bake twice as many samples for the slower sweep. Do not stretch the charged spin.
+  if(id.endsWith('_Sweep'))for(const key of keys)key[0]*=2;
   const curves={};
   for(let frame=0;frame<=keys.at(-1)[0];frame++){
     const i=keys.findIndex(k=>k[0]>=frame);

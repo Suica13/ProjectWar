@@ -31,7 +31,7 @@ const factions = { EFSF: "地球联邦军", ZEON: "吉翁公国军" };
 const projects = [];
 // Match extra playable variants to their chassis or development line.
 const extras = {
-  EFSF_BaseTech: ["RGM_79T"], EFSF_AntiMSPlan: ["MS_06F_EFSF"],
+  EFSF_BaseTech: ["RGM_79T"], EFSF_AntiMSPlan: ["MS_06F_EFSF"], EFSF_GMDevelopmentPlan: ["RGM_79L"],
   ZEON_BaseTech: ["MS_05S", "MS_06T"], ZEON_ZakuIILateTypeDevelopmentPlan: ["MS_06R_3S"]
 };
 const layout = {

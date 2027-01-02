@@ -570,30 +570,7 @@
           }
         },
         "shield": {
-          "hp": 10000.0,
-          "boostSpeedPenalty": -15.0,
-          "turnSpeedPenalty": -5.0,
-          "blockChance": 0.55,
-          "coverage": 0.75,
-          "defenses": {
-            "beam": {
-              "percent": 5.0,
-              "flat": 35.0
-            },
-            "shell": {
-              "percent": 10.0,
-              "flat": 35.0
-            },
-            "melee": {
-              "percent": 5.0,
-              "flat": 175.0
-            },
-            "dp": {
-              "percent": 10.0,
-              "flat": 25.0
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_LaterTypeShield_Red_B.json"
         },
         "sourceStats": {
           "hp": 26500.0,
@@ -688,13 +665,13 @@
         "hangars": [],
         "pilotForms": [],
         "wip": false,
-        "combatRole": "support",
+        "combatRole": "general",
         "duel": {
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 18.666666666666668,
-          "boostOverHeatRecoverSpeed": 28.0,
+          "boostRecoverSpeed": 20.666666666666668,
+          "boostOverHeatRecoverSpeed": 31.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -705,7 +682,7 @@
         },
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 175.0,
+          "boostSpeed": 185.0,
           "moveRotateSpeed": 225.0,
           "boostRotateSpeed": 225.0,
           "moveAccelerationTime": 0.1,
@@ -733,10 +710,16 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "boostCapacity": 140.0,
+        "boostCapacity": 155.0,
         "abilities": [
           {
             "$resource": "res://data/library/abilities/tackle.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
           }
         ],
         "tackleSkillConfigured": true
@@ -1440,6 +1423,19 @@
               },
               "requiredParts": ["head"]
             }
+          ],
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
+          },
+          "mobility": {
+            "boostSpeed": 175.0
+          },
+          "boostCapacity": 140.0,
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle.json"
+            }
           ]
         },
         "weapons": [
@@ -2113,6 +2109,19 @@
                 "visorClosed": true
               },
               "requiredParts": ["head"]
+            }
+          ],
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
+          },
+          "mobility": {
+            "boostSpeed": 175.0
+          },
+          "boostCapacity": 140.0,
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle.json"
             }
           ]
         },

@@ -458,8 +458,8 @@
           }
         ],
         "stats": {
-          "hp": 46500.0,
-          "cost": 375.0,
+          "hp": 47500.0,
+          "cost": 425.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -593,10 +593,10 @@
         "hangars": [],
         "pilotForms": [],
         "availableFactions": ["ZEON", "AEUG", "TITANS", "NEO_ZEON"],
-        "boostCapacity": 140.0,
+        "boostCapacity": 150.0,
         "mobility": {
           "moveSpeed": 70.0,
-          "boostSpeed": 175.0,
+          "boostSpeed": 185.0,
           "moveRotateSpeed": 220.0,
           "boostRotateSpeed": 220.0,
           "moveAccelerationTime": 0.1,
@@ -620,8 +620,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 18.666666666666668,
-          "boostOverHeatRecoverSpeed": 28.0,
+          "boostRecoverSpeed": 20.0,
+          "boostOverHeatRecoverSpeed": 30.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -1331,6 +1331,17 @@
               }
             }
           ],
+          "stats": {
+            "hp": 46500.0
+          },
+          "boostCapacity": 140.0,
+          "mobility": {
+            "boostSpeed": 175.0
+          },
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
+          },
           "abilities": [
             {
               "$resource": "res://data/library/abilities/Common_FullBoost.json"

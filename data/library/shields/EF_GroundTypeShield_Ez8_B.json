@@ -1,0 +1,52 @@
+{
+  "id": "EF_GroundTypeShield_Ez8_B",
+  "name": "EF_GroundTypeShield_Ez8_B",
+  "texture": "EF_GroundTypeShield_Ez8_B.png",
+  "textureHash": "898f77743ad3a5301736edd598016f7be90cda7fa5fdf68adb16ff080cdae9d4",
+  "art": "res://assets/units/RX_79_G_Ez8/textures/EF_GroundTypeShield_Ez8_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_GroundTypeShield_Ez8_B.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 15,
+    "offset": {
+      "x": -6,
+      "y": 4
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hp": 10000,
+  "defenses": {
+    "shell": {
+      "percent": 5,
+      "flat": 15
+    },
+    "beam": {
+      "percent": 0,
+      "flat": 0
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 75
+    },
+    "dp": {
+      "percent": 5,
+      "flat": 15
+    }
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "category": "shield",
+  "bindings": []
+}

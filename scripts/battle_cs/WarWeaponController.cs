@@ -235,7 +235,7 @@ public partial class WarWeaponController : RefCounted
     private readonly record struct Strike(double Start, double End, double Chain,
         double Duration, double Raise, double MoveStart, double MoveEnd,
         double Distance, double Angle, double BoostEnd, double Multiplier, SwingClock Playback, bool Protected,
-        double SpinOffset, double SpinRate);
+        double SpinOffset, double SpinRate, double DashSpeed);
 
     // An attack has a gameplay window and a source clip. Sample the very
     // same time for a hit query, a full rig and a distant instanced rig.
@@ -316,16 +316,22 @@ public partial class WarWeaponController : RefCounted
                 Number(stage, "additionalMovementStart", 0), Number(stage, "additionalMovementEnd", 0),
                 Number(stage, "additionalMovementBaseDistance", 0) * 26,
                 Number(stage, "additionalMovementDirection", 0) * (Math.PI / 180),
-                double.IsNaN(boostDuration) ? Math.Min(end, startHit) : boostDuration / speed,
+                double.IsNaN(boostDuration) ? Math.Min(end, startHit) : Number(stage, "additionalMovementStart", 0) + boostDuration / speed,
                 1 + Number(stage, "boostLungeSpeedPercent", defaultPercent) / 100.0,
                 SwingClock.Compile(stage), Flag(stage, "chargedMelee") || Flag(stage, "resistsClashAndTackle"),
-                Number(stage, "spinOffsetDegrees", 145) * Math.PI / 180, spin / duration);
+                Number(stage, "spinOffsetDegrees", 145) * Math.PI / 180, spin / duration, Number(stage, "dashSpeed", 0));
         }
         _strikes[index] = set;
     }
 
     private bool HasStrike(int slot, int stage) =>
         (uint)slot < (uint)_strikes.Length && _strikes[slot] is { } set && (uint)stage < (uint)set.Length;
+
+    // Mobility actions reuse the slot clock and replicated animation but never
+    // create a melee contact, counter or blade emitter.
+    internal double DashSpeed => HasStrike(combo_slot, combo) && special_stage.Count == 0
+        ? _strikes[combo_slot][combo].DashSpeed : 0;
+    internal bool IsDashSlot(int index) => HasStrike(index, 0) && _strikes[index][0].DashSpeed > 0;
 
     // Replicas know the combo index even if they never played the wind-up.
     // Holding charge or using a special finisher does not protect a strike.
@@ -341,12 +347,17 @@ public partial class WarWeaponController : RefCounted
         return age >= duration ? result | 4 : result;
     }
 
+    // Delayed lunges use 60 Hz source frames serialized to six decimals.
+    // Snap only within the rounding error at a boundary (e.g. 28/60 = 0.466667).
+    private static double LungeAge(in Strike s, double elapsed) =>
+        elapsed - s.Raise + (s.MoveStart > 0 ? 0.0000005 : 0);
+
     public double lunge_multiplier(int slot, int stage, double elapsed)
     {
         if (!HasStrike(slot, stage)) return 1;
         ref readonly Strike s = ref _strikes[slot][stage];
-        double age = elapsed - s.Raise;
-        return age >= 0 && age < s.BoostEnd ? s.Multiplier : 1;
+        double age = LungeAge(s, elapsed);
+        return age >= s.MoveStart && age < s.BoostEnd ? s.Multiplier : 1;
     }
 
     public Vector2 lunge_velocity(int slot, int stage, double elapsed, double facing)
@@ -372,7 +383,7 @@ public partial class WarWeaponController : RefCounted
         velocity = Vector2.Zero;
         if (!HasStrike(slot, stage)) return false;
         ref readonly Strike s = ref _strikes[slot][stage];
-        double age = elapsed - s.Raise;
+        double age = LungeAge(s, elapsed);
         if (boosting) multiplier = lunge_multiplier(slot, stage, elapsed);
         if (age >= s.MoveStart && age < s.MoveEnd)
             // Match the engine's exact float rotation and division. CLR trig

@@ -15,6 +15,9 @@ func run():
     inputs[file+":"+str(frames)]={"file":file,"frames":frames}
  for file in preload("res://scripts/rendering/energy_saber.gd").TWIN_SHEETS:
   inputs[file+":2"]={"file":file,"frames":2}
+ # The unassigned dual saber can first enter a kit from the editor.
+ var blue:=preload("res://scripts/rendering/energy_saber.gd").BLUE
+ inputs[blue+":5"]={"file":blue,"frames":5}
  var result:Dictionary={}
  for input in inputs.values():
   var tex:Texture2D=preload("res://scripts/rendering/energy_saber.gd").source_texture(input.file)

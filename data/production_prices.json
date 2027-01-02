@@ -1295,5 +1295,9 @@
     "purchasePrice": 3700,
     "purchaseMaterials": 8000,
     "reference": "RX_81LA"
+  },
+  "RGM_79L": {
+    "purchasePrice": 1500,
+    "purchaseMaterials": 3400
   }
 }

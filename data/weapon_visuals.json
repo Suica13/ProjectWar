@@ -1,4 +1,16 @@
 {
+  "EF_BeamSaber_Dash_Sweep_Saber_R|res://assets/shared/equipment/EF_BeamSaber.png": {
+    "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/visuals/Saber_R.json"
+  },
+  "ZN_HeatHawk_Dash_Sweep_Hawk_R|res://assets/shared/equipment/ZN_HeatHawk.png": {
+    "$resource": "res://data/library/weapons/ZN_HeatHawk_Dash_Sweep/visuals/Hawk_R.json"
+  },
+  "EF_BeamSaber_Double_DHDHLDB_Blue_Saber_R|res://assets/shared/equipment/EF_BeamSaber_Blue.png": {
+    "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/visuals/Saber_R.json"
+  },
+  "EF_BeamSaber_Double_DHDHLDB_Blue_Saber_L|res://assets/shared/equipment/EF_BeamSaber_Blue.png": {
+    "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/visuals/Saber_L.json"
+  },
   "Armory_ZN_120mmMG_Lv2_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing|res://assets/shared/equipment/ZN_120mmMG.png": {
     "$resource": "res://data/library/weapons/ZN_120mmMG_Burst3_Common_Shoot_A/visuals/Armory_ZN_120mmMG_Mount_Burst3_Common_Shoot_A_ZN_120mmMG_NotUsing.json"
   },
@@ -658,5 +670,14 @@
   },
   "ZN_105mmMG_L|res://assets/units/YMT_05/textures/ZN_105mmMG.png": {
     "$resource": "res://data/library/weapons/ZN_105mmMG_L/visuals/ZN_105mmMG_L.json"
+  },
+  "ZN_AGX_04_LBR_NotUsing|res://assets/shared/equipment/ZN_AGX_04_LBR.png": {
+    "$resource": "res://data/library/weapons/_object_Object_/visuals/ZN_AGX_04_LBR_NotUsing.json"
+  },
+  "ZN_AGX_04_LBR|res://assets/shared/equipment/ZN_AGX_04_LBR.png": {
+    "$resource": "res://data/library/weapons/ZN_AGX_04_LBR/visuals/ZN_AGX_04_LBR.json"
+  },
+  "EF_BeamSaber_BF_Yellow|res://assets/shared/equipment/EF_BeamSaber_Yellow.png": {
+    "$resource": "res://data/library/weapons/EF_BeamSaber_BF_Yellow_B/visuals/EF_BeamSaber_BF_Yellow.json"
   }
 }

@@ -1,0 +1,56 @@
+{
+  "hp": 3250,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.4,
+  "coverage": 0.5,
+  "defenses": {
+    "beam": {
+      "percent": 0,
+      "flat": 0
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 25
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 150
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "ZN_MS_21C_Shield_B",
+  "name": "ZN_MS_21C_Shield_B",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/ZN_MS_21C_Shield_B.png",
+  "texture": "ZN_MS_21C_Shield_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_MS_21C_Shield_B.png",
+    "bone": "LeftArm",
+    "order": 3.5,
+    "scale": 1,
+    "rotation": 5,
+    "offset": {
+      "x": -5,
+      "y": 5
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

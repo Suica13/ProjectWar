@@ -40,7 +40,7 @@ var weather_time := 0.0
 var weather_size := Vector2.ZERO
 var weather_center := Vector2(INF, INF)
 var precipitation_state := -1
-var low_health_warned := false
+@onready var low_health_alarm: AudioStreamPlayer = $LowHealthAlarm
 var base_health := {}
 var next_base_warning := 0.0
 var warning_check := 0.0
@@ -342,7 +342,11 @@ var emergency_page: Control
 var emergency_choices: Array = []
 var emergency_selected := 0
 var return_cutin_active := false
+const Hull = preload("res://scripts/components/unit_health.gd")
 var last_damage_cue_frame := -1
+var last_impact_kind := -1
+var next_impact_ms := 0
+var last_overload_frame := -1
 var mobile_zoom_touch := -1
 var return_request_until := 0
 var spawn_choices: Array = []
@@ -870,11 +874,11 @@ func _update_view_filter(delta := 0.0) -> void:
 
 func _check_alerts(delta: float) -> void:
 	var actor = world.player
-	if actor.hp <= 0 or actor.awaiting_deployment:
-		low_health_warned = false
-	elif not low_health_warned and not deploying and actor.hp < actor.attributes.hp*0.25:
-		low_health_warned = true
-		GameAudio.cue("warning")
+	var alert: bool = GameAudio.enabled and not (world.ended or deploying or spectating or actor.awaiting_deployment) \
+			and actor.hp > 0 and actor.hp <= actor.attributes.hp * 0.25
+	if alert != low_health_alarm.playing:
+		if alert: low_health_alarm.play()
+		else: low_health_alarm.stop()
 	warning_check -= delta
 	if warning_check > 0: return
 	warning_check = 0.25
@@ -2141,8 +2145,24 @@ func _combat_event(actor, event: String, details: Dictionary) -> void:
 		var loss := float(details.get("damage" if event=="hit" else "spill",0))
 		var frame := Engine.get_process_frames()
 		if loss > float(actor.attributes.hp)*0.01 and last_damage_cue_frame != frame:
-			last_damage_cue_frame = frame
-			GameAudio.cue("damage_taken",0.50)
+			var kind := int(details.get("impact", Hull.Impact.BALLISTIC))
+			# Space repeated bursts without swallowing a different weapon or shield breach.
+			var now := Time.get_ticks_msec()
+			if kind != last_impact_kind or now >= next_impact_ms or event == "shieldHit":
+				last_damage_cue_frame = frame
+				last_impact_kind = kind
+				next_impact_ms = now + 145
+				match kind:
+					Hull.Impact.BEAM: GameAudio.cue("damage_beam", 0.9375)
+					Hull.Impact.EXPLOSION: GameAudio.cue("damage_explosion", 0.975)
+					Hull.Impact.CONTACT: GameAudio.cue("damage_contact", 0.9375)
+					_: GameAudio.cue("damage_taken", 0.9375)
+	if event in ["systemEnd", "partBreak"] and actor.hp > 0 and not actor.awaiting_deployment:
+		# Each break is emitted once. Merge simultaneous failures only.
+		var frame := Engine.get_process_frames()
+		if frame != last_overload_frame:
+			last_overload_frame = frame
+			GameAudio.cue("overload", 1.0125)
 	if event == "killScore": GameAudio.cue("kill")
 	if event == "empty": GameAudio.cue("error")
 	if event == "hitConfirm" and reticle != null:
@@ -2411,7 +2431,8 @@ func _update_ring(actor) -> void:
 		var bar: ProgressBar = hud.get_node("Vitals/Thruster")
 		var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
 		var track: StyleBoxFlat = bar.get_theme_stylebox("background")
-		fill.bg_color = Color(1, 0.19, 0.09, 0.98) if ring_overheated else Color(0.10, 0.61, 1, 0.98)
+		fill.bg_color = Color(1, 0.19, 0.09, 0.98) if ring_overheated else Color(0.10, 0.61, 1, 0.5)
+		track.draw_center = ring_overheated
 		track.bg_color = Color(0.56, 0.045, 0.025, 0.87) if ring_overheated else Color(0.025, 0.042, 0.058, 0.48)
 
 func _exit_tree() -> void:

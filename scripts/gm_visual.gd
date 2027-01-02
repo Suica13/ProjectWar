@@ -1554,7 +1554,7 @@ const LANCER_POSES := ["EF_BeamLancer_ModeA.png", "EF_BeamLancer_ModeB.png"]
 
 # The atlas already includes the extended blade. Keep animated split and
 # multi-edge weapons on their own meshes, even in a distant crowd.
-const SHEET_BLADES := [EnergySaber.PINK, EnergySaber.YELLOW, EnergySaber.GREEN, EnergySaber.ARM]
+const SHEET_BLADES := [EnergySaber.PINK, EnergySaber.YELLOW, EnergySaber.GREEN, EnergySaber.BLUE, EnergySaber.ARM]
 
 func _sync_sabers(drawn: bool, expand := false) -> void:
 	# The second swing turns the same fork sideways. Keep both blades lit.

@@ -22,8 +22,8 @@ func _run() -> void:
 	menu._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert(menu.current_section == "lobby")
 	assert(not menu.primary_buttons.contact.disabled)
-	var news = menu.find_child("Update68_0", true, false)
-	assert(news != null and news.text.contains("0.1.68"))
+	var news = menu.find_child("Update69_0", true, false)
+	assert(news != null and news.text.contains("0.1.69"))
 	for dimensions in [Vector2i(1280, 720), Vector2i(800, 450), Vector2i(480, 800), Vector2i(2400, 1080)]:
 		root.size = dimensions
 		menu._update_scale()

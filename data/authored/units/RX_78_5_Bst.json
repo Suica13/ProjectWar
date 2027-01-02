@@ -83,6 +83,12 @@
     },
     "Common_Melee_F": {
       "$resource": "res://data/library/animations/Common_Melee_F.json"
+    },
+    "Common_Melee_B": {
+      "$resource": "res://data/library/animations/Common_Melee_B.json"
+    },
+    "Common_Melee_B_L": {
+      "$resource": "res://data/library/animations/Common_Melee_B_L_4.json"
     }
   },
   "variants": [
@@ -100,7 +106,7 @@
           "name": "ビーム・ライフル装備"
         }
       },
-      "cost": 25,
+      "cost": 25.0,
       "boostSpeedDelta": 0.0,
       "turnSpeedDelta": 0.0,
       "unit": {
@@ -495,8 +501,8 @@
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_1", "kit_0"],
-                "heldWeapon": ["EF_BeamSaber_AF_Fast_A"]
+                "heldWeapon": ["EF_BeamSaber_AF_Fast_A"],
+                "kit": ["kit_1", "kit_0"]
               },
               "equipmentOwners": ["EF_BeamSaber_AF_Fast_A"]
             }
@@ -589,6 +595,28 @@
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/visuals/Saber_R.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Double_DHDHLDB_Blue_Saber_R",
+              "texture": "EF_BeamSaber_Double_DHDHLDB_Blue_EF_BeamSaber_Blue.png",
+              "equipmentOwners": ["EF_BeamSaber_Double_DHDHLDB_Blue"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/visuals/Saber_L.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Double_DHDHLDB_Blue_Saber_L",
+              "texture": "EF_BeamSaber_Double_DHDHLDB_Blue_EF_BeamSaber_Blue.png",
+              "equipmentOwners": ["EF_BeamSaber_Double_DHDHLDB_Blue"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_Attack.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_L_Attack.json"
           }
         ],
         "stats": {
@@ -656,30 +684,7 @@
           }
         },
         "shield": {
-          "hp": 8500.0,
-          "boostSpeedPenalty": -15.0,
-          "turnSpeedPenalty": -5.0,
-          "blockChance": 0.55,
-          "coverage": 0.75,
-          "defenses": {
-            "beam": {
-              "percent": 5.0,
-              "flat": 25.0
-            },
-            "shell": {
-              "percent": 10.0,
-              "flat": 25.0
-            },
-            "melee": {
-              "percent": 5.0,
-              "flat": 150.0
-            },
-            "dp": {
-              "percent": 10.0,
-              "flat": 25.0
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_RX_78_5_Shield.json"
         },
         "sourceStats": {
           "hp": 47500.0,
@@ -868,7 +873,11 @@
         "boostCapacity": 170.0,
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_72.json"
+            "$resource": "res://data/library/abilities/tackle.json",
+            "overrides": {
+              "level": 2.0,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+            }
           },
           {
             "$resource": "res://data/library/abilities/Common_FullBoost.json"
@@ -1196,10 +1205,58 @@
               "clip": "Common_Melee_F"
             }
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_BBLDF/weapon.json",
+          "overrides": {
+            "clashFinish": {
+              "playOnFullBodyLayer": 0.0,
+              "attackSoundVolume": 0.15,
+              "effectStart": 0.0,
+              "effectPlaybackSpeed": 1.0,
+              "effectSkipSound": 0.0,
+              "hitEffectSkipSound": 0.0,
+              "hitFeedbackStrength": 1.0,
+              "hitboxStartFrame": 7.0,
+              "hitboxEndFrame": 23.0,
+              "comboAcceptStart": 0.5,
+              "comboHoldTime": 0.5,
+              "partBreakMultiplierPercent": 100.0,
+              "maxTargets": 2.0,
+              "damageFalloffRate": 1.0,
+              "additionalMovementStart": 0.0,
+              "additionalMovementEnd": 0.25,
+              "additionalMovementDirection": 0.0,
+              "additionalMovementBaseDistance": 2.0,
+              "additionalMovementMaxDistance": 4.0,
+              "additionalMovementSpeedFactor": 0.15,
+              "playBoostStartEffect": 0.0,
+              "clip": "Common_Push_A",
+              "sourceWindup": 0.2999999999999998,
+              "hitStart": 0.2,
+              "hitEnd": 0.4,
+              "playbackRate": 1.25,
+              "animationDuration": 1.56,
+              "strikes": 2.0,
+              "beamDamage": 0.0,
+              "shellDamage": 0.0,
+              "cqbDamage": 7500.0,
+              "dpDamage": 750.0,
+              "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
+              "displayIndex": 1.0,
+              "damageComponents": {
+                "melee": 7500.0,
+                "meleeBeam": 7500.0
+              }
+            }
+          }
         }
       ],
       "skills": [],
-      "main_slots": [5.0, 0.0, 1.0],
+      "main_slots": [8, 0.0, 1.0],
       "secondary_slots": [2.0, 4.0],
       "loadout": {
         "library": {
@@ -1244,6 +1301,18 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_BeamSaber_AF_A"
+          },
+          "EF_BeamSaber_Double_DHDHLDB_Blue": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Double_DHDHLDB_Blue"
+          },
+          "EF_BeamSaber_Double_BBLDF": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Double_BBLDF"
           }
         },
         "layers": [
@@ -1468,8 +1537,8 @@
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_1", "kit_0"],
-                "heldWeapon": ["EF_BeamSaber_AF_Fast_A"]
+                "heldWeapon": ["EF_BeamSaber_AF_Fast_A"],
+                "kit": ["kit_1", "kit_0"]
               },
               "equipmentOwners": ["EF_BeamSaber_AF_Fast_A"]
             }
@@ -1562,15 +1631,34 @@
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/visuals/Saber_R.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Double_DHDHLDB_Blue_Saber_R",
+              "texture": "EF_BeamSaber_Double_DHDHLDB_Blue_EF_BeamSaber_Blue.png",
+              "equipmentOwners": ["EF_BeamSaber_Double_DHDHLDB_Blue"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DHDHLDB_Blue/visuals/Saber_L.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Double_DHDHLDB_Blue_Saber_L",
+              "texture": "EF_BeamSaber_Double_DHDHLDB_Blue_EF_BeamSaber_Blue.png",
+              "equipmentOwners": ["EF_BeamSaber_Double_DHDHLDB_Blue"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_Attack.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_L_Attack.json"
           }
         ],
         "groups": [],
         "shields": {
           "EF_RX_78_5_Shield": {
-            "$resource": "res://data/library/shields/EF_RX_78_5_Shield.json",
-            "overrides": {
-              "hitbox": {}
-            }
+            "$resource": "res://data/library/shields/EF_RX_78_5_Shield.json"
           }
         },
         "default_shield": "EF_RX_78_5_Shield",
@@ -1594,7 +1682,7 @@
             "$delete": true
           }
         },
-        "cost": 0,
+        "cost": 0.0,
         "boostSpeedDelta": -15.0,
         "turnSpeedDelta": -30.0,
         "unit": {
@@ -1828,8 +1916,8 @@
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_1", "kit_0"],
-                  "heldWeapon": ["EF_BeamSaber_AF_Fast_A"]
+                  "heldWeapon": ["EF_BeamSaber_AF_Fast_A"],
+                  "kit": ["kit_1", "kit_0"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_AF_Fast_A"]
               }
@@ -1914,6 +2002,12 @@
                 "visorClosed": true
               },
               "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_Attack.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_L_Attack.json"
             }
           ],
           "stats": {
@@ -2154,14 +2248,63 @@
               ],
               "readyDisplayIndex": 11.0
             }
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_BBLDF/weapon.json",
+            "overrides": {
+              "clashFinish": {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Push_A",
+                "sourceWindup": 0.2999999999999998,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.56,
+                "strikes": 2.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 7500.0,
+                "dpDamage": 750.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
+                "displayIndex": 1.0,
+                "damageComponents": {
+                  "melee": 7500.0,
+                  "meleeBeam": 7500.0
+                }
+              }
+            }
           }
         ],
+        "main_slots": [6, 0.0, 1.0],
         "loadout": {
           "library": {
             "EF_HyperBeamRifle": {
               "$delete": true
             },
             "EF_BeamSaber_AF_A": {
+              "$delete": true
+            },
+            "EF_BeamSaber_Double_DHDHLDB_Blue": {
               "$delete": true
             },
             "EF_HypeBazooka": {
@@ -2401,8 +2544,8 @@
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_Fast_A/visuals/EF_BeamSaber_AF_Fast.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_1", "kit_0"],
-                  "heldWeapon": ["EF_BeamSaber_AF_Fast_A"]
+                  "heldWeapon": ["EF_BeamSaber_AF_Fast_A"],
+                  "kit": ["kit_1", "kit_0"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_AF_Fast_A"]
               }
@@ -2487,6 +2630,12 @@
                 "visorClosed": true
               },
               "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_Attack.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/[_EF_BeamSaber_Double_BBLDF_]/visuals/EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_L_Attack.json"
             }
           ]
         }

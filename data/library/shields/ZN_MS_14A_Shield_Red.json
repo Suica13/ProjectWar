@@ -1,0 +1,56 @@
+{
+  "hp": 5500,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 5,
+      "flat": 35
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 35
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 175
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "ZN_MS_14A_Shield_Red",
+  "name": "ZN_MS_14A_Shield_Red",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/ZN_MS_14A_Shield_Red.png",
+  "texture": "ZN_MS_14A_Shield_Red.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_MS_14A_Shield_Red.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.25,
+    "rotation": -10,
+    "offset": {
+      "x": -5,
+      "y": 8
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

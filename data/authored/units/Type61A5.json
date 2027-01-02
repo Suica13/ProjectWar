@@ -1,0 +1,498 @@
+{
+  "id": "Type61A5",
+  "animations": {
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_2.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_2.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze_2.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准装备",
+      "cost": 50.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "Type61A5",
+        "code": "Type61A5",
+        "materials": {
+          "textures": {
+            "Type61A5_Blue_Body_1.png": "res://assets/units/Type61A5/textures/Type61A5_Blue_Body_1.png",
+            "Type61A5.png": "res://assets/units/Type61A5/textures/Type61A5.png",
+            "Boost_1.png": "res://assets/shared/equipment/Boost_1.png",
+            "Type61A5_Blue_Turret_1.png": "res://assets/units/Type61A5/textures/Type61A5_Blue_Turret_1.png",
+            "Type61A5_Turret_1_MG.png": "res://assets/units/Type61A5/textures/Type61A5_Turret_1_MG.png"
+          },
+          "icon": "res://assets/units/Type61A5/textures/Type61A5.png"
+        },
+        "skeleton": {
+          "Chassis": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Body": {
+            "parent": "Chassis",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Pelvis": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftShoulder": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightWeapon": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment12": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment13": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment15": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Head": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "parent": "Body",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftLeg": {
+            "parent": "Body",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "RightFoot": {
+            "parent": "Body",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "RightLeg": {
+            "parent": "Body",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "Turret_EF_Type61A5_Cannon": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Turret_EF_Type61A5_MG": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": -1.0
+          }
+        },
+        "layers": [
+          {
+            "name": "Body",
+            "texture": "Type61A5_Blue_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "scale": 0.65,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Turret",
+            "bone": "Turret_EF_Type61A5_Cannon",
+            "texture": "Type61A5_Blue_Turret_1.png",
+            "order": 5.0,
+            "scale": 0.6,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {}
+          },
+          {
+            "name": "Turret_MG",
+            "bone": "Turret_EF_Type61A5_MG",
+            "texture": "Type61A5_Turret_1_MG.png",
+            "order": 5.0,
+            "scale": 0.6,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {}
+          }
+        ],
+        "stats": {
+          "hp": 18500.0,
+          "cost": 75.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 10.0,
+            "water": 75.0,
+            "air": 10.0,
+            "atmosphere": 0.0
+          }
+        },
+        "attackBonuses": {
+          "melee": 0.0,
+          "shooting": 20.0,
+          "beam": 10.0,
+          "shell": 10.0
+        },
+        "defenses": {
+          "shell": {
+            "percent": 15.0,
+            "flat": 30.0
+          },
+          "beam": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "melee": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "dp": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "sp": {
+            "percent": 10.0,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 0.0,
+          "defenses": {}
+        },
+        "sourceStats": {
+          "enBeforeReduction": 500.0,
+          "enCapacityMultiplier": 1.0,
+          "hp": 5500.0,
+          "walkSpeed": 0.6,
+          "boostSpeed": 1.15,
+          "turnSpeed": 1.5,
+          "reaction": 80.0,
+          "shooting": 120.0,
+          "melee": 100.0,
+          "nativeTags": ["Type61A5", "Unit", "Tank", "EFSF", "0079", "UC"],
+          "nativeSkills": [],
+          "accuracy": 120.0,
+          "unitLevel": 250.0,
+          "tacticalMoveBeforeBonus": 4.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 10.0,
+            "water": 50.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 18.0,
+            "radar": 324.0,
+            "antiDetection": 0.0
+          },
+          "v17BaseHp": 5500.0,
+          "technologyEra": "0079T1",
+          "actionTurnSpeed": 1.5,
+          "mobilityMoveTarget": 5.0
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "tank",
+          "moveSoundKey": "tankMoveSound"
+        },
+        "name": "61式坦克 A5",
+        "faction": "EFSF",
+        "tags": ["EFSF", "0079T1"],
+        "localization": {
+          "zh": {
+            "name": "61式主战坦克A5型",
+            "description": "现代化改修后的61式战车"
+          },
+          "en": {
+            "name": "Type61A5 MBT",
+            "description": "Modernized Type 61 tank"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          }
+        ],
+        "description": "现代化改修后的61式战车",
+        "costBalance": {
+          "nativeLevel": 250.0,
+          "levelMultiplier": 0.25,
+          "published": 75.0
+        },
+        "deferredWeapons": [],
+        "skills": [],
+        "unitTags": ["Tank", "Vehicle"],
+        "transport": {
+          "slotCost": 1.0,
+          "loadTags": ["CanLoadInto"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "vehicleController": {
+          "type": "tank",
+          "turrets": [
+            {
+              "id": "EF_Type61A5_Cannon",
+              "bone": "Turret_EF_Type61A5_Cannon",
+              "idleDir": 0.0,
+              "arc": 180.0
+            },
+            {
+              "id": "EF_Type61A5_MG",
+              "bone": "Turret_EF_Type61A5_MG",
+              "idleDir": 0.0,
+              "arc": 180.0
+            }
+          ],
+          "flightHeight": 0.0,
+          "inertia": 0.15
+        },
+        "boostCapacity": 0.0,
+        "mobility": {
+          "moveSpeed": 60.0,
+          "boostSpeed": 115.0,
+          "moveRotateSpeed": 150.0,
+          "boostRotateSpeed": 150.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 1.0,
+          "moveBackSpeedModifier": 1.0,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 1.0,
+          "boostBackSpeedModifier": 1.0,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {},
+          "units": "mod_panel"
+        },
+        "combatRole": "normal",
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "wip": false,
+        "abilities": [],
+        "duel": {
+          "boostRecoverSpeed": 0.0,
+          "boostOverHeatRecoverSpeed": 0.0
+        },
+        "abilityOptions": [],
+        "equipmentBoostSpeedPenalty": 0.0,
+        "equipmentTurnSpeedPenalty": 0.0,
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_Type61A5_Cannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "explosionRadius": 80.0,
+            "explosionInnerRadius": 80.0
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_Type61A5_MG/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "main_slots": [1.0],
+      "secondary_slots": [2.0],
+      "skills": [],
+      "loadout": {
+        "library": {
+          "Empty": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "none"
+          },
+          "EF_Type61A5_Cannon": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_Type61A5_Cannon"
+          },
+          "EF_Type61A5_MG": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_Type61A5_MG"
+          }
+        },
+        "layers": [
+          {
+            "name": "Body",
+            "texture": "Type61A5_Blue_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "scale": 0.65,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Turret",
+            "bone": "Turret_EF_Type61A5_Cannon",
+            "texture": "Type61A5_Blue_Turret_1.png",
+            "order": 5.0,
+            "scale": 0.6,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Turret_MG",
+            "bone": "Turret_EF_Type61A5_MG",
+            "texture": "Type61A5_Turret_1_MG.png",
+            "order": 5.0,
+            "scale": 0.6,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "rotation": 0.0,
+            "visibleWhen": {},
+            "equipmentOwners": []
+          }
+        ],
+        "groups": [],
+        "shields": {},
+        "default_shield": "",
+        "actions": []
+      }
+    }
+  ],
+  "originalMod": {
+    "unit": "Type61A5",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/Type61/Type61A5.ini"
+  },
+  "purchasePrice": 300.0,
+  "purchaseMaterials": 1200.0
+}

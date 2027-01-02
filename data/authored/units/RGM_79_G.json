@@ -567,26 +567,7 @@
           }
         },
         "shield": {
-          "id": "EF_GroundTypeShield_Brown_B",
-          "hp": 5000.0,
-          "defenses": {
-            "beam": {
-              "flat": 0.0,
-              "percent": 0.0
-            },
-            "dp": {
-              "flat": 12.5,
-              "percent": 5.0
-            },
-            "melee": {
-              "flat": 75.0,
-              "percent": 2.5
-            },
-            "shell": {
-              "flat": 12.5,
-              "percent": 5.0
-            }
-          }
+          "$resource": "res://data/library/shields/EF_GroundTypeShield_Brown_B.json"
         },
         "sourceStats": {
           "enBeforeReduction": 750.0,

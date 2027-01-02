@@ -123,6 +123,7 @@ func toggle_animation_preview(button_node,clip):
  var same=preview_button==button_node
  stop_animation_preview()
  if same or clip.is_empty():return
+ preload("res://scripts/core/melee_library.gd").include_clip(preview.visual.model,clip)
  preview_button=button_node;preview_clip=clip;button_node.text="停止"
  preview.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 func _process(_delta):

@@ -512,7 +512,7 @@
           }
         ],
         "stats": {
-          "hp": 50000.0,
+          "hp": 55000.0,
           "move": 8.0,
           "mobility": 120.0,
           "cost": 550.0,
@@ -560,8 +560,8 @@
             "flat": 50.0
           },
           "shell": {
-            "percent": 22.5,
-            "flat": 150.0
+            "percent": 25.0,
+            "flat": 200.0
           },
           "melee": {
             "percent": 17.5,
@@ -577,30 +577,7 @@
           }
         },
         "shield": {
-          "hp": 5000.0,
-          "boostSpeedPenalty": -15.0,
-          "turnSpeedPenalty": -5.0,
-          "blockChance": 0.4,
-          "coverage": 0.5,
-          "defenses": {
-            "beam": {
-              "percent": 0.0,
-              "flat": 0.0
-            },
-            "shell": {
-              "percent": 10.0,
-              "flat": 25.0
-            },
-            "melee": {
-              "percent": 5.0,
-              "flat": 150.0
-            },
-            "dp": {
-              "percent": 10.0,
-              "flat": 25.0
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_GroundTypeShieldKai_Green.json"
         },
         "sourceStats": {
           "hp": 26500.0,
@@ -697,8 +674,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 20.0,
-          "boostOverHeatRecoverSpeed": 30.0,
+          "boostRecoverSpeed": 21.333333333333332,
+          "boostOverHeatRecoverSpeed": 32.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -737,7 +714,7 @@
           "space": "parent-local",
           "animationSpace": "legacy-model"
         },
-        "boostCapacity": 150.0,
+        "boostCapacity": 160.0,
         "abilities": [
           {
             "$resource": "res://data/library/abilities/tackle.json"
@@ -1487,9 +1464,23 @@
               "requiredParts": ["head"]
             }
           ],
+          "stats": {
+            "hp": 50000.0
+          },
+          "defenses": {
+            "shell": {
+              "percent": 22.5,
+              "flat": 150.0
+            }
+          },
+          "duel": {
+            "boostRecoverSpeed": 20.0,
+            "boostOverHeatRecoverSpeed": 30.0
+          },
           "mobility": {
             "boostSpeed": 185.0
           },
+          "boostCapacity": 150.0,
           "abilities": [
             {
               "$resource": "res://data/library/abilities/tackle.json"

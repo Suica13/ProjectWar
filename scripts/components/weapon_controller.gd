@@ -111,8 +111,8 @@ class SlotPlan:
 		has_heat = w.get("heat") is Dictionary
 		reserve_feed = has_heat and w.get("energyMode") != "hybrid"
 		if has_heat:
-			recovery = float(w.heat.get("recovery", 7.5))
-			hot_recovery = float(w.heat.get("overheatRecovery", 7.5))
+			recovery = Launcher.cooling_rate(w, false)
+			hot_recovery = Launcher.cooling_rate(w, true)
 		var tuning: Dictionary = w.get("tuning", {})
 		# Target selection reads this data several times per decision. Only
 		# equipment changes can alter the underlying tuning.

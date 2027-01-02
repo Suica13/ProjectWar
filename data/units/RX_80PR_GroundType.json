@@ -449,26 +449,7 @@
           }
         },
         "shield": {
-          "id": "EF_GroundTypeShieldKai_PR",
-          "hp": 10000,
-          "defenses": {
-            "beam": {
-              "flat": 0,
-              "percent": 0
-            },
-            "dp": {
-              "flat": 15,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 5
-            },
-            "shell": {
-              "flat": 15,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_GroundTypeShieldKai_PR.json"
         },
         "sourceStats": {
           "enBeforeReduction": 900,
@@ -1371,54 +1352,7 @@
         "groups": [],
         "shields": {
           "EF_GroundTypeShieldKai_PR": {
-            "id": "EF_GroundTypeShieldKai_PR",
-            "name": "EF_GroundTypeShieldKai_PR",
-            "texture": "EF_GroundTypeShieldKai_PR.png",
-            "textureHash": "1ed8f220d1aa34fd5ea9c33108866660c65d11e2df03cfc131cafbf03a982c51",
-            "defenses": {
-              "beam": {
-                "flat": 0,
-                "percent": 0
-              },
-              "dp": {
-                "flat": 15,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 75,
-                "percent": 5
-              },
-              "shell": {
-                "flat": 15,
-                "percent": 5
-              }
-            },
-            "hp": 10000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "art": "res://assets/shared/equipment/EF_GroundTypeShieldKai_PR.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_GroundTypeShieldKai_PR.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 0.8,
-              "rotation": 5,
-              "offset": {
-                "x": -6,
-                "y": 8
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_GroundTypeShieldKai_PR.json"
           }
         },
         "default_shield": "EF_GroundTypeShieldKai_PR",

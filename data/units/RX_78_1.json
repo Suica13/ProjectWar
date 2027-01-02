@@ -77,13 +77,13 @@
       "$resource": "res://data/library/animations/Common_Shoot_A__Armory_EF_100mmMG_Lv2_Burst3_2.json"
     },
     "Common_Melee_Dash_A__Armory_EF_BeamSaber_Dash_A": {
-      "$resource": "res://data/library/animations/Common_Melee_Dash_A__Armory_EF_BeamSaber_Dash_A.json"
+      "$resource": "res://data/library/animations/Common_Melee_Dash_A.json"
     },
     "Common_Melee_F__Armory_EF_BeamSaber_Dash_A": {
       "$resource": "res://data/library/animations/Common_Melee_F__Armory_EF_BeamSaber_Dash_A.json"
     },
     "Common_Melee_Thrust_A__Armory_EF_BeamSaber_Thrust_A": {
-      "$resource": "res://data/library/animations/Common_Melee_Thrust_A__Armory_EF_BeamSaber_Thrust_A.json"
+      "$resource": "res://data/library/animations/Common_Melee_Thrust_A.json"
     },
     "Common_Melee_F__Armory_EF_BeamSaber_Thrust_A": {
       "$resource": "res://data/library/animations/Common_Melee_F__Armory_EF_BeamSaber_Thrust_A.json"
@@ -505,26 +505,7 @@
           }
         },
         "shield": {
-          "id": "EF_EarlyStandardTypeShield_Black_B",
-          "hp": 12000,
-          "defenses": {
-            "beam": {
-              "flat": 15,
-              "percent": 5
-            },
-            "dp": {
-              "flat": 15,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 5
-            },
-            "shell": {
-              "flat": 15,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Black_B.json"
         },
         "sourceStats": {
           "enBeforeReduction": 900,
@@ -1290,56 +1271,7 @@
         "groups": [],
         "shields": {
           "EF_EarlyStandardTypeShield_Black_B": {
-            "id": "EF_EarlyStandardTypeShield_Black_B",
-            "name": "EF_EarlyStandardTypeShield_Black_B",
-            "texture": "EF_EarlyStandardTypeShield_Black_B.png",
-            "textureHash": "dd0e279bc31d763913c6084724f7d187f553850271e942c894410cb9c8e76801",
-            "defenses": {
-              "beam": {
-                "flat": 15,
-                "percent": 5
-              },
-              "dp": {
-                "flat": 15,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 75,
-                "percent": 5
-              },
-              "shell": {
-                "flat": 15,
-                "percent": 5
-              }
-            },
-            "hp": 12000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "art": "res://assets/units/RX_78_1/textures/EF_EarlyStandardTypeShield_Black_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_EarlyStandardTypeShield_Black_B.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 10,
-              "offset": {
-                "x": -8,
-                "y": 6
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Black_B.json"
           }
         },
         "default_shield": "EF_EarlyStandardTypeShield_Black_B",

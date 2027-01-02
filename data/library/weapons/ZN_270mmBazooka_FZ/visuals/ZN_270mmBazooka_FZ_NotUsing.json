@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "ZN_270mmBazooka_FZ_NotUsing",
+    "texture": "ZN_270mmBazooka.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.85,
+    "scaleY": -1.0,
+    "rotation": 90.0,
+    "offset": {
+      "x": -0.5,
+      "y": -7.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_270mmBazooka_FZ"]
+  },
+  "texturePath": "res://assets/units/MS_06FZ/textures/ZN_270mmBazooka.png"
+}

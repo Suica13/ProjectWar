@@ -1,9 +1,9 @@
 {
   "id": "EF_BeamSaber_Dash_A",
-  "name": "光束军刀 · 突进 · A",
+  "name": "光束军刀 · 突进（DASH）",
   "type": "melee",
   "slot": "primary",
-  "clip": "Common_Melee_Dash_A__Armory_EF_BeamSaber_Dash_A",
+  "clip": "Common_Melee_Dash_A",
   "damagePerShot": 20000,
   "damageComponents": {
     "melee": 10000,
@@ -55,7 +55,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束军刀_Dash_A"
+      "name": "光束军刀 · 突进（DASH）"
+    },
+    "en": {
+      "name": "Beam Saber · Dash"
+    },
+    "ja": {
+      "name": "ビーム・サーベル・ダッシュ"
     }
   },
   "requiredParts": ["rightArm"],
@@ -73,7 +79,8 @@
     "windup": 0,
     "range": 140,
     "speed": 0,
-    "switchTime": 0.35
+    "switchTime": 0.35,
+    "returnTime": 0.266667
   },
   "energyMode": "none",
   "energyCost": 0,
@@ -82,7 +89,7 @@
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
   "template": "melee_native_Dash_A",
   "meleeEffects": [
-    ["Cqb_Fire_1_Pink_R"]
+    ["Cqb_Fire_2_Pink_R"]
   ],
   "damageProfile": {
     "direct": {
@@ -98,7 +105,8 @@
   "meleeMotion": {
     "lungeDistance": 220,
     "lungeDuration": 0.35,
-    "halfAngleDegrees": 30
+    "halfAngleDegrees": 30,
+    "directional": true
   },
   "continuousFirePose": false,
   "combos": [
@@ -110,26 +118,26 @@
       "effectSkipSound": 0,
       "hitEffectSkipSound": 0,
       "hitFeedbackStrength": 1,
-      "hitboxStartFrame": 7,
-      "hitboxEndFrame": 23,
+      "hitboxStartFrame": 15,
+      "hitboxEndFrame": 36,
       "comboAcceptStart": 0.5,
       "comboHoldTime": 0.5,
       "partBreakMultiplierPercent": 100,
       "maxTargets": 2,
       "damageFalloffRate": 1,
-      "additionalMovementStart": 0,
-      "additionalMovementEnd": 0.25,
+      "additionalMovementStart": 0.25,
+      "additionalMovementEnd": 0.6,
       "additionalMovementDirection": 0,
-      "additionalMovementBaseDistance": 2,
-      "additionalMovementMaxDistance": 4,
+      "additionalMovementBaseDistance": 8.461538461538462,
+      "additionalMovementMaxDistance": 8.461538461538462,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_Dash_A__Armory_EF_BeamSaber_Dash_A",
-      "sourceWindup": 0.6,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 1.3199999999999998,
+      "clip": "Common_Melee_Dash_A",
+      "sourceWindup": 0.25,
+      "hitStart": 0.25,
+      "hitEnd": 0.6,
+      "playbackRate": 1,
+      "animationDuration": 0.866667,
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
@@ -162,7 +170,7 @@
     "additionalMovementMaxDistance": 4,
     "additionalMovementSpeedFactor": 0.15,
     "playBoostStartEffect": 0,
-    "clip": "Common_Melee_F__Armory_EF_BeamSaber_Dash_A",
+    "clip": "Common_Melee_F",
     "sourceWindup": 0.3,
     "hitStart": 0.18,
     "hitEnd": 0.38,

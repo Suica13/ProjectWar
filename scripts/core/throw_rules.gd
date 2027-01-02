@@ -14,7 +14,7 @@ static func item(w: Dictionary) -> bool:
 static func applies(w: Dictionary) -> bool:
 	if item(w): return true
 	if w.has("mortar") or w.has("airBomb"): return false
-	return w.get("parameters",EMPTY).get("kind",w.get("category"))=="grenade" or w.get("projectile",EMPTY).get("throwArc",false)
+	return w.get("parameters",EMPTY).get("kind",w.get("category")) in ["grenade","impact_grenade"] or w.get("projectile",EMPTY).get("throwArc",false)
 
 static func reach(w: Dictionary) -> float:
 	if item(w): return ITEM_RANGE

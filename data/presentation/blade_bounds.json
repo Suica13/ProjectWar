@@ -322,6 +322,26 @@
   "res://assets/shared/equipment/EF_BeamSaber.png:5:2": {},
   "res://assets/shared/equipment/EF_BeamSaber.png:5:3": {},
   "res://assets/shared/equipment/EF_BeamSaber.png:5:4": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Blue.png:5:0": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Blue.png:5:1": {
+    "a": [
+      0,
+      -30
+    ],
+    "b": [
+      0,
+      11
+    ],
+    "color": [
+      0.362978935241699,
+      0.715744972229004,
+      1,
+      0.793854236602783
+    ]
+  },
+  "res://assets/shared/equipment/EF_BeamSaber_Blue.png:5:2": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Blue.png:5:3": {},
+  "res://assets/shared/equipment/EF_BeamSaber_Blue.png:5:4": {},
   "res://assets/shared/equipment/EF_BeamSaber_Green.png:5:0": {},
   "res://assets/shared/equipment/EF_BeamSaber_Green.png:5:1": {
     "a": [

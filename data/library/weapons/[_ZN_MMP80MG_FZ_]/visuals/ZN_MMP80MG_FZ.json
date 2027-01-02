@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_MMP80MG_FZ",
+    "texture": "ZN_MMP80MG.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.9,
+    "rotation": 0.0,
+    "offset": {
+      "x": 3.5,
+      "y": 14.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["ZN_MMP80MG_FZ"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_MMP80MG_FZ"]
+  },
+  "texturePath": "res://assets/units/MS_06FZ/textures/ZN_MMP80MG.png"
+}

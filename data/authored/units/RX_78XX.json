@@ -769,16 +769,29 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/emergency_evasion.json"
+            "$resource": "res://data/library/abilities/emergency_evasion.json",
+            "overrides": {
+              "level": 2,
+              "boostCost": 100,
+              "description": "消耗100点推进器，解除硬直并清空 DP。回避中耐久和 DP 伤害减少50%。余量不足时仍可回避，耗尽后过热。"
+            }
           },
           {
-            "$resource": "res://data/library/abilities/forced_injection.json"
+            "$resource": "res://data/library/abilities/forced_injection.json",
+            "overrides": {
+              "level": 2,
+              "description": "起步推进速度额外提高100点。"
+            }
           },
           {
             "$resource": "res://data/library/abilities/pixy_melee_program.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_72.json"
+            "$resource": "res://data/library/abilities/tackle.json",
+            "overrides": {
+              "level": 2.0,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+            }
           }
         ],
         "wip": false,
@@ -844,9 +857,7 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "explosionRadius": 145.0,
-            "explosionInnerRadius": 145.0
+            }
           }
         },
         {
@@ -966,96 +977,23 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json",
-          "overrides": {
-            "clip": "Common_Melee_Double_G",
-            "requiredParts": [],
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Melee_Double_G",
-                "sourceWindup": 0.32,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.5439999999999998,
-                "strikes": 2.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 7500.0,
-                "dpDamage": 750.0,
-                "swingEffects": [],
-                "displayIndex": 11.0
-              },
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Pose_A",
-                "sourceWindup": 0.0,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.8,
-                "strikes": 4.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 7500.0,
-                "dpDamage": 750.0,
-                "swingEffects": [],
-                "displayIndex": 11.0
-              }
-            ],
-            "clashFinish": {
-              "clip": "Common_Melee_Double_F"
-            },
-            "readyDisplayIndex": 11.0
-          }
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Action_FastMove/weapon.json"
         }
       ],
-      "main_slots": [0.0, 1.0, 10],
-      "secondary_slots": [5.0],
+      "main_slots": [0.0, 1.0, 10.0],
+      "secondary_slots": [5, 12],
       "skills": [],
       "loadout": {
         "library": {
+          "Action_FastMove": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Action_FastMove"
+          },
           "EF_BeamDagger_Double_AALDF": {
             "portable": true,
             "replaceable": true,
@@ -1783,9 +1721,7 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "explosionRadius": 145.0,
-              "explosionInnerRadius": 145.0
+              }
             }
           },
           {
@@ -1903,9 +1839,13 @@
                 "clip": "Common_Melee_F"
               }
             }
+          },
+          {
+            "$resource": "res://data/library/weapons/Action_FastMove/weapon.json"
           }
         ],
-        "main_slots": [0.0, 3.0, 9.0],
+        "main_slots": [7, 3.0, 9.0],
+        "secondary_slots": [5, 11],
         "loadout": {
           "library": {
             "EF_BeamSaber_Double_DE": {

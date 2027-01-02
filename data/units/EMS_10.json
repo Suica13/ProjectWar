@@ -552,26 +552,7 @@
           }
         },
         "shield": {
-          "id": "ZN_EMS_10_Shield",
-          "hp": 10000,
-          "defenses": {
-            "beam": {
-              "flat": 0,
-              "percent": 0
-            },
-            "dp": {
-              "flat": 12.5,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 2.5
-            },
-            "shell": {
-              "flat": 12.5,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/ZN_EMS_10_Shield.json"
         },
         "sourceStats": {
           "enBeforeReduction": 600,
@@ -1397,60 +1378,7 @@
         "groups": [],
         "shields": {
           "ZN_EMS_10_Shield": {
-            "id": "ZN_EMS_10_Shield",
-            "name": "ZN_EMS_10_Shield",
-            "texture": "ZN_EMS_10_Shield.png",
-            "textureHash": "ff33609646f9bc9fa8d6ce34a99e5f39e577f92aa607cf325f5c131630564b25",
-            "defenses": {
-              "beam": {
-                "flat": 0,
-                "percent": 0
-              },
-              "dp": {
-                "flat": 12.5,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 75,
-                "percent": 2.5
-              },
-              "shell": {
-                "flat": 12.5,
-                "percent": 5
-              }
-            },
-            "hp": 10000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "weapons": [
-              "ZN_Panzerfaust_Orange"
-            ],
-            "art": "res://assets/units/EMS_10/textures/ZN_EMS_10_Shield.png",
-            "loadedArt": "shields/ZN_EMS_10_Shield_WithPanzerfaust.png",
-            "ammoWeapon": "ZN_Panzerfaust_Orange",
-            "layer": {
-              "name": "Shield",
-              "texture": "ZN_EMS_10_Shield.png",
-              "bone": "LeftArm",
-              "order": 6,
-              "rotation": 20,
-              "offset": {
-                "x": -8,
-                "y": 2
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/ZN_EMS_10_Shield.json"
           }
         },
         "default_shield": "ZN_EMS_10_Shield",

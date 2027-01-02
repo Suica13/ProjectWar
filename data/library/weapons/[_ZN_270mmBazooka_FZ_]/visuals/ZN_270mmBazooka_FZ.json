@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_270mmBazooka_FZ",
+    "texture": "ZN_270mmBazooka.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 0.95,
+    "rotation": 0.0,
+    "offset": {
+      "x": 2.0,
+      "y": 12.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["ZN_270mmBazooka_FZ"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_270mmBazooka_FZ"]
+  },
+  "texturePath": "res://assets/units/MS_06FZ/textures/ZN_270mmBazooka.png"
+}

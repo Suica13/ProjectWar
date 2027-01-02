@@ -782,30 +782,7 @@
           }
         },
         "shield": {
-          "hp": 8500,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.4,
-          "coverage": 0.5,
-          "defenses": {
-            "beam": {
-              "percent": 5,
-              "flat": 25
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 25
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 150
-            },
-            "dp": {
-              "percent": 10,
-              "flat": 25
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_PR_Shield.json"
         },
         "sourceStats": {
           "hp": 42500,
@@ -1245,86 +1222,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json",
-          "overrides": {
-            "clip": "Common_Melee_Double_G",
-            "requiredParts": [],
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0,
-                "effectPlaybackSpeed": 1,
-                "effectSkipSound": 0,
-                "hitEffectSkipSound": 0,
-                "hitFeedbackStrength": 1,
-                "hitboxStartFrame": 7,
-                "hitboxEndFrame": 23,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100,
-                "maxTargets": 2,
-                "damageFalloffRate": 1,
-                "additionalMovementStart": 0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0,
-                "additionalMovementBaseDistance": 2,
-                "additionalMovementMaxDistance": 4,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0,
-                "clip": "Common_Melee_Double_G",
-                "sourceWindup": 0.32,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.5439999999999998,
-                "strikes": 2,
-                "beamDamage": 0,
-                "shellDamage": 0,
-                "cqbDamage": 7500,
-                "dpDamage": 750,
-                "swingEffects": [],
-                "displayIndex": 11
-              },
-              {
-                "playOnFullBodyLayer": 0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0,
-                "effectPlaybackSpeed": 1,
-                "effectSkipSound": 0,
-                "hitEffectSkipSound": 0,
-                "hitFeedbackStrength": 1,
-                "hitboxStartFrame": 7,
-                "hitboxEndFrame": 23,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100,
-                "maxTargets": 2,
-                "damageFalloffRate": 1,
-                "additionalMovementStart": 0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0,
-                "additionalMovementBaseDistance": 2,
-                "additionalMovementMaxDistance": 4,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0,
-                "clip": "Common_Pose_A",
-                "sourceWindup": 0,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.8,
-                "strikes": 4,
-                "beamDamage": 0,
-                "shellDamage": 0,
-                "cqbDamage": 7500,
-                "dpDamage": 750,
-                "swingEffects": [],
-                "displayIndex": 11
-              }
-            ],
-            "readyDisplayIndex": 11
-          }
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json"
         }
       ],
       "skills": [],
@@ -2020,86 +1918,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json",
-            "overrides": {
-              "clip": "Common_Melee_Double_G",
-              "requiredParts": [],
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0,
-                  "effectPlaybackSpeed": 1,
-                  "effectSkipSound": 0,
-                  "hitEffectSkipSound": 0,
-                  "hitFeedbackStrength": 1,
-                  "hitboxStartFrame": 7,
-                  "hitboxEndFrame": 23,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100,
-                  "maxTargets": 2,
-                  "damageFalloffRate": 1,
-                  "additionalMovementStart": 0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0,
-                  "additionalMovementBaseDistance": 2,
-                  "additionalMovementMaxDistance": 4,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0,
-                  "clip": "Common_Melee_Double_G",
-                  "sourceWindup": 0.32,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.5439999999999998,
-                  "strikes": 2,
-                  "beamDamage": 0,
-                  "shellDamage": 0,
-                  "cqbDamage": 7500,
-                  "dpDamage": 750,
-                  "swingEffects": [],
-                  "displayIndex": 11
-                },
-                {
-                  "playOnFullBodyLayer": 0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0,
-                  "effectPlaybackSpeed": 1,
-                  "effectSkipSound": 0,
-                  "hitEffectSkipSound": 0,
-                  "hitFeedbackStrength": 1,
-                  "hitboxStartFrame": 7,
-                  "hitboxEndFrame": 23,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100,
-                  "maxTargets": 2,
-                  "damageFalloffRate": 1,
-                  "additionalMovementStart": 0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0,
-                  "additionalMovementBaseDistance": 2,
-                  "additionalMovementMaxDistance": 4,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0,
-                  "clip": "Common_Pose_A",
-                  "sourceWindup": 0,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.8,
-                  "strikes": 4,
-                  "beamDamage": 0,
-                  "shellDamage": 0,
-                  "cqbDamage": 7500,
-                  "dpDamage": 750,
-                  "swingEffects": [],
-                  "displayIndex": 11
-                }
-              ],
-              "readyDisplayIndex": 11
-            }
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json"
           }
         ]
       }
@@ -2785,86 +2604,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json",
-            "overrides": {
-              "clip": "Common_Melee_Double_G",
-              "requiredParts": [],
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0,
-                  "effectPlaybackSpeed": 1,
-                  "effectSkipSound": 0,
-                  "hitEffectSkipSound": 0,
-                  "hitFeedbackStrength": 1,
-                  "hitboxStartFrame": 7,
-                  "hitboxEndFrame": 23,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100,
-                  "maxTargets": 2,
-                  "damageFalloffRate": 1,
-                  "additionalMovementStart": 0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0,
-                  "additionalMovementBaseDistance": 2,
-                  "additionalMovementMaxDistance": 4,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0,
-                  "clip": "Common_Melee_Double_G",
-                  "sourceWindup": 0.32,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.5439999999999998,
-                  "strikes": 2,
-                  "beamDamage": 0,
-                  "shellDamage": 0,
-                  "cqbDamage": 7500,
-                  "dpDamage": 750,
-                  "swingEffects": [],
-                  "displayIndex": 11
-                },
-                {
-                  "playOnFullBodyLayer": 0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0,
-                  "effectPlaybackSpeed": 1,
-                  "effectSkipSound": 0,
-                  "hitEffectSkipSound": 0,
-                  "hitFeedbackStrength": 1,
-                  "hitboxStartFrame": 7,
-                  "hitboxEndFrame": 23,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100,
-                  "maxTargets": 2,
-                  "damageFalloffRate": 1,
-                  "additionalMovementStart": 0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0,
-                  "additionalMovementBaseDistance": 2,
-                  "additionalMovementMaxDistance": 4,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0,
-                  "clip": "Common_Pose_A",
-                  "sourceWindup": 0,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.8,
-                  "strikes": 4,
-                  "beamDamage": 0,
-                  "shellDamage": 0,
-                  "cqbDamage": 7500,
-                  "dpDamage": 750,
-                  "swingEffects": [],
-                  "displayIndex": 11
-                }
-              ],
-              "readyDisplayIndex": 11
-            }
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json"
           }
         ]
       }

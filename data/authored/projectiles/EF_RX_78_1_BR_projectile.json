@@ -30,11 +30,11 @@
       "components": {
         "beam": 12500.0
       },
-      "dp": 350.0
+      "dp": 500.0
     }
   },
   "damagePerShot": 12500.0,
   "nativePayload": {
-    "DpDamage": 350.0
+    "DpDamage": 500.0
   }
 }

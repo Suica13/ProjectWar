@@ -1,0 +1,52 @@
+{
+  "id": "EF_RX_80PR_2_Shield_B",
+  "name": "骑兵型盾牌",
+  "texture": "EF_RX_80PR_2_Shield_B.png",
+  "textureHash": "66af98beb67b55a4d5c3b3f3b789a12c4272d99361a7560cddb2501560b2f1d9",
+  "defenses": {
+    "beam": {
+      "flat": 0,
+      "percent": 0
+    },
+    "dp": {
+      "flat": 15,
+      "percent": 5
+    },
+    "melee": {
+      "flat": 75,
+      "percent": 5
+    },
+    "shell": {
+      "flat": 15,
+      "percent": 5
+    }
+  },
+  "hp": 5000,
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "art": "res://assets/units/RX_80PR_2/textures/EF_RX_80PR_2_Shield_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_RX_80PR_2_Shield_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 10,
+    "offset": {
+      "x": -7,
+      "y": 6
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

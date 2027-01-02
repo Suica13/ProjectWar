@@ -1,0 +1,52 @@
+{
+  "id": "EF_GroundTypeShield_SW_B",
+  "name": "EF_GroundTypeShield_SW_B",
+  "texture": "EF_GroundTypeShield_SW_B.png",
+  "textureHash": "bf2a147b0c13f93b65a6cac2974f274d51951beae54f61b54e394f84f526276a",
+  "defenses": {
+    "beam": {
+      "flat": 0,
+      "percent": 0
+    },
+    "dp": {
+      "flat": 15,
+      "percent": 5
+    },
+    "melee": {
+      "flat": 75,
+      "percent": 5
+    },
+    "shell": {
+      "flat": 15,
+      "percent": 5
+    }
+  },
+  "hp": 10000,
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "art": "res://assets/units/RX_77_3D/textures/EF_GroundTypeShield_SW_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_GroundTypeShield_SW_B.png",
+    "bone": "LeftArm",
+    "order": 5.5,
+    "scale": 1,
+    "rotation": 20,
+    "offset": {
+      "x": -6,
+      "y": 4
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "category": "shield",
+  "bindings": []
+}

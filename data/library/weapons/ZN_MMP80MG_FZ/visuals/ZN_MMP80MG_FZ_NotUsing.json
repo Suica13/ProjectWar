@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_MMP80MG_FZ_NotUsing",
+    "texture": "ZN_MMP80MG.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.75,
+    "rotation": -90.0,
+    "offset": {
+      "x": 2.0,
+      "y": -8.5
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["ZN_MMP80MG_FZ"]
+  },
+  "texturePath": "res://assets/units/MS_06FZ/textures/ZN_MMP80MG.png"
+}

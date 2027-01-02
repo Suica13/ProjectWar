@@ -31,7 +31,12 @@ static func build(variant: Dictionary, config: Dictionary) -> Dictionary:
 		return deployed
 	if not variant.has("loadout"):
 		result.unit = result.unit.duplicate()
-		return finish(result, variant, result.unit.get("shield", {}))
+		var native: Dictionary = result.unit.get("shield", {})
+		if native.has("art") and native.has("texture"):
+			result.unit.materials = result.unit.materials.duplicate()
+			result.unit.materials.textures = result.unit.materials.textures.duplicate()
+			result.unit.materials.textures[native.texture] = native.art
+		return finish(result, variant, native)
 	var spec: Dictionary = variant.loadout
 	result.unit = variant.unit.duplicate(true)
 	result.weapons = variant.weapons.duplicate(true)

@@ -110,8 +110,9 @@ func describe(source):
   row.operation="按 "+str(data.key)+" 发动" if data.has("key") else "被动触发"
   if row.id=="emergency_evasion":row.operation="双击推进 · 紧急回避"
   if picker_kind=="weapon":
-   var bones={"RightWeapon":"右手","LeftWeapon":"左手","RightArm":"右臂","LeftArm":"左臂","Head":"头部","Body":"躯干","Pelvis":"腰部"}
+   var bones={"RightWeapon":"右手","LeftWeapon":"左手","ArmR_WeaponRoot":"右手","ArmL_WeaponRoot":"左手","RightArm":"右臂","LeftArm":"左臂","RightFoot":"右脚","LeftFoot":"左脚","Head":"头部","Body":"躯干","Pelvis":"腰部"}
    if data.has("mount"):row.mounts=[str(data.mount)]
+   elif data.get("swingAnchor")=="foot":row.mounts=[bones.get(data.get("effectBone",""),"腿部")]
    else:
     for layer in session.weapon_visuals.get(row.id,{}).get("layers",[]):
      var bone=str(layer.get("bone",""));var mount=str(bones.get(bone,bone))

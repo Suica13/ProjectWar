@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_AGX_04_LBR_NotUsing",
+    "texture": "ZN_AGX_04_LBR.png",
+    "bone": "Pelvis",
+    "order": 3,
+    "scale": 0.85,
+    "rotation": -90,
+    "offset": {
+      "x": 2,
+      "y": -9
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "heldWeapon": {
+        "not": ["ZN_AGX_04_LBR"]
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_AGX_04_LBR.png"
+}

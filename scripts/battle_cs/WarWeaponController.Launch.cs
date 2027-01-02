@@ -191,6 +191,8 @@ public partial class WarWeaponController
                 rig.state_clip = "Common_Guard_A_L";
                 return true;
             case ActionKind.Melee:
+                if (IsDashSlot(index) && (_state.boost_exhausted || _state.mount_info.Count != 0 ||
+                    _state.tackle_remaining > 0 || _state.evasion > 0)) return false;
                 int sequence = 0;
                 double time = 0;
                 if (timing.Charge > 0)

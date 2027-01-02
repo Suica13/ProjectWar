@@ -1,6 +1,27 @@
 extends Node
 var actor: WarCombatActor
 enum Contact { HULL, SHIELD, WRECKED, SHATTERED }
+# A small optional tag survives replication without serializing the weapon.
+enum Impact { BALLISTIC, BEAM, EXPLOSION, CONTACT }
+const Distances = preload("res://scripts/core/weapon_distances.gd")
+
+static func impact_kind(weapon: Dictionary) -> Impact:
+	var kind: String = weapon.get("type", "")
+	if kind == "melee" or weapon.has("melee_stage"): return Impact.CONTACT
+	if kind != "welder" and (weapon.get("areaDamage", false) or Distances.outer(weapon) > 0):
+		return Impact.EXPLOSION
+	if kind == "tackle": return Impact.CONTACT
+	var parts: Dictionary = weapon.get("damageComponents", {})
+	if kind in ["beam", "beamAP"] or parts.get("beam", 0) > 0 or parts.get("beamAP", 0) > 0:
+		return Impact.BEAM
+	return Impact.BALLISTIC
+
+func emit_impact(event: String, details: Dictionary, weapon: Dictionary, loss: float) -> void:
+	if loss > actor.attributes.hp * 0.01:
+		var kind := impact_kind(weapon)
+		if kind != Impact.BALLISTIC: details.impact = kind
+	actor.feedback.emit(actor, event, details)
+
 var dp_delay: float:
 	get: return actor.state_kernel.dp_delay
 	set(value): actor.state_kernel.dp_delay = value
@@ -89,7 +110,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			var point := source.lerp(actor.position, shield_fraction)
 			actor.get_parent().asset_effect("MG_Hit_1", point, source.angle_to_point(actor.position), actor.is_player, false,
 				{"shield_block": true, "block_only": true, "elevation": actor.elevation})
-		actor.feedback.emit(actor, "shieldHit", {"damage": amount, "spill": spill} if spill > 0 else {"damage": amount})
+		emit_impact("shieldHit", {"damage": amount, "spill": spill} if spill > 0 else {"damage": amount}, weapon, spill)
 		if actor.shield_hp == 0:
 			actor.visual.shield_visible = false
 			actor.arsenal.cancel_broken_weapons()
@@ -115,7 +136,7 @@ func apply(weapon: Dictionary, source: Vector2, attacker, shield_hit: bool = fal
 			actor.feedback.emit(actor, "stun", {})
 		if resolved[6] > 0:
 			ignite(resolved[6], attacker, weapon)
-		actor.feedback.emit(actor, "hit", {"damage": amount, "source": source, "critical": critical > 1})
+		emit_impact("hit", {"damage": amount, "source": source, "critical": critical > 1}, weapon, amount)
 	if amount > 0 and actor.get_parent() is WarBattleWorld:
 		actor.get_parent().engineering.sfs.hit(actor,hp_before-actor.hp)
 	if actor.hp < hp_before: actor.parts.on_hit(actor, weapon, hp_before - actor.hp, hp_before)

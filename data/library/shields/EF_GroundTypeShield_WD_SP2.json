@@ -1,0 +1,53 @@
+{
+  "hp": 5000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 5,
+      "flat": 35
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 35
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 175
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "EF_GroundTypeShield_WD_SP2",
+  "name": "EF_GroundTypeShield_WD_SP2",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/EF_GroundTypeShield_WD_SP2.png",
+  "texture": "EF_GroundTypeShield_WD_SP2.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_GroundTypeShield_WD_SP2.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 15,
+    "offset": {
+      "x": -4,
+      "y": 2
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    }
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

@@ -77,13 +77,13 @@
       "$resource": "res://data/library/animations/Common_Shoot_A__Armory_EF_100mmMG_Lv2_Burst3_2.json"
     },
     "Common_Melee_Dash_A__Armory_EF_BeamSaber_Dash_A": {
-      "$resource": "res://data/library/animations/Common_Melee_Dash_A__Armory_EF_BeamSaber_Dash_A.json"
+      "$resource": "res://data/library/animations/Common_Melee_Dash_A.json"
     },
     "Common_Melee_F__Armory_EF_BeamSaber_Dash_A": {
       "$resource": "res://data/library/animations/Common_Melee_F__Armory_EF_BeamSaber_Dash_A.json"
     },
     "Common_Melee_Thrust_A__Armory_EF_BeamSaber_Thrust_A": {
-      "$resource": "res://data/library/animations/Common_Melee_Thrust_A__Armory_EF_BeamSaber_Thrust_A.json"
+      "$resource": "res://data/library/animations/Common_Melee_Thrust_A.json"
     },
     "Common_Melee_F__Armory_EF_BeamSaber_Thrust_A": {
       "$resource": "res://data/library/animations/Common_Melee_F__Armory_EF_BeamSaber_Thrust_A.json"
@@ -610,26 +610,7 @@
           }
         },
         "shield": {
-          "id": "EF_EarlyStandardTypeShield_Black_B",
-          "hp": 12000.0,
-          "defenses": {
-            "beam": {
-              "flat": 15.0,
-              "percent": 5.0
-            },
-            "dp": {
-              "flat": 15.0,
-              "percent": 5.0
-            },
-            "melee": {
-              "flat": 75.0,
-              "percent": 5.0
-            },
-            "shell": {
-              "flat": 15.0,
-              "percent": 5.0
-            }
-          }
+          "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Black_B.json"
         },
         "sourceStats": {
           "enBeforeReduction": 900.0,
@@ -886,98 +867,10 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json",
-          "overrides": {
-            "clip": "Common_Melee_Dash_A",
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Melee_Dash_A",
-                "sourceWindup": 0.6,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.3199999999999998,
-                "strikes": 1.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 10000.0,
-                "dpDamage": 1000.0,
-                "swingEffects": ["Cqb_Fire_2_Pink_R"],
-                "displayIndex": 1.0
-              }
-            ],
-            "clashFinish": {
-              "clip": "Common_Melee_F"
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json",
-          "overrides": {
-            "clip": "Common_Melee_Thrust_A",
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Melee_Thrust_A",
-                "sourceWindup": 0.6,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.3199999999999998,
-                "strikes": 1.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 10000.0,
-                "dpDamage": 1000.0,
-                "swingEffects": ["Cqb_Fire_2_Pink_R"],
-                "displayIndex": 1.0
-              }
-            ],
-            "clashFinish": {
-              "clip": "Common_Melee_F"
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/MeleeCounter_dual_Lv1/weapon.json",
@@ -1988,98 +1881,10 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json",
-            "overrides": {
-              "clip": "Common_Melee_Dash_A",
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0.0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0.0,
-                  "effectPlaybackSpeed": 1.0,
-                  "effectSkipSound": 0.0,
-                  "hitEffectSkipSound": 0.0,
-                  "hitFeedbackStrength": 1.0,
-                  "hitboxStartFrame": 7.0,
-                  "hitboxEndFrame": 23.0,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100.0,
-                  "maxTargets": 2.0,
-                  "damageFalloffRate": 1.0,
-                  "additionalMovementStart": 0.0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0.0,
-                  "additionalMovementBaseDistance": 2.0,
-                  "additionalMovementMaxDistance": 4.0,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0.0,
-                  "clip": "Common_Melee_Dash_A",
-                  "sourceWindup": 0.6,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.3199999999999998,
-                  "strikes": 1.0,
-                  "beamDamage": 0.0,
-                  "shellDamage": 0.0,
-                  "cqbDamage": 10000.0,
-                  "dpDamage": 1000.0,
-                  "swingEffects": ["Cqb_Fire_2_Pink_R"],
-                  "displayIndex": 1.0
-                }
-              ],
-              "clashFinish": {
-                "clip": "Common_Melee_F"
-              }
-            }
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json",
-            "overrides": {
-              "clip": "Common_Melee_Thrust_A",
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0.0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0.0,
-                  "effectPlaybackSpeed": 1.0,
-                  "effectSkipSound": 0.0,
-                  "hitEffectSkipSound": 0.0,
-                  "hitFeedbackStrength": 1.0,
-                  "hitboxStartFrame": 7.0,
-                  "hitboxEndFrame": 23.0,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100.0,
-                  "maxTargets": 2.0,
-                  "damageFalloffRate": 1.0,
-                  "additionalMovementStart": 0.0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0.0,
-                  "additionalMovementBaseDistance": 2.0,
-                  "additionalMovementMaxDistance": 4.0,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0.0,
-                  "clip": "Common_Melee_Thrust_A",
-                  "sourceWindup": 0.6,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.3199999999999998,
-                  "strikes": 1.0,
-                  "beamDamage": 0.0,
-                  "shellDamage": 0.0,
-                  "cqbDamage": 10000.0,
-                  "dpDamage": 1000.0,
-                  "swingEffects": ["Cqb_Fire_2_Pink_R"],
-                  "displayIndex": 1.0
-                }
-              ],
-              "clashFinish": {
-                "clip": "Common_Melee_F"
-              }
-            }
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json"
           },
           {
             "$resource": "res://data/library/weapons/MeleeCounter_dual_Lv1/weapon.json",
@@ -2958,98 +2763,10 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json",
-            "overrides": {
-              "clip": "Common_Melee_Dash_A",
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0.0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0.0,
-                  "effectPlaybackSpeed": 1.0,
-                  "effectSkipSound": 0.0,
-                  "hitEffectSkipSound": 0.0,
-                  "hitFeedbackStrength": 1.0,
-                  "hitboxStartFrame": 7.0,
-                  "hitboxEndFrame": 23.0,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100.0,
-                  "maxTargets": 2.0,
-                  "damageFalloffRate": 1.0,
-                  "additionalMovementStart": 0.0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0.0,
-                  "additionalMovementBaseDistance": 2.0,
-                  "additionalMovementMaxDistance": 4.0,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0.0,
-                  "clip": "Common_Melee_Dash_A",
-                  "sourceWindup": 0.6,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.3199999999999998,
-                  "strikes": 1.0,
-                  "beamDamage": 0.0,
-                  "shellDamage": 0.0,
-                  "cqbDamage": 10000.0,
-                  "dpDamage": 1000.0,
-                  "swingEffects": ["Cqb_Fire_2_Pink_R"],
-                  "displayIndex": 1.0
-                }
-              ],
-              "clashFinish": {
-                "clip": "Common_Melee_F"
-              }
-            }
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json"
           },
           {
-            "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json",
-            "overrides": {
-              "clip": "Common_Melee_Thrust_A",
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0.0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0.0,
-                  "effectPlaybackSpeed": 1.0,
-                  "effectSkipSound": 0.0,
-                  "hitEffectSkipSound": 0.0,
-                  "hitFeedbackStrength": 1.0,
-                  "hitboxStartFrame": 7.0,
-                  "hitboxEndFrame": 23.0,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100.0,
-                  "maxTargets": 2.0,
-                  "damageFalloffRate": 1.0,
-                  "additionalMovementStart": 0.0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0.0,
-                  "additionalMovementBaseDistance": 2.0,
-                  "additionalMovementMaxDistance": 4.0,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0.0,
-                  "clip": "Common_Melee_Thrust_A",
-                  "sourceWindup": 0.6,
-                  "hitStart": 0.2,
-                  "hitEnd": 0.4,
-                  "playbackRate": 1.25,
-                  "animationDuration": 1.3199999999999998,
-                  "strikes": 1.0,
-                  "beamDamage": 0.0,
-                  "shellDamage": 0.0,
-                  "cqbDamage": 10000.0,
-                  "dpDamage": 1000.0,
-                  "swingEffects": ["Cqb_Fire_2_Pink_R"],
-                  "displayIndex": 1.0
-                }
-              ],
-              "clashFinish": {
-                "clip": "Common_Melee_F"
-              }
-            }
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json"
           },
           {
             "$resource": "res://data/library/weapons/MeleeCounter_dual_Lv1/weapon.json",

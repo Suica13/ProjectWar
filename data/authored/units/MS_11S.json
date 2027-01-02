@@ -453,8 +453,8 @@
           }
         ],
         "stats": {
-          "hp": 49000.0,
-          "cost": 500.0,
+          "hp": 52500.0,
+          "cost": 550.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -587,7 +587,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 145.0,
+        "boostCapacity": 155.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 185.0,
@@ -614,8 +614,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 19.333333333333332,
-          "boostOverHeatRecoverSpeed": 29.0,
+          "boostRecoverSpeed": 20.666666666666668,
+          "boostOverHeatRecoverSpeed": 31.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -1245,6 +1245,14 @@
               "$visual": "res://data/library/weapons/ZN_HeatHawk_ACT_Double/visuals/ZN_HeatHawk_ACT_Double_L_Swing.json"
             }
           ],
+          "stats": {
+            "hp": 49000.0
+          },
+          "boostCapacity": 145.0,
+          "duel": {
+            "boostRecoverSpeed": 19.333333333333332,
+            "boostOverHeatRecoverSpeed": 29.0
+          },
           "abilities": [
             {
               "$resource": "res://data/library/abilities/Common_FullBoost.json"

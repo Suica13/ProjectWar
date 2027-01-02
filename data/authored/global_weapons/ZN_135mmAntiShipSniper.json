@@ -1,3 +1,7 @@
 {
-  "scopeViewMultiplier": 1.5
+  "scopeViewMultiplier": 1.5,
+  "projectile_id": "ZN_135mmAntiShipSniper_projectile",
+  "tuning": {
+    "interval": 1.5
+  }
 }

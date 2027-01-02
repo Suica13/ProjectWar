@@ -51,9 +51,15 @@ for (const name of fs.readdirSync(folder)) {
   check(w,w.id);
 }
 for (const [id,expected] of Object.entries({
+  EF_BeamSaber_Dash_Sweep:[[20000,1000,1]],
+  ZN_HeatHawk_Dash_Sweep:[[20000,1000,1]],
+  GBO2_Common_Kick_A:[[15000,1000,1]],
+  GBO2_Common_Kick_A_L:[[15000,1000,1]],
   EF_BeamSaber_AF_A:[[20000,1000,1],[20000,1000,1]],
   EF_BeamSaber_Double_AALDF:[[20000,1000,1],[20000,1000,1],[15000,750,2]],
-  EF_BeamSaber_Double_DE:[[15000,750,2],[15000,750,4]],
+  EF_BeamSaber_Double_DHDHLDB_Blue:[[20000,1000,1],[20000,1000,1],[15000,750,2]],
+  ZN_HeatSword_Double_DE:[[15000,750,1]],
+  EF_BeamSaber_Double_DE:[[15000,750,1]], // separate per-blade hit sets over one revolution
   EF_BeamDagger_Double_DG:[[15000,750,1]],
   EF_BeamDagger_Double_AALDE:[[20000,1000,1],[20000,1000,1],[15000,750,1]],
   ZN_HeatHawk_ACT_Double:[[20000,1000,1],[20000,1000,1],[15000,750,2]],

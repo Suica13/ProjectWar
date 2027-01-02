@@ -1,0 +1,12 @@
+{
+  "projectile_id": "EF_FA_78_1_BR_projectile",
+  "heat": {
+    "perShot": 45.0
+  },
+  "reserveAmmo": 20.0,
+  "fullCharge": {
+    "heat": {
+      "perShot": 90.0
+    }
+  }
+}

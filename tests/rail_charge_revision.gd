@@ -101,11 +101,11 @@ func run():
 	release(2)
 	check(arsenal.locked[slot] and arsenal.reloads[slot] == 3.5 and actor.ammo[slot] == 0, "last shot starts overheat and automatic reload")
 	arsenal.step(3.5)
-	check(card.ammo_counts(actor, slot) == Vector2i(3,12) and arsenal.heats[slot] == 65, "cool while reloading")
+	check(card.ammo_counts(actor, slot) == Vector2i(3,12) and arsenal.heats[slot] == 47.5, "cool while reloading")
 	button.update_weapon(actor,slot,STEP)
-	check(button.ammo_label.text == "3/12" and button.recovering and is_equal_approx(button.fill,0.35), "locked card shows cooling and reloaded rounds")
+	check(button.ammo_label.text == "3/12" and button.recovering and is_equal_approx(button.fill,0.525), "locked card shows cooling and reloaded rounds")
 	check(not arsenal.trigger(slot) and not ai.ready(actor,slot), "lock remains after reload")
-	arsenal.step(6.5)
+	arsenal.step(3.17)
 	check(not arsenal.locked[slot] and ai.ready(actor,slot), "lock clears at zero")
 	actor.ammo[slot] = 0
 	arsenal.reserves[slot] = 1

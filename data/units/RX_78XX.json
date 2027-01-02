@@ -716,11 +716,7 @@
           "$resource": "res://data/library/weapons/EF_75mmMG_Double/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_B/weapon.json",
-          "overrides": {
-            "explosionRadius": 145,
-            "explosionInnerRadius": 145
-          }
+          "$resource": "res://data/library/weapons/Common_Grenade_B/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
@@ -764,6 +760,9 @@
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamDagger_Double_DG/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/Action_FastMove/weapon.json"
         }
       ],
       "main_slots": [
@@ -773,12 +772,16 @@
         7,
         9
       ],
-      "secondary_slots": [
-        5
-      ],
+      "secondary_slots": [5, 11],
       "skills": [],
       "loadout": {
         "library": {
+          "Action_FastMove": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Action_FastMove"
+          },
           "EF_BeamDagger_Double_AALDF": {
             "portable": true,
             "replaceable": true,

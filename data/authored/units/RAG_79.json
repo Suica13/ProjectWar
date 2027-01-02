@@ -1439,9 +1439,7 @@
                 ]
               },
               "projectile": {
-                "forwardOffset": 0.0,
-                "groundTarget": false,
-                "clipAtMuzzle": true
+                "groundTarget": false
               },
               "damagePerShot": 3500.0,
               "damageComponents": {
@@ -1477,8 +1475,6 @@
               },
               "icon": "res://assets/ui/weapon-icons/MachineGun_1.png",
               "damage": 3500.0,
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0,
               "parameters": {
                 "kind": "mg_auto"
               },

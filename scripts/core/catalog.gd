@@ -101,8 +101,8 @@ func _build_model(resource: Resource, variant: Dictionary, config: Dictionary) -
 	var result: Dictionary = Loadouts.build(variant, config)
 	preload("res://scripts/core/weapon_balance.gd").apply(result)
 	result.weapons=result.weapons.map(func(w):return preload("res://scripts/core/shared_armory.gd").weapon(w))
-	preload("res://scripts/core/weapon_visual_rules.gd").apply_animations(result)
 	if not result.has("animations"): result.animations = resource.data.animations
+	preload("res://scripts/core/weapon_visual_rules.gd").apply_animations(result)
 	result["audio"] = audio.duplicate(true); result["audio"].merge(resource.data.get("audio", {}), true)
 	result["presentation"] = presentation.duplicate(true); result["presentation"].merge(resource.data.get("presentation", {}), true)
 	return result
@@ -117,7 +117,7 @@ func purged_model(base: Dictionary, spec: Dictionary, config: Dictionary) -> Dic
 		var chassis: Resource
 		if index.has(target):
 			chassis = definition(target)
-		elif target in ["FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S","FA_78_1_NA"]:
+		elif target in ["FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S"]:
 			# Linked hulls can be flown without being listed in the public catalog.
 			chassis = load("res://resources/units/" + target + ".tres")
 			chassis.ensure_loaded()

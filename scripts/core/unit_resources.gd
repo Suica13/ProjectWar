@@ -75,6 +75,8 @@ static func pack(value):
 			for label in item:
 				var entry = item[label]
 				result[key][label] = write_resource("animations" if key in ["animations", "runtimeAnimations"] else key, str(label), entry) if entry is Dictionary or entry is Array else entry
+		elif key == "shield" and item is Dictionary and item.has("id") and (item.has("art") or item.get("integrated",false)):
+			result[key] = write_resource("shields", str(item.id), item)
 		elif key == "shields" and item is Dictionary and value.has("default_shield"):
 			result[key] = {}
 			for id in item:
@@ -125,6 +127,11 @@ static func write_resource(category: String, label: String, value) -> Dictionary
 		var linked_ability := category == "abilities" and (label in ["armor_purge","ejection","EXAM","HADES"] or preload("res://scripts/core/skill_grades.gd").descriptions.has(label))
 		if (category in ["weapons", "shields"] or linked_ability) and existing is Dictionary and existing.get("id") == packed.get("id"):
 			var overrides := difference(existing, packed)
+			# A kit owns its mounts and equipment dependencies. Combat stats
+			# and artwork are edited once in the shared shield resource.
+			if category == "shields":
+				for field in overrides.keys():
+					if field not in ["layer","bindings","bindingMode","operableAfterBreak","requiredParts","blockChance","coverage","damagedArt"]: overrides.erase(field)
 			return {"$resource": ref} if overrides.is_empty() else {"$resource": ref, "overrides": overrides}
 		ref = stem + "_" + str(number) + ".json"
 		number += 1

@@ -1,6 +1,6 @@
 extends SceneTree
 # Compare uninterrupted simulation with repeated replacement of replicated
-# columns. Shot totals come from the pre-migration dual-controller traces.
+# columns. The 1.5x cooling rate adds three shots to the original 566-shot trace.
 var checks := 0
 var failures := 0
 var pulses := [[], []]
@@ -256,7 +256,7 @@ func run() -> void:
 		compare(pair, i)
 	check(fired_counts[0] == fired_counts[1] and fired_counts[0] > 100, "substantial shot sample")
 	check_strikes(pair, session)
-	check(fired_counts == [566,566], "historical combined ranged and melee count")
+	check(fired_counts == [569,569], "combined ranged and melee count at current cooling rates")
 	world.queue_free()
 	await process_frame
 	await process_frame

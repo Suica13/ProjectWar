@@ -1,0 +1,8 @@
+{
+  "id": "override_test",
+  "damage": 100,
+  "requiredParts": [],
+  "muzzle": {
+    "layer": "gun"
+  }
+}

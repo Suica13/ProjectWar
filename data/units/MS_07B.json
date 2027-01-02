@@ -410,26 +410,7 @@
           }
         },
         "shield": {
-          "id": "ZN_MS_07B_Shield_B",
-          "hp": 10000,
-          "defenses": {
-            "beam": {
-              "flat": 0,
-              "percent": 0
-            },
-            "dp": {
-              "flat": 12.5,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 2.5
-            },
-            "shell": {
-              "flat": 12.5,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/ZN_MS_07B_Shield_B.json"
         },
         "sourceStats": {
           "enBeforeReduction": 750,
@@ -955,56 +936,7 @@
         "groups": [],
         "shields": {
           "ZN_MS_07B_Shield_B": {
-            "id": "ZN_MS_07B_Shield_B",
-            "name": "ZN_MS_07B_Shield_B",
-            "texture": "ZN_MS_07B_Shield_B.png",
-            "textureHash": "f03fc67229479bf78eda6466f9ace719fa2a8a5c5657aa4f397021c7befe9dc8",
-            "defenses": {
-              "beam": {
-                "flat": 0,
-                "percent": 0
-              },
-              "dp": {
-                "flat": 12.5,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 75,
-                "percent": 2.5
-              },
-              "shell": {
-                "flat": 12.5,
-                "percent": 5
-              }
-            },
-            "hp": 10000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "art": "res://assets/units/MS_07B/textures/ZN_MS_07B_Shield_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "ZN_MS_07B_Shield_B.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 15,
-              "offset": {
-                "x": -7.5,
-                "y": 8.5
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/ZN_MS_07B_Shield_B.json"
           }
         },
         "default_shield": "ZN_MS_07B_Shield_B",

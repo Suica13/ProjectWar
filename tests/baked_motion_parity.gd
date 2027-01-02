@@ -2,11 +2,11 @@ extends SceneTree
 # Compare cached tracks and moving-fire combinations to the full solver.
 const Rig = preload("res://scripts/core/unit_rig.gd")
 const Baker = preload("res://tools/bake_battle_motion.gd")
-# Include a generated hull, a private hull, and a two-stage separation.
+# Include a generated hull, a private hull, and an armor purge.
 const ROUTES := {
 	"MTank":{"ejection":"MTank_Top"},
 	"MSN_02":{"ejection":"MSN_02_Head"},
-	"FA_78_1":{"armor_purge":"FA_78_1_NA","ejection":"FF_X7"}
+	"FA_78_3":{"armor_purge":"RX_78_7"}
 }
 
 func _initialize() -> void:
@@ -25,6 +25,9 @@ func run() -> void:
 	for entry in catalog.entries:
 		for kit in entry.kits:
 			var cases := Baker.models_for_kit(catalog, entry.id, kit.id)
+			if entry.id=="FA_78_1" and (cases.has("armor_purge") or cases.has("ejection")):
+				push_error("Unexpected FA-78-1 separation")
+				failures += 1
 			for key in ROUTES.get(entry.id,{}):
 				if not cases.has(key) or cases[key].unit.id != ROUTES[entry.id][key]:
 					push_error("Missing separation %s %s %s" % [entry.id,kit.id,key])
@@ -84,7 +87,7 @@ func run() -> void:
 							if frame.values != rig.solve(mixed,upper.legacy,hash(mixed)).values:
 								push_error("%s %s %s %s moving pose differs" % [label, kit.id, clip, walk])
 								failures += 1
-	if Baker._target_exists(catalog,"FA_78_1","FA_78_1_NA","FA_78_1") \
+	if Baker._target_exists(catalog,"FA_78_3","RX_78_7","FA_78_3") \
 			or Baker._target_exists(catalog,"MTank","MTank","MTank") \
 			or Baker._target_exists(catalog,"RX_78_2","RX_78_2","__missing_unit__"):
 		push_error("Invalid or cyclic separation target")

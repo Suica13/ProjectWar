@@ -74,6 +74,12 @@
     },
     "ImportedIdle": {
       "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_Double_B": {
+      "$resource": "res://data/library/animations/Common_Melee_Double_B.json"
+    },
+    "Common_Melee_Double_F": {
+      "$resource": "res://data/library/animations/Common_Melee_Double_F.json"
     }
   },
   "variants": [
@@ -81,7 +87,7 @@
       "id": "kit_2",
       "name": "狙击步枪套件",
       "localization": {},
-      "cost": 0,
+      "cost": 0.0,
       "boostSpeedDelta": 0.0,
       "turnSpeedDelta": 0.0,
       "unit": {
@@ -585,7 +591,7 @@
           }
         ],
         "stats": {
-          "hp": 50000.0,
+          "hp": 52500.0,
           "move": 8.0,
           "mobility": 140.0,
           "cost": 1000.0,
@@ -649,30 +655,7 @@
           }
         },
         "shield": {
-          "hp": 10000.0,
-          "boostSpeedPenalty": -15.0,
-          "turnSpeedPenalty": -5.0,
-          "blockChance": 0.55,
-          "coverage": 0.75,
-          "defenses": {
-            "beam": {
-              "percent": 5.0,
-              "flat": 35.0
-            },
-            "shell": {
-              "percent": 10.0,
-              "flat": 35.0
-            },
-            "melee": {
-              "percent": 5.0,
-              "flat": 175.0
-            },
-            "dp": {
-              "percent": 10.0,
-              "flat": 25.0
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_LaterTypeShield_Blue_B.json"
         },
         "sourceStats": {
           "hp": 27000.0,
@@ -975,7 +958,7 @@
         }
       ],
       "skills": [],
-      "main_slots": [3.0, 0.0, 4.0, 2.0],
+      "main_slots": [3.0, 0.0, 4.0],
       "secondary_slots": [],
       "loadout": {
         "library": {
@@ -1668,16 +1651,16 @@
           "stats": {
             "hp": 50500.0
           },
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
+          },
           "mobility": {
             "boostSpeed": 175.0,
             "moveRotateSpeed": 215.0,
             "boostRotateSpeed": 215.0
           },
-          "boostCapacity": 140.0,
-          "duel": {
-            "boostRecoverSpeed": 18.666666666666668,
-            "boostOverHeatRecoverSpeed": 28.0
-          }
+          "boostCapacity": 140.0
         },
         "weapons": [
           {
@@ -1809,7 +1792,7 @@
             }
           }
         ],
-        "main_slots": [3.0, 0.0, 1.0, 2.0],
+        "main_slots": [3.0, 0.0, 1.0],
         "loadout": {
           "library": {
             "EF_75mmSniperRifle": {
@@ -2504,21 +2487,27 @@
                 "visorClosed": false,
                 "scopeActive": true
               }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DBDF/visuals/EF_BeamSaber_Double_DBDF_Armory_EF_BeamSaber_Double_DBDF_EF_Beam.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DBDF/visuals/EF_BeamSaber_Double_DBDF_Armory_EF_BeamSaber_Double_DBDF_EF_Beam_2.json"
             }
           ],
           "stats": {
             "hp": 50500.0
+          },
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
           },
           "mobility": {
             "boostSpeed": 175.0,
             "moveRotateSpeed": 215.0,
             "boostRotateSpeed": 215.0
           },
-          "boostCapacity": 140.0,
-          "duel": {
-            "boostRecoverSpeed": 18.666666666666668,
-            "boostOverHeatRecoverSpeed": 28.0
-          }
+          "boostCapacity": 140.0
         },
         "weapons": [
           {
@@ -2695,8 +2684,92 @@
                 ]
               }
             }
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DBDF/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_Double_B",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_Double_B",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.3199999999999998,
+                  "strikes": 2.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 7500.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
+                  "displayIndex": 2.0
+                },
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_Double_F",
+                  "sourceWindup": 0.30000000000000004,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.5599999999999998,
+                  "strikes": 2.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 7500.0,
+                  "dpDamage": 750.0,
+                  "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
+                  "displayIndex": 2.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_Double_F"
+              }
+            }
           }
         ],
+        "main_slots": [5, 0.0, 4.0],
         "loadout": {
           "library": {
             "EF_75mmSniperRifle": {
@@ -2707,6 +2780,12 @@
               "replaceable": true,
               "bindings": [],
               "weapon": "EF_HypeBazooka"
+            },
+            "EF_BeamSaber_Double_DBDF": {
+              "portable": true,
+              "replaceable": true,
+              "bindings": [],
+              "weapon": "EF_BeamSaber_Double_DBDF"
             }
           },
           "layers": [
@@ -3070,6 +3149,12 @@
                 "visorClosed": false,
                 "scopeActive": true
               }
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DBDF/visuals/EF_BeamSaber_Double_DBDF_Armory_EF_BeamSaber_Double_DBDF_EF_Beam.json"
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_Double_DBDF/visuals/EF_BeamSaber_Double_DBDF_Armory_EF_BeamSaber_Double_DBDF_EF_Beam_2.json"
             }
           ]
         }

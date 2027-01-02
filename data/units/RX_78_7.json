@@ -629,30 +629,7 @@
           }
         },
         "shield": {
-          "hp": 8500,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.55,
-          "coverage": 0.75,
-          "defenses": {
-            "beam": {
-              "percent": 10,
-              "flat": 25
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 25
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 150
-            },
-            "dp": {
-              "percent": 10,
-              "flat": 25
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_GLine_Shield_B.json"
         },
         "sourceStats": {
           "hp": 46500,

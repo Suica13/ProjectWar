@@ -1,45 +1,49 @@
 {
-  "hp": 6000.0,
-  "boostSpeedPenalty": -15.0,
-  "turnSpeedPenalty": -5.0,
+  "hp": 20000,
+  "boostSpeedPenalty": -30,
+  "turnSpeedPenalty": -15,
   "blockChance": 0.75,
   "coverage": 0.95,
   "defenses": {
     "beam": {
       "percent": 1.15,
-      "flat": 125.0
+      "flat": 125
     },
     "shell": {
       "percent": 1.15,
-      "flat": 125.0
+      "flat": 125
     },
     "melee": {
       "percent": 1.1,
-      "flat": 150.0
+      "flat": 150
     },
     "dp": {
       "percent": 1.15,
-      "flat": 50.0
+      "flat": 50
     }
   },
-  "requiredParts": ["leftArm"],
+  "requiredParts": [
+    "leftArm"
+  ],
   "texture": "EF_HCShield.png",
   "art": "res://assets/shared/equipment/EF_HCShield.png",
   "layer": {
     "name": "Shield",
     "texture": "EF_HCShield.png",
     "bone": "LeftArm",
-    "order": 6.0,
-    "scale": 1.0,
-    "rotation": -10.0,
+    "order": 6,
+    "scale": 1,
+    "rotation": -10,
     "offset": {
-      "x": 0.0,
-      "y": 7.0
+      "x": 0,
+      "y": 7
     },
     "visibleWhen": {
       "shieldVisible": true
     },
-    "requiredParts": ["leftArm"]
+    "requiredParts": [
+      "leftArm"
+    ]
   },
   "hitbox": {
     "width": 14,

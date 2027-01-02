@@ -653,30 +653,7 @@
           }
         },
         "shield": {
-          "hp": 6000,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.75,
-          "coverage": 0.95,
-          "defenses": {
-            "beam": {
-              "percent": 1.15,
-              "flat": 125
-            },
-            "shell": {
-              "percent": 1.15,
-              "flat": 125
-            },
-            "melee": {
-              "percent": 1.1,
-              "flat": 150
-            },
-            "dp": {
-              "percent": 1.15,
-              "flat": 50
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_HCShield.json"
         },
         "sourceStats": {
           "hp": 25000,

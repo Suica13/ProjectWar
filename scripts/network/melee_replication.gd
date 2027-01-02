@@ -112,6 +112,7 @@ func _accept_hit(actor,event:Array):
  if weapon.get("clash_finisher",false) or (weapon.get("special_finisher",false) and (not actor.clash.is_empty() or actor.arsenal.melee_payload.get("clash_finisher",false))):return
  var slot:int=actor.weapon_ids.find(weapon.get("id",""))
  if slot<0 or actor.arsenal.damage_blocked(slot) or not weapon.get("melee_stage") is Dictionary:return
+ if actor.weapon_data(slot).get("actionWeapon",false):return
  # A surviving arm keeps the weapon usable. A delayed hit still has to
  # belong to an intact arm when the authority receives it.
  var spin:=float(weapon.melee_stage.get("spinDegrees",0))!=0

@@ -225,6 +225,15 @@ public partial class WarWeaponController
         double cooldown, double scale, double windupLimit, double passiveSpeed)
     {
         using var combos = Items(source, "combos");
+        if (Flag(source, "actionWeapon"))
+        {
+            // Travel and reuse times are in seconds, independent of melee buffs.
+            var action = source.Duplicate();
+            using var setup = Child(source, "tuning");
+            action["recovery"] = setup == null ? cooldown : Number(setup, "interval", cooldown);
+            action["meleeSpeed"] = 1.0;
+            return action;
+        }
         using var head = combos![0];
         using var first = head.AsGodotDictionary();
         double tail = Math.Max(0, Number(first, "animationDuration", 1.2) - Number(first, "hitEnd", .44)) * scale;

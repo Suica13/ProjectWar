@@ -114,7 +114,7 @@ func check_ordered_batch(pair: Array, grid, session) -> void:
 	grid.PrepareWeapons(0.125)
 	w.step_timers(0.125)
 	check(observed == [[5,5,0.5,48.0,0.75]], "reload feedback sees no future slot or later actor clocks")
-	check(w.weapon_ready[2] == 0.875 and w.heats[3] == 59.0, "later slot resamples after a feedback edit")
+	check(w.weapon_ready[2] == 0.875 and w.heats[3] == 58.5, "later slot resamples after a feedback edit")
 	check(other.weapon_ready[0] == 0.75 and previous_heat[3] == 40.0, "pending batch cannot publish another actor early")
 	other.step_timers(0.125)
 	grid.EndWeapons()

@@ -1,0 +1,56 @@
+{
+  "hp": 8000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 0,
+      "flat": 25
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 25
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 150
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "EF_LaterStandardTypeShield_GreenRed_B",
+  "name": "EF_LaterStandardTypeShield_GreenRed_B",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/EF_LaterStandardTypeShield_GreenRed_B.png",
+  "texture": "EF_LaterStandardTypeShield_GreenRed_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_LaterStandardTypeShield_GreenRed_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 10,
+    "offset": {
+      "x": -8,
+      "y": 6
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

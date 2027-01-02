@@ -1,6 +1,6 @@
 {
   "id": "EF_RX_78_1_BR",
-  "name": "光束步枪",
+  "name": "试作型蓄力光束步枪",
   "clip": "Common_Shoot_A",
   "slot": "primary",
   "category": "beam_rifle",
@@ -8,13 +8,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束步枪"
+      "name": "试作型蓄力光束步枪"
     },
     "en": {
-      "name": "Beam Rifle"
+      "name": "Prototype Charged Beam Rifle"
     },
     "ja": {
-      "name": "ビーム・ライフル"
+      "name": "試作型チャージ・ビーム・ライフル"
     }
   },
   "requiredParts": ["rightArm"],
@@ -28,11 +28,11 @@
     }
   },
   "icon": "res://assets/ui/weapon-icons/BeamRifle_1.png",
-  "template": "beam_rifle_single",
+  "template": "beam_rifle_charge",
   "type": "beam",
-  "damagePerShot": 10000,
+  "damagePerShot": 12500,
   "damageComponents": {
-    "beam": 10000
+    "beam": 12500
   },
   "partBreakModifier": 1,
   "projectile": {
@@ -66,8 +66,8 @@
   },
   "muzzleEffects": ["Beam_Fire_1_Pink"],
   "nativePayload": {
-    "BeamDamage": 10000,
-    "DpDamage": 325,
+    "BeamDamage": 12500,
+    "DpDamage": 500,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
     "PilotDamageModifier": 1,
@@ -97,7 +97,7 @@
     "magazine": 0,
     "reload": 0,
     "interval": 0.75,
-    "windup": 0.25,
+    "windup": 0,
     "speed": 2500,
     "range": 1500,
     "switchTime": 0.5,
@@ -110,22 +110,58 @@
   "heat": {
     "perShot": 35,
     "recovery": 7.5,
-    "overheatRecovery": 10
+    "overheatRecovery": 10,
+    "fullCharge": 70
   },
-  "fireMode": "semi",
+  "fireMode": "charge",
   "pellets": 1,
   "explicitLifetime": true,
   "boostSpeedPenalty": 0,
   "turnSpeedPenalty": 0,
   "continuousFirePose": false,
   "readyDisplayIndex": 0,
-  "damage": 10000,
+  "damage": 12500,
   "damageProfile": {
     "direct": {
       "components": {
-        "beam": 10000
+        "beam": 12500
       },
-      "dp": 325
+      "dp": 500
+    },
+    "charged": {
+      "components": {
+        "beam": 25000
+      },
+      "dp": 750
     }
+  },
+  "chargeSeconds": 2,
+  "chargeEffect": "Beam_Charge_1_Pink",
+  "chargeFullEffect": "Beam_Charge_4_Pink",
+  "shotHold": 2,
+  "visualFx": {
+    "shot": "beam_rifle",
+    "fire": "beam",
+    "impact": "beam_rifle"
+  },
+  "beamColor": "Pink",
+  "fullCharge": {
+    "damage": 25000,
+    "speed": 2500,
+    "lifetime": 1.0416666666666665,
+    "spread": 1.5,
+    "damageComponents": {
+      "beam": 25000
+    },
+    "dpDamage": 750
+  },
+  "parameters": {
+    "kind": "charge_beam",
+    "damage2": 25000,
+    "speed2": 2500,
+    "heat": 35,
+    "heat2": 70,
+    "recovery": 7.5,
+    "overheatedRecovery": 10
   }
 }

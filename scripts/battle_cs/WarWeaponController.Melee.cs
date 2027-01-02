@@ -49,6 +49,16 @@ public partial class WarWeaponController
         shot["damageProfile"] = profile;
     }
 
+    private bool ConsumeLungeHeat(double cost)
+    {
+        using var limits = _scene.Call(BoostInfo, cost);
+        var spec = limits.AsFloat64Array();
+        var result = ApplyLunge(_state.boost_heat, spec[0], spec[1], spec[2] != 0);
+        _state.boost_heat = result.Heat;
+        if (result.Overheated) _state.boost_exhausted = true;
+        return result.Overheated;
+    }
+
     public void begin_melee(int index, int number, double prepared)
     {
         _state.invulnerable = 0;
@@ -60,6 +70,15 @@ public partial class WarWeaponController
         combo_buffered = false;
         ++serial;
         using var stage = current_stage();
+        if (DashSpeed > 0)
+        {
+            ConsumeLungeHeat(Number(gun, "boostCost", 50));
+            using var empty = new GDictionary();
+            melee_payload = empty;
+            _state.Display.Call(PlayAttack, Text(stage, "clip"), 1.0);
+            Notify("boostStart");
+            return;
+        }
         using var shot = gun.Duplicate();
         SetStrikeDamage(shot, gun, stage);
         bool charged = stage.ContainsKey("chargeReleaseTime");
@@ -75,18 +94,10 @@ public partial class WarWeaponController
         bool lunge = (number == 0 || charged) && _state.boosting && !Flag(gun, "actionWeapon");
         shot["boost_lunge"] = lunge;
         melee_payload = shot;
-        if (lunge)
+        if (lunge && ConsumeLungeHeat(Number(gun, "boostLungeHeat", 25)))
         {
-            using var limits = _scene.Call(BoostInfo, Number(gun, "boostLungeHeat", 25));
-            var spec = limits.AsFloat64Array();
-            var result = ApplyLunge(_state.boost_heat, spec[0], spec[1], spec[2] != 0);
-            _state.boost_heat = result.Heat;
-            if (result.Overheated)
-            {
-                _state.boost_exhausted = true;
-                _state.boosting = false;
-                _state.Motor.boost_cooldown = 0.1;
-            }
+            _state.boosting = false;
+            _state.Motor.boost_cooldown = 0.1;
         }
         _state.Display.Call(PlayAttack, Text(stage, "clip", Text(gun, "clip", "Common_Melee_A")),
             Number(stage, "playbackRate", 1));
@@ -108,6 +119,12 @@ public partial class WarWeaponController
 
     private void FinishStrike()
     {
+        // Do not carry dash velocity into ordinary ground or zero-g inertia.
+        if (DashSpeed > 0)
+        {
+            _state.Body.Velocity = Vector2.Zero;
+            _state.boosting = false;
+        }
         if (special_stage.Count == 0)
         {
             using var stage = current_stage();

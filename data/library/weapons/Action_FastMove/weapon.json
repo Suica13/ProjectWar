@@ -1,0 +1,51 @@
+{
+  "id": "Action_FastMove",
+  "name": "疾风迅雷",
+  "type": "mobility",
+  "slot": "secondary",
+  "category": "mobility",
+  "level": 1,
+  "icon": "res://assets/ui/abilities/EmergencyEvasionController.png",
+  "localization": {
+    "zh": {
+      "name": "疾风迅雷"
+    },
+    "en": {
+      "name": "Lightning Dash"
+    },
+    "ja": {
+      "name": "疾風迅雷"
+    }
+  },
+  "actionWeapon": true,
+  "preserveHeldWeapon": true,
+  "switchAnimation": false,
+  "clip": "Common_FastMove",
+  "template": "mobility_forward",
+  "boostCost": 50,
+  "fireMode": "semi",
+  "infiniteAmmo": true,
+  "damage": 0,
+  "damagePerShot": 0,
+  "damageComponents": {},
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "windup": 0,
+    "interval": 8,
+    "range": 0,
+    "speed": 0,
+    "switchTime": 0
+  },
+  "combos": [
+    {
+      "clip": "Common_FastMove",
+      "dashSpeed": 4.5,
+      "animationDuration": 0.4,
+      "playbackRate": 1,
+      "hitStart": 0,
+      "hitEnd": 0,
+      "resistsClashAndTackle": true
+    }
+  ]
+}

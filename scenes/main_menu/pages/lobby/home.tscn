@@ -179,6 +179,41 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update69_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.69　新机体与武装调整"
+
+[node name="Update69_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "新增吉姆轻装甲型，可选光束枪或机枪。斗士原型机的性能和技能与斗士一致，保留原武装。"
+
+[node name="Update69_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "高达[ACE]更名为高达[全装备]，修复火箭筒和流星锤的显隐。伊芙利特改新增双持热能刀 DE。"
+
+[node name="Update69_3" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "盾牌改用共享预制体。红色早期标准盾 1 级耐久 8000，2 级耐久 12000。手雷 B 保留触发引爆，伤害为 A 型的 75%。"
+
+[node name="Update69_4" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "新增 4 首背景音乐，调整系统警报与受击音效。"
+
 [node name="Update68_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

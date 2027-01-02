@@ -26,6 +26,9 @@ void fragment() {
 		tint = vec4(1.0, 0.22, 0.06, 0.94);
 	}
 	COLOR = mix(vec4(1.0, 1.0, 1.0, 0.42), tint, active);
+	if (remaining.x >= 1.0 && remaining.y >= 1.0 && !overheated) {
+		COLOR.a = 0.35;
+	}
 	float width = mix(1.1, 2.5, active);
 	COLOR.a *= 1.0 - smoothstep(width - aa, width + aa, abs(radius - 169.0));
 }

@@ -1,12 +1,12 @@
 {
   "id": "Common_Grenade_B",
-  "name": "手雷",
+  "name": "手雷 B（触发式）",
   "type": "shell",
   "slot": "primary",
   "clip": "Common_Throw_A",
-  "damagePerShot": 4500,
+  "damagePerShot": 3750,
   "damageComponents": {
-    "shell": 4500
+    "shell": 3750
   },
   "partBreakModifier": 0.5,
   "projectile": {
@@ -32,8 +32,8 @@
   },
   "muzzleEffects": ["Cqb_Fire_2_White_R_S"],
   "nativePayload": {
-    "ShellDamage": 4500,
-    "DpDamage": 300,
+    "ShellDamage": 3750,
+    "DpDamage": 350,
     "PartBreakModifier": 0.5,
     "CockpitBreakModifier": 0.5,
     "PilotDamageModifier": 1,
@@ -49,7 +49,8 @@
     "HeightHitRange": 10,
     "ProjectileSpeed": 35,
     "ProjectileSpread": 5,
-    "ProjectileLife": 70
+    "ProjectileLife": 70,
+    "ProjectileBlastDamageModifier": 1
   },
   "antiSize": {
     "small": {
@@ -75,25 +76,26 @@
   },
   "localization": {
     "zh": {
-      "name": "手雷"
-    },
-    "en": {
-      "name": "Grenade"
+      "name": "手雷 B（触发式）"
     },
     "ja": {
-      "name": "手榴弾"
+      "name": "手榴弾 B（着発式）"
+    },
+    "en": {
+      "name": "Grenade B (Impact)"
     }
   },
   "requiredParts": ["rightArm"],
   "tuning": {
-    "magazine": 5,
+    "magazine": 2,
     "reload": 2,
-    "interval": 1,
+    "interval": 2.5,
     "windup": 0.35,
-    "speed": 1200,
+    "speed": 900,
     "range": 1500,
     "switchTime": 0.5,
-    "projectileSpeedMultiplier": 8
+    "projectileSpeedMultiplier": 8,
+    "lifetime": 1.953125
   },
   "burst": {
     "count": 1,
@@ -109,15 +111,39 @@
   "switchAnimation": true,
   "displayIndex": 2,
   "template": "grenade",
-  "boostSpeedPenalty": 0,
-  "turnSpeedPenalty": 0,
+  "parameters": {
+    "kind": "impact_grenade"
+  },
+  "explicitLifetime": true,
+  "fireMode": "semi",
+  "explosionDamage": 3000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "shell": 3750
+      },
+      "dp": 350
+    },
+    "area": {
+      "components": {
+        "shell": 3000
+      },
+      "dp": 300
+    }
+  },
+  "explosionDamageComponents": {
+    "shell": 3000
+  },
+  "explosionDp": 300,
   "continuousFirePose": false,
   "readyDisplayIndex": 2,
   "secondaryWindup": 0.35,
   "throwRelease": 0.35,
-  "damage": 4500,
-  "explosionRadius": 143,
-  "explosionInnerRadius": 143,
+  "damage": 3750,
+  "explosionRadius": 150,
+  "explosionInnerRadius": 150,
   "visualFx": {
     "shot": "grenade",
     "fire": "none",

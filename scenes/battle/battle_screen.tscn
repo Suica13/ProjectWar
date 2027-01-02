@@ -9,12 +9,19 @@
 [ext_resource type="PackedScene" path="res://scenes/battle/pages/emergency_return.tscn" id="6"]
 [ext_resource type="Theme" path="res://assets/ui/themes/project_war.tres" id="editor_theme"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/feedback/low_health.ogg" id="low_health"]
+
 [node name="BattleScreen" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
 theme = ExtResource("editor_theme")
+
+[node name="LowHealthAlarm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("low_health")
+bus = &"Sfx"
+volume_db = -1.95635
 
 [node name="WorldView" type="SubViewportContainer" parent="."]
 anchors_preset = 15

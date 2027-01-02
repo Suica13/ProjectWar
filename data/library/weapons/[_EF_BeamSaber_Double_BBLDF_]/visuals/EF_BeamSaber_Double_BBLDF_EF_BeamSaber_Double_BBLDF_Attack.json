@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_BeamSaber_Double_BBLDF_EF_BeamSaber_Double_BBLDF_Attack",
+    "texture": "EF_BeamSaber_Double_BBLDF_GBO2_EF_BeamSaber.png",
+    "bone": "RightArm",
+    "order": 5.4,
+    "scale": 0.85,
+    "rotation": -16.0,
+    "frames": 5.0,
+    "frame": 1.0,
+    "offset": {
+      "x": -2.0,
+      "y": 22.0
+    },
+    "visibleWhen": {
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["EF_BeamSaber_Double_BBLDF"]
+    },
+    "equipmentOwners": ["EF_BeamSaber_Double_BBLDF"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSaber.png"
+}

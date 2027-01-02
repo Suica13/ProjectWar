@@ -1,4 +1,5 @@
 extends RefCounted
+const Motions=preload("res://scripts/core/melee_library.gd")
 const Beam = preload("res://scripts/components/beam_batch.gd")
 const COLORS = {"":"跟随原配色","Pink":"粉色","Yellow":"黄色","Blue":"蓝色","Green":"绿色","Red":"红色"}
 const Launcher=preload("res://scripts/core/launcher_rules.gd")
@@ -20,14 +21,18 @@ static func component(ui,id,key,value,area):
  bullet_value(s,id,["explosionDamage" if area else "damage"],total)
  bullet_value(s,id,["damageProfile","area" if area else "direct","components",key],value)
  if not area:bullet_value(s,id,["damagePerShot"],total)
-static func animation(ui,parent,title,current,changed):
+static func animation(ui,parent,title,current,changed,melee:=false):
  ui.label(parent,title,13);var option=OptionButton.new();option.fit_to_longest_item=false;option.clip_text=true;option.size_flags_horizontal=Control.SIZE_EXPAND_FILL;parent.add_child(option)
- var names=[]
+ var names=Motions.clips.keys() if melee else []
  for key in ui.session.variant().get("animations",ui.session.documents[ui.session.current_unit].get("animations",{})):
   var name=Rules.canonical(str(key))
   if not name in names:names.append(name)
+ if melee:names.erase("Common_FastMove")
  names.sort();names.push_front("")
- for name in names:option.add_item("无动作" if name.is_empty() else name)
+ for name in names:
+  var template=ui.session.weapon_templates.get(Motions.motion_weapon(name),{}) if melee else {}
+  option.add_item("无动作" if name.is_empty() else str(template.get("name",name)))
+  option.set_item_tooltip(option.item_count-1,name)
  option.select(maxi(0,names.find(Rules.canonical(current))))
  var play=ui.button(parent,"播放",func():pass);play.custom_minimum_size.x=0
  play.disabled=names[option.selected].is_empty()
@@ -112,7 +117,18 @@ static func build(ui,id):
  var s=ui.session;var w=s.weapon(id);var row=ui.box(ui.right,true)
  ui.asset(row,str(w.get("icon","")),func(path):s.change_weapon(id,["icon"],path),2)
  ui.text_field(ui.right,"武器名称",str(w.get("name",id)),func(value):s.change_weapon(id,["name"],value));ui.label(ui.right,id,12)
- var outer=ui.scroll(ui.right);var body=panel(ui,outer,"发射器");var fields
+ var outer=ui.scroll(ui.right)
+ if w.get("actionWeapon",false):
+  var action_fields=grid(ui,outer,"特殊武装 · 直线位移")
+  ui.weapon_number(action_fields,id,"推进器消耗",["boostCost"],50,1)
+  ui.weapon_number(action_fields,id,"冷却 / 秒",["tuning","interval"],8,0.1)
+  for pair in [["速度倍率","dashSpeed"],["持续 / 秒","animationDuration"]]:
+   ui.number(action_fields,pair[0],float(w.combos[0][pair[1]]),func(value):
+    var stages=s.weapon(id).combos.duplicate(true)
+    stages[0][pair[1]]=maxf(0.01,value)
+    s.change_weapon(id,["combos"],stages),true,0.01)
+  return
+ var body=panel(ui,outer,"发射器");var fields
  var melee=not w.get("combos",[]).is_empty()
  var charged=float(w.get("chargeSeconds",0))>0
  fields=grid(ui,body,"格斗通用设置" if melee else "发射器参数")
@@ -173,6 +189,7 @@ static func build(ui,id):
    ui.weapon_number(fields,id,"蓄力追加后摇 / 秒",["meleeCharge","extraRecovery"],0.25,0.01)
   ui.weapon_number(fields,id,"推进格斗加速 %",["boostLungeSpeedPercent"],112.5 if w.has("meleeCharge") else 75,0.5)
   ui.weapon_number(fields,id,"推进格斗消耗",["boostLungeHeat"],25)
+  if Dual.supports(id):dual_presets(ui,body,w)
   for index in range(w.combos.size()):stage(ui,body,id,index)
   if w.has("clashFinish"):stage(ui,body,id,-1)
   presentation(ui,body,id,w,true,false)
@@ -187,7 +204,11 @@ static func build(ui,id):
    ui.number(fields,"弹匣容量",capacity,func(value):s.change_weapon(id,["ammoCapacity"],int(value));s.change_weapon(id,["tuning","magazine"],int(value)),true,1)
    ui.weapon_number(fields,id,"装填时间 / 秒",["tuning","reload"],1)
   if w.has("heat") or reserve>0:
-   for f in [["单发热量 %","perShot",30],["散热 / 秒","recovery",10],["过热散热 / 秒","overheatRecovery",10]]:ui.weapon_number(fields,id,f[0],["heat",f[1]],f[2])
+   ui.weapon_number(fields,id,"单发热量 %",["heat","perShot"],30)
+   for hot in [false,true]:
+    var key="overheatRecovery" if hot else "recovery"
+    ui.number(fields,"过热散热 / 秒" if hot else "散热 / 秒",Launcher.cooling_rate(w,hot),func(value):
+     s.change_weapon(id,["heat",key],value/Launcher.COOLING_SCALE),true,0.001)
   if charged and w.has("heat"):ui.weapon_number(fields,id,"满蓄力热量 %",["fullCharge","heat","perShot"],float(Rules.charged_weapon(w).heat.get("perShot",30)))
   var burst="mortar" if w.has("mortar") else ("volley" if w.has("volley") else "burst")
   if Launcher.mode(w) in ["burst","salvo"] or Launcher.kind(w)=="mortar":
@@ -272,6 +293,50 @@ static func explosion(ui,parent,id,w,full):
   if full:write.call(["explosionDamageComponents",key],value)
   else:component(ui,id,key,value,true))
  ui.number(fields,"范围 DP 伤害",float(w.get("explosionDp",0)),func(value):write.call(["explosionDp"],value))
+const Dual=preload("res://scripts/developer/dual_saber_presets.gd")
+static func dual_presets(ui,body,weapon):
+ var row=ui.box(body,true)
+ var choice=OptionButton.new()
+ choice.fit_to_longest_item=false
+ choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ for label in Dual.CHAINS:choice.add_item(label)
+ row.add_child(choice)
+ var apply=ui.button(row,"套用双刀连段",func():
+  var sequence=Dual.CHAINS[choice.get_item_text(choice.selected)]
+  var stages=Dual.stages(weapon,sequence)
+  ui.session.change_weapon(weapon.id,["clip"],stages[0].clip)
+  ui.session.change_weapon(weapon.id,["meleeEffects"],stages.map(func(item):return item.swingEffects))
+  ui.session.change_weapon(weapon.id,["combos"],stages)
+  ui.render())
+ apply.tooltip_text="替换同 ID 武器的连段、各段伤害和判定时间。保存后生效。"
+
+# Match the movement and hit window to the chosen pose. Keep weapon damage and FX.
+static func set_motion(session,id,index,clip):
+ var w=session.weapon(id)
+ var spec=w.clashFinish.duplicate(true) if index<0 else w.combos[index].duplicate(true)
+ spec.clip=clip
+ var template=session.weapon_templates.get(Motions.motion_weapon(clip),{})
+ if not template.is_empty() and not w.has("meleeCharge") and not spec.has("spinDegrees"):
+  var source=template.combos[0]
+  for key in ["sourceWindup","hitStart","hitEnd","hitboxStartFrame","hitboxEndFrame","animationDuration","playbackRate"]:
+   spec[key]=source[key]
+  if index>=0:
+   for key in ["additionalMovementStart","additionalMovementEnd","additionalMovementBaseDistance","additionalMovementMaxDistance","additionalMovementDirection"]:
+    if source.has(key):spec[key]=source[key]
+   if index==0:
+    session.change_weapon(id,["tuning","returnTime"],source.animationDuration-source.hitEnd)
+    if w.combos.size()==1:
+     session.change_weapon(id,["meleeMotion","directional"],template.get("meleeMotion",{}).get("directional",false))
+     for key in ["lungeDistance","lungeDuration","halfAngleDegrees"]:
+      if template.get("meleeMotion",{}).has(key):session.change_weapon(id,["meleeMotion",key],template.meleeMotion[key])
+ if index<0:
+  session.change_weapon(id,["clashFinish"],spec)
+ else:
+  var combos=w.combos.duplicate(true)
+  combos[index]=spec
+  session.change_weapon(id,["combos"],combos)
+  if index==0:session.change_weapon(id,["clip"],clip)
+
 static func stage(ui,parent,id,index):
  var w=ui.session.weapon(id);var spec=w.clashFinish if index<0 else w.combos[index]
  var fields=grid(ui,parent,"压制反击" if index<0 else "第 %d 段格斗"%(index+1))
@@ -279,7 +344,7 @@ static func stage(ui,parent,id,index):
   if index<0:ui.session.change_weapon(id,["clashFinish",key],value)
   else:
    var combos=ui.session.weapon(id).combos.duplicate(true);combos[index][key]=value;ui.session.change_weapon(id,["combos"],combos)
- var motion=ui.box(fields);animation(ui,motion,"通用动作",str(spec.get("clip","Common_Melee_F" if index<0 else "Common_Melee_A")),func(value):change.call("clip",value))
+ var motion=ui.box(fields);animation(ui,motion,"通用动作",str(spec.get("clip","Common_Melee_F" if index<0 else "Common_Melee_A")),func(value):set_motion(ui.session,id,index,value);ui.render(),true)
  for f in [["animationDuration","动作时长",1.2],["hitStart","判定开始",0.2],["hitEnd","判定结束",0.4],["playbackRate","播放速度",1],["dpDamage","DP 伤害",w.get("nativePayload",{}).get("DpDamage",0)]]:
   ui.number(fields,f[1],float(spec.get(f[0],f[2])),func(value):change.call(f[0],value))
  for key in Rules.DAMAGE:
@@ -436,9 +501,9 @@ static func shields(ui):
  ui.button(ui.right,"添加盾牌预制体",func():
   var dialog=AcceptDialog.new();dialog.title="选择盾牌";ui.add_child(dialog);var body=VBoxContainer.new();dialog.add_child(body);var pick=OptionButton.new();pick.custom_minimum_size.x=500;pick.fit_to_longest_item=false;body.add_child(pick);var templates={}
   for path in ui.session.Store.files("res://data/library/shields"):
-   var preset=ui.session.Store.read(path)
+   var preset=ui.session.shield_preset(path.get_file().get_basename())
    var preset_id=str(preset.get("id",""))
-   if not preset_id.is_empty() and not v.loadout.shields.has(preset_id):templates[preset_id]=preset
+   if not preset_id.is_empty() and not v.loadout.shields.has(preset_id) and not preset.get("integrated",false):templates[preset_id]=preset
   for key in templates:pick.add_item(str(templates[key].get("name",key)));pick.set_item_metadata(pick.item_count-1,key)
   dialog.confirmed.connect(func():
    if pick.selected>=0:var key=str(pick.get_item_metadata(pick.selected));v.loadout.shields[key]=templates[key].duplicate(true);ui.weapon_id=key;ui.session.touch_unit();ui.render())
@@ -446,8 +511,8 @@ static func shields(ui):
  if v.loadout.shields.is_empty():ui.label(ui.right,"尚无盾牌",18);return
  if not v.loadout.shields.has(ui.weapon_id):ui.weapon_id=str(v.loadout.shields.keys()[0])
  var id=ui.weapon_id;var shield=v.loadout.shields[id];ui.label(ui.right,str(shield.get("name",id)),20)
- ui.asset(ui.right,str(shield.get("art","")),func(path):shield.art=path;ui.session.touch_unit())
- var fields=grid(ui,ui.scroll(ui.right),"盾牌属性")
- for f in [["hp","耐久"],["boostSpeedPenalty","推进速度修正"],["turnSpeedPenalty","转向修正"]]:ui.number(fields,f[1],float(shield.get(f[0],0)),func(value):shield[f[0]]=value;ui.session.touch_unit())
+ if not shield.get("integrated",false):ui.asset(ui.right,str(shield.get("art","")),func(path):ui.session.change_shield(id,"art",path))
+ var fields=grid(ui,ui.scroll(ui.right),"共享盾牌属性 · 同 ID 套件同步")
+ for f in [["hp","耐久"],["boostSpeedPenalty","推进速度修正"],["turnSpeedPenalty","转向修正"]]:ui.number(fields,f[1],float(shield.get(f[0],0)),func(value):ui.session.change_shield(id,f[0],value))
  ui.button(ui.right,"设为默认盾牌",func():v.loadout.default_shield=id;ui.session.touch_unit();ui.render())
  ui.button(ui.right,"卸下盾牌",func():v.loadout.default_shield="";ui.session.touch_unit();ui.render())

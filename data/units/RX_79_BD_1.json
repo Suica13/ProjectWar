@@ -408,26 +408,7 @@
           }
         },
         "shield": {
-          "id": "EF_GroundTypeShield_Blue_B",
-          "hp": 10000,
-          "defenses": {
-            "beam": {
-              "flat": 0,
-              "percent": 0
-            },
-            "dp": {
-              "flat": 15,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 5
-            },
-            "shell": {
-              "flat": 15,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_GroundTypeShield_Blue_B.json"
         },
         "sourceStats": {
           "enBeforeReduction": 750,
@@ -1313,56 +1294,7 @@
         "groups": [],
         "shields": {
           "EF_GroundTypeShield_Blue_B": {
-            "id": "EF_GroundTypeShield_Blue_B",
-            "name": "EF_GroundTypeShield_Blue_B",
-            "texture": "EF_GroundTypeShield_Blue_B.png",
-            "textureHash": "90843738d5de2a3e49d774af42bfc98d46be862a55870dae5af08c79098d68d1",
-            "defenses": {
-              "beam": {
-                "flat": 0,
-                "percent": 0
-              },
-              "dp": {
-                "flat": 15,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 75,
-                "percent": 5
-              },
-              "shell": {
-                "flat": 15,
-                "percent": 5
-              }
-            },
-            "hp": 10000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "art": "res://assets/shared/equipment/EF_GroundTypeShield_Blue_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_GroundTypeShield_Blue_B.png",
-              "bone": "LeftArm",
-              "order": 5.5,
-              "scale": 1,
-              "rotation": 20,
-              "offset": {
-                "x": -6,
-                "y": 4
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_GroundTypeShield_Blue_B.json"
           }
         },
         "default_shield": "EF_GroundTypeShield_Blue_B",

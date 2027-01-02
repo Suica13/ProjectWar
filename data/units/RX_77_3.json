@@ -644,11 +644,7 @@
           "$resource": "res://data/library/weapons/EF_RX_77_2_BR/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Grenade_B/weapon.json",
-          "overrides": {
-            "explosionRadius": 145,
-            "explosionInnerRadius": 145
-          }
+          "$resource": "res://data/library/weapons/Common_Grenade_B/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",

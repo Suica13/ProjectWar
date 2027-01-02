@@ -83,7 +83,7 @@
           "textures": {
             "FA_78_1_Crotch_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Crotch_1.png",
             "FA_78_1_Body_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Body_1.png",
-            "FA_78_1_ArmL_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ArmL_1.png",
+            "FA_78_1_ArmL_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ArmL_FA_1.png",
             "FA_78_1_ArmR_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ArmR_1.png",
             "FA_78_1_ShoulderL_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ShoulderL_FA_1.png",
             "FA_78_1_ShoulderR_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ShoulderR_FA_1.png",
@@ -92,11 +92,11 @@
             "FA_78_1_Foot_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Foot_1.png",
             "FA_78_1_LegL_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_LegL_FA_1.png",
             "FA_78_1_LegR_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_LegR_FA_1.png",
-            "EF_FA_78_1_BR.png": "res://assets/units/FA_78NT_1/textures/EF_FA_78_1_BR.png",
+            "EF_FA_78_1_BR.png": "res://assets/units/FA_78_1/textures/EF_FA_78_1_BR.png",
             "EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png",
             "FA_78_1_Body_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Body_FA_1.png",
-            "FA_78_1_Cannon_FA_1.png": "res://assets/shared/equipment/FA_78_1_Cannon_FA_1.png",
-            "EF_FA_78_1_Shield.png": "res://assets/shared/equipment/EF_FA_78_1_Shield.png",
+            "FA_78_1_Cannon_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Cannon_FA_1.png",
+            "EF_FA_78_1_Shield.png": "res://assets/units/FA_78_1/textures/EF_FA_78_1_Shield.png",
             "FA_78_1.png": "res://assets/units/FA_78_1/textures/FA_78_1.png"
           },
           "icon": "res://assets/units/FA_78_1/textures/FA_78_1.png"
@@ -308,7 +308,7 @@
           },
           {
             "name": "ArmL",
-            "texture": "FA_78_1_ArmL_1.png",
+            "texture": "FA_78_1_ArmL_FA_1.png",
             "bone": "LeftArm",
             "order": 4,
             "offset": {
@@ -338,8 +338,8 @@
             "scale": 1,
             "rotation": 0,
             "offset": {
-              "x": 3,
-              "y": 12
+              "x": 8,
+              "y": 15
             },
             "visibleWhen": {},
             "requiredParts": ["rightArm"]
@@ -459,11 +459,11 @@
             "name": "FA_78_1_Cannon",
             "texture": "FA_78_1_Cannon_FA_1.png",
             "bone": "Body",
-            "order": 7,
+            "order": 6.5,
             "rotation": 0,
             "offset": {
               "x": 7.5,
-              "y": 2
+              "y": 8
             },
             "visibleWhen": {}
           }
@@ -568,7 +568,7 @@
           "shooting": 135,
           "melee": 120,
           "nativeTags": ["FA_78_1", "Unit", "MS", "EFSF", "0079", "UC"],
-          "nativeSkills": ["CustomUnit", "ExitUnit"],
+          "nativeSkills": ["CustomUnit"],
           "accuracy": 125,
           "partStructuralStrength": 155,
           "unitLevel": 4000,
@@ -628,11 +628,6 @@
             "id": "CustomUnit",
             "status": "review",
             "name": "换装／改修"
-          },
-          {
-            "id": "ExitUnit",
-            "status": "adapted",
-            "name": "爆甲：原生形态转换，资源与部位规则使用显式配置"
           }
         ],
         "description": "加装了重装甲与武装的高达,具备战舰级的火力",
@@ -678,18 +673,18 @@
             ]
           },
           {
-            "id": "EF_FA_78_1_BR",
+            "id": "EF_FA_78_1_BR_Charge",
             "channels": [
               {
-                "id": "EF_FA_78_1_BR",
-                "weaponId": "EF_FA_78_1_BR",
+                "id": "EF_FA_78_1_BR_Charge",
+                "weaponId": "EF_FA_78_1_BR_Charge",
                 "muzzleIndex": 0,
                 "requiredParts": ["rightArm"],
                 "limb": null
               },
               {
-                "id": "EF_FA_78_1_BR_R",
-                "weaponId": "EF_FA_78_1_BR_R",
+                "id": "EF_FA_78_1_BR_Charge_R",
+                "weaponId": "EF_FA_78_1_BR_Charge_R",
                 "muzzleIndex": 1,
                 "requiredParts": ["rightArm"],
                 "limb": null
@@ -746,7 +741,6 @@
         "tackleGrade": 2,
         "boostCapacity": 150,
         "abilities": [
-          {"$resource":"res://data/library/abilities/armor_purge.json","overrides":{"targetUnit":"FA_78_1_NA"}},
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
           },
@@ -758,82 +752,7 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/EF_FA_78_1_BR/weapon.json",
-          "overrides": {
-            "clip": "Common_Shoot_A",
-            "nativePayload": {
-              "offsetRandomDir": 3,
-              "WeaponAccuracy": 90,
-              "PartBreakModifier": 1,
-              "CockpitBreakModifier": 1,
-              "PilotDamageModifier": 1,
-              "PilotTrueDamage": 0,
-              "AntiSizeLargeDamage": 1,
-              "AntiSizeSmallDamage": 0.75,
-              "AntiSizeLargeAccuracy": 1,
-              "AntiSizeSmallAccuracy": 0.75,
-              "AntiBuilding": 1,
-              "AntiAqua": 0.5,
-              "AntiAir": 0.75,
-              "AntiLand": 1,
-              "AntiSpace": 1,
-              "HeightChangeSpeed": 2,
-              "HeightHitRange": 25,
-              "ProjectileSpeed": 75,
-              "ProjectileSpread": 1,
-              "ProjectileLife": 30
-            },
-            "targetModifiers": {
-              "air": 0.75,
-              "water": 0.5
-            },
-            "muzzleEffects": ["Beam_Fire_1_Pink", "Beam_Fire_1_Pink"],
-            "sound": {
-              "file": "res://assets/sounds/BeamRifle_1.ogg"
-            },
-            "projectile": {
-              "nativeSpeed": {
-                "$delete": true
-              },
-              "presentationSource": {
-                "$delete": true
-              },
-              "presentationSha256": {
-                "$delete": true
-              },
-              "speed": 75
-            },
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "EF_FA_78_1_BR",
-                  "point": {
-                    "x": 0,
-                    "y": -16
-                  }
-                },
-                {
-                  "layer": "EF_FA_78_1_BR",
-                  "point": {
-                    "x": 0,
-                    "y": -16
-                  }
-                }
-              ]
-            },
-            "volley": {
-              "schedule": [
-                {
-                  "time": 0,
-                  "barrel": 0
-                },
-                {
-                  "time": 0.075,
-                  "barrel": 1
-                }
-              ]
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_FA_78_1_BR_Charge/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",

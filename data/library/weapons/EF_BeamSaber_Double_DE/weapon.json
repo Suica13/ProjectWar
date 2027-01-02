@@ -1,9 +1,9 @@
 {
   "id": "EF_BeamSaber_Double_DE",
-  "name": "光束军刀",
+  "name": "双光束军刀 · 回旋（DE）",
   "type": "melee",
   "slot": "secondary",
-  "clip": "Common_Melee_Double_G__Armory_EF_BeamSaber_Double_DE",
+  "clip": "Common_Melee_Double_DaggerSpin",
   "damagePerShot": 15000,
   "damageComponents": {
     "melee": 7500,
@@ -23,8 +23,6 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 7500,
-    "CqbBeamDamage": 7500,
     "DpDamage": 750,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
@@ -41,7 +39,9 @@
     "ProjectileSpeed": 0,
     "ProjectileSpread": 0,
     "ProjectileLife": 0.25,
-    "ProjectileAttackTimes": 1
+    "ProjectileAttackTimes": 1,
+    "CqbDamage": 7500,
+    "CqbBeamDamage": 7500
   },
   "antiSize": {
     "small": {
@@ -55,10 +55,16 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束军刀"
+      "name": "双光束军刀 · 回旋（DE）"
+    },
+    "en": {
+      "name": "Twin Beam Sabers · Spin (DE)"
+    },
+    "ja": {
+      "name": "ビーム・サーベル二刀流・回転斬り（DE）"
     }
   },
-  "requiredParts": ["rightArm"],
+  "requiredParts": [],
   "muzzle": {
     "bone": "Body",
     "offset": {
@@ -73,17 +79,17 @@
     "windup": 0,
     "range": 140,
     "speed": 0,
-    "switchTime": 0.35
+    "switchTime": 0.35,
+    "returnTime": 0.36
   },
   "energyMode": "none",
   "energyCost": 0,
   "reloadEnergy": 0,
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
-  "template": "melee_Double_G_Common_Pose_A",
+  "template": "melee_Double_DE",
   "meleeEffects": [
-    [],
-    []
+    ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"]
   ],
   "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
   "pilotRequirements": [
@@ -119,7 +125,7 @@
       "comboAcceptStart": 0.5,
       "comboHoldTime": 0.5,
       "partBreakMultiplierPercent": 100,
-      "maxTargets": 2,
+      "maxTargets": -1,
       "damageFalloffRate": 1,
       "additionalMovementStart": 0,
       "additionalMovementEnd": 0.25,
@@ -128,55 +134,24 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_Double_G__Armory_EF_BeamSaber_Double_DE",
-      "sourceWindup": 0.32,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 1.5439999999999998,
-      "strikes": 2,
+      "clip": "Common_Melee_Double_DaggerSpin",
+      "sourceWindup": 0.25,
+      "hitStart": 0.25,
+      "hitEnd": 0.61,
+      "playbackRate": 1,
+      "animationDuration": 0.97,
+      "strikes": 1,
+      "spinDegrees": -360,
+      "spinStart": 0.25,
+      "spinDuration": 0.36,
       "beamDamage": 0,
       "shellDamage": 0,
       "cqbDamage": 7500,
       "dpDamage": 750,
-      "swingEffects": [],
-      "displayIndex": 11
-    },
-    {
-      "playOnFullBodyLayer": 0,
-      "attackSoundVolume": 0.15,
-      "effectStart": 0,
-      "effectPlaybackSpeed": 1,
-      "effectSkipSound": 0,
-      "hitEffectSkipSound": 0,
-      "hitFeedbackStrength": 1,
-      "hitboxStartFrame": 7,
-      "hitboxEndFrame": 23,
-      "comboAcceptStart": 0.5,
-      "comboHoldTime": 0.5,
-      "partBreakMultiplierPercent": 100,
-      "maxTargets": 2,
-      "damageFalloffRate": 1,
-      "additionalMovementStart": 0,
-      "additionalMovementEnd": 0.25,
-      "additionalMovementDirection": 0,
-      "additionalMovementBaseDistance": 2,
-      "additionalMovementMaxDistance": 4,
-      "additionalMovementSpeedFactor": 0.15,
-      "playBoostStartEffect": 0,
-      "clip": "Common_Pose_A__Armory_EF_BeamSaber_Double_DE",
-      "sourceWindup": 0,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 1.8,
-      "strikes": 4,
-      "beamDamage": 0,
-      "shellDamage": 0,
-      "cqbDamage": 7500,
-      "dpDamage": 750,
-      "swingEffects": [],
-      "displayIndex": 11
+      "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
+      "displayIndex": 11,
+      "spinOffsetDegrees": 145,
+      "swingPulses": 3
     }
   ],
   "clashFinish": {
@@ -201,7 +176,7 @@
     "additionalMovementMaxDistance": 4,
     "additionalMovementSpeedFactor": 0.15,
     "playBoostStartEffect": 0,
-    "clip": "Common_Melee_Double_F__Armory_EF_BeamSaber_Double_DE",
+    "clip": "Common_Melee_Double_F",
     "sourceWindup": 0.3,
     "hitStart": 0.18,
     "hitEnd": 0.38,
@@ -211,5 +186,6 @@
     "displayIndex": 11,
     "swingEffects": []
   },
-  "damage": 15000
+  "damage": 15000,
+  "readyDisplayIndex": 11
 }

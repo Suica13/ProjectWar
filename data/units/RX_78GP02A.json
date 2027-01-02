@@ -623,30 +623,7 @@
           }
         },
         "shield": {
-          "hp": 10000,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.65,
-          "coverage": 0.85,
-          "defenses": {
-            "beam": {
-              "percent": 5,
-              "flat": 125
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 125
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 250
-            },
-            "dp": {
-              "percent": 10,
-              "flat": 35
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_RX_78GP02A_Shield.json"
         },
         "sourceStats": {
           "hp": 60000,

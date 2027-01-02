@@ -4,6 +4,7 @@ const BeamBatch = preload("res://scripts/components/beam_batch.gd")
 var bolts: BeamBatch
 var i_fields: Array = []
 var last_draw_clock := -INF
+var last_draw_shadows := true
 var had_drawables := false
 const HammerThrow = preload("res://scripts/rendering/hammer_throw.gd")
 var world: WarBattleWorld
@@ -655,6 +656,7 @@ func melee_wall_contact(origin:Vector2, direction:Vector2, building:Dictionary, 
 	return nearest
 
 func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
+	if weapon.get("actionWeapon",false): return
 	if world.network != null and world.network.melee.remote_actor(actor):
 		if not actor.arsenal.clash_finishing() or not weapon.get("clash_finisher", false): return
 	var local_hit: bool = world.network != null and world.network.melee.local_actor(actor)
@@ -663,9 +665,13 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.90
 	reach *= float(stage.get("sweepScale",1.0))
 	var half_arc := float(weapon.get("spin_half_arc",-1.0))
-	if half_arc < 0 or not actor.broken_parts.has("rightArm"):
+	var spin := half_arc >= 0
+	var motion: Dictionary = weapon.get("meleeMotion", {})
+	if not spin and motion.get("directional",false) and not weapon.get("special_finisher",false):
+		half_arc = deg_to_rad(float(motion.halfAngleDegrees))
+	if not spin or not actor.broken_parts.has("rightArm"):
 		_melee_contacts(actor,direction,weapon,stage,weapon.get("hit_ids",{}),reach,local_hit,half_arc,false)
-	if half_arc >= 0 and actor.arsenal.melee_active() and not actor.broken_parts.has("leftArm"):
+	if spin and actor.arsenal.melee_active() and not actor.broken_parts.has("leftArm"):
 		_melee_contacts(actor,-direction,weapon,stage,weapon.left_hit_ids,reach,local_hit,half_arc,true)
 
 func _melee_contacts(actor, direction: Vector2, weapon: Dictionary, stage: Dictionary, hit_ids: Dictionary,
@@ -1442,9 +1448,11 @@ class ShotArt:
 	var clip_at_muzzle: bool
 	var round_style: String
 	var full_rail: bool
+	var casts_shadow: bool
 
 	func _init(p: Shot, data: Dictionary, tex: Texture2D) -> void:
 		sheet = tex
+		casts_shadow = p.weapon.get("category", "") not in ["machine_gun", "he_machine_gun", "shell_shotgun"] and p.weapon.get("id", p.id) != "EF_RTX_440_Flamethrower"
 		frames = maxi(1, int(data.get("frames",1)))
 		fps = float(data.get("frameFps",0))
 		cell = Vector2(tex.get_width() / frames, tex.get_height())
@@ -1525,7 +1533,7 @@ func _draw_mortar_ground(p: Shot) -> void:
 		draw_multiline(mortar_dashes, Color(tint, 0.7 + 0.3 * pulse), 2.0 / radius)
 		draw_arc(Vector2.ZERO, maxf(0.01, 1.0 - t), 0, TAU, 40, Color(tint, 0.65), 1.5 / radius)
 	var arc := 4.0 * t * (1.0 - t)
-	if not p.in_space and world.presentation_contains(p.position, 18):
+	if Session.settings.shadows and not p.in_space and world.presentation_contains(p.position, 18):
 		draw_set_transform(_shadow_point(p,p.elevation), (p.destination - p.start).angle(), Vector2(14, 5))
 		draw_circle(Vector2.ZERO, 1, Color(0, 0, 0, 0.45 - 0.30 * arc))
 
@@ -1586,7 +1594,7 @@ func _prepare_round_art(p: Shot) -> void:
 	if _batch_draw and p.view != null and art.machine_sheet:
 		native_query.bind_sprite(p.flight_row,art.rect.size,
 			p.start - Vector2.DOWN * p.initial_elevation if art.clip_at_muzzle else Vector2.INF,
-			art.forward,art.rotation,art.spin,art.radius,art.alpha.a,art.tracer)
+			art.forward,art.rotation,art.spin,art.radius,art.alpha.a,art.tracer,art.casts_shadow)
 
 var _round_stream := PackedVector2Array()
 
@@ -1614,6 +1622,7 @@ func _rail_slug(point: Vector2, direction: Vector2, travel: float, full: bool, s
 	draw_set_transform(Vector2.ZERO)
 
 func _draw() -> void:
+	last_draw_shadows = Session.settings.shadows
 	var defense = world.ground_defense
 	var rounds: int = defense.rounds.size() if defense != null else 0
 	if bolts != null: bolts.begin(active.size()+rounds)
@@ -1647,7 +1656,7 @@ func _draw() -> void:
 				_flush_rounds(pending_sheet)
 				pending_sheet = null
 			var next: int = native_query.paint_flights(self,trails,p.art.sheet,world.render_rect,
-					world.city.shadow_direction,i,active.size())
+					world.city.shadow_direction,i,active.size(),last_draw_shadows)
 			if next > i:
 				i = next
 				continue
@@ -1698,7 +1707,7 @@ func _draw() -> void:
 		if pending_sheet != null and (not batch_round or art.sheet != pending_sheet):
 			_flush_rounds(pending_sheet)
 			pending_sheet = null
-		var has_shadow := not p.in_space and height >= 0.0
+		var has_shadow := art.casts_shadow and last_draw_shadows and not p.in_space and height >= 0.0
 		if has_shadow and not batch_round:
 			var shadow := _shadow_point(p,height)
 			draw_set_transform(Vector2.ZERO)
@@ -1922,7 +1931,7 @@ func visual_angle(record) -> float:
 func _process(_delta: float) -> void:
 	if world.defer_transients: return
 	var content: bool = not active.is_empty() or not fading_smoke.is_empty() or not trails.is_empty() or not tethers.is_empty()
-	if content != had_drawables or content and last_draw_clock != world.elapsed:
+	if content != had_drawables or content and (last_draw_clock != world.elapsed or last_draw_shadows != Session.settings.shadows):
 		last_draw_clock = world.elapsed
 		had_drawables = content
 		queue_redraw()

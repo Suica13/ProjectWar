@@ -40,6 +40,7 @@ var points := PackedVector2Array()
 const PINK := "res://assets/shared/equipment/EF_BeamSaber.png"
 const YELLOW := "res://assets/shared/equipment/EF_BeamSaber_Yellow.png"
 const ARM := "res://assets/shared/equipment/Common_ArmBeamSaber.png"
+const BLUE := "res://assets/shared/equipment/EF_BeamSaber_Blue.png"
 const GREEN := "res://assets/shared/equipment/EF_BeamSaber_Green.png"
 static var styled_sheets := {}
 
@@ -64,7 +65,7 @@ var edges: Array[Dictionary] = []
 const TWIN_SHEETS := ["res://assets/shared/equipment/ZN_TwinBeamSword.png", "res://assets/shared/equipment/ZN_TwinBeamSword_Pink.png"]
 
 static func supports(path: String) -> bool:
-	return path in [PINK,YELLOW,GREEN,ARM] or PROFILES.has(path.get_file()) or path.get_file() in ["EF_BeamJavelin.png", "ZN_TwinBeamSword.png", "ZN_TwinBeamSword_Pink.png"]
+	return path in [PINK,YELLOW,GREEN,BLUE,ARM] or PROFILES.has(path.get_file()) or path.get_file() in ["EF_BeamJavelin.png", "ZN_TwinBeamSword.png", "ZN_TwinBeamSword_Pink.png"]
 
 static func deployed(path: String, layer: Sprite2D) -> bool:
 	if not layer.visible or layer.texture == null or not supports(path): return false
@@ -79,7 +80,7 @@ static func deployed(path: String, layer: Sprite2D) -> bool:
 # Resolve the legacy sheet before atlas packing and paint mapping. Both keep
 # the original resource ID and grip, but use the same blade profile and core.
 static func source_texture(path: String) -> Texture2D:
-	if path not in [YELLOW,GREEN,ARM]: return load(path)
+	if path not in [YELLOW,GREEN,BLUE,ARM]: return load(path)
 	if styled_sheets.has(path): return styled_sheets[path]
 	var sheet_image := (load(path) as Texture2D).get_image()
 	var master := (load(PINK) as Texture2D).get_image()
@@ -91,7 +92,7 @@ static func source_texture(path: String) -> Texture2D:
 			var pixel := master.get_pixel(x, y)
 			var light := clampf((pixel.g - 0.388) / 0.612, 0.0, 1.0)
 			if path != ARM:
-				var tint := Color("fff237" if path == YELLOW else "37ff70").lerp(Color.WHITE, light)
+				var tint := Color("fff237" if path == YELLOW else ("47adff" if path == BLUE else "37ff70")).lerp(Color.WHITE, light)
 				tint.a = pixel.a
 				pixel = tint
 			sheet_image.set_pixel(x, y, pixel)
@@ -300,6 +301,7 @@ func _blade_color() -> Color:
 	var rgba = Bounds.entries.get(key,{}).get("color")
 	if rgba != null: return Color(rgba[0],rgba[1],rgba[2])
 	if "Yellow" in source_path or source_path.ends_with("/ZN_TwinBeamSword.png"): return Color("ffce36")
+	if source_path == BLUE: return Color("47adff")
 	if "Green" in source_path: return Color("57ff96")
 	return Color("ff359e")
 

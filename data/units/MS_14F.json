@@ -669,30 +669,7 @@
           }
         },
         "shield": {
-          "hp": 3750,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.4,
-          "coverage": 0.5,
-          "defenses": {
-            "beam": {
-              "percent": 0,
-              "flat": 0
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 25
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 150
-            },
-            "dp": {
-              "percent": 10,
-              "flat": 25
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/ZN_ZakuShield_2.json"
         },
         "sourceStats": {
           "hp": 31000,

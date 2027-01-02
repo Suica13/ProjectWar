@@ -6,13 +6,15 @@ const Armory=preload("res://scripts/core/shared_armory.gd")
 const Launcher=preload("res://scripts/core/launcher_rules.gd")
 const Loadouts=preload("res://scripts/core/loadout_builder.gd")
 const FormDraft=preload("res://scripts/developer/form_draft.gd")
-const CATEGORIES={"machine_gun":"机枪","he_machine_gun":"榴弹机枪","beam_gun":"光束枪 / 喷枪","beam_rifle":"光束步枪","beam_shotgun":"光束霰弹枪","shell_shotgun":"实弹霰弹枪","sniper":"狙击武器","bazooka":"火箭筒","cannon":"加农炮","mortar":"迫击炮","missile":"导弹","grenade":"手榴弹","bomb":"炸弹","melee":"格斗武器","shell":"其他实弹","nuke":"核武器","other":"其他"}
+const CATEGORIES={"machine_gun":"机枪","he_machine_gun":"榴弹机枪","beam_gun":"光束枪 / 喷枪","beam_rifle":"光束步枪","beam_shotgun":"光束霰弹枪","shell_shotgun":"实弹霰弹枪","sniper":"狙击武器","bazooka":"火箭筒","cannon":"加农炮","mortar":"迫击炮","missile":"导弹","grenade":"手榴弹","bomb":"炸弹","melee":"格斗武器","mobility":"特殊武装","shell":"其他实弹","nuke":"核武器","other":"其他"}
 const UNIT_TYPES={"all":"全部单位","mech":"机动战士 / MA","tank":"坦克 / 履带车辆","fixed_tank":"固定武装车辆","aircraft":"飞机","ship":"舰船","hover":"气垫单位","other":"其他单位"}
 var documents:Dictionary={}
 var dirty_units:Dictionary={}
 var weapon_templates:Dictionary={}
 var weapon_users:Dictionary={}
 var weapon_changes:Dictionary={}
+var shield_changes:Dictionary={}
+const SHIELD_FOLDER="res://data/library/shields/"
 var bullet_changes:Dictionary={}
 var skill_templates:Dictionary={}
 var unit_types:Dictionary={}
@@ -42,11 +44,39 @@ func unit_picker_metadata(data:Dictionary)->Dictionary:
 func picker_metadata(id:String)->Dictionary:
  return unit_picker_metadata(documents[id]) if documents.has(id) else picker_units.get(id,{})
 func refresh_weapons():pass
+func shield_preset(id:String)->Dictionary:
+ if shield_changes.has(id):return shield_changes[id].duplicate(true)
+ return Store.read(SHIELD_FOLDER+id+".json")
+func change_shield(id:String,field:String,value):
+ if not Store.valid_id(id) or field not in ["hp","art","boostSpeedPenalty","turnSpeedPenalty"]:return
+ if not shield_changes.has(id):
+  var preset=shield_preset(id)
+  if preset.is_empty():preset=variant().loadout.shields[id].duplicate(true)
+  shield_changes[id]=preset
+ shield_changes[id][field]=value
+ for doc in documents.values():
+  for v in doc.variants:_sync_shields(v)
+ if not form_edit.is_empty():_sync_shields(form_edit)
+ status.text="未保存 · 所有装备此盾牌的套件将同步更新 "+id
+
+func _sync_shields(v:Dictionary):
+ if shield_changes.is_empty():return
+ var items=v.get("loadout",{}).get("shields",{}).values()
+ items.append(v.get("unit",{}).get("shield",{}))
+ for item in items:
+  var preset=shield_changes.get(item.get("id",""),{})
+  for field in ["hp","art","boostSpeedPenalty","turnSpeedPenalty"]:
+   if preset.has(field):item[field]=preset[field]
+ if v.has("transformed"):_sync_shields(v.transformed)
+ for skill in v.get("unit",{}).get("abilities",[]):
+  if skill.get("form") is Dictionary:_sync_shields(skill.form)
+
 func load_unit(id:String):
  if not Catalog.index.has(id):return
  current_unit=id;kit_index=0;clear_form()
  if not documents.has(id):
   documents[id]=Store.resolve(Store.read(Catalog.index[id].file))
+  for v in documents[id].variants:_sync_shields(v)
   for field in ["purchasePrice","purchaseMaterials"]:
    if not documents[id].has(field) and Catalog.index[id].has(field):documents[id][field]=Catalog.index[id][field]
  var default_id=str(documents[id].get("defaultKit",documents[id].variants[0].id))
@@ -54,9 +84,9 @@ func load_unit(id:String):
   if str(documents[id].variants[i].id)==default_id:kit_index=i;break
  preload("res://scripts/core/developer_weapon_rules.gd").prepare(documents[id])
  ensure_loadout(variant());changed.emit()
-func pending()->bool:return not dirty_units.is_empty() or not weapon_changes.is_empty() or not bullet_changes.is_empty()
+func pending()->bool:return not shield_changes.is_empty() or not dirty_units.is_empty() or not weapon_changes.is_empty() or not bullet_changes.is_empty()
 func reset():
- documents.clear();dirty_units.clear();weapon_changes.clear();bullet_changes.clear()
+ documents.clear();dirty_units.clear();weapon_changes.clear();bullet_changes.clear();shield_changes.clear()
  load_unit(current_unit);status.text="已取消全部未保存改动"
 func preview_model(config:Dictionary={})->Dictionary:
  var v=Armory.apply(variant().duplicate(true))
@@ -78,6 +108,18 @@ func unit_kind(entry:Dictionary)->String:
  var vehicle=str(entry.get("vehicle","mech"))
  if vehicle in ["aircraft","ship","tank","hover"]:return vehicle
  return "mech" if vehicle in ["mech","","legged"] else "other"
+# Unassigned melee weapons can have zero, one or two hand mounts.
+func _index_melee_template(id:String):
+ var folder="res://data/library/weapons/"+id
+ weapon_templates[id]=Store.read(folder+"/weapon.json")
+ if not weapon_users.has(id):weapon_users[id]=[]
+ var assets={"layers":[],"textures":{}}
+ for path in Store.files(folder+"/visuals"):
+  var spec=Store.read(path)
+  assets.layers.append(spec.layer)
+  assets.textures[spec.layer.texture]=spec.texturePath
+ weapon_visuals[id]=assets
+
 func index_catalog():
  Armory.reload();weapon_templates.clear();weapon_users.clear();skill_templates.clear();weapon_visuals.clear();var count=0
  for entry in Catalog.entries:
@@ -125,6 +167,9 @@ func index_catalog():
  for id in preload("res://scripts/core/unit_weapon_mounts.gd").GENERIC_CANNONS+preload("res://scripts/core/unit_weapon_mounts.gd").GENERIC_DOUBLE_CANNONS:
   weapon_templates[id]=Store.resolve(Store.read("res://data/library/weapons/"+id+"/weapon.json"))
   weapon_visuals[id]={};weapon_users[id]=weapon_users.get(id,[])
+ _index_melee_template(preload("res://scripts/developer/dual_saber_presets.gd").BLUE)
+ for id in preload("res://scripts/core/melee_library.gd").MOTION_WEAPONS.values():
+  _index_melee_template(id)
  ready_catalog=true;load_unit(current_unit);loaded.emit()
  status.text="目录就绪 · %d 个单位 / %d 种通用武器" % [Catalog.entries.size(),weapon_templates.size()]
 func base_variant()->Dictionary:return documents[current_unit].variants[kit_index]
@@ -258,17 +303,21 @@ func ensure_loadout(v:Dictionary):
   # loadout may be a deliberate removal by the editor.
   var shield:Dictionary=v.unit.get("shield",{}).duplicate(true)
   if shield.get("hp",0)>0:
-   var id=str(v.unit.id)+"_Shield"
+   var id=str(shield.get("id",str(v.unit.id)+"_Shield"))
    for layer in v.loadout.layers:
     if not layer.get("visibleWhen",{}).get("shieldVisible",false) and layer.name!="Shield_PS":continue
     var texture=str(layer.texture)
-    id=texture.get_file().get_basename()
+    id=str(shield.get("id",texture.get_file().get_basename()))
     shield.texture=texture
-    shield.art=v.unit.materials.textures[texture]
+    shield.art=shield.get("art",v.unit.materials.textures[texture])
     shield.layer=layer.duplicate(true)
     shield.hitbox=layer.get("shieldHitbox",{"width":14,"length":62})
     break
-   shield.merge({"id":id,"name":id,"category":"shield","bindings":[]},true)
+   shield.merge({"id":id,"name":id,"category":"shield","bindings":[]})
+   if FileAccess.file_exists(SHIELD_FOLDER+id+".json"):
+    var preset=shield_preset(id)
+    preset.layer=shield.get("layer",preset.get("layer",{}))
+    shield=preset
    v.loadout.shields[id]=shield
    v.loadout.default_shield=id
  for key in ["default_main","default_secondary","main_options","secondary_options"]:v.loadout.erase(key)
@@ -314,12 +363,17 @@ func save_all():
   if not Store.valid_id(id):status.text="武器 ID 无效："+id;return
  for id in bullet_changes:
   if not Store.valid_id(id):status.text="子弹 ID 无效："+id;return
+ for id in shield_changes:
+  var preset=shield_changes[id]
+  if preset.get("id","")!=id or (not preset.has("art") and not preset.get("integrated",false)) or float(preset.get("hp",0))<=0:
+   status.text="盾牌预制体缺少贴图或耐久无效："+id;return
+  if Store.save(SHIELD_FOLDER+id+".json",preset)!=OK:status.text="盾牌保存失败："+id;return
  for id in dirty_units:
   if Store.save(Store.ROOT+"/units/"+id+".json",documents[id])!=OK:status.text="单位保存失败："+id;return
  for id in weapon_changes:
   if Store.save(Store.ROOT+"/global_weapons/"+id+".json",Store.merge(Armory.weapons.get(id,{}),weapon_changes[id]))!=OK:status.text="武器保存失败："+id;return
  for id in bullet_changes:
   if Store.save(Store.ROOT+"/projectiles/"+id+".json",bullet_changes[id])!=OK:status.text="子弹保存失败："+id;return
- dirty_units.clear();weapon_changes.clear();bullet_changes.clear();Catalog.reload_authored();refresh_units();refresh_weapons();status.text="已保存。所有同 ID 武器与共享子弹已更新。"
+ dirty_units.clear();weapon_changes.clear();bullet_changes.clear();shield_changes.clear();Catalog.reload_authored();refresh_units();refresh_weapons();status.text="已保存。共享武器、盾牌与子弹已更新。"
 func effective_lifetime(w:Dictionary)->float:
  return Launcher.flight_lifetime(w)

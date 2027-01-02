@@ -91,8 +91,14 @@ export function tuneMeleeDamage(w) {
   // A dual-wield weapon can alternate hands before striking with both.
   // Strip attachment names so "..._A__Armory_..._Double_..." stays a single hit.
   const clip=stage=>stage?.clip?.split('__')[0] ?? '';
-  const simultaneous=stage=>clip(stage).startsWith('Common_Melee_Double_') ||
-    (w.id==='EF_BeamSaber_Double_DE' && clip(stage)==='Common_Pose_A');
+  // DH and DHL use a dual grip but the source fires one blade at a time.
+  // The editor can reuse the paired finisher with a fallback body pose on
+  // rigs lacking a finisher clip. Keep the two original blade hits in that case.
+  const simultaneous=stage=>stage===w.clashFinish && clip(stage)==='Common_Push_A' &&
+    stage.strikes===2 && stage.swingEffects?.some(f=>f.endsWith('_R')) &&
+    stage.swingEffects.some(f=>f.endsWith('_L')) ||
+    clip(stage).startsWith('Common_Melee_Double_') &&
+    !['Common_Melee_Double_H','Common_Melee_Double_H_L'].includes(clip(stage));
   const values=stage=>simultaneous(stage) ? dual : base;
   const source=w.damageComponents;
   const parts=power=>source.meleeBeam ? {melee:power/2,meleeBeam:power/2} :

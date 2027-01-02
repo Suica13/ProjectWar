@@ -1,6 +1,16 @@
 extends RefCounted
 const Throws = preload("res://scripts/core/throw_rules.gd")
 
+# The editor stores base rates. Apply balance once when a slot is compiled,
+# never when snapshots, weapon modes or saved loadouts are read back.
+const COOLING_SCALE := 1.5
+static func cooling_rate(w:Dictionary, overheated:bool)->float:
+ var heat=w.get("heat")
+ if heat is Dictionary:
+  return float(heat.get("overheatRecovery" if overheated else "recovery",7.5))*COOLING_SCALE
+ var spec:Dictionary=w.get("parameters",{})
+ return float(spec.get("overheatedRecovery" if overheated else "recovery",10.0 if overheated else 7.5))*COOLING_SCALE
+
 # Playback speed in source seconds per simulation second. Combo timing has
 # its own rate, while thrown and tethered weapons use the shooting clock.
 static func shooting_speed(w:Dictionary)->float:

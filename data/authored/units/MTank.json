@@ -1,0 +1,476 @@
+{
+  "id": "MTank",
+  "animations": {
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle.json"
+    },
+    "ImportedIdle": {
+      "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_2.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard_2.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze_2.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "standard",
+      "name": "标准装备",
+      "cost": 50.0,
+      "unit": {
+        "schemaVersion": 2.0,
+        "id": "MTank",
+        "code": "MTank",
+        "materials": {
+          "textures": {
+            "Mtank_Body_1.png": "res://assets/units/MTank/textures/Mtank_Body_1.png",
+            "Mtank_Turret_1.png": "res://assets/units/MTank/textures/Mtank_Turret_1.png",
+            "MTank.png": "res://assets/units/MTank/textures/MTank.png",
+            "Boost_1.png": "res://assets/shared/equipment/Boost_1.png"
+          },
+          "icon": "res://assets/units/MTank/textures/MTank.png"
+        },
+        "skeleton": {
+          "Chassis": {
+            "parent": "",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Body": {
+            "parent": "Chassis",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Pelvis": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftArm": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "RightArm": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftShoulder": {
+            "parent": "Body",
+            "x": -9.0,
+            "y": 0.0
+          },
+          "RightShoulder": {
+            "parent": "Body",
+            "x": 9.0,
+            "y": 0.0
+          },
+          "LeftWeapon": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "RightWeapon": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment12": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment13": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Attachment15": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Head": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "Eye": {
+            "parent": "Body",
+            "x": 0.0,
+            "y": 0.0
+          },
+          "LeftFoot": {
+            "parent": "Body",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "LeftLeg": {
+            "parent": "Body",
+            "x": -6.0,
+            "y": 0.0,
+            "endDirOffset": -8.0
+          },
+          "RightFoot": {
+            "parent": "Body",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          },
+          "RightLeg": {
+            "parent": "Body",
+            "x": 6.0,
+            "y": 0.0,
+            "endDirOffset": 8.0
+          }
+        },
+        "layers": [
+          {
+            "name": "Body",
+            "texture": "Mtank_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "scale": 0.55,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body_Turret",
+            "texture": "Mtank_Turret_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "scale": 0.55,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {}
+          }
+        ],
+        "stats": {
+          "hp": 22000.0,
+          "cost": 100.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 10.0,
+            "water": 10.0,
+            "air": 10.0,
+            "atmosphere": 0.0
+          }
+        },
+        "attackBonuses": {
+          "melee": 0.0,
+          "shooting": 15.0,
+          "beam": 10.0,
+          "shell": 10.0
+        },
+        "defenses": {
+          "shell": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "beam": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "melee": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "dp": {
+            "percent": 15.0,
+            "flat": 0.0
+          },
+          "sp": {
+            "percent": 10.0,
+            "flat": 0.0
+          }
+        },
+        "shield": {
+          "hp": 0.0,
+          "defenses": {}
+        },
+        "sourceStats": {
+          "enBeforeReduction": 450.0,
+          "enCapacityMultiplier": 1.0,
+          "hp": 7500.0,
+          "walkSpeed": 0.45,
+          "boostSpeed": 0.75,
+          "turnSpeed": 0.65,
+          "reaction": 50.0,
+          "shooting": 115.0,
+          "melee": 100.0,
+          "nativeTags": ["MTank", "Unit", "Tank", "ZEON", "0079", "UC"],
+          "nativeSkills": ["ExitUnit"],
+          "accuracy": 110.0,
+          "unitLevel": 350.0,
+          "tacticalMoveBeforeBonus": 3.0,
+          "adaptability": {
+            "ground": 100.0,
+            "space": 10.0,
+            "water": 10.0,
+            "air": 10.0,
+            "mountain": 100.0,
+            "atmosphere": 0.0
+          },
+          "sensors": {
+            "sight": 17.0,
+            "radar": 306.0,
+            "antiDetection": 0.0
+          },
+          "v17BaseHp": 7500.0,
+          "technologyEra": "0079T1",
+          "actionTurnSpeed": 0.65,
+          "mobilityMoveTarget": 4.0
+        },
+        "presentation": {
+          "shield": false,
+          "mapScale": 1.0,
+          "battleScale": 1.0,
+          "idle": "Common_Idle",
+          "move": "ImportedIdle",
+          "stagger": "ImportedIdle",
+          "dodge": "ImportedIdle",
+          "deathEffect": "Explosion_Ground_1",
+          "walk": "ImportedIdle",
+          "movement": "tank",
+          "moveSoundKey": "tankMoveSound"
+        },
+        "name": "马哲兰坦克",
+        "faction": "ZEON",
+        "tags": ["ZEON", "0079T1"],
+        "localization": {
+          "zh": {
+            "name": "马哲兰坦克",
+            "description": "吉翁军陆战用主力支援车辆"
+          },
+          "en": {
+            "name": "MTank",
+            "description": "Zeon main ground support vehicle"
+          },
+          "ja": {}
+        },
+        "mechanics": [
+          {
+            "id": "movement",
+            "name": "地面移动",
+            "status": "implemented"
+          },
+          {
+            "id": "ExitUnit",
+            "status": "adapted",
+            "name": "脱出：原生形态转换，资源与部位规则使用显式配置"
+          }
+        ],
+        "description": "吉翁军陆战用主力支援车辆",
+        "costBalance": {
+          "nativeLevel": 350.0,
+          "levelMultiplier": 0.25,
+          "published": 100.0
+        },
+        "deferredWeapons": [],
+        "skills": [
+          {
+            "$resource": "res://data/library/skills/ExitUnit_4.json"
+          }
+        ],
+        "unitTags": ["Tank", "Vehicle"],
+        "transport": {
+          "slotCost": 1.0,
+          "loadTags": ["CanLoadInto"]
+        },
+        "hangars": [],
+        "pilotForms": [],
+        "vehicleController": {
+          "type": "tank",
+          "turrets": [],
+          "flightHeight": 0.0,
+          "inertia": 0.15
+        },
+        "boostCapacity": 0.0,
+        "mobility": {
+          "moveSpeed": 45.0,
+          "boostSpeed": 75.0,
+          "moveRotateSpeed": 65.0,
+          "boostRotateSpeed": 65.0,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1.0,
+          "moveSideSpeedModifier": 1.0,
+          "moveBackSpeedModifier": 1.0,
+          "boostFrontSpeedModifier": 1.0,
+          "boostSideSpeedModifier": 1.0,
+          "boostBackSpeedModifier": 1.0,
+          "boostStartForceFromRest": 0.0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {},
+          "units": "mod_panel"
+        },
+        "combatRole": "normal",
+        "rig": {
+          "version": 2.0,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "duel": {
+          "boostRecoverSpeed": 0.0,
+          "boostOverHeatRecoverSpeed": 0.0
+        },
+        "wip": false,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/ejection.json",
+            "overrides": {
+              "targetUnit": "MTank_Top",
+              "preserveAmmo": true
+            }
+          }
+        ],
+        "abilityOptions": [],
+        "equipmentBoostSpeedPenalty": 0.0,
+        "equipmentTurnSpeedPenalty": 0.0,
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MTank/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "disabled": {
+              "$delete": true
+            },
+            "requiredParts": []
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/none/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_MTank_Cannon/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "explosionInnerRadius": 80.0
+          }
+        }
+      ],
+      "main_slots": [3.0],
+      "secondary_slots": [1.0],
+      "skills": [],
+      "loadout": {
+        "library": {
+          "Empty": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "none#1"
+          },
+          "Common_DoubleVulcan_MTank": {
+            "portable": false,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "Common_DoubleVulcan_MTank"
+          },
+          "ZN_MTank_Cannon": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_MTank_Cannon"
+          }
+        },
+        "layers": [
+          {
+            "name": "Body",
+            "texture": "Mtank_Body_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "scale": 0.55,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          },
+          {
+            "name": "Body_Turret",
+            "texture": "Mtank_Turret_1.png",
+            "bone": "Body",
+            "order": 5.0,
+            "scale": 0.55,
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "visibleWhen": {},
+            "equipmentOwners": []
+          }
+        ],
+        "groups": [],
+        "shields": {},
+        "default_shield": "",
+        "actions": []
+      }
+    }
+  ],
+  "originalMod": {
+    "unit": "MTank",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/MTank/MTank.ini"
+  },
+  "purchasePrice": 300.0,
+  "purchaseMaterials": 1200.0
+}

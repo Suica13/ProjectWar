@@ -3023,6 +3023,36 @@
       "vehicle": "mech"
     },
     {
+      "id": "RGM_79L",
+      "wip": false,
+      "name": "吉姆轻装甲型",
+      "tags": [
+        "EFSF",
+        "0079T1"
+      ],
+      "unit_tags": [
+        "MS"
+      ],
+      "cost": 350,
+      "icon": "res://assets/units/RGM_79L/textures/RGM_79L.png",
+      "file": "res://data/units/RGM_79L.json",
+      "kits": [
+        {
+          "id": "beam_gun",
+          "name": "光束枪套件",
+          "cost": 425
+        },
+        {
+          "id": "machine_gun",
+          "name": "90mm机枪套件",
+          "cost": 350
+        }
+      ],
+      "vehicle": "mech",
+      "role": "raid",
+      "defaultKit": "beam_gun"
+    },
+    {
       "id": "RGM_79_E",
       "wip": false,
       "name": "吉姆初期型",
@@ -3381,7 +3411,7 @@
     {
       "id": "RX_78_2_ACE",
       "wip": true,
-      "name": "高达[王牌机]",
+      "name": "高达[全装备]",
       "tags": [
         "EFSF",
         "0079T1"
@@ -8713,18 +8743,18 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 500,
+      "cost": 1000,
       "icon": "res://assets/units/YMS_18/textures/YMS_18.png",
       "file": "res://data/units/YMS_18.json",
       "kits": [
         {
           "id": "standard",
           "name": "标准套件",
-          "cost": 500
+          "cost": 1000
         }
       ],
       "vehicle": "mech",
-      "role": "general",
+      "role": "raid",
       "defaultKit": "standard"
     },
     {
@@ -9155,7 +9185,8 @@
       "res://assets/music/Menu_03.mp3",
       "res://assets/music/Menu_04.mp3",
       "res://assets/music/Menu_05.mp3",
-      "res://assets/music/Menu_06.mp3"
+      "res://assets/music/Menu_06.mp3",
+      "res://assets/music/Menu_07.mp3"
     ],
     "battle": [
       "res://assets/music/Battle_01.mp3",
@@ -9168,11 +9199,14 @@
       "res://assets/music/Battle_09.mp3",
       "res://assets/music/Battle_10.mp3",
       "res://assets/music/Battle_11.mp3",
-      "res://assets/music/Battle_12.mp3"
+      "res://assets/music/Battle_12.mp3",
+      "res://assets/music/Battle_13.mp3",
+      "res://assets/music/Battle_14.mp3"
     ],
     "battle_final": [
       "res://assets/music/BGM_BATTLE_FINAL_01.mp3",
-      "res://assets/music/BGM_BATTLE_FINAL_02.mp3"
+      "res://assets/music/BGM_BATTLE_FINAL_02.mp3",
+      "res://assets/music/BGM_BATTLE_FINAL_03.mp3"
     ]
   },
   "ui": {

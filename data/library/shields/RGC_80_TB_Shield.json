@@ -1,0 +1,31 @@
+{
+  "id": "RGC_80_TB_Shield",
+  "name": "吉姆加农 [TB] 内置盾",
+  "category": "shield",
+  "integrated": true,
+  "bindings": [],
+  "hp": 4000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 0,
+      "flat": 0
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 25
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 150
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": []
+}

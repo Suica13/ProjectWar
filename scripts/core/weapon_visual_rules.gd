@@ -18,6 +18,10 @@ static func resolve(layer:Dictionary,weapon_id:String)->Dictionary:
   if pose.has(key):result[key]=pose[key]
  return result
 static func apply_animations(model:Dictionary):
+ _apply_unit_overrides(model)
+ preload("res://scripts/core/melee_library.gd").bind(model)
+
+static func _apply_unit_overrides(model:Dictionary):
  var bindings:Dictionary=model.unit.get("weaponAnimationOverrides",{})
  if bindings.is_empty():return
  model.weapons=model.weapons.duplicate(true)

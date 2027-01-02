@@ -130,17 +130,17 @@ func run():
 			check(a.config==cfg and a.model.unit.id==id and not a.abilities.ejection_spec.is_empty(),label+" new sortie")
 	check(count==22,"all kits "+str(count))
 	a.configure(session.default_config("FA_78_1"))
-	hold(a,1.0)
-	check(a.model.unit.id=="FA_78_1","no skipping armor")
+	a.set_deployment_pending(false)
+	a.entry_remaining=0
 	a.order_system=true
 	a.abilities.step(1)
 	a.order_system=false
-	a.abilities.step(2)
-	check(a.model.unit.id=="FA_78_1_NA","purge first")
 	hold(a,1)
-	check(a.model.unit.id=="FF_X7" and session.model(a.config).unit.id=="FF_X7","two-stage reconstruction")
-	a.restore()
-	check(a.model.unit.id=="FA_78_1","two-stage new sortie")
+	check(a.model.unit.id=="FA_78_1" and a.abilities.ejection_spec.is_empty(),"fixed armor has no core fighter route")
+	for stage in ["armor_purge","ejection"]:
+		var cfg=session.default_config("FA_78_1")
+		cfg.authored_form=stage
+		check(session.model(cfg).unit.id=="FA_78_1","FA-78-1 does not reconstruct "+stage)
 	for id in ["RX_75R","RGM_79"]:
 		a.configure(session.default_config(id))
 		hold(a,1)

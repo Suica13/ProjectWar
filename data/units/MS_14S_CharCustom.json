@@ -658,30 +658,7 @@
           }
         },
         "shield": {
-          "hp": 6000,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.55,
-          "coverage": 0.75,
-          "defenses": {
-            "beam": {
-              "percent": 5,
-              "flat": 35
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 35
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 175
-            },
-            "dp": {
-              "percent": 10,
-              "flat": 25
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/ZN_MS_14A_Shield.json"
         },
         "sourceStats": {
           "hp": 34500,

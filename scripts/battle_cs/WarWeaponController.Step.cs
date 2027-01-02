@@ -401,6 +401,7 @@ public partial class WarWeaponController
         if (projected == default || window != projected) actions = window.Advance(delta);
         int active = combo;
         var attack = serial;
+        if (DashSpeed > 0) actions &= 4; // recovery only, including on a corrected remote frame
         if (!special && HasStrike(combo_slot, combo) && _strikes[combo_slot][combo].SpinRate != 0)
         {
             if (window.Age < window.End && combo_age >= window.Start)

@@ -512,7 +512,7 @@
               "width": 14,
               "length": 62
             },
-            "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+            "shieldId": "EF_EarlyStandardTypeShield_Red_B_Lv2"
           }
         ],
         "stats": {
@@ -555,26 +555,7 @@
           }
         },
         "shield": {
-          "id": "EF_EarlyStandardTypeShield_Red_B",
-          "hp": 8000,
-          "defenses": {
-            "beam": {
-              "flat": 0,
-              "percent": 0
-            },
-            "dp": {
-              "flat": 15,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 75,
-              "percent": 5
-            },
-            "shell": {
-              "flat": 15,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B_Lv2.json"
         },
         "sourceStats": {
           "enBeforeReduction": 900,
@@ -1456,60 +1437,11 @@
         ],
         "groups": [],
         "shields": {
-          "EF_EarlyStandardTypeShield_Red_B": {
-            "id": "EF_EarlyStandardTypeShield_Red_B",
-            "name": "EF_EarlyStandardTypeShield_Red_B",
-            "texture": "EF_EarlyStandardTypeShield_Red_B.png",
-            "textureHash": "5d1b0618aaa91294f59a56ba0e5f577c5dcf833b0a0966ffa46bb1d7324b8a32",
-            "defenses": {
-              "beam": {
-                "flat": 0,
-                "percent": 0
-              },
-              "dp": {
-                "flat": 15,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 75,
-                "percent": 5
-              },
-              "shell": {
-                "flat": 15,
-                "percent": 5
-              }
-            },
-            "hp": 8000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "art": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_Red_B.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_EarlyStandardTypeShield_Red_B.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 10,
-              "offset": {
-                "x": -8,
-                "y": 6
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "category": "shield",
-            "bindings": []
+          "EF_EarlyStandardTypeShield_Red_B_Lv2": {
+            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B_Lv2.json"
           }
         },
-        "default_shield": "EF_EarlyStandardTypeShield_Red_B",
+        "default_shield": "EF_EarlyStandardTypeShield_Red_B_Lv2",
         "actions": []
       }
     },
@@ -1910,7 +1842,7 @@
                 "width": 14,
                 "length": 62
               },
-              "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+              "shieldId": "EF_EarlyStandardTypeShield_Red_B_Lv2"
             }
           ]
         },
@@ -2326,7 +2258,7 @@
                 "width": 14,
                 "length": 62
               },
-              "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+              "shieldId": "EF_EarlyStandardTypeShield_Red_B_Lv2"
             }
           ]
         },

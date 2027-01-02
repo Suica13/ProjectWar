@@ -395,26 +395,7 @@
           }
         },
         "shield": {
-          "id": "EF_LaterTypeShield_BD_2",
-          "hp": 10000,
-          "defenses": {
-            "beam": {
-              "flat": 20,
-              "percent": 5
-            },
-            "dp": {
-              "flat": 15,
-              "percent": 5
-            },
-            "melee": {
-              "flat": 90,
-              "percent": 5
-            },
-            "shell": {
-              "flat": 20,
-              "percent": 5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_LaterTypeShield_BD_2.json"
         },
         "sourceStats": {
           "hp": 40000,
@@ -1217,56 +1198,7 @@
         "groups": [],
         "shields": {
           "EF_LaterTypeShield_BD_2": {
-            "id": "EF_LaterTypeShield_BD_2",
-            "name": "EF_LaterTypeShield_BD_2",
-            "texture": "EF_LaterTypeShield_BD_2.png",
-            "textureHash": "f48dbb96f1cad9fdd9104d823b9aab84deff70e2cf4610ea954b56bc3dacb54d",
-            "defenses": {
-              "beam": {
-                "flat": 20,
-                "percent": 5
-              },
-              "dp": {
-                "flat": 15,
-                "percent": 5
-              },
-              "melee": {
-                "flat": 90,
-                "percent": 5
-              },
-              "shell": {
-                "flat": 20,
-                "percent": 5
-              }
-            },
-            "hp": 10000,
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "art": "res://assets/shared/equipment/EF_LaterTypeShield_BD_2.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_LaterTypeShield_BD_2.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 12,
-              "offset": {
-                "x": -5,
-                "y": 7
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_LaterTypeShield_BD_2.json"
           }
         },
         "default_shield": "EF_LaterTypeShield_BD_2",

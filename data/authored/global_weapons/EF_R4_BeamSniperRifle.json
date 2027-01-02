@@ -1,7 +1,10 @@
 {
   "heat": {
-    "perShot": 50.0
+    "perShot": 35.0
   },
-  "reserveAmmo": 25.0,
-  "projectile_id": "EF_R4_BeamSniperRifle_projectile"
+  "reserveAmmo": 20.0,
+  "projectile_id": "EF_R4_BeamSniperRifle_projectile",
+  "tuning": {
+    "interval": 1.5
+  }
 }

@@ -99,7 +99,7 @@
     {
       "id": "kit_1",
       "name": "光束步枪套件",
-      "cost": 25,
+      "cost": 25.0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "RX_78_2",
@@ -603,7 +603,7 @@
               "width": 14.0,
               "length": 62.0
             },
-            "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+            "shieldId": "EF_EarlyStandardTypeShield_Red_B_Lv2"
           },
           {
             "$visual": "res://data/library/weapons/EF_GroundTypeBeamRifle/visuals/EF_GroundTypeBeamRifle_EF_GroundTypeBeamRifle_NotUsing.json"
@@ -652,26 +652,7 @@
           }
         },
         "shield": {
-          "id": "EF_EarlyStandardTypeShield_Red_B",
-          "hp": 8000.0,
-          "defenses": {
-            "beam": {
-              "flat": 0.0,
-              "percent": 0.0
-            },
-            "dp": {
-              "flat": 15.0,
-              "percent": 5.0
-            },
-            "melee": {
-              "flat": 75.0,
-              "percent": 5.0
-            },
-            "shell": {
-              "flat": 15.0,
-              "percent": 5.0
-            }
-          }
+          "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B_Lv2.json"
         },
         "sourceStats": {
           "enBeforeReduction": 900.0,
@@ -837,13 +818,22 @@
             }
           },
           {
-            "$resource": "res://data/library/abilities/emergency_evasion.json"
+            "$resource": "res://data/library/abilities/emergency_evasion.json",
+            "overrides": {
+              "level": 2,
+              "boostCost": 100,
+              "description": "消耗100点推进器，解除硬直并清空 DP。回避中耐久和 DP 伤害减少50%。余量不足时仍可回避，耗尽后过热。"
+            }
           },
           {
             "$resource": "res://data/library/abilities/forced_injection.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_72.json"
+            "$resource": "res://data/library/abilities/tackle.json",
+            "overrides": {
+              "level": 2.0,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+            }
           }
         ],
         "wip": false,
@@ -1043,7 +1033,7 @@
           }
         }
       ],
-      "main_slots": [0, 3.0],
+      "main_slots": [0.0, 3.0],
       "secondary_slots": [4.0],
       "skills": [],
       "loadout": {
@@ -1501,25 +1491,11 @@
         ],
         "groups": [],
         "shields": {
-          "EF_EarlyStandardTypeShield_Red_B": {
-            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B.json",
-            "overrides": {
-              "defenses": {
-                "dp": {
-                  "flat": 15.0
-                },
-                "melee": {
-                  "percent": 5.0
-                },
-                "shell": {
-                  "flat": 15.0
-                }
-              },
-              "hp": 12000.0
-            }
+          "EF_EarlyStandardTypeShield_Red_B_Lv2": {
+            "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B_Lv2.json"
           }
         },
-        "default_shield": "EF_EarlyStandardTypeShield_Red_B",
+        "default_shield": "EF_EarlyStandardTypeShield_Red_B_Lv2",
         "actions": []
       }
     },
@@ -1881,7 +1857,7 @@
                 "width": 14.0,
                 "length": 62.0
               },
-              "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+              "shieldId": "EF_EarlyStandardTypeShield_Red_B_Lv2"
             },
             {
               "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_EF_HypeBazooka_NotUsing.json"
@@ -1894,7 +1870,28 @@
           "duel": {
             "boostRecoverSpeed": 21.333333333333332,
             "boostOverHeatRecoverSpeed": 32.0
-          }
+          },
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/ejection.json",
+              "overrides": {
+                "targetUnit": "FF_X7"
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+              }
+            }
+          ]
         },
         "weapons": [
           {
@@ -2059,7 +2056,7 @@
             }
           }
         ],
-        "main_slots": [5, 6.0],
+        "main_slots": [5.0, 6.0],
         "secondary_slots": [3.0],
         "loadout": {
           "library": {
@@ -2480,7 +2477,7 @@
       "overrides": {
         "id": "main_2",
         "name": "超级流星锤套件",
-        "cost": 0,
+        "cost": 0.0,
         "unit": {
           "layers": [
             {
@@ -2839,7 +2836,7 @@
                 "width": 14.0,
                 "length": 62.0
               },
-              "shieldId": "EF_EarlyStandardTypeShield_Red_B"
+              "shieldId": "EF_EarlyStandardTypeShield_Red_B_Lv2"
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamJavelin_BF_B/visuals/EF_BeamJavelin_BF_B_EF_BeamJavelin_BF.json"
@@ -2849,7 +2846,28 @@
           "duel": {
             "boostRecoverSpeed": 21.333333333333332,
             "boostOverHeatRecoverSpeed": 32.0
-          }
+          },
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/ejection.json",
+              "overrides": {
+                "targetUnit": "FF_X7"
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+              }
+            }
+          ]
         },
         "weapons": [
           {

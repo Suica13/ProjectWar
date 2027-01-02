@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="health_bar"]
+
 [ext_resource type="Script" path="res://scripts/ui/battle_touch_button.gd" id="touch_action"]
 
 [ext_resource type="PackedScene" path="res://scenes/battle/components/mobile_controls.tscn" id="mobile_controls"]
@@ -75,19 +77,31 @@ corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
-[sub_resource type="StyleBoxFlat" id="gauge_track"]
-bg_color = Color(0.025, 0.042, 0.058, 0.48)
+[sub_resource type="StyleBoxFlat" id="vitals_frame"]
+draw_center = false
+border_width_left = 6
+border_width_top = 4
+border_width_right = 6
+border_width_bottom = 4
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="SystemFont" id="hp_black"]
+font_names = PackedStringArray("Arial Black", "Segoe UI Black", "Arial", "sans-serif")
+font_weight = 900
+
+[sub_resource type="StyleBoxEmpty" id="gauge_track"]
 
 [sub_resource type="StyleBoxFlat" id="durability"]
-bg_color = Color(0.19, 1, 0.54, 0.96)
+bg_color = Color(0.19, 1, 0.54, 0.5)
 
 [sub_resource type="StyleBoxFlat" id="thruster_track"]
+draw_center = false
 resource_local_to_scene = true
 bg_color = Color(0.025, 0.042, 0.058, 0.48)
 
 [sub_resource type="StyleBoxFlat" id="thruster_fill"]
 resource_local_to_scene = true
-bg_color = Color(0.10, 0.61, 1, 0.98)
+bg_color = Color(0.10, 0.61, 1, 0.5)
 
 [node name="HUD" type="Control" unique_id=2023649629]
 layout_mode = 3
@@ -214,7 +228,7 @@ offset_bottom = -17.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"VitalsPanel"
+theme_override_styles/panel = SubResource("vitals_frame")
 
 [node name="Skills" type="HBoxContainer" parent="Vitals"]
 layout_mode = 1
@@ -243,6 +257,7 @@ offset_top = 4.0
 offset_right = -6.0
 offset_bottom = 20.0
 mouse_filter = 2
+script = ExtResource("health_bar")
 theme_override_styles/background = SubResource("gauge_track")
 theme_override_styles/fill = SubResource("durability")
 step = 0.0
@@ -251,16 +266,18 @@ show_percentage = false
 
 [node name="Amount" type="Label" parent="Vitals/HP"]
 layout_mode = 1
-anchors_preset = 15
+offset_top = -5.0
+offset_bottom = 5.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.09, 0.12, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 13
+theme_override_fonts/font = SubResource("hp_black")
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -508,30 +508,7 @@
           }
         },
         "shield": {
-          "hp": 5000.0,
-          "boostSpeedPenalty": -15.0,
-          "turnSpeedPenalty": -5.0,
-          "blockChance": 0.55,
-          "coverage": 0.75,
-          "defenses": {
-            "beam": {
-              "percent": 5.0,
-              "flat": 35.0
-            },
-            "shell": {
-              "percent": 10.0,
-              "flat": 35.0
-            },
-            "melee": {
-              "percent": 5.0,
-              "flat": 175.0
-            },
-            "dp": {
-              "percent": 10.0,
-              "flat": 25.0
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/ZN_YMS_15_Shield.json"
         },
         "sourceStats": {
           "hp": 33500.0,
@@ -1052,10 +1029,7 @@
         "groups": [],
         "shields": {
           "ZN_YMS_15_Shield": {
-            "$resource": "res://data/library/shields/ZN_YMS_15_Shield.json",
-            "overrides": {
-              "hitbox": {}
-            }
+            "$resource": "res://data/library/shields/ZN_YMS_15_Shield.json"
           }
         },
         "default_shield": "ZN_YMS_15_Shield",

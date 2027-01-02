@@ -5,7 +5,7 @@
   "preserveHeldWeapon": true,
   "switchAnimation": false,
   "slot": "primary",
-  "clip": "Common_Kick_A__Armory_GBO2_Common_Kick_A_Lv2",
+  "clip": "Common_Kick_A",
   "damagePerShot": 15000,
   "damageComponents": {
     "melee": 7500,
@@ -41,7 +41,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "飞踢_右脚【通用版】"
+      "name": "飞踢 · 右脚【通用版】"
+    },
+    "en": {
+      "name": "Flying Kick · Right"
+    },
+    "ja": {
+      "name": "飛び蹴り・右脚【汎用】"
     }
   },
   "requiredParts": ["rightLeg"],
@@ -115,7 +121,7 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Kick_A__Armory_GBO2_Common_Kick_A_Lv2",
+      "clip": "Common_Kick_A",
       "sourceWindup": 0.4,
       "hitStart": 0.4,
       "hitEnd": 0.7,
@@ -152,7 +158,7 @@
     "additionalMovementMaxDistance": 4,
     "additionalMovementSpeedFactor": 0.15,
     "playBoostStartEffect": 0,
-    "clip": "Common_Melee_F__Armory_GBO2_Common_Kick_A_Lv2",
+    "clip": "Common_Melee_F",
     "sourceWindup": 0.3,
     "hitStart": 0.18,
     "hitEnd": 0.38,

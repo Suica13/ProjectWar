@@ -576,7 +576,7 @@
         ],
         "stats": {
           "hp": 62500.0,
-          "cost": 900.0,
+          "cost": 1000.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -614,26 +614,7 @@
           }
         },
         "shield": {
-          "id": "EF_GroundTypeShieldKai_PR",
-          "hp": 10000.0,
-          "defenses": {
-            "beam": {
-              "flat": 0.0,
-              "percent": 0.0
-            },
-            "dp": {
-              "flat": 15.0,
-              "percent": 5.0
-            },
-            "melee": {
-              "flat": 75.0,
-              "percent": 5.0
-            },
-            "shell": {
-              "flat": 15.0,
-              "percent": 5.0
-            }
-          }
+          "$resource": "res://data/library/shields/EF_GroundTypeShieldKai_PR.json"
         },
         "sourceStats": {
           "enBeforeReduction": 750.0,
@@ -807,7 +788,7 @@
           "dazeDuration": 1.0,
           "staggerDuration": 2.0
         },
-        "combatRole": "general",
+        "combatRole": "raid",
         "rig": {
           "version": 2.0,
           "space": "parent-local",
@@ -815,18 +796,140 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/HADES_2.json",
+            "$resource": "res://data/library/abilities/HADES.json",
             "overrides": {
               "form": {
-                "main_slots": [
-                  9,
-                  1,
-                  13
+                "layers": [
+                  {
+                    "name": "EF_GroundTypeBazooka_NotUsing",
+                    "texture": "System_EF_GroundTypeBazooka.png"
+                  },
+                  {
+                    "name": "LeftFoot",
+                    "texture": "System_RX_80PR_HADES_Foot_1.png"
+                  },
+                  {
+                    "name": "RightFoot",
+                    "texture": "System_RX_80PR_HADES_Foot_1.png"
+                  },
+                  {
+                    "name": "LeftLeg",
+                    "texture": "System_RX_80PR_HADES_LegL_2.png"
+                  },
+                  {
+                    "name": "RightLeg",
+                    "texture": "System_RX_80PR_HADES_LegR_2.png"
+                  },
+                  {
+                    "name": "EF_90mmMG_NotUsing",
+                    "texture": "System_EF_90mmMG.png"
+                  },
+                  {
+                    "name": "EF_GroundTypeBeamRifle_NotUsing",
+                    "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+                  },
+                  {
+                    "name": "Crotch",
+                    "texture": "System_RX_80PR_HADES_Crotch_1.png"
+                  },
+                  {
+                    "name": "ArmL",
+                    "texture": "System_RX_80PR_HADES_ArmL_1.png"
+                  },
+                  {
+                    "name": "ArmR",
+                    "texture": "System_RX_80PR_HADES_ArmR_1.png"
+                  },
+                  {
+                    "name": "Body",
+                    "texture": "System_RX_80PR_HADES_Body_1.png"
+                  },
+                  {
+                    "name": "EF_90mmMG",
+                    "texture": "System_EF_90mmMG.png"
+                  },
+                  {
+                    "name": "EF_GroundTypeBeamRifle",
+                    "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+                  },
+                  {
+                    "name": "EF_BeamSaber_AF_Fast",
+                    "texture": "System_EF_BeamSaber.png"
+                  },
+                  {
+                    "name": "ShoulderL",
+                    "texture": "System_RX_80PR_HADES_ShoulderL_1.png"
+                  },
+                  {
+                    "name": "ShoulderR",
+                    "texture": "System_RX_80PR_HADES_ShoulderR_1.png"
+                  },
+                  {
+                    "name": "EF_GroundTypeBazooka",
+                    "texture": "System_EF_GroundTypeBazooka.png"
+                  },
+                  {
+                    "name": "Shield",
+                    "texture": "System_EF_GroundTypeShieldKai_PR.png"
+                  },
+                  {
+                    "name": "Head",
+                    "texture": "System_RX_80PR_HADES_Head_1.png"
+                  },
+                  {
+                    "name": "Head_Close",
+                    "texture": "System_RX_80PR_HADES_Head_1_Close.png"
+                  }
                 ],
-                "secondary_slots": [
-                  5,
-                  6,
-                  7
+                "textures": {
+                  "System_EF_180mmCannon.png": {
+                    "$delete": true
+                  },
+                  "System_RX_80PR_HADES_Backpack_180mmCannon_1.png": {
+                    "$delete": true
+                  },
+                  "System_RX_80PR_HADES_Foot_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Foot_1.png",
+                  "System_RX_80PR_HADES_LegL_2.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_LegL_2.png",
+                  "System_RX_80PR_HADES_LegR_2.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_LegR_2.png",
+                  "System_EF_90mmMG.png": "res://assets/units/RX_80PR/system/EF_90mmMG.png",
+                  "System_RX_80PR_HADES_Crotch_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Crotch_1.png",
+                  "System_RX_80PR_HADES_ArmL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmL_1.png",
+                  "System_RX_80PR_HADES_ArmR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmR_1.png",
+                  "System_RX_80PR_HADES_Body_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Body_1.png",
+                  "System_RX_80PR_HADES_ShoulderL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderL_1.png",
+                  "System_RX_80PR_HADES_ShoulderR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderR_1.png",
+                  "System_RX_80PR_HADES_Head_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1.png",
+                  "System_RX_80PR_HADES_Head_1_Close.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1_Close.png",
+                  "System_EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png"
+                },
+                "main_slots": [9.0, 1.0, 13.0],
+                "secondary_slots": [5.0, 6.0, 7.0],
+                "abilities": [
+                  {
+                    "$resource": "res://data/library/abilities/HADES.json",
+                    "overrides": {
+                      "form": {
+                        "$delete": true
+                      }
+                    }
+                  },
+                  {
+                    "$resource": "res://data/library/abilities/emergency_evasion.json"
+                  },
+                  {
+                    "$resource": "res://data/library/abilities/forced_injection.json",
+                    "overrides": {
+                      "level": 2.0,
+                      "description": "起步推进速度额外提高100点。"
+                    }
+                  },
+                  {
+                    "$resource": "res://data/library/abilities/tackle.json",
+                    "overrides": {
+                      "level": 2.0,
+                      "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+                    }
+                  }
                 ]
               }
             }
@@ -838,7 +941,11 @@
             "$resource": "res://data/library/abilities/forced_injection.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_72.json"
+            "$resource": "res://data/library/abilities/tackle.json",
+            "overrides": {
+              "level": 2.0,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+            }
           }
         ],
         "wip": false,
@@ -965,11 +1072,11 @@
             "duration": 30.0,
             "shootingSpeedMultiplier": 1.25,
             "meleeSpeedMultiplier": 1.25,
-            "boostSpeedBonus": 50,
+            "boostSpeedBonus": 50.0,
             "boostRecoveryMultiplier": 1.25,
             "attackBonus": {
-              "shooting": 25,
-              "melee": 25
+              "shooting": 25.0,
+              "melee": 25.0
             },
             "description": "持续30秒。射击和格斗速度提高25%，两项伤害加成各增加25个百分点。推进速度提高50点，推进器恢复速度提高25%。结束后冷却90秒。"
           }
@@ -1237,87 +1344,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json",
-          "overrides": {
-            "clip": "Common_Melee_Double_G",
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Melee_Double_G",
-                "sourceWindup": 0.32,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.5439999999999998,
-                "strikes": 2.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 7500.0,
-                "dpDamage": 750.0,
-                "swingEffects": [],
-                "displayIndex": 11.0
-              },
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Pose_A",
-                "sourceWindup": 0.0,
-                "hitStart": 0.2,
-                "hitEnd": 0.4,
-                "playbackRate": 1.25,
-                "animationDuration": 1.8,
-                "strikes": 4.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 7500.0,
-                "dpDamage": 750.0,
-                "swingEffects": [],
-                "displayIndex": 11.0
-              }
-            ],
-            "clashFinish": {
-              "clip": "Common_Melee_Double_F"
-            }
-          }
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_DE/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
@@ -1450,8 +1477,8 @@
           }
         }
       ],
-      "main_slots": [12, 1.0, 13],
-      "secondary_slots": [5.0, 6.0, 7],
+      "main_slots": [12.0, 1.0, 13.0],
+      "secondary_slots": [5.0, 6.0, 7.0],
       "skills": [],
       "loadout": {
         "library": {
@@ -1908,34 +1935,6 @@
         "name": "陆战型火箭筒套件",
         "cost": 25.0,
         "unit": {
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/HADES_2.json",
-              "overrides": {
-                "form": {
-                  "main_slots": [
-                    9,
-                    4,
-                    13
-                  ],
-                  "secondary_slots": [
-                    5,
-                    6,
-                    7
-                  ]
-                }
-              }
-            },
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/forced_injection.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
-          ],
           "layers": [
             {
               "$visual": "res://data/library/weapons/EF_GroundTypeBazooka/visuals/EF_GroundTypeBazooka_NotUsing.json",
@@ -2233,9 +2232,140 @@
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/HADES.json",
+              "overrides": {
+                "form": {
+                  "layers": [
+                    {
+                      "name": "EF_GroundTypeBazooka_NotUsing",
+                      "texture": "System_EF_GroundTypeBazooka.png"
+                    },
+                    {
+                      "name": "LeftFoot",
+                      "texture": "System_RX_80PR_HADES_Foot_1.png"
+                    },
+                    {
+                      "name": "RightFoot",
+                      "texture": "System_RX_80PR_HADES_Foot_1.png"
+                    },
+                    {
+                      "name": "LeftLeg",
+                      "texture": "System_RX_80PR_HADES_LegL_2.png"
+                    },
+                    {
+                      "name": "RightLeg",
+                      "texture": "System_RX_80PR_HADES_LegR_2.png"
+                    },
+                    {
+                      "name": "EF_90mmMG_NotUsing",
+                      "texture": "System_EF_90mmMG.png"
+                    },
+                    {
+                      "name": "EF_GroundTypeBeamRifle_NotUsing",
+                      "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+                    },
+                    {
+                      "name": "Crotch",
+                      "texture": "System_RX_80PR_HADES_Crotch_1.png"
+                    },
+                    {
+                      "name": "ArmL",
+                      "texture": "System_RX_80PR_HADES_ArmL_1.png"
+                    },
+                    {
+                      "name": "ArmR",
+                      "texture": "System_RX_80PR_HADES_ArmR_1.png"
+                    },
+                    {
+                      "name": "Body",
+                      "texture": "System_RX_80PR_HADES_Body_1.png"
+                    },
+                    {
+                      "name": "EF_90mmMG",
+                      "texture": "System_EF_90mmMG.png"
+                    },
+                    {
+                      "name": "EF_GroundTypeBeamRifle",
+                      "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+                    },
+                    {
+                      "name": "EF_BeamSaber_AF_Fast",
+                      "texture": "System_EF_BeamSaber.png"
+                    },
+                    {
+                      "name": "ShoulderL",
+                      "texture": "System_RX_80PR_HADES_ShoulderL_1.png"
+                    },
+                    {
+                      "name": "ShoulderR",
+                      "texture": "System_RX_80PR_HADES_ShoulderR_1.png"
+                    },
+                    {
+                      "name": "EF_GroundTypeBazooka",
+                      "texture": "System_EF_GroundTypeBazooka.png"
+                    },
+                    {
+                      "name": "Shield",
+                      "texture": "System_EF_GroundTypeShieldKai_PR.png"
+                    },
+                    {
+                      "name": "Head",
+                      "texture": "System_RX_80PR_HADES_Head_1.png"
+                    },
+                    {
+                      "name": "Head_Close",
+                      "texture": "System_RX_80PR_HADES_Head_1_Close.png"
+                    }
+                  ],
+                  "textures": {
+                    "System_EF_180mmCannon.png": {
+                      "$delete": true
+                    },
+                    "System_RX_80PR_HADES_Backpack_180mmCannon_1.png": {
+                      "$delete": true
+                    },
+                    "System_RX_80PR_HADES_Foot_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Foot_1.png",
+                    "System_RX_80PR_HADES_LegL_2.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_LegL_2.png",
+                    "System_RX_80PR_HADES_LegR_2.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_LegR_2.png",
+                    "System_EF_90mmMG.png": "res://assets/units/RX_80PR/system/EF_90mmMG.png",
+                    "System_RX_80PR_HADES_Crotch_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Crotch_1.png",
+                    "System_RX_80PR_HADES_ArmL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmL_1.png",
+                    "System_RX_80PR_HADES_ArmR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmR_1.png",
+                    "System_RX_80PR_HADES_Body_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Body_1.png",
+                    "System_RX_80PR_HADES_ShoulderL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderL_1.png",
+                    "System_RX_80PR_HADES_ShoulderR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderR_1.png",
+                    "System_RX_80PR_HADES_Head_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1.png",
+                    "System_RX_80PR_HADES_Head_1_Close.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1_Close.png",
+                    "System_EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png"
+                  },
+                  "main_slots": [9.0, 4.0, 13.0],
+                  "secondary_slots": [5.0, 6.0, 7.0]
+                }
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "起步推进速度额外提高100点。"
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+              }
+            }
           ]
         },
-        "main_slots": [12, 4.0, 13],
+        "main_slots": [12.0, 4.0, 13.0],
         "boostSpeedDelta": -15.0,
         "turnSpeedDelta": -30.0
       }
@@ -2248,34 +2378,6 @@
         "name": "光束步枪套件",
         "cost": 50.0,
         "unit": {
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/HADES_2.json",
-              "overrides": {
-                "form": {
-                  "main_slots": [
-                    9,
-                    3,
-                    13
-                  ],
-                  "secondary_slots": [
-                    5,
-                    6,
-                    7
-                  ]
-                }
-              }
-            },
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/forced_injection.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
-          ],
           "layers": [
             {
               "$visual": "res://data/library/weapons/EF_GroundTypeBazooka/visuals/EF_GroundTypeBazooka_NotUsing.json",
@@ -2579,9 +2681,140 @@
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
+          ],
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/HADES.json",
+              "overrides": {
+                "form": {
+                  "layers": [
+                    {
+                      "name": "EF_GroundTypeBazooka_NotUsing",
+                      "texture": "System_EF_GroundTypeBazooka.png"
+                    },
+                    {
+                      "name": "LeftFoot",
+                      "texture": "System_RX_80PR_HADES_Foot_1.png"
+                    },
+                    {
+                      "name": "RightFoot",
+                      "texture": "System_RX_80PR_HADES_Foot_1.png"
+                    },
+                    {
+                      "name": "LeftLeg",
+                      "texture": "System_RX_80PR_HADES_LegL_2.png"
+                    },
+                    {
+                      "name": "RightLeg",
+                      "texture": "System_RX_80PR_HADES_LegR_2.png"
+                    },
+                    {
+                      "name": "EF_90mmMG_NotUsing",
+                      "texture": "System_EF_90mmMG.png"
+                    },
+                    {
+                      "name": "EF_GroundTypeBeamRifle_NotUsing",
+                      "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+                    },
+                    {
+                      "name": "Crotch",
+                      "texture": "System_RX_80PR_HADES_Crotch_1.png"
+                    },
+                    {
+                      "name": "ArmL",
+                      "texture": "System_RX_80PR_HADES_ArmL_1.png"
+                    },
+                    {
+                      "name": "ArmR",
+                      "texture": "System_RX_80PR_HADES_ArmR_1.png"
+                    },
+                    {
+                      "name": "Body",
+                      "texture": "System_RX_80PR_HADES_Body_1.png"
+                    },
+                    {
+                      "name": "EF_90mmMG",
+                      "texture": "System_EF_90mmMG.png"
+                    },
+                    {
+                      "name": "EF_GroundTypeBeamRifle",
+                      "texture": "System_EF_GroundTypeBeamRifle_PR.png"
+                    },
+                    {
+                      "name": "EF_BeamSaber_AF_Fast",
+                      "texture": "System_EF_BeamSaber.png"
+                    },
+                    {
+                      "name": "ShoulderL",
+                      "texture": "System_RX_80PR_HADES_ShoulderL_1.png"
+                    },
+                    {
+                      "name": "ShoulderR",
+                      "texture": "System_RX_80PR_HADES_ShoulderR_1.png"
+                    },
+                    {
+                      "name": "EF_GroundTypeBazooka",
+                      "texture": "System_EF_GroundTypeBazooka.png"
+                    },
+                    {
+                      "name": "Shield",
+                      "texture": "System_EF_GroundTypeShieldKai_PR.png"
+                    },
+                    {
+                      "name": "Head",
+                      "texture": "System_RX_80PR_HADES_Head_1.png"
+                    },
+                    {
+                      "name": "Head_Close",
+                      "texture": "System_RX_80PR_HADES_Head_1_Close.png"
+                    }
+                  ],
+                  "textures": {
+                    "System_EF_180mmCannon.png": {
+                      "$delete": true
+                    },
+                    "System_RX_80PR_HADES_Backpack_180mmCannon_1.png": {
+                      "$delete": true
+                    },
+                    "System_RX_80PR_HADES_Foot_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Foot_1.png",
+                    "System_RX_80PR_HADES_LegL_2.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_LegL_2.png",
+                    "System_RX_80PR_HADES_LegR_2.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_LegR_2.png",
+                    "System_EF_90mmMG.png": "res://assets/units/RX_80PR/system/EF_90mmMG.png",
+                    "System_RX_80PR_HADES_Crotch_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Crotch_1.png",
+                    "System_RX_80PR_HADES_ArmL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmL_1.png",
+                    "System_RX_80PR_HADES_ArmR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ArmR_1.png",
+                    "System_RX_80PR_HADES_Body_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Body_1.png",
+                    "System_RX_80PR_HADES_ShoulderL_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderL_1.png",
+                    "System_RX_80PR_HADES_ShoulderR_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_ShoulderR_1.png",
+                    "System_RX_80PR_HADES_Head_1.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1.png",
+                    "System_RX_80PR_HADES_Head_1_Close.png": "res://assets/units/RX_80PR/system/RX_80PR_HADES_Head_1_Close.png",
+                    "System_EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png"
+                  },
+                  "main_slots": [9.0, 3.0, 13.0],
+                  "secondary_slots": [5.0, 6.0, 7.0]
+                }
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "起步推进速度额外提高100点。"
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+              }
+            }
           ]
         },
-        "main_slots": [12, 3.0, 13]
+        "main_slots": [12.0, 3.0, 13.0]
       }
     }
   ],

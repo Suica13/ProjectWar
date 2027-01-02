@@ -663,26 +663,7 @@
           }
         },
         "shield": {
-          "id": "EF_NT_1_Shield",
-          "hp": 8500,
-          "defenses": {
-            "beam": {
-              "percent": 5.0,
-              "flat": 12.5
-            },
-            "shell": {
-              "percent": 5.0,
-              "flat": 12.5
-            },
-            "melee": {
-              "percent": 2.5,
-              "flat": 125.0
-            },
-            "dp": {
-              "percent": 5.0,
-              "flat": 12.5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_NT_1_Shield.json"
         },
         "sourceStats": {
           "enBeforeReduction": 950,
@@ -1301,56 +1282,7 @@
         "groups": [],
         "shields": {
           "EF_NT_1_Shield": {
-            "id": "EF_NT_1_Shield",
-            "art": "res://assets/units/RX_78NT_1/textures/EF_NT_1_Shield.png",
-            "texture": "EF_NT_1_Shield.png",
-            "name": "NT-1 专用盾牌",
-            "hitbox": {
-              "width": 14,
-              "length": 50
-            },
-            "category": "shield",
-            "hp": 8500,
-            "defenses": {
-              "beam": {
-                "percent": 5.0,
-                "flat": 12.5
-              },
-              "shell": {
-                "percent": 5.0,
-                "flat": 12.5
-              },
-              "melee": {
-                "percent": 2.5,
-                "flat": 125.0
-              },
-              "dp": {
-                "percent": 5.0,
-                "flat": 12.5
-              }
-            },
-            "bindings": [],
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_NT_1_Shield.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "scaleX": 1.15,
-              "rotation": 5,
-              "offset": {
-                "x": -7.5,
-                "y": 7.5
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            }
+            "$resource": "res://data/library/shields/EF_NT_1_Shield.json"
           }
         },
         "default_shield": "EF_NT_1_Shield",

@@ -146,9 +146,11 @@ public partial class WarWeaponController
             Vector2 origin = _state.Display.Call(Muzzle, index, barrel, station >= 0 ? number : barrel).AsVector2();
             double angle = Bearing(origin, shot, barrel, i == 0 ? independent : null);
             _barrels[index] = cursor + 1;
-            using var cable = wire ? shot.Duplicate() : null;
-            if (cable != null) cable["wire_barrel"] = barrel;
-            _actor.EmitSignal(ShotSignal, _actor, origin, Vector2.FromAngle((float)angle), cable ?? shot);
+            // A linked salvo has one firing cue. Keep both projectiles and their muzzle FX.
+            using var emitted = wire || i > 0 ? shot.Duplicate() : null;
+            if (wire) emitted!["wire_barrel"] = barrel;
+            if (i > 0) emitted!.Remove("sound");
+            _actor.EmitSignal(ShotSignal, _actor, origin, Vector2.FromAngle((float)angle), emitted ?? shot);
         }
         if (!paid) finish_discharge(index);
     }

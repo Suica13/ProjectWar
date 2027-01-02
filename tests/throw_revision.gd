@@ -148,6 +148,10 @@ func run():
 		var projectile=system.active.back()
 		check(projectile.ground and projectile.destination==actor.position+Vector2.RIGHT*expected,"explosive clamp "+id)
 		system.active.clear()
+		if id=="Common_Grenade_B":
+			check(is_equal_approx(projectile.life,projectile.flight),"grenade B detonates on impact")
+			check(weapon.damage==3750 and weapon.explosionDamage==3000,"grenade B direct and area damage")
+			check(weapon.tuning.magazine==2 and weapon.tuning.speed==900,"grenade B uses A magazine and speed")
 		if id=="Common_Grenade_A":
 			source.tuning=source.tuning.duplicate()
 			source.tuning.range=875
@@ -155,6 +159,10 @@ func run():
 			system.fire(actor,actor.position,Vector2.RIGHT,custom)
 			check(custom.tuning.range==875 and system.active.back().destination==actor.position+Vector2.RIGHT*875,"respect custom grenade range")
 			system.active.clear()
+	for kit in ["kit_0","kit_1","kit_2"]:
+		var kit_model = root.get_node("Catalog").model(root.get_node("Session").default_config("RGM_79GL",kit))
+		var grenade = kit_model.weapons.filter(func(w):return w.id=="Common_Grenade_B").front()
+		check(grenade.damage==3750 and grenade.explosionDamage==3000 and grenade.parameters.kind=="impact_grenade","kit inherits impact grenade "+kit)
 	screen.queue_free()
 	await process_frame
 	print("THROWS failures=",failures)

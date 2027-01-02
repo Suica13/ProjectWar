@@ -63,7 +63,7 @@
     {
       "id": "standard",
       "name": "标准套件",
-      "cost": 50.0,
+      "cost": 0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "RGM_79F",
@@ -464,11 +464,19 @@
               "length": 62.0
             },
             "shieldId": "EF_RGM_79F_Shield"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/visuals/Saber_R.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Dash_Sweep_Saber_R",
+              "texture": "EF_BeamSaber_Dash_Sweep_EF_BeamSaber.png",
+              "equipmentOwners": ["EF_BeamSaber_Dash_Sweep"]
+            }
           }
         ],
         "stats": {
           "hp": 39500.0,
-          "cost": 375.0,
+          "cost": 550.0,
           "adaptability": {
             "ground": 100.0,
             "space": 50.0,
@@ -506,26 +514,7 @@
           }
         },
         "shield": {
-          "id": "EF_RGM_79F_Shield",
-          "hp": 10000.0,
-          "defenses": {
-            "shell": {
-              "percent": 5.0,
-              "flat": 15.0
-            },
-            "beam": {
-              "percent": 0.0,
-              "flat": 0.0
-            },
-            "melee": {
-              "percent": 5.0,
-              "flat": 75.0
-            },
-            "dp": {
-              "percent": 5.0,
-              "flat": 15.0
-            }
-          }
+          "$resource": "res://data/library/shields/EF_RGM_79F_Shield.json"
         },
         "sourceStats": {
           "hp": 19500.0,
@@ -614,7 +603,7 @@
         },
         "hangars": [],
         "pilotForms": [],
-        "boostCapacity": 135.0,
+        "boostCapacity": 140.0,
         "mobility": {
           "moveSpeed": 70.0,
           "boostSpeed": 185.0,
@@ -641,8 +630,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 18.0,
-          "boostOverHeatRecoverSpeed": 27.0,
+          "boostRecoverSpeed": 18.666666666666668,
+          "boostOverHeatRecoverSpeed": 28.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -663,7 +652,7 @@
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
           {
-            "$resource": "res://data/library/abilities/tackle_164.json"
+            "$resource": "res://data/library/abilities/tackle.json"
           }
         ],
         "abilityOptions": [],
@@ -840,9 +829,12 @@
               }
             }
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/weapon.json"
         }
       ],
-      "main_slots": [0.0, 1.0, 3.0],
+      "main_slots": [5, 1.0, 3.0],
       "secondary_slots": [4.0],
       "skills": [],
       "loadout": {
@@ -876,6 +868,12 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_DoubleVulcan_MS"
+          },
+          "EF_BeamSaber_Dash_Sweep": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Dash_Sweep"
           }
         },
         "layers": [
@@ -1146,6 +1144,14 @@
                 "kit": ["standard"]
               },
               "equipmentOwners": ["EF_BeamSaber_F"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/visuals/Saber_R.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Dash_Sweep_Saber_R",
+              "texture": "EF_BeamSaber_Dash_Sweep_EF_BeamSaber.png",
+              "equipmentOwners": ["EF_BeamSaber_Dash_Sweep"]
             }
           }
         ],

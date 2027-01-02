@@ -20,22 +20,22 @@
     "clipAtMuzzle": true
   },
   "tuning": {
-    "speed": 3250.0,
+    "speed": 4000.0,
     "lifetime": 2.5
   },
   "damageComponents": {
-    "beam": 7500.0,
+    "beam": 10000.0,
     "beamAP": 2500.0
   },
   "explicitLifetime": true,
-  "damage": 10000.0,
+  "damage": 12500.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "beam": 7500.0,
+        "beam": 10000.0,
         "beamAP": 2500.0
       }
     }
   },
-  "damagePerShot": 10000.0
+  "damagePerShot": 12500.0
 }

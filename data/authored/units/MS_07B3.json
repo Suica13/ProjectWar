@@ -456,26 +456,7 @@
           }
         },
         "shield": {
-          "id": "ZN_GattlingShield_Blue",
-          "hp": 10000.0,
-          "defenses": {
-            "beam": {
-              "flat": 0.0,
-              "percent": 0.0
-            },
-            "dp": {
-              "flat": 12.5,
-              "percent": 5.0
-            },
-            "melee": {
-              "flat": 75.0,
-              "percent": 2.5
-            },
-            "shell": {
-              "flat": 12.5,
-              "percent": 5.0
-            }
-          }
+          "$resource": "res://data/library/shields/ZN_GattlingShield_Blue.json"
         },
         "sourceStats": {
           "enBeforeReduction": 650.0,

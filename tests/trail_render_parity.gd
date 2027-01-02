@@ -68,7 +68,7 @@ class RoundCanvas extends Node2D:
 			var size := Vector2(4,29.6)
 			var tracer := 0.0 if i%2 == 0 else 12.0
 			var row: int = query.seed_flight(pos,direction,600,1,600,null,0,0,height,space,true,false,-1,height,0,Vector2.INF,0.0,false)
-			query.bind_sprite(row,size,muzzle,5.0,0,0,82,0.875,tracer)
+			query.bind_sprite(row,size,muzzle,5.0,0,0,82,0.875,tracer,i%5 != 1)
 			order.append(row)
 			if i == 20:
 				dropped = row
@@ -79,7 +79,7 @@ class RoundCanvas extends Node2D:
 			stream.append(Vector2(direction.angle()+PI/2,height))
 			stream.append(size)
 			stream.append(Vector2(0.875,tracer))
-			stream.append(pos if not space and height > 0 else Vector2.INF)
+			stream.append(pos if i%5 != 1 and not space and height > 0 else Vector2.INF)
 			stream.append(muzzle)
 		query.order_flights(order)
 		query.take_flight(dropped)
@@ -89,7 +89,7 @@ class RoundCanvas extends Node2D:
 	func _draw() -> void:
 		trails.begin_draw()
 		if direct:
-			stop = query.paint_flights(self,trails,SHEET,CLIP,SUN,0,66)
+			stop = query.paint_flights(self,trails,SHEET,CLIP,SUN,0,66,true)
 		else:
 			trails.draw_rounds(self,SHEET,stream,SUN)
 

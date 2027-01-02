@@ -393,26 +393,7 @@
           }
         },
         "shield": {
-          "id": "EF_LateStandardTypeShield_BD_3",
-          "hp": 10000,
-          "defenses": {
-            "shell": {
-              "percent": 5,
-              "flat": 20
-            },
-            "beam": {
-              "percent": 5,
-              "flat": 20
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 90
-            },
-            "dp": {
-              "percent": 5,
-              "flat": 15
-            }
-          }
+          "$resource": "res://data/library/shields/EF_LateStandardTypeShield_BD_3.json"
         },
         "sourceStats": {
           "hp": 45000,
@@ -1215,56 +1196,7 @@
         "groups": [],
         "shields": {
           "EF_LateStandardTypeShield_BD_3": {
-            "id": "EF_LateStandardTypeShield_BD_3",
-            "name": "EF_LateStandardTypeShield_BD_3",
-            "texture": "EF_LateStandardTypeShield_BD_3.png",
-            "textureHash": "babb857b52ad87a4db1a54b31df28a35bbef196f79c17480f5c19d50e241b656",
-            "art": "res://assets/shared/equipment/EF_LateStandardTypeShield_BD_3.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_LateStandardTypeShield_BD_3.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 10,
-              "offset": {
-                "x": -7,
-                "y": 6
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": [
-                "leftArm"
-              ]
-            },
-            "hp": 10000,
-            "defenses": {
-              "shell": {
-                "percent": 5,
-                "flat": 20
-              },
-              "beam": {
-                "percent": 5,
-                "flat": 20
-              },
-              "melee": {
-                "percent": 5,
-                "flat": 90
-              },
-              "dp": {
-                "percent": 5,
-                "flat": 15
-              }
-            },
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "category": "shield",
-            "bindings": []
+            "$resource": "res://data/library/shields/EF_LateStandardTypeShield_BD_3.json"
           }
         },
         "default_shield": "EF_LateStandardTypeShield_BD_3",

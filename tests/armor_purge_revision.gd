@@ -1,7 +1,7 @@
 extends SceneTree
 
 const PAIRS := {
-	"FA_78_1":"FA_78_1_NA", "FA_78_3":"RX_78_7",
+	"FA_78_3":"RX_78_7",
 	"RX_78NT_1_FA":"RX_78NT_1", "FA_78NT_1":"RX_78NT_1",
 	"RX_79_G_WithBackpack":"RX_79_G", "RGM_79_G_WithBackpack":"RGM_79_G",
 	"RX_79_G_Ez8_WithBackpack":"RX_79_G_Ez8"
@@ -111,7 +111,7 @@ func run():
 			check(a.model.unit.id==PAIRS[id] and a.hp==hp and a.abilities.system_spec().is_empty(),label+" reboard")
 			a.restore()
 			check(a.config==before and a.model.unit.id==id and a.broken_parts.is_empty(),label+" next life")
-	check(count>=18,"all remaining armor purge kits")
+	check(count>=17,"all remaining armor purge kits")
 	deploy(a,session,"RX_78NT_1_FA","")
 	var spec=a.abilities.system_spec().duplicate(true)
 	spec.heal=0.08
@@ -120,11 +120,12 @@ func run():
 	a.hp=a.attributes.hp*0.94
 	activate(a)
 	check(a.hp==a.attributes.hp,"recovery capped by target hull")
-	for variant in catalog.definition("RGM_79FP").data.variants:
-		deploy(a,session,"RGM_79FP",variant.id)
-		check(a.abilities.system_spec().get("id","")!="armor_purge","Striker has no purge in "+variant.id)
-		activate(a)
-		check(a.model.unit.id=="RGM_79FP" and a.abilities.active.is_empty(),"Striker keeps armor in "+variant.id)
+	for id in ["RGM_79FP","FA_78_1"]:
+		for variant in catalog.definition(id).data.variants:
+			deploy(a,session,id,variant.id)
+			check(a.abilities.system_spec().get("id","")!="armor_purge",id+" has no purge in "+variant.id)
+			activate(a)
+			check(a.model.unit.id==id and a.abilities.active.is_empty(),id+" keeps armor in "+variant.id)
 	for id in ["RX_79_BD_1","RX_79_BD_2","RX_79_BD_2_NMBS","RX_79_BD_3","MS_08TX_Kai"]:
 		for variant in catalog.definition(id).data.variants:
 			deploy(a,session,id,variant.id)

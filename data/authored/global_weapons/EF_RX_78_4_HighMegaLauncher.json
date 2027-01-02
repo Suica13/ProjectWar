@@ -1,0 +1,11 @@
+{
+  "tuning": {
+    "range": 2500.0
+  },
+  "reserveAmmo": 1.0,
+  "irradiation": {
+    "width": 100.0,
+    "warningSeconds": 0.75,
+    "turnRate": 10.0
+  }
+}

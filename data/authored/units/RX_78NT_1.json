@@ -76,7 +76,7 @@
     {
       "id": "beam_rifle",
       "name": "光束步枪套件",
-      "cost": 0,
+      "cost": 0.0,
       "main_slots": [0.0, 1.0],
       "secondary_slots": [3.0, 4.0],
       "unit": {
@@ -522,26 +522,7 @@
           }
         },
         "shield": {
-          "id": "EF_NT_1_Shield",
-          "hp": 8500.0,
-          "defenses": {
-            "beam": {
-              "percent": 5.0,
-              "flat": 12.5
-            },
-            "shell": {
-              "percent": 5.0,
-              "flat": 12.5
-            },
-            "melee": {
-              "percent": 2.5,
-              "flat": 125.0
-            },
-            "dp": {
-              "percent": 5.0,
-              "flat": 12.5
-            }
-          }
+          "$resource": "res://data/library/shields/EF_NT_1_Shield.json"
         },
         "sourceStats": {
           "enBeforeReduction": 950.0,
@@ -659,10 +640,19 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/tackle_72.json"
+            "$resource": "res://data/library/abilities/tackle.json",
+            "overrides": {
+              "level": 2.0,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+            }
           },
           {
-            "$resource": "res://data/library/abilities/emergency_evasion.json"
+            "$resource": "res://data/library/abilities/emergency_evasion.json",
+            "overrides": {
+              "level": 2,
+              "boostCost": 100,
+              "description": "消耗100点推进器，解除硬直并清空 DP。回避中耐久和 DP 伤害减少50%。余量不足时仍可回避，耗尽后过热。"
+            }
           },
           {
             "$resource": "res://data/library/abilities/forced_injection.json"
@@ -1053,10 +1043,7 @@
         "groups": [],
         "shields": {
           "EF_NT_1_Shield": {
-            "$resource": "res://data/library/shields/EF_NT_1_Shield.json",
-            "overrides": {
-              "hp": 15000.0
-            }
+            "$resource": "res://data/library/shields/EF_NT_1_Shield.json"
           },
           "EF_EarlyStandardTypeShield_Red_B": {
             "$resource": "res://data/library/shields/EF_EarlyStandardTypeShield_Red_B.json"
@@ -1081,7 +1068,22 @@
           "duel": {
             "boostRecoverSpeed": 26.0,
             "boostOverHeatRecoverSpeed": 39.0
-          }
+          },
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/tackle.json",
+              "overrides": {
+                "level": 2.0,
+                "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/forced_injection.json"
+            }
+          ]
         },
         "loadout": {
           "shields": {

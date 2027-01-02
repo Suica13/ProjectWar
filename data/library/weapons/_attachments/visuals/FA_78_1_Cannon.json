@@ -3,13 +3,13 @@
     "name": "FA_78_1_Cannon",
     "texture": "FA_78_1_Cannon_FA_1.png",
     "bone": "Body",
-    "order": 7.0,
+    "order": 6.5,
     "rotation": 0.0,
     "offset": {
       "x": 7.5,
-      "y": 2.0
+      "y": 8
     },
     "visibleWhen": {}
   },
-  "texturePath": "res://assets/shared/equipment/FA_78_1_Cannon_FA_1.png"
+  "texturePath": "res://assets/units/FA_78_1/textures/FA_78_1_Cannon_FA_1.png"
 }

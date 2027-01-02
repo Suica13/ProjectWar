@@ -448,26 +448,7 @@
           }
         },
         "shield": {
-          "id": "EF_RX_78_4_Shield",
-          "hp": 10000,
-          "defenses": {
-            "shell": {
-              "percent": 5,
-              "flat": 15
-            },
-            "beam": {
-              "percent": 5,
-              "flat": 15
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 75
-            },
-            "dp": {
-              "percent": 5,
-              "flat": 15
-            }
-          }
+          "$resource": "res://data/library/shields/EF_RX_78_4_Shield.json"
         },
         "sourceStats": {
           "hp": 42000,
@@ -1091,54 +1072,27 @@
         "groups": [],
         "shields": {
           "EF_RX_78_4_Shield": {
-            "id": "EF_RX_78_4_Shield",
-            "name": "EF_RX_78_4_Shield",
-            "texture": "EF_RX_78_4_Shield.png",
-            "textureHash": "f81be2fea0e7e21c4d0c8594bc099dda32d3fc1fda17d32a1f6faee5b2e8ff77",
-            "art": "res://assets/units/RX_78_4/textures/EF_RX_78_4_Shield.png",
-            "layer": {
-              "name": "Shield",
-              "texture": "EF_RX_78_4_Shield.png",
-              "bone": "LeftArm",
-              "order": 6.5,
-              "scale": 1,
-              "rotation": 10,
-              "offset": {
-                "x": -7,
-                "y": 6
-              },
-              "visibleWhen": {
-                "shieldVisible": true
-              },
-              "requiredParts": ["leftArm"]
-            },
-            "hp": 10000,
-            "defenses": {
-              "shell": {
-                "percent": 5,
-                "flat": 15
-              },
-              "beam": {
-                "percent": 5,
-                "flat": 15
-              },
-              "melee": {
-                "percent": 5,
-                "flat": 75
-              },
-              "dp": {
-                "percent": 5,
-                "flat": 15
+            "$resource": "res://data/library/shields/EF_RX_78_4_Shield.json",
+            "overrides": {
+              "layer": {
+                "name": "Shield",
+                "texture": "EF_RX_78_4_Shield.png",
+                "bone": "LeftArm",
+                "order": 6.5,
+                "scale": 1,
+                "rotation": 10,
+                "offset": {
+                  "x": -7,
+                  "y": 6
+                },
+                "visibleWhen": {
+                  "shieldVisible": true
+                },
+                "requiredParts": [
+                  "leftArm"
+                ]
               }
-            },
-            "hitbox": {
-              "width": 14,
-              "length": 62
-            },
-            "boostSpeedPenalty": -15,
-            "turnSpeedPenalty": -5,
-            "category": "shield",
-            "bindings": []
+            }
           }
         },
         "default_shield": "EF_RX_78_4_Shield",

@@ -122,7 +122,7 @@ func check_loading(world):
  var art=load("res://scripts/rendering/battle_art.gd")
  var models={}
  var configs={}
- for id in ["MS_06V","MTank","FA_78_1"]:
+ for id in ["MS_06V","MTank","FA_78_1","FA_78_3"]:
   var config=root.get_node("Session").default_config(id)
   var key=JSON.stringify(config)
   models[key]=root.get_node("Session").model(config)
@@ -132,7 +132,8 @@ func check_loading(world):
  for key in original:check(original[key]==configs[key],"no mutation of starting loadout")
  check(configs.values().any(func(c):return c.get("transformed",false)),"alternate armament in preload list")
  check(configs.values().any(func(c):return c.get("authored_form","")=="ejection"),"ejected turret in preload list")
- check(configs.values().any(func(c):return c.get("authored_form","")=="armor_purge"),"purged hull in preload list")
+ check(configs.values().any(func(c):return c.get("unit")=="FA_78_3" and c.get("authored_form","")=="armor_purge"),"purged hull in preload list")
+ check(not configs.values().any(func(c):return c.get("unit")=="FA_78_1" and c.has("authored_form")),"fixed armor has no alternate hull")
 
 func run():
  check_combat_updates()

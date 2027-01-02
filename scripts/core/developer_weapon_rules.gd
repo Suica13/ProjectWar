@@ -35,7 +35,7 @@ static func prepare(document:Dictionary):
   for w in variant.get("weapons",[]):
    if w.get("clip") is String:w.clip=canonical(w.clip)
    for stage in w.get("combos",[]):stage.clip=canonical(str(stage.get("clip","Common_Melee_A")))
-   if not w.has("clashFinish") and not w.get("combos",[]).is_empty():
+   if not w.get("actionWeapon",false) and not w.has("clashFinish") and not w.get("combos",[]).is_empty():
     w.clashFinish=w.combos[-1].duplicate(true)
     w.clashFinish.clip="Common_Melee_F" if animations.has("Common_Melee_F") else "Common_Push_A"
     for stage in w.combos:

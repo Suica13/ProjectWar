@@ -1,0 +1,56 @@
+{
+  "hp": 5000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.4,
+  "coverage": 0.5,
+  "defenses": {
+    "beam": {
+      "percent": 0,
+      "flat": 0
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 25
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 150
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "EF_GroundTypeShield_Black_B",
+  "name": "EF_GroundTypeShield_Black_B",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/EF_GroundTypeShield_Black_B.png",
+  "texture": "EF_GroundTypeShield_Black_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_GroundTypeShield_Black_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 20,
+    "offset": {
+      "x": -6.5,
+      "y": 3
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

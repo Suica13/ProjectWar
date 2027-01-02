@@ -1,8 +1,8 @@
 extends SceneTree
 # Contact sheet from standalone library clips. No animation or weapon registration.
 const ROWS = [
-	["RGM_79","Saber_Sweep",[0,4,7,10,15,24]],
-	["MS_06F","Hawk_Sweep",[0,8,13,17,23,35]],
+	["RGM_79","Saber_Sweep",[0,8,14,20,30,48]],
+	["MS_06F","Hawk_Sweep",[0,16,26,34,46,70]],
 	["MS_06F","Hawk_Spin",[0,12,19,23,27,35]]
 ]
 
@@ -15,8 +15,8 @@ func capture():
 	var rows := ROWS
 	if sweep_only:
 		rows = []
-		for start in range(0,29,6):
-			rows.append(["RGM_79","Saber_Sweep",range(start,mini(start+6,29))])
+		for start in range(0,57,6):
+			rows.append(["RGM_79","Saber_Sweep",range(start,mini(start+6,57))])
 	var view = SubViewport.new()
 	view.size = Vector2i(1440,240*rows.size())
 	view.world_2d = World2D.new()

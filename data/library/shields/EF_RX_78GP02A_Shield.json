@@ -1,0 +1,56 @@
+{
+  "hp": 10000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.65,
+  "coverage": 0.85,
+  "defenses": {
+    "beam": {
+      "percent": 5,
+      "flat": 125
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 125
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 250
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 35
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "EF_RX_78GP02A_Shield",
+  "name": "EF_RX_78GP02A_Shield",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/EF_RX_78GP02A_Shield.png",
+  "texture": "EF_RX_78GP02A_Shield.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_RX_78GP02A_Shield.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": -15,
+    "offset": {
+      "x": -5,
+      "y": 16
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": [
+      "leftArm"
+    ]
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

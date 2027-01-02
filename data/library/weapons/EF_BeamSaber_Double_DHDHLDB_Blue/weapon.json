@@ -1,0 +1,305 @@
+{
+  "id": "EF_BeamSaber_Double_DHDHLDB_Blue",
+  "name": "双光束军刀 · DHDHLDB · 蓝色（Zplus A1 测试机）",
+  "type": "melee",
+  "slot": "secondary",
+  "clip": "Common_Melee_Double_H",
+  "damagePerShot": 20000,
+  "damageComponents": {
+    "melee": 10000,
+    "meleeBeam": 10000
+  },
+  "partBreakModifier": 1.25,
+  "hitEffect": "Cqb_Hit_1",
+  "sound": {
+    "file": "res://assets/sounds/BeamSaber_1.ogg",
+    "volume": 0.5
+  },
+  "targetModifiers": {
+    "air": 0.75,
+    "water": 0.75,
+    "ground": 1,
+    "space": 1
+  },
+  "nativePayload": {
+    "CqbDamage": 10000,
+    "CqbBeamDamage": 10000,
+    "DpDamage": 1000,
+    "PartBreakModifier": 1.25,
+    "CockpitBreakModifier": 0.75,
+    "PilotDamageModifier": 1,
+    "PilotTrueDamage": 0,
+    "AntiSizeLargeDamage": 1.25,
+    "AntiSizeSmallDamage": 0.75,
+    "AntiBuilding": 1,
+    "AntiAqua": 0.75,
+    "AntiAir": 0.75,
+    "AntiLand": 1,
+    "AntiSpace": 1,
+    "HeightHitRange": 35,
+    "ProjectileSpeed": 0,
+    "ProjectileSpread": 0,
+    "ProjectileLife": 0.25,
+    "ProjectileAttackTimes": 2
+  },
+  "antiSize": {
+    "small": {
+      "damage": 0.75
+    },
+    "large": {
+      "damage": 1.25
+    }
+  },
+  "displayIndex": 2,
+  "category": "melee",
+  "level": 1,
+  "localization": {
+    "zh": {
+      "name": "双光束军刀 · DHDHLDB · 蓝色（Zplus A1 测试机）"
+    },
+    "en": {
+      "name": "Dual Beam Sabers · DHDHLDB · Blue (Z Plus A1 Test)"
+    },
+    "ja": {
+      "name": "ビーム・サーベル二刀流 · DHDHLDB · 青（ZプラスA1 テスト機）"
+    }
+  },
+  "requiredParts": [],
+  "anyParts": [
+    "leftArm",
+    "rightArm"
+  ],
+  "availability": {
+    "hidden": false,
+    "reasons": [],
+    "requirements": [
+      {
+        "stat": "pilotCqbSkillFinal",
+        "greaterThan": 145
+      }
+    ],
+    "secondarySlots": []
+  },
+  "muzzle": {
+    "bone": "Body",
+    "offset": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "pilotRequirements": [
+    {
+      "stat": "melee",
+      "operator": ">",
+      "value": 145
+    }
+  ],
+  "tuning": {
+    "magazine": 0,
+    "reload": 0,
+    "interval": 0.75,
+    "windup": 0,
+    "range": 140,
+    "speed": 0,
+    "switchTime": 0.35,
+    "returnTime": 0.52
+  },
+  "recovery": 1,
+  "energyMode": "none",
+  "energyCost": 0,
+  "reloadEnergy": 0,
+  "infiniteAmmo": true,
+  "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
+  "template": "melee_Double_H_Double_H_L_Double_B",
+  "meleeEffects": [
+    [
+      "Cqb_Fire_1_Blue_R"
+    ],
+    [
+      "Cqb_Fire_1_Blue_L"
+    ],
+    [
+      "Cqb_Fire_2_Blue_R",
+      "Cqb_Fire_2_Blue_L"
+    ]
+  ],
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 10000,
+        "meleeBeam": 10000
+      },
+      "dp": 1000
+    }
+  },
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
+  "continuousFirePose": false,
+  "combos": [
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_Double_H",
+      "sourceWindup": 0.35,
+      "hitStart": 0.2,
+      "hitEnd": 0.44,
+      "playbackRate": 1.25,
+      "animationDuration": 1.11,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
+      "swingEffects": [
+        "Cqb_Fire_1_Blue_R"
+      ],
+      "displayIndex": 2,
+      "swingPulses": 2
+    },
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_Double_H_L",
+      "sourceWindup": 0.3,
+      "hitStart": 0.2,
+      "hitEnd": 0.46,
+      "playbackRate": 1.25,
+      "animationDuration": 1.15,
+      "strikes": 1,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
+      "swingEffects": [
+        "Cqb_Fire_1_Blue_L"
+      ],
+      "displayIndex": 2,
+      "swingPulses": 2
+    },
+    {
+      "playOnFullBodyLayer": 0,
+      "attackSoundVolume": 0.15,
+      "effectStart": 0,
+      "effectPlaybackSpeed": 1,
+      "effectSkipSound": 0,
+      "hitEffectSkipSound": 0,
+      "hitFeedbackStrength": 1,
+      "hitboxStartFrame": 7,
+      "hitboxEndFrame": 23,
+      "comboAcceptStart": 0.5,
+      "comboHoldTime": 0.5,
+      "partBreakMultiplierPercent": 100,
+      "maxTargets": 2,
+      "damageFalloffRate": 1,
+      "additionalMovementStart": 0,
+      "additionalMovementEnd": 0.25,
+      "additionalMovementDirection": 0,
+      "additionalMovementBaseDistance": 2,
+      "additionalMovementMaxDistance": 4,
+      "additionalMovementSpeedFactor": 0.15,
+      "playBoostStartEffect": 0,
+      "clip": "Common_Melee_Double_B",
+      "sourceWindup": 0.6,
+      "hitStart": 0.2,
+      "hitEnd": 0.4,
+      "playbackRate": 1.25,
+      "animationDuration": 1.32,
+      "strikes": 2,
+      "beamDamage": 0,
+      "shellDamage": 0,
+      "cqbDamage": 7500,
+      "dpDamage": 750,
+      "swingEffects": [
+        "Cqb_Fire_2_Blue_R",
+        "Cqb_Fire_2_Blue_L"
+      ],
+      "displayIndex": 2,
+      "damageComponents": {
+        "melee": 7500,
+        "meleeBeam": 7500
+      }
+    }
+  ],
+  "clashFinish": {
+    "playOnFullBodyLayer": 0,
+    "attackSoundVolume": 0.15,
+    "effectStart": 0,
+    "effectPlaybackSpeed": 1,
+    "effectSkipSound": 0,
+    "hitEffectSkipSound": 0,
+    "hitFeedbackStrength": 1,
+    "hitboxStartFrame": 7,
+    "hitboxEndFrame": 23,
+    "comboAcceptStart": 0.5,
+    "comboHoldTime": 0.5,
+    "partBreakMultiplierPercent": 100,
+    "maxTargets": 2,
+    "damageFalloffRate": 1,
+    "additionalMovementStart": 0,
+    "additionalMovementEnd": 0.25,
+    "additionalMovementDirection": 0,
+    "additionalMovementBaseDistance": 2,
+    "additionalMovementMaxDistance": 4,
+    "additionalMovementSpeedFactor": 0.15,
+    "playBoostStartEffect": 0,
+    "clip": "Common_Melee_Double_B",
+    "sourceWindup": 0.6,
+    "hitStart": 0.2,
+    "hitEnd": 0.4,
+    "playbackRate": 1.25,
+    "animationDuration": 1.32,
+    "strikes": 2,
+    "beamDamage": 0,
+    "shellDamage": 0,
+    "cqbDamage": 7500,
+    "dpDamage": 750,
+    "swingEffects": [
+      "Cqb_Fire_2_Blue_R",
+      "Cqb_Fire_2_Blue_L"
+    ],
+    "displayIndex": 2,
+    "damageComponents": {
+      "melee": 7500,
+      "meleeBeam": 7500
+    }
+  },
+  "damage": 20000
+}

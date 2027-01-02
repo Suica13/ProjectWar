@@ -119,10 +119,12 @@ internal sealed class MotorFrame
     {
         internal DriveTable Table;
         internal Vector2 Start, Initial, Move, Aim, Knockback, Evade, ChannelTarget;
-        internal double Facing, TackleDirection, Terrain, Elevation;
+        internal double Facing, RushDirection, Terrain, Elevation;
         internal Input Flags;
         internal Strike Attack;
-        internal bool Tackling, Stunned, Shielded, Burning, Deployed;
+        internal double RushSpeed;
+        internal readonly bool Rushing => RushSpeed > 0;
+        internal bool Stunned, Shielded, Burning, Deployed;
         internal bool Unlimited, FullBoost, Held, Pending, Boosting, Exhausted;
         internal double SpeedFactor, BoostBonus, Consumption, Recovery, Heat, Cooldown;
 
@@ -207,9 +209,9 @@ internal sealed class MotorFrame
         }
         if ((row.Heat != 0 || row.Boosting || row.Exhausted) &&
             table.UpdateHeat(delta, ref row.Heat, ref row.Boosting, ref row.Exhausted, space, flying,
-                row.Tackling, evading, table.Allowed, row.Unlimited, consumption, row.Recovery))
+                row.Rushing, evading, table.Allowed, row.Unlimited, consumption, row.Recovery))
             row.Cooldown = 0.1;
-        if (row.Tackling) row.Boosting = true;
+        if (row.Rushing) row.Boosting = true;
         SolveDirection(ref row, delta, physicalStep);
     }
 
@@ -220,13 +222,13 @@ internal sealed class MotorFrame
         bool space = (flags & Input.Space) != 0;
         bool channel = (flags & Input.Channeling) != 0;
         bool melee = (flags & Input.Melee) != 0;
-        bool drive = table.Vehicle && !row.Tackling && (flags & Input.DriveAxes) != 0;
+        bool drive = table.Vehicle && !row.Rushing && (flags & Input.DriveAxes) != 0;
         bool guard = (flags & (Input.Guard | Input.Attacking)) == Input.Guard && !row.Stunned;
         double turn = TurnRate(table.Turns[row.Boosting ? 1 : 0], space);
         var request = new Steering(row.Move, row.Aim, row.Facing, turn, row.Boosting);
-        double forced = channel ? row.Start.AngleToPoint(row.ChannelTarget) : row.Tackling ? row.TackleDirection : 0;
+        double forced = channel ? row.Start.AngleToPoint(row.ChannelTarget) : row.Rushing ? row.RushDirection : 0;
         row.Heading = Steer(request, delta, table.Vehicle, drive, row.Stunned,
-            (flags & Input.Special) != 0, melee, row.Tackling, channel, forced);
+            (flags & Input.Special) != 0, melee, row.Rushing, channel, forced);
         if (channel) row.Boosting = guard = false;
         row.Guarding = guard;
         int column = (row.Boosting ? 6 : 0) + (row.Shielded ? 3 : 0) + row.Heading.Bearing;
@@ -234,7 +236,7 @@ internal sealed class MotorFrame
         if (row.Boosting && (flags & Input.Flying) != 0) speed += table.FlightBonus;
         if ((flags & Input.Scoped) != 0) speed *= 0.75;
         if (guard && !row.Boosting) speed *= 0.65;
-        if (row.Tackling) speed *= 1.5;
+        if (row.Rushing) speed *= row.RushSpeed;
         speed *= row.Terrain * row.SpeedFactor * (space ? 1.25 : 1);
         if (row.Deployed) speed = 0;
         row.Speed = speed;
@@ -254,7 +256,7 @@ internal sealed class MotorFrame
         var direction = row.Heading.Direction;
         if (row.Stunned) direction = row.Target = Vector2.Zero;
         row.Driving = direction.LengthSquared() > 0.001 || row.Boosting;
-        double tau = table.Inertia(row.Driving, space, flying, row.Tackling);
+        double tau = table.Inertia(row.Driving, space, flying, row.Rushing);
         Vector2 velocity = lunge > 1 && direction.LengthSquared() > 0.001 && !row.Stunned
             ? row.Target : row.Initial.Lerp(row.Target, (float)(1 - Math.Exp(-delta / tau)));
         if (row.Pending)

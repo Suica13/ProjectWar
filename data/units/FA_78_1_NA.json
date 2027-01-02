@@ -92,7 +92,7 @@
             "FA_78_1_Foot_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Foot_1.png",
             "FA_78_1_LegL_1.png": "res://assets/units/FA_78_1_NA/textures/FA_78_1_LegL_1.png",
             "FA_78_1_LegR_1.png": "res://assets/units/FA_78_1_NA/textures/FA_78_1_LegR_1.png",
-            "EF_FA_78_1_BR.png": "res://assets/units/FA_78NT_1/textures/EF_FA_78_1_BR.png",
+            "EF_FA_78_1_BR.png": "res://assets/units/FA_78_1/textures/EF_FA_78_1_BR.png",
             "EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png",
             "FA_78_1.png": "res://assets/units/FA_78_1/textures/FA_78_1.png"
           },
@@ -335,8 +335,8 @@
             "scale": 1,
             "rotation": 0,
             "offset": {
-              "x": 3,
-              "y": 12
+              "x": 8,
+              "y": 15
             },
             "visibleWhen": {},
             "requiredParts": ["rightArm"]
@@ -753,8 +753,8 @@
                 {
                   "layer": "EF_FA_78_1_BR",
                   "point": {
-                    "x": 0,
-                    "y": -16
+                    "x": -2.5,
+                    "y": -15
                   }
                 },
                 {
@@ -766,18 +766,9 @@
                 }
               ]
             },
-            "volley": {
-              "schedule": [
-                {
-                  "time": 0,
-                  "barrel": 0
-                },
-                {
-                  "time": 0.075,
-                  "barrel": 1
-                }
-              ]
-            }
+            "simultaneousMounts": true,
+            "volley": {"$delete": true},
+            "burst": {"$delete": true}
           }
         },
         {

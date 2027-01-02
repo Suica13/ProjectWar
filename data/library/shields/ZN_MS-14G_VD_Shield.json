@@ -1,0 +1,51 @@
+{
+  "hp": 4500,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 5,
+      "flat": 35
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 35
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 175
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [],
+  "id": "ZN_MS-14G_VD_Shield",
+  "name": "ZN_MS-14G_VD_Shield",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/ZN_MS-14G_VD_Shield.png",
+  "texture": "ZN_MS-14G_VD_Shield.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "ZN_MS-14G_VD_Shield.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.25,
+    "rotation": -10,
+    "offset": {
+      "x": -6,
+      "y": 8
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    }
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

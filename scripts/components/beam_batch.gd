@@ -813,13 +813,21 @@ func charge(actor: WarCombatActor, slot: int, elapsed: float, weapon: Dictionary
 	_at_barrel(actor, slot, weapon, size, tint, Color(elapsed, progress, float(Session.settings.particles), 7.0 if progress < 1.0 else 6.0))
 	return true
 
+# A linked salvo charges all its ports together. Alternating mounts still
+# follow the controller's current barrel, just like the eventual shot.
+static func charge_ports(weapon: Dictionary) -> int:
+	if not weapon.get("simultaneousMounts", false) or weapon.get("symmetricWrist", false) or weapon.has("irradiation"): return 1
+	return maxi(1, weapon.get("muzzle", {}).get("mounts", []).size())
+
 func _at_barrel(actor: WarCombatActor, slot: int, weapon: Dictionary, size: Vector2, tint: Color, state: Color) -> void:
 	var barrel := int(actor.arsenal.barrels[slot])
 	if weapon.get("symmetricWrist",false):
 		barrel = int(weapon.get("wrist_barrel",int(actor.broken_parts.has("leftArm"))))
-	var origin := actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot, barrel))
-	var angle := actor.arsenal.launch_bearing(origin, weapon, barrel)
-	var mount := origin - Vector2(0, actor.elevation)
-	var tip := muzzle_tip(mount, angle, weapon.id, weapon.category, weapon.get("calibratedMuzzle", false))
-	if darkness > 0: cast_glow(tip,tint,size.x*0.62,0.68*(state.r if state.a == 2 else state.g))
-	_emit(tip, Vector2.from_angle(angle), size, tint, state)
+	var ports := charge_ports(weapon)
+	for i in ports:
+		var origin := actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot, barrel + i))
+		var angle := actor.arsenal.launch_bearing(origin, weapon, barrel + i)
+		var mount := origin - Vector2(0, actor.elevation)
+		var tip := muzzle_tip(mount, angle, weapon.id, weapon.category, weapon.get("calibratedMuzzle", false))
+		if darkness > 0: cast_glow(tip,tint,size.x*0.62,0.68*(state.r if state.a == 2 else state.g)/ports)
+		_emit(tip, Vector2.from_angle(angle), size, tint, state)

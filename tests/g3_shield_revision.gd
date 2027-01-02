@@ -66,11 +66,26 @@ func run():
 			var label = entry.id+"/"+kit.id
 			check(before.shield.hp==after.shield.hp and count.call(before)==count.call(after),"native shield after import "+label)
 			for unit in [before,after]:
-				check(unit.equipmentBoostSpeedPenalty==kit.get("boostSpeedDelta",0)-15 and unit.equipmentTurnSpeedPenalty==kit.get("turnSpeedDelta",0)-5,"imported shield mobility "+label)
+				var hc=kit.loadout.default_shield=="EF_HCShield"
+				check(unit.equipmentBoostSpeedPenalty==kit.get("boostSpeedDelta",0)+(-30 if hc else -15) and unit.equipmentTurnSpeedPenalty==kit.get("turnSpeedDelta",0)+(-15 if hc else -5),"imported shield mobility "+label)
 			covered += 1
 	print("Native shield kits checked ",covered)
 	check(covered>=132,"shield conversion coverage")
 	check(not editor.pending(),"previews do not dirty the documents")
+	var shield_id := "EF_EarlyStandardTypeShield_Red_B"
+	editor.load_unit("RGM_79")
+	check(editor.preview_model().unit.shield.hp==8000,"GM uses level 1 shield")
+	editor.change_shield(shield_id,"hp",8456)
+	check(editor.pending() and editor.preview_model().unit.shield.hp==8456,"preview shared shield edit")
+	editor.load_unit("RGM_79_Commander")
+	check(editor.preview_model().unit.shield.hp==8456,"newly opened kit shares pending level 1 edit")
+	var packed=preload("res://scripts/core/unit_resources.gd").pack({"default_shield":shield_id,"shields":{shield_id:editor.shield_preset(shield_id)}})
+	check(packed.shields[shield_id]=={"$resource":"res://data/library/shields/"+shield_id+".json"},"unit saves only shield reference")
+	editor.load_unit("RX_78_2")
+	check(editor.preview_model().unit.shield.hp==12000,"level 2 shield is independent")
+	editor.reset()
+	editor.load_unit("RGM_79")
+	check(not editor.pending() and editor.preview_model().unit.shield.hp==8000,"discarding restores shared preset")
 	ui.queue_free()
 	await process_frame
 	print("G3 shield failures=",failures)

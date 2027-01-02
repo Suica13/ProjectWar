@@ -56,14 +56,26 @@ func run():
 			a.order_system = false
 			check(not a.abilities.active.is_empty(),label+" activation")
 			var weapon = a.weapon_data(a.model.main_slots[0])
-			check(weapon.id == (HEAT if heat else DUAL),label+" twins "+weapon.id)
+			var expected = {"RX_79_BD_2":"EF_BeamSaber_Double_BBLDF","RX_79_BD_2_NMBS":"EF_BeamSaber_Double_BBLDF","RX_79_BD_3":"EF_BeamSaber_BF_B"}.get(entry.id,HEAT if heat else DUAL)
+			check(weapon.id == expected,label+" system weapon "+weapon.id)
 			check(a.slot == a.model.main_slots[0],label+" switched from drawn saber")
 			for hit in weapon.combos:
 				check(a.model.animations.has(hit.clip),label+" animation "+hit.clip)
 			var drawn = held_blades(a)
 			print(label," ",original," ",idle," -> ",weapon.id," ",drawn)
-			check(drawn.size()==2,label+" both blades visible")
-			a.abilities.finish_system()
+			check(drawn.size()==(1 if expected=="EF_BeamSaber_BF_B" else 2),label+" equipped blade count")
+			if heat:
+				for form in ["EXAM","normal"]:
+					var de = a.model.main_slots[2]
+					a.slot = de
+					check(a.weapon_ids[de]=="ZN_HeatSword_Double_DE",form+" dual DE slot")
+					check(held_blades(a)==drawn,form+" DE shares both unsheathed swords")
+					for hit in a.weapon_data(de).combos:
+						check(a.model.animations.has(hit.clip),form+" DE animation "+hit.clip)
+					a.slot = a.model.main_slots[0]
+					if form=="EXAM": a.abilities.finish_system()
+			else:
+				a.abilities.finish_system()
 			check(a.weapon_ids[a.slot]==original,label+" restored melee slot")
 			check(held_blades(a)==idle,label+" restored normal layers")
 	check(cases>=9,"missing release kits")

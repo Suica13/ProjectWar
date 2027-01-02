@@ -540,30 +540,7 @@
           }
         },
         "shield": {
-          "hp": 4500,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.4,
-          "coverage": 0.5,
-          "defenses": {
-            "beam": {
-              "percent": 5,
-              "flat": 45
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 45
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 175
-            },
-            "dp": {
-              "percent": 10,
-              "flat": 25
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/ZN_YMS_15E_Shield.json"
         },
         "sourceStats": {
           "hp": 32500,

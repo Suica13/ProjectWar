@@ -274,7 +274,8 @@ func _draw() -> void:
 				var full: bool = elapsed >= float(weapon.get("chargeSeconds", 0)) and weapon.has("chargeFullEffect")
 				var id := str(weapon.get("chargeFullEffect" if full else "chargeEffect", ""))
 				var age := fmod(maxf(0, elapsed - float(weapon.get("chargeSeconds", 0))), duration(id)) if full else minf(2.999, elapsed / maxf(0.01, float(weapon.get("chargeSeconds", 1))) * 3)
-				render(id, actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot)) - Vector2(0, actor.elevation), actor.facing, age)
+				for barrel in BeamBatch.charge_ports(weapon):
+					render(id, actor.visual.displayed_muzzle(actor.visual.muzzle_position(slot, barrel)) - Vector2(0, actor.elevation), actor.facing, age)
 	for flame in world.projectile_system.flames:
 		var id := str(flame.weapon.flame.effect)
 		render(id, flame.position - Vector2(0, flame.owner.elevation), flame.direction.angle(), fmod(float(flame.age), duration(id)))

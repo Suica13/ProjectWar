@@ -4,9 +4,9 @@
   "type": "beam",
   "slot": "primary",
   "clip": "Common_Shoot_Two_Handed_A",
-  "damagePerShot": 8000,
+  "damagePerShot": 10000,
   "damageComponents": {
-    "beam": 8000
+    "beam": 10000
   },
   "partBreakModifier": 1,
   "projectile": {
@@ -41,7 +41,7 @@
   "muzzleEffects": ["Beam_Fire_1_Pink"],
   "category": "beam_rifle",
   "nativePayload": {
-    "BeamDamage": 8000,
+    "BeamDamage": 10000,
     "DpDamage": 325,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
@@ -74,13 +74,13 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束步枪"
+      "name": "蓄力光束步枪"
     },
     "en": {
-      "name": "Beam Rifle"
+      "name": "Charged Beam Rifle"
     },
     "ja": {
-      "name": "ビーム・ライフル"
+      "name": "チャージ・ビーム・ライフル"
     }
   },
   "requiredParts": ["rightArm"],
@@ -110,7 +110,7 @@
   "reloadEnergy": 0,
   "infiniteAmmo": true,
   "heat": {
-    "perShot": 50,
+    "perShot": 45,
     "recovery": 7.5,
     "overheatRecovery": 10,
     "fullCharge": 90
@@ -127,32 +127,32 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "beam": 8000
+        "beam": 10000
       },
       "dp": 325
     },
     "charged": {
       "components": {
-        "beam": 12000
+        "beam": 20000
       },
       "dp": 475
     }
   },
   "fullCharge": {
-    "damage": 12000,
+    "damage": 20000,
     "speed": 2500,
     "lifetime": 1.25,
     "spread": 1.5,
     "damageComponents": {
-      "beam": 12000
+      "beam": 20000
     },
     "dpDamage": 475
   },
   "parameters": {
     "kind": "charge_beam",
-    "damage2": 12000,
+    "damage2": 20000,
     "speed2": 2500,
-    "heat": 50,
+    "heat": 45,
     "heat2": 90,
     "recovery": 7.5,
     "overheatedRecovery": 10
@@ -166,7 +166,7 @@
   },
   "boostSpeedPenalty": -15,
   "turnSpeedPenalty": -5,
-  "damage": 8000,
+  "damage": 10000,
   "visualFx": {
     "shot": "beam_rifle",
     "fire": "beam",

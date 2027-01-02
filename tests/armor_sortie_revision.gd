@@ -33,7 +33,7 @@ func run() -> void:
 	var base = session.city.bases.filter(func(b): return b.owner == victim.team)[0]
 	var depot := "depot-" + str(base.id)
 	var station: Dictionary = world.engineering.all_sites[depot]
-	for spec in [["FA_78_1", "armor_purge"], ["RX_78_2", "ejection"], ["MTank","ejection"], ["FA_78_1","armor_purge","ejection"]]:
+	for spec in [["FA_78_3", "armor_purge"], ["RX_78_2", "ejection"], ["MTank","ejection"], ["RX_78NT_1_FA","armor_purge"]]:
 		var label := str(spec)
 		victim.configure(session.default_config(spec[0]))
 		victim.set_deployment_pending(false)

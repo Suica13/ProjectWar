@@ -9932,7 +9932,7 @@
         "desert": 75,
         "rubble": 75
       },
-      "role": "general",
+      "role": "raid",
       "parts": [],
       "equipment": "机枪 / 双持360mm火箭筒改 / 光束军刀 / 头部火神炮",
       "bindings": {
@@ -9996,6 +9996,33 @@
         "ZanzibarClassKai_0083_Turret_AMS": "无",
         "ZanzibarClassKai_0083_Turret_AA": "无",
         "ZanzibarClassKai_0083_Turret_MG": "无"
+      }
+    },
+    "RGM_79L": {
+      "labels": [
+        "地球联邦军",
+        "0079T1",
+        "机动战士"
+      ],
+      "adaptability": {
+        "ground": 100,
+        "space": 100,
+        "water": 50,
+        "air": 50,
+        "atmosphere": 0,
+        "mountain": 100,
+        "forest": 75,
+        "snow": 75,
+        "desert": 75,
+        "rubble": 75
+      },
+      "role": "raid",
+      "parts": [],
+      "equipment": "BOWA光束枪 / 光束军刀 / 头部火神炮",
+      "bindings": {
+        "EF_BOWA_BeamGun": "EF_BOWA_BeamGun",
+        "EF_BeamSaber_BF_B": "无",
+        "Common_DoubleVulcan_MS": "无"
       }
     }
   }

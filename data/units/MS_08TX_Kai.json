@@ -773,12 +773,12 @@
             "explosionRadius": 105,
             "explosionInnerRadius": 105
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/ZN_HeatSword_Double_DE/weapon.json"
         }
       ],
-      "main_slots": [
-        0,
-        1
-      ],
+      "main_slots": [0, 1, 5],
       "secondary_slots": [
         3,
         4
@@ -786,6 +786,12 @@
       "skills": [],
       "loadout": {
         "library": {
+          "ZN_HeatSword_Double_DE": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "ZN_HeatSword_Double_DE"
+          },
           "ZN_HeatSword_Double_DBDF": {
             "portable": true,
             "replaceable": true,
@@ -831,7 +837,7 @@
               "leftLeg"
             ],
             "visibleWhen": {},
-            "equipmentOwners": []
+            "equipmentOwners": ["ZN_HeatSword_Double_DBDF", "ZN_HeatSword_Double_DE"]
           },
           {
             "name": "RightFoot",
@@ -921,7 +927,7 @@
                   "standard"
                 ]
               },
-              "equipmentOwners": []
+              "equipmentOwners": ["ZN_HeatSword_Double_DBDF", "ZN_HeatSword_Double_DE"]
             }
           },
           {

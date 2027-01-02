@@ -80,6 +80,7 @@ public partial class WarWeaponController
 
     public bool ai_trigger(int i, double distance, bool secondary, bool ready, double progress)
     {
+        if (IsDashSlot(i)) return false;
         CaptureTrigger();
         ref var live = ref _engagement.Live[i];
         live.Ready = ready;
@@ -112,7 +113,7 @@ public partial class WarWeaponController
         row.Current = _state.slot;
         row.SecondarySlot = _state.secondary_slot;
         row.MeleeContact = meleeAllowed;
-        row.EnemySwing = target.Weapons.combo >= 0;
+        row.EnemySwing = target.Weapons.combo >= 0 && target.Weapons.DashSpeed == 0;
         row.Swinging = combo >= 0;
         row.Airborne = airborne;
         row.Firing = _state.order_fire;
@@ -135,6 +136,7 @@ public partial class WarWeaponController
         Array.Clear(row.Live);
         foreach (int i in _enabled)
         {
+            if (IsDashSlot(i)) continue;
             ref var live = ref row.Live[i];
             ref readonly var gun = ref row.Guns[i];
             live.Ready = (stock[i] & 1) != 0;

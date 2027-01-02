@@ -1,6 +1,6 @@
 {
   "id": "RGM_79HC",
-  "defaultKit": "kit_0",
+  "defaultKit": "kit_2",
   "originalMod": {
     "unit": "RGM_79HC",
     "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79HC/RGM_79HC.ini"
@@ -68,6 +68,9 @@
     },
     "ImportedIdle": {
       "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_A": {
+      "$resource": "res://data/library/animations/Common_Melee_A_2.json"
     }
   },
   "variants": [
@@ -85,7 +88,7 @@
           "name": "ビーム・ショットガン装備"
         }
       },
-      "cost": 75.0,
+      "cost": 50,
       "boostSpeedDelta": 0.0,
       "turnSpeedDelta": 0.0,
       "unit": {
@@ -518,7 +521,7 @@
           "hp": 47500.0,
           "move": 6.0,
           "mobility": 115.0,
-          "cost": 375.0,
+          "cost": 550.0,
           "counterLimit": 1.0,
           "accuracy": 115.0,
           "partStructuralStrength": 125.0,
@@ -579,30 +582,7 @@
           }
         },
         "shield": {
-          "hp": 6000.0,
-          "boostSpeedPenalty": -15.0,
-          "turnSpeedPenalty": -5.0,
-          "blockChance": 0.75,
-          "coverage": 0.95,
-          "defenses": {
-            "beam": {
-              "percent": 1.15,
-              "flat": 125.0
-            },
-            "shell": {
-              "percent": 1.15,
-              "flat": 125.0
-            },
-            "melee": {
-              "percent": 1.1,
-              "flat": 150.0
-            },
-            "dp": {
-              "percent": 1.15,
-              "flat": 50.0
-            }
-          },
-          "requiredParts": ["leftArm"]
+          "$resource": "res://data/library/shields/EF_HCShield.json"
         },
         "sourceStats": {
           "hp": 25000.0,
@@ -765,7 +745,14 @@
             "$resource": "res://data/library/abilities/tackle.json"
           },
           {
-            "$resource": "res://data/library/abilities/assault_armor.json"
+            "$resource": "res://data/library/abilities/assault_armor.json",
+            "overrides": {
+              "level": 2,
+              "description": "推进中，DP 伤害减少35%。"
+            }
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
           }
         ],
         "tackleSkillConfigured": true
@@ -1285,8 +1272,8 @@
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_2"],
-                  "heldWeapon": ["EF_90mmMG"]
+                  "heldWeapon": ["EF_90mmMG"],
+                  "kit": ["kit_2"]
                 }
               }
             },
@@ -1405,8 +1392,22 @@
                 "visorClosed": false
               },
               "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/[_Common_ArmBeamSaber_AF_]/visuals/Common_ArmBeamSaber_AF_Common_ArmBeamSaber_AF.json"
             }
-          ]
+          ],
+          "stats": {
+            "hp": 55000.0
+          },
+          "duel": {
+            "boostRecoverSpeed": 20.666666666666668,
+            "boostOverHeatRecoverSpeed": 31.0
+          },
+          "mobility": {
+            "boostSpeed": 185.0
+          },
+          "boostCapacity": 155.0
         },
         "weapons": [
           {
@@ -1483,8 +1484,50 @@
           },
           {
             "$resource": "res://data/library/weapons/Common_DoubleVulcan_RGM_79HC/weapon.json"
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_ArmBeamSaber_AF/weapon.json",
+            "overrides": {
+              "clashFinish": {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                "displayIndex": 1.0
+              }
+            }
           }
         ],
+        "main_slots": [4, 0.0, 1.0],
         "loadout": {
           "library": {
             "EF_BeamSprayGunE2": {
@@ -1495,6 +1538,12 @@
               "replaceable": true,
               "bindings": [],
               "weapon": "EF_90mmMG"
+            },
+            "Common_ArmBeamSaber_AF": {
+              "portable": true,
+              "replaceable": true,
+              "bindings": [],
+              "weapon": "Common_ArmBeamSaber_AF"
             }
           },
           "layers": [
@@ -1644,8 +1693,8 @@
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_2"],
-                  "heldWeapon": ["EF_90mmMG"]
+                  "heldWeapon": ["EF_90mmMG"],
+                  "kit": ["kit_2"]
                 }
               }
             },
@@ -1764,15 +1813,11 @@
                 "visorClosed": false
               },
               "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/[_Common_ArmBeamSaber_AF_]/visuals/Common_ArmBeamSaber_AF_Common_ArmBeamSaber_AF.json"
             }
-          ],
-          "shields": {
-            "EF_HCShield": {
-              "overrides": {
-                "hitbox": {}
-              }
-            }
-          }
+          ]
         }
       }
     },
@@ -2430,14 +2475,7 @@
               },
               "requiredParts": ["head"]
             }
-          ],
-          "shields": {
-            "EF_HCShield": {
-              "overrides": {
-                "hitbox": {}
-              }
-            }
-          }
+          ]
         }
       }
     }

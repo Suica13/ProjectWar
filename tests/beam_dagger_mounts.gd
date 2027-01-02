@@ -129,9 +129,16 @@ func run():
 		world.camera.zoom = Vector2.ONE*2.15
 		world.camera.force_update_scroll()
 		await process_frame
-		await exercise_kick(kit,actor.model.main_slots[1],capture,args[0] if capture else "")
-		await exercise_kick(kit,actor.model.main_slots[0],capture,args[0] if capture else "")
-		exercise_chain(kit)
+		# The 90 mm editor kit can split the finisher into a separate DG slot.
+		# Actually equip that slot instead of forcing a hidden AALDE attack.
+		var split_spin: bool = kit=="kit_3" and actor.weapon_ids.find(PREFIX+"AALDE") not in actor.model.main_slots
+		if split_spin:
+			for suffix in ["AALDF","DG"]:
+				check(actor.weapon_ids.find(PREFIX+suffix) in actor.model.main_slots,kit+" equipped "+suffix)
+		else:
+			await exercise_kick(kit,actor.model.main_slots[1],capture,args[0] if capture else "")
+			await exercise_kick(kit,actor.model.main_slots[0],capture,args[0] if capture else "")
+			exercise_chain(kit)
 		equip(actor.model.main_slots[1])
 		check(blades().is_empty(),kit+" holstered daggers")
 		for slot in actor.model.main_slots:
@@ -141,10 +148,10 @@ func run():
 			check(is_equal_approx(actor.weapon_data(slot).meleeSpeed,1.5),kit+"/"+id+" 1.5x after re-equipping")
 			check(blades().size()==2,kit+"/"+id+" exactly two drawn blades: "+str(actor.visual.energy_sabers.keys()))
 			print(kit," ",id," ",actor.visual.energy_sabers.keys())
-			if id != PREFIX+"AALDE": continue
+			if id != PREFIX+("DG" if split_spin else "AALDE"): continue
 			var w = actor.weapon_data(slot)
-			check(w.combos.size()==3 and w.combos[-1].has("spinDegrees"),"no extra resting-pose hit")
-			actor.arsenal._begin_melee(slot,2)
+			check(w.combos.size()==(1 if split_spin else 3) and w.combos[-1].has("spinDegrees"),"no extra resting-pose hit")
+			actor.arsenal._begin_melee(slot,w.combos.size()-1)
 			var all_visible := true
 			var sweep := 0.0
 			var prev := Vector2.ZERO

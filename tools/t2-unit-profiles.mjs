@@ -53,7 +53,7 @@ chassis('MS_15Kg YMS_15_MQVCustom',80,225,275,175,'EIAC');
 chassis('MS_17',70,195,230,155,'EI');
 chassis('MS_17R',75,215,250,165,'EIA');
 chassis('MS_18E',75,220,240,175,'EIA');
-chassis('YMS_18',70,195,225,155,'EI');
+chassis('YMS_18',75,220,240,175,'EIA');
 // Amphibious MS.
 chassis('MSM_03C',65,170,195,140,'AC');
 chassis('MSM_04G',55,145,160,125,'A');
@@ -78,6 +78,7 @@ chassis('RGM_79FD',70,195,225,155,'A');
 chassis('RGM_79FP',75,185,220,150,'AC');
 chassis('RGM_79G',70,175,225,140,'E');
 chassis('RGM_79G_Space',70,175,225,140);
+chassis('RGM_79L',80,210,275,130,'EI');
 chassis('RGM_79GL RGM_79LV',75,195,250,155,'AI');
 chassis('RGM_79HC',70,170,210,145,'A');
 chassis('RGM_79N',75,200,255,160,'EI');

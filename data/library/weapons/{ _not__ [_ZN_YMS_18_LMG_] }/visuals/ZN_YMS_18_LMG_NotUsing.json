@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_YMS_18_LMG_NotUsing",
+    "texture": "ZN_YMS_18_LMG.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.85,
+    "rotation": -90.0,
+    "offset": {
+      "x": -1.0,
+      "y": -10.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "heldWeapon": {
+        "not": ["ZN_YMS_18_LMG"]
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_YMS_18_LMG.png"
+}

@@ -617,7 +617,8 @@ function variant(base,kit,ship) {
 
 function convert(id) {
   const u = source(id);
-  if (id==='RGM_79FP') {
+  const fixedArmor = id==='RGM_79FP' || id==='FA_78_1';
+  if (fixedArmor) {
     if (u.sourceStats?.nativeSkills) u.sourceStats.nativeSkills=u.sourceStats.nativeSkills.filter(skill=>skill!=='ExitUnit');
     u.mechanics=u.mechanics?.filter(entry=>entry.id!=='ExitUnit');
   }
@@ -686,7 +687,7 @@ function convert(id) {
   // MOD conversions are actions, not skills. Preserve the linked Project War
   // chassis, kit map and weapon aliases through a subsequent T2 rebuild.
   const linked = previous?.abilities?.filter(a=>['armor_purge','ejection'].some(id=>a.id===id||a.$resource==='res://data/library/abilities/'+id+'.json'));
-  if (linked?.length && id!=='RGM_79FP') u.abilities.unshift(...linked);
+  if (linked?.length && !fixedArmor) u.abilities.unshift(...linked);
   for (const ability of u.abilities) {
     if (ability.id==='tackle') {
       ability.level=Math.max(1,Math.min(3,u.tackleGrade||1));
@@ -709,6 +710,19 @@ function convert(id) {
   const kits = u.weaponKits;
   delete u.weaponKits;
   const variants = kits.map(kit=>variant(u,kit,ship));
+  if (id === 'YMS_18') {
+    // Share the Kämpfer chassis and ability grades without replacing prototype armaments.
+    const authored = 'data/authored/units/MS_18E.json';
+    const reference = readUnit(fs.existsSync(authored) ? authored : 'data/units/MS_18E.json').variants[0];
+    for (const target of [u, ...variants.map(v=>v.unit)]) {
+      inheritSystemStats(target, reference.unit);
+      for (const key of ['combatRole','tackleGrade','tackleSkillConfigured','abilities','costBalance']) {
+        if (key in reference.unit) target[key] = clone(reference.unit[key]);
+        else delete target[key];
+      }
+    }
+    for (const v of variants) v.cost = reference.cost;
+  }
   if (u.formOnly && u.formOf && id.endsWith('_HADES')) {
     const base = readUnit('data/units/'+u.formOf+'.json').variants;
     inheritSystemStats(u,base[0].unit);

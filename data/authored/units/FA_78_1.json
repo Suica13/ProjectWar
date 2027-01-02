@@ -65,6 +65,15 @@
     },
     "ImportedIdle": {
       "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_Dash_A": {
+      "$resource": "res://data/library/animations/Common_Melee_Dash_A_2.json"
+    },
+    "Common_Melee_Thrust_A": {
+      "$resource": "res://data/library/animations/Common_Melee_Thrust_A_2.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
     }
   },
   "variants": [
@@ -83,7 +92,7 @@
           "textures": {
             "FA_78_1_Crotch_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Crotch_1.png",
             "FA_78_1_Body_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Body_1.png",
-            "FA_78_1_ArmL_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ArmL_1.png",
+            "FA_78_1_ArmL_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ArmL_FA_1.png",
             "FA_78_1_ArmR_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ArmR_1.png",
             "FA_78_1_ShoulderL_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ShoulderL_FA_1.png",
             "FA_78_1_ShoulderR_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_ShoulderR_FA_1.png",
@@ -93,8 +102,9 @@
             "FA_78_1_LegL_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_LegL_FA_1.png",
             "FA_78_1_LegR_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_LegR_FA_1.png",
             "FA_78_1_Body_FA_1.png": "res://assets/units/FA_78_1/textures/FA_78_1_Body_FA_1.png",
-            "EF_FA_78_1_Shield.png": "res://assets/shared/equipment/EF_FA_78_1_Shield.png",
-            "FA_78_1.png": "res://assets/units/FA_78_1/textures/FA_78_1.png"
+            "EF_FA_78_1_Shield.png": "res://assets/units/FA_78_1/textures/EF_FA_78_1_Shield.png",
+            "FA_78_1.png": "res://assets/units/FA_78_1/textures/FA_78_1.png",
+            "EF_FA_78_1_BR.png": "res://assets/units/FA_78_1/textures/EF_FA_78_1_BR.png"
           },
           "icon": "res://assets/units/FA_78_1/textures/FA_78_1.png"
         },
@@ -305,7 +315,7 @@
           },
           {
             "name": "ArmL",
-            "texture": "FA_78_1_ArmL_1.png",
+            "texture": "FA_78_1_ArmL_FA_1.png",
             "bone": "LeftArm",
             "order": 4.0,
             "offset": {
@@ -328,7 +338,18 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_FA_78_1_BR/visuals/EF_FA_78_1_BR.json"
+            "name": "EF_FA_78_1_BR",
+            "texture": "EF_FA_78_1_BR.png",
+            "bone": "RightArm",
+            "order": 4.5,
+            "scale": 1.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": 8.0,
+              "y": 15.0
+            },
+            "visibleWhen": {},
+            "requiredParts": ["rightArm"]
           },
           {
             "name": "Body",
@@ -435,10 +456,27 @@
           },
           {
             "$visual": "res://data/library/weapons/_attachments/visuals/FA_78_1_Cannon.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Dash_A/visuals/EF_BeamSaber_Dash_A_Armory_EF_BeamSaber_Dash_A_EF_BeamSaber_A.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Thrust_A/visuals/EF_BeamSaber_Thrust_A_Armory_EF_BeamSaber_Thrust_A_EF_BeamSaber_.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/visuals/Saber_R.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Dash_Sweep_Saber_R",
+              "texture": "EF_BeamSaber_Dash_Sweep_EF_BeamSaber.png",
+              "equipmentOwners": ["EF_BeamSaber_Dash_Sweep"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_BeamSaber_]/visuals/EF_BeamSaber_EF_BeamSaberR.json"
           }
         ],
         "stats": {
-          "hp": 85000.0,
+          "hp": 80000.0,
           "move": 6.0,
           "mobility": 115.0,
           "cost": 1250.0,
@@ -536,7 +574,7 @@
           "shooting": 135.0,
           "melee": 120.0,
           "nativeTags": ["FA_78_1", "Unit", "MS", "EFSF", "0079", "UC"],
-          "nativeSkills": ["CustomUnit", "ExitUnit"],
+          "nativeSkills": ["CustomUnit"],
           "accuracy": 125.0,
           "partStructuralStrength": 155.0,
           "unitLevel": 4000.0,
@@ -596,11 +634,6 @@
             "id": "CustomUnit",
             "status": "review",
             "name": "换装／改修"
-          },
-          {
-            "id": "ExitUnit",
-            "status": "adapted",
-            "name": "爆甲：原生形态转换，资源与部位规则使用显式配置"
           }
         ],
         "description": "加装了重装甲与武装的高达,具备战舰级的火力",
@@ -646,18 +679,18 @@
             ]
           },
           {
-            "id": "EF_FA_78_1_BR",
+            "id": "EF_FA_78_1_BR_Charge",
             "channels": [
               {
-                "id": "EF_FA_78_1_BR",
-                "weaponId": "EF_FA_78_1_BR",
+                "id": "EF_FA_78_1_BR_Charge",
+                "weaponId": "EF_FA_78_1_BR_Charge",
                 "muzzleIndex": 0.0,
                 "requiredParts": ["rightArm"],
                 "limb": null
               },
               {
-                "id": "EF_FA_78_1_BR_R",
-                "weaponId": "EF_FA_78_1_BR_R",
+                "id": "EF_FA_78_1_BR_Charge_R",
+                "weaponId": "EF_FA_78_1_BR_Charge_R",
                 "muzzleIndex": 1.0,
                 "requiredParts": ["rightArm"],
                 "limb": null
@@ -671,8 +704,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 20.0,
-          "boostOverHeatRecoverSpeed": 30.0,
+          "boostRecoverSpeed": 19.333333333333332,
+          "boostOverHeatRecoverSpeed": 29.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -712,16 +745,14 @@
           "animationSpace": "legacy-model"
         },
         "tackleGrade": 2.0,
-        "boostCapacity": 150.0,
+        "boostCapacity": 145.0,
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/armor_purge.json",
+            "$resource": "res://data/library/abilities/tackle.json",
             "overrides": {
-              "targetUnit": "FA_78_1_NA"
+              "level": 2.0,
+              "description": "消耗100点推进器。冲撞中格斗伤害和 DP 伤害减少50%，命中格斗中的敌人触发反击。"
             }
-          },
-          {
-            "$resource": "res://data/library/abilities/tackle_72.json"
           },
           {
             "$resource": "res://data/library/abilities/assault_armor.json"
@@ -731,58 +762,15 @@
       },
       "weapons": [
         {
-          "$resource": "res://data/library/weapons/EF_FA_78_1_BR/weapon.json",
+          "$resource": "res://data/library/weapons/EF_FA_78_1_BR_Charge/weapon.json",
           "overrides": {
-            "clip": "Common_Shoot_A",
-            "nativePayload": {
-              "ProjectileSpeed": 75.0,
-              "ProjectileLife": 30.0,
-              "offsetRandomDir": 3.0,
-              "WeaponAccuracy": 90.0,
-              "PartBreakModifier": 1.0,
-              "CockpitBreakModifier": 1.0,
-              "PilotDamageModifier": 1.0,
-              "PilotTrueDamage": 0.0,
-              "AntiSizeLargeDamage": 1.0,
-              "AntiSizeSmallDamage": 0.75,
-              "AntiSizeLargeAccuracy": 1.0,
-              "AntiSizeSmallAccuracy": 0.75,
-              "AntiBuilding": 1.0,
-              "AntiAqua": 0.5,
-              "AntiAir": 0.75,
-              "AntiLand": 1.0,
-              "AntiSpace": 1.0,
-              "HeightChangeSpeed": 2.0,
-              "HeightHitRange": 25.0,
-              "ProjectileSpread": 1.0
-            },
-            "targetModifiers": {
-              "air": 0.75,
-              "water": 0.5
-            },
-            "muzzleEffects": ["Beam_Fire_1_Pink", "Beam_Fire_1_Pink"],
-            "sound": {
-              "file": "res://assets/sounds/BeamRifle_1.ogg"
-            },
-            "projectile": {
-              "nativeSpeed": {
-                "$delete": true
-              },
-              "presentationSource": {
-                "$delete": true
-              },
-              "presentationSha256": {
-                "$delete": true
-              },
-              "speed": 75.0
-            },
             "muzzle": {
               "mounts": [
                 {
                   "layer": "EF_FA_78_1_BR",
                   "point": {
-                    "x": 0,
-                    "y": -16.0
+                    "x": -2.5,
+                    "y": -15.0
                   }
                 },
                 {
@@ -791,18 +779,6 @@
                     "x": 0,
                     "y": -16.0
                   }
-                }
-              ]
-            },
-            "volley": {
-              "schedule": [
-                {
-                  "time": 0.0,
-                  "barrel": 0.0
-                },
-                {
-                  "time": 0.075,
-                  "barrel": 1.0
                 }
               ]
             }
@@ -852,18 +828,107 @@
               "$delete": true
             }
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_A/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Thrust_A/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_F",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
+                "swingEffects": [],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "playOnFullBodyLayer": 0.0,
+              "attackSoundVolume": 0.15,
+              "effectStart": 0.0,
+              "effectPlaybackSpeed": 1.0,
+              "effectSkipSound": 0.0,
+              "hitEffectSkipSound": 0.0,
+              "hitFeedbackStrength": 1.0,
+              "hitboxStartFrame": 7.0,
+              "hitboxEndFrame": 23.0,
+              "comboAcceptStart": 0.5,
+              "comboHoldTime": 0.5,
+              "partBreakMultiplierPercent": 100.0,
+              "maxTargets": 2.0,
+              "damageFalloffRate": 1.0,
+              "additionalMovementStart": 0.0,
+              "additionalMovementEnd": 0.25,
+              "additionalMovementDirection": 0.0,
+              "additionalMovementBaseDistance": 2.0,
+              "additionalMovementMaxDistance": 4.0,
+              "additionalMovementSpeedFactor": 0.15,
+              "playBoostStartEffect": 0.0,
+              "clip": "Common_Melee_F",
+              "sourceWindup": 0.30000000000000004,
+              "hitStart": 0.2,
+              "hitEnd": 0.4,
+              "playbackRate": 1.25,
+              "animationDuration": 1.5599999999999998,
+              "strikes": 1.0,
+              "beamDamage": 0.0,
+              "shellDamage": 0.0,
+              "cqbDamage": 10000.0,
+              "dpDamage": 1000.0,
+              "swingEffects": [],
+              "displayIndex": 1.0
+            }
+          }
         }
       ],
       "skills": [],
-      "main_slots": [3.0, 0.0, 1.0],
+      "main_slots": [8, 0.0, 1.0],
       "secondary_slots": [2.0, 4.0],
       "loadout": {
         "library": {
-          "EF_FA_78_1_BR": {
+          "EF_FA_78_1_BR_Charge": {
             "portable": true,
             "replaceable": true,
             "bindings": [],
-            "weapon": "EF_FA_78_1_BR"
+            "weapon": "EF_FA_78_1_BR_Charge"
           },
           "Common_Cannon": {
             "portable": true,
@@ -888,6 +953,30 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "Common_DoubleVulcan_MS"
+          },
+          "EF_BeamSaber_Dash_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Dash_A"
+          },
+          "EF_BeamSaber_Thrust_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Thrust_A"
+          },
+          "EF_BeamSaber_Dash_Sweep": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Dash_Sweep"
+          },
+          "EF_BeamSaber": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber"
           }
         },
         "layers": [
@@ -952,7 +1041,7 @@
           },
           {
             "name": "ArmL",
-            "texture": "FA_78_1_ArmL_1.png",
+            "texture": "FA_78_1_ArmL_FA_1.png",
             "bone": "LeftArm",
             "order": 4.0,
             "offset": {
@@ -975,7 +1064,18 @@
             "visibleWhen": {}
           },
           {
-            "$visual": "res://data/library/weapons/EF_FA_78_1_BR/visuals/EF_FA_78_1_BR.json"
+            "name": "EF_FA_78_1_BR",
+            "texture": "EF_FA_78_1_BR.png",
+            "bone": "RightArm",
+            "order": 4.5,
+            "scale": 1.0,
+            "rotation": 0.0,
+            "offset": {
+              "x": 8.0,
+              "y": 15.0
+            },
+            "visibleWhen": {},
+            "requiredParts": ["rightArm"]
           },
           {
             "name": "Body",
@@ -1082,6 +1182,23 @@
           },
           {
             "$visual": "res://data/library/weapons/_attachments/visuals/FA_78_1_Cannon.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Dash_A/visuals/EF_BeamSaber_Dash_A_Armory_EF_BeamSaber_Dash_A_EF_BeamSaber_A.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Thrust_A/visuals/EF_BeamSaber_Thrust_A_Armory_EF_BeamSaber_Thrust_A_EF_BeamSaber_.json"
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Dash_Sweep/visuals/Saber_R.json",
+            "overrides": {
+              "name": "EF_BeamSaber_Dash_Sweep_Saber_R",
+              "texture": "EF_BeamSaber_Dash_Sweep_EF_BeamSaber.png",
+              "equipmentOwners": ["EF_BeamSaber_Dash_Sweep"]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/[_EF_BeamSaber_]/visuals/EF_BeamSaber_EF_BeamSaberR.json"
           }
         ],
         "groups": [],

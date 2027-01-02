@@ -1,0 +1,53 @@
+{
+  "hp": 8000,
+  "boostSpeedPenalty": -15,
+  "turnSpeedPenalty": -5,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 0,
+      "flat": 0
+    },
+    "shell": {
+      "percent": 10,
+      "flat": 25
+    },
+    "melee": {
+      "percent": 5,
+      "flat": 150
+    },
+    "dp": {
+      "percent": 10,
+      "flat": 25
+    }
+  },
+  "requiredParts": [
+    "leftArm"
+  ],
+  "id": "EF_EarlyStandardTypeShield_WD_B",
+  "name": "EF_EarlyStandardTypeShield_WD_B",
+  "category": "shield",
+  "art": "res://assets/shared/equipment/EF_EarlyStandardTypeShield_WD_B.png",
+  "texture": "EF_EarlyStandardTypeShield_WD_B.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_EarlyStandardTypeShield_WD_B.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1,
+    "rotation": 15,
+    "offset": {
+      "x": -6,
+      "y": 8
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    }
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "bindings": []
+}

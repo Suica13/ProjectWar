@@ -1,0 +1,9 @@
+{
+  "ammoCapacity": 100,
+  "tuning": {
+    "magazine": 100,
+    "reload": 5.0
+  },
+  "reserveAmmo": 100.0,
+  "projectile_id": "EF_Minigun_projectile"
+}

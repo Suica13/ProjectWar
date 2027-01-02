@@ -1,3 +1,10 @@
+## 0.1.69 - 2027-01-03
+
+- Added the GM Light Armor with a beam gun or machine gun. The Prototype Kämpfer keeps its weapons and gains the Kämpfer’s stats and skills.
+- Renamed Gundam [Ace] to Gundam [Full Equipment] and fixed its bazooka and hammer visibility. Efreet Custom gains dual heat swords DE.
+- Shield stats now use shared presets. Red early standard shields have 8,000 HP at Lv.1 and 12,000 at Lv.2. Grenade B still explodes on impact and deals 75% of Grenade A’s damage.
+- Added four music tracks and adjusted warning and impact sounds.
+
 ## 0.1.68 - 2027-01-02
 
 - Blue Destiny units and the Pale Rider now draw twin beam sabers while their systems are active. The editor supports separate loadouts for each state.

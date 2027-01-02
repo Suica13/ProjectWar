@@ -1,0 +1,1109 @@
+{
+  "id": "RGM_79L",
+  "defaultKit": "beam_gun",
+  "originalMod": {
+    "unit": "RGM_79L",
+    "file": "GW_BattleUniverse_DLC_0079/Units/BattleUnits/RGM_79L/RGM_79L.ini"
+  },
+  "animations": {
+    "EnterPilot": {
+      "$resource": "res://data/library/animations/EnterPilot_4.json"
+    },
+    "QuitPilot": {
+      "$resource": "res://data/library/animations/QuitPilot_2.json"
+    },
+    "NoPilotIdle": {
+      "$resource": "res://data/library/animations/NoPilotIdle_2.json"
+    },
+    "Common_Idle": {
+      "$resource": "res://data/library/animations/Common_Idle_4.json"
+    },
+    "Common_Dodge_L": {
+      "$resource": "res://data/library/animations/Common_Dodge_L.json"
+    },
+    "Common_Dodge_R": {
+      "$resource": "res://data/library/animations/Common_Dodge_R.json"
+    },
+    "OnMoving": {
+      "$resource": "res://data/library/animations/OnMoving_3.json"
+    },
+    "OnMovingReversing": {
+      "$resource": "res://data/library/animations/OnMovingReversing_3.json"
+    },
+    "OnMovingWalk": {
+      "$resource": "res://data/library/animations/OnMovingWalk_3.json"
+    },
+    "Guard": {
+      "$resource": "res://data/library/animations/Guard.json"
+    },
+    "Common_Dead": {
+      "$resource": "res://data/library/animations/Common_Dead_2.json"
+    },
+    "Common_Stun": {
+      "$resource": "res://data/library/animations/Common_Stun_3.json"
+    },
+    "Common_Daze": {
+      "$resource": "res://data/library/animations/Common_Daze_3.json"
+    },
+    "Common_Stagger": {
+      "$resource": "res://data/library/animations/Common_Stagger_2.json"
+    },
+    "Common_Push_A": {
+      "$resource": "res://data/library/animations/Common_Push_A_2.json"
+    },
+    "Common_Shoot_A": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_2.json"
+    },
+    "Common_Shoot_A_FA": {
+      "$resource": "res://data/library/animations/Common_Shoot_A_FA.json"
+    },
+    "Common_Melee_B": {
+      "$resource": "res://data/library/animations/Common_Melee_B_2.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F_3.json"
+    }
+  },
+  "variants": [
+    {
+      "id": "beam_gun",
+      "name": "光束枪套件",
+      "localization": {
+        "zh": {
+          "name": "光束枪套件"
+        },
+        "ja": {
+          "name": "ビーム・ガン装備"
+        },
+        "en": {
+          "name": "Beam Gun Kit"
+        }
+      },
+      "cost": 75,
+      "boostSpeedDelta": 0,
+      "turnSpeedDelta": 0,
+      "unit": {
+        "schemaVersion": 2,
+        "id": "RGM_79L",
+        "code": "RGM-79L",
+        "materials": {
+          "icon": "res://assets/units/RGM_79L/textures/RGM_79L.png",
+          "textures": {
+            "RGM_79L_Crotch_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_Crotch_1.png",
+            "RGM_79L_Body_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_Body_1.png",
+            "RGM_79L_ArmL_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_ArmL_1.png",
+            "RGM_79L_ArmR_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_ArmR_1.png",
+            "RGM_79L_ShoulderL_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_ShoulderL_1.png",
+            "RGM_79L_ShoulderR_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_ShoulderR_1.png",
+            "RGM_79L_Head_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_Head_1.png",
+            "RGM_79L_Head_1_Close.png": "res://assets/units/RGM_79L/textures/RGM_79L_Head_1_Close.png",
+            "RGM_79L_Foot_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_Foot_1.png",
+            "RGM_79L_LegL_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_LegL_1.png",
+            "RGM_79L_LegR_1.png": "res://assets/units/RGM_79L/textures/RGM_79L_LegR_1.png",
+            "EF_BOWA_BeamGun.png": "res://assets/shared/equipment/EF_BOWA_BeamGun.png",
+            "EF_90mmMG.png": "res://assets/shared/equipment/EF_90mmMG.png",
+            "EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png",
+            "RGM_79L_Body_BeamSaberL_1.png": "res://assets/shared/equipment/RGM_79L_Body_BeamSaberL_1.png",
+            "EF_GroundTypeShield_Orange_B.png": "res://assets/shared/equipment/EF_GroundTypeShield_Orange_B.png",
+            "RGM_79L.png": "res://assets/units/RGM_79L/textures/RGM_79L.png"
+          }
+        },
+        "skeleton": {
+          "Pelvis": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Body": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "LeftArm": {
+            "x": -9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "RightArm": {
+            "x": 9,
+            "y": 0,
+            "parent": "Body"
+          },
+          "LeftShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "LeftArm"
+          },
+          "RightShoulder": {
+            "x": 0,
+            "y": 0,
+            "parent": "RightArm"
+          },
+          "LeftWeapon": {
+            "x": 10,
+            "y": -11.55,
+            "parent": "ArmL_WeaponRoot"
+          },
+          "RightWeapon": {
+            "x": -10,
+            "y": -11.55,
+            "parent": "ArmR_WeaponRoot"
+          },
+          "Head": {
+            "x": 0,
+            "y": 0,
+            "parent": ""
+          },
+          "Eye": {
+            "x": 0,
+            "y": 0,
+            "parent": "Head"
+          },
+          "LeftFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          },
+          "LeftLeg": {
+            "x": -6,
+            "y": 0,
+            "endDirOffset": -8,
+            "parent": "Pelvis"
+          },
+          "RightFoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "RightLeg": {
+            "x": 6,
+            "y": 0,
+            "endDirOffset": 8,
+            "parent": "Pelvis"
+          },
+          "ArmL_WeaponRoot": {
+            "x": -1,
+            "y": 11.55,
+            "endDirOffset": 0,
+            "parent": "LeftArm"
+          },
+          "Head_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Head"
+          },
+          "ShoulderR_WeaponRoot": {
+            "x": 2.5,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightShoulder"
+          },
+          "Body_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Body"
+          },
+          "LegR_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "RightLeg"
+          },
+          "ArmR_WeaponRoot": {
+            "x": 1,
+            "y": 11.55,
+            "endDirOffset": 0,
+            "parent": "RightArm"
+          },
+          "Crotch_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "Pelvis"
+          },
+          "ShoulderL_WeaponRoot": {
+            "x": -2.5,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftShoulder"
+          },
+          "LegL_WeaponRoot": {
+            "x": 0,
+            "y": 0,
+            "endDirOffset": 0,
+            "parent": "LeftLeg"
+          }
+        },
+        "layers": [
+          {
+            "name": "LeftFoot",
+            "texture": "RGM_79L_Foot_1.png",
+            "bone": "LeftFoot",
+            "order": 1,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightFoot",
+            "texture": "RGM_79L_Foot_1.png",
+            "bone": "RightFoot",
+            "order": 1,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "LeftLeg",
+            "texture": "RGM_79L_LegL_1.png",
+            "bone": "LeftLeg",
+            "order": 2,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "RightLeg",
+            "texture": "RGM_79L_LegR_1.png",
+            "bone": "RightLeg",
+            "order": 2,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightLeg"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "EF_BOWA_BeamGun_NotUsing",
+            "texture": "EF_BOWA_BeamGun.png",
+            "bone": "Pelvis",
+            "order": 3,
+            "offset": {
+              "x": -1,
+              "y": -9.5
+            },
+            "scale": 0.95,
+            "rotation": -90,
+            "visibleWhen": {
+              "kit": "beam_gun",
+              "heldWeapon": {
+                "not": ["EF_BOWA_BeamGun"]
+              }
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_90mmMG_NotUsing",
+            "texture": "EF_90mmMG.png",
+            "bone": "Pelvis",
+            "order": 3,
+            "offset": {
+              "x": -1,
+              "y": -8.5
+            },
+            "scale": 0.75,
+            "rotation": -90,
+            "visibleWhen": {
+              "kit": "machine_gun",
+              "weaponDisplayIndex": {
+                "not": 0
+              }
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "Crotch",
+            "texture": "RGM_79L_Crotch_1.png",
+            "bone": "Pelvis",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmL",
+            "texture": "RGM_79L_ArmL_1.png",
+            "bone": "LeftArm",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ArmR",
+            "texture": "RGM_79L_ArmR_1.png",
+            "bone": "RightArm",
+            "order": 4,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body",
+            "texture": "RGM_79L_Body_1.png",
+            "bone": "Body",
+            "order": 5,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {}
+          },
+          {
+            "name": "Body_BeamSaberL",
+            "texture": "RGM_79L_Body_BeamSaberL_1.png",
+            "bone": "Body",
+            "order": 5,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "visibleWhen": {
+              "weaponDisplayIndex": {
+                "not": 1
+              }
+            }
+          },
+          {
+            "name": "EF_BOWA_BeamGun",
+            "texture": "EF_BOWA_BeamGun.png",
+            "bone": "RightArm",
+            "order": 5.5,
+            "offset": {
+              "x": 0,
+              "y": 13
+            },
+            "scale": 1,
+            "rotation": 0,
+            "visibleWhen": {
+              "kit": "beam_gun",
+              "weaponDisplayIndex": 0,
+              "heldWeapon": ["EF_BOWA_BeamGun"]
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_90mmMG",
+            "texture": "EF_90mmMG.png",
+            "bone": "RightArm",
+            "order": 5.5,
+            "offset": {
+              "x": 0,
+              "y": 12
+            },
+            "scale": 0.85,
+            "rotation": 0,
+            "visibleWhen": {
+              "kit": "machine_gun",
+              "weaponDisplayIndex": 0
+            },
+            "requiredParts": ["rightArm"]
+          },
+          {
+            "name": "EF_BeamSaber_BF",
+            "texture": "EF_BeamSaber.png",
+            "bone": "RightWeapon",
+            "order": 5.5,
+            "offset": {
+              "x": 6,
+              "y": 22
+            },
+            "scale": 0.85,
+            "rotation": -16,
+            "frames": 5,
+            "frame": 1,
+            "visibleWhen": {
+              "weaponDisplayIndex": 1,
+              "heldWeapon": ["EF_BeamSaber_BF_B"]
+            },
+            "requiredParts": ["rightArm"],
+            "equipmentOwners": ["EF_BeamSaber_BF_B"]
+          },
+          {
+            "name": "ShoulderL",
+            "texture": "RGM_79L_ShoulderL_1.png",
+            "bone": "LeftShoulder",
+            "order": 6,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["leftArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "ShoulderR",
+            "texture": "RGM_79L_ShoulderR_1.png",
+            "bone": "RightShoulder",
+            "order": 6,
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "requiredParts": ["rightArm"],
+            "visibleWhen": {}
+          },
+          {
+            "name": "Shield",
+            "texture": "EF_GroundTypeShield_Orange_B.png",
+            "bone": "LeftArm",
+            "order": 6.5,
+            "offset": {
+              "x": -6.5,
+              "y": 2
+            },
+            "scale": 1,
+            "rotation": 20,
+            "visibleWhen": {
+              "shieldVisible": true
+            },
+            "requiredParts": ["leftArm"]
+          },
+          {
+            "name": "Head",
+            "texture": "RGM_79L_Head_1.png",
+            "bone": "Head",
+            "order": 7,
+            "offset": {
+              "x": -0.5,
+              "y": 0
+            },
+            "visibleWhen": {
+              "visorClosed": false
+            },
+            "requiredParts": ["head"]
+          },
+          {
+            "name": "Head_Close",
+            "texture": "RGM_79L_Head_1_Close.png",
+            "bone": "Head",
+            "order": 7,
+            "offset": {
+              "x": -0.5,
+              "y": 0
+            },
+            "visibleWhen": {
+              "visorClosed": true
+            },
+            "requiredParts": ["head"]
+          }
+        ],
+        "presentation": {
+          "shield": true,
+          "mapScale": 1,
+          "battleScale": 1,
+          "idle": "Common_Idle",
+          "move": "OnMoving",
+          "stagger": "Common_Stagger",
+          "dodge": "Common_Dodge_L",
+          "deathEffect": "Explosion_Ground_1",
+          "movement": "boost",
+          "walk": "OnMovingWalk",
+          "moveSoundKey": "moveSound"
+        },
+        "name": "吉姆轻装甲型",
+        "description": "拥有极高机动性的强袭型MS",
+        "stats": {
+          "hp": 35500,
+          "en": 650,
+          "move": 8,
+          "mobility": 140,
+          "cost": 350,
+          "counterLimit": 1,
+          "partStructuralStrength": 100,
+          "adaptability": {
+            "ground": 100,
+            "space": 100,
+            "water": 50,
+            "air": 50,
+            "atmosphere": 0,
+            "mountain": 100,
+            "forest": 75,
+            "snow": 75,
+            "desert": 75,
+            "rubble": 75
+          },
+          "accuracy": 110,
+          "actionPoints": 11,
+          "sensors": {
+            "sight": 8,
+            "radar": 10,
+            "antiDetection": 0,
+            "revealOnDetection": false,
+            "antiDetect": false,
+            "stealth": false,
+            "stealthAqua": false,
+            "antiDetectAqua": false
+          },
+          "speed": 120
+        },
+        "attackBonuses": {
+          "melee": 15,
+          "shooting": 15,
+          "beam": 10,
+          "shell": 10
+        },
+        "defenses": {
+          "beam": {
+            "percent": 12.5,
+            "flat": 0
+          },
+          "shell": {
+            "percent": 12.5,
+            "flat": 25
+          },
+          "melee": {
+            "percent": 17.5,
+            "flat": 225
+          },
+          "dp": {
+            "percent": 17.5,
+            "flat": 7.5
+          },
+          "sp": {
+            "percent": 10,
+            "flat": 0
+          }
+        },
+        "shield": {
+          "$resource": "res://data/library/shields/EF_GroundTypeShield_Orange_B.json"
+        },
+        "sourceStats": {
+          "enBeforeReduction": 650,
+          "enCapacityMultiplier": 1,
+          "hp": 17000,
+          "walkSpeed": 0.75,
+          "boostSpeed": 1.65,
+          "turnSpeed": 2.5,
+          "reaction": 140,
+          "partStructuralStrength": 100,
+          "accuracy": 110,
+          "unitLevel": 1350,
+          "shooting": 115,
+          "melee": 115,
+          "tacticalMoveBeforeBonus": 7,
+          "adaptability": {
+            "ground": 100,
+            "space": 100,
+            "water": 50,
+            "air": 50,
+            "mountain": 100,
+            "atmosphere": 0
+          },
+          "sensors": {
+            "sight": 20,
+            "radar": 360,
+            "antiDetection": 0
+          },
+          "v17BaseHp": 17000,
+          "technologyEra": "UC_0079_T1",
+          "actionTurnSpeed": 2.5,
+          "mobilityMoveTarget": 8,
+          "technologyWeight": 1
+        },
+        "localization": {
+          "zh": {
+            "name": "吉姆轻装甲型",
+            "description": "拥有极高机动性的强袭型MS"
+          },
+          "ja": {
+            "name": "ジム・ライトアーマー"
+          },
+          "en": {
+            "name": "GM Light Armor",
+            "description": "Assault-type MS with extremely high mobility"
+          }
+        },
+        "tags": ["EFSF", "0079T1"],
+        "costBalance": {
+          "nativeLevel": 1350,
+          "levelMultiplier": 0.25,
+          "published": 350
+        },
+        "skills": [],
+        "unitTags": ["MS"],
+        "transport": {
+          "slotCost": 2,
+          "loadTags": ["CanLoadInto", "CanUseSFS"]
+        },
+        "hangars": [],
+        "mechanics": [],
+        "pilotForms": [],
+        "wip": false,
+        "combatRole": "raid",
+        "duel": {
+          "groundHeight": 1,
+          "boostFuelStartUse": 20,
+          "boostFuelUsePerSecond": 10,
+          "boostRecoverSpeed": 17.333333333333332,
+          "boostOverHeatRecoverSpeed": 26,
+          "dpMax": 1000,
+          "dazeThresholdRate": 0.75,
+          "dpRecoverySpeed": 500,
+          "dpRecoveryDelay": 3,
+          "staggerRecoveryProtectionDuration": 3,
+          "dazeDuration": 1,
+          "staggerDuration": 2
+        },
+        "mobility": {
+          "moveSpeed": 80,
+          "boostSpeed": 210,
+          "moveRotateSpeed": 275,
+          "boostRotateSpeed": 275,
+          "moveAccelerationTime": 0.1,
+          "moveFrontSpeedModifier": 1,
+          "moveSideSpeedModifier": 0.9,
+          "moveBackSpeedModifier": 0.8,
+          "boostFrontSpeedModifier": 1,
+          "boostSideSpeedModifier": 0.85,
+          "boostBackSpeedModifier": 0.7,
+          "boostStartForceFromRest": 0,
+          "boostStartForceAccelerationTime": 0.1,
+          "boostStartForceHoldTime": 0.25,
+          "boostStartForceDecelerationTime": 0.1,
+          "shield": {
+            "shieldMoveSpeedPerBuff": 0.95,
+            "shieldBoostSpeedPerBuff": 0.95
+          },
+          "units": "mod_panel"
+        },
+        "godotMotion": {
+          "$resource": "res://data/library/motions/motion_8.json"
+        },
+        "rig": {
+          "version": 2,
+          "space": "parent-local",
+          "animationSpace": "legacy-model"
+        },
+        "boostCapacity": 130,
+        "abilities": [
+          {
+            "$resource": "res://data/library/abilities/Common_FullBoost.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/tackle.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/emergency_evasion.json"
+          },
+          {
+            "$resource": "res://data/library/abilities/forced_injection.json"
+          }
+        ],
+        "tackleSkillConfigured": true
+      },
+      "weapons": [
+        {
+          "$resource": "res://data/library/weapons/EF_BOWA_BeamGun/weapon.json",
+          "overrides": {
+            "tuning": {},
+            "localization": {},
+            "nativePayload": {
+              "ProjectileSpeed": 75,
+              "ProjectileLife": 25
+            },
+            "projectile": {
+              "speed": 75
+            },
+            "muzzle": {
+              "mounts": {
+                "$delete": true
+              },
+              "layer": "EF_BOWA_BeamGun",
+              "point": {
+                "x": -0.5,
+                "y": -9
+              }
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B/weapon.json",
+          "overrides": {
+            "localization": {
+              "zh": {
+                "name": "光束军刀"
+              },
+              "ja": {
+                "name": "ビーム・サーベル"
+              },
+              "en": {
+                "name": "Beam Saber"
+              }
+            }
+          }
+        },
+        {
+          "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            }
+          }
+        }
+      ],
+      "skills": [],
+      "main_slots": [1, 0],
+      "secondary_slots": [2]
+    },
+    {
+      "$variant": 0,
+      "id": "machine_gun",
+      "overrides": {
+        "id": "machine_gun",
+        "name": "90mm机枪套件",
+        "localization": {
+          "zh": {
+            "name": "90mm机枪套件"
+          },
+          "ja": {
+            "name": "90mmマシンガン装備"
+          },
+          "en": {
+            "name": "90mm Machine Gun Kit"
+          }
+        },
+        "cost": 0,
+        "unit": {
+          "layers": [
+            {
+              "name": "LeftFoot",
+              "texture": "RGM_79L_Foot_1.png",
+              "bone": "LeftFoot",
+              "order": 1,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightFoot",
+              "texture": "RGM_79L_Foot_1.png",
+              "bone": "RightFoot",
+              "order": 1,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "LeftLeg",
+              "texture": "RGM_79L_LegL_1.png",
+              "bone": "LeftLeg",
+              "order": 2,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "RightLeg",
+              "texture": "RGM_79L_LegR_1.png",
+              "bone": "RightLeg",
+              "order": 2,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightLeg"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "EF_BOWA_BeamGun_NotUsing",
+              "texture": "EF_BOWA_BeamGun.png",
+              "bone": "Pelvis",
+              "order": 3,
+              "offset": {
+                "x": -1,
+                "y": -9.5
+              },
+              "scale": 0.95,
+              "rotation": -90,
+              "visibleWhen": {
+                "kit": "beam_gun",
+                "weaponDisplayIndex": {
+                  "not": 0
+                }
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "EF_90mmMG_NotUsing",
+              "texture": "EF_90mmMG.png",
+              "bone": "Pelvis",
+              "order": 3,
+              "offset": {
+                "x": -1,
+                "y": -8.5
+              },
+              "scale": 0.75,
+              "rotation": -90,
+              "visibleWhen": {
+                "kit": "machine_gun",
+                "heldWeapon": {
+                  "not": ["EF_90mmMG"]
+                }
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "Crotch",
+              "texture": "RGM_79L_Crotch_1.png",
+              "bone": "Pelvis",
+              "order": 4,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmL",
+              "texture": "RGM_79L_ArmL_1.png",
+              "bone": "LeftArm",
+              "order": 4,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ArmR",
+              "texture": "RGM_79L_ArmR_1.png",
+              "bone": "RightArm",
+              "order": 4,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "Body",
+              "texture": "RGM_79L_Body_1.png",
+              "bone": "Body",
+              "order": 5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "visibleWhen": {}
+            },
+            {
+              "name": "Body_BeamSaberL",
+              "texture": "RGM_79L_Body_BeamSaberL_1.png",
+              "bone": "Body",
+              "order": 5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "visibleWhen": {
+                "weaponDisplayIndex": {
+                  "not": 1
+                }
+              }
+            },
+            {
+              "name": "EF_BOWA_BeamGun",
+              "texture": "EF_BOWA_BeamGun.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "offset": {
+                "x": 0,
+                "y": 13
+              },
+              "scale": 1,
+              "rotation": 0,
+              "visibleWhen": {
+                "kit": "beam_gun",
+                "weaponDisplayIndex": 0
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "EF_90mmMG",
+              "texture": "EF_90mmMG.png",
+              "bone": "RightArm",
+              "order": 5.5,
+              "offset": {
+                "x": 0,
+                "y": 12
+              },
+              "scale": 0.85,
+              "rotation": 0,
+              "visibleWhen": {
+                "kit": "machine_gun",
+                "weaponDisplayIndex": 0,
+                "heldWeapon": ["EF_90mmMG"]
+              },
+              "requiredParts": ["rightArm"]
+            },
+            {
+              "name": "EF_BeamSaber_BF",
+              "texture": "EF_BeamSaber.png",
+              "bone": "RightWeapon",
+              "order": 5.5,
+              "offset": {
+                "x": 6,
+                "y": 22
+              },
+              "scale": 0.85,
+              "rotation": -16,
+              "frames": 5,
+              "frame": 1,
+              "visibleWhen": {
+                "weaponDisplayIndex": 1,
+                "heldWeapon": ["EF_BeamSaber_BF_B"]
+              },
+              "requiredParts": ["rightArm"],
+              "equipmentOwners": ["EF_BeamSaber_BF_B"]
+            },
+            {
+              "name": "ShoulderL",
+              "texture": "RGM_79L_ShoulderL_1.png",
+              "bone": "LeftShoulder",
+              "order": 6,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["leftArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "ShoulderR",
+              "texture": "RGM_79L_ShoulderR_1.png",
+              "bone": "RightShoulder",
+              "order": 6,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "requiredParts": ["rightArm"],
+              "visibleWhen": {}
+            },
+            {
+              "name": "Shield",
+              "texture": "EF_GroundTypeShield_Orange_B.png",
+              "bone": "LeftArm",
+              "order": 6.5,
+              "offset": {
+                "x": -6.5,
+                "y": 2
+              },
+              "scale": 1,
+              "rotation": 20,
+              "visibleWhen": {
+                "shieldVisible": true
+              },
+              "requiredParts": ["leftArm"]
+            },
+            {
+              "name": "Head",
+              "texture": "RGM_79L_Head_1.png",
+              "bone": "Head",
+              "order": 7,
+              "offset": {
+                "x": -0.5,
+                "y": 0
+              },
+              "visibleWhen": {
+                "visorClosed": false
+              },
+              "requiredParts": ["head"]
+            },
+            {
+              "name": "Head_Close",
+              "texture": "RGM_79L_Head_1_Close.png",
+              "bone": "Head",
+              "order": 7,
+              "offset": {
+                "x": -0.5,
+                "y": 0
+              },
+              "visibleWhen": {
+                "visorClosed": true
+              },
+              "requiredParts": ["head"]
+            }
+          ]
+        },
+        "weapons": [
+          {
+            "$resource": "res://data/library/weapons/EF_90mmMG/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamSaber_BF_B/weapon.json",
+            "overrides": {
+              "localization": {
+                "zh": {
+                  "name": "光束军刀"
+                },
+                "ja": {
+                  "name": "ビーム・サーベル"
+                },
+                "en": {
+                  "name": "Beam Saber"
+                }
+              }
+            }
+          },
+          {
+            "$resource": "res://data/library/weapons/Common_DoubleVulcan_MS/weapon.json",
+            "overrides": {
+              "boostSpeedPenalty": {
+                "$delete": true
+              },
+              "turnSpeedPenalty": {
+                "$delete": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

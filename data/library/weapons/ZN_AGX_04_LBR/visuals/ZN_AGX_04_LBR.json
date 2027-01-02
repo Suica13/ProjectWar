@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "ZN_AGX_04_LBR",
+    "texture": "ZN_AGX_04_LBR.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1,
+    "rotation": 0,
+    "offset": {
+      "x": 0,
+      "y": 18
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "weaponDisplayIndex": 0,
+      "heldWeapon": ["ZN_AGX_04_LBR"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_AGX_04_LBR.png"
+}
