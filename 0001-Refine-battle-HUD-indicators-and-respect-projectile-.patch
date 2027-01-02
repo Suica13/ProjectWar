@@ -1,0 +1,429 @@
+From 0a6d8c43d6c17ac55886040699a7fb8aa180394f Mon Sep 17 00:00:00 2001
+From: ProjectWar Local <projectwar@localhost>
+Date: Sat, 2 Jan 2027 14:43:17 +0800
+Subject: [PATCH] Refine battle HUD indicators and respect projectile shadow
+ settings
+
+---
+ scenes/battle/pages/battle_hud.tscn     |  33 ++++--
+ scripts/battle_screen.gd                |   3 +-
+ scripts/components/projectile_system.gd |  10 +-
+ scripts/ui/health_bar.gd                |  58 ++++++++++
+ shaders/player_status_ring.gdshader     |   3 +
+ tests/dual_bazooka_damage.gd.uid        |   1 +
+ tests/shadow_panel.gd                   | 142 ++++++++++++++++++++++++
+ tests/shadow_reference.gd               |   6 +
+ 8 files changed, 244 insertions(+), 12 deletions(-)
+ create mode 100644 scripts/ui/health_bar.gd
+ create mode 100644 tests/dual_bazooka_damage.gd.uid
+ create mode 100644 tests/shadow_panel.gd
+ create mode 100644 tests/shadow_reference.gd
+
+diff --git a/scenes/battle/pages/battle_hud.tscn b/scenes/battle/pages/battle_hud.tscn
+index a78c48cb..927c602a 100644
+--- a/scenes/battle/pages/battle_hud.tscn
++++ b/scenes/battle/pages/battle_hud.tscn
+@@ -1,5 +1,7 @@
+ [gd_scene format=3]
+ 
++[ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="health_bar"]
++
+ [ext_resource type="Script" path="res://scripts/ui/battle_touch_button.gd" id="touch_action"]
+ 
+ [ext_resource type="PackedScene" path="res://scenes/battle/components/mobile_controls.tscn" id="mobile_controls"]
+@@ -75,19 +77,31 @@ corner_radius_top_right = 3
+ corner_radius_bottom_left = 3
+ corner_radius_bottom_right = 3
+ 
+-[sub_resource type="StyleBoxFlat" id="gauge_track"]
+-bg_color = Color(0.025, 0.042, 0.058, 0.48)
++[sub_resource type="StyleBoxFlat" id="vitals_frame"]
++draw_center = false
++border_width_left = 6
++border_width_top = 4
++border_width_right = 6
++border_width_bottom = 4
++border_color = Color(0, 0, 0, 1)
++
++[sub_resource type="SystemFont" id="hp_black"]
++font_names = PackedStringArray("Arial Black", "Segoe UI Black", "Arial", "sans-serif")
++font_weight = 900
++
++[sub_resource type="StyleBoxEmpty" id="gauge_track"]
+ 
+ [sub_resource type="StyleBoxFlat" id="durability"]
+-bg_color = Color(0.19, 1, 0.54, 0.96)
++bg_color = Color(0.19, 1, 0.54, 0.5)
+ 
+ [sub_resource type="StyleBoxFlat" id="thruster_track"]
++draw_center = false
+ resource_local_to_scene = true
+ bg_color = Color(0.025, 0.042, 0.058, 0.48)
+ 
+ [sub_resource type="StyleBoxFlat" id="thruster_fill"]
+ resource_local_to_scene = true
+-bg_color = Color(0.10, 0.61, 1, 0.98)
++bg_color = Color(0.10, 0.61, 1, 0.5)
+ 
+ [node name="HUD" type="Control" unique_id=2023649629]
+ layout_mode = 3
+@@ -214,7 +228,7 @@ offset_bottom = -17.0
+ grow_horizontal = 2
+ grow_vertical = 0
+ mouse_filter = 2
+-theme_type_variation = &"VitalsPanel"
++theme_override_styles/panel = SubResource("vitals_frame")
+ 
+ [node name="Skills" type="HBoxContainer" parent="Vitals"]
+ layout_mode = 1
+@@ -243,6 +257,7 @@ offset_top = 4.0
+ offset_right = -6.0
+ offset_bottom = 20.0
+ mouse_filter = 2
++script = ExtResource("health_bar")
+ theme_override_styles/background = SubResource("gauge_track")
+ theme_override_styles/fill = SubResource("durability")
+ step = 0.0
+@@ -251,16 +266,18 @@ show_percentage = false
+ 
+ [node name="Amount" type="Label" parent="Vitals/HP"]
+ layout_mode = 1
+-anchors_preset = 15
++offset_top = -5.0
++offset_bottom = 5.0
+ anchor_right = 1.0
+ anchor_bottom = 1.0
+ grow_horizontal = 2
+ grow_vertical = 2
+ mouse_filter = 2
+ theme_override_colors/font_color = Color(1, 1, 1, 1)
+-theme_override_colors/font_outline_color = Color(0.02, 0.09, 0.12, 1)
++theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+ theme_override_constants/outline_size = 3
+-theme_override_font_sizes/font_size = 13
++theme_override_fonts/font = SubResource("hp_black")
++theme_override_font_sizes/font_size = 16
+ horizontal_alignment = 1
+ vertical_alignment = 1
+ 
+diff --git a/scripts/battle_screen.gd b/scripts/battle_screen.gd
+index a078ad67..f45fadc3 100644
+--- a/scripts/battle_screen.gd
++++ b/scripts/battle_screen.gd
+@@ -2272,7 +2272,8 @@ func _update_ring(actor) -> void:
+ 		var bar: ProgressBar = hud.get_node("Vitals/Thruster")
+ 		var fill: StyleBoxFlat = bar.get_theme_stylebox("fill")
+ 		var track: StyleBoxFlat = bar.get_theme_stylebox("background")
+-		fill.bg_color = Color(1, 0.19, 0.09, 0.98) if ring_overheated else Color(0.10, 0.61, 1, 0.98)
++		fill.bg_color = Color(1, 0.19, 0.09, 0.98) if ring_overheated else Color(0.10, 0.61, 1, 0.5)
++		track.draw_center = ring_overheated
+ 		track.bg_color = Color(0.56, 0.045, 0.025, 0.87) if ring_overheated else Color(0.025, 0.042, 0.058, 0.48)
+ 
+ func _exit_tree() -> void:
+diff --git a/scripts/components/projectile_system.gd b/scripts/components/projectile_system.gd
+index 162da303..497c0979 100644
+--- a/scripts/components/projectile_system.gd
++++ b/scripts/components/projectile_system.gd
+@@ -4,6 +4,7 @@ const BeamBatch = preload("res://scripts/components/beam_batch.gd")
+ var bolts: BeamBatch
+ var i_fields: Array = []
+ var last_draw_clock := -INF
++var last_draw_shadows := true
+ var had_drawables := false
+ const HammerThrow = preload("res://scripts/rendering/hammer_throw.gd")
+ var world: WarBattleWorld
+@@ -1186,9 +1187,11 @@ class ShotArt:
+ 	var spin: float
+ 	var simple: bool
+ 	var clip_at_muzzle: bool
++	var casts_shadow: bool
+ 
+ 	func _init(p: Shot, data: Dictionary, tex: Texture2D) -> void:
+ 		sheet = tex
++		casts_shadow = p.weapon.get("category", "") not in ["machine_gun", "he_machine_gun", "shell_shotgun"] and p.weapon.get("id", p.id) != "EF_RTX_440_Flamethrower"
+ 		frames = maxi(1, int(data.get("frames",1)))
+ 		fps = float(data.get("frameFps",0))
+ 		cell = Vector2(tex.get_width() / frames, tex.get_height())
+@@ -1256,7 +1259,7 @@ func _draw_mortar_ground(p: Shot) -> void:
+ 		draw_multiline(mortar_dashes, Color(tint, 0.7 + 0.3 * pulse), 2.0 / radius)
+ 		draw_arc(Vector2.ZERO, maxf(0.01, 1.0 - t), 0, TAU, 40, Color(tint, 0.65), 1.5 / radius)
+ 	var arc := 4.0 * t * (1.0 - t)
+-	if not p.in_space and world.presentation_contains(p.position, 18):
++	if Session.settings.shadows and not p.in_space and world.presentation_contains(p.position, 18):
+ 		draw_set_transform(_shadow_point(p,p.elevation), (p.destination - p.start).angle(), Vector2(14, 5))
+ 		draw_circle(Vector2.ZERO, 1, Color(0, 0, 0, 0.45 - 0.30 * arc))
+ 
+@@ -1304,6 +1307,7 @@ func _shadow_point(p: Shot, height: float) -> Vector2:
+ 
+ func _draw() -> void:
+ 	var defense = world.ground_defense
++	last_draw_shadows = Session.settings.shadows
+ 	var rounds: int = defense.rounds.size() if defense != null else 0
+ 	if bolts != null: bolts.begin(active.size()+rounds)
+ 	if rounds > 0 or defense!=null and not defense.intercept_streaks.is_empty(): defense.paint_rounds(self,bolts)
+@@ -1339,7 +1343,7 @@ func _draw() -> void:
+ 			angle = visual_angle(p)
+ 		if not world.presentation_contains(point,art.radius): continue
+ 		var height := p.position.y + p.direction.y * art.forward * 2.6 - point.y
+-		if not p.in_space and height >= 0.0:
++		if art.casts_shadow and last_draw_shadows and not p.in_space and height >= 0.0:
+ 			var shadow := _shadow_point(p,height)
+ 			var half_extent := p.direction * clampf(art.rect.size.y*0.32,3.0,16.0)
+ 			draw_set_transform(Vector2.ZERO)
+@@ -1554,7 +1558,7 @@ func visual_angle(record) -> float:
+ 
+ func _process(_delta: float) -> void:
+ 	var content: bool = not active.is_empty() or not fading_smoke.is_empty() or not trails.is_empty() or not tethers.is_empty()
+-	if content != had_drawables or content and last_draw_clock != world.elapsed:
++	if content != had_drawables or content and (last_draw_clock != world.elapsed or last_draw_shadows != Session.settings.shadows):
+ 		last_draw_clock = world.elapsed
+ 		had_drawables = content
+ 		queue_redraw()
+diff --git a/scripts/ui/health_bar.gd b/scripts/ui/health_bar.gd
+new file mode 100644
+index 00000000..cb9feb19
+--- /dev/null
++++ b/scripts/ui/health_bar.gd
+@@ -0,0 +1,58 @@
++extends ProgressBar
++
++const WARNING_START := 0.66
++const FULL_WARNING := 0.33
++const PERIOD := 1.6
++var phase := 0.0
++@onready var frame: Panel = get_parent()
++
++@onready var thruster: ProgressBar = frame.get_node("Thruster")
++
++func _ready() -> void:
++	thruster.draw.connect(_draw_thruster_track)
++	frame.draw.connect(_draw_warning)
++	changed.connect(_refresh_warning)
++	value_changed.connect(_refresh_warning)
++	_refresh_warning()
++
++func _refresh_warning(_value := 0.0) -> void:
++	var warning := ratio <= WARNING_START
++	if warning != is_processing():
++		set_process(warning)
++		phase = 0.0
++		frame.queue_redraw()
++
++func _process(delta: float) -> void:
++	phase = fmod(phase + delta, PERIOD)
++	frame.queue_redraw()
++
++func _draw_warning() -> void:
++	var top := get_rect().end.y
++	frame.draw_rect(Rect2(position.x, top, size.x, thruster.position.y - top), Color.BLACK)
++	if not is_processing():
++		return
++	var pulse := 0.5 - 0.5 * cos(TAU * phase / PERIOD)
++	var severity := clampf(inverse_lerp(WARNING_START, FULL_WARNING, ratio), 0.0, 1.0)
++	var intensity := lerpf(0.2, 1.0, severity)
++	var tint := Color(1.0, 0.0, 0.0, intensity * lerpf(0.25, 0.75, pulse))
++	# Only tint the perimeter.
++	var bottom: float = thruster.get_rect().end.y
++	var bounds := frame.size
++	frame.draw_rect(Rect2(0, 0, bounds.x, position.y), tint)
++	frame.draw_rect(Rect2(0, bottom, bounds.x, bounds.y - bottom), tint)
++	frame.draw_rect(Rect2(0, position.y, position.x, bottom - position.y), tint)
++	var right := position.x + size.x
++	frame.draw_rect(Rect2(right, position.y, bounds.x - right, bottom - position.y), tint)
++
++func _draw() -> void:
++	var edge := floorf(size.x * ratio)
++	if edge < size.x:
++		draw_rect(Rect2(edge, 0, size.x - edge, size.y), Color(0.025, 0.042, 0.058, 0.5))
++
++func _draw_thruster_track() -> void:
++	# The overheat style already paints the entire track red.
++	if (thruster.get_theme_stylebox("background") as StyleBoxFlat).draw_center:
++		return
++	var edge := floorf(thruster.size.x * thruster.ratio)
++	if edge < thruster.size.x:
++		thruster.draw_rect(Rect2(edge, 0, thruster.size.x - edge, thruster.size.y), Color(0.025, 0.042, 0.058, 0.48))
+diff --git a/shaders/player_status_ring.gdshader b/shaders/player_status_ring.gdshader
+index 005fd55c..411fb859 100644
+--- a/shaders/player_status_ring.gdshader
++++ b/shaders/player_status_ring.gdshader
+@@ -26,6 +26,9 @@ void fragment() {
+ 		tint = vec4(1.0, 0.22, 0.06, 0.94);
+ 	}
+ 	COLOR = mix(vec4(1.0, 1.0, 1.0, 0.42), tint, active);
++	if (remaining.x >= 1.0 && remaining.y >= 1.0 && !overheated) {
++		COLOR.a = 0.35;
++	}
+ 	float width = mix(1.1, 2.5, active);
+ 	COLOR.a *= 1.0 - smoothstep(width - aa, width + aa, abs(radius - 169.0));
+ }
+diff --git a/tests/dual_bazooka_damage.gd.uid b/tests/dual_bazooka_damage.gd.uid
+new file mode 100644
+index 00000000..4248fbb9
+--- /dev/null
++++ b/tests/dual_bazooka_damage.gd.uid
+@@ -0,0 +1 @@
++uid://dgth1w2po0c8x
+diff --git a/tests/shadow_panel.gd b/tests/shadow_panel.gd
+new file mode 100644
+index 00000000..7d6e0224
+--- /dev/null
++++ b/tests/shadow_panel.gd
+@@ -0,0 +1,142 @@
++extends Node
++const System = preload("res://scripts/components/projectile_system.gd")
++const Batch = preload("res://scripts/components/beam_batch.gd")
++const ROWS = [
++ ["机枪弹","ZN_MMP80MG",6],["高爆机枪弹","ZN_120mmMG_AntiAir",6],
++ ["实弹霰弹","EF_RX_81AS_Shotgun",8],["小型集群导弹","EF_RX_78GP02A_MRLS_S",5],
++ ["喷火器","EF_RTX_440_Flamethrower",4],["加农炮弹","Common_Cannon",3],
++ ["电磁炮弹","EF_Railgun_79_D_RG",3],["实弹狙击弹","EF_75mmSniperRifle",3],
++ ["迫击炮弹","Common_Mortar",2],["大型导弹","EF_PublicClass_AntiShipMS",2],
++ ["火箭筒弹","EF_HypeBazooka",3],["手榴弹","Common_Grenade_A",3],
++ ["空袭炸弹","",0],["名称与血条","",0]]
++const H=100
++const W=480
++class Sample extends System:
++ func _ready():
++  add_child(modules)
++  add_child(irradiation)
++  mortar_layer=Node2D.new()
++  add_child(mortar_layer)
++  mortar_layer.draw.connect(_draw_mortar_flight)
++var view=SubViewport.new()
++var sys=Sample.new()
++var world=WarBattleWorld.new()
++var font=SystemFont.new()
++var bomb=load("res://assets/projectiles/Grenade_2.png")
++var shots=[]
++var out=""
++@onready var root=get_tree().root
++func capture():
++ for i in 4:await RenderingServer.frame_post_draw
++ return view.get_texture().get_image()
++func run():
++ out=OS.get_cmdline_user_args()[0]
++ font.font_names=["Microsoft YaHei","SimHei"]
++ root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
++ root.size=Vector2i(1000,760)
++ view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
++ view.transparent_bg=true
++ view.size=Vector2i(W,H*ROWS.size())
++ root.add_child(view)
++ world.city={"shadow_direction":Vector2(0.65,0.76)}
++ world.render_rect=Rect2(0,0,W,H*ROWS.size())
++ sys.world=world
++ view.add_child(sys)
++ var extras=Node2D.new()
++ view.add_child(extras)
++ extras.draw.connect(draw_extras.bind(extras))
++ for i in 12:
++  var id=ROWS[i][1]
++  var w=JSON.parse_string(FileAccess.get_file_as_string("res://data/library/weapons/"+id+"/weapon.json"))
++  w=Batch.prepare_shot(w)
++  if i==4:
++   w.projectile.frames=6
++   w.projectile.scale=0.24
++   w.projectile.forwardOffset=0
++  var count=ROWS[i][2]
++  for j in count:
++   var p=System.Shot.new()
++   p.weapon=w
++   var angle=(j-3.5)*0.063 if i==2 else -0.07
++   p.direction=Vector2.RIGHT.rotated(angle)
++   var x=60+(j+0.5)*370/count
++   if i==2:x=200+65*(j%3)
++   p.position=Vector2(x,H*i+50+(j-3.5)*8 if i==2 else H*i+50)
++   p.elevation=14
++   p.speed=1600
++   p.flight=1
++   p.age=0.0
++   p.start=p.position
++   p.destination=p.position+Vector2(900,0)
++   sys.active.append(p)
++ var session=root.get_node("Session")
++ var original=session.settings.shadows
++ for state in [true,false,true]:
++  session.settings.shadows=state
++  shots.append(await capture())
++ session.settings.shadows=original
++ sys.set_process(false)
++ var passed=true
++ for i in ROWS.size():
++  var area=Rect2i(0,i*H,W,H)
++  var a=shots[0].get_region(area)
++  var b=shots[1].get_region(area)
++  var changed=a.get_data()!=b.get_data()
++  var ok=changed==(i<12 and i not in [0,1,2,4]) and a.get_data()==shots[2].get_region(area).get_data() and b.get_used_rect().size!=Vector2i.ZERO
++  passed=passed and ok
++  print(i," ",ROWS[i][1]," changed=",changed," PASS=",ok)
++ view.size=Vector2i(1240,H*ROWS.size()+100)
++ sys.hide()
++ extras.hide()
++ var sheet=Node2D.new()
++ view.add_child(sheet)
++ var textures=[ImageTexture.create_from_image(shots[0]),ImageTexture.create_from_image(shots[1])]
++ sheet.draw.connect(draw_sheet.bind(sheet,textures))
++ var image=await capture()
++ var err=image.save_png(out+"/shadow-reference.png")
++ print("PNG ",err," CHECKS ",passed)
++ for item in [world.radar,world.part_debris,world.ship_loss,world.engineering.feedback,world.engineering.sfs,world.engineering,world.pilots]:
++  if item is Node and item.get_parent()==null:item.free()
++ world.free()
++ if "--exit" in OS.get_cmdline_user_args():
++  get_tree().quit(0 if passed and err==OK else 1)
++  return
++ view.render_target_update_mode=SubViewport.UPDATE_DISABLED
++ var scroll=ScrollContainer.new()
++ root.add_child(scroll)
++ scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
++ var pic=TextureRect.new()
++ pic.texture=ImageTexture.create_from_image(image)
++ pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
++ pic.custom_minimum_size=Vector2(930,1125)
++ pic.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
++ scroll.add_child(pic)
++func draw_extras(c):
++ for j in 4:
++  var pt=Vector2(96+j*96,1230)
++  c.draw_circle(pt+Vector2(12,31),7,Color(0,0,0,0.42))
++  c.draw_line(pt-Vector2(56,0),pt,Color(0.94,0.91,0.82,0.42),3)
++  c.draw_set_transform(pt,PI/2,Vector2.ONE*2)
++  c.draw_texture(bomb,-bomb.get_size()/2)
++  c.draw_set_transform(Vector2.ZERO)
++ for j in 3:
++  var pt=Vector2(60+j*128,1350)
++  var ink=Color("08131c")
++  var tint=Color("5ae1fc") if j<2 else Color("ff7474")
++  c.draw_string_outline(font,pt,"AI-"+str(41+j),1,100,17,3,ink)
++  c.draw_string(font,pt,"AI-"+str(41+j),1,100,17,tint)
++  c.draw_rect(Rect2(pt+Vector2(0,6),Vector2(100,10)),ink)
++  c.draw_rect(Rect2(pt+Vector2(2,8),Vector2(90-j*18,6)),tint)
++func draw_sheet(c,tex):
++ var ink=Color("718699")
++ c.draw_string(font,Vector2(22,52),"地面弹体投影",0,250,26,ink)
++ for i in 2:
++  c.draw_string(font,Vector2(270+480*i,52),["开启阴影","关闭阴影"][i],1,W,26,ink)
++  c.draw_texture(tex[i],Vector2(270+480*i,86))
++ for i in ROWS.size():
++  var y=86+i*H
++  c.draw_line(Vector2(20,y),Vector2(1220,y),Color(0.5,0.6,0.7,0.24),1)
++  c.draw_string(font,Vector2(22,y+47),"%02d   %s"%[i+1,ROWS[i][0]],0,250,22,ink)
++  var note="始终无投影" if i in [0,1,2,4] else ("跟随阴影开关" if i<12 else ("保留独立投影 · 示意" if i==12 else "界面示意 · 保持原样"))
++  if i==4:note='始终无投影 · 单帧缩放'
++  c.draw_string(font,Vector2(74,y+73),note,0,200,15,ink)
+diff --git a/tests/shadow_reference.gd b/tests/shadow_reference.gd
+new file mode 100644
+index 00000000..73275c89
+--- /dev/null
++++ b/tests/shadow_reference.gd
+@@ -0,0 +1,6 @@
++extends SceneTree
++func _initialize():call_deferred("run")
++func run():
++ var panel=load(get_script().resource_path.get_base_dir()+"/shadow_panel.gd").new()
++ root.add_child(panel)
++ panel.run()
+-- 
+2.56.0.windows.4
+
