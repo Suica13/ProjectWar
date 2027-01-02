@@ -1,3 +1,8 @@
+## 0.1.67 - 2027-01-02
+
+- Fix AI units disappearing while their weapons, lights and shadows remain visible.
+- Use individual unit rendering in battles with fewer than 48 participants. Larger battles use map-wide bounds for batched unit layers.
+
 ## 0.1.65 - 2027-01-01
 
 - Move more AI, unit actions, weapon timing, projectile and objective updates into shared C# battle systems.

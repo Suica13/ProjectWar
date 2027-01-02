@@ -162,17 +162,26 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	spatial.native_grid.stop_simulation()
 
+# Use the same roster threshold as the baked body sheets. Decide once at
+# match startup so zooming or losing sight of a unit never rebuilds a batch.
+const UNIT_BATCH_MIN := 48
+
+func _setup_unit_batch(roster_size: int) -> void:
+	if roster_size < UNIT_BATCH_MIN or headless_worker or DisplayServer.get_name() == "headless": return
+	var args := OS.get_cmdline_user_args()
+	if "--individual-draw" in args or "--no-unit-batch" in args: return
+	unit_batch = (load("res://scripts/battle_cs/WarUnitBatch.cs") as Script).new()
+	unit_batch.set_battlefield_size(Vector2(Session.city.width, Session.city.height))
+	add_child(unit_batch)
+	if "--local-leds" not in args:
+		sensor_batch = (load("res://scripts/battle_cs/WarSensorBatch.cs") as Script).new()
+		sensor_batch.material = sensor_material
+		add_child(sensor_batch)
+
 func _ready() -> void:
 	_init_strategic_support()
 	sensor_material.shader = preload("res://shaders/sensor_led.gdshader")
 	headless_worker = not LobbyClient.worker_ticket.is_empty()
-	if not headless_worker and DisplayServer.get_name() != "headless" and not "--individual-draw" in OS.get_cmdline_user_args():
-		unit_batch = (load("res://scripts/battle_cs/WarUnitBatch.cs") as Script).new()
-		add_child(unit_batch)
-		if not "--local-leds" in OS.get_cmdline_user_args():
-			sensor_batch = (load("res://scripts/battle_cs/WarSensorBatch.cs") as Script).new()
-			sensor_batch.material = sensor_material
-			add_child(sensor_batch)
 	if headless_worker: visible=false
 	elif Session.room.get("fog_of_war",false):
 		fog_of_war = FogOfWar.new()
@@ -184,6 +193,9 @@ func _ready() -> void:
 	if Session.room.get("variant") == "breakthrough" and operation == null and not Session.room.get("training",false):
 		if not Session.city.has("sectors"): Session.select_map(Advance.Modes.ADVANCE_MAP)
 		breakthrough = Advance.new(Session.city,int(Session.room.get("attacker",0)))
+	var counts := [int(Session.room.get("team_size", 50)), int(Session.room.get("enemies", 50))]
+	if operation != null: counts[1] = operation.Layout.ENEMIES
+	_setup_unit_batch(counts[0] + counts[1])
 	city = City.new()
 	part_debris.z_index = -1
 	add_child(part_debris)
@@ -231,8 +243,6 @@ func _ready() -> void:
 	for team in range(2):
 		var base: Dictionary = _origins(team)[0]
 		spawn_origins.append(Vector2(base.x,base.y))
-	var counts := [int(Session.room.get("team_size", 50)), int(Session.room.get("enemies", 50))]
-	if operation!=null:counts[1]=operation.Layout.ENEMIES
 	var initial: int = breakthrough.budget() if breakthrough != null else 5000 * maxi(counts[0], counts[1])
 	gauge = [initial,initial]
 	for team in range(2):
@@ -630,7 +640,7 @@ func _warm_poses(budget_usec: int = 450) -> void:
 		if visual != null:
 			if _warm_clip == WARM_CLIPS.size():
 				if not visual.warm_loadout(deadline): break
-				if actors.size() >= 48 and unit_batch != null and not visual.warm_body(unit_batch, WARM_CLIPS, deadline): break
+				if unit_batch != null and not visual.warm_body(unit_batch, WARM_CLIPS, deadline): break
 			elif not visual.warm_clip(WARM_CLIPS[_warm_clip], deadline): break
 		_warm_actor += 1
 		if _warm_actor >= actors.size():

@@ -6,10 +6,11 @@
 
 - [WarUnitState.View](../../scripts/battle_cs/WarUnitState.View.cs) 根据相机、操控对象、战斗状态和距离计算每台机体的骨骼采样间隔。屏幕外返回 0。锁定目标、受控机、格斗和回避仍保留即时显示。名牌仅在数值或可见条件变化时通知场景重绘。
 - [WarLayerBatch](../../scripts/battle_cs/WarLayerBatch.cs) 保留真实骨骼挂点供枪口、阴影和接触查询。只屏蔽已收集部件的画布提交，不改逻辑可见性。换装、机体重建、换人、进出视野会重绑或还原。
-- [WarUnitBatch](../../scripts/battle_cs/WarUnitBatch.cs) 按图集页和深度提交 MultiMesh。名册至少 16 人时处理适合合批的 AI 部件。自机、真人、渐隐、独立材质、带子节点和不在图集内的部件仍保留场景绘制。多台机体的同层贴图互相重叠时，绘制顺序可能与逐件提交略有不同。
+- [WarUnitBatch](../../scripts/battle_cs/WarUnitBatch.cs) 按图集页和深度提交 MultiMesh。开局双方名册合计至少 48 台时才创建机体与灯光批次，包含 AI。镜头缩放和视野变化不会切换整场绘制方式。自机、真人、渐隐、独立材质、带子节点和不在图集内的部件仍保留场景绘制。多台机体的同层贴图互相重叠时，绘制顺序可能与逐件提交略有不同。
 - [WarSensorBatch](../../scripts/battle_cs/WarSensorBatch.cs) 对远景发光遮罩按图页与层级提交三角形，共用机体插值。密集战斗中的名牌、描边、图标按层绘制。编辑器沿用普通控件。
 - [WarTrailBuffer](../../scripts/battle_cs/WarTrailBuffer.cs) 接收连续机枪弹的数据流，按顺序生成阴影、曳光与弹体。混合弹种按材质切换分段提交。同纹理的长尾迹序列使用 MultiMesh。调整机枪弹参数时同步检查 [projectile_system.gd](../../scripts/components/projectile_system.gd) 中每发七个 Vector2 的字段顺序。
-- `-IndividualDraw` 只用于渲染对照，战斗规则和骨骼调度相同。无图形设备的中继和无头测试不会创建这些战场画布。千机测试在启用图集的 32 人以上动态场景中检查实际提交的批次和部件数。
+- 每个机体 MultiMesh 的裁剪边界覆盖整张地图。视野筛选仍按机体逐台执行。只检查提交数会漏掉镜头远离原点时整批机体消失的问题，`tests/batch_render_revision.gd` 会单独读取机体层的实际像素。
+- `-NoUnitBatch` 关闭机体及随动灯光合批，保留共享图集、弹丸和名牌的绘制方式。`-IndividualDraw` 同时关闭弹丸与名牌合批。无图形设备的中继和无头测试不会创建这些战场画布。
 
 ## 测试环境
 
@@ -55,6 +56,8 @@ Windows 桌面，RTX 3060 Ti，Godot .NET 4.7.2，Debug 程序集，D3D12 Mobile
 
 ```powershell
 dotnet build ProjectWar.csproj -c Debug --no-restore
+.\tools\benchmark_thousand.ps1 -Fronts -Margin 600 -Counts '100,200' -Warm 120 -LiveSeconds 10 -Capture
+.\tools\benchmark_thousand.ps1 -Fronts -Margin 600 -Counts '100,200' -Warm 120 -LiveSeconds 10 -Capture -NoUnitBatch
 .\tools\benchmark_thousand.ps1 -Counts '100,200,300,500,1000' -Stages equal_ai -Warm 24 -Frames 48 -IndividualDraw
 .\tools\benchmark_thousand.ps1 -Counts '100,200,300,500,1000' -Stages equal_ai -Warm 24 -Frames 48 -Capture
 .\tools\benchmark_thousand.ps1 -Counts '100,300,1000' -Stages equal_ai -Warm 12 -LiveSeconds 3 -IndividualDraw

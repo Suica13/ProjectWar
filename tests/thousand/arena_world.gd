@@ -131,6 +131,10 @@ func _front_route(i: int) -> PackedVector2Array:
 	var shift := cross * (90 * cos(phase + depth))
 	return PackedVector2Array([origin, advance + shift, origin - shift, advance - shift])
 
+# The training room starts with two seats, then this scene fills the roster.
+func _setup_unit_batch(_roster_size: int) -> void:
+	super._setup_unit_batch(population)
+
 func _ready() -> void:
 	super._ready()
 	if fronts and "--field-wall" in OS.get_cmdline_user_args():

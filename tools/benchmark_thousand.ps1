@@ -24,6 +24,7 @@ param(
     [switch]$FullRays,
     [switch]$NoRigBudget,
     [switch]$LocalLeds,
+    [switch]$NoUnitBatch,
     [switch]$IndividualDraw,
     [switch]$Control
 )
@@ -76,6 +77,7 @@ $cli += @('--log-file', ('"' + $out + '\engine.log"'), 'res://tests/thousand/are
           '--','--mute-audio',"--roster=$Roster","--margin=$Margin","--counts=$Counts","--stages=$Stages","--warm=$Warm",
           "--frames=$Frames","--seconds=$LiveSeconds","--frame-cap=$FrameCap","--out=res://Tester/Thousand/$tag")
 if ($IndividualDraw) { $cli += '--individual-draw' }
+if ($NoUnitBatch) { $cli += '--no-unit-batch' }
 if ($Capture) { $cli += '--capture' }
 if ($NoRigBudget -or $Control) { $cli += '--no-rig-budget' }
 if ($LocalLeds -or $Control) { $cli += '--local-leds' }

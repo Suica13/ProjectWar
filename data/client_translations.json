@@ -64,6 +64,8 @@
   ["按 %s 脱离 SFS", "Press %s to dismount", "%s でSFSから降りる"],
   ["点击脱离 SFS", "Tap Interact to dismount", "操作ボタンでSFSから降りる"],
   ["SFS 下方有障碍物", "Landing area blocked", "障害物のため降下不可"],
+  ["0.1.67　战场机体显示修复", "0.1.67  Unit visibility fix", "0.1.67　戦闘中の機体表示を修正"],
+  ["修复战斗中 AI 机体消失、只剩武器、灯光和阴影的问题。", "Fixed an issue where AI units disappeared during battle, leaving only their weapons, lights and shadows visible.", "戦闘中にAI機の機体が消え、武器、ライト、影だけが残る不具合を修正しました。"],
   ["0.1.65　战斗模拟与语言设置", "0.1.65  Battle simulation and language settings", "0.1.65　戦闘シミュレーションと言語設定"],
   ["优化大量单位交战时的 AI 决策、武器计时和弹道判定。首次启动时自动匹配系统语言。", "Optimized AI decisions, weapon timing and projectile checks in large battles. The game now detects your system language on first launch.", "大規模戦闘時のAI判断、武装の時間管理、弾道判定を最適化しました。初回起動時にシステム言語を自動判別します。"],
   ["0.1.64　大规模交战优化", "0.1.64  Large battle performance", "0.1.64　大規模戦闘の軽量化"],

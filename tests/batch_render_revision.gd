@@ -177,7 +177,35 @@ func run() -> void:
 	actor.presentation_active = true
 	await RenderingServer.frame_post_draw
 	check(batch.units == count, "reactivated rig re-enters once")
+	await check_body_pixels(w, actor)
 	w.queue_free()
 	for i in 3: await process_frame
 	print("BATCH RENDER ", checks, " checks, ", failures, " failures")
 	quit(1 if failures else 0)
+
+# A successful upload can still be culled by the canvas. Look at the AI
+# through a small second viewport away from the world origin. Only the
+# body planes can write pixels here, so LEDs, weapons and shadows cannot
+# make a missing body pass the check.
+func check_body_pixels(world, actor) -> void:
+	const BODY_LAYER := 1 << 19
+	var probe := SubViewport.new()
+	probe.size = Vector2i(128, 128)
+	probe.transparent_bg = true
+	probe.world_2d = world.get_world_2d()
+	probe.canvas_cull_mask = BODY_LAYER
+	probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+	world.visibility_layer |= BODY_LAYER
+	world.unit_batch.visibility_layer |= BODY_LAYER
+	for plane in world.unit_batch.get_children():
+		plane.visibility_layer |= BODY_LAYER
+	root.add_child(probe)
+	probe.canvas_transform = Transform2D(0, Vector2(64, 64) - actor.visual.global_position)
+	await RenderingServer.frame_post_draw
+	var img := probe.get_texture().get_image()
+	var solid := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.5: solid += 1
+	check(solid > 256, "AI body visible in a viewport away from the origin (%d pixels)" % solid)
+	probe.queue_free()

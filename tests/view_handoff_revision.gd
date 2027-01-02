@@ -26,7 +26,9 @@ func _run() -> void:
 	w.stage = arena.Stage.MOTION
 	root.add_child(w)
 	while w.prepare_deployment(20000) < 1.0: await process_frame
-	w.set_physics_process(false)
+	# Keep both callbacks enabled during this synchronous burst. Disabling
+	# either one selects the manual preview path that consumes every step.
+	# There is no await before the explicit manual-mode check below.
 	w.running = true
 	var sim = w.simulation
 	var start: float = sim.elapsed

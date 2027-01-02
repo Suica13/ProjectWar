@@ -40,7 +40,7 @@ func _ready() -> void:
 			"--capture": capture = true
 			"--fronts": fronts = true
 			"--probe": probe = true
-		if arg in ["--individual-draw","--no-rig-budget","--local-leds","--classic-poses","--lanes","--trace","--probe","--sections","--profile-motion","--verify-motion","--audit-loop-sampling","--no-baked-bodies","--field-wall","--full-rays"]:
+		if arg in ["--individual-draw","--no-unit-batch","--no-rig-budget","--local-leds","--classic-poses","--lanes","--trace","--probe","--sections","--profile-motion","--verify-motion","--audit-loop-sampling","--no-baked-bodies","--field-wall","--full-rays"]:
 			options.append(arg)
 	if fronts:
 		if stages == ALL_STAGES: stages = "equal_ai"
@@ -240,7 +240,11 @@ func _case(n: int, index: int) -> void:
 			"leds":world.sensor_batch.batched if world.sensor_batch else 0,
 			"light_planes":world.sensor_batch.draws if world.sensor_batch else 0}
 	var flags := OS.get_cmdline_user_args()
-	if n >= 32 and index >= World.Stage.POSE and not "--individual-draw" in flags \
+	if n < World.UNIT_BATCH_MIN or "--individual-draw" in flags or "--no-unit-batch" in flags:
+		if world.unit_batch != null or world.sensor_batch != null:
+			push_error("Unexpected unit batch in individual draw mode")
+			valid = false
+	elif index >= World.Stage.POSE \
 			and not "--no-unit-atlas" in flags and not "--script-layers" in flags:
 		if world.unit_batch == null or stats.batch.rigs <= 0 or stats.batch.planes <= 0 or stats.batch.parts <= stats.batch.planes:
 			push_error("Visible rigs did not reach the shared atlas renderer")

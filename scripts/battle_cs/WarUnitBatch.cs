@@ -27,6 +27,13 @@ public partial class WarUnitBatch : Node2D
     public int draws { get; private set; }
     public int units { get; private set; }
 
+    // Each plane spans the battlefield. Canvas culling can otherwise keep
+    // the bounds of the first upload even after all instances have moved.
+    // The presentation pass already excludes off-camera units.
+    private Aabb _battlefield;
+    public void set_battlefield_size(Vector2 size) =>
+        _battlefield = new Aabb(0, 0, -1, size.X, size.Y, 2);
+
     // The composer owns these dense rows until the join. It cannot reach a
     // sprite, a mesh, a material or the canvas via an instance buffer.
     internal sealed class InstanceBuffer
@@ -93,7 +100,8 @@ public partial class WarUnitBatch : Node2D
             _mesh = new MultiMesh
             {
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform2D,
-                UseColors = true, UseCustomData = true, Mesh = parent._quad
+                UseColors = true, UseCustomData = true, Mesh = parent._quad,
+                CustomAabb = parent._battlefield
             };
             _draw = new MultiMeshInstance2D
             {
@@ -222,7 +230,7 @@ public partial class WarUnitBatch : Node2D
                 if (rig == null) continue;
                 var body = seat.Body;
                 var visual = seat.Display;
-                if (_seats.Length < 16 || !seat.presentation_active || seat.hp <= 0 ||
+                if (!seat.presentation_active || seat.hp <= 0 ||
                     seat.fog_visibility < 1 || seat.is_player || seat.owner_peer > 0 ||
                     !visual.IsVisibleInTree() || visual.Material != null)
                 {
